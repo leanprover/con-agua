@@ -1,6 +1,7 @@
 module
 
 import ConRon.Bridge.Core.Walks.Cached
+import ConLeche.Verify.InstLevels
 public import ConAgua.Arena.IndPosSpec.OneK
 public import ConAgua.Arena.IndT.PosDefs
 public import ConAgua.Verdict.PosE3Cm

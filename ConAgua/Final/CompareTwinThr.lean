@@ -131,13 +131,13 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
     have h0 : (ConLeche.Cached.recsConsts ([] : List Declaration)).length = 0 := by
       have := (ConLeche.Cached.buildIndex_spec (#[] : Array Declaration)).next
       simpa [ConLeche.Cached.buildIndex] using this.symm
-    exact ⟨⟨0, fun _ _ => rfl⟩, by rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]; exact List.nodup_nil⟩
+    exact ⟨rfl, by rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]; exact List.nodup_nil⟩
   have hallS := pooled_foldP (Inv := WorkerOK sI) (Run := RecordRun ipins IS dsS) (N := dsS.size)
     (P := fun k => ∀ t ≤ k, PS t) (fun t ht => (Nat.le_zero.mp ht) ▸ hP0)
     (fun {k w w'} hkN hw hP hr => by
       obtain ⟨hk, hj⟩ := hr
       obtain ⟨hk', hdk⟩ := hdenS' k hk
-      obtain ⟨hw', env', F, hF⟩ := job_spec hrecS hpps hpinsOK hppI hPD hpd hISI hpIS hw hk hk' hdk
+      obtain ⟨hw', env', hF⟩ := job_spec hrecS hpps hpinsOK hppI hPD hpd hISI hpIS hw hk hk' hdk
         (hP k (Nat.le_refl _)).1.envWF (hP k (Nat.le_refl _)).2 hj
       refine ⟨hw', fun t ht => ?_⟩
       rcases Nat.lt_or_ge t (k + 1) with h | h
@@ -151,10 +151,11 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
       obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hw
       obtain ⟨w₁, -, h1, -⟩ := hacc q hq
       exact ⟨sI.worker, WorkerOK.start hstI.state, checkJobList_chain _ _ _ h1⟩)
-  obtain ⟨⟨F, hF⟩, hndS⟩ := hallS dsS.size (Nat.le_refl _)
+  obtain ⟨hF, hndS⟩ := hallS dsS.size (Nat.le_refl _)
+  unfold PrefixOK at hF
   rw [← hlenS, List.take_of_length_le (Nat.le_refl _)] at hF hndS
-  have hpure : ConLeche.checkDeclsPure .verified (ConLeche.fueledOps .verified F) pins dsPS =
-      .ok (ConLeche.streamEnv dsPS) := hF F (Nat.le_refl _)
+  have hpure : ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins dsPS =
+      .ok (ConLeche.streamEnv dsPS) := hF
   -- each worker's solution list ends in a worker's state of `sI`
   have hwalk : ∀ (l : List Nat) (w w'' : AState), WorkerOK sI w → (∀ x ∈ l, x < dsS.size) →
       checkJobList .verified ipins none IS dsS l w = .ok (.ok (), w'') → WorkerOK sI w'' := by

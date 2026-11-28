@@ -1,6 +1,7 @@
 module
 
 import ConRon.Bridge.Inductives.PosWalks
+import ConLeche.Verify.InferLemmas
 import ConAgua.Verdict.PosE1L
 import ConAgua.Arena.IndPosSpec.Snoc
 public import ConAgua.Verdict.PosE

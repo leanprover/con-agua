@@ -313,9 +313,7 @@ theorem grpC_ref (P : GrcProgE p) (n : Nat) (hn : n ≤ 2 ^ 62) {dn : NIdx → O
     (ConRon.Bridge.CoreSpec.of_core) henv _ _ bs.k bs.recs pP.recs cvRis cvRisP rdv.recCls hwRis a2 _ _
     hCP.check ⟨hgPd, hrecs2, hcv2⟩ hrun3
   -- the rule-less recursors' environment
-  obtain ⟨F10, hF10'⟩ := id hF10
-  rw [ConLeche.classRecTysOk_datF] at hF10'
-  obtain ⟨hlenG, hallG⟩ := ConLeche.classRecTysOk_run hF10'
+  obtain ⟨hlenG, hallG⟩ := ConLeche.classRecTysOk_run hF10
   have hun : ∀ cv ∈ cvGsP, ConLeche.reservedRecName cv.name = false := by
       intro cv hcv
       obtain ⟨i, hi⟩ := List.getElem?_of_mem hcv
@@ -521,7 +519,7 @@ theorem grpB_ref (P : GrcProgE p) (hF : FtProg p) (hWt : WhnfTopE p) (n : Nat) (
     ConRon.Bridge.Inductives.dMajor_ext (fun st e => denoteE st e) ConRon.Bridge.Inductives.dExt_denoteE
     (fun st => bs.formers.mapM (Frontend.denoteCV st) = some cvTasP)
     (fun hx h => ConRon.Bridge.Inductives.dExt_denoteCV.list hx _ _ h) (ConRon.Arena.classFormerTy V fe bs.formers)
-    (ConLeche.classFormerTy (ConLeche.fueledOpsM .verified) (ConLeche.mkFEnv env) cvTasP)
+    (ConLeche.classFormerTy (ConLeche.pureOps .verified) (ConLeche.mkFEnv env) cvTasP)
     (fun m mP s₀ s' r hok hpre hrun => ConRon.Bridge.Inductives.classFormerTy_spec fe
       ConRon.Bridge.CoreSpec.of_core henv bs.formers cvTasP m mP s₀ s' r
       hok ⟨hpre.1, hpre.2⟩ hrun) ms2 Ms2P a3 _ _ hC3.check

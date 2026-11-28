@@ -18,7 +18,7 @@ import ConRon.Bridge.Inductives.FieldTele
 import ConRon.Bridge.Inductives.PosWalks
 import ConAgua.Arena.WhnfCoreProj
 import ConLeche.Verify.Inductives.NestContInv
-import ConLeche.Verify.BridgeDecl
+import ConLeche.Verify.InstLevels
 import ConLeche.Verify.InferLemmas
 import all ConAgua.Arena.IndPos2
 import ConAgua.Arena.BasisBlockC
@@ -350,10 +350,8 @@ theorem fkc_ref (hP : FkcProg p) (hIlpf : IlpfF p) (hGnv : G → closedNV p _roo
   have hA6' : AbsOK m6 := ((AFr.iw (erToIwW_iwFr hlp)).trans hA6) hP3.abs
   have hC6 : StageC dn vis fe env m6 a4 := StageC.of_check hC hS6 hA6' c24.ok c24.ext
   have hcl : tyCP.hasFvar = false := by
-    obtain ⟨F, hFt⟩ := hF1
-    rw [ConLeche.familyTelescope_datF] at hFt
     exact ConLeche.familyTelescope_hasFvar
-      (fun _ _ _ hw he => ConLeche.whnf_WScoped henv F hw he) hFt
+      (fun _ _ _ hw he => ConLeche.whnf_WScoped henv hw he) hF1
       (henv.consts _ (ConLeche.Env.find?_mem he)).1
   have hP6 : PosMR m → PosMR m6 := fun hPm => by
     have hP3m : PosMR m3 := by

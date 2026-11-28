@@ -205,7 +205,7 @@ theorem rm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {nP ms : Wor
     (ccv_ref (allow := 0) (allowRd := 0) (allowSorry := 0) hV hq hap hkp hcrf hCS (by omega) hC2.stageT
       (rec2DecCV_erecP hcvm2 hcvx) hcvP hA2.cr.crOK)
     fun r4 s4 u4 a4 _ _ hr4 hP4 => ?_
-  obtain ⟨c4, F₄, hF₄⟩ := ConRon.Bridge.checkConstantVal_bridge ConRon.Bridge.CoreSpec.of_core
+  obtain ⟨c4, hF₄⟩ := ConRon.Bridge.checkConstantVal_bridge ConRon.Bridge.CoreSpec.of_core
     hC.check henv hcvP hr4
   have hC4 : StageC dn vis fe env s4.mem a4 := StageC.of_T hP4.stage c4.ok
   have hA4 : AbsOK s4.mem := hP4.abs hA2

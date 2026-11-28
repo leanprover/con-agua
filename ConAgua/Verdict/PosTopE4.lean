@@ -162,7 +162,7 @@ theorem nrt_ref : ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState) (cO
     have hrun1P : (nestCtors V fe c true 0 [] (ctxP.hiAt 0) c.lvls c.params c.names holes cs NS []) a =
         .ok (x1, a1) := by rw [← hhiP]; exact hrun1
     obtain ⟨c1, v1, ⟨hv1, hns1P, -⟩, -⟩ := ConRon.Bridge.Inductives.nestCtors_spec (ConRon.Bridge.CoreSpec.of_core : ConRon.Bridge.CoreSpec checkFuel) henv true 0
-      (fun crestP => ConLeche.nestPos (ConLeche.fueledOpsM V) env ctxP (ConLeche.whnfWalkFuel crestP))
+      (fun crestP => ConLeche.nestPos (ConLeche.pureOps V) env ctxP (ConLeche.whnfWalkFuel crestP))
       (fun _ => by simp) (fun crestP => by simpa using ConRon.Bridge.Inductives.nestPos_spec (ConRon.Bridge.CoreSpec.of_core : ConRon.Bridge.CoreSpec checkFuel) henv hc _)
       [] [] (ctxP.hiAt 0) c.lvls _ c.params ctxP.params c.names ctxP.names holes holesP
       hpar hholes hlen cs csP NS nsP [] [] (hcF csP List.mem_cons_self) a a1 x1 hC.check

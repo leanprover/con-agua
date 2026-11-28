@@ -547,9 +547,7 @@ theorem cb_ref (R : CbRefs G p dn) {N : Nat} {vis bO bL p0 : Word} {fe : IFEnv} 
     bs.members bsP.members a1 a2 ms h1.st.c.check
     (ConRon.Bridge.Inductives.dMember_ext.list h1.inst.ext _ _ hms₀) hrun2
   rw [hnP₀] at hF1
-  obtain ⟨F1, hF1'⟩ := id hF1
-  rw [ConLeche.reduceMembers_datF] at hF1'
-  obtain ⟨hAt, -⟩ := ConLeche.reduceMembers_inv hd hF1'
+  obtain ⟨hAt, -⟩ := ConLeche.reduceMembers_inv hd hF1
   -- the flush
   refine RefE.bindE (fun _ => icbE.k_flush_caches.none ..) id
     (R.flush n vis fe env m2 a2 h2.st) fun ⟨r3, m3⟩ _ a3 _ h3 => ?_
