@@ -129,7 +129,7 @@ theorem pool_prefix (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (ds
       have h0 : (ConLeche.Cached.recsConsts ([] : List ConLeche.Declaration)).length = 0 := by
         have := (ConLeche.Cached.buildIndex_spec (#[] : Array ConLeche.Declaration)).next
         simpa [ConLeche.Cached.buildIndex] using this.symm
-      refine ⟨⟨0, fun _ _ => rfl⟩, ?_⟩
+      refine ⟨rfl, ?_⟩
       rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]
       exact List.nodup_nil
     | succ k ih =>

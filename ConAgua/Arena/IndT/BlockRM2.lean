@@ -16,6 +16,7 @@ import ConAgua.Arena.IndRealMemoCrT
 import ConRon.Bridge.Checker.Base
 import ConAgua.Arena.StageC
 import ConLeche.Verify.BridgeWfImp
+import ConLeche.Verify.Inductives.NestContInv
 import ConRon.Bridge.Inductives.BlockTail
 import all ConAgua.Arena.IndInstall
 import ConAgua.L.WordOff
