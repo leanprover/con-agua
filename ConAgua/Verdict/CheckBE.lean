@@ -129,7 +129,7 @@ theorem checkJobs_seqE {b pb : ByteArray}
         cases u
         rw [checkJobList_cons_ok htk hrj] at hl
         obtain ⟨htk', hdk⟩ := H.hden t htk
-        obtain ⟨hw₁, env', F, hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd
+        obtain ⟨hw₁, env', hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd
           H.hI H.hpI hw htk htk' hdk hPt.envWF hndt hrj
         have := ih (t + 1) a₁ a' hw₁ (PrefixOK.step H.hpush htk' hPt hd hndt) (by omega) hl
         rwa [show t + 1 + c = t + (c + 1) by omega] at this
@@ -137,7 +137,7 @@ theorem checkJobs_seqE {b pb : ByteArray}
     have h0 : (ConLeche.Cached.recsConsts ([] : List ConLeche.Declaration)).length = 0 := by
       have := (ConLeche.Cached.buildIndex_spec (#[] : Array ConLeche.Declaration)).next
       simpa [ConLeche.Cached.buildIndex] using this.symm
-    refine ⟨⟨0, fun _ _ => rfl⟩, ?_⟩
+    refine ⟨rfl, ?_⟩
     rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]
     exact List.nodup_nil
   have hden' : ∀ x ∈ PA.ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl a₀.store x = some d := hden

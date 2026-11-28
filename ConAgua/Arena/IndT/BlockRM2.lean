@@ -16,6 +16,7 @@ import ConAgua.Arena.IndRealMemoCrT
 import ConRon.Bridge.Checker.Base
 import ConAgua.Arena.StageC
 import ConLeche.Verify.BridgeWfImp
+import ConLeche.Verify.Inductives.NestContInv
 import ConRon.Bridge.Inductives.BlockTail
 import all ConAgua.Arena.IndInstall
 import ConAgua.L.WordOff
@@ -205,7 +206,7 @@ theorem rm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {nP ms : Wor
     (ccv_ref (allow := 0) (allowRd := 0) (allowSorry := 0) hV hq hap hkp hcrf hCS (by omega) hC2.stageT
       (rec2DecCV_erecP hcvm2 hcvx) hcvP hA2.cr.crOK)
     fun r4 s4 u4 a4 _ _ hr4 hP4 => ?_
-  obtain ⟨c4, F₄, hF₄⟩ := ConRon.Bridge.checkConstantVal_bridge ConRon.Bridge.CoreSpec.of_core
+  obtain ⟨c4, hF₄⟩ := ConRon.Bridge.checkConstantVal_bridge ConRon.Bridge.CoreSpec.of_core
     hC.check henv hcvP hr4
   have hC4 : StageC dn vis fe env s4.mem a4 := StageC.of_T hP4.stage c4.ok
   have hA4 : AbsOK s4.mem := hP4.abs hA2
@@ -233,8 +234,8 @@ theorem rm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {nP ms : Wor
   obtain ⟨c5, cvRP, hcvRP, hF5⟩ := ConRon.Bridge.Inductives.reducedFormer_specF
     ConRon.Bridge.CoreSpec.of_core henv msh.cvT msP.cvT _ hws a4 a5 cvR c4.ok hcvP4 hr5
   have hwR : ConLeche.Expr.WScoped 0 cvRP.type :=
-    ConLeche.Expr.WScoped.of_not_hasFvar (ConLeche.Cached.Runs.reducedFormer_hasFvar henv
-      (ConLeche.checkConstantVal_typeWF hF₄).1 hF5)
+    ConLeche.Expr.WScoped.of_not_hasFvar (ConLeche.reducedFormer_hasFvar
+      (fun _ _ _ hw he => ConLeche.whnf_WScoped henv hw he) hF5 (ConLeche.checkConstantVal_typeWF hF₄).1)
   have hg05 : IWGrow m s5.mem := hg04.trans hR5.grow
   have hcvB5 : DecB (fun m => decCVp m (UInt64.ofNat c : Word).toNat) s5.mem msh.cvT :=
     hcvB.grow (OMono.decCVp _) hg05

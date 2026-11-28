@@ -201,9 +201,7 @@ theorem grp_ref (P : GrcProgE p) (hF : FtProg p) (hWt : WhnfTopE p)
   obtain ⟨p1, hF1⟩ := ConRon.Bridge.Inductives.targetRecPins_spec bs pP block blockP a a1 _
     hC.check.state hC.check.pins ⟨hsh, hblkP⟩ hrun1
   have hunR : ∀ rc ∈ pP.recs, ConLeche.reservedRecName rc.cvR.name = false := by
-    obtain ⟨F1, hF1'⟩ := id hF1
-    rw [ConLeche.targetRecPins_datF] at hF1'
-    exact ConLeche.Cached.targetRecPins_unreserved hF1'
+    exact ConLeche.Cached.targetRecPins_unreserved hF1
   have hC1o : StageC dn vis fe env s1.mem a1 := hC.of_pstep hS1 hA1 p1
   have c1' := p1.toCore hC.check
   -- `block_shape_formers`

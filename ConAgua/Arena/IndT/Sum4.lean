@@ -251,7 +251,7 @@ theorem ctor_ref (hP : SumProg p) (hV : CcvProg p) (hcr : CrfF p) (hCS : CcvSims
   refine RefE.bindE (fun _ => rfl) id (ccv_ref (n := m) (allow := 0) (allowRd := 0) (allowSorry := 0) hV hq hApd hCrk hcr hCS (by omega)
     hC.stageT (rec2DecCV_erecP (DecB.get (OMono.decCVp _) hcv) hcvx) hcvCP
     hA.cr.crOK) fun ⟨u1, m1⟩ _ a1 hr1 hP1 => ?_
-  obtain ⟨c1, F₁, hF₁⟩ := ConRon.Bridge.checkConstantVal_bridge ConRon.Bridge.CoreSpec.of_core
+  obtain ⟨c1, hF₁⟩ := ConRon.Bridge.checkConstantVal_bridge ConRon.Bridge.CoreSpec.of_core
     hC.check henv hcvCP hr1
   have k1 : InsAt dn vis fe env m0 a m1 a1 := ⟨StageC.of_T hP1.stage c1.ok, hP1.abs hA, hP1.grow, c1⟩
   have hcA := ConRon.Bridge.denoteCV_ext hcvCP c1.ext

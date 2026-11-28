@@ -93,9 +93,9 @@ with its two tier specs discharged by `CoreSpec.of_core` and `indSpec_of_bridge`
 theorem twinAccepts_pure {chunks : List ByteArray}
     (h : TwinAccepts chunks) :
     ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-      (rc : ConLeche.Frontend.ParseResultD) (F : Nat),
+      (rc : ConLeche.Frontend.ParseResultD),
       ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-      checkDeclsPure .verified (fueledOps .verified F) pins
+      checkDeclsPure .verified (pureOps .verified) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
         .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
   obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
@@ -103,24 +103,24 @@ theorem twinAccepts_pure {chunks : List ByteArray}
   have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
   obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, rc, preC, hrc, hden⟩ :=
     ConRon.Bridge.stages_frame hA hB hC hD hE
-  obtain ⟨F, hpure⟩ :=
+  have hpure :=
     ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
       (pooledAccepts_of_seq hF)
-  exact ⟨pins, preC, rc, F, hrc, hpure⟩
+  exact ⟨pins, preC, rc, hrc, hpure⟩
 
 /-- con-ron: proof/ConRon/Capstone.lean model_exists — **the model**: the environment the pure fold
 accepts on the twin's stream has a model in every set theory. -/
 theorem twinAccepts_model (V : Type w) [SetTheory V] {chunks : List ByteArray}
     (h : TwinAccepts chunks) :
     ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-      (rc : ConLeche.Frontend.ParseResultD) (F : Nat) (env : Env),
+      (rc : ConLeche.Frontend.ParseResultD) (env : Env),
       ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-      checkDeclsPure .verified (fueledOps .verified F) pins
+      checkDeclsPure .verified (pureOps .verified) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
       Nonempty (Model V env) := by
-  obtain ⟨pins, preC, rc, F, hrc, hpure⟩ := twinAccepts_pure h
+  obtain ⟨pins, preC, rc, hrc, hpure⟩ := twinAccepts_pure h
   obtain ⟨m⟩ := ConLeche.Model.checkDeclsPure_sound_of (V := V) (pins := pins) hpure
-  exact ⟨pins, preC, rc, F, _, hrc, hpure, ⟨ConLeche.Model.Model.ofEnvModelM m⟩⟩
+  exact ⟨pins, preC, rc, _, hrc, hpure, ⟨ConLeche.Model.Model.ofEnvModelM m⟩⟩
 
 /-- con-ron: proof/ConRon/Capstone.lean no_False_declaration — **no `False`**: the twin does not
 accept a file that declares a theorem of type `False` (in `jsonWithTheoremFalse`'s shape).
@@ -129,7 +129,7 @@ con-leche's parse of such chunks holds a theorem record of type `False`
 fold never accepts it (`no_False_theorem_accepted_pure`). -/
 theorem twinAccepts_no_False (V : Type w) [SetTheory V] {chunks : List ByteArray}
     (hfalse : jsonWithTheoremFalse chunks) (h : TwinAccepts chunks) : False := by
-  obtain ⟨pins, preC, rc, F, hrc, hpure⟩ := twinAccepts_pure h
+  obtain ⟨pins, preC, rc, hrc, hpure⟩ := twinAccepts_pure h
   obtain ⟨cv, vl, hty, hmem⟩ := ConLeche.Frontend.parseChunks_jsonWithTheoremFalse hfalse hrc
   exact no_False_theorem_accepted_pure V
     (by simpa using ConLeche.Frontend.mem_preparePrelude (pre := preC) hmem) hty hpure

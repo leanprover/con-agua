@@ -397,9 +397,7 @@ theorem checkBlock_grow (hk : CoreSpec Arena.checkFuel)
     s s₁ ms hok hms₀ h1
   have hnP₀ := (dShape_inv hp).2.2.1
   rw [hnP₀] at hF1
-  obtain ⟨F1, hF1'⟩ := id hF1
-  rw [reduceMembers_datF] at hF1'
-  obtain ⟨hAt, -⟩ := ConLeche.reduceMembers_inv hd hF1'
+  obtain ⟨hAt, -⟩ := ConLeche.reduceMembers_inv hd hF1
   -- the flush
   obtain ⟨u, s₂, h3, h4⟩ := AM.bind_ok h2
   obtain ⟨c2, i2, hs2⟩ := ReadOK.flush c1.ok.toR h3

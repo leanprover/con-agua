@@ -667,7 +667,7 @@ theorem cdo_ref {p : Prog} (hX : OpqArmProg p) (hq : KnotStageProg p) (hcl : Lea
     fun ⟨r3, m3⟩ _ a3 hrun3 hP3 => ?_
   rw [checkDeclOpaqueE.k_check_constant_val.arm1]
   dsimp only at hP3
-  obtain ⟨hstep1, F1, hpure1⟩ :=
+  obtain ⟨hstep1, hpure1⟩ :=
     ConRon.Bridge.checkConstantVal_bridge_of_fold ConRon.Bridge.CoreSpec.of_core hFo hcvd hrun3
   have hcA := ConRon.Bridge.denoteCV_ext hcvd hstep1.ext
   have hok1 := hFo.ofCore hstep1
@@ -681,7 +681,7 @@ theorem cdo_ref {p : Prog} (hX : OpqArmProg p) (hq : KnotStageProg p) (hcl : Lea
   dsimp only at hP4 hr4 hci4
   subst r4 ci4
   rw [checkDeclOpaqueE.k_check_opaque_val.arm1]
-  obtain ⟨hstep2, -, hci2, hcw2, hsh2, F2, hpure2⟩ :=
+  obtain ⟨hstep2, -, hci2, hcw2, hsh2, hpure2⟩ :=
     ConRon.Bridge.checkOpaqueVal_bridge ConRon.Bridge.CoreSpec.of_core hok1 hcA
       (ConRon.Bridge.checkConstantVal_typeWF hpure1) hv1x hrun4
   have hok2 := hok1.ofCore hstep2

@@ -450,7 +450,7 @@ theorem cdt_ref {p : Prog} (hX : ThmArmProg p) (hq : KnotStageProg p) (hcl : Lea
     fun ⟨r3, m3⟩ _ a3 hrun3 hP3 => ?_
   rw [checkDeclThmE.k_check_constant_val.arm1]
   dsimp only at hP3
-  obtain ⟨hstep1, F, hcF⟩ :=
+  obtain ⟨hstep1, hcF⟩ :=
     ConRon.Bridge.checkConstantVal_bridge_of_fold ConRon.Bridge.CoreSpec.of_core hFo hcvd hrun3
   have hok1 := hFo.ofCore hstep1
   have hg3 := hP3.grow

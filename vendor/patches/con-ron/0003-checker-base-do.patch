@@ -3,7 +3,7 @@ Theorem 1's `checkConstantVal_bridge` (`Bridge/Checker/Base.lean`) on nightly-20
 `pure () >>=`; as 0002, which carried this file before upstream rewrote it for #501).
 
 diff --git a/vendor/con-ron/ConRon/Bridge/Checker/Base.lean b/vendor/con-ron/ConRon/Bridge/Checker/Base.lean
-index 22a7c63af05fbf4a75853110b9759e32e7c54e14..6a013f7a37a2556c2361b39f72f2eaeb846ac8da 100644
+index 1aab1f92b30b3728c0d09748235a015e477cbbab..961ec0823188e9a1596492988086c1c528191b1d 100644
 --- a/vendor/con-ron/ConRon/Bridge/Checker/Base.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Checker/Base.lean
 @@ -297,7 +297,7 @@ theorem checkConstantVal_bridge {env : Env}

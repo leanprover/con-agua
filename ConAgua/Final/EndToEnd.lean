@@ -121,9 +121,9 @@ theorem checkerFile_model_exists (V : Type w) [ConLeche.SetTheory V] [Host]
     Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
         (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
           ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-            (rc : ConLeche.Frontend.ParseResultD) (F : Nat) (env : ConLeche.Env),
+            (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
             ConLeche.Frontend.parseChunks [b] = .ok rc ∧
-            ConLeche.checkDeclsPure .verified (ConLeche.fueledOps .verified F) pins
+            ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
               (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
             Nonempty (ConLeche.Model V env)))
       dm (label abiStartL) :=
@@ -189,9 +189,9 @@ theorem checkerFile_threads_model (V : Type w) [ConLeche.SetTheory V] [Host] (k0
     (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
     (hR : ThreadsRun b none pb dm₀ ra₀ st₀ B ths) :
     ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-      (rc : ConLeche.Frontend.ParseResultD) (F : Nat) (env : ConLeche.Env),
+      (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
       ConLeche.Frontend.parseChunks [b] = .ok rc ∧
-      ConLeche.checkDeclsPure .verified (ConLeche.fueledOps .verified F) pins
+      ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
       Nonempty (ConLeche.Model V env) :=
   twinAcceptsPooled_model V (checkerFile_threads_accept k0 hcode b pb h64 dm₀ ra₀ st₀ B ths hR)
