@@ -58,6 +58,11 @@ Bumps since (DESIGN.md has the details):
   (`all_goals subst_vars`, one closer per conjunct); `Frontend/Lines`' `MProd` states as `Prod`
   (the field order of the `Prod` state differs); `Walks/IotaMajor`'s old hunk dropped (upstream
   rewrote the arm).
+* 2026-11-28: con-ron `62cd8aba` → `2181be23`, con-leche `4d398342` → `ec489447` (con-ron task
+  #188, con-leche `agent/fuelfree`: the pure tier is fuel-free, a `partial_fixpoint`;
+  `fueledOps F` → `pureOps`). One conflict, `con-ron/0002` in `Inductives/SumInstall.lean`: the
+  three guard sites (`have z := z'`) re-made over upstream's fuel-free proof (no more
+  `max F1 F2`/`*_mono`). The other patches apply unchanged (offsets).
 
 Patches at the first vendoring:
 
