@@ -156,7 +156,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
   dsimp only at hP3
   have h3w := callW_of_callE h3
   have hPS3 := L.Arena.PinSetsR.step hPS1 hP3.grow (hfr (by decide) h3w)
-  obtain ⟨hstep1, F, hcF⟩ :=
+  obtain ⟨hstep1, hcF⟩ :=
     ConRon.Bridge.checkConstantVal_bridge_of_fold ConRon.Bridge.CoreSpec.of_core hfold hcvd hrun3
   have hok1 := hfold.ofCore hstep1
   have hg3 := hP3.grow

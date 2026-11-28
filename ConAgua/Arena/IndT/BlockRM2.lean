@@ -233,8 +233,8 @@ theorem rm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {nP ms : Wor
   obtain ⟨c5, cvRP, hcvRP, hF5⟩ := ConRon.Bridge.Inductives.reducedFormer_specF
     ConRon.Bridge.CoreSpec.of_core henv msh.cvT msP.cvT _ hws a4 a5 cvR c4.ok hcvP4 hr5
   have hwR : ConLeche.Expr.WScoped 0 cvRP.type :=
-    ConLeche.Expr.WScoped.of_not_hasFvar (ConLeche.Cached.Runs.reducedFormer_hasFvar henv
-      (ConLeche.checkConstantVal_typeWF hF₄).1 hF5)
+    ConLeche.Expr.WScoped.of_not_hasFvar (ConLeche.reducedFormer_hasFvar
+      (fun _ _ _ hw he => ConLeche.whnf_WScoped henv hw he) hF5 (ConLeche.checkConstantVal_typeWF hF₄).1)
   have hg05 : IWGrow m s5.mem := hg04.trans hR5.grow
   have hcvB5 : DecB (fun m => decCVp m (UInt64.ofNat c : Word).toNat) s5.mem msh.cvT :=
     hcvB.grow (OMono.decCVp _) hg05

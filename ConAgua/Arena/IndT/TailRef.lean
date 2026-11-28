@@ -276,9 +276,7 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
     ConRon.Bridge.CoreSpec.of_core henv₂' hrel₂.gate bs qP.p _ params qP.params tbl qP.tbl.toList rd qP.rd
     cls qP.cls block blockP hMs hT a4 a6 y hck4 ⟨dd1, dd2, dd3, dd4, dd5, dd6⟩ hrun6
   have henvG : ConLeche.EnvWF (ConLeche.consBlockRecsT qP.p 0 outP env₂) := by
-    obtain ⟨FR, hFR⟩ := hGRF
-    rw [ConLeche.genRecCheck_datF] at hFR
-    exact ConLeche.Cached.genRecCheck_recsWF henv₂' hFR hpl (fun M hM => (hMs M hM).2.1)
+    exact ConLeche.Cached.genRecCheck_recsWF henv₂' hGRF hpl (fun M hM => (hMs M hM).2.1)
   have x16 : ConRon.Arena.Ext a1.store a6.store := by rw [← hst4]; exact c6'.ext
   have hrel₂b := ConRon.Bridge.Inductives.BT.EnvRel.feq hfeq.1 (hrel₂.mono x16)
     (hfeq.2 (hrel₂.ienv _ rfl).flags)

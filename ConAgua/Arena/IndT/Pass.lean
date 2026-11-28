@@ -345,8 +345,7 @@ theorem pass_ref (R : PassRefs G p dn) (hGnv : G → closedNV p _root_.L.Checker
   obtain ⟨c1, ⟨env₁, p₁P⟩, ⟨hrel1, hsh1⟩, hF1⟩ := ConRon.Bridge.Inductives.checkBlockInds_spec fe hk
     henv bs bsP b a a1 _ hB.c.check ⟨hdP, hrel⟩ hrun1
   dsimp only at hrel1 hsh1 hF1 hS1 hq1 hsl1 hg1
-  obtain ⟨F1, hF1'⟩ := id hF1
-  rw [ConLeche.checkBlockInds_datF] at hF1'
+  have hF1' := hF1
   obtain ⟨henv₁, hTf⟩ := ConLeche.direct_block_inds_wf henv hdecl hF1'
   have hfor : p₁P.formers = bsP.formers := by
     show p₁P.members.map _ = bsP.members.map _

@@ -115,7 +115,7 @@ theorem poolHypsJ_ofPI {bC bS : ByteArray} (PC : PhaseC bC bS)
   -- the solution's pure fold, from its pool at `sI`
   obtain ⟨partsS, hcovS, -, hincS, haccS⟩ := hPS
   obtain ⟨hlenS, hgetS⟩ := denoteDecls_getElem hdenS
-  obtain ⟨F, hpure⟩ := pooled_fold_records
+  have hpure := pooled_fold_records
     (recordSpec CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge) (kernelPushes PC.pins)
     ho.pps hstI.state (hoC.drv.pins.pmono hoC.pp (PExt.of_ext hxGI) hpI') (hoC.pp.mono hpI')
     (PinsDenote.mono hxGI PC.ipins PC.pins hoC.pinsDn) ho.pd (by simpa using hlenS)

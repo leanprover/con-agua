@@ -79,8 +79,8 @@ theorem pool_walk (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP 
       (∀ x ∈ l, x < ds.size ∧ PrefixOK pinsP dsP x ∧
         ((ConLeche.Cached.recsConsts (dsP.take x)).map (·.name)).Nodup) →
       (∃ a', checkJobList V pins none I ds l a = .ok (.ok (), a')) ∧
-      ∀ x ∈ l, ∃ (hx : x < dsP.length) (env' : ConLeche.Env) (F : Nat),
-        ConLeche.checkDecl V (ConLeche.fueledOps V F) pinsP
+      ∀ x ∈ l, ∃ (hx : x < dsP.length) (env' : ConLeche.Env),
+        ConLeche.checkDecl V (ConLeche.pureOps V) pinsP
           (ConLeche.streamEnv (dsP.take x)) dsP[x] = .ok env' := by
   intro l
   induction l with
@@ -93,13 +93,13 @@ theorem pool_walk (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP 
       obtain ⟨htk', hdk⟩ := H.hden t htk
       have hF := worker_foldOK H.hpinsOK H.hpersPins H.hI H.hpI htk' hPt hndt hw
       obtain ⟨a', hj, hr'⟩ := H.hstep t r r' a htk hr hcall hF
-      obtain ⟨hw', env', F, hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
+      obtain ⟨hw', env', hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
         H.hpI hw htk htk' hdk hPt.envWF hndt hj
       obtain ⟨⟨a'', hl'⟩, hds⟩ := ih r' a' hr' hw' hrest fun x hx => hl x (List.mem_cons_of_mem _ hx)
       refine ⟨⟨a'', ?_⟩, fun x hx => ?_⟩
       · rw [checkJobList_cons_ok htk hj]; exact hl'
       · rcases List.mem_cons.mp hx with rfl | hx'
-        · exact ⟨htk', env', F, hd⟩
+        · exact ⟨htk', env', hd⟩
         · exact hds x hx'
 
 /-- A chain's prefix is a chain. -/
@@ -156,7 +156,7 @@ theorem pool_prefix (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (ds
             exact ⟨by omega, hbelow x (by omega)⟩
           · obtain rfl := List.mem_singleton.mp hx
             exact ⟨hks, hbelow x (Nat.le_refl _)⟩
-      obtain ⟨hk', env', F, hd⟩ := hds k (by simp)
+      obtain ⟨hk', env', hd⟩ := hds k (by simp)
       obtain ⟨hPk, hndk⟩ := hbelow k (Nat.le_refl _)
       exact PrefixOK.step H.hpush hk' hPk hd hndk
   exact fun k hk => main n (Nat.le_refl _) k hk
