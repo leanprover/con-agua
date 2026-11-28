@@ -8,8 +8,8 @@
 >>> OVERVIEW.md
 
 == vendor/UPSTREAM#L3-L4
-     3  con-ron	62cd8abab002178fdf17b4fcc71a9886ed8cd99d	https://github.com/leanprover/con-ron.git
-     4  con-leche	4d3983423b57b7aa127118e1677517e5b40b959e	https://github.com/leanprover/con-leche.git
+     3  con-ron	2181be23819a6b7168c400575fec088068ba7ed7	https://github.com/leanprover/con-ron.git
+     4  con-leche	ec48944721e8a9636e29ec13a6463199bd9e80ea	https://github.com/leanprover/con-leche.git
 
 == main.c#L1-L44
      1  /* The harness for the compiled checker: the trusted C side of the end-to-end theorem.
@@ -137,9 +137,9 @@
     30  abbrev Code (c : Program) (k : Nat) : Prop := c.IsInfixAt Host.prog k
 
 == vendor/con-leche/ConLeche/Semantics/DeclWF.lean#L306-L308
-   306  theorem foldlM_checkDecl_envWF {F : Nat} :
+   306  theorem foldlM_checkDecl_envWF :
    307      ∀ (ds : List Declaration) {env env' : Env}, EnvWF env →
-   308        ds.foldlM (checkDecl .verified (fueledOps .verified F) pins) env = .ok env' → EnvWF env'
+   308        ds.foldlM (checkDecl .verified (pureOps .verified) pins) env = .ok env' → EnvWF env'
 
 == ConAgua/Final/Twin.lean#L77-L87
     77  /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
@@ -189,9 +189,9 @@
    121      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
    122          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
    123            ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-   124              (rc : ConLeche.Frontend.ParseResultD) (F : Nat) (env : ConLeche.Env),
+   124              (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
    125              ConLeche.Frontend.parseChunks [b] = .ok rc ∧
-   126              ConLeche.checkDeclsPure .verified (ConLeche.fueledOps .verified F) pins
+   126              ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
    127                (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
    128              Nonempty (ConLeche.Model V env)))
    129        dm (label abiStartL) :=
@@ -213,9 +213,9 @@
     93  theorem twinAccepts_pure {chunks : List ByteArray}
     94      (h : TwinAccepts chunks) :
     95      ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-    96        (rc : ConLeche.Frontend.ParseResultD) (F : Nat),
+    96        (rc : ConLeche.Frontend.ParseResultD),
     97        ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-    98        checkDeclsPure .verified (fueledOps .verified F) pins
+    98        checkDeclsPure .verified (pureOps .verified) pins
     99          (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
    100          .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
    101    obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
@@ -223,10 +223,10 @@
    103    have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
    104    obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, rc, preC, hrc, hden⟩ :=
    105      ConRon.Bridge.stages_frame hA hB hC hD hE
-   106    obtain ⟨F, hpure⟩ :=
+   106    have hpure :=
    107      ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
    108        (pooledAccepts_of_seq hF)
-   109    exact ⟨pins, preC, rc, F, hrc, hpure⟩
+   109    exact ⟨pins, preC, rc, hrc, hpure⟩
 
 == ConAgua/Final/EndToEnd.lean#L78-L86
     78  theorem checkerFile_accepts_regs [Host]
