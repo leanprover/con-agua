@@ -4,7 +4,7 @@ matches: case on `e` instead), simp/dsimp no longer rewriting instance arguments
 Every site is marked `-- con-agua patch` (vendor/README.md, "ConRonBridge").
 
 diff --git a/vendor/con-ron/ConRon/Bridge/Checker/Basis.lean b/vendor/con-ron/ConRon/Bridge/Checker/Basis.lean
-index d9f0a26651e43036e87a68447e7d1dd703d640fc..8b62c2b4be54f6e175c6089c350922f3ebecbd0e 100644
+index 1dea7792ec014907ba6ff7c034c7bf345b8c4be2..fa470609d3386624d569f48ae539a123ca407ac8 100644
 --- a/vendor/con-ron/ConRon/Bridge/Checker/Basis.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Checker/Basis.lean
 @@ -1394,20 +1394,20 @@ theorem checkQuotRecord_bridge {env : Env} {fe fe' : IFEnv} {k : QuotKind}
@@ -32,10 +32,10 @@ index d9f0a26651e43036e87a68447e7d1dd703d640fc..8b62c2b4be54f6e175c6089c350922f3
    have hfind : fe.find? ci.name = none := by
      cases hf : fe.find? ci.name with
 diff --git a/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean b/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean
-index 71dd0a5c5cf360e399dcc1f94fa238273eb2eabf..eddc29a6266a016bc7cfaf53dcd8f11f4b6d9194 100644
+index c7ab0676dcbc640ef2b46ef0088e55e6b7b3aac1..fdbbe2289e64228f009bdbd25ab2dcb2b3279b39 100644
 --- a/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean
-@@ -147,7 +147,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
+@@ -88,7 +88,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
      rfl g5r (ConRon.Bridge.ExprOps.looseBVarsBoundedFast_spec coreWalkFuel 0 s
        value hck0.state (by rw [hv]; rfl))
    obtain ⟨hlbb, r8⟩ := AM.dunless_ok AM.Never.fail_any r7
@@ -44,7 +44,7 @@ index 71dd0a5c5cf360e399dcc1f94fa238273eb2eabf..eddc29a6266a016bc7cfaf53dcd8f11f
    have hlbbP : x.looseBVarsBounded 0 = true := by
      rw [← h5r x hv]; exact hlbb
    have hck5 : CheckOK false env fe s5 :=
-@@ -164,7 +164,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
+@@ -105,7 +105,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
      rfl g6r (ConRon.Bridge.ExprOps.hasFvarFast_spec coreWalkFuel s5 value
        hck5.state (by rw [hv5]; rfl))
    obtain ⟨hfv, r10⟩ := AM.dguard_ok AM.Never.fail_any r9
@@ -53,7 +53,7 @@ index 71dd0a5c5cf360e399dcc1f94fa238273eb2eabf..eddc29a6266a016bc7cfaf53dcd8f11f
    have hfvP : x.hasFvar = false := by
      rw [← h6r x hv5]
      cases hb : b6 with
-@@ -181,7 +181,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
+@@ -122,7 +122,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
    obtain ⟨h8st, h8c, h8p, h8r⟩ :=
      allLevelParamsDefined_run hck6.state hlps6 hv6 g8r
    obtain ⟨hlpd, r13⟩ := AM.dunless_ok AM.Never.fail_any r12
@@ -62,16 +62,16 @@ index 71dd0a5c5cf360e399dcc1f94fa238273eb2eabf..eddc29a6266a016bc7cfaf53dcd8f11f
    have hlpdP : x.allLevelParamsDefined c.levelParams = true := by
      rw [← h8r]; exact hlpd
    have hck8 : CheckOK false env fe s8 :=
-@@ -412,7 +412,7 @@ theorem checkDefnVal_bridge {env : Env}
+@@ -353,7 +353,7 @@ theorem checkDefnVal_bridge {env : Env}
        (ConLeche.Expr.WScoped.of_not_hasFvar htw.fvar))
-   obtain ⟨F3, hF3⟩ := hsim3
+   have hF3 := hsim3
    obtain ⟨hb, r4⟩ := AM.dunless_ok AM.Never.fail_any r3
 -  replace r4 := AM.pure_bind_ok r4
 +  try replace r4 := AM.pure_bind_ok r4  -- con-agua patch: may be no `pure () >>=` left (new `do` elaborator)
    obtain ⟨rfl, rfl⟩ := AM.pure_ok r4
    subst hb
    -- 4. the answer
-@@ -498,7 +498,7 @@ theorem checkThmVal_bridge {env : Env}
+@@ -439,7 +439,7 @@ theorem checkThmVal_bridge {env : Env}
      | some bb => exact ⟨bb, rfl⟩
    obtain ⟨rfl, rfl⟩ := AM.pure_ok ge
    obtain ⟨hprop, rf⟩ := AM.dunless_ok AM.Never.fail_any re
@@ -80,35 +80,35 @@ index 71dd0a5c5cf360e399dcc1f94fa238273eb2eabf..eddc29a6266a016bc7cfaf53dcd8f11f
    have heqv : ConLeche.Level.isEquiv uu .zero = some true := by
      rw [← hod, hprop]
    -- 6. the value's guards
-@@ -531,7 +531,7 @@ theorem checkThmVal_bridge {env : Env}
+@@ -472,7 +472,7 @@ theorem checkThmVal_bridge {env : Env}
      rfl gi (hknot.defeq s7 0 vtype cv.type vt c.type hck7 hvt7 hty7 hwsvt hwsty)
-   obtain ⟨F3, hF3⟩ := hsim8
+   have hF3 := hsim8
    obtain ⟨hb, rj⟩ := AM.dunless_ok AM.Never.fail_any ri
 -  replace rj := AM.pure_bind_ok rj
 +  try replace rj := AM.pure_bind_ok rj  -- con-agua patch: may be no `pure () >>=` left (new `do` elaborator)
    obtain ⟨rfl, rfl⟩ := AM.pure_ok rj
    subst hb
    -- 9. the answer
-@@ -595,7 +595,7 @@ theorem checkOpaqueVal_bridge {env : Env}
+@@ -536,7 +536,7 @@ theorem checkOpaqueVal_bridge {env : Env}
        (ConLeche.Expr.WScoped.of_not_hasFvar htw.fvar))
-   obtain ⟨F3, hF3⟩ := hsim3
+   have hF3 := hsim3
    obtain ⟨hb, r4⟩ := AM.dunless_ok AM.Never.fail_any r3
 -  replace r4 := AM.pure_bind_ok r4
 +  try replace r4 := AM.pure_bind_ok r4  -- con-agua patch: may be no `pure () >>=` left (new `do` elaborator)
    obtain ⟨rfl, rfl⟩ := AM.pure_ok r4
    subst hb
    have hext : Ext s.store s'.store := hstep1.ext.trans (hx2.trans hx3)
-@@ -1797,7 +1797,7 @@ theorem checkStructuralNatPin_bridge {env env2 : Env} {fe fe' : IFEnv}
+@@ -1732,7 +1732,7 @@ theorem checkStructuralNatPin_bridge {env env2 : Env} {fe fe' : IFEnv}
    replace hstepC := hstepC.congr_find (fun n => (hsv.find n).symm) hsv.tbls.symm
      hsv.base.symm hck.ienv.flags
    obtain ⟨hy4, r5⟩ := AM.dunless_ok AM.Never.fail_any r4
 -  replace r5 := AM.pure_bind_ok r5
 +  try replace r5 := AM.pure_bind_ok r5  -- con-agua patch: no `pure () >>=` left by the new `do` elaborator
    obtain ⟨rfl, rfl⟩ := AM.pure_ok r5
-   obtain ⟨FC, hcert⟩ := hcertOf hy4
+   have hcert := hcertOf hy4
    exact ⟨⟨hstepC.ok, ((hx1.trans hx2).trans hx3).trans hstepC.ext,
 diff --git a/vendor/con-ron/ConRon/Bridge/Core/Memo.lean b/vendor/con-ron/ConRon/Bridge/Core/Memo.lean
-index 1906a9e48c839f7b5e2c3bb0d53bb978d11d627d..af52086b9e6a047226356e3619c23caf39713f69 100644
+index cd62e821e506cf9e95882141bb73334367e55d07..ca79f398d6b5154003eb861afb93a915ea8b7b51 100644
 --- a/vendor/con-ron/ConRon/Bridge/Core/Memo.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Core/Memo.lean
 @@ -244,6 +244,7 @@ theorem enterEager_spec (eager : Bool) (s₀ : AState) :
@@ -128,10 +128,10 @@ index 1906a9e48c839f7b5e2c3bb0d53bb978d11d627d..af52086b9e6a047226356e3619c23caf
  
  /-! ## 3. The cache invariant under an insert
 diff --git a/vendor/con-ron/ConRon/Bridge/Core/Walks/IotaMajor.lean b/vendor/con-ron/ConRon/Bridge/Core/Walks/IotaMajor.lean
-index a4f2ab8721bd2a2c59841d8cb5fb361641768ccb..8b739c7db9c33282647ff12827109c8dff49961f 100644
+index 3254312cd5a28cb61491e4b6528bf0f4904b769c..993eceef924006d67769a677f92f582eb926043f 100644
 --- a/vendor/con-ron/ConRon/Bridge/Core/Walks/IotaMajor.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Core/Walks/IotaMajor.lean
-@@ -802,6 +802,7 @@ theorem mtcEtaT_const {F d : Nat} {cvT : ConstantVal} {caps : IndCaps} {tbl : Pr
+@@ -798,6 +798,7 @@ theorem mtcEtaT_const {d : Nat} {cvT : ConstantVal} {caps : IndCaps} {tbl : Proj
      | skip
    rename_i T' ust
    simp only [exprConstName, exprConstLevels]
@@ -140,10 +140,10 @@ index a4f2ab8721bd2a2c59841d8cb5fb361641768ccb..8b739c7db9c33282647ff12827109c8d
        ust.length = cvT.levelParams.length
    · rw [ite_eq_left h1]
 diff --git a/vendor/con-ron/ConRon/Bridge/Core/Walks/PropRead.lean b/vendor/con-ron/ConRon/Bridge/Core/Walks/PropRead.lean
-index 4920e3da282e31494df1f4ceac27901377f63c37..b5575b482f0c5ca7ad7f89119d2eab28152aad9b 100644
+index 7a50536cea16ebb2ffbdd14f3a8fa369cd51ab56..662addead4639740c9218d93e1a3c438fcea7791 100644
 --- a/vendor/con-ron/ConRon/Bridge/Core/Walks/PropRead.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Core/Walks/PropRead.lean
-@@ -315,6 +315,7 @@ theorem lamProj?_eq (k : Nat) (x : Expr) : ConLeche.lamProj? k x =
+@@ -314,6 +314,7 @@ theorem lamProj?_eq (k : Nat) (x : Expr) : ConLeche.lamProj? k x =
      else none := by
    cases x <;> simp [ConLeche.lamProj?, exprTag, exprBody, exprBVar, ETag.forallE, ETag.bvar,
      ETag.fvar, ETag.sort, ETag.const, ETag.app, ETag.lam, ETag.letE, ETag.lit, ETag.proj]
@@ -151,7 +151,7 @@ index 4920e3da282e31494df1f4ceac27901377f63c37..b5575b482f0c5ca7ad7f89119d2eab28
  
  /-- con-leche: none — the arity of a `lamProj?` answer. -/
  def lpK : Option (Nat × Nat) → Nat | some (k, _) => k | none => 0
-@@ -342,7 +343,7 @@ theorem unwrapIdDefs_succ_eq (f : ConLeche.Name → Option ConstantInfo) (n : Na
+@@ -341,7 +342,7 @@ theorem unwrapIdDefs_succ_eq (f : ConLeche.Name → Option ConstantInfo) (n : Na
    cases g <;> simp [exprTag, ETag.forallE, ETag.bvar, ETag.fvar, ETag.sort, ETag.const,
      ETag.app, ETag.lam, ETag.letE, ETag.lit, ETag.proj]
    rename_i c us
@@ -160,7 +160,7 @@ index 4920e3da282e31494df1f4ceac27901377f63c37..b5575b482f0c5ca7ad7f89119d2eab28
    cases hf : f c with
    | none => simp [cDefn?]
    | some ci =>
-@@ -395,6 +396,7 @@ theorem headTypePW_eq (f : ConLeche.Name → Option ConstantInfo) (r : Expr) (d
+@@ -394,6 +395,7 @@ theorem headTypePW_eq (f : ConLeche.Name → Option ConstantInfo) (r : Expr) (d
    cases x with
    | const I us =>
      simp only [ConLeche.headTypePW, exprTag, exprConstName, exprConstLevels, ite_true]
@@ -168,7 +168,7 @@ index 4920e3da282e31494df1f4ceac27901377f63c37..b5575b482f0c5ca7ad7f89119d2eab28
      cases hf : f I with
      | none => simp [cValP]
      | some ci => simp [cValP]
-@@ -466,6 +468,7 @@ theorem headProofPW_eq (x : Expr) : ConLeche.headProofPW env.find? env.findTable
+@@ -465,6 +467,7 @@ theorem headProofPW_eq (x : Expr) : ConLeche.headProofPW env.find? env.findTable
    cases x with
    | const I us =>
      simp only [ConLeche.headProofPW, exprTag, exprConstName, exprConstLevels, ite_true]
@@ -177,7 +177,7 @@ index 4920e3da282e31494df1f4ceac27901377f63c37..b5575b482f0c5ca7ad7f89119d2eab28
      | none => simp [cValP]
      | some ci => simp [cValP]
 diff --git a/vendor/con-ron/ConRon/Bridge/Core/Walks/Spine.lean b/vendor/con-ron/ConRon/Bridge/Core/Walks/Spine.lean
-index 120a2a6921f1f04add1185c15392e40323d59513..d03227adcf83aa47e323010edfc0d4a76ce33f42 100644
+index 7152d21f21070ed0e6cc523c219917f7963724aa..592e1fdeda40c7347908b1bdcbc3f16b41feeb21 100644
 --- a/vendor/con-ron/ConRon/Bridge/Core/Walks/Spine.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Core/Walks/Spine.lean
 @@ -351,29 +351,32 @@ function as ONE equation: the unfolding exactly when the head is unfoldable
@@ -471,10 +471,10 @@ index ea5c1052c4f40fdcfac7cc8c0fa6cb4fe31f7211..0fab490a3ffac202e04890fe29aeecaf
            · rw [dite_eq_left hsz, dite_eq_left hsz]
              cases hk : tg[st[st.size - 1]]? with
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean b/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean
-index 61daa5e7840f39d7eaefab748e2d2d4dd42c78f4..cd1d0b927098273bf99c6ddbe877fac153bceaad 100644
+index 6274e57a0f341b7cb311cf679f01356f8d2298f7..be22c6d2245e956546c20afdf7e385b8a6f10fdb 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean
-@@ -316,7 +316,7 @@ theorem checkBlockAgree_specF {env : Env} (fe : IFEnv)
+@@ -315,7 +315,7 @@ theorem checkBlockAgree_specF {env : Env} (fe : IFEnv)
      dsimp only at z4
      by_cases hlen : (fvs1.length == fvs0.length) = true
      · rw [ite_eq_left hlen] at z4
@@ -483,7 +483,7 @@ index 61daa5e7840f39d7eaefab748e2d2d4dd42c78f4..cd1d0b927098273bf99c6ddbe877fac1
        obtain ⟨doms, s₅, k5, z5⟩ := AM.bind_ok z4
        obtain ⟨p5, hdoms⟩ := fvarTypeDs_run fvs0 xs0 p3.ok hxs0' k5
        have c5 := (p1.trans (p3.trans p5)).toCore hok
-@@ -619,7 +619,7 @@ theorem checkAbsCtorSorts_specF {env : Env} (fe : IFEnv)
+@@ -616,7 +616,7 @@ theorem checkAbsCtorSorts_specF {env : Env} (fe : IFEnv)
      obtain ⟨h1s, h1c, h1p, hb⟩ := allLevelParamsDefined_run hok.state hl' htyN k1
      have c1 := coreStep_of_store hok h1s h1c h1p
      obtain ⟨hbt, z2⟩ := AM.dunless_ok AM.Never.fail_any z1
@@ -493,10 +493,10 @@ index 61daa5e7840f39d7eaefab748e2d2d4dd42c78f4..cd1d0b927098273bf99c6ddbe877fac1
      obtain ⟨p2, hoq⟩ := openPisAtFvarsF_run c1.ok.state
        (denote_ext htyN c1.ext) k2
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean b/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean
-index 6c84bc624d05554930e7549a97f15a26922f8b92..84c633254e037a12c0502640a0b8778179b8d703 100644
+index b0ca736d60993ded3a161db8510831c2799ea46e..7191602e5d0b6fd90a81c3a6a7c33cd23c402c64 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean
-@@ -636,7 +636,7 @@ theorem reduceMember_spec {env : Env} (fe : IFEnv) (hk : CoreSpec Arena.checkFue
+@@ -633,7 +633,7 @@ theorem reduceMember_spec {env : Env} (fe : IFEnv) (hk : CoreSpec Arena.checkFue
      obtain ⟨c5, hF5⟩ := defeq_crun (hk.knot env fe henv) c4.ok
        (denoteCV_type (denoteCV_ext hcvT (c3.ext.trans c4.ext))) (denoteCV_type hcvR) hws hwR k5
      obtain ⟨hd5, z6⟩ := AM.dunless_ok AM.Never.fail_any z5
@@ -506,10 +506,10 @@ index 6c84bc624d05554930e7549a97f15a26922f8b92..84c633254e037a12c0502640a0b87781
      have x := (c3.ext.trans c4.ext).trans c5.ext
      refine ⟨(c3.trans c4).trans c5, { mP with cvT := cvRP }, ?_, ?_⟩
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/GenRec.lean b/vendor/con-ron/ConRon/Bridge/Inductives/GenRec.lean
-index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a7ee7c503 100644
+index a9ea9bab9dff5919ae3820994f0876ffe766f633..66dfb22acf02f9c4f809acde06f41ca407c2525f 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/GenRec.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/GenRec.lean
-@@ -2331,7 +2331,7 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
+@@ -2330,7 +2330,7 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
    simp only [Arena.classConstOk] at hrun
    -- 1. the duplicate-declaration guard
    obtain ⟨hdup, r1⟩ := AM.dguard_ok AM.Never.fail_any hrun
@@ -518,7 +518,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have hfind : fe.find? cv.name = none := by
      cases hf : fe.find? cv.name with
      | none => rfl
-@@ -2347,12 +2347,12 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
+@@ -2346,12 +2346,12 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
        t.pins = s₀.pins ∧ r = ConLeche.litShapeOk (.axiomInfo cP))
      rfl gL (litShapeOk_run s₀ (.axiomInfo cv) (.axiomInfo cP) c2.ok hciA)
    obtain ⟨hshape, r4⟩ := AM.dunless_ok AM.Never.fail_any rL
@@ -533,7 +533,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have hnodP : ConLeche.Name.nodup cP.levelParams = true := by
      rw [← nameNodup_spec c3.ok.state.wf cv.levelParams cP.levelParams
        (denoteNList_ext c3.ext.lss.ls.ns _ _ hlps)]
-@@ -2361,13 +2361,13 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
+@@ -2360,13 +2360,13 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
    obtain ⟨b5, s5, k5, r7⟩ := AM.bind_ok r6
    obtain ⟨p5, rfl⟩ := RC.looseBVarsBoundedFast_pstep c3.ok.state (denote_ext hty c3.ext) k5
    obtain ⟨hlbb, r8⟩ := AM.dunless_ok AM.Never.fail_any r7
@@ -549,7 +549,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have hfvP : cP.type.hasFvar = false := by
      cases hb : cP.type.hasFvar with
      | false => rfl
-@@ -2380,7 +2380,7 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
+@@ -2379,7 +2379,7 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
    obtain ⟨h7st, h7c, h7p, rfl⟩ := allLevelParamsDefined_run p6.ok
      (denoteNList_ext hx36.lss.ls.ns _ _ hlps) (denote_ext hty hx36) k7
    obtain ⟨hlpd, r12⟩ := AM.dunless_ok AM.Never.fail_any r11
@@ -558,7 +558,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have p7 : PStep s6 s7 := PStep.of_caches ⟨by rw [h7st]; exact p6.ok.wf⟩
      (by rw [h7st]; exact Ext.refl _) h7c h7p
    have p57 := p56.trans p7
-@@ -2390,7 +2390,7 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
+@@ -2389,7 +2389,7 @@ theorem classConstOk_spec {env : Env} (fe : IFEnv)
    obtain ⟨h8st, h8c, h8p, rfl⟩ := constsResolveFFast_runR c7.ok.toR
      (denote_ext hty c7.ext) k8
    obtain ⟨hcr, r14⟩ := AM.dunless_ok (AM.Never.bind fun _ => AM.Never.fail_any) r13
@@ -567,7 +567,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have p8 : PStep s7 s8 := PStep.of_caches ⟨by rw [h8st]; exact p7.ok.wf⟩
      (by rw [h8st]; exact Ext.refl _) h8c h8p
    have c8 := c3.trans ((p57.trans p8).toCore c3.ok)
-@@ -2467,9 +2467,9 @@ theorem classRecTyOk_spec {env : Env} (fe : IFEnv)
+@@ -2466,9 +2466,9 @@ theorem classRecTyOk_spec {env : Env} (fe : IFEnv)
    obtain ⟨p1, hci⟩ := targetMajorAt_spec g.cls gP.cls c s₀ s1 ci hok.state hok.pins hcls k1
    obtain ⟨-, -, -, -, hnIdx, -, hmem, -, -⟩ := dMajor_inv hci
    obtain ⟨h1, z2⟩ := AM.dunless_ok AM.Never.fail_any z1
@@ -579,7 +579,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have h1P : (rcP.tgt == (gP.cls.getD c default).member.getD k) = true := by
      rw [← htgt, ← hmem]; exact h1
    have h2P : (rcP.rP == gP.nP + gP.slots.length &&
-@@ -2697,11 +2697,11 @@ theorem classRuleCheck_spec {envR env₂ : Env} (feR : IFEnv) (pushed : List NId
+@@ -2696,11 +2696,11 @@ theorem classRuleCheck_spec {envR env₂ : Env} (feR : IFEnv) (pushed : List NId
    obtain ⟨b1, s1, k1, z1⟩ := AM.bind_ok hrun
    obtain ⟨p1, rfl⟩ := RC.looseBVarsBoundedFast_pstep hok.state hgen k1
    obtain ⟨hlb, z2⟩ := AM.dunless_ok AM.Never.fail_any z1
@@ -593,7 +593,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have hfvP : genP.hasFvar = false := by
      cases hb : genP.hasFvar with
      | false => rfl
-@@ -2713,7 +2713,7 @@ theorem classRuleCheck_spec {envR env₂ : Env} (feR : IFEnv) (pushed : List NId
+@@ -2712,7 +2712,7 @@ theorem classRuleCheck_spec {envR env₂ : Env} (feR : IFEnv) (pushed : List NId
    obtain ⟨h3st, h3c, h3p, rfl⟩ := allLevelParamsDefined_run p2.ok
      (denoteNList_ext p12.ext.lss.ls.ns _ _ hlps) (denote_ext hgen p12.ext) k3
    obtain ⟨hlp, z6⟩ := AM.dunless_ok AM.Never.fail_any z5
@@ -602,7 +602,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have p3 : PStep s2 s3 := PStep.of_caches ⟨by rw [h3st]; exact p2.ok.wf⟩
      (by rw [h3st]; exact Ext.refl _) h3c h3p
    have c13 := (p12.trans p3).toCore hok
-@@ -2721,7 +2721,7 @@ theorem classRuleCheck_spec {envR env₂ : Env} (feR : IFEnv) (pushed : List NId
+@@ -2720,7 +2720,7 @@ theorem classRuleCheck_spec {envR env₂ : Env} (feR : IFEnv) (pushed : List NId
    obtain ⟨b4, s4, k4, z7⟩ := AM.bind_ok z6
    obtain ⟨p4, rfl⟩ := constsResolveFFast_pstep c13.ok.toR (denote_ext hgen c13.ext) k4
    obtain ⟨hcr, z8⟩ := AM.dunless_ok (AM.Never.bind fun _ => AM.Never.fail_any) z7
@@ -611,7 +611,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have c14 := c13.trans (p4.toCore c13.ok)
    -- the inference at `feR`
    obtain ⟨ty, s5, k5, z9⟩ := AM.bind_ok z8
-@@ -3295,7 +3295,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
+@@ -3294,7 +3294,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
    have c12 := c1.trans c2
    -- the elimination guard
    obtain ⟨hk0, z3⟩ := AM.dguard_ok AM.Never.fail_any z2
@@ -620,7 +620,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    have hkP : 0 < pP.k := by
      rw [← hk']; simp only [beq_iff_eq] at hk0; omega
    have hany := GR.any_member_isNone (dMajor_ext.list c12.ext _ _ hms)
-@@ -3306,7 +3306,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
+@@ -3305,7 +3305,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
      obtain ⟨c3, rfl⟩ := blockLargeElimAllowed_cspec fe₂ p pP _ s2 s3 la c12.ok
        (dShape_ext c12.ext _ _ hsh) k3
      obtain ⟨hla, z4⟩ := AM.dunless_ok AM.Never.fail_any z4
@@ -629,7 +629,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
      have hcond : (pP.large && !ConLeche.blockLargeElimAllowed pP
          (nestedBit || MsP.any (·.member.isNone))) = false := by
        rw [← hany]; simp [hla]
-@@ -3320,7 +3320,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
+@@ -3319,7 +3319,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
      generalize hs3 : s2 = s3 at z3
      have c13 : CoreStep env₂ fe₂ s₀ s3 := hs3 ▸ c12
      have hcvRis3 : cvRis.mapM (Frontend.denoteCV s3.store) = some cvRisP := hs3 ▸ hcvRis
@@ -638,7 +638,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
    all_goals
      have hformer : ∀ t ∈ pP.formers.map (·.type), Expr.WScoped 0 t := by
        intro t ht
-@@ -3343,7 +3343,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
+@@ -3342,7 +3342,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : IFEnv)
      have c15 := c14.trans c5
      -- no minor premise beyond the constructors
      obtain ⟨hminor, z7⟩ := AM.dunless_ok AM.Never.fail_any z6
@@ -647,7 +647,7 @@ index 823bc1bd01655cf330fadbec04be90f4ce15a0fd..4632561e7113e44a6511ce69661d372a
      have hsl : rd.slots.mapM (dSlot s₀.store) = some rdP.slots := by
        simp only [dClassRead, Option.map_eq_some_iff] at hrd
        obtain ⟨q, hq, rfl⟩ := hrd
-@@ -3551,7 +3551,7 @@ theorem classKeyOf_spec {env : Env} (fe : IFEnv) (nP : Nat) (params : List EIdx)
+@@ -3547,7 +3547,7 @@ theorem classKeyOf_spec {env : Env} (fe : IFEnv) (nP : Nat) (params : List EIdx)
          exact ⟨q1.trans q2, by simp [hb]⟩)
      k2.ds ds s1 s2 cl p1.ok trivial hds k2'
    obtain ⟨hcl, z3⟩ := AM.dunless_ok AM.Never.fail_any z2
@@ -670,7 +670,7 @@ index 7544a63f927a04684a0d822573bdfdb5014242e3..389bf3658a4802d248d66e97ab35a402
      intro i fnd ctxP progP s₀ s' r hok hpins hp hrun
      obtain ⟨h1, h2, h3⟩ := hp
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/Positivity.lean b/vendor/con-ron/ConRon/Bridge/Inductives/Positivity.lean
-index 4445109a98b77df57409d589f2ea784e02c96a8f..12aad97c19b9d646da5504fb021e2a97e7b4776d 100644
+index c8834334700bfec96c0384de9271fda7c4aaaa3a..fd4f9dc2d8ea28ea0ea7df264ab752c8a9932e77 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/Positivity.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/Positivity.lean
 @@ -866,8 +866,7 @@ theorem checkSpineAt_specF (hk : CoreSpec Arena.checkFuel) (henv : EnvWF env) (d
@@ -684,7 +684,7 @@ index 4445109a98b77df57409d589f2ea784e02c96a8f..12aad97c19b9d646da5504fb021e2a97
        have hb4 := denote_ext hbody c13.ext
        obtain ⟨h1, h2, h4, h5, -, h7⟩ := ExprOps.instantiate1Fast_run c13.ok.state
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/RecCheck.lean b/vendor/con-ron/ConRon/Bridge/Inductives/RecCheck.lean
-index 641abb81d78c65521069edecf873bd920f2ffeae..811627bb2fa121182af14bf0935f61b580c43115 100644
+index 3ca44c1d7a775f8ffa5bae31988566f938cead71..87da5c3083a5289f756bf7c37d64e2fe45a9a712 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/RecCheck.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/RecCheck.lean
 @@ -1889,18 +1889,14 @@ theorem targetRecPins_spec (p : Arena.BlockShape) (pP : ConLeche.BlockShape)
@@ -784,7 +784,7 @@ index 641abb81d78c65521069edecf873bd920f2ffeae..811627bb2fa121182af14bf0935f61b5
      have c10' := c79.trans c10
      refine ⟨c10', ConLeche.TargetMajor.mk IP usP (List.take nPc mtyP.getAppArgs) nPc niP ctorsP
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean b/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean
-index 429c27159b90a2ca587d00297636b0e1de8f2d36..591b43e58b0781d7b528a3d41da873bb0c723175 100644
+index 9ed0b6068941ece023c5297d0777b314cc6f0d93..221c43e8e925e0d9cf49137a62441bcbfce1e3a8 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean
 @@ -315,7 +315,7 @@ theorem recTyCheck_spec (fe : IFEnv) (hk : CoreSpec Arena.checkFuel) (henv : Env
@@ -859,10 +859,10 @@ index 429c27159b90a2ca587d00297636b0e1de8f2d36..591b43e58b0781d7b528a3d41da873bb
    obtain ⟨c4, _, -, hF4⟩ := streamRecCompare_spec fe hk henv rc rcP g gP s3 s' r c3.ok
      ⟨dRec_ext c3.ext _ _ hrc, dRecOut_ext c3.ext _ _ hg⟩ z4
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/StructInstall.lean b/vendor/con-ron/ConRon/Bridge/Inductives/StructInstall.lean
-index 2133f07c32854be5230ccddaf4bdb6169cbdc4ae..70a0f1526d6f032423b9e215f7b5b71b79f36254 100644
+index f2109da2eecfb0c33265c3fc6a1ff5641222b5fa..4e3180c2a6f767148da27f43315057ecaed02f6b 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/StructInstall.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/StructInstall.lean
-@@ -234,12 +234,12 @@ theorem checkStructProjTable_run (fe : IFEnv) (env : Env)
+@@ -197,12 +197,12 @@ theorem checkStructProjTable_run (fe : IFEnv) (env : Env)
        rw [hb1 eP he, hb2, hb3, hb4 eP he3])
      t.bodies.toList bodiesP.toList s₀ s₃ sc hread hlps hbl k3
    obtain ⟨hg1, z4⟩ := AM.dunless_ok hnever z3
@@ -878,40 +878,40 @@ index 2133f07c32854be5230ccddaf4bdb6169cbdc4ae..70a0f1526d6f032423b9e215f7b5b71b
    obtain ⟨rfl, rfl⟩ := AM.pure_ok z6
    have hg2' : (env.find? TP).isSome = true := by
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean b/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean
-index 8d934f9038eeabb50bbab966df1ade5604a1fd4a..381671a388f543d9a05700b734701bacf82adf5c 100644
+index fab2f2668d1f87c32ca944c3b3e2706fc09653e3..b3996158f8cb0edb5667dc4fdd7c58144cb5fa02 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean
-@@ -277,8 +277,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)
+@@ -226,8 +226,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)
        | true =>
        obtain ⟨rfl, rfl⟩ := AM.pure_ok k7
        simp only [ite_true] at z7
 -      obtain ⟨_, s8, k8, z8⟩ := AM.bind_ok z7
 -      obtain ⟨-, rfl⟩ := AM.pure_ok k8
 +      have z8 := z7  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
-       obtain ⟨c, F3, hF3⟩ := tail _ (c5.trans c6) z8
-       refine ⟨c, max (max F1 F2) F3, ?_⟩
-       have e1 := hF1' (max (max F1 F2) F3)
-@@ -295,8 +294,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)
+       obtain ⟨c, e3⟩ := tail _ (c5.trans c6) z8
+       refine ⟨c, ?_⟩
+       have e1 := hF1
+@@ -240,8 +239,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)
      cases large with
      | false =>
        simp only [Bool.not_true, Bool.false_eq_true, ite_false] at z4
 -      obtain ⟨_, s5, k5, z5⟩ := AM.bind_ok z4
 -      obtain ⟨-, rfl⟩ := AM.pure_ok k5
 +      have z5 := z4  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
-       obtain ⟨c, F3, hF3⟩ := tail _ (CoreStep.refl hok4) z5
-       refine ⟨c, max (max F1 F2) F3, ?_⟩
-       have e1 := hF1' (max (max F1 F2) F3)
-@@ -329,8 +327,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)
+       obtain ⟨c, e3⟩ := tail _ (CoreStep.refl hok4) z5
+       refine ⟨c, ?_⟩
+       have e1 := hF1
+@@ -270,8 +268,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)
        case isFalse hn =>
          obtain ⟨_, _, k, _⟩ := AM.bind_ok z6; exact absurd k (fun h => AM.fail_ok h)
        case isTrue hy =>
 -      obtain ⟨_, s8, k8, z8⟩ := AM.bind_ok z6
 -      obtain ⟨-, rfl⟩ := AM.pure_ok k8
 +      have z8 := z6  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
-       obtain ⟨c, F3, hF3⟩ := tail _ c6 z8
-       refine ⟨c, max (max F1 F2) F3, ?_⟩
-       have e1 := hF1' (max (max F1 F2) F3)
-@@ -535,7 +532,7 @@ theorem checkSumCtor_spec {env : Env} (fe₀ fe : IFEnv)
+       obtain ⟨c, e3⟩ := tail _ c6 z8
+       refine ⟨c, ?_⟩
+       have e1 := hF1
+@@ -457,7 +454,7 @@ theorem checkSumCtor_spec {env : Env} (fe₀ fe : IFEnv)
    obtain ⟨p5, hb5⟩ := structCtorResidOk_spec T TP lps lpsP nP nF nIdx cbody cbodyP s₂ s₅ b5
      c12.ok.state ⟨denoteN_ext hT x02, denoteNListE_ext x02 _ _ hlps, hcb⟩ k5
    obtain ⟨hr5, z6⟩ := AM.dunless_ok hnever z5
@@ -920,7 +920,7 @@ index 8d934f9038eeabb50bbab966df1ade5604a1fd4a..381671a388f543d9a05700b734701bac
    rw [hb5] at hr5
    have c5 := c12.trans (p5.toCore c12.ok)
    -- the constructor's parameters, opened
-@@ -619,7 +616,7 @@ theorem checkSumCtor_spec {env : Env} (fe₀ fe : IFEnv)
+@@ -541,7 +538,7 @@ theorem checkSumCtor_spec {env : Env} (fe₀ fe : IFEnv)
      (p8.ext.trans p10.ext).trans (c11.ext.trans (p12.ext.trans x12_15))
    have hg := AM.dunless_ok hnever z18
    obtain ⟨hg1, z19⟩ := hg
@@ -929,7 +929,7 @@ index 8d934f9038eeabb50bbab966df1ade5604a1fd4a..381671a388f543d9a05700b734701bac
    rw [beq_of_denoteE hwf15 hxfn hhd,
      beq_of_denoteEList hwf15 (denoteEList_take hxargs nP) (denoteEList_ext x7_15 _ _ hcfvs),
      show xargs.length = xrestP.getAppArgs.length from
-@@ -631,14 +628,14 @@ theorem checkSumCtor_spec {env : Env} (fe₀ fe : IFEnv)
+@@ -553,14 +550,14 @@ theorem checkSumCtor_spec {env : Env} (fe₀ fe : IFEnv)
    obtain ⟨p20, hb20⟩ := fieldDomsResolve_spec xq.1 xfvsP hread₀
      (denoteEList_ext x12_15 _ _ hxfvs) k20
    obtain ⟨hg2, z21⟩ := AM.dunless_ok hnever z20
