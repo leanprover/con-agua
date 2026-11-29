@@ -66,6 +66,8 @@ Bumps since (DESIGN.md has the details):
 * 2026-11-29: con-ron `2181be23` → `54e7e28d`, con-leche `ec489447` → `d8e621ea` (con-ron task
   #189, con-leche `agent/noterm`: the Term layer removed, models as `IsModel`). Every patch applied
   unchanged (offsets).
+* 2026-11-29: con-ron `54e7e28d` → `d4857e19` (con-ron task #189: the storing lemmas as the module
+  `Bridge/RecordsStored.lean`). Every patch applied unchanged.
 
 Patches at the first vendoring:
 

@@ -8,7 +8,7 @@
 >>> OVERVIEW.md
 
 == vendor/UPSTREAM#L3-L4
-     3  con-ron	54e7e28d6b1498271c3956035e56d3b5325bb7aa	https://github.com/leanprover/con-ron.git
+     3  con-ron	d4857e19df45d36f6d9e956be4fc459280b66e1b	https://github.com/leanprover/con-ron.git
      4  con-leche	d8e621ea8f6bba9283e546bbf17e8e517b092906	https://github.com/leanprover/con-leche.git
 
 == main.c#L1-L44

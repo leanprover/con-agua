@@ -1,10 +1,18 @@
-# Lane ronsync11-noterm: the con-ron sync 2181be23 → 54e7e28d
+# Lane ronsync11-noterm: the con-ron sync 2181be23 → 54e7e28d → d4857e19
 
 Lane of 2026-11-29 (Opus), con-ron `2181be23 → 54e7e28d` (Task #189, 5 commits, branch
 `bump-noterm`, local only), con-leche `ec489447 → d8e621ea` (branch `agent/noterm`, 564
 commits, local only). Both revisions were fetched into the reference clones `_tmp/ref/con-ron`
 and `_tmp/ref/con-leche` from the local repositories, as in ronsync10; the script needed no
 change.
+
+**Second bump, con-ron `54e7e28d → d4857e19`** (two more #189 commits: the storing lemmas
+`pureRun_recordsStored`, `mixedRun_basisNamesOk`, `mixedRun_facts`, `mixedRun_recordsStored`
+moved from the classic `MainTheorem/PureStored.lean` into the new module
+`Bridge/RecordsStored.lean`, and the pin re-made last). `scripts/bump-con-ron.sh d4857e19`, the
+revision fetched into `_tmp/ref/con-ron` from the local repository as before: 3 vendored files,
+every patch applied unchanged, 0 provenance findings; con-leche stays at `d8e621ea`.
+`_tmp/bump-d4857e19/report.{txt,md,json}`.
 
 ## 0. Footprint
 
@@ -42,10 +50,11 @@ is upstream.
     models); `preC` left the statement (con-leche's `main_compare_json_model`).
   - Internal: `stagesCPooled_model` concludes `EnvModel`, `NodupNames` and `RecordsStored`.
   The no-`False`, accept, verdict and register theorems are unchanged.
-* `Final/TwinStored.lean` restates con-ron's `pureRun_recordsStored`, `mixedRun_facts`,
-  `mixedRun_recordsStored` (upstream's proofs): their file, `ConRon/MainTheorem/PureStored.lean`,
-  is not a `module`, so no module of ours can import it. If con-ron makes it a module (or moves
-  the three lemmas into `Bridge`), this file goes.
+* `pureRun_recordsStored` and `mixedRun_recordsStored` (what the pure and the mixed run store)
+  come from con-ron's `ConRon.Bridge.RecordsStored`, imported by `Final/Twin.lean` and
+  `Final/CompareTwinThr.lean`. (A first round restated them in `Final/TwinStored.lean`, because
+  their file then, `ConRon/MainTheorem/PureStored.lean`, is not a `module`; con-ron moved them into
+  the new module, see the second bump below, and the copy went.)
 * Audit: `checkDeclsPure_sound_of`'s guard → `checkDeclsPure_inv`, `isModel_of_envModelS'`.
 
 No `sorry`, no axiom added, no deviation added or fixed.
