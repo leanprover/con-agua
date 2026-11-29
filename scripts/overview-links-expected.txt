@@ -8,8 +8,8 @@
 >>> OVERVIEW.md
 
 == vendor/UPSTREAM#L3-L4
-     3  con-ron	2181be23819a6b7168c400575fec088068ba7ed7	https://github.com/leanprover/con-ron.git
-     4  con-leche	ec48944721e8a9636e29ec13a6463199bd9e80ea	https://github.com/leanprover/con-leche.git
+     3  con-ron	54e7e28d6b1498271c3956035e56d3b5325bb7aa	https://github.com/leanprover/con-ron.git
+     4  con-leche	d8e621ea8f6bba9283e546bbf17e8e517b092906	https://github.com/leanprover/con-leche.git
 
 == main.c#L1-L44
      1  /* The harness for the compiled checker: the trusted C side of the end-to-end theorem.
@@ -141,31 +141,31 @@
    307      ∀ (ds : List Declaration) {env env' : Env}, EnvWF env →
    308        ds.foldlM (checkDecl .verified (pureOps .verified) pins) env = .ok env' → EnvWF env'
 
-== ConAgua/Final/Twin.lean#L77-L87
-    77  /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
-    78  `AState.init EStore.empty`, at some pin list, the check phase on one worker. -/
-    79  def TwinAccepts (chunks : List ByteArray) : Prop :=
-    80    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
-    81      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
-    82      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
-    83      builtinPreludeE sA = .ok (.ok pre, sB) ∧
-    84      parseChunks chunks sB = .ok (.ok r, sC) ∧
-    85      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-    86      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
-    87      SeqAccepts .verified ipins ds sE I sF
+== ConAgua/Final/Twin.lean#L81-L91
+    81  /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
+    82  `AState.init EStore.empty`, at some pin list, the check phase on one worker. -/
+    83  def TwinAccepts (chunks : List ByteArray) : Prop :=
+    84    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
+    85      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
+    86      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+    87      builtinPreludeE sA = .ok (.ok pre, sB) ∧
+    88      parseChunks chunks sB = .ok (.ok r, sC) ∧
+    89      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
+    90      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    91      SeqAccepts .verified ipins ds sE I sF
 
 == vendor/con-ron/ConRon/Arena/CoreState.lean#L147-L149
    147  /-- con-leche: ConLeche/Cached/StateC.lean:144-145 maxNatSizeDefault — the
    148  official kernel's default maximum `Nat` size, 128 MiB. -/
    149  def maxNatSizeDefault : Nat := 134217728
 
-== ConAgua/Final/Twin.lean#L59-L64
-    59  /-- **The x64 checker's check phase**: the stream index built (`buildIndex`, ending in `s'`), then
-    60  every record's job in fold order on one worker made from `s'`, accepted. -/
-    61  def SeqAccepts (mode : CheckMode) (pins : List INatOpPinSet) (ds : Array IDeclaration)
-    62      (s : AState) (I : IStreamIndex) (s' : AState) : Prop :=
-    63    ∃ s'' : AState, buildIndex ds s = .ok (.ok I, s') ∧
-    64      checkJobList mode pins none I ds (List.range ds.size) s'.worker = .ok (.ok (), s'')
+== ConAgua/Final/Twin.lean#L63-L68
+    63  /-- **The x64 checker's check phase**: the stream index built (`buildIndex`, ending in `s'`), then
+    64  every record's job in fold order on one worker made from `s'`, accepted. -/
+    65  def SeqAccepts (mode : CheckMode) (pins : List INatOpPinSet) (ds : Array IDeclaration)
+    66      (s : AState) (I : IStreamIndex) (s' : AState) : Prop :=
+    67    ∃ s'' : AState, buildIndex ds s = .ok (.ok I, s') ∧
+    68      checkJobList mode pins none I ds (List.range ds.size) s'.worker = .ok (.ok (), s'')
 
 == ConAgua/Final/TwinVerdict.lean#L63-L64
     63  def TwinVerdict (chunks : List ByteArray) (c : L.Word) : Prop :=
@@ -193,7 +193,7 @@
    125              ConLeche.Frontend.parseChunks [b] = .ok rc ∧
    126              ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
    127                (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
-   128              Nonempty (ConLeche.Model V env)))
+   128              ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList)))
    129        dm (label abiStartL) :=
 
 == ConAgua/Final/EndToEnd.lean#L145-L151
@@ -205,28 +205,28 @@
    150      (st : MachineState) (hret : FirstReturn dm (label abiStartL) ra st)
    151      (hrdx : st.data.regs.rdx = 0) (hacc : st.data.regs.rax = ACCEPT) : False :=
 
-== ConAgua/Final/Twin.lean#L89-L109
-    89  /-- **What the twin's accept means, in con-leche's terms**: con-leche's parser reads the chunks, and
-    90  con-leche's pure fold accepts the parsed records prepared with some prelude, at the twin's pin
-    91  list. con-ron's `stages_frame`, then Theorem 1 at the check phase (`Arena.pooledAccepts_bridge`,
-    92  with its two tier specs discharged by `CoreSpec.of_core` and `indSpec_of_bridge`). -/
-    93  theorem twinAccepts_pure {chunks : List ByteArray}
-    94      (h : TwinAccepts chunks) :
-    95      ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-    96        (rc : ConLeche.Frontend.ParseResultD),
-    97        ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-    98        checkDeclsPure .verified (pureOps .verified) pins
-    99          (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
-   100          .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
-   101    obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
-   102    have hk : CoreSpec ConRon.Arena.checkFuel := CoreSpec.of_core
-   103    have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
-   104    obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, rc, preC, hrc, hden⟩ :=
-   105      ConRon.Bridge.stages_frame hA hB hC hD hE
-   106    have hpure :=
-   107      ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
-   108        (pooledAccepts_of_seq hF)
-   109    exact ⟨pins, preC, rc, hrc, hpure⟩
+== ConAgua/Final/Twin.lean#L93-L113
+    93  /-- **What the twin's accept means, in con-leche's terms**: con-leche's parser reads the chunks, and
+    94  con-leche's pure fold accepts the parsed records prepared with some prelude, at the twin's pin
+    95  list. con-ron's `stages_frame`, then Theorem 1 at the check phase (`Arena.pooledAccepts_bridge`,
+    96  with its two tier specs discharged by `CoreSpec.of_core` and `indSpec_of_bridge`). -/
+    97  theorem twinAccepts_pure {chunks : List ByteArray}
+    98      (h : TwinAccepts chunks) :
+    99      ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
+   100        (rc : ConLeche.Frontend.ParseResultD),
+   101        ConLeche.Frontend.parseChunks chunks = .ok rc ∧
+   102        checkDeclsPure .verified (pureOps .verified) pins
+   103          (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
+   104          .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
+   105    obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
+   106    have hk : CoreSpec ConRon.Arena.checkFuel := CoreSpec.of_core
+   107    have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
+   108    obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, rc, preC, hrc, hden⟩ :=
+   109      ConRon.Bridge.stages_frame hA hB hC hD hE
+   110    have hpure :=
+   111      ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
+   112        (pooledAccepts_of_seq hF)
+   113    exact ⟨pins, preC, rc, hrc, hpure⟩
 
 == ConAgua/Final/EndToEnd.lean#L78-L86
     78  theorem checkerFile_accepts_regs [Host]
@@ -269,7 +269,7 @@
    223  /-- info: 'ConAgua.Final.checkerFile_threads_no_False' depends on axioms: [propext, Classical.choice, Quot.sound] -/
    224  #guard_msgs in #print axioms checkerFile_threads_no_False
 
-== ConAgua/Audit/Final.lean#L20-L37
+== ConAgua/Audit/Final.lean#L20-L39
     20  /-- info: 'ConAgua.Final.checkerFile_drv_accepts_regs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
     21  #guard_msgs in #print axioms checkerFile_drv_accepts_regs
     22  /-- info: 'ConAgua.Final.drv_outcome' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -284,10 +284,12 @@
     31  #guard_msgs in #print axioms ConRon.Bridge.Arena.pooledAccepts_bridge
     32  /-- info: 'ConRon.Bridge.Inductives.indSpec_of_bridge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
     33  #guard_msgs in #print axioms ConRon.Bridge.Inductives.indSpec_of_bridge
-    34  /-- info: 'ConLeche.Model.checkDeclsPure_sound_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-    35  #guard_msgs in #print axioms ConLeche.Model.checkDeclsPure_sound_of
-    36  /-- info: 'ConLeche.Frontend.parseChunks_jsonWithTheoremFalse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-    37  #guard_msgs in #print axioms ConLeche.Frontend.parseChunks_jsonWithTheoremFalse
+    34  /-- info: 'ConLeche.Model.checkDeclsPure_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+    35  #guard_msgs in #print axioms ConLeche.Model.checkDeclsPure_inv
+    36  /-- info: 'ConLeche.isModel_of_envModelS'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+    37  #guard_msgs in #print axioms ConLeche.isModel_of_envModelS'
+    38  /-- info: 'ConLeche.Frontend.parseChunks_jsonWithTheoremFalse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+    39  #guard_msgs in #print axioms ConLeche.Frontend.parseChunks_jsonWithTheoremFalse
 
 == ConAgua/Final/Abi.lean#L117-L119
    117  structure AbiCall (b : ByteArray) (sol : Option ByteArray) (pb : ByteArray) (dm : MachineData) (ra : Word) : Prop
@@ -344,28 +346,26 @@
     70      TwinFailsV (checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray
     71        (List.range recsC.toArray.size)) sJ c)
 
-== ConAgua/Final/Compare.lean#L69-L80
-    69  theorem checkerFile_compare_model (V : Type w) [ConLeche.SetTheory V] [Host]
-    70      (k0 : Nat) (hcode : Code checkerFile k0)
-    71      (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
-    72      (dm : MachineData) (ra : Word) (hc : AbiCall bC (some bS) pb dm ra) :
-    73      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
-    74          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
-    75            ∃ (rcC : ConLeche.Frontend.ParseResultD) (preC : ConLeche.Frontend.PreludeIx),
-    76              ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
-    77              Nonempty (ConLeche.Model V (ConLeche.streamEnv
-    78                ((ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map
-    79                  ConLeche.Cached.sideRecord)))))
-    80        dm (label (abiSeqL (some bS))) :=
+== ConAgua/Final/Compare.lean#L70-L79
+    70  theorem checkerFile_compare_model (V : Type w) [ConLeche.SetTheory V] [Host]
+    71      (k0 : Nat) (hcode : Code checkerFile k0)
+    72      (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
+    73      (dm : MachineData) (ra : Word) (hc : AbiCall bC (some bS) pb dm ra) :
+    74      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
+    75          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
+    76            ∃ (rcC : ConLeche.Frontend.ParseResultD),
+    77              ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
+    78              ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rcC.decls.toList)))
+    79        dm (label (abiSeqL (some bS))) :=
 
-== ConAgua/Final/Compare.lean#L91-L97
-    91  theorem checkerFile_compare_no_False (V : Type w) [ConLeche.SetTheory V] [Host]
-    92      (k0 : Nat) (hcode : Code checkerFile k0)
-    93      (bC bS pb : ByteArray) (hfalse : ConLeche.jsonWithTheoremFalse [bC])
-    94      (h64 : System.Platform.numBits = 64)
-    95      (dm : MachineData) (ra : Word) (hc : AbiCall bC (some bS) pb dm ra)
-    96      (st : MachineState) (hret : FirstReturn dm (label (abiSeqL (some bS))) ra st)
-    97      (hrdx : st.data.regs.rdx = 0) (hacc : st.data.regs.rax = ACCEPT) : False :=
+== ConAgua/Final/Compare.lean#L90-L96
+    90  theorem checkerFile_compare_no_False (V : Type w) [ConLeche.SetTheory V] [Host]
+    91      (k0 : Nat) (hcode : Code checkerFile k0)
+    92      (bC bS pb : ByteArray) (hfalse : ConLeche.jsonWithTheoremFalse [bC])
+    93      (h64 : System.Platform.numBits = 64)
+    94      (dm : MachineData) (ra : Word) (hc : AbiCall bC (some bS) pb dm ra)
+    95      (st : MachineState) (hret : FirstReturn dm (label (abiSeqL (some bS))) ra st)
+    96      (hrdx : st.data.regs.rdx = 0) (hacc : st.data.regs.rax = ACCEPT) : False :=
 
 == ConAgua/Final/CmpThreads.lean#L116-L119
    116  theorem checkerFile_compare_threads_accept [Host] (k0 : Nat) (hcode : Code checkerFile k0)
@@ -415,11 +415,11 @@
     89      TwinFailsV (checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray lC)
     90        w c)
 
-== ConAgua/Audit/Final.lean#L47-L50
-    47  theorem twinAccepts_not_trivial (V : Type w) [ConLeche.SetTheory V] :
-    48      ∃ b : ByteArray, ¬ TwinAccepts [b] :=
-    49    let ⟨b, hb⟩ := jsonWithTheoremFalse_inhabited
-    50    ⟨b, twinAccepts_no_False V hb⟩
+== ConAgua/Audit/Final.lean#L49-L52
+    49  theorem twinAccepts_not_trivial (V : Type w) [ConLeche.SetTheory V] :
+    50      ∃ b : ByteArray, ¬ TwinAccepts [b] :=
+    51    let ⟨b, hb⟩ := jsonWithTheoremFalse_inhabited
+    52    ⟨b, twinAccepts_no_False V hb⟩
 
 == ConAgua/Final/Abi.lean#L109-L119
    109  /-- **How the harness calls entry 1** (`ca_start`, `ca_start_a`; with a solution `sol = some bS`,
@@ -434,10 +434,10 @@
    118      extends AbiArgs b pb dm ra where
    119    hsol : ∀ bS, sol = some bS → SolArgs b bS pb dm
 
-== ConAgua/Final/Twin.lean#L47-L49
-    47  The prelude is free: `builtinPreludeE_run` gives *some* con-leche prelude `preC` the twin's prelude
-    48  denotes, and con-leche's `preparePrelude` puts its records into the checked stream, so soundness
-    49  holds whatever the prelude bytes are. The pins are free for the same reason as in con-leche.
+== ConAgua/Final/Twin.lean#L51-L53
+    51  The prelude is free: `builtinPreludeE_run` gives *some* con-leche prelude `preC` the twin's prelude
+    52  denotes, and con-leche's `preparePrelude` puts its records into the checked stream, so soundness
+    53  holds whatever the prelude bytes are. The pins are free for the same reason as in con-leche.
 
 == ConAgua/Checker/Pipeline.lean#L74-L77
     74  /-- What every stage may assume of the inputs: a 64-bit platform, both buffers below `2^63`
@@ -2512,16 +2512,16 @@
    160      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
    161      (hR : ThreadsRun b none pb dm₀ ra₀ st₀ B ths) : TwinAcceptsPooled [b] :=
 
-== ConAgua/Final/TwinPooled.lean#L39-L47
-    39  def TwinAcceptsPooled (chunks : List ByteArray) : Prop :=
-    40    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
-    41      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
-    42      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
-    43      builtinPreludeE sA = .ok (.ok pre, sB) ∧
-    44      parseChunks chunks sB = .ok (.ok r, sC) ∧
-    45      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-    46      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
-    47      ConRon.Arena.PooledAccepts .verified ipins ds sE I sF
+== ConAgua/Final/TwinPooled.lean#L37-L45
+    37  def TwinAcceptsPooled (chunks : List ByteArray) : Prop :=
+    38    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
+    39      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
+    40      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+    41      builtinPreludeE sA = .ok (.ok pre, sB) ∧
+    42      parseChunks chunks sB = .ok (.ok r, sC) ∧
+    43      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
+    44      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    45      ConRon.Arena.PooledAccepts .verified ipins ds sE I sF
 
 == ConAgua/Final/EndToEnd.lean#L166-L170
    166  theorem checkerFile_threads_regs [Host] (k0 : Nat) (hcode : Code checkerFile k0)

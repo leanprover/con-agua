@@ -133,10 +133,9 @@ theorem checkerFile_compare_threads_model (V : Type w) [ConLeche.SetTheory V] [H
     (hcode : Code checkerFile k0) (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
     (hR : ThreadsRun bC (some bS) pb dm₀ ra₀ st₀ B ths) :
-    ∃ (rcC : ConLeche.Frontend.ParseResultD) (preC : ConLeche.Frontend.PreludeIx),
+    ∃ (rcC : ConLeche.Frontend.ParseResultD),
       ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
-      Nonempty (ConLeche.Model V (ConLeche.streamEnv
-        ((ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map ConLeche.Cached.sideRecord))) :=
+      ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rcC.decls.toList) :=
   twinComparesAcceptsPooled_model V
     (checkerFile_compare_threads_accept k0 hcode bC bS pb h64 dm₀ ra₀ st₀ B ths hR)
 

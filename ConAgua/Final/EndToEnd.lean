@@ -125,7 +125,7 @@ theorem checkerFile_model_exists (V : Type w) [ConLeche.SetTheory V] [Host]
             ConLeche.Frontend.parseChunks [b] = .ok rc ∧
             ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
               (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
-            Nonempty (ConLeche.Model V env)))
+            ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList)))
       dm (label abiStartL) :=
   eventually_weaken _ _ _ _
     (fun _ ⟨hpc, h, _⟩ => ⟨hpc, fun hrdx hacc => twinAccepts_model V (h hrdx hacc)⟩)
@@ -193,7 +193,7 @@ theorem checkerFile_threads_model (V : Type w) [ConLeche.SetTheory V] [Host] (k0
       ConLeche.Frontend.parseChunks [b] = .ok rc ∧
       ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
-      Nonempty (ConLeche.Model V env) :=
+      ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList) :=
   twinAcceptsPooled_model V (checkerFile_threads_accept k0 hcode b pb h64 dm₀ ra₀ st₀ B ths hR)
 
 /-- **No threaded run accepts a theorem of type `False`** (relative to set theory). -/

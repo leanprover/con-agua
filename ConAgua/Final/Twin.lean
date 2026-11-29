@@ -11,13 +11,16 @@ import ConLeche.Verify.Frontend.Prepare
 public import ConRon.Bridge.Stages
 public import ConLeche.Verify.Cached.DeclPushes
 import ConRon.Bridge.Inductives.Decl
-import ConLeche.Model.Denotes
-import ConLeche.Model.OfEnvModelM
 import ConLeche.Model.Fold
+import ConLeche.Model.IndTier
+import ConLeche.Model.IsModelBridge
+import ConLeche.Model.IsModelJson
+import ConAgua.Final.TwinStored
 import ConLeche.Verify.Frontend.FileFalse
 import all ConRon.Bridge.Frontend.Prepare
 public import ConLeche.Accepts
-public import ConLeche.Denotes
+public import ConLeche.IsModel
+public import ConLeche.Verify.IsModelRecords
 public import ConRon.Arena.Pooled
 public import ConRon.Bridge.Checker.Decl
 
@@ -42,7 +45,8 @@ worker:
   accepts the parsed records prepared with some prelude, at the same pin list. As con-ron's
   Theorem 1 at the check phase (`Arena.pooledAccepts_bridge`): each prefix's environment is well
   formed by con-leche's model-free `foldlM_checkDecl_envWF`. `twinAccepts_model`,
-  `twinAccepts_no_False`: the model, and no theorem of type `False`.
+  `twinAccepts_no_False`: the parsed records have a model (`IsModel`, as con-leche's main
+  theorems state it), and no theorem of type `False`.
 
 The prelude is free: `builtinPreludeE_run` gives *some* con-leche prelude `preC` the twin's prelude
 denotes, and con-leche's `preparePrelude` puts its records into the checked stream, so soundness
@@ -108,8 +112,27 @@ theorem twinAccepts_pure {chunks : List ByteArray}
       (pooledAccepts_of_seq hF)
   exact ⟨pins, preC, rc, hrc, hpure⟩
 
-/-- con-ron: proof/ConRon/Capstone.lean model_exists — **the model**: the environment the pure fold
-accepts on the twin's stream has a model in every set theory. -/
+/-- **The pure fold's accept, in con-leche's words**: the records the pure fold accepts after
+the prelude, the parsed ones among them, have a model in every set theory. con-ron's
+`stages_isModel`'s last step. -/
+theorem isModel_of_pure (V : Type w) [SetTheory V] {pins : List NatOpPinSet}
+    {preC : ConLeche.Frontend.PreludeIx} {ds : Array Declaration}
+    (hpure : checkDeclsPure .verified (pureOps .verified) pins
+      (ConLeche.Frontend.preparePrelude preC ds).toList =
+      .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC ds).toList)) :
+    ∃ model, IsModel V model (· ∈ constantsOf ds.toList) := by
+  have hrun := PureRun.of_foldlM (pins := pins) _ hpure
+  obtain ⟨m⟩ :=
+    (ConLeche.Model.checkDeclsPure_inv (V := V) (pins := pins) ConLeche.Model.indTier hpure).nonempty
+  obtain ⟨model, hI⟩ := isModel_of_envModelS' m (pureRun_recordsStored hrun)
+  exact ⟨model, hI.anti fun _ => ConLeche.constantsOf_preparePrelude⟩
+
+/-- con-ron: proof/ConRon/MainTheorem/PureStored.lean stages_isModel — **the model**: the pure
+fold accepts the twin's stream, and the records con-leche's parser reads from the chunks have a
+model in every set theory (`IsModel`, the statement of con-leche's `main_json_model`). The pure
+fold's environment has a model (`checkDeclsPure_inv`), the fold stores every record it read
+(`pureRun_recordsStored`), and those are the parsed records and the prelude's
+(`constantsOf_preparePrelude`). -/
 theorem twinAccepts_model (V : Type w) [SetTheory V] {chunks : List ByteArray}
     (h : TwinAccepts chunks) :
     ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
@@ -117,10 +140,9 @@ theorem twinAccepts_model (V : Type w) [SetTheory V] {chunks : List ByteArray}
       ConLeche.Frontend.parseChunks chunks = .ok rc ∧
       checkDeclsPure .verified (pureOps .verified) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
-      Nonempty (Model V env) := by
+      ∃ model, IsModel V model (· ∈ constantsOf rc.decls.toList) := by
   obtain ⟨pins, preC, rc, hrc, hpure⟩ := twinAccepts_pure h
-  obtain ⟨m⟩ := ConLeche.Model.checkDeclsPure_sound_of (V := V) (pins := pins) hpure
-  exact ⟨pins, preC, rc, _, hrc, hpure, ⟨ConLeche.Model.Model.ofEnvModelM m⟩⟩
+  exact ⟨pins, preC, rc, _, hrc, hpure, isModel_of_pure V hpure⟩
 
 /-- con-ron: proof/ConRon/Capstone.lean no_False_declaration — **no `False`**: the twin does not
 accept a file that declares a theorem of type `False` (in `jsonWithTheoremFalse`'s shape).

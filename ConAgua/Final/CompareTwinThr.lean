@@ -3,7 +3,11 @@ module
 public import ConAgua.Final.CompareTwin
 import ConRon.Bridge.Specs
 import ConRon.Bridge.Inductives.Decl
-import ConLeche.Model.OfEnvModelM
+import ConLeche.Model.IsModelBridge
+import ConLeche.Verify.IsModelSide
+import ConLeche.Model.IsModelJson
+import ConLeche.Verify.Driver.Copies
+import ConAgua.Final.TwinStored
 import ConLeche.Verify.Cached.PureRun
 import ConRon.Bridge.Checker.Install
 import ConRon.Bridge.Checker.Index
@@ -80,7 +84,9 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
     ∃ rcC preC dsP, ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
       dsP = (ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map
         ConLeche.Cached.sideRecord ∧
-      Nonempty (ConLeche.Model.EnvModelM V (ConLeche.streamEnv dsP)) := by
+      Nonempty (ConLeche.Model.EnvModel V (ConLeche.streamEnv dsP)) ∧
+      ConLeche.NodupNames (ConLeche.streamEnv dsP) ∧
+      ConLeche.RecordsStored (· ∈ ConLeche.constantsOf dsP) (ConLeche.streamEnv dsP) := by
   obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, parts, hcovS, hcovC, hrng, hinc, hacc⟩ := h
   obtain ⟨sA, sB, sC, sC', sD, sE, sF, sG, sH, pre, rC, rS, dsC, hA, hB, hC, hCS, hDS, hE, hidxS,
     hDC, hside, hidxC⟩ := hSt
@@ -207,26 +213,38 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
         checkJobList_chainJ _ _ _ h2⟩)
   obtain ⟨hrunF, -⟩ := hfin
   rw [List.take_of_length_le (Nat.le_refl _)] at hrunF
-  exact ⟨rcC, preC, _, hclC, rfl, Compare.mixed_model (pinsP := pins) V hpure hrunF⟩
+  exact ⟨rcC, preC, _, hclC, rfl, Compare.mixed_model (pinsP := pins) V hpure hrunF,
+    Compare.mixed_nodup hrunF, mixedRun_recordsStored hrunF rfl⟩
 
-/-- **The challenge of a comparison the twin accepts as the threads run it has a model**: con-leche's parser reads the
-challenge, and its prepared records, each hole the axiom of its statement, have a model in every
-set theory. Nothing is concluded about the solution. -/
+/-- con-ron: proof/ConRon/MainTheorem/PureStored.lean stagesC_isModel — **the challenge of a
+comparison the twin accepts as the threads run it has a model**: con-leche's parser reads the
+challenge, and its records have a model in every set theory (`IsModel`, the statement of
+con-leche's `main_compare_json_model`). The mixed run's environment has a model and stores the
+challenge's prepared records, each hole the axiom of its statement (`sideRecord`), which have the
+models of the records themselves (`isModel_sideRecords`). Nothing is concluded about the
+solution. -/
 theorem twinComparesAcceptsPooled_model (V : Type w) [SetTheory V] {bC bS : ByteArray}
     (h : TwinComparesAcceptsPooled bC bS) :
-    ∃ (rcC : ConLeche.Frontend.ParseResultD) (preC : ConLeche.Frontend.PreludeIx),
+    ∃ (rcC : ConLeche.Frontend.ParseResultD),
       ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
-      Nonempty (Model V (ConLeche.streamEnv
-        ((ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map ConLeche.Cached.sideRecord))) := by
-  obtain ⟨rcC, preC, dsP, hclC, rfl, ⟨hmod⟩⟩ :=
+      ∃ model, IsModel V model (· ∈ constantsOf rcC.decls.toList) := by
+  obtain ⟨rcC, preC, dsP, hclC, rfl, ⟨m⟩, -, hst⟩ :=
     stagesCPooled_model V CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge h
-  exact ⟨rcC, preC, hclC, ⟨ConLeche.Model.Model.ofEnvModelM hmod⟩⟩
+  obtain ⟨model, hI⟩ := isModel_of_envModelS' m hst
+  have he : (ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map
+      ConLeche.Cached.sideRecord =
+      (ConLeche.Cached.sideRecords (some Env.empty)
+        (ConLeche.Frontend.preparePrelude preC rcC.decls)).toList := by
+    simp [ConLeche.Cached.sideRecords]
+  rw [he] at hI
+  exact ⟨rcC, hclC, model, ((ConLeche.isModel_sideRecords _ _ _).mp hI).anti
+    fun _ => constantsOf_preparePrelude⟩
 
 /-- **No `False` in the challenge of a comparison the twin accepts as the threads run it**: a challenge file that declares
 a theorem of type `False` is not accepted, whatever the solution. -/
 theorem twinComparesAcceptsPooled_no_False (V : Type w) [SetTheory V] {bC bS : ByteArray}
     (hfalse : jsonWithTheoremFalse [bC]) (h : TwinComparesAcceptsPooled bC bS) : False := by
-  obtain ⟨rcC, preC, dsP, hclC, rfl, ⟨mp⟩⟩ :=
+  obtain ⟨rcC, preC, dsP, hclC, rfl, ⟨mp⟩, hnd, -⟩ :=
     stagesCPooled_model V CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge h
   obtain ⟨cv, vl, hty, hmem⟩ := ConLeche.Frontend.parseChunks_jsonWithTheoremFalse hfalse hclC
   have hmem' : Declaration.thmDecl cv vl ∈
@@ -250,7 +268,7 @@ theorem twinComparesAcceptsPooled_no_False (V : Type w) [SetTheory V] {bC bS : B
       rcC.decls).toList.map ConLeche.Cached.sideRecord)).consts :=
     (ConLeche.Driver.mem_streamEnv_consts _ _).2
       (.inl ⟨_, List.mem_map_of_mem hmem', hcd⟩)
-  exact ConLeche.Model.no_constant_of_False mp c hcs hcty
+  exact ConLeche.Model.no_constant_of_False mp (ConLeche.Driver.find?_of_nodup hnd hcs) hcty
 
 /-- info: 'ConAgua.Final.twinComparesAcceptsPooled_model' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms twinComparesAcceptsPooled_model

@@ -19,7 +19,7 @@ import ConLeche.Verify.BridgeWfImp
 import ConRon.Bridge.Inductives.SumInstall
 public import ConAgua.Arena.IndSumSpec.SumProg
 public import ConAgua.Arena.IndT.Install1
-import ConLeche.Verify.Denote.IndFrame
+import ConLeche.Verify.IndFrame
 public import ConRon.Bridge.Inductives.Rel
 import all ConAgua.Arena.IndSum
 import ConAgua.L.WordOff
