@@ -2,10 +2,10 @@ iotaRecC_spec: pass Expr.WScoped.of_not_hasFvar to finish; grind no longer finds
 chaining on nightly-2026-10-20 (vendor/README.md, "Toolchain switch" 2).
 
 diff --git a/vendor/con-leche/ConLeche/Verify/Cached/DiscC3.lean b/vendor/con-leche/ConLeche/Verify/Cached/DiscC3.lean
-index 583c582a304cec4adbedc879d2bac97ca31e98a1..f8743a8a5069783a311e4becc113f7f16343d5d9 100644
+index 6f3873eccff05de3894ad1467fac65c1b42c01fd..2d4532a48b0d6cd8cf52830323208d98a322d0e8 100644
 --- a/vendor/con-leche/ConLeche/Verify/Cached/DiscC3.lean
 +++ b/vendor/con-leche/ConLeche/Verify/Cached/DiscC3.lean
-@@ -1178,7 +1178,7 @@ theorem iotaRecC_spec (ih : SSimC .verified eager env f)
+@@ -1165,7 +1165,7 @@ theorem iotaRecC_spec (ih : SSimC .verified eager env f)
        iotaCertGate_of, CheckMode.verifiedChecks, → EnvWF.rules_ok henv] =>
      vcgen [iotaRecI_eq, certAtI, prepareMajorC_spec ih henv,
        iotaCertC_spec ih henv (mode := .verified) (eager := eager) (env := env),

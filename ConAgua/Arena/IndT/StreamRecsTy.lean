@@ -19,7 +19,7 @@ import ConAgua.Arena.RefWalk
 import ConAgua.Arena.IndInstallSpec.DomsW
 import ConRon.Bridge.Inductives.StreamRecs
 import ConLeche.Verify.Cached.BridgeCS3
-import ConLeche.Verify.Denote.IndFrame
+import ConLeche.Verify.IndFrame
 import ConAgua.L.ModelGen
 import ConAgua.Checker.NoVerdictTree
 import all ConAgua.Arena.IndStream

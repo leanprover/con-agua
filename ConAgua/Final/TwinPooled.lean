@@ -1,8 +1,6 @@
 module
 
 public import ConAgua.Final.Twin
-import ConLeche.Model.Denotes
-import ConLeche.Model.OfEnvModelM
 import ConLeche.Model.Fold
 import ConLeche.Verify.Frontend.FileFalse
 import ConLeche.Verify.Frontend.Prepare
@@ -71,7 +69,8 @@ theorem twinAcceptsPooled_pure {chunks : List ByteArray}
     ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden hF
   exact ⟨pins, preC, rc, hrc, hpure⟩
 
-/-- **The model** of what the pool accepts. -/
+/-- **The model** of what the pool accepts: the parsed records have a model in every set theory
+(`IsModel`, as `twinAccepts_model`). -/
 theorem twinAcceptsPooled_model (V : Type w) [SetTheory V] {chunks : List ByteArray}
     (h : TwinAcceptsPooled chunks) :
     ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
@@ -79,10 +78,9 @@ theorem twinAcceptsPooled_model (V : Type w) [SetTheory V] {chunks : List ByteAr
       ConLeche.Frontend.parseChunks chunks = .ok rc ∧
       checkDeclsPure .verified (pureOps .verified) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
-      Nonempty (Model V env) := by
+      ∃ model, IsModel V model (· ∈ constantsOf rc.decls.toList) := by
   obtain ⟨pins, preC, rc, hrc, hpure⟩ := twinAcceptsPooled_pure h
-  obtain ⟨m⟩ := ConLeche.Model.checkDeclsPure_sound_of (V := V) (pins := pins) hpure
-  exact ⟨pins, preC, rc, _, hrc, hpure, ⟨ConLeche.Model.Model.ofEnvModelM m⟩⟩
+  exact ⟨pins, preC, rc, _, hrc, hpure, isModel_of_pure V hpure⟩
 
 /-- **No `False`** under the pool's accept. -/
 theorem twinAcceptsPooled_no_False (V : Type w) [SetTheory V] {chunks : List ByteArray}

@@ -32,7 +32,7 @@ index 1dea7792ec014907ba6ff7c034c7bf345b8c4be2..fa470609d3386624d569f48ae539a123
    have hfind : fe.find? ci.name = none := by
      cases hf : fe.find? ci.name with
 diff --git a/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean b/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean
-index c7ab0676dcbc640ef2b46ef0088e55e6b7b3aac1..fdbbe2289e64228f009bdbd25ab2dcb2b3279b39 100644
+index a6e338cf06ee8b7ce482e0566224522d173e0f34..372a6b823f02fe9d8dc344cdab21373f435e68c1 100644
 --- a/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Checker/DeclVal.lean
 @@ -88,7 +88,7 @@ theorem valueGuards_bridge {env : Env} {fe : IFEnv}
@@ -471,7 +471,7 @@ index ea5c1052c4f40fdcfac7cc8c0fa6cb4fe31f7211..0fab490a3ffac202e04890fe29aeecaf
            · rw [dite_eq_left hsz, dite_eq_left hsz]
              cases hk : tg[st[st.size - 1]]? with
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean b/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean
-index 6274e57a0f341b7cb311cf679f01356f8d2298f7..be22c6d2245e956546c20afdf7e385b8a6f10fdb 100644
+index b318f2898aef05c0b641ac02b5cacca77b56cf32..73452da3e3a691a6a6c5c0a693d16ae8c8856f13 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/BlockInstall.lean
 @@ -315,7 +315,7 @@ theorem checkBlockAgree_specF {env : Env} (fe : IFEnv)
@@ -493,7 +493,7 @@ index 6274e57a0f341b7cb311cf679f01356f8d2298f7..be22c6d2245e956546c20afdf7e385b8
      obtain ⟨p2, hoq⟩ := openPisAtFvarsF_run c1.ok.state
        (denote_ext htyN c1.ext) k2
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean b/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean
-index b0ca736d60993ded3a161db8510831c2799ea46e..7191602e5d0b6fd90a81c3a6a7c33cd23c402c64 100644
+index 3fc0809dcd32822a932099626a3f30af6409e288..94760cd5a175fa271030dd903aea1c4426d49696 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/BlockTail.lean
 @@ -633,7 +633,7 @@ theorem reduceMember_spec {env : Env} (fe : IFEnv) (hk : CoreSpec Arena.checkFue
@@ -784,7 +784,7 @@ index 3ca44c1d7a775f8ffa5bae31988566f938cead71..87da5c3083a5289f756bf7c37d64e2fe
      have c10' := c79.trans c10
      refine ⟨c10', ConLeche.TargetMajor.mk IP usP (List.take nPc mtyP.getAppArgs) nPc niP ctorsP
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean b/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean
-index 9ed0b6068941ece023c5297d0777b314cc6f0d93..221c43e8e925e0d9cf49137a62441bcbfce1e3a8 100644
+index 86d65f3443b91de119b7ab409f2bc8bad0736da2..2d9fa9c3a082a68874f1a2adffd77163e83eb3d7 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/StreamRecs.lean
 @@ -315,7 +315,7 @@ theorem recTyCheck_spec (fe : IFEnv) (hk : CoreSpec Arena.checkFuel) (henv : Env
@@ -878,7 +878,7 @@ index f2109da2eecfb0c33265c3fc6a1ff5641222b5fa..4e3180c2a6f767148da27f43315057ec
    obtain ⟨rfl, rfl⟩ := AM.pure_ok z6
    have hg2' : (env.find? TP).isSome = true := by
 diff --git a/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean b/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean
-index fab2f2668d1f87c32ca944c3b3e2706fc09653e3..b3996158f8cb0edb5667dc4fdd7c58144cb5fa02 100644
+index 8305a9c15a58e1188a1716b00c8f919065fc3e94..7968839f79dcfae92cb9030f210b68aa9f8053b7 100644
 --- a/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Inductives/SumInstall.lean
 @@ -226,8 +226,7 @@ theorem checkStructFieldSortsI_spec {env : Env} (fe : IFEnv)

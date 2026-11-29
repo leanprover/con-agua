@@ -21,14 +21,13 @@ open ConLeche
 universe w
 
 /-- **The challenge of a sequentially compared run has a model**: con-leche's parser reads the
-challenge, and its prepared records, each hole the axiom of its statement, have a model in every
-set theory. Nothing is concluded about the solution. -/
+challenge, and its records have a model in every set theory (`IsModel`). Nothing is concluded
+about the solution. -/
 theorem twinComparesAccepts_model (V : Type w) [SetTheory V] {bC bS : ByteArray}
     (h : TwinComparesAccepts bC bS) :
-    ∃ (rcC : ConLeche.Frontend.ParseResultD) (preC : ConLeche.Frontend.PreludeIx),
+    ∃ (rcC : ConLeche.Frontend.ParseResultD),
       ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
-      Nonempty (Model V (ConLeche.streamEnv
-        ((ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map ConLeche.Cached.sideRecord))) :=
+      ∃ model, IsModel V model (· ∈ constantsOf rcC.decls.toList) :=
   twinComparesAcceptsPooled_model V h.pooled
 
 /-- **No `False` in the challenge of a sequentially compared run**: a challenge file that declares

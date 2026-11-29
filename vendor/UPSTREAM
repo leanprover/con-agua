@@ -1,4 +1,4 @@
 # The upstream revisions vendored here (written by scripts/bump-con-ron.sh; vendor/README.md).
 # repo	rev	url
-con-ron	2181be23819a6b7168c400575fec088068ba7ed7	https://github.com/leanprover/con-ron.git
-con-leche	ec48944721e8a9636e29ec13a6463199bd9e80ea	https://github.com/leanprover/con-leche.git
+con-ron	d4857e19df45d36f6d9e956be4fc459280b66e1b	https://github.com/leanprover/con-ron.git
+con-leche	d8e621ea8f6bba9283e546bbf17e8e517b092906	https://github.com/leanprover/con-leche.git

@@ -31,8 +31,10 @@ universe w
 #guard_msgs in #print axioms ConRon.Bridge.Arena.pooledAccepts_bridge
 /-- info: 'ConRon.Bridge.Inductives.indSpec_of_bridge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms ConRon.Bridge.Inductives.indSpec_of_bridge
-/-- info: 'ConLeche.Model.checkDeclsPure_sound_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms ConLeche.Model.checkDeclsPure_sound_of
+/-- info: 'ConLeche.Model.checkDeclsPure_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms ConLeche.Model.checkDeclsPure_inv
+/-- info: 'ConLeche.isModel_of_envModelS'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms ConLeche.isModel_of_envModelS'
 /-- info: 'ConLeche.Frontend.parseChunks_jsonWithTheoremFalse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms ConLeche.Frontend.parseChunks_jsonWithTheoremFalse
 

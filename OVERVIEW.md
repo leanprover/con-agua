@@ -13,7 +13,7 @@ program in [Kraken](https://github.com/sgraf812/kraken)'s semantics, to
 con-ron's Lean twin and through it to
 [con-leche](https://github.com/leanprover/con-leche)'s verified kernel: if the
 machine reports *accept*, con-leche's pure checker accepts the same bytes, so the
-accepted environment has a model and declares no theorem of type `False`.
+records read from them have a model and declare no theorem of type `False`.
 
 The point is diversity, as for con-ron. con-leche's proof is about Lean code
 that runs on Lean's compiler and runtime; con-ron's is about Rust that runs on
@@ -146,7 +146,7 @@ invariant there from con-leche's model-free fact that the pure fold keeps the
 environment well formed
 ([`foldlM_checkDecl_envWF`](https://github.com/leanprover/con-agua/blob/master/vendor/con-leche/ConLeche/Semantics/DeclWF.lean#L306-L308)).
 
-[`TwinAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L77-L87)
+[`TwinAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L81-L91)
 is the stages con-ron's binary runs, from the twin's start state: intern the
 reserved names, parse the built-in prelude, parse the input, prepare the
 records, intern the pins, then the check phase, at some pin list. The pins
@@ -155,7 +155,7 @@ default, 134 217 728 bytes
 ([`maxNatSizeDefault`](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/CoreState.lean#L147-L149));
 the checker has no `--max-nat-size` flag, which con-ron's binary has. The check
 phase is
-[`SeqAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L59-L64):
+[`SeqAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L63-L68):
 the stream index (`buildIndex`, which reads every record off once, with no
 inference), then every record's job, in order, on one worker; a job checks its
 record at the index's view of the record's position.
@@ -171,15 +171,16 @@ Two corollaries put this in con-leche's terms
 ([`checkerFile_model_exists`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L117-L129),
 [`checkerFile_no_False`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L145-L151)):
 on accept, con-leche's own parser reads `b`, con-leche's pure fold accepts the
-parsed records (prepared with some prelude, at some pin list), and the accepted
-environment has a model in every `ConLeche.SetTheory V`; and a file in
+parsed records (prepared with some prelude, at some pin list), and the parsed
+records have a model in every `ConLeche.SetTheory V` (`ConLeche.IsModel`, as
+con-leche's main theorems state it); and a file in
 `jsonWithTheoremFalse`'s shape is never accepted: as con-ron's and con-leche's
 `no_False` theorems state it, an accepting return (a state `st` the machine
 reaches at `ra`, `FirstReturn`, with `rdx = 0` and `rax = ACCEPT`) gives
 `False`. `FirstReturn` is a definition here (the state has every property the
 machine is guaranteed to reach at `ra`), not a fact about the harness. Their glue is con-ron's
 capstone, restated on the vendored Theorem 1
-([`twinAccepts_pure`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L89-L109)).
+([`twinAccepts_pure`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L93-L113)).
 A fourth variant,
 [`checkerFile_accepts_regs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L78-L86),
 adds that the caller's callee-saved registers (System V: `rsp`, `rbp`, `rbx`,
@@ -192,7 +193,7 @@ the compiled code uses (§8.1).
 only, pinned by `#guard_msgs`
 ([here](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L207-L224)),
 and so do the links of the chain
-([`ConAgua/Audit/Final.lean`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Audit/Final.lean#L20-L37)).
+([`ConAgua/Audit/Final.lean`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Audit/Final.lean#L20-L39)).
 No `sorry`, no `native_decide`, no axiom of our own. The model and
 no-`False` corollaries (and their threaded forms) are relative to set theory
 as con-leche's model theorem is: they take `[ConLeche.SetTheory V]` (a model
@@ -228,11 +229,11 @@ a stage of the twin fails with that class (`TwinCompareStagesFail`), or the
 solution's jobs fail, or they accept and the challenge's jobs then fail with it.
 `checkerFile_compare_accepts_regs` adds that the callee-saved registers are
 restored. The corollaries
-([`checkerFile_compare_model`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L69-L80),
-[`checkerFile_compare_no_False`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L91-L97))
+([`checkerFile_compare_model`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L70-L79),
+[`checkerFile_compare_no_False`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L90-L96))
 are con-ron's `model_exists_compare` and `no_False_compare` in con-leche's
-terms: the challenge's prepared records, each hole the axiom of its statement,
-have a model in every set theory, and a challenge that declares a theorem of
+terms: the challenge's records have a model in every set theory
+(`ConLeche.IsModel`), and a challenge that declares a theorem of
 type `False` is not accepted, whatever the solution. Nothing is concluded about
 the solution. The theorems take no hypothesis about the harness beyond the call:
 both phases' jobs run inside the caller's region and are part of the proved
@@ -267,7 +268,7 @@ run it, fails with that class
 
 `TwinAccepts` is not trivially true: given a set-theory model, some input is
 not accepted
-([`twinAccepts_not_trivial`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Audit/Final.lean#L47-L50)).
+([`twinAccepts_not_trivial`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Audit/Final.lean#L49-L52)).
 
 ### 2.2 What the theorem's hypotheses mean
 
@@ -297,7 +298,7 @@ not accepted
   `TwinAccepts` holds at the pin list it decoded; con-leche's theorems hold at
   every pin list. The prelude is not an assumption either: con-leche's
   `preparePrelude` puts its records into the checked stream
-  ([the module doc](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L47-L49)).
+  ([the module doc](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L51-L53)).
 * **Capacities and fuel are not assumptions.** The stub gives every word
   array `2^32` words and each entry's run `2^62 - 1` units of fuel; the refinement holds
   at every capacity and every fuel below `2^62`
@@ -1241,7 +1242,7 @@ covers this mode for the committed file: if the harness behaves as
 `ThreadsRun` says (§2.3), every call accepts and the threads claim every job
 index, each thread in increasing order, then the twin's pipeline accepts `b`
 with the check phase as con-ron's pool
-([`TwinAcceptsPooled`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/TwinPooled.lean#L39-L47)),
+([`TwinAcceptsPooled`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/TwinPooled.lean#L37-L45)),
 and the model and no-`False` corollaries follow as in §2.1. Its pieces: entry
 1's run with the frozen buffer it leaves, a fresh worker's start state over the
 buffer and a zero region, and one job per call of entry 2, each a sequential
