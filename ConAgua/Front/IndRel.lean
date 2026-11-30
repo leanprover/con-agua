@@ -52,11 +52,12 @@ def NumsF (m : Mem) (off : Nat) (ns : List Nat) : Prop :=
   1 ≤ off ∧ off + ns.length ≤ topN m IFL + 1 ∧
     ∀ k (h : k < ns.length), NumW (wd m IFL (off + k)) ns[k]
 
-/-- A type record (11 words at `IFR[t]`): what `validateIndD`/`installIndD` read of it. -/
+/-- A type record (13 words at `IFR[t]`): what `validateIndD`/`installIndD` read of it. -/
 def TyF (b : ByteArray) (m : Mem) (t : Nat) (ty : IndTypeRec) : Prop :=
   CVF b m t ty.cv ∧ (wd m IFR (t + 4)).toNat = ty.ctors.length ∧
     NumsF m (wd m IFR (t + 3)).toNat ty.ctors ∧ BoolW (wd m IFR (t + 7)) ty.isUnsafe ∧
-    NumW (wd m IFR (t + 9)) ty.numNested ∧ NumW (wd m IFR (t + 10)) ty.numParams
+    NumW (wd m IFR (t + 9)) ty.numNested ∧ NumW (wd m IFR (t + 10)) ty.numParams ∧
+    (wd m IFR (t + 12)).toNat = ty.all.length ∧ NumsF m (wd m IFR (t + 11)).toNat ty.all
 
 /-- A constructor record (10 words at `IFR[c]`). -/
 def CtF (b : ByteArray) (m : Mem) (c : Nat) (ct : IndCtorRec) : Prop :=
@@ -67,15 +68,16 @@ def CtF (b : ByteArray) (m : Mem) (c : Nat) (ct : IndCtorRec) : Prop :=
 def RuleF (m : Mem) (q : Nat) (ru : RuleRec) : Prop :=
   NumW (wd m IFL q) ru.ctor ∧ NumW (wd m IFL (q + 1)) ru.nfields ∧ NumW (wd m IFL (q + 2)) ru.rhs
 
-/-- A recursor record (11 words at `IFR[r]`), its rules a run of rule records in `IFL`, below
-`IFL`'s top. -/
+/-- A recursor record (13 words at `IFR[r]`), its rules a run of rule records in `IFL`, below
+`IFL`'s top, its `all` a slice of name ids in `IFL`. -/
 def RecF (b : ByteArray) (m : Mem) (r : Nat) (rc : IndRecRec) : Prop :=
   CVF b m r rc.cv ∧ BoolW (wd m IFR (r + 4)) rc.k ∧ NumW (wd m IFR (r + 5)) rc.numIndices ∧
     NumW (wd m IFR (r + 6)) rc.numMinors ∧ NumW (wd m IFR (r + 7)) rc.numMotives ∧
     NumW (wd m IFR (r + 8)) rc.numParams ∧ (wd m IFR (r + 10)).toNat = rc.rules.length ∧
     1 ≤ (wd m IFR (r + 9)).toNat ∧
     (wd m IFR (r + 9)).toNat + 3 * rc.rules.length ≤ topN m IFL + 1 ∧
-    ∀ j (h : j < rc.rules.length), RuleF m ((wd m IFR (r + 9)).toNat + 3 * j) rc.rules[j]
+    (∀ j (h : j < rc.rules.length), RuleF m ((wd m IFR (r + 9)).toNat + 3 * j) rc.rules[j]) ∧
+    (wd m IFR (r + 12)).toNat = rc.all.length ∧ NumsF m (wd m IFR (r + 11)).toNat rc.all
 
 /-- A list of records of size `sz` at `IFR[off]`, below `IFR`'s top. -/
 def ListF {α : Type} (F : Nat → α → Prop) (m : Mem) (sz off : Nat) (xs : List α) : Prop :=
@@ -86,8 +88,8 @@ def ListF {α : Type} (F : Nat → α → Prop) (m : Mem) (sz off : Nat) (xs : L
 `.ind tys cts rcs`: the three lists, as runs of records in `IFR`. -/
 def IndFR (b : ByteArray) (m : Mem) (to tn co cn ro rn : Word) (tys : List IndTypeRec)
     (cts : List IndCtorRec) (rcs : List IndRecRec) : Prop :=
-  tn.toNat = tys.length ∧ ListF (TyF b m) m 11 to.toNat tys ∧
+  tn.toNat = tys.length ∧ ListF (TyF b m) m 13 to.toNat tys ∧
     cn.toNat = cts.length ∧ ListF (CtF b m) m 10 co.toNat cts ∧
-    rn.toNat = rcs.length ∧ ListF (RecF b m) m 11 ro.toNat rcs
+    rn.toNat = rcs.length ∧ ListF (RecF b m) m 13 ro.toNat rcs
 
 end L.Front.Ind
