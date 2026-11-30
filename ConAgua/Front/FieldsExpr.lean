@@ -5,7 +5,6 @@ public import ConAgua.Front.Fields
 import ConAgua.Census.Attr
 public import ConAgua.Scan.Records
 import ConAgua.L.GrindAttr
-import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas

@@ -8,7 +8,6 @@ public import ConAgua.Scan.Values
 import ConAgua.Front.Preserve
 public import ConAgua.Front.ReadNatSwar
 import ConAgua.L.GrindAttr
-import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
