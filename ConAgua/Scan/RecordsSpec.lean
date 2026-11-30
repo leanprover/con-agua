@@ -530,7 +530,7 @@ theorem strNameLoop_spec (n : Nat) (s₀ : St) :
   rw [strNameLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
   · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
-      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
+      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1127,7 +1127,7 @@ theorem defDLoop_spec (n : Nat) (s₀ : St) :
       armOne_ok p b _ _ (scanHints_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       trivial⟩
@@ -1241,7 +1241,7 @@ theorem quotDLoop_spec (n : Nat) (s₀ : St) :
       r.retOr [0] = [objN quotDBit (quotDVal b) 15 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [quotDLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+  · exact ⟨armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),

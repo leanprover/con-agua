@@ -959,18 +959,18 @@ theorem rules_link (i : USize) : okW (ConLeche.Frontend.scanRules b i) = rulesN 
     (rulesLoop_link b h64 hsize (i + 1) [] true (by simp)), succ_toUInt64 h64]; rfl
 
 /-- con-leche's `scanIndRecLoop`. -/
-theorem indRecLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : Bool) (a1 : Bool) (a2 : List Nat) (a3 : Nat) (a4 : Nat) (a5 : Nat) (a6 : Nat) (a7 : Nat) (a8 : List RuleRec) (a9 : Nat) :
-    okW (ConLeche.Frontend.scanIndRecLoop b i w seen a0 a1 a2 a3 a4 a5 a6 a7 a8 a9) =
+theorem indRecLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : Bool) (a1 : Bool) (a2 : List Nat) (a3 : Nat) (a4 : Nat) (a5 : Nat) (a6 : Nat) (a7 : Nat) (a8 : List RuleRec) (a9 : Nat) (a10 : List Nat) :
+    okW (ConLeche.Frontend.scanIndRecLoop b i w seen a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10) =
       objN indRecBit (indRecVal b.data) 2047 b.data i.toUInt64 (bw w) seen.toUInt64 :=
-  objN_link b h64 hsize (fun i w seen (st : Bool × Bool × List Nat × Nat × Nat × Nat × Nat × Nat × List RuleRec × Nat) => ConLeche.Frontend.scanIndRecLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2.1 st.2.2.2.2.2.1 st.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.2)
-    2047 indRecBit (indRecVal b.data) (by obj_loop ConLeche.Frontend.scanIndRecLoop b) i w seen (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+  objN_link b h64 hsize (fun i w seen (st : Bool × Bool × List Nat × Nat × Nat × Nat × Nat × Nat × List RuleRec × Nat × List Nat) => ConLeche.Frontend.scanIndRecLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2.1 st.2.2.2.2.2.1 st.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.2.2)
+    2047 indRecBit (indRecVal b.data) (by obj_loop ConLeche.Frontend.scanIndRecLoop b) i w seen (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
 
 /-- con-leche's `scanIndRec`. -/
 @[refines_part ConLeche.Frontend.scanIndRec "validity"]
 theorem indRec_link (i : USize) : okW (ConLeche.Frontend.scanIndRec b i) = indRecN b.data i.toUInt64 := by
   unfold ConLeche.Frontend.scanIndRec indRecN objEntryN
   rw [entry_link b h64 hsize i 123 123 (by decide) rfl (by decide)
-    (indRecLoop_link b h64 hsize (i + 1) true 0 false false _ 0 0 0 0 0 _ 0)]
+    (indRecLoop_link b h64 hsize (i + 1) true 0 false false _ 0 0 0 0 0 _ 0 _)]
   rw [succ_toUInt64 h64]; rfl
 
 /-- con-leche's `scanIndRecListLoop`. -/
@@ -987,18 +987,18 @@ theorem indRecs_link (i : USize) : okW (ConLeche.Frontend.scanIndRecs b i) = ind
     (indRecsLoop_link b h64 hsize (i + 1) [] true (by simp)), succ_toUInt64 h64]; rfl
 
 /-- con-leche's `scanIndTypeLoop`. -/
-theorem indTypeLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : List Nat) (a1 : Bool) (a2 : Bool) (a3 : Bool) (a4 : List Nat) (a5 : Nat) (a6 : Nat) (a7 : Nat) (a8 : Nat) (a9 : Nat) :
-    okW (ConLeche.Frontend.scanIndTypeLoop b i w seen a0 a1 a2 a3 a4 a5 a6 a7 a8 a9) =
+theorem indTypeLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : List Nat) (a1 : Bool) (a2 : Bool) (a3 : Bool) (a4 : List Nat) (a5 : Nat) (a6 : Nat) (a7 : Nat) (a8 : Nat) (a9 : Nat) (a10 : List Nat) :
+    okW (ConLeche.Frontend.scanIndTypeLoop b i w seen a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10) =
       objN indTypeBit (indTypeVal b.data) 2047 b.data i.toUInt64 (bw w) seen.toUInt64 :=
-  objN_link b h64 hsize (fun i w seen (st : List Nat × Bool × Bool × Bool × List Nat × Nat × Nat × Nat × Nat × Nat) => ConLeche.Frontend.scanIndTypeLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2.1 st.2.2.2.2.2.1 st.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.2)
-    2047 indTypeBit (indTypeVal b.data) (by obj_loop ConLeche.Frontend.scanIndTypeLoop b) i w seen (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+  objN_link b h64 hsize (fun i w seen (st : List Nat × Bool × Bool × Bool × List Nat × Nat × Nat × Nat × Nat × Nat × List Nat) => ConLeche.Frontend.scanIndTypeLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2.1 st.2.2.2.2.2.1 st.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.2.1 st.2.2.2.2.2.2.2.2.2.2)
+    2047 indTypeBit (indTypeVal b.data) (by obj_loop ConLeche.Frontend.scanIndTypeLoop b) i w seen (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)
 
 /-- con-leche's `scanIndType`. -/
 @[refines_part ConLeche.Frontend.scanIndType "validity"]
 theorem indType_link (i : USize) : okW (ConLeche.Frontend.scanIndType b i) = indTypeN b.data i.toUInt64 := by
   unfold ConLeche.Frontend.scanIndType indTypeN objEntryN
   rw [entry_link b h64 hsize i 123 123 (by decide) rfl (by decide)
-    (indTypeLoop_link b h64 hsize (i + 1) true 0 _ false false false _ 0 0 0 0 0)]
+    (indTypeLoop_link b h64 hsize (i + 1) true 0 _ false false false _ 0 0 0 0 0 _)]
   rw [succ_toUInt64 h64]; rfl
 
 /-- con-leche's `scanIndTypeListLoop`. -/
