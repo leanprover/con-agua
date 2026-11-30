@@ -748,8 +748,8 @@ theorem quot_loop : DObjLoop b (fun i w seen (st : String × List Nat × Nat × 
       have hend := scanString_link b h64 hsize v
       rw [hx] at hend
       have hq := (strCode_link b h64 hsize v x e' hx 28).2 (by decide)
-      refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2), by simp [dstepN, dendN, ← hend, okW], hie, hok, ?_⟩
-      simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, ↓reduceIte, ← hend, okW]
+      refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2), by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
+      simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, ↓reduceIte, ← hend, resW]
       exact ⟨hq, lpsR_or b _ _ _ _ _ hl (by decide), hn, ht⟩
   · dloop_other scanQuotDeclLoop
 
@@ -820,9 +820,9 @@ theorem def_loop : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat ×
       rw [hx] at hend
       have hq := (strCode_link b h64 hsize v x e' hx 54).1 rfl
       refine ⟨e', _, (st.1, st.2.1, st.2.2.1, x, st.2.2.2.2.1, st.2.2.2.2.2),
-        by simp [dstepN, dendN, ← hend, okW], hie, hok, ?_⟩
+        by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte,
-        ← hend, okW]
+        ← hend, resW]
       exact ⟨hh, lpsR_or b _ _ _ _ _ hl (by decide), hn, hq, ht, hvl⟩
   · dloop_other scanDefDeclLoop
 
