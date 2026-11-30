@@ -204,7 +204,7 @@ def indRecDisp : Stmt := dispOf [
   (53, armOne "scan_rules" 512),
   (61, armSlot 1024)]
 
-theorem indRecLoop_eq : indRecLoop = objLoop 2046 indRecDisp := rfl
+theorem indRecLoop_eq : indRecLoop = objLoop 2047 indRecDisp := rfl
 
 /-- The key dispatch of `indTypeLoop`. -/
 def indTypeDisp : Stmt := dispOf [
@@ -220,7 +220,7 @@ def indTypeDisp : Stmt := dispOf [
   (44, armSlot 512),
   (61, armSlot 1024)]
 
-theorem indTypeLoop_eq : indTypeLoop = objLoop 2046 indTypeDisp := rfl
+theorem indTypeLoop_eq : indTypeLoop = objLoop 2047 indTypeDisp := rfl
 
 /-- The key dispatch of `indCtorLoop`. -/
 def indCtorDisp : Stmt := dispOf [
@@ -491,7 +491,6 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpbi : p.lookup "byte_in" = some L.Scan.Str.byteIn)
     (hphv : p.lookup "hex_val" = some L.Scan.Str.hexVal)
     (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
-    (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
     (hpux : p.lookup "u_next" = some L.Scan.Str.uNext)
     (hpue : p.lookup "unescape" = some L.Scan.Str.unescape)
     (hpsc : p.lookup "str_close" = some L.Examples.strClose)
@@ -522,7 +521,7 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
 
 attribute [local lang_grind] strNameBit strNameVal Mbr.err
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt in
 theorem strNameLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n strNameLoop
@@ -531,14 +530,14 @@ theorem strNameLoop_spec (n : Nat) (s₀ : St) :
   rw [strNameLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
   · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
-      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
+      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
     simp [strNameBit, hk]
 
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hp_strName in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName in
 @[refines_part ConLeche.Frontend.scanStrName "validity"]
 theorem scanStrName_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -550,7 +549,7 @@ theorem scanStrName_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, strNameN, objEntryN] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (strNameLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt (n + 1) s₀)] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (strNameLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt (n + 1) s₀)] <;> finish
 
 
 
@@ -849,7 +848,7 @@ theorem indRecLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indRecLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN indRecBit (indRecVal b) 2046 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN indRecBit (indRecVal b) 2047 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [indRecLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
@@ -928,7 +927,7 @@ theorem indTypeLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indTypeLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN indTypeBit (indTypeVal b) 2046 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN indTypeBit (indTypeVal b) 2047 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [indTypeLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
@@ -1116,7 +1115,7 @@ theorem scanAxiomD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
 
 attribute [local lang_grind] defDBit defDVal Mbr.err
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt in
 theorem defDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n defDLoop
@@ -1128,7 +1127,7 @@ theorem defDLoop_spec (n : Nat) (s₀ : St) :
       armOne_ok p b _ _ (scanHints_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       trivial⟩
@@ -1137,7 +1136,7 @@ theorem defDLoop_spec (n : Nat) (s₀ : St) :
     simp [defDBit, hk]
 
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hp_defD in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_defD in
 @[refines_part ConLeche.Frontend.scanDefDecl "validity"]
 theorem scanDefD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -1149,7 +1148,7 @@ theorem scanDefD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wor
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, defDN, objEntryN] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (defDLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt (n + 1) s₀)] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (defDLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt (n + 1) s₀)] <;> finish
 
 
 
@@ -1234,7 +1233,7 @@ theorem scanOpaqueD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : 
 
 attribute [local lang_grind] quotDBit quotDVal Mbr.err
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt in
 theorem quotDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n quotDLoop
@@ -1242,7 +1241,7 @@ theorem quotDLoop_spec (n : Nat) (s₀ : St) :
       r.retOr [0] = [objN quotDBit (quotDVal b) 15 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [quotDLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+  · exact ⟨armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
@@ -1252,7 +1251,7 @@ theorem quotDLoop_spec (n : Nat) (s₀ : St) :
     simp [quotDBit, hk]
 
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hp_quotD in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_quotD in
 @[refines_part ConLeche.Frontend.scanQuotDecl "validity"]
 theorem scanQuotD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -1264,7 +1263,7 @@ theorem scanQuotD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wo
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, quotDN, objEntryN] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (quotDLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt (n + 1) s₀)] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (quotDLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt (n + 1) s₀)] <;> finish
 
 
 

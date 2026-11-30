@@ -76,7 +76,7 @@ theorem order_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Are
     (hCN : ∀ k, k < cts.length → (wd m IFL (cno.toNat + k)).toNat < 2 ^ 32)
     (hcnB : cno.toNat + cts.length ≤ topN m IFL + 1) (hnp : np.toNat < 10 ^ 18)
     (hco : co.toNat + 10 * cts.length < 2 ^ 63) (h1 : 1 ≤ cno.toNat ∧ 1 ≤ fo.toNat ∧ 1 ≤ tyn.toNat)
-    (hto : to.toNat + 11 * tn.toNat < 2 ^ 63) (htyn : tyn.toNat + tn.toNat ≤ topN m IFL + 1)
+    (hto : to.toNat + 13 * tn.toNat < 2 ^ 63) (htyn : tyn.toNat + tn.toNat ≤ topN m IFL + 1)
     (hfo : ∀ p, p < psum m to tn.toNat → fo.toNat + p ≤ topN m IFL ∧ (wd m IFL (fo.toNat + p)).toNat < 2 ^ 32)
     (hps : psum m to tn.toNat ≤ cts.length) (p : Prog) (n : Nat) :
     RefC True (viOrderE p n m to tn tyn fo cno co cn fuel np)

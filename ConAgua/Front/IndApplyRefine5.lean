@@ -274,8 +274,8 @@ end order
 
 /-! ## `vi_order_go` -/
 
-/-- The constructor count of type record `k` (at `to + 11 k`). -/
-def cntF (m : Mem) (to : Word) (k : Nat) : Nat := (wd m IFR (to.toNat + 11 * k + 4)).toNat
+/-- The constructor count of type record `k` (at `to + 13 k`). -/
+def cntF (m : Mem) (to : Word) (k : Nat) : Nat := (wd m IFR (to.toNat + 13 * k + 4)).toNat
 
 /-- The position of type `i`'s first constructor in the block's order. -/
 def psum (m : Mem) (to : Word) (i : Nat) : Nat := ((List.range i).map (cntF m to)).sum
@@ -302,7 +302,7 @@ variable {p : Prog} {b : ByteArray} {m₀ : Mem} {a : AState} {st : StateD} (hR 
   (hco : co.toNat + 10 * cts.length < 2 ^ 63) (hsz : oo.toNat + cts.length ≤ (m₀.arr64 IFL).size)
   (hsz63 : (m₀.arr64 IFL).size < 2 ^ 63) (htf : oo.toNat + cts.length ≤ tf.toNat)
   (hszT : tf.toNat + cts.length ≤ (m₀.arr64 IFL).size)
-  (hto : to.toNat + 11 * tn.toNat < 2 ^ 63) (htyn : tyn.toNat + tn.toNat ≤ oo.toNat)
+  (hto : to.toNat + 13 * tn.toNat < 2 ^ 63) (htyn : tyn.toNat + tn.toNat ≤ oo.toNat)
   (hfo : ∀ p, p < psum m₀ to tn.toNat → fo.toNat + p < oo.toNat ∧ (wd m₀ IFL (fo.toNat + p)).toNat < 2 ^ 32)
   (hps : psum m₀ to tn.toNat ≤ cts.length)
 include hR hD hCt hcn hCN hcnB hnp hco hsz hsz63 htf hszT hto htyn hfo hps
@@ -364,10 +364,10 @@ theorem orderGo_ref : ∀ (n : Nat) (m : Mem) (ti pos : Word),
     rw [htt']
     have hmono := psum_mono m₀ to (ti.toNat + 1) tn.toNat (by omega)
     rw [psum_succ] at hmono
-    have ht : (to + 11 * ti).toNat = to.toNat + 11 * ti.toNat := by
-      have := widx to 11 ti 0 (by simp; omega); simpa using this
-    have hc4 : wd m₀ IFR ((to + 11 * ti).toNat + 4) = wd m₀ IFR (to.toNat + 11 * ti.toNat + 4) := by rw [ht]
-    have hin := orderIn_ref (p := p) (fuel := fuel) hR hD hCt hcn hCN hcnB hnp hco hsz hsz63 htf hszT n m (to + 11 * ti)
+    have ht : (to + 13 * ti).toNat = to.toNat + 13 * ti.toNat := by
+      have := widx to 13 ti 0 (by simp; omega); simpa using this
+    have hc4 : wd m₀ IFR ((to + 13 * ti).toNat + 4) = wd m₀ IFR (to.toNat + 13 * ti.toNat + 4) := by rw [ht]
+    have hin := orderIn_ref (p := p) (fuel := fuel) hR hD hCt hcn hCN hcnB hnp hco hsz hsz63 htf hszT n m (to + 13 * ti)
       (wd m₀ IFL (tyn.toNat + ti.toNat)) 0 pos hI (by rw [ht]; omega) (by simp)
       (by simp only [show (0 : Word).toNat = 0 from rfl, Nat.sub_zero]; rw [hc4]; unfold cntF at hmono; omega)
       (fun c h1 h2 => by
@@ -375,7 +375,7 @@ theorem orderGo_ref : ∀ (n : Nat) (m : Mem) (ti pos : Word),
         rw [hc4] at h2
         have := hfo (pos.toNat + c) (by rw [hpos]; unfold cntF at hmono; omega)
         rw [Nat.add_assoc]; exact this)
-    rcases h1 : viOrderInE p n m fo cno co cn fuel np oo tf (to + 11 * ti) (wd m₀ IFL (tyn.toNat + ti.toNat)) 0 pos
+    rcases h1 : viOrderInE p n m fo cno co cn fuel np oo tf (to + 13 * ti) (wd m₀ IFL (tyn.toNat + ti.toNat)) 0 pos
       with e1 | ⟨q, m₁⟩ <;> rw [h1] at hin
     · rw [viOrderGoE.k_vi_order_in.none]
       intro _ htt hk

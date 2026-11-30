@@ -56,6 +56,12 @@ l_model recIdx_specE (p : Prog) (hL : IndApplyLookups p)
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
+l_model viAllGo_specE (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.vi_all_go ↦ viAllGoE]
+  specs [iflAlloc_spec p hL.ifl_alloc n, idsGo_spec p hL n, iflEq_spec p hL n, nameGetL_spec p hL n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
 /-! ## `vi_unsafe` -/
 
 /-- **`vi_unsafe`'s ok half**: the memory unchanged, no type record from `j` on is unsafe. -/
@@ -66,8 +72,8 @@ structure UnsafePost (m : Mem) (tys : List IndTypeRec) (j : Word) (v : Word × M
 /-- **`vi_unsafe`, both outcomes**: its decline is `validateIndD`'s first check
 (`tys.any isUnsafe`, a record verdict). -/
 theorem unsafe_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Word}
-    (hL : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63) (p : Prog) (st : StateD) (cts : List IndCtorRec)
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) (p : Prog) (st : StateD) (cts : List IndCtorRec)
     (rcs : List IndRecRec) (a : AState) :
     ∀ n j, RefC True (viUnsafeE p n m to tn j)
       (UnsafePost m tys j)
@@ -82,9 +88,9 @@ theorem unsafe_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Wo
       exact ⟨rfl, fun k hk hjk => by have := UInt64.le_iff_toNat_le.mp hle; omega⟩
     have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
     have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hle)
-    have hix : (to + 11 * j + 7).toNat = to.toNat + 11 * j.toNat + 7 := widx _ _ _ _ (by simp; omega)
+    have hix : (to + 13 * j + 7).toNat = to.toNat + 13 * j.toNat + 7 := widx _ _ _ _ (by simp; omega)
     obtain ⟨-, -, -, h7, -, -⟩ := hL.2.2 j.toNat (by omega)
-    by_cases h0 : rdW (m.arr64 IFR) (to + 11 * j + 7) = 0
+    by_cases h0 : rdW (m.arr64 IFR) (to + 13 * j + 7) = 0
     · rw [viUnsafeE.arm2 p n m to tn j hle h0]
       have ih1 := ih (j + 1)
       rcases h1 : viUnsafeE p n m to tn (j + 1) with e | ⟨u, m₁⟩ <;> rw [h1] at ih1
@@ -131,8 +137,8 @@ def NpGoFail (tys : List IndTypeRec) (d j : Word) (e : Err) : Prop :=
 
 /-- **`vi_np_go`, both outcomes.** -/
 theorem npGo_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn d : Word}
-    (hL : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63) (p : Prog) :
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) (p : Prog) :
     ∀ n j, RefC True (viNpGoE p n m to tn d j)
       (NpGoPost m tys d j) (NpGoFail tys d j) := by
   intro n
@@ -145,9 +151,9 @@ theorem npGo_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn d : Wo
       exact ⟨rfl, fun k hk hjk => by have := UInt64.le_iff_toNat_le.mp hle; omega⟩
     have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
     have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hle)
-    have hix : (to + 11 * j + 10).toNat = to.toNat + 11 * j.toNat + 10 := widx _ _ _ _ (by simp; omega)
-    obtain ⟨-, -, -, -, -, h10⟩ := hL.2.2 j.toNat (by omega)
-    by_cases h0 : rdW (m.arr64 IFR) (to + 11 * j + 10) = d
+    have hix : (to + 13 * j + 10).toNat = to.toNat + 13 * j.toNat + 10 := widx _ _ _ _ (by simp; omega)
+    obtain ⟨-, -, -, -, -, h10, -⟩ := hL.2.2 j.toNat (by omega)
+    by_cases h0 : rdW (m.arr64 IFR) (to + 13 * j + 10) = d
     · rw [viNpGoE.arm2 p n m to tn d j hle h0]
       have ih1 := ih (j + 1)
       rcases h1 : viNpGoE p n m to tn d (j + 1) with e | ⟨u, m₁⟩ <;> rw [h1] at ih1
@@ -486,5 +492,218 @@ theorem recIdx_ref {m : Mem} {a : AState} (hR : ArenaR m a) {T ni np tn tyn tyt 
     · rw [recIdxE.arm3 p n m T ni np tn tyn tyt fuel j hle hT]
       rw [ex1] at hT
       exact hrest fun h' => absurd h' hT
+
+/-! ## `ifl_eq`, `vi_all_go` -/
+
+/-- **`ifl_eq`**: `1` exactly when `IFL[a + j‥a + l)` and `IFL[b + j‥b + l)` agree. -/
+theorem iflEqW_facts : ∀ (n : Nat) (m : Mem) (a b l j u : Word), iflEqW n m a b l j = some u →
+    a.toNat + l.toNat < 2 ^ 64 → b.toNat + l.toNat < 2 ^ 64 →
+    (u ≠ 0 ↔ ∀ k, j.toNat ≤ k → k < l.toNat → wd m IFL (a.toNat + k) = wd m IFL (b.toNat + k)) := by
+  intro n
+  induction n with
+  | zero => intro m a b l j u h; simp [iflEqW] at h
+  | succ n ih =>
+    intro m a b l j u h ha hb
+    by_cases hle : l ≤ j
+    · rw [iflEqW.arm1 n m a b l j hle] at h
+      cases h
+      have := UInt64.le_iff_toNat_le.mp hle
+      exact ⟨fun _ k h1 h2 => by omega, fun _ => by decide⟩
+    have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
+    have hj1 := L.toNat_add_one_of_word_lt j l (UInt64.not_le.mp hle)
+    have ea : rdW (m.arr64 IFL) (a + j) = wd m IFL (a.toNat + j.toNat) := by
+      rw [wd_eq, L.toNat_add_of_lt _ _ (by omega)]
+    have eb : rdW (m.arr64 IFL) (b + j) = wd m IFL (b.toNat + j.toNat) := by
+      rw [wd_eq, L.toNat_add_of_lt _ _ (by omega)]
+    by_cases hne : rdW (m.arr64 IFL) (a + j) ≠ rdW (m.arr64 IFL) (b + j)
+    · rw [iflEqW.arm2 n m a b l j hle hne] at h
+      cases h
+      rw [ea, eb] at hne
+      exact ⟨fun h0 => absurd rfl h0, fun hall => absurd (hall j.toNat (Nat.le_refl _) hj) hne⟩
+    have heq : rdW (m.arr64 IFL) (a + j) = rdW (m.arr64 IFL) (b + j) := Classical.byContradiction hne
+    rw [iflEqW.arm3 n m a b l j hle heq] at h
+    rw [ih m a b l (j + 1) u h ha hb, hj1]
+    rw [ea, eb] at heq
+    constructor
+    · intro hall k h1 h2
+      by_cases hk : k = j.toNat
+      · subst hk; exact heq
+      · exact hall k (by omega) h2
+    · intro hall k h1 h2
+      exact hall k (by omega) h2
+
+/-- A record's `all` list resolves (to something other than the block's type names `TN`), and so
+does its own name. -/
+def AllBad (st : StateD) (a : AState) (TN : List NIdx) (al : List Nat) (nm : Nat) : Prop :=
+  ∃ an, (al.mapM st.name).run a = .ok (an, a) ∧ an ≠ TN ∧ ∃ h, (st.name nm).run a = .ok (h, a)
+
+/-- **`vi_all_go`'s ok half**: the scratch pool grown, and every record from `j` on lists the
+block's type names `TN`. -/
+structure AllGoPost (st : StateD) (a : AState) {α : Type} (xs : List α) (al : α → List Nat)
+    (TN : List NIdx) (m : Mem) (j : Word) (v : Word × Mem) : Prop where
+  ext : IExt m v.2
+  top : TopOK v.2
+  all : ∀ k (hk : k < xs.length), j.toNat ≤ k → ((al xs[k]).mapM st.name).run a = .ok (TN, a)
+
+/-- **`vi_all_go`'s error half**: an error of class `≠ 0` is the record kind's reject, at the first
+record `k ≥ j` whose `all` is not the block's type names `TN`. -/
+def AllGoErr (st : StateD) (a : AState) {α : Type} (xs : List α) (al : α → List Nat)
+    (nm : α → Nat) (TN : List NIdx) (f j : Word) (e : Err) : Prop :=
+  e.cls ≠ 0 → e = .abort (if f = 0 then R_INDUCTIVE_TYPE_LISTS else R_RECURSOR_LISTS) ∧
+    ∃ k, ∃ hk : k < xs.length, j.toNat ≤ k ∧
+      (∀ k' (hk' : k' < k), j.toNat ≤ k' → ((al (xs[k']'(by omega))).mapM st.name).run a = .ok (TN, a)) ∧
+      AllBad st a TN (al xs[k]) (nm xs[k])
+
+/-- **`vi_all_go`, both outcomes**: the twin's `allMismatchD` loop over one record list (at `o`,
+13 words each; its `all` slice at words `11`, `12`, its name at word `0`), against the block's
+type names `IFL[tyn‥tyn + tn)`. -/
+theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
+    {α : Type} (xs : List α) (al : α → List Nat) (nm : α → Nat) {o cnt tyn tn : Word}
+    (hF : ∀ k (hk : k < xs.length), (wd m₀ IFR (o.toNat + 13 * k + 12)).toNat = (al xs[k]).length ∧
+      NumsF m₀ (wd m₀ IFR (o.toNat + 13 * k + 11)).toNat (al xs[k]) ∧
+      NumW (wd m₀ IFR (o.toNat + 13 * k)) (nm xs[k]))
+    (hlen : cnt.toNat = xs.length) (hbnd : o.toNat + 13 * xs.length < 2 ^ 63)
+    (htyn : 1 ≤ tyn.toNat) (htyb : tyn.toNat + tn.toNat ≤ topN m₀ IFL + 1)
+    (hTNw : ∀ i, i < tn.toNat → (wd m₀ IFL (tyn.toNat + i)).toNat < 2 ^ 32) (p : Prog) (f : Word) :
+    ∀ n (m : Mem) (j : Word), IExt m₀ m → TopOK m →
+      RefC True (viAllGoE p n m o cnt tyn tn f j)
+        (AllGoPost st a xs al (islice m₀ tyn.toNat tn.toNat) m j)
+        (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) f j) := by
+  intro n
+  induction n with
+  | zero => intro m j _ _; simp only [viAllGoE, RefC_error]; exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n ih =>
+    intro m j hE hT
+    by_cases hle : cnt ≤ j
+    · rw [viAllGoE.arm1 p n m o cnt tyn tn f j hle]
+      exact ⟨IExt.refl _, hT, fun k hk hjk => by have := UInt64.le_iff_toNat_le.mp hle; omega⟩
+    have hjn := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
+    have hj1 := L.toNat_add_one_of_word_lt j cnt (UInt64.not_le.mp hle)
+    have hk : j.toNat < xs.length := by omega
+    obtain ⟨f12, ⟨n1, n2, n3⟩, f0⟩ := hF j.toNat hk
+    have hq : ∀ s : Word, s.toNat < 13 → (o + 13 * j + s).toNat = o.toNat + 13 * j.toNat + s.toNat :=
+      fun s hs => widx _ _ _ _ (by simp; omega)
+    have hq0 : (o + 13 * j).toNat = o.toNat + 13 * j.toNat := by
+      have := hq 0 (by decide); simpa using this
+    rw [viAllGoE.arm2 p n m o cnt tyn tn f j hle]
+    rcases ha : allocW m IFL 0 with _ | ⟨lo, m₁⟩
+    · rw [liftE_none, viAllGoE.k_ifl_alloc.none]; exact fun _ hk => absurd Err.cls_oob hk
+    rw [liftE_some, viAllGoE.k_ifl_alloc.arm1]
+    obtain ⟨a1, a2, a3, a4⟩ := allocW_ok hT ha
+    simp only [show (0 : Word).toNat = 0 from rfl, Nat.add_zero] at a4
+    have hE₁ := hE.trans a1
+    have r11 : rdW (m₁.arr64 IFR) (o + 13 * j + 11) = wd m₀ IFR (o.toNat + 13 * j.toNat + 11) := by
+      rw [wd_eq, hq 11 (by decide), hE₁.wdR]; rfl
+    have r12 : rdW (m₁.arr64 IFR) (o + 13 * j + 12) = wd m₀ IFR (o.toNat + 13 * j.toNat + 12) := by
+      rw [wd_eq, hq 12 (by decide), hE₁.wdR]; rfl
+    rw [r11, r12]
+    rcases hg : idsGoW n m₁ (wd m₀ IFR (o.toNat + 13 * j.toNat + 11))
+        (wd m₀ IFR (o.toNat + 13 * j.toNat + 12)) 0 with _ | m₂
+    · rw [liftE_none, viAllGoE.k_vi_ids_go.none]; exact fun _ hk => absurd Err.cls_oob hk
+    rw [liftE_some]
+    have hn₁ := n2
+    rw [← f12] at hn₁
+    obtain ⟨i1, i2, i3, i4⟩ := idsGoW_facts n m₁ m₂ _ _ 0 hg a2
+      (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+      (by have := (NumsF.ext (hE₁) ⟨n1, n2, n3⟩).2.1; rw [f12]; omega)
+    simp only [show (0 : Word).toNat = 0 from rfl, Nat.sub_zero, f12] at i3 i4
+    have hE₂ := hE₁.trans i1
+    -- the record's `all`, resolved: the slice the model pushed at `lo`
+    have hAN : ((al xs[j.toNat]).mapM st.name).run a =
+        .ok (islice m₂ lo.toNat (al xs[j.toNat]).length, a) := by
+      refine mapM_run_idx _ a _ _ (islice_length _ _ _) (fun c hc => ?_)
+      have := i4 c (Nat.zero_le _) hc
+      rw [a4, ← a3] at this
+      rw [islice_get]
+      have hn := n3 c hc
+      rw [← hn.1]
+      rw [lkW_congr (hE₁.tbl NID (.inl rfl)), hE₁.keep _ (by omega) (by omega)] at this
+      exact (lkW_name hD a this).1
+    have hANw : ∀ c, c < (al xs[j.toNat]).length → (wd m₂ IFL (lo.toNat + c)).toNat < 2 ^ 32 := by
+      intro c hc
+      have := i4 c (Nat.zero_le _) hc
+      rw [lkW_congr (hE₁.tbl NID (.inl rfl)), hE₁.keep _ (by omega) (by omega), a4, ← a3] at this
+      exact (lkW_name hD a this).2
+    have hTN₂ : ∀ i, i < tn.toNat → wd m₂ IFL (tyn.toNat + i) = wd m₀ IFL (tyn.toNat + i) :=
+      fun i hi => hE₂.keep _ (by omega) (by omega)
+    -- the rest, given the comparison's outcome `u`
+    have hrest : ∀ u : Word, (u ≠ 0 ↔ ((al xs[j.toNat]).mapM st.name).run a =
+          .ok (islice m₀ tyn.toNat tn.toNat, a)) →
+        RefC True (viAllGoE.j1 p n o cnt tyn tn f j (o + 13 * j) u m₂)
+          (AllGoPost st a xs al (islice m₀ tyn.toNat tn.toNat) m j)
+          (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) f j) := by
+      intro u hu
+      by_cases hu0 : u = 0
+      · rw [viAllGoE.j1.arm1 p n o cnt tyn tn f j _ u m₂ hu0]
+        rw [wd_eq, hq0, hE₂.wdR]
+        rcases hl : lkW m₂ NID (wd m₀ IFR (o.toNat + 13 * j.toNat)) with _ | x
+        · rw [liftE_none, viAllGoE.k_name_get.none]; exact fun _ hk => absurd Err.cls_oob hk
+        rw [liftE_some]
+        have hnm := (lkW_name (hD.frame hE₂.frame (by decide) (by decide) (by decide) (by decide) (by decide)) a hl).1
+        rw [f0.1] at hnm
+        have hbad : AllBad st a (islice m₀ tyn.toNat tn.toNat) (al xs[j.toNat]) (nm xs[j.toNat]) :=
+          ⟨_, hAN, fun he => hu.mpr (by rw [← he]; exact hAN) hu0, _, hnm⟩
+        by_cases hf : f = 0
+        · rw [viAllGoE.k_name_get.abort1 p f x hf]
+          exact fun _ _ => ⟨by simp [hf], j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, hbad⟩
+        · rw [viAllGoE.k_name_get.abort2 p f x hf]
+          exact fun _ _ => ⟨by simp [hf], j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, hbad⟩
+      · rw [viAllGoE.j1.arm2 p n o cnt tyn tn f j _ u m₂ hu0]
+        have hok := hu.mp hu0
+        have ih1 := ih m₂ (j + 1) hE₂ i2
+        rcases h1 : viAllGoE p n m₂ o cnt tyn tn f (j + 1) with e | ⟨u', m₃⟩ <;> rw [h1] at ih1
+        · rw [viAllGoE.k_vi_all_go.none]
+          intro _ hc
+          obtain ⟨he, k, hk', hjk, hpre, hb⟩ := ih1 trivial hc
+          rw [hj1] at hjk
+          refine ⟨he, k, hk', by omega, fun k' hk'' h1 => ?_, hb⟩
+          by_cases hkj : k' = j.toNat
+          · subst hkj; exact hok
+          · exact hpre k' hk'' (by rw [hj1]; omega)
+        · rw [viAllGoE.k_vi_all_go.arm1]
+          obtain ⟨e1, e2, e3⟩ := ih1
+          refine ⟨a1.trans (i1.trans e1), e2, fun k hk' hjk => ?_⟩
+          by_cases hkj : k = j.toNat
+          · subst hkj; exact hok
+          · exact e3 k hk' (by rw [hj1]; omega)
+    have r12' : rdW (m₂.arr64 IFR) (o + 13 * j + 12) = wd m₀ IFR (o.toNat + 13 * j.toNat + 12) := by
+      rw [wd_eq, hq 12 (by decide), hE₂.wdR]; rfl
+    have hANe : ∀ L : List NIdx, ((al xs[j.toNat]).mapM st.name).run a = .ok (L, a) ↔
+        islice (k := .name) m₂ lo.toNat (al xs[j.toNat]).length = L := by
+      intro L; rw [hAN]
+      constructor
+      · intro h; cases h; rfl
+      · intro h; rw [h]
+    by_cases h12 : rdW (m₂.arr64 IFR) (o + 13 * j + 12) = tn
+    · rw [viAllGoE.k_vi_ids_go.arm1 p n o cnt tyn tn f j _ lo m₂ h12]
+      have hlt : (al xs[j.toNat]).length = tn.toNat := by rw [← f12, ← r12', h12]
+      have hlo : lo.toNat + tn.toNat < 2 ^ 64 := by
+        have := i2.1; have := i2.2; omega
+      have hty : tyn.toNat + tn.toNat < 2 ^ 64 := by
+        have := i2.1; have := i2.2; have := hE₂.top; omega
+      rcases he : iflEqW n m₂ lo tyn tn 0 with _ | u
+      · rw [liftE_none, viAllGoE.k_ifl_eq.none]; exact fun _ hk => absurd Err.cls_oob hk
+      rw [liftE_some, viAllGoE.k_ifl_eq.arm1]
+      apply hrest u
+      rw [iflEqW_facts n m₂ lo tyn tn 0 u he hlo hty, hANe, hlt]
+      constructor
+      · intro hw
+        apply List.ext_getElem (by simp only [islice_length])
+        intro k h1 h2
+        rw [islice_length] at h1
+        rw [islice_get, islice_get, hw k (Nat.zero_le _) h1, hTN₂ k h1]
+      · intro hl k _ hk
+        have := List.getElem_of_eq hl (by rw [islice_length]; exact hk)
+        rw [islice_get, islice_get] at this
+        rw [hTN₂ k hk]
+        exact decI_inj (hANw k (by omega)) (hTNw k hk) this
+    · rw [viAllGoE.k_vi_ids_go.arm2 p n o cnt tyn tn f j _ lo m₂ h12]
+      apply hrest 0
+      rw [hANe]
+      refine ⟨fun h => absurd rfl h, fun h => absurd ?_ h12⟩
+      have := congrArg List.length h
+      rw [islice_length, islice_length] at this
+      apply UInt64.toNat_inj.mp
+      rw [r12', f12, this]
 
 end L.Front.Ind

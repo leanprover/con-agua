@@ -16,6 +16,7 @@ import ConAgua.Arena.IlpRdReal
 import ConAgua.Arena.IndPosSpec.FgW
 import ConRon.Bridge.Inductives.FieldTele
 import ConRon.Bridge.Inductives.PosWalks
+import ConLeche.Verify.InferLeaves
 import ConAgua.Arena.WhnfCoreProj
 import ConLeche.Verify.Inductives.NestContInv
 import ConLeche.Verify.InstLevels

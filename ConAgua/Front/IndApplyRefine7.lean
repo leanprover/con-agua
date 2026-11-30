@@ -109,7 +109,7 @@ def RecErr (st : StateD) (a : AState) (m : Mem) (np tn cn tyn tyt fuel : Word) (
 /-- **`vi_rec`, both outcomes**: against the twin's checks of one recursor record. -/
 theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : ArenaR m a)
     (hD : StateDR m st) {rc : IndRecRec} {r np tn cn tyn tyt fuel : Word}
-    (hrec : RecF b m r.toNat rc) (hr : r.toNat + 11 < 2 ^ 63) (hnp : np.toNat < 10 ^ 18)
+    (hrec : RecF b m r.toNat rc) (hr : r.toNat + 13 < 2 ^ 63) (hnp : np.toNat < 10 ^ 18)
     (hb : tyn.toNat + tn.toNat ≤ 2 ^ 63)
     (hb' : tyt.toNat + tn.toNat ≤ 2 ^ 63)
     (hTN : ∀ k, k < tn.toNat → (wd m IFL (tyn.toNat + k)).toNat < 2 ^ 32) (p : Prog) (n : Nat) :
@@ -217,8 +217,8 @@ def RecsGoErr (st : StateD) (a : AState) (m : Mem) (np tn cn tyn tyt fuel j : Wo
 /-- **`vi_recs_go`, both outcomes.** -/
 theorem recsGo_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : ArenaR m a)
     (hD : StateDR m st) {rcs : List IndRecRec} {ro rn np tn cn tyn tyt fuel : Word}
-    (hL : ListF (RecF b m) m 11 ro.toNat rcs) (hrn : rn.toNat = rcs.length)
-    (hro : ro.toNat + 11 * rcs.length < 2 ^ 63) (hnp : np.toNat < 10 ^ 18)
+    (hL : ListF (RecF b m) m 13 ro.toNat rcs) (hrn : rn.toNat = rcs.length)
+    (hro : ro.toNat + 13 * rcs.length < 2 ^ 63) (hnp : np.toNat < 10 ^ 18)
     (hb : tyn.toNat + tn.toNat ≤ 2 ^ 63)
     (hb' : tyt.toNat + tn.toNat ≤ 2 ^ 63)
     (hTN : ∀ k, k < tn.toNat → (wd m IFL (tyn.toNat + k)).toNat < 2 ^ 32) (p : Prog) :
@@ -235,12 +235,12 @@ theorem recsGo_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Ar
     rw [recsGoE.arm2 p n m ro rn np tn cn tyn tyt fuel j hle]
     have hj1 := L.toNat_add_one_of_word_lt j rn (UInt64.not_le.mp hle)
     have hjn := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
-    have hix : (ro + 11 * j).toNat = ro.toNat + 11 * j.toNat := by
-      have := widx ro 11 j 0 (by simp; omega); simpa using this
+    have hix : (ro + 13 * j).toNat = ro.toNat + 13 * j.toNat := by
+      have := widx ro 13 j 0 (by simp; omega); simpa using this
     have hrec := hL.2.2 j.toNat (by omega)
     rw [← hix] at hrec
     have h1 := rec_ref hR hD hrec (by rw [hix]; omega) hnp hb hb' hTN p n (st := st) (cn := cn) (fuel := fuel)
-    rcases hc : recE p n m (ro + 11 * j) np tn cn tyn tyt fuel with e1 | ⟨u, m₁⟩ <;> rw [hc] at h1
+    rcases hc : recE p n m (ro + 13 * j) np tn cn tyn tyt fuel with e1 | ⟨u, m₁⟩ <;> rw [hc] at h1
     · rw [recsGoE.k_vi_rec.none]
       intro _ hk
       obtain ⟨hcl, hF⟩ := h1 trivial hk
@@ -267,8 +267,8 @@ theorem recsGo_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Ar
     · exact ih2 k hk (by rw [hj1]; omega)
 
 theorem nestedW_twin {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Word}
-    (hL : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63) :
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) :
     ∀ n j u, nestedW n m to tn j = some u →
       (u = 0 → ∀ k (hk : k < tys.length), j.toNat ≤ k → tys[k].numNested = 0) ∧
       (u ≠ 0 → ∃ k, ∃ hk : k < tys.length, tys[k].numNested ≠ 0) := by
@@ -286,14 +286,14 @@ theorem nestedW_twin {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : 
     rename_i hlt
     have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hlt)
     have hjn := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hlt)
-    have hix : (to + 11 * j + 9).toNat = to.toNat + 11 * j.toNat + 9 := widx _ _ _ _ (by simp; omega)
+    have hix : (to + 13 * j + 9).toNat = to.toNat + 13 * j.toNat + 9 := widx _ _ _ _ (by simp; omega)
     have hty := hL.2.2 j.toNat (by omega)
     obtain ⟨-, -, -, -, h9, -⟩ := hty
     split at h
     · rename_i hne
       cases h
       refine ⟨fun h => absurd h (by decide), fun _ => ⟨j.toNat, by omega, fun h0 => hne ?_⟩⟩
-      rw [wd_eq, hix, show to.toNat + 11 * j.toNat + 9 = to.toNat + 11 * j.toNat + 9 from rfl]
+      rw [wd_eq, hix, show to.toNat + 13 * j.toNat + 9 = to.toNat + 13 * j.toNat + 9 from rfl]
       apply UInt64.toNat_inj.mp; rw [h9.1, h0]; rfl
     · rename_i h0
       obtain ⟨i1, i2⟩ := ih (j + 1) u h
@@ -301,7 +301,7 @@ theorem nestedW_twin {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : 
       refine ⟨fun hu k hk hjk => ?_, i2⟩
       by_cases hkj : k = j.toNat
       · subst hkj
-        have : rdW (m.arr64 IFR) (to + 11 * j + 9) = 0 := Classical.byContradiction h0
+        have : rdW (m.arr64 IFR) (to + 13 * j + 9) = 0 := Classical.byContradiction h0
         rw [wd_eq, hix] at this
         rw [← h9.1, this]; rfl
       · exact i1 hu k hk (by omega)
@@ -328,10 +328,10 @@ def RecsErr (st : StateD) (a : AState) (m : Mem) (tys : List IndTypeRec)
 theorem recs_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : ArenaR m a)
     (hD : StateDR m st) {tys : List IndTypeRec} {rcs : List IndRecRec}
     {to tn ro rn np cn tyn tyt fuel : Word}
-    (hTy : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63)
-    (hL : ListF (RecF b m) m 11 ro.toNat rcs) (hrn : rn.toNat = rcs.length)
-    (hro : ro.toNat + 11 * rcs.length < 2 ^ 63) (hnp : np.toNat < 10 ^ 18)
+    (hTy : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63)
+    (hL : ListF (RecF b m) m 13 ro.toNat rcs) (hrn : rn.toNat = rcs.length)
+    (hro : ro.toNat + 13 * rcs.length < 2 ^ 63) (hnp : np.toNat < 10 ^ 18)
     (hb : tyn.toNat + tn.toNat ≤ 2 ^ 63)
     (hb' : tyt.toNat + tn.toNat ≤ 2 ^ 63)
     (hTN : ∀ k, k < tn.toNat → (wd m IFL (tyn.toNat + k)).toNat < 2 ^ 32) (p : Prog) (n : Nat) :
@@ -388,8 +388,8 @@ def NparamsFail (tys : List IndTypeRec) (e : Err) : Prop :=
 
 /-- **`vi_nparams`, both outcomes.** -/
 theorem nparams_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Word}
-    (hL : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63) (p : Prog) (n : Nat) :
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) (p : Prog) (n : Nat) :
     RefC True (viNparamsE p n m to tn) (NparamsPost m tys) (NparamsFail tys) := by
   cases n with
   | zero => simp only [viNparamsE, RefC_error]; exact fun _ hk => absurd Err.cls_outOfFuel hk
@@ -404,7 +404,7 @@ theorem nparams_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : W
   have hne : tys ≠ [] := fun e => h0 (by apply UInt64.toNat_inj.mp; rw [htn, e]; rfl)
   have h0' : 0 < tys.length := by cases tys with | nil => exact absurd rfl hne | cons _ _ => simp
   have hix : (to + 10).toNat = to.toNat + 10 := L.toNat_add_of_lt _ _ (by simp; omega)
-  obtain ⟨-, -, -, -, -, h10⟩ := hL.2.2 0 h0'
+  obtain ⟨-, -, -, -, -, h10, -⟩ := hL.2.2 0 h0'
   simp only [Nat.mul_zero, Nat.add_zero] at h10
   have hd : (rdW (m.arr64 IFR) (to + 10)).toNat = tys[0].numParams := by rw [wd_eq, hix, h10.1]
   have hg := npGo_ref hL htn hto p n (d := rdW (m.arr64 IFR) (to + 10)) 0

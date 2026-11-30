@@ -494,5 +494,9 @@ abbrev R_THE_TOLERATED_AXIOM : L.Word := 953
 abbrev R_TWO_CONTEXT_RECORDS : L.Word := 957
 /-- reject: … is not justified by the solution: … -/
 abbrev R_NOT_JUSTIFIED_BY : L.Word := 961
+/-- reject: inductive type … lists … in its all field; the block's types are … -/
+abbrev R_INDUCTIVE_TYPE_LISTS : L.Word := 965
+/-- reject: recursor … lists … in its all field; the block's types are … -/
+abbrev R_RECURSOR_LISTS : L.Word := 969
 
 end L.Arena

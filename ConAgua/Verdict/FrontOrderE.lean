@@ -126,11 +126,13 @@ theorem forIn_done_ex {α β : Type} (f : α → β → AM (ForInStep β)) (a : 
 
 /-- **The validation's facts before its constructor order**: the lookups ran (read-only). -/
 structure VPre (st : StateD) (a : AState) (tys : List IndTypeRec) (cts : List IndCtorRec)
-    (TN : List NIdx) (TT : List EIdx) (LS : List (List NIdx)) (CN : List NIdx) (nPd : Nat) : Prop where
+    (rcs : List IndRecRec) (TN : List NIdx) (TT : List EIdx) (LS : List (List NIdx)) (CN : List NIdx) (nPd : Nat) : Prop where
   safe : (tys.any fun x => x.isUnsafe) = false
   np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0
   np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true
   tn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a)
+  allT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a)
+  allR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a)
   tt : (tys.mapM fun t : IndTypeRec => getDeclD st t.cv.type).run a = .ok (TT, a)
   ls : (tys.mapM fun t : IndTypeRec => t.ctors.mapM st.name).run a = .ok (LS, a)
   cn : (cts.mapM fun c : IndCtorRec => st.name c.cv.name).run a = .ok (CN, a)
@@ -158,21 +160,22 @@ theorem validateIndD_np {st : StateD} {a : AState} {tys : List IndTypeRec} {cts 
 /-- **A constructor name listed twice**: invalid. -/
 theorem validateIndD_nodup {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
     {rcs : List IndRecRec} {TN : List NIdx} {TT : List EIdx} {LS : List (List NIdx)} {CN : List NIdx}
-    {nPd : Nat} (hV : VPre st a tys cts TN TT LS CN nPd) (hnd : ¬ LS.flatten.Nodup) :
+    {nPd : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd) (hnd : ¬ LS.flatten.Nodup) :
     ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
       twinCls v.toError = 1 := by
   refine ⟨_, ?_, twinCls_invalid "duplicate constructor name in an inductive type's ctors"⟩
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
-  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
+  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
+    run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_right hnd]
   rfl
 
 /-- **The listed constructors are not the constructor records**: invalid. -/
 theorem validateIndD_len {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
     {rcs : List IndRecRec} {TN : List NIdx} {TT : List EIdx} {LS : List (List NIdx)} {CN : List NIdx}
-    {nPd : Nat} (hV : VPre st a tys cts TN TT LS CN nPd) (hnd : LS.flatten.Nodup)
+    {nPd : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd) (hnd : LS.flatten.Nodup)
     (hlen : LS.flatten.length ≠ cts.length) :
     ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
       twinCls v.toError = 1 := by
@@ -181,11 +184,117 @@ theorem validateIndD_len {st : StateD} {a : AState} {tys : List IndTypeRec} {cts
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
-  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
+  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
+    run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_left hnd]
   simp only [beq_iff_eq, hlen, ite_false]
   rfl
 
+
+/-- **The twin's `allMismatchD` stops**: at type record `i` (the earlier ones agreeing), or, every
+type record agreeing, at recursor record `i` (the earlier ones agreeing). -/
+def AllFail (st : StateD) (a : AState) (TN : List NIdx) (tys : List IndTypeRec)
+    (rcs : List IndRecRec) : Prop :=
+  (∃ i, ∃ hi : i < tys.length,
+    (∀ j (hj : j < i), ((tys[j]'(by omega)).all.mapM st.name).run a = .ok (TN, a)) ∧
+    AllBad st a TN tys[i].all tys[i].cv.name) ∨
+  ((∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a)) ∧
+    ∃ i, ∃ hi : i < rcs.length,
+      (∀ j (hj : j < i), ((rcs[j]'(by omega)).all.mapM st.name).run a = .ok (TN, a)) ∧
+      AllBad st a TN rcs[i].all rcs[i].cv.name)
+
+theorem readNames_ok (a : AState) : ∀ l : List NIdx, (∀ y ∈ l, ∃ x, (readName y).run a = .ok (x, a)) →
+    ∃ xs, (readNames l).run a = .ok (xs, a)
+  | [], _ => ⟨[], rfl⟩
+  | y :: l, h => by
+    obtain ⟨x, hx⟩ := h y (by simp)
+    obtain ⟨xs, hxs⟩ := readNames_ok a l (fun z hz => h z (by simp [hz]))
+    refine ⟨x :: xs, ?_⟩
+    simp only [readNames]
+    rw [run_bind _ _ a _ hx, run_bind _ _ a _ hxs]
+    rfl
+
+/-- The handles a `mapM` of name lookups returns read back. -/
+theorem names_read {st : StateD} {a : AState} (hRN : NamesRead st a) {l : List Nat} {hs : List NIdx}
+    (h : (l.mapM st.name).run a = .ok (hs, a)) : ∀ y ∈ hs, ∃ x, (readName y).run a = .ok (x, a) :=
+  fun y hy => by
+    obtain ⟨j, hj⟩ := (mapM_all _ st.name (name_all st) l a a hs h).1 y hy
+    exact hRN j y hj
+
+/-- **`allMismatchD` finds a mismatch.** -/
+theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : List IndTypeRec}
+    {rcs : List IndRecRec} (hF : AllFail st a TN tys rcs) (hRN : NamesRead st a)
+    (hTN : ∀ y ∈ TN, ∃ x, (readName y).run a = .ok (x, a)) :
+    ∃ e, (ConRon.Arena.Frontend.allMismatchD st TN tys rcs).run a = .ok (some e, a) := by
+  obtain ⟨xT, hxT⟩ := readNames_ok a TN hTN
+  -- one record's failing step
+  have hbad : ∀ {α : Type} (x : α) (al : α → List Nat) (nm : α → Nat) (pre : String),
+      AllBad st a TN (al x) (nm x) → ∃ b : Option (Option String) × Unit, (∃ e, b = (some (some e), ())) ∧
+        (do
+          let an ← (al x).mapM st.name
+          if (an == TN) = true then pure (ForInStep.yield ((none : Option (Option String)), ()))
+          else do
+            let n1 ← st.name (nm x)
+            let n2 ← readName n1
+            let n3 ← readNames an
+            let n4 ← readNames TN
+            pure (ForInStep.done (some (some (toString pre ++ toString n2 ++ toString " lists " ++
+              toString n3 ++ toString " in its all field; the block's types are " ++
+              toString n4)), ())) : AM (ForInStep (Option (Option String) × Unit))).run a =
+          .ok (.done b, a) := by
+    intro α x al nm pre ⟨an, h1, hne, h, hh⟩
+    obtain ⟨x2, hx2⟩ := hRN _ h (name_run hh).1
+    obtain ⟨x3, hx3⟩ := readNames_ok a an (names_read hRN h1)
+    rw [run_bind _ _ a _ h1]
+    simp only [beq_iff_eq, hne, ite_false]
+    rw [run_bind _ _ a _ hh, run_bind _ _ a _ hx2, run_bind _ _ a _ hx3, run_bind _ _ a _ hxT]
+    exact ⟨_, ⟨_, rfl⟩, rfl⟩
+  suffices H : ∃ z, (∃ e, z = some e) ∧
+      (ConRon.Arena.Frontend.allMismatchD st TN tys rcs).run a = .ok (z, a) by
+    obtain ⟨z, ⟨e, rfl⟩, h⟩ := H; exact ⟨e, h⟩
+  unfold ConRon.Arena.Frontend.allMismatchD
+  rcases hF with ⟨i, hi, hpre, hb⟩ | ⟨hT, i, hi, hpre, hb⟩
+  · apply run_bind_ex (fun b => ∃ e, b = ((some (some e) : Option (Option String)), ()))
+    · exact forIn_done_ex _ a tys _ (fun _ => ((none : Option (Option String)), ())) rfl i hi _
+        (fun j hj => by
+          rw [run_bind _ _ a _ (hpre j hj)]
+          simp only [beq_self_eq_true, ite_true]
+          rfl)
+        (hbad tys[i] IndTypeRec.all (fun t => t.cv.name) "inductive type " hb)
+    · rintro _ ⟨e, rfl⟩; exact ⟨_, ⟨e, rfl⟩, rfl⟩
+  · rw [run_bind _ _ a _ (forIn_yield' _ a _ _ (fun _ => ((none : Option (Option String)), ())) rfl ?h1)]
+    case h1 =>
+      intro j hj
+      rw [run_bind _ _ a _ (hT _ (List.getElem_mem hj))]
+      simp only [beq_self_eq_true, ite_true]
+      rfl
+    simp only []
+    apply run_bind_ex (fun b => ∃ e, b = ((some (some e) : Option (Option String)), ()))
+    · exact forIn_done_ex _ a rcs _ (fun _ => ((none : Option (Option String)), ())) rfl i hi _
+        (fun j hj => by
+          rw [run_bind _ _ a _ (hpre j hj)]
+          simp only [beq_self_eq_true, ite_true]
+          rfl)
+        (hbad rcs[i] IndRecRec.all (fun r => r.cv.name) "recursor " hb)
+    · rintro _ ⟨e, rfl⟩; exact ⟨_, ⟨e, rfl⟩, rfl⟩
+
+/-- **A record's `all` list is not the block's type names**: invalid. -/
+theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
+    {rcs : List IndRecRec} {TN : List NIdx} {nPd : Nat} (hsafe : (tys.any fun x => x.isUnsafe) = false)
+    (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
+    (np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true)
+    (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
+    (hF : AllFail st a TN tys rcs) (hRN : NamesRead st a) :
+    ∃ w, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl (.invalid w), a) := by
+  obtain ⟨e, he⟩ := allMismatchD_some hF hRN (fun y hy => by
+    obtain ⟨j, hj⟩ := (mapM_all _ (fun t : IndTypeRec => st.name t.cv.name)
+      (fun t => name_all st t.cv.name) _ a a TN htn).1 y hy
+    exact hRN j y hj)
+  unfold ConRon.Arena.Frontend.validateIndD
+  simp only [hsafe, Bool.false_eq_true, ite_false]
+  rw [← np1, ite_eq_left np2]
+  rw [run_bind _ _ a _ htn, run_bind _ _ a _ he]
+  exact ⟨e, rfl⟩
 
 theorem forIn_done' {α β : Type} (f : α → β → AM (ForInStep β)) (a : AState) (xs : List α)
     (init : β) (S : Nat → β) (h0 : S 0 = init) (i : Nat) (hi : i < xs.length) (b : β)
@@ -215,7 +324,7 @@ theorem run_bind_exG {α γ δ : Type} {x : AM α} {k : α → AM γ} {a : AStat
 /-- **The constructor order stops**: the twin's validation returns an `.invalid` verdict. -/
 theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec}
     {cts : List IndCtorRec} {rcs : List IndRecRec} {TN : List NIdx} {TT : List EIdx}
-    {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts TN TT LS CN nPd)
+    {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd)
     (hnd : LS.flatten.Nodup) (hlen : LS.flatten.length = cts.length) (hzl : TN.length = LS.length)
     (hRN : NamesRead st a) (hfuel : a.store.nodeCount + 1 = fuel)
     (hO : OrderFail st a cts CN TN LS nPd fuel) :
@@ -235,7 +344,8 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
-  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
+  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
+    run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_left hnd]
   simp only [hlen, beq_self_eq_true, ite_true]
   rw [run_bind _ _ a _ (storeFuel_run a)]
@@ -407,7 +517,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
 
 theorem validateIndD_orderFail_cls {st : StateD} {a : AState} {tys : List IndTypeRec}
     {cts : List IndCtorRec} {rcs : List IndRecRec} {TN : List NIdx} {TT : List EIdx}
-    {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts TN TT LS CN nPd)
+    {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd)
     (hnd : LS.flatten.Nodup) (hlen : LS.flatten.length = cts.length) (hzl : TN.length = LS.length)
     (hRN : NamesRead st a) (hfuel : a.store.nodeCount + 1 = fuel)
     (hO : OrderFail st a cts CN TN LS nPd fuel) :

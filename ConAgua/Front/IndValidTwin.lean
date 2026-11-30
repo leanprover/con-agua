@@ -35,6 +35,8 @@ structure VFacts (st : StateD) (a : AState) (tys : List IndTypeRec) (cts : List 
   np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0
   np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true
   tn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a)
+  allT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a)
+  allR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a)
   tt : (tys.mapM fun t : IndTypeRec => getDeclD st t.cv.type).run a = .ok (TT, a)
   ls : (tys.mapM fun t : IndTypeRec => t.ctors.mapM st.name).run a = .ok (LS, a)
   cn : (cts.mapM fun c : IndCtorRec => st.name c.cv.name).run a = .ok (CN, a)
@@ -60,6 +62,28 @@ theorem forIn_yield' {α β : Type} (f : α → β → AM (ForInStep β)) (a : A
     (h : ∀ i (hi : i < xs.length), (f xs[i] (S i)).run a = .ok (.yield (S (i + 1)), a)) :
     (forIn xs init f).run a = .ok (S xs.length, a) := by
   subst h0; exact forIn_yield f a xs S h
+
+/-- **The block's `all` lists agree**: every type and recursor record lists the block's type
+names, so `allMismatchD` finds no mismatch. -/
+theorem allMismatchD_none {st : StateD} {a : AState} {TN : List NIdx} {tys : List IndTypeRec}
+    {rcs : List IndRecRec} (hT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a))
+    (hR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a)) :
+    (ConRon.Arena.Frontend.allMismatchD st TN tys rcs).run a = .ok (none, a) := by
+  unfold ConRon.Arena.Frontend.allMismatchD
+  rw [run_bind _ _ a _ (forIn_yield' _ a _ _ (fun _ => ((none : Option (Option String)), ())) rfl ?h1)]
+  case h1 =>
+    intro i hi
+    rw [run_bind _ _ a _ (hT _ (List.getElem_mem hi))]
+    simp only [beq_self_eq_true, ite_true]
+    rfl
+  simp only []
+  rw [run_bind _ _ a _ (forIn_yield' _ a _ _ (fun _ => ((none : Option (Option String)), ())) rfl ?h2)]
+  case h2 =>
+    intro i hi
+    rw [run_bind _ _ a _ (hR _ (List.getElem_mem hi))]
+    simp only [beq_self_eq_true, ite_true]
+    rfl
+  rfl
 
 theorem fpos_succ (LS : List (List NIdx)) (i : Nat) (hi : i < LS.length) :
     fpos LS (i + 1) = fpos LS i + LS[i].length := by
@@ -171,7 +195,8 @@ theorem validateIndD_ok {st : StateD} {a : AState} {tys : List IndTypeRec} {cts 
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
-  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
+  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR)]
+  rw [run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_left hV.nodup]
   simp only [hV.flen, beq_self_eq_true, ite_true]
   rw [run_bind _ _ a _ (storeFuel_run a), hV.hfuel]

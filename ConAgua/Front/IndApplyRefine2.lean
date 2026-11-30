@@ -327,8 +327,9 @@ theorem CVF.ext {p : Nat} {cv : ConLeche.Frontend.CVRec} (h : CVF b m p cv) : CV
   simp only [CVF, hE.wdR] at h ⊢; exact h
 
 theorem TyF.ext {t : Nat} {ty : ConLeche.Frontend.IndTypeRec} (h : TyF b m t ty) : TyF b m' t ty := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨h1.ext hE, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [hE.wdR] at * <;> first | assumption | exact h3.ext hE
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  refine ⟨h1.ext hE, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [hE.wdR] at * <;>
+    first | assumption | exact h3.ext hE | exact h8.ext hE
 
 theorem OptW.ext {i : Nat} {o : Option Nat} (h : OptW m i o) : OptW m' i o := by
   cases o <;> simp only [OptW, hE.wdR] at h ⊢ <;> exact h
@@ -339,8 +340,9 @@ theorem CtF.ext {c : Nat} {ct : ConLeche.Frontend.IndCtorRec} (h : CtF b m c ct)
     h5.ext hE⟩
 
 theorem RecF.ext {r : Nat} {rc : ConLeche.Frontend.IndRecRec} (h : RecF b m r rc) : RecF b m' r rc := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
-  refine ⟨h1.ext hE, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (try simp only [hE.wdR]) <;> try assumption
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
+  refine ⟨h1.ext hE, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (try simp only [hE.wdR]) <;>
+    try assumption
   · have := hE.top; omega
   · intro j hj
     obtain ⟨r1, r2, r3⟩ := h10 j hj
@@ -348,6 +350,7 @@ theorem RecF.ext {r : Nat} {rc : ConLeche.Frontend.IndRecRec} (h : RecF b m r rc
     · rw [hE.keep _ (by omega) (by omega)]; exact r1
     · rw [hE.keep _ (by omega) (by omega)]; exact r2
     · rw [hE.keep _ (by omega) (by omega)]; exact r3
+  · exact h12.ext hE
 
 theorem ListF.ext {α : Type} {F F' : Nat → α → Prop} {sz off : Nat} {xs : List α}
     (hF : ∀ p x, F p x → F' p x) (h : ListF F m sz off xs) : ListF F' m' sz off xs :=

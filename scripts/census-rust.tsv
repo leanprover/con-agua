@@ -10,7 +10,7 @@ ConLeche/Driver/CheckMain	ConLeche.CheckError.exitCode	16
 ConLeche/Driver/CheckMain	Input.label	4
 ConLeche/Driver/CheckMain	checkMainG	193
 ConLeche/Driver/CheckMain	checkOleansG	41
-ConLeche/Driver/CheckMain	diagLine	86
+ConLeche/Driver/CheckMain	diagLine	92
 ConLeche/Driver/CheckMain	oleanJobRun	49
 ConLeche/Driver/CheckMain	usedOf	6
 ConLeche/Driver/CheckMain	verdictG	64
@@ -184,6 +184,8 @@ ConLeche/Frontend/CheckerIO	instCheckerIOIO	31
 ConLeche/Frontend/CheckerIO	openReadIO	50
 ConLeche/Frontend/CheckerIO	parMapWorkersIO	88
 ConLeche/Frontend/CheckerIO	parWorker	26
+ConLeche/Frontend/ExportC	ScanErr.toError	8
+ConLeche/Frontend/ExportC	allMismatchF	144
 ConLeche/Frontend/ExportC	declOfF	39
 ConLeche/Frontend/ExportC	exprOfF	100
 ConLeche/Frontend/ExportC	indBlockOfF	77
@@ -210,9 +212,9 @@ ConLeche/Frontend/Olean/Emit	Emit.names'	9
 ConLeche/Frontend/Olean/Emit	Emit.one	6
 ConLeche/Frontend/Olean/Emit	Emit.ones	7
 ConLeche/Frontend/Olean/Emit	Emit.push	20
-ConLeche/Frontend/Olean/Emit	Emit.recStep	30
+ConLeche/Frontend/Olean/Emit	Emit.recStep	32
 ConLeche/Frontend/Olean/Emit	Emit.ruleStep	5
-ConLeche/Frontend/Olean/Emit	Emit.tyStep	25
+ConLeche/Frontend/Olean/Emit	Emit.tyStep	27
 ConLeche/Frontend/Olean/Emit	Work.usesOf	24
 ConLeche/Frontend/Olean/Emit	Work.visits	9
 ConLeche/Frontend/Olean/Emit	blockCtorOk	20
@@ -513,8 +515,8 @@ ConLeche/Frontend/Prepare	frontOf	30
 ConLeche/Frontend/Prepare	prepareD	16
 ConLeche/Frontend/Scan/Fast	LinePayload.isAbsent	6
 ConLeche/Frontend/Scan/Fast	byteAt	7
+ConLeche/Frontend/Scan/Fast	escChar	21
 ConLeche/Frontend/Scan/Fast	hasEscape	10
-ConLeche/Frontend/Scan/Fast	hex3	15
 ConLeche/Frontend/Scan/Fast	hex4	19
 ConLeche/Frontend/Scan/Fast	hexVal	11
 ConLeche/Frontend/Scan/Fast	isDigit	3
@@ -525,6 +527,7 @@ ConLeche/Frontend/Scan/Fast	matchLit	11
 ConLeche/Frontend/Scan/Fast	newlineFrom	10
 ConLeche/Frontend/Scan/Fast	numEnd	10
 ConLeche/Frontend/Scan/Fast	readNatAt	26
+ConLeche/Frontend/Scan/Fast	runEnd	7
 ConLeche/Frontend/Scan/Fast	scanAppExpr	7
 ConLeche/Frontend/Scan/Fast	scanAppExprLoop	55
 ConLeche/Frontend/Scan/Fast	scanAxiomDecl	7
@@ -545,11 +548,11 @@ ConLeche/Frontend/Scan/Fast	scanIndDecl	7
 ConLeche/Frontend/Scan/Fast	scanIndDeclLoop	108
 ConLeche/Frontend/Scan/Fast	scanIndRec	7
 ConLeche/Frontend/Scan/Fast	scanIndRecListLoop	41
-ConLeche/Frontend/Scan/Fast	scanIndRecLoop	210
+ConLeche/Frontend/Scan/Fast	scanIndRecLoop	213
 ConLeche/Frontend/Scan/Fast	scanIndRecs	7
 ConLeche/Frontend/Scan/Fast	scanIndType	7
 ConLeche/Frontend/Scan/Fast	scanIndTypeListLoop	41
-ConLeche/Frontend/Scan/Fast	scanIndTypeLoop	213
+ConLeche/Frontend/Scan/Fast	scanIndTypeLoop	216
 ConLeche/Frontend/Scan/Fast	scanIndTypes	7
 ConLeche/Frontend/Scan/Fast	scanLamExpr	7
 ConLeche/Frontend/Scan/Fast	scanLamExprLoop	89
@@ -581,11 +584,10 @@ ConLeche/Frontend/Scan/Fast	skipBraced	28
 ConLeche/Frontend/Scan/Fast	skipDigits	7
 ConLeche/Frontend/Scan/Fast	skipWs	7
 ConLeche/Frontend/Scan/Fast	strClose	23
-ConLeche/Frontend/Scan/Fast	unescape	75
-ConLeche/Frontend/Scan/Fast	utf8Of	19
+ConLeche/Frontend/Scan/Fast	unescapeGo	51
 ConLeche/Frontend/Scan/Fast	valueAt	8
 ConLeche/Frontend/Scan/Naive	naiveObjLoop	62
-ConLeche/Frontend/Scan/Types	ErrTag.describe	149
+ConLeche/Frontend/Scan/Types	ErrTag.describe	158
 ConLeche/Frontend/Scan/Types	IdTable	6
 ConLeche/Frontend/Scan/Types	IdTable.get?	8
 ConLeche/Frontend/Scan/Types	IdTable.insert	10
@@ -1332,6 +1334,7 @@ ConRon/Arena/Frontend/ExportC	StateD.freshName	11
 ConRon/Arena/Frontend/ExportC	StateD.init	16
 ConRon/Arena/Frontend/ExportC	StateD.level	15
 ConRon/Arena/Frontend/ExportC	StateD.name	15
+ConRon/Arena/Frontend/ExportC	allMismatchD	13
 ConRon/Arena/Frontend/ExportC	applyDeclD	3
 ConRon/Arena/Frontend/ExportC	applyFinalLine	22
 ConRon/Arena/Frontend/ExportC	applyLine	7
@@ -1356,7 +1359,7 @@ ConRon/Arena/Frontend/ExportC	pushDecl	3
 ConRon/Arena/Frontend/ExportC	reboundError	14
 ConRon/Arena/Frontend/ExportC	sizeError	10
 ConRon/Arena/Frontend/ExportC	storeFuel	3
-ConRon/Arena/Frontend/ExportC	validateIndD	75
+ConRon/Arena/Frontend/ExportC	validateIndD	79
 ConRon/Arena/Frontend/NatOpGround	applyHoist	40
 ConRon/Arena/Frontend/NatOpGround	hoistClosure.pushOne	36
 ConRon/Arena/Frontend/NatOpGround	hoistTargetsGo.hoistDeps	35

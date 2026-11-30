@@ -67,11 +67,11 @@ structure BlkSt where
 /-- The block record read so far. -/
 def BlkLR (m₁ : Mem) (p : Word) (seen : UInt32) (st : BlkSt) (m : Mem) : Prop :=
   RecInv IFR 6 p m₁ m ∧
-    SeenR seen 16 (LstR (fun t x m => TyF b m t x) 11 p m (wd m IFR (p.toNat + 0))
+    SeenR seen 16 (LstR (fun t x m => TyF b m t x) 13 p m (wd m IFR (p.toNat + 0))
       (wd m IFR (p.toNat + 1)) st.types) ∧
     SeenR seen 2 (LstR (fun t x m => CtF b m t x) 10 p m (wd m IFR (p.toNat + 2))
       (wd m IFR (p.toNat + 3)) st.ctors) ∧
-    SeenR seen 8 (LstR (fun t x m => RecF b m t x) 11 p m (wd m IFR (p.toNat + 4))
+    SeenR seen 8 (LstR (fun t x m => RecF b m t x) 13 p m (wd m IFR (p.toNat + 4))
       (wd m IFR (p.toNat + 5)) st.recs)
 
 omit h64 hsize in
