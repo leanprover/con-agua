@@ -71,3 +71,9 @@ twin reject of this kind is L's) is checked by `diff-e2e`, not proved.
   UTF-8 one as con-leche).
 * `diff-e2e --refs` (con-ron 56d3c2f1, the integrate checkout moved from 8021ddac to 56d3c2f1 without
   rebuilding: its binary is the 56d3c2f1 build; `con-ron-lean-twin` built): REFDIFF 0.
+* `gates.sh`: all 15 OK (links after `overview-links.sh --update`: the deviations sections moved
+  by one line; shake: the direct `import ConAgua.Scan.Common` of eleven files dropped, the module
+  is now re-exported by `Scan.Str`/`Scan.Member`). `provenance.py check --strict`: all exact
+  (`scanErrToError` now cited by `front_run`). `bump-con-ron.sh --check` ok. Census
+  (`--no-build`): critical path 100.0 %, 0 sorry sources; the one `todo` is
+  `maxNatSizeDefault` (D49), as before.
