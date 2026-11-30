@@ -27,16 +27,17 @@ position after the closing quote, or `0`. The parts:
 
 * `utf8_valid(k, n)`: `1` if `[k, n)` is valid UTF-8, else `0`. It is Rust's `utf8_decode`
   without the output vector: the same loop over `utf8_char` (`ConAgua.Scan.Utf8`).
-* `byte_in(k, e)`, `hex_val(c)`, `hex4(j, e)`, `hex3(j, e)`: Rust's `byte_at` (on the string
-  body, which ends at `e`: con-leche hands `unescape` the body sliced out), `hex_val`, `hex4`,
-  `hex3`; an `Option<u32>` is the two words `(ok, value)`.
-* `unescape(j, e)`: `1` if the body `[j, e)` with escapes is a valid string, else `0`. Rust
-  (and con-leche) collect the unescaped bytes and validate them with `utf8_decode`
-  (`String.fromUTF8?`) at the end. The validator stores nothing: it checks each escape as Rust
-  does, and validates each maximal run of raw bytes between escapes on its own
-  (`utf8_valid(r, j)`, `r` the start of the run). An escape contributes the UTF-8 of one code
-  point, which begins with a lead byte, so the collected bytes are valid exactly when every raw
-  run is (`ConAgua.Scan.StrLink`).
+* `byte_in(k, e)`, `hex_val(c)`, `hex4(j, e)`: Rust's `byte_at` (on the string body, which ends
+  at `e`: con-leche hands `unescapeGo` the body sliced out), `hex_val`, `hex4`; an `Option<u32>`
+  is the two words `(ok, value)`.
+* `unescape(j, e)`: `1` if the body `[j, e)` with escapes is a string, else `0`. con-leche's
+  `unescapeGo` decodes each maximal run of raw bytes up to the next backslash with
+  `String.fromUTF8?` and each escape on its own: a short escape, a `\u` escape of a scalar value,
+  or a high surrogate `\u` escape followed by a `\u` escape of a low one; anything else (a lone
+  or reversed surrogate, a bad escape, bytes that are not UTF-8) is an error. The validator
+  stores nothing: it checks each escape as con-leche does (`u_next`) and validates each raw run
+  when it reaches its end (`utf8_valid(r, j)`, `r` the start of the run;
+  `ConAgua.Scan.StrLink`).
 * `scan_string(i)`.
 
 The models compute with words, as the L code does.
@@ -67,8 +68,6 @@ def utf8ValidLoop : Stmt := lblk (k, n, cp, l) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:624-644 ConLeche.Frontend.scanString -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanString` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since d8e621ea — below `ConLeche.Frontend.scanString`, `ConLeche.Frontend.unescapeGo` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def utf8Valid : FunDecl := lfn (k, n) locals (cp, l) {
   ⟪utf8ValidLoop⟫;
   return 1
@@ -220,7 +219,6 @@ def hexValN (c : Word) : Word × Word :=
   else (0, 0)
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:533-539 ConLeche.Frontend.hexVal -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.hexVal` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.hexVal]
 def hexVal : FunDecl := lfn (c) {
   if 48 <= c && c <= 57 { return (1, c - 48) };
@@ -239,7 +237,6 @@ def hex4N (b : Array UInt8) (e j : Word) : Word × Word :=
   else (1, (a.2 <<< 12) ||| (x.2 <<< 8) ||| (y.2 <<< 4) ||| z.2)
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:554-560 ConLeche.Frontend.hex4 -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.hex4` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.hex4]
 def hex4 : FunDecl := lfn (j, e) locals (c, ok, a, x, y, z) {
   c := call byte_in(j, e);
@@ -255,30 +252,6 @@ def hex4 : FunDecl := lfn (j, e) locals (c, ok, a, x, y, z) {
   (ok, z) := call hex_val(c);
   if ok == 0 { return (0, 0) };
   return (1, (a << 12) | (x << 8) | (y << 4) | z)
-}
-
-/-- Rust's `hex3`: the value of the three hexadecimal digits at `j`. -/
-def hex3N (b : Array UInt8) (e j : Word) : Word × Word :=
-  let a := hexValN (byteE b e j)
-  let x := hexValN (byteE b e (j + 1))
-  let y := hexValN (byteE b e (j + 2))
-  if a.1 = 0 ∨ x.1 = 0 ∨ y.1 = 0 then (0, 0)
-  else (1, (a.2 <<< 8) ||| (x.2 <<< 4) ||| y.2)
-
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:548-554 ConLeche.Frontend.hex3 -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.hex3` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.hex3]
-def hex3 : FunDecl := lfn (j, e) locals (c, ok, a, x, y) {
-  c := call byte_in(j, e);
-  (ok, a) := call hex_val(c);
-  if ok == 0 { return (0, 0) };
-  c := call byte_in(j + 1, e);
-  (ok, x) := call hex_val(c);
-  if ok == 0 { return (0, 0) };
-  c := call byte_in(j + 2, e);
-  (ok, y) := call hex_val(c);
-  if ok == 0 { return (0, 0) };
-  return (1, (a << 8) | (x << 4) | y)
 }
 
 /-! ## `unescape` -/
@@ -298,35 +271,36 @@ def unescapeLoop : Stmt := lblk (j, e, r, c, d, ok, v) {
         if d != 117 { return 0 };
         (ok, v) := call hex4(j + 2, e);
         if ok == 0 { return 0 };
-        j := call u_next(j, e, v)
+        d := call u_next(j, e, v);
+        if d <= j { return 0 };
+        j := d
       };
       r := j
     }
   }
 }
 
-/-- Where a `\u` escape at `j` with value `v` continues (Rust's surrogate handling, as its own
-function to keep the loop body short): `j + 6`, or `j + 12` for a high surrogate followed by a
-`\uDxxx` low one. -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose] def uNext : FunDecl := lfn (j, e, v) locals (c, d, f, ok, w) {
+/-- Where a `\u` escape at `j` with value `v` continues (`unescapeGo`'s surrogate handling, as its
+own function to keep the loop body short): `j + 6` for a scalar value, `j + 12` for a high
+surrogate followed by a `\u` escape of a low one, `0` (no progress: the string is bad) for a low
+surrogate or a high one without its pair. -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo
+@[no_expose] def uNext : FunDecl := lfn (j, e, v) locals (c, d, ok, w) {
   if v < 0xD800 || 0xE000 <= v { return j + 6 };
-  if 0xDC00 <= v { return j + 6 };
-  -- a high surrogate: look for a `\uDxxx` continuation, else U+FFFD
+  if 0xDC00 <= v { return 0 };
   c := call byte_in(j + 6, e);
-  d := call byte_in(j + 6 + 1, e);
-  f := call byte_in(j + 6 + 2, e);
-  if c == 92 && d == 117 && (f == 100 || f == 68) {
-    (ok, w) := call hex3(j + 6 + 3, e);
-    if ok != 0 && 0xC00 <= w { return j + 6 + 6 }
+  d := call byte_in(j + 7, e);
+  if c == 92 && d == 117 {
+    (ok, w) := call hex4(j + 8, e);
+    if ok != 0 && 0xDC00 <= w && w < 0xE000 { return j + 12 }
   };
-  return j + 6
+  return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.unescape]
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:541-552 ConLeche.Frontend.escChar
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:562-570 ConLeche.Frontend.runEnd
+@[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar ConLeche.Frontend.runEnd]
 def unescape : FunDecl := lfn (j, e) locals (r, c, d, ok, v) {
   r := j;
   ⟪unescapeLoop⟫;
@@ -335,18 +309,20 @@ def unescape : FunDecl := lfn (j, e) locals (r, c, d, ok, v) {
 }
 
 /-- Where an escape at `j` that is a `\u` escape with value `v` (`hex4N`) continues: after the
-six bytes, or after twelve for a high surrogate followed by a `\uDxxx` low one. -/
+six bytes for a scalar value, after twelve for a high surrogate followed by a `\u` escape of a low
+one, else `0`. -/
 def uNextN (b : Array UInt8) (e j v : Word) : Word :=
   if v < 0xD800 ∨ 0xE000 ≤ v then j + 6
-  else if 0xDC00 ≤ v then j + 6
-  else if byteE b e (j + 6) = 92 ∧ byteE b e (j + 6 + 1) = 117 ∧
-      (byteE b e (j + 6 + 2) = 100 ∨ byteE b e (j + 6 + 2) = 68) ∧
-      (hex3N b e (j + 6 + 3)).1 ≠ 0 ∧ 0xC00 ≤ (hex3N b e (j + 6 + 3)).2 then j + 6 + 6
-  else j + 6
+  else if 0xDC00 ≤ v then 0
+  else if byteE b e (j + 6) = 92 ∧ byteE b e (j + 7) = 117 ∧ (hex4N b e (j + 8)).1 ≠ 0 ∧
+      0xDC00 ≤ (hex4N b e (j + 8)).2 ∧ (hex4N b e (j + 8)).2 < 0xE000 then j + 12
+  else 0
 
 /-- `1` if the body `[j, e)` (the current raw run starting at `r`) is a valid string, else `0`:
-every escape is one of JSON's, and every raw run between escapes is valid UTF-8. The guards
-`j < j'` are con-leche's (`unescape`), there for termination. -/
+every escape is one of JSON's, a `\u` escape of a surrogate is the first half of a pair, and
+every raw run between escapes is valid UTF-8. The guards `j < j'` are con-leche's
+(`unescapeGo`), there for termination; the one after a `\u` escape also fails on a bad surrogate
+(`uNextN` is `0`). -/
 def unescN (b : Array UInt8) (j e r : Word) : Word :=
   if h : j < UInt64.ofNat b.size ∧ j < e then
     if byteW b j ≠ 92 then
@@ -373,9 +349,9 @@ decreasing_by
 section
 variable (b : Array UInt8) (j e r : Word)
 
-/-! `j + 1`, `j + 2`, `j + 6`, `j + 6 + 6` do not wrap when `j` is inside `b` (`< 2 ^ 63`): the
+/-! `j + 1`, `j + 2`, `j + 6` do not wrap when `j` is inside `b` (`< 2 ^ 63`): the
 small-offset analogue of `utf8CharN_no_wrap` above, needed for the termination guards `j < j + …`
-inside `unescN` and `uNextN` (the loop reaches these only once it has read `b[j]`, so `j` is
+inside `unescN` (the loop reaches these only once it has read `b[j]`, so `j` is
 always in bounds there). -/
 
 theorem lt_add1_of_lt_size (hj : j.toNat < b.size) (hb : b.size < 2 ^ 63) : j < j + 1 := by
@@ -390,28 +366,10 @@ theorem lt_add6_of_lt_size (hj : j.toNat < b.size) (hb : b.size < 2 ^ 63) : j < 
   rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_add]
   have : (6 : Word).toNat = 6 := by decide
   omega
-theorem lt_add6add6_of_lt_size (hj : j.toNat < b.size) (hb : b.size < 2 ^ 63) :
-    j < j + 6 + 6 := by
-  rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_add, UInt64.toNat_add]
-  have : (6 : Word).toNat = 6 := by decide
-  omega
 
 grind_pattern [lang_grind] lt_add1_of_lt_size => j + (1 : Word), UInt64.ofNat b.size
 grind_pattern [lang_grind] lt_add2_of_lt_size => j + (2 : Word), UInt64.ofNat b.size
 grind_pattern [lang_grind] lt_add6_of_lt_size => j + (6 : Word), UInt64.ofNat b.size
-grind_pattern [lang_grind] lt_add6add6_of_lt_size => j + (6 : Word) + 6, UInt64.ofNat b.size
-
-/-- `uNextN`'s result is always `j + 6` or `j + 6 + 6`, so it is always `> j` when `j` is in
-bounds: discharges `unescN_u_esc`'s own `j < uNextN …` guard. -/
-theorem uNextN_lt (hj : j.toNat < b.size) (hb : b.size < 2 ^ 63) (v : Word) :
-    j < uNextN b e j v := by
-  simp only [uNextN]
-  repeat' split
-  all_goals first
-    | exact lt_add6_of_lt_size b j hj hb
-    | exact lt_add6add6_of_lt_size b j hj hb
-
-grind_pattern [lang_grind] uNextN_lt => uNextN b e j v
 
 /-! One guarded equation per reachable arm (DESIGN.md, "Proof recipe", item 5). The recursive
 arms take the next position as a variable `j'` with an equation, with the read `byteW b j` (or
@@ -473,6 +431,15 @@ theorem unescN_u_esc (j' : Word) (hj' : j' = uNextN b e j (hex4N b e (j + 2)).2)
     (hw : j < uNextN b e j (hex4N b e (j + 2)).2) : unescN b j e r = unescN b j' e j' := by
   subst hj'; rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hw]
 
+theorem unescN_u_bad (h1 : j < UInt64.ofNat b.size) (h2 : j < e) (hc : byteW b j = 92)
+    (hok : utf8ValidN b r j ≠ 0)
+    (_hd1 : ¬ (byteE b e (j + 1) = 34 ∨ byteE b e (j + 1) = 92 ∨ byteE b e (j + 1) = 47 ∨
+      byteE b e (j + 1) = 98 ∨ byteE b e (j + 1) = 102 ∨ byteE b e (j + 1) = 110 ∨
+      byteE b e (j + 1) = 114 ∨ byteE b e (j + 1) = 116))
+    (hd2 : byteE b e (j + 1) = 117) (hhex : (hex4N b e (j + 2)).1 ≠ 0)
+    (hw : ¬ j < uNextN b e j (hex4N b e (j + 2)).2) : unescN b j e r = 0 := by
+  rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hw]
+
 grind_pattern [lang_grind] unescN_end => unescN b j e r
 grind_pattern [lang_grind] unescN_end1 => unescN b j e r
 grind_pattern [lang_grind] unescN_end2 => unescN b j e r
@@ -482,14 +449,13 @@ grind_pattern [lang_grind] unescN_simple_esc => unescN b j e r, b[j.toNat], unes
 grind_pattern [lang_grind] unescN_bad_escchar => unescN b j e r, b[j.toNat]
 grind_pattern [lang_grind] unescN_bad_hex4 => unescN b j e r, b[j.toNat]
 grind_pattern [lang_grind] unescN_u_esc => unescN b j e r, b[j.toNat], unescN b j' e j'
+grind_pattern [lang_grind] unescN_u_bad => unescN b j e r, b[j.toNat], uNextN b e j (hex4N b e (j + 2)).2
 
 end
 
 /-! ## `scan_string` -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:624-644 ConLeche.Frontend.scanString -/
--- con-leche: CHANGED since d8e621ea — below `ConLeche.Frontend.scanString`, `ConLeche.Frontend.unescapeGo` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanString` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanString]
 def scanString : FunDecl := lfn (i) locals (e, h, ok) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -523,7 +489,6 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpb : p.lookup "byte_in" = some byteIn)
     (hph : p.lookup "hex_val" = some hexVal)
     (hp4 : p.lookup "hex4" = some hex4)
-    (hp3 : p.lookup "hex3" = some hex3)
     (hpx : p.lookup "u_next" = some uNext)
     (hpu : p.lookup "unescape" = some unescape)
     (hps : p.lookup "str_close" = some L.Examples.strClose)
@@ -560,7 +525,7 @@ theorem utf8Valid_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (k e : 
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalArgs, fun s₀ hm => Triple.step_exec (utf8ValidLoop_spec p b hb hpc (n + 1) s₀ hm)] <;> finish
 
-section hex4Hex3
+section hex4
 
 omit hb in
 include hpb in
@@ -591,11 +556,11 @@ theorem hexVal_spec (n : Nat) (s₀ : St) (c : Word) :
   | succ n =>
     sym only [lang_grind] => vcgen [exec, step, evalE, evalC, evalArgs] <;> finish
 
-/- `hex4_spec`/`hex3_spec`: four (three) chained calls nest the state terms deeper than
+/- `hex4_spec`: four chained calls nest the state terms deeper than
 `grind`'s default generation limit (`gen := 8`); with `sym (gen := 24)` they go through. The
 callees' models (`byteE`, `hexValN`) stay folded. -/
 
-attribute [local lang_grind] hex4N hex3N
+attribute [local lang_grind] hex4N
 
 omit hb in
 include hpb hph hp4 in
@@ -617,30 +582,10 @@ theorem hex4_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word)
         List.getD_cons_succ, Cmp.eval, BinOp.eval, beq_iff_eq] at *
     all_goals grind (splits := 40) [lang_grind, hex4N]
 
-omit hb in
-include hpb hph hp3 in
-theorem hex3_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "hex3" [j, e]
-    ⦃fun r s' => s' = s₀ ∧ r = [(hex3N b e j).1, (hex3N b e j).2]; ⊤⦄ := by
-  rw [invoke_eq _ hp3]
-  simp only [callFn, hex3]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    vcgen [exec, step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
-      byteIn_spec p b hpb n, hexVal_spec p hph n]
-    all_goals clear hpb hph hp3
-    all_goals subst_vars
-    all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
-        St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
-        List.getD_cons_succ, Cmp.eval, BinOp.eval, beq_iff_eq] at *
-    all_goals grind (splits := 40) [lang_grind, hex3N]
-
-end hex4Hex3
+end hex4
 
 omit hb in
-include hpb hph hp3 hpx in
+include hpb hph hp4 hpx in
 attribute [local lang_grind] uNextN in
 theorem uNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Word) :
     ⦃fun s => s = s₀⦄
@@ -652,8 +597,8 @@ theorem uNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Wo
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
-      byteIn_spec p b hpb n, hex3_spec p b hpb hph hp3 n]
-    all_goals clear hpb hph hp3 hpx
+      byteIn_spec p b hpb n, hex4_spec p b hpb hph hp4 n]
+    all_goals clear hpb hph hp4 hpx
     all_goals subst_vars
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
@@ -664,7 +609,7 @@ theorem uNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Wo
 /- `unescapeLoop_spec`: as for `hex4`, the calls of one `\u` iteration need a generation
 limit above `grind`'s default. -/
 
-include hpc hpv hpb hph hp4 hp3 hpx in
+include hpc hpv hpb hph hp4 hpx in
 set_option maxHeartbeats 1000000 in
 theorem unescapeLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
@@ -679,9 +624,9 @@ theorem unescapeLoop_spec (n : Nat) (s₀ : St) :
     sym (gen := 16) only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
       vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ld8, ih,
         utf8Valid_spec p b hb hpc hpv n, byteIn_spec p b hpb n,
-        hex4_spec p b hpb hph hp4 n, uNext_spec p b hpb hph hp3 hpx n] <;> finish
+        hex4_spec p b hpb hph hp4 n, uNext_spec p b hpb hph hp4 hpx n] <;> finish
 
-include hpc hpv hpb hph hp4 hp3 hpx hpu in
+include hpc hpv hpb hph hp4 hpx hpu in
 theorem unescape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "unescape" [j, e]
@@ -693,12 +638,12 @@ theorem unescape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : W
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalArgs, setLoc, setLocs,
-        fun s₀ => Triple.step_exec (unescapeLoop_spec p b hb hpc hpv hpb hph hp4 hp3 hpx (n + 1) s₀),
+        fun s₀ => Triple.step_exec (unescapeLoop_spec p b hb hpc hpv hpb hph hp4 hpx (n + 1) s₀),
         utf8Valid_spec p b hb hpc hpv n] <;> finish
 
 attribute [local lang_grind] scanStringN
 
-include hpc hpv hpb hph hp4 hp3 hpx hpu hps hpe hpt in
+include hpc hpv hpb hph hp4 hpx hpu hps hpe hpt in
 @[refines_part ConLeche.Frontend.scanString "validity"]
 theorem scanString_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -714,7 +659,7 @@ theorem scanString_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
         L.Examples.strClose_spec p hps b hb64 n,
         L.Scan.Leaves.hasEscape_spec p hpe b hb64 n,
-        unescape_spec p b hb hpc hpv hpb hph hp4 hp3 hpx hpu n,
+        unescape_spec p b hb hpc hpv hpb hph hp4 hpx hpu n,
         utf8Valid_spec p b hb hpc hpv n] <;> finish
 
 end specs
@@ -726,7 +671,7 @@ namespace L.Scan.Str
 /-- The program, as `#eval`-able code. -/
 def strProg : Prog := [("str_close", L.Examples.strClose), ("has_escape", L.Scan.Leaves.hasEscape),
   ("utf8_char", L.Scan.Utf8.utf8Char), ("utf8_valid", utf8Valid), ("byte_in", byteIn),
-  ("hex_val", hexVal), ("hex4", hex4), ("hex3", hex3), ("u_next", uNext), ("unescape", unescape),
+  ("hex_val", hexVal), ("hex4", hex4), ("u_next", uNext), ("unescape", unescape),
   ("scan_string", scanString)]
 
 /-- `scan_string(0)` on `s` with the L program. -/
@@ -742,5 +687,11 @@ def runStr (s : String) : Option Word :=
 #guard runStr "\"\\ud83d\\ude00x\"" == some 15
 #guard runStr "\"\\u00\"" == some 0
 #guard runStr "\"\\x\"" == some 0
+-- a surrogate escape that is not the first half of a pair followed by its second (con-leche #639)
+#guard runStr "\"\\ud83d\"" == some 0
+#guard runStr "\"\\ude00\"" == some 0
+#guard runStr "\"\\ude00\\ud83d\"" == some 0
+#guard runStr "\"\\ud83d\\u0041\"" == some 0
+#guard runStr "\"\\ud83d\\uDE00\"" == some 14
 
 end L.Scan.Str

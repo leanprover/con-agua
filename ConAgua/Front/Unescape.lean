@@ -24,14 +24,15 @@ import ConAgua.L.WordOff
 
 `str_put_esc(vs, ve)` copies the body `[vs, ve)` of a JSON string (between its quotes, validated
 by Stage B's `scan_string`) to the pool top, one byte per word, decoding the escapes as con-leche's
-`unescape` does (`vendor/con-leche/ConLeche/Frontend/Scan/Fast.lean`): `\" \\ \/ \b \f \n \r \t`,
-`\uXXXX` (a lone or unpaired surrogate is U+FFFD, a high surrogate followed by `\uDxxx` with a low
-one is the pair's code point), each code point written as its UTF-8 bytes. It moves the top past
+`unescapeGo` does (`vendor/con-leche/ConLeche/Frontend/Scan/Fast.lean`): `\" \\ \/ \b \f \n \r \t`,
+`\uXXXX` of a scalar value, a high surrogate's `\uXXXX` followed by a low one's (the pair's code
+point), each code point written as its UTF-8 bytes. A surrogate escape that is not such a pair is
+an error (the L code aborts; Stage B has rejected the string already). It moves the top past
 them and returns the slice `(o, l)`. Without escapes it is `str_put` (`ConAgua/Front/Apply.lean`).
 
 * `esc_one(j, e)`: the escape at the backslash `j` of the body `[_, e)`: `(1, code point, next)`,
   or `(0, 0, 0)` for a bad escape (the L code then aborts). `esc_sur(j, e, v)` is its high-surrogate
-  tail (as Stage B's `u_next`, its own function to keep verification conditions short). Reads past
+  tail, `(0, 0)` without the low half (as Stage B's `u_next`, its own function to keep verification conditions short). Reads past
   the body's end are `0` (`byte_in`), as con-leche's on the sliced-out body.
 * `utf8_put(top, k, cp)`: the UTF-8 bytes of `cp` at `POOL[top + k ‥]`, `k` advanced; aborts
   where the pool ends.
@@ -50,31 +51,26 @@ namespace L.Front.Unescape
 
 open L.Arena (POOL CTL)
 open L.Scan.Utf8 (byteW)
-open L.Scan.Str (byteE hex4N hex3N)
+open L.Scan.Str (byteE hex4N)
 
 /-! ## `esc_one`, `esc_sur` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose] def escSur : FunDecl := lfn (j, e, v) locals (c, d, f, ok, w) {
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+@[no_expose] def escSur : FunDecl := lfn (j, e, v) locals (c, d, ok, w) {
   c := call byte_in(j + 6, e);
   d := call byte_in(j + 7, e);
-  f := call byte_in(j + 8, e);
-  if c == 92 && d == 117 && (f == 100 || f == 68) {
-    (ok, w) := call hex3(j + 9, e);
-    if ok != 0 {
-      if w < 3072 { return (65533, j + 6) };
+  if c == 92 && d == 117 {
+    (ok, w) := call hex4(j + 8, e);
+    if ok != 0 && 56320 <= w && w < 57344 {
       return (((v & 1023) << 10) + (w & 1023) + 65536, j + 12)
     }
   };
-  return (65533, j + 6)
+  return (0, 0)
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:559-561 ConLeche.Frontend.replacementChar
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.replacementChar` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.replacementChar]
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:541-552 ConLeche.Frontend.escChar
+@[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar]
 def escOne : FunDecl := lfn (j, e) locals (d, ok, v, cp, jn) {
   d := call byte_in(j + 1, e);
   if d == 34 || d == 92 || d == 47 { return (1, d, j + 2) };
@@ -87,22 +83,22 @@ def escOne : FunDecl := lfn (j, e) locals (d, ok, v, cp, jn) {
   (ok, v) := call hex4(j + 2, e);
   if ok == 0 { return (0, 0, 0) };
   if v < 55296 || 57344 <= v { return (1, v, j + 6) };
-  if 56320 <= v { return (1, 65533, j + 6) };
+  if 56320 <= v { return (0, 0, 0) };
   (cp, jn) := call esc_sur(j, e, v);
+  if jn == 0 { return (0, 0, 0) };
   return (1, cp, jn)
 }
 
 /-- The surrogate pair's code point. -/
 def pairCp (v w : Word) : Word := ((v &&& 1023) <<< 10) + (w &&& 1023) + 65536
 
-/-- `esc_sur(j, e, v)`: after a high surrogate `v` at `j`, the code point and where the body
-continues. -/
+/-- `esc_sur(j, e, v)`: after a high surrogate `v` at `j`, the pair's code point and where the
+body continues, or `(0, 0)` when no low surrogate's `\u` escape follows. -/
 def escSurN (b : Array UInt8) (e j v : Word) : Word × Word :=
-  if byteE b e (j + 6) = 92 ∧ byteE b e (j + 7) = 117 ∧
-      (byteE b e (j + 8) = 100 ∨ byteE b e (j + 8) = 68) ∧ (hex3N b e (j + 9)).1 ≠ 0 then
-    if (hex3N b e (j + 9)).2 < 3072 then (65533, j + 6)
-    else (pairCp v (hex3N b e (j + 9)).2, j + 12)
-  else (65533, j + 6)
+  if byteE b e (j + 6) = 92 ∧ byteE b e (j + 7) = 117 ∧ (hex4N b e (j + 8)).1 ≠ 0 ∧
+      56320 ≤ (hex4N b e (j + 8)).2 ∧ (hex4N b e (j + 8)).2 < 57344 then
+    (pairCp v (hex4N b e (j + 8)).2, j + 12)
+  else (0, 0)
 
 /-- `esc_one(j, e)`: `(ok, code point, next)`. -/
 def escOneN (b : Array UInt8) (e j : Word) : Word × Word × Word :=
@@ -117,16 +113,14 @@ def escOneN (b : Array UInt8) (e j : Word) : Word × Word × Word :=
   else if (hex4N b e (j + 2)).1 = 0 then (0, 0, 0)
   else if (hex4N b e (j + 2)).2 < 55296 ∨ 57344 ≤ (hex4N b e (j + 2)).2 then
     (1, (hex4N b e (j + 2)).2, j + 6)
-  else if 56320 ≤ (hex4N b e (j + 2)).2 then (1, 65533, j + 6)
+  else if 56320 ≤ (hex4N b e (j + 2)).2 then (0, 0, 0)
+  else if (escSurN b e j (hex4N b e (j + 2)).2).2 = 0 then (0, 0, 0)
   else (1, (escSurN b e j (hex4N b e (j + 2)).2).1, (escSurN b e j (hex4N b e (j + 2)).2).2)
 
 /-! ## `utf8_put` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:556-557 ConLeche.Frontend.utf8Of
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.utf8Of` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.utf8Of]
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+@[no_expose, l_impl ConLeche.Frontend.unescapeGo]
 def utf8Put : FunDecl := lfn (top, k, cp) locals (q, pt, pb) {
   q := top + k;
   pt := ⦃top⦄.tier;
@@ -221,9 +215,9 @@ def escLoop : Stmt := lblk (vs, ve, top, k, j, c, ok, cp, jn, pt, pb, d, n) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.unescape]
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:562-570 ConLeche.Frontend.runEnd
+@[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.runEnd]
 def strPutEsc : FunDecl := lfn (vs, ve) locals (top, k, j, c, ok, cp, jn, pt, pb, d, n) {
   if ve < vs { abort };
   if len(IN.u8) < ve { abort };
@@ -414,7 +408,7 @@ grind_pattern [lang_grind] escLoopW_hit =>
 /-- The program. -/
 def escProg : Prog :=
   [("byte_in", L.Scan.Str.byteIn), ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4),
-   ("hex3", L.Scan.Str.hex3), ("esc_sur", escSur), ("esc_one", escOne), ("utf8_put", utf8Put),
+   ("esc_sur", escSur), ("esc_one", escOne), ("utf8_put", utf8Put),
    ("str_put_esc", strPutEsc)]
 
 /-- Run `str_put_esc` over the whole input `s` with a 16-word pool; the pool words written. -/
@@ -429,8 +423,10 @@ def runEsc (s : String) : Option (List Word) :=
 #guard runEsc "\\u00e9" == some [0xC3, 0xA9]
 #guard runEsc "\\u20AC" == some [0xE2, 0x82, 0xAC]
 #guard runEsc "\\ud83d\\ude00" == some [0xF0, 0x9F, 0x98, 0x80]
-#guard runEsc "\\ud83dx" == some [0xEF, 0xBF, 0xBD, 120]
-#guard runEsc "\\ude00" == some [0xEF, 0xBF, 0xBD]
+#guard runEsc "\\ud83d\\uDE00" == some [0xF0, 0x9F, 0x98, 0x80]
+#guard runEsc "\\ud83dx" == none
+#guard runEsc "\\ude00" == none
+#guard runEsc "\\ud83d\\u0041" == none
 #guard runEsc "\\q" == none
 #guard runEsc "\\u12" == none
 
@@ -440,7 +436,7 @@ namespace L.Front.Unescape
 
 open L.Arena (POOL CTL)
 open L.Scan.Utf8 (byteW)
-open L.Scan.Str (byteE hex4N hex3N)
+open L.Scan.Str (byteE hex4N)
 
 /-! ## Specs -/
 
@@ -449,7 +445,6 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
   (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
   (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
   (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
-  (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
   (hps : p.lookup "esc_sur" = some escSur)
   (hpo : p.lookup "esc_one" = some escOne)
   (hpu : p.lookup "utf8_put" = some utf8Put)
@@ -457,7 +452,7 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
 include hb
 
 omit hb in
-include hpb hph hp3 hps in
+include hpb hph hp4 hps in
 attribute [local lang_grind] escSurN pairCp in
 theorem escSur_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Word) :
     ⦃fun s => s = s₀⦄
@@ -470,10 +465,10 @@ theorem escSur_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : W
   | succ n =>
     sym (gen := 24) only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex3_spec p b hpb hph hp3 n] <;> finish
+        L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n] <;> finish
 
 omit hb in
-include hpb hph hp4 hp3 hps hpo in
+include hpb hph hp4 hps hpo in
 attribute [local lang_grind] escOneN in
 theorem escOne_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word) :
     ⦃fun s => s = s₀⦄
@@ -488,7 +483,7 @@ theorem escOne_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Wor
     sym (gen := 24) only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
         L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n,
-        escSur_spec p b hpb hph hp3 hps n] <;> finish
+        escSur_spec p b hpb hph hp4 hps n] <;> finish
 
 end specs
 
@@ -519,13 +514,12 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
   (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
   (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
   (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
-  (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
   (hps : p.lookup "esc_sur" = some escSur)
   (hpo : p.lookup "esc_one" = some escOne)
   (hpu : p.lookup "utf8_put" = some utf8Put)
-include hb hpb hph hp4 hp3 hps hpo hpu
+include hb hpb hph hp4 hps hpo hpu
 
-omit hb hpb hph hp4 hp3 hps hpo hpu in
+omit hb hpb hph hp4 hps hpo hpu in
 theorem escRun_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b ∧ s.loc 9 = s.loc 2 >>> 40 ∧
       s.loc 10 = s.loc 2 &&& 1099511627775 ∧ s.loc 4 < s.loc 1⦄
@@ -557,7 +551,7 @@ theorem escLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := escLoop) rfl]
     sym (gen := 16) only [lang_grind, arena_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih, escRun_spec p b n,
-        escOne_spec p b hpb hph hp4 hp3 hps hpo n, utf8Put_spec p hpu n] <;> finish [Mem.src8]
+        escOne_spec p b hpb hph hp4 hps hpo n, utf8Put_spec p hpu n] <;> finish [Mem.src8]
 
 omit hb in
 theorem escLoop_step_spec (n : Nat) (s₀ : St) :
@@ -566,7 +560,7 @@ theorem escLoop_step_spec (n : Nat) (s₀ : St) :
     step p (exec p n) escLoop
     ⦃fun r s' => r = .normal ∧ s'.loc 2 = s₀.loc 2 ∧
       escLoopW b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 4) (s₀.loc 3) = some (s'.loc 3, s'.mem); ⊤⦄ :=
-  Triple.step_exec (escLoop_spec p b hpb hph hp4 hp3 hps hpo hpu (n + 1) s₀)
+  Triple.step_exec (escLoop_spec p b hpb hph hp4 hps hpo hpu (n + 1) s₀)
 
 omit hb in
 theorem strPutEsc_specW (hpe : p.lookup "str_put_esc" = some strPutEsc) (n : Nat) (s₀ : St)
@@ -582,7 +576,7 @@ theorem strPutEsc_specW (hpe : p.lookup "str_put_esc" = some strPutEsc) (n : Nat
   | succ n =>
     sym only [lang_grind, arena_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld64, st64,
-        escLoop_step_spec p b hpb hph hp4 hp3 hps hpo hpu n] <;>
+        escLoop_step_spec p b hpb hph hp4 hps hpo hpu n] <;>
       finish [strPutEscW]
 
 end loop
