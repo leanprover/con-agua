@@ -146,7 +146,7 @@ theorem npGo_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn d : Wo
     have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
     have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hle)
     have hix : (to + 13 * j + 10).toNat = to.toNat + 13 * j.toNat + 10 := widx _ _ _ _ (by simp; omega)
-    obtain ⟨-, -, -, -, -, h10⟩ := hL.2.2 j.toNat (by omega)
+    obtain ⟨-, -, -, -, -, h10, -⟩ := hL.2.2 j.toNat (by omega)
     by_cases h0 : rdW (m.arr64 IFR) (to + 13 * j + 10) = d
     · rw [viNpGoE.arm2 p n m to tn d j hle h0]
       have ih1 := ih (j + 1)

@@ -281,7 +281,7 @@ theorem recRW_twin {n : Nat} {b : ByteArray} {m m' : Mem} {st : StateD} (a : ASt
       LkR m' st ∧ RecAt m' q.toNat (resOf (recT st rc) a) := by
   have hps := hD.psize
   have hpt := hD.ptop
-  obtain ⟨cvF, fK, fI, fMi, fMo, fP, fL, fO1, fO2, fR⟩ := hF
+  obtain ⟨cvF, fK, fI, fMi, fMo, fP, fL, fO1, fO2, fR, -⟩ := hF
   obtain ⟨n0, l0, y0⟩ := cvF
   cases n with
   | zero => simp [recRW] at h

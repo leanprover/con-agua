@@ -404,7 +404,7 @@ theorem nparams_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : W
   have hne : tys ≠ [] := fun e => h0 (by apply UInt64.toNat_inj.mp; rw [htn, e]; rfl)
   have h0' : 0 < tys.length := by cases tys with | nil => exact absurd rfl hne | cons _ _ => simp
   have hix : (to + 10).toNat = to.toNat + 10 := L.toNat_add_of_lt _ _ (by simp; omega)
-  obtain ⟨-, -, -, -, -, h10⟩ := hL.2.2 0 h0'
+  obtain ⟨-, -, -, -, -, h10, -⟩ := hL.2.2 0 h0'
   simp only [Nat.mul_zero, Nat.add_zero] at h10
   have hd : (rdW (m.arr64 IFR) (to + 10)).toNat = tys[0].numParams := by rw [wd_eq, hix, h10.1]
   have hg := npGo_ref hL htn hto p n (d := rdW (m.arr64 IFR) (to + 10)) 0

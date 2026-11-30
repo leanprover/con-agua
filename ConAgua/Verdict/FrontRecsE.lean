@@ -201,13 +201,15 @@ theorem validateIndD_recsFail {st : StateD} {a : AState} {tys : List IndTypeRec}
     (hV : VFactsR st a tys cts TN TT LS CN fuel nPd ordered)
     (hnest : (tys.any fun x => x.numNested != 0) = false)
     (hF : RecsFail st a TN TT nPd tys.length ordered.length fuel rcs)
-    (hRN : NamesReadR st a) (hRV : ViewReadR a) :
+    (hRN : NamesReadR st a) (hRV : ViewReadR a)
+    (hAR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a)) :
     ∃ w, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl (.invalid w), a) := by
 
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
-  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
+  rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hAR),
+    run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_left hV.nodup]
   simp only [hV.flen, beq_self_eq_true, ite_true]
   rw [run_bind _ _ a _ (storeFuel_run a), hV.hfuel]
