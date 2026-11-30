@@ -32,14 +32,14 @@ def instGo (R : Nat → Mem → Word → Word → Option (Word × Mem)) (ptr : M
 
 theorem instTypesW_eq (b : Array UInt8) (to : Word) :
     ∀ n m bo tn j, instTypesW b n m bo to tn j =
-      instGo (fun _ m _ p => typeW b m p) (fun _ j => to + 11 * j) n m bo tn j
+      instGo (fun _ m _ p => typeW b m p) (fun _ j => to + 13 * j) n m bo tn j
   | 0, _, _, _, _ => by rw [instTypesW.eq_1]; rfl
   | n + 1, m, bo, tn, j => by
     simp only [instGo]
     by_cases hc : tn ≤ j
     · rw [instTypesW.arm1 (hc1 := hc), ite_eq_left hc]
     · rw [instTypesW.arm2 (hc1 := hc), ite_eq_right hc]
-      cases h : typeW b m (to + 11 * j) with
+      cases h : typeW b m (to + 13 * j) with
       | none => rw [instTypesW.k_ind_type.none]; rfl
       | some x =>
         obtain ⟨q, m₁⟩ := x
@@ -63,14 +63,14 @@ theorem instCtorsW_eq (b : Array UInt8) (oo tf : Word) :
 
 theorem instRecsW_eq (b : Array UInt8) (ro : Word) :
     ∀ n m bo rn j, instRecsW b n m bo ro rn j =
-      instGo (fun n m _ p => recRW b n m p) (fun _ j => ro + 11 * j) n m bo rn j
+      instGo (fun n m _ p => recRW b n m p) (fun _ j => ro + 13 * j) n m bo rn j
   | 0, _, _, _, _ => by rw [instRecsW.eq_1]; rfl
   | n + 1, m, bo, rn, j => by
     simp only [instGo]
     by_cases hc : rn ≤ j
     · rw [instRecsW.arm1 (hc1 := hc), ite_eq_left hc]
     · rw [instRecsW.arm2 (hc1 := hc), ite_eq_right hc]
-      cases h : recRW b n m (ro + 11 * j) with
+      cases h : recRW b n m (ro + 13 * j) with
       | none => rw [instRecsW.k_ind_rec.none]; rfl
       | some x =>
         obtain ⟨q, m₁⟩ := x

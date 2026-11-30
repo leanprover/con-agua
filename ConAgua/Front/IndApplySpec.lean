@@ -50,6 +50,7 @@ structure IndApplyLookups (p : Prog) : Prop where
   ifl_contains : p.lookup "ifl_contains" = some iflContains
   ifl_nodup : p.lookup "ifl_nodup" = some iflNodup
   ifl_find_last : p.lookup "ifl_find_last" = some iflFindLast
+  ifl_eq : p.lookup "ifl_eq" = some iflEq
   vi_unsafe : p.lookup "vi_unsafe" = some viUnsafe
   vi_np_go : p.lookup "vi_np_go" = some viNpGo
   vi_nparams : p.lookup "vi_nparams" = some viNparams
@@ -58,6 +59,7 @@ structure IndApplyLookups (p : Prog) : Prop where
   vi_ids_go : p.lookup "vi_ids_go" = some viIdsGo
   vi_listed_go : p.lookup "vi_listed_go" = some viListedGo
   vi_listed : p.lookup "vi_listed" = some viListed
+  vi_all_go : p.lookup "vi_all_go" = some viAllGo
   vi_ctor : p.lookup "vi_ctor" = some viCtor
   vi_order_in : p.lookup "vi_order_in" = some viOrderIn
   vi_order_go : p.lookup "vi_order_go" = some viOrderGo
@@ -118,6 +120,10 @@ l_model nodup_spec (p : Prog) (hL : IndApplyLookups p)
 
 l_model findLast_spec (p : Prog) (hL : IndApplyLookups p)
   fns [hL.ifl_find_last ↦ findLastW ro tuple]
+  grind [arena_grind] extra [ld64_rd_spec]
+
+l_model iflEq_spec (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.ifl_eq ↦ iflEqW ro]
   grind [arena_grind] extra [ld64_rd_spec]
 
 /-! ## `validateIndD`'s loops: models -/

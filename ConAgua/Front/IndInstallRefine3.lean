@@ -275,7 +275,7 @@ theorem recTailM_frame (m : Mem) (q r lo ln : Word) : MemFrame [DLP] [] m (recTa
 
 /-- **`ind_rec` against the twin's recursor constant.** -/
 theorem recRW_twin {n : Nat} {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {r q : Word} {rc : IndRecRec} (hF : RecF b m r.toNat rc) (hr : r.toNat + 11 < 2 ^ 63)
+    {r q : Word} {rc : IndRecRec} (hF : RecF b m r.toNat rc) (hr : r.toNat + 13 < 2 ^ 63)
     (hIFL : topN m IFL < 2 ^ 62) (h : recRW b.data n m r = some (q, m')) :
     (recT st rc).run a = .ok (resOf (recT st rc) a, a) ∧ PExt m m' ∧ q.toNat = topN m DLP + 1 ∧
       LkR m' st ∧ RecAt m' q.toNat (resOf (recT st rc) a) := by

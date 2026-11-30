@@ -44,8 +44,8 @@ theorem islice_ext {k : IdxKind} {m m' : Mem} (hE : IExt m m') (o l : Nat) (h1 :
 section listed
 variable {b : ByteArray} {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
   (tys : List ConLeche.Frontend.IndTypeRec) (to tn : Word)
-  (hF : ∀ k (hk : k < tys.length), TyF b m₀ (to.toNat + 11 * k) tys[k])
-  (hlen : tn.toNat = tys.length) (hbnd : to.toNat + 11 * tys.length < 2 ^ 63)
+  (hF : ∀ k (hk : k < tys.length), TyF b m₀ (to.toNat + 13 * k) tys[k])
+  (hlen : tn.toNat = tys.length) (hbnd : to.toNat + 13 * tys.length < 2 ^ 63)
 include hD hF hlen hbnd
 
 theorem listedGoW_twin : ∀ (n : Nat) (m m' : Mem) (j : Word), listedGoW n m to tn j = some m' →
@@ -73,11 +73,11 @@ theorem listedGoW_twin : ∀ (n : Nat) (m m' : Mem) (j : Word), listedGoW n m to
     have hjn := UInt64.lt_iff_toNat_lt.mp hjt
     have hk : j.toNat < tys.length := by omega
     obtain ⟨-, hc4, hnums, -, -, -⟩ := hF j.toNat hk
-    have hi3 : (to + 11 * j + 3).toNat = to.toNat + 11 * j.toNat + 3 :=
+    have hi3 : (to + 13 * j + 3).toNat = to.toNat + 13 * j.toNat + 3 :=
       widx _ _ _ _ (by simp; omega)
-    have hi4 : (to + 11 * j + 4).toNat = to.toNat + 11 * j.toNat + 4 :=
+    have hi4 : (to + 13 * j + 4).toNat = to.toNat + 13 * j.toNat + 4 :=
       widx _ _ _ _ (by simp; omega)
-    rcases hg : idsGoW n m (rdW (m.arr64 IFR) (to + 11 * j + 3)) (rdW (m.arr64 IFR) (to + 11 * j + 4)) 0 with _ | m₁ <;> rw [hg] at h
+    rcases hg : idsGoW n m (rdW (m.arr64 IFR) (to + 13 * j + 3)) (rdW (m.arr64 IFR) (to + 13 * j + 4)) 0 with _ | m₁ <;> rw [hg] at h
     · rw [listedGoW.k_vi_ids_go.none] at h; cases h
     rw [listedGoW.k_vi_ids_go.arm1] at h
     rcases hq : listedGoW n m₁ to tn (j + 1) with _ | m₂ <;> rw [hq] at h

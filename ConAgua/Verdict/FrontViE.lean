@@ -66,8 +66,8 @@ structure UnsafePost (m : Mem) (tys : List IndTypeRec) (j : Word) (v : Word × M
 /-- **`vi_unsafe`, both outcomes**: its decline is `validateIndD`'s first check
 (`tys.any isUnsafe`, a record verdict). -/
 theorem unsafe_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Word}
-    (hL : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63) (p : Prog) (st : StateD) (cts : List IndCtorRec)
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) (p : Prog) (st : StateD) (cts : List IndCtorRec)
     (rcs : List IndRecRec) (a : AState) :
     ∀ n j, RefC True (viUnsafeE p n m to tn j)
       (UnsafePost m tys j)
@@ -82,9 +82,9 @@ theorem unsafe_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Wo
       exact ⟨rfl, fun k hk hjk => by have := UInt64.le_iff_toNat_le.mp hle; omega⟩
     have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
     have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hle)
-    have hix : (to + 11 * j + 7).toNat = to.toNat + 11 * j.toNat + 7 := widx _ _ _ _ (by simp; omega)
+    have hix : (to + 13 * j + 7).toNat = to.toNat + 13 * j.toNat + 7 := widx _ _ _ _ (by simp; omega)
     obtain ⟨-, -, -, h7, -, -⟩ := hL.2.2 j.toNat (by omega)
-    by_cases h0 : rdW (m.arr64 IFR) (to + 11 * j + 7) = 0
+    by_cases h0 : rdW (m.arr64 IFR) (to + 13 * j + 7) = 0
     · rw [viUnsafeE.arm2 p n m to tn j hle h0]
       have ih1 := ih (j + 1)
       rcases h1 : viUnsafeE p n m to tn (j + 1) with e | ⟨u, m₁⟩ <;> rw [h1] at ih1
@@ -131,8 +131,8 @@ def NpGoFail (tys : List IndTypeRec) (d j : Word) (e : Err) : Prop :=
 
 /-- **`vi_np_go`, both outcomes.** -/
 theorem npGo_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn d : Word}
-    (hL : ListF (TyF b m) m 11 to.toNat tys) (htn : tn.toNat = tys.length)
-    (hto : to.toNat + 11 * tys.length < 2 ^ 63) (p : Prog) :
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) (p : Prog) :
     ∀ n j, RefC True (viNpGoE p n m to tn d j)
       (NpGoPost m tys d j) (NpGoFail tys d j) := by
   intro n
@@ -145,9 +145,9 @@ theorem npGo_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn d : Wo
       exact ⟨rfl, fun k hk hjk => by have := UInt64.le_iff_toNat_le.mp hle; omega⟩
     have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
     have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hle)
-    have hix : (to + 11 * j + 10).toNat = to.toNat + 11 * j.toNat + 10 := widx _ _ _ _ (by simp; omega)
+    have hix : (to + 13 * j + 10).toNat = to.toNat + 13 * j.toNat + 10 := widx _ _ _ _ (by simp; omega)
     obtain ⟨-, -, -, -, -, h10⟩ := hL.2.2 j.toNat (by omega)
-    by_cases h0 : rdW (m.arr64 IFR) (to + 11 * j + 10) = d
+    by_cases h0 : rdW (m.arr64 IFR) (to + 13 * j + 10) = d
     · rw [viNpGoE.arm2 p n m to tn d j hle h0]
       have ih1 := ih (j + 1)
       rcases h1 : viNpGoE p n m to tn d (j + 1) with e | ⟨u, m₁⟩ <;> rw [h1] at ih1

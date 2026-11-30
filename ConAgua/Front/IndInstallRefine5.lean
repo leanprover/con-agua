@@ -42,7 +42,7 @@ theorem CtF.congr {b : ByteArray} {m m' : Mem} {p : Nat} {ct : IndCtorRec} (h : 
 
 theorem RecF.congr {b : ByteArray} {m m' : Mem} {p : Nat} {rc : IndRecRec} (h : m'.arr64 IFR = m.arr64 IFR)
     (h' : m'.arr64 IFL = m.arr64 IFL) (hF : RecF b m p rc) : RecF b m' p rc := by
-  unfold RecF RuleF CVF BoolW NumW topN wd at *; rw [h, h']; exact hF
+  unfold RecF RuleF CVF BoolW NumW NumsF topN wd at *; rw [h, h']; exact hF
 
 theorem getElem!_eq {α : Type} [Inhabited α] (l : List α) (k : Nat) (h : k < l.length) : l[k]! = l[k] :=
   getElem!_pos l k h
@@ -133,11 +133,11 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
   -- the types
   rw [instTypesW_eq] at h2
   obtain ⟨T1, T2, T3, T4, T5⟩ := instGo_twin a tys (tyT st) (fun _ m _ p => typeW b.data m p)
-    (fun _ j => to + 11 * j) m₁ bo tn hTn (fun n' mi k q mo hLi hf hk hR => by
+    (fun _ j => to + 13 * j) m₁ bo tn hTn (fun n' mi k q mo hLi hf hk hR => by
       have hifr : mi.arr64 IFR = m.arr64 IFR := by rw [hf.arr IFR (by decide) (by decide), hifr1]
       have hk' := @L.toNat_ofNat_of_lt k (by omega)
-      have hw : (to + 11 * UInt64.ofNat k).toNat = to.toNat + 11 * k := by
-        have := w_addmul to (UInt64.ofNat k) 11 (by decide) (by rw [hk']; omega)
+      have hw : (to + 13 * UInt64.ofNat k).toNat = to.toNat + 13 * k := by
+        have := w_addmul to (UInt64.ofNat k) 13 (by decide) (by rw [hk']; omega)
         rw [hk'] at this; exact this
       rw [getElem!_eq _ _ hk]
       exact typeW_twin a hLi (by rw [hw]; exact ((hTy.2.2 k hk).1).congr hifr) (by rw [hw]; omega) hR)
@@ -175,7 +175,7 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
     rw [L.toNat_add_of_lt _ _ (by rw [hbt]; omega), hbt, hCn]
   rw [instRecsW_eq] at h4
   obtain ⟨R1, R2, R3, R4, R5⟩ := instGo_twin a rcs (recT st) (fun n m _ p => recRW b.data n m p)
-    (fun _ j => ro + 11 * j) m₃ (bo + tn + cn) rn hRn
+    (fun _ j => ro + 13 * j) m₃ (bo + tn + cn) rn hRn
     (fun n' mi k q mo hLi hf hk hR => by
       have hifr : mi.arr64 IFR = m.arr64 IFR := by
         rw [hf.arr IFR (by decide) (by decide), C1.1 IFR (by decide) (by decide),
@@ -184,8 +184,8 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
         rw [hf.arr IFL (by decide) (by decide), C1.1 IFL (by decide) (by decide),
           T1.1 IFL (by decide) (by decide), hifl1]
       have hk' := @L.toNat_ofNat_of_lt k (by omega)
-      have hw : (ro + 11 * UInt64.ofNat k).toNat = ro.toNat + 11 * k := by
-        have := w_addmul ro (UInt64.ofNat k) 11 (by decide) (by rw [hk']; omega)
+      have hw : (ro + 13 * UInt64.ofNat k).toNat = ro.toNat + 13 * k := by
+        have := w_addmul ro (UInt64.ofNat k) 13 (by decide) (by rw [hk']; omega)
         rw [hk'] at this; exact this
       rw [getElem!_eq _ _ hk]
       exact recRW_twin a hLi (by rw [hw]; exact (hRc.2.2 k hk).congr hifr hifl) (by rw [hw]; omega)

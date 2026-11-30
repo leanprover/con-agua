@@ -35,7 +35,7 @@ set_option experimental.vcgen true
 namespace L.Front.Ind
 
 theorem psum_fpos {b : ByteArray} {m : Mem} {to : Word} {tys : List IndTypeRec}
-    (hF : ∀ k (hk : k < tys.length), TyF b m (to.toNat + 11 * k) tys[k])
+    (hF : ∀ k (hk : k < tys.length), TyF b m (to.toNat + 13 * k) tys[k])
     {LS : List (List NIdx)} (hLS : LS.map List.length = tys.map fun t : IndTypeRec => t.ctors.length) :
     ∀ i, i ≤ tys.length → psum m to i = fpos LS i := by
   have hl : LS.length = tys.length := by
@@ -173,9 +173,9 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     RefC (XV st a) (validateE p n m to tn co cn ro rn) (ValidatePost st a tys cts rcs co m)
       (L.Front.VerdictClaimL (ConRon.Arena.Frontend.validateIndD st tys cts rcs) a) := by
   obtain ⟨hTn, hTy, hCn, hCt, hRn, hRc⟩ := hF
-  have hto : to.toNat + 11 * tys.length < 2 ^ 63 := by have := hTy.2.1; omega
+  have hto : to.toNat + 13 * tys.length < 2 ^ 63 := by have := hTy.2.1; omega
   have hco : co.toNat + 10 * cts.length < 2 ^ 63 := by have := hCt.2.1; omega
-  have hro : ro.toNat + 11 * rcs.length < 2 ^ 63 := by have := hRc.2.1; omega
+  have hro : ro.toNat + 13 * rcs.length < 2 ^ 63 := by have := hRc.2.1; omega
   cases n with
   | zero => simp only [validateE, RefC_error]; exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
@@ -206,12 +206,12 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   dsimp only at hmp np1 np2 np3
   rw [hmp]
   -- the type names
-  have hidT : ∀ s : Word, s.toNat < 11 → ∀ k (hk : k < tys.length),
-      rdW (m.arr64 IFR) (to + 11 * UInt64.ofNat k + s) = wd m IFR (to.toNat + 11 * k + s.toNat) := by
+  have hidT : ∀ s : Word, s.toNat < 13 → ∀ k (hk : k < tys.length),
+      rdW (m.arr64 IFR) (to + 13 * UInt64.ofNat k + s) = wd m IFR (to.toNat + 13 * k + s.toNat) := by
     intro s hs k hk
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
     rw [wd_eq, widx _ _ _ _ (by rw [hk']; simp; omega), hk']; rfl
-  rcases h3 : mapW n m to tn 11 0 0 with _ | ⟨tyn, x1, m₁⟩
+  rcases h3 : mapW n m to tn 13 0 0 with _ | ⟨tyn, x1, m₁⟩
   · rw [liftE_none, validateE.k_vi_map.none]; exact fun _ hk => absurd Err.cls_oob hk
   rw [liftE_some, validateE.k_vi_map.arm1]
   obtain ⟨t1, t2, t3, -, t5, t6, t7⟩ := mapW_twin hT h3 a tys (fun t => t.cv.name) st.name
@@ -223,7 +223,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     (fun x w hw => lkW_name hD a (by simpa [mapLk] using hw))
   have hD₁ : StateDR m₁ st := hD.frame t2.frame (by decide) (by decide) (by decide) (by decide) (by decide)
   -- the type types
-  rcases h4 : mapW n m₁ to tn 11 2 1 with _ | ⟨tyt, x2, m₂⟩
+  rcases h4 : mapW n m₁ to tn 13 2 1 with _ | ⟨tyt, x2, m₂⟩
   · rw [liftE_none, validateE.k_vi_map_2.none]; exact fun _ hk => absurd Err.cls_oob hk
   rw [liftE_some, validateE.k_vi_map_2.arm1]
   obtain ⟨u1, u2, u3, -, u5, u6, u7⟩ := mapW_twin t3 h4 a tys (fun t => t.cv.type) (getDeclD st)
@@ -401,8 +401,8 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
       hfuel.symm, islice_length _ _ _, islice_length _ _ _, hLSl, ordListP_length _ _ _ _ _ _, hordf,
       hrecs⟩
   -- the recursors
-  have hTy₅ : ListF (TyF b m₅) m₅ 11 to.toNat tys := hTy.ext e15 (fun _ _ x => x.ext e15)
-  have hRc₅ : ListF (RecF b m₅) m₅ 11 ro.toNat rcs := hRc.ext e15 (fun _ _ x => x.ext e15)
+  have hTy₅ : ListF (TyF b m₅) m₅ 13 to.toNat tys := hTy.ext e15 (fun _ _ x => x.ext e15)
+  have hRc₅ : ListF (RecF b m₅) m₅ 13 ro.toNat rcs := hRc.ext e15 (fun _ _ x => x.ext e15)
   have hrs := recs_ref (p := p) (n := n) (st := st) hR₅ hD₅ hTy₅ hTn hto hRc₅ hRn hro np3
     (by have := t3.1; have := t3.2; have := u2.top; have := l2.top; have := v2.top; omega)
     (by have := u3.1; have := u3.2; omega)
