@@ -178,7 +178,7 @@ open scoped Lean.Order
 
 /-! ## `front_run` -/
 
-/-- The call closure of `front_run` in `checkerProg` (250 functions). -/
+/-- The call closure of `front_run` in `checkerProg` (251 functions). -/
 def stageFns_front_run : List FnName := [
   "add_1", "add_n", "app_find", "app_push", "apply_decl", "apply_dline", "apply_expr", "apply_ind",
   "apply_level", "apply_nnum", "apply_nstr", "apply_rec", "apply_str", "bvar_find", "bvar_push",
@@ -186,9 +186,9 @@ def stageFns_front_run : List FnName := [
   "decl_cv", "decl_kind", "decl_push", "decl_val", "der_b", "dind_alloc", "e_view", "esc_one",
   "esc_sur", "esp_find", "esp_put", "expr_fresh", "expr_get", "expr_node", "expr_put", "fld_alloc",
   "fld_put", "forall_find", "forall_push", "front_init", "front_line", "front_run", "has_escape",
-  "hex3", "hex4", "hex_val", "hints_num", "hints_obj", "hints_val", "if_reset", "ifl_alloc",
-  "ifl_contains", "ifl_find_last", "ifl_ids", "ifl_nodup", "ifl_push", "ifr_alloc", "imax_find",
-  "imax_push", "ind_bool", "ind_caps", "ind_ctor", "ind_cv", "ind_fields", "ind_list",
+  "hex4", "hex_val", "hints_num", "hints_obj", "hints_val", "if_reset", "ifl_alloc",
+  "ifl_contains", "ifl_eq", "ifl_find_last", "ifl_ids", "ifl_nodup", "ifl_push", "ifr_alloc",
+  "imax_find", "imax_push", "ind_bool", "ind_caps", "ind_ctor", "ind_cv", "ind_fields", "ind_list",
   "ind_member", "ind_nlist", "ind_num", "ind_obj", "ind_pi_tele_len", "ind_rec", "ind_rules",
   "ind_rules_go", "ind_size", "ind_slot", "ind_type", "inst_ctors", "inst_recs", "inst_types",
   "install_ind_d", "intern_app", "intern_bvar", "intern_const", "intern_forall", "intern_imax",
@@ -213,9 +213,9 @@ def stageFns_front_run : List FnName := [
   "skip_digits", "skip_ws", "slot_nat", "sort_find", "sort_push", "store_fuel", "str_close",
   "str_code", "str_put_esc", "sub_bit", "sub_rec", "sub_row", "sub_val", "succ_find", "succ_push",
   "u_next", "unescape", "utf8_char", "utf8_put", "utf8_valid", "validate_ind_d", "value_at",
-  "vi_ctor", "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map", "vi_map_go", "vi_nested",
-  "vi_np_go", "vi_nparams", "vi_order", "vi_order_go", "vi_order_in", "vi_rec", "vi_rec_idx",
-  "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find", "zero_push"]
+  "vi_all_go", "vi_ctor", "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map", "vi_map_go",
+  "vi_nested", "vi_np_go", "vi_nparams", "vi_order", "vi_order_go", "vi_order_in", "vi_rec",
+  "vi_rec_idx", "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find", "zero_push"]
 
 /-- The word arrays (other than `CTL`) the functions of `stageFns_front_run` store
 into. -/

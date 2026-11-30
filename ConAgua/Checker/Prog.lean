@@ -176,7 +176,7 @@ open L L.Compiler
 /-- The called functions with no L code yet (each aborts). -/
 def checkerStubs : List String := []
 
-/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (99; `preFn`,
+/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (98; `preFn`,
 `ConAgua/Checker/Prelude.lean`), each bound as `pre_<name>`. -/
 def preNames : List String := [
   "apply_decl",
@@ -196,7 +196,6 @@ def preNames : List String := [
   "front_line",
   "front_run",
   "has_escape",
-  "hex3",
   "hex4",
   "hints_num",
   "hints_obj",
@@ -281,7 +280,7 @@ def preNames : List String := [
 
 def preTree : NTree := nameTree preNames
 
-/-- The functions reachable from `front_run` that are not copied (151): the copies call them
+/-- The functions reachable from `front_run` that are not copied (153): the copies call them
 unrenamed (`PreSimProg`, `ConAgua/Checker/PreludeSim.lean`). -/
 def preShared : List String := [
   "add_1",
@@ -316,6 +315,7 @@ def preShared : List String := [
   "if_reset",
   "ifl_alloc",
   "ifl_contains",
+  "ifl_eq",
   "ifl_find_last",
   "ifl_nodup",
   "ifl_push",
@@ -415,6 +415,7 @@ def preShared : List String := [
   "succ_push",
   "utf8_put",
   "validate_ind_d",
+  "vi_all_go",
   "vi_ctor",
   "vi_ids_go",
   "vi_listed",
@@ -1172,7 +1173,6 @@ def checkerProg : Prog := [
   ("head_type_const", L.Arena.headTypeConstL),
   ("head_type_pw", L.Arena.headTypePWL),
   ("head_type_res", L.Arena.headTypeResL),
-  ("hex3", L.Scan.Str.hex3),
   ("hex4", L.Scan.Str.hex4),
   ("hex_val", L.Scan.Str.hexVal),
   ("hint_eq", L.Ind.hintEq),
@@ -1235,6 +1235,7 @@ def checkerProg : Prog := [
   ("ifenv_push_tables", L.Ind.ifenvPushTables),
   ("ifl_alloc", L.Front.Ind.iflAlloc),
   ("ifl_contains", L.Front.Ind.iflContains),
+  ("ifl_eq", L.Front.Ind.iflEq),
   ("ifl_find_last", L.Front.Ind.iflFindLast),
   ("ifl_ids", L.Front.Ind.iflIds),
   ("ifl_nodup", L.Front.Ind.iflNodup),
@@ -2249,6 +2250,7 @@ def checkerProg : Prog := [
   ("validate_ind_d", L.Front.Ind.validateIndD),
   ("value_at", L.Scan.Key.valueAt),
   ("value_guards", L.Ind.valueGuardsL),
+  ("vi_all_go", L.Front.Ind.viAllGo),
   ("vi_ctor", L.Front.Ind.viCtor),
   ("vi_ids_go", L.Front.Ind.viIdsGo),
   ("vi_listed", L.Front.Ind.viListed),
@@ -2323,7 +2325,6 @@ def checkerProg : Prog := [
   ("pre_front_line", preFn preTree (L.Front.frontLine)),
   ("pre_front_run", preFn preTree (L.Front.frontRun)),
   ("pre_has_escape", preFn preTree (L.Scan.Leaves.hasEscape)),
-  ("pre_hex3", preFn preTree (L.Scan.Str.hex3)),
   ("pre_hex4", preFn preTree (L.Scan.Str.hex4)),
   ("pre_hints_num", preFn preTree (L.Scan.Values.hintsNum)),
   ("pre_hints_obj", preFn preTree (L.Scan.Values.hintsObj)),
