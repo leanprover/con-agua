@@ -24,7 +24,8 @@ header only as the first line, every other record never there, a blank line nowh
 line aborts, the twin's `.internal` failure): a name or level line by `apply_rec` (`apply_nstr`,
 `apply_nnum`, `apply_level`, `ConAgua.Front.Apply`), an expression line by `apply_expr`, a
 declaration or inductive line by `apply_dline` (below). It returns `(0, 0)` for a line that does
-not scan, `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
+not scan, `(2, c)` for one that holds a string that is no `String` (`c` the code, `badUtf8W` or
+`badSurW`), `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
 `meta` header changes nothing. A number of more than 18 digits aborts
 (`docs/deviations.md`, D2), as does a full pool or table.
 
@@ -56,6 +57,7 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
   if IN.u8[s] != 123 { return (0, 0) };
   (j, pl, idx, a, c, d) := call line_rec(s + 1);
   if j == 0 { return (0, 0) };
+  if 18446744073709551614 <= j { return (2, j) };
   q := call skip_ws(j);
   if q < len(IN.u8) && IN.u8[q] == 10 { nx := q + 1 }
   else if len(IN.u8) <= q { nx := 0 }

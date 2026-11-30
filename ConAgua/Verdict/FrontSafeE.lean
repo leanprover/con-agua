@@ -183,9 +183,9 @@ theorem def_loop' : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat �
       rw [hx] at hend
       have hq := (strCode_link b h64 hsize v x e' hx 54).1 rfl
       refine ⟨e', _, (st.1, st.2.1, st.2.2.1, x, st.2.2.2.2.1, st.2.2.2.2.2),
-        by simp [dstepN, dendN, ← hend, okW], hie, hok, ?_⟩
+        by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte,
-        ← hend, okW]
+        ← hend, resW]
       refine ⟨⟨hh, lpsR_or b _ _ _ _ _ hl (by decide), hn, hq, ht, hvl⟩, ?_⟩
       intro hxs
       subst hxs

@@ -244,4 +244,6 @@ static const char *const reasons[] = {
   "… is not justified by the solution: …",
   "inductive type … lists … in its all field; the block's types are …",
   "recursor … lists … in its all field; the block's types are …",
+  "string is not valid UTF-8 (byte …)",
+  "string escapes a surrogate without its pair (byte …)",
 };

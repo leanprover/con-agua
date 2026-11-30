@@ -26,7 +26,6 @@ meta import ConAgua.Census.Attr
 meta import ConAgua.L.GrindAttr
 meta import Std.Tactic.BVDecide.Normalize.Prop
 meta import Std.WP.Tactic
-import ConAgua.Scan.Common
 import Std.WP.Triple.SpecLemmas
 
 @[expose] public section

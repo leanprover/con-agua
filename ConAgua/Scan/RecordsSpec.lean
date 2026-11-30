@@ -59,6 +59,18 @@ def armOne (f : FnName) (B : Word) : Stmt :=
         ((Stmt.ite (Cond.cmp Cmp.ule (Expr.var 7) (Expr.var 4)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
           (Stmt.set 2 (Expr.bin BinOp.or (Expr.var 2) (Expr.const B))))))
 
+/-- The arm of a key read by `scan_string`: a string that is no `String` ends the loop with its
+code (`L.Scan.IsBad`). -/
+def armStr (B : Word) : Stmt :=
+  (Stmt.ite (Cond.cmp Cmp.ne (Expr.bin BinOp.and (Expr.var 2) (Expr.const B)) (Expr.const 0))
+      (Stmt.ret [Expr.const 0]) Stmt.skip).seq
+    ((Stmt.call [7] "scan_string" [Expr.var 6]).seq
+      ((Stmt.ite (Cond.cmp Cmp.eq (Expr.var 7) (Expr.const 0)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
+        ((Stmt.ite (Cond.cmp Cmp.ule (Expr.const 18446744073709551614) (Expr.var 7))
+            (Stmt.ret [Expr.var 7]) Stmt.skip).seq
+          ((Stmt.ite (Cond.cmp Cmp.ule (Expr.var 7) (Expr.var 4)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
+            (Stmt.set 2 (Expr.bin BinOp.or (Expr.var 2) (Expr.const B)))))))
+
 /-- The arm of a key read by `scan_nat_list`. -/
 def armList (B : Word) : Stmt :=
   (Stmt.ite (Cond.cmp Cmp.ne (Expr.bin BinOp.and (Expr.var 2) (Expr.const B)) (Expr.const 0))
@@ -96,41 +108,50 @@ def dispOf : List (Word × Stmt) → Stmt
   | [] => Stmt.ret [Expr.const 0]
   | (k, a) :: l => Stmt.ite (Cond.cmp Cmp.eq (Expr.var 5) (Expr.const k)) a (dispOf l)
 
-/-- A key is accepted: it is known (`B ≠ 0`), not seen, and its value moves past the key. -/
-def ObjOk (seen B ks e : Word) : Prop := B ≠ 0 ∧ seen &&& B = 0 ∧ ks < e
+/-- A key is accepted: it is known (`B ≠ 0`), not seen, its value is no bad string (for a string
+key, a bit of `sm`), and its value moves past the key. -/
+def ObjOk (seen B sm ks e : Word) : Prop :=
+  B ≠ 0 ∧ seen &&& B = 0 ∧ ¬ (B &&& sm ≠ 0 ∧ IsBad e) ∧ ks < e
 
-/-- What an arm (and the dispatch) does from `s₁`: the value `e` and bit `B` of the key. -/
-def ObjArmPost (e B : Word) (s₁ : St) (r : Sig) (s' : St) : Prop :=
+/-- What a key that is not accepted ends the loop with: the code of a bad string (`objN`), else
+`0`. -/
+def ObjFail (seen B sm e : Word) : Word :=
+  if B ≠ 0 ∧ seen &&& B = 0 ∧ B &&& sm ≠ 0 ∧ IsBad e then e else 0
+
+/-- What an arm (and the dispatch) does from `s₁`: the value `e` and bit `B` of the key (a string
+key if `B &&& sm ≠ 0`). -/
+def ObjArmPost (e B sm : Word) (s₁ : St) (r : Sig) (s' : St) : Prop :=
   s'.mem = s₁.mem ∧ r ≠ .brk ∧
-  (r = .normal → s'.loc 7 = e ∧ s'.loc 2 = (s₁.loc 2 ||| B) ∧ ObjOk (s₁.loc 2) B (s₁.loc 4) e) ∧
-  (r ≠ .normal → r.retOr [0] = [0] ∧ ¬ ObjOk (s₁.loc 2) B (s₁.loc 4) e)
+  (r = .normal → s'.loc 7 = e ∧ s'.loc 2 = (s₁.loc 2 ||| B) ∧ ObjOk (s₁.loc 2) B sm (s₁.loc 4) e) ∧
+  (r ≠ .normal → r.retOr [0] = [ObjFail (s₁.loc 2) B sm e] ∧ ¬ ObjOk (s₁.loc 2) B sm (s₁.loc 4) e)
 
 
-/-- The key dispatch `disp` reads the key's value with `val` and sets its bit `bit`. -/
+/-- The key dispatch `disp` reads the key's value with `val` and sets its bit `bit` (the string
+keys' bits in `sm`). -/
 def DispOK (p : Prog) (b : Array UInt8) (bit : Word → Word) (val : Word → Word → Word → Word)
-    (disp : Stmt) : Prop :=
+    (sm : Word) (disp : Stmt) : Prop :=
   ∀ (n : Nat) (s₁ : St),
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) disp
-    ⦃fun r s' => ObjArmPost (val (s₁.loc 5) (s₁.loc 4) (s₁.loc 6)) (bit (s₁.loc 5)) s₁ r s'; ⊤⦄
+    ⦃fun r s' => ObjArmPost (val (s₁.loc 5) (s₁.loc 4) (s₁.loc 6)) (bit (s₁.loc 5)) sm s₁ r s'; ⊤⦄
 
 /-- An arm `a` reads the value `e ks v` and sets the bit `B`. -/
-def ArmOK (p : Prog) (b : Array UInt8) (a : Stmt) (e : Word → Word → Word) (B : Word) : Prop :=
+def ArmOK (p : Prog) (b : Array UInt8) (a : Stmt) (e : Word → Word → Word) (B sm : Word) : Prop :=
   ∀ (n : Nat) (s₁ : St),
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) a
-    ⦃fun r s' => ObjArmPost (e (s₁.loc 4) (s₁.loc 6)) B s₁ r s'; ⊤⦄
+    ⦃fun r s' => ObjArmPost (e (s₁.loc 4) (s₁.loc 6)) B sm s₁ r s'; ⊤⦄
 
 /-- Every arm of the list reads its key's value and sets its key's bit. -/
-def ArmsOK (p : Prog) (b : Array UInt8) (bit : Word → Word) (val : Word → Word → Word → Word) :
-    List (Word × Stmt) → Prop
+def ArmsOK (p : Prog) (b : Array UInt8) (bit : Word → Word) (val : Word → Word → Word → Word)
+    (sm : Word) : List (Word × Stmt) → Prop
   | [] => True
-  | (k, a) :: l => ArmOK p b a (val k) (bit k) ∧ ArmsOK p b bit val l
+  | (k, a) :: l => ArmOK p b a (val k) (bit k) sm ∧ ArmsOK p b bit val sm l
 
 /-- The key dispatch of `strNameLoop`. -/
 def strNameDisp : Stmt := dispOf [
   (47, armSlot 1),
-  (56, armOne "scan_string" 2)]
+  (56, armStr 2)]
 
 theorem strNameLoop_eq : strNameLoop = objLoop 3 strNameDisp := rfl
 
@@ -250,7 +271,7 @@ def defDDisp : Stmt := dispOf [
   (15, armOne "scan_hints" 2),
   (31, armList 4),
   (34, armSlot 8),
-  (54, armOne "scan_string" 16),
+  (54, armStr 16),
   (61, armSlot 32),
   (65, armSlot 64)]
 
@@ -279,7 +300,7 @@ theorem opaqueDLoop_eq : opaqueDLoop = objLoop 62 opaqueDDisp := rfl
 
 /-- The key dispatch of `quotDLoop`. -/
 def quotDDisp : Stmt := dispOf [
-  (28, armOne "scan_string" 1),
+  (28, armStr 1),
   (31, armList 2),
   (34, armSlot 4),
   (61, armSlot 8)]
@@ -327,10 +348,11 @@ def NextSpec : Prop := ∀ (n : Nat) (s₀ : St), s₀.mem.arr8 IN = b → ∀ (
   ⦃fun r s' => s' = s₀ ∧ r = [(nextMemberN b i w).tag, (nextMemberN b i w).pos,
     (nextMemberN b i w).w, (nextMemberN b i w).key, (nextMemberN b i w).val]; ⊤⦄
 
-theorem armSlot_spec (hS : SlotSpec p b) (B : Word) (hB : B ≠ 0) (n : Nat) (s₁ : St) :
+theorem armSlot_spec (hS : SlotSpec p b) (B sm : Word) (hB : B ≠ 0) (hBs : B &&& sm = 0) (n : Nat)
+    (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) (armSlot B)
-    ⦃fun r s' => ObjArmPost (slotNatN b (s₁.loc 4) (s₁.loc 6)) B s₁ r s'; ⊤⦄ := by
+    ⦃fun r s' => ObjArmPost (slotNatN b (s₁.loc 4) (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armSlot]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hS n]
   all_goals subst_vars
@@ -338,13 +360,13 @@ theorem armSlot_spec (hS : SlotSpec p b) (B : Word) (hB : B ≠ 0) (n : Nat) (s�
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind [lang_grind, ObjArmPost, ObjOk]
+  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail]
 
 theorem armOne_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
-    (B : Word) (hB : B ≠ 0) (n : Nat) (s₁ : St) :
+    (B sm : Word) (hB : B ≠ 0) (hBs : B &&& sm = 0) (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) (armOne f B)
-    ⦃fun r s' => ObjArmPost (fN (s₁.loc 6)) B s₁ r s'; ⊤⦄ := by
+    ⦃fun r s' => ObjArmPost (fN (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armOne]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hf n]
   all_goals subst_vars
@@ -352,12 +374,27 @@ theorem armOne_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind [lang_grind, ObjArmPost, ObjOk]
+  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail]
 
-theorem armList_spec (hL : ListSpec p b) (B : Word) (hB : B ≠ 0) (n : Nat) (s₁ : St) :
+theorem armStr_spec (hf : OneSpec p b "scan_string" (L.Scan.Str.scanStringN b))
+    (B sm : Word) (hB : B ≠ 0) (hBs : B &&& sm ≠ 0) (n : Nat) (s₁ : St) :
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
+    step p (exec p n) (armStr B)
+    ⦃fun r s' => ObjArmPost (L.Scan.Str.scanStringN b (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
+  dsimp only [armStr]
+  vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hf n]
+  all_goals subst_vars
+  all_goals try rfl
+  all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
+      List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
+      Nat.reduceEqDiff, reduceIte] at *
+  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail, IsBad, badSurW]
+
+theorem armList_spec (hL : ListSpec p b) (B sm : Word) (hB : B ≠ 0) (hBs : B &&& sm = 0) (n : Nat)
+    (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) (armList B)
-    ⦃fun r s' => ObjArmPost (natListEntryN b (s₁.loc 6)).1 B s₁ r s'; ⊤⦄ := by
+    ⦃fun r s' => ObjArmPost (natListEntryN b (s₁.loc 6)).1 B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armList]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hL n]
   all_goals subst_vars
@@ -365,28 +402,28 @@ theorem armList_spec (hL : ListSpec p b) (B : Word) (hB : B ≠ 0) (n : Nat) (s�
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind [lang_grind, ObjArmPost, ObjOk]
+  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail]
 
-theorem armBool_spec (hb : b.size < 2 ^ 63) (hB' : BoolSpec p b) (B : Word) (hB : B ≠ 0) (n : Nat)
-    (s₁ : St) :
+theorem armBool_spec (hb : b.size < 2 ^ 63) (hB' : BoolSpec p b) (B sm : Word) (hB : B ≠ 0)
+    (hBs : B &&& sm = 0) (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) (armBool B)
-    ⦃fun r s' => ObjArmPost (boolEndN b (s₁.loc 6)) B s₁ r s'; ⊤⦄ := by
+    ⦃fun r s' => ObjArmPost (boolEndN b (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armBool]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hB' n]
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind [lang_grind, ObjArmPost, ObjOk, boolEndN]
+  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail, boolEndN]
 
 theorem objLoop_spec (hb : b.size < 2 ^ 63) (hN : NextSpec p b) (bit : Word → Word)
-    (val : Word → Word → Word → Word) (mask : Word) (disp : Stmt) (hd : DispOK p b bit val disp)
+    (val : Word → Word → Word → Word) (mask sm : Word) (disp : Stmt) (hd : DispOK p b bit val sm disp)
     (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n (objLoop mask disp)
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN bit val mask b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN bit val mask sm b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   induction n generalizing s₀ with
   | zero => vcgen [exec] <;> grind
   | succ n ih =>
@@ -397,20 +434,20 @@ theorem objLoop_spec (hb : b.size < 2 ^ 63) (hN : NextSpec p b) (bit : Word → 
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
         List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
         Nat.reduceEqDiff, reduceIte] at *
-    all_goals grind [lang_grind, ObjArmPost, ObjOk]
+    all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail]
 
-theorem dispOf_spec (bit : Word → Word) (val : Word → Word → Word → Word) (l : List (Word × Stmt))
-    (hl : ArmsOK p b bit val l) (n : Nat) (s₁ : St)
+theorem dispOf_spec (bit : Word → Word) (val : Word → Word → Word → Word) (sm : Word)
+    (l : List (Word × Stmt)) (hl : ArmsOK p b bit val sm l) (n : Nat) (s₁ : St)
     (hz : s₁.loc 5 ∉ l.map Prod.fst → bit (s₁.loc 5) = 0) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
     step p (exec p n) (dispOf l)
-    ⦃fun r s' => ObjArmPost (val (s₁.loc 5) (s₁.loc 4) (s₁.loc 6)) (bit (s₁.loc 5)) s₁ r s'; ⊤⦄ := by
+    ⦃fun r s' => ObjArmPost (val (s₁.loc 5) (s₁.loc 4) (s₁.loc 6)) (bit (s₁.loc 5)) sm s₁ r s'; ⊤⦄ := by
   induction l with
   | nil =>
     simp only [dispOf]
     have hz := hz (by simp)
     vcgen [step, L.evalE_spec, evalArgs]
-    all_goals grind [lang_grind, ObjArmPost, ObjOk, Expr.pval]
+    all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail, Expr.pval]
   | cons ka l ih =>
     obtain ⟨k, a⟩ := ka
     obtain ⟨ha, hl⟩ := hl
@@ -424,39 +461,50 @@ theorem dispOf_spec (bit : Word → Word) (val : Word → Word → Word → Word
       vcgen [step, L.evalC_spec, ih, ha n]
       all_goals grind [Cond.pval, Expr.pval, Cmp.eval]
 
-theorem dispOf_ok (bit : Word → Word) (val : Word → Word → Word → Word) (l : List (Word × Stmt))
-    (hl : ArmsOK p b bit val l) (hz : ∀ k, k ∉ l.map Prod.fst → bit k = 0) :
-    DispOK p b bit val (dispOf l) :=
-  fun n s₁ => dispOf_spec p b bit val l hl n s₁ (hz _)
+theorem dispOf_ok (bit : Word → Word) (val : Word → Word → Word → Word) (sm : Word)
+    (l : List (Word × Stmt)) (hl : ArmsOK p b bit val sm l) (hz : ∀ k, k ∉ l.map Prod.fst → bit k = 0) :
+    DispOK p b bit val sm (dispOf l) :=
+  fun n s₁ => dispOf_spec p b bit val sm l hl n s₁ (hz _)
 
-theorem armSlot_ok (hS : SlotSpec p b) (B B' : Word) (hB : B' = B ∧ B ≠ 0) (e : Word → Word → Word)
-    (he : ∀ ks v, e ks v = slotNatN b ks v) : ArmOK p b (armSlot B) e B' := by
+theorem armSlot_ok (hS : SlotSpec p b) (B B' sm : Word) (hB : B' = B ∧ B ≠ 0 ∧ B &&& sm = 0)
+    (e : Word → Word → Word)
+    (he : ∀ ks v, e ks v = slotNatN b ks v) : ArmOK p b (armSlot B) e B' sm := by
   intro n s₁
-  obtain ⟨rfl, hB⟩ := hB
+  obtain ⟨rfl, hB, hBs⟩ := hB
   rw [show e = fun ks v => slotNatN b ks v from funext fun ks => funext fun v => he ks v]
-  exact armSlot_spec p b hS B' hB n s₁
+  exact armSlot_spec p b hS B' sm hB hBs n s₁
 
-theorem armList_ok (hL : ListSpec p b) (B B' : Word) (hB : B' = B ∧ B ≠ 0) (e : Word → Word → Word)
-    (he : ∀ ks v, e ks v = (natListEntryN b v).1) : ArmOK p b (armList B) e B' := by
+theorem armList_ok (hL : ListSpec p b) (B B' sm : Word) (hB : B' = B ∧ B ≠ 0 ∧ B &&& sm = 0)
+    (e : Word → Word → Word)
+    (he : ∀ ks v, e ks v = (natListEntryN b v).1) : ArmOK p b (armList B) e B' sm := by
   intro n s₁
-  obtain ⟨rfl, hB⟩ := hB
+  obtain ⟨rfl, hB, hBs⟩ := hB
   rw [show e = fun _ v => (natListEntryN b v).1 from funext fun ks => funext fun v => he ks v]
-  exact armList_spec p b hL B' hB n s₁
+  exact armList_spec p b hL B' sm hB hBs n s₁
 
-theorem armBool_ok (hb : b.size < 2 ^ 63) (hBs : BoolSpec p b) (B B' : Word) (hB : B' = B ∧ B ≠ 0)
-    (e : Word → Word → Word) (he : ∀ ks v, e ks v = boolEndN b v) : ArmOK p b (armBool B) e B' := by
+theorem armBool_ok (hb : b.size < 2 ^ 63) (hBs : BoolSpec p b) (B B' sm : Word)
+    (hB : B' = B ∧ B ≠ 0 ∧ B &&& sm = 0)
+    (e : Word → Word → Word) (he : ∀ ks v, e ks v = boolEndN b v) : ArmOK p b (armBool B) e B' sm := by
   intro n s₁
-  obtain ⟨rfl, hB⟩ := hB
+  obtain ⟨rfl, hB, hBm⟩ := hB
   rw [show e = fun _ v => boolEndN b v from funext fun ks => funext fun v => he ks v]
-  exact armBool_spec p b hb hBs B' hB n s₁
+  exact armBool_spec p b hb hBs B' sm hB hBm n s₁
 
 theorem armOne_ok (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
-    (B B' : Word) (hB : B' = B ∧ B ≠ 0) (e : Word → Word → Word)
-    (he : ∀ ks v, e ks v = fN v) : ArmOK p b (armOne f B) e B' := by
+    (B B' sm : Word) (hB : B' = B ∧ B ≠ 0 ∧ B &&& sm = 0) (e : Word → Word → Word)
+    (he : ∀ ks v, e ks v = fN v) : ArmOK p b (armOne f B) e B' sm := by
   intro n s₁
-  obtain ⟨rfl, hB⟩ := hB
+  obtain ⟨rfl, hB, hBs⟩ := hB
   rw [show e = fun _ v => fN v from funext fun ks => funext fun v => he ks v]
-  exact armOne_spec p b f fN hf B' hB n s₁
+  exact armOne_spec p b f fN hf B' sm hB hBs n s₁
+
+theorem armStr_ok (hf : OneSpec p b "scan_string" (L.Scan.Str.scanStringN b))
+    (B B' sm : Word) (hB : B' = B ∧ B ≠ 0 ∧ B &&& sm ≠ 0) (e : Word → Word → Word)
+    (he : ∀ ks v, e ks v = L.Scan.Str.scanStringN b v) : ArmOK p b (armStr B) e B' sm := by
+  intro n s₁
+  obtain ⟨rfl, hB, hBs⟩ := hB
+  rw [show e = fun _ v => L.Scan.Str.scanStringN b v from funext fun ks => funext fun v => he ks v]
+  exact armStr_spec p b hf B' sm hB hBs n s₁
 
 end generic
 
@@ -526,11 +574,11 @@ theorem strNameLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n strNameLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN strNameBit (strNameVal b) 3 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN strNameBit (strNameVal b) 3 2 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [strNameLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
-      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
+      armStr_ok p b (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -561,11 +609,11 @@ theorem numNameLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n numNameLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN numNameBit (numNameVal b) 3 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN numNameBit (numNameVal b) 3 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [numNameLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [numNameVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [numNameVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [numNameVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [numNameVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -596,11 +644,11 @@ theorem appLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n appLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN appBit (appVal b) 3 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN appBit (appVal b) 3 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [appLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [appVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [appVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [appVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [appVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -631,13 +679,13 @@ theorem binderLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n binderLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN binderBit (binderVal b) 15 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN binderBit (binderVal b) 15 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [binderLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armOne_ok p b _ _ (scanBinderInfo_spec p b hb ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armOne_ok p b _ _ (scanBinderInfo_spec p b hb ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -668,15 +716,15 @@ theorem letELoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n letELoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN letEBit (letEVal b) 27 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN letEBit (letEVal b) 27 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [letELoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [letEVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -707,11 +755,11 @@ theorem constELoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n constELoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN constEBit (constEVal b) 3 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN constEBit (constEVal b) 3 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [constELoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [constEVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [constEVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [constEVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [constEVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -742,12 +790,12 @@ theorem projLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n projLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN projBit (projVal b) 7 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN projBit (projVal b) 7 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [projLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [projVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [projVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [projVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [projVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [projVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [projVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -778,12 +826,12 @@ theorem ruleLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n ruleLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN ruleBit (ruleVal b) 7 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN ruleBit (ruleVal b) 7 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [ruleLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [ruleVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [ruleVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [ruleVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [ruleVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [ruleVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [ruleVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -848,21 +896,21 @@ theorem indRecLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indRecLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN indRecBit (indRecVal b) 2047 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN indRecBit (indRecVal b) 2047 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [indRecLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armOne_ok p b _ _ (scanRules_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hp_rule hp_rules) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armOne_ok p b _ _ (scanRules_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hp_rule hp_rules) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indRecVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -927,21 +975,21 @@ theorem indTypeLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indTypeLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN indTypeBit (indTypeVal b) 2047 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN indTypeBit (indTypeVal b) 2047 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [indTypeLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indTypeVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1006,18 +1054,18 @@ theorem indCtorLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indCtorLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN indCtorBit (indCtorVal b) 252 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN indCtorBit (indCtorVal b) 252 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [indCtorLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indCtorVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1082,14 +1130,14 @@ theorem axiomDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n axiomDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN axiomDBit (axiomDVal b) 15 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN axiomDBit (axiomDVal b) 15 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [axiomDLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [axiomDVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1120,16 +1168,16 @@ theorem defDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n defDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN defDBit (defDVal b) 124 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN defDBit (defDVal b) 124 16 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [defDLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armOne_ok p b _ _ (scanHints_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armOne_ok p b _ _ (scanHints_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armStr_ok p b (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1160,14 +1208,14 @@ theorem thmDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n thmDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN thmDBit (thmDVal b) 30 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN thmDBit (thmDVal b) 30 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [thmDLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [thmDVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1198,16 +1246,16 @@ theorem opaqueDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n opaqueDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN opaqueDBit (opaqueDVal b) 62 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN opaqueDBit (opaqueDVal b) 62 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [opaqueDLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [opaqueDVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1238,13 +1286,13 @@ theorem quotDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n quotDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN quotDBit (quotDVal b) 15 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN quotDBit (quotDVal b) 15 1 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [quotDLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armOne_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
-      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
-      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armStr_ok p b (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+      armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+      armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -1275,15 +1323,15 @@ theorem indDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN indDBit (indDVal b) 26 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN indDBit (indDVal b) 26 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
   rw [indDLoop_eq]
-  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ (dispOf_ok p b _ _ _ ?_ ?_) n s₀
-  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
-      armOne_ok p b _ _ (scanIndCtors_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_indCtor hp_indCtors) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
-      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
-      armOne_ok p b _ _ (scanIndRecs_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
-      armOne_ok p b _ _ (scanIndTypes_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_indType hp_indTypes) _ _ ⟨by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
+  refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
+  · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
+      armOne_ok p b _ _ (scanIndCtors_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_indCtor hp_indCtors) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
+      armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
+      armOne_ok p b _ _ (scanIndRecs_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
+      armOne_ok p b _ _ (scanIndTypes_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_indType hp_indTypes) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk

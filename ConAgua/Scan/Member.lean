@@ -7,7 +7,7 @@ public import ConAgua.Scan.Utf8
 meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Key
 import ConAgua.L.GrindAttr
-import ConAgua.Scan.Common
+public import ConAgua.Scan.Common
 import ConAgua.Scan.Values
 import Std.Data.DTreeMap.Internal.Operations
 import Std.Tactic.BVDecide.Normalize.BitVec
@@ -270,8 +270,9 @@ grind_pattern [lang_grind] nextMemberN_val_le => (nextMemberN b i w).val
 /-! ## The generic object loop -/
 
 /-- con-leche's record loop for the key set `(bit, val, mask)`, from `i` with `wantMember = w`
-and the bits `seen`: the position after the closing brace, or `0`. -/
-def objN (bit : Word → Word) (val : Word → Word → Word → Word) (mask : Word)
+and the bits `seen`: the position after the closing brace, or `0`; or the code of a string that is
+no `String` (`L.Scan.IsBad`) where the value of a key whose bit is in `smask` (a string) is one. -/
+def objN (bit : Word → Word) (val : Word → Word → Word → Word) (mask smask : Word)
     (b : Array UInt8) (i w seen : Word) : Word :=
   if (nextMemberN b i w).tag = 0 then 0
   else if (nextMemberN b i w).tag = 1 then
@@ -280,9 +281,12 @@ def objN (bit : Word → Word) (val : Word → Word → Word → Word) (mask : W
     else (nextMemberN b i w).pos + 1
   else if bit (nextMemberN b i w).key = 0 then 0
   else if seen &&& bit (nextMemberN b i w).key ≠ 0 then 0
+  else if bit (nextMemberN b i w).key &&& smask ≠ 0 ∧
+      IsBad (val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
+    val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val
   else if _h : (nextMemberN b i w).pos <
       val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val then
-    objN bit val mask b
+    objN bit val mask smask b
       (val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) 0
       (seen ||| bit (nextMemberN b i w).key)
   else 0
@@ -297,53 +301,65 @@ decreasing_by
 /-! ### Arms of `objN` -/
 
 section
-variable (bit : Word → Word) (val : Word → Word → Word → Word) (mask : Word) (b : Array UInt8)
+variable (bit : Word → Word) (val : Word → Word → Word → Word) (mask smask : Word) (b : Array UInt8)
   (i w seen : Word)
 
-theorem objN_err (h : (nextMemberN b i w).tag = 0) : objN bit val mask b i w seen = 0 := by
+theorem objN_err (h : (nextMemberN b i w).tag = 0) : objN bit val mask smask b i w seen = 0 := by
   rw [objN, ite_eq_left h]
 theorem objN_close (h : (nextMemberN b i w).tag = 1) :
-    objN bit val mask b i w seen =
+    objN bit val mask smask b i w seen =
       if (nextMemberN b i w).w ≠ 0 ∧ seen ≠ 0 then 0
       else if seen &&& mask ≠ mask then 0
       else (nextMemberN b i w).pos + 1 := by
   rw [objN, ite_eq_right (by simp [h]), ite_eq_left h]
 theorem objN_unknown (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) (hb : bit (nextMemberN b i w).key = 0) :
-    objN bit val mask b i w seen = 0 := by
+    objN bit val mask smask b i w seen = 0 := by
   rw [objN, ite_eq_right h0, ite_eq_right h1, ite_eq_left hb]
 theorem objN_dup (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) (hb : bit (nextMemberN b i w).key ≠ 0)
-    (hd : seen &&& bit (nextMemberN b i w).key ≠ 0) : objN bit val mask b i w seen = 0 := by
+    (hd : seen &&& bit (nextMemberN b i w).key ≠ 0) : objN bit val mask smask b i w seen = 0 := by
   rw [objN, ite_eq_right h0, ite_eq_right h1, ite_eq_right hb, ite_eq_left hd]
+theorem objN_bad (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) (hb : bit (nextMemberN b i w).key ≠ 0)
+    (hd : seen &&& bit (nextMemberN b i w).key = 0)
+    (hs : bit (nextMemberN b i w).key &&& smask ≠ 0 ∧
+      IsBad (val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)) :
+    objN bit val mask smask b i w seen =
+      val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val := by
+  rw [objN, ite_eq_right h0, ite_eq_right h1, ite_eq_right hb,
+    ite_eq_right (by simp [hd]), ite_eq_left hs]
 theorem objN_noprog (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) (hb : bit (nextMemberN b i w).key ≠ 0)
     (hd : seen &&& bit (nextMemberN b i w).key = 0)
+    (hs : ¬ (bit (nextMemberN b i w).key &&& smask ≠ 0 ∧
+      IsBad (val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)))
     (hp : ¬ (nextMemberN b i w).pos <
       val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) :
-    objN bit val mask b i w seen = 0 := by
+    objN bit val mask smask b i w seen = 0 := by
   rw [objN, ite_eq_right h0, ite_eq_right h1, ite_eq_right hb,
-    ite_eq_right (by simp [hd]), dite_eq_right hp]
+    ite_eq_right (by simp [hd]), ite_eq_right hs, dite_eq_right hp]
 theorem objN_step (e seen' : Word) (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1)
     (hb : bit (nextMemberN b i w).key ≠ 0) (hd : seen &&& bit (nextMemberN b i w).key = 0)
     (he : val (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val = e)
-    (hp : (nextMemberN b i w).pos < e) (hs : seen' = seen ||| bit (nextMemberN b i w).key) :
-    objN bit val mask b i w seen = objN bit val mask b e 0 seen' := by
-  subst he hs
+    (hs : ¬ (bit (nextMemberN b i w).key &&& smask ≠ 0 ∧ IsBad e))
+    (hp : (nextMemberN b i w).pos < e) (hs' : seen' = seen ||| bit (nextMemberN b i w).key) :
+    objN bit val mask smask b i w seen = objN bit val mask smask b e 0 seen' := by
+  subst he hs'
   rw [objN, ite_eq_right h0, ite_eq_right h1, ite_eq_right hb,
-    ite_eq_right (by simp [hd]), dite_eq_left hp]
+    ite_eq_right (by simp [hd]), ite_eq_right hs, dite_eq_left hp]
 
-grind_pattern [lang_grind] objN_err => objN bit val mask b i w seen, nextMemberN b i w
-grind_pattern [lang_grind] objN_close => objN bit val mask b i w seen, nextMemberN b i w
-grind_pattern [lang_grind] objN_unknown => objN bit val mask b i w seen, nextMemberN b i w
-grind_pattern [lang_grind] objN_dup => objN bit val mask b i w seen, nextMemberN b i w
-grind_pattern [lang_grind] objN_noprog => objN bit val mask b i w seen, nextMemberN b i w
+grind_pattern [lang_grind] objN_err => objN bit val mask smask b i w seen, nextMemberN b i w
+grind_pattern [lang_grind] objN_close => objN bit val mask smask b i w seen, nextMemberN b i w
+grind_pattern [lang_grind] objN_unknown => objN bit val mask smask b i w seen, nextMemberN b i w
+grind_pattern [lang_grind] objN_dup => objN bit val mask smask b i w seen, nextMemberN b i w
+grind_pattern [lang_grind] objN_bad => objN bit val mask smask b i w seen, nextMemberN b i w
+grind_pattern [lang_grind] objN_noprog => objN bit val mask smask b i w seen, nextMemberN b i w
 grind_pattern [lang_grind] objN_step =>
-  objN bit val mask b i w seen, nextMemberN b i w, objN bit val mask b e 0 seen'
+  objN bit val mask smask b i w seen, nextMemberN b i w, objN bit val mask smask b e 0 seen'
 
 end
 
 /-- Entering an object at its opening brace. -/
-def objEntryN (bit : Word → Word) (val : Word → Word → Word → Word) (mask : Word)
+def objEntryN (bit : Word → Word) (val : Word → Word → Word → Word) (mask smask : Word)
     (b : Array UInt8) (i : Word) : Word :=
-  if i < UInt64.ofNat b.size ∧ byteW b i = 123 then objN bit val mask b (i + 1) 1 0 else 0
+  if i < UInt64.ofNat b.size ∧ byteW b i = 123 then objN bit val mask smask b (i + 1) 1 0 else 0
 
 /-! ## The generic list of objects -/
 

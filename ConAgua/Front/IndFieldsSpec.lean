@@ -8,7 +8,6 @@ import ConAgua.L.ModelGen
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
-import ConAgua.Scan.Common
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Front.IndFields
 

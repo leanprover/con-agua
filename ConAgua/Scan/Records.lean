@@ -59,6 +59,7 @@ def strNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 2) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
+      if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 2
     } else {
@@ -88,7 +89,7 @@ def strNameBit (k : Word) : Word :=
 def strNameVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 47 then slotNatN b ks v else if k = 56 then L.Scan.Str.scanStringN b v else 0
 /-- `scan_str_name(i)`. -/
-def strNameN (b : Array UInt8) (i : Word) : Word := objEntryN strNameBit (strNameVal b) 3 b i
+def strNameN (b : Array UInt8) (i : Word) : Word := objEntryN strNameBit (strNameVal b) 3 2 b i
 
 /-! ## `scan_num_name`: `{"i":n,"pre":p}` -/
 
@@ -138,7 +139,7 @@ def numNameBit (k : Word) : Word :=
 def numNameVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 16 then slotNatN b ks v else if k = 47 then slotNatN b ks v else 0
 /-- `scan_num_name(i)`. -/
-def numNameN (b : Array UInt8) (i : Word) : Word := objEntryN numNameBit (numNameVal b) 3 b i
+def numNameN (b : Array UInt8) (i : Word) : Word := objEntryN numNameBit (numNameVal b) 3 0 b i
 
 /-! ## `scan_app`: `{"arg":A,"fn":F}` -/
 
@@ -188,7 +189,7 @@ def appBit (k : Word) : Word :=
 def appVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 3 then slotNatN b ks v else if k = 13 then slotNatN b ks v else 0
 /-- `scan_app(i)`. -/
-def appN (b : Array UInt8) (i : Word) : Word := objEntryN appBit (appVal b) 3 b i
+def appN (b : Array UInt8) (i : Word) : Word := objEntryN appBit (appVal b) 3 0 b i
 
 /-! ## `scan_binder`: a `lam` or `forallE` binder (con-leche's two loops have the same keys; Rust's `scan_binder_expr_loop`) -/
 
@@ -251,7 +252,7 @@ def binderBit (k : Word) : Word :=
 def binderVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 5 then binderInfoN b v else if k = 6 then slotNatN b ks v else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_binder(i)`. -/
-def binderN (b : Array UInt8) (i : Word) : Word := objEntryN binderBit (binderVal b) 15 b i
+def binderN (b : Array UInt8) (i : Word) : Word := objEntryN binderBit (binderVal b) 15 0 b i
 
 /-! ## `scan_let`: a `letE` -/
 
@@ -317,7 +318,7 @@ def letEBit (k : Word) : Word :=
 def letEVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 6 then slotNatN b ks v else if k = 34 then slotNatN b ks v else if k = 37 then boolEndN b v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
 /-- `scan_let(i)`. -/
-def letEN (b : Array UInt8) (i : Word) : Word := objEntryN letEBit (letEVal b) 27 b i
+def letEN (b : Array UInt8) (i : Word) : Word := objEntryN letEBit (letEVal b) 27 0 b i
 
 /-! ## `scan_const`: `{"name":N,"us":[…]}` -/
 
@@ -368,7 +369,7 @@ def constEBit (k : Word) : Word :=
 def constEVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 34 then slotNatN b ks v else if k = 64 then (natListEntryN b v).1 else 0
 /-- `scan_const(i)`. -/
-def constEN (b : Array UInt8) (i : Word) : Word := objEntryN constEBit (constEVal b) 3 b i
+def constEN (b : Array UInt8) (i : Word) : Word := objEntryN constEBit (constEVal b) 3 0 b i
 
 /-! ## `scan_proj`: `{"idx":i,"struct":S,"typeName":T}` -/
 
@@ -423,7 +424,7 @@ def projBit (k : Word) : Word :=
 def projVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 17 then slotNatN b ks v else if k = 58 then slotNatN b ks v else if k = 62 then slotNatN b ks v else 0
 /-- `scan_proj(i)`. -/
-def projN (b : Array UInt8) (i : Word) : Word := objEntryN projBit (projVal b) 7 b i
+def projN (b : Array UInt8) (i : Word) : Word := objEntryN projBit (projVal b) 7 0 b i
 
 /-! ## `scan_rule`: a recursor rule -/
 
@@ -478,7 +479,7 @@ def ruleBit (k : Word) : Word :=
 def ruleVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 10 then slotNatN b ks v else if k = 36 then slotNatN b ks v else if k = 52 then slotNatN b ks v else 0
 /-- `scan_rule(i)`. -/
-def ruleN (b : Array UInt8) (i : Word) : Word := objEntryN ruleBit (ruleVal b) 7 b i
+def ruleN (b : Array UInt8) (i : Word) : Word := objEntryN ruleBit (ruleVal b) 7 0 b i
 
 /-! ## `scan_rules`: the `[…]` of rules -/
 
@@ -621,7 +622,7 @@ def indRecBit (k : Word) : Word :=
 def indRecVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 26 then boolEndN b v else if k = 27 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 41 then slotNatN b ks v else if k = 42 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 53 then rulesN b v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_ind_rec(i)`. -/
-def indRecN (b : Array UInt8) (i : Word) : Word := objEntryN indRecBit (indRecVal b) 2047 b i
+def indRecN (b : Array UInt8) (i : Word) : Word := objEntryN indRecBit (indRecVal b) 2047 0 b i
 
 /-! ## `scan_ind_recs`: the `[…]` of recursors -/
 
@@ -765,7 +766,7 @@ def indTypeBit (k : Word) : Word :=
 def indTypeVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 11 then (natListEntryN b v).1 else if k = 24 then boolEndN b v else if k = 25 then boolEndN b v else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 43 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_ind_type(i)`. -/
-def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2047 b i
+def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2047 0 b i
 
 /-! ## `scan_ind_types`: the `[…]` of types -/
 
@@ -890,7 +891,7 @@ def indCtorBit (k : Word) : Word :=
 def indCtorVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 8 then slotNatN b ks v else if k = 22 then slotNatN b ks v else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 39 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_ind_ctor(i)`. -/
-def indCtorN (b : Array UInt8) (i : Word) : Word := objEntryN indCtorBit (indCtorVal b) 252 b i
+def indCtorN (b : Array UInt8) (i : Word) : Word := objEntryN indCtorBit (indCtorVal b) 252 0 b i
 
 /-! ## `scan_ind_ctors`: the `[…]` of constructors -/
 
@@ -995,7 +996,7 @@ def axiomDBit (k : Word) : Word :=
 def axiomDVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_axiom(i)`. -/
-def axiomDN (b : Array UInt8) (i : Word) : Word := objEntryN axiomDBit (axiomDVal b) 15 b i
+def axiomDN (b : Array UInt8) (i : Word) : Word := objEntryN axiomDBit (axiomDVal b) 15 0 b i
 
 /-! ## `scan_def`: a `def` declaration -/
 
@@ -1035,6 +1036,7 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 16) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
+      if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 16
     } else if k == 61 {  -- `type`
@@ -1074,7 +1076,7 @@ def defDBit (k : Word) : Word :=
 def defDVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 15 then hintsN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 54 then L.Scan.Str.scanStringN b v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
 /-- `scan_def(i)`. -/
-def defDN (b : Array UInt8) (i : Word) : Word := objEntryN defDBit (defDVal b) 124 b i
+def defDN (b : Array UInt8) (i : Word) : Word := objEntryN defDBit (defDVal b) 124 16 b i
 
 /-! ## `scan_thm`: a `thm` declaration -/
 
@@ -1141,7 +1143,7 @@ def thmDBit (k : Word) : Word :=
 def thmDVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
 /-- `scan_thm(i)`. -/
-def thmDN (b : Array UInt8) (i : Word) : Word := objEntryN thmDBit (thmDVal b) 30 b i
+def thmDN (b : Array UInt8) (i : Word) : Word := objEntryN thmDBit (thmDVal b) 30 0 b i
 
 /-! ## `scan_opaque`: an `opaque` declaration -/
 
@@ -1214,7 +1216,7 @@ def opaqueDBit (k : Word) : Word :=
 def opaqueDVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
 /-- `scan_opaque(i)`. -/
-def opaqueDN (b : Array UInt8) (i : Word) : Word := objEntryN opaqueDBit (opaqueDVal b) 62 b i
+def opaqueDN (b : Array UInt8) (i : Word) : Word := objEntryN opaqueDBit (opaqueDVal b) 62 0 b i
 
 /-! ## `scan_quot`: a `quot` declaration -/
 
@@ -1231,6 +1233,7 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 1) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
+      if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 1
     } else if k == 31 {  -- `levelParams`
@@ -1276,7 +1279,7 @@ def quotDBit (k : Word) : Word :=
 def quotDVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 28 then L.Scan.Str.scanStringN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_quot(i)`. -/
-def quotDN (b : Array UInt8) (i : Word) : Word := objEntryN quotDBit (quotDVal b) 15 b i
+def quotDN (b : Array UInt8) (i : Word) : Word := objEntryN quotDBit (quotDVal b) 15 1 b i
 
 /-! ## `scan_ind_decl`: an `inductive` declaration -/
 
@@ -1346,6 +1349,6 @@ def indDBit (k : Word) : Word :=
 def indDVal (b : Array UInt8) (k _ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 11 then indCtorsN b v else if k = 26 then boolEndN b v else if k = 50 then indRecsN b v else if k = 63 then indTypesN b v else 0
 /-- `scan_ind_decl(i)`. -/
-def indDN (b : Array UInt8) (i : Word) : Word := objEntryN indDBit (indDVal b) 26 b i
+def indDN (b : Array UInt8) (i : Word) : Word := objEntryN indDBit (indDVal b) 26 0 b i
 
 end L.Scan.Records

@@ -498,5 +498,9 @@ abbrev R_NOT_JUSTIFIED_BY : L.Word := 961
 abbrev R_INDUCTIVE_TYPE_LISTS : L.Word := 965
 /-- reject: recursor … lists … in its all field; the block's types are … -/
 abbrev R_RECURSOR_LISTS : L.Word := 969
+/-- reject: string is not valid UTF-8 (byte …) -/
+abbrev R_STRING_IS_NOT : L.Word := 973
+/-- reject: string escapes a surrogate without its pair (byte …) -/
+abbrev R_STRING_ESCAPES_A : L.Word := 977
 
 end L.Arena
