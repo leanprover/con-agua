@@ -342,7 +342,7 @@ theorem runEnd_spec (h64 : System.Platform.numBits = 64) (B : ByteArray) (hB : B
 
 theorem unescapeGo_end (B : ByteArray) (j : USize) (h : ¬ j < B.usize) (acc : String) :
     ConLeche.Frontend.unescapeGo B j acc = .ok acc := by
-  rw [ConLeche.Frontend.unescapeGo, dif_neg h]
+  rw [ConLeche.Frontend.unescapeGo, dite_eq_right h]
 
 /-- A raw run: decoded by `String.fromUTF8?` up to `runEnd`. -/
 theorem unescapeGo_run (h64 : System.Platform.numBits = 64) (B : ByteArray) (hB : B.size < 2 ^ 63)
@@ -493,11 +493,11 @@ theorem unescN_esc (n : Nat) (hn : n < e.toNat - s.toNat) (hc : byteW b.data (pw
     · obtain ⟨c1, c2⟩ := hcont
       simp only [c1, c2, true_and, and_self, ite_true]
       rcases H8 with _ | u2
-      · simp [optW, hnz]
+      · simp [hnz]
       have hu8 := hb8 u2 rfl
       have hU' : (UInt64.ofNat u2).toNat = u2 :=
         UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
-      simp only [optW, h10, ne_eq, not_false_eq_true, true_and, UInt64.lt_iff_toNat_lt (a := UInt64.ofNat u2),
+      simp only [h10, ne_eq, not_false_eq_true, true_and, UInt64.lt_iff_toNat_lt (a := UInt64.ofNat u2),
         UInt64.le_iff_toNat_le (b := UInt64.ofNat u2), hU', UInt64.reduceToNat]
       by_cases hv3 : 56320 ≤ u2 ∧ u2 < 57344
       · simp only [hv3, and_self, ite_true, hl12, hU12, hu12]
@@ -514,9 +514,21 @@ theorem unescN_esc (n : Nat) (hn : n < e.toNat - s.toNat) (hc : byteW b.data (pw
     · rcases h2 with h | h | h | h | h | h | h <;>
         simp only [h, true_or, or_true, ite_true, ite_false, hl2, hU2, hu2, Nat.reduceEqDiff]
     obtain ⟨h2, h3, h4, h5, h6, h7, h8⟩ := by simpa only [not_or] using h2
-    simp only [h1, h2, h3, h4, h5, h6, h7, h8, h117, or_self, ite_false, not_false_eq_true, ite_true]
+    simp only [h1, h2, h3, h4, h5, h6, h7, h8, or_self, ite_false, not_false_eq_true, ite_true]
 
 end model
+
+/-- Where an escape continues: two, six or twelve bytes on. -/
+theorem escCL_next (B : ByteArray) (n : Nat) (c : Char) (j' : USize)
+    (h : escCL B (USize.ofNat n) = .ok (c, j')) :
+    ∃ k, 2 ≤ k ∧ k ≤ 12 ∧ j' = USize.ofNat (n + k) := by
+  unfold escCL at h
+  simp only [uofs, Nat.add_assoc, Nat.reduceAdd] at h
+  repeat' split at h
+  all_goals first
+    | (simp only [reduceCtorEq] at h; done)
+    | (simp only [Except.ok.injEq, Prod.mk.injEq] at h
+       exact ⟨_, by omega, by omega, h.2.symm⟩)
 
 /-- The induction: con-leche's `unescapeGo` on the body from `n` succeeds exactly when the model
 from the fresh run at `n` answers `1`. -/
@@ -525,7 +537,89 @@ theorem unesc_main (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize :
     (hnL : n ≤ e.toNat - s.toNat + 12) (acc : String) :
     (ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat n) acc).isOk = true ↔
       unescN b.data (pw s n) e (pw s n) = 1 := by
-  sorry
+  induction hm : e.toNat - s.toNat - n using Nat.strongRecOn generalizing n acc with
+  | _ m ih =>
+  have hBs := body_size b s e he
+  have hu := body_usize h64 b hsize s e hse he
+  have hds : b.data.size = b.size := rfl
+  have hn' := usz h64 n (by omega)
+  have hp0 := pw_toNat s n (by omega)
+  by_cases hnl : n < e.toNat - s.toNat
+  · have hbw := byteW_eq h64 b hsize s e hse he n hnl (by rw [hn', hBs]; exact hnl)
+    by_cases hc : (b.extract s.toNat e.toNat)[n]'(by omega) = 92
+    · -- an escape
+      have hc' : byteW b.data (pw s n) = 92 := by rw [hbw, uget_eq']; simp only [hn', hc]; rfl
+      rw [unescapeGo_esc h64 _ (by omega) n (by omega) hc acc,
+        unescN_esc h64 b hsize s e hse he n hnl hc']
+      cases hE : escCL (b.extract s.toNat e.toNat) (USize.ofNat n) with
+      | error t => simp [Except.isOk, Except.toBool]
+      | ok p =>
+        obtain ⟨c, j'⟩ := p
+        obtain ⟨k, hk2, hk12, rfl⟩ := escCL_next _ n c j' hE
+        simp only
+        rw [usz h64 _ (by omega)]
+        exact ih (e.toNat - s.toNat - (n + k)) (by omega) (n + k) (by omega) _ rfl
+    · -- a raw run, up to the next backslash
+      have hc' : (b.extract s.toNat e.toNat)[n] ≠ 92 := hc
+      rw [unescapeGo_run h64 _ (by omega) n (by omega) hc' acc]
+      have hr := runEnd_spec h64 (b.extract s.toNat e.toNat) (by omega) (USize.ofNat (n + 1))
+        (by rw [usz h64 _ (by omega)]; omega)
+      rw [usz h64 _ (by omega)] at hr
+      generalize ConLeche.Frontend.runEnd (b.extract s.toNat e.toNat) (USize.ofNat (n + 1)) = K at hr ⊢
+      obtain ⟨r1, r2, r3, r4⟩ := hr
+      have hkn : K.toNat = n + (K.toNat - n) := by omega
+      have hskip := unescN_skip h64 b hsize s e hse he (pw s n) (K.toNat - n) n (by omega)
+        (fun x h1 h2 => by
+          rw [getElem!_pos _ _ (by omega)]
+          by_cases hx : x = n
+          · subst hx; exact hc'
+          · exact r3 x (by omega) (by omega) (by omega))
+      rw [← hkn] at hskip
+      rw [hskip]
+      have hpk := pw_toNat s K.toNat (by omega)
+      have hext : (b.extract s.toNat e.toNat).extract n K.toNat =
+          b.extract (pw s n).toNat (pw s K.toNat).toNat := by
+        rw [ByteArray.extract_extract, hp0, hpk, Nat.min_eq_left (by omega)]
+      by_cases hk : K.toNat < e.toNat - s.toNat
+      · -- the run ends at a backslash
+        have hbk := byteW_eq h64 b hsize s e hse he K.toNat hk
+          (by rw [usz h64 _ (by omega), hBs]; exact hk)
+        have hck : byteW b.data (pw s K.toNat) = 92 := by
+          rw [hbk, uget_eq']; simp only [USize.ofNat_toNat]
+          rw [r4 (by omega)]; rfl
+        rw [unescN_restart b hsize s e hse he K.toNat n hk hck,
+          utf8ValidN_eq_fromUTF8 b hsize (pw s n) (pw s K.toNat) (by omega), ← hext]
+        cases hF : String.fromUTF8? ((b.extract s.toNat e.toNat).extract n K.toNat) with
+        | none => simp [Except.isOk, Except.toBool]
+        | some str =>
+          simp only [Option.isSome_some, ite_true, show ¬ (1 : Word) = 0 by decide, ite_false]
+          have := ih (e.toNat - s.toNat - K.toNat) (by omega) K.toNat (by omega) (acc ++ str) rfl
+          rwa [USize.ofNat_toNat] at this
+      · -- the run ends the body
+        have hKe : K.toNat = e.toNat - s.toNat := by omega
+        have hpe : pw s K.toNat = e := by
+          apply UInt64.toNat_inj.mp; rw [hpk]; omega
+        rw [unescN_end b.data (pw s K.toNat) e (pw s n) (fun h => by
+            rw [hpe] at h; exact UInt64.lt_irrefl _ h.2),
+          utf8ValidN_eq_fromUTF8 b hsize (pw s n) e he]
+        have hext' : (b.extract s.toNat e.toNat).extract n K.toNat =
+            b.extract (pw s n).toNat e.toNat := by rw [hext, hpe]
+        rw [← hext']
+        have hend : ¬ K < (b.extract s.toNat e.toNat).usize := fun h => by
+          rw [USize.lt_iff_toNat_lt, hu] at h; omega
+        cases hF : String.fromUTF8? ((b.extract s.toNat e.toNat).extract n K.toNat) with
+        | none => simp [Except.isOk, Except.toBool]
+        | some str =>
+          simp [unescapeGo_end _ _ hend, Except.isOk, Except.toBool]
+  · -- the end of the body
+    have h1 : ¬ USize.ofNat n < (b.extract s.toNat e.toNat).usize := fun h => by
+      rw [USize.lt_iff_toNat_lt, hn', hu] at h; omega
+    rw [unescapeGo_end _ _ h1]
+    have h2 : ¬ (pw s n < UInt64.ofNat b.data.size ∧ pw s n < e) := fun h => by
+      have := h.2; rw [UInt64.lt_iff_toNat_lt, hp0] at this; omega
+    rw [unescN_end b.data (pw s n) e (pw s n) h2,
+      utf8ValidN_end _ _ _ (fun h => by rw [UInt64.lt_iff_toNat_lt, hp0] at h; omega)]
+    simp [Except.isOk, Except.toBool]
 
 /-! ## The models answer `0` or `1` -/
 
