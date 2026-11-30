@@ -29,8 +29,8 @@ open ConLeche.Frontend (IndCtorRec IndTypeRec IndRecRec CVRec RuleRec)
 
 namespace L.Front.Ind
 
-instance : Inhabited IndTypeRec := ⟨⟨⟨0, [], 0⟩, [], false, false, false, 0, 0, 0⟩⟩
-instance : Inhabited IndRecRec := ⟨⟨⟨0, [], 0⟩, false, false, 0, 0, 0, 0, []⟩⟩
+instance : Inhabited IndTypeRec := ⟨⟨⟨0, [], 0⟩, [], false, false, false, 0, 0, 0, []⟩⟩
+instance : Inhabited IndRecRec := ⟨⟨⟨0, [], 0⟩, false, false, 0, 0, 0, 0, [], []⟩⟩
 
 theorem CVF.congr {b : ByteArray} {m m' : Mem} {p : Nat} {cv : CVRec} (h : m'.arr64 IFR = m.arr64 IFR)
     (hF : CVF b m p cv) : CVF b m' p cv := by
