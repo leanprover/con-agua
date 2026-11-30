@@ -705,7 +705,8 @@ macro_rules
       | exact ⟨(_, _), rfl⟩ | exact ⟨(_, _, _), rfl⟩ | exact ⟨(_, _, _, _), rfl⟩
       | exact ⟨(_, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _), rfl⟩
       | exact ⟨(_, _, _, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _, _, _), rfl⟩
-      | exact ⟨(_, _, _, _, _, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _, _, _, _, _), rfl⟩)
+      | exact ⟨(_, _, _, _, _, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _, _, _, _, _), rfl⟩
+      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _), rfl⟩)
 
 /-- `val k ks v = okW (scanner b v)` (or `item i = okW (scanner b i)`): a value link, then the
 key's arm of `val` by evaluation. Extended below by every link proved. -/

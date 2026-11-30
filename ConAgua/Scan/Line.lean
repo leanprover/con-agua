@@ -719,7 +719,7 @@ theorem lineArmLit_spec (n : Nat) (s₁ : St) :
   dsimp only [lineArmLit, lineDisp, sThen, sElse, sFst, sSnd, sBody, lineLoop]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       scanQuotedNat_spec p b hb ‹_› ‹_› n,
-      L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› n]
+      L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› n]
   all_goals clear hpd hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hpq
   all_goals subst_vars
   all_goals try rfl
