@@ -314,6 +314,62 @@ theorem runR_rule_eq {m m' : Mem} (h : m'.arr64 IFL = m.arr64 IFL) (o : Nat) (l 
     RunR (fun t x m => RuleF m t x) IFL 3 m' o l = RunR (fun t x m => RuleF m t x) IFL 3 m o l := by
   simp only [RunR, RuleF, topN, wd, h]
 
+omit h64 hsize in
+/-- An `IFL` run of rules is kept by growth that writes `IFL` only above its top. -/
+theorem rules_stab (o : Nat) (l : List RuleRec) (m m' : Mem) (xa : ArrId) (x0 x1 : Nat)
+    (hg : IGrow m m' xa x0 x1) (hxa : xa = IFR)
+    (h : RunR (fun t x m => RuleF m t x) IFL 3 m o l) :
+    RunR (fun t x m => RuleF m t x) IFL 3 m' o l := by
+  subst hxa
+  obtain ⟨r1, r2, r3⟩ := h
+  have htl := hg.top IFL (.inr rfl)
+  refine ⟨r1, by omega, fun j hj => ?_⟩
+  have hb := run_bound _ _ _ _ _ hj r2
+  obtain ⟨u1, u2, u3⟩ := r3 j hj
+  have hk : ∀ k, 1 ≤ k → k ≤ topN m IFL → wd m' IFL k = wd m IFL k := fun k h1 h2 =>
+    hg.wd_keep IFL (.inr rfl) k h1 h2 (fun h => absurd h (by decide))
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hk _ (by omega) (by omega)]; exact u1
+  · rw [hk _ (by omega) (by omega)]; exact u2
+  · rw [hk _ (by omega) (by omega)]; exact u3
+
+omit h64 hsize in
+theorem itemsR_get : ∀ (ws : List Word) (ns : List Nat), ItemsR ws ns → (∀ x ∈ ws, x ≠ NONE) →
+    ws.length = ns.length ∧ ∀ k (h1 : k < ws.length) (h2 : k < ns.length), ws[k].toNat = ns[k]
+  | [], [], _, _ => ⟨rfl, fun k h1 => by simp at h1⟩
+  | w :: ws, n :: ns, ⟨hw, hws⟩, hne => by
+    obtain ⟨l1, l2⟩ := itemsR_get ws ns hws (fun x hx => hne x (by simp [hx]))
+    refine ⟨by simp [l1], fun k h1 h2 => ?_⟩
+    cases k with
+    | zero => exact hw (hne w (by simp))
+    | succ k => exact l2 k (by simpa using h1) (by simpa using h2)
+  | [], _ :: _, h, _ => h.elim
+  | _ :: _, [], h, _ => h.elim
+
+omit h64 hsize in
+/-- An item of a number list, if not `NONE`, is below `10^18`. -/
+theorem itemsN_lt (a : Array UInt8) (ha : a.size < 2 ^ 63) (i : Word) :
+    ∀ x ∈ itemsN a i, x ≠ NONE → x.toNat < 10 ^ 18 := by
+  fun_induction itemsN a i with
+  | case1 => simp
+  | case2 i h1 h2 h3 h4 ih =>
+    intro x hx hne
+    simp only [List.mem_cons] at hx
+    rcases hx with rfl | hx
+    · have := L.Scan.lt_of_lt_ofNat h1
+      have hle := L.Scan.Values.numEndN_le a i.toNat (by omega)
+      have hlt64 : L.Scan.Leaves.numEndN a i.toNat < 2 ^ 64 := by omega
+      apply rdNatN_lt a _ _ (by omega)
+        (by rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)]
+            exact L.Scan.Values.numEndN_ge _ _) _ hne
+      intro j hj1 hj2
+      rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)] at hj2
+      exact numEndN_digits a i.toNat j hj1 hj2
+    · exact ih x hx hne
+  | case3 => simp
+  | case4 i h1 h2 h3 ih => exact ih
+  | case5 => simp
+
 /-- con-leche's recursor loop state. -/
 structure RecSt where
   isUns : Bool
@@ -422,7 +478,7 @@ theorem rec_loop (m₁ : Mem) (q : Word) :
         IFL (q + 12) (lsCntN b.data (v.toUInt64 + 1) 0) (by decide))
       have p9 := runR_rule_eq (Mem.arr64_set64_ne mL IFR IFL (q + 11) (rdW (m.arr64 IFL) 0 + 1)
         (by decide))
-      replace h9 := h9.imp_left fun h => ⟨h.1, rules_stab _ _ m mL IFR 0 0 d3 rfl h.2⟩
+      replace h9 := h9.imp_left fun h => And.intro h.1 (rules_stab _ _ m mL IFR 0 0 d3 rfl h.2)
       refine ⟨ev, _, { st with al := xv }, rfl, hok, p1', by rw [p5', p5, ht1, ht], ?_⟩
       obtain ⟨g1, g2⟩ := itemsR_get _ _ hxs d6
       have hx : (lsCntN b.data (v.toUInt64 + 1) 0).toNat = xv.length ∧
@@ -460,31 +516,12 @@ theorem rec_loop (m₁ : Mem) (q : Word) :
       have p8 := numsF_eq (Mem.arr64_set64_ne (mL.set64 IFR (q + 9) o) IFR IFL (q + 10) c
         (by decide))
       have p9 := numsF_eq (Mem.arr64_set64_ne mL IFR IFL (q + 9) o (by decide))
-      replace h10 := h10.imp_left fun h => ⟨h.1, numsF_stab _ _ m mL IFR 0 0 l4 rfl h.2⟩
+      replace h10 := h10.imp_left fun h => And.intro h.1 (numsF_stab _ _ m mL IFR 0 0 l4 rfl h.2)
       refine ⟨ev, _, { st with rules := xv }, rfl, hok, p1', by rw [p5', p5, ht1, ht], ?_⟩
       have hx : c.toNat = xv.length ∧ RunR (fun t x m => RuleF m t x) IFL 3 mL o.toNat xv := ⟨l2, l3⟩
       simp (config := {decide := true}) only [e1', e1, p6, p7, p8, p9, hw, ↓reduceIte]
       rfields
   · dloop_other scanIndRecLoop
-
-omit h64 hsize in
-/-- An `IFL` run of rules is kept by growth that writes `IFL` only above its top. -/
-theorem rules_stab (o : Nat) (l : List RuleRec) (m m' : Mem) (xa : ArrId) (x0 x1 : Nat)
-    (hg : IGrow m m' xa x0 x1) (hxa : xa = IFR)
-    (h : RunR (fun t x m => RuleF m t x) IFL 3 m o l) :
-    RunR (fun t x m => RuleF m t x) IFL 3 m' o l := by
-  subst hxa
-  obtain ⟨r1, r2, r3⟩ := h
-  have htl := hg.top IFL (.inr rfl)
-  refine ⟨r1, by omega, fun j hj => ?_⟩
-  have hb := run_bound _ _ _ _ _ hj r2
-  obtain ⟨u1, u2, u3⟩ := r3 j hj
-  have hk : ∀ k, 1 ≤ k → k ≤ topN m IFL → wd m' IFL k = wd m IFL k := fun k h1 h2 =>
-    hg.wd_keep IFL (.inr rfl) k h1 h2 (fun h => absurd h (by decide))
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hk _ (by omega) (by omega)]; exact u1
-  · rw [hk _ (by omega) (by omega)]; exact u2
-  · rw [hk _ (by omega) (by omega)]; exact u3
 
 omit h64 hsize in
 /-- An `IFR` record's words are kept by growth that leaves them alone. -/
@@ -720,43 +757,6 @@ theorem cts_link (v : USize) (m : Mem) (l : List IndCtorRec) (e : USize) (r : Wo
             rw [g1', ite_eq_left (by decide)])⟩ hob
     exact ⟨t1, t4, f1'.1.trans t2.1, t2.2.1, ⟨by rw [t3, f5', f5], trivial⟩⟩
 
-omit h64 hsize in
-/-- An item of a number list, if not `NONE`, is below `10^18`. -/
-theorem itemsN_lt (a : Array UInt8) (ha : a.size < 2 ^ 63) (i : Word) :
-    ∀ x ∈ itemsN a i, x ≠ NONE → x.toNat < 10 ^ 18 := by
-  fun_induction itemsN a i with
-  | case1 => simp
-  | case2 i h1 h2 h3 h4 ih =>
-    intro x hx hne
-    simp only [List.mem_cons] at hx
-    rcases hx with rfl | hx
-    · have := L.Scan.lt_of_lt_ofNat h1
-      have hle := L.Scan.Values.numEndN_le a i.toNat (by omega)
-      have hlt64 : L.Scan.Leaves.numEndN a i.toNat < 2 ^ 64 := by omega
-      apply rdNatN_lt a _ _ (by omega)
-        (by rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)]
-            exact L.Scan.Values.numEndN_ge _ _) _ hne
-      intro j hj1 hj2
-      rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)] at hj2
-      exact numEndN_digits a i.toNat j hj1 hj2
-    · exact ih x hx hne
-  | case3 => simp
-  | case4 i h1 h2 h3 ih => exact ih
-  | case5 => simp
-
-omit h64 hsize in
-theorem itemsR_get : ∀ (ws : List Word) (ns : List Nat), ItemsR ws ns → (∀ x ∈ ws, x ≠ NONE) →
-    ws.length = ns.length ∧ ∀ k (h1 : k < ws.length) (h2 : k < ns.length), ws[k].toNat = ns[k]
-  | [], [], _, _ => ⟨rfl, fun k h1 => by simp at h1⟩
-  | w :: ws, n :: ns, ⟨hw, hws⟩, hne => by
-    obtain ⟨l1, l2⟩ := itemsR_get ws ns hws (fun x hx => hne x (by simp [hx]))
-    refine ⟨by simp [l1], fun k h1 h2 => ?_⟩
-    cases k with
-    | zero => exact hw (hne w (by simp))
-    | succ k => exact l2 k (by simpa using h1) (by simpa using h2)
-  | [], _ :: _, h, _ => h.elim
-  | _ :: _, [], h, _ => h.elim
-
 /-- con-leche's type loop state. -/
 structure TySt where
   ctors : List Nat
@@ -857,7 +857,7 @@ theorem ty_loop (m₁ : Mem) (q : Word) :
         IFL (q + 12) (lsCntN b.data (v.toUInt64 + 1) 0) (by decide))
       have p7 := numsF_eq (Mem.arr64_set64_ne mL IFR IFL (q + 11) (rdW (m.arr64 IFL) 0 + 1)
         (by decide))
-      replace h4 := h4.imp_left fun h => ⟨h.1, numsF_stab _ _ m mL IFR 0 0 d3 rfl h.2⟩
+      replace h4 := h4.imp_left fun h => And.intro h.1 (numsF_stab _ _ m mL IFR 0 0 d3 rfl h.2)
       refine ⟨ev, _, { st with al := xv }, rfl, hok, p1', by rw [p5', p5, ht1, ht], ?_⟩
       obtain ⟨g1, g2⟩ := itemsR_get _ _ hxs d6
       have hx : (lsCntN b.data (v.toUInt64 + 1) 0).toNat = xv.length ∧
@@ -894,7 +894,7 @@ theorem ty_loop (m₁ : Mem) (q : Word) :
         IFL (q + 4) (lsCntN b.data (v.toUInt64 + 1) 0) (by decide))
       have p7 := numsF_eq (Mem.arr64_set64_ne mL IFR IFL (q + 3) (rdW (m.arr64 IFL) 0 + 1)
         (by decide))
-      replace h8 := h8.imp_left fun h => ⟨h.1, numsF_stab _ _ m mL IFR 0 0 d3 rfl h.2⟩
+      replace h8 := h8.imp_left fun h => And.intro h.1 (numsF_stab _ _ m mL IFR 0 0 d3 rfl h.2)
       refine ⟨ev, _, { st with ctors := xv }, rfl, hok, p1', by rw [p5', p5, ht1, ht], ?_⟩
       obtain ⟨g1, g2⟩ := itemsR_get _ _ hxs d6
       have hx : (lsCntN b.data (v.toUInt64 + 1) 0).toNat = xv.length ∧
