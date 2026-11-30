@@ -25,7 +25,9 @@
 #
 # A bump (run it in a worktree, on a branch, with vendor/ committed and clean):
 #   1. checks that vendor/ is exactly old pristine + patches (else: --refresh-patches first);
-#   2. resolves <rev>, reads the con-leche rev from con-ron's proof/lake-manifest.json there;
+#   2. resolves <rev>, reads the con-leche rev from con-ron's proof/lake-manifest.json there
+#      (a commit not yet pushed, of either repository, is fetched from the local checkout beside
+#      this one, $CON_RON_LOCAL / $CON_LECHE_LOCAL: `fetch_local_rev`);
 #   3. replaces each vendored tree by the new pristine one and re-applies the patch series with
 #      `git apply --3way` (the patches carry full blob ids of the old pristine files, so a hunk
 #      that does not apply becomes a three-way merge); conflicts are reported and left in the
@@ -63,8 +65,28 @@ ensure_ref() { # repo [rev]
   fi
   if [[ -n "${2:-}" ]] && ! git -C "$d" cat-file -e "$2^{commit}" 2>/dev/null; then
     git -C "$d" fetch -q origin
+    fetch_local_rev "$1" "$2"
     git -C "$d" cat-file -e "$2^{commit}" || { echo "bump-con-ron: $2 not in $d, even after fetch" >&2; exit 1; }
   fi
+}
+
+# A revision that is not on GitHub yet (a local, unpushed commit): when the reference clone still
+# lacks it after fetching origin, fetch every branch of the local checkout of <repo> into its
+# refs/remotes/local/*. The checkout is $CON_RON_LOCAL / $CON_LECHE_LOCAL, by default the
+# repository's directory beside this one's main checkout (~/p/con-ron next to ~/p/con-agua). The
+# vendored tree is then reproducible only here until the commit is pushed: push it before landing.
+local_dir() { # repo
+  case "$1" in
+    con-ron) echo "${CON_RON_LOCAL:-$(dirname "$main_root")/con-ron}" ;;
+    con-leche) echo "${CON_LECHE_LOCAL:-$(dirname "$main_root")/con-leche}" ;;
+  esac
+}
+fetch_local_rev() { # repo rev
+  local d src; d="$(ref_dir "$1")"; src="$(local_dir "$1")"
+  git -C "$d" cat-file -e "$2^{commit}" 2>/dev/null && return 0
+  git -C "$src" cat-file -e "$2^{commit}" 2>/dev/null || return 0
+  echo "bump-con-ron: $1 $2 is not on origin: fetching it from the local checkout $src (UNPUSHED: push it before landing)" >&2
+  git -C "$d" fetch -q "$src" '+refs/heads/*:refs/remotes/local/*'
 }
 
 # Extract the vendored file set of <repo> at <rev> into <dir>/vendor/<repo>.
