@@ -553,6 +553,12 @@ theorem scanString_ok_lt (v : USize) {x : String} {e : USize} (h : scanString b 
   simp only [USize.toNat_one, Nat.reducePow]
   omega
 
+/-- `scan_string`, as the line reads it. -/
+theorem scanString_agree (v : USize) :
+    ResAgree (scanString b v) (L.Scan.Str.scanStringN b.data v.toUInt64) :=
+  ResAgree.of_resW_ok (scanString_link b h64 hsize v) fun _ _ h =>
+    L.Scan.not_isBad_of_lt (by rw [USize.toNat_toUInt64]; exact scanString_ok_lt b h64 hsize v h)
+
 /-- `scan_binder_info` (`ValuesLink`). -/
 @[refines_part ConLeche.Frontend.scanBinderInfo "validity"]
 theorem scanBinderInfo_link (v : USize) :

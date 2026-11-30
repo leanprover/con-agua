@@ -525,15 +525,14 @@ def scanLine : FunDecl := lfn (i) locals (s, j, q) {
   if IN.u8[s] != 123 { return (0, 0) };
   j := call scan_line_loop(s + 1);
   if j == 0 { return (0, 0) };
-  if 18446744073709551614 <= j { return (0, j) };
+  if 18446744073709551614 <= j { return (0, 0) };
   q := call skip_ws(j);
   if q < len(IN.u8) && IN.u8[q] == 10 { return (1, q + 1) };
   if len(IN.u8) <= q { return (1, 0) };
   return (0, 0)
 }
 
-/-- con-leche's `scanLineFwd`, validating only: `(1, next)`, or `(0, 0)`, or `(0, c)` for a
-string that is no `String` (`c` its code, `L.Scan.IsBad`). -/
+/-- con-leche's `scanLineFwd`, validating only: `(1, next)` or `(0, 0)`. -/
 def lineFwdN (b : Array UInt8) (i : Word) : Word × Word :=
   lineFwd2N b (UInt64.ofNat (L.Scan.Leaves.skipWsN b i.toNat))
 where
@@ -543,7 +542,7 @@ where
     else if UInt64.ofNat b.size ≤ s then (1, 0)
     else if byteW b s ≠ 123 then (0, 0)
     else if lineLoopN b (s + 1) = 0 then (0, 0)
-    else if IsBad (lineLoopN b (s + 1)) then (0, lineLoopN b (s + 1))
+    else if IsBad (lineLoopN b (s + 1)) then (0, 0)
     else lineEndN b (UInt64.ofNat (L.Scan.Leaves.skipWsN b (lineLoopN b (s + 1)).toNat))
   /-- After the closing brace, at the first non-blank byte `q`. -/
   lineEndN (b : Array UInt8) (q : Word) : Word × Word :=
