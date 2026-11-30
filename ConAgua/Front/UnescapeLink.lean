@@ -21,7 +21,7 @@ to the pool, one per word (`strWords`, the name `str` table's key).
   the same `Char` (as its code point) and the same next position, or both fail.
 * `esc_main`: the induction over the body: con-leche's `unescapeGo` onto the string `acc` decoded
   so far against the loop model with `acc`'s bytes in the pool (`PoolInv`). A raw run, which
-  `unescapeGo` appends as one `String.fromUTF8?`, is the loop's bytes copied one by one
+  `unescapeGo` appends as one `String.fromUTF8?`, is the loop model's bytes, one step each
   (`esc_skip`); an escape's `Char` is `utf8_put`'s bytes (`poolInv_u8`).
 * `strR_body`: on the body without escapes, `unescapeGo` is `String.fromUTF8?` of the whole body
   (`unescapeGo_noesc`), as `scanString` slices it.
