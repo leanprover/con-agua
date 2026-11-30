@@ -127,6 +127,10 @@ structure ResAgree {α : Type} (r : ScanRes α) (w : Word) : Prop where
   ok : okW r = if L.Scan.IsBad w then 0 else w
   bad : L.Scan.IsBad w → resW r = w
 
+theorem ResAgree.of_okW {α : Type} {r : ScanRes α} {w : Word} (h : okW r = w)
+    (hw : ¬ L.Scan.IsBad w) : ResAgree r w :=
+  ⟨by rw [ite_eq_right hw, h], fun h' => absurd h' hw⟩
+
 theorem ResAgree.of_resW_ok {α : Type} {r : ScanRes α} {w : Word} (h : resW r = w)
     (hok : ∀ x p, r = .ok x p → ¬ L.Scan.IsBad p.toUInt64) : ResAgree r w := by
   subst h
