@@ -148,7 +148,9 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
   con-leche" and `scripts/bump-con-leche.sh`). One lane owns a bump; it runs in its own worktree
   on its own branch, after the lanes that touch the same L code have landed.
   1. **Report first, change nothing**: `scripts/bump-con-ron.sh --report <rev>` (e.g.
-     `origin/master`; fetches the reference clones as needed; ~20 s, no build). It writes
+     `origin/master`; fetches the reference clones as needed; ~20 s, no build; a con-ron or
+     con-leche commit not yet on GitHub is fetched from the local checkout beside this one,
+     `$CON_RON_LOCAL`/`$CON_LECHE_LOCAL`, with an UNPUSHED warning: push it before landing). It writes
      `_tmp/bump-<short>/report.{txt,md,json}`: commit counts; **upstream's own task headings**
      between the two revisions (con-leche's `## TASK #N`, con-ron's `### Task #N`; read those
      sections before anything else: they say whether a change touches the executed checker,
