@@ -88,25 +88,25 @@ open L.Front.LineRec in
 /-- **The single pass's fields are the record passes'**, on a line that scans: a name or level
 line's (`pl ≤ 7`) are `recLineN`'s, an expression line's `exprLineN`'s. -/
 theorem lineRec_fields (b : Array UInt8) (j : Word) (he : (lineRecEntryN b j).e ≠ 0)
-    (hpl : (lineRecEntryN b j).f.pl ≠ 0) :
+    (hb : ¬ L.Scan.IsBad (lineRecEntryN b j).e) (hpl : (lineRecEntryN b j).f.pl ≠ 0) :
     ((lineRecEntryN b j).f.pl ≤ 7 → recLineN b j = (lineRecEntryN b j).f) ∧
       (¬ (lineRecEntryN b j).f.pl ≤ 7 → exprLineN b j = (lineRecEntryN b j).f) := by
   have hp : PlOK 0 Fld.none.pl := ⟨fun _ => rfl, fun h => by simp at h, fun h => by simp at h⟩
-  obtain ⟨⟨k0, k1, k2⟩, hk, -⟩ := lineRecN_kind (b := b) j 1 0 0 .none hp he
+  obtain ⟨⟨k0, k1, k2⟩, hk, -⟩ := lineRecN_kind (b := b) j 1 0 0 .none hp he hb
   unfold lineRecEntryN at *
   rcases hk with h | h | h | h | h
-  · exact ⟨fun _ => by rw [recLineN, lineRecN_recN (b := b) j 1 0 0 .none he (.inl h) (.inl rfl)],
+  · exact ⟨fun _ => by rw [recLineN, lineRecN_recN (b := b) j 1 0 0 .none he hb (.inl h) (.inl rfl)],
       fun h7 => absurd (k1 (.inl h)).2 h7⟩
   · exact ⟨fun _ => by
-      rw [recLineN, lineRecN_recN (b := b) j 1 0 0 .none he (.inr (.inl h)) (.inl rfl)],
+      rw [recLineN, lineRecN_recN (b := b) j 1 0 0 .none he hb (.inr (.inl h)) (.inl rfl)],
       fun h7 => absurd (k1 (.inr (.inl h))).2 h7⟩
   · have l := k2 h
     refine ⟨fun h7 => ?_, fun _ => by
-      rw [exprLineN, lineRecN_exprN (b := b) j 1 0 0 .none he h (.inl rfl)]⟩
+      rw [exprLineN, lineRecN_exprN (b := b) j 1 0 0 .none he hb h (.inl rfl)]⟩
     rw [UInt64.le_iff_toNat_le] at h7 l; simp at h7 l; omega
   · exact absurd (k0 (.inr h)) hpl
   · exact ⟨fun _ => by
-      rw [recLineN, lineRecN_recN (b := b) j 1 0 0 .none he (.inr (.inr h)) (.inl rfl)],
+      rw [recLineN, lineRecN_recN (b := b) j 1 0 0 .none he hb (.inr (.inr h)) (.inl rfl)],
       fun h7 => absurd (k1 (.inr (.inr h))).2 h7⟩
 
 section scan
@@ -185,10 +185,12 @@ def LineClaim (b : ByteArray) (i : USize) (first : Bool) (st : StateD) (a : ASta
     VerdictClaimR (applyRecord st r) a e
 
 /-- What a successful `front_line` from `m` gives: `(0, 0)`, or `(1, next)` for a line con-ron
-applies (`LineStep`); the records' table grows, the mode is kept. -/
+applies (`LineStep`), or `(2, c)` for a line whose scan con-leche fails with a string that is no
+`String` (`c` the tag's code, `errW`); the records' table grows, the mode is kept. -/
 structure FrontLinePost (b : ByteArray) (i : USize) (first : Bool) (st : StateD) (a : AState) (m : Mem)
     (x : List Word × Mem) : Prop where
-  res : x.1 = [0, 0] ∨ ∃ nx, x.1 = [1, nx] ∧ LineStep b i first nx st a x.2
+  res : x.1 = [0, 0] ∨ (∃ nx, x.1 = [1, nx] ∧ LineStep b i first nx st a x.2) ∨
+    ∃ c, x.1 = [2, c] ∧ L.Scan.IsBad c ∧ ∃ e : ScanErr, scanLineFwd b i = .err e ∧ errW e.what = c
   grow : DGrow m x.2
   mode : ModeOK x.2
 
@@ -255,7 +257,14 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   generalize hR : lineRecEntryN b.data (s + 1) = R
   by_cases hne : R.e = 0
   · rw [frontLineE.k_line_rec.arm1 _ _ _ _ R.enc m hne]; exact keep0
-  rw [frontLineE.k_line_rec.arm2 _ _ _ _ R.enc m hne]
+  have hL : lineLoopN b.data (s + 1) = R.e := by rw [← hR, lineLoopN, lineRecEntryN, lineRecN_e]
+  by_cases hbad : L.Scan.IsBad R.e
+  · -- a string that is no `String`: con-leche's scan fails with its tag
+    rw [frontLineE.k_line_rec.arm2 _ _ _ _ R.enc m hne hbad]
+    exact ⟨.inr (.inr ⟨R.e, rfl, hbad, by
+      rw [← hL]; exact lineFwd_bad b h64 hsize i s hsd hlt hb (by rw [hL]; exact hbad)⟩),
+      (DK.refl m).grow, hmode⟩
+  rw [frontLineE.k_line_rec.arm3 _ _ _ _ R.enc m hne hbad]
   simp only [LRS.enc, List.headD_cons, List.tail_cons]
   -- the end of the line
   rcases h4 : callW p n "skip_ws" [R.e] m with _ | ⟨r4, m4⟩
@@ -263,14 +272,14 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   rw [liftE_some]
   obtain ⟨s4, hs4, hsm4, rfl⟩ := triple_of_callW (L.Scan.Leaves.skipWs_spec p
     (hP.scan.get "skip_ws") b.data hb64 n ⟨m, Locals.init []⟩ hm R.e
-    (by rw [← hR]; exact lineRecEntryN_le (b := b.data) _)) h4
+    (by rw [← hR]; exact lineRecEntryN_le (b := b.data) _ (by rw [hR]; exact hbad))) h4
   obtain rfl : m = m4 := by rw [← hs4, hsm4]
   generalize hQ : UInt64.ofNat (skipWsN b.data R.e.toNat) = q
   have hend2 : lineFwdN b.data i.toUInt64 = lineFwdN.lineEndN b.data q := by
-    have hL : lineLoopN b.data (s + 1) = R.e := by rw [← hR, lineLoopN, lineRecEntryN, lineRecN_e]
     rw [hfwd]; unfold lineFwdN.lineFwd2N
     rw [ite_eq_right (fun h => by rw [hb] at h; exact absurd h.2 (by decide)),
-      ite_eq_right (UInt64.not_le.mpr hlt), ite_eq_right (fun h => h hb), hL, ite_eq_right hne, hQ]
+      ite_eq_right (UInt64.not_le.mpr hlt), ite_eq_right (fun h => h hb), hL, ite_eq_right hne,
+      ite_eq_right hbad, hQ]
   -- the line scans: its record, applied
   have hj : ∀ nx, lineFwdN b.data i.toUInt64 = (1, nx) →
       RefC (FrontLineG p b st a) (frontLineE.j1 p n first nx s R.f.pl R.f.idx R.f.a R.f.c R.f.d m)
@@ -282,7 +291,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
         AM.res (applyRecord st r) a = .inl st' →
         ArenaD m' (AM.st (applyRecord st r) a) → StateDR m' st' → DGrow m m' → ModeOK m' →
         FrontLinePost b i (first != 0) st a m ([1, nx], m') := fun m' st' hpl h1 h2 h3 h4 hg hmo =>
-      ⟨.inr ⟨nx, rfl, r, q', st', hsc, hq', hpl, h1, h2, h3, h4⟩, hg, hmo⟩
+      ⟨.inr (.inl ⟨nx, rfl, r, q', st', hsc, hq', hpl, h1, h2, h3, h4⟩), hg, hmo⟩
     -- the placement check
     suffices k : (first != 0) = decide (R.f.pl = 7) →
         RefC (FrontLineG p b st a) (frontLineE.j2 p n nx s R.f.pl R.f.idx R.f.a R.f.c R.f.d m)
@@ -311,7 +320,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
       obtain ⟨⟨st', hrun, hD'⟩, hA', hmo, hg, ⟨d, hrd⟩⟩ := hR'
       exact done _ st' (by rw [hrd]; exact hpd d) (by simp [AM.ok, hrun]) (by simp [AM.res, hrun])
         (by simp [AM.st, hrun]; exact hA') hD' hg (hmo hmode)
-    have hF := lineRec_fields b.data (s + 1) (by rw [hR]; exact hne) (by rw [hR]; exact hpl)
+    have hF := lineRec_fields b.data (s + 1) (by rw [hR]; exact hne) (by rw [hR]; exact hbad) (by rw [hR]; exact hpl)
     rw [hR] at hF
     by_cases hp7 : R.f.pl ≤ 7
     · -- a name or level line
@@ -377,8 +386,9 @@ theorem frontLine_refines {p : Prog} (hP : LineLookups p) (b : ByteArray)
       hP.apply.decl.apply_decl hP.apply.decl.decl_kind n s₀ i.toUInt64 first)
     (frontLine_ref hP h64 hsize n hm hR hD hok hmode i hi first)) fun r _ ⟨_, h⟩ nx hr => by
     subst hr
-    rcases h.res with h0 | ⟨nx', h1, hS⟩
+    rcases h.res with h0 | ⟨nx', h1, hS⟩ | ⟨c, h1, -⟩
     · cases h0
     · cases h1; exact hS
+    · cases h1
 
 end L.Front
