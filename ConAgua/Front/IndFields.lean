@@ -24,14 +24,14 @@ pointer below is an absolute index):
 | record (con-leche) | array | words |
 |---|---|---|
 | the block (`DeclRec.ind`), kind 4 | `IFR`, 6 | `types.off, types.cnt, ctors.off, ctors.cnt, recs.off, recs.cnt` |
-| `IndTypeRec`, kind 0 | `IFR`, 11 | `name, lps, type, ctors.off, ctors.len, isRec, isReflexive, isUnsafe, numIndices, numNested, numParams` |
+| `IndTypeRec`, kind 0 | `IFR`, 13 | `name, lps, type, ctors.off, ctors.len, isRec, isReflexive, isUnsafe, numIndices, numNested, numParams, all.off, all.len` |
 | `IndCtorRec`, kind 1 | `IFR`, 10 | `name, lps, type, isUnsafe, numFields, numParams, hasCidx, cidx, hasInduct, induct` |
-| `IndRecRec`, kind 2 | `IFR`, 11 | `name, lps, type, isUnsafe, k, numIndices, numMinors, numMotives, numParams, rules.off, rules.cnt` |
+| `IndRecRec`, kind 2 | `IFR`, 13 | `name, lps, type, isUnsafe, k, numIndices, numMinors, numMotives, numParams, rules.off, rules.cnt, all.off, all.len` |
 | `RuleRec`, kind 3 | `IFL`, 3 | `ctor, nfields, rhs` |
 
 Numbers are export ids or counts as `read_nat` reads them; `lps` is the input position of the
-`levelParams` list's `[` (read again by the apply step, as `lp_put` does); a type's `ctors` is an
-`IFL` slice of name ids; Booleans are `0`/`1`; `cidx`/`induct` are `Option Nat` as a flag and a
+`levelParams` list's `[` (read again by the apply step, as `lp_put` does); a type's `ctors` and a
+type's or recursor's `all` are `IFL` slices of name ids; Booleans are `0`/`1`; `cidx`/`induct` are `Option Nat` as a flag and a
 value. The block-level `all` and `isUnsafe` are read past and dropped, as con-leche does.
 
 The pass trusts the validator (no `seen` masks, no key-set check) and **aborts** wherever the line
@@ -109,7 +109,7 @@ open L.Front
 /-- `ind_size(kind)`: the record size of each kind. -/
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:2399-2403 ConLeche.Frontend.scanIndDecl
 @[no_expose] def indSize : FunDecl := lfn (kind) {
-  if kind == 0 || kind == 2 { return 11 };
+  if kind == 0 || kind == 2 { return 13 };
   if kind == 1 { return 10 };
   if kind == 3 { return 3 };
   return 6
@@ -119,7 +119,7 @@ open L.Front
 
 `ind_slot(kind, k)` → `(how, slot, sub)`: how the value of key `k` (Stage B's key codes) in a
 record of kind `kind` is read, and where it goes. `how`: `1` a number, `2` a Boolean, `3` a
-`levelParams` list (its position), `4` a number list read past (`all`), `5` a list of name ids
+`levelParams` list (its position), `4` a number list read past (the block's `all`), `5` a list of name ids
 (into `IFL`, slots `slot`, `slot + 1`), `6` an optional number (flag at `slot`, value at
 `slot + 1`), `7` a list of records of kind `sub` (slots `slot`, `slot + 1`), `8` a Boolean read
 past; `0` a key the record cannot have (aborts). -/
@@ -129,7 +129,7 @@ past; `0` a key the record cannot have (aborts). -/
   if k == 61 { if kind <= 2 { return (1, 2, 0) } };  -- `type`
   if k == 31 { if kind <= 2 { return (3, 1, 0) } };  -- `levelParams`
   if kind == 0 {
-    if k == 1 { return (4, 0, 0) };    -- `all`
+    if k == 1 { return (5, 11, 0) };   -- `all`
     if k == 11 { return (5, 3, 0) };   -- `ctors`
     if k == 24 { return (2, 5, 0) };   -- `isRec`
     if k == 25 { return (2, 6, 0) };   -- `isReflexive`
@@ -148,7 +148,7 @@ past; `0` a key the record cannot have (aborts). -/
     return (0, 0, 0)
   };
   if kind == 2 {
-    if k == 1 { return (4, 0, 0) };    -- `all`
+    if k == 1 { return (5, 11, 0) };   -- `all`
     if k == 26 { return (2, 3, 0) };   -- `isUnsafe`
     if k == 27 { return (2, 4, 0) };   -- `k`
     if k == 40 { return (1, 5, 0) };   -- `numIndices`
@@ -244,10 +244,8 @@ read past (`h = 4`), or its items appended to `IFL` and the slice into slots `s`
 the record of kind `kind` at `p`, read into it; the end of the value. -/
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:2399-2403 ConLeche.Frontend.scanIndDecl
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:1700-1704 ConLeche.Frontend.scanIndType
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndType` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:1847-1853 ConLeche.Frontend.scanIndCtor
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:1524-1528 ConLeche.Frontend.scanIndRec
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndRec` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:1349-1353 ConLeche.Frontend.scanRule
 @[no_expose, l_impl ConLeche.Frontend.scanIndDecl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndCtor
   ConLeche.Frontend.scanIndRec ConLeche.Frontend.scanRule]

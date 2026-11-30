@@ -530,7 +530,7 @@ def exprProg : Prog := frontProg ++
    ("node_lit", nodeLit), ("node_lit_str", nodeLitStr), ("expr_node", exprNode),
    ("apply_expr", applyExpr)] ++ natDecProg ++
   [("byte_in", L.Scan.Str.byteIn), ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4),
-   ("hex3", L.Scan.Str.hex3), ("esc_sur", L.Front.Unescape.escSur),
+   ("esc_sur", L.Front.Unescape.escSur),
    ("esc_one", L.Front.Unescape.escOne), ("utf8_put", L.Front.Unescape.utf8Put),
    ("str_put_esc", L.Front.Unescape.strPutEsc)]
 
@@ -760,13 +760,13 @@ theorem litK_intern {b : Array UInt8} {r : List Word} {m₁ m' : Mem} {w : Word}
 l_model nodeLitStr_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
     (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
     (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
-    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4) (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
+    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
     (hpsu : p.lookup "esc_sur" = some L.Front.Unescape.escSur)
     (hpo : p.lookup "esc_one" = some L.Front.Unescape.escOne)
     (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
     (hpe : p.lookup "str_put_esc" = some strPutEsc)
   fns [hE.node_lit_str ↦ litStrW]
-  specs [strPutEsc_specW p b hpb hph hp4 hp3 hpsu hpo hpu hpe n,
+  specs [strPutEsc_specW p b hpb hph hp4 hpsu hpo hpu hpe n,
     internLitStr_spec p hE.front.lit_hash hE.front.limbs_eq hE.lit_match_str hE.lit_find_str
       hE.lit_push_str hE.intern_lit_str n]
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
@@ -789,7 +789,7 @@ the memory after. -/
 l_model exprNode_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
     (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
-    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4) (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
+    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
     (hpsu : p.lookup "esc_sur" = some L.Front.Unescape.escSur)
     (hpo : p.lookup "esc_one" = some L.Front.Unescape.escOne)
     (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
@@ -800,7 +800,7 @@ l_model exprNode_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.
     internSort_spec p hE.sort_find hE.sort_push hE.intern_sort n,
     nodeBin_spec p hE n, nodeLet_spec p hE n, nodeProj_spec p hE n,
     nodeConst_spec p hE b hb n, nodeLit_spec p hE b n,
-    nodeLitStr_spec p hE b hpb hph hp4 hp3 hpsu hpo hpu hpe n]
+    nodeLitStr_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n]
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
   grind [arena_grind] finish [NONE] guards ["level_get"]
 
@@ -815,7 +815,7 @@ include hE
 theorem applyExpr_spec (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
     (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
-    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4) (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
+    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
     (hpsu : p.lookup "esc_sur" = some L.Front.Unescape.escSur)
     (hpo : p.lookup "esc_one" = some L.Front.Unescape.escOne)
     (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
@@ -831,7 +831,7 @@ theorem applyExpr_spec (b : Array UInt8) (hb : b.size < 2 ^ 63)
   | succ n =>
     sym only [lang_grind, arena_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        exprFresh_spec p hE n, exprPut_spec p hE n, exprNode_spec p hE b hb hpb hph hp4 hp3 hpsu hpo hpu hpe n] <;>
+        exprFresh_spec p hE n, exprPut_spec p hE n, exprNode_spec p hE b hb hpb hph hp4 hpsu hpo hpu hpe n] <;>
       finish [applyExprW]
 
 end specs3

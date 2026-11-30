@@ -46,7 +46,6 @@ def valProg : Prog := [
   ("byte_in", L.Scan.Str.byteIn),
   ("hex_val", L.Scan.Str.hexVal),
   ("hex4", L.Scan.Str.hex4),
-  ("hex3", L.Scan.Str.hex3),
   ("u_next", L.Scan.Str.uNext),
   ("unescape", L.Scan.Str.unescape),
   ("str_close", L.Examples.strClose),

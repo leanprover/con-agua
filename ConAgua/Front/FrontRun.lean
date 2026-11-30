@@ -160,7 +160,7 @@ def frontAllProg : Prog := L.Scan.Validator.valProg ++
    ("sub_val", L.Front.LineRec.subValF), ("sub_rec", L.Front.LineRec.subRec),
    ("line_rec", L.Front.LineRec.lineRec)] ++
   exprProg.filter (fun f => f.1 != "skip_digits" && f.1 != "num_end" && f.1 != "byte_in" &&
-    f.1 != "hex_val" && f.1 != "hex4" && f.1 != "hex3") ++
+    f.1 != "hex_val" && f.1 != "hex4") ++
   [("front_line", frontLine), ("apply_rec", applyRec), ("apply_str", applyStr),
    ("front_run", frontRun),
    ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),

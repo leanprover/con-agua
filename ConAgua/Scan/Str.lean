@@ -234,7 +234,7 @@ def hex4N (b : Array UInt8) (e j : Word) : Word × Word :=
   let y := hexValN (byteE b e (j + 2))
   let z := hexValN (byteE b e (j + 3))
   if a.1 = 0 ∨ x.1 = 0 ∨ y.1 = 0 ∨ z.1 = 0 then (0, 0)
-  else (1, (a.2 <<< 12) ||| (x.2 <<< 8) ||| (y.2 <<< 4) ||| z.2)
+  else (1, ((a.2 * 16 + x.2) * 16 + y.2) * 16 + z.2)
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:554-560 ConLeche.Frontend.hex4 -/
 @[no_expose, l_impl ConLeche.Frontend.hex4]
@@ -251,7 +251,7 @@ def hex4 : FunDecl := lfn (j, e) locals (c, ok, a, x, y, z) {
   c := call byte_in(j + 3, e);
   (ok, z) := call hex_val(c);
   if ok == 0 { return (0, 0) };
-  return (1, (a << 12) | (x << 8) | (y << 4) | z)
+  return (1, ((a * 16 + x) * 16 + y) * 16 + z)
 }
 
 /-! ## `unescape` -/

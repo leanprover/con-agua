@@ -608,7 +608,6 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpbi : p.lookup "byte_in" = some L.Scan.Str.byteIn)
     (hphv : p.lookup "hex_val" = some L.Scan.Str.hexVal)
     (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
-    (hp3 : p.lookup "hex3" = some L.Scan.Str.hex3)
     (hpux : p.lookup "u_next" = some L.Scan.Str.uNext)
     (hpue : p.lookup "unescape" = some L.Scan.Str.unescape)
     (hpsc : p.lookup "str_close" = some L.Examples.strClose)
@@ -662,7 +661,7 @@ theorem subBit_spec (n : Nat) (s₀ : St) (kd k : Word) :
     all_goals grind [subBit, appBit, binderBit, letEBit, constEBit, projBit, strNameBit,
       numNameBit, Sig.retVal, Sig.retOr]
 
-include hpd hpn hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hpsv in
+include hpd hpn hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hpsv in
 attribute [local lang_grind] subVal boolEndN in
 theorem subVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v : Word)
     (hv : v.toNat ≤ b.size) :
@@ -679,10 +678,10 @@ theorem subVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v : 
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
         scanBinderInfo_spec p b hb hpmw hpi n, L.Scan.Lit.scanBool_spec p hpml hpbo b hb64 n,
         scanNatList_spec p b hb hpd hpn hpl n, slotNat_spec p b hb hpd hpn hps n,
-        L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt n] <;>
+        L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt n] <;>
         finish
 
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv in
 attribute [local lang_grind] subPut Obj.enc Obj.none in
 set_option maxHeartbeats 2000000 in
 theorem subLoop_spec (n : Nat) (s₀ : St) :
@@ -699,10 +698,10 @@ theorem subLoop_spec (n : Nat) (s₀ : St) :
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih,
         nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm n,
         subBit_spec p hpsb n,
-        subVal_spec p b hb hpd hpn hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hpsv n,
+        subVal_spec p b hb hpd hpn hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hpsv n,
         readNat_spec p b hprn n] <;> finish
 
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
 attribute [local lang_grind] subRecN Obj.enc Obj.none in
 theorem subRec_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (o kd mk : Word) :
     ⦃fun s => s = s₀⦄
@@ -715,7 +714,7 @@ theorem subRec_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (o kd mk :
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8,
-        fun s₀ => Triple.step_exec (subLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv (n + 1) s₀)] <;>
+        fun s₀ => Triple.step_exec (subLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv (n + 1) s₀)] <;>
         finish
 
 /-! ### The line's arms -/
@@ -791,7 +790,7 @@ theorem lrArmList_spec (n : Nat) (s₁ : St) :
   all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrList, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none nameF in
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
 theorem lrArmName_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
       (s.loc 11 = 56 ∨ s.loc 11 = 38)⦄
@@ -799,7 +798,7 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmName]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
-      subRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n]
+      subRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n]
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval,
@@ -808,7 +807,7 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
     Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
 theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
       (s.loc 11 = 2 ∨ s.loc 11 = 29 ∨ s.loc 11 = 14 ∨ s.loc 11 = 30 ∨ s.loc 11 = 9 ∨
@@ -817,7 +816,7 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmExpr]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
-      subRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n]
+      subRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n]
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval, Bool.or_eq_true,
@@ -826,7 +825,7 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     exprMask, objFld, Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
-include hpd hpq hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn in
+include hpd hpq hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn in
 theorem lrArmLit_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
       (s.loc 11 = 35 ∨ s.loc 11 = 57)⦄
@@ -835,7 +834,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmLit]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       scanQuotedNat_spec p b hb hpd hpq n,
-      L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt n,
+      L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt n,
       readNat_spec p b hprn n]
   all_goals subst_vars
   all_goals try rfl
@@ -846,7 +845,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
 theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
       (s.loc 11 = 4 ∨ s.loc 11 = 12 ∨ s.loc 11 = 60 ∨ s.loc 11 = 45 ∨ s.loc 11 = 49 ∨
@@ -856,10 +855,10 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmDecl]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       L.Scan.Records.scanAxiomD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpbo hp_axiomD n,
-      L.Scan.Records.scanDefD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hp_defD n,
+      L.Scan.Records.scanDefD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_defD n,
       L.Scan.Records.scanThmD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hp_thmD n,
       L.Scan.Records.scanOpaqueD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpbo hp_opaqueD n,
-      L.Scan.Records.scanQuotD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hp_quotD n,
+      L.Scan.Records.scanQuotD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_quotD n,
       L.Scan.Records.scanIndD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpbo hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_indD n]
   all_goals subst_vars
   all_goals try rfl
@@ -888,7 +887,7 @@ theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
 theorem lrDisp_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size⦄
     step p (exec p n) lrDisp
@@ -898,10 +897,10 @@ theorem lrDisp_spec (n : Nat) (s₁ : St) :
       lrArmIdx_spec p b hb hpd hpn hps hprn n,
       lrArmNat_spec p b hb hpd hpn hps hprn n,
       lrArmList_spec p b hb hpd hpn hpl hprn hprp n,
-      lrArmName_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n,
-      lrArmExpr_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n,
-      lrArmLit_spec p b hb hpd hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpq n,
-      lrArmDecl_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD n,
+      lrArmName_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n,
+      lrArmExpr_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr n,
+      lrArmLit_spec p b hb hpd hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpq n,
+      lrArmDecl_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD n,
       lrArmMeta_spec p b hb hpsc hpbr n]
   all_goals subst_vars
   all_goals try rfl
@@ -909,7 +908,7 @@ theorem lrDisp_spec (n : Nat) (s₁ : St) :
   all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none in
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
 theorem lrLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n lrLoop
@@ -922,8 +921,8 @@ theorem lrLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := lrLoop) rfl]
     vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
         nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm n,
-        lrDisp_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD n]
-    all_goals clear ih hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD
+        lrDisp_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD n]
+    all_goals clear ih hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD
     all_goals subst_vars
     all_goals try rfl
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
@@ -933,7 +932,7 @@ theorem lrLoop_spec (n : Nat) (s₀ : St) :
     all_goals grind (splits := 40) [lang_grind, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none lineRecEntryN in
-include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hplr in
+include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hplr in
 theorem lineRec_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "line_rec" [i]
@@ -945,7 +944,7 @@ theorem lineRec_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc,
-        fun s₀ => Triple.step_exec (lrLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hp3 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD (n + 1) s₀)] <;> finish
+        fun s₀ => Triple.step_exec (lrLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD (n + 1) s₀)] <;> finish
 
 end specs
 

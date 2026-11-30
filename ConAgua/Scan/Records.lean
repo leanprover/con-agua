@@ -531,7 +531,7 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
     if tag == 0 { return 0 };
     if tag == 1 {
       if w != 0 && seen != 0 { return 0 };
-      if (seen & 2046) != 2046 { return 0 };
+      if (seen & 2047) != 2047 { return 0 };
       return ks + 1
     };
     if k == 1 {  -- `all`
@@ -603,9 +603,7 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1524-1528 ConLeche.Frontend.scanIndRec -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndRec` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:1389-1522 ConLeche.Frontend.scanIndRecLoop
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndRecLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndRec ConLeche.Frontend.scanIndRecLoop]
 def scanIndRec : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -623,7 +621,7 @@ def indRecBit (k : Word) : Word :=
 def indRecVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 26 then boolEndN b v else if k = 27 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 41 then slotNatN b ks v else if k = 42 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 53 then rulesN b v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_ind_rec(i)`. -/
-def indRecN (b : Array UInt8) (i : Word) : Word := objEntryN indRecBit (indRecVal b) 2046 b i
+def indRecN (b : Array UInt8) (i : Word) : Word := objEntryN indRecBit (indRecVal b) 2047 b i
 
 /-! ## `scan_ind_recs`: the `[…]` of recursors -/
 
@@ -676,7 +674,7 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
     if tag == 0 { return 0 };
     if tag == 1 {
       if w != 0 && seen != 0 { return 0 };
-      if (seen & 2046) != 2046 { return 0 };
+      if (seen & 2047) != 2047 { return 0 };
       return ks + 1
     };
     if k == 1 {  -- `all`
@@ -749,9 +747,7 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1700-1704 ConLeche.Frontend.scanIndType -/
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndType` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:1564-1698 ConLeche.Frontend.scanIndTypeLoop
--- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndTypeLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndTypeLoop]
 def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -769,7 +765,7 @@ def indTypeBit (k : Word) : Word :=
 def indTypeVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 11 then (natListEntryN b v).1 else if k = 24 then boolEndN b v else if k = 25 then boolEndN b v else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 43 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_ind_type(i)`. -/
-def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2046 b i
+def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2047 b i
 
 /-! ## `scan_ind_types`: the `[…]` of types -/
 

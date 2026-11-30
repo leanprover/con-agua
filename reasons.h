@@ -242,4 +242,6 @@ static const char *const reasons[] = {
   "the tolerated axiom's name, not an axiom: …",
   "two context records store a name of …'s record (of …)",
   "… is not justified by the solution: …",
+  "inductive type … lists … in its all field; the block's types are …",
+  "recursor … lists … in its all field; the block's types are …",
 };

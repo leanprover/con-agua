@@ -48,8 +48,7 @@ def declFieldLookupsFns : Prog :=
    ("match_word", matchWord), ("hints_num", hintsNum), ("hints_obj", hintsObj),
    ("scan_hints", scanHints), ("utf8_char", L.Scan.Utf8.utf8Char),
    ("utf8_valid", L.Scan.Str.utf8Valid), ("byte_in", L.Scan.Str.byteIn),
-   ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4), ("hex3", L.Scan.Str.hex3),
-   ("u_next", L.Scan.Str.uNext), ("unescape", L.Scan.Str.unescape),
+   ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4), ("u_next", L.Scan.Str.uNext), ("unescape", L.Scan.Str.unescape),
    ("str_close", L.Examples.strClose), ("has_escape", L.Scan.Leaves.hasEscape),
    ("scan_string", L.Scan.Str.scanString), ("skip_braced", L.Examples.skipBraced),
    ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),
@@ -175,7 +174,7 @@ theorem dMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v n
           (hL.get "match_word") (hL.get "hints_num") (hL.get "hints_obj") (hL.get "scan_hints") n,
         hintsVal_spec p hL b hb n,
         L.Scan.Str.scanString_spec p b hb (hL.get "utf8_char") (hL.get "utf8_valid") (hL.get "byte_in") (hL.get "hex_val") (hL.get "hex4")
-          (hL.get "hex3") (hL.get "u_next") (hL.get "unescape") (hL.get "str_close") (hL.get "has_escape") (hL.get "scan_string") n,
+          (hL.get "u_next") (hL.get "unescape") (hL.get "str_close") (hL.get "has_escape") (hL.get "scan_string") n,
         strCode_spec p hL b hb n] <;> finish
 
 attribute [local lang_grind] DFld.enc DFld.none dstepN in

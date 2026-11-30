@@ -58,8 +58,8 @@ index `j` (`…_go`), so that its refinement is one induction mirroring the list
 
 `store_fuel()`, `ind_pi_tele_len(f, e)`, `pi_sort_tele_len(f, e)`,
 `name_rec_pre(n)` (`viewN n` matched against `.str T "rec"`), `ifl_contains`, `ifl_nodup`,
-`ifl_find_last`; `vi_unsafe`, `vi_np_go`/`vi_nparams`, `vi_map_go`/`vi_map`,
-`vi_ids_go`/`vi_listed_go`/`vi_listed`, `vi_ctor`, `vi_order_in`/`vi_order_go`/`vi_order`,
+`ifl_find_last`, `ifl_eq`; `vi_unsafe`, `vi_np_go`/`vi_nparams`, `vi_map_go`/`vi_map`,
+`vi_ids_go`/`vi_listed_go`/`vi_listed`, `vi_all_go`, `vi_ctor`, `vi_order_in`/`vi_order_go`/`vi_order`,
 `vi_rec_idx`, `vi_rec`, `vi_nested`/`vi_recs_go`/`vi_recs`, `vi_tail`,
 `validate_ind_d`;
 `dind_alloc`, `ind_cv`, `ind_caps`, `parse_rule_d`, `ind_rules_go`/`ind_rules`, `ind_type`,
@@ -183,12 +183,10 @@ def nameRecPre : FunDecl := lfn (h) locals (g, t, i, o) {
 /-- `vi_unsafe(to, tn, j)`: no type record from the `j`-th on is `isUnsafe` (else the block is
 declined: abort). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viUnsafe : FunDecl := lfn (to, tn, j) locals (u) {
   if tn <= j { return 0 };
-  if IFR.u64[to + 11 * j + 7] != 0 { fail R_UNSAFE_INDUCTIVE_DECLARATION };
+  if IFR.u64[to + 13 * j + 7] != 0 { fail R_UNSAFE_INDUCTIVE_DECLARATION };
   u := call vi_unsafe(to, tn, j + 1);
   return 0
 }
@@ -196,12 +194,10 @@ def viUnsafe : FunDecl := lfn (to, tn, j) locals (u) {
 /-- `vi_np_go(to, tn, d, j)`: every type record from the `j`-th on has `numParams = d` (else
 declined: abort). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viNpGo : FunDecl := lfn (to, tn, d, j) locals (u) {
   if tn <= j { return 0 };
-  if IFR.u64[to + 11 * j + 10] != d { fail R_INDUCTIVE_BLOCK_WHOSE };
+  if IFR.u64[to + 13 * j + 10] != d { fail R_INDUCTIVE_BLOCK_WHOSE };
   u := call vi_np_go(to, tn, d, j + 1);
   return 0
 }
@@ -209,8 +205,6 @@ def viNpGo : FunDecl := lfn (to, tn, d, j) locals (u) {
 /-- `vi_nparams(to, tn)`: `nPd`, the first type's `numParams` (`0` without types); every type
 agrees (else declined: abort). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viNparams : FunDecl := lfn (to, tn) locals (d, u) {
   if tn == 0 { return 0 };
@@ -222,8 +216,6 @@ def viNparams : FunDecl := lfn (to, tn) locals (d, u) {
 /-- `vi_map_go(o, n, sz, s, f, j)`: for the records of size `sz` at `o` from the `j`-th to the
 `n`-th, the id in word `s` looked up (`f = 0`: `name_get`, else `expr_get`) and pushed to `IFL`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viMapGo : FunDecl := lfn (o, n, sz, s, f, j) locals (h, u) {
   if n <= j { return 0 };
@@ -237,8 +229,6 @@ def viMapGo : FunDecl := lfn (o, n, sz, s, f, j) locals (h, u) {
 /-- `vi_map(o, n, sz, s, f)`: `vi_map_go` from the first record, into a fresh `IFL` slice
 `(off, n)`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viMap : FunDecl := lfn (o, n, sz, s, f) locals (lo, u) {
   lo := call ifl_alloc(0);
@@ -248,8 +238,6 @@ def viMap : FunDecl := lfn (o, n, sz, s, f) locals (lo, u) {
 
 /-- `vi_ids_go(o, n, k)`: the name ids `IFL[o + k‥o + n)` looked up and pushed to `IFL`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viIdsGo : FunDecl := lfn (o, n, k) locals (h, u) {
   if n <= k { return 0 };
@@ -262,12 +250,10 @@ def viIdsGo : FunDecl := lfn (o, n, k) locals (h, u) {
 /-- `vi_listed_go(to, tn, j)`: `vi_ids_go` on the constructor list of every type record from the
 `j`-th on. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viListedGo : FunDecl := lfn (to, tn, j) locals (t, u) {
   if tn <= j { return 0 };
-  t := to + 11 * j;
+  t := to + 13 * j;
   u := call vi_ids_go(IFR.u64[t + 3], IFR.u64[t + 4], 0);
   u := call vi_listed_go(to, tn, j + 1);
   return 0
@@ -276,8 +262,6 @@ def viListedGo : FunDecl := lfn (to, tn, j) locals (t, u) {
 /-- `vi_listed(to, tn)`: `(listed).flatten`, every type's constructor name ids looked up, type by
 type, into a fresh `IFL` slice `(off, cnt)`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viListed : FunDecl := lfn (to, tn) locals (lo, u) {
   lo := call ifl_alloc(0);
@@ -285,12 +269,42 @@ def viListed : FunDecl := lfn (to, tn) locals (lo, u) {
   return (lo, IFL.u64[0] + 1 - lo)
 }
 
+/-- `ifl_eq(a, b, n, j)`: `IFL[a + j‥a + n)` and `IFL[b + j‥b + n)` are equal (word equality). -/
+-- con-ron: none — L scratch-array plumbing (the twin builds `List`s/`Array`s)
+@[no_expose] def iflEq : FunDecl := lfn (a, b, n, j) locals (r) {
+  if n <= j { return 1 };
+  if IFL.u64[a + j] != IFL.u64[b + j] { return 0 };
+  r := call ifl_eq(a, b, n, j + 1);
+  return r
+}
+
+/-- `vi_all_go(o, n, tyN, tn, f, j)`: `allMismatchD`'s loop over the type records (`f = 0`) or the
+recursor records (`f = 1`, both 13 words) at `o`, from the `j`-th to the `n`-th: each one's `all`
+(the `IFL` slice at its words `11`, `12`) looked up into a fresh `IFL` slice and compared with the
+block's type names `IFL[tyN‥tyN + tn)`; on a mismatch the record's own name is looked up (the
+twin's message reads it) and the block is invalid (abort). -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:256-274 ConRon.Arena.Frontend.allMismatchD
+@[no_expose, l_impl ConRon.Arena.Frontend.allMismatchD]
+def viAllGo : FunDecl := lfn (o, n, tyn, tn, f, j) locals (q, lo, u, x) {
+  if n <= j { return 0 };
+  q := o + 13 * j;
+  lo := call ifl_alloc(0);
+  u := call vi_ids_go(IFR.u64[q + 11], IFR.u64[q + 12], 0);
+  u := 0;
+  if IFR.u64[q + 12] == tn { u := call ifl_eq(lo, tyn, tn, 0) };
+  if u == 0 {
+    x := call name_get(IFR.u64[q]);
+    if f == 0 { fail R_INDUCTIVE_TYPE_LISTS };
+    fail R_RECURSOR_LISTS
+  };
+  u := call vi_all_go(o, n, tyn, tn, f, j + 1);
+  return 0
+}
+
 /-- `vi_ctor(n, j, T, nP, fuel, cno, cn, co)`: constructor `n`, number `j` of type `T`: its
 record (the last of the constructor records named `n`, `ctorIx`), checked (`cidx`, `induct`,
 `numFields` against the telescope); the record's pointer. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viCtor : FunDecl := lfn (n, j, tt, np, fuel, cno, cn, co) locals (f, k, c, x, t) {
   (f, k) := call ifl_find_last(cno, n, cn);
@@ -312,8 +326,6 @@ record at `IFR[t]` (named `T`) from its `jj`-th on, the `pos`-th of the block's 
 each checked by `vi_ctor`, its record pointer written to `IFL[oo + pos]` and the type that lists it,
 its `induct`, to `IFL[tf + pos]`; the position after. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viOrderIn : FunDecl := lfn (fo, cno, co, cn, fuel, np, oo, tf, t, tt, jj, pos) locals (c, r) {
   if IFR.u64[t + 4] <= jj { return pos };
@@ -327,12 +339,10 @@ def viOrderIn : FunDecl := lfn (fo, cno, co, cn, fuel, np, oo, tf, t, tt, jj, po
 /-- `vi_order_go(to, tn, tyN, fo, cno, co, cn, fuel, nP, oo, tf, ti, pos)`: `vi_order_in` for every
 type record from the `ti`-th on. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viOrderGo : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np, oo, tf, ti, pos) locals (p, u) {
   if tn <= ti { return 0 };
-  p := call vi_order_in(fo, cno, co, cn, fuel, np, oo, tf, to + 11 * ti, IFL.u64[tyn + ti], 0, pos);
+  p := call vi_order_in(fo, cno, co, cn, fuel, np, oo, tf, to + 13 * ti, IFL.u64[tyn + ti], 0, pos);
   u := call vi_order_go(to, tn, tyn, fo, cno, co, cn, fuel, np, oo, tf, ti + 1, p);
   return 0
 }
@@ -342,8 +352,6 @@ def viOrderGo : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np, oo, tf, 
 two `IFL` slices of `cn` words, the record pointers `(oo, cn)` and the types' names `(tf, cn)` (`cn`
 is the flattened list's length, checked before). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viOrder : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np) locals (oo, tf, u) {
   oo := call ifl_alloc(cn);
@@ -355,8 +363,6 @@ def viOrder : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np) locals (oo
 /-- `vi_rec_idx(T, nI, nP, tn, tyN, tyT, fuel, j)`: for every type from the `j`-th on named `T`
 (in order), its telescope to a sort, if any, has `nP + nI` binders (else invalid: abort). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRecIdx : FunDecl := lfn (tt, ni, np, tn, tyn, tyt, fuel, j) locals (ok, n, u) {
   if tn <= j { return 0 };
@@ -370,8 +376,6 @@ def viRecIdx : FunDecl := lfn (tt, ni, np, tn, tyn, tyt, fuel, j) locals (ok, n,
 
 /-- `vi_rec(r, nP, tn, cn, tyN, tyT, fuel)`: the recursor record at `r` checked. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRec : FunDecl := lfn (r, np, tn, cn, tyn, tyt, fuel) locals (rn, f, tt, u) {
   rn := call name_get(IFR.u64[r]);
@@ -386,12 +390,10 @@ def viRec : FunDecl := lfn (r, np, tn, cn, tyn, tyt, fuel) locals (rn, f, tt, u)
 /-- `vi_nested(to, tn, j)`: some type record from the `j`-th on has `numNested ≠ 0` (`1`), else
 `0`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viNested : FunDecl := lfn (to, tn, j) locals (r) {
   if tn <= j { return 0 };
-  if IFR.u64[to + 11 * j + 9] != 0 { return 1 };
+  if IFR.u64[to + 13 * j + 9] != 0 { return 1 };
   r := call vi_nested(to, tn, j + 1);
   return r
 }
@@ -399,12 +401,10 @@ def viNested : FunDecl := lfn (to, tn, j) locals (r) {
 /-- `vi_recs_go(ro, rn, nP, tn, cn, tyN, tyT, fuel, j)`: the recursor records from the `j`-th
 on checked. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRecsGo : FunDecl := lfn (ro, rn, np, tn, cn, tyn, tyt, fuel, j) locals (u) {
   if rn <= j { return 0 };
-  u := call vi_rec(ro + 11 * j, np, tn, cn, tyn, tyt, fuel);
+  u := call vi_rec(ro + 13 * j, np, tn, cn, tyn, tyt, fuel);
   u := call vi_recs_go(ro, rn, np, tn, cn, tyn, tyt, fuel, j + 1);
   return 0
 }
@@ -412,8 +412,6 @@ def viRecsGo : FunDecl := lfn (ro, rn, np, tn, cn, tyn, tyt, fuel, j) locals (u)
 /-- `vi_recs(to, tn, ro, rn, nP, cn, tyN, tyT, fuel)`: the recursor records checked, unless
 the block is nested (some type has `numNested ≠ 0`). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRecs : FunDecl := lfn (to, tn, ro, rn, np, cn, tyn, tyt, fuel) locals (u) {
   u := call vi_nested(to, tn, 0);
@@ -426,8 +424,6 @@ def viRecs : FunDecl := lfn (to, tn, ro, rn, np, cn, tyn, tyt, fuel) locals (u) 
 check: the store's fuel, the ordered constructors, the recursors; the ordered constructors' two
 slices' offsets (`vi_order`). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viTail : FunDecl := lfn (to, tn, co, cn, ro, rn, np, tyn, tyt, fo, cno) locals (fuel, oo, tf, u) {
   fuel := call store_fuel();
@@ -440,15 +436,15 @@ def viTail : FunDecl := lfn (to, tn, co, cn, ro, rn, np, tyn, tyt, fo, cno) loca
 records); `(ordered.off, families.off, nPd)` (the ordered constructors are `cn` record pointers,
 each paired with its type's name at the same position of the second slice). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:276-378 ConRon.Arena.Frontend.validateIndD
--- con-ron: CHANGED since d4857e19 — `ConRon.Arena.Frontend.validateIndD` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since d4857e19 — below `ConRon.Arena.Frontend.validateIndD`, `ConRon.Arena.Frontend.allMismatchD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def validateIndD : FunDecl := lfn (to, tn, co, cn, ro, rn)
     locals (np, tyn, tyt, fo, cno, x, u, oo, tf) {
   u := call vi_unsafe(to, tn, 0);
   np := call vi_nparams(to, tn);
-  (tyn, x) := call vi_map(to, tn, 11, 0, 0);
-  (tyt, x) := call vi_map(to, tn, 11, 2, 1);
+  (tyn, x) := call vi_map(to, tn, 13, 0, 0);
+  u := call vi_all_go(to, tn, tyn, tn, 0, 0);
+  u := call vi_all_go(ro, rn, tyn, tn, 1, 0);
+  (tyt, x) := call vi_map(to, tn, 13, 2, 1);
   (fo, x) := call vi_listed(to, tn);
   (cno, u) := call vi_map(co, cn, 10, 0, 0);
   u := call ifl_nodup(fo, x, 0);
@@ -586,7 +582,7 @@ their pointers at `DIND[bo + j]`. -/
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def instTypes : FunDecl := lfn (bo, to, tn, j) locals (q, u) {
   if tn <= j { return 0 };
-  q := call ind_type(to + 11 * j);
+  q := call ind_type(to + 13 * j);
   DIND.u64[bo + j] := q;
   u := call inst_types(bo, to, tn, j + 1);
   return 0
@@ -611,7 +607,7 @@ their pointers at `DIND[bo + j]`. -/
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def instRecs : FunDecl := lfn (bo, ro, rn, j) locals (q, u) {
   if rn <= j { return 0 };
-  q := call ind_rec(ro + 11 * j);
+  q := call ind_rec(ro + 13 * j);
   DIND.u64[bo + j] := q;
   u := call inst_recs(bo, ro, rn, j + 1);
   return 0
@@ -661,9 +657,11 @@ def indApplyFns : Prog :=
   [("ctl_sum", ctlSum), ("store_fuel", storeFuel), ("ind_pi_tele_len", indPiTeleLen),
    ("pi_sort_tele_len", piSortTeleLen), ("name_rec_pre", nameRecPre),
    ("ifl_contains", iflContains), ("ifl_nodup", iflNodup), ("ifl_find_last", iflFindLast),
+   ("ifl_eq", iflEq),
    ("vi_unsafe", viUnsafe), ("vi_np_go", viNpGo), ("vi_nparams", viNparams),
    ("vi_map_go", viMapGo), ("vi_map", viMap), ("vi_ids_go", viIdsGo),
-   ("vi_listed_go", viListedGo), ("vi_listed", viListed), ("vi_ctor", viCtor),
+   ("vi_listed_go", viListedGo), ("vi_listed", viListed), ("vi_all_go", viAllGo),
+   ("vi_ctor", viCtor),
    ("vi_order_in", viOrderIn), ("vi_order_go", viOrderGo), ("vi_order", viOrder),
    ("vi_rec_idx", viRecIdx), ("vi_rec", viRec),
    ("vi_nested", viNested), ("vi_recs_go", viRecsGo), ("vi_recs", viRecs),

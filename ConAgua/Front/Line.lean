@@ -133,7 +133,7 @@ def scanLookupsFns : Prog :=
    ("match_lit", L.Scan.Lit.matchLit), ("scan_bool", L.Scan.Lit.scanBool),
    ("utf8_char", L.Scan.Utf8.utf8Char), ("utf8_valid", L.Scan.Str.utf8Valid),
    ("byte_in", L.Scan.Str.byteIn), ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4),
-   ("hex3", L.Scan.Str.hex3), ("u_next", L.Scan.Str.uNext), ("unescape", L.Scan.Str.unescape),
+   ("u_next", L.Scan.Str.uNext), ("unescape", L.Scan.Str.unescape),
    ("str_close", L.Examples.strClose), ("has_escape", L.Scan.Leaves.hasEscape),
    ("scan_string", L.Scan.Str.scanString), ("scan_str_name", L.Scan.Records.scanStrName),
    ("scan_num_name", L.Scan.Records.scanNumName), ("scan_app", L.Scan.Records.scanApp),
@@ -164,7 +164,7 @@ l_model applyStr_spec (p : Prog) (hS : ScanLookups p) (hL : FrontLookups p)
     (hpn : p.lookup "apply_nstr" = some applyNStr) (hpt : p.lookup "apply_str" = some applyStr)
     (hE : ExprLookups p) (b : Array UInt8)
   fns [hpt ↦ applyStrW void]
-  specs [strPutEsc_specW p b (hS.get "byte_in") (hS.get "hex_val") (hS.get "hex4") (hS.get "hex3")
+  specs [strPutEsc_specW p b (hS.get "byte_in") (hS.get "hex_val") (hS.get "hex4")
       (hS.get "esc_sur") (hS.get "esc_one") (hS.get "utf8_put") (hS.get "str_put_esc") n,
     applyNStr_spec p hL hpn n]
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
