@@ -48,7 +48,7 @@ open L.Scan.Key (keyAtN valueAtN)
 
 /-! ## `slot_nat` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2427-2574 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2429-2576 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def slotNat : FunDecl := lfn (ks, v) locals (e) {
   e := call num_end(v);
   if e == v { return 0 };

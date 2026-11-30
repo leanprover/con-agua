@@ -218,7 +218,7 @@ def newlineFromLoop : Stmt := lblk (k) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2601-2610 ConLeche.Frontend.newlineFrom -/
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2603-2612 ConLeche.Frontend.newlineFrom -/
 @[no_expose, l_impl ConLeche.Frontend.newlineFrom]
 def newlineFrom : FunDecl := lfn (k) { ⟪newlineFromLoop⟫; return 0 }
 

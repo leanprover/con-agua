@@ -55,6 +55,7 @@ open L.Scan.Str (byteE hex4N hex3N)
 /-! ## `esc_one`, `esc_sur` -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def escSur : FunDecl := lfn (j, e, v) locals (c, d, f, ok, w) {
   c := call byte_in(j + 6, e);
   d := call byte_in(j + 7, e);
@@ -70,7 +71,9 @@ open L.Scan.Str (byteE hex4N hex3N)
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:559-561 ConLeche.Frontend.replacementChar
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.replacementChar` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.replacementChar]
 def escOne : FunDecl := lfn (j, e) locals (d, ok, v, cp, jn) {
   d := call byte_in(j + 1, e);
@@ -120,7 +123,9 @@ def escOneN (b : Array UInt8) (e j : Word) : Word × Word × Word :=
 /-! ## `utf8_put` -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:556-557 ConLeche.Frontend.utf8Of
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.utf8Of` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.utf8Of]
 def utf8Put : FunDecl := lfn (top, k, cp) locals (q, pt, pb) {
   q := top + k;
@@ -217,6 +222,7 @@ def escLoop : Stmt := lblk (vs, ve, top, k, j, c, ok, cp, jn, pt, pb, d, n) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:563-622 ConLeche.Frontend.unescape -/
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.unescape` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.unescape]
 def strPutEsc : FunDecl := lfn (vs, ve) locals (top, k, j, c, ok, cp, jn, pt, pb, d, n) {
   if ve < vs { abort };

@@ -602,8 +602,10 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1523-1527 ConLeche.Frontend.scanIndRec -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1389-1521 ConLeche.Frontend.scanIndRecLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1524-1528 ConLeche.Frontend.scanIndRec -/
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndRec` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1389-1522 ConLeche.Frontend.scanIndRecLoop
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndRecLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndRec ConLeche.Frontend.scanIndRecLoop]
 def scanIndRec : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -651,8 +653,8 @@ def indRecsLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1557-1561 ConLeche.Frontend.scanIndRecs -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1529-1555 ConLeche.Frontend.scanIndRecListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1558-1562 ConLeche.Frontend.scanIndRecs -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1530-1556 ConLeche.Frontend.scanIndRecListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndRecs ConLeche.Frontend.scanIndRecListLoop]
 def scanIndRecs : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -746,8 +748,10 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1698-1702 ConLeche.Frontend.scanIndType -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1563-1696 ConLeche.Frontend.scanIndTypeLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1700-1704 ConLeche.Frontend.scanIndType -/
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndType` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1564-1698 ConLeche.Frontend.scanIndTypeLoop
+-- con-leche: CHANGED since d8e621ea — `ConLeche.Frontend.scanIndTypeLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndTypeLoop]
 def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -795,8 +799,8 @@ def indTypesLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1732-1736 ConLeche.Frontend.scanIndTypes -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1704-1730 ConLeche.Frontend.scanIndTypeListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1734-1738 ConLeche.Frontend.scanIndTypes -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1706-1732 ConLeche.Frontend.scanIndTypeListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndTypes ConLeche.Frontend.scanIndTypeListLoop]
 def scanIndTypes : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -871,8 +875,8 @@ def indCtorLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1845-1851 ConLeche.Frontend.scanIndCtor -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1738-1843 ConLeche.Frontend.scanIndCtorLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1847-1853 ConLeche.Frontend.scanIndCtor -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1740-1845 ConLeche.Frontend.scanIndCtorLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndCtor ConLeche.Frontend.scanIndCtorLoop]
 def scanIndCtor : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -920,8 +924,8 @@ def indCtorsLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1881-1885 ConLeche.Frontend.scanIndCtors -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1853-1879 ConLeche.Frontend.scanIndCtorListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1883-1887 ConLeche.Frontend.scanIndCtors -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1855-1881 ConLeche.Frontend.scanIndCtorListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndCtors ConLeche.Frontend.scanIndCtorListLoop]
 def scanIndCtors : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -976,8 +980,8 @@ def axiomDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1956-1960 ConLeche.Frontend.scanAxiomDecl -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1887-1954 ConLeche.Frontend.scanAxiomDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1958-1962 ConLeche.Frontend.scanAxiomDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1889-1956 ConLeche.Frontend.scanAxiomDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanAxiomDecl ConLeche.Frontend.scanAxiomDeclLoop]
 def scanAxiomD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1055,8 +1059,8 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2059-2065 ConLeche.Frontend.scanDefDecl -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:1962-2057 ConLeche.Frontend.scanDefDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2061-2067 ConLeche.Frontend.scanDefDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:1964-2059 ConLeche.Frontend.scanDefDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanDefDecl ConLeche.Frontend.scanDefDeclLoop]
 def scanDefD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1122,8 +1126,8 @@ def thmDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2144-2148 ConLeche.Frontend.scanThmDecl -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:2067-2142 ConLeche.Frontend.scanThmDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2146-2150 ConLeche.Frontend.scanThmDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2069-2144 ConLeche.Frontend.scanThmDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanThmDecl ConLeche.Frontend.scanThmDeclLoop]
 def scanThmD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1195,8 +1199,8 @@ def opaqueDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2237-2241 ConLeche.Frontend.scanOpaqueDecl -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:2150-2235 ConLeche.Frontend.scanOpaqueDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2239-2243 ConLeche.Frontend.scanOpaqueDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2152-2237 ConLeche.Frontend.scanOpaqueDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanOpaqueDecl ConLeche.Frontend.scanOpaqueDeclLoop]
 def scanOpaqueD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1257,8 +1261,8 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2312-2316 ConLeche.Frontend.scanQuotDecl -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:2243-2310 ConLeche.Frontend.scanQuotDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2314-2318 ConLeche.Frontend.scanQuotDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2245-2312 ConLeche.Frontend.scanQuotDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanQuotDecl ConLeche.Frontend.scanQuotDeclLoop]
 def scanQuotD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1327,8 +1331,8 @@ def indDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2397-2401 ConLeche.Frontend.scanIndDecl -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:2318-2395 ConLeche.Frontend.scanIndDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2399-2403 ConLeche.Frontend.scanIndDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2320-2397 ConLeche.Frontend.scanIndDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndDecl ConLeche.Frontend.scanIndDeclLoop]
 def scanIndD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {

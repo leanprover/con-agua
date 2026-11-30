@@ -272,7 +272,7 @@ index eaef80f4a6971adafbc860cc6919ed04d3b6f59e..1b3eb0b9c334c2c58bb5a4068ff7babd
    SeenGrow st acc seen seen', SeenGrow st acc (seen.insert k ()) seen'
  local grind_pattern [bridge_grind] SeenGrow.trans => SeenGrow st a1 s0 s1, SeenGrow st a2 s1 s2
 diff --git a/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean b/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean
-index 18879538f0984f2e1a48f3ba331ce885d5d29434..c417dae7a66360533342f3722cc8d538ab8e8ac5 100644
+index 34bbbec9d7bfa9861938b5610dcc41fc74be832f..c5aa08a4572ae85319e7cf3347740363e30a8618 100644
 --- a/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean
 @@ -406,7 +406,7 @@ theorem chunkStep_run {s s' : AState} (hok : StateOK s)
@@ -303,7 +303,7 @@ index 18879538f0984f2e1a48f3ba331ce885d5d29434..c417dae7a66360533342f3722cc8d538
      obtain ⟨hstep0, hp0, hrel0⟩ := StateD_init_run hok hoff hinit
      obtain ⟨x, s₁, hfeed, hrest2⟩ := AM.bind_ok hrest
 diff --git a/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean b/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean
-index 10dc1c121deca1ef5126e7aa8d1fd2d637b5d4e3..b7742a74816077edab0dbdac3075d18b5e36cde3 100644
+index 502bcdfcd818539a8ea083988234a5445fba5f6b..bfbb4dea7e3417d5c66c0de669de2c90f1ac2015 100644
 --- a/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean
 @@ -909,6 +909,11 @@ the two states, and every step is proved by splitting the twin's branch and
@@ -340,7 +340,57 @@ index 10dc1c121deca1ef5126e7aa8d1fd2d637b5d4e3..b7742a74816077edab0dbdac3075d18b
            (c : Option (ConLeche.Frontend.RecordVerdict ⊕ List (ConLeche.Frontend.IndCtorRec × ConLeche.Name) × Nat)
              × Unit) =>
              b.1.isNone = c.1.isNone ∧ VInv b.1 c.1)
-@@ -1590,8 +1595,8 @@ theorem validateIndD_run' {s s' : AState} (hok : StateOK s) {sd : StateD}
+@@ -1534,23 +1539,21 @@ theorem allMismatch_loop_run {s : AState} (hok : StateOK s) {sd : StateD}
+     {tyNames : List NIdx} {tyNamesC : List ConLeche.Name}
+     (htyR : ListRel (fun h n => denoteN s.store.ns h = some n) tyNames tyNamesC)
+     {ρ : Type} (all : ρ → List Nat) (name : ρ → Nat) (pre : String)
+-    {xs : List ρ} {b : MProd (Option (Option String)) PUnit} {s' : AState}
+-    (hloop : (forIn (m := AM) xs (⟨none, PUnit.unit⟩ : MProd (Option (Option String)) PUnit)
+-      (fun t r =>
+-        have _r := r.snd
+-        do
++    -- con-agua patch: the loop as nightly-2026-10-20's `do` elaborates it (a `Prod` state, no
++    -- `have _r`, no `pure PUnit.unit`), where upstream's toolchain builds an `MProd`
++    {xs : List ρ} {b : Option (Option String) × Unit} {s' : AState}
++    (hloop : (forIn (m := AM) xs ((none, ()) : Option (Option String) × Unit)
++      (fun t _ => do
+         let an ← List.mapM sd.name (all t)
+-        if (an == tyNames) = true then do
+-            pure PUnit.unit
+-            pure (ForInStep.yield ⟨none, PUnit.unit⟩)
++        if (an == tyNames) = true then pure (ForInStep.yield (none, ()))
+           else do
+             let n ← sd.name (name t)
+             let n ← readName n
+             let a ← readNames an
+             let ts ← readNames tyNames
+-            pure (ForInStep.done ⟨some (some (toString pre ++ toString n ++ toString " lists " ++
++            pure (ForInStep.done (some (some (toString pre ++ toString n ++ toString " lists " ++
+               toString a ++ toString " in its all field; the block's types are " ++
+-              toString ts)), PUnit.unit⟩)) : AM _) s = .ok (b, s')) :
++              toString ts)), ()))) : AM _) s = .ok (b, s')) :
+     s' = s ∧ ∃ c : Option (Option String) × Unit,
+       forIn (m := Except String) xs ((none, ()) : Option (Option String) × Unit) (fun t _ => do
+         let an ← List.mapM (ConLeche.Frontend.StateD.name sc) (all t)
+@@ -1572,7 +1575,7 @@ theorem allMismatch_loop_run {s : AState} (hok : StateOK s) {sd : StateD}
+             pure (ForInStep.done (some (some (toString pre ++ toString n ++ toString " lists " ++
+               toString an ++ toString " in its all field; the block's types are " ++
+               toString tyNamesC)), ())) : Except String _))
+-    (R := fun (b : MProd (Option (Option String)) PUnit) (c : Option (Option String) × Unit) =>
++    (R := fun (b : Option (Option String) × Unit) (c : Option (Option String) × Unit) =>
+       (b.1 = none ∧ c.1 = none) ∨ (∃ m m', b.1 = some (some m) ∧ c.1 = some (some m')))
+     (fun t t' b c s0 r ht _ hstep => by
+       subst ht
+@@ -1602,7 +1605,7 @@ theorem allMismatch_loop_run {s : AState} (hok : StateOK s) {sd : StateD}
+           toString tyNamesC)), ()), ?_, Or.inr ⟨_, _, rfl, rfl⟩⟩
+         simp only [hnC, except_ok_bind]
+         rfl)
+-    (ListRel.refl_eq xs) (b := ⟨none, PUnit.unit⟩) (c := (none, ())) (Or.inl ⟨rfl, rfl⟩) hloop
++    (ListRel.refl_eq xs) (b := (none, ())) (c := (none, ())) (Or.inl ⟨rfl, rfl⟩) hloop
+   exact ⟨hs, c, hc, hR⟩
+ 
+ /-- con-leche: ConLeche/Frontend/ExportC.lean:236-256 allMismatchF — the
+@@ -1767,8 +1770,8 @@ theorem validateIndD_run' {s s' : AState} (hok : StateOK s) {sd : StateD}
      (forIn_sim (P := fun (p : NIdx × List NIdx) (q : ConLeche.Name × List ConLeche.Name) =>
          denoteN s.store.ns p.1 = some q.1 ∧
          ListRel (fun h n => denoteN s.store.ns h = some n) p.2 q.2)
@@ -351,7 +401,7 @@ index 10dc1c121deca1ef5126e7aa8d1fd2d637b5d4e3..b7742a74816077edab0dbdac3075d18b
          (c : Option (ConLeche.Frontend.RecordVerdict ⊕ List (ConLeche.Frontend.IndCtorRec × ConLeche.Name) × Nat) ×
            Array (ConLeche.Frontend.IndCtorRec × ConLeche.Name)) =>
            b.1.isNone = c.1.isNone ∧ VInv b.1 c.1 ∧ CtsRel s.store.ns b.2.toList c.2.toList)
-@@ -1602,12 +1607,12 @@ theorem validateIndD_run' {s s' : AState} (hok : StateOK s) {sd : StateD}
+@@ -1779,12 +1782,12 @@ theorem validateIndD_run' {s s' : AState} (hok : StateOK s) {sd : StateD}
      obtain ⟨ri, s₁, hin, hstep⟩ := AM.bind_ok hstep
      refine except_bind_ex
        (forIn_sim (P := fun (a : NIdx) (b : ConLeche.Name) => denoteN s.store.ns a = some b)
