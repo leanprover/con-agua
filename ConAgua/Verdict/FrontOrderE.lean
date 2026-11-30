@@ -191,11 +191,6 @@ theorem validateIndD_len {st : StateD} {a : AState} {tys : List IndTypeRec} {cts
   rfl
 
 
-/-- A record's `all` list resolves (to something other than the block's type names `TN`), and so
-does its own name. -/
-def AllBad (st : StateD) (a : AState) (TN : List NIdx) (al : List Nat) (nm : Nat) : Prop :=
-  ∃ an, (al.mapM st.name).run a = .ok (an, a) ∧ an ≠ TN ∧ ∃ h, (st.name nm).run a = .ok (h, a)
-
 /-- **The twin's `allMismatchD` stops**: at type record `i` (the earlier ones agreeing), or, every
 type record agreeing, at recursor record `i` (the earlier ones agreeing). -/
 def AllFail (st : StateD) (a : AState) (TN : List NIdx) (tys : List IndTypeRec)
@@ -251,7 +246,7 @@ theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : Lis
     obtain ⟨x2, hx2⟩ := hRN _ h (name_run hh).1
     obtain ⟨x3, hx3⟩ := readNames_ok a an (names_read hRN h1)
     rw [run_bind _ _ a _ h1]
-    simp only [beq_iff_eq, hne, decide_false, Bool.false_eq_true, ite_false]
+    simp only [beq_iff_eq, hne, ite_false]
     rw [run_bind _ _ a _ hh, run_bind _ _ a _ hx2, run_bind _ _ a _ hx3, run_bind _ _ a _ hxT]
     exact ⟨_, ⟨_, rfl⟩, rfl⟩
   suffices H : ∃ z, (∃ e, z = some e) ∧
