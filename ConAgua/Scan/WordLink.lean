@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Scan.Utf8
 public import ConLeche.Frontend.Scan.Fast
+public import ConAgua.Scan.Common
 import ConAgua.Scan.Link
 @[expose] public section
 
@@ -103,5 +104,38 @@ returns on success: every one of them starts past a delimiter it has already mat
 def okW {α : Type} : ScanRes α → Word
   | .ok _ p => p.toUInt64
   | .err _ => 0
+
+/-- A failure's tag as the validator's word: the two codes of a string that is no `String`
+(`L.Scan.badUtf8W`, `L.Scan.badSurW`), `0` for every other tag. -/
+def errW : ErrTag → Word
+  | .badUtf8 => L.Scan.badUtf8W
+  | .badSurrogate => L.Scan.badSurW
+  | _ => 0
+
+/-- A scanner's result as the word of a validator that reports a string that is no `String`:
+the position after it, or its failure's code (`errW`). -/
+def resW {α : Type} : ScanRes α → Word
+  | .ok _ p => p.toUInt64
+  | .err e => errW e.what
+
+theorem errW_zero_or_bad (t : ErrTag) : errW t = 0 ∨ L.Scan.IsBad (errW t) := by
+  cases t <;> first | (left; rfl) | (right; decide)
+
+/-- **A scanner's result against a validator's word that may be a code**: the position agrees
+(`okW`, with a code read as `0`), and a code is the scanner's failure's (`resW`). -/
+structure ResAgree {α : Type} (r : ScanRes α) (w : Word) : Prop where
+  ok : okW r = if L.Scan.IsBad w then 0 else w
+  bad : L.Scan.IsBad w → resW r = w
+
+theorem ResAgree.of_resW_ok {α : Type} {r : ScanRes α} {w : Word} (h : resW r = w)
+    (hok : ∀ x p, r = .ok x p → ¬ L.Scan.IsBad p.toUInt64) : ResAgree r w := by
+  subst h
+  cases r with
+  | ok x p => exact ⟨by simp [okW, resW, hok x p rfl], fun _ => rfl⟩
+  | err e =>
+    refine ⟨?_, fun _ => rfl⟩
+    rcases errW_zero_or_bad e.what with h | h
+    · simp [okW, resW, h, L.Scan.isBad_zero]
+    · simp [okW, resW, h]
 
 end ConAgua.Scan

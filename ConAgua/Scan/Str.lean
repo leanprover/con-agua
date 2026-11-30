@@ -11,7 +11,7 @@ import ConAgua.Census.Attr
 import ConAgua.Front.Preserve
 import ConAgua.L.Blocks
 import ConAgua.L.GrindAttr
-import ConAgua.Scan.Common
+public import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -51,6 +51,8 @@ open scoped Lean.Order
 namespace L.Scan.Str
 
 open L.Scan.Utf8 (byteW utf8CharN)
+
+attribute [local lang_grind] badUtf8W badSurW
 open L.Scan.Leaves (hasEscapeN)
 open L.Examples (strCloseN)
 
@@ -106,6 +108,10 @@ grind_pattern [lang_grind] utf8ValidN_end => utf8ValidN b k n
 grind_pattern [lang_grind] utf8ValidN_bad => utf8ValidN b k n, utf8CharN b k n
 grind_pattern [lang_grind] utf8ValidN_step => utf8ValidN b k n, utf8CharN b k n, utf8ValidN b k' n
 grind_pattern [lang_grind] utf8ValidN_wrap => utf8ValidN b k n, utf8CharN b k n
+
+/-- The validator answers `0` or `1`. -/
+theorem utf8ValidN_01 : utf8ValidN b k n = 0 ∨ utf8ValidN b k n = 1 := by
+  fun_induction utf8ValidN b k n <;> simp_all
 
 end
 
@@ -263,7 +269,7 @@ def unescapeLoop : Stmt := lblk (j, e, r, c, d, ok, v) {
       j += 1
     } else {
       ok := call utf8_valid(r, j);
-      if ok == 0 { return 0 };
+      if ok == 0 { return 18446744073709551615 };
       d := call byte_in(j + 1, e);
       if d == 34 || d == 92 || d == 47 || d == 98 || d == 102 || d == 110 || d == 114 || d == 116 {
         j += 2
@@ -272,6 +278,7 @@ def unescapeLoop : Stmt := lblk (j, e, r, c, d, ok, v) {
         (ok, v) := call hex4(j + 2, e);
         if ok == 0 { return 0 };
         d := call u_next(j, e, v);
+        if d == 18446744073709551614 { return 18446744073709551614 };
         if d <= j { return 0 };
         j := d
       };
@@ -282,19 +289,21 @@ def unescapeLoop : Stmt := lblk (j, e, r, c, d, ok, v) {
 
 /-- Where a `\u` escape at `j` with value `v` continues (`unescapeGo`'s surrogate handling, as its
 own function to keep the loop body short): `j + 6` for a scalar value, `j + 12` for a high
-surrogate followed by a `\u` escape of a low one, `0` (no progress: the string is bad) for a low
-surrogate or a high one without its pair. -/
+surrogate followed by a `\u` escape of a low one; `badSurW` for a low surrogate or a high one
+without its pair (con-leche's `badSurrogate`), `0` (no progress: con-leche's `badEscape`) for a
+high one followed by `\u` without four hexadecimal digits. -/
 -- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo
 @[no_expose] def uNext : FunDecl := lfn (j, e, v) locals (c, d, ok, w) {
   if v < 0xD800 || 0xE000 <= v { return j + 6 };
-  if 0xDC00 <= v { return 0 };
+  if 0xDC00 <= v { return 18446744073709551614 };
   c := call byte_in(j + 6, e);
   d := call byte_in(j + 7, e);
   if c == 92 && d == 117 {
     (ok, w) := call hex4(j + 8, e);
-    if ok != 0 && 0xDC00 <= w && w < 0xE000 { return j + 12 }
+    if ok == 0 { return 0 };
+    if 0xDC00 <= w && w < 0xE000 { return j + 12 }
   };
-  return 0
+  return 18446744073709551614
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
@@ -305,39 +314,47 @@ def unescape : FunDecl := lfn (j, e) locals (r, c, d, ok, v) {
   r := j;
   ⟪unescapeLoop⟫;
   ok := call utf8_valid(r, e);
-  return ok
+  if ok == 0 { return 18446744073709551615 };
+  return 1
 }
 
 /-- Where an escape at `j` that is a `\u` escape with value `v` (`hex4N`) continues: after the
 six bytes for a scalar value, after twelve for a high surrogate followed by a `\u` escape of a low
-one, else `0`. -/
+one; `badSurW` for a surrogate without its pair, `0` for a second `\u` without its digits. -/
 def uNextN (b : Array UInt8) (e j v : Word) : Word :=
   if v < 0xD800 ∨ 0xE000 ≤ v then j + 6
-  else if 0xDC00 ≤ v then 0
-  else if byteE b e (j + 6) = 92 ∧ byteE b e (j + 7) = 117 ∧ (hex4N b e (j + 8)).1 ≠ 0 ∧
-      0xDC00 ≤ (hex4N b e (j + 8)).2 ∧ (hex4N b e (j + 8)).2 < 0xE000 then j + 12
-  else 0
+  else if 0xDC00 ≤ v then badSurW
+  else if byteE b e (j + 6) = 92 ∧ byteE b e (j + 7) = 117 then
+    if (hex4N b e (j + 8)).1 = 0 then 0
+    else if 0xDC00 ≤ (hex4N b e (j + 8)).2 ∧ (hex4N b e (j + 8)).2 < 0xE000 then j + 12
+    else badSurW
+  else badSurW
 
-/-- `1` if the body `[j, e)` (the current raw run starting at `r`) is a valid string, else `0`:
-every escape is one of JSON's, a `\u` escape of a surrogate is the first half of a pair, and
-every raw run between escapes is valid UTF-8. The guards `j < j'` are con-leche's
-(`unescapeGo`), there for termination; the one after a `\u` escape also fails on a bad surrogate
-(`uNextN` is `0`). -/
+/-- What the last raw run `[r, e)` makes of the string: `1` if it is UTF-8, else `badUtf8W`. -/
+def runEndN (b : Array UInt8) (r e : Word) : Word := if utf8ValidN b r e = 0 then badUtf8W else 1
+
+attribute [local lang_grind] runEndN
+
+/-- `1` if the body `[j, e)` (the current raw run starting at `r`) is a valid string, else the
+failure con-leche's `unescapeGo` reports, as a word: `badUtf8W` for a raw run that is not UTF-8,
+`badSurW` for a `\u` escape of a surrogate that is not the first half of a pair, `0` for any other
+(a bad escape). The guards `j < j'` are con-leche's (`unescapeGo`), there for termination. -/
 def unescN (b : Array UInt8) (j e r : Word) : Word :=
   if h : j < UInt64.ofNat b.size ∧ j < e then
     if byteW b j ≠ 92 then
       if j < j + 1 then unescN b (j + 1) e r else 0
-    else if utf8ValidN b r j = 0 then 0
+    else if utf8ValidN b r j = 0 then badUtf8W
     else
       let d := byteE b e (j + 1)
       if d = 34 ∨ d = 92 ∨ d = 47 ∨ d = 98 ∨ d = 102 ∨ d = 110 ∨ d = 114 ∨ d = 116 then
         if j < j + 2 then unescN b (j + 2) e (j + 2) else 0
       else if d ≠ 117 then 0
       else if (hex4N b e (j + 2)).1 = 0 then 0
+      else if uNextN b e j (hex4N b e (j + 2)).2 = badSurW then badSurW
       else if j < uNextN b e j (hex4N b e (j + 2)).2 then
         unescN b (uNextN b e j (hex4N b e (j + 2)).2) e (uNextN b e j (hex4N b e (j + 2)).2)
       else 0
-  else utf8ValidN b r e
+  else runEndN b r e
 termination_by b.size - j.toNat
 decreasing_by
   all_goals
@@ -377,23 +394,23 @@ arms take the next position as a variable `j'` with an equation, with the read `
 than the program has read. -/
 
 theorem unescN_end (h : ¬ (j < UInt64.ofNat b.size ∧ j < e)) :
-    unescN b j e r = utf8ValidN b r e := by
+    unescN b j e r = runEndN b r e := by
   rw [unescN]; simp [h]
 
 /-- Split in two, matching the program's short-circuit `j < len(IN.u8) && j < e` (as
 `hasEscapeN_past`/`hasEscapeN_end` do for the same shape in `Leaves.lean`): `grind` sees one of
 these two separate facts, not a negated conjunction, when the loop guard evaluates to `false`. -/
-theorem unescN_end1 (h : ¬ j < UInt64.ofNat b.size) : unescN b j e r = utf8ValidN b r e :=
+theorem unescN_end1 (h : ¬ j < UInt64.ofNat b.size) : unescN b j e r = runEndN b r e :=
   unescN_end b j e r (fun hc => h hc.1)
 theorem unescN_end2 (_h1 : j < UInt64.ofNat b.size) (h2 : ¬ j < e) :
-    unescN b j e r = utf8ValidN b r e := unescN_end b j e r (fun hc => h2 hc.2)
+    unescN b j e r = runEndN b r e := unescN_end b j e r (fun hc => h2 hc.2)
 
 theorem unescN_plain (j' : Word) (hj' : j' = j + 1) (h1 : j < UInt64.ofNat b.size) (h2 : j < e)
     (hc : byteW b j ≠ 92) (hw : j < j + 1) : unescN b j e r = unescN b j' e r := by
   subst hj'; rw [unescN]; simp [h1, h2, hc, hw]
 
 theorem unescN_bad_run (h1 : j < UInt64.ofNat b.size) (h2 : j < e) (hc : byteW b j = 92)
-    (hbad : utf8ValidN b r j = 0) : unescN b j e r = 0 := by
+    (hbad : utf8ValidN b r j = 0) : unescN b j e r = badUtf8W := by
   rw [unescN]; simp [h1, h2, hc, hbad]
 
 theorem unescN_simple_esc (j' : Word) (hj' : j' = j + 2) (h1 : j < UInt64.ofNat b.size)
@@ -428,8 +445,18 @@ theorem unescN_u_esc (j' : Word) (hj' : j' = uNextN b e j (hex4N b e (j + 2)).2)
       byteE b e (j + 1) = 98 ∨ byteE b e (j + 1) = 102 ∨ byteE b e (j + 1) = 110 ∨
       byteE b e (j + 1) = 114 ∨ byteE b e (j + 1) = 116))
     (hd2 : byteE b e (j + 1) = 117) (hhex : (hex4N b e (j + 2)).1 ≠ 0)
+    (hs : uNextN b e j (hex4N b e (j + 2)).2 ≠ badSurW)
     (hw : j < uNextN b e j (hex4N b e (j + 2)).2) : unescN b j e r = unescN b j' e j' := by
-  subst hj'; rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hw]
+  subst hj'; rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hs, hw]
+
+theorem unescN_u_sur (h1 : j < UInt64.ofNat b.size) (h2 : j < e) (hc : byteW b j = 92)
+    (hok : utf8ValidN b r j ≠ 0)
+    (_hd1 : ¬ (byteE b e (j + 1) = 34 ∨ byteE b e (j + 1) = 92 ∨ byteE b e (j + 1) = 47 ∨
+      byteE b e (j + 1) = 98 ∨ byteE b e (j + 1) = 102 ∨ byteE b e (j + 1) = 110 ∨
+      byteE b e (j + 1) = 114 ∨ byteE b e (j + 1) = 116))
+    (hd2 : byteE b e (j + 1) = 117) (hhex : (hex4N b e (j + 2)).1 ≠ 0)
+    (hs : uNextN b e j (hex4N b e (j + 2)).2 = badSurW) : unescN b j e r = badSurW := by
+  rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hs]
 
 theorem unescN_u_bad (h1 : j < UInt64.ofNat b.size) (h2 : j < e) (hc : byteW b j = 92)
     (hok : utf8ValidN b r j ≠ 0)
@@ -437,8 +464,9 @@ theorem unescN_u_bad (h1 : j < UInt64.ofNat b.size) (h2 : j < e) (hc : byteW b j
       byteE b e (j + 1) = 98 ∨ byteE b e (j + 1) = 102 ∨ byteE b e (j + 1) = 110 ∨
       byteE b e (j + 1) = 114 ∨ byteE b e (j + 1) = 116))
     (hd2 : byteE b e (j + 1) = 117) (hhex : (hex4N b e (j + 2)).1 ≠ 0)
+    (hs : uNextN b e j (hex4N b e (j + 2)).2 ≠ badSurW)
     (hw : ¬ j < uNextN b e j (hex4N b e (j + 2)).2) : unescN b j e r = 0 := by
-  rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hw]
+  rw [unescN]; simp [h1, h2, hc, hok, hd2, hhex, hs, hw]
 
 grind_pattern [lang_grind] unescN_end => unescN b j e r
 grind_pattern [lang_grind] unescN_end1 => unescN b j e r
@@ -450,6 +478,7 @@ grind_pattern [lang_grind] unescN_bad_escchar => unescN b j e r, b[j.toNat]
 grind_pattern [lang_grind] unescN_bad_hex4 => unescN b j e r, b[j.toNat]
 grind_pattern [lang_grind] unescN_u_esc => unescN b j e r, b[j.toNat], unescN b j' e j'
 grind_pattern [lang_grind] unescN_u_bad => unescN b j e r, b[j.toNat], uNextN b e j (hex4N b e (j + 2)).2
+grind_pattern [lang_grind] unescN_u_sur => unescN b j e r, b[j.toNat], uNextN b e j (hex4N b e (j + 2)).2
 
 end
 
@@ -462,21 +491,26 @@ def scanString : FunDecl := lfn (i) locals (e, h, ok) {
     e := call str_close(i + 1);
     if e == 0 { return 0 };
     h := call has_escape(i + 1, e);
-    if h != 0 { ok := call unescape(i + 1, e) } else { ok := call utf8_valid(i + 1, e) };
-    if ok == 0 { return 0 };
+    if h != 0 { ok := call unescape(i + 1, e) } else {
+      ok := call utf8_valid(i + 1, e);
+      if ok == 0 { ok := 18446744073709551615 }
+    };
+    if ok != 1 { return ok };
     return e + 1
   };
   return 0
 }
 
-/-- con-leche's `scanString`, validating only: the position after the closing quote, or `0`. -/
+/-- con-leche's `scanString`, validating only: the position after the closing quote, or the
+failure as a word (`badUtf8W`, `badSurW` for a string that is no `String`, else `0`). -/
 def scanStringN (b : Array UInt8) (i : Word) : Word :=
   if i < UInt64.ofNat b.size ∧ byteW b i = 34 then
     if UInt64.ofNat (strCloseN b (i + 1).toNat) = 0 then 0
     else if UInt64.ofNat (hasEscapeN b (i + 1).toNat (UInt64.ofNat (strCloseN b (i + 1).toNat)).toNat) ≠ 0 then
-      if unescN b (i + 1) (UInt64.ofNat (strCloseN b (i + 1).toNat)) (i + 1) = 0 then 0
+      if unescN b (i + 1) (UInt64.ofNat (strCloseN b (i + 1).toNat)) (i + 1) ≠ 1 then
+        unescN b (i + 1) (UInt64.ofNat (strCloseN b (i + 1).toNat)) (i + 1)
       else UInt64.ofNat (strCloseN b (i + 1).toNat) + 1
-    else if utf8ValidN b (i + 1) (UInt64.ofNat (strCloseN b (i + 1).toNat)) = 0 then 0
+    else if utf8ValidN b (i + 1) (UInt64.ofNat (strCloseN b (i + 1).toNat)) = 0 then badUtf8W
     else UInt64.ofNat (strCloseN b (i + 1).toNat) + 1
   else 0
 
@@ -602,8 +636,8 @@ theorem uNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Wo
     all_goals subst_vars
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
-        List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
-        bne_iff_ne, ne_eq] at *
+        List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true, Bool.or_eq_true,
+        beq_iff_eq] at *
     all_goals grind (splits := 40) [lang_grind, uNextN]
 
 /- `unescapeLoop_spec`: as for `hex4`, the calls of one `\u` iteration need a generation
@@ -615,7 +649,7 @@ theorem unescapeLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n unescapeLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ s'.loc 1 = s₀.loc 1 ∧ r ≠ .brk ∧
-      r.retOr [utf8ValidN b (s'.loc 2) (s₀.loc 1)] =
+      r.retOr [runEndN b (s'.loc 2) (s₀.loc 1)] =
         [unescN b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   induction n generalizing s₀ with
   | zero => vcgen [exec] <;> grind
@@ -637,7 +671,7 @@ theorem unescape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : W
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalArgs, setLoc, setLocs,
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
         fun s₀ => Triple.step_exec (unescapeLoop_spec p b hb hpc hpv hpb hph hp4 hpx (n + 1) s₀),
         utf8Valid_spec p b hb hpc hpv n] <;> finish
 
@@ -660,7 +694,7 @@ theorem scanString_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
         L.Examples.strClose_spec p hps b hb64 n,
         L.Scan.Leaves.hasEscape_spec p hpe b hb64 n,
         unescape_spec p b hb hpc hpv hpb hph hp4 hpx hpu n,
-        utf8Valid_spec p b hb hpc hpv n] <;> finish
+        utf8Valid_spec p b hb hpc hpv n] <;> finish [utf8ValidN_01]
 
 end specs
 
@@ -674,24 +708,32 @@ def strProg : Prog := [("str_close", L.Examples.strClose), ("has_escape", L.Scan
   ("hex_val", hexVal), ("hex4", hex4), ("u_next", uNext), ("unescape", unescape),
   ("scan_string", scanString)]
 
-/-- `scan_string(0)` on `s` with the L program. -/
-def runStr (s : String) : Option Word :=
-  match run strProg 10000 "scan_string" [0] (Mem.ofBytes [(IN, s.toUTF8.data)]) with
+/-- `scan_string(0)` on the bytes `bs` with the L program. -/
+def runStrB (bs : List UInt8) : Option Word :=
+  match run strProg 10000 "scan_string" [0] (Mem.ofBytes [(IN, bs.toArray)]) with
   | .ok ([e], _) => some e
   | _ => none
 
+/-- `scan_string(0)` on `s` with the L program. -/
+def runStr (s : String) : Option Word := runStrB s.toUTF8.data.toList
+
 -- con-leche's `scanString`, on inputs with escapes, surrogates, and invalid syntax: the position
--- after the closing quote, or `0`.
+-- after the closing quote, or the failure (`0`, `badSurW = 2 ^ 64 - 2`, `badUtf8W = 2 ^ 64 - 1`).
 #guard runStr "\"abc\"" == some 5
 #guard runStr "\"a\\u0041\"" == some 9
 #guard runStr "\"\\ud83d\\ude00x\"" == some 15
 #guard runStr "\"\\u00\"" == some 0
 #guard runStr "\"\\x\"" == some 0
 -- a surrogate escape that is not the first half of a pair followed by its second (con-leche #639)
-#guard runStr "\"\\ud83d\"" == some 0
-#guard runStr "\"\\ude00\"" == some 0
-#guard runStr "\"\\ude00\\ud83d\"" == some 0
-#guard runStr "\"\\ud83d\\u0041\"" == some 0
+#guard runStr "\"\\ud83d\"" == some 18446744073709551614
+#guard runStr "\"\\ude00\"" == some 18446744073709551614
+#guard runStr "\"\\ude00\\ud83d\"" == some 18446744073709551614
+#guard runStr "\"\\ud83d\\u0041\"" == some 18446744073709551614
+#guard runStr "\"\\ud83d\\uDE0\"" == some 0
 #guard runStr "\"\\ud83d\\uDE00\"" == some 14
+-- bytes that are not UTF-8, without and with an escape
+#guard runStrB [34, 0xff, 34] == some 18446744073709551615
+#guard runStrB [34, 0xc0, 0x80, 92, 110, 34] == some 18446744073709551615
+#guard runStrB [34, 92, 110, 0xed, 0xa0, 0x80, 34] == some 18446744073709551615
 
 end L.Scan.Str
