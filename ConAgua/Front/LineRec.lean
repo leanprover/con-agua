@@ -45,6 +45,7 @@ open L.Scan.Values
 open L.Scan.Records
 open L.Front.Fields
 open L.Scan.Line (idxCode lineVal)
+open L.Scan (IsBad badSurW)
 
 /-! ## The code -/
 
@@ -132,6 +133,7 @@ def subLoop : Stmt := lblk (o, kd, mk, i, w, seen, x0, x1, x2, x3, tag, ks, k, v
     if bt == 0 { return (0, 0, 0, 0, 0) };
     if (seen & bt) != 0 { return (0, 0, 0, 0, 0) };
     e := call sub_val(ks, k, v);
+    if k == 56 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0) };
     if e <= ks { return (0, 0, 0, 0, 0) };
     if k == 13 || k == 61 || k == 62 || k == 47 {
       x0 := call read_nat(v, e)
@@ -203,6 +205,7 @@ def lrArmName : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
   (e, t0, t1, t2, t3) := call sub_rec(v, k, 3);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
+  if k == 56 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 56 { pl := 1; a := t0; c := t1; d := t2 } else { pl := 2; a := t0; c := t1 };
   pk := 1
@@ -230,6 +233,7 @@ def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
   if k == 35 { e := call scan_quoted_nat(v) } else { e := call scan_string(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
+  if k == 57 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 35 { pl := 16; a := call read_nat(v + 1, e - 1) } else { pl := 17; a := 0 };
   c := v + 1;
@@ -247,6 +251,7 @@ def lrArmDecl : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   else if k == 49 { e := call scan_quot(v) }
   else { e := call scan_ind_decl(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
+  if (k == 12 || k == 49) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   pk := 4
 }
@@ -338,7 +343,11 @@ def subPut (b : Array UInt8) (k v e : Word) (o : Obj) : Obj :=
   else if k = 56 then ⟨o.e, o.x0, v + 1, e - 1, o.x3⟩
   else o
 
-/-- The object loop (`subLoop`): the end and the slots, `Obj.none` when it does not scan. -/
+/-- A failure with the code `c` of a string that is no `String`. -/
+def _root_.L.Front.Fields.Obj.bad (c : Word) : Obj := ⟨c, 0, 0, 0, 0⟩
+
+/-- The object loop (`subLoop`): the end and the slots, `Obj.none` when it does not scan, or
+`Obj.bad` with a `str` name's bad string's code. -/
 def subN (b : Array UInt8) (kd mk i w seen : Word) (o : Obj) : Obj :=
   if (nextMemberN b i w).tag = 0 then .none
   else if (nextMemberN b i w).tag = 1 then
@@ -347,6 +356,9 @@ def subN (b : Array UInt8) (kd mk i w seen : Word) (o : Obj) : Obj :=
     else ⟨(nextMemberN b i w).pos + 1, o.x0, o.x1, o.x2, o.x3⟩
   else if subBit kd (nextMemberN b i w).key = 0 then .none
   else if seen &&& subBit kd (nextMemberN b i w).key ≠ 0 then .none
+  else if (nextMemberN b i w).key = 56 ∧
+      IsBad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
+    .bad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
   else if _h : (nextMemberN b i w).pos <
       subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val then
     subN b kd mk (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
@@ -381,6 +393,9 @@ theorem subN_key (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).
     subN b kd mk i w seen o =
       if subBit kd (nextMemberN b i w).key = 0 then .none
       else if seen &&& subBit kd (nextMemberN b i w).key ≠ 0 then .none
+      else if (nextMemberN b i w).key = 56 ∧
+          IsBad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
+        .bad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
       else if (nextMemberN b i w).pos <
           subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val then
         subN b kd mk
@@ -408,6 +423,9 @@ structure LRS where
 
 /-- The line does not scan. -/
 def LRS.fail : LRS := ⟨0, 0, 0, .none⟩
+
+/-- The line does not scan: a string in it is no `String`, with the code `c`. -/
+def LRS.bad (c : Word) : LRS := ⟨c, 0, 0, .none⟩
 
 /-- An index key. -/
 def lrIdx (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
@@ -443,7 +461,9 @@ def nameF (k : Word) (f : Fld) (o : Obj) : Fld :=
 
 /-- `str`, `num`. -/
 def lrName (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
-  if pk = 0 ∧ (subRecN b v k 3).e ≠ 0 ∧ ks < (subRecN b v k 3).e then
+  if pk = 0 ∧ (subRecN b v k 3).e ≠ 0 ∧ k = 56 ∧ IsBad (subRecN b v k 3).e then
+    .bad (subRecN b v k 3).e
+  else if pk = 0 ∧ (subRecN b v k 3).e ≠ 0 ∧ ks < (subRecN b v k 3).e then
     ⟨(subRecN b v k 3).e, ik, 1, nameF k f (subRecN b v k 3)⟩
   else .fail
 
@@ -467,7 +487,8 @@ def litEnd (b : Array UInt8) (k v : Word) : Word :=
 
 /-- `natVal`, `strVal`. -/
 def lrLit (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
-  if pk = 0 ∧ litEnd b k v ≠ 0 ∧ ks < litEnd b k v then
+  if pk = 0 ∧ litEnd b k v ≠ 0 ∧ k = 57 ∧ IsBad (litEnd b k v) then .bad (litEnd b k v)
+  else if pk = 0 ∧ litEnd b k v ≠ 0 ∧ ks < litEnd b k v then
     ⟨litEnd b k v, ik, 3,
       if k = 35 then ⟨16, f.idx, rdNatN b (v + 1) (litEnd b k v - 1), v + 1, litEnd b k v - 1⟩
       else ⟨17, f.idx, 0, v + 1, litEnd b k v - 1⟩⟩
@@ -475,7 +496,9 @@ def lrLit (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
 
 /-- A declaration (Stage B's value scanner, `lineVal`). -/
 def lrDecl (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
-  if pk = 0 ∧ lineVal b k ks v ≠ 0 ∧ ks < lineVal b k ks v then ⟨lineVal b k ks v, ik, 4, f⟩
+  if pk = 0 ∧ lineVal b k ks v ≠ 0 ∧ (k = 12 ∨ k = 49) ∧ IsBad (lineVal b k ks v) then
+    .bad (lineVal b k ks v)
+  else if pk = 0 ∧ lineVal b k ks v ≠ 0 ∧ ks < lineVal b k ks v then ⟨lineVal b k ks v, ik, 4, f⟩
   else .fail
 
 /-- The header. -/
@@ -495,7 +518,8 @@ def lrStepN (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   else if k = 33 then lrMeta b k ks v ik pk f
   else .fail
 
-/-- The line loop (`lrLoop`): its end and fields, `LRS.fail` when the line does not scan. -/
+/-- The line loop (`lrLoop`): its end and fields, `LRS.fail` when the line does not scan,
+`LRS.bad` when a string key's string (`lineStr`) is no `String`. -/
 def lineRecN (b : Array UInt8) (i w ik pk : Word) (f : Fld) : LRS :=
   if (nextMemberN b i w).tag = 0 then .fail
   else if (nextMemberN b i w).tag = 1 then
@@ -503,6 +527,9 @@ def lineRecN (b : Array UInt8) (i w ik pk : Word) (f : Fld) : LRS :=
     else if (pk = 1 ∧ ik = 1) ∨ (pk = 2 ∧ ik = 2) ∨ (pk = 3 ∧ ik = 3) ∨ (pk = 4 ∧ ik = 0) ∨
         (pk = 5 ∧ ik = 0) then ⟨(nextMemberN b i w).pos + 1, ik, pk, f⟩
     else .fail
+  else if L.Scan.Line.lineStr (nextMemberN b i w).key ∧
+      IsBad (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk f).e
+  then .bad (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk f).e
   else if _h : (nextMemberN b i w).pos <
       (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk f).e
   then
@@ -529,14 +556,39 @@ def lineRecEntryN (b : Array UInt8) (i : Word) : LRS := lineRecN b i 1 0 0 .none
 section
 variable (b : Array UInt8) (i w ik pk : Word) (f : Fld)
 
+/-- An arm with a string key: it fails with a bad string's code, or moves past its key, or
+fails. -/
+theorem lrBad_lt {P Q : Prop} [Decidable P] [Decidable Q] (k ks e : Word) (r : LRS)
+    (hP : P → L.Scan.Line.lineStr k ∧ IsBad e) (hQ : Q → ks < r.e)
+    (h : (if P then LRS.bad e else if Q then r else LRS.fail).e ≠ 0)
+    (hb : ¬ (L.Scan.Line.lineStr k ∧ IsBad (if P then LRS.bad e else if Q then r else LRS.fail).e)) :
+    ks < (if P then LRS.bad e else if Q then r else LRS.fail).e := by
+  by_cases c1 : P
+  · rw [ite_eq_left c1] at hb; exact absurd (hP c1) hb
+  · rw [ite_eq_right c1] at h ⊢
+    by_cases c2 : Q
+    · rw [ite_eq_left c2]; exact hQ c2
+    · rw [ite_eq_right c2] at h; exact absurd rfl h
+
 /-- A member that scans moves past its key. -/
-theorem lrStepN_lt (k ks v : Word) (h : (lrStepN b k ks v ik pk f).e ≠ 0) :
+theorem lrStepN_lt (k ks v : Word) (h : (lrStepN b k ks v ik pk f).e ≠ 0)
+    (hb : ¬ (L.Scan.Line.lineStr k ∧ IsBad (lrStepN b k ks v ik pk f).e)) :
     ks < (lrStepN b k ks v ik pk f).e := by
-  unfold lrStepN at h ⊢
+  unfold lrStepN at h hb ⊢
   repeat' split at h <;> rename_i hk <;> simp only [hk, reduceIte] at *
   all_goals first
     | (simp only [LRS.fail] at h; exact absurd rfl h)
-    | (simp only [lrIdx, lrNat, lrList, lrName, lrExpr, lrLit, lrDecl, lrMeta] at h ⊢
+    | (simp only [lrName] at h hb ⊢
+       exact lrBad_lt k ks _ _ (fun c => ⟨by unfold L.Scan.Line.lineStr; exact .inl c.2.2.1, c.2.2.2⟩)
+         (fun c => c.2.2) h hb)
+    | (simp only [lrLit] at h hb ⊢
+       exact lrBad_lt k ks _ _ (fun c => ⟨by unfold L.Scan.Line.lineStr; exact .inr (.inl c.2.2.1), c.2.2.2⟩)
+         (fun c => c.2.2) h hb)
+    | (simp only [lrDecl] at h hb ⊢
+       exact lrBad_lt k ks _ _ (fun c => ⟨by
+           unfold L.Scan.Line.lineStr; rcases c.2.2.1 with h' | h' <;> simp [h'], c.2.2.2⟩)
+         (fun c => c.2.2) h hb)
+    | (simp only [lrIdx, lrNat, lrList, lrExpr, lrMeta] at h ⊢
        split at h
        · simp_all [slotNatN_pos]
        · simp [LRS.fail] at h)
@@ -554,6 +606,10 @@ theorem lineRecN_step (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b 
     lineRecN b i w ik pk f =
       if (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk
           f).e = 0 then .fail
+      else if L.Scan.Line.lineStr (nextMemberN b i w).key ∧
+          IsBad (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik
+            pk f).e then
+        .bad (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk f).e
       else lineRecN b
         (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk f).e
         0 (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk f).ik
@@ -569,11 +625,18 @@ theorem lineRecN_step (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b 
           (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik pk
             f).f.d⟩ := by
   rw [lineRecN, ite_eq_right h0, ite_eq_right h1]
+  by_cases hb : L.Scan.Line.lineStr (nextMemberN b i w).key ∧
+      IsBad (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik
+        pk f).e
+  · have hne : (lrStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val ik
+        pk f).e ≠ 0 := by intro h; rw [h] at hb; exact L.Scan.isBad_zero hb.2
+    rw [ite_eq_left hb, ite_eq_right hne, ite_eq_left hb]
+  rw [ite_eq_right hb, ite_eq_right hb]
   split
   · rename_i hlt
     rw [ite_eq_right (fun h => by rw [h] at hlt; exact UInt64.not_lt_zero hlt)]
   · rename_i hlt
-    rw [ite_eq_left (Decidable.byContradiction fun hne => hlt (lrStepN_lt b ik pk f _ _ _ hne))]
+    rw [ite_eq_left (Decidable.byContradiction fun hne => hlt (lrStepN_lt b ik pk f _ _ _ hne hb))]
 end
 
 grind_pattern [lang_grind] lineRecN_err => lineRecN b i w ik pk f, nextMemberN b i w
@@ -682,7 +745,7 @@ theorem subVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v : 
         finish
 
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv in
-attribute [local lang_grind] subPut Obj.enc Obj.none in
+attribute [local lang_grind] subPut Obj.enc Obj.none Obj.bad IsBad badSurW in
 set_option maxHeartbeats 2000000 in
 theorem subLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
@@ -726,15 +789,18 @@ def lrStepS (b : Array UInt8) (s : St) : LRS :=
     ⟨s.loc 4, s.loc 5, s.loc 6, s.loc 7, s.loc 8⟩
 
 /-- What an arm (and the dispatch) does from `s₁`: the memory stays, and it sets `e`, the kinds
-and the fields as `lrStepN` says, or returns zeros, as `lrStepN`'s `e = 0` says. -/
+and the fields as `lrStepN` says, or returns `lrStepN`'s `e` and zeros, which is `0` or a string
+key's bad string's code. -/
 def LRArmPost (b : Array UInt8) (s₁ : St) (r : Sig) (s' : St) : Prop :=
   s'.mem = s₁.mem ∧ r ≠ .brk ∧
   (r = .normal →
     s'.loc 13 = (lrStepS b s₁).e ∧ s'.loc 2 = (lrStepS b s₁).ik ∧ s'.loc 3 = (lrStepS b s₁).pk ∧
     s'.loc 4 = (lrStepS b s₁).f.pl ∧ s'.loc 5 = (lrStepS b s₁).f.idx ∧
     s'.loc 6 = (lrStepS b s₁).f.a ∧ s'.loc 7 = (lrStepS b s₁).f.c ∧
-    s'.loc 8 = (lrStepS b s₁).f.d ∧ (lrStepS b s₁).e ≠ 0) ∧
-  (r ≠ .normal → r.retOr [] = [0, 0, 0, 0, 0, 0] ∧ (lrStepS b s₁).e = 0)
+    s'.loc 8 = (lrStepS b s₁).f.d ∧ (lrStepS b s₁).e ≠ 0 ∧
+    ¬ (L.Scan.Line.lineStr (s₁.loc 11) ∧ IsBad (lrStepS b s₁).e)) ∧
+  (r ≠ .normal → r.retOr [] = [(lrStepS b s₁).e, 0, 0, 0, 0, 0] ∧
+    ((lrStepS b s₁).e = 0 ∨ (L.Scan.Line.lineStr (s₁.loc 11) ∧ IsBad (lrStepS b s₁).e)))
 
 attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hps hprn in
@@ -751,7 +817,7 @@ theorem lrArmIdx_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrIdx, idxCode,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, lrIdx, idxCode,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none natF in
@@ -769,7 +835,7 @@ theorem lrArmNat_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrNat, natF,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, lrNat, natF,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -787,7 +853,7 @@ theorem lrArmList_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrList, Sig.retOr]
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, lrList, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none nameF in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
@@ -803,11 +869,14 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrName, nameF,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrName, nameF,
     Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr in
+-- The post's string-key conjunct (`lineStr`, four keys) is decided on every one of the six keys'
+-- paths; with the default limit the proof runs out at 200 000 heartbeats.
+set_option maxHeartbeats 1000000 in
 theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
       (s.loc 11 = 2 ∨ s.loc 11 = 29 ∨ s.loc 11 = 14 ∨ s.loc 11 = 30 ∨ s.loc 11 = 9 ∨
@@ -821,7 +890,7 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval, Bool.or_eq_true,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrExpr, exprF,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, lrExpr, exprF,
     exprMask, objFld, Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -841,7 +910,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrLit, litEnd,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrLit, litEnd,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -865,7 +934,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrDecl, lineVal,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrDecl, lineVal,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -883,7 +952,7 @@ theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, L.rd8, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, Bool.not_eq_true',
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrMeta, metaN, byteW,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, lrMeta, metaN, byteW,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -905,7 +974,7 @@ theorem lrDisp_spec (n : Nat) (s₁ : St) :
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, Sig.retOr]
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD in
@@ -929,7 +998,7 @@ theorem lrLoop_spec (n : Nat) (s₀ : St) :
         St.setLocs_cons, List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, Bool.and_eq_true,
         Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff, reduceIte, LRArmPost,
         lrStepS] at *
-    all_goals grind (splits := 40) [lang_grind, Sig.retOr]
+    all_goals grind (splits := 40) [lang_grind, Sig.retOr, LRS.bad]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none lineRecEntryN in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hpbr hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hplr in
