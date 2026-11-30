@@ -203,13 +203,24 @@ theorem keeps_piSortTeleLen : ∀ (fuel : Nat) (h : EIdx), Keeps (piSortTeleLen?
     intro c p; unfold piSortTeleLen?
     repeat' keeps_step [keeps_view, keeps_piSortTeleLen fuel]
 
+theorem keeps_readNames : ∀ hs : List NIdx, Keeps (readNames hs)
+  | [] => by intro c p; unfold readNames; repeat' keeps_step
+  | h :: hs => by
+    intro c p; unfold readNames
+    repeat' keeps_step [keeps_readName, keeps_readNames hs]
+
+theorem keeps_allMismatchD (st : StateD) (TN : List NIdx) (tys : List ConLeche.Frontend.IndTypeRec)
+    (rcs : List ConLeche.Frontend.IndRecRec) : Keeps (allMismatchD st TN tys rcs) := by
+  intro c p; unfold allMismatchD
+  repeat' keeps_step [keeps_StateD_name, keeps_readName, keeps_readNames]
+
 theorem keeps_validateIndD (st : StateD) (tys : List ConLeche.Frontend.IndTypeRec)
     (cts : List ConLeche.Frontend.IndCtorRec) (rcs : List ConLeche.Frontend.IndRecRec) :
     Keeps (validateIndD st tys cts rcs) := by
   intro c p; unfold validateIndD getDeclD
   repeat' keeps_step [keeps_StateD_name, keeps_StateD_expr, keeps_storeFuel, keeps_readName,
     keeps_indPiTeleLen, keeps_view, keeps_readLevel, keeps_viewN,
-    keeps_piSortTeleLen]
+    keeps_piSortTeleLen, keeps_allMismatchD]
 
 theorem keeps_installIndD (st : StateD) (tys : List ConLeche.Frontend.IndTypeRec)
     (cts : List (ConLeche.Frontend.IndCtorRec × NIdx)) (rcs : List ConLeche.Frontend.IndRecRec) (nPd : Nat) :
