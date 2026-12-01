@@ -649,6 +649,9 @@ def Prog.tab (p : Prog) : Tab :=
 /-- Every word array gets its whole slot. -/
 def abiWords : Nat := 2 ^ 32
 
+/-- The fuel of the L program's run that the final theorems speak of. -/
+def abiFuel : Nat := 2 ^ 62 - 1
+
 /-- The length the stubs give word array `s` where they give it memory: the table-relative array
 (`Tab.tbl64`) its minimum length, every other a whole slot. -/
 def abiSz (tab : Tab) (s : TieredArray) : Nat :=

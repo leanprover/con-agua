@@ -7,7 +7,6 @@ public import ConAgua.Final.CompareTwinVerdict
 import ConAgua.Checker.CrsProgPB
 import ConAgua.Checker.RomProgInit
 import ConAgua.Checker.JobsProg
-import ConAgua.Checker.AsmFinal
 import ConAgua.Verdict.CmpVSJobs
 import ConAgua.Verdict.CmpVModes
 import ConAgua.Checker.CmpVerdictNv
@@ -21,7 +20,7 @@ import ConAgua.Checker.CompareChain6J
 public import ConAgua.Checker.CompareChain6Run
 import ConAgua.Final.CmpChain
 public import ConAgua.Checker.ProgTab
-public import ConAgua.Final.CmpAbi
+public import ConAgua.Final.CmpRuns
 import ConRon.Bridge.Checker.Install
 import ConAgua.Checker.ArmsT
 import ConAgua.Checker.LoopProg
@@ -33,7 +32,8 @@ import ConAgua.L.WordOff
 /-!
 # The sequential compared run at the L level (lane compare2, the sJ variant)
 
-`ca_start_c`'s L runs (`CmpAccS`, `CmpErrS`, `Final/CmpAbi.lean`): the front (modes `4`, `5`),
+The sequential compared run's L runs (`CmpAccS`, `CmpErrS`, `Final/CmpRuns.lean`), at any sizes
+`sz` of the word arrays with `CmpSzOk sz`: the front (modes `4`, `5`),
 mode `6` (the challenge's preparation, index, `par_compact(0)`), then `check` in place with the mode
 word `8` (the solution's jobs, `check_bs`) and `9` (the challenge's, `check_bc`).
 
@@ -51,39 +51,48 @@ open ConRon.Arena ConRon.Bridge
 
 local notation "VM" => ConLeche.CheckMode.verified
 
-theorem cmp_absz : ∀ s, abiSz checkerTab s < 2 ^ 64 := fun s => by
-  have := abiSz_le checkerTab_abiOk s; simp only [abiWords] at this; omega
+/-- **What the compared run needs of the word arrays' sizes** `sz` (`loadMem`): each fits a word,
+and each generation's index arrays have the sizes of their twins (`checkC3_run`). For the x64
+backend's sizes `abiSz checkerTab`: `cmpSzOk_checker`. -/
+structure CmpSzOk (sz : TieredArray → Nat) : Prop where
+  lt : ∀ s, sz s < 2 ^ 64
+  ix : ∀ g ≤ 2, sz (sixArr g) = sz (eixArr g) ∧ sz (stxArr g) = sz (tixArr g)
+
+/-- Uniform sizes below `2^64` are fine. -/
+theorem CmpSzOk.const {n : Nat} (h : n < 2 ^ 64) : CmpSzOk (fun _ => n) :=
+  ⟨fun _ => h, fun _ _ => ⟨rfl, rfl⟩⟩
 
 /-- **The front returning `2^63` or more** is the solution's index build after the challenge's
 first parse (`checkC1_run`, `checkC2_run`; mode `5` leaves its memory `m` as it is). -/
-theorem cmpFront_run (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) {rs5 : List Word}
-    {m5 : Mem} (hf : CmpFront45 checkerTab checkerProg MODE bC bS pb rs5 m5) :
-    ∃ (PS : PhaseS bC bS) (m₇ m : Mem), FoldOn bS pb (abiSz checkerTab) PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m ∧
+theorem cmpFront_run (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
+    {sz : TieredArray → Nat} (hsz : CmpSzOk sz) {rs5 : List Word}
+    {m5 : Mem} (hf : CmpFront45 sz checkerProg MODE bC bS pb rs5 m5) :
+    ∃ (PS : PhaseS bC bS) (m₇ m : Mem), FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m ∧
       Stash m PS.pre PS.rC ∧ Keep6 m PS.pre ∧ m5 = m ∧
       rs5.headD 0 = 9223372036854775808 + UInt64.ofNat PS.dsS.size := by
   obtain ⟨hbC, hpb, hbS, rs4, m4, h4, hge4, h5, hge5⟩ := hf
   have hN : abiFuel < 2 ^ 62 := by simp [abiFuel]
   have hr4 : rs4.headD 0 ≠ 1 := fun e => by rw [L.getD_zero, e] at hge4; simp at hge4
   have hr5 : rs5.headD 0 ≠ 1 := fun e => by rw [L.getD_zero, e] at hge5; simp at hge5
-  obtain ⟨-, hA4⟩ := checkC1_run bC bS pb _ ⟨h64, hbC, hpb, cmp_absz⟩ abiFuel hN rs4 m4 h4 hr4
-  exact checkC2_run bC bS pb _ ⟨h64, hbS, hpb, cmp_absz⟩ abiFuel hN m4 hA4 rs5 m5 h5 hr5
+  obtain ⟨-, hA4⟩ := checkC1_run bC bS pb _ ⟨h64, hbC, hpb, hsz.lt⟩ abiFuel hN rs4 m4 h4 hr4
+  exact checkC2_run bC bS pb _ ⟨h64, hbS, hpb, hsz.lt⟩ abiFuel hN m4 hA4 rs5 m5 h5 hr5
 
 /-- **The front never accepts**: mode `4` returns `2^63` and mode `5` `2^63 + |dsS|`. -/
 theorem cmpFrontAcc45_false (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
-    (h : CmpFrontAcc45 checkerTab checkerProg MODE bC bS pb) : False := by
+    {sz : TieredArray → Nat} (hsz : CmpSzOk sz) (h : CmpFrontAcc45 sz checkerProg MODE bC bS pb) : False := by
   obtain ⟨hbC, hpb, rs4, m4, h4, hor⟩ := h
   have hN : abiFuel < 2 ^ 62 := by simp [abiFuel]
   rcases hor with hA4 | ⟨hge4, hbS, rs5, m5, h5, hA5⟩
   · rw [L.getD_zero] at hA4
     have hr : rs4.headD 0 ≠ 1 := by rw [hA4]; decide
-    have := (checkC1_run bC bS pb _ ⟨h64, hbC, hpb, cmp_absz⟩ abiFuel hN rs4 m4 h4 hr).1
+    have := (checkC1_run bC bS pb _ ⟨h64, hbC, hpb, hsz.lt⟩ abiFuel hN rs4 m4 h4 hr).1
     rw [hA4] at this; exact absurd this (by decide)
   · rw [L.getD_zero] at hA5
     have hr4 : rs4.headD 0 ≠ 1 := fun e => by rw [L.getD_zero, e] at hge4; simp at hge4
-    obtain ⟨-, hA4⟩ := checkC1_run bC bS pb _ ⟨h64, hbC, hpb, cmp_absz⟩ abiFuel hN rs4 m4 h4 hr4
+    obtain ⟨-, hA4⟩ := checkC1_run bC bS pb _ ⟨h64, hbC, hpb, hsz.lt⟩ abiFuel hN rs4 m4 h4 hr4
     have hr : rs5.headD 0 ≠ 1 := by rw [hA5]; decide
     obtain ⟨PS, m₇, m, hF, -, -, -, hres⟩ :=
-      checkC2_run bC bS pb _ ⟨h64, hbS, hpb, cmp_absz⟩ abiFuel hN m4 hA4 rs5 m5 h5 hr
+      checkC2_run bC bS pb _ ⟨h64, hbS, hpb, hsz.lt⟩ abiFuel hN m4 hA4 rs5 m5 h5 hr
     have hn : PS.dsS.size < 2 ^ 63 := by
       have := hF.build.decls.room; have := hF.build.decls.dsize; omega
     exact high_ne_accept (by rw [UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)]; exact hn)
@@ -108,19 +117,16 @@ theorem cq_callE_bytes {n : Nat} {f : FnName} {vs : List Word} {m m' : Mem} {r :
 
 /-- **Mode `6` after the front** (`checkC3_run` on mode `5`'s memory): the frozen memory `m9`
 (`F6`), mode `6`'s memory `parCompactMem m9 0`, `2^63 + c`. -/
-theorem cmpMode6_run {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS bC bS) {m₇ m : Mem}
-    (hF : FoldOn bS pb (abiSz checkerTab) PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m)
+theorem cmpMode6_run {bC bS pb : ByteArray} {sz : TieredArray → Nat} (hsz : CmpSzOk sz)
+    (hpb : pb.size < 2 ^ 63) (PS : PhaseS bC bS) {m₇ m : Mem}
+    (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m)
     (hst : Stash m PS.pre PS.rC) (hk6 : Keep6 m PS.pre) {rs6 : List Word} {m6 : Mem}
     (h6 : cmpRun checkerProg (m.setG MODE 6) = .ok (rs6, m6)) :
     ∃ c m9, F6 PS m c m9 ∧ m6 = parCompactMem m9 0 ∧ m9.bytes = m.bytes ∧
       rs6.headD 0 = (9223372036854775808 : Word) + c ∧ c.toNat < 2 ^ 63 := by
   have hN : abiFuel < 2 ^ 62 := by simp [abiFuel]
-  have hsz6 : ∀ g ≤ 2, abiSz checkerTab (sixArr g) = abiSz checkerTab (eixArr g) ∧
-      abiSz checkerTab (stxArr g) = abiSz checkerTab (tixArr g) := by
-    intro g hg
-    rcases (show g = 0 ∨ g = 1 ∨ g = 2 by omega) with rfl | rfl | rfl <;> exact ⟨by decide, by decide⟩
   have hO : OutEq m (m.setG MODE 6) := (⟨fun _ _ => rfl, fun _ => rfl, rfl⟩ : OutEq m m).setG MODE 6
-  obtain ⟨c, hpost, hres6⟩ := checkC3_run PS hF hst hk6 cmp_absz hpb hsz6 hO 6 0
+  obtain ⟨c, hpost, hres6⟩ := checkC3_run PS hF hst hk6 hsz.lt hpb hsz.ix hO 6 0
     (Or.inl ⟨rfl, rfl⟩) (by simp [Mem.setG]) abiFuel hN rs6 m6 h6
   obtain ⟨m9, hF6, -, rfl⟩ := hpost.1 rfl
   have hc63 : c.toNat < 2 ^ 63 := by
@@ -158,8 +164,9 @@ only where the twin's solution jobs from `sI.worker` do; returning, they accept 
 and mode `9` in place (the challenge's view restored, `cq_phaseC`) accepts or fails as the twin's
 challenge jobs continuing from `sJ` do. -/
 theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
+    {sz : TieredArray → Nat} (hsz : CmpSzOk sz)
     (hQ : CqSeqProg checkerProg) {rs5 : List Word} {m5 : Mem}
-    (hf : CmpFront45 checkerTab checkerProg MODE bC bS pb rs5 m5) {rs6 : List Word} {m6 : Mem}
+    (hf : CmpFront45 sz checkerProg MODE bC bS pb rs5 m5) {rs6 : List Word} {m6 : Mem}
     (h6 : cmpRun checkerProg (m5.setG MODE 6) = .ok (rs6, m6)) :
     ∃ (pins : List ConLeche.NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
       (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState),
@@ -179,8 +186,8 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
             TwinFailsV (checkJobList VM ipins (some (solutionOf IS recsC)) IC recsC.toArray
               (List.range recsC.toArray.size)) sJ e.cls := by
   have hpb : pb.size < 2 ^ 63 := hf.2.1
-  obtain ⟨PS, m₇, m, hF, hst, hk6, rfl, hres5⟩ := cmpFront_run bC bS pb h64 hf
-  obtain ⟨c, m9, hF6, rfl, hb9, hres6, hc63⟩ := cmpMode6_run hpb PS hF hst hk6 h6
+  obtain ⟨PS, m₇, m, hF, hst, hk6, rfl, hres5⟩ := cmpFront_run bC bS pb h64 hsz hf
+  obtain ⟨c, m9, hF6, rfl, hb9, hres6, hc63⟩ := cmpMode6_run hsz hpb PS hF hst hk6 h6
   have hN62 : abiFuel ≤ 2 ^ 62 := by simp [abiFuel]
   -- the counts
   have hn : PS.dsS.size < 2 ^ 63 := by
@@ -327,12 +334,12 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
 
 /-- **The sequential compared run's accept is the twin's** (`TwinComparesAccepts`, `cq_seq`). -/
 theorem cmpAccS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
-    (hQ : CqSeqProg checkerProg)
-    (h : CmpAccS checkerTab checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb) :
+    {sz : TieredArray → Nat} (hsz : CmpSzOk sz) (hQ : CqSeqProg checkerProg)
+    (h : CmpAccS sz checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb) :
     TwinComparesAccepts bC bS := by
   rcases h with hA | ⟨rs5, m5, hf, rs6, m6, h6, hor⟩
-  · exact (cmpFrontAcc45_false bC bS pb h64 hA).elim
-  obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, hA6, -, hS⟩ := cq_seq bC bS pb h64 hQ hf h6
+  · exact (cmpFrontAcc45_false bC bS pb h64 hsz hA).elim
+  obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, hA6, -, hS⟩ := cq_seq bC bS pb h64 hsz hQ hf h6
   rcases hor with hA6' | ⟨-, rs8, m8, h8, -, rs9, m9', h9, -⟩
   · exact (hA6 hA6').elim
   obtain ⟨sJ, hSacc, hC, -⟩ := hS rs8 m8 h8
@@ -343,20 +350,20 @@ theorem cmpAccS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
 (`TwinCompareVerdict`): the front's stages (`cmpV_a4`, `cmpV_a5`), mode `6` (class `0` only),
 or the solution's or (those accepting) the challenge's jobs (`cq_seq`). -/
 theorem cmpErrS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
-    (hQ : CqSeqProg checkerProg) {k : Word}
-    (h : CmpErrS checkerTab checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb k) (hk : k &&& 3 ≠ 0) :
+    {sz : TieredArray → Nat} (hsz : CmpSzOk sz) (hQ : CqSeqProg checkerProg) {k : Word}
+    (h : CmpErrS sz checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb k) (hk : k &&& 3 ≠ 0) :
     TwinCompareVerdict bC bS (k &&& 3) := by
   rcases h with ⟨hbC, hpb, ⟨e, he, hc'⟩ | ⟨rs4, m4, h4, hge4, hbS, e, he, hc'⟩⟩ |
       ⟨rs5, m5, hf, ⟨e, he, hc'⟩ | ⟨rs6, m6, h6, -, hor⟩⟩
   · have hcls : e.cls = k &&& 3 := by rw [Err.cls, hc']
     rw [← hcls] at hk ⊢
-    exact .inl (cmpV_a4 bC bS pb h64 hbC hpb e he hk)
+    exact .inl (cmpV_a4 bC bS pb h64 hsz.lt hbC hpb e he hk)
   · have hcls : e.cls = k &&& 3 := by rw [Err.cls, hc']
     rw [← hcls] at hk ⊢
-    exact .inl (cmpV_a5 bC bS pb h64 hbC hbS hpb rs4 m4 h4 hge4 e he hk)
+    exact .inl (cmpV_a5 bC bS pb h64 hsz.lt hbC hbS hpb rs4 m4 h4 hge4 e he hk)
   · have hcls : e.cls = k &&& 3 := by rw [Err.cls, hc']
     exact absurd (hcls ▸ cmpV_a67 (.inl (by simp [Mem.setG])) he) hk
-  obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, -, hE8, hS⟩ := cq_seq bC bS pb h64 hQ hf h6
+  obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, -, hE8, hS⟩ := cq_seq bC bS pb h64 hsz hQ hf h6
   rcases hor with ⟨e, he, hc'⟩ | ⟨rs8, m8, h8, -, e, he, hc'⟩
   · have hcls : e.cls = k &&& 3 := by rw [Err.cls, hc']
     rw [← hcls] at hk ⊢

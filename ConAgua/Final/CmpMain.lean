@@ -354,8 +354,8 @@ theorem cmp_front (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk ta
     (fd : FunDecl) (hentry : p.lookup "check" = some fd) (hnp : fd.nparams = 0)
     (bC bS pb : ByteArray) (sa : Word) (dm : MachineData) (ra : Word) (hc : CmpCall bC bS pb sa dm ra)
     (Acc : Prop) (Err : Word → Prop) (Hi : Word → DataMem → Prop)
-    (hA45 : CmpFrontAcc45 tab p mode bC bS pb → Acc) (hE45 : ∀ k, CmpFrontErr45 tab p mode bC bS pb k → Err k)
-    (hk : ∀ (rs5 : List Word) (m5 : Mem) (s : MachineData), CmpFront45 tab p mode bC bS pb rs5 m5 →
+    (hA45 : CmpFrontAcc45 (abiSz tab) p mode bC bS pb → Acc) (hE45 : ∀ k, CmpFrontErr45 (abiSz tab) p mode bC bS pb k → Err k)
+    (hk : ∀ (rs5 : List Word) (m5 : Mem) (s : MachineData), CmpFront45 (abiSz tab) p mode bC bS pb rs5 m5 →
       CmpFrame tab dm ra sa bS.size dm.regs.r8.toNat dm.regs.rsp.toNat s →
       MemRel (abiLayout tab dm.regs.r8.toNat sa.toNat bS.size dm.regs.rdx.toNat pb.size) m5 s.dmem →
       drvNeed tab ≤ dm.regs.r9.toNat →

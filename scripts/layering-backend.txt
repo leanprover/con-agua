@@ -17,7 +17,6 @@ ConAgua.Final.CmpC
 ConAgua.Final.CmpEntry1
 ConAgua.Final.CmpMain
 ConAgua.Final.CmpOutcome
-ConAgua.Final.CmpSeqTwin
 ConAgua.Final.CmpStub
 ConAgua.Final.CmpThreads
 ConAgua.Final.CmpThreadsVerdict
@@ -59,13 +58,6 @@ ConAgua.Checker.ProgSktPart*
 ConAgua.Checker.ProgTreeI
 ConAgua.Checker.ProgWf
 ConAgua.Checker.ProgWfPart*
-
-# Verdict theorems stated with the machine-level compare modes or the threaded harness
-# (candidates for a later split: their L-level parts could move to the L side)
-ConAgua.Verdict.CmpVModes
-ConAgua.Verdict.CmpVSJobs
-ConAgua.Verdict.CmpVSPhase
-ConAgua.Verdict.IndArmTopE
 
 # Tests and benchmarks that print, run or compile code
 ConAgua.Arena.EmitStore

@@ -3,6 +3,7 @@ module
 public import ConAgua.Final.DrvAbi
 public import ConAgua.Compiler.AbiCmp
 public import ConAgua.Checker.ParDriverTwin
+import ConAgua.Final.CmpChain
 import ConAgua.Checker.BlockRefsProg
 import ConAgua.Checker.AsmFinal
 import ConAgua.Checker.AsmStubEq
@@ -63,15 +64,6 @@ theorem seqMem_arr64 (m : Mem) (lo hi : Word) (s : TieredArray) :
     (seqMem m MODE PLO PHI OUT HDRF CTLF hdrHw lo hi).arr64 s =
       if s = ↑OUT ∨ s = ↑CTLF then #[] else if s = ↑HDRF then (m.arr64 OUT).extract 0 hdrHw else m.arr64 s :=
   seqMem0_arr64 m OUT HDRF CTLF hdrHw s
-
-/-- **`check_decl`'s program facts at every run of entry 1's stages** (`CheckerCd`, at every
-`PhaseA`: the stages and the stream index): the definition arm's
-(`checkerProg_defnLoopPB`) and the inductive arm's (`indArmSpec_checker`). -/
-theorem checkerCd_proved : L.Checker.CheckerCd := fun _ pb PA hpb hpre =>
-  have hr : L.Rom.RomOK pb.data.toList := by simpa [L.Rom.RomOK] using hpb
-  ⟨L.Checker.checkerProg_defnLoopPB _ hr hpre,
-    L.Checker.indArmSpec_checker _ hr hpre
-      (L.Checker.cbRefs_checker _ hr hpre (L.Checker.snoSim_checker _)) _ PA.dnInj⟩
 
 /-- **The driver's accept is the twin's**: `DrvAccepts` at the checker's program gives
 `TwinAccepts [b]`. -/

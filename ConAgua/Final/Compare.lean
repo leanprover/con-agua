@@ -42,8 +42,8 @@ theorem checkerFile_compare_accepts_regs [Host] (k0 : Nat) (hcode : Code checker
           TwinCompareVerdict bC bS (st.data.regs.rax &&& 3)))
       dm (label (abiSeqL (some bS))) :=
   eventually_weaken _ _ _ _ (fun _ ⟨⟨hpc, hr, h, h2⟩, _⟩ =>
-      ⟨hpc, hr, fun h0 h1 => cmpAccS_twin bC bS pb h64 checkerProg_cqSeq (h h0 h1),
-        fun hd hk => cmpErrS_twin bC bS pb h64 checkerProg_cqSeq (h2 hd) hk⟩)
+      ⟨hpc, hr, fun h0 h1 => cmpAccS_twin bC bS pb h64 cmpSzOk_checker checkerProg_cqSeq (h h0 h1),
+        fun hd hk => cmpErrS_twin bC bS pb h64 cmpSzOk_checker checkerProg_cqSeq (h2 hd) hk⟩)
     (cmpSeq_regs k0 hcode bC bS pb (solAddr dm) dm ra hc.cmp)
 
 /-- **The sequential compared run's final theorem.** From `ca_start_c`, called as

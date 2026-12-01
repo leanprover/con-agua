@@ -56,7 +56,7 @@ theorem cmpA_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
     (hcodeO : Code (abiStub tab ++ compileProgX X tab q "check") k0) {Kc : Nat} (hC : Code (cmpStubL tab mode) Kc)
     (fd : FunDecl) (hentry : p.lookup "check" = some fd) (hnp : fd.nparams = 0)
     (bC bS pb : ByteArray) (sa : Word) (dm : MachineData) (ra : Word) (hc : CmpCall bC bS pb sa dm ra) :
-    Ev (CmpPostH dm ra (CmpAccT tab p mode bC bS pb) (CmpErrT tab p mode bC bS pb)
+    Ev (CmpPostH dm ra (CmpAccT (abiSz tab) p mode bC bS pb) (CmpErrT (abiSz tab) p mode bC bS pb)
       (CmpHiT tab p mode bC bS pb dm.regs.r8.toNat sa.toNat dm.regs.rdx.toNat)) dm (label abiStartACL) := by
   rw [Code.label (i := 31) hC rfl]
   refine ev_label (hC.get (i := 31) rfl) ?_
@@ -72,7 +72,7 @@ theorem cmpA_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
   have ex : ({ dm with regs := dm.regs.set64 .r10 (1 : Word).toBitVec } : MachineData).regs.rdx = dm.regs.rdx := rfl
   refine eventually_weaken _ _ _ _ (fun st h => ?_)
     (cmp_front q p hq tab hok hAX hio hwf hnres mode hngm hdn k0 hcodeO hC fd hentry hnp bC bS pb sa _ ra hc1
-      (CmpAccT tab p mode bC bS pb) (CmpErrT tab p mode bC bS pb)
+      (CmpAccT (abiSz tab) p mode bC bS pb) (CmpErrT (abiSz tab) p mode bC bS pb)
       (CmpHiT tab p mode bC bS pb dm.regs.r8.toNat sa.toNat dm.regs.rdx.toNat) (fun h => .inl h)
       (fun k h => .inl h) ?_)
   · obtain ⟨⟨hpc, hRR, hacc, herr⟩, hhi⟩ := h
@@ -108,7 +108,7 @@ theorem cmpA_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
   have hpR : ∀ x, dm1.regs.rdx.toNat ≤ x → x < dm1.regs.rdx.toNat + pb.size → x < base ∨ base + dm1.regs.r9.toNat ≤ x :=
     fun x h1 h2 => by have := hc1.hpinsDisj x h1 h2; rwa [hbase] at this
   have hexit := fun (s' : MachineData) (hf' : CmpFrame tab dm1 ra sa bS.size base rsp0 s') hacc herr hhi =>
-    cmp_exit hC dm1 ra sa (by omega) ⟨hcs24, hcs8⟩ hrsp0 (CmpAccT tab p mode bC bS pb) (CmpErrT tab p mode bC bS pb)
+    cmp_exit hC dm1 ra sa (by omega) ⟨hcs24, hcs8⟩ hrsp0 (CmpAccT (abiSz tab) p mode bC bS pb) (CmpErrT (abiSz tab) p mode bC bS pb)
       (CmpHiT tab p mode bC bS pb dm1.regs.r8.toNat sa.toNat dm1.regs.rdx.toNat) s' hf' hacc herr hhi
   rw [hbase, hrsp0] at hf
   rw [hbase] at h48 h56 hrax
@@ -146,7 +146,7 @@ theorem cmpA_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
       (fun ⟨h3, h4⟩ => by rcases hpR _ h3 h4 with h | h <;> omega)
       (by rcases hside with h | h <;> omega)
   obtain ⟨hbC, hpb, hbS, rs4, m4, hres4, hge4, hres5, hge5⟩ := hfr
-  have hfr : CmpFront45 tab p mode bC bS pb rs5 m5 := ⟨hbC, hpb, hbS, rs4, m4, hres4, hge4, hres5, hge5⟩
+  have hfr : CmpFront45 (abiSz tab) p mode bC bS pb rs5 m5 := ⟨hbC, hpb, hbS, rs4, m4, hres4, hge4, hres5, hge5⟩
   refine ev_congr (cmp_okGe (i := 129) hC rfl rfl rfl rfl rfl s4 (fun s' hm' hr hbad => ?_) (fun hrdx7 hge7 st7 => ?_))
     (by omega)
   · have erax : s'.regs.rax = s4.regs.rax := by

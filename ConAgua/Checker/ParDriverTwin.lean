@@ -119,7 +119,7 @@ theorem jobProg_of_out (hCd : CheckerCdG) {sE : AState} {ds : Array IDeclaration
 
 /-- **What `check_decl`'s program facts still take** (`checkerProg_cdProgPB`): the definition
 arm's claim and the inductive arm's, at every phase A and every pin buffer `pb` that starts with the
-ROM, at the program with `pb` substituted (`Final/DrvFinal.lean`'s `checkerCd_proved`). -/
+ROM, at the program with `pb` substituted (`Final/CmpChain.lean`'s `checkerCd_proved`). -/
 def CheckerCd : Prop :=
   ∀ (b pb : ByteArray) (PA : PhaseA b), pb.size < 2 ^ 63 → PbPre pb →
     (∀ cv v hh, ArmSpecT PA.ipins (dnOf PA.sE.store) PA.ds (Prog.subPB pb.data.toList checkerProg)

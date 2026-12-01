@@ -30,9 +30,9 @@ and including the failing one, run in order from the index state's worker (each 
 view of its position), fail with that class. Every other outcome claims nothing.
 
 From the machine-level entries (`abiA_outcome`, `abiB_outcome`, the threads' chains
-`thread_chain`, `threadsAcc_runs`) and the L-level claims (`ThreadVerdicts`: entry 1's
-`Entry1Verdict`, and `ThreadEVerdict`: a thread's failing call at the L level, when the threads'
-accepting calls ran every record below its job, is the pool's failure with its class). A job's
+`thread_chain`, `threadsAcc_runs`) and the L-level claims (`ThreadVerdicts`, `Verdict/ThreadsE.lean`:
+entry 1's `Entry1Verdict`, and `ThreadEVerdict`: a thread's failing call at the L level, when the
+threads' accepting calls ran every record below its job, is the pool's failure with its class). A job's
 check needs con-ron's fold invariant at the job's view, which needs every record below it
 accepted: that is why the harness's report of the smallest failing job index (`ThreadFail`'s
 `below`) is a hypothesis. Relative to a set theory `V`, as the threaded accept theorems: the fold
@@ -122,35 +122,6 @@ def ThreadsFail [Host] (b : ByteArray) (sol : Option ByteArray) (pb : ByteArray)
   (Entry1Fail b sol pb dm₀ ra₀ st₀ ∧ k = st₀.data.regs.rax) ∨
   ∃ (B : Array Word) (ths : List ThreadM) (t : ThreadM) (i : Nat),
     ThreadFail b sol pb dm₀ ra₀ st₀ B ths t i ∧ k = (t.st i).data.regs.rax
-
-/-- **A thread's failing call, at the L level**: entry 1 (`check` with the mode word `1`)
-returned `2^63 + k`, the buffer `B` is `OUT`'s first `len` words, a thread with a fresh region
-`r₀` ran its calls `cs` (`ThreadFails`: each accepting call's run returned and left the buffer in
-place), each on an index below `j`, and its next call, on the claimed index `j < k`, failed with
-`e` of class other than `0`; and threads `ths`, each a fresh region with its calls (`ThreadRuns`),
-claims below `k` and increasing, ran every index below `j`: the twin's pool fails with that
-class. -/
-def ThreadEVerdict : Prop :=
-  ∀ (b pb : ByteArray) (sz : TieredArray → Nat), InputsOK b pb sz →
-    ∀ (N₁ : Nat), N₁ < 2 ^ 62 → ∀ (rs₁ : List Word) (m₁ : Mem),
-    L.run checkerProg N₁ "check" [] (loadMemM b pb sz 1) = .ok (rs₁, m₁) →
-    9223372036854775808 ≤ (rs₁.headD 0).toNat →
-    ∀ (B : Array Word), B = (m₁.arr64 OUT).extract 0 ((m₁.arr64 OUT).getD 1 0).toNat →
-    ∀ (r₀ : Mem), (∀ b ∈ parOwnedL, r₀.arr64 b = zeros (m₁.arr64 b).size) → r₀.glob INIT = 0 →
-    ∀ (j : Word) (cs : List (Word × Nat × Mem)) (n : Nat) (e : Err), ThreadFails B j n e r₀ cs →
-    (∀ c ∈ cs, c.1 < j) → j < rs₁.headD 0 - 9223372036854775808 → e.cls ≠ 0 →
-    ∀ (ths : List (Mem × List (Word × Nat × Mem))),
-    (∀ t ∈ ths, (∀ b ∈ parOwnedL, t.1.arr64 b = zeros (m₁.arr64 b).size) ∧
-      t.1.glob INIT = 0 ∧ ThreadRuns B t.1 t.2 ∧ ∀ c ∈ t.2, c.1 < rs₁.headD 0 - 9223372036854775808) →
-    (∀ t ∈ ths, (t.2.map (·.1)).Pairwise (· < ·)) →
-    (∀ i : Word, i < j → ∃ t ∈ ths, ∃ c ∈ t.2, c.1 = i) →
-    TwinVerdictPooled [b] e.cls
-
-/-- **The threaded harness's verdict claims** (the L-level obligations): entry 1's
-(`Entry1Verdict`, as in `SeqVerdicts`) and a thread's failing call (`ThreadEVerdict`). -/
-structure ThreadVerdicts : Prop where
-  entry1 : Entry1Verdict checkerProg
-  thr : ThreadEVerdict
 
 /-! ## Pieces -/
 

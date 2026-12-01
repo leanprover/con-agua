@@ -46,8 +46,6 @@ namespace L.Compiler
 def abiSlot : Nat := 2 ^ 35
 /-- The L stack: `2^30` bytes (the old harness's default `CA_STACK`). -/
 def abiStack : Nat := 2 ^ 30
-/-- The fuel of the L program's run that the final theorems speak of. -/
-def abiFuel : Nat := 2 ^ 62 - 1
 /-- The rounds of inlining before the code generator (`Compiler/Inline.lean`): a run of the inlined
 program with fuel `n` is a run of the program with fuel `n + abiInl`. -/
 def abiInl : Nat := 1

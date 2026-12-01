@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Final.SeqMem
 public import ConAgua.Final.ParAbi
 import Kraken.X64.Registers
 
@@ -20,25 +21,6 @@ with the input replaced (`cmpIn`) and the mode word set (`memRel_restub`, `abiMo
 namespace ConAgua.Final
 
 open L L.Compiler
-
-/-- The L memory `m` with the input `IN` replaced by the bytes `bs`. -/
-def cmpIn (m : Mem) (bs : ByteArray) : Mem :=
-  { m with bytes := fun a => if a = IN then bs.data else m.bytes a }
-
-/-- Replacing the input by itself changes nothing. -/
-theorem cmpIn_self (m : Mem) : cmpIn m ⟨m.arr8 IN⟩ = m := by
-  cases m with
-  | mk bytes words glob =>
-    simp only [cmpIn, Mem.arr8, Mem.mk.injEq, and_true]
-    funext a
-    by_cases h : a = IN
-    · subst h; simp
-    · simp [h]
-
-theorem cmpIn_arr64 (m : Mem) (bs : ByteArray) (s : TieredArray) : (cmpIn m bs).arr64 s = m.arr64 s := rfl
-theorem cmpIn_glob (m : Mem) (bs : ByteArray) : (cmpIn m bs).glob = m.glob := rfl
-theorem cmpIn_setG (m : Mem) (bs : ByteArray) (g : GVar) (v : Word) :
-    (cmpIn m bs).setG g v = cmpIn (m.setG g v) bs := rfl
 
 /-- **The stub's stores on a region that holds `m`**: in the stub's layout for the old input
 (`inp0`, `n0`) and the pin data at `rdx`, `m`; after the stores, in the layout for the new input

@@ -3,6 +3,7 @@ module
 public import ConAgua.Final.BufChain
 public import ConAgua.Compiler.AbiCmp
 import ConAgua.Final.DrvFinal
+import ConAgua.Final.CmpChain
 public import ConAgua.Checker.ParThreadTwin
 import ConAgua.Final.BufAbi
 import ConAgua.Checker.AsmFinal

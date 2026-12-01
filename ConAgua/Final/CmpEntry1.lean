@@ -12,7 +12,7 @@ import ConAgua.Checker.ProgIRef
 import ConAgua.Checker.AsmXOk
 import ConAgua.Checker.ProgWf
 import ConAgua.Final.DrvFinal
-import ConAgua.Final.CmpSeqTwin
+public import ConAgua.Final.CmpSeqTwin
 public import ConAgua.Arena.FreezeCmpView
 import ConAgua.Checker.C1Switch
 import all ConAgua.Checker.Entry
@@ -41,6 +41,14 @@ other than `0` is a stage of the twin's comparison failing (`TwinCompareStagesFa
 namespace ConAgua.Final
 
 open L L.Compiler L.Checker L.Arena
+
+/-- The x64 backend's word-array sizes fit a word. -/
+theorem cmp_absz : ∀ s, abiSz checkerTab s < 2 ^ 64 := fun s => by
+  have := abiSz_le checkerTab_abiOk s; simp only [abiWords] at this; omega
+
+/-- **The x64 backend's word-array sizes are as the compared run needs** (`CmpSzOk`). -/
+theorem cmpSzOk_checker : CmpSzOk (abiSz checkerTab) := ⟨cmp_absz, fun g hg => by
+  rcases (show g = 0 ∨ g = 1 ∨ g = 2 by omega) with rfl | rfl | rfl <;> exact ⟨by decide, by decide⟩⟩
 
 /-- **What entry 1 of the compared run leaves** (L-level): the solution's preparation (`FoldOn`),
 the challenge's (`F6`, `c` its job count), the solution's jobs' view `mS` (`CsViewS`); the buffer
@@ -157,11 +165,11 @@ length word lies inside `OUT`, and the buffer `OUT[0, OUT[1])` is as `CmpOut` sa
 jobs: header S shows `viewS m9` (`cmpView_S`), header C `m9` (`cmpView_C`), both headers' entries
 apart (`cmpApart_S`, `cmpApart_C`), of the same extents (`viewS_ext`). -/
 theorem cmp7_out (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) {rs5 : List Word}
-    {m5 : Mem} {rs7 : List Word} {m7 : Mem} (hf : CmpFront45 checkerTab checkerProg MODE bC bS pb rs5 m5)
+    {m5 : Mem} {rs7 : List Word} {m7 : Mem} (hf : CmpFront45 (abiSz checkerTab) checkerProg MODE bC bS pb rs5 m5)
     (h7 : cmpRun checkerProg (m5.setG MODE 7) = .ok (rs7, m7)) (_hge7 : 2 ^ 63 ≤ (rs7.getD 0 0).toNat) :
     ((m7.arr64 OUT).getD 1 0).toNat ≤ (m7.arr64 OUT).size ∧
     CmpOut bC bS pb (cmpBuf OUT m7) ((rs5.getD 0 0 - 9223372036854775808) + (rs7.getD 0 0 - 9223372036854775808)) := by
-  obtain ⟨PS, m₇, m, hF, hst, hk6, hm5, hres5⟩ := cmpFront_run bC bS pb h64 hf
+  obtain ⟨PS, m₇, m, hF, hst, hk6, hm5, hres5⟩ := cmpFront_run bC bS pb h64 cmpSzOk_checker hf
   rw [hm5] at h7
   obtain ⟨-, hpb, -, -⟩ := hf
   have hN : abiFuel < 2 ^ 62 := by simp [abiFuel]
@@ -263,7 +271,7 @@ theorem code_of_checkerFile_cmpE [Host] {k0 : Nat} (hcode : Code checkerFile k0)
 /-- **`ca_start_ac` of `checker.s` on the machine**: `cmpA_outcome_regs` at the checker. -/
 theorem cmpEntry1_regs [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb : ByteArray)
     (sa : Word) (dm : MachineData) (ra : Word) (hc : CmpCall bC bS pb sa dm ra) :
-    Ev (CmpPostH dm ra (CmpAccT checkerTab checkerProg MODE bC bS pb) (CmpErrT checkerTab checkerProg MODE bC bS pb)
+    Ev (CmpPostH dm ra (CmpAccT (abiSz checkerTab) checkerProg MODE bC bS pb) (CmpErrT (abiSz checkerTab) checkerProg MODE bC bS pb)
       (CmpHiT checkerTab checkerProg MODE bC bS pb dm.regs.r8.toNat sa.toNat dm.regs.rdx.toNat))
       dm (label abiStartACL) := by
   obtain ⟨⟨k1, hcodeO⟩, Kc, hC⟩ := code_of_checkerFile_cmpE hcode
@@ -342,10 +350,10 @@ theorem cmpEntry1_fail [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb
       ⟨rs5, m5, -, e, he, hc'⟩
   · have hcls : e.cls = st₀.data.regs.rax &&& 3 := by rw [Err.cls, hc']
     rw [← hcls] at hk ⊢
-    exact cmpV_a4 bC bS pb h64 hbC hpb e he hk
+    exact cmpV_a4 bC bS pb h64 cmp_absz hbC hpb e he hk
   · have hcls : e.cls = st₀.data.regs.rax &&& 3 := by rw [Err.cls, hc']
     rw [← hcls] at hk ⊢
-    exact cmpV_a5 bC bS pb h64 hbC hbS hpb rs4 m4 h4 hge4 e he hk
+    exact cmpV_a5 bC bS pb h64 cmp_absz hbC hbS hpb rs4 m4 h4 hge4 e he hk
   · have hcls : e.cls = st₀.data.regs.rax &&& 3 := by rw [Err.cls, hc']
     exact absurd (hcls ▸ cmpV_a67 (.inr (by simp [Mem.setG])) he) hk
 
@@ -355,8 +363,8 @@ returns to `ra` with the callee-saved registers restored; an accept and an error
 `CmpAccS`, `CmpErrS` say. -/
 theorem cmpSeq_regs [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb : ByteArray)
     (sa : Word) (dm : MachineData) (ra : Word) (hc : CmpCall bC bS pb sa dm ra) :
-    Ev (CmpPostH dm ra (CmpAccS checkerTab checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb)
-      (CmpErrS checkerTab checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb) (fun _ _ => True))
+    Ev (CmpPostH dm ra (CmpAccS (abiSz checkerTab) checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb)
+      (CmpErrS (abiSz checkerTab) checkerProg MODE PLO PHI OUT HDRF CTLF hdrHw bC bS pb) (fun _ _ => True))
       dm (label abiStartCL) := by
   obtain ⟨-, Kc, hC⟩ := code_of_checkerFile_cmpE hcode
   exact cmpC_outcome_regs checkerProgI checkerProg checkerProgI_refines checkerTab checkerTab_abiOk checkerX_ok

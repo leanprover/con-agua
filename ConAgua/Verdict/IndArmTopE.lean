@@ -12,9 +12,9 @@ import ConAgua.Verdict.DeclTopE
 import ConAgua.Verdict.CheckBE
 import ConAgua.Checker.DefnArmT
 import ConAgua.Checker.BlockRefsProg
-import ConAgua.Final.DrvFinal
+import ConAgua.Final.CmpChain
 import ConAgua.Verdict.FrontStageE
-public import ConAgua.Final.ThreadsVerdict
+public import ConAgua.Verdict.ThreadsE
 
 @[expose] public section
 

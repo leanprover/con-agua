@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Final.SeqMem
 public import ConAgua.Compiler.AbiSim
 public import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -16,10 +17,9 @@ every word array its `ca_setup` slot and length, except `out` and the seed `ctlf
 the header `hdrf` (the first `hw` words of `out`'s slot); the byte arrays get no memory.
 
 * `seqLayout`: that layout; `seqLayout_ok` (`Layout.Ok`).
-* `seqMem0 m`: the L memory it holds when the region held `m` (`abiLayout`): `m`'s arrays, except
-  `out`, `ctlf` and the byte arrays empty and `hdrf = (m.arr64 out).extract 0 hw`; `m`'s globals.
-  `seq_memRel`: the stores `seqVals` relate it to the region.
-* `seqMem m … lo hi`: `seqMem0 m` with `plo := lo`, `phi := hi`, `mode := 2` (what the entry runs on).
+* `seq_memRel`: the stores `seqVals` relate the region, which held `m` (`abiLayout`), to
+  `seqMem0 m` (`Final/SeqMem.lean`: `m`'s arrays, except `out`, `ctlf` and the byte arrays empty
+  and `hdrf = (m.arr64 out).extract 0 hw`; `m`'s globals). The entry runs on `seqMem m … lo hi`.
 -/
 
 namespace ConAgua.Final
@@ -302,34 +302,6 @@ theorem seqLayout_ok (hok : abiTabOk tab = true) (hp : seqParamsOk tab out hdrf 
 end
 
 /-! ## The memory -/
-
-/-- `ca_check_seq`'s memory before the globals: `m`'s word arrays and globals, but `out`, `ctlf`
-and the byte arrays empty and `hdrf` the first `hw` words of `out`. -/
-def seqMem0 (m : Mem) (out hdrf ctlf : ArrId) (hw : Nat) : Mem where
-  bytes _ := #[]
-  words s := if s = ↑out ∨ s = ↑ctlf then #[] else if s = ↑hdrf then (m.arr64 out).extract 0 hw else m.words s
-  glob := m.glob
-
-/-- `M` with `plo := lo`, `phi := hi`, `mode := w` (what `ca_check_seq_g` stores). -/
-def seqNext (M : Mem) (mode plo phi : GVar) (w lo hi : Word) : Mem :=
-  ((M.setG plo lo).setG phi hi).setG mode w
-
-/-- **The memory `ca_check_seq_m` runs `check` on**: `seqMem0 m` with `plo := lo`, `phi := hi`,
-`mode := w`. -/
-def seqMemW (m : Mem) (mode plo phi : GVar) (out hdrf ctlf : ArrId) (hw : Nat) (w lo hi : Word) : Mem :=
-  seqNext (seqMem0 m out hdrf ctlf hw) mode plo phi w lo hi
-
-/-- **The memory `ca_check_seq` runs `check` on**: `seqMem0 m` with `plo := lo`, `phi := hi`,
-`mode := 2`. -/
-def seqMem (m : Mem) (mode plo phi : GVar) (out hdrf ctlf : ArrId) (hw : Nat) (lo hi : Word) : Mem :=
-  seqMemW m mode plo phi out hdrf ctlf hw 2 lo hi
-
-theorem seqMem0_arr8 (m : Mem) (out hdrf ctlf : ArrId) (hw a : Nat) :
-    (seqMem0 m out hdrf ctlf hw).arr8 a = #[] := rfl
-
-theorem seqMem0_arr64 (m : Mem) (out hdrf ctlf : ArrId) (hw : Nat) (s : TieredArray) :
-    (seqMem0 m out hdrf ctlf hw).arr64 s =
-      if s = ↑out ∨ s = ↑ctlf then #[] else if s = ↑hdrf then (m.arr64 out).extract 0 hw else m.arr64 s := rfl
 
 /-! ## The stores -/
 

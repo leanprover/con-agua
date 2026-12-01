@@ -2,10 +2,9 @@ module
 
 public import ConAgua.Checker.CompareChain5
 public import ConAgua.Final.CompareTwinVerdict
-public import ConAgua.Final.CmpAbi
+public import ConAgua.Final.CmpRuns
 public import ConAgua.Checker.ProgTab
 import ConAgua.Verdict.FrontSafeE
-import ConAgua.Checker.AsmFinal
 import ConAgua.Checker.CheckARun
 import ConAgua.Checker.NoVerdictClosed
 import ConAgua.Checker.PreludeRef
@@ -185,13 +184,11 @@ theorem check_err_dispatchC {p : Prog} (hp : p.lookup "check" = some checkL) (n 
 
 /-- **Mode `4`'s verdict claim**: a failing run of `check` from mode `4`'s memory with a class
 other than `0` is the twin's compared run failing with that class. -/
-theorem cmpV_a4 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) (hbC : bC.size < 2 ^ 63)
+theorem cmpV_a4 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) {sz : TieredArray → Nat}
+    (hsz : ∀ s, sz s < 2 ^ 64) (hbC : bC.size < 2 ^ 63)
     (hpb : pb.size < 2 ^ 63) (e : Err)
-    (hrun : cmpRun checkerProg (cmpM4 checkerTab MODE bC pb) = .error e) (hk : e.cls ≠ 0) :
+    (hrun : cmpRun checkerProg (cmpM4 sz MODE bC pb) = .error e) (hk : e.cls ≠ 0) :
     TwinCompareStagesFail bC bS e.cls := by
-  have hsz : ∀ s, abiSz checkerTab s < 2 ^ 64 := fun s => by
-    have := abiSz_le checkerTab_abiOk s; simp only [abiWords] at this; omega
-  generalize hsz' : abiSz checkerTab = sz at hsz
   have hin : InputsOK bC pb sz := ⟨h64, hbC, hpb, hsz⟩
   obtain ⟨-, -, -, s4, -, -, -⟩ := stageSpecs_of_rels checkerRels checker_capStage
     checker_pbStage checker_irpStage checker_preludeStage checker_frontStage checker_prepareStage
@@ -207,13 +204,13 @@ theorem cmpV_a4 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) (hbC
     (fun _ => irpStage_ps bC pb sz 4 hin.2.2.1) fun m hm => ⟨(), hm, fun _ _ h => h⟩
   have hc1 : checkerProg.lookup "check_c1" = some checkC1L := by chk_lk
   have hlc : checkerProg.lookup "check" = some checkL := by chk_lk
-  have hmode : (cmpM4 checkerTab MODE bC pb).glob MODE = 4 := by simp [cmpM4, Mem.setG]
+  have hmode : (cmpM4 sz MODE bC pb).glob MODE = 4 := by simp [cmpM4, Mem.setG]
   have hr := run_err hrun
   have hN : abiFuel = (abiFuel - 1) + 1 := by simp [abiFuel]
   rw [hN] at hr
   let n := abiFuel - 1
   have hn : n ≤ 2 ^ 62 := by simp [n, abiFuel]
-  let s₀ : St := { mem := cmpM4 checkerTab MODE bC pb, loc := Locals.init [] }
+  let s₀ : St := { mem := cmpM4 sz MODE bC pb, loc := Locals.init [] }
   have H := M.of_run_err (P := fun s => s = s₀) rfl hr
     (check_err_dispatchC hlc n s₀ (fun e => e.cls ≠ 0 → TwinCompareStagesFail bC bS e.cls)
       (fun s₁ => M.triple_of_run' (fun _ _ _ _ _ => trivial) fun s e' hs hr' hm _ => by
@@ -222,7 +219,7 @@ theorem cmpV_a4 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) (hbC
           (checkC1_err_of_stages (Q0 := (· = loadMemM bC pb sz 4)) hc1 checkerProg_nv
             (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
             (by decide +kernel) s1 s2 s2p s3 s4 (cmpV_preludeStageE bC bS pb sz hin)
-            (cmpV_frontCStageE bC bS pb sz hin) n hn s) (by rw [hm, ← hsz']; rfl))
+            (cmpV_frontCStageE bC bS pb sz hin) n hn s) (by rw [hm]; rfl))
       (fun s₁ => M.triple_of_run' (fun _ _ _ _ _ => trivial) fun _ _ _ _ _ h5 => by
         rw [hmode] at h5; exact absurd h5 (by decide))
       (fun _ s₁ => M.triple_of_run' (fun _ _ _ _ _ => trivial) fun _ _ _ _ _ h6 => by
@@ -232,18 +229,17 @@ theorem cmpV_a4 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) (hbC
 
 /-- **Mode `5`'s verdict claim**: after mode `4` returned `2^63`, a failing run of `check` from
 mode `5`'s memory with a class other than `0` is the twin's compared run failing with that class. -/
-theorem cmpV_a5 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) (hbC : bC.size < 2 ^ 63)
+theorem cmpV_a5 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) {sz : TieredArray → Nat}
+    (hsz : ∀ s, sz s < 2 ^ 64) (hbC : bC.size < 2 ^ 63)
     (hbS : bS.size < 2 ^ 63) (hpb : pb.size < 2 ^ 63) (rs4 : List Word) (m4 : Mem)
-    (h4 : cmpRun checkerProg (cmpM4 checkerTab MODE bC pb) = .ok (rs4, m4))
+    (h4 : cmpRun checkerProg (cmpM4 sz MODE bC pb) = .ok (rs4, m4))
     (hge4 : 2 ^ 63 ≤ (rs4.getD 0 0).toNat) (e : Err)
     (hrun : cmpRun checkerProg (cmpM5 MODE m4 bS) = .error e) (hk : e.cls ≠ 0) :
     TwinCompareStagesFail bC bS e.cls := by
-  have hsz : ∀ s, abiSz checkerTab s < 2 ^ 64 := fun s => by
-    have := abiSz_le checkerTab_abiOk s; simp only [abiWords] at this; omega
   have hN : abiFuel < 2 ^ 62 := by simp [abiFuel]
   have hr4 : rs4.headD 0 ≠ 1 := fun e => by rw [L.getD_zero, e] at hge4; simp at hge4
   obtain ⟨-, hA4⟩ := checkC1_run bC bS pb _ ⟨h64, hbC, hpb, hsz⟩ abiFuel hN rs4 m4 h4 hr4
-  have hQ4 : QS4 bC bS pb (abiSz checkerTab) (cmpM5 MODE m4 bS) := by
+  have hQ4 : QS4 bC bS pb (sz) (cmpM5 MODE m4 bS) := by
     obtain ⟨sA, pre, sB, rC, sC, hpx, hR4, hst⟩ := hA4
     exact ⟨sA, pre, sB, rC, sC, hpx, hR4.frame0 (memFrame_setG _ _ _) rfl, ⟨hst.decls, hst.rok⟩⟩
   have hc2 : checkerProg.lookup "check_c2" = some checkC2L := by chk_lk
@@ -264,7 +260,7 @@ theorem cmpV_a5 (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64) (hbC
         exact M.of_run_err (P := fun t => t = s) rfl hr'
           (checkC2_err_of_stages hc2 checkerProg_nv (by decide +kernel) (by decide +kernel)
             (by decide +kernel) (by decide +kernel)
-            (cmpV_frontSStageE bC bS pb (abiSz checkerTab) h64 hbS) n hn s) (by rw [hm]; exact hQ4))
+            (cmpV_frontSStageE bC bS pb (sz) h64 hbS) n hn s) (by rw [hm]; exact hQ4))
       (fun _ s₁ => M.triple_of_run' (fun _ _ _ _ _ => trivial) fun _ _ _ _ _ h6 => by
         rw [hmode] at h6; exact absurd h6 (by decide))
       (fun h0 => absurd (by decide) h0))

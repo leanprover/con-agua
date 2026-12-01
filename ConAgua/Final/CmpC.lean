@@ -74,8 +74,8 @@ theorem cmpC_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
     {Kc : Nat} (hC : Code (cmpStubL tab mode) Kc)
     (fd : FunDecl) (hentry : p.lookup "check" = some fd) (hnp : fd.nparams = 0)
     (bC bS pb : ByteArray) (sa : Word) (dm : MachineData) (ra : Word) (hc : CmpCall bC bS pb sa dm ra) :
-    Ev (CmpPostH dm ra (CmpAccS tab p mode plo phi out hdrf ctlf hw bC bS pb)
-      (CmpErrS tab p mode plo phi out hdrf ctlf hw bC bS pb) (fun _ _ => True)) dm (label abiStartCL) := by
+    Ev (CmpPostH dm ra (CmpAccS (abiSz tab) p mode plo phi out hdrf ctlf hw bC bS pb)
+      (CmpErrS (abiSz tab) p mode plo phi out hdrf ctlf hw bC bS pb) (fun _ _ => True)) dm (label abiStartCL) := by
   have hcodeO := hcode.right
   rw [Code.label (i := 28) hC rfl]
   refine ev_label (hC.get (i := 28) rfl) ?_
@@ -88,7 +88,7 @@ theorem cmpC_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
       hsn := hc.hsn, hS := hc.hS, hSEnd := hc.hSEnd, hSDisj := hc.hSDisj, hsEnd := hc.hsEnd, hsArgs := hc.hsArgs }
   refine eventually_weaken _ _ _ _ (fun st h => ?_)
     (cmp_front q p hq tab hok hAX hio hwf hnres mode hngm hdn _ hcodeO hC fd hentry hnp bC bS pb sa _ ra hc1
-      (CmpAccS tab p mode plo phi out hdrf ctlf hw bC bS pb) (CmpErrS tab p mode plo phi out hdrf ctlf hw bC bS pb)
+      (CmpAccS (abiSz tab) p mode plo phi out hdrf ctlf hw bC bS pb) (CmpErrS (abiSz tab) p mode plo phi out hdrf ctlf hw bC bS pb)
       (fun _ _ => True) (fun h => .inl h) (fun k h => .inl h) ?_)
   · obtain ⟨⟨hpc, hRR, hacc, herr⟩, hhi⟩ := h
     exact ⟨⟨hpc, hRR, hacc, herr⟩, hhi⟩
@@ -124,8 +124,8 @@ theorem cmpC_outcome_regs (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abi
   have hwR : ∀ x, base ≤ x → x < base + abiNeed tab + 64 → x < rsp0 - 24 ∨ rsp0 + 8 ≤ x := fun x h1 h2 => by
     rcases hside with h | h <;> omega
   have hexit := fun (s' : MachineData) (hf' : CmpFrame tab dm1 ra sa bS.size base rsp0 s') hacc herr =>
-    cmp_exit hC dm1 ra sa (by omega) ⟨hcs24, hcs8⟩ hrsp0 (CmpAccS tab p mode plo phi out hdrf ctlf hw bC bS pb)
-      (CmpErrS tab p mode plo phi out hdrf ctlf hw bC bS pb) (fun _ _ => True) s' hf' hacc herr
+    cmp_exit hC dm1 ra sa (by omega) ⟨hcs24, hcs8⟩ hrsp0 (CmpAccS (abiSz tab) p mode plo phi out hdrf ctlf hw bC bS pb)
+      (CmpErrS (abiSz tab) p mode plo phi out hdrf ctlf hw bC bS pb) (fun _ _ => True) s' hf' hacc herr
       (fun _ _ _ => trivial)
   rw [hbase, hrsp0] at hf
   rw [hbase] at h48 h56 hrax
