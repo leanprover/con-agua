@@ -17,10 +17,6 @@ and no call reads more than `tab.nres` results, and every global variable is bel
 
 namespace L.Compiler
 
-/-- Frame and table offsets stay below this, so that every displacement and immediate fits in
-32 bits. -/
-def maxOff : Nat := 2 ^ 28
-
 /-- A byte source exists: a byte array of `tab`, or constant bytes in its constant data (short
 enough to be an immediate). -/
 def BSrc.wf (tab : Tab) : BSrc → Bool

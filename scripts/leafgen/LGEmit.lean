@@ -745,7 +745,7 @@ def allocRegs2 : List Reg64 := allocRegs ++ [.rbx, .r12, .r13]
 
 /-- `leafAlloc` with `rbx r12 r13` as well. -/
 def leafAlloc2 (fd : FunDecl) : List (Var × Reg64) :=
-  if Stmt.calls fd.body || argRegs.length < fd.nparams then [] else
+  if Stmt.hasCall fd.body || argRegs.length < fd.nparams then [] else
   let u := Stmt.uses 1 (Array.replicate fd.nlocals 0) fd.body
   let u := (List.range fd.nparams).foldl (fun a i => a.modify i (· + 1)) u
   let ranked := rankInsSort u ((List.range fd.nlocals).filter (fun x => u[x]! > 0))
@@ -758,7 +758,7 @@ def leafAlloc2 (fd : FunDecl) : List (Var × Reg64) :=
 def fnCtx2 (fl : Flags) (tab : Tab) (t : NTree) (f : FnName) (fd : FunDecl) (F : Nat) : Ctx :=
   let c := fnCtx tab t f fd
   let c := if fl.regs && c.leaf && !c.alloc.isEmpty then { c with alloc := leafAlloc2 fd } else c
-  { c with tailF := if Stmt.calls fd.body then some F else none }
+  { c with tailF := if Stmt.hasCall fd.body then some F else none }
 
 /-- The function's frame words (locals plus the temporaries its code uses). -/
 def frameOf (fl : Flags) (tab : Tab) (t : NTree) (f : FnName) (fd : FunDecl) : Nat :=

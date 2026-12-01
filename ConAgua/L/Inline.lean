@@ -1,6 +1,8 @@
 module
 
-public import ConAgua.Compiler.WF
+public import ConAgua.L.DefAssign
+public import ConAgua.L.Frame
+public import ConAgua.L.Tab
 
 @[expose] public section
 
@@ -22,20 +24,20 @@ locals shifted past the caller's (`Stmt.sh`), and its exits become assignments t
 
 A call is inlined only if the conversion succeeds (an `if` with exits in both branches that does
 not always exit, a `return` in a loop, or a call in the callee is not converted), the callee gets
-as many arguments as it has parameters, and the caller's frame stays small enough for the
-compiler (`frameWords`). Every inlined call of a function uses the same region of the caller's
-frame, past the caller's locals: the callee's locals are dead after the call, and those it reads
-before assigning are zeroed.
+as many arguments as it has parameters, and the caller's frame stays within the x64 code
+generator's limits (`frameWords`, `maxOff`, `ConAgua/L/Frame.lean`). Every inlined call of a
+function uses the same region of the caller's frame, past the caller's locals: the callee's locals
+are dead after the call, and those it reads before assigning are zeroed.
 
 The callees are found through `t`, a tree from a function's name (`nameCode`) to its position in
 `p` (`Prog.idxTree`), so that the kernel, which evaluates this pass when it checks the compiled
 checker, compares numbers, not strings.
 
-Correctness, `ConAgua/Compiler/InlineCorrect.lean`: a run of the inlined program that does not
+Correctness, `ConAgua/L/InlineCorrect.lean`: a run of the inlined program that does not
 run out of fuel is a run of `p` with the same result and memory, with `R` more units of fuel.
 -/
 
-namespace L.Compiler
+namespace L
 
 /-! ## Shifting locals -/
 
@@ -243,7 +245,7 @@ def regS (env : Env) : Stmt → Nat
   | _ => 0
 
 /-- A function with its calls to the callees of `env` inlined, past its own locals; unchanged if
-its frame would get too large for the compiler.
+its frame would get too large for the x64 code generator (`maxOff`).
 con-ron: none — a compiler pass over L declarations, not checker code -/
 def inlFn (env : Env) (fd : FunDecl) : FunDecl :=
   let o := max fd.nlocals (Stmt.vb fd.body)
@@ -258,7 +260,7 @@ def Prog.idxTreeFrom : Nat → Prog → Option NTree
 def Prog.idxTree (p : Prog) : Option NTree := Prog.idxTreeFrom 0 p
 
 /-- A leaf of at most `S` nodes. -/
-def leafOk (S : Nat) (fd : FunDecl) : Bool := !Stmt.calls fd.body && decide (Stmt.size fd.body ≤ S)
+def leafOk (S : Nat) (fd : FunDecl) : Bool := !Stmt.hasCall fd.body && decide (Stmt.size fd.body ≤ S)
 
 /-- The callees of one round: the leaves of `p` of at most `S` nodes, found through `t`, except the
 functions whose name codes are in `ex` (those with a hand-written body, `AsmTab`: their calls stay
@@ -281,4 +283,4 @@ def inlineProg (S : Nat) (ex : List Nat) (t : NTree) : Nat → Prog → Prog
   | 0, p => p
   | r + 1, p => inlineProg S ex t r (inlRound S ex t p)
 
-end L.Compiler
+end L

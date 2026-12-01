@@ -3,7 +3,7 @@ module
 import ConAgua.Final.SeqAbi
 import ConAgua.L.Logic
 import Kraken.X64.Registers
-public import ConAgua.Compiler.MainRef
+public import ConAgua.Compiler.Main
 public import ConAgua.Final.Abi
 public import ConAgua.Final.SeqLayout
 

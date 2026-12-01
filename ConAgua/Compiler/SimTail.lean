@@ -102,7 +102,7 @@ theorem sim_tail (t : NTree) (n : Nat) (hFun : FunSim p G X t sk n) (hX : AsmOk 
   have hleaf : ctx.leaf = false := by
     cases h : ctx.leaf
     · rfl
-    · have := hN.leaf h; simp [Stmt.calls] at this
+    · have := hN.leaf h; simp [Stmt.hasCall] at this
   have hal := hI.al.leaf hleaf
   have hlo8 := hI.lo8 hleaf
   have hneed : skOf sk f ≤ ctx.need := by simpa [Stmt.need] using hN.need

@@ -3,9 +3,11 @@ module
 public import Lean
 public import ConAgua.Compiler.Compile
 public import ConAgua.AsmFile.Term
+public import ConAgua.L.Lits
 public meta import Lean
 public meta import ConAgua.Compiler.Compile
 public meta import ConAgua.AsmFile.Term
+public meta import ConAgua.L.Lits
 
 @[expose] public section
 
@@ -57,13 +59,6 @@ meta unsafe def evalProgramsU (e : Lean.Expr) : MetaM (List Program) :=
   evalExpr (List Program) (mkApp (mkConst ``List [0]) (mkApp (mkConst ``List [0]) (mkConst ``Directive))) e
 @[implemented_by evalProgramsU] meta opaque evalPrograms (e : Lean.Expr) : MetaM (List Program)
 
-/-- The elements of a list expression, by `whnf`. -/
-meta partial def listElemsW (e : Lean.Expr) (acc : Array Lean.Expr := #[]) : MetaM (Array Lean.Expr) := do
-  let e ← whnfD e
-  if e.isAppOfArity ``List.cons 3 then listElemsW e.appArg! (acc.push e.appFn!.appArg!)
-  else if e.isAppOfArity ``List.nil 1 then return acc
-  else throwError "asm_lit: the program does not reduce to a list literal: {e}"
-
 /-- Declare `n : Program := lit` (not compiled: nothing runs it); the equation `lhs = n` is left to
 the caller. -/
 meta def declLitDef (n : Name) (f : String) (v : Program) : MetaM Unit := do
@@ -105,14 +100,6 @@ meta def declEqBatch (name : Name) (eqs : Array (Name × Lean.Expr)) : MetaM Uni
     let pj := if j == k then h else mkApp3 (mkConst ``And.left) tys[j]! (tail (j + 1)) h
     addDecl (.thmDecl { name := eqs[j]!.1.appendAfter "_eq", levelParams := [], type := tys[j]!, value := pj })
     if j < k then h := mkApp3 (mkConst ``And.right) tys[j]! (tail (j + 1)) h
-
-/-- The element `x` of a program literal: its name (a string literal) and its pair. -/
-meta def progElem (i : Nat) (x : Lean.Expr) : MetaM (String × Lean.Expr × Lean.Expr) := do
-  let x ← whnfD x
-  unless x.isAppOfArity ``Prod.mk 4 do throwError "asm_lit: element {i} is not a pair: {x}"
-  let fE := x.appFn!.appArg!
-  let .lit (.strVal f) ← whnfD fE | throwError "asm_lit: the name of element {i} is not a literal: {fE}"
-  return (f, fE, x.appArg!)
 
 /-- Declare `name.f<i>` and `name.f<i>_eq` for the functions `lo ≤ i < hi` of `p` (`elems`), except
 those already declared (by `asm_lit_fns` in an imported module). -/
@@ -168,7 +155,7 @@ syntax (name := asmLitFns) "asm_lit_fns " ident " : " term:max term:max term:max
     let sktE ← instantiateMVars sktE
     let pE ← instantiateMVars pE
     let XE ← instantiateMVars XE
-    discard <| declFns name XE tabE nrtE sktE pE (← listElemsW pE) lo.getNat hi.getNat
+    discard <| declFns name XE tabE nrtE sktE pE (← listElems pE) lo.getNat hi.getNat
 
 /-- `asm_lit name : tab nrt skt p entry` (`nrt` a constant, with `nrt_eq : Prog.nrt p = nrt`; `skt` a
 constant, with `skt_eq : Prog.skt p entry = skt`) -/
@@ -205,7 +192,7 @@ syntax (name := asmLit) (docComment)? "asm_lit " ident " : " term:max ident iden
       (mkApp2 (mkConst ``entryNp) pE entryE)
     declLit trampN trE "" (← evalProgram trE)
     -- the functions (those not declared yet by `asm_lit_fns`)
-    let elems ← listElemsW pE
+    let elems ← listElems pE
     let fnNames ← declFns name XE tabE nrtE sktE pE elems 0 elems.size
     -- `name := tramp ++ (f0 ++ (f1 ++ … ++ []))`, and `flatMap g p = f0 ++ (f1 ++ … ++ [])`
     let nil := mkApp (mkConst ``List.nil [0]) dirTy

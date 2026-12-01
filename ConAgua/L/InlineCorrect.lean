@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Compiler.Inline
+public import ConAgua.L.Inline
 public import ConAgua.L.DefAssignSim
 import ConAgua.L.LocNF
 import ConAgua.L.NameTree
@@ -11,7 +11,7 @@ public import ConAgua.L.StRun
 /-!
 # The inliner is correct
 
-`inlineProg_run`: a run of `inlineProg S ex t R p` (`Compiler/Inline.lean`; `t` the name tree of `p`)
+`inlineProg_run`: a run of `inlineProg S ex t R p` (`L/Inline.lean`; `t` the name tree of `p`)
 that does not run out of fuel is a run of `p` with `R` more units of fuel: the same results and
 memory, or the same error. One round is one unit: an inlined body runs at its caller's level of
 fuel, one above where the call ran it, and it is a leaf, so it never goes deeper.
@@ -37,7 +37,7 @@ The proof, bottom up:
 
 
 
-namespace L.Compiler.Inl
+namespace L.Inl
 
 open L
 
@@ -1569,4 +1569,4 @@ theorem inlineProg_lookup {S : Nat} {ex : List Nat} {t : NTree} : ∀ (R : Nat) 
     obtain ⟨fd', h1, h2⟩ := inlineProg_lookup R (inlRound S ex t p) f _ (by rw [lookup_inlRound, h]; rfl)
     exact ⟨fd', h1, h2.trans hnp⟩
 
-end L.Compiler.Inl
+end L.Inl

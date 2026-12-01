@@ -12,8 +12,9 @@ public import ConAgua.L.Tab
 
 Values computed by compiled code and written back as terms, with the equation checked by the kernel
 once: `tab_lit% t` (a `Tab`), `bytes_lit% l` (a byte list), `nrt_lit name : p` (`Prog.nrt p`). The
-helpers (`ntreeToExpr`, `thm`, `listElems`, `memProof`) are shared with the per-function kernel
-checks (`L/WriteSetSplit.lean`'s `names_tree`/`prog_all`, the compiler's `prog_wf`).
+helpers (`ntreeToExpr`, `thm`, `listElems`, `progElem`, `memProof`) are shared with the per-function
+kernel checks (`L/WriteSetSplit.lean`'s `names_tree`/`prog_all`, the inliner's `inl_round`, the
+compiler's `prog_wf` and `asm_lit`).
 -/
 
 namespace L
@@ -135,7 +136,15 @@ meta partial def listElems (e : Lean.Expr) (acc : Array Lean.Expr := #[]) : Meta
   let e ← whnfD e
   if e.isAppOfArity ``List.cons 3 then listElems e.appArg! (acc.push e.appFn!.appArg!)
   else if e.isAppOfArity ``List.nil 1 then return acc
-  else throwError "prog_wf: the program does not reduce to a list literal: {e}"
+  else throwError "not a list literal (after whnf): {e}"
+
+/-- The element `x` of a program literal: its name (a string literal) and its pair. -/
+meta def progElem (i : Nat) (x : Lean.Expr) : MetaM (String × Lean.Expr × Lean.Expr) := do
+  let x ← whnfD x
+  unless x.isAppOfArity ``Prod.mk 4 do throwError "element {i} of the program is not a pair: {x}"
+  let fE := x.appFn!.appArg!
+  let .lit (.strVal f) ← whnfD fE | throwError "the name of element {i} of the program is not a literal: {fE}"
+  return (f, fE, x.appArg!)
 
 theorem map_cons_of {α β : Type} {f : α → β} {a : α} {b : β} {l : List α} {r : List β}
     (h : f a = b) (hr : l.map f = r) : (a :: l).map f = b :: r := by

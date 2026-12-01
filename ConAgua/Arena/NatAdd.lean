@@ -35,7 +35,7 @@ def trimLoop : Stmt := lblk (o, n) {
   while 0 < n && POOL⦃o + n - 1⦄ == 0 { n -= 1 }
 }
 
-/-- No `return` inside the loop: the inliner (`Compiler/Inline.lean`) inlines `nat_trim` into its
+/-- No `return` inside the loop: the inliner (`L/Inline.lean`) inlines `nat_trim` into its
 callers only then, which leaves `nat_add` and the other passes without a call, so the compiler
 keeps their locals in registers (lane linleaf).
 con-ron: none — limb arithmetic of the bignum (con-ron `ron/nat.rs`); the twin computes on `Nat` -/

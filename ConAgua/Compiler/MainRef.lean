@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Compiler.Main
-public import ConAgua.Compiler.Abi
+public import ConAgua.L.Refines
 
 @[expose] public section
 
@@ -9,24 +9,17 @@ public import ConAgua.Compiler.Abi
 # The compiler theorem for a program that refines another
 
 The compiler compiles `q`, the program after the L → L passes (the inliner,
-`Compiler/Inline.lean`); the final theorems speak of `p`, the program as written. `Refines q p`:
-a run of `q` with fuel `N` that does not run out of fuel is a run of `p` with fuel `N + abiInl`
-(the same results and memory, or the same error), and `q` has `p`'s functions with their
-parameter counts. `compile_correct_frame_ref`: `compile_correct_frame` for `q`, with the outcome of
-`p`'s run.
+`L/Inline.lean`); the final theorems speak of `p`, the program as written, and `Refines q p`
+(`L/Refines.lean`) relates the two. `compile_correct_frame_ref`: `compile_correct_frame` for `q`,
+with the outcome of `p`'s run.
 -/
 
 namespace L.Compiler
 
 open L
 
-/-- **`q` refines `p`** (fuel `abiInl` apart). -/
-structure Refines (q p : Prog) : Prop where
-  run : ∀ N f vs m r, L.run q N f vs m = r → r ≠ .error .outOfFuel → L.run p (N + abiInl) f vs m = r
-  lookup : ∀ f fd, p.lookup f = some fd → ∃ fd', q.lookup f = some fd' ∧ fd'.nparams = fd.nparams
-
 /-- The outcome of `q`'s run is the outcome of `p`'s. -/
-theorem Refines.outcome {q p : Prog} (hq : Refines q p) {G : Layout} {N : Nat} {f : FnName} {vs : List Word}
+theorem _root_.L.Refines.outcome {q p : Prog} (hq : Refines q p) {G : Layout} {N : Nat} {f : FnName} {vs : List Word}
     {m : Mem} {s : MachineData} (h : OutcomeRel G (L.run q N f vs m) s) : OutcomeRel G (L.run p (N + abiInl) f vs m) s := by
   rcases e : L.run q N f vs m with err | r
   · cases err with
