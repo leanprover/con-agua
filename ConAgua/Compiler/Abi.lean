@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Compiler.Run
+public import ConAgua.L.Refines
 
 @[expose] public section
 
@@ -46,9 +47,6 @@ namespace L.Compiler
 def abiSlot : Nat := 2 ^ 35
 /-- The L stack: `2^30` bytes (the old harness's default `CA_STACK`). -/
 def abiStack : Nat := 2 ^ 30
-/-- The rounds of inlining before the code generator (`Compiler/Inline.lean`): a run of the inlined
-program with fuel `n` is a run of the program with fuel `n + abiInl`. -/
-def abiInl : Nat := 1
 /-- The fuel the stub passes to the trampoline: `abiFuel - abiInl`, so that the run of the program
 that the compiled (inlined) program's run stands for has fuel `abiFuel`. -/
 def abiFuelM : Nat := abiFuel - abiInl

@@ -781,8 +781,8 @@ Their semantics are ordinary Lean functions
 ([`le64`, `Mem.copy64`, `scanN`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Semantics.lean#L207-L226)),
 and the compiler emits a tight loop for each: six instructions per copied word,
 seven per scanned byte
-([`copy64Code`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L418-L429),
-[`scanLoop`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L451-L458)).
+([`copy64Code`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L365-L376),
+[`scanLoop`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L398-L405)).
 
 ## 6. Data structures and memory layout
 
@@ -884,7 +884,7 @@ the index's view of the job's position (two control words the job sets)
 ### 6.4 The region
 
 At run time every array lives in one region the harness maps
-([the entry stub](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L8-L41)).
+([the entry stub](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L9-L42)).
 The region is a static partition into slots of `2^35` bytes: slot 0 holds the
 descriptor table (a base, a length and a length in 32-bit elements per
 descriptor position, the constant data, the globals), slot 1 the L stack (1 GiB at its bottom), then one slot per
@@ -1004,7 +1004,7 @@ proves its refinement at every twin fuel at least the L fuel
 ### 8.1 Code generation
 
 One pass, no register allocation for non-leaf functions
-([conventions](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L10-L35)):
+([conventions](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L11-L36)):
 `r15` holds the descriptor table, `r14` the fuel (decremented at every loop
 back-edge and call), `rsp` the frame (locals and temporaries), `rbp` the
 trampoline's saved stack pointer. An expression is evaluated straight into its
@@ -1024,17 +1024,17 @@ string's length. The trampoline saves the callee-saved registers
 (`rbp`, `r14` and the table address on the machine stack; `r15`, `rbx`, `r12`,
 `r13` in the 32 bytes past the table), restores them on every exit, and maps
 the outcomes to `rdx`, so the code generator may use any register
-([`trampoline`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1510-L1531)).
+([`trampoline`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1450-L1471)).
 
 The local optimisations, all inside the proof: a comparison of two simple
 operands (a register, a memory word, a constant) is one `cmp`, its operands
 swapped when the left one is a constant; `x := x op e` updates `x` in place; a
 local is zeroed on entry only if it may be read before it is assigned; a leaf
 function keeps its locals in nine registers
-([`allocRegs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L176));
+([`allocRegs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L123));
 the tier local of a leaf stays in `rsi`; a leaf with a frame, other than the
 entry, checks no stack limit: its callers' checks leave room for its frame
-([`compileFn`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1481-L1493)); a tiered access finds tier 1's
+([`compileFn`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1421-L1433)); a tiered access finds tier 1's
 descriptor at a fixed offset after tier 0's.
 
 **The layout map.** Only the compiler knows where arrays live. Byte and word
@@ -1075,7 +1075,7 @@ it with `ca_start`'s arguments. It checks the region size and that
 a small region), writes
 the descriptor table for the static partition (§6.4) and the constant data by
 immediate stores, and enters the trampoline with fuel `2^62 - 1`
-([the stubs](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L8-L41)).
+([the stubs](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L9-L42)).
 Its proof (`sim_abiStub`, `abiLayout_ok`, `abi_memRel`) shows that it
 establishes `Layout.Ok` and `MemRel`, so the harness only maps zeros. Every
 array gets a whole slot there, so every minimum length holds; the table-relative
@@ -1128,7 +1128,7 @@ and the theorem holds at every pin-data buffer.
 
 ### 8.6 Inlining
 
-[`inlineProg`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Inline.lean)
+[`inlineProg`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Inline.lean)
 replaces each call of a leaf function (one whose body makes no call) of at most
 80 nodes by the callee's body: its locals shifted past the caller's (all inlined
 calls of a function share one region), the locals it may read before it assigns
@@ -1139,7 +1139,7 @@ always exits gets it in the other branch only; a body it cannot convert (an
 `if` with exits that does not always exit, a `return` in a loop) stays a call.
 On `Init` it saves 2.1 % of the instructions.
 
-[`inlineProg_run`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/InlineCorrect.lean):
+[`inlineProg_run`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/InlineCorrect.lean):
 a run of the inlined program that does not run out of fuel is a run of the
 original with the same results and memory, or the same error, with one more unit
 of fuel per round (an inlined body runs at its caller's level of fuel; it is a
@@ -1148,7 +1148,7 @@ trampoline, so the final theorems still speak of `checkerProg` with `abiFuel`
 ([`compile_correct_frame_ref`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/MainRef.lean)).
 The kernel does not run the pass over the whole program: the inlined program is
 a literal (`checkerProgI`), one kernel-checked equation per function
-([`inl_round_fns`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/InlineLit.lean)),
+([`inl_round_fns`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/InlineLit.lean)),
 which the whole-program checks of the compiled code then read.
 
 ### 8.7 Bounds-check elimination
@@ -1164,7 +1164,7 @@ that ran (it passed its check); and from an assignment of a bounded expression
 removes the facts that read it; a loop's condition and body see only the facts
 that read no local the body writes. An access whose fact holds, or whose index
 is bounded by the array's minimum length, is emitted without its bounds check
-([`Ctx.ck`, `chkR`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L210-L216)).
+([`Ctx.ck`, `chkR`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L157-L163)).
 This covers the loads and stores of the register-stack code generator; the
 other accesses keep their checks.
 
@@ -1216,7 +1216,7 @@ sequential driver `ca_start` runs the same two entries one after the other
 3 (the buffer's header only), then one entry-2 run over all jobs `[0, k)` in
 place, on entry 1's own arrays, so it needs the setup stub's region plus 64
 bytes, where it keeps its return address and the caller's `r15`
-([the driver](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L224-L228)).
+([the driver](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L222-L226)).
 Its machine-level theorem
 ([`drv_outcome`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/DrvAbi.lean#L181-L192))
 says that an accept means the two L runs accepted, and an error report

@@ -13,7 +13,7 @@ them. -/
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 -- The result counts of `checkerProgI`'s functions (`Prog.nrt`), as a literal, with
 -- `checkerNrt_eq : Prog.nrt checkerProgI = checkerNrt` (`nrt_lit`): every call site of the compiled

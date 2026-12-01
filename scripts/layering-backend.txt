@@ -34,8 +34,8 @@ ConAgua.Final.ThreadsFinal
 ConAgua.Final.ThreadsVerdict
 ConAgua.Final.VerdictFinal
 
-# The checker as compiled: the inlined program, its static checks, the compiled code as a literal,
-# the hand-written bodies (checkerX) and the assembler file
+# The checker as compiled: its static checks and leaf frames, the compiled code as a literal, the
+# hand-written bodies (checkerX) and the assembler file (the inlined program, ProgI, is L-side)
 ConAgua.Checker.Asm
 ConAgua.Checker.AsmEmit
 ConAgua.Checker.AsmFileEq
@@ -48,14 +48,8 @@ ConAgua.Checker.AsmTailEq
 ConAgua.Checker.AsmX
 ConAgua.Checker.AsmXOk
 ConAgua.Checker.CmpCall
-ConAgua.Checker.ProgI
-ConAgua.Checker.ProgIPart*
-ConAgua.Checker.ProgIRef
-ConAgua.Checker.ProgIdx
-ConAgua.Checker.ProgNrt
 ConAgua.Checker.ProgSkt
 ConAgua.Checker.ProgSktPart*
-ConAgua.Checker.ProgTreeI
 ConAgua.Checker.ProgWf
 ConAgua.Checker.ProgWfPart*
 

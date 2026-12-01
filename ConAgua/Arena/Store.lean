@@ -149,7 +149,7 @@ def hashTail : Stmt := lblk (o, l, i, h, t, x, q) {
 }
 
 /-- The slice resolved (`sliceRes`), then the limbs eight at a time, then the rest. Its size (more
-than the inliner's 80 nodes, `Compiler/Inline.lean`) keeps it a function of its own, which the
+than the inliner's 80 nodes, `L/Inline.lean`) keeps it a function of its own, which the
 compiler compiles as a leaf with its locals in registers.
 con-ron: none — the open-addressing table's own key hash/compare (the twin's `Std.HashMap`) -/
 @[no_expose] def litHash : FunDecl := lfn (o, l) locals (i, h, t, x, q) {

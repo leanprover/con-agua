@@ -13,7 +13,7 @@ meta import ConAgua.L.Lits
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 prog_tree checkerProgI_wf : checkerProgI
 

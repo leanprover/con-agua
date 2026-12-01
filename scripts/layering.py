@@ -9,9 +9,10 @@ of the backend, directly or transitively, through any kind of import (`public`, 
 
 The backend's roots: `ConAgua.Compiler.*`, `ConAgua.AsmEsc.*`, `ConAgua.AsmFile.*`, `ConAguaAsm.*`
 and Kraken (`Kraken.*`). Further modules that belong to the backend (they state or prove something
-about the compiled code: the final theorems, the inlined program, the hand-written bodies' table,
-the emitted-assembly tests and benchmarks) are listed in scripts/layering-backend.txt, one module
-name or prefix pattern (`ConAgua.Final.*`) per line, `#` comments. Every module not matched there
+about the compiled code: the final theorems, the compiled code as a literal, the hand-written
+bodies' table, the emitted-assembly tests and benchmarks) are listed in
+scripts/layering-backend.txt, one module name or prefix pattern (`ConAgua.Final.*`) per line, `#`
+comments. Every module not matched there
 is on the L side.
 
 Exit 1, listing each L-side module that reaches the backend with one import path to it, or each

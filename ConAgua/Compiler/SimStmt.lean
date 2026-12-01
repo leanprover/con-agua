@@ -157,14 +157,14 @@ structure NrOk (p : Prog) (G : Layout) (sk : NTree) (ctx : Ctx) (s : Stmt) : Pro
   le : ctx.nr ≤ G.tab.nres
   callee : ∀ g fd, p.lookup g = some fd → nrOf ctx.nrt G.tab g = Stmt.nret fd.body
   /-- A leaf calls nothing. -/
-  leaf : ctx.leaf = true → Stmt.calls s = false
+  leaf : ctx.leaf = true → Stmt.hasCall s = false
   need : Stmt.need sk s ≤ ctx.need
 
 theorem NrOk.sub {p : Prog} {G : Layout} {sk : NTree} {ctx : Ctx} {s : Stmt} (h : NrOk p G sk ctx s) {t : Stmt}
-    (ht : Stmt.nret t ≤ Stmt.nret s) (hc : Stmt.calls t = true → Stmt.calls s = true)
+    (ht : Stmt.nret t ≤ Stmt.nret s) (hc : Stmt.hasCall t = true → Stmt.hasCall s = true)
     (hn : Stmt.need sk t ≤ Stmt.need sk s) : NrOk p G sk ctx t :=
   ⟨Nat.le_trans ht h.ret, h.le, h.callee, (fun hl => by
-    cases h' : Stmt.calls t
+    cases h' : Stmt.hasCall t
     · rfl
     · have := h.leaf hl; rw [hc h'] at this; cases this), Nat.le_trans hn h.need⟩
 
@@ -1276,10 +1276,10 @@ theorem sim_seq (hPm : ∀ a b, a ≤ b → P b → P a) (hKs : FSound (stepRun 
   simp only [htc] at hc hK
   simp only [Stmt.wf, Bool.and_eq_true] at hwf
   simp only [tempsS] at htmp
-  refine hs ctx F _ k hT hF hc.left hwf.1 (hN.sub (Nat.le_max_left _ _) (by intro h; simp_all [Stmt.calls]) (by simp only [Stmt.need]; omega)) (htmp.mono (by omega)) σ d Q hI hfa hP ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine hs ctx F _ k hT hF hc.left hwf.1 (hN.sub (Nat.le_max_left _ _) (by intro h; simp_all [Stmt.hasCall]) (by simp only [Stmt.need]; omega)) (htmp.mono (by omega)) σ d Q hI hfa hP ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro σ1 d1 hr1 hI1 hS1
     refine ht { ctx with fa := postF ctx.fa s } F _ _ hT hF hc.right hwf.2
-      ((hN.sub (Nat.le_max_right _ _) (by intro h; simp_all [Stmt.calls]) (by simp only [Stmt.need]; omega)).fa _)
+      ((hN.sub (Nat.le_max_right _ _) (by intro h; simp_all [Stmt.hasCall]) (by simp only [Stmt.need]; omega)).fa _)
       (htmp.mono (m := tempsS ctx.alloc ctx.nr t) (by omega)) σ1 d1 Q (hI1.ctx rfl rfl rfl) (hKs.post hfa hr1) (hPm _ _ hS1.r14 hP)
       ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro σ2 d2 hr2 hI2 hS2
@@ -1392,7 +1392,7 @@ theorem sim_ite_gen (c : Cond) (s t : Stmt)
     rw [hE]
     refine ev_label hc2.tail.head ?_
     refine ht { ctx with fa := ctx.fa.map (·.condAll c false) } F _ _ hT hF hc3.left hwf.2
-      ((hN.sub (Nat.le_max_right _ _) (by intro h; simp_all [Stmt.calls]) (by simp only [Stmt.need]; omega)).fa _)
+      ((hN.sub (Nat.le_max_right _ _) (by intro h; simp_all [Stmt.hasCall]) (by simp only [Stmt.need]; omega)).fa _)
       (htmp.mono (m := tempsS ctx.alloc ctx.nr t) (by omega)) σ d1 Q (hI1.ctx rfl rfl rfl) (fholds_condAll hfa hc1v)
       (by rw [hE1.2.2.1]; exact hP) ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro σ2 d2 hr2 hI2 hS2
@@ -1414,7 +1414,7 @@ theorem sim_ite_gen (c : Cond) (s t : Stmt)
     have hI1 := hE1.1
     have hS1 := hE1.2.1
     refine hs { ctx with fa := ctx.fa.map (·.condAll c true) } F _ _ hT hF hc1.left hwf.1.2
-      ((hN.sub (Nat.le_max_left _ _) (by intro h; simp_all [Stmt.calls]) (by simp only [Stmt.need]; omega)).fa _)
+      ((hN.sub (Nat.le_max_left _ _) (by intro h; simp_all [Stmt.hasCall]) (by simp only [Stmt.need]; omega)).fa _)
       (htmp.mono (m := tempsS ctx.alloc ctx.nr s) (by omega)) σ d1 Q (hI1.ctx rfl rfl rfl) (fholds_condAll hfa hc1v)
       (by rw [hE1.2.2.1]; exact hP) ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro σ2 d2 hr2 hI2 hS2
@@ -1487,7 +1487,7 @@ theorem sim_while (n : Nat) (hE : ExecSim p G sk n) (c : Cond) (s : Stmt)
     have hI1 := hE1.1
     have hS1 := hE1.2.1
     refine hs { ctx with brk := ctx.lbl path "X", fa := (headF ctx.fa s).map (·.condAll c true) } F _ _ hT hF
-      hc2.left hwf.2 ⟨hN.ret, hN.le, hN.callee, fun hl => by have := hN.leaf hl; simp_all [Stmt.calls], by have := hN.need; simpa [Stmt.need] using this⟩
+      hc2.left hwf.2 ⟨hN.ret, hN.le, hN.callee, fun hl => by have := hN.leaf hl; simp_all [Stmt.hasCall], by have := hN.need; simpa [Stmt.need] using this⟩
       (htmp.mono (Nat.le_max_right _ _)) σ d1 Q
       (hI1.ctx rfl rfl rfl) (fholds_condAll hfh hcv) (by rw [hE1.2.2.1]; exact hP) ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · -- the body ends normally: burn fuel and go round

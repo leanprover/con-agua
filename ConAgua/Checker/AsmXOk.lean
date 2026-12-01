@@ -5,7 +5,7 @@ public import ConAgua.Checker.ProgI
 import ConAgua.Checker.ProgIRef
 import ConAgua.Checker.LoopProgTac
 meta import ConAgua.Checker.LoopProgTac
-import ConAgua.Compiler.InlineCorrect
+import ConAgua.L.InlineCorrect
 import all ConAgua.Arena.NatMul
 import all ConAgua.Arena.NatDivSubmul
 import all ConAgua.Arena.NatLeaf
@@ -30,7 +30,7 @@ of `checkerX` starts with its function's label and meets `FnSimAt` (`mulRowAsm_s
 
 namespace L.Checker
 
-open L L.Compiler L.Compiler.Inl L.AsmEsc L.Arena
+open L L.Compiler L.Inl L.AsmEsc L.Arena
 
 theorem checkerTab_pool : checkerTab.dom64 (tier1 0) = true := by decide +kernel
 theorem checkerTab_poolL : SmallOff (checkerTab.len64 (0 : ArrId)) := by decide +kernel

@@ -2,19 +2,17 @@ module
 
 public import Lean
 public import ConAgua.L.Lits
-public import ConAgua.Compiler.AsmLit
-public import ConAgua.Compiler.Inline
+public import ConAgua.L.Inline
 public meta import Lean
 public meta import ConAgua.L.Lits
-public meta import ConAgua.Compiler.AsmLit
-public meta import ConAgua.Compiler.Inline
+public meta import ConAgua.L.Inline
 
 @[expose] public section
 
 /-!
 # The inlined program as a kernel-checked literal
 
-The kernel must not evaluate the inliner (`Compiler/Inline.lean`) over the whole program in one
+The kernel must not evaluate the inliner (`L/Inline.lean`) over the whole program in one
 check: each function's inlining evaluates its callees' declarations too, and the kernel keeps
 what it evaluated (≈ 9 MB per function; all of `checkerProg` at once went past 16 GB). And the
 modules that read the compiled program (`nrt_lit`, `skt_lit`, `asm_lit`, `prog_wf`) would each
@@ -40,7 +38,7 @@ constants of the environment that hold them, so that the kernel compares names, 
 string that no constant holds is written out.
 -/
 
-namespace L.Compiler
+namespace L
 
 open Lean Elab Command Meta
 open Lean.Elab.Term (elabTermEnsuringType synthesizeSyntheticMVarsNoPostponing)
@@ -226,7 +224,7 @@ meta unsafe def declInlFns (name : Name) (envE : Lean.Expr) (elems : Array Lean.
     -- compiled code runs `n` as the inlining itself (the literal is not compiled)
     withExporting <| addAndCompile (.defnDecl (mkDefinitionValEx (n ++ `impl) [] funDeclTy (mkApp2 (mkConst ``inlFn) envE fdE)
       .opaque .safe []))
-    match Compiler.implementedByAttr.setParam (← getEnv) n (n ++ `impl) with
+    match Lean.Compiler.implementedByAttr.setParam (← getEnv) n (n ++ `impl) with
     | .ok env => setEnv env
     | .error msg => throwError "inl_round_fns: {msg}"
     batch := batch.push (n, mkApp2 (mkConst ``inlFn) envE fdE)
@@ -284,7 +282,7 @@ syntax (name := inlRoundFns) "inl_round_fns " ident " : " term:max term:max term
   let name := (← getCurrNamespace) ++ n.getId
   liftTermElabM <| withTheReader Core.Context (fun c => { c with maxRecDepth := max c.maxRecDepth 100000, maxHeartbeats := 0 }) do
     let (_, _, _, pE, envE) ← elabRoundArgs sS exS tS pS
-    declInlFns name envE (← listElemsW pE) lo.getNat hi.getNat (← elabVia pE (v?.map (·.raw)))
+    declInlFns name envE (← listElems pE) lo.getNat hi.getNat (← elabVia pE (v?.map (·.raw)))
 
 syntax (name := inlRoundCmd) (docComment)? "inl_round " ident " : " term:max term:max term:max term:max (" via " term:max)? : command
 
@@ -293,7 +291,7 @@ syntax (name := inlRoundCmd) (docComment)? "inl_round " ident " : " term:max ter
   let name := (← getCurrNamespace) ++ n.getId
   liftTermElabM <| withTheReader Core.Context (fun c => { c with maxRecDepth := max c.maxRecDepth 100000, maxHeartbeats := 0 }) do
     let (sE, exE, tE, pE, envE) ← elabRoundArgs sS exS tS pS
-    let elems ← listElemsW pE
+    let elems ← listElems pE
     declInlFns name envE elems 0 elems.size (← elabVia pE (v?.map (·.raw)))
     let elemTy := mkApp2 (mkConst ``Prod [0, 0]) (mkConst ``String) funDeclTy
     let progT := mkConst ``Prog
@@ -308,7 +306,7 @@ syntax (name := inlRoundCmd) (docComment)? "inl_round " ident " : " term:max ter
     let implN := name ++ `impl
     withExporting <| addAndCompile (.defnDecl (mkDefinitionValEx implN [] progT
       (mkApp4 (mkConst ``inlRound) sE exE tE (← elabVia pE (v?.map (·.raw)))) .opaque .safe []))
-    match Compiler.implementedByAttr.setParam (← getEnv) name implN with
+    match Lean.Compiler.implementedByAttr.setParam (← getEnv) name implN with
     | .ok env => setEnv env
     | .error msg => throwError "inl_round: {msg}"
 
@@ -321,7 +319,7 @@ syntax (name := inlRoundEqCmd) "inl_round_eq " ident " : " term:max term:max ter
   let name := (← getCurrNamespace) ++ n.getId
   liftTermElabM <| withTheReader Core.Context (fun c => { c with maxRecDepth := max c.maxRecDepth 100000, maxHeartbeats := 0 }) do
     let (sE, exE, tE, pE, envE) ← elabRoundArgs sS exS tS pS
-    let elems ← listElemsW pE
+    let elems ← listElems pE
     let elemTy := mkApp2 (mkConst ``Prod [0, 0]) (mkConst ``String) funDeclTy
     let progT := mkConst ``Prog
     let mut lit := mkApp (mkConst ``List.nil [0]) elemTy
@@ -338,4 +336,4 @@ syntax (name := inlRoundEqCmd) "inl_round_eq " ident " : " term:max term:max ter
     addDecl (.thmDecl { name := name.appendAfter "_eq", levelParams := [], type := mkApp3 (mkConst ``Eq [1]) progT lhs (mkConst name),
                         value := pf })
 
-end L.Compiler
+end L

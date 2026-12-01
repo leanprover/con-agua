@@ -378,7 +378,7 @@ theorem bestTier_lt (u : Array Nat) : ∀ n b x, bestTier u n b = some x → x <
 
 /-- The tier local is a parameter of a leaf with at most 6 parameters. -/
 theorem tregOf_spec (fd : FunDecl) (x : Var) (h : tregOf fd = some x) :
-    x < fd.nparams ∧ fd.nparams < argRegs.length ∧ fd.nparams ≤ fd.nlocals ∧ Stmt.calls fd.body = false := by
+    x < fd.nparams ∧ fd.nparams < argRegs.length ∧ fd.nparams ≤ fd.nlocals ∧ Stmt.hasCall fd.body = false := by
   unfold tregOf at h
   split at h
   · cases h
@@ -419,7 +419,7 @@ theorem sim_fnBody0 (t : NTree)
     (hframe : (∀ x < fd.nlocals, ((fnCtx G.tab t sk f fd).alloc.lookup x).isSome) ∨ fd.nlocals ≤ F')
     (s4 : MachineData) (k4 : Nat) (hc : Code (fnBody0 (fnCtx G.tab t sk f fd) fd) k4)
     (htr : ∀ x, (fnCtx G.tab t sk f fd).treg = some x → s4.regs.rsi = vs.getD x 0 &&& 1)
-    (hlo : G.lo ≤ s4.regs.rsp.toNat) (hlo8 : Stmt.calls fd.body = true → G.lo + 8 + 8 * Stmt.need sk fd.body ≤ s4.regs.rsp.toNat)
+    (hlo : G.lo ≤ s4.regs.rsp.toNat) (hlo8 : Stmt.hasCall fd.body = true → G.lo + 8 + 8 * Stmt.need sk fd.body ≤ s4.regs.rsp.toNat)
     (hhi : s4.regs.rsp.toNat + 8 * F' + 8 ≤ G.hi) (h15 : s4.regs.r15.toNat = G.T)
     (hmem : MemRel G σ.mem s4.dmem) (hfuel : s4.regs.r14.toNat < n)
     (hregs : fd.nparams ≤ argRegs.length → ∀ i (h : i < vs.length),
@@ -454,7 +454,7 @@ theorem sim_fnBody0 (t : NTree)
   have hT : ctx.tab = G.tab := by rw [hctx]; rfl
   have hnr : ctx.nr = Stmt.nret fd.body := by rw [hctx]; rfl
   have hnrt : ctx.nrt = t := by rw [hctx]; rfl
-  have hleaf : ctx.leaf = !Stmt.calls fd.body := by rw [hctx]; rfl
+  have hleaf : ctx.leaf = !Stmt.hasCall fd.body := by rw [hctx]; rfl
   have hneed : ctx.need = Stmt.need sk fd.body := by rw [hctx]; rfl
   have hfa0 : ctx.fa = some {} := by rw [hctx]; rfl
   have hhi2 := hG.hi_le
@@ -723,7 +723,7 @@ theorem sim_fnBody (t : NTree)
     (hslot : ∀ x < fd.nlocals, (fnCtx G.tab t sk f fd).alloc.lookup x = none → x < F')
     (hframe : (∀ x < fd.nlocals, ((fnCtx G.tab t sk f fd).alloc.lookup x).isSome) ∨ fd.nlocals ≤ F')
     (s4 : MachineData) (k4 : Nat) (hc : Code (fnBody (fnCtx G.tab t sk f fd) fd) k4)
-    (hlo : G.lo ≤ s4.regs.rsp.toNat) (hlo8 : Stmt.calls fd.body = true → G.lo + 8 + 8 * Stmt.need sk fd.body ≤ s4.regs.rsp.toNat)
+    (hlo : G.lo ≤ s4.regs.rsp.toNat) (hlo8 : Stmt.hasCall fd.body = true → G.lo + 8 + 8 * Stmt.need sk fd.body ≤ s4.regs.rsp.toNat)
     (hhi : s4.regs.rsp.toNat + 8 * F' + 8 ≤ G.hi) (h15 : s4.regs.r15.toNat = G.T)
     (hmem : MemRel G σ.mem s4.dmem) (hfuel : s4.regs.r14.toNat < n)
     (hregs : fd.nparams ≤ argRegs.length → ∀ i (h : i < vs.length),
@@ -824,7 +824,7 @@ theorem funSimC (hwfp : ∀ f fd, p.lookup f = some fd → FunDecl.wf p G.tab fd
     rename_i hfl
     simp only [frameless, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at hfl
     obtain ⟨⟨hleaf, hall⟩, ht0⟩ := hfl
-    have hleaf' : Stmt.calls fd.body = false := by simpa [fnCtx] using hleaf
+    have hleaf' : Stmt.hasCall fd.body = false := by simpa [fnCtx] using hleaf
     have hnp6 : fd.nparams ≤ argRegs.length := by
       by_cases h0 : fd.nlocals = 0
       · omega
@@ -871,7 +871,7 @@ theorem funSimC (hwfp : ∀ f fd, p.lookup f = some fd → FunDecl.wf p G.tab fd
       Code ([i64 (.sub (.reg (rr .rsp)) (oI (8 * F)))] ++ fnBody (fnCtx G.tab t sk f fd) fd ++
         [i64 (.add (.reg (rr .rsp)) (oI (8 * F))), i64 .ret]) k0 →
       G.lo + 8 * F ≤ d.regs.rsp.toNat →
-      (Stmt.calls fd.body = true → G.lo + 8 * F + 8 + 8 * Stmt.need sk fd.body ≤ d.regs.rsp.toNat) →
+      (Stmt.hasCall fd.body = true → G.lo + 8 * F + 8 + 8 * Stmt.need sk fd.body ≤ d.regs.rsp.toNat) →
       s.regs.rsp = d.regs.rsp → s.regs.rsi = d.regs.rsi → s.regs.r15 = d.regs.r15 →
       s.regs.rbp = d.regs.rbp → s.regs.r14 = d.regs.r14 → s.dmem = d.dmem →
       (∀ r ∈ allocRegs, s.regs.get64 r = d.regs.get64 r) → Ev Q s (at_ k0) := by
@@ -932,7 +932,7 @@ theorem funSimC (hwfp : ∀ f fd, p.lookup f = some fd → FunDecl.wf p G.tab fd
       refine hKexh d2 ⟨hG2.rbp.trans h4bp, ?_⟩
       have := hG2.mem; rw [h4m] at this; simpa [top, h4sp, show d.regs.rsp.toNat - 8 * F + 8 * F = d.regs.rsp.toNat by omega] using this
     · intro Fw h
-      have ht : (fnCtx G.tab t sk f fd).tailF = if Stmt.calls fd.body then
+      have ht : (fnCtx G.tab t sk f fd).tailF = if Stmt.hasCall fd.body then
           some (fd.nlocals + tempsS (fnCtx G.tab t sk f fd).alloc (Stmt.nret fd.body) fd.body) else none := rfl
       rw [ht] at h
       split at h
@@ -955,7 +955,7 @@ theorem funSimC (hwfp : ∀ f fd, p.lookup f = some fd → FunDecl.wf p G.tab fd
     rename_i hsk1
     simp only [Bool.and_eq_true, beq_iff_eq] at hsk1
     obtain ⟨hleaf, hfind⟩ := hsk1
-    have hleaf' : Stmt.calls fd.body = false := by simpa [fnCtx] using hleaf
+    have hleaf' : Stmt.hasCall fd.body = false := by simpa [fnCtx] using hleaf
     have hskf : skOf sk f = F := by simp [skOf, hfind]
     simp only [List.cons_append, List.nil_append] at hkf
     refine ev_label hkf.head ?_
