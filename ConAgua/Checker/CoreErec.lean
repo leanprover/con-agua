@@ -2,12 +2,12 @@ module
 
 public import ConAgua.Checker.Prog
 public import ConAgua.Arena.CoreErec
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelSubstLP
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.CoreErec
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.Abs1
@@ -172,7 +172,7 @@ core reaches (`coreFns`) stores into arrays other than the record pool. Discharg
 `ErecKept*` hypotheses of the ι refinements at `checkerProg`.
 
 One `decide +kernel` on `closedA checkerProg …` took 20 GB (lane `erecfix`): it is split into
-per-chunk checks of the functions (`prog_all`, `Compiler/WriteSetSplit.lean`), with the function
+per-chunk checks of the functions (`prog_all`, `L/WriteSetSplit.lean`), with the function
 set as a tree of name codes (`names_tree`) and the store sets as predicates.
 -/
 

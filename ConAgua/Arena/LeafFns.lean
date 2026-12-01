@@ -1,9 +1,9 @@
 module
 
 public import ConAgua.Arena.LoopFns
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 meta import ConAgua.Arena.LoopFns
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 
 @[expose] public section
 
@@ -226,17 +226,17 @@ def leafFns : List FnName :=
 /-- `leafFns` as a tree of name codes (membership of a name by evaluating its code's lookup). -/
 names_tree leafTree : leafFns
 
-theorem leaf_mem (f : FnName) (h : (leafTree.find (L.Compiler.nameCode f)).isSome = true) :
+theorem leaf_mem (f : FnName) (h : (leafTree.find (L.nameCode f)).isSome = true) :
     f ∈ leafFns := by
-  have := L.Compiler.namesTree_spec leafTree.eq f
+  have := L.namesTree_spec leafTree.eq f
   rw [h] at this; exact of_decide_eq_true this.symm
 
 /-- `loopFns` as a tree of name codes: membership by name, stable under a regenerated list. -/
 names_tree loopTree : loopFns
 
-theorem loop_mem (f : FnName) (h : (loopTree.find (L.Compiler.nameCode f)).isSome = true) :
+theorem loop_mem (f : FnName) (h : (loopTree.find (L.nameCode f)).isSome = true) :
     f ∈ loopFns := by
-  have := L.Compiler.namesTree_spec loopTree.eq f
+  have := L.namesTree_spec loopTree.eq f
   rw [h] at this; exact of_decide_eq_true this.symm
 
 theorem leafA_pins : (PINS : TieredArray) ∉ leafA := by decide +kernel

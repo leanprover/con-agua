@@ -182,7 +182,7 @@ import all ConAgua.Scan.Values
 `checkerProg` and every body in it aborts only with a constant class-`0` code
 (`checkerProg_nv : closedNV checkerProg nvFns`). So every failing call of one of them fails with
 class `0` (`callE_nv`), and claims nothing: these are the functions outside the verdict closure.
-Per-function kernel checks (`prog_all`) over the name tree, as `Compiler/WriteSetSplit.lean`'s
+Per-function kernel checks (`prog_all`) over the name tree, as `L/WriteSetSplit.lean`'s
 write sets.
 -/
 

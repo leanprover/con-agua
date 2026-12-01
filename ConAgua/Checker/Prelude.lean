@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Checker.Hoist
 public import ConRon.Arena.Frontend.PreludeText
-public import ConAgua.Compiler.Compile
+public import ConAgua.L.Tab
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -40,7 +40,7 @@ its ground. Then `DECL` is rewritten in the prepared order.
 
 namespace L.Checker
 
-open L L.Arena L.Ind L.Compiler L.Front L.Front.Ind
+open L L.Arena L.Ind L.Front L.Front.Ind
 
 /-! ## The prelude bytes -/
 

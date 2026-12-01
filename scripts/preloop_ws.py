@@ -185,7 +185,7 @@ theorem stageC_{g}_off :
         parts[g].append(f"""-- Of the `CTL` words {", ".join(map(str, WATCH))}, `{g}` writes all.
 """)
 baseSrc = """import ConAgua.Checker.Prog
-import ConAgua.Compiler.WriteSetSplit
+import ConAgua.L.WriteSetSplit
 
 /-!
 # The pre-loop stages' write sets: the lemmas (lane `pipeline`)

@@ -175,7 +175,7 @@ leaves `coreLeaves` (`struct_used_later`, `open_pis_at_fvars_f`; their bundles `
 lookups, at the substituted program in `Checker/IndArm.lean`).
 
 Split into per-chunk kernel checks as `checkerProg_coreErec` (lane `erecfix`,
-`Compiler/WriteSetSplit.lean`): one `decide +kernel` on the whole closure took tens of GB.
+`L/WriteSetSplit.lean`): one `decide +kernel` on the whole closure took tens of GB.
 -/
 
 namespace L.Checker

@@ -12,7 +12,7 @@ The harness's whole job shrinks to: map a zero region, hand over the two input b
 (`parStub`, below): it calls entry 1 and then entry 2 on the same region. Both go through the
 setup stub `ca_setup` (`abiStub`, an internal label; the argument registers as `ca_start`'s),
 emitted before the trampoline, which sets up inside the region everything the harness used to lay
-out (`L.Compiler.Tab`), then tail-jumps into the trampoline `ca_enter(T, fuel)`:
+out (`L.Tab`), then tail-jumps into the trampoline `ca_enter(T, fuel)`:
 
 * System V arguments: `rdi`/`rsi` = the input bytes (the byte array at descriptor position `0`),
   `rdx`/`rcx` = the pin-data bytes (position `1`; ignored if the program has one byte array), `r8` =
@@ -62,15 +62,15 @@ def abiWords : Nat := 2 ^ 32
 
 /-- The caller's buffers: the byte positions `0` and `1` (if there are that many), which get the
 input and the pin data and no slot. -/
-def Tab.nbuf (tab : Tab) : Nat := min tab.nb 2
+def _root_.L.Tab.nbuf (tab : Tab) : Nat := min tab.nb 2
 
 /-- The slot of descriptor position `p` (past the buffers): slot `0` is the table, slot `1` the L
 stack, then one slot per position. -/
-def Tab.slotOf (tab : Tab) (p : Nat) : Nat := p + 2 - tab.nbuf
+def _root_.L.Tab.slotOf (tab : Tab) (p : Nat) : Nat := p + 2 - tab.nbuf
 
 /-- The number of slots: the table's, the stack's and one per position past the buffers, but none
 for the table-relative array (`Tab.tbl`, at the last position: `abiTabOk`). -/
-def Tab.nslot (tab : Tab) : Nat := tab.slotOf (tab.nb + tab.nw) - (if tab.tbl.isSome then 1 else 0)
+def _root_.L.Tab.nslot (tab : Tab) : Nat := tab.slotOf (tab.nb + tab.nw) - (if tab.tbl.isSome then 1 else 0)
 
 /-- The slot of word array `a` (its tier 0). -/
 def abiSlot64 (tab : Tab) (a : Nat) : Nat := tab.slotOf (tab.pos64 (TieredArray.t0 a))

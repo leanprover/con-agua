@@ -2,11 +2,11 @@ module
 
 public import ConAgua.Checker.Prog
 public import ConAgua.Arena.QuotFns
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.CoreErec
 meta import ConAgua.Arena.QuotFns
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.Abs1

@@ -257,7 +257,7 @@ namespace L.Checker
 open L L.Compiler
 
 /-- The checker's word arrays in layout order: the table's rows, the table-relative one last (its
-position gets no slot, `L.Compiler.Tab.nslot`). -/
+position gets no slot, `L.Tab.nslot`). -/
 def checkerWordRows : List ArrDecl :=
   checkerArrays.filter (fun d => d.kind == .word && !d.atTable) ++ checkerArrays.filter (·.atTable)
 

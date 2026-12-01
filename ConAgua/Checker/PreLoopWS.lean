@@ -2,10 +2,10 @@ module
 
 public import ConAgua.Checker.Prog
 public import ConAgua.Arena.Frame
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.Frame
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 import all ConAgua.Arena.Abs1
 import all ConAgua.Arena.AppStore
 import all ConAgua.Arena.ArRange

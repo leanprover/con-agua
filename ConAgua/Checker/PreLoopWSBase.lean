@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Checker.Prog
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 
 @[expose] public section
 

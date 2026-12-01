@@ -2,8 +2,8 @@ module
 
 public import ConAgua.Compiler.Inline
 public import ConAgua.L.DefAssignSim
-import ConAgua.Compiler.WFFast
 import ConAgua.L.LocNF
+import ConAgua.L.NameTree
 
 @[expose] public section
 

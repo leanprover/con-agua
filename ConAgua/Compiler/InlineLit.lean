@@ -1,11 +1,11 @@
 module
 
 public import Lean
-public import ConAgua.Compiler.WFSplit
+public import ConAgua.L.Lits
 public import ConAgua.Compiler.AsmLit
 public import ConAgua.Compiler.Inline
 public meta import Lean
-public meta import ConAgua.Compiler.WFSplit
+public meta import ConAgua.L.Lits
 public meta import ConAgua.Compiler.AsmLit
 public meta import ConAgua.Compiler.Inline
 

@@ -17,8 +17,8 @@ tiered arrays) and against the lists the entries and the parallel mode use.
 **Numbers are names.** A row's number names the array in L's syntax; it is not an address. A word
 array of L's memory is a `TieredArray`: tier 0 of every word array (`↑a`) and tier 1 of every
 tiered one (`tier1 a`). Byte and word arrays share one name space: no two rows have the same
-number. Where each array lives is the compiler's choice: its layout map (`L.Compiler.Tab.pos8`,
-`L.Compiler.Tab.pos64`, built from this table by `L.Checker.checkerTabOf`) gives every array a
+number. Where each array lives is the compiler's choice: its layout map (`L.Tab.pos8`,
+`L.Tab.pos64`, built from this table by `L.Checker.checkerTabOf`) gives every array a
 descriptor position, the byte arrays first (the input and the pin data at positions `0` and `1`,
 where the entry stubs put the caller's buffers), then the word arrays in table order, tier 1
 right after tier 0, the table-relative array last; the entry stub (`Compiler/Abi.lean`) gives
@@ -39,7 +39,7 @@ plus one (`CTL`: 256, `L.Checker.ctlMin`).
 
 **The table-relative array.** `CTL`'s row is marked `at table` (`ArrDecl.atTable`): the stubs place
 its `min` words inside the table's slot, past the table, at an offset the compiler knows
-(`L.Compiler.Tab.tbl`), and the code addresses it from the table's register without loading its
+(`L.Tab.tbl`), and the code addresses it from the table's register without loading its
 base.
 -/
 

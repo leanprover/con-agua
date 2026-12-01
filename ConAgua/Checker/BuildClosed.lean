@@ -3,7 +3,7 @@ module
 public import ConAgua.Checker.Prog
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.Jobs
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 import all ConAgua.Arena.Abs1
 import all ConAgua.Arena.AppStore
 import all ConAgua.Arena.ArRange

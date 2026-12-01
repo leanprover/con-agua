@@ -99,7 +99,7 @@ ConAgua.Compiler.Rel
 ConAgua.Compiler.SimCall
 ConAgua.Compiler.SimExpr
 ConAgua.Compiler.WFSplit
-ConAgua.Compiler.WriteSetSplit
+ConAgua.L.WriteSetSplit
 ConAgua.Front.FieldsDeclLink
 ConAgua.Front.FieldsExprLink
 ConAgua.Front.FrontPreOK

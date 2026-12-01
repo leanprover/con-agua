@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 public import ConAgua.Layout
 import ConAgua.Front.Preserve
 
@@ -17,7 +17,7 @@ loop uses to carry a memory invariant across callees whose only writer of the in
 is a leaf with its own lemma (`consts_resolve_ffast` and its memo, `IndMemos`).
 
 `closedWL_of_all` decides it for a large program one function at a time, like
-`closedW_of_all` (`Compiler/WriteSetSplit.lean`).
+`closedW_of_all` (`L/WriteSetSplit.lean`).
 -/
 
 set_option experimental.vcgen true

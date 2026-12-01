@@ -1,11 +1,11 @@
 module
 
 public import ConAgua.Checker.Prog
-public import ConAgua.Compiler.ReadSetSplit
+public import ConAgua.L.ReadSetSplit
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelSubstLP
 meta import ConAgua.Checker.Prog
-meta import ConAgua.Compiler.ReadSetSplit
+meta import ConAgua.L.ReadSetSplit
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.Abs1

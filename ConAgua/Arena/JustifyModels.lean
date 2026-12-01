@@ -59,10 +59,8 @@ def jfOwnNv : List FnName :=
 /-- The unified models' closure: `nvFns` and the justification's own. -/
 def jfNvFns : List FnName := L.Checker.nvFns ++ jfOwnNv
 
-open L.Compiler in
 names_tree jfOwnTree : jfOwnNv
 
-open L.Compiler in
 /-- `f ∈ jfNvFns` by lookups in the two name trees (use with `by decide +kernel`). -/
 theorem jfNv_mem {f : FnName}
     (h : ((L.Checker.nvTree.find (nameCode f)).isSome || (jfOwnTree.find (nameCode f)).isSome) = true) :

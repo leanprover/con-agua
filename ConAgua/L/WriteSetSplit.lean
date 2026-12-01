@@ -2,10 +2,10 @@ module
 
 public import Lean
 public import ConAgua.L.WriteSet
-public import ConAgua.Compiler.WFSplit
+public import ConAgua.L.Lits
 public meta import Lean
 public meta import ConAgua.L.WriteSet
-public meta import ConAgua.Compiler.WFSplit
+public meta import ConAgua.L.Lits
 
 @[expose] public section
 
@@ -28,7 +28,7 @@ for `Prog.wf`, this splits it:
   the lookups from `List.lookup`'s first match being a member of `p`.
 -/
 
-namespace L.Compiler
+namespace L
 
 open L
 
@@ -233,4 +233,4 @@ syntax (name := progAll) (docComment)? "prog_all " ident " : " term:max term:max
     addDecl (thm name ty chain [])
     addDocString' name .missing doc?
 
-end L.Compiler
+end L

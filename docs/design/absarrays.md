@@ -239,7 +239,7 @@ because store proofs unfold it, and it becomes `⟨REC, 4, 2, 0⟩` once the unf
 `simp` lemmas on names (§1.4). `TRec.ld`/`st` already use `ld64t`/`st64t`, so they are
 unchanged. `TRec.ctl := 1` (`CTL`) likewise.
 
-### 3.6 Write sets and read sets (`L/WriteSet.lean`, `L/Agree.lean`, `Compiler/WriteSetSplit.lean`, `Checker/ParOwned.lean`)
+### 3.6 Write sets and read sets (`L/WriteSet.lean`, `L/Agree.lean`, `L/WriteSetSplit.lean`, `Checker/ParOwned.lean`)
 `okW`: `a + tierOff ≠ ctl && a + tierOff ∈ A` becomes `tier1 a ∈ A`, with `A : List TArr`. The
 `≠ ctl` test becomes unnecessary for tier 1, because `tier1 a ≠ ↑CTL` structurally. Agree's
 `tierOk S a := S ↑a && S (tier1 a)`, `S : TArr → Bool`. `ParOwned`'s `parArrsE` gives

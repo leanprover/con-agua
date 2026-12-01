@@ -1,9 +1,9 @@
 module
 
 public import ConAgua.Arena.Prelude
-import ConAgua.Compiler.WFSplit
+import ConAgua.L.Lits
 meta import ConAgua.Arena.Prelude
-meta import ConAgua.Compiler.WFSplit
+meta import ConAgua.L.Lits
 
 @[expose] public section
 

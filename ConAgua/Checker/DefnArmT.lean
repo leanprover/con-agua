@@ -182,9 +182,9 @@ namespace L.Checker
 open L.Arena L.Ind L.Compiler L.Rom ConRon.Arena
 
 /-- Membership in `declLoopFns` by its tree of name codes. -/
-theorem declLoop_mem (f : FnName) (h : (declLoopTree.find (L.Compiler.nameCode f)).isSome = true) :
+theorem declLoop_mem (f : FnName) (h : (declLoopTree.find (L.nameCode f)).isSome = true) :
     f ∈ declLoopFns := by
-  have := L.Compiler.namesTree_spec declLoopTree.eq f
+  have := L.namesTree_spec declLoopTree.eq f
   rw [h] at this; exact of_decide_eq_true this.symm
 
 theorem defnCall_stepIn : StepIn checkerProg defnCallFns :=

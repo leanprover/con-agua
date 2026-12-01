@@ -46,7 +46,7 @@ elab "chunk_checker_prog" : command => liftTermElabM <|
     withTheReader Core.Context (fun c => { c with maxRecDepth := max c.maxRecDepth 100000 }) do
   let elemTy := mkApp2 (mkConst ``Prod [0, 0]) (mkConst ``String) (mkConst ``FunDecl)
   let progTy := mkConst ``Prog
-  let elems ← L.Compiler.listElems (mkConst ``checkerProg)
+  let elems ← L.listElems (mkConst ``checkerProg)
   let mut cs : Array Lean.Expr := #[]
   let mut i := 0
   while i < elems.size do
@@ -62,7 +62,7 @@ elab "chunk_checker_prog" : command => liftTermElabM <|
     (.regular 0) .safe []))
   modifyEnv (addNoncomputable · `L.Checker.checkerChunks)
   let rhs := mkApp2 (mkConst ``List.flatten [0]) elemTy (mkConst `L.Checker.checkerChunks)
-  addDecl (L.Compiler.thm `L.Checker.checkerProg_chunks (mkApp3 (mkConst ``Eq [1]) progTy (mkConst ``checkerProg) rhs)
+  addDecl (L.thm `L.Checker.checkerProg_chunks (mkApp3 (mkConst ``Eq [1]) progTy (mkConst ``checkerProg) rhs)
     (mkApp2 (mkConst ``Eq.refl [1]) progTy (mkConst ``checkerProg)) [])
 
 chunk_checker_prog
