@@ -5,7 +5,7 @@ import Kraken.X64.Registers
 public import ConAgua.Final.CmpOutcome
 public import ConAgua.Final.SeqLayout
 public import ConAgua.Final.CmpRuns
-public import ConAgua.Compiler.MainRef
+public import ConAgua.Compiler.Main
 import ConAgua.Final.CmpStub
 import ConAgua.L.Logic
 public import ConAgua.Checker.CmpCall
