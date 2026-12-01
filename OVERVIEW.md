@@ -212,7 +212,7 @@ runs, in place on a worker region, first the solution's jobs (mode `8`: the
 solution's rows and records are switched in, and the challenge's are kept in a
 stash) and then the challenge's jobs (mode `9`: the challenge's view comes back
 from the stash), each phase one `check_jobs` call over all its records.
-[`checkerFile_compare_accepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L53-L60)
+[`checkerFile_compare_accepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L52-L59)
 says that every run returns to the caller, at label `abiSeqL (some bS)`, and
 that an accept means
 [`TwinComparesAccepts bC bS`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/CompareTwin.lean#L79-L85):
@@ -229,8 +229,8 @@ a stage of the twin fails with that class (`TwinCompareStagesFail`), or the
 solution's jobs fail, or they accept and the challenge's jobs then fail with it.
 `checkerFile_compare_accepts_regs` adds that the callee-saved registers are
 restored. The corollaries
-([`checkerFile_compare_model`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L70-L79),
-[`checkerFile_compare_no_False`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L90-L96))
+([`checkerFile_compare_model`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L69-L78),
+[`checkerFile_compare_no_False`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Compare.lean#L89-L95))
 are con-ron's `model_exists_compare` and `no_False_compare` in con-leche's
 terms: the challenge's records have a model in every set theory
 (`ConLeche.IsModel`), and a challenge that declares a theorem of
@@ -261,7 +261,7 @@ with the model and no-`False` corollaries as above
 (`checkerFile_compare_threads_model`, `checkerFile_compare_threads_no_False`).
 `checkerFile_compare_threads_verdict` covers a failing threaded compared run:
 if the harness behaves as
-[`ThreadsFail bC (some bS) pb`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/ThreadsVerdict.lean#L120-L124) says and the
+[`ThreadsFail bC (some bS) pb`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/ThreadsVerdict.lean#L119-L123) says and the
 reported code has class `1` or `2`, the twin's comparison, run as the threads
 run it, fails with that class
 ([`TwinCompareVerdictPooled`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/CompareTwinVerdict.lean#L78-L90)).
@@ -343,8 +343,8 @@ assumptions are the fields of
 
 The threaded verdict theorem (`checkerFile_threads_verdict`) has its own set,
 the cases of
-[`ThreadsFail`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/ThreadsVerdict.lean#L76-L124)
-([listed in words](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/ThreadsVerdict.lean#L41-L65)):
+[`ThreadsFail`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/ThreadsVerdict.lean#L75-L123)
+([listed in words](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/ThreadsVerdict.lean#L40-L64)):
 either entry 1 is called as `AbiCall` says and returns (`FirstReturn`) with
 `rdx = 2`, and the code reported is its `rax`; or, for one thread and one of
 its calls `i`, the facts above hold for that thread's calls up to `i` (entry 1
@@ -576,7 +576,7 @@ the layout and enters the trampoline, so `compile_correct` gives one L run of
 the program, §8.6); if that returns `2^63 + k`, it calls entry 2 in place, a
 second L run in mode 2 on the memory the first left; if the machine reports
 accept, both L runs did.
-[`checkerFile_drv_accepts_regs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/DrvFinal.lean#L108-L114)
+[`checkerFile_drv_accepts_regs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/DrvFinal.lean#L106-L112)
 composes it with `drv_twinAccepts` for the committed file, and
 `EndToEnd.lean` states the four final theorems from it, and the threaded mode's three.
 
