@@ -189,7 +189,7 @@ open scoped Lean.Order
 
 namespace L.Checker
 
-open L L.Arena L.Front L.Rom L.Compiler L.Ind ConAgua.Final
+open L L.Arena L.Front L.Rom L.Ind ConAgua.Final
 
 theorem checkerProg_uceLookupsPB (bs : List UInt8) : UceLookups (Prog.subPB bs checkerProg) := by
   prog_bundle []

@@ -157,4 +157,30 @@ meta def memProof (α : Lean.Expr) (xs : Array Lean.Expr) (k : Nat) : Lean.Expr 
     h := mkApp5 (mkConst ``List.Mem.tail [0]) α xs[k]! xs[i]! (tail (i + 1)) h
   return h
 
+/-- `name.tree` and `name.tree_eq : progTree p = some name.tree` (the name tree as a literal,
+evaluated by compiled code; the kernel check reads the names only). -/
+meta unsafe def declProgTree (name : Name) (pE : Lean.Expr) : MetaM Unit := do
+  let some tree ← evalTree (mkApp (mkConst ``progTree) pE)
+    | throwError "prog_wf: two functions have the same name"
+  let treeN := name ++ `tree
+  let treeTy := mkConst ``NTree
+  withExporting <| addAndCompile (.defnDecl (mkDefinitionValEx treeN [] treeTy (ntreeToExpr tree) .abbrev .safe []))
+  let someTree := mkApp2 (mkConst ``Option.some [0]) treeTy (mkConst treeN)
+  let optTy := mkApp (mkConst ``Option [0]) treeTy
+  addDecl ((thm (name ++ `tree_eq)
+    (mkApp3 (mkConst ``Eq [1]) optTy (mkApp (mkConst ``progTree) pE) someTree)
+    (mkApp2 (mkConst ``Eq.refl [1]) optTy someTree) []))
+
+/-- `prog_tree name : p`: `name.tree` and `name.tree_eq` of `prog_wf name` (`declProgTree`), in
+a module of their own: they read the names only, not the table. -/
+syntax (name := progTreeCmd) "prog_tree " ident " : " term:max : command
+
+@[command_elab progTreeCmd] meta unsafe def elabProgTree : CommandElab := fun stx => do
+  let `(prog_tree $n:ident : $progS) := stx | throwUnsupportedSyntax
+  let name := (← getCurrNamespace) ++ n.getId
+  liftTermElabM <| withTheReader Core.Context (fun c => { c with maxRecDepth := max c.maxRecDepth 100000 }) do
+    let pE ← instantiateMVars (← elabTermEnsuringType progS (mkConst ``Prog))
+    synthesizeSyntheticMVarsNoPostponing
+    declProgTree name (← instantiateMVars pE)
+
 end L

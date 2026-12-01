@@ -129,7 +129,6 @@ ConAgua/Checker/PrepProgChecker.lean	public import ConAgua.Checker.PrepProgExt	#
 ConAgua/Checker/PrepProgChecker.lean	public import ConAgua.Checker.PrepProgHoist	# the module collects the two parts (PrepProgExt, PrepProgHoist), built in parallel
 ConAgua/Checker/RomProg0.lean	public import ConAgua.Arena.LevelIntern	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Checker/RomProg0.lean	public import ConAgua.Arena.LevelSubstLP	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
-ConAgua/Checker/RomProg0.lean	public import ConAgua.Compiler.WFFast	# kept from before the shake; the first run of the tool kept it, a second run proposes it (not tried)
 ConAgua/Front/Driver.lean	public import ConAgua.Arena.Pool	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
 ConAgua/Front/IndAlloc.lean	public import ConAgua.L.Examples	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Front/IndApply.lean	public import ConAgua.Front.ApplyDecl	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it

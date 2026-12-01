@@ -176,7 +176,7 @@ start (`preLoopA_loopZero`, `preLoopC_loopZero`).
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 open Std.WP
 open scoped Lean.Order
 

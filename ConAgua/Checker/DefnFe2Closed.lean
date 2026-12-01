@@ -175,7 +175,7 @@ whole program, as `LitClosed.lean` does for `lit_shape_ok`).
 
 namespace L.Checker
 
-open L.Arena L.Ind L.Compiler
+open L.Arena L.Ind
 
 /-- `fe2A` as a test. -/
 def fe2Pa (a : TieredArray) : Bool :=

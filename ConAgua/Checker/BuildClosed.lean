@@ -179,7 +179,7 @@ of the program's functions (`prog_all`), composed by `closedW_of_all`.
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- `build_index`'s call closure in the checker's program. -/
 def biFns : List FnName :=

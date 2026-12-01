@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Compiler.Correct
 public import ConAgua.Compiler.WFFast
+public import ConAgua.L.ProgHas
 public import Std.Do.Triple.SpecLemmas
 import ConAgua.Compiler.SimFun
 import Kraken.X64.Registers
@@ -59,17 +60,6 @@ def CalleeKept (r0 r : Reg64s) : Prop := r.rbx = r0.rbx ∧ r.r12 = r0.r12 ∧ r
 
 attribute [local simp] Reg64s.set64_rax Reg64s.set64_rcx Reg64s.set64_rdx Reg64s.set64_rsi
   Reg64s.set64_rsp Reg64s.set64_r14 Reg64s.set64_r15 Reg64s.set64_rbp
-
-theorem mem_of_lookup {p : Prog} {f : FnName} {fd : FunDecl} (h : p.lookup f = some fd) : (f, fd) ∈ p := by
-  induction p with
-  | nil => simp at h
-  | cons q p ih =>
-    obtain ⟨f', fd'⟩ := q
-    simp only [List.lookup_cons] at h
-    split at h
-    · rename_i heq; cases h; have : f = f' := by simpa using heq
-      subst this; exact List.mem_cons_self
-    · exact List.mem_cons_of_mem _ (ih h)
 
 theorem toBitVec_eq_A (x : UInt64) : x.toBitVec = A x.toNat := by
   apply BitVec.eq_of_toNat_eq; simp [A]
@@ -176,7 +166,7 @@ theorem enter_core [Host] (p : Prog) (entry : FnName) (G : Layout) (hG : G.Ok)
   simp only [Prog.wf_eq, Prog.wfSpec, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hwf
   obtain ⟨⟨hfds, hnd⟩, hTab⟩ := hwf
   have hwfp : ∀ f fd, p.lookup f = some fd → FunDecl.wf p G.tab fd = true :=
-    fun f fd hl => hfds (f, fd) (mem_of_lookup hl)
+    fun f fd hl => hfds (f, fd) (pair_mem_of_lookup hl)
   have hcode' : Code (trampoline G.tab entry (nrOf (Prog.nrt p) G.tab entry) (entryNp p entry) ++
       compileFns X G.tab (Prog.nrt p) (Prog.skt p entry) p) k0 := hcode
   have hProg : ∀ f fd, p.lookup f = some fd →
@@ -692,7 +682,7 @@ theorem compile_correct_frame [Host] (p : Prog) (entry : FnName) (G : Layout) (h
   have hwf' := hwf
   simp only [Prog.wf_eq, Prog.wfSpec, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hwf'
   obtain ⟨⟨hfds, -⟩, hTab⟩ := hwf'
-  have hfw := hfds (entry, fd) (mem_of_lookup hentry)
+  have hfw := hfds (entry, fd) (pair_mem_of_lookup hentry)
   simp only [FunDecl.wf_eq, FunDecl.wfSpec, Bool.and_eq_true, decide_eq_true_eq] at hfw
   have hfw2 : fd.nparams < 2 ^ 26 := by simp only [frameWords, maxOff] at hfw; omega
   simp only [maxOff] at hTab

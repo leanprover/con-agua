@@ -1,10 +1,10 @@
 module
 
 public import ConAgua.Checker.Prog
-public import ConAgua.Compiler.WFSplit
+public import ConAgua.L.Lits
 public import ConAgua.Layout
 meta import ConAgua.Checker.Prog
-meta import ConAgua.Compiler.WFSplit
+meta import ConAgua.L.Lits
 meta import ConAgua.Layout
 
 @[expose] public section
@@ -14,7 +14,7 @@ meta import ConAgua.Layout
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 /-- The checker's word arrays in layout order: the table's rows, the table-relative one last (its
 position gets no slot, `L.Tab.nslot`). -/

@@ -176,7 +176,7 @@ checks (`prog_all`) as `ConAgua/Checker/CoreErec.lean` does.
 
 namespace L.Checker
 
-open L.Arena L.Compiler L.Ind
+open L.Arena L.Ind
 
 /-- `quotFns` as a tree of name codes. -/
 names_tree quotTree : quotFns

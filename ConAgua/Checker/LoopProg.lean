@@ -181,7 +181,6 @@ import all ConAgua.Scan.Utf8
 import all ConAgua.Scan.Values
 import all ConAgua.Arena.NatSized
 public import ConAgua.Arena.DeclArmLoop
-import ConAgua.Compiler.Main
 
 @[expose] public section
 
@@ -294,7 +293,7 @@ theorem checkerProg_subPB_lookup (bs : List UInt8) {f : FnName}
   cases e : checkerProg.lookup f with
   | none => rw [lookup_subPB, e]; rfl
   | some fd =>
-    have h := checkerProg_pbFree _ (L.Compiler.mem_of_lookup e)
+    have h := checkerProg_pbFree _ (L.pair_mem_of_lookup e)
     simp only [hf, Bool.false_or] at h
     exact lookup_subPB_noPB bs e h
 

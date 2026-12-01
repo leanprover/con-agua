@@ -1,7 +1,9 @@
 module
 
 public import ConAgua.Checker.Prog
+public import ConAgua.L.Lits
 meta import ConAgua.Checker.Prog
+meta import ConAgua.L.Lits
 import all ConAgua.Arena.Abs1
 import all ConAgua.Arena.AppStore
 import all ConAgua.Arena.ArRange
@@ -170,7 +172,7 @@ distinct), apart from `ProgWf.lean` so that the modules that need only the names
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 prog_tree checkerProg_wf : checkerProg
 

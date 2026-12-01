@@ -182,7 +182,7 @@ globals `MODE`, `PLO`, `INIT`, `PHI` (`Arena/Globals.lean`): `checkerProg_phaseB
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- The functions `check_pending_go` reaches in the checker's program. -/
 def phaseBFns : List FnName :=

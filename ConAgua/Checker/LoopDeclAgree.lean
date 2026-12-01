@@ -19,7 +19,7 @@ module's elaboration small). With `LoopDecl.lean`'s write sets: `CvgProg checker
 
 namespace L.Checker
 
-open L.Arena L.Ind L.Compiler
+open L.Arena L.Ind
 
 /-! ## The texts' agreement halves
 

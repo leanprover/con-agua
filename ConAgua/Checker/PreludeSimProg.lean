@@ -4,14 +4,14 @@ public import ConAgua.Checker.Prog
 public import ConAgua.Checker.ProgTree
 public import ConAgua.Checker.PreludeSim
 public import ConAgua.L.WriteSetSplit
-public import ConAgua.Compiler.WFSplit
+public import ConAgua.L.Lits
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelSubstLP
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Checker.ProgTree
 meta import ConAgua.Checker.PreludeSim
 meta import ConAgua.L.WriteSetSplit
-meta import ConAgua.Compiler.WFSplit
+meta import ConAgua.L.Lits
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.Abs1
@@ -172,7 +172,6 @@ import all ConAgua.Arena.RomCI
 import all ConAgua.Rom.PinReadSpec
 import all ConAgua.Scan.Line
 import all ConAgua.Arena.NatSized
-import ConAgua.Compiler.Main
 
 @[expose] public section
 
@@ -195,7 +194,7 @@ import ConAgua.Compiler.Main
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 /-! ## Name trees -/
 
@@ -356,7 +355,7 @@ theorem checkerProg_preSimT : PreSimProg checkerProg preTree (inT preST) where
     obtain ⟨fd, hm, -⟩ := copyAt_all f hf
     rw [lookup_of_mem checkerProg_nodup hm]; rfl
   copy f fd hf hl := by
-    have hc := checkerProg_simChk _ (L.Compiler.mem_of_lookup hl)
+    have hc := checkerProg_simChk _ (L.pair_mem_of_lookup hl)
     simp only [simChk, inT_preCT, hf, Bool.not_true, Bool.false_or, Bool.and_eq_true] at hc
     rw [isCopied_preTree, decide_eq_true_eq] at hf
     obtain ⟨fd', hm, hm'⟩ := copyAt_all f hf
@@ -364,7 +363,7 @@ theorem checkerProg_preSimT : PreSimProg checkerProg preTree (inT preST) where
     cases hl
     exact ⟨lookup_of_mem checkerProg_nodup hm', hc.1.1, hc.1.2⟩
   shared f fd hs hl := by
-    have hc := checkerProg_simChk _ (L.Compiler.mem_of_lookup hl)
+    have hc := checkerProg_simChk _ (L.pair_mem_of_lookup hl)
     simp only [simChk, hs, Bool.not_true, Bool.false_or, Bool.and_eq_true, Bool.not_eq_true',
       inT_preCT] at hc
     exact ⟨hc.2.1.1, hc.2.1.2, hc.2.2⟩

@@ -172,7 +172,7 @@ writes neither the pin table nor bytes. Per-chunk kernel checks as `LoopCore.lea
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- `loopFns` as a tree of name codes. -/
 names_tree loopAllTree : loopFns

@@ -21,7 +21,7 @@ run instead (`invoke_exec_agree`).
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 set_option Elab.async false
 

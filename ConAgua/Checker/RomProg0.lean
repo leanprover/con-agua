@@ -2,13 +2,13 @@ module
 
 public import ConAgua.Checker.Prog
 public import ConAgua.Rom.Stage
-public import ConAgua.Compiler.WFFast
+public import ConAgua.L.NameTree
 import ConAgua.L.WriteSetSplit
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelSubstLP
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Rom.Stage
-meta import ConAgua.Compiler.WFFast
+meta import ConAgua.L.NameTree
 meta import ConAgua.L.WriteSetSplit
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
@@ -184,7 +184,7 @@ is unchanged by `Prog.subPB bs` (`lookup_subPB_noPB`). The lookups themselves ar
 
 namespace L.Checker
 
-open L L.Rom L.Arena L.Compiler
+open L L.Rom L.Arena
 
 /-- Every function of `checkerProg` is free of byte stores (one kernel check per chunk). -/
 prog_all checkerProg_noSt8_all : checkerProg (fun x => x.2.body.noSt8)

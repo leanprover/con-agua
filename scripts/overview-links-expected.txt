@@ -103,11 +103,11 @@
    262    }
    263    return print_verdict(first.r);
 
-== ConAgua/Compiler/Main.lean#L30-L33
-    30  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
-    31    | .ok (rs, m'), s => s.regs.rdx = 0 ∧ ResOut G G.tab.nres rs s ∧ MemRel G m' s.dmem
-    32    | .error .outOfFuel, _ => False
-    33    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
+== ConAgua/Compiler/Main.lean#L31-L34
+    31  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
+    32    | .ok (rs, m'), s => s.regs.rdx = 0 ∧ ResOut G G.tab.nres rs s ∧ MemRel G m' s.dmem
+    33    | .error .outOfFuel, _ => False
+    34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
 == docs/deviations.md#L48
     48  | D16 | the abort sites (`fail R`, `ConAgua/Arena/Reasons.lean`) | each `fail` has its kind (`invalid`, `notImplemented`, `internal`, `native`) and message | an abort carries a class (reject, decline, other) and a reason: the twin's reject/decline sites are labelled with the twin's message; class 0 (exit 3) at every capacity or defensive check (an unresolved constant decides its kind as the twin does, `unresolved_consts_error`: a string literal before `String` or a use of `sorryAx` declines, anything else rejects; its two walks, `has_str_lit_go` and `ue_mentions_go`, drop the twin's memo so the error path writes nothing: the same answer, but exponential time on a heavily shared term, error path only) | completeness of the verdict only: L says `error` where the twin rejects or declines | – | by design: the classes are proved (a reject or decline is the twin's, the final theorems); the messages are not part of the theorem |
@@ -631,12 +631,12 @@
     32  claimed index below `k`, every index below `k` claimed, each thread's claims increasing; entry 1
     33  returns `rdx = 0`, `rax ≥ 2^63`, every call `rdx = 0`, `rax = ACCEPT`.
 
-== ConAgua/Compiler/Main.lean#L29-L33
-    29  /-- What the harness sees after `ca_enter` returns, against L's result. -/
-    30  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
-    31    | .ok (rs, m'), s => s.regs.rdx = 0 ∧ ResOut G G.tab.nres rs s ∧ MemRel G m' s.dmem
-    32    | .error .outOfFuel, _ => False
-    33    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
+== ConAgua/Compiler/Main.lean#L30-L34
+    30  /-- What the harness sees after `ca_enter` returns, against L's result. -/
+    31  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
+    32    | .ok (rs, m'), s => s.regs.rdx = 0 ∧ ResOut G G.tab.nres rs s ∧ MemRel G m' s.dmem
+    33    | .error .outOfFuel, _ => False
+    34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
 == lean-toolchain#L1
      1  leanprover/lean4:nightly-2026-10-20
@@ -661,39 +661,39 @@
     15  so that a guard such as `i < len && b[i] == c` cannot read out of bounds.
     16  -/
 
-== ConAgua/Compiler/Main.lean#L778-L802
-   778  /-- **The end-to-end compiler theorem** (`compile_correct_frame` without the memory frame): the
-   779  caller's `rsp`, `rbp`, `r14`, `r15`, `rbx`, `r12`, `r13` are restored on every path, whatever
-   780  registers the compiled functions use. -/
-   781  theorem compile_correct [Host] (p : Prog) (entry : FnName) (G : Layout) (hG : G.Ok)
-   782      (X : AsmTab) (hX : AsmOk p G X)
-   783      (hwf : Prog.wf G.tab p = true) (k0 : Nat) (hcode : Code (compileProgX X G.tab p entry) k0)
-   784      (fd : FunDecl) (hentry : p.lookup entry = some fd)
-   785      (args : List Word) (hargs : args.length = fd.nparams) (hnargs : G.nargs = args.length)
-   786      (m : Mem) (N : Nat) (d : MachineData) (ra : Word)
-   787      (hT : d.regs.rdi.toNat = G.T) (hN : d.regs.rsi.toNat = N)
-   788      (hmem : MemRel G m d.dmem) (hroom : G.lo + 8 ≤ G.hi)
-   789      (htop : rdW d.dmem (A G.T) = some (UInt64.ofNat G.hi))
-   790      (hargv : ∀ i (h : i < args.length), rdW d.dmem (A (G.T + G.tab.args.toNat + 8 * i)) = some args[i])
-   791      (hra : rdW d.dmem (A d.regs.rsp.toNat) = some ra)
-   792      (hcs : ∀ x, d.regs.rsp.toNat - 24 ≤ x → x < d.regs.rsp.toNat + 8 →
-   793        (d.dmem.get? (A x)).isSome ∧ ¬ G.InStack x ∧ ¬ G.InArr x ∧ ¬ G.InTab x)
-   794      (hcs24 : 24 ≤ d.regs.rsp.toNat) (hcs8 : d.regs.rsp.toNat + 8 < 2 ^ 64)
-   795      (hsv : ∀ x, G.tabEnd ≤ x → x < G.tabEnd + 32 → (d.dmem.get? (A x)).isSome ∧ ¬ G.InStack x ∧
-   796        ¬ G.InArr x ∧ (x < d.regs.rsp.toNat - 24 ∨ d.regs.rsp.toNat + 8 ≤ x))
-   797      (hsv64 : G.tabEnd + 32 < 2 ^ 64) :
-   798      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧ st.data.regs.rsp.toNat = d.regs.rsp.toNat + 8 ∧
-   799          st.data.regs.rbp = d.regs.rbp ∧ st.data.regs.r14 = d.regs.r14 ∧ st.data.regs.r15 = d.regs.r15 ∧
-   800          CalleeKept d.regs st.data.regs ∧
-   801          (st.data.regs.rdx = 1 ∨ OutcomeRel G (run p N entry args m) st.data))
-   802        d (label enterL) :=
+== ConAgua/Compiler/Main.lean#L768-L792
+   768  /-- **The end-to-end compiler theorem** (`compile_correct_frame` without the memory frame): the
+   769  caller's `rsp`, `rbp`, `r14`, `r15`, `rbx`, `r12`, `r13` are restored on every path, whatever
+   770  registers the compiled functions use. -/
+   771  theorem compile_correct [Host] (p : Prog) (entry : FnName) (G : Layout) (hG : G.Ok)
+   772      (X : AsmTab) (hX : AsmOk p G X)
+   773      (hwf : Prog.wf G.tab p = true) (k0 : Nat) (hcode : Code (compileProgX X G.tab p entry) k0)
+   774      (fd : FunDecl) (hentry : p.lookup entry = some fd)
+   775      (args : List Word) (hargs : args.length = fd.nparams) (hnargs : G.nargs = args.length)
+   776      (m : Mem) (N : Nat) (d : MachineData) (ra : Word)
+   777      (hT : d.regs.rdi.toNat = G.T) (hN : d.regs.rsi.toNat = N)
+   778      (hmem : MemRel G m d.dmem) (hroom : G.lo + 8 ≤ G.hi)
+   779      (htop : rdW d.dmem (A G.T) = some (UInt64.ofNat G.hi))
+   780      (hargv : ∀ i (h : i < args.length), rdW d.dmem (A (G.T + G.tab.args.toNat + 8 * i)) = some args[i])
+   781      (hra : rdW d.dmem (A d.regs.rsp.toNat) = some ra)
+   782      (hcs : ∀ x, d.regs.rsp.toNat - 24 ≤ x → x < d.regs.rsp.toNat + 8 →
+   783        (d.dmem.get? (A x)).isSome ∧ ¬ G.InStack x ∧ ¬ G.InArr x ∧ ¬ G.InTab x)
+   784      (hcs24 : 24 ≤ d.regs.rsp.toNat) (hcs8 : d.regs.rsp.toNat + 8 < 2 ^ 64)
+   785      (hsv : ∀ x, G.tabEnd ≤ x → x < G.tabEnd + 32 → (d.dmem.get? (A x)).isSome ∧ ¬ G.InStack x ∧
+   786        ¬ G.InArr x ∧ (x < d.regs.rsp.toNat - 24 ∨ d.regs.rsp.toNat + 8 ≤ x))
+   787      (hsv64 : G.tabEnd + 32 < 2 ^ 64) :
+   788      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧ st.data.regs.rsp.toNat = d.regs.rsp.toNat + 8 ∧
+   789          st.data.regs.rbp = d.regs.rbp ∧ st.data.regs.r14 = d.regs.r14 ∧ st.data.regs.r15 = d.regs.r15 ∧
+   790          CalleeKept d.regs st.data.regs ∧
+   791          (st.data.regs.rdx = 1 ∨ OutcomeRel G (run p N entry args m) st.data))
+   792        d (label enterL) :=
 
-== ConAgua/Compiler/Main.lean#L29-L33
-    29  /-- What the harness sees after `ca_enter` returns, against L's result. -/
-    30  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
-    31    | .ok (rs, m'), s => s.regs.rdx = 0 ∧ ResOut G G.tab.nres rs s ∧ MemRel G m' s.dmem
-    32    | .error .outOfFuel, _ => False
-    33    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
+== ConAgua/Compiler/Main.lean#L30-L34
+    30  /-- What the harness sees after `ca_enter` returns, against L's result. -/
+    31  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
+    32    | .ok (rs, m'), s => s.regs.rdx = 0 ∧ ResOut G G.tab.nres rs s ∧ MemRel G m' s.dmem
+    33    | .error .outOfFuel, _ => False
+    34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
 == ConAgua/Arena/IndIface.lean#L358-L369
    358  /-- **A refinement of the twin's `op` by the L call `f(args)`**: from any memory satisfying `pre`
@@ -778,9 +778,9 @@
    248    | .ok v => ∃ y a', T.run a = .ok (y, a') ∧ R v y a'
    249    | .error e => G → ErrClaim T a e
 
-== ConAgua/Checker/NoVerdictClosed.lean#L242-L243
-   242  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
-   243    closedNV_of_all nvTree.eq checkerProg_nvChk
+== ConAgua/Checker/NoVerdictClosed.lean#L240-L241
+   240  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
+   241    closedNV_of_all nvTree.eq checkerProg_nvChk
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)

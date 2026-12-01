@@ -15,7 +15,7 @@ small; parts 0‥5 in `LoopDeclArm1.lean`): `ArmProg checkerProg`.
 
 namespace L.Checker
 
-open L.Arena L.Ind L.Compiler
+open L.Arena L.Ind
 
 /-- `armFns` but `openFns`, part 6. -/
 def armOwn6 : List FnName :=

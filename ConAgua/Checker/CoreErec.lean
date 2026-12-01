@@ -178,7 +178,7 @@ set as a tree of name codes (`names_tree`) and the store sets as predicates.
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- `coreFns` as a tree of name codes. -/
 names_tree coreTree : coreFns

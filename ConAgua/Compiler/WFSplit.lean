@@ -170,20 +170,6 @@ syntax (name := sktLit) "skt_lit " ident " : " term:max term:max : command
     addDecl (thm (name.appendAfter "_eq") eqTy pf [])
 
 
-/-- `name.tree` and `name.tree_eq : progTree p = some name.tree` (the name tree as a literal,
-evaluated by compiled code; the kernel check reads the names only). -/
-meta unsafe def declProgTree (name : Name) (pE : Lean.Expr) : MetaM Unit := do
-  let some tree ← evalTree (mkApp (mkConst ``progTree) pE)
-    | throwError "prog_wf: two functions have the same name"
-  let treeN := name ++ `tree
-  let treeTy := mkConst ``NTree
-  withExporting <| addAndCompile (.defnDecl (mkDefinitionValEx treeN [] treeTy (ntreeToExpr tree) .abbrev .safe []))
-  let someTree := mkApp2 (mkConst ``Option.some [0]) treeTy (mkConst treeN)
-  let optTy := mkApp (mkConst ``Option [0]) treeTy
-  addDecl ((thm (name ++ `tree_eq)
-    (mkApp3 (mkConst ``Eq [1]) optTy (mkApp (mkConst ``progTree) pE) someTree)
-    (mkApp2 (mkConst ``Eq.refl [1]) optTy someTree) []))
-
 /-- `name.c<j> : ∀ x ∈ chunk j, FunOk name.tree tab x` for the chunks `js` of `elems` (chunks of
 `k` functions), each one kernel check, after the `romOk` theorems of the byte strings they read
 (`name.rom<r>`, or `name.p<lo>.rom<r>` with `pre`), one per distinct string. -/
@@ -246,18 +232,6 @@ meta unsafe def declWfChunks (name pre : Name) (tabE pE : Lean.Expr) (elems : Ar
       tl := mkApp3 (mkConst ``List.cons [0]) elemTy chunk[jj]! tl
     let pf := mkAppN (mkConst ``forall_funOk) #[treeC, tabE, lit, hwf, hr]
     addDecl ((thm (name ++ Name.mkSimple s!"c{j}") ty pf []))
-
-/-- `prog_tree name : p`: `name.tree` and `name.tree_eq` of `prog_wf name` (`declProgTree`), in
-a module of their own: they read the names only, not the table. -/
-syntax (name := progTreeCmd) "prog_tree " ident " : " term:max : command
-
-@[command_elab progTreeCmd] meta unsafe def elabProgTree : CommandElab := fun stx => do
-  let `(prog_tree $n:ident : $progS) := stx | throwUnsupportedSyntax
-  let name := (← getCurrNamespace) ++ n.getId
-  liftTermElabM <| withTheReader Core.Context (fun c => { c with maxRecDepth := max c.maxRecDepth 100000 }) do
-    let pE ← instantiateMVars (← elabTermEnsuringType progS (mkConst ``Prog))
-    synthesizeSyntheticMVarsNoPostponing
-    declProgTree name (← instantiateMVars pE)
 
 /-- `prog_wf_part name : tab p lo hi`: the chunk theorems `name.c<j>` of `prog_wf name` for the
 chunks `lo ≤ j < hi`, in a module of their own (Lake builds the parts in parallel; the kernel

@@ -172,7 +172,7 @@ The stages `cap_check`, `pb_check`, `intern_reserved_pins`, `intern_all_pins`, `
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 open Std.WP
 open scoped Lean.Order
 

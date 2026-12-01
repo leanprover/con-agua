@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Compiler.WF
+public meta import ConAgua.Compiler.WF
 public import ConAgua.Checker.Prog
 public import ConAgua.Rom.CIReadSpec
 public import ConAgua.Rom.PinStream

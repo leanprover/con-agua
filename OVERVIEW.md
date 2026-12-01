@@ -98,7 +98,7 @@ covered by its own final theorems (§2.1, "The compared run").
 Every way the checker says no is an L `abort` with a code: the low two bits
 are the class (`1` reject, `2` decline, `0` other), the rest a reason, whose
 message the harness prints. The code comes back in `rax`
-([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L30-L33)). A reject or decline
+([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L31-L34)). A reject or decline
 site is labelled with the twin's message where the twin fails in the same way at
 the same point (`fail R`). The labels are proved: an exit 1 or 2 means the
 twin's pipeline fails on the input with `invalid` resp. `notImplemented`
@@ -386,7 +386,7 @@ pin-data generator, the layout of memory, the capacities.
   known places where L declines inputs the twin would accept are the
   completeness rows of [`docs/deviations.md`](docs/deviations.md) (§10.2).
   Exhaustion of the L stack (1 GiB) or the fuel is `rdx = 1`, never accept
-  ([the compiler theorem](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L29-L33)).
+  ([the compiler theorem](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L30-L34)).
 * **The threaded mode's harness** is assumed, not proved (§2.3): the
   theorem for `--jobs=N` takes the threads' behaviour as hypotheses.
 * **What con-leche does not cover**: the checker checks `--verified` mode
@@ -508,14 +508,14 @@ fixed-capacity array and a length word. Its meaning is a Lean function into
 optimisation beyond a few local ones (§8.1) and a bounds-check analysis (§8.7). Before it, one L → L pass inlines
 small leaf functions into their callers (§8.6); what the compiler compiles is
 `checkerProgI`, which refines `checkerProg`.
-[`compile_correct`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L778-L802)
+[`compile_correct`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L768-L792)
 is a forward simulation against Kraken's semantics: from `ca_enter`, with L's
 memory `m` laid out as the layout `G` describes (`MemRel`), 32 mapped bytes
 past the table (where the trampoline saves registers) and `N` units of fuel,
 every run returns to the caller with the callee-saved registers restored and
 either reports `rdx = 1` (exhausted) or reports exactly what `L.run p N entry
 args m` says
-([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L29-L33)):
+([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L30-L34)):
 the results and the final memory, or `rdx = 2` for an error, with the error's
 code in `rax` (an abort's own code, `0` for any other error). It is proved once,
 for every well-formed program. It also allows a table of hand-written function
@@ -565,7 +565,7 @@ it is proved from a word model that keeps the errors (`l_model … unified`:
 through the twin's `bind` and at a reject or decline site the L guard is the
 twin's failure condition. Functions whose call closure aborts only with class
 `0` (1479 of 1790) claim nothing, by a check of the program text
-([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L242-L243)).
+([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L240-L241)).
 
 ### 4.5 The composition
 

@@ -188,7 +188,6 @@ write sets.
 
 namespace L
 
-open L.Compiler
 
 /-- `Stmt.noV` with the callee set as a name tree. -/
 def Stmt.noVB (t : NTree) : Stmt → Bool
@@ -234,7 +233,6 @@ end L
 
 namespace L.Checker
 
-open L.Compiler
 
 prog_all checkerProg_nvChk : checkerProg (nvChk nvTree)
 

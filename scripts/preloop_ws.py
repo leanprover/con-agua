@@ -196,7 +196,7 @@ imports them all). Do not edit by hand: rerun the script.
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 open Std.WP
 open scoped Lean.Order
 
@@ -239,7 +239,7 @@ The stages {", ".join("`%s`" % g for g in gs)} of `PreLoopWSStages.lean` (genera
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 open Std.WP
 open scoped Lean.Order
 
