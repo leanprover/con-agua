@@ -3,7 +3,6 @@ module
 public import ConAgua.Final.CmpA
 public import ConAgua.Final.CmpC
 public import ConAgua.Final.CpThreads
-public import ConAgua.Final.CompareTwinVerdict
 public import ConAgua.Checker.AsmX
 public import ConAgua.Checker.ProgI
 import ConAgua.Verdict.CmpVModes

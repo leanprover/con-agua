@@ -3,7 +3,10 @@ module
 import ConAgua.Final.DrvAbi
 import Kraken.X64.Registers
 public import ConAgua.Final.CmpOutcome
-public import ConAgua.Final.CmpAbi
+public import ConAgua.Final.SeqLayout
+public import ConAgua.Final.CmpRuns
+public import ConAgua.Compiler.MainRef
+import ConAgua.Final.CmpStub
 import ConAgua.L.Logic
 public import ConAgua.Checker.CmpCall
 

@@ -8,7 +8,6 @@ import ConAgua.Checker.RomProgInit
 import ConAgua.Checker.LoopStage
 import ConAgua.L.Blocks
 meta import ConAgua.Checker.LoopProgTac
-public import ConAgua.Final.TwinVerdict
 public import ConAgua.Checker.VerdictTop
 import all ConAgua.Checker.Entry
 import ConAgua.Front.FrontRunRef

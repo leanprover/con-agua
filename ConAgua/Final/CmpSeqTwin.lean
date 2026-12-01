@@ -19,7 +19,6 @@ import ConAgua.Final.CmpChainC
 import ConAgua.Checker.CompareChain6J
 public import ConAgua.Checker.CompareChain6Run
 import ConAgua.Final.CmpChain
-public import ConAgua.Checker.ProgTab
 public import ConAgua.Final.CmpRuns
 import ConRon.Bridge.Checker.Install
 import ConAgua.Checker.ArmsT

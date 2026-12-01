@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Final.SeqMem
+public import ConAgua.Final.Load
 public import ConAgua.L.Tab
 
 @[expose] public section

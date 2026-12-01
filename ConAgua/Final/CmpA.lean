@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Final.CmpMain
+public import ConAgua.Final.CmpAbi
 import ConAgua.Final.DrvAbi
 import Kraken.X64.Registers
 public import ConAgua.Checker.CmpCall

@@ -3,7 +3,6 @@ module
 public import ConAgua.Checker.CompareChain5
 public import ConAgua.Final.CompareTwinVerdict
 public import ConAgua.Final.CmpRuns
-public import ConAgua.Checker.ProgTab
 import ConAgua.Verdict.FrontSafeE
 import ConAgua.Checker.CheckARun
 import ConAgua.Checker.NoVerdictClosed
