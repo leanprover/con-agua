@@ -29,7 +29,7 @@ set_option experimental.vcgen true
 
 namespace L.Checker
 
-open L L.Arena L.Front L.Rom L.Compiler ConAgua.Final
+open L L.Arena L.Front L.Rom ConAgua.Final
 
 /-- The memory an entry-1 stub hands to `check`: the loaded memory with the mode word `w`. -/
 def loadMemM (b pb : ByteArray) (sz : TieredArray → Nat) (w : Word) : Mem := (loadMem b pb sz).setG MODE w

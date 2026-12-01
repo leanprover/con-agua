@@ -98,7 +98,7 @@ covered by its own final theorems (§2.1, "The compared run").
 Every way the checker says no is an L `abort` with a code: the low two bits
 are the class (`1` reject, `2` decline, `0` other), the rest a reason, whose
 message the harness prints. The code comes back in `rax`
-([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L30-L33)). A reject or decline
+([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L31-L34)). A reject or decline
 site is labelled with the twin's message where the twin fails in the same way at
 the same point (`fail R`). The labels are proved: an exit 1 or 2 means the
 twin's pipeline fails on the input with `invalid` resp. `notImplemented`
@@ -107,7 +107,7 @@ con-ron's own
 ([deviation D16](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L48)).
 Internally, accept is the return word `0x414343455054`, chosen so that no
 status word or unset register reads as accept
-([`ACCEPT`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Statement.lean#L99-L101)).
+([`ACCEPT`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Load.lean#L20-L22)).
 
 ## 2. What is proven, what is trusted
 
@@ -185,7 +185,7 @@ A fourth variant,
 [`checkerFile_accepts_regs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L78-L86),
 adds that the caller's callee-saved registers (System V: `rsp`, `rbp`, `rbx`,
 `r12` to `r15`) are intact on return, on every path
-([`RegsRestored`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Statement.lean#L130-L137)).
+([`RegsRestored`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Statement.lean#L119-L126)).
 The trampoline saves and restores them; nothing is assumed about the registers
 the compiled code uses (§8.1).
 
@@ -386,7 +386,7 @@ pin-data generator, the layout of memory, the capacities.
   known places where L declines inputs the twin would accept are the
   completeness rows of [`docs/deviations.md`](docs/deviations.md) (§10.2).
   Exhaustion of the L stack (1 GiB) or the fuel is `rdx = 1`, never accept
-  ([the compiler theorem](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L29-L33)).
+  ([the compiler theorem](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L30-L34)).
 * **The threaded mode's harness** is assumed, not proved (§2.3): the
   theorem for `--jobs=N` takes the threads' behaviour as hypotheses.
 * **What con-leche does not cover**: the checker checks `--verified` mode
@@ -508,14 +508,14 @@ fixed-capacity array and a length word. Its meaning is a Lean function into
 optimisation beyond a few local ones (§8.1) and a bounds-check analysis (§8.7). Before it, one L → L pass inlines
 small leaf functions into their callers (§8.6); what the compiler compiles is
 `checkerProgI`, which refines `checkerProg`.
-[`compile_correct`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L778-L802)
+[`compile_correct`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L768-L792)
 is a forward simulation against Kraken's semantics: from `ca_enter`, with L's
 memory `m` laid out as the layout `G` describes (`MemRel`), 32 mapped bytes
 past the table (where the trampoline saves registers) and `N` units of fuel,
 every run returns to the caller with the callee-saved registers restored and
 either reports `rdx = 1` (exhausted) or reports exactly what `L.run p N entry
 args m` says
-([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L29-L33)):
+([`OutcomeRel`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Main.lean#L30-L34)):
 the results and the final memory, or `rdx = 2` for an error, with the error's
 code in `rax` (an abort's own code, `0` for any other error). It is proved once,
 for every well-formed program. It also allows a table of hand-written function
@@ -565,7 +565,7 @@ it is proved from a word model that keeps the errors (`l_model … unified`:
 through the twin's `bind` and at a reject or decline site the L guard is the
 twin's failure condition. Functions whose call closure aborts only with class
 `0` (1479 of 1790) claim nothing, by a check of the program text
-([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L242-L243)).
+([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L240-L241)).
 
 ### 4.5 The composition
 
@@ -781,8 +781,8 @@ Their semantics are ordinary Lean functions
 ([`le64`, `Mem.copy64`, `scanN`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Semantics.lean#L207-L226)),
 and the compiler emits a tight loop for each: six instructions per copied word,
 seven per scanned byte
-([`copy64Code`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1046-L1057),
-[`scanLoop`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1079-L1086)).
+([`copy64Code`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L418-L429),
+[`scanLoop`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L451-L458)).
 
 ## 6. Data structures and memory layout
 
@@ -1004,7 +1004,7 @@ proves its refinement at every twin fuel at least the L fuel
 ### 8.1 Code generation
 
 One pass, no register allocation for non-leaf functions
-([conventions](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L9-L34)):
+([conventions](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L10-L35)):
 `r15` holds the descriptor table, `r14` the fuel (decremented at every loop
 back-edge and call), `rsp` the frame (locals and temporaries), `rbp` the
 trampoline's saved stack pointer. An expression is evaluated straight into its
@@ -1024,17 +1024,17 @@ string's length. The trampoline saves the callee-saved registers
 (`rbp`, `r14` and the table address on the machine stack; `r15`, `rbx`, `r12`,
 `r13` in the 32 bytes past the table), restores them on every exit, and maps
 the outcomes to `rdx`, so the code generator may use any register
-([`trampoline`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L2138-L2159)).
+([`trampoline`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1510-L1531)).
 
 The local optimisations, all inside the proof: a comparison of two simple
 operands (a register, a memory word, a constant) is one `cmp`, its operands
 swapped when the left one is a constant; `x := x op e` updates `x` in place; a
 local is zeroed on entry only if it may be read before it is assigned; a leaf
 function keeps its locals in nine registers
-([`allocRegs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L804));
+([`allocRegs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L176));
 the tier local of a leaf stays in `rsi`; a leaf with a frame, other than the
 entry, checks no stack limit: its callers' checks leave room for its frame
-([`compileFn`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L2109-L2121)); a tiered access finds tier 1's
+([`compileFn`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L1481-L1493)); a tiered access finds tier 1's
 descriptor at a fixed offset after tier 0's.
 
 **The layout map.** Only the compiler knows where arrays live. Byte and word
@@ -1044,8 +1044,8 @@ tree from an array's name to its position, stored in the table with its inverse
 (the array at each position), and the table carries a `Bool` check that the two
 agree, that the kinds are right and that tier 1 of a tiered array sits right
 after its tier 0
-([`layOkB`, `Tab`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L99-L160),
-[`dom8`, `pos8`, `dom64`, `pos64`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L170-L182)).
+([`layOkB`, `Tab`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Tab.lean#L80-L141),
+[`dom8`, `pos8`, `dom64`, `pos64`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Tab.lean#L151-L163)).
 The definitions are irreducible past their lemmas, so no simulation proof
 reads a position. `Prog.wf` checks every operand against `dom8`/`dom64`, which
 also checks its kind.
@@ -1164,7 +1164,7 @@ that ran (it passed its check); and from an assignment of a bounded expression
 removes the facts that read it; a loop's condition and body see only the facts
 that read no local the body writes. An access whose fact holds, or whose index
 is bounded by the array's minimum length, is emitted without its bounds check
-([`Ctx.ck`, `chkR`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L838-L844)).
+([`Ctx.ck`, `chkR`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Compile.lean#L210-L216)).
 This covers the loads and stores of the register-stack code generator; the
 other accesses keep their checks.
 
@@ -1216,7 +1216,7 @@ sequential driver `ca_start` runs the same two entries one after the other
 3 (the buffer's header only), then one entry-2 run over all jobs `[0, k)` in
 place, on entry 1's own arrays, so it needs the setup stub's region plus 64
 bytes, where it keeps its return address and the caller's `r15`
-([the driver](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L236-L240)).
+([the driver](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L226-L230)).
 Its machine-level theorem
 ([`drv_outcome`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/DrvAbi.lean#L181-L192))
 says that an accept means the two L runs accepted, and an error report
@@ -1332,12 +1332,14 @@ and completeness.
 ### 10.4 The gates
 
 A branch lands on master only after the gates of
-[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L24)
+[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L25)
 pass on its merge with master: `lake build` (which includes the axiom
 guards, `checkerFile_eq` and the staleness checks of the generated closures),
 the `--check` modes of the closure scripts and of the generator of the checker's program
 (`scripts/checker_prog.py`), `scripts/modules_check.py` (every
-module is built by some target), the citation check `scripts/provenance.py
+module is built by some target), the import fence `scripts/layering.py` (no module of the L side
+imports the x64 backend or Kraken; `scripts/layering-backend.txt` lists the backend's modules),
+the citation check `scripts/provenance.py
 check`, the vendor check, `scripts/diff-e2e.py`, the import check `scripts/shake.py` (every
 import that Lean's import minimizer, `lake shake`, finds unused is listed in
 `scripts/shake-allowlist.txt` with the reason the build needs it), the assembler check
@@ -1351,7 +1353,7 @@ and README.md with the cited lines into
 `scripts/overview-links-expected.txt`, and fails when they move or change.
 
 Continuous integration
-([`.github/workflows/ci.yml`](https://github.com/leanprover/con-agua/blob/master/.github/workflows/ci.yml#L4-L80))
+([`.github/workflows/ci.yml`](https://github.com/leanprover/con-agua/blob/master/.github/workflows/ci.yml#L4-L84))
 runs on every push and pull request to master, in two jobs. The `checker` job
 needs no Lean: `make`, `make check` and `scripts/diff-e2e.py` (§10.3) on
 con-leche's tests at the vendored revision. The `proof` job runs

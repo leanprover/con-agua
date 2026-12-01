@@ -2,8 +2,9 @@ module
 
 public import ConAgua.Compiler.Inline
 public import ConAgua.L.DefAssignSim
-import ConAgua.Compiler.WFFast
 import ConAgua.L.LocNF
+import ConAgua.L.NameTree
+public import ConAgua.L.StRun
 
 @[expose] public section
 
@@ -284,21 +285,6 @@ theorem run_bind_st {α β : Type} {x : M α} {f : α → M β} {s : St} {r : Ex
   rw [StateT.run_bind, hx]
   cases r <;> rfl
 
-theorem st8_run (a : ArrId) (j w : Word) (s : St) : (L.st8 a j w).run s =
-    if j.toNat < (s.mem.arr8 a).size then .ok ((), { s with mem := s.mem.set8 a j w }) else .error .oob := by
-  show (if j.toNat < (s.mem.arr8 a).size then (set { s with mem := s.mem.set8 a j w } : M Unit) else throw .oob).run s = _
-  split <;> rfl
-
-theorem st64_run (a : TieredArray) (j w : Word) (s : St) : (L.st64 a j w).run s =
-    if j.toNat < (s.mem.arr64 a).size then .ok ((), { s with mem := s.mem.set64 a j w }) else .error .oob := by
-  show (if j.toNat < (s.mem.arr64 a).size then (set { s with mem := s.mem.set64 a j w } : M Unit) else throw .oob).run s = _
-  split <;> rfl
-
-theorem st32_run (a : TieredArray) (j w : Word) (s : St) : (L.st32 a j w).run s =
-    if (j / 2).toNat < (s.mem.arr64 a).size then .ok ((), { s with mem := s.mem.set32 a j w }) else .error .oob := by
-  show (if (j / 2).toNat < (s.mem.arr64 a).size then (set { s with mem := s.mem.set32 a j w } : M Unit) else throw .oob).run s = _
-  split <;> rfl
-
 set_option linter.unusedSimpArgs false in
 theorem step_simple (p : Prog) (k : Stmt → M Sig) (s : St) :
     ∀ u : Stmt, Stmt.simple u = true → (step p k u).run s = sstep s u
@@ -308,11 +294,11 @@ theorem step_simple (p : Prog) (k : Stmt → M Sig) (s : St) :
   | .st8 a i e, _ => by
     simp only [step, sstep]; rw [run_bind_st (evalE_run i s)]; cases Expr.ev s i <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run e s)]; cases Expr.ev s e <;> try rfl
-    simp only [Except.bind]; rw [StateT.run_bind, L.Compiler.Inl.st8_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
+    simp only [Except.bind]; rw [StateT.run_bind, L.st8_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
   | .st64 a i e, _ => by
     simp only [step, sstep]; rw [run_bind_st (evalE_run i s)]; cases Expr.ev s i <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run e s)]; cases Expr.ev s e <;> try rfl
-    simp only [Except.bind]; rw [StateT.run_bind, L.Compiler.Inl.st64_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
+    simp only [Except.bind]; rw [StateT.run_bind, L.st64_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
   | .abort e, _ => by
     simp only [step, sstep]; rw [run_bind_st (evalE_run e s)]; cases Expr.ev s e <;> rfl
   | .gset g e, _ => by
@@ -321,12 +307,12 @@ theorem step_simple (p : Prog) (k : Stmt → M Sig) (s : St) :
     simp only [step, sstep]; rw [run_bind_st (evalE_run t s)]; cases Expr.ev s t <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run i s)]; cases Expr.ev s i <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run e s)]; cases Expr.ev s e <;> try rfl
-    simp only [Except.bind]; rw [StateT.run_bind, L.Compiler.Inl.st64_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
+    simp only [Except.bind]; rw [StateT.run_bind, L.st64_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
   | .st32t a t i e, _ => by
     simp only [step, sstep]; rw [run_bind_st (evalE_run t s)]; cases Expr.ev s t <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run i s)]; cases Expr.ev s i <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run e s)]; cases Expr.ev s e <;> try rfl
-    simp only [Except.bind]; rw [StateT.run_bind, L.Compiler.Inl.st32_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
+    simp only [Except.bind]; rw [StateT.run_bind, L.st32_run]; split <;> rename_i h <;> simp only [bind, Except.bind, h, ite_true, ite_false] <;> rfl
   | .copy64 d di sr si n, _ => by
     simp only [step, sstep]; rw [run_bind_st (warr_run d s)]; cases WArr.ev s d <;> try rfl
     simp only [Except.bind]; rw [run_bind_st (evalE_run di s)]; cases Expr.ev s di <;> try rfl

@@ -16,7 +16,7 @@ The first half of `LoopDeclArm.lean`'s lookups (split to keep each module's elab
 
 namespace L.Checker
 
-open L.Arena L.Ind L.Compiler
+open L.Arena L.Ind
 
 /-- `armFns` but `openFns`, part 0. -/
 def armOwn0 : List FnName :=

@@ -179,7 +179,7 @@ call-closed in `checkerProg` (`checkerProg_frontClosed`, one kernel check per ch
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 /-! `checkerProg_noSt8`: `Checker/RomProg0.lean`. -/
 

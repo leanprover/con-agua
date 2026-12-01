@@ -220,9 +220,9 @@ def imFns : List FnName :=
 /-- `imFns` as a tree of name codes. -/
 names_tree imTree : imFns
 
-theorem im_mem (f : FnName) (h : (imTree.find (L.Compiler.nameCode f)).isSome = true) :
+theorem im_mem (f : FnName) (h : (imTree.find (L.nameCode f)).isSome = true) :
     f ∈ imFns := by
-  have := L.Compiler.namesTree_spec imTree.eq f
+  have := L.namesTree_spec imTree.eq f
   rw [h] at this; exact of_decide_eq_true this.symm
 
 /-- **The program hypothesis**: the loop's callees outside the inductive arm write none of the

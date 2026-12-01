@@ -1,8 +1,10 @@
 module
 
 public import ConAgua.Checker.ProgTab
+public import ConAgua.Compiler.WFSplit
 public import ConAgua.Checker.ProgTreeI
 meta import ConAgua.Checker.ProgTab
+meta import ConAgua.Compiler.WFSplit
 meta import ConAgua.Checker.ProgTreeI
 
 @[expose] public section

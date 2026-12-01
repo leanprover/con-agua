@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Compiler.WFSplit
+public import ConAgua.L.Lits
 public import ConAgua.Checker.Entry
 public import ConAgua.Checker.Prelude
 public import ConAgua.Arena.Abs1
@@ -171,7 +171,7 @@ abort (the checker declines). DESIGN.md, "The checker as one program (lane `inte
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 /-- The called functions with no L code yet (each aborts). -/
 def checkerStubs : List String := []

@@ -1,9 +1,9 @@
 module
 
 public import ConAgua.Checker.NoVerdictFns
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 meta import ConAgua.Checker.NoVerdictFns
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 
 @[expose] public section
 
@@ -18,7 +18,6 @@ membership by a lookup in it.
 
 namespace L.Checker
 
-open L.Compiler
 
 names_tree nvTree : nvFns
 

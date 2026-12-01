@@ -121,4 +121,16 @@ theorem agree (h : ProgHas p fs) (ns : List FnName)
 
 end ProgHas
 
+/-- A function that `p.lookup` finds is a pair of `p`. -/
+theorem pair_mem_of_lookup {p : Prog} {f : FnName} {fd : FunDecl} (h : p.lookup f = some fd) : (f, fd) ∈ p := by
+  induction p with
+  | nil => simp at h
+  | cons q p ih =>
+    obtain ⟨f', fd'⟩ := q
+    simp only [List.lookup_cons] at h
+    split at h
+    · rename_i heq; cases h; have : f = f' := by simpa using heq
+      subst this; exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (ih h)
+
 end L

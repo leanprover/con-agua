@@ -4,7 +4,6 @@ meta import ConAgua.Verdict.DeclTopE
 meta import ConAgua.Verdict.KnotAllE
 meta import ConAgua.Verdict.CheckBE
 meta import ConAgua.Verdict.FrontStageE
-meta import ConAgua.Final.ThreadsVerdict
 import ConAgua.Checker.LoopProgTac
 import all ConAgua.Arena.Abs1
 import all ConAgua.Arena.AppStore
@@ -189,7 +188,7 @@ open scoped Lean.Order
 
 namespace L.Checker
 
-open L L.Arena L.Front L.Rom L.Compiler L.Ind ConAgua.Final
+open L L.Arena L.Front L.Rom L.Ind ConAgua.Final
 
 theorem checkerProg_uceLookupsPB (bs : List UInt8) : UceLookups (Prog.subPB bs checkerProg) := by
   prog_bundle []

@@ -2,7 +2,7 @@ module
 
 public import ConAgua.L.Agree
 public import ConAgua.L.GKeep
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 
 @[expose] public section
 
@@ -18,7 +18,7 @@ check per chunk of functions. `globsIn_of_all` is the same for `globsIn` (`L/GKe
 globals a function set never writes), with the per-function check `gsChk G t x`.
 -/
 
-namespace L.Compiler
+namespace L
 
 open L
 
@@ -62,4 +62,4 @@ theorem globsIn_of_all {p : Prog} {G : GVar → Bool} {fs : List FnName} {t : NT
     exact hx
   · rfl
 
-end L.Compiler
+end L

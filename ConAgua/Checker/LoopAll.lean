@@ -1,12 +1,12 @@
 module
 
 public import ConAgua.Arena.LoopFns
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelSubstLP
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.LoopFns
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.Abs1
@@ -172,7 +172,7 @@ writes neither the pin table nor bytes. Per-chunk kernel checks as `LoopCore.lea
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- `loopFns` as a tree of name codes. -/
 names_tree loopAllTree : loopFns

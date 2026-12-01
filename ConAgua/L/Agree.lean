@@ -13,7 +13,7 @@ from or to, scanned) is a word array of `S` or a byte array of `S8`. The array s
 predicates (`S : TieredArray → Bool`, `S8 : ArrId → Bool`; a list `l` is `l.contains`). A
 tiered access `a⟨t⟩` names both tiers, `↑a` and `tier1 a`. Global variables are not restricted.
 (`Stmt.rdOk` takes the callee set as a predicate too: `readsIn` uses membership in `fs`, the
-per-function split for a large program (`Compiler/ReadSetSplit.lean`) a tree of name codes.)
+per-function split for a large program (`L/ReadSetSplit.lean`) a tree of name codes.)
 
 `Agree S S8 m₁ m₂`: the two memories have the same word arrays in `S`, the same byte arrays in
 `S8`, and the same globals. Everything else (other arrays, the number of arrays) may differ.

@@ -172,7 +172,7 @@ The stages `front_run`, `prepare_prelude` of `PreLoopWSStages.lean` (generated b
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 open Std.WP
 open scoped Lean.Order
 

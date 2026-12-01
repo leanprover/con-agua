@@ -4,7 +4,7 @@ public import ConAgua.Checker.Prelude
 import ConAgua.L.FuelMono
 import ConAgua.L.Blocks
 import ConRon.Bridge.Grind
-import ConAgua.Compiler.InlineCorrect
+import ConAgua.L.StRun
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ has its copy at `"pre_" ++ f`, stores no byte into array `IN`, and calls only co
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 open Std.WP
 open scoped Lean.Order
 
@@ -825,7 +825,7 @@ theorem step_sim {p : Prog} {t : NTree} {S : FnName → Bool} (hP : PreSimProg p
     obtain ⟨rfl, h3'⟩ := he s v s3 h3
     obtain ⟨u, s4, h5, h6⟩ := run_bind_ok h4
     obtain ⟨rfl, rfl⟩ := pure_run_ok h6
-    rw [L.Compiler.Inl.st8_run] at h5
+    rw [L.st8_run] at h5
     split at h5
     · rename_i hlt
       simp only [Except.ok.injEq, Prod.mk.injEq] at h5
@@ -833,7 +833,7 @@ theorem step_sim {p : Prog} {t : NTree} {S : FnName → Bool} (hP : PreSimProg p
       refine ⟨run_bind_of h1' (run_bind_of h3' (run_bind_of (a := ())
         (s' := ({ s with mem := s.mem.set8 _ j v } : St).setIn preIn) ?_ rfl)),
         L.Mem.arr8_set8_ne ha j v⟩
-      rw [L.Compiler.Inl.st8_run, ite_eq_left (by simpa [Mem.arr8_setIn_ne ha] using hlt)]
+      rw [L.st8_run, ite_eq_left (by simpa [Mem.arr8_setIn_ne ha] using hlt)]
       simp only [St.setIn, Mem.set8_setIn ha]
     · cases h5
   | st64 a hi he =>
@@ -845,14 +845,14 @@ theorem step_sim {p : Prog} {t : NTree} {S : FnName → Bool} (hP : PreSimProg p
     obtain ⟨rfl, h3'⟩ := he s v s3 h3
     obtain ⟨u, s4, h5, h6⟩ := run_bind_ok h4
     obtain ⟨rfl, rfl⟩ := pure_run_ok h6
-    rw [L.Compiler.Inl.st64_run] at h5
+    rw [L.st64_run] at h5
     split at h5
     · rename_i hlt
       simp only [Except.ok.injEq, Prod.mk.injEq] at h5
       obtain ⟨-, rfl⟩ := h5
       refine ⟨run_bind_of h1' (run_bind_of h3' (run_bind_of (a := ())
         (s' := ({ s with mem := s.mem.set64 a j v } : St).setIn preIn) ?_ rfl)), rfl⟩
-      rw [L.Compiler.Inl.st64_run]
+      rw [L.st64_run]
       exact ite_eq_left hlt
     · cases h5
   | st64t a ht hi he =>
@@ -866,14 +866,14 @@ theorem step_sim {p : Prog} {t : NTree} {S : FnName → Bool} (hP : PreSimProg p
     obtain ⟨rfl, h3'⟩ := he s v s3 h3
     obtain ⟨w, s4, h5, h6⟩ := run_bind_ok h4
     obtain ⟨rfl, rfl⟩ := pure_run_ok h6
-    rw [L.Compiler.Inl.st64_run] at h5
+    rw [L.st64_run] at h5
     split at h5
     · rename_i hlt
       simp only [Except.ok.injEq, Prod.mk.injEq] at h5
       obtain ⟨-, rfl⟩ := h5
       refine ⟨run_bind_of h0'' (run_bind_of h1' (run_bind_of h3' (run_bind_of (a := ())
         (s' := ({ s with mem := s.mem.set64 (tierA a u) j v } : St).setIn preIn) ?_ rfl))), rfl⟩
-      rw [L.Compiler.Inl.st64_run]
+      rw [L.st64_run]
       exact ite_eq_left hlt
     · cases h5
   | st32t a ht hi he =>
@@ -887,14 +887,14 @@ theorem step_sim {p : Prog} {t : NTree} {S : FnName → Bool} (hP : PreSimProg p
     obtain ⟨rfl, h3'⟩ := he s v s3 h3
     obtain ⟨w, s4, h5, h6⟩ := run_bind_ok h4
     obtain ⟨rfl, rfl⟩ := pure_run_ok h6
-    rw [L.Compiler.Inl.st32_run] at h5
+    rw [L.st32_run] at h5
     split at h5
     · rename_i hlt
       simp only [Except.ok.injEq, Prod.mk.injEq] at h5
       obtain ⟨-, rfl⟩ := h5
       refine ⟨run_bind_of h0'' (run_bind_of h1' (run_bind_of h3' (run_bind_of (a := ())
         (s' := ({ s with mem := s.mem.set32 (tierA a u) j v } : St).setIn preIn) ?_ rfl))), rfl⟩
-      rw [L.Compiler.Inl.st32_run]
+      rw [L.st32_run]
       exact ite_eq_left hlt
     · cases h5
   | copy64 hd hdi hs hsi hn =>

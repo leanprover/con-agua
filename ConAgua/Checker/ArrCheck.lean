@@ -29,7 +29,7 @@ the memory layout of record.)
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 
 #guard checkerArrays.wf
 #guard checkerArrays.progOK checkerProg

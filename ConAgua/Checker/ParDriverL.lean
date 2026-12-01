@@ -13,7 +13,7 @@ import ConAgua.Checker.LoopProgTac
 meta import ConAgua.Checker.PhaseBReads
 meta import ConAgua.Arena.FreezeRel
 meta import ConAgua.Checker.LoopProgTac
-meta import ConAgua.Final.Statement
+meta import ConAgua.Final.Load
 import ConAgua.L.Blocks
 import all ConAgua.Checker.Entry
 import ConAgua.Arena.JobStart

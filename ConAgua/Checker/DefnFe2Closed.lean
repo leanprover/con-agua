@@ -161,7 +161,7 @@ import all ConAgua.Scan.Utf8
 import all ConAgua.Scan.Values
 import all ConAgua.Arena.NatSized
 public import ConAgua.Checker.Prog
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 
 @[expose] public section
 
@@ -175,7 +175,7 @@ whole program, as `LitClosed.lean` does for `lit_shape_ok`).
 
 namespace L.Checker
 
-open L.Arena L.Ind L.Compiler
+open L.Arena L.Ind
 
 /-- `fe2A` as a test. -/
 def fe2Pa (a : TieredArray) : Bool :=

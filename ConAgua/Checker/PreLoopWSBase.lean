@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Checker.Prog
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 
 @[expose] public section
 
@@ -14,7 +14,7 @@ imports them all). Do not edit by hand: rerun the script.
 
 namespace L.Checker
 
-open L L.Arena L.Compiler
+open L L.Arena
 open Std.WP
 open scoped Lean.Order
 

@@ -21,7 +21,7 @@ run instead (`invoke_exec_agree`).
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 set_option Elab.async false
 
@@ -35,9 +35,9 @@ and the kernel walks to the position, comparing no `String`. `frontAllProg` is a
 (`filter` on names), so its positions are read off its evaluation once (`frontAll_lit`). -/
 
 theorem frontAll_nodup : (L.Front.frontAllProg.map (·.1)).Nodup := by
-  have h : (L.Compiler.progTree L.Front.frontAllProg).isSome = true := by decide +kernel
+  have h : (L.progTree L.Front.frontAllProg).isSome = true := by decide +kernel
   obtain ⟨t, ht⟩ := Option.isSome_iff_exists.mp h
-  exact (L.Compiler.progTree_spec ht).1
+  exact (L.progTree_spec ht).1
 
 theorem lkF_of_idx {i : Nat} {f : FnName} {fd : FunDecl}
     (h : L.Front.frontAllProg[i]? = some (f, fd)) : L.Front.frontAllProg.lookup f = some fd :=

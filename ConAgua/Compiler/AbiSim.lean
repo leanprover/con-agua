@@ -174,7 +174,7 @@ theorem abiTabOk_spec {tab : Tab} (h : abiTabOk tab = true) :
 theorem abiTabOk_minLt {tab : Tab} (h : abiTabOk tab = true) (s : TieredArray) : tab.min64 s < 2 ^ 31 :=
   Tab.min64_lt (by decide) ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2 s
 
-theorem Tab.tbl64_some {tab : Tab} {s : TieredArray} {c : Nat} (h : tab.tbl64 s = some c) :
+theorem _root_.L.Tab.tbl64_some {tab : Tab} {s : TieredArray} {c : Nat} (h : tab.tbl64 s = some c) :
     ∃ a, tab.tbl = some (a, c) ∧ s = TieredArray.t0 a := by
   unfold Tab.tbl64 at h
   split at h
@@ -312,7 +312,7 @@ theorem stores_rdW? (R : Reg64s) (base : Nat) (vs : List SVal) (m : DataMem) (i 
 The stub gives descriptor position `p` (past the two buffers) the slot `p`, or (the table-relative
 array, at the last position) its place inside slot `0`. -/
 
-theorem Tab.slotOf_eq {tab : Tab} (h : tab.nb = 2) (p : Nat) : tab.slotOf p = p := by
+theorem _root_.L.Tab.slotOf_eq {tab : Tab} (h : tab.nb = 2) (p : Nat) : tab.slotOf p = p := by
   simp [Tab.slotOf, Tab.nbuf, h]
 
 /-- The layout of the stub's partition: the table at `base`, the L stack in slot `1`, positions
@@ -415,7 +415,7 @@ theorem min64_le_abiSz {tab : Tab} (hok : abiTabOk tab = true) (s : TieredArray)
   · exact abiTabOk_min hok s
 
 /-- The table-relative array of `tab.tbl = some (a, c)` is `↑a`, at offset `c`. -/
-theorem Tab.tbl64_t0 {tab : Tab} {a : ArrId} {c : Nat} (h : tab.tbl = some (a, c)) :
+theorem _root_.L.Tab.tbl64_t0 {tab : Tab} {a : ArrId} {c : Nat} (h : tab.tbl = some (a, c)) :
     tab.tbl64 (TieredArray.t0 a) = some c := by
   simp [Tab.tbl64, h]
 

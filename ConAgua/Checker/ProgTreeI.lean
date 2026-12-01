@@ -1,7 +1,9 @@
 module
 
 public import ConAgua.Checker.ProgI
+public import ConAgua.L.Lits
 meta import ConAgua.Checker.ProgI
+meta import ConAgua.L.Lits
 
 @[expose] public section
 

@@ -178,7 +178,7 @@ with the smaller set; `Checker/ParOwned.lean`'s `parMissing` is its unproved pre
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- **The arrays a thread's run of phase B names**: the frozen arrays but the header `HDRF` and the
 seed `CTLF`, and the owned arrays. -/

@@ -3,7 +3,7 @@ module
 public import ConAgua.Checker.Prog
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.Jobs
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 import all ConAgua.Arena.Abs1
 import all ConAgua.Arena.AppStore
 import all ConAgua.Arena.ArRange
@@ -179,7 +179,7 @@ of the program's functions (`prog_all`), composed by `closedW_of_all`.
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- `build_index`'s call closure in the checker's program. -/
 def biFns : List FnName :=

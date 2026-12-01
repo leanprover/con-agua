@@ -1,9 +1,8 @@
 module
 
 public import ConAgua.Compiler.Rel
-public import ConAgua.Layout
+public import ConAgua.Final.Load
 meta import ConAgua.Compiler.Rel
-meta import ConAgua.Layout
 
 @[expose] public section
 
@@ -95,16 +94,6 @@ of the stream).
 namespace ConAgua.Final
 
 open L L.Compiler
-
-/-- The verdict word `check` returns first for accept. Not `0`, `1` or `2`, so that a status word
-or an unset register is never read as accept. -/
-def ACCEPT : Word := 0x4143_4345_5054
-
-/-- The memory the loader sets up: the input bytes in byte array `IN`, the pin data in byte array
-`Rom.PB`, and every word array `s` of `sz s` words, all zero (every other byte array empty). -/
-def loadMem (b pb : ByteArray) (sz : TieredArray → Nat) : Mem :=
-  { bytes := fun a => if a = IN then b.data else if a = Rom.PB then pb.data else #[]
-    words := fun s => Array.replicate (sz s) 0 }
 
 /-- **How `ca_enter` is called** (`compile_correct`'s premises about the machine state, with no
 entry arguments; the setup stub establishes them, `abi_harness`): the table address in `rdi`, the

@@ -2,11 +2,11 @@ module
 
 public import ConAgua.Checker.Prog
 public import ConAgua.Arena.QuotFns
-public import ConAgua.Compiler.WriteSetSplit
+public import ConAgua.L.WriteSetSplit
 meta import ConAgua.Checker.Prog
 meta import ConAgua.Arena.CoreErec
 meta import ConAgua.Arena.QuotFns
-meta import ConAgua.Compiler.WriteSetSplit
+meta import ConAgua.L.WriteSetSplit
 meta import ConAgua.Arena.LevelIntern
 meta import ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.Abs1
@@ -176,7 +176,7 @@ checks (`prog_all`) as `ConAgua/Checker/CoreErec.lean` does.
 
 namespace L.Checker
 
-open L.Arena L.Compiler L.Ind
+open L.Arena L.Ind
 
 /-- `quotFns` as a tree of name codes. -/
 names_tree quotTree : quotFns

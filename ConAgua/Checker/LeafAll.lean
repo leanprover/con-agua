@@ -170,7 +170,7 @@ core's memos or bytes. Per-chunk kernel checks as `LoopAll.lean`.
 
 namespace L.Checker
 
-open L.Arena L.Compiler
+open L.Arena
 
 /-- The arrays of `leafA`, as a test. -/
 def leafPa (a : TieredArray) : Bool :=

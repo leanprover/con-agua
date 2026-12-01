@@ -1,9 +1,9 @@
 module
 
 public import ConAgua.Checker.ProgI
-public import ConAgua.Compiler.WFSplit
+public import ConAgua.L.Lits
 meta import ConAgua.Checker.ProgI
-meta import ConAgua.Compiler.WFSplit
+meta import ConAgua.L.Lits
 
 @[expose] public section
 

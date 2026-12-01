@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Final.Abi
-import Kraken.X64.Registers
 
 @[expose] public section
 

@@ -1,7 +1,7 @@
 module
 
 import ConAgua.Front.RunModel
-public import ConAgua.Final.Statement
+public import ConAgua.Final.Load
 public import ConRon.Arena.Checker
 public import ConRon.Arena.Frontend.Prelude
 public import ConAgua.Arena.Reasons

@@ -1,0 +1,78 @@
+# The modules of the x64 backend beyond its roots (ConAgua.Compiler.*, ConAgua.AsmEsc.*,
+# ConAgua.AsmFile.*, ConAguaAsm.*, Kraken.*): scripts/layering.py. Every module not matched
+# here is on the L side and must not import the backend, directly or transitively.
+# One module name, or a prefix pattern ending in `*`, per line.
+
+# The final theorems: statements and proofs about the committed assembly file
+ConAgua.Audit.Final
+ConAgua.Final.Abi
+ConAgua.Final.BufAbi
+ConAgua.Final.BufChain
+ConAgua.Final.BufLayout
+ConAgua.Final.C1Threads
+ConAgua.Final.C1ThreadsVerdict
+ConAgua.Final.CmpA
+ConAgua.Final.CmpAbi
+ConAgua.Final.CmpC
+ConAgua.Final.CmpEntry1
+ConAgua.Final.CmpMain
+ConAgua.Final.CmpOutcome
+ConAgua.Final.CmpSeqTwin
+ConAgua.Final.CmpStub
+ConAgua.Final.CmpThreads
+ConAgua.Final.CmpThreadsVerdict
+ConAgua.Final.Compare
+ConAgua.Final.CpThreadFail
+ConAgua.Final.CpThreads
+ConAgua.Final.DrvAbi
+ConAgua.Final.DrvFinal
+ConAgua.Final.EndToEnd
+ConAgua.Final.ParAbi
+ConAgua.Final.SeqAbi
+ConAgua.Final.SeqLayout
+ConAgua.Final.Statement
+ConAgua.Final.ThreadsFinal
+ConAgua.Final.ThreadsVerdict
+ConAgua.Final.VerdictFinal
+
+# The checker as compiled: the inlined program, its static checks, the compiled code as a literal,
+# the hand-written bodies (checkerX) and the assembler file
+ConAgua.Checker.Asm
+ConAgua.Checker.AsmEmit
+ConAgua.Checker.AsmFileEq
+ConAgua.Checker.AsmFinal
+ConAgua.Checker.AsmPart*
+ConAgua.Checker.AsmStub
+ConAgua.Checker.AsmStubEq
+ConAgua.Checker.AsmTail
+ConAgua.Checker.AsmTailEq
+ConAgua.Checker.AsmX
+ConAgua.Checker.AsmXOk
+ConAgua.Checker.CmpCall
+ConAgua.Checker.ProgI
+ConAgua.Checker.ProgIPart*
+ConAgua.Checker.ProgIRef
+ConAgua.Checker.ProgIdx
+ConAgua.Checker.ProgNrt
+ConAgua.Checker.ProgSkt
+ConAgua.Checker.ProgSktPart*
+ConAgua.Checker.ProgTreeI
+ConAgua.Checker.ProgWf
+ConAgua.Checker.ProgWfPart*
+
+# Verdict theorems stated with the machine-level compare modes or the threaded harness
+# (candidates for a later split: their L-level parts could move to the L side)
+ConAgua.Verdict.CmpVModes
+ConAgua.Verdict.CmpVSJobs
+ConAgua.Verdict.CmpVSPhase
+ConAgua.Verdict.IndArmTopE
+
+# Tests and benchmarks that print, run or compile code
+ConAgua.Arena.EmitStore
+ConAgua.Arena.Inst1Emit
+ConAgua.Arena.LiftEmit
+ConAgua.Arena.WalkEmit
+ConAgua.E2E.AsmOpt
+ConAgua.E2E.Main
+ConAgua.Rom.CIReadTest
+ConAgua.Scan.EmitValidator
