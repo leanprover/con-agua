@@ -373,18 +373,18 @@
    118      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
    119      (hR : ThreadsRun bC (some bS) pb dm₀ ra₀ st₀ B ths) : TwinComparesAcceptsPooled bC bS :=
 
-== ConAgua/Final/ThreadsFinal.lean#L217-L227
-   217  structure ThreadsRun [Host] (b : ByteArray) (sol : Option ByteArray) (pb : ByteArray) (dm₀ : MachineData)
-   218      (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM) : Prop
-   219      extends ThreadsAcc dm₀ st₀ B ths where
-   220    call₀ : AbiCall b sol pb dm₀ ra₀
-   221    ret₀ : FirstReturn dm₀ (label (abiEntryAL sol)) ra₀ st₀
-   222    rdx₀ : st₀.data.regs.rdx = 0
-   223    rax₀ : 9223372036854775808 ≤ st₀.data.regs.rax.toNat
-   224    /-- the buffer: `OUT`'s first `len` words, `len` its word `1` -/
-   225    bufw : ∀ i (h : i < B.size), rdW st₀.data.dmem (A (outAddr dm₀.regs.r8.toNat + 8 * i)) = some B[i]
-   226    buflen : ∃ w, rdW st₀.data.dmem (A (outAddr dm₀.regs.r8.toNat + 8)) = some w ∧ w.toNat = B.size
-   227    cover : ∀ j : Word, j < st₀.data.regs.rax - 9223372036854775808 → ∃ t ∈ ths, ∃ i < t.n, (t.dm i).regs.rdx = j
+== ConAgua/Final/ThreadsFinal.lean#L218-L228
+   218  structure ThreadsRun [Host] (b : ByteArray) (sol : Option ByteArray) (pb : ByteArray) (dm₀ : MachineData)
+   219      (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM) : Prop
+   220      extends ThreadsAcc dm₀ st₀ B ths where
+   221    call₀ : AbiCall b sol pb dm₀ ra₀
+   222    ret₀ : FirstReturn dm₀ (label (abiEntryAL sol)) ra₀ st₀
+   223    rdx₀ : st₀.data.regs.rdx = 0
+   224    rax₀ : 9223372036854775808 ≤ st₀.data.regs.rax.toNat
+   225    /-- the buffer: `OUT`'s first `len` words, `len` its word `1` -/
+   226    bufw : ∀ i (h : i < B.size), rdW st₀.data.dmem (A (outAddr dm₀.regs.r8.toNat + 8 * i)) = some B[i]
+   227    buflen : ∃ w, rdW st₀.data.dmem (A (outAddr dm₀.regs.r8.toNat + 8)) = some w ∧ w.toNat = B.size
+   228    cover : ∀ j : Word, j < st₀.data.regs.rax - 9223372036854775808 → ∃ t ∈ ths, ∃ i < t.n, (t.dm i).regs.rdx = j
 
 == ConAgua/Final/CompareTwin.lean#L103-L107
    103  def TwinComparesAcceptsPooled (bC bS : ByteArray) : Prop :=
@@ -480,69 +480,69 @@
    166    return slurp(fd, path, n);
    167  }
 
-== ConAgua/Final/ThreadsFinal.lean#L159-L194
-   159  
-   160  /-- **How a thread calls `ca_check_b`** (the harness's part of `BufCall`; the buffer's header
-   161  facts come from entry 1): the region mapped, large enough and in the address space, the buffer
-   162  holding `B` and apart from the region, the return address and the stack window. -/
-   163  structure BufCallH (B : Array Word) (dm : MachineData) (ra : Word) : Prop where
-   164    need : workerNeed parOwnedL ≤ dm.regs.r8.toNat
-   165    fits : dm.regs.rcx.toNat + dm.regs.r8.toNat < 2 ^ 64
-   166    bend : dm.regs.rdi.toNat + 8 * B.size < 2 ^ 64
-   167    apart : ∀ x, dm.regs.rdi.toNat ≤ x → x < dm.regs.rdi.toNat + 8 * B.size →
-   168      x < dm.regs.rcx.toNat ∨ dm.regs.rcx.toNat + dm.regs.r8.toNat ≤ x
-   169    hB : ∀ i (h : i < B.size), rdW dm.dmem (A (dm.regs.rdi.toNat + 8 * i)) = some B[i]
-   170    hmap : ∀ x, dm.regs.rcx.toNat ≤ x → x < dm.regs.rcx.toNat + dm.regs.r8.toNat → (dm.dmem.get? (A x)).isSome
-   171    hra : rdW dm.dmem (A dm.regs.rsp.toNat) = some ra
-   172    hcs : ∀ x, dm.regs.rsp.toNat - 24 ≤ x → x < dm.regs.rsp.toNat + 8 →
-   173      (dm.dmem.get? (A x)).isSome ∧ (x < dm.regs.rcx.toNat ∨ dm.regs.rcx.toNat + dm.regs.r8.toNat ≤ x) ∧
-   174      ¬ (dm.regs.rdi.toNat ≤ x ∧ x < dm.regs.rdi.toNat + 8 * B.size)
-   175    hcs24 : 24 ≤ dm.regs.rsp.toNat
-   176    hcs8 : dm.regs.rsp.toNat + 8 < 2 ^ 64
-   177  
-   178  /-- A thread on the machine: its calls `i < n` (state at the call `dm i`, return address `ra i`,
-   179  state at the return `st i`) on the region `[base, base + blen)`. -/
-   180  structure ThreadM where
-   181    n : Nat
-   182    dm : Nat → MachineData
-   183    ra : Nat → Word
-   184    st : Nat → MachineState
-   185    base : Nat
-   186    blen : Nat
-   187  
-   188  /-- The address of `OUT`'s slot in entry 1's region at `base`. -/
-   189  def outAddr (base : Nat) : Nat := base + abiSlot * abiSlot64 checkerTab OUT
-   190  
-   191  /-- **The threads' accepting calls** (trusted; the module doc lists it): for entry 1 at `dm₀`
-   192  returning at `st₀` and the buffer `B`, every call `i < t.n` of each thread `t` of `ths` is made
-   193  with the buffer in place and on the thread's region, returns accept with the buffer kept, and
-   194  claims a job index below `k`; each thread's region is zero at its first call and carries over
+== ConAgua/Final/ThreadsFinal.lean#L160-L195
+   160  
+   161  /-- **How a thread calls `ca_check_b`** (the harness's part of `BufCall`; the buffer's header
+   162  facts come from entry 1): the region mapped, large enough and in the address space, the buffer
+   163  holding `B` and apart from the region, the return address and the stack window. -/
+   164  structure BufCallH (B : Array Word) (dm : MachineData) (ra : Word) : Prop where
+   165    need : workerNeed parOwnedL ≤ dm.regs.r8.toNat
+   166    fits : dm.regs.rcx.toNat + dm.regs.r8.toNat < 2 ^ 64
+   167    bend : dm.regs.rdi.toNat + 8 * B.size < 2 ^ 64
+   168    apart : ∀ x, dm.regs.rdi.toNat ≤ x → x < dm.regs.rdi.toNat + 8 * B.size →
+   169      x < dm.regs.rcx.toNat ∨ dm.regs.rcx.toNat + dm.regs.r8.toNat ≤ x
+   170    hB : ∀ i (h : i < B.size), rdW dm.dmem (A (dm.regs.rdi.toNat + 8 * i)) = some B[i]
+   171    hmap : ∀ x, dm.regs.rcx.toNat ≤ x → x < dm.regs.rcx.toNat + dm.regs.r8.toNat → (dm.dmem.get? (A x)).isSome
+   172    hra : rdW dm.dmem (A dm.regs.rsp.toNat) = some ra
+   173    hcs : ∀ x, dm.regs.rsp.toNat - 24 ≤ x → x < dm.regs.rsp.toNat + 8 →
+   174      (dm.dmem.get? (A x)).isSome ∧ (x < dm.regs.rcx.toNat ∨ dm.regs.rcx.toNat + dm.regs.r8.toNat ≤ x) ∧
+   175      ¬ (dm.regs.rdi.toNat ≤ x ∧ x < dm.regs.rdi.toNat + 8 * B.size)
+   176    hcs24 : 24 ≤ dm.regs.rsp.toNat
+   177    hcs8 : dm.regs.rsp.toNat + 8 < 2 ^ 64
+   178  
+   179  /-- A thread on the machine: its calls `i < n` (state at the call `dm i`, return address `ra i`,
+   180  state at the return `st i`) on the region `[base, base + blen)`. -/
+   181  structure ThreadM where
+   182    n : Nat
+   183    dm : Nat → MachineData
+   184    ra : Nat → Word
+   185    st : Nat → MachineState
+   186    base : Nat
+   187    blen : Nat
+   188  
+   189  /-- The address of `OUT`'s slot in entry 1's region at `base`. -/
+   190  def outAddr (base : Nat) : Nat := base + abiSlot * abiSlot64 checkerTab OUT
+   191  
+   192  /-- **The threads' accepting calls** (trusted; the module doc lists it): for entry 1 at `dm₀`
+   193  returning at `st₀` and the buffer `B`, every call `i < t.n` of each thread `t` of `ths` is made
+   194  with the buffer in place and on the thread's region, returns accept with the buffer kept, and
+   195  claims a job index below `k`; each thread's region is zero at its first call and carries over
 
-== ConAgua/Final/ThreadsFinal.lean#L33-L56
-    33  **What the theorem trusts of the harness** (the hypotheses of `ThreadsRun`, whose per-thread
-    34  facts are `ThreadsAcc`, which the threaded verdict reuses for the jobs below a failing one; beyond
-    35  them, what `Final/Statement.lean` lists: Kraken's semantics, the assembler, linker and loader):
-    36  
-    37  * **Entry 1's call**: `ca_start_a` (with a solution: `ca_start_ac`) is called as `AbiCall` says (the input and pin buffers, a zero
-    38    region, the 32 bytes of machine stack around `rsp`; `mmap` gives the stated memory facts).
-    39  * **First return** (`FirstReturn`): the harness regains control, at each call's return address,
-    40    in a state that has every property the machine is guaranteed to reach at that address
-    41    (`abiA_outcome`'s and `abiB_outcome`'s posts).
-    42  * **The buffer** is the first `len` words of `OUT`'s slot of entry 1's region at its return, `len`
-    43    `OUT`'s word `1`, and stays in place: every thread's call is passed its address and sees the
-    44    same words, before the call and at its return (**route A**: read-only, `mprotect`).
-    45  * **Each thread's region** is its own (pthreads: the threads' regions are apart from each other,
-    46    from the buffer and from every thread's stack window): zero at the thread's first call, and at
-    47    each later call holding the bytes the previous call left. Each call is made as `BufCallH` says
-    48    (the region mapped and large enough, the buffer apart from it, the return address and the
-    49    32-byte stack window).
-    50  * **The claim counter's coverage**: every claimed job index `j` (in `rdx`) is below `k`
-    51    (`k = rax - 2^63` from entry 1), and every index below `k` is claimed by some thread.
-    52  * **The claims increase** in each thread: a thread's later call claims a larger index (`main.c`
-    53    claims off one monotone counter; con-ron's pool, `PooledAccepts`, has each worker's jobs
-    54    increasing, since a job's start state is reached through the jobs before it).
-    55  * The verdicts: entry 1 returns `rdx = 0`, `rax ≥ 2^63`; every call returns `rdx = 0`,
-    56    `rax = ACCEPT`.
+== ConAgua/Final/ThreadsFinal.lean#L34-L57
+    34  **What the theorem trusts of the harness** (the hypotheses of `ThreadsRun`, whose per-thread
+    35  facts are `ThreadsAcc`, which the threaded verdict reuses for the jobs below a failing one; beyond
+    36  them, what `Final/Statement.lean` lists: Kraken's semantics, the assembler, linker and loader):
+    37  
+    38  * **Entry 1's call**: `ca_start_a` (with a solution: `ca_start_ac`) is called as `AbiCall` says (the input and pin buffers, a zero
+    39    region, the 32 bytes of machine stack around `rsp`; `mmap` gives the stated memory facts).
+    40  * **First return** (`FirstReturn`): the harness regains control, at each call's return address,
+    41    in a state that has every property the machine is guaranteed to reach at that address
+    42    (`abiA_outcome`'s and `abiB_outcome`'s posts).
+    43  * **The buffer** is the first `len` words of `OUT`'s slot of entry 1's region at its return, `len`
+    44    `OUT`'s word `1`, and stays in place: every thread's call is passed its address and sees the
+    45    same words, before the call and at its return (**route A**: read-only, `mprotect`).
+    46  * **Each thread's region** is its own (pthreads: the threads' regions are apart from each other,
+    47    from the buffer and from every thread's stack window): zero at the thread's first call, and at
+    48    each later call holding the bytes the previous call left. Each call is made as `BufCallH` says
+    49    (the region mapped and large enough, the buffer apart from it, the return address and the
+    50    32-byte stack window).
+    51  * **The claim counter's coverage**: every claimed job index `j` (in `rdx`) is below `k`
+    52    (`k = rax - 2^63` from entry 1), and every index below `k` is claimed by some thread.
+    53  * **The claims increase** in each thread: a thread's later call claims a larger index (`main.c`
+    54    claims off one monotone counter; con-ron's pool, `PooledAccepts`, has each worker's jobs
+    55    increasing, since a job's start state is reached through the jobs before it).
+    56  * The verdicts: entry 1 returns `rdx = 0`, `rax ≥ 2^63`; every call returns `rdx = 0`,
+    57    `rax = ACCEPT`.
 
 == ConAgua/Final/ThreadsVerdict.lean#L76-L124
     76  /-- **Entry 1 fails** (trusted; the module doc lists it): `ca_start_a` called at `dm₀` returns at
@@ -796,14 +796,14 @@
    191          (st.data.regs.rdx = 2 → DrvErr tab p mode plo phi out hdrf ctlf hw b pb st.data.regs.rax))
    192        dm (label abiStartL) := by
 
-== ConAgua/Final/DrvFinal.lean#L116-L122
-   116  theorem checkerFile_drv_accepts_regs [Host]
-   117      (k0 : Nat) (hcode : Code checkerFile k0)
-   118      (b pb : ByteArray) (h64 : System.Platform.numBits = 64) (dm : MachineData) (ra : Word)
-   119      (hc : AbiCall b none pb dm ra) :
-   120      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧ RegsRestored dm.regs st.data.regs ∧
-   121          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]))
-   122        dm (label abiStartL) :=
+== ConAgua/Final/DrvFinal.lean#L108-L114
+   108  theorem checkerFile_drv_accepts_regs [Host]
+   109      (k0 : Nat) (hcode : Code checkerFile k0)
+   110      (b pb : ByteArray) (h64 : System.Platform.numBits = 64) (dm : MachineData) (ra : Word)
+   111      (hc : AbiCall b none pb dm ra) :
+   112      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧ RegsRestored dm.regs st.data.regs ∧
+   113          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]))
+   114        dm (label abiStartL) :=
 
 == ConAgua/Checker/Entry.lean#L173-L186
    173  /-- `check()`: one of the parallel mode's entries, by the mode word; any other mode aborts. -/
@@ -2448,12 +2448,12 @@
    170    return 71757147230292
    171  }
 
-== ConAgua/Compiler/Abi.lean#L226-L230
-   226    It keeps its return address and the caller's `r15` past `ca_setup`'s region (`drvSave`; the
-   227    driver's region is 64 bytes larger, `drvNeed`, the size `ca_region_size` names), pops its return
-   228    address off the machine stack before each `call` and holds `base` in `r15` (which `ca_enter`
-   229    restores); so each callee's machine stack is the caller's (the 32 bytes `AbiArgs` names) and
-   230    the driver touches no callee-saved register but `r15`. -/
+== ConAgua/Compiler/Abi.lean#L224-L228
+   224    It keeps its return address and the caller's `r15` past `ca_setup`'s region (`drvSave`; the
+   225    driver's region is 64 bytes larger, `drvNeed`, the size `ca_region_size` names), pops its return
+   226    address off the machine stack before each `call` and holds `base` in `r15` (which `ca_enter`
+   227    restores); so each callee's machine stack is the caller's (the 32 bytes `AbiArgs` names) and
+   228    the driver touches no callee-saved register but `r15`. -/
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
