@@ -107,7 +107,7 @@ con-ron's own
 ([deviation D16](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L48)).
 Internally, accept is the return word `0x414343455054`, chosen so that no
 status word or unset register reads as accept
-([`ACCEPT`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Statement.lean#L99-L101)).
+([`ACCEPT`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Load.lean#L20-L22)).
 
 ## 2. What is proven, what is trusted
 
@@ -185,7 +185,7 @@ A fourth variant,
 [`checkerFile_accepts_regs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L78-L86),
 adds that the caller's callee-saved registers (System V: `rsp`, `rbp`, `rbx`,
 `r12` to `r15`) are intact on return, on every path
-([`RegsRestored`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Statement.lean#L130-L137)).
+([`RegsRestored`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Statement.lean#L119-L126)).
 The trampoline saves and restores them; nothing is assumed about the registers
 the compiled code uses (§8.1).
 
@@ -1216,7 +1216,7 @@ sequential driver `ca_start` runs the same two entries one after the other
 3 (the buffer's header only), then one entry-2 run over all jobs `[0, k)` in
 place, on entry 1's own arrays, so it needs the setup stub's region plus 64
 bytes, where it keeps its return address and the caller's `r15`
-([the driver](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L236-L240)).
+([the driver](https://github.com/leanprover/con-agua/blob/master/ConAgua/Compiler/Abi.lean#L226-L230)).
 Its machine-level theorem
 ([`drv_outcome`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/DrvAbi.lean#L181-L192))
 says that an accept means the two L runs accepted, and an error report
@@ -1332,12 +1332,14 @@ and completeness.
 ### 10.4 The gates
 
 A branch lands on master only after the gates of
-[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L24)
+[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L25)
 pass on its merge with master: `lake build` (which includes the axiom
 guards, `checkerFile_eq` and the staleness checks of the generated closures),
 the `--check` modes of the closure scripts and of the generator of the checker's program
 (`scripts/checker_prog.py`), `scripts/modules_check.py` (every
-module is built by some target), the citation check `scripts/provenance.py
+module is built by some target), the import fence `scripts/layering.py` (no module of the L side
+imports the x64 backend or Kraken; `scripts/layering-backend.txt` lists the backend's modules),
+the citation check `scripts/provenance.py
 check`, the vendor check, `scripts/diff-e2e.py`, the import check `scripts/shake.py` (every
 import that Lean's import minimizer, `lake shake`, finds unused is listed in
 `scripts/shake-allowlist.txt` with the reason the build needs it), the assembler check
@@ -1351,7 +1353,7 @@ and README.md with the cited lines into
 `scripts/overview-links-expected.txt`, and fails when they move or change.
 
 Continuous integration
-([`.github/workflows/ci.yml`](https://github.com/leanprover/con-agua/blob/master/.github/workflows/ci.yml#L4-L80))
+([`.github/workflows/ci.yml`](https://github.com/leanprover/con-agua/blob/master/.github/workflows/ci.yml#L4-L84))
 runs on every push and pull request to master, in two jobs. The `checker` job
 needs no Lean: `make`, `make check` and `scripts/diff-e2e.py` (§10.3) on
 con-leche's tests at the vendored revision. The `proof` job runs

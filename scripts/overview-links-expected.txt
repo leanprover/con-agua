@@ -112,10 +112,10 @@
 == docs/deviations.md#L48
     48  | D16 | the abort sites (`fail R`, `ConAgua/Arena/Reasons.lean`) | each `fail` has its kind (`invalid`, `notImplemented`, `internal`, `native`) and message | an abort carries a class (reject, decline, other) and a reason: the twin's reject/decline sites are labelled with the twin's message; class 0 (exit 3) at every capacity or defensive check (an unresolved constant decides its kind as the twin does, `unresolved_consts_error`: a string literal before `String` or a use of `sorryAx` declines, anything else rejects; its two walks, `has_str_lit_go` and `ue_mentions_go`, drop the twin's memo so the error path writes nothing: the same answer, but exponential time on a heavily shared term, error path only) | completeness of the verdict only: L says `error` where the twin rejects or declines | – | by design: the classes are proved (a reject or decline is the twin's, the final theorems); the messages are not part of the theorem |
 
-== ConAgua/Final/Statement.lean#L99-L101
-    99  /-- The verdict word `check` returns first for accept. Not `0`, `1` or `2`, so that a status word
-   100  or an unset register is never read as accept. -/
-   101  def ACCEPT : Word := 0x4143_4345_5054
+== ConAgua/Final/Load.lean#L20-L22
+    20  /-- The verdict word `check` returns first for accept. Not `0`, `1` or `2`, so that a status word
+    21  or an unset register is never read as accept. -/
+    22  def ACCEPT : Word := 0x4143_4345_5054
 
 == ConAgua/Final/EndToEnd.lean#L97-L105
     97  theorem checkerFile_accepts [Host]
@@ -239,15 +239,15 @@
     85            TwinVerdict [b] (st.data.regs.rax &&& 3)))
     86        dm (label abiStartL) :=
 
-== ConAgua/Final/Statement.lean#L130-L137
-   130  /-- **The caller's registers are intact on return**, relative to the registers `r0` at the call:
-   131  `rsp` is past the return address and the other callee-saved registers of System V, `rbp`,
-   132  `r14`, `r15`, `rbx`, `r12`, `r13`, hold their values from the call. The trampoline `ca_enter`
-   133  saves and restores them (`rbp`, `r14` on the machine stack, the others past the table), so this
-   134  holds whatever registers the compiled code uses. Together with the verdict in `rdx`/`rax` this is
-   135  all the harness relies on after the call. -/
-   136  def RegsRestored (r0 r : Reg64s) : Prop :=
-   137    r.rsp.toNat = r0.rsp.toNat + 8 ∧ r.rbp = r0.rbp ∧ r.r14 = r0.r14 ∧ r.r15 = r0.r15 ∧
+== ConAgua/Final/Statement.lean#L119-L126
+   119  /-- **The caller's registers are intact on return**, relative to the registers `r0` at the call:
+   120  `rsp` is past the return address and the other callee-saved registers of System V, `rbp`,
+   121  `r14`, `r15`, `rbx`, `r12`, `r13`, hold their values from the call. The trampoline `ca_enter`
+   122  saves and restores them (`rbp`, `r14` on the machine stack, the others past the table), so this
+   123  holds whatever registers the compiled code uses. Together with the verdict in `rdx`/`rax` this is
+   124  all the harness relies on after the call. -/
+   125  def RegsRestored (r0 r : Reg64s) : Prop :=
+   126    r.rsp.toNat = r0.rsp.toNat + 8 ∧ r.rbp = r0.rbp ∧ r.r14 = r0.r14 ∧ r.r15 = r0.r15 ∧
 
 == ConAgua/Final/EndToEnd.lean#L207-L224
    207  /-- info: 'ConAgua.Final.checkerFile_accepts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -2448,12 +2448,12 @@
    170    return 71757147230292
    171  }
 
-== ConAgua/Compiler/Abi.lean#L236-L240
-   236    It keeps its return address and the caller's `r15` past `ca_setup`'s region (`drvSave`; the
-   237    driver's region is 64 bytes larger, `drvNeed`, the size `ca_region_size` names), pops its return
-   238    address off the machine stack before each `call` and holds `base` in `r15` (which `ca_enter`
-   239    restores); so each callee's machine stack is the caller's (the 32 bytes `AbiArgs` names) and
-   240    the driver touches no callee-saved register but `r15`. -/
+== ConAgua/Compiler/Abi.lean#L226-L230
+   226    It keeps its return address and the caller's `r15` past `ca_setup`'s region (`drvSave`; the
+   227    driver's region is 64 bytes larger, `drvNeed`, the size `ca_region_size` names), pops its return
+   228    address off the machine stack before each `call` and holds `base` in `r15` (which `ca_enter`
+   229    restores); so each callee's machine stack is the caller's (the 32 bytes `AbiArgs` names) and
+   230    the driver touches no callee-saved register but `r15`. -/
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
@@ -2715,24 +2715,25 @@
     45  and runs the sequential path). `--parallel P` is how many fixtures run at once (default 4).
     46  """
 
-== scripts/gates.sh#L11-L24
+== scripts/gates.sh#L11-L25
     11  # Steps, in order (stops at the first failure):
     12  #   links       scripts/overview-links.sh            OVERVIEW.md/README.md line anchors
     13  #   vendor      scripts/bump-con-ron.sh --check      vendor/ = upstream + patches
     14  #   modules     scripts/modules_check.py             every module is built by a target
-    15  #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
-    16  #   reasons     scripts/reasons.py --check           (when the script exists)
-    17  #   build       scripts/lake build ConAgua           (timeout 90 min)
-    18  #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (vendor/
-    19  #               excluded), also for modules restored from the shared cache (their logs are in the log store)
-    20  #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
-    21  #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
-    22  #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
-    23  #   checker-prog  scripts/checker_prog.py --no-build --check   the generated program files are current
-    24  #   e2e         make checker; scripts/diff-e2e.py --parallel 16   verdicts on every fixture
+    15  #   layering    scripts/layering.py                  the L side imports nothing of the x64 backend (nor Kraken)
+    16  #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
+    17  #   reasons     scripts/reasons.py --check           (when the script exists)
+    18  #   build       scripts/lake build ConAgua           (timeout 90 min)
+    19  #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (vendor/
+    20  #               excluded), also for modules restored from the shared cache (their logs are in the log store)
+    21  #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
+    22  #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
+    23  #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
+    24  #   checker-prog  scripts/checker_prog.py --no-build --check   the generated program files are current
+    25  #   e2e         make checker; scripts/diff-e2e.py --parallel 16   verdicts on every fixture
 
 == scripts/gate_select.py#L17-L50
-    17  The table (first match per path; "cheap" = links, vendor, modules, provenance, reasons, always run):
+    17  The table (first match per path; "cheap" = links, vendor, modules, layering, provenance, reasons, always run):
     18  
     19    path                                                        steps
     20    lakefile.toml, lake-manifest.json, lean-toolchain,          ALL (a toolchain, dependency, twin or
@@ -2767,7 +2768,7 @@
     49  
     50  The closure checks (`core_fns.py`, `loop_fns.py`, `leaf_fns.py`, `phaseb_fns.py`, `preloop_ws.py --check`) run
 
-== .github/workflows/ci.yml#L4-L80
+== .github/workflows/ci.yml#L4-L84
      4  # WHAT THE JOBS COVER
      5  #
      6  #   checker  The shipped binary, with no Lean anywhere (a few minutes):
@@ -2799,52 +2800,56 @@
     32  #                                 lines (no build);
     33  #              modules_check.py   every `ConAgua/**` module is built by
     34  #                                 some target (no build);
-    35  #              bump-con-ron.sh --check  `vendor/` is exactly the upstream
-    36  #                                 files at `vendor/UPSTREAM` plus
-    37  #                                 `vendor/patches/` (clones con-ron and
-    38  #                                 con-leche into `_tmp/ref/`);
-    39  #              provenance.py check  every L function's twin citation is
-    40  #                                 exact at the vendored revisions;
-    41  #              scripts/lake build  the default targets: L, the compiler,
-    42  #                                 the checker, every proof, the vendored
-    43  #                                 con-leche and con-ron.  This includes
-    44  #                                 the axiom guards (`#guard_msgs` on the
-    45  #                                 final theorems' `#print axioms`), the
-    46  #                                 kernel's check that `checker.s` is the
-    47  #                                 compiler's output (`checkerFile_eq`) and
-    48  #                                 the staleness checks of the generated
-    49  #                                 call closures;
-    50  #              check-no-warnings.sh  the build's log holds no warning
-    51  #                                 outside Kraken (a Lake dependency);
-    52  #              shake.py           every import Lean's import minimizer
-    53  #                                 (`lake shake`) finds unused is on
-    54  #                                 `scripts/shake-allowlist.txt`;
-    55  #              the `--check` modes of the generators: asm_file.py
-    56  #                                 (`checker.s` and `pins.bin` are what the
-    57  #                                 generators print now, plus Kraken's own
-    58  #                                 parser reading `checker.s` as the
-    59  #                                 trusted parser does), core_fns.py,
-    60  #                                 loop_fns.py, leaf_fns.py, preloop_ws.py;
-    61  #              check-asm.sh       `as` + `objdump` encode every
-    62  #                                 instruction of `checker.s` the way
-    63  #                                 Kraken's semantics reads its text (a
-    64  #                                 trusted-base check, about 10 s).
-    65  #
-    66  # WHAT IT DELIBERATELY DOES **NOT** COVER
-    67  #
-    68  #   * the differential against the two reference checkers
-    69  #     (`scripts/e2e.py`: con-ron's arena checker compiled by Lean, and
-    70  #     con-ron's Rust binary), and its interpreter and per-function
-    71  #     sweeps: they need a Rust build of con-ron and Lean executables
-    72  #     on top of the proof build, and take far longer than the verdict
-    73  #     sweep above, which already compares every fixture with the
-    74  #     pinned expectation.
-    75  #   * `scripts/bench.py` and the `Init` benchmark: an export of `Init`
-    76  #     is not in the repository, and a shared runner measures noise.
-    77  #     Timings are measured with `perf stat` on a quiet machine.
-    78  #   * the progress census (`scripts/census.py`) and the build
-    79  #     statistics: reports, not gates.
-    80  #
+    35  #              layering.py        the L side (every module not listed in
+    36  #                                 scripts/layering-backend.txt) imports
+    37  #                                 nothing of the x64 backend nor Kraken
+    38  #                                 (no build);
+    39  #              bump-con-ron.sh --check  `vendor/` is exactly the upstream
+    40  #                                 files at `vendor/UPSTREAM` plus
+    41  #                                 `vendor/patches/` (clones con-ron and
+    42  #                                 con-leche into `_tmp/ref/`);
+    43  #              provenance.py check  every L function's twin citation is
+    44  #                                 exact at the vendored revisions;
+    45  #              scripts/lake build  the default targets: L, the compiler,
+    46  #                                 the checker, every proof, the vendored
+    47  #                                 con-leche and con-ron.  This includes
+    48  #                                 the axiom guards (`#guard_msgs` on the
+    49  #                                 final theorems' `#print axioms`), the
+    50  #                                 kernel's check that `checker.s` is the
+    51  #                                 compiler's output (`checkerFile_eq`) and
+    52  #                                 the staleness checks of the generated
+    53  #                                 call closures;
+    54  #              check-no-warnings.sh  the build's log holds no warning
+    55  #                                 outside Kraken (a Lake dependency);
+    56  #              shake.py           every import Lean's import minimizer
+    57  #                                 (`lake shake`) finds unused is on
+    58  #                                 `scripts/shake-allowlist.txt`;
+    59  #              the `--check` modes of the generators: asm_file.py
+    60  #                                 (`checker.s` and `pins.bin` are what the
+    61  #                                 generators print now, plus Kraken's own
+    62  #                                 parser reading `checker.s` as the
+    63  #                                 trusted parser does), core_fns.py,
+    64  #                                 loop_fns.py, leaf_fns.py, preloop_ws.py;
+    65  #              check-asm.sh       `as` + `objdump` encode every
+    66  #                                 instruction of `checker.s` the way
+    67  #                                 Kraken's semantics reads its text (a
+    68  #                                 trusted-base check, about 10 s).
+    69  #
+    70  # WHAT IT DELIBERATELY DOES **NOT** COVER
+    71  #
+    72  #   * the differential against the two reference checkers
+    73  #     (`scripts/e2e.py`: con-ron's arena checker compiled by Lean, and
+    74  #     con-ron's Rust binary), and its interpreter and per-function
+    75  #     sweeps: they need a Rust build of con-ron and Lean executables
+    76  #     on top of the proof build, and take far longer than the verdict
+    77  #     sweep above, which already compares every fixture with the
+    78  #     pinned expectation.
+    79  #   * `scripts/bench.py` and the `Init` benchmark: an export of `Init`
+    80  #     is not in the repository, and a shared runner measures noise.
+    81  #     Timings are measured with `perf stat` on a quiet machine.
+    82  #   * the progress census (`scripts/census.py`) and the build
+    83  #     statistics: reports, not gates.
+    84  #
 
 >>> README.md
 

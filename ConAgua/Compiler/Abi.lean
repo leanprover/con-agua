@@ -57,9 +57,6 @@ def abiFuelM : Nat := abiFuel - abiInl
 
 theorem abiFuelM_add : abiFuelM + abiInl = abiFuel := by decide
 
-/-- Every word array gets its whole slot. -/
-def abiWords : Nat := 2 ^ 32
-
 /-- The caller's buffers: the byte positions `0` and `1` (if there are that many), which get the
 input and the pin data and no slot. -/
 def _root_.L.Tab.nbuf (tab : Tab) : Nat := min tab.nb 2
@@ -74,13 +71,6 @@ def _root_.L.Tab.nslot (tab : Tab) : Nat := tab.slotOf (tab.nb + tab.nw) - (if t
 
 /-- The slot of word array `a` (its tier 0). -/
 def abiSlot64 (tab : Tab) (a : Nat) : Nat := tab.slotOf (tab.pos64 (TieredArray.t0 a))
-
-/-- The length the stubs give word array `s` where they give it memory: the table-relative array
-(`Tab.tbl64`) its minimum length, every other a whole slot. -/
-def abiSz (tab : Tab) (s : TieredArray) : Nat :=
-  match tab.tbl64 s with
-  | some _ => tab.min64 s
-  | none => abiWords
 
 /-- Where `ca_setup` puts word position `p`'s array, from the region's start: the table-relative
 array at its offset inside the table's slot, every other at its own slot. -/

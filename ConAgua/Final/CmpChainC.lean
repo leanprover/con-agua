@@ -2,9 +2,9 @@ module
 
 import ConAgua.Checker.CheckARun
 import all ConAgua.Checker.Entry
-public import ConAgua.Final.Statement
 import ConAgua.Checker.RomProg0
 public import ConAgua.Checker.Prog
+public import ConAgua.Final.Load
 
 @[expose] public section
 

@@ -186,7 +186,7 @@ and every ok run before it is related by the ok simulation (`step_sim`, `invoke_
 
 namespace L.Checker
 
-open L L.Compiler
+open L
 
 /-! ## Computations that never abort -/
 

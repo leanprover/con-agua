@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Final.Statement
+public import ConAgua.Final.Load
 import ConAgua.Rom.Stage
 public import ConAgua.Checker.CapCheck
 public import ConAgua.Front.StateDR

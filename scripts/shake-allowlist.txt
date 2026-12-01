@@ -200,3 +200,4 @@ ConAgua/Arena/IotaFrameMinor.lean	public import ConAgua.Arena.IotaFrameFrame	# t
 ConAgua/Arena/IotaFrameMotive.lean	public import ConAgua.Arena.IotaFrameRef	# the build needs it: the chain of the ι proof modules (the L syntax and the previous module's names reach it only through this import; ronsync8)
 ConAgua/Arena/IotaFrameParts.lean	public import ConAgua.Arena.IotaFrameMajor	# the build needs it: the chain of the ι proof modules (the L syntax and the previous module's names reach it only through this import; ronsync8)
 ConAgua/Arena/IotaRelRefN.lean	public import ConAgua.Arena.IotaRelRef	# the build needs it: the chain of the ι proof modules (the L syntax and the previous module's names reach it only through this import; ronsync8)
+ConAgua/Final/Statement.lean	public import ConAgua.Final.Load	# the build needs it: re-exports the final theorem's L-level vocabulary (ACCEPT, loadMem, moved to Final/Load.lean) to the importers of Statement

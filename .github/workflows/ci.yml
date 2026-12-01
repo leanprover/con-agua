@@ -32,6 +32,10 @@
 #                                 lines (no build);
 #              modules_check.py   every `ConAgua/**` module is built by
 #                                 some target (no build);
+#              layering.py        the L side (every module not listed in
+#                                 scripts/layering-backend.txt) imports
+#                                 nothing of the x64 backend nor Kraken
+#                                 (no build);
 #              bump-con-ron.sh --check  `vendor/` is exactly the upstream
 #                                 files at `vendor/UPSTREAM` plus
 #                                 `vendor/patches/` (clones con-ron and
@@ -304,6 +308,9 @@ jobs:
 
       - name: scripts/modules_check.py
         run: python3 scripts/modules_check.py
+
+      - name: scripts/layering.py
+        run: python3 scripts/layering.py
 
       - name: scripts/bump-con-ron.sh --check
         run: scripts/bump-con-ron.sh --check

@@ -4,7 +4,6 @@ meta import ConAgua.Verdict.DeclTopE
 meta import ConAgua.Verdict.KnotAllE
 meta import ConAgua.Verdict.CheckBE
 meta import ConAgua.Verdict.FrontStageE
-meta import ConAgua.Final.ThreadsVerdict
 import ConAgua.Checker.LoopProgTac
 import all ConAgua.Arena.Abs1
 import all ConAgua.Arena.AppStore

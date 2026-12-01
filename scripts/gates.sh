@@ -12,6 +12,7 @@
 #   links       scripts/overview-links.sh            OVERVIEW.md/README.md line anchors
 #   vendor      scripts/bump-con-ron.sh --check      vendor/ = upstream + patches
 #   modules     scripts/modules_check.py             every module is built by a target
+#   layering    scripts/layering.py                  the L side imports nothing of the x64 backend (nor Kraken)
 #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
 #   reasons     scripts/reasons.py --check           (when the script exists)
 #   build       scripts/lake build ConAgua           (timeout 90 min)
@@ -81,6 +82,7 @@ e2e() { make -s checker && timeout 1800 python3 scripts/diff-e2e.py --parallel 1
 run links      scripts/overview-links.sh
 run vendor     scripts/bump-con-ron.sh --check
 run modules    python3 scripts/modules_check.py
+run layering   python3 scripts/layering.py
 run provenance python3 scripts/provenance.py check
 run reasons    reasons
 run build      timeout 5400 scripts/lake build ConAgua

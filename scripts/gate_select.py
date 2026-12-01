@@ -14,7 +14,7 @@ the same steps for the same change. Master is green, so only what the delta can 
 
 Prints the selected steps, comma-separated, in gate order (`--why`: one `step  reason` line each).
 
-The table (first match per path; "cheap" = links, vendor, modules, provenance, reasons, always run):
+The table (first match per path; "cheap" = links, vendor, modules, layering, provenance, reasons, always run):
 
   path                                                        steps
   lakefile.toml, lake-manifest.json, lean-toolchain,          ALL (a toolchain, dependency, twin or
@@ -65,7 +65,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHEAP = ["links", "vendor", "modules", "provenance", "reasons"]
+CHEAP = ["links", "vendor", "modules", "layering", "provenance", "reasons"]
 CLOSURES = ["core-fns", "loop-fns", "leaf-fns", "phaseb-fns", "preloop-ws"]
 ORDER = CHEAP + ["build", "warnings", "check-asm", "shake"] + CLOSURES + ["checker-prog", "e2e"]
 

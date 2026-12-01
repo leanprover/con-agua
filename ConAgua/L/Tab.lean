@@ -644,6 +644,18 @@ def Prog.tab (p : Prog) : Tab :=
   Tab.ofArrs (Prog.byteArrs p) (Prog.wordArrs p) (Prog.rom p) ((p.map fun (_, fd) => Stmt.nres fd.body).foldl max 1)
     ((p.map fun (_, fd) => Stmt.nglob fd.body).foldl max 0)
 
+/-! ## The array sizes the loader gives -/
+
+/-- Every word array gets its whole slot. -/
+def abiWords : Nat := 2 ^ 32
+
+/-- The length the stubs give word array `s` where they give it memory: the table-relative array
+(`Tab.tbl64`) its minimum length, every other a whole slot. -/
+def abiSz (tab : Tab) (s : TieredArray) : Nat :=
+  match tab.tbl64 s with
+  | some _ => tab.min64 s
+  | none => abiWords
+
 /-! ## Lemmas about `NTree` -/
 
 theorem NTree.find_insert {k v : Nat} : ∀ {t t' : NTree}, t.insert k v = some t' →
