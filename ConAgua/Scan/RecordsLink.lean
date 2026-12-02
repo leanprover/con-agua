@@ -576,7 +576,7 @@ theorem scanHints_link (v : USize) : resW (scanHints b v) = L.Scan.Values.hintsN
 
 omit h64 hsize in
 /-- A byte that is not `0` is read inside the input. -/
-theorem lt_of_byteAt_ne (q : USize) (h : byteAt b q ≠ 0) : q < b.usize := by
+theorem byteAt_ne_lt (q : USize) (h : byteAt b q ≠ 0) : q < b.usize := by
   unfold byteAt at h
   split at h
   · assumption
@@ -600,7 +600,7 @@ theorem scanBinderInfo_ok_nb (v : USize) {x : BinderInfoRec} {e : USize}
     (h : scanBinderInfo b v = .ok x e) : ¬ L.Scan.IsBad e.toUInt64 := by
   unfold scanBinderInfo at h
   by_cases h34 : byteAt b v = 34
-  · have hv := lt_of_byteAt_ne b v (by rw [h34]; decide)
+  · have hv := byteAt_ne_lt b v (by rw [h34]; decide)
     simp only [h34, bne_self_eq_false, Bool.false_eq_true, ite_false] at h
     split at h
     · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
@@ -628,7 +628,7 @@ theorem scanHints_ok_nb (v : USize) {x : HintsRec} {e : USize}
     (h : scanHints b v = .ok x e) : ¬ L.Scan.IsBad e.toUInt64 := by
   unfold scanHints at h
   by_cases h34 : byteAt b v = 34
-  · have hv := lt_of_byteAt_ne b v (by rw [h34]; decide)
+  · have hv := byteAt_ne_lt b v (by rw [h34]; decide)
     simp only [h34, beq_self_eq_true, ite_true] at h
     split at h
     · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
@@ -660,7 +660,7 @@ theorem scanHints_ok_nb (v : USize) {x : HintsRec} {e : USize}
         · rename_i h125
           obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
           rw [add_toUInt64 h64, ofNat_toUInt64 h64]
-          refine nb_off b h64 hsize _ (lt_of_byteAt_ne b _ ?_) 1 (by decide)
+          refine nb_off b h64 hsize _ (byteAt_ne_lt b _ ?_) 1 (by decide)
           rw [beq_iff_eq.mp h125]; decide
         · cases h
       all_goals cases h

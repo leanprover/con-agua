@@ -201,7 +201,7 @@ theorem scanQuotedNat_agree (v : USize) :
       simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at hc; exact hc.2
     rw [ConAgua.Scan.add_toUInt64 h64, ConAgua.Scan.ofNat_toUInt64 h64]
     exact ConAgua.Scan.RecordsLink.nb_off b h64 hsize _
-      (ConAgua.Scan.RecordsLink.lt_of_byteAt_ne b _ (by rw [h34]; decide)) 1 (by decide)
+      (ConAgua.Scan.RecordsLink.byteAt_ne_lt b _ (by rw [h34]; decide)) 1 (by decide)
   · split at h
     · cases h
     · rename_i s e' hs
