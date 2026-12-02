@@ -55,6 +55,17 @@ theorem matchLitN_eq_isPrefixOf (b : Array UInt8) (i : Nat) (L : List UInt8) (o 
     rw [show n - k = 0 by omega]
     simp
 
+/-- `matchLit` against a string literal is `isPrefixOf` against its bytes. -/
+theorem matchLit_lit (b : ByteArray) (i : USize) (s : String)
+    (h : s.toUTF8.size < USize.size) :
+    matchLit b i s.toUTF8 0 = (lit s).isPrefixOf (tailAt b i) := by
+  rw [matchLit_eq, tailAt_zero_of_size_lt h]; rfl
+
+theorem size_toUTF8_lt (s : String) (n : Nat) (h : s.toByteArray.size = n)
+    (hn : n < 2 ^ 32) : s.toUTF8.size < USize.size := by
+  rw [String.toUTF8_eq_toByteArray, h]
+  exact Nat.lt_of_lt_of_le hn USize.le_size
+
 theorem LITS_ne_zero : ∀ j (h : j < LITS.length), LITS[j] ≠ 0 := by decide
 
 theorem lit_true : (LITS.drop 0).take 4 = lit "true" := by rw [lit_eq_toByteArray]; rfl
