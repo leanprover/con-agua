@@ -91,7 +91,10 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       -- `app`, `lam`, `forallE`, `letE`, `const`, `proj`
       if pl != 0 { return 0 };
       if k == 2 { e := call scan_app(v) }
-      else if k == 29 || k == 14 { e := call scan_binder(v) }
+      else if k == 29 || k == 14 {
+        e := call scan_binder(v);
+        if 18446744073709551614 <= e { return e }
+      }
       else if k == 30 { e := call scan_let(v) }
       else if k == 9 { e := call scan_const(v) }
       else { e := call scan_proj(v) };
@@ -100,7 +103,10 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       pl := 3
     } else if k == 35 || k == 57 {  -- `natVal`, `strVal`
       if pl != 0 { return 0 };
-      if k == 35 { e := call scan_quoted_nat(v) } else {
+      if k == 35 {
+        e := call scan_quoted_nat(v);
+        if 18446744073709551614 <= e { return e }
+      } else {
         e := call scan_string(v);
         if 18446744073709551614 <= e { return e }
       };
@@ -160,9 +166,10 @@ def lineKind (k : Word) : Word :=
   else if k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 then 3
   else if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 then 4
   else if k = 33 then 5 else 0
-/-- A payload key whose value holds a string (`str` names, `strVal`, `def`, `quot`): its scanner
-fails with the code of a string that is no `String` (`L.Scan.IsBad`). -/
-def lineStr (k : Word) : Prop := k = 56 ∨ k = 57 ∨ k = 12 ∨ k = 49
+/-- A payload key whose value holds a string (`str` names, `strVal`, `def`, `quot`, and the
+spellings written as strings: `lam`/`forallE`'s `binderInfo`, `natVal`): its scanner fails with the
+code of a string that is no `String` (`L.Scan.IsBad`). -/
+def lineStr (k : Word) : Prop := k = 56 ∨ k = 57 ∨ k = 12 ∨ k = 49 ∨ k = 29 ∨ k = 14 ∨ k = 35
 
 instance (k : Word) : Decidable (lineStr k) := inferInstanceAs (Decidable (_ ∨ _))
 

@@ -186,6 +186,31 @@ theorem scanNatList_len (v : USize) (us : List Nat) (p : USize) (h : scanNatList
   · exact natListLoop_len b _ _ _ _ _ (by simp) h
   · simp at h
 
+/-- `scan_quoted_nat` (`ValuesLink`), as the line reads it: its position, or a bad string's code. -/
+theorem scanQuotedNat_agree (v : USize) :
+    ResAgree (scanQuotedNat b v) (L.Scan.Values.quotedNatN b.data v.toUInt64) := by
+  refine ResAgree.of_resW_ok (scanQuotedNat_eq_quotedNatN b h64 hsize v) fun x e h => ?_
+  unfold scanQuotedNat at h
+  split at h
+  · cases h
+  dsimp only at h
+  split at h
+  · rename_i hc
+    obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+    have h34 : byteAt b (skipDigits b (v + 1)) = 34 := by
+      simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at hc; exact hc.2
+    rw [ConAgua.Scan.add_toUInt64 h64, ConAgua.Scan.ofNat_toUInt64 h64]
+    exact ConAgua.Scan.RecordsLink.nb_off b h64 hsize _
+      (ConAgua.Scan.RecordsLink.lt_of_byteAt_ne b _ (by rw [h34]; decide)) 1 (by decide)
+  · split at h
+    · cases h
+    · rename_i s e' hs
+      split at h
+      · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+        exact L.Scan.not_isBad_of_lt (by
+          rw [USize.toNat_toUInt64]; exact ConAgua.Scan.RecordsLink.scanString_ok_lt b h64 hsize v hs)
+      · cases h
+
 end steps
 
 section line
@@ -334,12 +359,26 @@ theorem lineLoop_link (i : USize) (w : Bool) (idxKind : UInt8) (idx : Nat) (pl :
                       | [a, d], _ => exact hne a d rfl
                     simp only [h2, ite_false, ite_self]
                     simp only [UInt64.not_lt_zero, ↓reduceIte]; exact ra_err _)
-             | (rw [← lam_link b h64 hsize v]  -- before the group: `forall_link` has the same right side
+             | (have hA := lam_link b h64 hsize v
                 split
-                · rename_i heq; rw [heq]; simp only [okW]
-                  simp only [UInt64.not_lt_zero, ↓reduceIte]; exact ra_err _
-                · rename_i heq; rw [heq]; simp only [okW]
-                  apply lineStep_lt (M := fun x => lineN b.data x 0 _ _)
+                · rename_i heq; rw [heq] at hA
+                  exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA
+                · rename_i heq; rw [heq] at hA
+                  apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
+                  exact fun hie => lineLoop_link _ false _ _ _)
+             | (have hA := forall_link b h64 hsize v
+                split
+                · rename_i heq; rw [heq] at hA
+                  exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA
+                · rename_i heq; rw [heq] at hA
+                  apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
+                  exact fun hie => lineLoop_link _ false _ _ _)
+             | (have hA := scanQuotedNat_agree b h64 hsize v
+                split
+                · rename_i heq; rw [heq] at hA
+                  exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA
+                · rename_i heq; rw [heq] at hA
+                  apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
                   exact fun hie => lineLoop_link _ false _ _ _)
              | (have hA := strName_link b h64 hsize v
                 split
@@ -372,15 +411,13 @@ theorem lineLoop_link (i : USize) (w : Bool) (idxKind : UInt8) (idx : Nat) (pl :
              | ((first
                  | rw [← numName_link b h64 hsize v]
                  | rw [← app_link b h64 hsize v]
-                 | rw [← forall_link b h64 hsize v]
                  | rw [← letE_link b h64 hsize v]
                  | rw [← constE_link b h64 hsize v]
                  | rw [← proj_link b h64 hsize v]
                  | rw [← axiomD_link b h64 hsize v]
                  | rw [← thmD_link b h64 hsize v]
                  | rw [← opaqueD_link b h64 hsize v]
-                 | rw [← indD_link b h64 hsize v]
-                 | rw [← scanQuotedNat_eq_quotedNatN b h64 hsize v])
+                 | rw [← indD_link b h64 hsize v])
                 split
                 · rename_i heq; rw [heq]; simp only [okW]
                   simp only [UInt64.not_lt_zero, ↓reduceIte]; exact ra_err _
