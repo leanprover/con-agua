@@ -152,7 +152,9 @@ def exVN (b : Array UInt8) (k ks v : Word) : Obj :=
     ⟨slotNatN b ks v, if k = 7 then 8 else 9, rdNatN b v (slotNatN b ks v), 0, 0⟩
   else if k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 then objFld k (recObjN b v)
   else if k = 35 then
-    ⟨quotedNatN b v, 16, rdNatN b (v + 1) (quotedNatN b v - 1), v + 1, quotedNatN b v - 1⟩
+    ⟨quotedNatN b v,
+      if UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat) + 1 = quotedNatN b v then 16 else 18,
+      rdNatN b (v + 1) (quotedNatN b v - 1), v + 1, quotedNatN b v - 1⟩
   else if k = 57 then ⟨L.Scan.Str.scanStringN b v, 17, 0, v + 1, L.Scan.Str.scanStringN b v - 1⟩
   else .none
 

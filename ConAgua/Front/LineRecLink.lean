@@ -421,7 +421,7 @@ theorem pairN_natListN : ∀ i cnt w x0 x1, (natListN b i cnt w).1 ≠ 0 →
     intro hn
     rw [natListN_ws b i cnt w _ rfl h hc] at hn ⊢
     have h93 : byteW b i ≠ 93 := by rcases hc with hc | hc | hc <;> rw [hc] <;> decide
-    have hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57) := by
+    have hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) := by
       rcases hc with hc | hc | hc <;> rw [hc] <;> decide
     rw [pairN_other b i cnt x0 x1 h h93 hd]; exact ih x0 x1 hn
   | case2 i cnt w h hc h93 hw =>
@@ -463,6 +463,9 @@ theorem pairEntryN_natList (v : Word) (h : (natListEntryN b v).1 ≠ 0) :
   · exact absurd rfl h
 
 /-! ## The line -/
+
+theorem ite16_ne_zero (c : Prop) [Decidable c] : ((if c then (16 : Word) else 18) = 0) = False := by
+  split <;> simp
 
 theorem Fld.mk_eta (f : Fld) : (⟨f.pl, f.idx, f.a, f.c, f.d⟩ : Fld) = f := rfl
 
@@ -586,6 +589,7 @@ theorem exprN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
       split at he
       · rename_i h
         simp only [h, ne_eq, not_false_eq_true, and_self, ite_true] at hk ⊢
+        all_goals (try simp only [ite16_ne_zero, fldPut, ite_false] at hk ⊢)
         all_goals first
           | (simp only [natF, exprF, fldPut, litEnd, reduceIte] at hk ⊢; done)
           | (simp only [natF, exprF, fldPut, litEnd, reduceIte] at hk ⊢; simp_all; done)
