@@ -18,7 +18,7 @@ import ConAgua.Front.Preserve
 /-!
 # `match_lit` and `scan_bool` (`scan_fast.rs:132,716`)
 
-The literal is a slice `(o, n)` of the constant byte string `LITS` (`"truefalse"`), read with
+The literal is a slice `(o, n)` of the constant byte string `LITS` (`"truefalsenull"`), read with
 `LITS.c8[…]` (constant data, DESIGN.md "L extensions"); Rust passes it as a `&[u8]`, which L
 has no type for. `scan_bool` returns Rust's `ScanRes<bool>` as three words
 `(ok, value, position)`; the error (always `ExpectedBool` at `i`) is `(0, 0, i)`.
@@ -34,10 +34,11 @@ open scoped Lean.Order
 
 namespace L.Scan.Lit
 
-/-- The literals of `scan_bool`: `true` at `0`, `false` at `4`. -/
-def LITS : List UInt8 := [116, 114, 117, 101, 102, 97, 108, 115, 101]
+/-- The literals of `scan_bool` and `skip_value` (`ConAgua.Scan.Skip`): `true` at `0`, `false` at
+`4`, `null` at `9` (`skip_value` matches the tails `rue` at `1`, `alse` at `5`, `ull` at `10`). -/
+def LITS : List UInt8 := [116, 114, 117, 101, 102, 97, 108, 115, 101, 110, 117, 108, 108]
 
-theorem LITS_length : LITS.length = 9 := rfl
+theorem LITS_length : LITS.length = 13 := rfl
 
 /-! ## `match_lit` -/
 

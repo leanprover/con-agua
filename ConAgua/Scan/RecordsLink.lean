@@ -489,7 +489,7 @@ theorem scanBoolN_le (i : Nat) (v : Bool) (p : Nat) (h : L.Scan.Lit.scanBoolN b.
     rw [matchLitN_eq_isPrefixOf _ _ _ _ _ _ hL LITS_ne_zero] at hm
     have := (List.isPrefixOf_iff_prefix.mp hm).length_le
     simp only [Nat.add_zero, Nat.sub_zero, List.length_take, List.length_drop, Array.length_toList] at this
-    have hl : L.Scan.Lit.LITS.length = 9 := by decide
+    have hl : L.Scan.Lit.LITS.length = 13 := by decide
     omega
   split at h
   · next hm =>

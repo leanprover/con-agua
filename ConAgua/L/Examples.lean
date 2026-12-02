@@ -27,10 +27,9 @@ spec against a pure Lean model, in the shape every translated function follows (
 
 * `find_byte(i, c)`: the first position `≥ i` holding byte `c`, or the length. A loop with an
   early `return`.
-* `skip_braced(i, depth)` and `str_close(j)`: con-ron's `scan_fast.rs` functions of the same names
-  (and con-leche's `skipBraced`/`strClose`), with a call from one to the other.
-  The models `strCloseN`/`skipBracedN` are con-leche's functions with `Nat` positions in place of
-  `USize`. `skipBraced_run` turns the triple into a statement about `run`.
+* `str_close(j)`: con-ron's `scan_fast.rs` function of the same name (and con-leche's
+  `strClose`). The model `strCloseN` is con-leche's function with `Nat` positions in place of
+  `USize`.
 * `histogram`: an executable smoke test of word-array loads and stores (no proof).
 -/
 
@@ -128,10 +127,10 @@ def findProg : Prog := [("find_byte", findByte)]
 #guard (run findProg 100 "find_byte" [4, 'l'.toNat.toUInt64]
   (Mem.ofBytes [(IN, "hello".toUTF8.data)])).toOption.map (·.1) == some [5]
 
-/-! ## `str_close` and `skip_braced`
+/-! ## `str_close`
 
-Translated from con-ron `crates/con-ron-core/src/frontend/scan_fast.rs` (`str_close` :792,
-`skip_braced` :1283); compare the Rust there line by line. -/
+Translated from con-ron `crates/con-ron-core/src/frontend/scan_fast.rs` (`str_close` :792);
+compare the Rust there line by line. -/
 
 def strCloseLoop : Stmt := lblk (j, c) {
   while j < len(IN.u8) {
@@ -162,40 +161,10 @@ def strClose : FunDecl := lfn (j) locals (c) {
   return 0
 }
 
-def skipBracedLoop : Stmt := lblk (i, depth, c, e) {
-  while i < len(IN.u8) {
-    c := IN.u8[i];
-    if c == '"' {
-      e := call str_close(i + 1);
-      if e == 0 { return 0 };
-      i := e + 1
-    } else if c == 10 {
-      return 0
-    } else if c == '{' || c == '[' {
-      i += 1;
-      depth += 1
-    } else if c == '}' || c == ']' {
-      if depth == 0 { return i + 1 };
-      i += 1;
-      depth -= 1
-    } else {
-      i += 1
-    }
-  }
-}
+def scanProg : Prog := [("str_close", strClose)]
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:737-761 ConLeche.Frontend.skipBraced -/
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.skipBraced` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.skipBraced]
-def skipBraced : FunDecl := lfn (i, depth) locals (c, e) {
-  ⟪skipBracedLoop⟫;
-  return 0
-}
-
-def scanProg : Prog := [("str_close", strClose), ("skip_braced", skipBraced)]
-
-#guard (run scanProg 1000 "skip_braced" [1, 0]
-  (Mem.ofBytes [(IN, "{\"a\":[1,{\"b\\\"\":2}]} x".toUTF8.data)])).toOption.map (·.1) == some [19]
+#guard (run scanProg 1000 "str_close" [1]
+  (Mem.ofBytes [(IN, "\"ab\\\"c\" ".toUTF8.data)])).toOption.map (·.1) == some [6]
 
 /-! A word-array smoke test: `histogram` counts the bytes of `IN` into word array `HIST`. -/
 
@@ -228,23 +197,6 @@ def strCloseN (b : Array UInt8) (j : Nat) : Nat :=
     else strCloseN b (j + 1)
   else 0
 termination_by b.size - j
-
-/-- con-leche's `skipBraced`, with `Nat` positions. -/
-def skipBracedN (b : Array UInt8) (i : Nat) (depth : Nat) : Nat :=
-  if h : i < b.size then
-    if b[i] = 34 then
-      let e := strCloseN b (i + 1)
-      if e = 0 then 0
-      else if i < e + 1 then skipBracedN b (e + 1) depth else 0
-    else if b[i] = 10 then 0
-    else if b[i] = 123 ∨ b[i] = 91 then skipBracedN b (i + 1) (depth + 1)
-    else if b[i] = 125 ∨ b[i] = 93 then
-      match depth with
-      | 0 => i + 1
-      | d + 1 => skipBracedN b (i + 1) d
-    else skipBracedN b (i + 1) depth
-  else 0
-termination_by b.size - i
 
 section strClose
 variable (b : Array UInt8) (j : Nat)
@@ -285,47 +237,6 @@ grind_pattern [lang_grind] strCloseN_bounds => strCloseN b j
 
 end strClose
 
-section skipBraced
-variable (b : Array UInt8) (i d : Nat)
-
-theorem skipBracedN_end (h : b.size ≤ i) : skipBracedN b i d = 0 := by
-  rw [skipBracedN.eq_def]; simp; omega
-theorem skipBracedN_str0 (k : Nat) (hk : k = i + 1) (h : i < b.size) (hc : b[i] = 34)
-    (he : strCloseN b k = 0) : skipBracedN b i d = 0 := by
-  subst hk; rw [skipBracedN.eq_def]; simp [h, hc, he]
-theorem skipBracedN_str (k k' : Nat) (hk : k = i + 1) (hk' : k' = strCloseN b k + 1)
-    (h : i < b.size) (hc : b[i] = 34) (he : strCloseN b k ≠ 0) :
-    skipBracedN b i d = skipBracedN b k' d := by
-  subst hk hk'
-  have := strCloseN_bounds b (i + 1) he
-  rw [skipBracedN.eq_def]; simp [h, hc, he]; omega
-theorem skipBracedN_nl (h : i < b.size) (hc : b[i] = 10) : skipBracedN b i d = 0 := by
-  rw [skipBracedN.eq_def]; simp [h, hc]
-theorem skipBracedN_open (k d' : Nat) (hk : k = i + 1) (hd : d' = d + 1) (h : i < b.size)
-    (hc : b[i] = 123 ∨ b[i] = 91) : skipBracedN b i d = skipBracedN b k d' := by
-  subst hk hd; rw [skipBracedN.eq_def]; simp only [h, dite_true]; grind
-theorem skipBracedN_close0 (h : i < b.size) (hc : b[i] = 125 ∨ b[i] = 93) :
-    skipBracedN b i 0 = i + 1 := by
-  rw [skipBracedN.eq_def]; simp only [h, dite_true]; grind
-theorem skipBracedN_close (k d' : Nat) (hk : k = i + 1) (hd : d = d' + 1) (h : i < b.size)
-    (hc : b[i] = 125 ∨ b[i] = 93) : skipBracedN b i d = skipBracedN b k d' := by
-  subst hk hd; rw [skipBracedN.eq_def]; simp only [h, dite_true]; grind
-theorem skipBracedN_other (k : Nat) (hk : k = i + 1) (h : i < b.size) (h1 : b[i] ≠ 34)
-    (h2 : b[i] ≠ 10) (h3 : b[i] ≠ 123) (h4 : b[i] ≠ 91) (h5 : b[i] ≠ 125) (h6 : b[i] ≠ 93) :
-    skipBracedN b i d = skipBracedN b k d := by
-  subst hk; rw [skipBracedN.eq_def]; simp [h, h1, h2, h3, h4, h5, h6]
-
-grind_pattern [lang_grind] skipBracedN_end => skipBracedN b i d
-grind_pattern [lang_grind] skipBracedN_str0 => skipBracedN b i d, b[i], strCloseN b k
-grind_pattern [lang_grind] skipBracedN_str => skipBracedN b i d, b[i], strCloseN b k, skipBracedN b k' d
-grind_pattern [lang_grind] skipBracedN_nl => skipBracedN b i d, b[i]
-grind_pattern [lang_grind] skipBracedN_open => skipBracedN b i d, b[i], skipBracedN b k d'
-grind_pattern [lang_grind] skipBracedN_close0 => skipBracedN b i 0, b[i]
-grind_pattern [lang_grind] skipBracedN_close => skipBracedN b i d, b[i], skipBracedN b k d'
-grind_pattern [lang_grind] skipBracedN_other => skipBracedN b i d, b[i], skipBracedN b k d
-
-end skipBraced
-
 /-- A scan that stops before the end stops at a byte of the class. -/
 theorem scanN_stop (b : Array UInt8) (c : List UInt8) (e : Nat) :
     ∀ i, scanN b c i e < e → c[(b[scanN b c i e]!).toNat]! ≠ 0 := by
@@ -354,7 +265,6 @@ theorem strCloseN_scan (b : Array UInt8) : ∀ k j, b.size - j = k → j ≤ b.s
 
 section scan
 variable (p : Prog) (hp1 : p.lookup "str_close" = some strClose)
-    (hp2 : p.lookup "skip_braced" = some skipBraced)
     (b : Array UInt8) (hb : b.size < 2 ^ 64)
 include hb
 
@@ -412,64 +322,7 @@ theorem strClose_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j : Wor
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalArgs, strCloseLoop_step_spec p b hb n] <;> finish
 
-include hp1 in
-theorem skipBracedLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
-    (hi : (s₀.loc 0).toNat ≤ b.size) (hd : (s₀.loc 1).toNat + (b.size - (s₀.loc 0).toNat) < 2 ^ 64) :
-    ⦃fun s => s = s₀⦄
-    exec p n skipBracedLoop
-    ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [UInt64.ofNat (skipBracedN b (s₀.loc 0).toNat (s₀.loc 1).toNat)]; ⊤⦄ := by
-  induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> grind
-  | succ n ih =>
-    rw [exec, step_while (w := skipBracedLoop) rfl]
-    sym only [lang_grind] =>
-      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih, strClose_spec p hp1 b hb n] <;> finish
-
-include hp1 in
-theorem skipBracedLoop_step_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
-    (hi : (s₀.loc 0).toNat ≤ b.size) (hd : (s₀.loc 1).toNat + (b.size - (s₀.loc 0).toNat) < 2 ^ 64) :
-    ⦃fun s => s = s₀⦄
-    step p (exec p n) skipBracedLoop
-    ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [UInt64.ofNat (skipBracedN b (s₀.loc 0).toNat (s₀.loc 1).toNat)]; ⊤⦄ :=
-  Triple.step_exec (skipBracedLoop_spec p hp1 b hb (n + 1) s₀ hm hi hd)
-
-include hp1 hp2 in
-/-- The L `skip_braced` refines the model: if it returns, it returns `skipBracedN`. -/
-@[refines ConLeche.Frontend.skipBraced]
-theorem skipBraced_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i d : Word)
-    (hi : i.toNat ≤ b.size) (hd : d.toNat + (b.size - i.toNat) < 2 ^ 64) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "skip_braced" [i, d]
-    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (skipBracedN b i.toNat d.toNat)]; ⊤⦄ := by
-  rw [invoke_eq _ hp2]
-  simp only [callFn, skipBraced]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalArgs, skipBracedLoop_step_spec p hp1 b hb n] <;> finish
-
 end scan
-
-/-- Partial correctness of the whole program: whenever `run` returns, it returns con-leche's
-answer, and the memory is unchanged. -/
-theorem skipBraced_run (b : Array UInt8) (hb : b.size < 2 ^ 64) (fuel : Nat) (i d : Word)
-    (hi : i.toNat ≤ b.size) (hd : d.toNat + (b.size - i.toNat) < 2 ^ 64) (r : List Word) (m' : Mem)
-    (h : run scanProg fuel "skip_braced" [i, d] (Mem.ofBytes [(IN, b)]) = .ok (r, m')) :
-    r = [UInt64.ofNat (skipBracedN b i.toNat d.toNat)] ∧ m' = (Mem.ofBytes [(IN, b)]) := by
-  simp only [run] at h
-  cases hr : (invoke scanProg (exec scanProg fuel) "skip_braced" [i, d]).run
-      { mem := (Mem.ofBytes [(IN, b)]), loc := Locals.init [] } with
-  | error e => simp [hr, Except.map] at h
-  | ok rs =>
-    simp only [hr, Except.map] at h
-    injection h with h
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
-    have := M.of_run (P := fun s => s = { mem := (Mem.ofBytes [(IN, b)]), loc := Locals.init [] }) rfl hr
-      (skipBraced_spec scanProg rfl rfl b hb fuel _ rfl i d hi hd)
-    grind
 
 /-! ## A callee that writes memory: the frame condition `LocEq`; global variables
 
