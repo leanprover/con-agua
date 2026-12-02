@@ -148,6 +148,16 @@ def quotedNatN (b : Array UInt8) (i : Word) : Word :=
     else spellSlowN b i 2
   else 0
 
+/-- A quoted number starts inside the array. -/
+theorem quotedNatN_lt (b : Array UInt8) (i : Word) (h : quotedNatN b i ≠ 0) :
+    i.toNat < b.size := by
+  unfold quotedNatN at h
+  split at h
+  · rename_i hi
+    have := UInt64.lt_iff_toNat_lt.mp hi.1
+    rw [UInt64.toNat_ofNat'] at this; omega
+  · exact absurd rfl h
+
 /-! ## `match_word`, `scan_binder_info`, `scan_hints` -/
 
 /-- The literals of `scan_binder_info` and `scan_hints`, each with its closing quote:
