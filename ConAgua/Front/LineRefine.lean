@@ -41,12 +41,11 @@ def LineStep (b : ByteArray) (i : USize) (first : Bool) (nx : Word) (st : StateD
     AM.ok (applyRecord st r) a₀ ∧
     AM.res (applyRecord st r) a₀ = .inl st' ∧ ArenaD m (AM.st (applyRecord st r) a₀) ∧ StateDR m st'
 
-/-- The pure arena steps of `applyLine`. -/
-theorem applyLine_pure (st : StateD) (a₀ : AState) (r : LineRec)
-    (hr : r = .header ∨ r = .blank) :
+/-- The pure arena step of `applyLine`: the header. -/
+theorem applyLine_pure (st : StateD) (a₀ : AState) (r : LineRec) (hr : r = .header) :
     AM.ok (applyRecord st r) a₀ ∧ AM.res (applyRecord st r) a₀ = .inl st ∧
       AM.st (applyRecord st r) a₀ = a₀ := by
-  rcases hr with rfl | rfl <;> exact ⟨trivial, rfl, rfl⟩
+  subst hr; exact ⟨trivial, rfl, rfl⟩
 
 theorem applyLine_name (st : StateD) (a₀ : AState) (i : Nat) (r : NameRec)
     (h : AM.ok (parseNameEntryD st i r) a₀) :
@@ -106,9 +105,9 @@ theorem lineRecW_refines (m m' : Mem) (_hm : m.arr8 IN = b.data) (a₀ : AState)
     simp only [Option.some.injEq] at h
     subst h
     have hr : r = .header := by
-      rcases r with ⟨_, _ | _⟩ | ⟨_, _ | _ | _ | _⟩ | _ | _ | _ | _ <;>
+      rcases r with ⟨_, _ | _⟩ | ⟨_, _ | _ | _ | _⟩ | _ | _ | _ <;>
         simp_all [RecR, PlR, NameR]
-    obtain ⟨h1, h2, h3⟩ := applyLine_pure st a₀ r (.inl hr)
+    obtain ⟨h1, h2, h3⟩ := applyLine_pure st a₀ r hr
     exact ⟨st, h1, h2, by rw [h3]; exact hR, hD, hmode⟩
   rename_i hpl7
   split at h

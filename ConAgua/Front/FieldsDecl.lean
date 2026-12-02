@@ -109,14 +109,37 @@ def strCodeN (b : Array UInt8) (c d k : Word) : Word :=
 
 /-! ## `hints_val` -/
 
+/-- A `hints` value spelled as a string at `v`: `1` abbrev, `2` opaque (in place, or decoded when
+written with escapes, as con-leche's `scanHints` reads it), `0` neither. -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints
+@[no_expose] def hintsWord : FunDecl := lfn (v) locals (x, e) {
+  x := call match_word(v + 1, 45, 7);
+  if x != 0 { return 1 };
+  x := call match_word(v + 1, 52, 7);
+  if x != 0 { return 2 };
+  e := call scan_string(v);
+  if e == 0 || 18446744073709551614 <= e { return 0 };
+  x := call esc_eq(v + 1, e - 1, 370, 6);
+  if x != 0 { return 1 };
+  return 2
+}
+
+/-- `hints_word(v)`. -/
+def hintsWordN (b : Array UInt8) (v : Word) : Word :=
+  if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 45 7 0 then 1
+  else if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 52 7 0 then 2
+  else if L.Scan.Str.scanStringN b v = 0 ∨ 18446744073709551614 ≤ L.Scan.Str.scanStringN b v then 0
+  else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 370 6 ≠ 0 then 1
+  else 2
+
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
 -- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.skipValue`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def hintsVal : FunDecl := lfn (v) locals (p, ke, x, e) {
   if len(IN.u8) <= v { return (0, 0) };
   if IN.u8[v] == 34 {
-    if v + 1 < len(IN.u8) && IN.u8[v + 1] == 97 { return (1, 0) };
-    return (2, 0)
+    x := call hints_word(v);
+    return (x, 0)
   };
   p := call skip_ws(v + 1);
   if len(IN.u8) <= p + 1 { return (0, 0) };
@@ -129,11 +152,12 @@ def strCodeN (b : Array UInt8) (c d k : Word) : Word :=
 }
 
 /-- `hints_val(v)`: the kind of the `hints` value at `v` (`1` abbrev, `2` opaque, `3` regular)
-and the height of a `regular`. Only meaningful where `scan_hints` accepted the value. -/
+and the height of a `regular`; a spelling written with escapes is decoded (`esc_eq`). Only
+meaningful where `scan_hints` accepted the value. -/
 def hkvN (b : Array UInt8) (v : Word) : Word × Word :=
   if UInt64.ofNat b.size ≤ v then (0, 0)
   else if byteW b v = 34 then
-    (if v + 1 < UInt64.ofNat b.size ∧ byteW b (v + 1) = 97 then (1, 0) else (2, 0))
+    (hintsWordN b v, 0)
   else if UInt64.ofNat b.size ≤ UInt64.ofNat (skipWsN b (v + 1).toNat) + 1 then (0, 0)
   else if UInt64.ofNat b.size ≤
       UInt64.ofNat (keyEndN b (UInt64.ofNat (skipWsN b (v + 1).toNat) + 1).toNat) then (0, 0)
