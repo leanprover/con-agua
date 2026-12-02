@@ -404,6 +404,12 @@ theorem skipValue_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wo
   (skip_specs p b hb hpc hpv hpb hph hp4 hpx hpu hps hpe hpt hpw hpd hpn hpl hsv hsa hse hsae hso hsm
     hsam n).1 s₀ hm i
 
+/-- `skip_value`'s spec, as the one hypothesis the line scanners' specs take for it and its
+call closure. -/
+def SkipOK (p : Prog) (b : Array UInt8) : Prop :=
+  ∀ (n : Nat) (s₀ : St), s₀.mem.arr8 IN = b → ∀ i : Word,
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "skip_value" [i] ⦃fun r s' => s' = s₀ ∧ r = [skipValueN b i]; ⊤⦄
+
 end specs
 
 /-- The program, as `#eval`-able code. -/

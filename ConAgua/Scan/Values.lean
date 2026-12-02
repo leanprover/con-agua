@@ -584,7 +584,49 @@ and inside the array. -/
 theorem scanStringN_bounds (b : Array UInt8) (hb : b.size < 2 ^ 63) (i : Word)
     (h0 : L.Scan.Str.scanStringN b i ≠ 0) (h1 : ¬ 18446744073709551614 ≤ L.Scan.Str.scanStringN b i) :
     i.toNat + 2 ≤ (L.Scan.Str.scanStringN b i).toNat ∧ (L.Scan.Str.scanStringN b i).toNat ≤ b.size := by
-  sorry
+  unfold L.Scan.Str.scanStringN at h0 h1 ⊢
+  by_cases hi : i < UInt64.ofNat b.size ∧ byteW b i = 34
+  · have hi' : i.toNat < b.size := by
+      have := UInt64.lt_iff_toNat_lt.mp hi.1; rw [UInt64.toNat_ofNat'] at this; omega
+    have hi1 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
+    rw [ite_eq_left hi] at h0 h1 ⊢
+    by_cases hz : UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat) = 0
+    · rw [ite_eq_left hz] at h0; exact absurd rfl h0
+    rw [ite_eq_right hz] at h0 h1 ⊢
+    have hne : L.Examples.strCloseN b (i + 1).toNat ≠ 0 := fun h => hz (by rw [h]; rfl)
+    have hbd := L.Examples.strCloseN_bounds b _ hne
+    rw [hi1] at hbd
+    have hend : ((UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) + 1).toNat =
+        L.Examples.strCloseN b (i + 1).toNat + 1 := by
+      rw [UInt64.toNat_add, UInt64.toNat_ofNat']; simp only [hi1] at hbd ⊢; simp; omega
+    have hfin : i.toNat + 2 ≤ ((UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) + 1).toNat ∧
+        ((UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) + 1).toNat ≤ b.size := by
+      rw [hend, hi1]; omega
+    have hbad : ¬ (18446744073709551614 : Word) ≤ L.Scan.badUtf8W → False := fun h => h (by decide)
+    have hU := unescN_cases b (i + 1) (UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) (i + 1)
+    revert h0 h1 hU
+    generalize L.Scan.Str.unescN b (i + 1) (UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) (i + 1) = U
+      at *
+    intro h0 h1 hU
+    split
+    · rename_i hc1
+      rw [ite_eq_left hc1] at h0 h1
+      split
+      · rename_i hc2
+        rw [ite_eq_left hc2] at h0 h1
+        rcases hU with h | h | h
+        · exact absurd h h0
+        · exact absurd h hc2
+        · exact absurd h h1
+      · exact hfin
+    · rename_i hc1
+      rw [ite_eq_right hc1] at h0 h1
+      split
+      · rename_i hc2
+        rw [ite_eq_left hc2] at h1
+        exact (hbad h1).elim
+      · exact hfin
+  · rw [ite_eq_right hi] at h0; exact absurd rfl h0
 
 /-! ## Specs -/
 
@@ -615,6 +657,7 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpkm : p.lookup "key_of_member" = some keyOfMember)
 include hb
 
+omit hb in
 include hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hes hpkm in
 attribute [local lang_grind] keyOfMemberN in
 @[refines ConLeche.Frontend.keyOfMember]
@@ -762,7 +805,7 @@ theorem hintsObj_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (q : Wor
     have hval := L.Scan.Key.valueAtN_le b
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       L.Scan.Leaves.keyEnd_spec p hpk hpc b hb64 n,
-      keyOfMember_spec p b hb hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hes hpkm n,
+      keyOfMember_spec p b hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hes hpkm n,
       L.Scan.Key.valueAt_spec p hpw hpv b hb n,
       hintsNum_spec p b hb hpw hpd hpn hphn n]
     all_goals clear hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hphn hpho hpc hes hpkm
