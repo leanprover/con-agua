@@ -1095,9 +1095,9 @@
    173  `body` assigns neither `j` nor `n`. -/
    174  syntax "for " ident " < " ident lblock : lstmt
 
-== ConAgua/L/Notation.lean#L481-L482
-   481  syntax "lfn " "(" ident,* ")" (" locals " "(" ident,* ")")? lblock : term
-   482  
+== ConAgua/L/Notation.lean#L500-L501
+   500  /-- `lfn (params) locals (more) { body }`: an `L.FunDecl`. -/
+   501  syntax (name := lfnTerm) "lfn " "(" ident,* ")" (" locals " "(" ident,* ")")? lblock : term
 
 == ConAgua/L/Notation.lean#L11-L71
     11  # L: concrete syntax

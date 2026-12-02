@@ -477,10 +477,31 @@ meta partial def transBlock (env : Array Name) : TSyntax `lblock → MacroM Term
   | b => Macro.throwErrorAt b "unsupported L block"
 end
 
-/-- `lfn (params) locals (more) { body }`: an `L.FunDecl`. -/
-syntax "lfn " "(" ident,* ")" (" locals " "(" ident,* ")")? lblock : term
+/-- The `lfn`/`lblk` text each declaration was defined with, and the byte position where it
+starts in its file, for `l_model` (`L/ModelGen.lean`), which re-parses and translates that text:
+the elaborated term has lost the names of the locals. Exported at every level, so an importer
+reads it from the `.olean`. -/
+meta initialize lTextExt : MapDeclarationExtension (String × Nat) ←
+  mkMapDeclarationExtension (exportEntriesFn := fun env s =>
+    let all := s.toArray.filter (fun (n, _) => env.contains (skipRealize := false) n)
+    .uniform all)
 
-macro_rules
+open Elab Term in
+/-- Record the text of `stx` as the L text of the declaration being elaborated (the first one it
+contains; nothing for generated syntax, which has no text). -/
+meta def recordLText (stx : Syntax) : TermElabM Unit := do
+  let some d ← getDeclName? | return
+  let env ← getEnv
+  if env.getModuleIdxFor? d |>.isSome then return
+  let some ss := stx.getSubstring? (withLeading := false) (withTrailing := false) | return
+  unless lTextExt.contains env d do
+    modifyEnv (lTextExt.insert · d (ss.toString, ss.startPos.byteIdx))
+
+/-- `lfn (params) locals (more) { body }`: an `L.FunDecl`. -/
+syntax (name := lfnTerm) "lfn " "(" ident,* ")" (" locals " "(" ident,* ")")? lblock : term
+
+/-- The `L.FunDecl` term of an `lfn`. -/
+meta def expandLfn : Macro
   | `(lfn ($ps,*) $[locals ($ls,*)]? $b:lblock) => do
     let ps := ps.getElems.map (·.getId)
     let ls := (ls.map (·.getElems.map (·.getId))).getD #[]
@@ -489,17 +510,32 @@ macro_rules
     `(({ nparams := $(Syntax.mkNumLit (toString ps.size)),
          nlocals := $(Syntax.mkNumLit (toString env.size)),
          body := $body } : L.FunDecl))
+  | _ => Macro.throwUnsupported
 
 /-- `lblk (vars) { stmts }`: an `L.Stmt`, with the variables numbered as in the enclosing
 `lfn`. Use it to name a block (typically a loop) so that a spec can be stated about it; splice
 it into the function with `⟪name⟫`. -/
-syntax "lblk " "(" ident,* ")" lblock : term
+syntax (name := lblkTerm) "lblk " "(" ident,* ")" lblock : term
 
-macro_rules
+/-- The `L.Stmt` term of an `lblk`. -/
+meta def expandLblk : Macro
   | `(lblk ($vs,*) $b:lblock) => do
     let body ← transBlock (vs.getElems.map (·.getId)) b
     let names := vs.getElems.map fun v => Syntax.mkStrLit v.getId.toString
     `(L.Notation.blk [$names,*] ($body : L.Stmt))
+  | _ => Macro.throwUnsupported
+
+open Elab Term in
+@[term_elab lfnTerm] meta def elabLfn : TermElab := fun stx ty? => do
+  recordLText stx
+  let e ← liftMacroM (expandLfn stx)
+  withMacroExpansion stx e (elabTerm e ty?)
+
+open Elab Term in
+@[term_elab lblkTerm] meta def elabLblk : TermElab := fun stx ty? => do
+  recordLText stx
+  let e ← liftMacroM (expandLblk stx)
+  withMacroExpansion stx e (elabTerm e ty?)
 
 open Elab Term Meta in
 /-- The string literals of a list literal. -/

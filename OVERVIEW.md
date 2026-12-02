@@ -661,7 +661,7 @@ has no `div`), only `mulhi`, the high word of the 128-bit product.
 
 The concrete syntax is a set of Lean macros that produce these terms
 ([the rules](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Notation.lean#L83-L174),
-[`lfn`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Notation.lean#L481-L482),
+[`lfn`](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Notation.lean#L500-L501),
 [summary](https://github.com/leanprover/con-agua/blob/master/ConAgua/L/Notation.lean#L11-L71)).
 Informally (`A` an array, `R` a store, `f` a function, `x` a local or a global,
 all names of Lean constants except the locals):
