@@ -87,7 +87,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
     if len(IN.u8) <= i { CTL.u64[0] := top + cnt; return (top, cnt) };
     c := IN.u8[i];
     if c == 93 { CTL.u64[0] := top + cnt; return (top, cnt) };
-    if 48 <= c && c <= 57 {
+    if (48 <= c && c <= 57) || c == 45 {
       e := call num_end(i);
       if e <= i { CTL.u64[0] := top + cnt; return (top, cnt) };
       x := call read_nat(i, e);
@@ -119,7 +119,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
 def lsCntN (b : Array UInt8) (i cnt : Word) : Word :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then cnt
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         lsCntN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
       else cnt
@@ -138,7 +138,7 @@ where it aborts (an item past 18 digits, an unbound level id, a full pool). -/
 def lsLoopM (b : Array UInt8) (m : Mem) (top i cnt : Word) : Option Mem :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then some (m.set64 CTL 0 (top + cnt))
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
         else if tblOK m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
@@ -166,15 +166,15 @@ theorem lsCntN_end (h : ¬ i < UInt64.ofNat b.size) : lsCntN b i cnt = cnt := by
 theorem lsCntN_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) : lsCntN b i cnt = cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_left hc]
 theorem lsCntN_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     lsCntN b i cnt = lsCntN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1) := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem lsCntN_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     lsCntN b i cnt = cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem lsCntN_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : lsCntN b i cnt = lsCntN b (i + 1) cnt := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lsCntN b i cnt = lsCntN b (i + 1) cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 
 theorem lsLoopM_end (h : ¬ i < UInt64.ofNat b.size) :
@@ -184,7 +184,7 @@ theorem lsLoopM_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
   rw [lsLoopM, dite_eq_left h, ite_eq_left hc]
 theorem lsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     lsLoopM b m top i cnt =
       if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
       else if tblOK m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
@@ -195,11 +195,11 @@ theorem lsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
       else none := by
   rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem lsLoopM_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
   rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem lsLoopM_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : lsLoopM b m top i cnt = lsLoopM b m top (i + 1) cnt := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lsLoopM b m top i cnt = lsLoopM b m top (i + 1) cnt := by
   rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end lsArms
 

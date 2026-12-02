@@ -179,7 +179,7 @@ def iflIdsLoop : Stmt := lblk (v, i, o, cnt, c, e, x) {
     if len(IN.u8) <= i { return (o, cnt) };
     c := IN.u8[i];
     if c == 93 { return (o, cnt) };
-    if 48 <= c && c <= 57 {
+    if (48 <= c && c <= 57) || c == 45 {
       e := call num_end(i);
       if e <= i { abort };
       x := call read_nat(i, e);

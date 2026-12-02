@@ -245,7 +245,7 @@ def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
     -- digits between the quotes (`16`); a digit string written with escapes is `18`, which
     -- `expr_node` does not apply (docs/deviations.md, D60)
     y := call skip_digits(v + 1);
-    if y + 1 == e { pl := 16 } else { pl := 18 };
+    if y != v + 1 && y < len(IN.u8) && IN.u8[y] == 34 { pl := 16 } else { pl := 18 };
     a := call read_nat(v + 1, e - 1)
   } else { pl := 17; a := 0 };
   c := v + 1;
@@ -502,7 +502,7 @@ def lrLit (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ litEnd b k v ≠ 0 ∧ ks < litEnd b k v then
     ⟨litEnd b k v, ik, 3,
       if k = 35 then
-        ⟨if UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat) + 1 = litEnd b k v then 16 else 18,
+        ⟨if natFast b v then 16 else 18,
           f.idx, rdNatN b (v + 1) (litEnd b k v - 1), v + 1, litEnd b k v - 1⟩
       else ⟨17, f.idx, 0, v + 1, litEnd b k v - 1⟩⟩
   else .fail
@@ -920,10 +920,10 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
       readNat_spec p b hprn n]
   all_goals subst_vars
   all_goals try rfl
-  all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
+  all_goals simp only [Cond.pval, Expr.pval, L.Scan.Key.rd8_byteW, L.St.setLoc_mem, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrLit, litEnd,
+  all_goals grind (splits := 40) [natFast, lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrLit, litEnd,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in

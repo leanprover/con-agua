@@ -464,9 +464,6 @@ theorem pairEntryN_natList (v : Word) (h : (natListEntryN b v).1 ≠ 0) :
 
 /-! ## The line -/
 
-theorem ite16_ne_zero (c : Prop) [Decidable c] : ((if c then (16 : Word) else 18) = 0) = False := by
-  split <;> simp
-
 theorem Fld.mk_eta (f : Fld) : (⟨f.pl, f.idx, f.a, f.c, f.d⟩ : Fld) = f := rfl
 
 /-- **The single pass ends where Stage B's validator does**: it accepts exactly its lines. -/
@@ -589,13 +586,13 @@ theorem exprN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
       split at he
       · rename_i h
         simp only [h, ne_eq, not_false_eq_true, and_self, ite_true] at hk ⊢
-        all_goals (try simp only [ite16_ne_zero, fldPut, ite_false] at hk ⊢)
         all_goals first
           | (simp only [natF, exprF, fldPut, litEnd, reduceIte] at hk ⊢; done)
           | (simp only [natF, exprF, fldPut, litEnd, reduceIte] at hk ⊢; simp_all; done)
           | (rw [recObjN_sub (by simp [ExprKind]) h.2.1]
              simp [objFld, fldPut, exprF, h.2.2])
           | (simp_all [slotNatN_pos, fldPut, natF, litEnd])
+        all_goals (try simp only [ite_pl_ne])
       · exact absurd rfl he
   · exfalso
     simp only [lrStepD] at he

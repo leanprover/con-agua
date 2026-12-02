@@ -77,7 +77,7 @@ def indSlotN (kind k : Word) : Word × Word × Word :=
 def idsLoopM (b : Array UInt8) (m : Mem) (i : Word) : Option Mem :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then some m
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if _hj : i < UInt64.ofNat (numEndN b i.toNat) then
         if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
         else match pushLW m (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) with
@@ -111,7 +111,7 @@ theorem idsLoopM_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     idsLoopM b m i = some m := by
   rw [idsLoopM, dite_eq_left h, ite_eq_left hc]
 theorem idsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     idsLoopM b m i =
       if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
       else idsK b (UInt64.ofNat (numEndN b i.toNat))
@@ -121,7 +121,7 @@ theorem idsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
   · rfl
   · unfold idsK; split <;> rfl
 theorem idsLoopM_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : idsLoopM b m i = idsLoopM b m (i + 1) := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : idsLoopM b m i = idsLoopM b m (i + 1) := by
   rw [idsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end idsArms
 

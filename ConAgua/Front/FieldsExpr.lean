@@ -144,6 +144,23 @@ def objFld (k : Word) (o : Obj) : Obj :=
   else if k = 48 then ⟨o.e, 14, o.x0, o.x2, o.x1⟩
   else ⟨o.e, 15, o.x3, o.x1, o.x1⟩
 
+/-- A `natVal` at `v` is digits between the quotes (con-leche's `scanQuotedNat` reads it in place,
+without decoding): only then does the single pass apply it (payload `16`, else `18`). -/
+def natFast (b : Array UInt8) (v : Word) : Prop :=
+  UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat) ≠ v + 1 ∧
+    UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat) < UInt64.ofNat b.size ∧
+    byteW b (UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat)) = 34
+
+instance (b : Array UInt8) (v : Word) : Decidable (natFast b v) := by
+  unfold natFast; infer_instance
+
+/-- Payload `16` or `18` is no `0`. -/
+theorem ite_pl_ne {α : Sort _} (c : Prop) [Decidable c] (A C : α) :
+    (if (if c then (16 : Word) else 18) = 0 then A else C) = C := by
+  by_cases hc : c
+  · rw [ite_eq_left hc]; rfl
+  · rw [ite_eq_right hc]; rfl
+
 /-- The model of `expr_val(k, ks, v)`: the value's end, then `pl` (`0` for an index), `a`, `c`,
 `d`. -/
 def exVN (b : Array UInt8) (k ks v : Word) : Obj :=
@@ -153,7 +170,7 @@ def exVN (b : Array UInt8) (k ks v : Word) : Obj :=
   else if k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 then objFld k (recObjN b v)
   else if k = 35 then
     ⟨quotedNatN b v,
-      if UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat) + 1 = quotedNatN b v then 16 else 18,
+      if natFast b v then 16 else 18,
       rdNatN b (v + 1) (quotedNatN b v - 1), v + 1, quotedNatN b v - 1⟩
   else if k = 57 then ⟨L.Scan.Str.scanStringN b v, 17, 0, v + 1, L.Scan.Str.scanStringN b v - 1⟩
   else .none
