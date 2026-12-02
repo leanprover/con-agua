@@ -123,7 +123,7 @@ theorem spellSlow_T (b : Array UInt8) (i k : Word) (s : String) (e : Word)
   obtain ⟨t2, t0, t1⟩ := spell_test b i e s hd
   unfold L.Scan.Values.spellSlowN
   rw [hse]
-  simp only [h0, hb, or_self, ite_false]
+  simp only [h0, hb, ite_false]
   refine ⟨?_, ?_, ?_⟩ <;> intro hk <;> subst hk
   · simp only [ite_true]; rw [← t2]; split <;> simp_all
   · simp only [show (0 : Word) ≠ 2 by decide, ite_false, ite_true]; rw [← t0]; split <;> simp_all
@@ -436,7 +436,7 @@ theorem scanHints_eq_hintsN (i : USize) :
   have hcond123 := byteAt_lt_iff b h64 hsize i i.toUInt64 123 (by decide) (by decide)
     (by rw [USize.toNat_toUInt64])
   unfold scanHints hintsN
-  simp only [apply_ite resW, resW, errW]
+  simp only [resW, errW]
   have hi1 : (i + 1).toNat = (i.toUInt64 + 1).toNat := by
     simp only [USize.toNat_add, UInt64.toNat_add, USize.toNat_ofNat, UInt64.toNat_ofNat,
       USize.toNat_toUInt64, h64] <;> omega

@@ -1,4 +1,4 @@
-# Lane ronsync13: the con-ron sync 56d3c2f1 → df9311ae (IN PROGRESS, not landed)
+# Lane ronsync13: the con-ron sync 56d3c2f1 → df9311ae
 
 Lane of 2026-12-02 (Opus), con-ron `56d3c2f1 → df9311ae` (tasks #195, #196), con-leche
 `b3998526 → f619b393` (#641, #642). Both revisions are local, not yet pushed (fetched from
@@ -69,41 +69,20 @@ name/`nondep`. The line locality lemma (`scanLineFwd_eq`/`scanLineSpec`) is gone
   fixtures: `_tmp/ronsync13/fx/` (made by `_tmp/ronsync13/mkfx.py` from `nat_divmod_ok`);
   con-leche: `natval_escaped_digits` 0, `natval_escaped_wrong` 1, the six bad-string ones 1.
 
-## 2. Open (in order)
+* **D61 fixed** (§4). **D60 left open** with its cost (§4). **D62** recorded, accepted by ruling.
+* `CHANGED` markers: all 131 reconciled. Most were helper moves (`usizeInBounds`, `usizeStep`,
+  `lit1`–`lit10` moved from `Scan/Fast.lean` to `Scan/Scanner.lean`, text unchanged), the
+  `parseExprEntryD`/`applyRecord` changes are pattern arity and the removed `blank` record, the
+  scanner changes were ported in session 1 and are checked by the links that build.
+  `provenance.py check --strict`: all exact (three citation ranges corrected).
+* `vendor/README.md` bump line; OVERVIEW anchors (`overview-links.sh --update`); D28's row at the
+  flagged driver; `con-ron/0002` refreshed (offsets only).
+* Fixtures for the three corners: `tests/corners/` (`diff-e2e --tests tests/corners`; the script now
+  skips the arena tarball when a test directory has none).
 
-1. **Closures**: `scripts/checker_prog.py` with build and closures (`newline_from` must enter
-   `nvFns`: `LineRef.lean`'s `frontLine_specE` lifts it with `callW_spec`). Then finish
-   `Front/LineRef.lean` (two `k_newline_from` arm applications: the arms test `r.headD 0`).
-2. **`ChunkBridge`**: `parseChunks_single` (exact `parseChunks [b] = parseBytes b`) is no
-   longer provable from the vendored lemmas: con-leche removed line locality, and the error value
-   of a scan of the carried tail is not determined by `scanLineFwd_spec` (successes are). Plan:
-   `finishFrom` gets a flag for the final line (`applyFinalLine st b tail` vs `applyFinalLine st
-   (b.extract tail b.size) 0`), `parseChunks [b] = StateD.init >>= finishFrom true …`
-   (unfolding, as before), the final-line step lemmas from `scanLineFwd_spec` (the record of a
-   line is its `lineRest`'s, `bytes_extract_tail`), and `FrontRunRef` stated for both flags
-   (prelude `false`, stream `true`). The bad-string claim needs `newlineFrom b i = true`, which
-   `front_line` now provides (it answers `(0, 0)` instead of `(2, c)` for a last line with no
-   newline): a new completeness deviation **D62** (exit 3 where the twin rejects, only for a
-   non-`String` string on a last line with no newline), unless a shift-invariance lemma for the
-   scanner's error tags is proved.
-3. **D60/D61** (coordinator, 2026-12-02: fix in this sync, rows in `docs/deviations.md` to go):
-   D61 — `spell_slow` passes the bad string's code (`18446744073709551614 ≤ e → return e`), the
-   binder records' `smask` gets `binderInfo`'s bit, the `def` record `hints`', the line's
-   `natVal` arm propagates it (Stage B `lineN`, Stage C `lrArmLit`), and the links follow D59's
-   pattern (`KeyStep` with `smask`, `ResAgree`). D60 — `node_lit` for payload `18`: decode the
-   escaped digits (`esc_next`) into the limb pool with `nat_mad` digit by digit, value against
-   `decimalValue?` of `decN`; `ExprR`'s `natVal` case `18` gets the relation. Fixtures for both
-   (escaped `natVal` digits → 0; non-UTF-8 / lone surrogate in `binderInfo`, `hints`, `natVal` →
-   reject), checked against con-leche f619b393.
-4. Full build; the rest of the fallout (Checker, Verdict, Final modules not yet reached).
-5. `asm_file.py` (`checker.s`, `pins.bin`: `LITS` grew to `truefalsenull`, `ESCW`/`escKeyLen`
-   are new ROM constants), `check-asm`.
-6. Provenance: 131 `CHANGED` markers left (`provenance.py check --strict`); citations of the new
-   functions.
-7. Gates (`scripts/gates.sh --all`), `diff-e2e --tests` against f619b393's expectations
-   (`meta_line_free` 3, `meta_line_free_int` 0, `meta_line_not_json` 3, `json_escaped_key` 0,
-   `json_escaped_spelling` 0, `json_neg_zero` 0), `--refs` with con-ron df9311ae.
-8. `vendor/README.md` bump line, OVERVIEW anchors, velocity line, merge.
+## 2. Open
+
+Landing (gates, `--refs`, merge): see §5.
 
 ## 3. Choices made
 
@@ -114,3 +93,37 @@ name/`nondep`. The line locality lemma (`scanLineFwd_eq`/`scanLineSpec`) is gone
   (`natFast`), so the link needs no fact about decoding.
 * `hints_val`'s string case decodes (`hints_word`: in place, else `esc_eq` against `abbrev`)
   instead of looking at the first byte.
+* `finishFrom`'s flag (`fin`) instead of a theorem `parseChunks [b] = parseBytes b`: the two differ
+  only in the error tag of a last line that does not scan, which con-leche's lemmas no longer
+  determine; every `FrontRunRef` theorem holds for both, the prelude uses `false`, the stream `true`.
+* D61's `armStr` takes the scanner's name (`scan_string`, `scan_binder_info`, `scan_hints`); the
+  record links over them are in `resW` form, with "an ok position is no code" lemmas per scanner
+  (`scanBinderInfo_ok_nb`, `scanHints_ok_nb`, `scanQuotedNat_agree`), dispatched by the tactic
+  `ok_nb` inside `key_value`.
+* The corner fixtures live in con-agua (`tests/corners`), not upstream: small edits of con-leche
+  fixtures, each verdict checked against con-leche f619b393's binary.
+
+## 4. D60, D61, D62
+
+* **D61 (fixed).** `spell_slow` answers a bad string's code; `binderInfo`'s arm (binder records,
+  `smask` 1) and `hints`' (the `def` record, `smask` 18) are string arms; the line's `lam`,
+  `forallE`, `natVal` keys are string keys (`lineStr`); in the single pass `sub_rec` passes a
+  `binderInfo` code (`subSm` 1 for binders), `lrArmExpr` a binder's, `lrArmLit` both literals'.
+  About 25 files touched, all within the D59 pattern. Fixtures (`tests/corners`): six bad strings
+  (`binderInfo`, `hints`, `natVal` × not UTF-8, lone surrogate): con-leche 1, the checker 1 with
+  con-leche's message.
+* **D60 (open, cost reported).** The fix needs an L function decoding the escaped digits into the
+  limb pool (`esc_next` + `nat_mad(top, n, 10, d)` + the carry limb, a copy of `nat_dec_chunks`'
+  loop), its spec, its value against `decimalValue?` of `decN` (`NatDecLink`'s
+  `madW_val`/`dec_step`/`decW_val` pattern, with `EscLink`'s walk of `esc_next` over `decN`),
+  `ExprR`'s `natVal` case `18` carrying that relation (`FieldsExprLink`), `node_lit`'s arm in
+  `ApplyExprRefine`, and the program tables (`exprProg`, `frontAllProg`, `frontFns`, the closures).
+  Estimated ≈ 500 lines of new proof plus several full-build rounds: more than the rest of this
+  sync, so by the brief's rule it is reported, not done. Fixtures: `natval_escaped_digits`
+  (con-leche 0, the checker 3: INCOMPLETE in `diff-e2e --tests tests/corners`),
+  `natval_escaped_wrong` (con-leche 1, the checker 3).
+* **D62 (accepted by the maintainer's ruling, 2026-12-02).** `front_line` claims a bad string's
+  reject only with a newline after the line. Fixtures: `last_line_bad_string_newline` (1, 1),
+  `last_line_bad_string_no_newline` (con-leche 1, the checker 3).
+
+## 5. Checks
