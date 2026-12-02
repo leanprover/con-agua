@@ -4,6 +4,7 @@ public import ConAgua.Front.ApplyExpr
 public import ConAgua.L.ProgHas
 public import ConAgua.Front.LineRec
 public import ConAgua.Scan.Esc
+public import ConAgua.Scan.SlowOK
 import ConAgua.Arena.GrindAttr
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
@@ -26,7 +27,7 @@ line aborts, the twin's `.internal` failure): a name or level line by `apply_rec
 `apply_nnum`, `apply_level`, `ConAgua.Front.Apply`), an expression line by `apply_expr`, a
 declaration or inductive line by `apply_dline` (below). It returns `(0, 0)` for a line that does
 not scan, `(2, c)` for one that holds a string that is no `String` (`c` the code, `badUtf8W` or
-`badSurW`), `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
+`badSurW`) and has a newline after it, `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
 `meta` header changes nothing. A number of more than 18 digits aborts
 (`docs/deviations.md`, D2), as does a full pool or table.
 
@@ -59,7 +60,13 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
   if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
   (j, pl, idx, a, c, d) := call line_rec(s + 1);
   if j == 0 { return (0, 0) };
-  if 18446744073709551614 <= j { return (2, j) };
+  if 18446744073709551614 <= j {
+    -- a last line with no newline is read twice by the twin's chunked parse (`chunkFinish`):
+    -- no claim there (docs/deviations.md, D62)
+    q := call newline_from(i);
+    if q == 0 { return (0, 0) };
+    return (2, j)
+  };
   q := call skip_ws(j);
   if q < len(IN.u8) && IN.u8[q] == 10 { nx := q + 1 }
   else if len(IN.u8) <= q { nx := 0 }
@@ -153,7 +160,8 @@ def scanLookupsFns : Prog :=
    ("scan_axiom", L.Scan.Records.scanAxiomD), ("scan_def", L.Scan.Records.scanDefD),
    ("scan_thm", L.Scan.Records.scanThmD), ("scan_opaque", L.Scan.Records.scanOpaqueD),
    ("scan_quot", L.Scan.Records.scanQuotD), ("scan_ind_decl", L.Scan.Records.scanIndD),
-   ("number_end", L.Scan.Leaves.numberEnd), ("skip_value", L.Scan.Skip.skipValue),
+   ("number_end", L.Scan.Leaves.numberEnd), ("newline_from", L.Scan.Leaves.newlineFrom),
+   ("skip_value", L.Scan.Skip.skipValue),
    ("skip_array_rest", L.Scan.Skip.skipArrayRest), ("skip_elements", L.Scan.Skip.skipElements),
    ("skip_after_element", L.Scan.Skip.skipAfterElement),
    ("skip_object_rest", L.Scan.Skip.skipObjectRest), ("skip_members", L.Scan.Skip.skipMembers),
@@ -171,6 +179,36 @@ def scanLookupsFns : Prog :=
 
 /-- Every function of the validator and of the single pass, at its name in `p`. -/
 abbrev ScanLookups (p : Prog) : Prop := ProgHas p scanLookupsFns
+
+/-- The slow paths' and the header skipper's lookups (`L.Scan.SlowOK`). -/
+theorem ScanLookups.slow {p : Prog} (h : ScanLookups p) : ProgHas p L.Scan.SlowOK.slowFns := by
+  unfold L.Scan.SlowOK.slowFns
+  refine ProgHas.cons (h.get "utf8_char") ?_
+  refine ProgHas.cons (h.get "utf8_valid") ?_
+  refine ProgHas.cons (h.get "byte_in") ?_
+  refine ProgHas.cons (h.get "hex_val") ?_
+  refine ProgHas.cons (h.get "hex4") ?_
+  refine ProgHas.cons (h.get "u_next") ?_
+  refine ProgHas.cons (h.get "unescape") ?_
+  refine ProgHas.cons (h.get "str_close") ?_
+  refine ProgHas.cons (h.get "has_escape") ?_
+  refine ProgHas.cons (h.get "scan_string") ?_
+  refine ProgHas.cons (h.get "esc_next") ?_
+  refine ProgHas.cons (h.get "esc_eq") ?_
+  refine ProgHas.cons (h.get "esc_digits") ?_
+  refine ProgHas.cons (h.get "key_slow") ?_
+  refine ProgHas.cons (h.get "skip_ws") ?_
+  refine ProgHas.cons (h.get "skip_digits") ?_
+  refine ProgHas.cons (h.get "number_end") ?_
+  refine ProgHas.cons (h.get "match_lit") ?_
+  refine ProgHas.cons (h.get "skip_value") ?_
+  refine ProgHas.cons (h.get "skip_array_rest") ?_
+  refine ProgHas.cons (h.get "skip_elements") ?_
+  refine ProgHas.cons (h.get "skip_after_element") ?_
+  refine ProgHas.cons (h.get "skip_object_rest") ?_
+  refine ProgHas.cons (h.get "skip_members") ?_
+  refine ProgHas.cons (h.get "skip_after_member") ?_
+  exact ProgHas.nil
 
 /-- **The model of `apply_str`** (generated): `applyStrW`, the body `[c, d)` unescaped into the
 pool (`str_put_esc`, its slice at the old top) and applied (`apply_nstr`), the top back to the

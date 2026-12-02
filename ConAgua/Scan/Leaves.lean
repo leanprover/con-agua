@@ -244,6 +244,10 @@ grind_pattern [lang_grind] newlineFromN_hit => newlineFromN b i, b[i]
 grind_pattern [lang_grind] newlineFromN_miss => newlineFromN b i, b[i], newlineFromN b k
 grind_pattern [lang_grind] newlineFromN_end => newlineFromN b i
 
+/-- `newlineFromN` answers `0` or `1`. -/
+theorem newlineFromN_01 (b : Array UInt8) (i : Nat) : newlineFromN b i = 0 ∨ newlineFromN b i = 1 := by
+  fun_induction newlineFromN b i <;> simp_all
+
 section newlineFrom
 variable (p : Prog) (hp : p.lookup "newline_from" = some newlineFrom)
     (b : Array UInt8) (hb : b.size < 2 ^ 64)

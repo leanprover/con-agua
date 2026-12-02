@@ -186,11 +186,13 @@ def LineClaim (b : ByteArray) (i : USize) (first : Bool) (st : StateD) (a : ASta
 
 /-- What a successful `front_line` from `m` gives: `(0, 0)`, or `(1, next)` for a line con-ron
 applies (`LineStep`), or `(2, c)` for a line whose scan con-leche fails with a string that is no
-`String` (`c` the tag's code, `errW`); the records' table grows, the mode is kept. -/
+`String` (`c` the tag's code, `errW`) and a newline after it; the records' table grows, the mode is
+kept. -/
 structure FrontLinePost (b : ByteArray) (i : USize) (first : Bool) (st : StateD) (a : AState) (m : Mem)
     (x : List Word × Mem) : Prop where
   res : x.1 = [0, 0] ∨ (∃ nx, x.1 = [1, nx] ∧ LineStep b i first nx st a x.2) ∨
-    ∃ c, x.1 = [2, c] ∧ L.Scan.IsBad c ∧ ∃ e : ScanErr, scanLineFwd b i = .err e ∧ errW e.what = c
+    ∃ c, x.1 = [2, c] ∧ L.Scan.IsBad c ∧ newlineFrom b i = true ∧
+      ∃ e : ScanErr, scanLineFwd b i = .err e ∧ errW e.what = c
   grow : DGrow m x.2
   mode : ModeOK x.2
 
@@ -223,6 +225,8 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   have hbyte : ∀ w : Word, ((m.arr8 IN)[w.toNat]?.getD 0).toUInt64 = byteW b.data w := by
     intro w; rw [hm]; simp [byteW, Array.getD_eq_getD_getElem?]
   have keep0 : FrontLinePost b i (first != 0) st a m ([0, 0], m) := ⟨.inl rfl, (DK.refl m).grow, hmode⟩
+  have hes := L.Scan.SlowOK.escOK p b.data hsize hP.scan.slow h64
+  have hsk := L.Scan.SlowOK.skipOK p b.data hsize hP.scan.slow
   cases n with
   | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
@@ -236,32 +240,43 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   obtain rfl : m = m1 := by rw [← hs1, hsm1]
   generalize hsd : UInt64.ofNat (skipWsN b.data i.toUInt64.toNat) = s
   have hfwd : lineFwdN b.data i.toUInt64 = lineFwdN.lineFwd2N b.data s := by rw [lineFwdN, hsd]
-  by_cases hnl : s < m.len8 IN ∧ ((m.arr8 IN)[s.toNat]?.getD 0).toUInt64 = 10
-  · rw [frontLineE.k_skip_ws.abort1 _ _ _ [s] m hnl]; exact fun _ hk => absurd (by decide) hk
-  by_cases hend : m.len8 IN ≤ s
-  · rw [frontLineE.k_skip_ws.abort2 _ _ _ [s] m hnl hend]; exact fun _ hk => absurd (by decide) hk
-  by_cases h123 : ((m.arr8 IN)[s.toNat]?.getD 0).toUInt64 ≠ 123
-  · rw [frontLineE.k_skip_ws.arm1 _ _ _ [s] m hnl hend h123]; exact keep0
-  rw [frontLineE.k_skip_ws.arm2 _ _ _ [s] m hnl hend (Decidable.not_not.mp h123)]
+  by_cases h123 : ¬ (s < m.len8 IN ∧ ((m.arr8 IN)[s.toNat]?.getD 0).toUInt64 = 123)
+  · rw [frontLineE.k_skip_ws.arm1 _ _ _ [s] m h123]; exact keep0
+  rw [frontLineE.k_skip_ws.arm2 _ _ _ [s] m h123]
   simp only [List.headD_cons]
-  rw [hsz, hbyte] at hnl
-  rw [hsz] at hend
-  have hlt : s < UInt64.ofNat b.data.size := UInt64.not_le.mp hend
-  have hb : byteW b.data s = 123 := by rw [← hbyte]; exact Decidable.not_not.mp h123
+  obtain ⟨hlt, hb⟩ := Decidable.not_not.mp h123
+  rw [hsz] at hlt
+  rw [hbyte] at hb
   -- the single pass over the record
   rcases h3 : callW p n "line_rec" [s + 1] m with _ | ⟨r3, m3⟩
   · rw [liftE_none, frontLineE.k_line_rec.none]; exact fun _ hk => absurd (by simp) hk
   rw [liftE_some]
-  obtain ⟨s3, hs3, hsm3, rfl⟩ := triple_of_callW (lineRec_spec p b.data hsize (hP.scan.get "skip_ws") (hP.scan.get "skip_digits") (hP.scan.get "key_end") (hP.scan.get "num_end") (hP.scan.get "key_at_g1") (hP.scan.get "key_at_g2") (hP.scan.get "key_at_g3") (hP.scan.get "key_at_g4") (hP.scan.get "key_at_g5") (hP.scan.get "key_at_g6") (hP.scan.get "key_at") (hP.scan.get "value_at") (hP.scan.get "next_member") (hP.scan.get "slot_nat") (hP.scan.get "match_word") (hP.scan.get "scan_binder_info") (hP.scan.get "scan_nat_list") (hP.scan.get "match_lit") (hP.scan.get "scan_bool") (hP.scan.get "utf8_char") (hP.scan.get "utf8_valid") (hP.scan.get "byte_in") (hP.scan.get "hex_val") (hP.scan.get "hex4") (hP.scan.get "u_next") (hP.scan.get "unescape") (hP.scan.get "str_close") (hP.scan.get "has_escape") (hP.scan.get "scan_string") (hP.scan.get "read_nat") (hP.scan.get "sub_bit") (hP.scan.get "sub_val") (hP.scan.get "sub_rec") (hP.scan.get "rec_nat_list") (hP.scan.get "scan_quoted_nat") (hP.scan.get "skip_braced") (hP.scan.get "hints_num") (hP.scan.get "hints_obj") (hP.scan.get "scan_hints") (hP.scan.get "scan_rule") (hP.scan.get "scan_rules") (hP.scan.get "scan_ind_rec") (hP.scan.get "scan_ind_recs") (hP.scan.get "scan_ind_type") (hP.scan.get "scan_ind_types") (hP.scan.get "scan_ind_ctor") (hP.scan.get "scan_ind_ctors") (hP.scan.get "scan_axiom") (hP.scan.get "scan_def") (hP.scan.get "scan_thm") (hP.scan.get "scan_opaque") (hP.scan.get "scan_quot") (hP.scan.get "scan_ind_decl") (hP.scan.get "line_rec") n ⟨m, Locals.init []⟩ hm (s + 1)) h3
+  obtain ⟨s3, hs3, hsm3, rfl⟩ := triple_of_callW (lineRec_spec p b.data hsize (hP.scan.get "skip_ws") (hP.scan.get "skip_digits") (hP.scan.get "key_end") (hP.scan.get "num_end") (hP.scan.get "key_at_g1") (hP.scan.get "key_at_g2") (hP.scan.get "key_at_g3") (hP.scan.get "key_at_g4") (hP.scan.get "key_at_g5") (hP.scan.get "key_at_g6") (hP.scan.get "key_at") (hP.scan.get "value_at") (hP.scan.get "next_member") (hP.scan.get "slot_nat") (hP.scan.get "match_word") (hP.scan.get "scan_binder_info") (hP.scan.get "scan_nat_list") (hP.scan.get "match_lit") (hP.scan.get "scan_bool") (hP.scan.get "utf8_char") (hP.scan.get "utf8_valid") (hP.scan.get "byte_in") (hP.scan.get "hex_val") (hP.scan.get "hex4") (hP.scan.get "u_next") (hP.scan.get "unescape") (hP.scan.get "str_close") (hP.scan.get "has_escape") (hP.scan.get "scan_string") (hP.scan.get "read_nat") (hP.scan.get "sub_bit") (hP.scan.get "sub_val") (hP.scan.get "sub_rec") (hP.scan.get "rec_nat_list") (hP.scan.get "scan_quoted_nat") hsk (hP.scan.get "hints_num") (hP.scan.get "hints_obj") (hP.scan.get "scan_hints") (hP.scan.get "scan_rule") (hP.scan.get "scan_rules") (hP.scan.get "scan_ind_rec") (hP.scan.get "scan_ind_recs") (hP.scan.get "scan_ind_type") (hP.scan.get "scan_ind_types") (hP.scan.get "scan_ind_ctor") (hP.scan.get "scan_ind_ctors") (hP.scan.get "scan_axiom") (hP.scan.get "scan_def") (hP.scan.get "scan_thm") (hP.scan.get "scan_opaque") (hP.scan.get "scan_quot") (hP.scan.get "scan_ind_decl") (hP.scan.get "line_rec") hes (hP.scan.get "key_of_member") (hP.scan.get "spell_slow") n ⟨m, Locals.init []⟩ hm (s + 1)) h3
   obtain rfl : m = m3 := by rw [← hs3, hsm3]
   generalize hR : lineRecEntryN b.data (s + 1) = R
   by_cases hne : R.e = 0
   · rw [frontLineE.k_line_rec.arm1 _ _ _ _ R.enc m hne]; exact keep0
   have hL : lineLoopN b.data (s + 1) = R.e := by rw [← hR, lineLoopN, lineRecEntryN, lineRecN_e]
   by_cases hbad : L.Scan.IsBad R.e
-  · -- a string that is no `String`: con-leche's scan fails with its tag
+  · -- a string that is no `String`: con-leche's scan fails with its tag; a claim only with a
+    -- newline after the line
     rw [frontLineE.k_line_rec.arm2 _ _ _ _ R.enc m hne hbad]
-    exact ⟨.inr (.inr ⟨R.e, rfl, hbad, by
+    rcases h5 : callW p n "newline_from" [i.toUInt64] m with _ | ⟨r5, m5⟩
+    · rw [liftE_none, frontLineE.k_newline_from.none]; exact fun _ hk => absurd (by simp) hk
+    rw [liftE_some]
+    obtain ⟨s5, hs5, hsm5, rfl⟩ := triple_of_callW (L.Scan.Leaves.newlineFrom_spec p
+      (hP.scan.get "newline_from") b.data hb64 n ⟨m, Locals.init []⟩ hm i.toUInt64 hi') h5
+    obtain rfl : m = m5 := by rw [← hs5, hsm5]
+    by_cases hq : UInt64.ofNat (L.Scan.Leaves.newlineFromN b.data i.toUInt64.toNat) = 0
+    · rw [frontLineE.k_newline_from.arm1 _ _ _ _ _ _ m hq]; exact keep0
+    rw [frontLineE.k_newline_from.arm2 _ _ _ _ _ _ m hq]
+    have hn : newlineFrom b i = true := by
+      rw [ConAgua.Scan.newlineFrom_iff b h64 hsize]
+      rw [USize.toNat_toUInt64] at hq
+      cases L.Scan.Leaves.newlineFromN_01 b.data i.toNat with
+      | inl h => rw [h] at hq; exact absurd rfl hq
+      | inr h => exact h
+    exact ⟨.inr (.inr ⟨R.e, rfl, hbad, hn, by
       rw [← hL]; exact lineFwd_bad b h64 hsize i s hsd hlt hb (by rw [hL]; exact hbad)⟩),
       (DK.refl m).grow, hmode⟩
   rw [frontLineE.k_line_rec.arm3 _ _ _ _ R.enc m hne hbad]
