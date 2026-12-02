@@ -181,12 +181,12 @@ theorem spellSlow_link {α β : Type} (i : USize) (k : Word) (f : String → Opt
     have hT := hT s e.toUInt64 h4 h2 h3 h1
     rw [hX2 s e hs]
     by_cases hf : (f s).isSome = true
-    · rw [if_pos hf]
+    · rw [ite_eq_left hf]
       have := hT.mpr hf
       rcases hV with hV | hV
       · exact absurd hV this
       · rw [hV, h1]
-    · rw [if_neg hf]
+    · rw [ite_eq_right hf]
       rcases hV with hV | hV
       · exact hV.symm
       · exact (Classical.byContradiction fun hn => hf (hT.mp (fun h0 => hn h0.symm)))
