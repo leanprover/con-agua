@@ -435,4 +435,281 @@ theorem escNext_bad (n : Nat) (hn : n < e.toNat - s.toNat) (h : (escNextN b.data
 
 end step
 
+/-! ## `esc_eq` -/
+
+theorem ESCW_ascii : ∀ c ∈ ESCW, c < 128 := by
+  intro c hc
+  have h : ESCW.all (fun c => decide (c < 128)) = true := by decide +kernel
+  exact of_decide_eq_true (List.all_eq_true.mp h c hc)
+
+theorem escLit_toList (o n : Nat) :
+    (escLit o n).toList = ((ESCW.drop o).take n).map fun c => Char.ofNat c.toNat := by
+  simp [escLit]
+
+theorem escLit_length (o n : Nat) (h : o + n ≤ 376) : (escLit o n).toList.length = n := by
+  rw [escLit_toList]; simp [ESCW_length]; omega
+
+theorem escLit_ascii (o n : Nat) : ∀ ch ∈ (escLit o n).toList, ch.toNat < 128 := by
+  intro ch hch
+  rw [escLit_toList] at hch
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hch
+  have := ESCW_ascii c (List.mem_of_mem_drop (List.mem_of_mem_take hc))
+  rw [charOfNat_toNat _ (by unfold Nat.isValidChar; rw [UInt8.lt_iff_toNat_lt] at this; simp at this; omega)]
+  rw [UInt8.lt_iff_toNat_lt] at this; simpa using this
+
+theorem escLit_succ (o k : Nat) (h : o + k < 376) :
+    (escLit o (k + 1)).toList =
+      (escLit o k).toList ++ [Char.ofNat (ESCW[o + k]'(by rw [ESCW_length]; omega)).toNat] := by
+  rw [escLit_toList, escLit_toList, List.take_add_one]
+  simp [List.getElem?_drop, List.getElem?_eq_getElem (show o + k < ESCW.length by rw [ESCW_length]; omega)]
+
+theorem escLit_take (o n k : Nat) (hk : k ≤ n) :
+    (escLit o n).toList.take k = (escLit o k).toList := by
+  rw [escLit_toList, escLit_toList, ← List.map_take, List.take_take, Nat.min_eq_left hk]
+
+/-- `1` if `x` is the text `lit`, else `0`. -/
+def eqCode (x : Except ErrTag String) (lit : String) : Word :=
+  match x with
+  | .ok str => if str = lit then 1 else 0
+  | .error _ => 0
+
+theorem eqCode_zero (x : Except ErrTag String) (lit : String) (h : ∀ str, x = .ok str → str ≠ lit) :
+    eqCode x lit = 0 := by
+  cases x with
+  | error => rfl
+  | ok str => simp [eqCode, h str rfl]
+
+section eq
+variable (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) (s e : Word)
+    (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (o n : Nat) (hon : o + n ≤ 376)
+include h64 hsize hse he hon
+
+/-- The walk's model from body position `m`, `k` characters matched (the accumulator `acc`):
+con-leche's decoding from `m` onto `acc` is the slice. -/
+theorem escEqW_main (m : Nat) (hm : m ≤ e.toNat - s.toNat + 6) (k : Nat) (hk : k ≤ n) (acc : String)
+    (hacc : acc.toList = (escLit o k).toList) :
+    escEqW b.data e (UInt64.ofNat o) (UInt64.ofNat n) (pw s m) (UInt64.ofNat k) =
+      eqCode (ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat m) acc) (escLit o n) := by
+  induction hd : e.toNat - s.toNat + 6 - m using Nat.strongRecOn generalizing m k acc with
+  | _ d ih =>
+  have hBs := body_size b s e he
+  have hu := body_usize h64 b hsize s e hse he
+  have hp0 := pw_toNat s m (by omega)
+  have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+  have hn' : (UInt64.ofNat n).toNat = n := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+  have ho' : (UInt64.ofNat o).toNat = o := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+  have hlen := escLit_length o n hon
+  by_cases hme : m < e.toNat - s.toNat
+  · have hj : pw s m < e := by rw [UInt64.lt_iff_toNat_lt, hp0]; omega
+    rw [escEqW, ite_eq_left hj]
+    by_cases h256 : (escNextN b.data e (pw s m)).1 = 256
+    · rw [ite_eq_left h256, eqCode_zero]
+      intro str hG hs
+      obtain ⟨ch, hch, h128⟩ := escNext_bad h64 b hsize s e hse he m hme h256 acc _ hG
+      have := escLit_ascii o n ch (hs ▸ hch); omega
+    rw [ite_eq_right h256]
+    obtain ⟨j, hj1, hj6, h2, h1, hG⟩ := escNext_ok h64 b hsize s e hse he m hme h256
+    have hadv : ¬ (escNextN b.data e (pw s m)).2 ≤ pw s m := by
+      rw [h2, UInt64.le_iff_toNat_le, hp0, pw_toNat s _ (by omega)]; omega
+    rw [ite_eq_right hadv, hG acc]
+    generalize hc : (escNextN b.data e (pw s m)).1 = c at h1 h2 ⊢
+    have hpre : ∀ str, ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat (m + j))
+        (acc.push (Char.ofNat c.toNat)) = .ok str →
+        acc.toList ++ [Char.ofNat c.toNat] <+: str.toList := fun str h' => by
+      have := unescapeGo_prefix _ _ _ _ h'; simpa [String.toList_push] using this
+    by_cases hnk : UInt64.ofNat n ≤ UInt64.ofNat k
+    · rw [ite_eq_left hnk, eqCode_zero]
+      intro str hG' hs
+      subst hs
+      have hp := (hpre _ hG').length_le
+      rw [UInt64.le_iff_toNat_le, hn', hk'] at hnk
+      simp [hacc, escLit_length o k (by omega), hlen] at hp
+      omega
+    rw [ite_eq_right hnk]
+    rw [UInt64.le_iff_toNat_le, hn', hk'] at hnk
+    have hok : (UInt64.ofNat o + UInt64.ofNat k).toNat = o + k := by
+      rw [UInt64.toNat_add, ho', hk']; omega
+    have hget : ESCW.getD (UInt64.ofNat o + UInt64.ofNat k).toNat 0 = ESCW[o + k]'(by rw [ESCW_length]; omega) := by
+      rw [hok]; simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show o + k < ESCW.length by rw [ESCW_length]; omega)]
+    rw [hget]
+    have hck : c.toNat < 128 := h1
+    by_cases hne : c ≠ (ESCW[o + k]'(by rw [ESCW_length]; omega)).toUInt64
+    · rw [ite_eq_left hne, eqCode_zero]
+      intro str hG' hs
+      subst hs
+      have hP := List.prefix_iff_eq_take.mp (hpre _ hG')
+      rw [show (acc.toList ++ [Char.ofNat c.toNat]).length = k + 1 by
+          simp [hacc, escLit_length o k (by omega)], escLit_take o n (k + 1) (by omega),
+        escLit_succ o k (by omega), hacc] at hP
+      have h3 := List.append_cancel_left hP
+      simp only [List.cons.injEq, and_true] at h3
+      have hx := congrArg Char.toNat h3
+      have hE := (ESCW[o + k]'(by rw [ESCW_length]; omega)).toNat_lt
+      rw [charOfNat_toNat _ (by unfold Nat.isValidChar; omega),
+        charOfNat_toNat _ (by unfold Nat.isValidChar; omega)] at hx
+      apply hne
+      apply UInt64.toNat_inj.mp
+      simp [hx]
+    rw [ite_eq_right hne]
+    simp only [Decidable.not_not] at hne
+    have hk1 : UInt64.ofNat k + 1 = UInt64.ofNat (k + 1) := by simp [UInt64.ofNat_add]
+    rw [h2, hk1]
+    apply ih _ (by omega) (m + j) (by omega) (k + 1) (by omega) _ ?_ rfl
+    rw [String.toList_push, hacc, escLit_succ o k (by omega), hne]
+    simp
+  · -- the end of the body
+    have hj : ¬ pw s m < e := by rw [UInt64.lt_iff_toNat_lt, hp0]; omega
+    rw [escEqW, ite_eq_right hj]
+    have h1 : ¬ USize.ofNat m < (b.extract s.toNat e.toNat).usize := fun h => by
+      rw [USize.lt_iff_toNat_lt, usz h64 m (by omega), hu] at h; omega
+    rw [unescapeGo_end _ _ h1]
+    by_cases hkn : k = n
+    · subst hkn
+      rw [ite_eq_left rfl]
+      simp [eqCode, String.toList_injective hacc]
+    · rw [ite_eq_right (fun h => hkn (by have := congrArg UInt64.toNat h; rwa [hk', hn'] at this)), eqCode_zero]
+      intro str h hs
+      subst hs
+      have := congrArg (fun x => x.toList.length) (Except.ok.inj h)
+      simp only [hacc, escLit_length o k (by omega), hlen] at this
+      exact hkn this
+
+end eq
+
+/-- **`esc_eq`'s model is `escEqN`.** -/
+theorem escEqW_eq (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize : b.size < 2 ^ 63)
+    (j e o n : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hon : o.toNat + n.toNat ≤ 376) :
+    escEqW b e o n j 0 = UInt64.ofNat (escEqN b j.toNat e.toNat o.toNat n.toNat) := by
+  have h := escEqW_main h64 (ByteArray.mk b) hsize j e hje he o.toNat n.toNat hon 0 (by omega) 0
+    (by omega) "" (by simp [escLit])
+  simp only [UInt64.ofNat_toNat, pw, Nat.add_zero, show (UInt64.ofNat 0 : Word) = 0 from rfl] at h
+  rw [h, escEqN, decN]
+  change eqCode (ConLeche.Frontend.unescapeGo _ 0 "") _ = _
+  cases ConLeche.Frontend.unescapeGo ((ByteArray.mk b).extract j.toNat e.toNat) 0 "" with
+  | error => rfl
+  | ok str => simp only [eqCode]; split <;> rfl
+
+/-! ## `esc_digits` -/
+
+/-- `1` if `x` is a non-empty string of decimal digits, else `0`. -/
+def digCode (x : Except ErrTag String) : Word :=
+  match x with
+  | .ok str => if (decimalValue? str).isSome then 1 else 0
+  | .error _ => 0
+
+theorem isDigit_iff (ch : Char) : ch.isDigit = true ↔ 48 ≤ ch.toNat ∧ ch.toNat ≤ 57 := by
+  have : ch.toNat = ch.val.toNat := rfl
+  rw [this]
+  simp only [Char.isDigit, Bool.and_eq_true, decide_eq_true_eq, ge_iff_le, UInt32.le_iff_toNat_le]
+  rfl
+
+theorem decimalValue?_isSome (str : String) :
+    (decimalValue? str).isSome = true ↔ str.toList ≠ [] ∧ ∀ ch ∈ str.toList, ch.isDigit = true := by
+  unfold decimalValue?
+  by_cases h : (!str.isEmpty && str.all Char.isDigit) = true
+  · rw [ite_eq_left h]
+    simp only [Bool.and_eq_true, Bool.not_eq_true', String.isEmpty_eq_false_iff, String.all_bool_eq,
+      List.all_eq_true] at h
+    simp only [Option.isSome_some, true_iff]
+    exact ⟨fun h' => h.1 (String.toList_injective (by simpa using h')), h.2⟩
+  · rw [ite_eq_right h]
+    simp only [Bool.and_eq_true, Bool.not_eq_true', String.isEmpty_eq_false_iff, String.all_bool_eq,
+      List.all_eq_true, not_and] at h
+    simp only [Option.isSome_none, Bool.false_eq_true, false_iff, not_and]
+    intro h1 h2
+    exact h (fun h' => h1 (by rw [h']; rfl)) h2
+
+theorem digCode_zero (x : Except ErrTag String)
+    (h : ∀ str, x = .ok str → ∃ ch ∈ str.toList, ch.isDigit = false) : digCode x = 0 := by
+  cases x with
+  | error => rfl
+  | ok str =>
+    obtain ⟨ch, hch, hd⟩ := h str rfl
+    have : ¬ (decimalValue? str).isSome = true := fun h' => by
+      have := ((decimalValue?_isSome str).mp h').2 ch hch; simp_all
+    simp [digCode, this]
+
+section dig
+variable (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) (s e : Word)
+    (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size)
+include h64 hsize hse he
+
+/-- The walk's model from body position `m`, the accumulator `acc` decimal digits (`k`: it is not
+empty). -/
+theorem escDigW_main (m : Nat) (hm : m ≤ e.toNat - s.toNat + 6) (k : Nat) (acc : String)
+    (hacc : ∀ ch ∈ acc.toList, ch.isDigit = true) (hk : (k = 1 ∧ acc.toList ≠ []) ∨ (k = 0 ∧ acc.toList = [])) :
+    escDigW b.data e (pw s m) (UInt64.ofNat k) =
+      digCode (ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat m) acc) := by
+  induction hd : e.toNat - s.toNat + 6 - m using Nat.strongRecOn generalizing m k acc with
+  | _ d ih =>
+  have hBs := body_size b s e he
+  have hu := body_usize h64 b hsize s e hse he
+  have hp0 := pw_toNat s m (by omega)
+  by_cases hme : m < e.toNat - s.toNat
+  · have hj : pw s m < e := by rw [UInt64.lt_iff_toNat_lt, hp0]; omega
+    rw [escDigW, ite_eq_left hj]
+    by_cases h256 : (escNextN b.data e (pw s m)).1 = 256
+    · rw [ite_eq_left h256, digCode_zero]
+      intro str hG
+      obtain ⟨ch, hch, h128⟩ := escNext_bad h64 b hsize s e hse he m hme h256 acc _ hG
+      refine ⟨ch, hch, ?_⟩
+      cases hc : ch.isDigit
+      · rfl
+      · have := (isDigit_iff ch).mp hc; omega
+    rw [ite_eq_right h256]
+    obtain ⟨j, hj1, hj6, h2, h1, hG⟩ := escNext_ok h64 b hsize s e hse he m hme h256
+    have hadv : ¬ (escNextN b.data e (pw s m)).2 ≤ pw s m := by
+      rw [h2, UInt64.le_iff_toNat_le, hp0, pw_toNat s _ (by omega)]; omega
+    rw [ite_eq_right hadv, hG acc, h2]
+    generalize hc : (escNextN b.data e (pw s m)).1 = c at h1 ⊢
+    have hch : (Char.ofNat c.toNat).toNat = c.toNat :=
+      charOfNat_toNat _ (by unfold Nat.isValidChar; omega)
+    by_cases hnd : c < 48 ∨ 57 < c
+    · rw [ite_eq_left hnd, digCode_zero]
+      intro str hG'
+      obtain ⟨t, ht⟩ := unescapeGo_prefix _ _ _ _ hG'
+      refine ⟨Char.ofNat c.toNat, by rw [← ht]; simp [String.toList_push], ?_⟩
+      cases hc' : (Char.ofNat c.toNat).isDigit
+      · rfl
+      · have := (isDigit_iff _).mp hc'
+        rw [hch] at this
+        rcases hnd with h | h <;> rw [UInt64.lt_iff_toNat_lt] at h <;> simp at h <;> omega
+    rw [ite_eq_right hnd]
+    apply ih _ (by omega) (m + j) (by omega) 1 _ ?_ (Or.inl ⟨rfl, by simp [String.toList_push]⟩) rfl
+    intro ch hc'
+    rw [String.toList_push, List.mem_append] at hc'
+    rcases hc' with h | h
+    · exact hacc ch h
+    · simp only [List.mem_singleton] at h
+      subst h
+      rw [isDigit_iff, hch]
+      simp only [not_or, UInt64.not_lt, UInt64.le_iff_toNat_le] at hnd
+      simpa using hnd
+  · -- the end of the body
+    have hj : ¬ pw s m < e := by rw [UInt64.lt_iff_toNat_lt, hp0]; omega
+    rw [escDigW, ite_eq_right hj]
+    have h1 : ¬ USize.ofNat m < (b.extract s.toNat e.toNat).usize := fun h => by
+      rw [USize.lt_iff_toNat_lt, usz h64 m (by omega), hu] at h; omega
+    rw [unescapeGo_end _ _ h1]
+    rcases hk with ⟨rfl, hne⟩ | ⟨rfl, he'⟩
+    · have : (decimalValue? acc).isSome = true := (decimalValue?_isSome acc).mpr ⟨hne, hacc⟩
+      simp [digCode, this]
+    · have : ¬ (decimalValue? acc).isSome = true := fun h => ((decimalValue?_isSome acc).mp h).1 he'
+      simp [digCode, this]
+
+end dig
+
+/-- **`esc_digits`'s model is `escDigitsN`.** -/
+theorem escDigW_eq (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize : b.size < 2 ^ 63)
+    (j e : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) :
+    escDigW b e j 0 = UInt64.ofNat (escDigitsN b j.toNat e.toNat) := by
+  have h := escDigW_main h64 (ByteArray.mk b) hsize j e hje he 0 (by omega) 0 "" (by simp)
+    (Or.inr ⟨rfl, rfl⟩)
+  simp only [UInt64.ofNat_toNat, pw, Nat.add_zero, show (UInt64.ofNat 0 : Word) = 0 from rfl] at h
+  rw [h, escDigitsN, decN]
+  change digCode (ConLeche.Frontend.unescapeGo _ 0 "") = _
+  cases ConLeche.Frontend.unescapeGo ((ByteArray.mk b).extract j.toNat e.toNat) 0 "" with
+  | error => rfl
+  | ok str => simp only [digCode]; split <;> rfl
+
 end L.Scan.Esc
