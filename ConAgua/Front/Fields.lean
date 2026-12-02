@@ -1,10 +1,9 @@
 module
 
 meta import ConAgua.L.Semantics
+public import ConAgua.Scan.Skip
 import ConAgua.Census.Attr
 public import ConAgua.Scan.Member
-public import ConAgua.Scan.Str
-public import ConAgua.Scan.Values
 import ConAgua.Front.Preserve
 public import ConAgua.Front.ReadNatSwar
 import ConAgua.L.GrindAttr
@@ -73,9 +72,10 @@ def readNatLoop : Stmt := lblk (v, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:493-497 ConLeche.Frontend.readNatAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:546-554 ConLeche.Frontend.readNatAt -/
 @[no_expose, l_impl ConLeche.Frontend.readNatAt]
 def readNat : FunDecl := lfn (v, e) locals (x, w, h, y) {
+  if e == v + 2 && v < len(IN.u8) && IN.u8[v] == 45 { return 0 };  -- `-0`
   if v + 18 < e { return 0xFFFFFFFFFFFFFFFF };
   w := e - v - 1;
   if 8 <= e && e <= len(IN.u8) {
@@ -130,12 +130,15 @@ def rdNatF (b : Array UInt8) (v e w : Word) : Word :=
   else rdLoopN b v e 0
 
 /-- `read_nat(v, e)`. On digits it is `rdLoopN b v e 0` (`rdNatN_digits`). -/
-def rdNatN (b : Array UInt8) (v e : Word) : Word := if v + 18 < e then NONE else rdNatF b v e (e - v - 1)
+def rdNatN (b : Array UInt8) (v e : Word) : Word :=
+  if e = v + 2 ∧ v < UInt64.ofNat b.size ∧ byteW b v = 45 then 0
+  else if v + 18 < e then NONE else rdNatF b v e (e - v - 1)
 
 section
 variable (b : Array UInt8) (v e w : Word)
-theorem rdNatN_short (h : ¬ v + 18 < e) : rdNatN b v e = rdNatF b v e (e - v - 1) := by
-  rw [rdNatN, ite_eq_right_iff.mpr (fun h' => absurd h' h)]
+theorem rdNatN_short (h0 : ¬ (e = v + 2 ∧ v < UInt64.ofNat b.size ∧ byteW b v = 45)) (h : ¬ v + 18 < e) :
+    rdNatN b v e = rdNatF b v e (e - v - 1) := by
+  rw [rdNatN, ite_eq_right h0, ite_eq_right_iff.mpr (fun h' => absurd h' h)]
 theorem rdNatF_out (h : ¬ (8 ≤ e ∧ e ≤ UInt64.ofNat b.size)) : rdNatF b v e w = rdLoopN b v e 0 := by
   rw [rdNatF, ite_eq_right_iff.mpr (fun h' => absurd h' h)]
 theorem rdNatF_far (h : 8 ≤ e ∧ e ≤ UInt64.ofNat b.size) (h1 : ¬ w < 8) (h2 : ¬ (w < 16 ∧ 16 ≤ e)) :
@@ -210,6 +213,20 @@ theorem rdNatN_digits (b : Array UInt8) (v e : Word) (hve : v.toNat ≤ e.toNat)
     rdNatN b v e = if v + 18 < e then NONE else rdLoopN b v e 0 := by
   have hd' := digit_bang b _ _ hd
   unfold rdNatN
+  rw [ite_eq_right (by
+    rintro ⟨he, hv, h45⟩
+    have hv' : v.toNat < b.size := by
+      have := UInt64.lt_iff_toNat_lt.mp hv; rw [UInt64.toNat_ofNat'] at this; omega
+    have hlt : v.toNat < e.toNat := by
+      have h2 := hve
+      rw [he, UInt64.toNat_add] at h2 ⊢; simp at h2 ⊢; omega
+    obtain ⟨hj, h1, -⟩ := hd v.toNat (Nat.le_refl _) hlt
+    have : byteW b v = b[v.toNat].toUInt64 := L.Scan.Utf8.byteW_lt b v hv'
+    rw [this] at h45
+    have := congrArg UInt64.toNat h45
+    simp at this
+    have : (48 : UInt8).toNat ≤ b[v.toNat].toNat := h1
+    simp at this; omega)]
   split
   · rfl
   rename_i h18
@@ -284,7 +301,7 @@ def pairLoop : Stmt := lblk (i, cnt, x0, x1, c, e, x) {
     if len(IN.u8) <= i { return (0, 0, 0) };
     c := IN.u8[i];
     if c == 93 { return (i + 1, x0, x1) };
-    if 48 <= c && c <= 57 {
+    if (48 <= c && c <= 57) || c == 45 {
       e := call num_end(i);
       if e <= i { return (0, 0, 0) };
       x := call read_nat(i, e);
@@ -298,7 +315,7 @@ def pairLoop : Stmt := lblk (i, cnt, x0, x1, c, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:697-699 ConLeche.Frontend.scanNatList -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:769-771 ConLeche.Frontend.scanNatList -/
 @[no_expose, l_impl ConLeche.Frontend.scanNatList]
 def recNatList : FunDecl := lfn (i) locals (cnt, x0, x1, c, e, x) {
   i += 1;
@@ -310,7 +327,7 @@ def recNatList : FunDecl := lfn (i) locals (cnt, x0, x1, c, e, x) {
 def pairN (b : Array UInt8) (i cnt x0 x1 : Word) : Word × Word × Word :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then (i + 1, x0, x1)
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         pairN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
           (if cnt = 0 then rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) else x0)
@@ -337,17 +354,17 @@ theorem pairN_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     pairN b i cnt x0 x1 = (i + 1, x0, x1) := by
   rw [pairN, dite_eq_left h, ite_eq_left hc]
 theorem pairN_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     pairN b i cnt x0 x1 = pairN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
       (if cnt = 0 then rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) else x0)
       (if cnt = 1 then rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) else x1) := by
   rw [pairN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem pairN_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     pairN b i cnt x0 x1 = (0, 0, 0) := by
   rw [pairN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem pairN_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) :
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) :
     pairN b i cnt x0 x1 = pairN b (i + 1) cnt x0 x1 := by
   rw [pairN, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end
@@ -479,7 +496,7 @@ def Fld.none : Fld := ⟨0, 0, 0, 0, 0⟩
 /-- The end of the `meta` header's object at `v`, or `0`. -/
 def metaN (b : Array UInt8) (v : Word) : Word :=
   if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
-    UInt64.ofNat (L.Examples.skipBracedN b (v + 1).toNat 0) else 0
+    L.Scan.Skip.skipValueN b v else 0
 
 /-- The line loop. -/
 def recN (b : Array UInt8) (i w : Word) (f : Fld) : Fld :=
@@ -618,7 +635,7 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpsc : p.lookup "str_close" = some L.Examples.strClose)
     (hpe : p.lookup "has_escape" = some L.Scan.Leaves.hasEscape)
     (hpt : p.lookup "scan_string" = some L.Scan.Str.scanString)
-    (hpbr : p.lookup "skip_braced" = some L.Examples.skipBraced)
+    (hsk : L.Scan.Skip.SkipOK p b)
     (hprn : p.lookup "read_nat" = some readNat)
     (hprp : p.lookup "rec_nat_list" = some recNatList)
 include hb
@@ -657,15 +674,18 @@ theorem readNat_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v e : Wo
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, readNatLoop_step_spec p b n]
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, Locals.init,
+      L.Scan.Key.rd8_byteW,
       List.getD_cons_zero, List.getD_cons_succ, List.getD_nil, Cmp.eval, BinOp.eval, Mem.src8, Mem.len8, hm,
       Bool.and_eq_true, decide_eq_true_eq, Nat.reduceEqDiff, ↓reduceIte] at *
     all_goals subst_vars
-    all_goals (try rw [rdNatN_short _ _ _ ‹¬v + 18 < e›])
+    all_goals (try rw [rdNatN_short _ _ _ (by grind) ‹¬v + 18 < e›])
     all_goals (try rw [rdNatF_out _ _ _ _ ‹_›])
     all_goals (try rw [rdNatF_far _ _ _ _ ‹_› ‹_› ‹_›])
     all_goals first
       | (simp only [rdNatN, rdNatF, rdW1, rdW2, swar8, NONE, Sig.retVal, Sig.retOr, *, ↓reduceIte,
           and_self]; done)
+      | (simp only [beq_iff_eq] at *; simp only [rdNatN, NONE, Sig.retVal,
+          Sig.retOr, *, ↓reduceIte, and_self]; done)
       | grind [Sig.retVal, Sig.retOr]
       | (obtain ⟨-, hb, hr⟩ := ‹_ ∧ ¬_ = Sig.brk ∧ _›
          rw [retVal_of_retOr _ ‹_› hb [0]]; exact hr)

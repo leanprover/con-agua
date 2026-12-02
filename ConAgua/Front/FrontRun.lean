@@ -62,6 +62,8 @@ import all ConAgua.Scan.Records
 import all ConAgua.Scan.Str
 import all ConAgua.Scan.Utf8
 import all ConAgua.Scan.Values
+import all ConAgua.Scan.Esc
+import all ConAgua.Scan.Skip
 
 @[expose] public section
 
@@ -162,8 +164,8 @@ def frontAllProg : Prog := L.Scan.Validator.valProg ++
   exprProg.filter (fun f => f.1 != "skip_digits" && f.1 != "num_end" && f.1 != "byte_in" &&
     f.1 != "hex_val" && f.1 != "hex4") ++
   [("front_line", frontLine), ("apply_rec", applyRec), ("apply_str", applyStr),
-   ("front_run", frontRun),
-   ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),
+   ("front_run", frontRun), ("newline_from", L.Scan.Leaves.newlineFrom),
+   ("hints_word", hintsWord), ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),
    ("d_member", dMember), ("decl_val", declVal), ("decl_code", declCodeF),
    ("rec_decl_obj", recDeclObj), ("rec_decl_line", recDeclLine),
    ("lp_put", lpPut), ("decl_kind", declKind), ("decl_push", declPush), ("decl_cv", declCv),
@@ -198,7 +200,7 @@ theorem frontAllProg_decl : DeclLookups frontAllProg :=
   ⟨frontAllProg_expr, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem frontAllProg_indFields : L.Front.Ind.IndFieldLookups frontAllProg := by
-  constructor <;> first | rfl | exact frontAllProg_noSt8
+  constructor <;> first | rfl | exact frontAllProg_noSt8 | exact frontAllProg_scan.slow
 
 theorem frontAllProg_indApply : L.Front.Ind.IndApplyLookups frontAllProg := by
   constructor

@@ -5,7 +5,6 @@ meta import ConAgua.Layout
 public import ConAgua.Scan.Leaves
 public import ConAgua.Scan.Utf8
 import ConAgua.Census.Attr
-public import ConAgua.L.PureEval
 import ConAgua.L.GrindAttr
 import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -298,7 +297,7 @@ def keyAtN (b : Array UInt8) (i kl : Word) : Word :=
   else if c = 97 ∨ c = 98 ∨ c = 109 ∨ c = 102 then keyAtG6N b i kl c
   else 0
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG1 : FunDecl := lfn (i, kl, c) {
   if c == 105 {  -- 'i'
@@ -351,7 +350,7 @@ def keyAtG1 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG2 : FunDecl := lfn (i, kl, c) {
   if c == 110 {  -- 'n'
@@ -403,7 +402,7 @@ def keyAtG2 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG3 : FunDecl := lfn (i, kl, c) {
   if c == 115 {  -- 's'
@@ -453,7 +452,7 @@ def keyAtG3 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG4 : FunDecl := lfn (i, kl, c) {
   if c == 114 {  -- 'r'
@@ -502,7 +501,7 @@ def keyAtG4 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG5 : FunDecl := lfn (i, kl, c) {
   if c == 112 {  -- 'p'
@@ -551,7 +550,7 @@ def keyAtG5 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG6 : FunDecl := lfn (i, kl, c) {
   if c == 97 {  -- 'a'
@@ -605,7 +604,7 @@ def keyAtG6 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- `key_at(i, kl)`, split into the six groups above (same reason as `keyAtN`). -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:224-443 ConLeche.Frontend.keyAt
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAt : FunDecl := lfn (i, kl) locals (c, g) {
   c := IN.u8[i + 1];
@@ -626,7 +625,7 @@ def valueAtN (b : Array UInt8) (i ke : Word) : Word :=
   let p := UInt64.ofNat (skipWsN b (ke + 1).toNat)
   if p < UInt64.ofNat b.size ∧ byteW b p = 58 then UInt64.ofNat (skipWsN b (p + 1).toNat) else i
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:445-450 ConLeche.Frontend.valueAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:482-487 ConLeche.Frontend.valueAt -/
 @[no_expose, l_impl ConLeche.Frontend.valueAt]
 def valueAt : FunDecl := lfn (i, ke) locals (p, v) {
   p := call skip_ws(ke + 1);

@@ -258,9 +258,9 @@ def exprOp (st : StateD) : ExprRec → AM EIdx
     let lsh ← internLsNode ls
     internE (.const nm lsh)
   | .app f a => do internE (.app (← st.expr f) (← st.expr a))
-  | .lam ty bd => do internE (.lam (← st.expr ty) (← st.expr bd))
-  | .forallE ty bd => do internE (.forallE (← st.expr ty) (← st.expr bd))
-  | .letE ty vl bd => do internE (.letE (← st.expr ty) (← st.expr vl) (← st.expr bd))
+  | .lam _ _ ty bd => do internE (.lam (← st.expr ty) (← st.expr bd))
+  | .forallE _ _ ty bd => do internE (.forallE (← st.expr ty) (← st.expr bd))
+  | .letE _ ty vl bd _ => do internE (.letE (← st.expr ty) (← st.expr vl) (← st.expr bd))
   | .proj tn ix s => do internE (.proj (← st.name tn) ix (← st.expr s))
   | .natVal n => internE (.lit (.natVal n))
   | .strVal s => internE (.lit (.strVal s))
@@ -322,9 +322,10 @@ theorem binW_k (o : Option (Word × Mem)) : binW.k_mk_app o = o := by
   | none => rfl
   | some v => obtain ⟨_, _⟩ := v; rfl
 
-theorem node_bin (k : Word) (hk : k = 10 ∨ k = 11 ∨ k = 12) (x y z : Word) (p q : Nat)
-    (hx : ItemR x p) (hy : ItemR y q) (r : ExprRec)
-    (hr : r = (if k = 10 then ExprRec.app else if k = 11 then ExprRec.lam else ExprRec.forallE) p q)
+theorem node_bin (k : Word) (hk : k = 10 ∨ k = 11 ∨ k = 12) (x y z : Word) (nm : Nat)
+    (bi : BinderInfoRec) (p q : Nat) (hx : ItemR x p) (hy : ItemR y q) (r : ExprRec)
+    (hr : r = if k = 10 then ExprRec.app p q else if k = 11 then ExprRec.lam nm bi p q
+      else ExprRec.forallE nm bi p q)
     (hI : nodeW b.data m k x y z = some (w, m₁)) : NodeOK st r a m₁ w := by
   have hk8 : k ≠ 8 := by rcases hk with rfl | rfl | rfl <;> decide
   have hk9 : k ≠ 9 := by rcases hk with rfl | rfl | rfl <;> decide
@@ -342,22 +343,23 @@ theorem node_bin (k : Word) (hk : k = 10 ∨ k = 11 ∨ k = 12) (x y z : Word) (
       obtain ⟨h1, h2, h3⟩ := mkApp_ok m a hA _ _ _ _ hI
       unfold NodeOK; rw [hop]; exact ⟨h1, h2, h3, hD.above (mkAppW_above hI), mkAppW_mode hI hmode⟩
     · simp only [show (11 : Word) ≠ 10 by decide, ↓reduceIte, binW_k] at hI hr; subst hr
-      have hop : exprOp st (.lam x.toNat y.toNat) =
+      have hop : exprOp st (.lam nm bi x.toNat y.toNat) =
           internE (.lam (decI (tblW m EID x)) (decI (tblW m EID y))) := by
         simp [exprOp, StateD.expr, hgx, hgy]
       obtain ⟨h1, h2, h3⟩ := mkLam_ok m a hA _ _ _ _ hI
       unfold NodeOK; rw [hop]; exact ⟨h1, h2, h3, hD.above (mkLamW_above hI), mkLamW_mode hI hmode⟩
     · simp only [show (12 : Word) ≠ 10 by decide, show (12 : Word) ≠ 11 by decide,
         ↓reduceIte, binW_k] at hI hr; subst hr
-      have hop : exprOp st (.forallE x.toNat y.toNat) =
+      have hop : exprOp st (.forallE nm bi x.toNat y.toNat) =
           internE (.forallE (decI (tblW m EID x)) (decI (tblW m EID y))) := by
         simp [exprOp, StateD.expr, hgx, hgy]
       obtain ⟨h1, h2, h3⟩ := mkForall_ok m a hA _ _ _ _ hI
       unfold NodeOK; rw [hop]; exact ⟨h1, h2, h3, hD.above (mkForallW_above hI), mkForallW_mode hI hmode⟩
   · by_cases h1 : tblOK m EID x = true <;> by_cases h2 : tblOK m EID y = true <;> simp [h1, h2] at hok hI
 
-theorem node_let (x y z : Word) (p q t : Nat) (hx : ItemR x p) (hy : ItemR y q) (hz : ItemR z t)
-    (hI : nodeW b.data m 13 x y z = some (w, m₁)) : NodeOK st (.letE p q t) a m₁ w := by
+theorem node_let (x y z : Word) (nm p q t : Nat) (nd : Bool) (hx : ItemR x p) (hy : ItemR y q)
+    (hz : ItemR z t) (hI : nodeW b.data m 13 x y z = some (w, m₁)) :
+    NodeOK st (.letE nm p q t nd) a m₁ w := by
   simp only [nodeW, show (13 : Word) ≠ 8 by decide, show (13 : Word) ≠ 9 by decide,
     show (13 : Word) ≠ 10 by decide, show (13 : Word) ≠ 11 by decide,
     show (13 : Word) ≠ 12 by decide, or_false, ↓reduceIte, letW] at hI
@@ -367,7 +369,7 @@ theorem node_let (x y z : Word) (p q t : Nat) (hx : ItemR x p) (hy : ItemR y q) 
     obtain ⟨hgy, -, hny⟩ := tbl_read hD.exprs y hok.2.1
     obtain ⟨hgz, -, hnz⟩ := tbl_read hD.exprs z hok.2.2
     rw [itemR_eq hx hnx, itemR_eq hy hny, itemR_eq hz hnz]
-    have hop : exprOp st (.letE x.toNat y.toNat z.toNat) =
+    have hop : exprOp st (.letE nm x.toNat y.toNat z.toNat nd) =
         internE (.letE (decI (tblW m EID x)) (decI (tblW m EID y)) (decI (tblW m EID z))) := by
       simp [exprOp, StateD.expr, hgx, hgy, hgz]
     obtain ⟨h1, h2, h3⟩ := mkLet_ok m a hA _ _ _ _ _ hI
@@ -559,16 +561,16 @@ theorem node_ok (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63) (
   | sort u => obtain ⟨hp, hx⟩ := hE; rw [hp] at hI; exact node_sort b m m₁ a st hA hD hmode w u _ _ _ hx hI
   | app p q =>
     obtain ⟨hp, hx, hy⟩ := hE; rw [hp] at hI
-    exact node_bin b m m₁ a st hA hD hmode w 10 (.inl rfl) _ _ _ p q hx hy _ rfl hI
-  | lam p q =>
+    exact node_bin b m m₁ a st hA hD hmode w 10 (.inl rfl) _ _ _ 0 .default p q hx hy _ rfl hI
+  | lam nm bi p q =>
     obtain ⟨hp, hx, hy⟩ := hE; rw [hp] at hI
-    exact node_bin b m m₁ a st hA hD hmode w 11 (.inr (.inl rfl)) _ _ _ p q hx hy _ rfl hI
-  | forallE p q =>
+    exact node_bin b m m₁ a st hA hD hmode w 11 (.inr (.inl rfl)) _ _ _ nm bi p q hx hy _ rfl hI
+  | forallE nm bi p q =>
     obtain ⟨hp, hx, hy⟩ := hE; rw [hp] at hI
-    exact node_bin b m m₁ a st hA hD hmode w 12 (.inr (.inr rfl)) _ _ _ p q hx hy _ rfl hI
-  | letE p q t =>
+    exact node_bin b m m₁ a st hA hD hmode w 12 (.inr (.inr rfl)) _ _ _ nm bi p q hx hy _ rfl hI
+  | letE nm p q t nd =>
     obtain ⟨hp, hx, hy, hz⟩ := hE; rw [hp] at hI
-    exact node_let b m m₁ a st hA hD hmode w _ _ _ p q t hx hy hz hI
+    exact node_let b m m₁ a st hA hD hmode w _ _ _ nm p q t nd hx hy hz hI
   | proj p q t =>
     obtain ⟨hp, hx, hy, hz⟩ := hE; rw [hp] at hI
     exact node_proj b m m₁ a st hA hD hmode w _ _ _ p q t hx hy hz hI
@@ -576,8 +578,11 @@ theorem node_ok (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63) (
     obtain ⟨hp, hx, hus⟩ := hE; rw [hp] at hI
     exact node_const b m m₁ a st hA hD hmode w _ _ _ nm us hx hus hI
   | natVal n =>
-    obtain ⟨hp, -, hv⟩ := hE; rw [hp] at hI
-    exact node_lit b m m₁ a st hA hD hmode w h64 hsize _ _ _ n hv hI
+    rcases hE with ⟨hp, -, hv⟩ | hp
+    · rw [hp] at hI
+      exact node_lit b m m₁ a st hA hD hmode w h64 hsize _ _ _ n hv hI
+    · rw [hp] at hI
+      simp [nodeW] at hI
   | strVal s =>
     obtain ⟨hp, hv⟩ := hE; rw [hp] at hI
     exact node_lit_str b m m₁ a st hA hD hmode w h64 hsize _ _ _ s hv hI

@@ -6,6 +6,7 @@ meta import ConAgua.Compiler.Run
 meta import ConAgua.L.Examples
 meta import ConAgua.Scan.Lit
 meta import ConAgua.Scan.Utf8
+meta import ConAgua.Scan.Skip
 import ConAgua.Compiler.Run
 import ConAgua.L.Notation
 import ConAgua.Layout
@@ -34,25 +35,28 @@ def agrees (p : Prog) (f : FnName) (args : List Word) (m : Mem) (fuel : Nat := 1
 
 def inp (s : String) : Mem := Mem.ofBytes [(IN, s.toUTF8.data)]
 
-/-! `skip_braced` and `str_close` (`L/Examples.lean`). -/
+/-! `str_close` (`L/Examples.lean`) and `skip_value` (`Scan/Skip.lean`). -/
 
 -- The compiler theorem applies: the program is well formed for one byte array.
 #guard Prog.wf (Prog.tab scanProg) scanProg
 
-#guard agrees scanProg "skip_braced" [1, 0] (inp "{\"a\":[1,{\"b\\\"\":2}]} x")
-#guard agrees scanProg "skip_braced" [1, 0] (inp "{\"a\":1")
-#guard agrees scanProg "skip_braced" [1, 0] (inp "{\"a\n\":1}")
-#guard agrees scanProg "skip_braced" [1, 0] (inp "{[[[]]]}")
-#guard agrees scanProg "skip_braced" [1, 3] (inp "{]]]]}")
-#guard agrees scanProg "skip_braced" [0, 0] (inp "")
-#guard agrees scanProg "skip_braced" [100, 0] (inp "{}")
 #guard agrees scanProg "str_close" [1] (inp "\"ab\\\"c\" ")
 #guard agrees scanProg "str_close" [1] (inp "\"ab\\")
 #guard agrees scanProg "str_close" [1] (inp "\"a\x01\"")
 
--- Fuel: both run out on a long input with fuel 3.
-#guard (rk scanProg "skip_braced" [1, 0] (inp "{aaaaaaaaaa}") 3).toOption == some .exhausted
-#guard Outcome.ofL 1 (run scanProg 3 "skip_braced" [1, 0] (inp "{aaaaaaaaaa}")) == .exhausted
+open L.Scan.Skip in
+#guard Prog.wf (Prog.tab skipProg) skipProg
+
+open L.Scan.Skip in
+#guard ["{\"a\":[1,{\"b\\\"\":2}]} x", "{\"a\":1", "{\"a\n\":1}", "[[[]]]", "{]]]]}", "", "{}",
+    " true", "nul", "-0", "-01", "[1, 2 ,3]", "[1,]", "{\"a\" : null , \"b\":false}"].all fun t =>
+  [0, 1, 100].all fun i => agrees skipProg "skip_value" [i] (inp t)
+
+-- Fuel: both run out on a deep input with fuel 3.
+open L.Scan.Skip in
+#guard (rk skipProg "skip_value" [0] (inp "[[[[[[1]]]]]]") 3).toOption == some .exhausted
+open L.Scan.Skip in
+#guard Outcome.ofL 1 (run skipProg 3 "skip_value" [0] (inp "[[[[[[1]]]]]]")) == .exhausted
 
 /-! Word arrays, stores, arithmetic, signed comparisons, recursion, `break`, `abort`. -/
 

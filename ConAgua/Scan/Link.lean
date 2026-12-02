@@ -1,32 +1,25 @@
 module
 
 public import ConAgua.L.Examples
-public import ConLeche.Frontend.Scan.Fast
+public import ConLeche.Frontend.Scan.Scanner
 import ConAgua.Census.Attr
-import ConLeche.Frontend.Scan.Equiv.Scalars
+import ConLeche.Verify.Scan.Scalars
 @[expose] public section
 
 /-!
 # Linking the Nat-position models to con-leche's `USize`-position originals
 
-`L.Examples.strCloseN`/`skipBracedN` are con-leche's `ConLeche.Frontend.strClose`/`skipBraced`
-with `Nat` positions over `Array UInt8` in place of `USize` positions over `ByteArray`. This file
-proves the two agree, so that the `vcgen` spec against `strCloseN`/`skipBracedN`
-(`L.Examples.strClose_spec`/`skipBraced_spec`) composes into a spec against the real con-leche
-functions.
-
-The proof mirrors `ConLeche.Frontend.strClose_eq`/`skipBraced_eq`
-(`vendor/con-leche/ConLeche/Frontend/Scan/Equiv/{Scalars,Keys}.lean`): the same `fun_induction`,
-the same case split (con-leche's cases line up with `strCloseN`'s/`skipBracedN`'s arms one for
-one, since the model was written to match these functions directly), with con-leche's
-`naiveStrBody`/`naiveSkipBraced` and `tailAt`'s list positions replaced by `strCloseN`/
-`skipBracedN` and `Nat` positions via `uget`/`.toNat`.
+`L.Examples.strCloseN` is con-leche's `ConLeche.Frontend.strClose` with `Nat` positions over
+`Array UInt8` in place of `USize` positions over `ByteArray`. This file proves the two agree, so
+that the `vcgen` spec against `strCloseN` (`L.Examples.strClose_spec`) composes into a spec
+against the real con-leche function: `fun_induction` on `strClose`, whose cases line up with
+`strCloseN`'s arms one for one.
 
 `System.Platform.numBits = 64` (equivalently `USize.size = 2 ^ 64`) and `b.size < 2 ^ 64` are
 needed only for the one place a `USize` position can run past the array without this: `ByteArray`
 has no upper bound on `.size`, so `¬ i < b.usize` only gives `b.size ≤ i.toNat` once `b.usize.toNat`
 is known to equal `b.size` outright, rather than `b.size % USize.size` (`usizeGe`). Every other
-step (`usizeInBounds`, `usizeStep`, both imported from `ConLeche.Frontend.Scan.Fast`) holds on any
+step (`usizeInBounds`, `usizeStep`, both imported from `ConLeche.Frontend.Scan.Scanner`) holds on any
 platform: a position inside the array never overflows regardless of the word width.
 -/
 
@@ -135,132 +128,6 @@ theorem strClose_toNat_eq (j : USize) :
     exact (strCloseN_end b.data j.toNat (usizeGe b j h64 hsize h)).symm
 
 end strClose
-
-/-! ## `skip_braced` -/
-
-section skipBraced
-variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 64)
-
-
-
-include h64 hsize in
-@[refines ConLeche.Frontend.skipBraced]
-theorem skipBraced_toNat_eq (i : USize) (depth : Nat) :
-    (skipBraced b i depth).toNat = skipBracedN b.data i.toNat depth := by
-  fun_induction skipBraced b i depth with
-  | case1 i depth h c h34 e he =>
-    have h34' : b.data[i.toNat]'(usizeInBounds' b i h) = 34 := by
-      have h2 : (b.uget i (usizeInBounds' b i h) == 34) = true := h34
-      simpa [uget_eq] using h2
-    have he' : strClose b (i + 1) = 0 := by
-      have h2 : (strClose b (i + 1) == 0) = true := he
-      simpa using h2
-    have hez : strCloseN b.data (i + 1).toNat = 0 := by
-      have hlink := strClose_toNat_eq b h64 hsize (i + 1)
-      rw [he'] at hlink; simpa using hlink.symm
-    rw [show (0 : USize).toNat = 0 from rfl]
-    exact (skipBracedN_str0 b.data i.toNat depth (i + 1).toNat (usizeStep b i h)
-      (usizeInBounds' b i h) h34' hez).symm
-  | case2 i depth h c h34 e he hlt ih =>
-    have he_eq : e = strClose b (i + 1) := rfl
-    simp only [he_eq] at hlt ih
-    have h34' : b.data[i.toNat]'(usizeInBounds' b i h) = 34 := by
-      have h2 : (b.uget i (usizeInBounds' b i h) == 34) = true := h34
-      simpa [uget_eq] using h2
-    have he' : strClose b (i + 1) ≠ 0 := by
-      have h2 : ¬ (strClose b (i + 1) == 0) = true := he
-      simpa using h2
-    have hlink := strClose_toNat_eq b h64 hsize (i + 1)
-    have heNat : strCloseN b.data (i + 1).toNat ≠ 0 := by
-      intro hc0; apply he'; apply USize.toNat.inj; rw [hlink, hc0]; rfl
-    have hbound := strCloseN_bounds b.data (i + 1).toNat heNat
-    have hbd : b.data.size = b.size := rfl
-    have hUsz := usize_size_eq64 h64
-    have hstepE : (strClose b (i + 1) + 1).toNat = (strClose b (i + 1)).toNat + 1 :=
-      usize_step_of_lt (by omega)
-    have hstepI := usizeStep b i h
-    rw [ih]
-    exact (skipBracedN_str b.data i.toNat depth (i + 1).toNat (strClose b (i + 1) + 1).toNat
-      hstepI (by omega) (usizeInBounds' b i h) h34' heNat).symm
-  | case3 i depth h c h34 e he hlt =>
-    exfalso
-    have he_eq : e = strClose b (i + 1) := rfl
-    simp only [he_eq] at hlt
-    have he' : strClose b (i + 1) ≠ 0 := by
-      have h2 : ¬ (strClose b (i + 1) == 0) = true := he
-      simpa using h2
-    have hlink := strClose_toNat_eq b h64 hsize (i + 1)
-    have heNat : strCloseN b.data (i + 1).toNat ≠ 0 := by
-      intro hc0; apply he'; apply USize.toNat.inj; rw [hlink, hc0]; rfl
-    have hbound := strCloseN_bounds b.data (i + 1).toNat heNat
-    have hbd : b.data.size = b.size := rfl
-    have hUsz := usize_size_eq64 h64
-    have hstepE : (strClose b (i + 1) + 1).toNat = (strClose b (i + 1)).toNat + 1 :=
-      usize_step_of_lt (by omega)
-    have hstepI := usizeStep b i h
-    exact hlt (USize.lt_iff_toNat_lt.mpr (by omega))
-  | case4 i depth h c h34 hnl =>
-    have hnl' : b.data[i.toNat]'(usizeInBounds' b i h) = 10 := by
-      have h2 : (b.uget i (usizeInBounds' b i h) == 10) = true := hnl
-      simpa [uget_eq] using h2
-    rw [show (0 : USize).toNat = 0 from rfl]
-    exact (skipBracedN_nl b.data i.toNat depth (usizeInBounds' b i h) hnl').symm
-  | case5 i depth h c h34 hnl hbr ih =>
-    have hbr' : b.data[i.toNat]'(usizeInBounds' b i h) = 123
-        ∨ b.data[i.toNat]'(usizeInBounds' b i h) = 91 := by
-      have h2 : (b.uget i (usizeInBounds' b i h) == 123 || b.uget i (usizeInBounds' b i h) == 91)
-          = true := hbr
-      simpa [uget_eq, Bool.or_eq_true] using h2
-    have hstep := usizeStep b i h
-    rw [ih, hstep]
-    exact (skipBracedN_open b.data i.toNat depth (i.toNat + 1) (depth + 1) rfl rfl
-      (usizeInBounds' b i h) hbr').symm
-  | case6 i h c h34 hnl hbr hcl =>
-    have hcl' : b.data[i.toNat]'(usizeInBounds' b i h) = 125
-        ∨ b.data[i.toNat]'(usizeInBounds' b i h) = 93 := by
-      have h2 : (b.uget i (usizeInBounds' b i h) == 125 || b.uget i (usizeInBounds' b i h) == 93)
-          = true := hcl
-      simpa [uget_eq, Bool.or_eq_true] using h2
-    have hstep := usizeStep b i h
-    rw [hstep]
-    exact (skipBracedN_close0 b.data i.toNat (usizeInBounds' b i h) hcl').symm
-  | case7 i h c h34 hnl hbr hcl d ih =>
-    have hcl' : b.data[i.toNat]'(usizeInBounds' b i h) = 125
-        ∨ b.data[i.toNat]'(usizeInBounds' b i h) = 93 := by
-      have h2 : (b.uget i (usizeInBounds' b i h) == 125 || b.uget i (usizeInBounds' b i h) == 93)
-          = true := hcl
-      simpa [uget_eq, Bool.or_eq_true] using h2
-    have hstep := usizeStep b i h
-    rw [ih, hstep]
-    exact (skipBracedN_close b.data i.toNat (d + 1) (i.toNat + 1) d rfl rfl
-      (usizeInBounds' b i h) hcl').symm
-  | case8 i depth h c h34 hnl hbr hcl ih =>
-    have h34' : b.data[i.toNat]'(usizeInBounds' b i h) ≠ 34 := by
-      have h2 : ¬ (b.uget i (usizeInBounds' b i h) == 34) = true := h34
-      simpa [uget_eq] using h2
-    have hnl' : b.data[i.toNat]'(usizeInBounds' b i h) ≠ 10 := by
-      have h2 : ¬ (b.uget i (usizeInBounds' b i h) == 10) = true := hnl
-      simpa [uget_eq] using h2
-    have hbr' : ¬ (b.data[i.toNat]'(usizeInBounds' b i h) = 123
-        ∨ b.data[i.toNat]'(usizeInBounds' b i h) = 91) := by
-      have h2 : ¬ (b.uget i (usizeInBounds' b i h) == 123 || b.uget i (usizeInBounds' b i h) == 91)
-          = true := hbr
-      simpa [uget_eq, Bool.or_eq_true] using h2
-    have hcl' : ¬ (b.data[i.toNat]'(usizeInBounds' b i h) = 125
-        ∨ b.data[i.toNat]'(usizeInBounds' b i h) = 93) := by
-      have h2 : ¬ (b.uget i (usizeInBounds' b i h) == 125 || b.uget i (usizeInBounds' b i h) == 93)
-          = true := hcl
-      simpa [uget_eq, Bool.or_eq_true] using h2
-    have hstep := usizeStep b i h
-    rw [ih, hstep]
-    exact (skipBracedN_other b.data i.toNat depth (i.toNat + 1) rfl (usizeInBounds' b i h)
-      h34' hnl' (fun hx => hbr' (Or.inl hx)) (fun hx => hbr' (Or.inr hx))
-      (fun hx => hcl' (Or.inl hx)) (fun hx => hcl' (Or.inr hx))).symm
-  | case9 i depth h =>
-    rw [show (0 : USize).toNat = 0 from rfl]
-    exact (skipBracedN_end b.data i.toNat depth (usizeGe b i h64 hsize h)).symm
-
-end skipBraced
 
 end ConAgua.Scan
 

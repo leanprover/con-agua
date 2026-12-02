@@ -256,7 +256,8 @@ theorem applyInd_ref {p : Prog} (hAL : IndApplyLookups p) (hFI : IndFieldLookups
   · rw [liftE_none, applyIndE.k_ind_fields.none]; exact fun _ hk => absurd (by simp) hk
   rw [liftE_some, applyIndE.k_ind_fields.arm1]
   obtain ⟨s1, rfl, ⟨-, hW1⟩, hK1, -⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (Triple.keep hno (indFields_spec p hFI b.data hsize n ⟨m, Locals.init []⟩ hm v.toUInt64)) h1
+    (Triple.keep hno (indFields_spec p hFI b.data hsize
+      (L.Scan.SlowOK.escOK p b.data hsize hFI.slow h64) n ⟨m, Locals.init []⟩ hm v.toUInt64)) h1
   have hifs := hD.ifs
   obtain ⟨to, tn, co, cn, ro, rn, rfl, hF, hfR⟩ :=
     indFields_link b h64 hsize m s1.mem ⟨by omega, by omega⟩ v tys cts rcs e hscan _ hW1

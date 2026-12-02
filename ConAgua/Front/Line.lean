@@ -1,8 +1,8 @@
 module
 
 public import ConAgua.Front.ApplyExpr
-public import ConAgua.L.ProgHas
 public import ConAgua.Front.LineRec
+public import ConAgua.Scan.SlowOK
 import ConAgua.Arena.GrindAttr
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
@@ -20,12 +20,12 @@ import Std.WP.Triple.SpecLemmas
 `front_line(i, first)` reads the line at `i` once, as con-ron's `scan_line_fwd` does (`line_rec`,
 `ConAgua.Front.LineRec`): it validates the line and reads its record's fields in one pass, then
 applies the record to the parse state if it stands where it may (`lineRecPlaced`: the `meta`
-header only as the first line, every other record never there, a blank line nowhere; a misplaced
+header only as the first line, every other record never there; a misplaced
 line aborts, the twin's `.internal` failure): a name or level line by `apply_rec` (`apply_nstr`,
 `apply_nnum`, `apply_level`, `ConAgua.Front.Apply`), an expression line by `apply_expr`, a
 declaration or inductive line by `apply_dline` (below). It returns `(0, 0)` for a line that does
 not scan, `(2, c)` for one that holds a string that is no `String` (`c` the code, `badUtf8W` or
-`badSurW`), `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
+`badSurW`) and has a newline after it, `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
 `meta` header changes nothing. A number of more than 18 digits aborts
 (`docs/deviations.md`, D2), as does a full pool or table.
 
@@ -46,18 +46,22 @@ open L.Front.Unescape (strPutEscW strPutEsc_specW escSur escOne utf8Put strPutEs
 
 namespace L.Front
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:497-503 ConRon.Arena.Frontend.applyLine -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:481-488 ConRon.Arena.Frontend.lineRecPlaced
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:492-498 ConRon.Arena.Frontend.applyLine -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:478-484 ConRon.Arena.Frontend.lineRecPlaced
 @[no_expose, l_impl ConRon.Arena.Frontend.applyLine ConRon.Arena.Frontend.lineRecPlaced]
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:2578-2601 ConLeche.Frontend.scanLineFwd
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2753-2774 ConLeche.Frontend.scanLineFwd
 def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j, q) {
   s := call skip_ws(i);
-  if s < len(IN.u8) && IN.u8[s] == 10 { abort };
-  if len(IN.u8) <= s { abort };
-  if IN.u8[s] != 123 { return (0, 0) };
+  if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
   (j, pl, idx, a, c, d) := call line_rec(s + 1);
   if j == 0 { return (0, 0) };
-  if 18446744073709551614 <= j { return (2, j) };
+  if 18446744073709551614 <= j {
+    -- a last line with no newline is read twice by the twin's chunked parse (`chunkFinish`):
+    -- no claim there (docs/deviations.md, D62)
+    q := call newline_from(i);
+    if q == 0 { return (0, 0) };
+    return (2, j)
+  };
   q := call skip_ws(j);
   if q < len(IN.u8) && IN.u8[q] == 10 { nx := q + 1 }
   else if len(IN.u8) <= q { nx := 0 }
@@ -71,7 +75,7 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
 
 /-- A declaration line: its fields, applied (an inductive block by `apply_ind` at its value's
 position `nm`, `IndApply.lean`; a line that does not read aborts). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:497-503 ConRon.Arena.Frontend.applyLine
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:492-498 ConRon.Arena.Frontend.applyLine
 @[no_expose] def applyDLine : FunDecl := lfn (j) locals (pl, nm, lps, ty, vl, hk, hn, fl, z) {
   (pl, nm, lps, ty, vl, hk, hn, fl) := call rec_decl_line(j);
   if pl == 0 { abort };
@@ -84,7 +88,7 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 }
 
 /-- A name or level line with fields `(pl, idx, a, c, d)`, applied. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:497-503 ConRon.Arena.Frontend.applyLine
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:492-498 ConRon.Arena.Frontend.applyLine
 @[no_expose] def applyRec : FunDecl := lfn (pl, idx, a, c, d) locals (z) {
   if pl == 0 { abort };
   if pl == 7 { return 0 };
@@ -105,7 +109,7 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 /-- A `str` name line: the body `[c, d)`, unescaped into the pool at its top and applied; when
 the name node existed already (the `nstr` counts `CTL[36]`, `CTL[37]` unchanged) the slice is
 dropped again (the top back to `o`), as the twin drops the string it interned. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:497-503 ConRon.Arena.Frontend.applyLine
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:492-498 ConRon.Arena.Frontend.applyLine
 @[no_expose] def applyStr : FunDecl := lfn (idx, a, c, d) locals (z, o, l, n0, n1) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);
@@ -148,7 +152,16 @@ def scanLookupsFns : Prog :=
    ("scan_axiom", L.Scan.Records.scanAxiomD), ("scan_def", L.Scan.Records.scanDefD),
    ("scan_thm", L.Scan.Records.scanThmD), ("scan_opaque", L.Scan.Records.scanOpaqueD),
    ("scan_quot", L.Scan.Records.scanQuotD), ("scan_ind_decl", L.Scan.Records.scanIndD),
-   ("skip_braced", L.Examples.skipBraced), ("scan_quoted_nat", L.Scan.Values.scanQuotedNat),
+   ("number_end", L.Scan.Leaves.numberEnd), ("newline_from", L.Scan.Leaves.newlineFrom),
+   ("skip_value", L.Scan.Skip.skipValue),
+   ("skip_array_rest", L.Scan.Skip.skipArrayRest), ("skip_elements", L.Scan.Skip.skipElements),
+   ("skip_after_element", L.Scan.Skip.skipAfterElement),
+   ("skip_object_rest", L.Scan.Skip.skipObjectRest), ("skip_members", L.Scan.Skip.skipMembers),
+   ("skip_after_member", L.Scan.Skip.skipAfterMember),
+   ("key_of_member", L.Scan.Values.keyOfMember), ("spell_slow", L.Scan.Values.spellSlow),
+   ("esc_next", L.Scan.Esc.escNext), ("esc_eq", L.Scan.Esc.escEq),
+   ("esc_digits", L.Scan.Esc.escDigits), ("key_slow", L.Scan.Esc.keySlow),
+   ("scan_quoted_nat", L.Scan.Values.scanQuotedNat),
    ("scan_line_loop", L.Scan.Line.scanLineLoop), ("scan_line", L.Scan.Line.scanLine),
    ("validate", L.Scan.Line.validate), ("read_nat", L.Front.Fields.readNat),
    ("rec_nat_list", L.Front.Fields.recNatList), ("sub_bit", L.Front.LineRec.subBitF),
@@ -158,6 +171,36 @@ def scanLookupsFns : Prog :=
 
 /-- Every function of the validator and of the single pass, at its name in `p`. -/
 abbrev ScanLookups (p : Prog) : Prop := ProgHas p scanLookupsFns
+
+/-- The slow paths' and the header skipper's lookups (`L.Scan.SlowOK`). -/
+theorem ScanLookups.slow {p : Prog} (h : ScanLookups p) : ProgHas p L.Scan.SlowOK.slowFns := by
+  unfold L.Scan.SlowOK.slowFns
+  refine ProgHas.cons (h.get "utf8_char") ?_
+  refine ProgHas.cons (h.get "utf8_valid") ?_
+  refine ProgHas.cons (h.get "byte_in") ?_
+  refine ProgHas.cons (h.get "hex_val") ?_
+  refine ProgHas.cons (h.get "hex4") ?_
+  refine ProgHas.cons (h.get "u_next") ?_
+  refine ProgHas.cons (h.get "unescape") ?_
+  refine ProgHas.cons (h.get "str_close") ?_
+  refine ProgHas.cons (h.get "has_escape") ?_
+  refine ProgHas.cons (h.get "scan_string") ?_
+  refine ProgHas.cons (h.get "esc_next") ?_
+  refine ProgHas.cons (h.get "esc_eq") ?_
+  refine ProgHas.cons (h.get "esc_digits") ?_
+  refine ProgHas.cons (h.get "key_slow") ?_
+  refine ProgHas.cons (h.get "skip_ws") ?_
+  refine ProgHas.cons (h.get "skip_digits") ?_
+  refine ProgHas.cons (h.get "number_end") ?_
+  refine ProgHas.cons (h.get "match_lit") ?_
+  refine ProgHas.cons (h.get "skip_value") ?_
+  refine ProgHas.cons (h.get "skip_array_rest") ?_
+  refine ProgHas.cons (h.get "skip_elements") ?_
+  refine ProgHas.cons (h.get "skip_after_element") ?_
+  refine ProgHas.cons (h.get "skip_object_rest") ?_
+  refine ProgHas.cons (h.get "skip_members") ?_
+  refine ProgHas.cons (h.get "skip_after_member") ?_
+  exact ProgHas.nil
 
 /-- **The model of `apply_str`** (generated): `applyStrW`, the body `[c, d)` unescaped into the
 pool (`str_put_esc`, its slice at the old top) and applied (`apply_nstr`), the top back to the

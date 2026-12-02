@@ -153,12 +153,14 @@ import all ConAgua.Rom.CIConst
 import all ConAgua.Rom.CIRead
 import all ConAgua.Rom.PinRead
 import all ConAgua.Rom.PinReadSpec
+import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Key
 import all ConAgua.Scan.Leaves
 import all ConAgua.Scan.Line
 import all ConAgua.Scan.Lit
 import all ConAgua.Scan.Member
 import all ConAgua.Scan.Records
+import all ConAgua.Scan.Skip
 import all ConAgua.Scan.Str
 import all ConAgua.Scan.Utf8
 import all ConAgua.Scan.Values

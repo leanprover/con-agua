@@ -115,8 +115,26 @@ theorem rdLoopN_lt (b : Array UInt8) (e : Word) (v x : Word) (K : Nat)
 
 /-- A number `read_nat` reads over digits, if it is not `NONE`, has at most 18 digits. -/
 theorem rdNatN_lt (b : Array UInt8) (v e : Word) (hv : v.toNat < 2 ^ 63) (hve : v.toNat ≤ e.toNat)
-    (hd : ∀ j, v.toNat ≤ j → j < e.toNat → ∃ h : j < b.size, 48 ≤ b[j] ∧ b[j] ≤ 57)
-    (hne : rdNatN b v e ≠ NONE) : (rdNatN b v e).toNat < 10 ^ 18 := by
+    (hd' : (∀ j, v.toNat ≤ j → j < e.toNat → ∃ h : j < b.size, 48 ≤ b[j] ∧ b[j] ≤ 57) ∨
+      ConAgua.Front.FieldsLink.NegZero b v.toNat e.toNat)
+    (hne : rdNatN b v e ≠ NONE) (hbs : b.size < 2 ^ 64) : (rdNatN b v e).toNat < 10 ^ 18 := by
+  refine hd'.elim (fun hd => ?dig) (fun hz => ?neg)
+  case neg =>
+    obtain ⟨he2, h45⟩ := hz
+    unfold Array.getD at h45
+    have hv' : v.toNat < b.size := by
+      refine Classical.byContradiction fun hn => ?_
+      rw [dite_eq_right hn] at h45; exact absurd h45 (by decide)
+    have he : e = v + 2 := by
+      apply UInt64.toNat_inj.mp; rw [UInt64.toNat_add, he2]; simp; omega
+    have hw : byteW b v = 45 := by
+      rw [L.Scan.Utf8.byteW_lt b v hv']; rw [dite_eq_left hv'] at h45
+      have : b[v.toNat] = 45 := h45
+      rw [this]; rfl
+    rw [L.Front.Fields.rdNatN, ite_eq_left ⟨he, by
+      rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)]
+      exact hv', hw⟩]
+    simp
   rw [L.Front.Fields.rdNatN_digits b v e hve hd] at hne ⊢
   split at hne
   · exact absurd rfl hne
@@ -380,7 +398,7 @@ structure IObjLoop (b : ByteArray) {σ α : Type} (F : USize → Bool → UInt32
     valueAt b i (keyEnd b (i + 1)) ≠ i → (valueAt b i (keyEnd b (i + 1))).toNat ≤ b.size →
     F i true seen st = .ok d e → R seen st m →
     memberW b.data m kind p i.toUInt64
-      (UInt64.ofNat (keyAt b i (keyEnd b (i + 1) - (i + 1))).ctorIdx)
+      (UInt64.ofNat (keyOfMember b i (keyEnd b (i + 1))).ctorIdx)
       (valueAt b i (keyEnd b (i + 1))).toUInt64 = some (e', m') → i.toUInt64 < e' →
     ∃ (eu : USize) (seen' : UInt32) (st' : σ), eu.toUInt64 = e' ∧ F eu false seen' st' = .ok d e ∧
       R seen' st' m'
@@ -437,7 +455,7 @@ theorem iobj_link {σ α : Type} (F : USize → Bool → UInt32 → σ → ScanR
         (by rw [hn]; exact (by decide : (2 : Word) ≠ 1))] at hm
       simp only [hn] at hm
       cases hmem : memberW b.data m kind p i.toUInt64
-          (UInt64.ofNat (keyAt b i (keyEnd b (i + 1) - (i + 1))).ctorIdx)
+          (UInt64.ofNat (keyOfMember b i (keyEnd b (i + 1))).ctorIdx)
           (valueAt b i (keyEnd b (i + 1))).toUInt64 with
       | none => rw [hmem, objK_none] at hm; cases hm
       | some em =>
@@ -705,11 +723,9 @@ theorem num_word (i v : USize) (hne : ¬ numEnd b v = v) (hie : i < numEnd b v)
   have hb64 : b.size < 2 ^ 64 := by omega
   have hnt := numEnd_toNat_eq b h64 hb64 v
   apply rdNatN_lt _ _ _ (by rw [USize.toNat_toUInt64]; omega)
-    (by rw [USize.toNat_toUInt64, USize.toNat_toUInt64, hnt]; exact L.Scan.Values.numEndN_ge _ _) _ hx
-  intro j hj1 hj2
-  rw [USize.toNat_toUInt64] at hj1 hj2
-  rw [hnt] at hj2
-  exact numEndN_digits b.data v.toNat j hj1 hj2
+    (by rw [USize.toNat_toUInt64, USize.toNat_toUInt64, hnt]; exact L.Scan.Values.numEndN_ge _ _) _ hx hb64
+  rw [USize.toNat_toUInt64, USize.toNat_toUInt64, hnt]
+  exact numEndN_digits b.data v.toNat
 
 /-- A number key (slot `(1, s, _)`). -/
 theorem num_arm (m m' : Mem) (kind q K s sb : Word) (i v : USize) (e' : Word)

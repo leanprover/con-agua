@@ -127,7 +127,6 @@ theorem post_applyLine (st : StateD) (r : LineRec) :
     refine Post.bind (Post.any _) fun _ _ => ?_
     cases l <;> dsimp only <;> post_chain
   | header => exact Post.ret (by intro st' h; cases h; exact .inl rfl)
-  | blank => exact Post.ret (by intro st' h; cases h; exact .inl rfl)
   | decl d =>
     simp only [ConRon.Arena.Frontend.applyRecord, ConRon.Arena.Frontend.applyDeclD]
     cases d with

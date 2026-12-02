@@ -39,7 +39,7 @@ macro "iloop_key " f:ident : tactic => `(tactic| (
   simp [uget_byteAt _ i h, hc, isWs, hk, hv] at hok
   have hiv := valueAt_gt b h64 hsize i h hk hv
   generalize valueAt b i (keyEnd b (i + 1)) = v at hok hvle hmem hiv ⊢
-  generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at hok hmem ⊢
+  generalize keyOfMember b i (keyEnd b (i + 1)) = K at hok hmem ⊢
   cases K
   all_goals (try (simp at hok; done))))
 
@@ -360,10 +360,9 @@ theorem itemsN_lt (a : Array UInt8) (ha : a.size < 2 ^ 63) (i : Word) :
       have hlt64 : L.Scan.Leaves.numEndN a i.toNat < 2 ^ 64 := by omega
       apply rdNatN_lt a _ _ (by omega)
         (by rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)]
-            exact L.Scan.Values.numEndN_ge _ _) _ hne
-      intro j hj1 hj2
-      rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)] at hj2
-      exact numEndN_digits a i.toNat j hj1 hj2
+            exact L.Scan.Values.numEndN_ge _ _) _ hne (by omega)
+      rw [UInt64.toNat_ofNat_of_lt' (by have : UInt64.size = 2 ^ 64 := rfl; omega)]
+      exact numEndN_digits a i.toNat
     · exact ih x hx hne
   | case3 => simp
   | case4 i h1 h2 h3 ih => exact ih

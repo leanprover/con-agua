@@ -147,11 +147,13 @@ public import ConAgua.Layout
 public import ConAgua.Rom.CIConst
 public import ConAgua.Rom.CIRead
 public import ConAgua.Rom.PinRead
+public import ConAgua.Scan.Esc
 public import ConAgua.Scan.Key
 public import ConAgua.Scan.Leaves
 public import ConAgua.Scan.Lit
 public import ConAgua.Scan.Member
 public import ConAgua.Scan.Records
+public import ConAgua.Scan.Skip
 public import ConAgua.Scan.Str
 public import ConAgua.Scan.Utf8
 public import ConAgua.Scan.Values
@@ -166,7 +168,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-1966 functions, 0 of them stubs.
+1996 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -176,7 +178,7 @@ open L
 /-- The called functions with no L code yet (each aborts). -/
 def checkerStubs : List String := []
 
-/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (98; `preFn`,
+/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (113; `preFn`,
 `ConAgua/Checker/Prelude.lean`), each bound as `pre_<name>`. -/
 def preNames : List String := [
   "apply_decl",
@@ -190,6 +192,9 @@ def preNames : List String := [
   "dec_chunk",
   "decl_cv",
   "decl_val",
+  "esc_digits",
+  "esc_eq",
+  "esc_next",
   "esc_one",
   "esc_sur",
   "expr_node",
@@ -200,6 +205,7 @@ def preNames : List String := [
   "hints_num",
   "hints_obj",
   "hints_val",
+  "hints_word",
   "ifl_ids",
   "ind_bool",
   "ind_ctor",
@@ -224,6 +230,8 @@ def preNames : List String := [
   "key_at_g5",
   "key_at_g6",
   "key_end",
+  "key_of_member",
+  "key_slow",
   "line_rec",
   "lp_put",
   "ls_put",
@@ -234,11 +242,13 @@ def preNames : List String := [
   "nat_dec_big",
   "nat_dec_chunks",
   "nat_dec_split",
+  "newline_from",
   "next_member",
   "node_const",
   "node_lit",
   "node_lit_str",
   "num_end",
+  "number_end",
   "read_nat",
   "rec_decl_line",
   "rec_decl_obj",
@@ -263,10 +273,17 @@ def preNames : List String := [
   "scan_rules",
   "scan_string",
   "scan_thm",
-  "skip_braced",
+  "skip_after_element",
+  "skip_after_member",
+  "skip_array_rest",
   "skip_digits",
+  "skip_elements",
+  "skip_members",
+  "skip_object_rest",
+  "skip_value",
   "skip_ws",
   "slot_nat",
+  "spell_slow",
   "str_close",
   "str_code",
   "str_put_esc",
@@ -989,6 +1006,9 @@ def checkerProg : Prog := [
   ("erec_ci", L.Arena.erecCi),
   ("erec_push", L.Arena.erecPushL),
   ("erec_put", L.Ind.erecPut),
+  ("esc_digits", L.Scan.Esc.escDigits),
+  ("esc_eq", L.Scan.Esc.escEq),
+  ("esc_next", L.Scan.Esc.escNext),
   ("esc_one", L.Front.Unescape.escOne),
   ("esc_sur", L.Front.Unescape.escSur),
   ("esp_find", L.Arena.memoFindG (L.Front.spS L.Front.EID)),
@@ -1180,6 +1200,7 @@ def checkerProg : Prog := [
   ("hints_num", L.Scan.Values.hintsNum),
   ("hints_obj", L.Scan.Values.hintsObj),
   ("hints_val", L.Front.Fields.hintsVal),
+  ("hints_word", L.Front.Fields.hintsWord),
   ("hn_clear", L.Arena.memoClearG L.Checker.hnSch),
   ("hn_find", L.Arena.memoFindG L.Checker.hnSch),
   ("hn_put", L.Arena.memoPutG L.Checker.hnSch),
@@ -1423,6 +1444,8 @@ def checkerProg : Prog := [
   ("key_at_g5", L.Scan.Key.keyAtG5),
   ("key_at_g6", L.Scan.Key.keyAtG6),
   ("key_end", L.Scan.Leaves.keyEnd),
+  ("key_of_member", L.Scan.Values.keyOfMember),
+  ("key_slow", L.Scan.Esc.keySlow),
   ("keys_ok", L.Arena.keysOk),
   ("keys_push", L.Arena.keysPush),
   ("keys_push_iw", L.Arena.keysPushIW),
@@ -1797,6 +1820,7 @@ def checkerProg : Prog := [
   ("nest_uniform_cs", L.Ind.nestUniformCsL),
   ("nest_uniform_ok", L.Ind.nestUniformOkL),
   ("nest_walk_stack", L.Ind.nestWalkStackL),
+  ("newline_from", L.Scan.Leaves.newlineFrom),
   ("next_member", L.Scan.Member.nextMember),
   ("nid_sp_clear", L.Checker.nidSpClear),
   ("nnum_find", L.Arena.nnumFind),
@@ -1818,6 +1842,7 @@ def checkerProg : Prog := [
   ("nstr_push", L.Arena.nsPush),
   ("num_ctors_of", L.Ind.numCtorsOf),
   ("num_end", L.Scan.Leaves.numEnd),
+  ("number_end", L.Scan.Leaves.numberEnd),
   ("of_reduce_ax_ok", L.Ind.ofReduceAxOkL),
   ("of_reduce_op", L.Ind.ofReduceOpL),
   ("of_reduce_pin_a", L.Ind.ofReducePinAL),
@@ -2073,8 +2098,14 @@ def checkerProg : Prog := [
   ("side_record", L.Arena.sideRecordL),
   ("side_records", L.Arena.sideRecordsL),
   ("size_bytes", L.Arena.sizeBytesL),
-  ("skip_braced", L.Examples.skipBraced),
+  ("skip_after_element", L.Scan.Skip.skipAfterElement),
+  ("skip_after_member", L.Scan.Skip.skipAfterMember),
+  ("skip_array_rest", L.Scan.Skip.skipArrayRest),
   ("skip_digits", L.Scan.Leaves.skipDigits),
+  ("skip_elements", L.Scan.Skip.skipElements),
+  ("skip_members", L.Scan.Skip.skipMembers),
+  ("skip_object_rest", L.Scan.Skip.skipObjectRest),
+  ("skip_value", L.Scan.Skip.skipValue),
   ("skip_ws", L.Scan.Leaves.skipWs),
   ("sl_all_in", L.Ind.slAllIn),
   ("sl_append", L.Ind.slAppend),
@@ -2102,6 +2133,7 @@ def checkerProg : Prog := [
   ("solution_of", L.Arena.solutionOfL),
   ("sort_find", L.Arena.sortFind),
   ("sort_push", L.Arena.sortPush),
+  ("spell_slow", L.Scan.Values.spellSlow),
   ("spine_cmp", L.Arena.spineCmpL),
   ("spine_head", L.Arena.spineHeadL),
   ("spn_get", L.Arena.spnGetL),
@@ -2319,6 +2351,9 @@ def checkerProg : Prog := [
   ("pre_dec_chunk", preFn preTree (L.Front.decChunk)),
   ("pre_decl_cv", preFn preTree (L.Front.declCv)),
   ("pre_decl_val", preFn preTree (L.Front.Fields.declVal)),
+  ("pre_esc_digits", preFn preTree (L.Scan.Esc.escDigits)),
+  ("pre_esc_eq", preFn preTree (L.Scan.Esc.escEq)),
+  ("pre_esc_next", preFn preTree (L.Scan.Esc.escNext)),
   ("pre_esc_one", preFn preTree (L.Front.Unescape.escOne)),
   ("pre_esc_sur", preFn preTree (L.Front.Unescape.escSur)),
   ("pre_expr_node", preFn preTree (L.Front.exprNode)),
@@ -2329,6 +2364,7 @@ def checkerProg : Prog := [
   ("pre_hints_num", preFn preTree (L.Scan.Values.hintsNum)),
   ("pre_hints_obj", preFn preTree (L.Scan.Values.hintsObj)),
   ("pre_hints_val", preFn preTree (L.Front.Fields.hintsVal)),
+  ("pre_hints_word", preFn preTree (L.Front.Fields.hintsWord)),
   ("pre_ifl_ids", preFn preTree (L.Front.Ind.iflIds)),
   ("pre_ind_bool", preFn preTree (L.Front.Ind.indBool)),
   ("pre_ind_ctor", preFn preTree (L.Front.Ind.indCtor)),
@@ -2353,6 +2389,8 @@ def checkerProg : Prog := [
   ("pre_key_at_g5", preFn preTree (L.Scan.Key.keyAtG5)),
   ("pre_key_at_g6", preFn preTree (L.Scan.Key.keyAtG6)),
   ("pre_key_end", preFn preTree (L.Scan.Leaves.keyEnd)),
+  ("pre_key_of_member", preFn preTree (L.Scan.Values.keyOfMember)),
+  ("pre_key_slow", preFn preTree (L.Scan.Esc.keySlow)),
   ("pre_line_rec", preFn preTree (L.Front.LineRec.lineRec)),
   ("pre_lp_put", preFn preTree (L.Front.lpPut)),
   ("pre_ls_put", preFn preTree (L.Front.lsPut)),
@@ -2363,11 +2401,13 @@ def checkerProg : Prog := [
   ("pre_nat_dec_big", preFn preTree (L.Front.natDecBig)),
   ("pre_nat_dec_chunks", preFn preTree (L.Front.natDecChunks)),
   ("pre_nat_dec_split", preFn preTree (L.Front.natDecSplit)),
+  ("pre_newline_from", preFn preTree (L.Scan.Leaves.newlineFrom)),
   ("pre_next_member", preFn preTree (L.Scan.Member.nextMember)),
   ("pre_node_const", preFn preTree (L.Front.nodeConst)),
   ("pre_node_lit", preFn preTree (L.Front.nodeLit)),
   ("pre_node_lit_str", preFn preTree (L.Front.nodeLitStr)),
   ("pre_num_end", preFn preTree (L.Scan.Leaves.numEnd)),
+  ("pre_number_end", preFn preTree (L.Scan.Leaves.numberEnd)),
   ("pre_read_nat", preFn preTree (L.Front.Fields.readNat)),
   ("pre_rec_decl_line", preFn preTree (L.Front.Fields.recDeclLine)),
   ("pre_rec_decl_obj", preFn preTree (L.Front.Fields.recDeclObj)),
@@ -2392,10 +2432,17 @@ def checkerProg : Prog := [
   ("pre_scan_rules", preFn preTree (L.Scan.Records.scanRules)),
   ("pre_scan_string", preFn preTree (L.Scan.Str.scanString)),
   ("pre_scan_thm", preFn preTree (L.Scan.Records.scanThmD)),
-  ("pre_skip_braced", preFn preTree (L.Examples.skipBraced)),
+  ("pre_skip_after_element", preFn preTree (L.Scan.Skip.skipAfterElement)),
+  ("pre_skip_after_member", preFn preTree (L.Scan.Skip.skipAfterMember)),
+  ("pre_skip_array_rest", preFn preTree (L.Scan.Skip.skipArrayRest)),
   ("pre_skip_digits", preFn preTree (L.Scan.Leaves.skipDigits)),
+  ("pre_skip_elements", preFn preTree (L.Scan.Skip.skipElements)),
+  ("pre_skip_members", preFn preTree (L.Scan.Skip.skipMembers)),
+  ("pre_skip_object_rest", preFn preTree (L.Scan.Skip.skipObjectRest)),
+  ("pre_skip_value", preFn preTree (L.Scan.Skip.skipValue)),
   ("pre_skip_ws", preFn preTree (L.Scan.Leaves.skipWs)),
   ("pre_slot_nat", preFn preTree (L.Scan.Values.slotNat)),
+  ("pre_spell_slow", preFn preTree (L.Scan.Values.spellSlow)),
   ("pre_str_close", preFn preTree (L.Examples.strClose)),
   ("pre_str_code", preFn preTree (L.Front.Fields.strCode)),
   ("pre_str_put_esc", preFn preTree (L.Front.Unescape.strPutEsc)),

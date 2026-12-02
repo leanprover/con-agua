@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Scan.Utf8
-public import ConLeche.Frontend.Scan.Fast
+public import ConLeche.Frontend.Scan.Scanner
 public import ConAgua.Scan.Common
 import ConAgua.Scan.Link
 @[expose] public section

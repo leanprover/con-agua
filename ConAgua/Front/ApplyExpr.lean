@@ -69,15 +69,15 @@ namespace L.Front
 
 /-! ## `expr_get`, `expr_fresh`, `expr_put` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:131-136 ConRon.Arena.Frontend.StateD.expr
-con-leche: ConLeche/Frontend/Scan/Types.lean:347-349 ConLeche.Frontend.IdTable.get? -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:129-134 ConRon.Arena.Frontend.StateD.expr
+con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def exprGet : FunDecl := tblGetG EID "esp_find"
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:163-166 ConRon.Arena.Frontend.StateD.freshExpr
-con-leche: ConLeche/Frontend/Scan/Types.lean:364-373 ConLeche.Frontend.IdTable.bound -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:161-164 ConRon.Arena.Frontend.StateD.freshExpr
+con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
 @[no_expose] def exprFresh : FunDecl := tblFreshG EID "esp_find"
 
-/-- con-leche: ConLeche/Frontend/Scan/Types.lean:351-358 ConLeche.Frontend.IdTable.insert -/
+/-- con-leche: ConLeche/Frontend/IdTable.lean:43-50 ConLeche.Frontend.IdTable.insert -/
 @[no_expose] def exprPut : FunDecl := tblPutG EID "esp_find" "esp_put"
 
 /-! ## `ls_put(v)` -/
@@ -87,7 +87,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
     if len(IN.u8) <= i { CTL.u64[0] := top + cnt; return (top, cnt) };
     c := IN.u8[i];
     if c == 93 { CTL.u64[0] := top + cnt; return (top, cnt) };
-    if 48 <= c && c <= 57 {
+    if (48 <= c && c <= 57) || c == 45 {
       e := call num_end(i);
       if e <= i { CTL.u64[0] := top + cnt; return (top, cnt) };
       x := call read_nat(i, e);
@@ -103,7 +103,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
   }
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def lsPut : FunDecl := lfn (v) locals (i, top, cnt, c, e, x, h, pt, pb) {
   top := CTL.u64[0];
   pt := ⦃top⦄.tier;
@@ -118,7 +118,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
 def lsCntN (b : Array UInt8) (i cnt : Word) : Word :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then cnt
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         lsCntN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
       else cnt
@@ -137,7 +137,7 @@ where it aborts (an item past 18 digits, an unbound level id, a full pool). -/
 def lsLoopM (b : Array UInt8) (m : Mem) (top i cnt : Word) : Option Mem :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then some (m.set64 CTL 0 (top + cnt))
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
         else if tblOK m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
@@ -165,15 +165,15 @@ theorem lsCntN_end (h : ¬ i < UInt64.ofNat b.size) : lsCntN b i cnt = cnt := by
 theorem lsCntN_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) : lsCntN b i cnt = cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_left hc]
 theorem lsCntN_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     lsCntN b i cnt = lsCntN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1) := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem lsCntN_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     lsCntN b i cnt = cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem lsCntN_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : lsCntN b i cnt = lsCntN b (i + 1) cnt := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lsCntN b i cnt = lsCntN b (i + 1) cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 
 theorem lsLoopM_end (h : ¬ i < UInt64.ofNat b.size) :
@@ -183,7 +183,7 @@ theorem lsLoopM_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
   rw [lsLoopM, dite_eq_left h, ite_eq_left hc]
 theorem lsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     lsLoopM b m top i cnt =
       if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
       else if tblOK m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
@@ -194,11 +194,11 @@ theorem lsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
       else none := by
   rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem lsLoopM_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
   rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem lsLoopM_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : lsLoopM b m top i cnt = lsLoopM b m top (i + 1) cnt := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lsLoopM b m top i cnt = lsLoopM b m top (i + 1) cnt := by
   rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end lsArms
 
@@ -400,7 +400,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 
 /-! ## The nodes -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeBin : FunDecl := lfn (k, a, c) locals (f, x, h) {
   f := call expr_get(a);
   x := call expr_get(c);
@@ -414,7 +414,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeLet : FunDecl := lfn (a, c, d) locals (t, v, x, h) {
   t := call expr_get(a);
   v := call expr_get(c);
@@ -423,7 +423,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeProj : FunDecl := lfn (a, c, d) locals (n, e, h) {
   if c == 18446744073709551615 { abort R_LONG_NUMBER };
   n := call name_get(a);
@@ -432,7 +432,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeConst : FunDecl := lfn (a, c) locals (n, o, l, g, h) {
   n := call name_get(a);
   (o, l) := call ls_put(c);
@@ -442,7 +442,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeLit : FunDecl := lfn (c, d) locals (o, l, h) {
   (o, l) := call nat_dec(c, d);
   if len(POOL⟨⦃o⦄.tier⟩) < o - ⦃o⦄.base { abort };
@@ -457,7 +457,7 @@ Shares the pattern of a `str` name line (`apply_str`, `Line.lean`): `str_put_esc
 body `[c, d)` into the pool at the old top, then `intern_lit_str` hash-conses the slice. A `c`
 of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeLitStr : FunDecl := lfn (c, d) locals (o, l, h) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);
@@ -469,7 +469,7 @@ of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
 
 /-! ## `expr_node`, `apply_expr` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def exprNode : FunDecl := lfn (pl, a, c, d) locals (u, h) {
   if pl == 8 {
     if a == 18446744073709551615 { abort R_LONG_NUMBER };
@@ -493,7 +493,7 @@ of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
   abort
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:195-226 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseExprEntryD]
 def applyExpr : FunDecl := lfn (pl, idx, a, c, d) locals (z, h) {
   z := call expr_fresh(idx);

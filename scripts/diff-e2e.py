@@ -113,8 +113,11 @@ def fixtures(tests, work):
                 shutil.copyfileobj(fi, fo)
             src = dst
         (out if os.path.exists(src) else missing).append(("e2e/" + rel, src, want))
+    tarball = os.path.join(tests, "arena", "lean-arena-tests.tar.gz")
+    if not os.path.exists(tarball):
+        return out, missing  # a directory of e2e fixtures only (`tests/corners`)
     arena = os.path.join(work, "arena")
-    with tarfile.open(os.path.join(tests, "arena", "lean-arena-tests.tar.gz")) as t:
+    with tarfile.open(tarball) as t:
         t.extractall(arena, filter="data")
     for want, rel in expectations(os.path.join(tests, "arena-expected.txt")):
         src = os.path.join(arena, rel)

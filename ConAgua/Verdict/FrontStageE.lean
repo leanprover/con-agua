@@ -4,7 +4,6 @@ public import ConAgua.Checker.VerdictEntry1
 import ConAgua.Checker.NoVerdictClosed
 import ConAgua.Checker.PreludeRef
 import ConAgua.Checker.RomProgInit
-import ConAgua.Front.ChunkBridge
 import ConAgua.Front.FrontRunRef
 import ConAgua.Verdict.FrontSafeE
 
@@ -50,13 +49,9 @@ theorem checker_frontStageE : ∀ b pb sz, InputsOK b pb sz →
   obtain ⟨sA, pre, sB, hA, hB, h4⟩ := hQ
   have h4 : R4 (loadMem b pb sz) s.mem pb pre sB := h4
   have hm : s.mem.arr8 IN = b.data := by rw [h4.since.keep.arr8]; exact loadMem_in b pb sz
-  have hf := frontRun_errClaim pre.decls b hin.1 hin.2.1 (safeLink hin.1 b hin.2.1) n s.mem sB
+  have hf := frontRun_errClaim true pre.decls b hin.1 hin.2.1 (safeLink hin.1 b hin.2.1) n s.mem sB
     ⟨hm, h4.arena, h4.sdr, h4.twin.ok, h4.twin.off, h4.twin.pins, h4.rok, h4.mode⟩
     (L.Front.callE_of_run_err hr) hk
-  have hu : b.size < USize.size := by
-    rw [show USize.size = 2 ^ 64 by simp [USize.size, hin.1]]; have := hin.2.1; omega
-  refine TwinVerdict.front hA hB ?_
-  rw [ConAgua.Front.ChunkBridge.parseChunks_single b hu]
-  exact hf
+  exact TwinVerdict.front hA hB hf
 
 end L.Checker

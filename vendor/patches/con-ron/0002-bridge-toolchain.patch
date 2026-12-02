@@ -272,10 +272,10 @@ index eaef80f4a6971adafbc860cc6919ed04d3b6f59e..1b3eb0b9c334c2c58bb5a4068ff7babd
    SeenGrow st acc seen seen', SeenGrow st acc (seen.insert k ()) seen'
  local grind_pattern [bridge_grind] SeenGrow.trans => SeenGrow st a1 s0 s1, SeenGrow st a2 s1 s2
 diff --git a/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean b/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean
-index 34bbbec9d7bfa9861938b5610dcc41fc74be832f..c5aa08a4572ae85319e7cf3347740363e30a8618 100644
+index 7bf08b1f42f21c231ac7d49df3f4f1b6c1abcbd5..2a467157cf75dccbf956451c3d60ad9329bbf647 100644
 --- a/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Frontend/Chunks.lean
-@@ -406,7 +406,7 @@ theorem chunkStep_run {s s' : AState} (hok : StateOK s)
+@@ -394,7 +394,7 @@ theorem chunkStep_run {s s' : AState} (hok : StateOK s)
    · rw [ite_eq_left hsz] at hrun
      exact absurd (AM.pure_ok hrun).1 (by simp)
    · rw [ite_eq_right hsz] at hrun
@@ -284,7 +284,7 @@ index 34bbbec9d7bfa9861938b5610dcc41fc74be832f..c5aa08a4572ae85319e7cf3347740363
      obtain ⟨x, s₁, hfeed, hrest⟩ := AM.bind_ok hrun
      cases x with
      | error e =>
-@@ -447,7 +447,7 @@ theorem chunkFinish_run {s s' : AState} (hok : StateOK s)
+@@ -435,7 +435,7 @@ theorem chunkFinish_run {s s' : AState} (hok : StateOK s)
        by rw [ConLeche.Frontend.chunkFinish, ite_eq_left hce],
        ParseResultRel.ofState hrel⟩
    · rw [ite_eq_right hce] at hrun
@@ -293,7 +293,7 @@ index 34bbbec9d7bfa9861938b5610dcc41fc74be832f..c5aa08a4572ae85319e7cf3347740363
      obtain ⟨x, s₁, hfin, hrest⟩ := AM.bind_ok hrun
      cases x with
      | error e =>
-@@ -485,7 +485,7 @@ theorem parseBytes_run {s s' : AState} (hok : StateOK s)
+@@ -473,7 +473,7 @@ theorem parseBytes_run {s s' : AState} (hok : StateOK s)
    · rw [ite_eq_left hsz] at hrun
      exact absurd (AM.pure_ok hrun).1 (by simp)
    · rw [ite_eq_right hsz] at hrun
@@ -303,7 +303,7 @@ index 34bbbec9d7bfa9861938b5610dcc41fc74be832f..c5aa08a4572ae85319e7cf3347740363
      obtain ⟨hstep0, hp0, hrel0⟩ := StateD_init_run hok hoff hinit
      obtain ⟨x, s₁, hfeed, hrest2⟩ := AM.bind_ok hrest
 diff --git a/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean b/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean
-index 502bcdfcd818539a8ea083988234a5445fba5f6b..bfbb4dea7e3417d5c66c0de669de2c90f1ac2015 100644
+index 516a84b1a424f43414ad3ff4550a0f56f0272229..060edfc93966e4be2d816499f91f9e2f400855cb 100644
 --- a/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean
 +++ b/vendor/con-ron/ConRon/Bridge/Frontend/Lines.lean
 @@ -909,6 +909,11 @@ the two states, and every step is proved by splitting the twin's branch and

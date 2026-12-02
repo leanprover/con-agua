@@ -19,6 +19,8 @@ open L
 
 set_option Elab.async false
 
+-- the scanner's slow paths (ronsync13) put the hoist's lookups past the default budget
+set_option maxHeartbeats 1000000 in
 set_option maxRecDepth 100000 in
 theorem checkerProg_hoistProg : HoistProg checkerProg := by
   unfold HoistProg hoistProg

@@ -2,9 +2,9 @@ module
 
 public import ConAgua.Scan.Lit
 import ConAgua.Census.Attr
-public import ConLeche.Frontend.Scan.Naive
+public import ConLeche.Verify.Scan.Kit
 import ConAgua.Scan.Link
-import ConLeche.Frontend.Scan.Equiv.Scalars
+import ConLeche.Verify.Scan.Scalars
 import Std.Tactic.BVDecide.Normalize.Prop
 
 @[expose] public section
@@ -54,6 +54,17 @@ theorem matchLitN_eq_isPrefixOf (b : Array UInt8) (i : Nat) (L : List UInt8) (o 
   | case3 k hk =>
     rw [show n - k = 0 by omega]
     simp
+
+/-- `matchLit` against a string literal is `isPrefixOf` against its bytes. -/
+theorem matchLit_lit (b : ByteArray) (i : USize) (s : String)
+    (h : s.toUTF8.size < USize.size) :
+    matchLit b i s.toUTF8 0 = (lit s).isPrefixOf (tailAt b i) := by
+  rw [matchLit_eq, tailAt_zero_of_size_lt h]; rfl
+
+theorem size_toUTF8_lt (s : String) (n : Nat) (h : s.toByteArray.size = n)
+    (hn : n < 2 ^ 32) : s.toUTF8.size < USize.size := by
+  rw [String.toUTF8_eq_toByteArray, h]
+  exact Nat.lt_of_lt_of_le hn USize.le_size
 
 theorem LITS_ne_zero : ∀ j (h : j < LITS.length), LITS[j] ≠ 0 := by decide
 

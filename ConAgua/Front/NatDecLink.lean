@@ -492,6 +492,18 @@ theorem natValR_decN (c d : Word) (n : Nat) (h : ConAgua.Front.FieldsLink.NatVal
     have hlt18 := decN_lt b.data v.toNat _ hdg
     have : 10 ^ (e.toNat - v.toNat) ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) h18'
     rw [readNat64_decN b h64 hsize e he v 0 (by omega) hdg (by simp; omega)]
+    have hnz : ¬ (e - v == 2 && byteAt b v == 45) = true := by
+      intro hc
+      simp only [Bool.and_eq_true, beq_iff_eq] at hc
+      have hd0 := hdg 0 (by omega)
+      have hvU : v < b.usize := USize.lt_of_lt_of_le hve (by
+        rw [USize.le_iff_toNat_le, usize_toNat_eq b h64 (by omega)]; exact he)
+      have hb : byteAt b v = b.data.getD (v.toNat + 0) 0 := by
+        have hin : v.toNat < b.data.size := usizeInBounds b v hvU
+        unfold byteAt; rw [dite_eq_left hvU, Nat.add_zero, Array.getD, dite_eq_left hin]; rfl
+      rw [← hb, hc.2] at hd0
+      exact absurd hd0.1 (by decide)
+    rw [ite_eq_right hnz]
     simp
   · exact hrn
 

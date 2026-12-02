@@ -66,31 +66,31 @@ namespace L.Front
 
 /-! ## `name_get`, `level_get`, `name_fresh`, `level_fresh`, `name_put`, `level_put` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:117-122 ConRon.Arena.Frontend.StateD.name
-con-leche: ConLeche/Frontend/Scan/Types.lean:347-349 ConLeche.Frontend.IdTable.get? -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:115-120 ConRon.Arena.Frontend.StateD.name
+con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def nameGet : FunDecl := tblGetG NID "nsp_find"
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:124-129 ConRon.Arena.Frontend.StateD.level
-con-leche: ConLeche/Frontend/Scan/Types.lean:347-349 ConLeche.Frontend.IdTable.get? -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:122-127 ConRon.Arena.Frontend.StateD.level
+con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def levelGet : FunDecl := tblGetG LID "lsp_find"
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:151-156 ConRon.Arena.Frontend.StateD.freshName
-con-leche: ConLeche/Frontend/Scan/Types.lean:364-373 ConLeche.Frontend.IdTable.bound -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:149-154 ConRon.Arena.Frontend.StateD.freshName
+con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
 @[no_expose] def nameFresh : FunDecl := tblFreshG NID "nsp_find"
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:158-161 ConRon.Arena.Frontend.StateD.freshLevel
-con-leche: ConLeche/Frontend/Scan/Types.lean:364-373 ConLeche.Frontend.IdTable.bound -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:156-159 ConRon.Arena.Frontend.StateD.freshLevel
+con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
 @[no_expose] def levelFresh : FunDecl := tblFreshG LID "lsp_find"
 
-/-- con-leche: ConLeche/Frontend/Scan/Types.lean:351-358 ConLeche.Frontend.IdTable.insert -/
+/-- con-leche: ConLeche/Frontend/IdTable.lean:43-50 ConLeche.Frontend.IdTable.insert -/
 @[no_expose] def namePut : FunDecl := tblPutG NID "nsp_find" "nsp_put"
 
-/-- con-leche: ConLeche/Frontend/Scan/Types.lean:351-358 ConLeche.Frontend.IdTable.insert -/
+/-- con-leche: ConLeche/Frontend/IdTable.lean:43-50 ConLeche.Frontend.IdTable.insert -/
 @[no_expose] def levelPut : FunDecl := tblPutG LID "lsp_find" "lsp_put"
 
 /-! ## `front_init()` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:516-525 ConRon.Arena.Frontend.StateD.init -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:511-520 ConRon.Arena.Frontend.StateD.init -/
 @[no_expose, l_impl ConRon.Arena.Frontend.StateD.init]
 def frontInit : FunDecl := lfn () locals (h, z) {
   h := call intern_nanon();
@@ -114,7 +114,7 @@ def frontInitW (m : Mem) : Option Mem := initK (putK NID 0 (nainternW m))
 
 /-! ## `apply_nstr(i, pre, o, l)`, `apply_nnum(i, pre, x)` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:170-182 ConRon.Arena.Frontend.parseNameEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:168-180 ConRon.Arena.Frontend.parseNameEntryD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseNameEntryD]
 def applyNStr : FunDecl := lfn (i, pre, o, l) locals (q, z, h) {
   q := call name_get(pre);
@@ -131,7 +131,7 @@ def applyNStrW (m : Mem) (i pre o l : Word) : Option Mem :=
     putK NID i (nsinternW m (tblW m NID pre) o l)
   else none
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:170-182 ConRon.Arena.Frontend.parseNameEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:168-180 ConRon.Arena.Frontend.parseNameEntryD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseNameEntryD]
 def applyNNum : FunDecl := lfn (i, pre, x) locals (q, z, h) {
   q := call name_get(pre);
@@ -150,7 +150,7 @@ def applyNNumW (m : Mem) (i pre x : Word) : Option Mem :=
 
 /-! ## `apply_level(i, k, a, c)` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:184-193 ConRon.Arena.Frontend.parseLevelEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:182-191 ConRon.Arena.Frontend.parseLevelEntryD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseLevelEntryD]
 def applyLevel : FunDecl := lfn (i, k, a, c) locals (u, v, h, z) {
   z := call level_fresh(i);
@@ -203,7 +203,7 @@ def putLoop : Stmt := lblk (vs, ve, top, n, j, pt, pb) {
   for j < n { POOL⟨pt⟩[pb + j] := IN.u8[vs + j] }
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:170-182 ConRon.Arena.Frontend.parseNameEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:168-180 ConRon.Arena.Frontend.parseNameEntryD -/
 @[no_expose] def strPut : FunDecl := lfn (vs, ve) locals (top, n, j, pt, pb) {
   if ve < vs { abort };
   if len(IN.u8) < ve { abort };

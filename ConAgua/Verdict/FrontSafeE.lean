@@ -4,6 +4,8 @@ public import ConAgua.Front.LineRef
 import ConAgua.Scan.Link
 public import ConAgua.Front.FieldsDeclLink
 import all ConAgua.Scan.Line
+import all ConAgua.Scan.Esc
+import all ConAgua.Scan.Skip
 
 @[expose] public section
 
@@ -173,7 +175,7 @@ theorem def_loop' : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat �
       rw [hx] at hend
       have hH := hkv_link b h64 hsize v x e' hx
       refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2),
-        by simp [dstepN, dendN, ← hend, okW], hie, hok, ?_⟩
+        by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte]
       exact ⟨⟨hH, lpsR_or b _ _ _ _ _ hl (by decide), hn, hs, ht, hvl⟩, hs'⟩
     case kSafety =>
@@ -271,7 +273,7 @@ theorem declLine_link' (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : Lin
         (by rw [hm]; exact (by decide : (2 : Word) ≠ 1))]
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       cases K
       all_goals (try dsimp only at h)
       all_goals (try (cases h; done))

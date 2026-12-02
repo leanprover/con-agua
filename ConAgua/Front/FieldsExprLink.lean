@@ -76,7 +76,7 @@ structure VLoop (b : ByteArray) (F : USize → Bool → UInt32 → σ → ScanRe
   key : ∀ i seen st r e, i < b.usize → byteAt b i = 34 → keyEnd b (i + 1) ≠ 0 →
     valueAt b i (keyEnd b (i + 1)) ≠ i →
     VK b F R i (valueAt b i (keyEnd b (i + 1)))
-      (UInt64.ofNat (keyAt b i (keyEnd b (i + 1) - (i + 1))).ctorIdx) seen st r e (F i true seen st)
+      (UInt64.ofNat (keyOfMember b i (keyEnd b (i + 1))).ctorIdx) seen st r e (F i true seen st)
   other : ∀ i w seen st r e, i < b.usize → isWs (byteAt b i) = false → byteAt b i ≠ 125 →
     byteAt b i ≠ 44 → byteAt b i ≠ 34 → F i w seen st ≠ .ok r e
   res_e : ∀ r o x, Res r o → Res r ⟨x, o.x0, o.x1, o.x2, o.x3⟩
@@ -204,7 +204,7 @@ end keynum
 
 section tuples
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
-variable {β₁ β₂ β₃ : Type} {R : UInt32 → σ → Obj → Prop}
+variable {β₁ β₂ β₃ β₄ β₅ : Type} {R : UInt32 → σ → Obj → Prop}
   {i v : USize} {kc : Word} {seen : UInt32} {r : α} {e : USize}
 
 include h64 hsize in
@@ -258,6 +258,58 @@ theorem vk_res3 (f : USize → Bool → UInt32 → β₁ → β₂ → β₃ →
     VK b (fun i w s (st : β₁ × β₂ × β₃) => f i w s st.1 st.2.1 st.2.2) R i v kc seen st r e
       (if i < e₁ then f e₁ false (seen ||| sb) a1 a2 a3 else .err y) :=
   vk_res e₁ (a1, a2, a3) rfl hval hR
+
+include h64 hsize in
+theorem vk_num4 (f : USize → Bool → UInt32 → β₁ → β₂ → β₃ → β₄ → ScanRes α)
+    {R : UInt32 → β₁ × β₂ × β₃ × β₄ → Obj → Prop}
+    {st : β₁ × β₂ × β₃ × β₄} {sb : UInt32} {x y : ScanErr} (a1 : β₁) (a2 : β₂) (a3 : β₃) (a4 : β₄)
+    (hval : exValN b.data kc i.toUInt64 v.toUInt64 = L.Scan.Values.slotNatN b.data i.toUInt64 v.toUInt64)
+    (hR : ∀ o, R seen st o →
+      R (seen ||| sb) (a1, a2, a3, a4) (objPut kc v.toUInt64 (rdNatN b.data v.toUInt64 (numEnd b v).toUInt64) o)) :
+    VK b (fun i w s (st : β₁ × β₂ × β₃ × β₄) => f i w s st.1 st.2.1 st.2.2.1 st.2.2.2) R i v kc seen st r e
+      (if numEnd b v = v then .err x else if i < numEnd b v then f (numEnd b v) false (seen ||| sb) a1 a2 a3 a4
+       else .err y) :=
+  vk_num b h64 hsize (a1, a2, a3, a4) rfl hval hR
+
+include h64 hsize in
+theorem vk_num5 (f : USize → Bool → UInt32 → β₁ → β₂ → β₃ → β₄ → β₅ → ScanRes α)
+    {R : UInt32 → β₁ × β₂ × β₃ × β₄ × β₅ → Obj → Prop}
+    {st : β₁ × β₂ × β₃ × β₄ × β₅} {sb : UInt32} {x y : ScanErr} (a1 : β₁) (a2 : β₂) (a3 : β₃) (a4 : β₄)
+    (a5 : β₅)
+    (hval : exValN b.data kc i.toUInt64 v.toUInt64 = L.Scan.Values.slotNatN b.data i.toUInt64 v.toUInt64)
+    (hR : ∀ o, R seen st o →
+      R (seen ||| sb) (a1, a2, a3, a4, a5)
+        (objPut kc v.toUInt64 (rdNatN b.data v.toUInt64 (numEnd b v).toUInt64) o)) :
+    VK b (fun i w s (st : β₁ × β₂ × β₃ × β₄ × β₅) => f i w s st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2) R
+      i v kc seen st r e
+      (if numEnd b v = v then .err x
+       else if i < numEnd b v then f (numEnd b v) false (seen ||| sb) a1 a2 a3 a4 a5
+       else .err y) :=
+  vk_num b h64 hsize (a1, a2, a3, a4, a5) rfl hval hR
+
+theorem vk_res4 (f : USize → Bool → UInt32 → β₁ → β₂ → β₃ → β₄ → ScanRes α)
+    {R : UInt32 → β₁ × β₂ × β₃ × β₄ → Obj → Prop}
+    {st : β₁ × β₂ × β₃ × β₄} {sb : UInt32} {y : ScanErr} (e₁ : USize) (a1 : β₁) (a2 : β₂) (a3 : β₃)
+    (a4 : β₄)
+    (hval : exValN b.data kc i.toUInt64 v.toUInt64 = e₁.toUInt64)
+    (hR : ∀ o, R seen st o →
+      R (seen ||| sb) (a1, a2, a3, a4) (objPut kc v.toUInt64 (rdNatN b.data v.toUInt64 e₁.toUInt64) o)) :
+    VK b (fun i w s (st : β₁ × β₂ × β₃ × β₄) => f i w s st.1 st.2.1 st.2.2.1 st.2.2.2) R i v kc seen st r e
+      (if i < e₁ then f e₁ false (seen ||| sb) a1 a2 a3 a4 else .err y) :=
+  vk_res e₁ (a1, a2, a3, a4) rfl hval hR
+
+theorem vk_res5 (f : USize → Bool → UInt32 → β₁ → β₂ → β₃ → β₄ → β₅ → ScanRes α)
+    {R : UInt32 → β₁ × β₂ × β₃ × β₄ × β₅ → Obj → Prop}
+    {st : β₁ × β₂ × β₃ × β₄ × β₅} {sb : UInt32} {y : ScanErr} (e₁ : USize) (a1 : β₁) (a2 : β₂)
+    (a3 : β₃) (a4 : β₄) (a5 : β₅)
+    (hval : exValN b.data kc i.toUInt64 v.toUInt64 = e₁.toUInt64)
+    (hR : ∀ o, R seen st o →
+      R (seen ||| sb) (a1, a2, a3, a4, a5)
+        (objPut kc v.toUInt64 (rdNatN b.data v.toUInt64 e₁.toUInt64) o)) :
+    VK b (fun i w s (st : β₁ × β₂ × β₃ × β₄ × β₅) => f i w s st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2) R
+      i v kc seen st r e
+      (if i < e₁ then f e₁ false (seen ||| sb) a1 a2 a3 a4 a5 else .err y) :=
+  vk_res e₁ (a1, a2, a3, a4, a5) rfl hval hR
 
 end tuples
 
@@ -338,7 +390,7 @@ macro_rules
       rw [$f:ident, dite_eq_left h]
       simp [uget_byteAt _ i h, hc, isWs, hk, hv]
       generalize valueAt $b i (keyEnd $b (i + 1)) = v at hRd ⊢
-      generalize keyAt $b i (keyEnd $b (i + 1) - (i + 1)) = K
+      generalize keyOfMember $b i (keyEnd $b (i + 1)) = K
       cases K
       all_goals dsimp only
       all_goals first
@@ -352,15 +404,20 @@ macro_rules
              | (apply vk_num3 $b ‹_› ‹_›
                 · rfl
                 · intro o ho; simp_all (config := {decide := true}) [objPut])
-             | (apply vk_usz2 $b
-                · exact (scanBinderInfo_link $b ‹_› ‹_› _).symm
+             | (apply vk_num4 $b ‹_› ‹_›
+                · rfl
+                · intro o ho; simp_all (config := {decide := true}) [objPut])
+             | (apply vk_num5 $b ‹_› ‹_›
+                · rfl
                 · intro o ho; simp_all (config := {decide := true}) [objPut])
              | (split
                 all_goals first
                   | exact vk_err _
                   | (rename_i heq
-                     apply vk_res3 $b
-                     · have := scanBool_link $b ‹_› ‹_› v; rw [heq] at this; exact this.symm
+                     first | apply vk_res3 $b | apply vk_res4 $b | apply vk_res5 $b
+                     · first
+                         | (have := scanBool_link $b ‹_› ‹_› v; rw [heq] at this; exact this.symm)
+                         | (have := scanBinderInfo_link $b ‹_› ‹_› v; rw [heq] at this; exact this.symm)
                      · intro o ho; simp_all (config := {decide := true}) [objPut])))))
 
 /-- `close`, with the result relation by `simp_all`. -/
@@ -408,8 +465,10 @@ theorem items_link (i : USize) (acc : List Nat) (w : Bool) (us : List Nat) (e : 
       have hne : byteW b.data i.toUInt64 ≠ 93 := by
         rw [hcw]; intro h'; have := (u8_toUInt64_eq _ 93 (by decide)).mp h'
         rw [this] at hws; exact absurd hws (by decide)
-      have hnd : ¬ (48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) := by
-        rw [hcw, ← digit_iff]; intro h'; simp [isWs, isDigit] at hws h'; grind
+      have hnd : ¬ ((48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) ∨
+          byteW b.data i.toUInt64 = 45) := by
+        rw [hcw, ← digit_iff, u8_toUInt64_eq _ 45 (by decide)]
+        intro h'; simp [isWs, isDigit] at hws h'; grind
       rw [itemsN_other _ _ hlt hne hnd, ← hs]
       exact items_link (i + 1) acc w us e h xs hx
     simp only [hws, Bool.false_eq_true, ite_false] at h
@@ -427,17 +486,20 @@ theorem items_link (i : USize) (acc : List Nat) (w : Bool) (us : List Nat) (e : 
     · simp only [h44, show ((44 : UInt8) == 44) = true from rfl, ite_true] at h
       split at h
       · simp at h
-      have hnd : ¬ (48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) := by
+      have hnd : ¬ ((48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) ∨
+          byteW b.data i.toUInt64 = 45) := by
         rw [hcw, h44]; decide
       rw [itemsN_other _ _ hlt h93' hnd, ← hs]
       exact items_link (i + 1) acc true us e h xs hx
     simp only [show (byteAt b i == 44) = false by simpa using h44, Bool.false_eq_true, ite_false] at h
-    by_cases hd : isDigit (byteAt b i) = true
+    have hdi : (isDigit (byteAt b i) || byteAt b i == 45) = true ↔
+        ((48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) ∨ byteW b.data i.toUInt64 = 45) := by
+      rw [hcw, Bool.or_eq_true, digit_iff, beq_iff_eq, u8_toUInt64_eq _ 45 (by decide)]
+    by_cases hd : (isDigit (byteAt b i) || byteAt b i == 45) = true
     · simp only [hd, ite_true] at h
       split at h
       · simp at h
-      have hd' := (digit_iff _).mp hd
-      rw [← hcw] at hd'
+      have hd' := hdi.mp hd
       split at h
       · simp at h
       split at h
@@ -501,9 +563,13 @@ include h64 hsize
 /-- A binder's or an `app`'s state `(x1, x0)`. -/
 def pairR (_ : UInt32) (st : Nat × Nat) (o : Obj) : Prop := ItemR o.x1 st.1 ∧ ItemR o.x0 st.2
 
-/-- A `letE`'s state `(body, type, value)`. -/
-def letR (_ : UInt32) (st : Nat × Nat × Nat) (o : Obj) : Prop :=
-  ItemR o.x1 st.1 ∧ ItemR o.x0 st.2.1 ∧ ItemR o.x2 st.2.2
+/-- A binder's state `(binderInfo, body, name, type)`: the body and the type. -/
+def binderR (_ : UInt32) (st : BinderInfoRec × Nat × Nat × Nat) (o : Obj) : Prop :=
+  ItemR o.x1 st.2.1 ∧ ItemR o.x0 st.2.2.2
+
+/-- A `letE`'s state `(body, name, nondep, type, value)`: the body, the type and the value. -/
+def letR (_ : UInt32) (st : Nat × Nat × Bool × Nat × Nat) (o : Obj) : Prop :=
+  ItemR o.x1 st.1 ∧ ItemR o.x0 st.2.2.2.1 ∧ ItemR o.x2 st.2.2.2.2
 
 /-- A `proj`'s state `(idx, struct, typeName)`. -/
 def projR (_ : UInt32) (st : Nat × Nat × Nat) (o : Obj) : Prop :=
@@ -513,7 +579,7 @@ def projR (_ : UInt32) (st : Nat × Nat × Nat) (o : Obj) : Prop :=
 def constR (b : ByteArray) (seen : UInt32) (st : Nat × List Nat) (o : Obj) : Prop :=
   ItemR o.x3 st.1 ∧ (seen &&& 2 ≠ 0 → ItemsR (listN b.data o.x1) st.2)
 
-attribute [local simp] pairR letR projR
+attribute [local simp] pairR binderR letR projR
 
 theorem appV : VLoop b (fun i w seen (st : Nat × Nat) => scanAppExprLoop b i w seen st.1 st.2)
     pairR (ORes b 2) := by
@@ -526,8 +592,10 @@ theorem appV : VLoop b (fun i w seen (st : Nat × Nat) => scanAppExprLoop b i w 
   · vloop_key scanAppExprLoop b
   · vloop_other scanAppExprLoop
 
-theorem lamV : VLoop b (fun i w seen (st : Nat × Nat) => scanLamExprLoop b i w seen st.1 st.2)
-    pairR (ORes b 29) := by
+theorem lamV : VLoop b
+    (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
+      scanLamExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
+    binderR (ORes b 29) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 29⟩
   · vloop_stop scanLamExprLoop
   · vloop_ws scanLamExprLoop
@@ -537,8 +605,10 @@ theorem lamV : VLoop b (fun i w seen (st : Nat × Nat) => scanLamExprLoop b i w 
   · vloop_key scanLamExprLoop b
   · vloop_other scanLamExprLoop
 
-theorem forallV : VLoop b (fun i w seen (st : Nat × Nat) => scanForallExprLoop b i w seen st.1 st.2)
-    pairR (ORes b 14) := by
+theorem forallV : VLoop b
+    (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
+      scanForallExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
+    binderR (ORes b 14) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 14⟩
   · vloop_stop scanForallExprLoop
   · vloop_ws scanForallExprLoop
@@ -549,7 +619,8 @@ theorem forallV : VLoop b (fun i w seen (st : Nat × Nat) => scanForallExprLoop 
   · vloop_other scanForallExprLoop
 
 theorem letV : VLoop b
-    (fun i w seen (st : Nat × Nat × Nat) => scanLetExprLoop b i w seen st.1 st.2.1 st.2.2)
+    (fun i w seen (st : Nat × Nat × Bool × Nat × Nat) =>
+      scanLetExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2)
     letR (ORes b 30) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 30⟩
   · vloop_stop scanLetExprLoop
@@ -597,7 +668,7 @@ theorem constV : VLoop b
     rw [scanConstExprLoop, dite_eq_left h]
     simp [uget_byteAt _ i h, hc, isWs, hk, hv]
     generalize valueAt b i (keyEnd b (i + 1)) = v at hRd ⊢
-    generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K
+    generalize keyOfMember b i (keyEnd b (i + 1)) = K
     cases K
     all_goals dsimp only
     all_goals try exact vk_err _
@@ -678,13 +749,13 @@ theorem obj_link (k : Word) (v : USize) (r : ExprRec) (e : USize)
     · exact objEntry_link b h64 hsize _ _ _ (appV b h64 hsize) (0, 0) ⟨itemR_zero, itemR_zero⟩ v ‹_› r e h
     · cases h
   · unfold scanLamExpr at h; split at h
-    · exact objEntry_link b h64 hsize _ _ _ (lamV b h64 hsize) (0, 0) ⟨itemR_zero, itemR_zero⟩ v ‹_› r e h
+    · exact objEntry_link b h64 hsize _ _ _ (lamV b h64 hsize) (.default, 0, 0, 0) ⟨itemR_zero, itemR_zero⟩ v ‹_› r e h
     · cases h
   · unfold scanForallExpr at h; split at h
-    · exact objEntry_link b h64 hsize _ _ _ (forallV b h64 hsize) (0, 0) ⟨itemR_zero, itemR_zero⟩ v ‹_› r e h
+    · exact objEntry_link b h64 hsize _ _ _ (forallV b h64 hsize) (.default, 0, 0, 0) ⟨itemR_zero, itemR_zero⟩ v ‹_› r e h
     · cases h
   · unfold scanLetExpr at h; split at h
-    · exact objEntry_link b h64 hsize _ _ _ (letV b h64 hsize) (0, 0, 0)
+    · exact objEntry_link b h64 hsize _ _ _ (letV b h64 hsize) (0, 0, false, 0, 0)
         ⟨itemR_zero, itemR_zero, itemR_zero⟩ v ‹_› r e h
     · cases h
   · unfold scanConstExpr at h; split at h
@@ -706,17 +777,27 @@ theorem skipDigits_ge (i : USize) : i.toNat ≤ (skipDigits b i).toNat := by
 /-- A `natVal`'s quoted digits. -/
 theorem natVal_link (v : USize) (n : Nat) (e : USize) (h : scanQuotedNat b v = .ok n e) :
     L.Scan.Values.quotedNatN b.data v.toUInt64 = e.toUInt64 ∧
-      ItemR (rdNatN b.data (v.toUInt64 + 1) (e.toUInt64 - 1)) n ∧
-      NatValR b (v.toUInt64 + 1) (e.toUInt64 - 1) n := by
+      (L.Front.Fields.natFast b.data v.toUInt64 →
+        ItemR (rdNatN b.data (v.toUInt64 + 1) (e.toUInt64 - 1)) n ∧
+        NatValR b (v.toUInt64 + 1) (e.toUInt64 - 1) n) := by
   have hq := scanQuotedNat_eq_quotedNatN b h64 hsize v
   rw [h] at hq
-  refine ⟨hq.symm, ?_⟩
+  refine ⟨hq.symm, fun hf => ?_⟩
   unfold scanQuotedNat at h
   split at h; cases h; rename_i h34
   dsimp only at h
-  split at h; cases h; rename_i hne
-  simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, not_or, Decidable.not_not] at hne
-  obtain ⟨hne1, hq34⟩ := hne
+  have hsk : (skipDigits b (v + 1)).toUInt64 =
+      UInt64.ofNat (L.Scan.Leaves.skipDigitsN b.data (v.toUInt64 + 1).toNat) := by
+    rw [← succ_toUInt64 h64, USize.toNat_toUInt64, skipDigits_toUInt64_eq b h64 (by omega)]
+  have hfast : (skipDigits b (v + 1) != v + 1 && byteAt b (skipDigits b (v + 1)) == 34) = true := by
+    obtain ⟨hf1, hf2, hf3⟩ := hf
+    rw [← hsk] at hf1 hf2 hf3
+    simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
+    refine ⟨fun h' => hf1 (by rw [h', succ_toUInt64 h64]), ?_⟩
+    exact (byteAt_lt_iff b h64 hsize _ _ 34 (by decide) (by decide) rfl).mpr ⟨hf2, hf3⟩
+  rw [ite_eq_left hfast] at h
+  simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at hfast
+  obtain ⟨hne1, hq34⟩ := hfast
   obtain ⟨rfl, rfl⟩ := ScanRes.ok.inj h
   have hv : v < b.usize := by
     refine Classical.byContradiction fun hn => ?_
@@ -736,7 +817,7 @@ theorem natVal_link (v : USize) (n : Nat) (e : USize) (h : scanQuotedNat b v = .
   have hdin := usizeInBounds b _ hd
   rw [← hv1, hd1, UInt64.add_sub_cancel]
   refine ⟨rdNat_link b h64 hsize _ _ (USize.le_of_lt hlt) (by omega)
-    (by rw [skipDigits_toNat_eq b h64 (by omega)]; exact skipDigitsN_digits b.data _),
+    (.inl (by rw [skipDigits_toNat_eq b h64 (by omega)]; exact skipDigitsN_digits b.data _)),
     v + 1, skipDigits b (v + 1), rfl, rfl, hlt, rfl, rfl⟩
 
 /-- A `strVal`'s body. -/
@@ -755,6 +836,8 @@ section line
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
 include h64 hsize
 
+-- the 66-way key split with the `natVal` arm's two payloads (`16`, `18`) needs more than the default
+set_option maxHeartbeats 800000 in
 /-- **The expression line loop, linked**: on con-leche's `ok` path, if `exprN`'s kind is
 not `0`, its words are the fields of con-leche's expression record (`ERecR`). -/
 theorem exprLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : LinePayload) (f : Fld)
@@ -814,7 +897,7 @@ theorem exprLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : Line
         (by rw [hm]; exact (by decide : (2 : Word) ≠ 1))]
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h hR
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       cases K
       all_goals (try dsimp only at h)
       all_goals (try (cases h; done))
@@ -861,10 +944,15 @@ theorem exprLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : Line
         split at h; cases h; rename_i n e' hr
         split at h
         · rename_i hie
-          obtain ⟨hq, hn, hnv⟩ := natVal_link b h64 hsize v n e' hr
+          obtain ⟨hq, hnv⟩ := natVal_link b h64 hsize v n e' hr
           rw [hq, ite_eq_left ((lt_toUInt64_iff _ _).mp hie)]
-          simp (config := {decide := true}) only [fldPut, ↓reduceIte]
-          exact exprLine_link e' false _ _ _ _ r e h hI ⟨rfl, hn, hnv⟩
+          simp only [fldPut, L.Front.Fields.ite_pl_ne]
+          by_cases hf : L.Front.Fields.natFast b.data v.toUInt64
+          · obtain ⟨hn, hnv⟩ := hnv hf
+            refine exprLine_link e' false _ _ _ _ r e h hI ?_
+            simp only [ite_eq_left hf]; exact .inl ⟨rfl, hn, hnv⟩
+          · refine exprLine_link e' false _ _ _ _ r e h hI ?_
+            simp only [ite_eq_right hf]; exact .inr rfl
         · cases h
       case kStrVal =>
         split at h; cases h

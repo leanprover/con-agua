@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Scan.Validator
+import ConAgua.Scan.SlowOK
 public import ConAgua.Scan.LineLink
 import ConAgua.Census.Attr
 
@@ -38,8 +39,13 @@ theorem scanLine_run (fuel : Nat) (i : USize) (hi : i.toNat ≤ b.size) (r : Lis
     injection h with h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
     have hi' : i.toUInt64.toNat ≤ b.data.size := by simpa using hi
+    have hL : ProgHas valProg L.Scan.SlowOK.slowFns := by
+      unfold L.Scan.SlowOK.slowFns
+      repeat (first | exact ProgHas.nil | refine ProgHas.cons rfl ?_)
+    have hes := L.Scan.SlowOK.escOK valProg b.data hsize hL h64
+    have hsk := L.Scan.SlowOK.skipOK valProg b.data hsize hL
     have := M.of_run (P := fun s => s = { mem := (Mem.ofBytes [(IN, b.data)]), loc := Locals.init [] }) rfl hr
-      (scanLine_spec valProg b.data hsize rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl fuel _ rfl i.toUInt64 hi')
+      (scanLine_spec valProg b.data hsize (hes := hes) (hsk := hsk) (hpkm := rfl) (hpss := rfl) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl fuel _ rfl i.toUInt64 hi')
     exact this.2
 
 end ConAgua.Scan.ValidatorLink

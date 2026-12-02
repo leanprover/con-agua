@@ -50,11 +50,12 @@ theorem objN_congr (bit : Word → Word) (val val' : Word → Word → Word → 
   | _ => simp_all [objN_err, objN_close, objN_unknown, objN_dup]
 
 /-- The string keys of an object of payload key `kd` (`objN`'s `smask`): the `str` of a `str`
-name. -/
-def subSm (kd : Word) : Word := if kd = 56 then 2 else 0
+name, a binder's `binderInfo`. -/
+def subSm (kd : Word) : Word := if kd = 56 then 2 else if kd = 29 ∨ kd = 14 then 1 else 0
 
-/-- On a key of the object, the single pass's string check (`k = 56`) is `objN`'s. -/
-theorem subSm_iff (kd k : Word) (h : subBit kd k ≠ 0) : k = 56 ↔ subBit kd k &&& subSm kd ≠ 0 := by
+/-- On a key of the object, the single pass's string check (`k = 56 ∨ k = 5`) is `objN`'s. -/
+theorem subSm_iff (kd k : Word) (h : subBit kd k ≠ 0) :
+    (k = 56 ∨ k = 5) ↔ subBit kd k &&& subSm kd ≠ 0 := by
   by_cases hk : k = 56
   · subst hk
     by_cases hkd : kd = 56
@@ -63,12 +64,28 @@ theorem subSm_iff (kd k : Word) (h : subBit kd k ≠ 0) : k = 56 ↔ subBit kd k
       simp (config := {decide := true}) only [subBit, appBit, binderBit, letEBit, constEBit, projBit,
         numNameBit, hkd, ↓reduceIte]
       split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> rfl
-  · refine ⟨fun h' => absurd h' hk, fun h' => absurd ?_ h'⟩
+  by_cases hk5 : k = 5
+  · subst hk5
+    by_cases hkd : kd = 29 ∨ kd = 14
+    · rcases hkd with rfl | rfl <;> decide
+    · exfalso; apply h
+      have h29 : kd ≠ 29 := fun h' => hkd (.inl h')
+      have h14 : kd ≠ 14 := fun h' => hkd (.inr h')
+      simp (config := {decide := true}) only [subBit, appBit, letEBit, constEBit, projBit,
+        strNameBit, numNameBit, h29, h14, or_self, ↓reduceIte]
+      split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> rfl
+  · refine ⟨fun h' => (h'.elim hk hk5).elim, fun h' => absurd ?_ h'⟩
     by_cases hkd : kd = 56
     · subst hkd
       simp (config := {decide := true}) only [subSm, subBit, strNameBit, ↓reduceIte, hk]
       split <;> decide
-    · simp [subSm, hkd]
+    · by_cases hkb : kd = 29 ∨ kd = 14
+      · have hb : subBit kd k = binderBit k := by
+          rcases hkb with rfl | rfl <;> simp [subBit]
+        rw [hb]
+        simp only [subSm, hkd, hkb, ↓reduceIte, binderBit, hk5]
+        split <;> (try split) <;> (try split) <;> decide
+      · simp [subSm, hkd, hkb]
 
 /-! ## The single pass's object loop against Stage B's -/
 
@@ -120,19 +137,27 @@ theorem sub_expr_key {kd k : Word} (hkd : ExprKind kd) (hk : subBit kd k ≠ 0) 
 
 /-- **On an expression's sub-object that scans, the single pass's slots are the record pass's.** -/
 theorem subN_objRecN (kd mk : Word) (hkd : ExprKind kd) : ∀ i w seen o,
-    (subN b kd mk i w seen o).e ≠ 0 → subN b kd mk i w seen o = objRecN b i w o := by
+    (subN b kd mk i w seen o).e ≠ 0 → (kd = 29 ∨ kd = 14 → ¬ IsBad (subN b kd mk i w seen o).e) →
+      subN b kd mk i w seen o = objRecN b i w o := by
   intro i w seen o
   induction i, w, seen, o using subN.induct b kd mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
-    intro _
-    exact absurd ((subSm_iff kd _ hb').mp hs.1) (by
-      rcases hkd with rfl | rfl | rfl | rfl | rfl | rfl <;> simp [subSm])
+    intro _ hnb
+    by_cases hb : kd = 29 ∨ kd = 14
+    · have hnb := hnb hb
+      rw [subN_key b kd mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+        ite_eq_left hs] at hnb
+      exact absurd hs.2 hnb
+    · exfalso
+      have hsm : subSm kd = 0 := by
+        rcases hkd with rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all [subSm]
+      exact (subSm_iff kd _ hb').mp hs.1 (by rw [hsm]; simp)
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
-    intro he
+    intro he hnb
     obtain ⟨hv, hput⟩ := sub_expr_key (b := b) hkd hb' (nextMemberN b i w).pos (nextMemberN b i w).val
     rw [subN_key b kd mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
-      ite_eq_right hs, ite_eq_left hp] at he ⊢
-    rw [ih he, objRecN_key b i w o h0 h1, ← hv, ite_eq_left hp, hput]
+      ite_eq_right hs, ite_eq_left hp] at he hnb ⊢
+    rw [ih he hnb, objRecN_key b i w o h0 h1, ← hv, ite_eq_left hp, hput]
   | case6 i w seen o h0 h1 hb' hd =>
     intro he; rw [subN_key b kd mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
@@ -279,11 +304,16 @@ theorem nb_strEnd {k ks v ik pk : Word} {f : Fld}
 open L.Scan.Line (lineVal lineStr) in
 /-- A string key's value is Stage B's (`lineVal`). -/
 theorem strEndN_lineVal {k : Word} (ks v : Word) (hs : lineStr k) : strEndN b k v = lineVal b k ks v := by
-  rcases hs with rfl | rfl | rfl | rfl
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · have := subRecN_lineVal (b := b) 56 ks v (by simp)
     simpa [strEndN] using this
   · simp [strEndN, lineVal]
   · simp [strEndN, lineVal]
+  · simp [strEndN, lineVal]
+  · have := subRecN_lineVal (b := b) 29 ks v (by simp)
+    simpa [strEndN, exprMask] using this
+  · have := subRecN_lineVal (b := b) 14 ks v (by simp)
+    simpa [strEndN, exprMask] using this
   · simp [strEndN, lineVal]
 
 open L.Scan.Line (lineStepN lineKind lineVal lineStr) in
@@ -327,9 +357,9 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
       (lrStepN b k ks v ik pk f).ik = (lineStepN b k ks v ik pk).2.1 ∧
       (lrStepN b k ks v ik pk f).pk = (lineStepN b k ks v ik pk).2.2) := by
   by_cases hbad : lineStr k ∧ pk = 0 ∧ IsBad (strEndN b k v)
-  · have hk : k ≠ 21 ∧ k ≠ 19 ∧ k ≠ 18 := by rcases hbad.1 with rfl | rfl | rfl | rfl <;> decide
+  · have hk : k ≠ 21 ∧ k ≠ 19 ∧ k ≠ 18 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     have hE := strEndN_lineVal (b := b) ks v hbad.1
-    have hK : lineKind k ≠ 0 := by rcases hbad.1 with rfl | rfl | rfl | rfl <;> decide
+    have hK : lineKind k ≠ 0 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     rw [L.Scan.Line.lineStepN_pay b k ks v ik pk hk.1 hk.2.1 hk.2.2,
       ite_eq_left (c := lineKind k ≠ 0 ∧ pk = 0 ∧ lineStr k ∧ IsBad (lineVal b k ks v))
         ⟨hK, hbad.2.1, hbad.1, hE ▸ hbad.2.2⟩]
@@ -421,7 +451,7 @@ theorem pairN_natListN : ∀ i cnt w x0 x1, (natListN b i cnt w).1 ≠ 0 →
     intro hn
     rw [natListN_ws b i cnt w _ rfl h hc] at hn ⊢
     have h93 : byteW b i ≠ 93 := by rcases hc with hc | hc | hc <;> rw [hc] <;> decide
-    have hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57) := by
+    have hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) := by
       rcases hc with hc | hc | hc <;> rw [hc] <;> decide
     rw [pairN_other b i cnt x0 x1 h h93 hd]; exact ih x0 x1 hn
   | case2 i cnt w h hc h93 hw =>
@@ -523,11 +553,12 @@ theorem numRecEntryN_sub {v : Word} (h : (subRecN b v 38 3).e ≠ 0) :
   rw [hs] at h ⊢
   exact subN_numRecN 3 _ _ _ ⟨0, 0, 0, 0, 0⟩ h
 
-theorem recObjN_sub {v k mk : Word} (hk : ExprKind k) (h : (subRecN b v k mk).e ≠ 0) :
+theorem recObjN_sub {v k mk : Word} (hk : ExprKind k) (h : (subRecN b v k mk).e ≠ 0)
+    (hb : k = 29 ∨ k = 14 → ¬ IsBad (subRecN b v k mk).e) :
     recObjN b v = subRecN b v k mk := by
   obtain ⟨-, -, hs⟩ := subRecN_some h
-  rw [hs] at h ⊢
-  exact (subN_objRecN k mk hk _ _ _ _ h).symm
+  rw [hs] at h hb ⊢
+  exact (subN_objRecN k mk hk _ _ _ _ h hb).symm
 
 /-- **A member read by the record pass for names and levels**: on a step that scans and leaves a
 name, level or header kind, `recN` moves on as the single pass does. -/
@@ -571,6 +602,7 @@ theorem exprN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
     (hnb : ¬ (L.Scan.Line.lineStr k ∧ IsBad (lrStepN b k ks v ik pk f).e))
     (hk : (lrStepN b k ks v ik pk f).pk = 0 ∨ (lrStepN b k ks v ik pk f).pk = 3) :
     exprN b i w f = exprN b (lrStepN b k ks v ik pk f).e 0 (lrStepN b k ks v ik pk f).f := by
+  have hnb' := nb_strEnd hnb
   rw [lrStepN_nb hnb] at he
   try rw [lrStepN_nb hnb] at hk
   try rw [lrStepN_nb hnb]
@@ -589,9 +621,14 @@ theorem exprN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
         all_goals first
           | (simp only [natF, exprF, fldPut, litEnd, reduceIte] at hk ⊢; done)
           | (simp only [natF, exprF, fldPut, litEnd, reduceIte] at hk ⊢; simp_all; done)
-          | (rw [recObjN_sub (by simp [ExprKind]) h.2.1]
+          | (rw [recObjN_sub (by simp [ExprKind]) h.2.1 (fun hk => by
+                first
+                  | (simp at hk; done)
+                  | (simp (config := {decide := true}) only [strEndN, h.1, reduceIte, true_and] at hnb'
+                     exact hnb'))]
              simp [objFld, fldPut, exprF, h.2.2])
           | (simp_all [slotNatN_pos, fldPut, natF, litEnd])
+        all_goals (try simp only [ite_pl_ne])
       · exact absurd rfl he
   · exfalso
     simp only [lrStepD] at he

@@ -68,6 +68,10 @@ Bumps since (DESIGN.md has the details):
   unchanged (offsets).
 * 2026-11-29: con-ron `54e7e28d` → `d4857e19` (con-ron task #189: the storing lemmas as the module
   `Bridge/RecordsStored.lean`). Every patch applied unchanged.
+* 2026-12-02: con-ron `56d3c2f1` → `df9311ae`, con-leche `b3998526` → `f619b393` (con-ron tasks
+  #195–#196, con-leche #641–#642: the line format is standard JSON, then a schema; the line locality
+  lemma goes, the chunk theorem compares successes only). Every patch applied unchanged;
+  `con-ron/0002` refreshed for offsets.
 
 Patches at the first vendoring:
 

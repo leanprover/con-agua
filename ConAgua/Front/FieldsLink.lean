@@ -119,17 +119,27 @@ theorem skipDigitsN_digits (b : Array UInt8) (i : Nat) :
   | case2 i h hd => intro j hj1 hj2; omega
   | case3 i h => intro j hj1 hj2; omega
 
-/-- The bytes `[i, numEndN b i)` are digits. -/
+/-- The number `[i, e)` is JSON's `-0` (`numEnd`'s one number that is not a digit run). -/
+def NegZero (b : Array UInt8) (i e : Nat) : Prop := e = i + 2 ∧ b.getD i 0 = 45
+
+/-- The bytes `[i, numEndN b i)` are digits, or they are `-0`. -/
 theorem numEndN_digits (b : Array UInt8) (i : Nat) :
-    ∀ j, i ≤ j → j < L.Scan.Leaves.numEndN b i → ∃ h : j < b.size, 48 ≤ b[j] ∧ b[j] ≤ 57 := by
-  intro j hj1 hj2
-  unfold L.Scan.Leaves.numEndN at hj2
-  dsimp only at hj2
-  split at hj2
-  · omega
-  split at hj2
-  · omega
-  · exact skipDigitsN_digits b i j hj1 hj2
+    (∀ j, i ≤ j → j < L.Scan.Leaves.numEndN b i → ∃ h : j < b.size, 48 ≤ b[j] ∧ b[j] ≤ 57) ∨
+      NegZero b i (L.Scan.Leaves.numEndN b i) := by
+  unfold L.Scan.Leaves.numEndN
+  split
+  · rename_i h45
+    split
+    · exact .inr ⟨rfl, h45⟩
+    · exact .inl fun j hj1 hj2 => by omega
+  · refine .inl fun j hj1 hj2 => ?_
+    unfold L.Scan.Leaves.intEndN at hj2
+    dsimp only at hj2
+    split at hj2
+    · omega
+    split at hj2
+    · omega
+    · exact skipDigitsN_digits b i j hj1 hj2
 
 section kit
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
@@ -158,13 +168,37 @@ theorem rdLoop_link (v e : USize) (x : UInt64) (he : e.toNat ≤ b.size) :
 
 /-- The bytes `[v, numEnd b v)` are digits. -/
 theorem numEnd_digits (v : USize) :
-    ∀ j, v.toNat ≤ j → j < (numEnd b v).toNat → ∃ h : j < b.data.size, 48 ≤ b.data[j] ∧ b.data[j] ≤ 57 := by
+    (∀ j, v.toNat ≤ j → j < (numEnd b v).toNat → ∃ h : j < b.data.size, 48 ≤ b.data[j] ∧ b.data[j] ≤ 57) ∨
+      NegZero b.data v.toNat (numEnd b v).toNat := by
   rw [numEnd_toNat_eq b h64 (by omega)]
   exact numEndN_digits b.data v.toNat
 
 theorem rdNat_link (v e : USize) (hve : v ≤ e) (he : e.toNat ≤ b.size)
-    (hd : ∀ j, v.toNat ≤ j → j < e.toNat → ∃ h : j < b.data.size, 48 ≤ b.data[j] ∧ b.data[j] ≤ 57) :
+    (hd' : (∀ j, v.toNat ≤ j → j < e.toNat → ∃ h : j < b.data.size, 48 ≤ b.data[j] ∧ b.data[j] ≤ 57) ∨
+      NegZero b.data v.toNat e.toNat) :
     ItemR (rdNatN b.data v.toUInt64 e.toUInt64) (readNatAt b v e) := by
+  refine hd'.elim (fun hd => ?dig) (fun hz => ?neg)
+  case neg =>
+    obtain ⟨he2, h45⟩ := hz
+    unfold Array.getD at h45
+    have hv : v.toNat < b.data.size := by
+      refine Classical.byContradiction fun hn => ?_
+      rw [dite_eq_right hn] at h45; exact absurd h45 (by decide)
+    have hvU : v < b.usize := by
+      rw [USize.lt_iff_toNat_lt, usize_toNat_eq b h64 (by omega)]; exact hv
+    have hba : byteAt b v = 45 := by
+      unfold byteAt; rw [dite_eq_left hvU]; rw [dite_eq_left hv] at h45; exact h45
+    have hw : byteW b.data v.toUInt64 = 45 := by
+      rw [byteW_eq b h64 hsize, hba]; rfl
+    have he : e.toUInt64 = v.toUInt64 + 2 := by
+      apply UInt64.toNat_inj.mp
+      rw [UInt64.toNat_add, USize.toNat_toUInt64, USize.toNat_toUInt64, he2]; simp; omega
+    have hsub : e - v = 2 := by
+      apply USize.toNat_inj.mp
+      rw [USize.toNat_sub_of_le _ _ hve, he2]; simp
+    rw [rdNatN, ite_eq_left ⟨he, (lt_usize_iff b h64 hsize v).mp hvU, hw⟩, readNatAt,
+      ite_eq_left (by rw [hsub, USize.le_iff_toNat_le]; simp), ite_eq_left (by rw [hsub, hba]; simp)]
+    exact itemR_zero
   rw [rdNatN_digits b.data _ _ (by simpa [USize.toNat_toUInt64] using USize.le_iff_toNat_le.mp hve)
     (by simpa [USize.toNat_toUInt64] using hd)]
   split
@@ -181,7 +215,20 @@ theorem rdNat_link (v e : USize) (hve : v ≤ e) (he : e.toNat ≤ b.size)
       have : (18 : USize).toNat = 18 := by
         simp
       omega
-    rw [readNatAt, ite_eq_left h18, rdLoop_link b h64 hsize v e 0 he]
+    have hnz : ¬ (e - v == 2 && byteAt b v == 45) = true := by
+      intro hc
+      simp only [Bool.and_eq_true, beq_iff_eq] at hc
+      obtain ⟨hc1, hc2⟩ := hc
+      have hlt : v.toNat < e.toNat := by
+        have := congrArg USize.toNat hc1
+        rw [USize.toNat_sub_of_le _ _ hve] at this; simp at this; omega
+      obtain ⟨hj, hd1, -⟩ := hd v.toNat (Nat.le_refl _) hlt
+      have hvU : v < b.usize := by
+        rw [USize.lt_iff_toNat_lt, usize_toNat_eq b h64 (by omega)]; exact hj
+      unfold byteAt at hc2; rw [dite_eq_left hvU] at hc2
+      have : b.data[v.toNat] = 45 := hc2
+      rw [this] at hd1; exact absurd hd1 (by decide)
+    rw [readNatAt, ite_eq_left h18, ite_eq_right hnz, rdLoop_link b h64 hsize v e 0 he]
 
 /-! ## `rec_nat_list` -/
 
@@ -207,8 +254,10 @@ theorem pair_link (i : USize) (acc : List Nat) (w : Bool) (us : List Nat) (e : U
       have hne : byteW b.data i.toUInt64 ≠ 93 := by
         rw [hcw]; intro h'; have := (u8_toUInt64_eq _ 93 (by decide)).mp h'
         rw [this] at hws; exact absurd hws (by decide)
-      have hnd : ¬ (48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) := by
-        rw [hcw, ← digit_iff]; intro h'; simp [isWs, isDigit] at hws h'; grind
+      have hnd : ¬ ((48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) ∨
+          byteW b.data i.toUInt64 = 45) := by
+        rw [hcw, ← digit_iff, u8_toUInt64_eq _ 45 (by decide)]
+        intro h'; simp [isWs, isDigit] at hws h'; grind
       rw [pairN_other _ _ _ _ _ hlt hne hnd, ← hs]
       exact pair_link (i + 1) acc w us e cnt x0 x1 h hc (by omega) h0 h1
     simp only [hws, Bool.false_eq_true, ite_false] at h
@@ -226,17 +275,20 @@ theorem pair_link (i : USize) (acc : List Nat) (w : Bool) (us : List Nat) (e : U
     · simp only [h44, show ((44 : UInt8) == 44) = true from rfl, ite_true] at h
       split at h
       · simp at h
-      have hnd : ¬ (48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) := by
+      have hnd : ¬ ((48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) ∨
+          byteW b.data i.toUInt64 = 45) := by
         rw [hcw, h44]; decide
       rw [pairN_other _ _ _ _ _ hlt h93' hnd, ← hs]
       exact pair_link (i + 1) acc true us e cnt x0 x1 h hc (by omega) h0 h1
     simp only [show (byteAt b i == 44) = false by simpa using h44, Bool.false_eq_true, ite_false] at h
-    by_cases hd : isDigit (byteAt b i) = true
+    have hdi : (isDigit (byteAt b i) || byteAt b i == 45) = true ↔
+        ((48 ≤ byteW b.data i.toUInt64 ∧ byteW b.data i.toUInt64 ≤ 57) ∨ byteW b.data i.toUInt64 = 45) := by
+      rw [hcw, Bool.or_eq_true, digit_iff, beq_iff_eq, u8_toUInt64_eq _ 45 (by decide)]
+    by_cases hd : (isDigit (byteAt b i) || byteAt b i == 45) = true
     · simp only [hd, ite_true] at h
       split at h
       · simp at h
-      have hd' := (digit_iff _).mp hd
-      rw [← hcw] at hd'
+      have hd' := hdi.mp hd
       split at h
       · simp at h
       rename_i hne
@@ -383,7 +435,7 @@ theorem nm_comma (i : USize) (hi : i < b.usize) (hws : ¬ isWs (byteAt b i) = tr
 theorem nm_key (i : USize) (hi : i < b.usize) (hc : byteAt b i = 34) (hk : keyEnd b (i + 1) ≠ 0)
     (hv : valueAt b i (keyEnd b (i + 1)) ≠ i) :
     nextMemberN b.data i.toUInt64 1 = ⟨2, i.toUInt64, 1,
-      UInt64.ofNat (keyAt b i (keyEnd b (i + 1) - (i + 1))).ctorIdx,
+      UInt64.ofNat (keyOfMember b i (keyEnd b (i + 1))).ctorIdx,
       (valueAt b i (keyEnd b (i + 1))).toUInt64⟩ := by
   have hq := nextMemberN_quote_link b h64 hsize i 1 hi hc
   simp only [show (1 : Word) ≠ 0 by decide, ite_false, hk, hv] at hq
@@ -471,7 +523,7 @@ theorem strRec_link (i : USize) (w : Bool) (seen : UInt32) (pre : Nat) (s : Stri
       have hvle := nm_key_le b h64 hsize i hi h34 hk' hv'
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h hvle
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       split at h
       · -- `pre`
         simp only [show UInt64.ofNat Key.kPre.ctorIdx = 47 from rfl, ite_true]
@@ -560,7 +612,7 @@ theorem numRec_link (i : USize) (w : Bool) (seen : UInt32) (n pre : Nat) (r : Na
       have hvle := nm_key_le b h64 hsize i hi h34 hk' hv'
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h hvle
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       split at h
       · -- `i`
         simp only [show UInt64.ofNat Key.kI.ctorIdx = 16 from rfl]
@@ -704,7 +756,7 @@ theorem recLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : LineP
       have hvle := nm_key_le b h64 hsize i hi h34 hk' hv'
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h hvle
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       cases K
       all_goals (try dsimp only at h)
       all_goals (try (cases h; done))
@@ -757,7 +809,7 @@ theorem recLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : LineP
         split at h; cases h
         split at h
         · rename_i hie
-          have hmeta : metaN b.data v.toUInt64 = (skipBraced b (v + 1) 0).toUInt64 := by
+          have hmeta : metaN b.data v.toUInt64 = (skipValue b v).toUInt64 := by
             unfold metaN
             rw [ConAgua.Scan.LineLink.skip_link b h64 hsize v, ite_eq_left (by simpa using hc)]
           rw [hmeta, ite_eq_left ((lt_toUInt64_iff _ _).mp hie)]

@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Front.IndAlloc
 public import ConAgua.Front.ApplyExpr
+public import ConAgua.Scan.SlowOK
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -77,7 +78,7 @@ def indSlotN (kind k : Word) : Word × Word × Word :=
 def idsLoopM (b : Array UInt8) (m : Mem) (i : Word) : Option Mem :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then some m
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if _hj : i < UInt64.ofNat (numEndN b i.toNat) then
         if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
         else match pushLW m (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) with
@@ -111,7 +112,7 @@ theorem idsLoopM_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     idsLoopM b m i = some m := by
   rw [idsLoopM, dite_eq_left h, ite_eq_left hc]
 theorem idsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     idsLoopM b m i =
       if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
       else idsK b (UInt64.ofNat (numEndN b i.toNat))
@@ -121,7 +122,7 @@ theorem idsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
   · rfl
   · unfold idsK; split <;> rfl
 theorem idsLoopM_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : idsLoopM b m i = idsLoopM b m (i + 1) := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : idsLoopM b m i = idsLoopM b m (i + 1) := by
   rw [idsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end idsArms
 
@@ -171,6 +172,9 @@ structure IndFieldLookups (p : Prog) : Prop where
   key_at : p.lookup "key_at" = some L.Scan.Key.keyAt
   value_at : p.lookup "value_at" = some L.Scan.Key.valueAt
   next_member : p.lookup "next_member" = some nextMember
+  str_close : p.lookup "str_close" = some L.Examples.strClose
+  key_of_member : p.lookup "key_of_member" = some L.Scan.Values.keyOfMember
+  slow : L.ProgHas p L.Scan.SlowOK.slowFns
   slot_nat : p.lookup "slot_nat" = some slotNat
   read_nat : p.lookup "read_nat" = some L.Front.Fields.readNat
   scan_nat_list : p.lookup "scan_nat_list" = some scanNatList
@@ -532,6 +536,7 @@ namespace L.Front.Ind
 
 section mspecs
 variable (p : Prog) (hL : IndFieldLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
+    (hes : L.Scan.Values.EscOK p b)
 
 /-- `ind_obj`'s loop at fuel `n`. -/
 def ObjLoopS (n : Nat) : Prop := ∀ s₀ : St,
@@ -565,6 +570,7 @@ def ListLoopS (n : Nat) : Prop := ∀ s₀ : St,
 
 include hL hb
 
+include hes in
 theorem objLoop_succ (n : Nat) (hmem : MemberS p b n) (hloop : ObjLoopS p b n) :
     ObjLoopS p b (n + 1) := by
   intro s₀
@@ -575,7 +581,8 @@ theorem objLoop_succ (n : Nat) (hmem : MemberS p b n) (hloop : ObjLoopS p b n) :
   sym (gen := 16) only [lang_grind, arena_grind] =>
     vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih, hm',
       nextMember_spec p b hb hL.skip_ws hL.key_end hL.key_at_g1 hL.key_at_g2 hL.key_at_g3
-        hL.key_at_g4 hL.key_at_g5 hL.key_at_g6 hL.key_at hL.value_at hL.next_member n] <;> finish
+        hL.key_at_g4 hL.key_at_g5 hL.key_at_g6 hL.key_at hL.value_at hL.next_member hL.str_close hes
+        hL.key_of_member n] <;> finish
 
 omit hb in
 theorem obj_succ (n : Nat) (hloop : ObjLoopS p b (n + 1)) : ObjS p b (n + 1) := by
@@ -626,6 +633,7 @@ theorem list_succ (n : Nat) (hloop : ListLoopS p b (n + 1)) : ListS p b (n + 1) 
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, hstep, ha',
       indSize_spec p hL n] <;> finish
 
+include hes in
 theorem mutual_specs (n : Nat) :
     ObjLoopS p b n ∧ ObjS p b n ∧ MemberS p b n ∧ ListS p b n ∧ ListLoopS p b n := by
   induction n with
@@ -639,7 +647,7 @@ theorem mutual_specs (n : Nat) :
     · vcgen [exec] <;> grind
   | succ n ih =>
     obtain ⟨h1, h2, h3, h4, h5⟩ := ih
-    have l1 := objLoop_succ p hL b hb n h3 h1
+    have l1 := objLoop_succ p hL b hb hes n h3 h1
     have l5 := listLoop_succ p hL b n h2 h5
     exact ⟨l1, obj_succ p hL b n l1, member_succ p hL b hb n h4, list_succ p hL b n l5, l5⟩
 
@@ -681,7 +689,8 @@ def indFieldsW (b : Array UInt8) (m : Mem) (v : Word) : Option (List Word × Mem
 
 section fspec
 variable (p : Prog) (hL : IndFieldLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
-include hL hb
+    (hes : L.Scan.Values.EscOK p b)
+include hL hb hes
 
 /-- **`ind_fields(v)` is `indFieldsW`.** -/
 theorem indFields_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Word) :
@@ -692,7 +701,7 @@ theorem indFields_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Wo
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    have ho := (mutual_specs p hL b hb n).2.1
+    have ho := (mutual_specs p hL b hb hes n).2.1
     unfold ObjS at ho
     have hr' := fun s₁ => Triple.keep hL.no_st8 (ifReset_spec p hL n s₁)
     have ha' := fun s₁ k => Triple.keep hL.no_st8 (ifrAlloc_spec p hL.ifr_alloc n s₁ k)

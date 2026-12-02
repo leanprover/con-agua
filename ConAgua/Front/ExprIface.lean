@@ -41,7 +41,7 @@ up to the `]`. Whitespace and commas are skipped (the validator has checked the 
 def itemsN (b : Array UInt8) (i : Word) : List Word :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then []
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if _hj : i < UInt64.ofNat (numEndN b i.toNat) then
         rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) :: itemsN b (UInt64.ofNat (numEndN b i.toNat))
       else []
@@ -65,16 +65,16 @@ theorem itemsN_end (h : ¬ i < UInt64.ofNat b.size) : itemsN b i = [] := by
 theorem itemsN_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) : itemsN b i = [] := by
   rw [itemsN, dite_eq_left h, ite_eq_left hc]
 theorem itemsN_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     itemsN b i = rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) ::
       itemsN b (UInt64.ofNat (numEndN b i.toNat)) := by
   rw [itemsN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem itemsN_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     itemsN b i = [] := by
   rw [itemsN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem itemsN_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : itemsN b i = itemsN b (i + 1) := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : itemsN b i = itemsN b (i + 1) := by
   rw [itemsN, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end
 
@@ -102,12 +102,12 @@ def ExprR (b : ByteArray) : ExprRec → Fld → Prop
   | .bvar k, f => f.pl = 8 ∧ ItemR f.a k
   | .sort u, f => f.pl = 9 ∧ ItemR f.a u
   | .app fn x, f => f.pl = 10 ∧ ItemR f.a fn ∧ ItemR f.c x
-  | .lam ty bd, f => f.pl = 11 ∧ ItemR f.a ty ∧ ItemR f.c bd
-  | .forallE ty bd, f => f.pl = 12 ∧ ItemR f.a ty ∧ ItemR f.c bd
-  | .letE ty vl bd, f => f.pl = 13 ∧ ItemR f.a ty ∧ ItemR f.c vl ∧ ItemR f.d bd
+  | .lam _ _ ty bd, f => f.pl = 11 ∧ ItemR f.a ty ∧ ItemR f.c bd
+  | .forallE _ _ ty bd, f => f.pl = 12 ∧ ItemR f.a ty ∧ ItemR f.c bd
+  | .letE _ ty vl bd _, f => f.pl = 13 ∧ ItemR f.a ty ∧ ItemR f.c vl ∧ ItemR f.d bd
   | .proj tn ix st, f => f.pl = 14 ∧ ItemR f.a tn ∧ ItemR f.c ix ∧ ItemR f.d st
   | .const nm us, f => f.pl = 15 ∧ ItemR f.a nm ∧ ItemsR (listN b.data f.c) us
-  | .natVal n, f => f.pl = 16 ∧ ItemR f.a n ∧ NatValR b f.c f.d n
+  | .natVal n, f => (f.pl = 16 ∧ ItemR f.a n ∧ NatValR b f.c f.d n) ∨ f.pl = 18
   | .strVal s, f => f.pl = 17 ∧ StrR b f.c f.d s
 
 /-- What an expression line's words say about con-leche's line record. -/

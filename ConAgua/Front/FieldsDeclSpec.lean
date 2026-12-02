@@ -50,7 +50,8 @@ def declFieldLookupsFns : Prog :=
    ("utf8_valid", L.Scan.Str.utf8Valid), ("byte_in", L.Scan.Str.byteIn),
    ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4), ("u_next", L.Scan.Str.uNext), ("unescape", L.Scan.Str.unescape),
    ("str_close", L.Examples.strClose), ("has_escape", L.Scan.Leaves.hasEscape),
-   ("scan_string", L.Scan.Str.scanString), ("skip_braced", L.Examples.skipBraced),
+   ("scan_string", L.Scan.Str.scanString), ("key_of_member", L.Scan.Values.keyOfMember),
+   ("spell_slow", L.Scan.Values.spellSlow), ("hints_word", hintsWord),
    ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),
    ("d_member", dMember), ("decl_val", declVal), ("decl_code", declCodeF),
    ("rec_decl_obj", recDeclObj), ("rec_decl_line", recDeclLine),
@@ -71,6 +72,7 @@ abbrev DeclFieldLookups (p : Prog) : Prop := ProgHas p declFieldLookupsFns
 
 section specs
 variable (p : Prog) (hL : DeclFieldLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
+    (hes : L.Scan.Values.EscOK p b)
 include hL hb
 
 omit hL in
@@ -129,6 +131,24 @@ theorem strCode_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (c d k : 
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
         L.Scan.Leaves.hasEscape_spec p (hL.get "has_escape") b hb64 n, matchDlit_spec p hL b hb n] <;> finish
 
+include hes in
+attribute [local lang_grind] hintsWordN L.Scan.Values.escW in
+theorem hintsWord_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Word)
+    (hv : v.toNat < b.size) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "hints_word" [v]
+    ⦃fun r s' => s' = s₀ ∧ r = [hintsWordN b v]; ⊤⦄ := by
+  rw [invoke_eq _ (hL.get "hints_word")]
+  simp only [callFn, hintsWord]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    have hsb := L.Scan.Values.scanStringN_bounds b hb v
+    sym only [lang_grind, WORDS_length] =>
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
+        matchWord_spec p b hb (hL.get "match_word") n, hes.str n, hes.eq n] <;> finish
+
+include hes in
 attribute [local lang_grind] hkvN in
 theorem hintsVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Word) :
     ⦃fun s => s = s₀⦄
@@ -145,11 +165,13 @@ theorem hintsVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Wor
     sym (gen := 16) only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
         L.Scan.Leaves.skipWs_spec p (hL.get "skip_ws") b hb64 n,
-        L.Scan.Leaves.keyEnd_spec p (hL.get "key_end") b hb64 n,
+        L.Scan.Leaves.keyEnd_spec p (hL.get "key_end") (hL.get "str_close") b hb64 n,
+        hintsWord_spec p hL b hb hes n,
         L.Scan.Key.valueAt_spec p (hL.get "skip_ws") (hL.get "value_at") b hb n,
         L.Scan.Leaves.numEnd_spec p (hL.get "skip_digits") (hL.get "num_end") b hb64 n,
         readNat_spec p b (hL.get "read_nat") n] <;> finish
 
+include hes in
 attribute [local lang_grind] dendN dnumN dlpsN dhkN dhnN dflagN boolValN in
 set_option maxHeartbeats 1600000 in
 theorem dMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v nm lp ty vl hk hn fl : Word)
@@ -171,12 +193,14 @@ theorem dMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v n
         L.Scan.Lit.scanBool_spec p (hL.get "match_lit") (hL.get "scan_bool") b hb64 n,
         scanHints_spec p b hb (hL.get "skip_ws") (hL.get "skip_digits") (hL.get "key_end") (hL.get "num_end") (hL.get "key_at_g1")
           (hL.get "key_at_g2") (hL.get "key_at_g3") (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at")
-          (hL.get "match_word") (hL.get "hints_num") (hL.get "hints_obj") (hL.get "scan_hints") n,
-        hintsVal_spec p hL b hb n,
+          (hL.get "match_word") (hL.get "hints_num") (hL.get "hints_obj") (hL.get "scan_hints")
+          (hL.get "str_close") hes (hL.get "spell_slow") (hL.get "key_of_member") n,
+        hintsVal_spec p hL b hb hes n,
         L.Scan.Str.scanString_spec p b hb (hL.get "utf8_char") (hL.get "utf8_valid") (hL.get "byte_in") (hL.get "hex_val") (hL.get "hex4")
           (hL.get "u_next") (hL.get "unescape") (hL.get "str_close") (hL.get "has_escape") (hL.get "scan_string") n,
         strCode_spec p hL b hb n] <;> finish
 
+include hes in
 attribute [local lang_grind] DFld.enc DFld.none dstepN in
 set_option maxHeartbeats 4000000 in
 theorem dobjLoop_spec (n : Nat) (s₀ : St) :
@@ -192,17 +216,20 @@ theorem dobjLoop_spec (n : Nat) (s₀ : St) :
     sym (gen := 16) (instances := 5000) only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih,
         nextMember_spec p b hb (hL.get "skip_ws") (hL.get "key_end") (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3")
-          (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member") n,
-        dMember_spec p hL b hb n] <;> finish
+          (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member")
+          (hL.get "str_close") hes (hL.get "key_of_member") n,
+        dMember_spec p hL b hb hes n] <;> finish
 
+include hes in
 theorem dobjLoop_step_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     step p (exec p n) dobjLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
       r.retOr DFld.none.enc = (dobjN b (s₀.loc 0) (s₀.loc 1)
         ⟨0, s₀.loc 2, s₀.loc 3, s₀.loc 4, s₀.loc 5, s₀.loc 6, s₀.loc 7, s₀.loc 8⟩).enc; ⊤⦄ :=
-  Triple.step_exec (dobjLoop_spec p hL b hb (n + 1) s₀)
+  Triple.step_exec (dobjLoop_spec p hL b hb hes (n + 1) s₀)
 
+include hes in
 attribute [local lang_grind] dobjEntryN DFld.init DFld.none in
 theorem recDeclObj_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -217,7 +244,7 @@ theorem recDeclObj_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc,
-        dobjLoop_step_spec p hL b hb n] <;> finish [DFld.enc]
+        dobjLoop_step_spec p hL b hb hes n] <;> finish [DFld.enc]
 
 omit hb in
 attribute [local lang_grind] declCode in
@@ -233,6 +260,7 @@ theorem declCode_spec (n : Nat) (s₀ : St) (k : Word) :
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs] <;> finish
 
+include hes in
 attribute [local lang_grind] dendDN dplN dpickN dnameN in
 set_option maxHeartbeats 4000000 in
 theorem declVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
@@ -249,15 +277,13 @@ theorem declVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs,
-      recDeclObj_spec p hL b hb n, declCode_spec p hL n,
-      L.Scan.Records.scanIndD_spec p b hb (hL.get "skip_ws") (hL.get "skip_digits") (hL.get "key_end") (hL.get "num_end")
-        (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3") (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at")
-        (hL.get "value_at") (hL.get "next_member") (hL.get "slot_nat") (hL.get "scan_nat_list") (hL.get "match_lit") (hL.get "scan_bool") (hL.get "scan_rule") (hL.get "scan_rules") (hL.get "scan_ind_rec")
-        (hL.get "scan_ind_recs") (hL.get "scan_ind_type") (hL.get "scan_ind_types") (hL.get "scan_ind_ctor") (hL.get "scan_ind_ctors") (hL.get "scan_ind_decl") n]
+      recDeclObj_spec p hL b hb hes n, declCode_spec p hL n,
+      L.Scan.Records.scanIndD_spec p b hb (hL.get "skip_ws") (hL.get "skip_digits") (hL.get "key_end") (hL.get "num_end") (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3") (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member") (hL.get "slot_nat") (hL.get "scan_nat_list") (hL.get "match_lit") (hL.get "scan_bool") (hL.get "str_close") (hL.get "scan_rule") (hL.get "scan_rules") (hL.get "scan_ind_rec") (hL.get "scan_ind_recs") (hL.get "scan_ind_type") (hL.get "scan_ind_types") (hL.get "scan_ind_ctor") (hL.get "scan_ind_ctors") (hL.get "scan_ind_decl") hes (hL.get "key_of_member") n]
     -- The key test's `||` chain through `L.evalC_spec`: one path per `if`, not one per exit.
     all_goals (try simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *)
     all_goals grind (gen := 16) (instances := 5000) [lang_grind]
 
+include hes in
 attribute [local lang_grind] DFld.enc DFld.none dlvN in
 set_option maxHeartbeats 4000000 in
 theorem dlineLoop_spec (n : Nat) (s₀ : St) :
@@ -273,17 +299,20 @@ theorem dlineLoop_spec (n : Nat) (s₀ : St) :
     sym (gen := 24) (instances := 5000) only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih,
         nextMember_spec p b hb (hL.get "skip_ws") (hL.get "key_end") (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3")
-          (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member") n,
-        declVal_spec p hL b hb n] <;> finish
+          (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member")
+          (hL.get "str_close") hes (hL.get "key_of_member") n,
+        declVal_spec p hL b hb hes n] <;> finish
 
+include hes in
 theorem dlineLoop_step_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     step p (exec p n) dlineLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
       r.retOr DFld.none.enc = (declN b (s₀.loc 0) (s₀.loc 1)
         ⟨s₀.loc 2, s₀.loc 3, s₀.loc 4, s₀.loc 5, s₀.loc 6, s₀.loc 7, s₀.loc 8, s₀.loc 9⟩).enc; ⊤⦄ :=
-  Triple.step_exec (dlineLoop_spec p hL b hb (n + 1) s₀)
+  Triple.step_exec (dlineLoop_spec p hL b hb hes (n + 1) s₀)
 
+include hes in
 attribute [local lang_grind] declLineN in
 /-- **`rec_decl_line(i)`** returns the model's eight words. -/
 theorem recDeclLine_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
@@ -297,7 +326,7 @@ theorem recDeclLine_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : 
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc,
-        dlineLoop_step_spec p hL b hb n] <;> finish [DFld.enc, DFld.none]
+        dlineLoop_step_spec p hL b hb hes n] <;> finish [DFld.enc, DFld.none]
 
 end specs
 

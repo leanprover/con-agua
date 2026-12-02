@@ -70,7 +70,7 @@ def lpLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
     if len(IN.u8) <= i { DLP.u64[0] := top + cnt; return (top, cnt) };
     c := IN.u8[i];
     if c == 93 { DLP.u64[0] := top + cnt; return (top, cnt) };
-    if 48 <= c && c <= 57 {
+    if (48 <= c && c <= 57) || c == 45 {
       e := call num_end(i);
       if e <= i { DLP.u64[0] := top + cnt; return (top, cnt) };
       x := call read_nat(i, e);
@@ -86,7 +86,7 @@ def lpLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
   }
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:407-457 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def lpPut : FunDecl := lfn (v) locals (i, top, cnt, c, e, x, h) {
   if len(DLP.u64) == 0 { abort };
   top := DLP.u64[0];
@@ -100,7 +100,7 @@ where it aborts. -/
 def lpLoopM (b : Array UInt8) (m : Mem) (top i cnt : Word) : Option Mem :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then some (m.set64 DLP 0 (top + cnt))
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
         else if tblOK m NID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
@@ -130,7 +130,7 @@ theorem lpLoopM_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     lpLoopM b m top i cnt = some (m.set64 DLP 0 (top + cnt)) := by
   rw [lpLoopM, dite_eq_left h, ite_eq_left hc]
 theorem lpLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     lpLoopM b m top i cnt =
       if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
       else if tblOK m NID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
@@ -141,11 +141,11 @@ theorem lpLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
       else none := by
   rw [lpLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem lpLoopM_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     lpLoopM b m top i cnt = some (m.set64 DLP 0 (top + cnt)) := by
   rw [lpLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem lpLoopM_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) : lpLoopM b m top i cnt = lpLoopM b m top (i + 1) cnt := by
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lpLoopM b m top i cnt = lpLoopM b m top (i + 1) cnt := by
   rw [lpLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end lpArms
 
@@ -161,7 +161,7 @@ def lpPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
 
 /-! ## `decl_kind`, `decl_push`, `apply_decl` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:407-457 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declKind : FunDecl := lfn (pl, hk, hn, flag) {
   if pl == 20 { if flag != 0 { if flag == 1 { fail R_UNSAFE_AXIOM_2 }; abort }; return (1, 0) };
   if pl == 21 {
@@ -176,7 +176,7 @@ def lpPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
   abort
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:407-457 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declPush : FunDecl := lfn (k, n, o, l, t, v, q, h) locals (c, x) {
   if len(DECL.u64) == 0 { abort };
   c := DECL.u64[0];
@@ -208,7 +208,7 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
   else some ((recM m (1 + rdW (m.arr64 DECL) 0 * 8) k n o l t v q h).set64 DECL 0
     (rdW (m.arr64 DECL) 0 + 1))
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:407-457 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declCv : FunDecl := lfn (name, lps, type) locals (n, t, o, l) {
   n := call name_get(name);
   t := call expr_get(type);
@@ -216,7 +216,7 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
   return (n, t, o, l)
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:407-457 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.processLineCoreD]
 def applyDecl : FunDecl :=
     lfn (pl, name, lps, type, value, hk, hn, flag) locals (n, t, o, l, k, q, v, z) {

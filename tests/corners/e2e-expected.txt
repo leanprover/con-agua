@@ -1,0 +1,23 @@
+# con-agua's own corner fixtures, in the format of con-leche's tests/e2e-expected.txt
+# ("<exit> <fixture>" under e2e/, gzipped or not): `scripts/diff-e2e.py --tests tests/corners`.
+# Each exit code is con-leche's (checked against f619b393, lane ronsync13); a comment names the
+# checker's verdict where a deviation (docs/deviations.md) makes it differ.
+#
+# A `binderInfo`, `hints` or `natVal` written as a string that is no `String` (bytes that are not
+# UTF-8, an escaped surrogate without its pair) is a reject, as any other string (D61, fixed).
+# Made from con-leche's ind_defhead_prop_field.ndjson, one value replaced.
+1 binderinfo_bad_utf8.ndjson
+1 binderinfo_lone_surrogate.ndjson
+1 hints_bad_utf8.ndjson
+1 hints_lone_surrogate.ndjson
+1 natval_bad_utf8.ndjson
+1 natval_lone_surrogate.ndjson
+# A bad string on the last line: with a newline after it a reject; with none con-leche rejects too,
+# the checker exits 3 (D62, accepted by ruling): its claim needs the newline.
+1 last_line_bad_string_newline.ndjson
+1 last_line_bad_string_no_newline.ndjson
+# `natVal` digits written with escapes (con-leche #641 decodes them): con-leche's nat_divmod_ok.ndjson
+# with "20" as "20" and "6" as "6" (accepted), and with "6" as "7" (20 / 3 = 7,
+# rejected). The checker exits 3 on both (D60, open): the first is INCOMPLETE until D60 is fixed.
+0 natval_escaped_digits.ndjson
+1 natval_escaped_wrong.ndjson
