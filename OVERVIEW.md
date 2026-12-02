@@ -104,7 +104,7 @@ the same point (`fail R`). The labels are proved: an exit 1 or 2 means the
 twin's pipeline fails on the input with `invalid` resp. `notImplemented`
 (§2.1). The messages are not part of the theorem; on the test corpus they are
 con-ron's own
-([deviation D16](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L48)).
+([deviation D16](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L50)).
 Internally, accept is the return word `0x414343455054`, chosen so that no
 status word or unset register reads as accept
 ([`ACCEPT`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Load.lean#L20-L22)).
@@ -565,7 +565,7 @@ it is proved from a word model that keeps the errors (`l_model … unified`:
 through the twin's `bind` and at a reject or decline site the L guard is the
 twin's failure condition. Functions whose call closure aborts only with class
 `0` (1479 of 1790) claim nothing, by a check of the program text
-([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L240-L241)).
+([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L242-L243)).
 
 ### 4.5 The composition
 
@@ -1300,11 +1300,11 @@ con-leche's three.
 [`docs/deviations.md`](docs/deviations.md) lists every place where L does
 something else than the twin, beyond fuel and fixed capacities, in three
 sections:
-[Temporary](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L24-L38)
+[Temporary](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L24-L39)
 (to be fixed, or intent unclear),
-[Deliberate](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L40-L73)
+[Deliberate](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L41-L75)
 (by design, with the reason), and
-[Fixed](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L75-L108).
+[Fixed](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L77-L111).
 Each row says what the twin does, what L does, and the effect: completeness (L
 declines where the twin accepts), performance, or none. No deviation may lose
 soundness, and the theorem would not let one through: it is about the L code as
