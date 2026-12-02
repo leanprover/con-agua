@@ -8451,8 +8451,9 @@ l_model liftGo_spec (p : Prog) (hp : LiftProg p)
 
 * **Input.** For each member of a (mutually recursive) group, a proof `p.lookup "f" = some F` and
   the model's name; the specs of the callees as terms (the same terms a hand proof gives `vcgen`).
-  The command reads `F`'s `lfn` text back from the file (declaration range, re-parsed), so it has
-  the locals' names and the leaf terms as written (`CTL`, `⟪S.cs⟫`).
+  The command takes `F`'s `lfn` text as recorded when `F` was elaborated (an environment
+  extension, so it is in the `.olean` for importers; no source file is read), so it has the
+  locals' names and the leaf terms as written (`CTL`, `⟪S.cs⟫`).
 * **Callee models come from the callees' specs**, not from a registry: the post of each spec term
   is analysed (six shapes: effectful `F = some (r.headD 0, s'.mem)`; pure results
   `r.headD 0 = F₀ ∧ …` with the memory unchanged; a result list `r ≠ [] ∧ r = F`; memory only

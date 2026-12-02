@@ -65,7 +65,8 @@ l_model liftGo_spec (p : Prog) (hp : LiftProg p)
 ```
 
 * `fns`: each entry is a proof of `p.lookup "f" = some F` (`F` a `def F : FunDecl := lfn …`: its
-  text is read back from its module's file for the names of the locals and the leaf terms; or
+  text, recorded when `F` was elaborated (`L.Notation.lTextExt`), gives the names of the locals and
+  the leaf terms; or
   `F x₁ …` for a `def` with parameters, `romName rom`, whose arguments are the command's binders
   of the parameters' names: they become parameters of the models) and
   the name of the model; `ro`, `list`, `tuple` after the name (above).
@@ -846,60 +847,21 @@ meta partial def shiftPos (s : Syntax) (off : Nat) : Syntax :=
   | .ident i raw v pre => .ident (sh i) raw v pre
   | .missing => .missing
 
-/-- The text of the declaration of `c` in the module source `src`: from the column-0 line that
-declares `c`'s last component (`def`/`abbrev`, after attributes and modifiers) up to the next line
-that starts a command at column 0 (anything but a closing bracket). -/
-meta def declText? (src : String) (c : Name) : Option String := do
-  let short := c.getString!
-  let lines := (src.splitOn "\n").toArray
-  let declares (l : String) : Bool :=
-    let ws := (l.splitOn " ").filter (· ≠ "")
-    !l.startsWith " " && !l.startsWith "-" &&
-      (ws.zip ws.tail).any fun (k, n) => (k == "def" || k == "abbrev") && (n.dropEndWhile (· == ':')).toString == short
-  let some i := lines.findIdx? declares | none
-  let mut j := i + 1
-  while j < lines.size do
-    let l := lines[j]!
-    if !l.isEmpty && !l.front.isWhitespace && l.front != '}' && l.front != ')' then break
-    j := j + 1
-  return "\n".intercalate (lines.extract i j).toList
-
-/-- The `lfn` term of `c`, read back from its source file (this file, or the `.lean` file of the
-module that declares it, found from the module name relative to the working directory), with the
-sugar statements expanded as the notation expands them (`L.Notation.desugarAll`). -/
+/-- The `lfn` term of `c`, re-parsed from its text as written (`L.Notation.lTextExt`, recorded
+when `c` was elaborated, in this module or an imported one; in this module at its positions in
+the file), with the sugar statements expanded as the notation expands them
+(`L.Notation.desugarAll`). -/
 meta def declSyntax (c : Name) (kw : String := "lfn") : TermElabM Syntax := do
   let env ← getEnv
-  let (txt, p1, here) ← match env.getModuleIdxFor? c with
-    | none =>
-      let some rs ← findDeclarationRanges? c | throwError "l_model: no source for {c}"
-      let fm ← getFileMap
-      let p1 := fm.ofPosition rs.range.pos
-      pure (String.Pos.Raw.extract fm.source p1 (fm.ofPosition rs.range.endPos), p1, true)
-    | some idx =>
-      -- a module's importers do not get its declaration ranges (server data): find the text
-      let mod := env.header.moduleNames[idx.toNat]!
-      let path : System.FilePath := (mod.toString.replace "." "/") ++ ".lean"
-      let some txt := declText? (← IO.FS.readFile path) c
-        | throwError "l_model: no source for {c} in {path}"
-      pure (txt, ⟨0⟩, false)
-  -- the text after the first `:=` that is followed (after white space) by `kw`
-  let parts := txt.splitOn ":="
-  let mut pos := parts.head!.utf8ByteSize
-  let mut found : Option Nat := none
-  for part in parts.tail do
-    pos := pos + ":=".length
-    let body := String.ofList (part.toList.dropWhile Char.isWhitespace)
-    if body.startsWith s!"{kw}(" ||
-        (body.startsWith kw && ((body.drop kw.length).toString.front).isWhitespace) then
-      found := some (pos + (part.utf8ByteSize - body.utf8ByteSize))
-      break
-    pos := pos + part.utf8ByteSize
-  let some start := found | throwError "l_model: {c} is not `… := {kw} …`"
-  let i := String.Pos.Raw.extract txt ⟨start⟩ ⟨txt.utf8ByteSize⟩
-  let off := p1.byteIdx + start
-  match Parser.runParserCategory (← getEnv) `term i with
-  -- the sugar statements as the plain ones they stand for (`L.Notation.desugar`)
-  | .ok stx => liftMacroM (L.Notation.desugarAll (if here then shiftPos stx off else stx))
+  let kind := if kw == "lblk" then ``L.Notation.lblkTerm else ``L.Notation.lfnTerm
+  let some (txt, off) := L.Notation.lTextExt.find? env c
+    | throwError "l_model: {c} is not `… := {kw} …` (no L text recorded for it)"
+  match Parser.runParserCategory env `term txt with
+  | .ok stx =>
+    unless stx.getKind == kind do
+      throwError "l_model: {c} is not `… := {kw} …`"
+    let here := (env.getModuleIdxFor? c).isNone
+    liftMacroM (L.Notation.desugarAll (if here then shiftPos stx off else stx))
   | .error e => throwError "l_model: cannot re-parse the L text of {c}: {e}"
 
 meta def lfnSyntax (c : Name) : CommandElabM Syntax := liftTermElabM (declSyntax c)
