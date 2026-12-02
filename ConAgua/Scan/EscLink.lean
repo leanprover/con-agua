@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Scan.EscSpec
-public import ConAgua.Scan.Str
 public import ConAgua.Scan.StrLink
 import ConAgua.Scan.Link
 import ConAgua.Scan.Utf8Link

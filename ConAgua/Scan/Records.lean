@@ -1,9 +1,7 @@
 module
 
 meta import ConAgua.L.Semantics
-public import ConAgua.Scan.Values
 public import ConAgua.Scan.Member
-public import ConAgua.Scan.Str
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
 

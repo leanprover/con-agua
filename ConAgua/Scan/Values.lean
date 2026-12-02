@@ -12,7 +12,6 @@ public import ConAgua.Scan.EscSpec
 public import ConAgua.Scan.Str
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
-import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic

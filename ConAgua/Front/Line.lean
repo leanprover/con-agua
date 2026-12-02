@@ -1,9 +1,7 @@
 module
 
 public import ConAgua.Front.ApplyExpr
-public import ConAgua.L.ProgHas
 public import ConAgua.Front.LineRec
-public import ConAgua.Scan.Esc
 public import ConAgua.Scan.SlowOK
 import ConAgua.Arena.GrindAttr
 import ConAgua.Census.Attr

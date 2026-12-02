@@ -1,9 +1,6 @@
 module
 
 meta import ConAgua.L.Semantics
-public import ConAgua.L.Notation
-public import ConAgua.L.Logic
-public import ConAgua.L.ByteClass
 public import ConAgua.L.Examples
 import ConAgua.Census.Attr
 import ConAgua.L.Blocks
@@ -12,7 +9,6 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
-public import ConAgua.Layout
 import ConAgua.Front.Preserve
 
 @[expose] public section

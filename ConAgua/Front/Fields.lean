@@ -4,8 +4,6 @@ meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Skip
 import ConAgua.Census.Attr
 public import ConAgua.Scan.Member
-public import ConAgua.Scan.Str
-public import ConAgua.Scan.Values
 import ConAgua.Front.Preserve
 public import ConAgua.Front.ReadNatSwar
 import ConAgua.L.GrindAttr

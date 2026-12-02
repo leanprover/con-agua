@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Scan.StrLink
 import ConAgua.Scan.Link
-public import ConAgua.Scan.Values
 
 @[expose] public section
 

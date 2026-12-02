@@ -5,7 +5,6 @@ meta import ConAgua.Layout
 public import ConAgua.Scan.Leaves
 public import ConAgua.Scan.Utf8
 import ConAgua.Census.Attr
-public import ConAgua.L.PureEval
 import ConAgua.L.GrindAttr
 import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.Prop

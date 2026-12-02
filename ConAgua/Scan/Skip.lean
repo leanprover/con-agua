@@ -5,12 +5,8 @@ meta import ConAgua.Layout
 meta import ConAgua.Scan.Str
 meta import ConAgua.Scan.Lit
 meta import ConAgua.Scan.Leaves
-public import ConAgua.L.Notation
-public import ConAgua.L.Logic
-public import ConAgua.Scan.Leaves
 public import ConAgua.Scan.Lit
 public import ConAgua.Scan.Str
-public import ConAgua.Scan.Common
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec

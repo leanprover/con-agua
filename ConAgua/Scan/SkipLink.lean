@@ -4,7 +4,6 @@ public import ConAgua.Scan.Skip
 public import ConLeche.Frontend.Scan.Scanner
 import ConAgua.Census.Attr
 import ConAgua.Scan.Link
-import ConAgua.Scan.WordLink
 import ConAgua.Scan.LeafLink
 import ConAgua.Scan.LitLink
 import ConAgua.Scan.StrLink

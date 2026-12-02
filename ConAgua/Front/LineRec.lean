@@ -1,7 +1,6 @@
 module
 
 meta import ConAgua.L.Semantics
-public import ConAgua.Scan.Skip
 public import ConAgua.Front.FieldsExpr
 public import ConAgua.Scan.Line
 import ConAgua.Census.Attr

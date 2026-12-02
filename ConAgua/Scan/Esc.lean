@@ -4,8 +4,6 @@ meta import ConAgua.L.Semantics
 meta import ConAgua.Scan.Str
 meta import ConAgua.Scan.EscSpec
 public import ConAgua.Scan.EscLink
-public import ConAgua.Scan.Str
-public import ConAgua.Layout
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
 import Std.WP.Tactic
