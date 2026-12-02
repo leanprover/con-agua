@@ -509,9 +509,7 @@ theorem lineFwd_bad (i : USize) (s : Word)
   have hsU : s < b.usize := (lt_usize_iff b h64 hsize s).mpr hlt
   have hb123 : byteAt b s = 123 := by
     rw [byteW_eq b h64 hsize] at h123; exact (u8_toUInt64_eq _ 123 (by decide)).mp h123
-  simp only [hb123, show ((123 : UInt8) == 10) = false by decide, Bool.false_eq_true, ite_false,
-    show (b.usize ≤ s) = False from propext ⟨fun h' => absurd hsU (USize.not_lt.mpr h'), False.elim⟩,
-    show ((123 : UInt8) != 123) = false by decide]
+  simp only [hb123, Bool.false_eq_true, ite_false, show ((123 : UInt8) != 123) = false by decide]
   have hl : ResAgree (scanLineLoop b (s + 1) true 0 0 .absent) (lineLoopN b.data (s.toUInt64 + 1)) := by
     have := lineLoop_link b h64 hsize (s + 1) true 0 0 .absent
     rw [succ_toUInt64 h64] at this
