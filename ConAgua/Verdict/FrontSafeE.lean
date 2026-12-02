@@ -175,7 +175,7 @@ theorem def_loop' : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat �
       rw [hx] at hend
       have hH := hkv_link b h64 hsize v x e' hx
       refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2),
-        by simp [dstepN, dendN, ← hend, okW], hie, hok, ?_⟩
+        by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte]
       exact ⟨⟨hH, lpsR_or b _ _ _ _ _ hl (by decide), hn, hs, ht, hvl⟩, hs'⟩
     case kSafety =>
