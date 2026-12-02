@@ -4,6 +4,7 @@ public import ConAgua.Scan.RecordsLink
 public import ConAgua.Scan.Line
 import ConAgua.Scan.LeafLink
 import ConAgua.Scan.Link
+import ConAgua.Scan.SkipLink
 import Std.Data.DTreeMap.Internal.Operations
 import Std.Tactic.BVDecide.Normalize.Bool
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -145,18 +146,17 @@ theorem lineStep_num {i v : USize} {G : ScanRes LineRec} {idxW plW : Word} {x y 
     · simp only [hie, ite_true, (lt_toUInt64_iff _ _).mp hie]; exact hG hie
     · simp only [hie, ite_false, UInt64.not_lt_zero]; exact ra_err y
 
-/-- `meta`'s value: a braced value skipped. -/
+/-- `meta`'s value: an object, skipped as a JSON value. -/
 theorem skip_link (v : USize) :
     (if v.toUInt64 < UInt64.ofNat b.data.size ∧ byteW b.data v.toUInt64 = 123 then
-      UInt64.ofNat (L.Examples.skipBracedN b.data (v.toUInt64 + 1).toNat 0) else 0) =
-    if byteAt b v = 123 then (skipBraced b (v + 1) 0).toUInt64 else 0 := by
+      L.Scan.Skip.skipValueN b.data v.toUInt64 else 0) =
+    if byteAt b v = 123 then (skipValue b v).toUInt64 else 0 := by
   by_cases h : v < b.usize
   · have hlt := (lt_usize_iff b h64 hsize v).mp h
     have hcw : byteW b.data v.toUInt64 = 123 ↔ byteAt b v = 123 := by
       rw [byteW_eq b h64 hsize]; exact u8_toUInt64_eq _ 123 (by decide)
     by_cases hc : byteAt b v = 123
-    · rw [ite_eq_left ⟨hlt, hcw.mpr hc⟩, ite_eq_left hc, ← succ_toUInt64 h64, USize.toNat_toUInt64,
-        ← skipBraced_toNat_eq b h64 (by omega), ← toUInt64_eq_ofNat]
+    · rw [ite_eq_left ⟨hlt, hcw.mpr hc⟩, ite_eq_left hc, ConAgua.Scan.SkipLink.skipValue_eq h64 b hsize v]
     · rw [ite_eq_right (fun h' => hc (hcw.mp h'.2)), ite_eq_right hc]
   · have h0 : byteAt b v = 0 := by unfold byteAt; rw [dite_eq_right h]
     rw [ite_eq_right (fun h' => h ((lt_usize_iff b h64 hsize v).mpr h'.1)), ite_eq_right (by rw [h0]; decide)]
@@ -278,7 +278,7 @@ theorem lineLoop_link (i : USize) (w : Bool) (idxKind : UInt8) (idx : Nat) (pl :
       rw [lineN_key _ _ _ _ _ _ _ _ _ hq]
       simp only [Bool.not_true, Bool.false_eq_true, ite_false, hk, hv, beq_iff_eq]
       generalize valueAt b i (keyEnd b (i + 1)) = v
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K
       cases K
       all_goals dsimp only
       all_goals simp (config := {decide := true}) only [lineKind, lineVal, idxCode,
@@ -456,15 +456,11 @@ theorem lineFwd_link (i : USize) : encLine (scanLineFwd b i) = lineFwdN b.data i
   generalize skipWs b i = s
   unfold lineFwdN.lineFwd2N
   simp only []
-  by_cases h1 : (byteAt b s == 10) = true
-  · rw [ite_eq_left h1, ite_eq_left ((nl_iff b h64 hsize s).mp h1), ← succ_toUInt64 h64]; rfl
-  rw [ite_eq_right h1, ite_eq_right (fun h => h1 ((nl_iff b h64 hsize s).mpr h))]
-  by_cases h2 : b.usize ≤ s
-  · rw [ite_eq_left h2, ite_eq_left ((usize_le_iff b h64 hsize s).mp h2)]; rfl
-  rw [ite_eq_right h2, ite_eq_right (fun h => h2 ((usize_le_iff b h64 hsize s).mpr h))]
-  have hs : s < b.usize := by rw [← USize.not_le]; exact h2
-  have hc : (byteAt b s != 123) = true ↔ byteW b.data s.toUInt64 ≠ 123 := by
-    rw [byteW_eq b h64 hsize, ne_eq, u8_toUInt64_eq _ 123 (by decide)]; simp
+  have hc : (byteAt b s != 123) = true ↔
+      ¬ (s.toUInt64 < UInt64.ofNat b.data.size ∧ byteW b.data s.toUInt64 = 123) := by
+    rw [← byteAt_lt_iff b h64 hsize s s.toUInt64 123 (by decide) (by decide)
+      (by rw [USize.toNat_toUInt64])]
+    simp
   by_cases h3 : (byteAt b s != 123) = true
   · rw [ite_eq_left h3, ite_eq_left (hc.mp h3)]; rfl
   rw [ite_eq_right h3, ite_eq_right (fun h => h3 (hc.mpr h))]
