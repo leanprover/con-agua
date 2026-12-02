@@ -285,6 +285,7 @@ end
 section specs
 variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
 
+include hb in
 /-- `skip_ws` at any position (`L.Scan.Leaves.skipWs_spec` needs `i ≤ b.size`; past the end both
 return `i`): the skippers call it after a value whose end they have not bounded. -/
 theorem skipWs_spec' (hpw : p.lookup "skip_ws" = some L.Scan.Leaves.skipWs) (n : Nat) (s₀ : St)
