@@ -939,7 +939,7 @@ theorem scanIndRec_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
 
 attribute [local lang_grind] Mbr.err
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hes hpkm hpss hpsc in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hes hpkm hpsc in
 theorem indRecsLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indRecsLoop
@@ -954,7 +954,7 @@ theorem indRecsLoop_spec (n : Nat) (s₀ : St) :
         scanIndRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hes hpkm n] <;> finish
 
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hes hpkm hpss hpsc in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hes hpkm hpsc in
 @[refines_part ConLeche.Frontend.scanIndRecs "validity"]
 theorem scanIndRecs_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -966,7 +966,7 @@ theorem scanIndRecs_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, indRecsN, objListEntryN] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (indRecsLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hes hpkm hpss (n + 1) s₀)] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (indRecsLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hes hpkm (n + 1) s₀)] <;> finish
 
 
 
@@ -1321,7 +1321,7 @@ theorem scanQuotD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wo
 
 attribute [local lang_grind] indDBit indDVal Mbr.err
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hes hpkm hpss hpsc in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hes hpkm hpsc in
 theorem indDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n indDLoop
@@ -1333,7 +1333,7 @@ theorem indDLoop_spec (n : Nat) (s₀ : St) :
   · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
       armOne_ok p b _ _ (scanIndCtors_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_indCtor hp_indCtors hes hpkm) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
       armBool_ok p b hb (L.Scan.Lit.scanBool_spec p ‹_› ‹_› b hb64) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
-      armOne_ok p b _ _ (scanIndRecs_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hp_indRecs hes hpkm hpss) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
+      armOne_ok p b _ _ (scanIndRecs_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hp_indRecs hes hpkm) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
       armOne_ok p b _ _ (scanIndTypes_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_indType hp_indTypes hes hpkm) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [indDVal]),
       trivial⟩
   · intro k hk
@@ -1341,7 +1341,7 @@ theorem indDLoop_spec (n : Nat) (s₀ : St) :
     simp [indDBit, hk]
 
 
-include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_indD hes hpkm hpss hpsc in
+include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_indD hes hpkm hpsc in
 @[refines_part ConLeche.Frontend.scanIndDecl "validity"]
 theorem scanIndD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :
     ⦃fun s => s = s₀⦄
@@ -1353,7 +1353,7 @@ theorem scanIndD_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wor
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, indDN, objEntryN] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (indDLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hes hpkm hpss (n + 1) s₀)] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8, fun s₀ => Triple.step_exec (indDLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hes hpkm (n + 1) s₀)] <;> finish
 
 
 end specs
