@@ -8,7 +8,6 @@ import ConAgua.Checker.CheckARun
 import ConAgua.Checker.NoVerdictClosed
 import ConAgua.Checker.PreludeRef
 import ConAgua.Checker.RomProgInit
-import ConAgua.Front.ChunkBridge
 import ConAgua.Front.FrontRunRef
 import all ConAgua.Checker.Entry
 import all ConAgua.Checker.CompareEntry
@@ -69,12 +68,9 @@ theorem cmpV_frontRunE {b pb : ByteArray} {sz : TieredArray → Nat} (h64 : Syst
     (hr : (invoke checkerProg (exec checkerProg n) "front_run" []).run s = .error e) (hk : e.cls ≠ 0) :
     TwinFailsV (parseChunks [b]) sB e.cls := by
   have hm : s.mem.arr8 IN = b.data := by rw [h4.since.keep.arr8]; exact loadMem_in b pb sz
-  have hf := frontRun_errClaim pre.decls b h64 hb (safeLink h64 b hb) n s.mem sB
+  have hf := frontRun_errClaim true pre.decls b h64 hb (safeLink h64 b hb) n s.mem sB
     ⟨hm, h4.arena, h4.sdr, h4.twin.ok, h4.twin.off, h4.twin.pins, h4.rok, h4.mode⟩
     (L.Front.callE_of_run_err hr) hk
-  have hu : b.size < USize.size := by
-    rw [show USize.size = 2 ^ 64 by simp [USize.size, h64]]; omega
-  rw [ConAgua.Front.ChunkBridge.parseChunks_single b hu]
   exact hf
 
 /-- The challenge's `front_run`'s error half. -/

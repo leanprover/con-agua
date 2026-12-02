@@ -167,6 +167,8 @@ import all ConAgua.Scan.Records
 import all ConAgua.Scan.Str
 import all ConAgua.Scan.Utf8
 import all ConAgua.Scan.Values
+import all ConAgua.Scan.Esc
+import all ConAgua.Scan.Skip
 public import ConAgua.Checker.NoVerdictClosed
 public import ConAgua.Arena.JustifyRef7
 meta import ConAgua.Checker.NoVerdictClosed

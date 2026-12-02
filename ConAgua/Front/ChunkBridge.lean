@@ -7,77 +7,56 @@ public import ConLeche.Verify.Scan.Kit
 @[expose] public section
 
 /-!
-# One chunk is the wholesale parse (lane `front3`)
+# The last line, read in place or from a copy
 
-The checker's statement runs the twin's streaming parse on one chunk, `parseChunks [b]`; the L
-frontend `front_run` is the twin's wholesale `parseBytes b` (`L.Front.frontRun_ref`). The two
-are the same function of the arena state whenever `b` fits in a machine word
-(`parseChunks_single`): the one chunk's step feeds every complete line exactly as `parseBytes`
-does, and the carried tail `b.extract tail b.size` is read by `applyFinalLine` at offset `0` as
-`parseBytes` reads `b` at `tail`, because a line's scan depends only on the bytes from its start
-(`scanLineFwd = scanLineSpec`, con-leche's `naiveLine` on `tailAt b i`), error offsets included
-(they are reported relative to the line's start). So `front_run` refines the streaming driver too
-(`frontRun_checker_chunks`): the chunked-driver targets are covered through it, and L has no
-streaming driver of its own (docs/deviations.md, Deliberate).
+The checker's statement runs the twin's streaming parse on one chunk, `parseChunks [b]`; con-ron's
+wholesale parse is `parseBytes b`. Both feed every complete line of `b` the same way
+(`feedChunk`); they differ in how the last line, one with no newline after it, is read: `parseBytes`
+scans it in place (`applyFinalLine st b tail`), the streaming driver scans the carried tail, a copy
+of the bytes from the line's start (`chunkFinish`: `applyFinalLine st (b.extract tail b.size) 0`).
+
+con-leche (task #641) proves the line scanner equal to its specification on the line's bytes for
+the successes (`scanLineFwd_spec`: the record is the line's), so the two reads of a last line that
+scans agree (`scanLineFwd_extract`). For a last line that does not scan, the error tag of the copy's
+scan is not determined by the vendored lemmas; `front_run` claims no verdict there
+(docs/deviations.md, D62), so the refinement (`DriverRefine.lean`, `finishFrom`) carries a flag for
+the read of the last line and holds for both drivers.
 -/
 
 namespace ConAgua.Front.ChunkBridge
 
 open ConRon.Arena ConRon.Arena.Frontend
-open ConLeche.Frontend (scanLineFwd_eq scanLineSpec tailAt posAt toNat_usize tailAt_zero
+open ConLeche.Frontend (scanLineFwd scanLineFwd_spec lineRest tailAt nextLine nextLine_ne_zero_iff tailAt_zero
   bytes_extract_tail)
 
-/-- `applyFinalLine` reads only the bytes from its start. -/
-theorem applyFinalLine_tail (st : StateD) (b c : ByteArray) (i j : USize) (n : Nat)
-    (h : tailAt b i = tailAt c j) :
-    applyFinalLine st b i n = applyFinalLine st c j n := by
-  unfold applyFinalLine
-  rw [scanLineFwd_eq, scanLineFwd_eq]
-  unfold scanLineSpec
-  rw [h]
-  cases ConLeche.Frontend.naiveLine (tailAt c j) with
-  | ok v rest => obtain ⟨r, o⟩ := v; cases o <;> rfl
-  | err t rest => simp only [posAt, Nat.add_sub_cancel_left]
-
-/-- **One chunk is the wholesale parse**, for a buffer that fits in a machine word. -/
-theorem parseChunks_single (b : ByteArray) (hb : b.size < USize.size) :
-    parseChunks [b] = parseBytes b := by
-  funext s
-  have hge : ¬ b.size ≥ USize.size := by omega
-  have hge0 : ¬ 0 + b.size ≥ USize.size := by omega
-  simp only [parseChunks, parseBytes, parseChunksGo, chunkStep, hge, hge0, ite_false,
-    ByteArray.isEmpty, ByteArray.size_empty, beq_self_eq_true, ite_true]
-  simp only [bind, StateT.bind, pure, Except.bind]
-  cases hI : StateD.init s with
-  | error e => rfl
-  | ok p =>
-    obtain ⟨st, s1⟩ := p
-    simp only
-    cases hF : feedChunk st b 0 0 s1 with
-    | error e => rfl
-    | ok q =>
-      obtain ⟨r, s2⟩ := q
-      cases r with
-      | error e => rfl
-      | ok t =>
-        obtain ⟨st2, lineNo, tail⟩ := t
-        simp only [StateT.pure, pure, Except.pure, chunkFinish, ByteArray.isEmpty, ByteArray.size_extract,
-          Nat.min_self]
-        have hu : b.usize.toNat = b.size := by
-          rw [toNat_usize]; exact Nat.mod_eq_of_lt hb
-        by_cases ht : tail < b.usize
-        · have ht' : tail.toNat < b.size := by
-            rw [← hu]; exact USize.lt_iff_toNat_lt.mp ht
-          have hne : (b.size - tail.toNat == 0) = false := by
-            simp only [beq_eq_false_iff_ne]; omega
-          simp only [hne, ht, Bool.false_eq_true, ite_false, ite_true]
-          rw [applyFinalLine_tail st2 (b.extract tail.toNat b.size) b 0 tail lineNo
-            (by rw [tailAt_zero, bytes_extract_tail tail hb])]
-          rfl
-        · have ht' : b.size ≤ tail.toNat := by
-            rw [← hu]; exact Nat.le_of_not_lt (fun h => ht (USize.lt_iff_toNat_lt.mpr h))
-          have he : (b.size - tail.toNat == 0) = true := by
-            simp only [beq_iff_eq]; omega
-          simp only [he, ht, ite_true, ite_false]
+/-- **A last line that scans in place scans the same from a copy of the bytes from its start.** -/
+theorem scanLineFwd_extract (b : ByteArray) (t : USize) (hb : b.size < USize.size)
+    (r : ConLeche.Frontend.LineRec) (h : scanLineFwd b t = .ok r 0) :
+    scanLineFwd (b.extract t.toNat b.size) 0 = .ok r 0 := by
+  have ht : tailAt (b.extract t.toNat b.size) 0 = tailAt b t := by
+    rw [tailAt_zero, bytes_extract_tail t hb]
+  have hl : lineRest (b.extract t.toNat b.size) 0 = lineRest b t := by
+    unfold lineRest; rw [ht]
+  have hs := scanLineFwd_spec b t
+  rw [h] at hs
+  have hs' := scanLineFwd_spec (b.extract t.toNat b.size) 0
+  cases hc : scanLineFwd (b.extract t.toNat b.size) 0 with
+  | err e =>
+    rw [hc] at hs'
+    simp only at hs'
+    rw [hl, hs.1] at hs'
+    cases hs'
+  | ok r' j' =>
+    rw [hc] at hs'
+    obtain ⟨h1, h2⟩ := hs'
+    rw [hl, hs.1] at h1
+    cases h1
+    have hz : nextLine (b.extract t.toNat b.size) 0 = 0 := by
+      apply Classical.byContradiction
+      intro hne
+      have := nextLine_ne_zero_iff.mp hne
+      rw [hl, ht] at this
+      exact nextLine_ne_zero_iff.mpr this hs.2.symm
+    rw [h2, hz]
 
 end ConAgua.Front.ChunkBridge

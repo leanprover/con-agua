@@ -9,7 +9,6 @@ import all ConRon.Bridge.Frontend.Prepare
 import ConAgua.Checker.PrepProgHoist
 import ConAgua.Checker.RomProg
 import ConAgua.Checker.RomProgInit
-import ConAgua.Front.ChunkBridge
 import ConAgua.Front.FrontRunRef
 import ConRon.Bridge.Checker.Pins
 public import ConAgua.Checker.PipePrelude
@@ -114,16 +113,12 @@ theorem frontStage_checker (h64 : System.Platform.numBits = 64) (b pb : ByteArra
         R5 (loadMem b pb sz) m pb pre rc a' := by
   intro n _hn s₀ h4
   have hm : s₀.mem.arr8 IN = b.data := by rw [h4.since.keep.arr8]; exact loadMem_in b pb sz
-  refine triple_post (triple_and (triple_and (L.Front.frontRunOK_checker pre.decls b h64 hb n s₀ hm
+  refine triple_post (triple_and (triple_and (L.Front.frontRunOK_checker true pre.decls b h64 hb n s₀ hm
     a h4.arena h4.sdr h4.twin.ok h4.twin.off h4.twin.pins h4.rok h4.mode)
     (stage_since n (preLoop_mem "front_run" (by decide +kernel)) s₀))
     (stageFrame_front_run n s₀)) fun r s' ⟨⟨hpost, hl, hk, hpf⟩, hsf⟩ => ⟨hl, fun h0 => ?_⟩
   obtain ⟨st, a', hp, hA, hD, hto, hM, hR⟩ := hpost h0
-  have hu : b.size < USize.size := by
-    rw [show USize.size = 2 ^ 64 by simp [USize.size, h64]]; omega
-  have hcp : parseChunks [b] a = .ok (.ok (.ofState st), a') := by
-    have := ConAgua.Front.ChunkBridge.parseChunks_single b hu
-    rw [this]; exact hp
+  have hcp : parseChunks [b] a = .ok (.ok (.ofState st), a') := hp
   obtain ⟨hstep, -, -⟩ := ConRon.Bridge.Frontend.parseChunks_run h4.twin.ok h4.twin.off h4.twin.pins hcp
   refine ⟨_, a', hcp, ⟨h4.since.step hk hpf, hA, hD.decls, ?_, ?_, ?_, ?_, ?_, hM⟩⟩
   · rw [hsf.ctl 240 (stageC_front_run_off _ (by decide))]; exact h4.np

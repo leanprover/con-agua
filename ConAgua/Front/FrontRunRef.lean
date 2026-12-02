@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Front.FrontPreOK
 public import ConAgua.Front.DriverRefine
-import ConAgua.Front.ChunkBridge
 public import ConAgua.Checker.FrontProg
 import ConAgua.Verdict.FrontValidE
 import ConAgua.Final.TwinVerdict
@@ -15,8 +14,9 @@ import all ConAgua.Front.Driver
 
 One unified model and one refinement (`docs/design/unifiede.md`). `front_run()` is `front_init()`
 (lifted) and then `front_line(i)` from `i = 0` while `i` is inside the input, as con-ron's
-`parseBytes` runs `feedChunk` over the buffer and `applyFinalLine` on its tail (`finishFrom`,
-`DriverRefine.lean`). The loop reads `front_line` through its run (`RefC.run_ok`/`RefC.run_err` of
+`parseBytes` (and the streaming `parseChunks [b]`) runs `feedChunk` over the buffer and
+`applyFinalLine` on its tail (`finishFrom`, `DriverRefine.lean`; the flag `fin` says how the tail is
+read, and every theorem here holds for both). The loop reads `front_line` through its run (`RefC.run_ok`/`RefC.run_err` of
 `frontLine_ref`): the next line needs the input bytes kept, a fact of the run (`Keep`).
 
 `loop_ref` is one induction on the fuel, under the driver's invariant after the prelude's records
@@ -48,12 +48,12 @@ l_model frontRun_specE (p : Prog) (hf : p.lookup "front_run" = some frontRun)
 
 /-- **A line whose `applyLine` fails or gives a verdict of class `c` ends `finishFrom` so**
 (through `feedChunk`, or `applyFinalLine` for a last line without a newline). -/
-theorem finishFrom_fail (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat) (a : AState)
-    (r : LineRec) (q : USize) (hi : i < b.usize) (hs : scanLineFwd b i = .ok r q)
+theorem finishFrom_fail (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat) (a : AState)
+    (r : LineRec) (q : USize) (hi : i < b.usize) (hb : b.size < USize.size) (hs : scanLineFwd b i = .ok r q)
     (hp : lineRecPlaced (lineNo == 0) r = true) (c : Word)
     (h : (∃ ce, (applyRecord st r).run a = .error ce ∧ twinCls ce = c) ∨
       ∃ v a', (applyRecord st r).run a = .ok (.inr v, a') ∧ twinCls v.toError = c) :
-    TwinFailsV (finishFrom st b i lineNo) a c := by
+    TwinFailsV (finishFrom fin st b i lineNo) a c := by
   have hi' : i < USize.ofNat b.size := hi
   by_cases hq : q = 0
   · subst hq
@@ -61,12 +61,14 @@ theorem finishFrom_fail (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
     · refine .inl ⟨ce, ?_, hc⟩
       unfold finishFrom
       rw [feedChunk, dite_eq_left hi]
-      simp [hs, hi', applyFinalLine, applyLine, hp, StateT.run_bind, hce]
+      simp [hs, hi', finalLine_ok fin st b i lineNo r hb hs, applyFinalLine, applyLine, hp, StateT.run_bind,
+        hce]
       rfl
     · refine .inr ⟨v.toError, lineNo + 1, a', ?_, hc⟩
       unfold finishFrom
       rw [feedChunk, dite_eq_left hi]
-      simp [hs, hi', applyFinalLine, applyLine, hp, StateT.run_bind, hv]
+      simp [hs, hi', finalLine_ok fin st b i lineNo r hb hs, applyFinalLine, applyLine, hp, StateT.run_bind,
+        hv]
       rfl
   · rcases h with ⟨ce, hce, hc⟩ | ⟨v, a', hv, hc⟩
     · refine .inl ⟨ce, ?_, hc⟩
@@ -82,11 +84,13 @@ theorem finishFrom_fail (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
 
 /-- **A line holding a string that is no `String` ends the twin's parse with a reject**: con-leche's
 scan fails with the tag `badUtf8` or `badSurrogate` (`errW` not `0`), which `scanErrToError` makes
-`.invalid` (through `feedChunk`, or `applyFinalLine` for a last line without a newline). -/
-theorem finishFrom_scanBad (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat) (a : AState)
-    (hi : i < b.usize) (e : ScanErr) (hs : scanLineFwd b i = .err e)
-    (hb : ConAgua.Scan.errW e.what ≠ 0) :
-    TwinFailsV (finishFrom st b i lineNo) a 1 := by
+`.invalid` (through `feedChunk`: the line has a newline after it; a last line without one is read
+from a copy by the streaming driver, whose scan's error tag the vendored lemmas do not determine,
+docs/deviations.md, D62). -/
+theorem finishFrom_scanBad (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
+    (a : AState) (hi : i < b.usize) (e : ScanErr) (hs : scanLineFwd b i = .err e)
+    (hb : ConAgua.Scan.errW e.what ≠ 0) (hn : newlineFrom b i = true) :
+    TwinFailsV (finishFrom fin st b i lineNo) a 1 := by
   have hi' : i < USize.ofNat b.size := hi
   have hc : twinCls (scanErrToError ⟨e.offset - i.toNat, e.what⟩) = 1 := by
     rcases e with ⟨o, t⟩
@@ -94,9 +98,7 @@ theorem finishFrom_scanBad (st : StateD) (b : ByteArray) (i : USize) (lineNo : N
   refine .inr ⟨_, lineNo + 1, a, ?_, hc⟩
   unfold finishFrom
   rw [feedChunk, dite_eq_left hi]
-  by_cases hn : newlineFrom b i = true
-  · simp [hs, hn]; rfl
-  · simp [hs, hn, hi', applyFinalLine]; rfl
+  simp [hs, hn]; rfl
 
 /-- A claim at the prefixed parse state is one at the twin's own (`applyRecord_pre_run`). -/
 theorem claimR_of_pre (D : Array IDeclaration) {st : StateD} {r : LineRec} {a : AState} {e : Err}
@@ -177,13 +179,13 @@ include hP h64 hsize
 /-- **The driver's loop, both outcomes**: from position `i` under the invariant, a `0` result is
 `finishFrom`'s acceptance with the invariant after; a failure of class `≠ 0` ends `finishFrom`
 with that class. -/
-theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m') :
+theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m') :
     ∀ (n : Nat) (i : USize) (m : Mem) (ln : Word) (st : StateD) (a : AState)
     (lineNo : Nat), FrontInvOK D b m a st → K m → ln.toNat ≤ i.toNat → ln.toNat = lineNo →
     RefC (FrontRunG p b) (frontRunE.loop1 p n m i.toUInt64 ln)
-      (fun x => x.1 = 0 → ∃ st' a', (finishFrom st b i lineNo).run a = .ok (.ok (.ofState st'), a') ∧
+      (fun x => x.1 = 0 → ∃ st' a', (finishFrom fin st b i lineNo).run a = .ok (.ok (.ofState st'), a') ∧
         FrontInvOK D b x.2 a' st' ∧ K x.2)
-      (ErrClaimV (finishFrom st b i lineNo) a) := by
+      (ErrClaimV (finishFrom fin st b i lineNo) a) := by
   intro n
   induction n with
   | zero =>
@@ -199,7 +201,7 @@ theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
   rotate_left
   · rw [frontRunE.loop1.arm3 _ _ _ _ _ hlt]
     intro _
-    refine ⟨st, a, finishFrom_end st b i lineNo a fun hi => hlt ?_, hI, hKm⟩
+    refine ⟨st, a, finishFrom_end fin st b i lineNo a fun hi => hlt ?_, hI, hKm⟩
     rw [hsz]; exact (ConAgua.Scan.RecordsLink.lt_usize_iff b h64 hsize i).mp hi
   obtain ⟨f, hj, hf⟩ : ∃ f, frontRunE.loop1 p (n + 1) m i.toUInt64 ln = frontRunE.j1 p n i.toUInt64 ln f m ∧
       (f != 0) = (lineNo == 0) := by
@@ -213,6 +215,8 @@ theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
   rw [hsz] at hlt
   have hi : i < b.usize := (ConAgua.Scan.RecordsLink.lt_usize_iff b h64 hsize i).mpr hlt
   have hin := ConLeche.Frontend.usizeInBounds b i hi
+  have hu : b.size < USize.size := by
+    rw [show USize.size = 2 ^ 64 by simp [USize.size, h64]]; omega
   have hiN : i.toNat ≤ b.size := by omega
   have hln1 : (ln + 1) ≠ 0 := by
     intro h0
@@ -228,14 +232,14 @@ theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
     intro hG hk
     obtain ⟨r, q, hsc, hpl, hc⟩ := RefC.run_err hs (fun e h0 h => absurd h0 h) hG.nv
       ⟨⟨hG.nv, L.Front.Ind.xOfTwin D a st hI.1.2.2.2.1⟩, hG.safe⟩ hR h1 hk
-    exact finishFrom_fail st b i lineNo a r q hi hsc (hf ▸ hpl) e1.cls (claimR_of_pre D hc hk)
+    exact finishFrom_fail fin st b i lineNo a r q hi hu hsc (hf ▸ hpl) e1.cls (claimR_of_pre D hc hk)
   obtain ⟨s1, hs1, -, hpost⟩ := RefC.run_ok hs hR h1
   obtain ⟨sk, hsk, hkp⟩ := triple_of_callE (Triple.keep hP.apply.decl.expr.no_st8
     (M.triple_of_run (P := fun s => s = ⟨m, Locals.init []⟩) (Q := fun _ _ => True)
       fun _ _ _ _ _ => trivial)) h1
   have hkeep : m1.arr8 IN = m.arr8 IN := by rw [← hsk]; exact hkp.2.1.arr8 IN
   rw [hs1] at hpost
-  rcases hpost.res with h0 | ⟨nx, hr, hS⟩ | ⟨c, hr, hc, e, hse, hew⟩
+  rcases hpost.res with h0 | ⟨nx, hr, hS⟩ | ⟨c, hr, hc, hn, e, hse, hew⟩
   · rw [frontRunE.k_front_line.arm1 _ _ _ _ _ _ (by rw [show r1 = [0, 0] from h0]; rfl)]
     exact fun h => absurd h hln1
   rotate_left
@@ -243,12 +247,12 @@ theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
     obtain rfl : r1 = [2, c] := hr
     have h0 : ([2, c] : List Word).headD 0 ≠ 0 := by simp
     have h2 : ([2, c] : List Word).headD 0 = 2 := rfl
-    have hT := finishFrom_scanBad st b i lineNo a hi e hse
-      (by rw [hew]; exact fun h => L.Scan.isBad_zero (h ▸ hc))
-    by_cases hu : c = 18446744073709551615
-    · rw [frontRunE.k_front_line.abort1 _ _ _ _ _ _ h0 h2 hu]
+    have hT := finishFrom_scanBad fin st b i lineNo a hi e hse
+      (by rw [hew]; exact fun h => L.Scan.isBad_zero (h ▸ hc)) hn
+    by_cases hc1 : c = 18446744073709551615
+    · rw [frontRunE.k_front_line.abort1 _ _ _ _ _ _ h0 h2 hc1]
       exact fun _ _ => hT
-    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hu]
+    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1]
       exact fun _ _ => hT
   rw [hf] at hS
   obtain ⟨r, q, st', hsc, hq, hpl, hok', hres, hInv⟩ :=
@@ -266,14 +270,14 @@ theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
       have := congrArg UInt64.toNat (hq.trans hnx)
       simpa [USize.toNat_toUInt64] using this
     subst hq0
-    exact ⟨st', _, finishFrom_last st b i lineNo a r st' _ hi hsc hpl hrun, hInv, hK _ _ hKm hpost.grow⟩
+    exact ⟨st', _, finishFrom_last fin st b i lineNo a r st' _ hi hu hsc hpl hrun, hInv, hK _ _ hKm hpost.grow⟩
   by_cases hle : nx ≤ i.toUInt64
   · rw [frontRunE.k_front_line.arm3 _ _ _ _ _ _ h0 h2 hnx hle]
     exact fun h => absurd h hln1
   rw [frontRunE.k_front_line.arm4 _ _ _ _ _ _ h0 h2 hnx hle]
   have hq0 : q ≠ 0 := by intro h0'; apply hnx; rw [← hq, h0']; rfl
   have hiq : i < q := by rw [ConAgua.Scan.lt_toUInt64_iff, hq]; exact UInt64.not_le.mp hle
-  have hnext := finishFrom_next st b i lineNo a r q st' _ hi hsc hq0 hiq hpl hrun
+  have hnext := finishFrom_next fin st b i lineNo a r q st' _ hi hsc hq0 hiq hpl hrun
   have hqi := USize.lt_iff_toNat_lt.mp hiq
   have hR' := ih q m1 (ln + 1) st' _ (lineNo + 1) hInv (hK _ _ hKm hpost.grow) (by rw [UInt64.toNat_add]; simp; omega)
     (by rw [UInt64.toNat_add]; simp; omega)
@@ -285,16 +289,16 @@ theorem loop_ref (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
 
 /-- **`front_run`, both outcomes, with a fact `K` of the memory that every line's growth keeps
 (`DGrow`)**. -/
-theorem frontRun_refK (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
+theorem frontRun_refK (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
     (hpi : p.lookup "front_init" = some frontInit) (n : Nat) {m : Mem}
     {a₀ : AState}
     (h₀ : m.arr8 IN = b.data ∧ ArenaD m a₀ ∧ StateDR m (StateD.blank.pre D) ∧
       ConRon.Bridge.StateOK a₀ ∧ a₀.store.scratchOn = false ∧ ConRon.Bridge.PinsOK a₀ ∧
       (∀ x < D.size, L.Checker.RecOK (m.arr64 DECL) (m.arr64 DLP) x) ∧ ModeOK m) (hKm : K m) :
     RefC (FrontRunG p b) (frontRunE p n m)
-      (fun x => x.1 = 0 → ∃ st' a', (parseBytes b).run a₀ = .ok (.ok (.ofState st'), a') ∧
+      (fun x => x.1 = 0 → ∃ st' a', (parseFin fin b).run a₀ = .ok (.ok (.ofState st'), a') ∧
         FrontInvOK D b x.2 a' st' ∧ K x.2)
-      (ErrClaimV (parseBytes b) a₀) := by
+      (ErrClaimV (parseFin fin b) a₀) := by
   cases n with
   | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
@@ -305,9 +309,9 @@ theorem frontRun_refK (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → 
   obtain ⟨s1, rfl, hK1, -, -⟩ := triple_of_callW (frontInitK_spec p hP.apply.decl.expr.front
     hP.apply.decl.expr hpi n ⟨m, Locals.init []⟩) h1
   obtain ⟨st₀, a₁, hrun, hI⟩ := initKW_inv_ok D b m _ a₀ h₀ hK1
-  have hu : parseBytes b = (StateD.init >>= fun st => finishFrom st b 0 0) :=
-    parseBytes_eq b (by rw [show USize.size = 2 ^ 64 by simp [USize.size, h64]]; omega)
-  have hR := loop_ref hP D b h64 hsize K hK (n + 1) 0 s1.mem 0 st₀ a₁ 0 hI
+  have hu : parseFin fin b = (StateD.init >>= fun st => finishFrom fin st b 0 0) :=
+    parseFin_eq fin b (by rw [show USize.size = 2 ^ 64 by simp [USize.size, h64]]; omega)
+  have hR := loop_ref hP D b h64 hsize fin K hK (n + 1) 0 s1.mem 0 st₀ a₁ 0 hI
     (hK _ _ hKm (initKW_dk m s1.mem hK1).grow) (by simp) (by simp)
   refine RefC.mono hR (fun x hx h0 => ?_) (fun e _ h hk => ?_)
   · obtain ⟨st', a', h1, h2⟩ := hx h0
@@ -316,19 +320,20 @@ theorem frontRun_refK (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → 
 
 
 /-- **`front_run`, both outcomes**: from a memory holding `b`, related to `a₀` and the blank parse
-state after the prelude's records `D`, a `0` result is `parseBytes b`'s acceptance with the
-driver's invariant after; a failure of class `≠ 0` claims that `parseBytes b` fails with that
+state after the prelude's records `D`, a `0` result is the twin's parse's acceptance (`parseFin fin b`:
+`parseChunks [b]` or `parseBytes b`) with the
+driver's invariant after; a failure of class `≠ 0` claims that the parse fails with that
 class. -/
-theorem frontRun_ref (hpi : p.lookup "front_init" = some frontInit) (n : Nat) {m : Mem}
+theorem frontRun_ref (fin : Bool) (hpi : p.lookup "front_init" = some frontInit) (n : Nat) {m : Mem}
     {a₀ : AState}
     (h₀ : m.arr8 IN = b.data ∧ ArenaD m a₀ ∧ StateDR m (StateD.blank.pre D) ∧
       ConRon.Bridge.StateOK a₀ ∧ a₀.store.scratchOn = false ∧ ConRon.Bridge.PinsOK a₀ ∧
       (∀ x < D.size, L.Checker.RecOK (m.arr64 DECL) (m.arr64 DLP) x) ∧ ModeOK m) :
     RefC (FrontRunG p b) (frontRunE p n m)
-      (fun x => x.1 = 0 → ∃ st' a', (parseBytes b).run a₀ = .ok (.ok (.ofState st'), a') ∧
+      (fun x => x.1 = 0 → ∃ st' a', (parseFin fin b).run a₀ = .ok (.ok (.ofState st'), a') ∧
         FrontInvOK D b x.2 a' st')
-      (ErrClaimV (parseBytes b) a₀) :=
-  RefC.mono (frontRun_refK hP D b h64 hsize (fun _ => True) (fun _ _ _ _ => trivial) hpi n h₀ trivial)
+      (ErrClaimV (parseFin fin b) a₀) :=
+  RefC.mono (frontRun_refK hP D b h64 hsize fin (fun _ => True) (fun _ _ _ _ => trivial) hpi n h₀ trivial)
     (fun x hx h0 => by obtain ⟨st', a', h1, h2, -⟩ := hx h0; exact ⟨st', a', h1, h2⟩)
     (fun _ _ h => h)
 
@@ -356,17 +361,17 @@ theorem frontRun_refines {p : Prog} (hP : LineLookups p) (hpi : p.lookup "front_
     invoke p (exec p n) "front_run" []
     ⦃fun r s' => r.headD 0 = 0 → ∃ st' a', (parseBytes b).run a₀ = .ok (.ok (.ofState st'), a') ∧
       ArenaD s'.mem a' ∧ StateDR s'.mem st'; ⊤⦄ :=
-  triple_post (RefC.triple (frontRun_specE p hpd n s₀) (frontRun_ref hP #[] b h64 hsize hpi n
+  triple_post (RefC.triple (frontRun_specE p hpd n s₀) (frontRun_ref hP #[] b h64 hsize false hpi n
       ⟨hm, hA, by rw [blank_pre_nil]; exact hD, hok, hoff, hpins, fun x hx => absurd hx (by simp),
         hmode⟩)) fun _ _ ⟨_, h⟩ h0 => by
     obtain ⟨st', a', h1, ⟨-, h2, h3, -⟩, -⟩ := h h0
     exact ⟨st', a', h1, h2, by rw [← pre_nil st']; exact h3⟩
 
 /-- **Bytes → stores at the checker's program, after the prelude's records `D`**: when `front_run()`
-returns `0`, con-ron's `parseBytes b` accepts, the memory after is related to the arena state and
+returns `0`, con-ron's parse `parseFin fin b` accepts, the memory after is related to the arena state and
 the twin's parse state prefixed by `D`, and every record is `RecOK` (`frontRun_ref`'s ok half,
 through `checkerProg_front_run`). -/
-theorem frontRunOK_checker (D : Array IDeclaration) (b : ByteArray)
+theorem frontRunOK_checker (fin : Bool) (D : Array IDeclaration) (b : ByteArray)
     (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63) (n : Nat) (s₀ : St)
     (hm : s₀.mem.arr8 IN = b.data) (a₀ : AState) (hA : ArenaD s₀.mem a₀)
     (hD : StateDR s₀.mem (StateD.blank.pre D)) (hok : ConRon.Bridge.StateOK a₀)
@@ -375,19 +380,19 @@ theorem frontRunOK_checker (D : Array IDeclaration) (b : ByteArray)
     (hmode : ModeOK s₀.mem) :
     ⦃fun s => s = s₀⦄
     invoke L.Checker.checkerProg (exec L.Checker.checkerProg n) "front_run" []
-    ⦃fun r s' => r.headD 0 = 0 → ∃ st' a', (parseBytes b).run a₀ = .ok (.ok (.ofState st'), a') ∧
+    ⦃fun r s' => r.headD 0 = 0 → ∃ st' a', (parseFin fin b).run a₀ = .ok (.ok (.ofState st'), a') ∧
       ArenaD s'.mem a' ∧ StateDR s'.mem (st'.pre D) ∧ TwinOK a' st' ∧ ModeOK s'.mem ∧
       (∀ x < D.size + st'.decls.size, L.Checker.RecOK (s'.mem.arr64 DECL) (s'.mem.arr64 DLP) x); ⊤⦄ := by
   rw [L.Checker.checkerProg_front_run n]
   exact triple_post (RefC.triple (frontRun_specE frontAllProg rfl n s₀)
-      (frontRun_ref frontAllProg_line D b h64 hsize rfl n
+      (frontRun_ref frontAllProg_line D b h64 hsize fin rfl n
         ⟨hm, hA, hD, hok, hoff, hpins, hR, hmode⟩)) fun _ _ ⟨_, h⟩ h0 => by
     obtain ⟨st', a', h1, ⟨-, h2, h3, h4, hM⟩, h5, -⟩ := h h0
     exact ⟨st', a', h1, h2, h3, h4, hM, h5⟩
 
 /-- **`frontRunOK_checker` with a fact `K` of the memory that every line's growth keeps** (`DGrow`:
 the records and the pool's words up to its top stay, the top does not move down). -/
-theorem frontRunOKK_checker (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
+theorem frontRunOKK_checker (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m' → K m')
     (D : Array IDeclaration) (b : ByteArray)
     (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63) (n : Nat) (s₀ : St)
     (hm : s₀.mem.arr8 IN = b.data) (a₀ : AState) (hA : ArenaD s₀.mem a₀)
@@ -397,19 +402,19 @@ theorem frontRunOKK_checker (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m m
     (hmode : ModeOK s₀.mem) (hKm : K s₀.mem) :
     ⦃fun s => s = s₀⦄
     invoke L.Checker.checkerProg (exec L.Checker.checkerProg n) "front_run" []
-    ⦃fun r s' => r.headD 0 = 0 → ∃ st' a', (parseBytes b).run a₀ = .ok (.ok (.ofState st'), a') ∧
+    ⦃fun r s' => r.headD 0 = 0 → ∃ st' a', (parseFin fin b).run a₀ = .ok (.ok (.ofState st'), a') ∧
       ArenaD s'.mem a' ∧ StateDR s'.mem (st'.pre D) ∧ TwinOK a' st' ∧ ModeOK s'.mem ∧
       (∀ x < D.size + st'.decls.size, L.Checker.RecOK (s'.mem.arr64 DECL) (s'.mem.arr64 DLP) x) ∧
       K s'.mem; ⊤⦄ := by
   rw [L.Checker.checkerProg_front_run n]
   exact triple_post (RefC.triple (frontRun_specE frontAllProg rfl n s₀)
-      (frontRun_refK frontAllProg_line D b h64 hsize K hK rfl n
+      (frontRun_refK frontAllProg_line D b h64 hsize fin K hK rfl n
         ⟨hm, hA, hD, hok, hoff, hpins, hR, hmode⟩ hKm)) fun _ _ ⟨_, h⟩ h0 => by
     obtain ⟨st', a', h1, ⟨⟨-, h2, h3, h4, hM⟩, h5, -⟩, hk⟩ := h h0
     exact ⟨st', a', h1, h2, h3, h4, hM, h5, hk⟩
 
 /-- **`front_run` of the checker's program refines the twin's streaming parse of one chunk**
-(`parseChunks [b]`, the checker statement's form; `parseChunks_single`). -/
+(`parseChunks [b]`, the checker statement's form; `parseFin true`). -/
 @[refines ConRon.Arena.Frontend.parseChunks]
 theorem frontRun_checker_chunks (b : ByteArray) (h64 : System.Platform.numBits = 64)
     (hsize : b.size < 2 ^ 63) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b.data) (a₀ : AState)
@@ -419,10 +424,7 @@ theorem frontRun_checker_chunks (b : ByteArray) (h64 : System.Platform.numBits =
     invoke L.Checker.checkerProg (exec L.Checker.checkerProg n) "front_run" []
     ⦃fun r s' => r.headD 0 = 0 → ∃ st' a', (parseChunks [b]).run a₀ = .ok (.ok (.ofState st'), a') ∧
       ArenaD s'.mem a' ∧ StateDR s'.mem st'; ⊤⦄ := by
-  have hu : b.size < USize.size := by
-    rw [show USize.size = 2 ^ 64 by simp [USize.size, h64]]; omega
-  rw [ConAgua.Front.ChunkBridge.parseChunks_single b hu]
-  exact triple_post (frontRunOK_checker #[] b h64 hsize n s₀ hm a₀ hA (by rw [blank_pre_nil]; exact hD)
+  exact triple_post (frontRunOK_checker true #[] b h64 hsize n s₀ hm a₀ hA (by rw [blank_pre_nil]; exact hD)
       hok hoff hpins (fun x hx => absurd hx (by simp)) hmode) fun _ _ h h0 => by
     obtain ⟨st', a', h1, h2, h3, -⟩ := h h0
     exact ⟨st', a', h1, h2, by rw [← pre_nil st']; exact h3⟩
@@ -445,18 +447,18 @@ theorem callE_of_run_err {p : Prog} {k : Nat} {f : FnName} {vs : List Word} {s :
   | ok v => rw [hr] at h; cases h
 
 /-- **`front_run` at the checker's program, the error half**: a failing call (class `≠ 0`) from
-the driver's start claims that `parseBytes b` fails with that class. -/
-theorem frontRun_errClaim (D : Array IDeclaration) (b : ByteArray)
+the driver's start claims that the parse `parseFin fin b` fails with that class. -/
+theorem frontRun_errClaim (fin : Bool) (D : Array IDeclaration) (b : ByteArray)
     (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63) (hSL : SafeLink b) (n : Nat)
     (m : Mem) (a₀ : AState)
     (h₀ : m.arr8 IN = b.data ∧ ArenaD m a₀ ∧ StateDR m (StateD.blank.pre D) ∧
       ConRon.Bridge.StateOK a₀ ∧ a₀.store.scratchOn = false ∧ ConRon.Bridge.PinsOK a₀ ∧
       (∀ x < D.size, L.Checker.RecOK (m.arr64 DECL) (m.arr64 DLP) x) ∧ ModeOK m)
     {e : Err} (he : callE L.Checker.checkerProg n "front_run" [] m = .error e) :
-    ErrClaimV (parseBytes b) a₀ e :=
+    ErrClaimV (parseFin fin b) a₀ e :=
   RefC.run_err (frontRun_specE frontAllProg rfl n ⟨m, Locals.init []⟩) (fun _ h0 h => absurd h0 h)
     L.Front.Ind.frontAllProg_nv ⟨L.Front.Ind.frontAllProg_nv, hSL⟩
-    (frontRun_ref frontAllProg_line D b h64 hsize rfl n h₀)
+    (frontRun_ref frontAllProg_line D b h64 hsize fin rfl n h₀)
     (by rw [callE_frontAll (by decide) n [] m]; exact he)
 
 end L.Front

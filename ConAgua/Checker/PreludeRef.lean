@@ -95,11 +95,11 @@ theorem builtinPrelude_ref (h64 : System.Platform.numBits = 64) (a : AState) (n 
       hk
     have hc := L.Front.callE_of_run_err hsim
     simp only [St.setIn_mem] at hc
-    exact builtinPreludeE_fails (frontRun_errClaim #[] preludeText h64 preludeText_size
+    exact builtinPreludeE_fails (frontRun_errClaim false #[] preludeText h64 preludeText_size
       (safeLink h64 _ preludeText_size) n (m.setIn preIn) a h₀ hc hk)
   -- an ok run of `pre_front_run` is `front_run`'s on the prelude's bytes
   obtain ⟨s1, hs1, hpost, -⟩ := triple_of_callE (preSim_triple checkerProg_preSim n "front_run"
-    isCopied_front_run [] ⟨m, Locals.init []⟩ (frontRunOK_checker #[] preludeText h64
+    isCopied_front_run [] ⟨m, Locals.init []⟩ (frontRunOK_checker false #[] preludeText h64
       preludeText_size n _ h₀.1 a h₀.2.1 h₀.2.2.1 ht.ok ht.off ht.pins h₀.2.2.2.2.2.2.1
       h₀.2.2.2.2.2.2.2)) h1
   obtain ⟨sk, hsk, -, hkp, -⟩ := triple_of_callE (Triple.keep checkerProg_noSt8
