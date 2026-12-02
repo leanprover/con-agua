@@ -127,3 +127,15 @@ Landing (gates, `--refs`, merge): see §5.
   `last_line_bad_string_no_newline` (con-leche 1, the checker 3).
 
 ## 5. Checks
+
+* `scripts/lake build`: 5122 jobs, green. No `sorry` in the sync's diff, no new axiom (the axiom
+  guards build).
+* `asm_file.py`: `checker.s` regenerated twice (the sync, then D61); `pins.bin` unchanged; `check-asm` OK.
+* `provenance.py check --strict`: all exact (1663 citations).
+* `scripts/gates.sh --all`: 17 OK (after `con-ron/0002`'s refresh, two warnings fixed, 25 imports
+  the shake gate found unused removed).
+* `diff-e2e --tests` (con-leche f619b393's tests): 786/786 agree (452 accepted, 334 not), exit codes
+  equal fixture by fixture, the six new fixtures included.
+* `diff-e2e --refs` (con-ron df9311ae built in `_tmp/ref/con-ron-df93`, `con-ron-lean-twin`):
+  786/786 agree, REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0.
+* `diff-e2e --tests tests/corners`: 9 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60).
