@@ -129,27 +129,45 @@ theorem hkv_link (v : USize) (hr : HintsRec) (e : USize) (h : scanHints b v = .o
       matchLit_eq_N_words b (v + 1) hsU "opaque\"" 52 7 lit_opaque (by decide)
         (size_toUTF8_lt "opaque\"" 7 rfl (by decide))] at h
     have hv1' : (v + 1).toNat = v.toNat + 1 := usizeStep b v hv
+    unfold hintsWordN
+    rw [hv1]
+    simp only [hv1'] at h
     split at h
     · rename_i hm
       obtain ⟨rfl, -⟩ := ScanRes.ok.inj h
-      obtain ⟨hlt, hbyte⟩ := matchLitN_getD b.data _ _ _ _ (by decide) WORDS_ne_zero hm 0 (by decide)
-      simp only [Nat.add_zero, hv1'] at hlt hbyte
-      rw [ite_eq_left]
-      · rfl
-      refine ⟨?_, ?_⟩
-      · rw [UInt64.lt_iff_toNat_lt, hv1, UInt64.toNat_ofNat_of_lt' (by omega)]; omega
-      · simp only [L.Scan.Utf8.byteW, hv1, hbyte]; decide
+      rw [ite_eq_left hm]; rfl
     split at h
-    · rename_i _ hm
+    · rename_i hm0 hm
       obtain ⟨rfl, -⟩ := ScanRes.ok.inj h
-      obtain ⟨hlt, hbyte⟩ := matchLitN_getD b.data _ _ _ _ (by decide) WORDS_ne_zero hm 0 (by decide)
-      simp only [Nat.add_zero, hv1'] at hlt hbyte
-      rw [ite_eq_right]
-      · rfl
-      rintro ⟨-, hb97⟩
-      simp only [L.Scan.Utf8.byteW, hv1, hbyte] at hb97
-      revert hb97; decide
-    · cases h
+      rw [ite_eq_right hm0, ite_eq_left hm]; rfl
+    rename_i hm0 hm1
+    rw [ite_eq_right hm0, ite_eq_right hm1]
+    cases hs : scanString b v with
+    | err er => rw [hs] at h; cases h
+    | ok s e' =>
+      rw [hs] at h
+      obtain ⟨hw, h0, hbad, hd⟩ := ConAgua.Scan.scanString_ok_word b h64 hsize v s e' hs
+      rw [hw, ite_eq_right (by simp only [not_or]; exact ⟨h0, hbad⟩)]
+      have ht := ConAgua.Scan.spell_test b.data v.toUInt64 e'.toUInt64 s hd
+      simp only at h
+      split at h
+      · rename_i hx hof
+        obtain ⟨rfl, -⟩ := ScanRes.ok.inj h
+        have hsome : (HintsRec.ofString? s).isSome = true := by rw [hof]; rfl
+        have := ht.2.2.mpr hsome
+        unfold HintsRec.ofString? at hof
+        split at hof
+        · cases hof
+          rw [ite_eq_left]
+          · rfl
+          simp only [L.Scan.Values.escW, L.Scan.Esc.escEqN, hd, ConAgua.Scan.escLit_abbrev]; decide
+        · cases hof
+          rw [ite_eq_right]
+          · rfl
+          simp only [L.Scan.Values.escW, L.Scan.Esc.escEqN, hd, ConAgua.Scan.escLit_abbrev]
+          decide
+        · cases hof
+      · cases h
   · rw [ite_eq_right (by simp [h34])] at h
     split at h
     · rename_i h123
@@ -362,10 +380,10 @@ structure DObjLoop (b : ByteArray) {σ : Type} (F : USize → Bool → UInt32 �
     valueAt b i (keyEnd b (i + 1)) ≠ i → (valueAt b i (keyEnd b (i + 1))).toNat ≤ b.size →
     F i true seen st = .ok d e → R seen st f →
     ∃ (e' : USize) (seen' : UInt32) (st' : σ),
-      (dstepN b.data i.toUInt64 (UInt64.ofNat (keyAt b i (keyEnd b (i + 1) - (i + 1))).ctorIdx)
+      (dstepN b.data i.toUInt64 (UInt64.ofNat (keyOfMember b i (keyEnd b (i + 1))).ctorIdx)
         (valueAt b i (keyEnd b (i + 1))).toUInt64 f).1 = e'.toUInt64 ∧ i < e' ∧
       F e' false seen' st' = .ok d e ∧
-      R seen' st' (dstepN b.data i.toUInt64 (UInt64.ofNat (keyAt b i (keyEnd b (i + 1) - (i + 1))).ctorIdx)
+      R seen' st' (dstepN b.data i.toUInt64 (UInt64.ofNat (keyOfMember b i (keyEnd b (i + 1))).ctorIdx)
         (valueAt b i (keyEnd b (i + 1))).toUInt64 f).2
   other : ∀ i w seen st d e, i < b.usize → isWs (byteAt b i) = false → byteAt b i ≠ 125 →
     byteAt b i ≠ 44 → byteAt b i ≠ 34 → F i w seen st ≠ .ok d e
@@ -517,7 +535,7 @@ macro "dloop_key " f:ident : tactic => `(tactic| (
   rw [$f:ident, dite_eq_left h] at hok
   simp [uget_byteAt _ i h, hc, isWs, hk, hv] at hok
   generalize valueAt b i (keyEnd b (i + 1)) = v at hok hvle ⊢
-  generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at hok ⊢
+  generalize keyOfMember b i (keyEnd b (i + 1)) = K at hok ⊢
   cases K
   all_goals (try (simp at hok; done))))
 set_option hygiene false in
@@ -973,7 +991,7 @@ theorem declLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : Line
         (by rw [hm]; exact (by decide : (2 : Word) ≠ 1))]
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       cases K
       all_goals (try dsimp only at h)
       all_goals (try (cases h; done))
