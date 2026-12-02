@@ -8,6 +8,7 @@ import ConAgua.Scan.KeyLink
 import ConAgua.Scan.LeafLink
 import ConAgua.Scan.Link
 import ConAgua.Scan.LitLink
+import ConAgua.Scan.StrBody
 import ConLeche.Verify.Scan.Scalars
 import Std.Tactic.BVDecide.Normalize.Prop
 import all ConAgua.Scan.Key
@@ -63,31 +64,181 @@ theorem lit_instImplicit : (WORDS.drop 32).take 13 = lit "instImplicit\"" := by
 theorem lit_abbrev : (WORDS.drop 45).take 7 = lit "abbrev\"" := by rw [lit_eq_toByteArray]; rfl
 theorem lit_opaque : (WORDS.drop 52).take 7 = lit "opaque\"" := by rw [lit_eq_toByteArray]; rfl
 
+/-! ## The slow paths: the decoded text against the spellings -/
+
+section slow
+open L.Scan.Esc
+
+theorem escLit_default : escLit 329 7 = "default" := by decide
+theorem escLit_implicit : escLit 336 8 = "implicit" := by decide
+theorem escLit_strictImplicit : escLit 344 14 = "strictImplicit" := by decide
+theorem escLit_instImplicit : escLit 358 12 = "instImplicit" := by decide
+theorem escLit_abbrev : escLit 370 6 = "abbrev" := by decide
+theorem escLit_opaque : escLit 232 6 = "opaque" := by decide
+
+theorem binderInfo_ofString_isSome (s : String) :
+    (BinderInfoRec.ofString? s).isSome = true ↔
+      (s = "default" ∨ s = "implicit" ∨ s = "strictImplicit" ∨ s = "instImplicit") := by
+  unfold BinderInfoRec.ofString?
+  split <;> simp_all
+
+theorem hints_ofString_isSome (s : String) :
+    (HintsRec.ofString? s).isSome = true ↔ (s = "abbrev" ∨ s = "opaque") := by
+  unfold HintsRec.ofString?
+  split <;> simp_all
+
+theorem ofNat_ite_ne (c : Prop) [Decidable c] : UInt64.ofNat (if c then 1 else 0) ≠ 0 ↔ c := by
+  by_cases h : c <;> simp [h]
+
+/-- `spell_slow`'s test of a decoded text, for each kind `k`. -/
+theorem spell_test (b : Array UInt8) (i e : Word) (s : String)
+    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) :
+    (UInt64.ofNat (escDigitsN b (i + 1).toNat (e - 1).toNat) ≠ 0 ↔ (decimalValue? s).isSome) ∧
+    ((L.Scan.Values.escW b i e 329 7 ≠ 0 ∨ L.Scan.Values.escW b i e 336 8 ≠ 0 ∨
+        L.Scan.Values.escW b i e 344 14 ≠ 0 ∨ L.Scan.Values.escW b i e 358 12 ≠ 0) ↔
+      (BinderInfoRec.ofString? s).isSome) ∧
+    ((L.Scan.Values.escW b i e 370 6 ≠ 0 ∨ L.Scan.Values.escW b i e 232 6 ≠ 0) ↔
+      (HintsRec.ofString? s).isSome) := by
+  rw [binderInfo_ofString_isSome, hints_ofString_isSome]
+  simp only [L.Scan.Values.escW, escEqN, escDigitsN, hd, ← escLit_default, ← escLit_implicit,
+    ← escLit_strictImplicit, ← escLit_instImplicit, ← escLit_abbrev, ← escLit_opaque]
+  simp only [ofNat_ite_ne]
+  simp
+
+/-- `spellSlowN` is `0` or the string's end. -/
+theorem spellSlowN_cases (b : Array UInt8) (i k : Word) :
+    L.Scan.Values.spellSlowN b i k = 0 ∨
+      L.Scan.Values.spellSlowN b i k = L.Scan.Str.scanStringN b i := by
+  unfold L.Scan.Values.spellSlowN
+  repeat' split
+  all_goals simp
+
+/-- `spellSlowN`'s answer on a decoded text, by kind. -/
+theorem spellSlow_T (b : Array UInt8) (i k : Word) (s : String) (e : Word)
+    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) (h0 : e ≠ 0) (hb : ¬ 18446744073709551614 ≤ e)
+    (hse : L.Scan.Str.scanStringN b i = e) :
+    (k = 2 → (L.Scan.Values.spellSlowN b i k ≠ 0 ↔ (decimalValue? s).isSome)) ∧
+    (k = 0 → (L.Scan.Values.spellSlowN b i k ≠ 0 ↔ (BinderInfoRec.ofString? s).isSome)) ∧
+    (k = 1 → (L.Scan.Values.spellSlowN b i k ≠ 0 ↔ (HintsRec.ofString? s).isSome)) := by
+  obtain ⟨t2, t0, t1⟩ := spell_test b i e s hd
+  unfold L.Scan.Values.spellSlowN
+  rw [hse]
+  simp only [h0, hb, or_self, ite_false]
+  refine ⟨?_, ?_, ?_⟩ <;> intro hk <;> subst hk
+  · simp only [ite_true]; rw [← t2]; split <;> simp_all
+  · simp only [show (0 : Word) ≠ 2 by decide, ite_false, ite_true]; rw [← t0]; split <;> simp_all
+  · simp only [show (1 : Word) ≠ 2 by decide, show (1 : Word) ≠ 0 by decide, ite_false]
+    rw [← t1]; split <;> simp_all
+
+variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
+include h64 hsize
+
+theorem scanString_ok_word (i : USize) (s : String) (e : USize) (h : scanString b i = .ok s e) :
+    L.Scan.Str.scanStringN b.data i.toUInt64 = e.toUInt64 ∧ e.toUInt64 ≠ 0 ∧
+      ¬ 18446744073709551614 ≤ e.toUInt64 ∧
+      decN b.data (i.toUInt64 + 1).toNat (e.toUInt64 - 1).toNat = .ok s := by
+  have hw := StrLink.scanString_eq h64 b hsize i
+  rw [h] at hw
+  obtain ⟨h1, h2, h3⟩ := StrBody.scanString_body h64 b hsize i e s h
+  have he : e.toUInt64.toNat = e.toNat := USize.toNat_toUInt64 e
+  refine ⟨hw.symm, ?_, ?_, ?_⟩
+  · intro h0; have := congrArg UInt64.toNat h0; rw [he] at this; simp at this; omega
+  · rw [UInt64.le_iff_toNat_le, he]; simp; omega
+  · have hi : (i.toUInt64 + 1).toNat = i.toNat + 1 := by
+      rw [UInt64.toNat_add, USize.toNat_toUInt64]; simp; omega
+    have he1 : (e.toUInt64 - 1).toNat = e.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le, he]; simp; omega), he]; simp
+    rw [hi, he1]; exact h3
+
+theorem scanString_err_word (i : USize) (er : ScanErr) (h : scanString b i = .err er) :
+    L.Scan.Str.scanStringN b.data i.toUInt64 = 0 ∨
+      18446744073709551614 ≤ L.Scan.Str.scanStringN b.data i.toUInt64 := by
+  have hw := StrLink.scanString_eq h64 b hsize i
+  rw [h] at hw
+  rw [← hw]; simp only [resW]
+  rcases errW_zero_or_bad er.what with h0 | h0
+  · exact .inl h0
+  · exact .inr h0
+
+/-- con-leche's slow path after the in-place compare (`X`: a failure where `scanString` fails, else
+the string's end exactly when `f` accepts its text), against `spell_slow`'s model at kind `k`. -/
+theorem spellSlow_link {α β : Type} (i : USize) (k : Word) (f : String → Option α) (X : ScanRes β)
+    (hT : ∀ s (e : Word), decN b.data (i.toUInt64 + 1).toNat (e - 1).toNat = .ok s → e ≠ 0 →
+      ¬ 18446744073709551614 ≤ e → L.Scan.Str.scanStringN b.data i.toUInt64 = e →
+      (L.Scan.Values.spellSlowN b.data i.toUInt64 k ≠ 0 ↔ (f s).isSome))
+    (hV : L.Scan.Values.spellSlowN b.data i.toUInt64 k = 0 ∨
+      L.Scan.Values.spellSlowN b.data i.toUInt64 k = L.Scan.Str.scanStringN b.data i.toUInt64)
+    (hX1 : ∀ er, scanString b i = .err er → okW X = 0)
+    (hX2 : ∀ s e, scanString b i = .ok s e → okW X = if (f s).isSome then e.toUInt64 else 0) :
+    okW X = L.Scan.Values.spellSlowN b.data i.toUInt64 k := by
+  cases hs : scanString b i with
+  | err er =>
+    rw [hX1 er hs]
+    rcases scanString_err_word b h64 hsize i er hs with h0 | h0 <;>
+      simp [L.Scan.Values.spellSlowN, h0]
+  | ok s e =>
+    obtain ⟨h1, h2, h3, h4⟩ := scanString_ok_word b h64 hsize i s e hs
+    have hT := hT s e.toUInt64 h4 h2 h3 h1
+    rw [hX2 s e hs]
+    by_cases hf : (f s).isSome = true
+    · rw [if_pos hf]
+      have := hT.mpr hf
+      rcases hV with hV | hV
+      · exact absurd hV this
+      · rw [hV, h1]
+    · rw [if_neg hf]
+      rcases hV with hV | hV
+      · exact hV.symm
+      · exact (Classical.byContradiction fun hn => hf (hT.mp (fun h0 => hn h0.symm)))
+
+end slow
+
 /-! ## `key_end`'s bound, needed for `key_at`'s precondition inside `scan_hints` -/
 
-/-- A nonzero `keyEnd` is the position of the key's closing quote, inside the array (con-leche's
-own recursion: it only ever returns `0` — out of bounds or a control byte — or the position `j`
-where it found the quote, with `j < b.usize` already in hand at that step). -/
-theorem keyEnd_ne_zero_lt (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
-    keyEnd b j < b.usize := by
-  fun_induction keyEnd b j with
-  | case1 j h c hc => exact h
-  | case2 j h c hc hb => exact absurd rfl hne
-  | case3 j h c hc hb ih => exact ih hne
-  | case4 j h => exact absurd rfl hne
-
-/-- A nonzero `keyEnd b j` is at or past `j` (the recursion only ever steps forward). -/
-theorem keyEnd_ne_zero_ge (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
-    j ≤ keyEnd b j := by
-  fun_induction keyEnd b j with
-  | case1 j h c hc => rw [USize.le_iff_toNat_le]; omega
-  | case2 j h c hc hb => exact absurd rfl hne
-  | case3 j h c hc hb ih =>
-    have hih := ih hne
-    have hstep : j.toNat + 1 = (j + 1).toNat := (usizeStep b j h).symm
-    rw [USize.le_iff_toNat_le] at hih ⊢
+/-- A nonzero `strClose` is a closing quote at or past `j`, inside the array. -/
+theorem strClose_ne_zero (b : ByteArray) (j : USize) (hne : strClose b j ≠ 0) :
+    j ≤ strClose b j ∧ strClose b j < b.usize := by
+  fun_induction strClose b j with
+  | case1 j h c hc => exact ⟨USize.le_refl _, h⟩
+  | case2 j h c hc hb h2 hd => exact absurd rfl hne
+  | case3 j h c hc hb h2 hd ih =>
+    obtain ⟨h1, h3⟩ := ih hne
+    have hs1 := usizeStep b j h
+    have hs2 := usizeStep b (j + 1) h2
+    refine ⟨?_, h3⟩
+    rw [USize.le_iff_toNat_le] at h1 ⊢
     omega
-  | case4 j h => exact absurd rfl hne
+  | case4 j h c hc hb h2 => exact absurd rfl hne
+  | case5 j h c hc hb hcc => exact absurd rfl hne
+  | case6 j h c hc hb hcc ih =>
+    obtain ⟨h1, h3⟩ := ih hne
+    have hs1 := usizeStep b j h
+    refine ⟨?_, h3⟩
+    rw [USize.le_iff_toNat_le] at h1 ⊢
+    omega
+  | case7 j h => exact absurd rfl hne
+
+/-- A nonzero `keyEnd` is the position of the key's closing quote, inside the array, at or past
+`j`. -/
+theorem keyEnd_ne_zero (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
+    j ≤ keyEnd b j ∧ keyEnd b j < b.usize := by
+  fun_induction keyEnd b j with
+  | case1 j h c hc => exact ⟨USize.le_refl _, h⟩
+  | case2 j h c hc hb => exact strClose_ne_zero b j hne
+  | case3 j h c hc hb hcc => exact absurd rfl hne
+  | case4 j h c hc hb hcc ih =>
+    obtain ⟨h1, h3⟩ := ih hne
+    have hstep := usizeStep b j h
+    refine ⟨?_, h3⟩
+    rw [USize.le_iff_toNat_le] at h1 ⊢
+    omega
+  | case5 j h => exact absurd rfl hne
+
+theorem keyEnd_ne_zero_lt (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
+    keyEnd b j < b.usize := (keyEnd_ne_zero b j hne).2
+
+theorem keyEnd_ne_zero_ge (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
+    j ≤ keyEnd b j := (keyEnd_ne_zero b j hne).1
 
 /-- `Key.ctorIdx`, as a word, picks out `.kRegular` (`51`, `scan_hints`' only recognised key). -/
 theorem key_ctorIdx_word_eq_regular_iff (k : Key) : UInt64.ofNat k.ctorIdx = 51 ↔ k = Key.kRegular := by
@@ -155,44 +306,34 @@ theorem scanQuotedNat_eq_quotedNatN (i : USize) :
     rw [add_toUInt64 h64, hskip_eq, ofNat_toUInt64 h64]
   unfold scanQuotedNat quotedNatN
   dsimp only
-  simp only [apply_ite okW]
-  unfold okW
-  dsimp only
   by_cases h1 : byteAt b i = 34
   · obtain ⟨h1A, h1B⟩ := hcond.mp h1
-    have h1b : (byteAt b i != 34) = false := by simpa using h1
-    simp only [h1b]
-    rw [ite_eq_left (⟨h1A, h1B⟩ : i.toUInt64 < UInt64.ofNat b.data.size ∧ byteW b.data i.toUInt64 = 34)]
-    by_cases h2 : skipDigits b (i + 1) = i + 1
-    · have h2b : (skipDigits b (i + 1) == i + 1) = true := by simpa using h2
-      simp only [h2b, Bool.true_or, ite_true]
-      rw [ite_eq_left (heqcond.mp h2)]
-      simp
-    · have h2b : (skipDigits b (i + 1) == i + 1) = false := by simpa using h2
-      simp only [h2b, Bool.false_or]
-      rw [ite_eq_right (fun hx => h2 (heqcond.mpr hx))]
-      by_cases h3 : byteAt b (skipDigits b (i + 1)) = 34
-      · obtain ⟨h3A, h3B⟩ := hcond2.mp h3
-        have h3b : (byteAt b (skipDigits b (i + 1)) != 34) = false := by simpa using h3
-        simp only [h3b]
-        rw [ite_eq_left (⟨h3A, h3B⟩ :
-          UInt64.ofNat (skipDigitsN b.data (i.toUInt64 + 1).toNat) < UInt64.ofNat b.data.size ∧
-            byteW b.data (UInt64.ofNat (skipDigitsN b.data (i.toUInt64 + 1).toNat)) = 34)]
-        simp [hlast]
-      · have h3b : (byteAt b (skipDigits b (i + 1)) != 34) = true := by simpa using h3
-        simp only [h3b, ite_true]
-        rw [ite_eq_right (fun hx => h3 (hcond2.mpr hx))]
-        simp
+    have h1b : ¬ (byteAt b i != 34) = true := by simpa using h1
+    rw [ite_eq_right h1b,
+      ite_eq_left (⟨h1A, h1B⟩ : i.toUInt64 < UInt64.ofNat b.data.size ∧ byteW b.data i.toUInt64 = 34)]
+    by_cases hf : skipDigits b (i + 1) ≠ i + 1 ∧ byteAt b (skipDigits b (i + 1)) = 34
+    · have hfb : (skipDigits b (i + 1) != i + 1 && byteAt b (skipDigits b (i + 1)) == 34) = true := by
+        simpa using hf
+      rw [ite_eq_left hfb, ite_eq_left ⟨fun hx => hf.1 (heqcond.mpr hx), (hcond2.mp hf.2).1,
+        (hcond2.mp hf.2).2⟩]
+      simp [okW, hlast]
+    · have hfb : ¬ (skipDigits b (i + 1) != i + 1 && byteAt b (skipDigits b (i + 1)) == 34) = true := by
+        simpa using hf
+      rw [ite_eq_right hfb, ite_eq_right (fun ⟨hx1, hx2, hx3⟩ =>
+        hf ⟨fun h => hx1 (heqcond.mp h), hcond2.mpr ⟨hx2, hx3⟩⟩)]
+      refine spellSlow_link b h64 hsize i 2 decimalValue? _
+        (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).1 rfl) (spellSlowN_cases _ _ _)
+        (fun er h => by simp [h, okW]) (fun s e h => by simp only [h]; split <;> simp_all [okW])
   · have h1b : (byteAt b i != 34) = true := by simpa using h1
-    simp only [h1b, ite_true]
-    rw [ite_eq_right (fun hx => h1 (hcond.mpr hx))]
+    rw [ite_eq_left h1b, ite_eq_right (fun hx => h1 (hcond.mpr hx))]
+    rfl
 
 /-! ## `scan_binder_info` -/
 
 include h64 hsize in
 /-- `scan_binder_info(i)`, through the model: the four `binderInfo` spellings. -/
 theorem scanBinderInfo_eq_binderInfoN (i : USize) :
-    (scanBinderInfo b i).toUInt64 = binderInfoN b.data i.toUInt64 := by
+    okW (scanBinderInfo b i) = binderInfoN b.data i.toUInt64 := by
   have hsizeU : b.size < USize.size := by rw [USize.size_eq_two_pow, h64]; omega
   have hcond := byteAt_lt_iff b h64 hsize i i.toUInt64 34 (by decide) (by decide)
     (by rw [USize.toNat_toUInt64])
@@ -209,31 +350,66 @@ theorem scanBinderInfo_eq_binderInfoN (i : USize) :
       matchLit_eq_N_words b (i + 1) hsizeU "instImplicit\"" 32 13 lit_instImplicit (by decide)
         (size_toUTF8_lt "instImplicit\"" 13 rfl (by decide)),
       hi1]
-  simp only [apply_ite USize.toUInt64]
+  have hk : ∀ k : USize, (i + k).toUInt64 = i.toUInt64 + k.toUInt64 := fun k => add_toUInt64 h64 i k
   by_cases h1 : byteAt b i = 34
   · obtain ⟨h1A, h1B⟩ := hcond.mp h1
     have h1b' : ¬ (byteAt b i != 34) = true := by simpa using h1
     rw [ite_eq_right h1b', ite_eq_left (⟨h1A, h1B⟩ : i.toUInt64 < UInt64.ofNat b.data.size ∧ byteW b.data i.toUInt64 = 34)]
     by_cases h2 : matchLitN b.data (i.toUInt64 + 1).toNat WORDS 0 8 0
-    · simp only [h2, ite_true]
-      rw [add_toUInt64 h64, ofNat_toUInt64 h64]
+    · simp only [h2, ite_true, okW, hk, ofNat_toUInt64 h64]
     · simp only [h2, Bool.false_eq_true, ite_false]
       by_cases h3 : matchLitN b.data (i.toUInt64 + 1).toNat WORDS 8 9 0
-      · simp only [h3, ite_true]
-        rw [add_toUInt64 h64, ofNat_toUInt64 h64]
+      · simp only [h3, ite_true, okW, hk, ofNat_toUInt64 h64]
       · simp only [h3, Bool.false_eq_true, ite_false]
         by_cases h4 : matchLitN b.data (i.toUInt64 + 1).toNat WORDS 17 15 0
-        · simp only [h4, ite_true]
-          rw [add_toUInt64 h64, ofNat_toUInt64 h64]
+        · simp only [h4, ite_true, okW, hk, ofNat_toUInt64 h64]
         · simp only [h4, Bool.false_eq_true, ite_false]
           by_cases h5 : matchLitN b.data (i.toUInt64 + 1).toNat WORDS 32 13 0
-          · simp only [h5, ite_true]
-            rw [add_toUInt64 h64, ofNat_toUInt64 h64]
+          · simp only [h5, ite_true, okW, hk, ofNat_toUInt64 h64]
           · simp only [h5, Bool.false_eq_true, ite_false]
-            decide
+            refine spellSlow_link b h64 hsize i 0 BinderInfoRec.ofString? _
+              (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).2.1 rfl)
+              (spellSlowN_cases _ _ _)
+              (fun er h => by simp [h, okW]) (fun s e h => by simp only [h]; split <;> simp_all [okW])
   · have h1b' : (byteAt b i != 34) = true := by simpa using h1
     rw [ite_eq_left h1b', ite_eq_right (fun hx => h1 (hcond.mpr hx))]
-    decide
+    rfl
+
+/-! ## `key_of_member` -/
+
+include h64 hsize in
+/-- `key_of_member(i, ke)`, through the model: in place, else decoded and looked up. -/
+theorem keyOfMember_eq (p ke : USize) (hp : p.toNat + 1 ≤ ke.toNat) (hke : ke.toNat < b.size) :
+    UInt64.ofNat (keyOfMember b p ke).ctorIdx =
+      L.Scan.Values.keyOfMemberN b.data p.toUInt64 ke.toUInt64 := by
+  have hpU : p < b.usize := by
+    rw [USize.lt_iff_toNat_lt, usize_toNat_eq b h64 (by omega)]; omega
+  have hp1 : (p + 1).toNat = p.toNat + 1 := usizeStep b p hpU
+  have hge : p + 1 ≤ ke := by rw [USize.le_iff_toNat_le, hp1]; exact hp
+  have hi' : p.toNat + 1 + (ke - (p + 1)).toNat < b.size := by
+    rw [USize.toNat_sub_of_le _ _ hge, hp1]; omega
+  have hkl : (ke - (p + 1)).toUInt64 = ke.toUInt64 - (p.toUInt64 + 1) := by
+    rw [sub_toUInt64 h64, add_toUInt64 h64, ofNat_toUInt64 h64]
+  have hk := keyAt_eq_keyAtN b h64 hsize p (ke - (p + 1)) hi'
+  rw [hkl] at hk
+  unfold keyOfMember L.Scan.Values.keyOfMemberN
+  dsimp only
+  by_cases hu : keyAt b p (ke - (p + 1)) = .kUnknown
+  · have hk0 : keyAtN b.data p.toUInt64 (ke.toUInt64 - (p.toUInt64 + 1)) = 0 := by
+      rw [← hk, hu]; rfl
+    rw [hu, ite_eq_left hk0]
+    simp only [bne_self_eq_false, Bool.false_eq_true, ite_false]
+    unfold L.Scan.Esc.keySlowN L.Scan.Esc.decN
+    rw [USize.toNat_toUInt64, USize.toNat_toUInt64, hp1]
+    cases unescapeGo (b.extract (p.toNat + 1) ke.toNat) 0 "" <;> rfl
+  · have hne : (keyAt b p (ke - (p + 1)) != .kUnknown) = true := by simpa using hu
+    have hk0 : ¬ keyAtN b.data p.toUInt64 (ke.toUInt64 - (p.toUInt64 + 1)) = 0 := by
+      intro h0
+      have h1 := hk.trans h0
+      revert h1 hu
+      generalize keyAt b p (ke - (p + 1)) = k
+      cases k <;> decide
+    rw [ite_eq_left hne, ite_eq_right hk0, hk]
 
 /-! ## `scan_hints` -/
 
@@ -270,6 +446,10 @@ theorem scanHints_eq_hintsN (i : USize) :
       · simp only [h3, ite_true]
         rw [add_toUInt64 h64, ofNat_toUInt64 h64]
       · simp only [h3, Bool.false_eq_true, ite_false]
+        exact spellSlow_link b h64 hsize i 1 HintsRec.ofString? _
+          (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).2.2 rfl)
+          (spellSlowN_cases _ _ _)
+          (fun er h => by simp [h, okW]) (fun s e h => by simp only [h]; split <;> simp_all [okW])
   · have h1' : ¬ (byteAt b i == 34) = true := by simpa using h1
     rw [ite_eq_right h1', ite_eq_right (fun hx => h1 (hcond34.mpr hx))]
     by_cases h4 : byteAt b i = 123
@@ -318,17 +498,14 @@ theorem scanHints_eq_hintsN (i : USize) :
           have hi' : p.toNat + 1 + (keyEnd b (p + 1) - (p + 1)).toNat < b.size := by
             rw [USize.toNat_sub_of_le _ _ hge]
             omega
-          have hkl_eq : (keyEnd b (p + 1) - (p + 1)).toUInt64 =
-              UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat) - (p.toUInt64 + 1) := by
-            rw [sub_toUInt64 h64, hke_eq, add_toUInt64 h64, ofNat_toUInt64 h64]
-          have hkeyAt := keyAt_eq_keyAtN b h64 hsize p (keyEnd b (p + 1) - (p + 1)) hi'
-          rw [hkl_eq] at hkeyAt
-          by_cases h7 : keyAt b p (keyEnd b (p + 1) - (p + 1)) = Key.kRegular
-          · have h7' : keyAtN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat) - (p.toUInt64 + 1)) = 51 := by
+          have hkeyAt := keyOfMember_eq b h64 hsize p (keyEnd b (p + 1)) (by omega) hlt
+          rw [hke_eq] at hkeyAt
+          by_cases h7 : keyOfMember b p (keyEnd b (p + 1)) = Key.kRegular
+          · have h7' : L.Scan.Values.keyOfMemberN b.data p.toUInt64
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 51 := by
               rw [← hkeyAt, h7]; rfl
-            rw [ite_eq_right (show ¬ keyAtN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat) - (p.toUInt64 + 1)) ≠ 51
+            rw [ite_eq_right (show ¬ L.Scan.Values.keyOfMemberN b.data p.toUInt64
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 51
               from fun hx => hx h7')]
             simp only [h7]
             have hv_eq := valueAt_eq_valueAtN b h64 hsize p (keyEnd b (p + 1))
@@ -398,14 +575,14 @@ theorem scanHints_eq_hintsN (i : USize) :
                       = true := by simpa using h10
                   rw [ite_eq_right h10b, ite_eq_right h10']
                   rfl
-          · have h7' : ¬ keyAtN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat) - (p.toUInt64 + 1)) = 51 := by
+          · have h7' : ¬ L.Scan.Values.keyOfMemberN b.data p.toUInt64
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 51 := by
               rw [← hkeyAt]
               exact fun hx => h7 ((key_ctorIdx_word_eq_regular_iff _).mp hx)
-            rw [ite_eq_left (show keyAtN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat) - (p.toUInt64 + 1)) ≠ 51
+            rw [ite_eq_left (show L.Scan.Values.keyOfMemberN b.data p.toUInt64
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 51
               from h7')]
-            cases hkc : keyAt b p (keyEnd b (p + 1) - (p + 1)) <;> simp_all
+            cases hkc : keyOfMember b p (keyEnd b (p + 1)) <;> simp_all
       · have h5' : (byteAt b p != 34) = true := by simpa using h5
         have h5'' : ¬ (p.toUInt64 < UInt64.ofNat b.data.size ∧ byteW b.data p.toUInt64 = 34) :=
           fun hx => h5 (hcondP.mpr hx)

@@ -4,6 +4,7 @@ public import ConAgua.Front.Unescape
 import ConAgua.Arena.DerRel
 public import ConAgua.Front.FieldsLink
 import ConAgua.Scan.Link
+public import ConAgua.Scan.StrBody
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConAgua.Arena.DerRelBase
 import all ConAgua.L.Examples
@@ -29,7 +30,7 @@ to the pool, one per word (`strWords`, the name `str` table's key).
 -/
 
 open L L.Arena L.Front.Unescape L.Scan.Utf8 L.Scan.Str ConLeche.Frontend ConAgua.Scan
-open ConAgua.Scan.StrLink ConAgua.Front.FieldsLink
+open ConAgua.Scan.StrLink ConAgua.Front.FieldsLink ConAgua.Scan.StrBody
 open Std.WP
 open scoped Lean.Order
 
@@ -385,13 +386,6 @@ end inv
 
 /-! ## The induction over the body -/
 
-theorem fromUTF8?_toByteArray' (a : ByteArray) (str : String) (h : String.fromUTF8? a = some str) :
-    str.toByteArray = a := by
-  unfold String.fromUTF8? at h
-  split at h
-  · cases h; rfl
-  · cases h
-
 section main
 variable (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) (s e : Word)
     (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (m₀ : Mem) (hs : PSmall m₀)
@@ -520,52 +514,6 @@ theorem esc_main (n : Nat) (k : Word) (m : Mem) (acc str : String) (k' : Word) (
     exact hI
 
 end main
-
-/-! ## A body without escapes -/
-
-theorem unescapeGo_noesc (h64 : System.Platform.numBits = 64) (B : ByteArray) (hB : B.size < 2 ^ 63)
-    (str : String) (hno : ∀ i (hi : i < B.size), B[i] ≠ 92) (hF : String.fromUTF8? B = some str) :
-    ConLeche.Frontend.unescapeGo B 0 "" = .ok str := by
-  have hu := usize_toNat_eq B h64 (by omega)
-  have hS := fromUTF8?_toByteArray' _ _ hF
-  by_cases h0 : 0 < B.size
-  · have e0 : (0 : USize) = USize.ofNat 0 := rfl
-    rw [e0, unescapeGo_run h64 B hB 0 h0 (hno 0 h0) ""]
-    have hr := runEnd_spec h64 B hB (USize.ofNat (0 + 1)) (by rw [usz h64 _ (by omega)]; omega)
-    generalize ConLeche.Frontend.runEnd B (USize.ofNat (0 + 1)) = K at hr ⊢
-    obtain ⟨-, r2, -, r4⟩ := hr
-    have hK : K.toNat = B.size := by
-      refine Nat.le_antisymm r2 (Nat.le_of_not_lt fun hk => hno _ hk (r4 hk))
-    rw [hK, ByteArray.extract_zero_size, hF]
-    simp only
-    rw [unescapeGo_end _ _ (fun h => by rw [USize.lt_iff_toNat_lt, hu] at h; omega),
-      String.empty_append]
-  · rw [unescapeGo_end _ _ (fun h => by rw [USize.lt_iff_toNat_lt, hu] at h; simp at h; omega)]
-    have hBe : B = ByteArray.empty := by
-      rw [← ByteArray.extract_zero_size (b := B)]
-      exact ByteArray.extract_eq_empty_iff.mpr (by omega)
-    rw [hBe, ← String.toByteArray_empty] at hS
-    rw [String.toByteArray_inj.mp hS]
-
-theorem hasEscape_false (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63)
-    (j e : USize) (h : hasEscape b j e = false) :
-    ∀ k (hk : k < b.size), j.toNat ≤ k → k < e.toNat → b[k] ≠ 92 := by
-  fun_induction hasEscape b j e with
-  | case1 j hj hlt hc => simp at h
-  | case2 j hj hlt hc ih =>
-    intro k hk h1 h2
-    have := usizeStep b j hj
-    by_cases hkj : k = j.toNat
-    · subst hkj
-      have hc' : ¬ (b.uget j (usizeInBounds b j hj) == 92) = true := hc
-      simpa [uget_eq'] using hc'
-    · exact ih h k hk (by omega) h2
-  | case3 j hj hlt => intro k hk h1 h2; exact absurd (USize.lt_iff_toNat_lt.mpr (by omega)) hlt
-  | case4 j hj =>
-    intro k hk h1 h2
-    have := usizeGe b j h64 (by omega) hj
-    have : b.data.size = b.size := rfl
-    omega
 
 /-! ## The link -/
 

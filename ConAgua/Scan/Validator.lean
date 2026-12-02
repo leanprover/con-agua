@@ -2,6 +2,7 @@ module
 
 meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Line
+public import ConAgua.Scan.Esc
 
 @[expose] public section
 
@@ -72,7 +73,20 @@ def valProg : Prog := [
   ("scan_opaque", scanOpaqueD),
   ("scan_quot", scanQuotD),
   ("scan_ind_decl", scanIndD),
-  ("skip_braced", L.Examples.skipBraced),
+  ("number_end", L.Scan.Leaves.numberEnd),
+  ("skip_value", L.Scan.Skip.skipValue),
+  ("skip_array_rest", L.Scan.Skip.skipArrayRest),
+  ("skip_elements", L.Scan.Skip.skipElements),
+  ("skip_after_element", L.Scan.Skip.skipAfterElement),
+  ("skip_object_rest", L.Scan.Skip.skipObjectRest),
+  ("skip_members", L.Scan.Skip.skipMembers),
+  ("skip_after_member", L.Scan.Skip.skipAfterMember),
+  ("key_of_member", L.Scan.Values.keyOfMember),
+  ("spell_slow", L.Scan.Values.spellSlow),
+  ("esc_next", L.Scan.Esc.escNext),
+  ("esc_eq", L.Scan.Esc.escEq),
+  ("esc_digits", L.Scan.Esc.escDigits),
+  ("key_slow", L.Scan.Esc.keySlow),
   ("scan_quoted_nat", scanQuotedNat),
   ("scan_line_loop", scanLineLoop),
   ("scan_line", scanLine),

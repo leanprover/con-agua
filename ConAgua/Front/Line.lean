@@ -3,6 +3,7 @@ module
 public import ConAgua.Front.ApplyExpr
 public import ConAgua.L.ProgHas
 public import ConAgua.Front.LineRec
+public import ConAgua.Scan.Esc
 import ConAgua.Arena.GrindAttr
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
@@ -20,7 +21,7 @@ import Std.WP.Triple.SpecLemmas
 `front_line(i, first)` reads the line at `i` once, as con-ron's `scan_line_fwd` does (`line_rec`,
 `ConAgua.Front.LineRec`): it validates the line and reads its record's fields in one pass, then
 applies the record to the parse state if it stands where it may (`lineRecPlaced`: the `meta`
-header only as the first line, every other record never there, a blank line nowhere; a misplaced
+header only as the first line, every other record never there; a misplaced
 line aborts, the twin's `.internal` failure): a name or level line by `apply_rec` (`apply_nstr`,
 `apply_nnum`, `apply_level`, `ConAgua.Front.Apply`), an expression line by `apply_expr`, a
 declaration or inductive line by `apply_dline` (below). It returns `(0, 0)` for a line that does
@@ -55,9 +56,7 @@ namespace L.Front
 -- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLineFwd` changed; re-check the L code and its proofs, then delete this line
 def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j, q) {
   s := call skip_ws(i);
-  if s < len(IN.u8) && IN.u8[s] == 10 { abort };
-  if len(IN.u8) <= s { abort };
-  if IN.u8[s] != 123 { return (0, 0) };
+  if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
   (j, pl, idx, a, c, d) := call line_rec(s + 1);
   if j == 0 { return (0, 0) };
   if 18446744073709551614 <= j { return (2, j) };
@@ -154,7 +153,15 @@ def scanLookupsFns : Prog :=
    ("scan_axiom", L.Scan.Records.scanAxiomD), ("scan_def", L.Scan.Records.scanDefD),
    ("scan_thm", L.Scan.Records.scanThmD), ("scan_opaque", L.Scan.Records.scanOpaqueD),
    ("scan_quot", L.Scan.Records.scanQuotD), ("scan_ind_decl", L.Scan.Records.scanIndD),
-   ("skip_braced", L.Examples.skipBraced), ("scan_quoted_nat", L.Scan.Values.scanQuotedNat),
+   ("number_end", L.Scan.Leaves.numberEnd), ("skip_value", L.Scan.Skip.skipValue),
+   ("skip_array_rest", L.Scan.Skip.skipArrayRest), ("skip_elements", L.Scan.Skip.skipElements),
+   ("skip_after_element", L.Scan.Skip.skipAfterElement),
+   ("skip_object_rest", L.Scan.Skip.skipObjectRest), ("skip_members", L.Scan.Skip.skipMembers),
+   ("skip_after_member", L.Scan.Skip.skipAfterMember),
+   ("key_of_member", L.Scan.Values.keyOfMember), ("spell_slow", L.Scan.Values.spellSlow),
+   ("esc_next", L.Scan.Esc.escNext), ("esc_eq", L.Scan.Esc.escEq),
+   ("esc_digits", L.Scan.Esc.escDigits), ("key_slow", L.Scan.Esc.keySlow),
+   ("scan_quoted_nat", L.Scan.Values.scanQuotedNat),
    ("scan_line_loop", L.Scan.Line.scanLineLoop), ("scan_line", L.Scan.Line.scanLine),
    ("validate", L.Scan.Line.validate), ("read_nat", L.Front.Fields.readNat),
    ("rec_nat_list", L.Front.Fields.recNatList), ("sub_bit", L.Front.LineRec.subBitF),
