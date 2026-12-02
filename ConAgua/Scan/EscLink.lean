@@ -372,6 +372,67 @@ theorem escNext_bs (n : Nat) (hn : n < e.toNat - s.toNat) (hc : byteE b.data e (
     simp only [h116, ite_false, not_false_eq_true, ite_true]
     simp
 
+/-- One step of the walk that yields a character: con-leche's decoding takes the same character
+and goes on where the walk does. -/
+theorem escNext_ok (n : Nat) (hn : n < e.toNat - s.toNat) (h : (escNextN b.data e (pw s n)).1 ≠ 256) :
+    ∃ k, 1 ≤ k ∧ k ≤ 6 ∧ (escNextN b.data e (pw s n)).2 = pw s (n + k) ∧
+      (escNextN b.data e (pw s n)).1.toNat < 128 ∧ ∀ acc,
+        ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat n) acc =
+          ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat (n + k))
+            (acc.push (Char.ofNat (escNextN b.data e (pw s n)).1.toNat)) := by
+  have hBs := body_size b s e he
+  have hbe := byteE_body h64 b hsize s e hse he n hn
+  by_cases hc : byteE b.data e (pw s n) = 92
+  · obtain ⟨k, hk1, hk6, h2, h1, hcl⟩ := (escNext_bs h64 b hsize s e hse he n hn hc).1 h
+    refine ⟨k, hk1, hk6, h2, h1, fun acc => ?_⟩
+    have hc' : (b.extract s.toNat e.toNat)[n]'(by omega) = 92 := by
+      rw [hbe] at hc; exact (u8eq _ _).mp hc |> fun h => UInt8.toNat_inj.mp (by simpa using h)
+    rw [unescapeGo_esc h64 _ (by omega) n (by omega) hc' acc, hcl]
+  · have hlt : ¬ 128 ≤ byteE b.data e (pw s n) := fun h' => h (by unfold escNextN; simp [hc, h'])
+    have hE : escNextN b.data e (pw s n) = (byteE b.data e (pw s n), pw s n + 1) := by
+      unfold escNextN; simp [hc, hlt]
+    rw [hE] at h ⊢
+    refine ⟨1, by omega, by omega, pw_add1 s n, ?_, fun acc => ?_⟩
+    · rw [UInt64.not_le, UInt64.lt_iff_toNat_lt] at hlt; simpa using hlt
+    · rw [hbe] at hc hlt
+      have hc' : (b.extract s.toNat e.toNat)[n]'(by omega) ≠ 92 := fun h' => hc (by rw [h']; rfl)
+      have ha : (b.extract s.toNat e.toNat)[n]'(by omega) < 128 := by
+        rw [UInt64.not_le, UInt64.lt_iff_toNat_lt] at hlt
+        rw [UInt8.lt_iff_toNat_lt]; simpa using hlt
+      rw [unescapeGo_ascii h64 _ (by omega) n (by omega) hc' ha acc, hbe]
+      simp
+
+/-- A step of the walk that fails: what con-leche decodes, if anything, has a character
+`≥ 0x80`. -/
+theorem escNext_bad (n : Nat) (hn : n < e.toNat - s.toNat) (h : (escNextN b.data e (pw s n)).1 = 256)
+    (acc str : String)
+    (hG : ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat n) acc = .ok str) :
+    ∃ ch ∈ str.toList, 128 ≤ ch.toNat := by
+  have hBs := body_size b s e he
+  have hbe := byteE_body h64 b hsize s e hse he n hn
+  by_cases hc : byteE b.data e (pw s n) = 92
+  · have hc' : (b.extract s.toNat e.toNat)[n]'(by omega) = 92 := by
+      rw [hbe] at hc; exact (u8eq _ _).mp hc |> fun h => UInt8.toNat_inj.mp (by simpa using h)
+    rw [unescapeGo_esc h64 _ (by omega) n (by omega) hc' acc] at hG
+    cases hE : escCL (b.extract s.toNat e.toNat) (USize.ofNat n) with
+    | error t => rw [hE] at hG; simp at hG
+    | ok p =>
+      obtain ⟨ch, j'⟩ := p
+      rw [hE] at hG
+      have h128 := (escNext_bs h64 b hsize s e hse he n hn hc).2 h ch j' hE
+      obtain ⟨t, ht⟩ := unescapeGo_prefix _ _ _ _ hG
+      exact ⟨ch, by rw [← ht]; simp [String.toList_push], h128⟩
+  · have hh : 128 ≤ byteE b.data e (pw s n) := by
+      apply Classical.byContradiction; intro hlt
+      have hE : escNextN b.data e (pw s n) = (byteE b.data e (pw s n), pw s n + 1) := by
+        unfold escNextN; simp [hc, hlt]
+      rw [hE] at h; simp only at h; rw [h] at hlt; exact hlt (by decide)
+    rw [hbe, UInt64.le_iff_toNat_le] at hh
+    exact unescapeGo_high h64 _ (by omega) n (by omega)
+      (by rw [UInt8.le_iff_toNat_le]; simpa using hh) acc str hG
+
+
+
 end step
 
 end L.Scan.Esc
