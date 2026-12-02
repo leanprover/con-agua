@@ -40,8 +40,9 @@ namespace L.Scan.Leaves
 
 /-! ## `is_ws` / `skip_ws` (`scan_fast.rs:96,107`) -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:84-91 ConLeche.Frontend.skipWs -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:78-80 ConLeche.Frontend.isWs
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:95-102 ConLeche.Frontend.skipWs -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.skipWs`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:89-91 ConLeche.Frontend.isWs
 @[no_expose, l_impl ConLeche.Frontend.skipWs ConLeche.Frontend.isWs]
 def skipWs : FunDecl := lfn (i) {
   if i < len(IN.u8) { i := scan!(IN.u8, i, len(IN.u8), notWsC) };
@@ -114,8 +115,9 @@ end skipWs
 
 /-! ## `skip_digits` (`scan_fast.rs:118`) -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:93-101 ConLeche.Frontend.skipDigits -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:82-82 ConLeche.Frontend.isDigit
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:104-112 ConLeche.Frontend.skipDigits -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.skipDigits`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:93 ConLeche.Frontend.isDigit
 @[no_expose, l_impl ConLeche.Frontend.skipDigits ConLeche.Frontend.isDigit]
 def skipDigits : FunDecl := lfn (i) {
   if i < len(IN.u8) { i := scan!(IN.u8, i, len(IN.u8), notDigitC) };
@@ -218,7 +220,8 @@ def newlineFromLoop : Stmt := lblk (k) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2603-2612 ConLeche.Frontend.newlineFrom -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2776-2785 ConLeche.Frontend.newlineFrom -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.newlineFrom`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.newlineFrom]
 def newlineFrom : FunDecl := lfn (k) { ⟪newlineFromLoop⟫; return 0 }
 
@@ -276,7 +279,9 @@ end newlineFrom
 
 /-! ## `key_end` (`scan_fast.rs:149`) -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:133-146 ConLeche.Frontend.keyEnd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:167-183 ConLeche.Frontend.keyEnd -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.keyEnd` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyEnd`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyEnd]
 def keyEnd : FunDecl := lfn (j) locals (c) {
   if len(IN.u8) <= j { return 0 };
@@ -369,7 +374,8 @@ end keyEnd
 
 /-! ## `has_escape` (`scan_fast.rs:818`) -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:522-531 ConLeche.Frontend.hasEscape -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:556-565 ConLeche.Frontend.hasEscape -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.hasEscape`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.hasEscape]
 def hasEscape : FunDecl := lfn (j, e) {
   if len(IN.u8) < e { e := len(IN.u8) };
@@ -473,7 +479,9 @@ end hasEscape
 
 No loop: a call to `skip_digits` and two comparisons. -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:480-491 ConLeche.Frontend.numEnd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:537-544 ConLeche.Frontend.numEnd -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.numEnd`, `ConLeche.Frontend.intEnd` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.numEnd` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.numEnd]
 def numEnd : FunDecl := lfn (i) locals (e) {
   e := call skip_digits(i);

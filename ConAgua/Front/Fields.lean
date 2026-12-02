@@ -73,7 +73,8 @@ def readNatLoop : Stmt := lblk (v, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:493-497 ConLeche.Frontend.readNatAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:546-554 ConLeche.Frontend.readNatAt -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.readNatAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.readNatAt]
 def readNat : FunDecl := lfn (v, e) locals (x, w, h, y) {
   if v + 18 < e { return 0xFFFFFFFFFFFFFFFF };
@@ -298,7 +299,7 @@ def pairLoop : Stmt := lblk (i, cnt, x0, x1, c, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:697-699 ConLeche.Frontend.scanNatList -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:769-771 ConLeche.Frontend.scanNatList -/
 @[no_expose, l_impl ConLeche.Frontend.scanNatList]
 def recNatList : FunDecl := lfn (i) locals (cnt, x0, x1, c, e, x) {
   i += 1;

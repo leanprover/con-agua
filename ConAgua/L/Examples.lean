@@ -154,7 +154,8 @@ def strCloseLoop : Stmt := lblk (j, c) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:499-520 ConLeche.Frontend.strClose -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:125-146 ConLeche.Frontend.strClose -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.strClose`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.strClose]
 def strClose : FunDecl := lfn (j) locals (c) {
   ⟪strCloseLoop⟫;
@@ -184,6 +185,7 @@ def skipBracedLoop : Stmt := lblk (i, depth, c, e) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Fast.lean:737-761 ConLeche.Frontend.skipBraced -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.skipBraced` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.skipBraced]
 def skipBraced : FunDecl := lfn (i, depth) locals (c, e) {
   ⟪skipBracedLoop⟫;

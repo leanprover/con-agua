@@ -55,7 +55,8 @@ open L.Scan.Str (byteE hex4N)
 
 /-! ## `esc_one`, `esc_sur` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.unescapeGo`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def escSur : FunDecl := lfn (j, e, v) locals (c, d, ok, w) {
   c := call byte_in(j + 6, e);
   d := call byte_in(j + 7, e);
@@ -68,8 +69,9 @@ open L.Scan.Str (byteE hex4N)
   return (0, 0)
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:541-552 ConLeche.Frontend.escChar
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.unescapeGo`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:575-586 ConLeche.Frontend.escChar
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar]
 def escOne : FunDecl := lfn (j, e) locals (d, ok, v, cp, jn) {
   d := call byte_in(j + 1, e);
@@ -119,7 +121,8 @@ def escOneN (b : Array UInt8) (e j : Word) : Word × Word × Word :=
 
 /-! ## `utf8_put` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.unescapeGo`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo]
 def utf8Put : FunDecl := lfn (top, k, cp) locals (q, pt, pb) {
   q := top + k;
@@ -215,8 +218,10 @@ def escLoop : Stmt := lblk (vs, ve, top, k, j, c, ok, cp, jn, pt, pb, d, n) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:572-622 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:562-570 ConLeche.Frontend.runEnd
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.unescapeGo`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.runEnd`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:596-604 ConLeche.Frontend.runEnd
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.runEnd]
 def strPutEsc : FunDecl := lfn (vs, ve) locals (top, k, j, c, ok, cp, jn, pt, pb, d, n) {
   if ve < vs { abort };

@@ -139,8 +139,10 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2429-2576 ConLeche.Frontend.scanLineLoop -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:2425-2427 ConLeche.Frontend.LinePayload.isAbsent
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.skipValue`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2600-2602 ConLeche.Frontend.LinePayload.isAbsent
 @[no_expose, l_impl ConLeche.Frontend.scanLineLoop ConLeche.Frontend.LinePayload.isAbsent]
 def scanLineLoop : FunDecl := lfn (i) locals (w, idx, pl, tag, ks, k, v, e, ok, x) {
   w := 1;
@@ -515,7 +517,8 @@ def lineLoopN (b : Array UInt8) (i : Word) : Word := lineN b i 1 0 0
 
 /-! ## `scan_line` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2578-2601 ConLeche.Frontend.scanLineFwd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2753-2774 ConLeche.Frontend.scanLineFwd -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLineFwd` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanLineFwd]
 def scanLine : FunDecl := lfn (i) locals (s, j, q) {
   s := call skip_ws(i);
@@ -562,7 +565,8 @@ def validateLoop : Stmt := lblk (i, ln, ok, j) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2578-2601 ConLeche.Frontend.scanLineFwd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2753-2774 ConLeche.Frontend.scanLineFwd -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLineFwd` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def validate : FunDecl := lfn () locals (i, ln, ok, j) {
   ⟪validateLoop⟫;
   return 0

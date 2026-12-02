@@ -48,7 +48,9 @@ open L.Scan.Key (keyAtN valueAtN)
 
 /-! ## `slot_nat` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:2429-2576 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.skipValue`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def slotNat : FunDecl := lfn (ks, v) locals (e) {
   e := call num_end(v);
   if e == v { return 0 };
@@ -64,7 +66,9 @@ def slotNatN (b : Array UInt8) (ks v : Word) : Word :=
 
 /-! ## `scan_quoted_nat` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:646-652 ConLeche.Frontend.scanQuotedNat -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:686-699 ConLeche.Frontend.scanQuotedNat -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanQuotedNat`, `ConLeche.Frontend.decimalValue?` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanQuotedNat` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanQuotedNat]
 def scanQuotedNat : FunDecl := lfn (i) locals (e) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -105,10 +109,13 @@ def matchWordLoop : Stmt := lblk (i, o, n, k, c) {
 }
 
 /-- `match_lit` against a slice `(o, n)` of `WORDS`. -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:121-131 ConLeche.Frontend.matchLit
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:155-165 ConLeche.Frontend.matchLit
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.matchLit`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def matchWord : FunDecl := lfn (i, o, n) locals (k, c) { ⟪matchWordLoop⟫; return 1 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:654-663 ConLeche.Frontend.scanBinderInfo -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:709-723 ConLeche.Frontend.scanBinderInfo -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanBinderInfo`, `ConLeche.Frontend.BinderInfoRec.ofString?` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanBinderInfo` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanBinderInfo]
 def scanBinderInfo : FunDecl := lfn (i) locals (m) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -136,7 +143,9 @@ def binderInfoN (b : Array UInt8) (i : Word) : Word :=
   else 0
 
 /-- The number of `{"regular":n}` at `v`, and the closing brace. -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:703-728 ConLeche.Frontend.scanHints
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanHints` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanHints`, `ConLeche.Frontend.HintsRec.ofString?`, `ConLeche.Frontend.keyOfMember` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def hintsNum : FunDecl := lfn (v) locals (e, q) {
   e := call num_end(v);
   if e == v { return 0 };
@@ -147,7 +156,9 @@ def binderInfoN (b : Array UInt8) (i : Word) : Word :=
 
 /-- `{"regular":n}` from the key's opening quote at `p`. Rust's `scan_hints` has this inline; it is
 a function of its own here so that each verification condition stays short. -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:703-728 ConLeche.Frontend.scanHints
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanHints`, `ConLeche.Frontend.HintsRec.ofString?`, `ConLeche.Frontend.keyOfMember` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanHints` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def hintsObj : FunDecl := lfn (p) locals (ke, k, v, e) {
   if !(p < len(IN.u8) && IN.u8[p] == 34) { return 0 };
   ke := call key_end(p + 1);
@@ -160,7 +171,9 @@ a function of its own here so that each verification condition stays short. -/
   return e
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:703-728 ConLeche.Frontend.scanHints -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints -/
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanHints` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanHints`, `ConLeche.Frontend.HintsRec.ofString?`, `ConLeche.Frontend.keyOfMember` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanHints]
 def scanHints : FunDecl := lfn (i) locals (m, p, e) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -230,8 +243,10 @@ def natListLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Fast.lean:697-699 ConLeche.Frontend.scanNatList -/
--- con-leche: ConLeche/Frontend/Scan/Fast.lean:667-695 ConLeche.Frontend.scanNatListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:769-771 ConLeche.Frontend.scanNatList -/
+-- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanNatListLoop`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:739-767 ConLeche.Frontend.scanNatListLoop
+-- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanNatListLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanNatList ConLeche.Frontend.scanNatListLoop]
 def scanNatList : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
