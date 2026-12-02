@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Front.IndAlloc
 public import ConAgua.Front.ApplyExpr
+public import ConAgua.Scan.SlowOK
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -173,6 +174,7 @@ structure IndFieldLookups (p : Prog) : Prop where
   next_member : p.lookup "next_member" = some nextMember
   str_close : p.lookup "str_close" = some L.Examples.strClose
   key_of_member : p.lookup "key_of_member" = some L.Scan.Values.keyOfMember
+  slow : L.ProgHas p L.Scan.SlowOK.slowFns
   slot_nat : p.lookup "slot_nat" = some slotNat
   read_nat : p.lookup "read_nat" = some L.Front.Fields.readNat
   scan_nat_list : p.lookup "scan_nat_list" = some scanNatList

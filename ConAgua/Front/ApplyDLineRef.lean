@@ -249,7 +249,8 @@ theorem applyDLine_ref {p : Prog} (hF : DeclFieldLookups p) (hDL : DeclLookups p
   · rw [liftE_none, applyDLineE.k_rec_decl_line.none]; exact fun _ hk => absurd (by simp) hk
   rw [liftE_some]
   obtain ⟨s1, rfl, rfl, rfl⟩ :=
-    triple_of_callW (recDeclLine_spec p hF b.data hsize n ⟨m, Locals.init []⟩ hm j.toUInt64) h1
+    triple_of_callW (recDeclLine_spec p hF b.data hsize (L.Scan.SlowOK.escOK p b.data hsize hFI.slow h64)
+      n ⟨m, Locals.init []⟩ hm j.toUInt64) h1
   dsimp only
   generalize hf : declLineN b.data j.toUInt64 = f
   by_cases h0 : f.pl = 0

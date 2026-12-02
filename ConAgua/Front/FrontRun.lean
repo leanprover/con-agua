@@ -198,7 +198,7 @@ theorem frontAllProg_decl : DeclLookups frontAllProg :=
   ⟨frontAllProg_expr, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem frontAllProg_indFields : L.Front.Ind.IndFieldLookups frontAllProg := by
-  constructor <;> first | rfl | exact frontAllProg_noSt8
+  constructor <;> first | rfl | exact frontAllProg_noSt8 | exact frontAllProg_scan.slow
 
 theorem frontAllProg_indApply : L.Front.Ind.IndApplyLookups frontAllProg := by
   constructor

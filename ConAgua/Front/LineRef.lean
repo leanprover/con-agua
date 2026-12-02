@@ -77,7 +77,8 @@ l_model frontLine_specE (p : Prog) (hf : p.lookup "front_line" = some frontLine)
   (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd)
   (hd : p.lookup "apply_decl" = some applyDecl) (hk : p.lookup "decl_kind" = some declKind)
   fns [hf ↦ frontLineE]
-  specs [callW_spec p n "skip_ws", callW_spec p n "line_rec", callW_spec p n "apply_rec",
+  specs [callW_spec p n "skip_ws", callW_spec p n "line_rec", callW_spec p n "newline_from",
+    callW_spec p n "apply_rec",
     callW_spec p n "apply_expr", applyDLine_specE p hdl hi hd hk n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE] heartbeats 1000000
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -123,49 +124,32 @@ theorem scan_of_fwd (i : USize) {nx : Word} (h : lineFwdN b.data i.toUInt64 = (1
   | ok r q => intro hL; exact ⟨r, q, rfl, by simp only [encLine, Prod.mk.injEq] at hL; exact hL.2⟩
   | err e => intro hL; simp [encLine] at hL
 
-/-- **The record of a line that scans**: blank unless its first non-blank byte `s` is `{`, else
+/-- **The record of a line that scans**: its first non-blank byte `s` is `{`, and the record is
 the line loop's from the byte after it. -/
 theorem scan_shape (i : USize) {r : LineRec} {q : USize} (hs : scanLineFwd b i = .ok r q) (s : Word)
     (hsd : UInt64.ofNat (skipWsN b.data i.toUInt64.toNat) = s) :
-    (¬ (s < UInt64.ofNat b.data.size ∧ byteW b.data s = 123) → r = .blank) ∧
-      (s < UInt64.ofNat b.data.size → byteW b.data s = 123 →
+    (s < UInt64.ofNat b.data.size → byteW b.data s = 123 →
         ∃ j e', j.toUInt64 = s + 1 ∧ scanLineLoop b j true 0 0 .absent = .ok r e') := by
   rw [USize.toNat_toUInt64, ← ConAgua.Scan.skipWs_toUInt64_eq b h64 (by omega) i] at hsd
   subst hsd
   unfold scanLineFwd at hs
   dsimp only at hs
   generalize skipWs b i = s at hs ⊢
-  refine ⟨fun hrec => ?_, fun hslt hs123 => ?_⟩
-  · split at hs
-    · cases hs; rfl
+  intro hslt hs123
+  have hb123 : byteAt b s = 123 := by
+    rw [byteW_eq b h64 hsize] at hs123; exact (u8_toUInt64_eq _ 123 (by decide)).mp hs123
+  simp only [hb123, show ((123 : UInt8) != 123) = false by decide, Bool.false_eq_true, ite_false] at hs
+  split at hs
+  · cases hs
+  rename_i r' e' hloop
+  have hrr : r' = r := by
     split at hs
     · cases hs; rfl
-    rename_i h10 hle
-    split at hs
-    · cases hs
-    rename_i h123
-    exfalso; apply hrec
-    refine ⟨(lt_usize_iff b h64 hsize s).mp (USize.not_le.mp hle), ?_⟩
-    rw [byteW_eq b h64 hsize]
-    have : byteAt b s = 123 := by simpa using h123
-    rw [this]; rfl
-  · have hsU : s < b.usize := (lt_usize_iff b h64 hsize s).mpr hslt
-    have hb123 : byteAt b s = 123 := by
-      rw [byteW_eq b h64 hsize] at hs123; exact (u8_toUInt64_eq _ 123 (by decide)).mp hs123
-    simp only [hb123, show ((123 : UInt8) == 10) = false by decide, Bool.false_eq_true, ite_false,
-      show (b.usize ≤ s) = False from propext ⟨fun h' => absurd hsU (USize.not_lt.mpr h'), False.elim⟩,
-      show ((123 : UInt8) != 123) = false by decide] at hs
-    split at hs
-    · cases hs
-    rename_i r' e' hloop
-    have hrr : r' = r := by
-      split at hs
+    · split at hs
       · cases hs; rfl
-      · split at hs
-        · cases hs; rfl
-        · cases hs
-    subst hrr
-    exact ⟨s + 1, e', succ_toUInt64 h64 s, hloop⟩
+      · cases hs
+  subst hrr
+  exact ⟨s + 1, e', succ_toUInt64 h64 s, hloop⟩
 
 end scan
 
@@ -183,6 +167,9 @@ monad or by its record verdict. -/
 def LineClaim (b : ByteArray) (i : USize) (first : Bool) (st : StateD) (a : AState) (e : Err) : Prop :=
   e.cls ≠ 0 → ∃ r q, scanLineFwd b i = .ok r q ∧ lineRecPlaced first r = true ∧
     VerdictClaimR (applyRecord st r) a e
+
+
+
 
 /-- What a successful `front_line` from `m` gives: `(0, 0)`, or `(1, next)` for a line con-ron
 applies (`LineStep`), or `(2, c)` for a line whose scan con-leche fails with a string that is no
@@ -209,7 +196,7 @@ theorem recR_placed {b : ByteArray} {r : LineRec} {f : Fld} (h : RecR b r f) (fi
 open L.Front.LineRec in
 /-- **`front_line` refines con-ron's per-line step, both outcomes**: the scanner's leaves give the
 first non-blank byte, the record and the line's end, which are the validator's `lineFwdN` and so
-con-leche's scan (`scan_of_fwd`, `scan_shape`); a blank line and a misplaced record abort (the
+con-leche's scan (`scan_of_fwd`, `scan_shape`); a misplaced record aborts (the
 twin's `.internal`, class `0`); a name or level line is `lineRecW_refines`, an expression line
 `applyExprW_refines`, a declaration line `applyDLine_ref` (its failure the line's). -/
 theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
@@ -241,8 +228,8 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   generalize hsd : UInt64.ofNat (skipWsN b.data i.toUInt64.toNat) = s
   have hfwd : lineFwdN b.data i.toUInt64 = lineFwdN.lineFwd2N b.data s := by rw [lineFwdN, hsd]
   by_cases h123 : ¬ (s < m.len8 IN ∧ ((m.arr8 IN)[s.toNat]?.getD 0).toUInt64 = 123)
-  · rw [frontLineE.k_skip_ws.arm1 _ _ _ [s] m h123]; exact keep0
-  rw [frontLineE.k_skip_ws.arm2 _ _ _ [s] m h123]
+  · rw [frontLineE.k_skip_ws.arm1 _ _ _ _ [s] m h123]; exact keep0
+  rw [frontLineE.k_skip_ws.arm2 _ _ _ _ [s] m (Decidable.not_not.mp h123)]
   simp only [List.headD_cons]
   obtain ⟨hlt, hb⟩ := Decidable.not_not.mp h123
   rw [hsz] at hlt
@@ -255,12 +242,12 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   obtain rfl : m = m3 := by rw [← hs3, hsm3]
   generalize hR : lineRecEntryN b.data (s + 1) = R
   by_cases hne : R.e = 0
-  · rw [frontLineE.k_line_rec.arm1 _ _ _ _ R.enc m hne]; exact keep0
+  · rw [frontLineE.k_line_rec.arm1 _ _ _ _ _ R.enc m hne]; exact keep0
   have hL : lineLoopN b.data (s + 1) = R.e := by rw [← hR, lineLoopN, lineRecEntryN, lineRecN_e]
   by_cases hbad : L.Scan.IsBad R.e
   · -- a string that is no `String`: con-leche's scan fails with its tag; a claim only with a
     -- newline after the line
-    rw [frontLineE.k_line_rec.arm2 _ _ _ _ R.enc m hne hbad]
+    rw [frontLineE.k_line_rec.arm2 _ _ _ _ _ R.enc m hne hbad]
     rcases h5 : callW p n "newline_from" [i.toUInt64] m with _ | ⟨r5, m5⟩
     · rw [liftE_none, frontLineE.k_newline_from.none]; exact fun _ hk => absurd (by simp) hk
     rw [liftE_some]
@@ -268,8 +255,8 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
       (hP.scan.get "newline_from") b.data hb64 n ⟨m, Locals.init []⟩ hm i.toUInt64 hi') h5
     obtain rfl : m = m5 := by rw [← hs5, hsm5]
     by_cases hq : UInt64.ofNat (L.Scan.Leaves.newlineFromN b.data i.toUInt64.toNat) = 0
-    · rw [frontLineE.k_newline_from.arm1 _ _ _ _ _ _ m hq]; exact keep0
-    rw [frontLineE.k_newline_from.arm2 _ _ _ _ _ _ m hq]
+    · rw [frontLineE.k_newline_from.arm1 _ _ _ m hq]; exact keep0
+    rw [frontLineE.k_newline_from.arm2 _ _ _ m hq]
     have hn : newlineFrom b i = true := by
       rw [ConAgua.Scan.newlineFrom_iff b h64 hsize]
       rw [USize.toNat_toUInt64] at hq
@@ -279,7 +266,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
     exact ⟨.inr (.inr ⟨R.e, rfl, hbad, hn, by
       rw [← hL]; exact lineFwd_bad b h64 hsize i s hsd hlt hb (by rw [hL]; exact hbad)⟩),
       (DK.refl m).grow, hmode⟩
-  rw [frontLineE.k_line_rec.arm3 _ _ _ _ R.enc m hne hbad]
+  rw [frontLineE.k_line_rec.arm3 _ _ _ _ _ R.enc m hne hbad]
   simp only [LRS.enc, List.headD_cons, List.tail_cons]
   -- the end of the line
   rcases h4 : callW p n "skip_ws" [R.e] m with _ | ⟨r4, m4⟩
@@ -301,7 +288,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
         (FrontLinePost b i (first != 0) st a m) (LineClaim b i (first != 0) st a) := by
     intro nx hf
     obtain ⟨r, q', hsc, hq'⟩ := scan_of_fwd b h64 hsize i hf
-    obtain ⟨j, e', hjs, hloop⟩ := (scan_shape b h64 hsize i hsc s hsd).2 hlt hb
+    obtain ⟨j, e', hjs, hloop⟩ := scan_shape b h64 hsize i hsc s hsd hlt hb
     have done : ∀ m' st', lineRecPlaced (first != 0) r = true → AM.ok (applyRecord st r) a →
         AM.res (applyRecord st r) a = .inl st' →
         ArenaD m' (AM.st (applyRecord st r) a) → StateDR m' st' → DGrow m m' → ModeOK m' →
