@@ -83,6 +83,22 @@ decreasing_by
   rw [UInt64.lt_iff_toNat_lt] at h1
   omega
 
+/-- `key_slow`'s loop from spelling `t` (at offset `off` in `ESCW`): `t' + 1` for the first
+spelling `t' ≥ t` that the key's body `[i + 1, ke)` decodes to, `0` if there is none. -/
+def keySlowW (b : Array UInt8) (i ke t off : Word) : Word :=
+  if t < 65 then
+    if UInt64.ofNat (escEqN b (i + 1).toNat ke.toNat off.toNat (escKeyLen.getD t.toNat 0).toUInt64.toNat) ≠ 0
+    then t + 1
+    else keySlowW b i ke (t + 1) (off + (escKeyLen.getD t.toNat 0).toUInt64)
+  else 0
+termination_by 65 - t.toNat
+decreasing_by
+  rename_i h1 _
+  rw [UInt64.lt_iff_toNat_lt] at h1
+  rw [UInt64.toNat_add]
+  simp at h1 ⊢
+  omega
+
 /-! ## con-leche's decoding -/
 
 /-- What `unescapeGo` returns extends its accumulator. -/
@@ -711,5 +727,101 @@ theorem escDigW_eq (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize
   cases ConLeche.Frontend.unescapeGo ((ByteArray.mk b).extract j.toNat e.toNat) 0 "" with
   | error => rfl
   | ok str => simp only [digCode]; split <;> rfl
+
+/-! ## `key_slow` -/
+
+theorem escKeyLen_length : escKeyLen.length = 65 := rfl
+
+/-- The spellings lie inside `ESCW`. -/
+theorem escKey_bound : ∀ t, t < 65 → escKeyOff t + (escKeyLen.getD t 0).toNat ≤ 376 := by
+  decide
+
+theorem escKeyOff_succ (t : Nat) (ht : t < 65) :
+    escKeyOff (t + 1) = escKeyOff t + (escKeyLen.getD t 0).toNat := by
+  unfold escKeyOff
+  rw [List.take_add_one, List.map_append, List.sum_append]
+  simp [List.getElem?_eq_getElem (show t < escKeyLen.length by rw [escKeyLen_length]; exact ht)]
+
+/-- The key with spelling `str`, as its constructor index. -/
+theorem key_ofString_ctorIdx (str : String) :
+    (Key.ofString str).ctorIdx =
+      ((((List.range 65).map fun t => (escLit (escKeyOff t) (escKeyLen.getD t 0).toNat, t + 1)).find?
+        (·.1 == str)).map (·.2)).getD 0 := by
+  rw [escw_keyTable, List.find?_map]
+  unfold Key.ofString
+  simp only [Function.comp_def]
+  cases keyTable.find? (·.1 == str) with
+  | none => rfl
+  | some p => rfl
+
+/-- The loop's model from spelling `t`, once the key's body decodes to `str`. -/
+theorem keySlowW_ok (b : Array UInt8) (i ke : Word) (str : String)
+    (hd : decN b (i + 1).toNat ke.toNat = .ok str) :
+    ∀ d t, t + d = 65 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) =
+      UInt64.ofNat (((((List.range' t d).map
+        fun t => (escLit (escKeyOff t) (escKeyLen.getD t 0).toNat, t + 1)).find? (·.1 == str)).map (·.2)).getD 0) := by
+  intro d
+  induction d with
+  | zero =>
+    intro t ht
+    rw [keySlowW, ite_eq_right (by rw [UInt64.lt_iff_toNat_lt]; simp; omega)]
+    rfl
+  | succ d ih =>
+    intro t ht
+    have ht' : (UInt64.ofNat t).toNat = t := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+    have hb := escKey_bound t (by omega)
+    have ho : (UInt64.ofNat (escKeyOff t)).toNat = escKeyOff t :=
+      UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+    have hl : (escKeyLen.getD t 0).toUInt64.toNat = (escKeyLen.getD t 0).toNat := by simp
+    rw [keySlowW, ite_eq_left (by rw [UInt64.lt_iff_toNat_lt, ht']; simp; omega), ht', ho, hl,
+      List.range'_succ, List.map_cons, List.find?_cons]
+    simp only [escEqN, hd]
+    by_cases hs : str = escLit (escKeyOff t) (escKeyLen.getD t 0).toNat
+    · simp only [hs, ite_true, beq_self_eq_true, Option.map_some, Option.getD_some]
+      rw [ite_eq_left (by decide)]
+      simp [UInt64.ofNat_add]
+    · have hs' : (escLit (escKeyOff t) (escKeyLen.getD t 0).toNat == str) = false := by
+        simp only [beq_eq_false_iff_ne, ne_eq]; exact fun h => hs h.symm
+      simp only [hs, ite_false, hs', show (UInt64.ofNat 0 : Word) = 0 from rfl, ne_eq,
+        not_true_eq_false, ite_false]
+      rw [show UInt64.ofNat t + 1 = UInt64.ofNat (t + 1) by simp [UInt64.ofNat_add],
+        show UInt64.ofNat (escKeyOff t) + (escKeyLen.getD t 0).toUInt64 = UInt64.ofNat (escKeyOff (t + 1)) by
+          rw [escKeyOff_succ t (by omega)]; apply UInt64.toNat_inj.mp; simp]
+      exact ih (t + 1) (by omega)
+
+/-- The loop's model from spelling `t`, when the key's body does not decode. -/
+theorem keySlowW_err (b : Array UInt8) (i ke : Word) (err : ErrTag)
+    (hd : decN b (i + 1).toNat ke.toNat = .error err) :
+    ∀ d (t off : Word), 65 - t.toNat = d → keySlowW b i ke t off = 0 := by
+  intro d
+  induction d with
+  | zero =>
+    intro t off ht
+    rw [keySlowW, ite_eq_right (by rw [UInt64.lt_iff_toNat_lt]; simp; omega)]
+  | succ d ih =>
+    intro t off ht
+    have hlt : t < 65 := by rw [UInt64.lt_iff_toNat_lt]; simp; omega
+    rw [keySlowW, ite_eq_left hlt]
+    simp only [escEqN, hd, show (UInt64.ofNat 0 : Word) = 0 from rfl, ne_eq, not_true_eq_false,
+      ite_false]
+    apply ih
+    rw [UInt64.lt_iff_toNat_lt] at hlt
+    rw [UInt64.toNat_add]; simp at hlt ⊢; omega
+
+/-- **`key_slow`'s model is `keySlowN`.** -/
+theorem keySlowW_eq (b : Array UInt8) (i ke : Word) (hi : i.toNat + 1 < 2 ^ 64) :
+    keySlowW b i ke 0 0 = UInt64.ofNat (keySlowN b i.toNat ke.toNat) := by
+  have hi1 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
+  unfold keySlowN
+  cases hd : decN b (i.toNat + 1) ke.toNat with
+  | error err =>
+    rw [← hi1] at hd
+    exact keySlowW_err b i ke err hd _ 0 0 rfl
+  | ok str =>
+    rw [← hi1] at hd
+    have h := keySlowW_ok b i ke str hd 65 0 rfl
+    simp only
+    rw [key_ofString_ctorIdx, List.range_eq_range']
+    exact h
 
 end L.Scan.Esc
