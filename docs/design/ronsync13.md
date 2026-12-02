@@ -47,6 +47,28 @@ name/`nondep`. The line locality lemma (`scanLineFwd_eq`/`scanLineSpec`) is gone
 * `Checker/Prog*.lean`, `Checker/Asm*.lean` regenerated once (`checker_prog.py --no-build`), not
   yet built; the closure lists (`nv_fns` etc.) not yet regenerated.
 
+## 1b. Done in the second session (2026-12-02, Opus)
+
+* `checker_prog.py` with build and closures (`newline_from` is in `nvFns`); `Checker/Prog*`,
+  `Checker/Asm*` build; `LineRef` builds.
+* **ChunkBridge** (D62): `ChunkBridge.scanLineFwd_extract` (a last line that scans in place scans
+  the same from a copy, from `scanLineFwd_spec` alone); `DriverRefine.finishFrom fin` (the flag:
+  `finalLine` reads the tail in place or from `b.extract tail b.size`), `parseFin`,
+  `parseBytes_eq`, `parseChunks_eq`, `parseFin_eq`, `finalLine_ok`; `FrontRunRef`'s theorems take
+  `fin` (`finishFrom_scanBad` needs `newlineFrom b i = true`, which `front_line`'s claim carries);
+  `PreludeRef` uses `false`, the stream's sites (`FrontStageE`, `CmpVModes`, `CompareChain`,
+  `PipeRest`) `true`. `parseChunks_single` is gone. D62 recorded in `docs/deviations.md`
+  (Deliberate): accepted by the maintainer's ruling of 2026-12-02.
+* `import all ConAgua.Scan.{Esc,Skip}` in the whole-program checks; `frontAllProg` gets
+  `newline_from`, `hints_word`; `FrontSafeE` at `keyOfMember`; `PrepProgHoist`'s hoist lookups at
+  1 000 000 heartbeats.
+* `checker.s` regenerated (`pins.bin` unchanged). `diff-e2e --tests` (f619b393, binary of this
+  tree before D60/D61): 786/786 agree, exit codes equal fixture by fixture (the six new ones
+  included).
+* con-leche f619b393's binary: `_tmp/ref/con-leche-bin/f619b393/con-leche`. D60/D61 corner
+  fixtures: `_tmp/ronsync13/fx/` (made by `_tmp/ronsync13/mkfx.py` from `nat_divmod_ok`);
+  con-leche: `natval_escaped_digits` 0, `natval_escaped_wrong` 1, the six bad-string ones 1.
+
 ## 2. Open (in order)
 
 1. **Closures**: `scripts/checker_prog.py` with build and closures (`newline_from` must enter
