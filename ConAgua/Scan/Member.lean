@@ -8,7 +8,7 @@ meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Key
 import ConAgua.L.GrindAttr
 public import ConAgua.Scan.Common
-import ConAgua.Scan.Values
+public import ConAgua.Scan.Values
 import Std.Data.DTreeMap.Internal.Operations
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -51,6 +51,7 @@ namespace L.Scan.Member
 open L.Scan.Utf8 (byteW)
 open L.Scan.Leaves (keyEndN)
 open L.Scan.Key (keyAtN valueAtN)
+open L.Scan.Values (keyOfMemberN)
 
 /-! ## `next_member` -/
 
@@ -71,7 +72,7 @@ def nextMemberLoop : Stmt := lblk (i, w, c, ke, v, k) {
       if ke == 0 { return (0, 0, 0, 0, 0) };
       v := call value_at(i, ke);
       if v == i { return (0, 0, 0, 0, 0) };
-      k := call key_at(i, ke - (i + 1));
+      k := call key_of_member(i, ke);
       return (2, i, w, k, v)
     } else {
       return (0, 0, 0, 0, 0)
@@ -111,7 +112,7 @@ def nextMemberN (b : Array UInt8) (i w : Word) : Mbr :=
       if w = 0 then .err
       else if UInt64.ofNat (keyEndN b (i + 1).toNat) = 0 then .err
       else if valueAtN b i (UInt64.ofNat (keyEndN b (i + 1).toNat)) = i then .err
-      else ⟨2, i, w, keyAtN b i (UInt64.ofNat (keyEndN b (i + 1).toNat) - (i + 1)),
+      else ⟨2, i, w, keyOfMemberN b i (UInt64.ofNat (keyEndN b (i + 1).toNat)),
         valueAtN b i (UInt64.ofNat (keyEndN b (i + 1).toNat))⟩
     else .err
   else .err
@@ -168,7 +169,7 @@ theorem nextMemberN_quote (h : i < UInt64.ofNat b.size)
       if w = 0 then .err
       else if UInt64.ofNat (keyEndN b (i + 1).toNat) = 0 then .err
       else if valueAtN b i (UInt64.ofNat (keyEndN b (i + 1).toNat)) = i then .err
-      else ⟨2, i, w, keyAtN b i (UInt64.ofNat (keyEndN b (i + 1).toNat) - (i + 1)),
+      else ⟨2, i, w, keyOfMemberN b i (UInt64.ofNat (keyEndN b (i + 1).toNat)),
         valueAtN b i (UInt64.ofNat (keyEndN b (i + 1).toNat))⟩ := by
   rw [nextMemberN, dite_eq_left h, ite_eq_right hc, ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
 theorem nextMemberN_other (h : i < UInt64.ofNat b.size)
@@ -190,6 +191,7 @@ end
 
 /-! ### The spec -/
 
+
 grind_pattern [lang_grind] L.Scan.Values.keyEndN_lt => keyEndN b j
 
 section nextMember
@@ -205,7 +207,9 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpa : p.lookup "key_at" = some L.Scan.Key.keyAt)
     (hpv : p.lookup "value_at" = some L.Scan.Key.valueAt)
     (hpm : p.lookup "next_member" = some nextMember)
-include hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv
+    (hpc : p.lookup "str_close" = some L.Examples.strClose) (hes : L.Scan.Values.EscOK p b)
+    (hpkm : p.lookup "key_of_member" = some L.Scan.Values.keyOfMember)
+include hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpc hes hpkm
 
 attribute [local lang_grind] Mbr.enc Mbr.err
 
@@ -221,8 +225,8 @@ theorem nextMemberLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
     have hb' : b.size < 2 ^ 64 := by omega
     sym only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
-        L.Scan.Leaves.keyEnd_spec p hpk b hb' n, L.Scan.Key.valueAt_spec p hpw hpv b hb n,
-        L.Scan.Key.keyAt_spec p hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa b n] <;> finish
+        L.Scan.Leaves.keyEnd_spec p hpk hpc b hb' n, L.Scan.Key.valueAt_spec p hpw hpv b hb n,
+        L.Scan.Values.keyOfMember_spec p b hb hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hes hpkm n] <;> finish
 
 include hpm in
 theorem nextMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i w : Word) :
@@ -236,7 +240,7 @@ theorem nextMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i w :
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalArgs, fun s₀ hm => Triple.step_exec (nextMemberLoop_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv (n + 1) s₀ hm)] <;> finish
+      vcgen [exec, step, evalE, evalArgs, fun s₀ hm => Triple.step_exec (nextMemberLoop_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpc hes hpkm (n + 1) s₀ hm)] <;> finish
 
 end nextMember
 
