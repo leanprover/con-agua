@@ -135,7 +135,6 @@ def keySlow : FunDecl := lfn (i, ke) locals (t, off, l, m) {
 
 /-! ## The models, one guarded equation per arm -/
 
-attribute [local lang_grind] escNextN
 
 section eqW
 variable (b : Array UInt8) (e o n j k : Word)
@@ -150,28 +149,26 @@ theorem escEqW_stuck (h : j < e) (h1 : (escNextN b e j).1 ≠ 256) (h2 : (escNex
 theorem escEqW_full (h : j < e) (h1 : (escNextN b e j).1 ≠ 256) (h2 : ¬ (escNextN b e j).2 ≤ j)
     (h3 : n ≤ k) : escEqW b e o n j k = 0 := by
   rw [escEqW, ite_eq_left h, ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
-theorem escEqW_miss (m : Nat) (hm : m = (o + k).toNat) (hmL : m < ESCW.length) (h : j < e)
+theorem escEqW_miss (h : j < e)
     (h1 : (escNextN b e j).1 ≠ 256) (h2 : ¬ (escNextN b e j).2 ≤ j) (h3 : ¬ n ≤ k)
-    (h4 : (escNextN b e j).1 ≠ (ESCW[m]).toUInt64) : escEqW b e o n j k = 0 := by
-  subst hm
-  rw [escEqW, ite_eq_left h, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
-    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hmL, Option.getD_some, ite_eq_left h4]
-theorem escEqW_hit (m : Nat) (j' k' : Word) (hm : m = (o + k).toNat) (hmL : m < ESCW.length)
-    (hj' : j' = (escNextN b e j).2) (hk' : k' = k + 1) (h : j < e)
+    (h4 : (escNextN b e j).1 ≠ rdc ESCW (o + k)) : escEqW b e o n j k = 0 := by
+  unfold rdc at h4
+  rw [escEqW, ite_eq_left h, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_left h4]
+theorem escEqW_hit (j' k' : Word) (hj' : j' = (escNextN b e j).2) (hk' : k' = k + 1) (h : j < e)
     (h1 : (escNextN b e j).1 ≠ 256) (h2 : ¬ (escNextN b e j).2 ≤ j) (h3 : ¬ n ≤ k)
-    (h4 : (escNextN b e j).1 = (ESCW[m]).toUInt64) :
+    (h4 : (escNextN b e j).1 = rdc ESCW (o + k)) :
     escEqW b e o n j k = escEqW b e o n j' k' := by
-  subst hm hj' hk'
+  subst hj' hk'
+  unfold rdc at h4
   rw [escEqW, ite_eq_left h, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
-    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hmL, Option.getD_some,
     ite_eq_right (fun h => h h4)]
 
 grind_pattern [lang_grind] escEqW_end => escEqW b e o n j k
 grind_pattern [lang_grind] escEqW_bad => escEqW b e o n j k, escNextN b e j
 grind_pattern [lang_grind] escEqW_stuck => escEqW b e o n j k, escNextN b e j
 grind_pattern [lang_grind] escEqW_full => escEqW b e o n j k, escNextN b e j
-grind_pattern [lang_grind] escEqW_miss => escEqW b e o n j k, escNextN b e j, ESCW[m]
-grind_pattern [lang_grind] escEqW_hit => escEqW b e o n j k, ESCW[m], escEqW b e o n j' k'
+grind_pattern [lang_grind] escEqW_miss => escEqW b e o n j k, escNextN b e j, rdc ESCW (o + k)
+grind_pattern [lang_grind] escEqW_hit => escEqW b e o n j k, rdc ESCW (o + k), escEqW b e o n j' k'
 
 end eqW
 
@@ -233,6 +230,21 @@ theorem escNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Wo
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
         List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.or_eq_true, beq_iff_eq] at *
     all_goals grind (splits := 40) [lang_grind, escNextN]
+
+include hpb hph hp4 hpn in
+theorem escEqLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
+    ⦃fun s => s = s₀⦄
+    exec p n escEqLoop
+    ⦃fun r s' => s'.mem = s₀.mem ∧ s'.loc 3 = s₀.loc 3 ∧ r ≠ .brk ∧
+      r.retOr [if s'.loc 4 = s₀.loc 3 then 1 else 0] =
+        [escEqW b (s₀.loc 1) (s₀.loc 2) (s₀.loc 3) (s₀.loc 0) (s₀.loc 4)]; ⊤⦄ := by
+  induction n generalizing s₀ with
+  | zero => vcgen [exec] <;> grind
+  | succ n ih =>
+    rw [exec, step_while (w := escEqLoop) rfl]
+    sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
+      vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
+        escNext_spec p b hpb hph hp4 hpn n] <;> finish
 
 end specs
 
