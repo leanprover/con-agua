@@ -59,12 +59,13 @@ def armOne (f : FnName) (B : Word) : Stmt :=
         ((Stmt.ite (Cond.cmp Cmp.ule (Expr.var 7) (Expr.var 4)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
           (Stmt.set 2 (Expr.bin BinOp.or (Expr.var 2) (Expr.const B))))))
 
-/-- The arm of a key read by `scan_string`: a string that is no `String` ends the loop with its
-code (`L.Scan.IsBad`). -/
-def armStr (B : Word) : Stmt :=
+/-- The arm of a key read by `f`, a scanner of a string (`scan_string`, or a spelling's
+`scan_binder_info`/`scan_hints`): a string that is no `String` ends the loop with its code
+(`L.Scan.IsBad`). -/
+def armStr (f : FnName) (B : Word) : Stmt :=
   (Stmt.ite (Cond.cmp Cmp.ne (Expr.bin BinOp.and (Expr.var 2) (Expr.const B)) (Expr.const 0))
       (Stmt.ret [Expr.const 0]) Stmt.skip).seq
-    ((Stmt.call [7] "scan_string" [Expr.var 6]).seq
+    ((Stmt.call [7] f [Expr.var 6]).seq
       ((Stmt.ite (Cond.cmp Cmp.eq (Expr.var 7) (Expr.const 0)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
         ((Stmt.ite (Cond.cmp Cmp.ule (Expr.const 18446744073709551614) (Expr.var 7))
             (Stmt.ret [Expr.var 7]) Stmt.skip).seq
@@ -151,7 +152,7 @@ def ArmsOK (p : Prog) (b : Array UInt8) (bit : Word → Word) (val : Word → Wo
 /-- The key dispatch of `strNameLoop`. -/
 def strNameDisp : Stmt := dispOf [
   (47, armSlot 1),
-  (56, armStr 2)]
+  (56, armStr "scan_string" 2)]
 
 theorem strNameLoop_eq : strNameLoop = objLoop 3 strNameDisp := rfl
 
@@ -171,7 +172,7 @@ theorem appLoop_eq : appLoop = objLoop 3 appDisp := rfl
 
 /-- The key dispatch of `binderLoop`. -/
 def binderDisp : Stmt := dispOf [
-  (5, armOne "scan_binder_info" 1),
+  (5, armStr "scan_binder_info" 1),
   (6, armSlot 2),
   (34, armSlot 4),
   (61, armSlot 8)]
@@ -268,10 +269,10 @@ theorem axiomDLoop_eq : axiomDLoop = objLoop 15 axiomDDisp := rfl
 /-- The key dispatch of `defDLoop`. -/
 def defDDisp : Stmt := dispOf [
   (1, armList 1),
-  (15, armOne "scan_hints" 2),
+  (15, armStr "scan_hints" 2),
   (31, armList 4),
   (34, armSlot 8),
-  (54, armStr 16),
+  (54, armStr "scan_string" 16),
   (61, armSlot 32),
   (65, armSlot 64)]
 
@@ -300,7 +301,7 @@ theorem opaqueDLoop_eq : opaqueDLoop = objLoop 62 opaqueDDisp := rfl
 
 /-- The key dispatch of `quotDLoop`. -/
 def quotDDisp : Stmt := dispOf [
-  (28, armStr 1),
+  (28, armStr "scan_string" 1),
   (31, armList 2),
   (34, armSlot 4),
   (61, armSlot 8)]
@@ -376,11 +377,11 @@ theorem armOne_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
       Nat.reduceEqDiff, reduceIte] at *
   all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail]
 
-theorem armStr_spec (hf : OneSpec p b "scan_string" (L.Scan.Str.scanStringN b))
+theorem armStr_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
     (B sm : Word) (hB : B ≠ 0) (hBs : B &&& sm ≠ 0) (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 6).toNat ≤ b.size⦄
-    step p (exec p n) (armStr B)
-    ⦃fun r s' => ObjArmPost (L.Scan.Str.scanStringN b (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
+    step p (exec p n) (armStr f B)
+    ⦃fun r s' => ObjArmPost (fN (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armStr]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hf n]
   all_goals subst_vars
@@ -498,13 +499,13 @@ theorem armOne_ok (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
   rw [show e = fun _ v => fN v from funext fun ks => funext fun v => he ks v]
   exact armOne_spec p b f fN hf B' sm hB hBs n s₁
 
-theorem armStr_ok (hf : OneSpec p b "scan_string" (L.Scan.Str.scanStringN b))
+theorem armStr_ok (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
     (B B' sm : Word) (hB : B' = B ∧ B ≠ 0 ∧ B &&& sm ≠ 0) (e : Word → Word → Word)
-    (he : ∀ ks v, e ks v = L.Scan.Str.scanStringN b v) : ArmOK p b (armStr B) e B' sm := by
+    (he : ∀ ks v, e ks v = fN v) : ArmOK p b (armStr f B) e B' sm := by
   intro n s₁
   obtain ⟨rfl, hB, hBs⟩ := hB
-  rw [show e = fun _ v => L.Scan.Str.scanStringN b v from funext fun ks => funext fun v => he ks v]
-  exact armStr_spec p b hf B' sm hB hBs n s₁
+  rw [show e = fun _ v => fN v from funext fun ks => funext fun v => he ks v]
+  exact armStr_spec p b f fN hf B' sm hB hBs n s₁
 
 end generic
 
@@ -581,7 +582,7 @@ theorem strNameLoop_spec (n : Nat) (s₀ : St) :
   rw [strNameLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
   · exact ⟨armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
-      armStr_ok p b (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
+      armStr_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [strNameVal]),
       trivial⟩
   · intro k hk
     simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or] at hk
@@ -682,10 +683,10 @@ theorem binderLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n binderLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN binderBit (binderVal b) 15 0 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN binderBit (binderVal b) 15 1 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [binderLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
-  · exact ⟨armOne_ok p b _ _ (scanBinderInfo_spec p b hb ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
+  · exact ⟨armStr_ok p b _ _ (scanBinderInfo_spec p b hb ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [binderVal]),
@@ -1171,14 +1172,14 @@ theorem defDLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n defDLoop
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [objN defDBit (defDVal b) 124 16 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
+      r.retOr [0] = [objN defDBit (defDVal b) 124 18 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [defDLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
   · exact ⟨armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armOne_ok p b _ _ (scanHints_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armStr_ok p b _ _ (scanHints_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
-      armStr_ok p b (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
+      armStr_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [defDVal]),
       trivial⟩
@@ -1292,7 +1293,7 @@ theorem quotDLoop_spec (n : Nat) (s₀ : St) :
       r.retOr [0] = [objN quotDBit (quotDVal b) 15 1 b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)]; ⊤⦄ := by
   rw [quotDLoop_eq]
   refine objLoop_spec p b hb (nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm) _ _ _ _ _ (dispOf_ok p b _ _ _ _ ?_ ?_) n s₀
-  · exact ⟨armStr_ok p b (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
+  · exact ⟨armStr_ok p b _ _ (L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armList_ok p b (scanNatList_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),
       armSlot_ok p b (slotNat_spec p b hb ‹_› ‹_› ‹_›) _ _ _ ⟨by decide, by decide, by decide⟩ _ (fun _ _ => by simp [quotDVal]),

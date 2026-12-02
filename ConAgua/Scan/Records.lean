@@ -212,6 +212,7 @@ def binderLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 1) != 0 { return 0 };
       e := call scan_binder_info(v);
       if e == 0 { return 0 };
+      if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 1
     } else if k == 6 {  -- `body`
@@ -264,7 +265,7 @@ def binderBit (k : Word) : Word :=
 def binderVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 5 then binderInfoN b v else if k = 6 then slotNatN b ks v else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
 /-- `scan_binder(i)`. -/
-def binderN (b : Array UInt8) (i : Word) : Word := objEntryN binderBit (binderVal b) 15 0 b i
+def binderN (b : Array UInt8) (i : Word) : Word := objEntryN binderBit (binderVal b) 15 1 b i
 
 /-! ## `scan_let`: a `letE` -/
 
@@ -1052,6 +1053,7 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 2) != 0 { return 0 };
       e := call scan_hints(v);
       if e == 0 { return 0 };
+      if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 2
     } else if k == 31 {  -- `levelParams`
@@ -1111,7 +1113,7 @@ def defDBit (k : Word) : Word :=
 def defDVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 1 then (natListEntryN b v).1 else if k = 15 then hintsN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 54 then L.Scan.Str.scanStringN b v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
 /-- `scan_def(i)`. -/
-def defDN (b : Array UInt8) (i : Word) : Word := objEntryN defDBit (defDVal b) 124 16 b i
+def defDN (b : Array UInt8) (i : Word) : Word := objEntryN defDBit (defDVal b) 124 18 b i
 
 /-! ## `scan_thm`: a `thm` declaration -/
 

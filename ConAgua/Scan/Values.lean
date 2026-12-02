@@ -69,15 +69,17 @@ def slotNatN (b : Array UInt8) (ks v : Word) : Word :=
 /-! ## `spell_slow` -/
 
 /-- The slow path of a quoted value at `i` (con-leche's `scanQuotedNat`, `scanBinderInfo`,
-`scanHints`, past the in-place compare): the string decoded (`scan_string`; a bad string is a
-failure here) and its text checked (`k = 0`: a binder info, `1`: a hint spelled as a string,
-`2`: decimal digits). The string's end, else `0`. -/
+`scanHints`, past the in-place compare): the string decoded (`scan_string`; a string that is no
+`String` answers its code, `L.Scan.IsBad`, as con-leche passes `scanString`'s failure on) and its
+text checked (`k = 0`: a binder info, `1`: a hint spelled as a string, `2`: decimal digits). The
+string's end, else `0`. -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:701-707 ConLeche.Frontend.BinderInfoRec.ofString?
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:776-779 ConLeche.Frontend.HintsRec.ofString?
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:681-684 ConLeche.Frontend.decimalValue?
 @[no_expose] def spellSlow : FunDecl := lfn (i, k) locals (e, m) {
   e := call scan_string(i);
-  if e == 0 || 18446744073709551614 <= e { return 0 };
+  if e == 0 { return 0 };
+  if 18446744073709551614 <= e { return e };
   if k == 2 {
     m := call esc_digits(i + 1, e - 1);
     if m != 0 { return e };
@@ -107,7 +109,8 @@ def escW (b : Array UInt8) (i e : Word) (o l : Nat) : Word :=
 
 /-- `spell_slow(i, k)`. -/
 def spellSlowN (b : Array UInt8) (i k : Word) : Word :=
-  if L.Scan.Str.scanStringN b i = 0 ∨ 18446744073709551614 ≤ L.Scan.Str.scanStringN b i then 0
+  if L.Scan.Str.scanStringN b i = 0 then 0
+  else if 18446744073709551614 ≤ L.Scan.Str.scanStringN b i then L.Scan.Str.scanStringN b i
   else if k = 2 then
     if UInt64.ofNat (L.Scan.Esc.escDigitsN b (i + 1).toNat (L.Scan.Str.scanStringN b i - 1).toNat) ≠ 0
     then L.Scan.Str.scanStringN b i
@@ -138,7 +141,7 @@ def scanQuotedNat : FunDecl := lfn (i) locals (e, m) {
 }
 
 /-- con-leche's `scanQuotedNat`, validating only: digits between the quotes, else the string
-decoded (`scanStringN`, a bad string's code is a failure here) and its text all digits. -/
+decoded (`scanStringN`, a bad string's code passed on) and its text all digits. -/
 def quotedNatN (b : Array UInt8) (i : Word) : Word :=
   if i < UInt64.ofNat b.size ∧ byteW b i = 34 then
     if UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (i + 1).toNat) ≠ i + 1 ∧

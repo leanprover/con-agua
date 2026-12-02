@@ -466,13 +466,13 @@ theorem keyStep_str_ok {β : Type} {F : USize → Bool → UInt32 → σ → Sca
     {val : Word → Word → Word → Word} {smask : Word} {i v : USize} {seen : UInt32} {kc : Word} {sb : UInt32}
     (hbit : bit kc = sb.toUInt64) (hsb : sb ≠ 0) (hseen : seen &&& sb = 0)
     (S : ScanRes β) (hval : val kc i.toUInt64 v.toUInt64 = resW S) (x : β) (e : USize) (heq : S = .ok x e)
-    (he : e.toNat < 2 ^ 63)
+    (he : ¬ L.Scan.IsBad e.toUInt64)
     {G : ScanRes α} {y : ScanErr}
     (hG : ∃ st', G = F e false (seen ||| sb) st') :
     KeyStep F bit val smask i v seen kc (if i < e then G else .err y) := by
   rw [heq] at hval
   refine keyStep_lt hbit hsb hseen ?_ e (fun _ => hval) ?_ hG
-  · rw [hval]; exact fun h => L.Scan.not_isBad_of_lt (by simpa [resW] using he) h.2
+  · rw [hval]; exact fun h => he h.2
   · intro h; rw [hval] at h; exact (lt_toUInt64_iff _ _).mpr h
 
 
@@ -562,16 +562,109 @@ theorem scanString_agree (v : USize) :
   ResAgree.of_resW_ok (scanString_link b h64 hsize v) fun _ _ h =>
     L.Scan.not_isBad_of_lt (by rw [USize.toNat_toUInt64]; exact scanString_ok_lt b h64 hsize v h)
 
-/-- `scan_binder_info` (`ValuesLink`). -/
+/-- `scan_binder_info` (`ValuesLink`): its position, or its failure's code (a spelling written as a
+string that is no `String`). -/
 @[refines_part ConLeche.Frontend.scanBinderInfo "validity"]
 theorem scanBinderInfo_link (v : USize) :
-    okW (scanBinderInfo b v) = L.Scan.Values.binderInfoN b.data v.toUInt64 :=
+    resW (scanBinderInfo b v) = L.Scan.Values.binderInfoN b.data v.toUInt64 :=
   scanBinderInfo_eq_binderInfoN b h64 hsize v
 
-/-- `scan_hints` (`ValuesLink`). -/
+/-- `scan_hints` (`ValuesLink`): its position, or its failure's code. -/
 @[refines_part ConLeche.Frontend.scanHints "validity"]
-theorem scanHints_link (v : USize) : okW (scanHints b v) = L.Scan.Values.hintsN b.data v.toUInt64 :=
+theorem scanHints_link (v : USize) : resW (scanHints b v) = L.Scan.Values.hintsN b.data v.toUInt64 :=
   scanHints_eq_hintsN b h64 hsize v
+
+omit h64 hsize in
+/-- A byte that is not `0` is read inside the input. -/
+theorem lt_of_byteAt_ne (q : USize) (h : byteAt b q ≠ 0) : q < b.usize := by
+  unfold byteAt at h
+  split at h
+  · assumption
+  · exact absurd rfl h
+
+/-- A position at most sixteen past a byte of the input is no code. -/
+theorem nb_off (q : USize) (hq : q < b.usize) (k : Nat) (hk : k ≤ 16) :
+    ¬ L.Scan.IsBad (q.toUInt64 + (OfNat.ofNat k : UInt64)) := by
+  have hqn : q.toNat < b.size := by
+    rw [USize.lt_iff_toNat_lt, usize_toNat_eq b h64 (by omega)] at hq; exact hq
+  unfold L.Scan.IsBad L.Scan.badSurW
+  rw [UInt64.le_iff_toNat_le, UInt64.toNat_add, USize.toNat_toUInt64]
+  simp only [UInt64.toNat_ofNat]
+  have : k % 2 ^ 64 = k := Nat.mod_eq_of_lt (by omega)
+  rw [this]
+  have := Nat.mod_le (q.toNat + k) (2 ^ 64)
+  omega
+
+/-- Where a binder info ends is no code. -/
+theorem scanBinderInfo_ok_nb (v : USize) {x : BinderInfoRec} {e : USize}
+    (h : scanBinderInfo b v = .ok x e) : ¬ L.Scan.IsBad e.toUInt64 := by
+  unfold scanBinderInfo at h
+  by_cases h34 : byteAt b v = 34
+  · have hv := lt_of_byteAt_ne b v (by rw [h34]; decide)
+    simp only [h34, bne_self_eq_false, Bool.false_eq_true, ite_false] at h
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      rw [add_toUInt64 h64, ofNat_toUInt64 h64]; exact nb_off b h64 hsize v hv 9 (by decide)
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      rw [add_toUInt64 h64, ofNat_toUInt64 h64]; exact nb_off b h64 hsize v hv 10 (by decide)
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      rw [add_toUInt64 h64, ofNat_toUInt64 h64]; exact nb_off b h64 hsize v hv 16 (by decide)
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      rw [add_toUInt64 h64, ofNat_toUInt64 h64]; exact nb_off b h64 hsize v hv 14 (by decide)
+    split at h
+    · cases h
+    · rename_i s e' hs
+      split at h
+      · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+        exact L.Scan.not_isBad_of_lt (by rw [USize.toNat_toUInt64]; exact scanString_ok_lt b h64 hsize v hs)
+      · cases h
+  · simp [h34] at h
+
+/-- Where a definition's hints end is no code. -/
+theorem scanHints_ok_nb (v : USize) {x : HintsRec} {e : USize}
+    (h : scanHints b v = .ok x e) : ¬ L.Scan.IsBad e.toUInt64 := by
+  unfold scanHints at h
+  by_cases h34 : byteAt b v = 34
+  · have hv := lt_of_byteAt_ne b v (by rw [h34]; decide)
+    simp only [h34, beq_self_eq_true, ite_true] at h
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      rw [add_toUInt64 h64, ofNat_toUInt64 h64]; exact nb_off b h64 hsize v hv 8 (by decide)
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      rw [add_toUInt64 h64, ofNat_toUInt64 h64]; exact nb_off b h64 hsize v hv 8 (by decide)
+    split at h
+    · cases h
+    · rename_i s e' hs
+      split at h
+      · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+        exact L.Scan.not_isBad_of_lt (by rw [USize.toNat_toUInt64]; exact scanString_ok_lt b h64 hsize v hs)
+      · cases h
+  · simp only [show (byteAt b v == 34) = false by simpa using h34, Bool.false_eq_true, ite_false] at h
+    split at h
+    · try dsimp only at h
+      split at h
+      · cases h
+      split at h
+      · cases h
+      split at h
+      · try dsimp only at h
+        split at h
+        · cases h
+        split at h
+        · cases h
+        split at h
+        · rename_i h125
+          obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+          rw [add_toUInt64 h64, ofNat_toUInt64 h64]
+          refine nb_off b h64 hsize _ (lt_of_byteAt_ne b _ ?_) 1 (by decide)
+          rw [beq_iff_eq.mp h125]; decide
+        · cases h
+      all_goals cases h
+    · cases h
 
 /-- `ScanRes (List Nat)` as the model's `(end, count)`. -/
 def encNL : ScanRes (List Nat) → Word × Word
@@ -869,8 +962,6 @@ macro_rules
 key's arm of `val` by evaluation. Extended below by every link proved. -/
 syntax "link_val" : tactic
 macro_rules | `(tactic| link_val) => `(tactic| (rw [scanBool_link _ ‹_› ‹_›]) <;> rfl)
-macro_rules | `(tactic| link_val) => `(tactic| (rw [scanBinderInfo_link _ ‹_› ‹_›]) <;> rfl)
-macro_rules | `(tactic| link_val) => `(tactic| (rw [scanHints_link _ ‹_› ‹_›]) <;> rfl)
 macro_rules | `(tactic| link_val) => `(tactic| (rw [scanNatList_link _ ‹_› ‹_›]) <;> rfl)
 -- The links of the records below, declared here: each `macro_rules` evaluates its macro, which
 -- waits for every proof elaborated before it, so one after each record serialised the file
@@ -878,8 +969,6 @@ macro_rules | `(tactic| link_val) => `(tactic| (rw [scanNatList_link _ ‹_› �
 -- exists, the alternative fails and the next one is tried.
 macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.numName_link) _ ‹_› ‹_›]) <;> rfl)
 macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.app_link) _ ‹_› ‹_›]) <;> rfl)
-macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.lam_link) _ ‹_› ‹_›]) <;> rfl)
-macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.forall_link) _ ‹_› ‹_›]) <;> rfl)
 macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.letE_link) _ ‹_› ‹_›]) <;> rfl)
 macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.constE_link) _ ‹_› ‹_›]) <;> rfl)
 macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan.RecordsLink.proj_link) _ ‹_› ‹_›]) <;> rfl)
@@ -899,6 +988,15 @@ macro_rules | `(tactic| link_val) => `(tactic| (rw [$(Lean.mkIdent `ConAgua.Scan
 /-- `val k ks v = resW (scanner b v)`: a string's link, then the key's arm of `val`. -/
 syntax "link_valR" : tactic
 macro_rules | `(tactic| link_valR) => `(tactic| (rw [scanString_link _ ‹_› ‹_›]) <;> rfl)
+macro_rules | `(tactic| link_valR) => `(tactic| (rw [scanBinderInfo_link _ ‹_› ‹_›]) <;> rfl)
+macro_rules | `(tactic| link_valR) => `(tactic| (rw [scanHints_link _ ‹_› ‹_›]) <;> rfl)
+
+/-- An ok position of a string's scanner is no code. -/
+syntax "ok_nb " term : tactic
+macro_rules | `(tactic| ok_nb $h) => `(tactic|
+  exact L.Scan.not_isBad_of_lt (by rw [USize.toNat_toUInt64]; exact scanString_ok_lt _ ‹_› ‹_› _ $h))
+macro_rules | `(tactic| ok_nb $h) => `(tactic| exact scanBinderInfo_ok_nb _ ‹_› ‹_› _ $h)
+macro_rules | `(tactic| ok_nb $h) => `(tactic| exact scanHints_ok_nb _ ‹_› ‹_› _ $h)
 
 /-- One key arm of a record loop, after `keyStep_guard`'s duplicate check. -/
 syntax "key_value " ident : tactic
@@ -912,7 +1010,7 @@ macro_rules
               exact keyStep_str_err (by decide) (by decide) $hs (by decide) _ (by link_valR) _ heq)
            | (rename_i heq
               apply keyStep_str_ok (by decide) (by decide) $hs _ (by link_valR) _ _ heq
-                (scanString_ok_lt _ ‹_› ‹_› _ heq)
+                (by ok_nb heq)
               tuple_ex)
            | (rename_i heq; exact keyStep_res_err (by decide) _ (by link_val) _ heq _)
            | (rename_i heq
@@ -1021,35 +1119,35 @@ theorem app_link (i : USize) : okW (ConLeche.Frontend.scanAppExpr b i) = appN b.
 
 /-- con-leche's `scanLamExprLoop`. -/
 theorem lamLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : BinderInfoRec) (a1 a2 a3 : Nat) :
-    okW (ConLeche.Frontend.scanLamExprLoop b i w seen a0 a1 a2 a3) =
-      objN binderBit (binderVal b.data) 15 0 b.data i.toUInt64 (bw w) seen.toUInt64 :=
-  objN_link b h64 hsize (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
+    ResAgree (ConLeche.Frontend.scanLamExprLoop b i w seen a0 a1 a2 a3)
+      (objN binderBit (binderVal b.data) 15 1 b.data i.toUInt64 (bw w) seen.toUInt64) :=
+  objN_agree b h64 hsize (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
       ConLeche.Frontend.scanLamExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
-    15 binderBit (binderVal b.data) (by obj_loop ConLeche.Frontend.scanLamExprLoop b) i w seen (a0, a1, a2, a3)
+    15 1 binderBit (binderVal b.data) (by obj_loop ConLeche.Frontend.scanLamExprLoop b) i w seen (a0, a1, a2, a3)
 
 /-- con-leche's `scanLamExpr`. -/
 @[refines_part ConLeche.Frontend.scanLamExpr "validity"]
-theorem lam_link (i : USize) : okW (ConLeche.Frontend.scanLamExpr b i) = binderN b.data i.toUInt64 := by
+theorem lam_link (i : USize) : ResAgree (ConLeche.Frontend.scanLamExpr b i) (binderN b.data i.toUInt64) := by
   unfold ConLeche.Frontend.scanLamExpr binderN objEntryN
-  rw [entry_link b h64 hsize i 123 123 (by decide) rfl (by decide)
-    (lamLoop_link b h64 hsize (i + 1) true 0 .default 0 0 0)]
-  rw [succ_toUInt64 h64]; rfl
+  rw [← succ_toUInt64 h64]
+  exact entry_agree b h64 hsize i 123 123 (by decide) rfl (by decide)
+    (lamLoop_link b h64 hsize (i + 1) true 0 .default 0 0 0)
 
 /-- con-leche's `scanForallExprLoop`. -/
 theorem forallLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : BinderInfoRec) (a1 a2 a3 : Nat) :
-    okW (ConLeche.Frontend.scanForallExprLoop b i w seen a0 a1 a2 a3) =
-      objN binderBit (binderVal b.data) 15 0 b.data i.toUInt64 (bw w) seen.toUInt64 :=
-  objN_link b h64 hsize (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
+    ResAgree (ConLeche.Frontend.scanForallExprLoop b i w seen a0 a1 a2 a3)
+      (objN binderBit (binderVal b.data) 15 1 b.data i.toUInt64 (bw w) seen.toUInt64) :=
+  objN_agree b h64 hsize (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
       ConLeche.Frontend.scanForallExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
-    15 binderBit (binderVal b.data) (by obj_loop ConLeche.Frontend.scanForallExprLoop b) i w seen (a0, a1, a2, a3)
+    15 1 binderBit (binderVal b.data) (by obj_loop ConLeche.Frontend.scanForallExprLoop b) i w seen (a0, a1, a2, a3)
 
 /-- con-leche's `scanForallExpr`. -/
 @[refines_part ConLeche.Frontend.scanForallExpr "validity"]
-theorem forall_link (i : USize) : okW (ConLeche.Frontend.scanForallExpr b i) = binderN b.data i.toUInt64 := by
+theorem forall_link (i : USize) : ResAgree (ConLeche.Frontend.scanForallExpr b i) (binderN b.data i.toUInt64) := by
   unfold ConLeche.Frontend.scanForallExpr binderN objEntryN
-  rw [entry_link b h64 hsize i 123 123 (by decide) rfl (by decide)
-    (forallLoop_link b h64 hsize (i + 1) true 0 .default 0 0 0)]
-  rw [succ_toUInt64 h64]; rfl
+  rw [← succ_toUInt64 h64]
+  exact entry_agree b h64 hsize i 123 123 (by decide) rfl (by decide)
+    (forallLoop_link b h64 hsize (i + 1) true 0 .default 0 0 0)
 
 /-- con-leche's `scanLetExprLoop`. -/
 theorem letELoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 a1 : Nat) (a2 : Bool) (a3 a4 : Nat) :
@@ -1227,9 +1325,9 @@ theorem axiomD_link (i : USize) : okW (ConLeche.Frontend.scanAxiomDecl b i) = ax
 /-- con-leche's `scanDefDeclLoop`. -/
 theorem defDLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : HintsRec) (a1 : List Nat) (a2 : Nat) (a3 : String) (a4 : Nat) (a5 : Nat) :
     ResAgree (ConLeche.Frontend.scanDefDeclLoop b i w seen a0 a1 a2 a3 a4 a5)
-      (objN defDBit (defDVal b.data) 124 16 b.data i.toUInt64 (bw w) seen.toUInt64) :=
+      (objN defDBit (defDVal b.data) 124 18 b.data i.toUInt64 (bw w) seen.toUInt64) :=
   objN_agree b h64 hsize (fun i w seen (st : HintsRec × List Nat × Nat × String × Nat × Nat) => ConLeche.Frontend.scanDefDeclLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2.1 st.2.2.2.2.2)
-    124 16 defDBit (defDVal b.data) (by obj_loop ConLeche.Frontend.scanDefDeclLoop b) i w seen (a0, a1, a2, a3, a4, a5)
+    124 18 defDBit (defDVal b.data) (by obj_loop ConLeche.Frontend.scanDefDeclLoop b) i w seen (a0, a1, a2, a3, a4, a5)
 
 /-- con-leche's `scanDefDecl`. -/
 @[refines_part ConLeche.Frontend.scanDefDecl "validity"]
