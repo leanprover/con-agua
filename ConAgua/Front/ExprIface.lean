@@ -102,12 +102,12 @@ def ExprR (b : ByteArray) : ExprRec → Fld → Prop
   | .bvar k, f => f.pl = 8 ∧ ItemR f.a k
   | .sort u, f => f.pl = 9 ∧ ItemR f.a u
   | .app fn x, f => f.pl = 10 ∧ ItemR f.a fn ∧ ItemR f.c x
-  | .lam ty bd, f => f.pl = 11 ∧ ItemR f.a ty ∧ ItemR f.c bd
-  | .forallE ty bd, f => f.pl = 12 ∧ ItemR f.a ty ∧ ItemR f.c bd
-  | .letE ty vl bd, f => f.pl = 13 ∧ ItemR f.a ty ∧ ItemR f.c vl ∧ ItemR f.d bd
+  | .lam _ _ ty bd, f => f.pl = 11 ∧ ItemR f.a ty ∧ ItemR f.c bd
+  | .forallE _ _ ty bd, f => f.pl = 12 ∧ ItemR f.a ty ∧ ItemR f.c bd
+  | .letE _ ty vl bd _, f => f.pl = 13 ∧ ItemR f.a ty ∧ ItemR f.c vl ∧ ItemR f.d bd
   | .proj tn ix st, f => f.pl = 14 ∧ ItemR f.a tn ∧ ItemR f.c ix ∧ ItemR f.d st
   | .const nm us, f => f.pl = 15 ∧ ItemR f.a nm ∧ ItemsR (listN b.data f.c) us
-  | .natVal n, f => f.pl = 16 ∧ ItemR f.a n ∧ NatValR b f.c f.d n
+  | .natVal n, f => (f.pl = 16 ∧ ItemR f.a n ∧ NatValR b f.c f.d n) ∨ f.pl = 18
   | .strVal s, f => f.pl = 17 ∧ StrR b f.c f.d s
 
 /-- What an expression line's words say about con-leche's line record. -/

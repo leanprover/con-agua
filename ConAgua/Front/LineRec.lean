@@ -242,10 +242,10 @@ def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
   if k == 57 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 35 {
-    -- a `natVal` digit string written with escapes is not read (docs/deviations.md, D60)
-    x := call has_escape(v + 1, e - 1);
-    if x != 0 { abort };
-    pl := 16;
+    -- digits between the quotes (`16`); a digit string written with escapes is `18`, which
+    -- `expr_node` does not apply (docs/deviations.md, D60)
+    y := call skip_digits(v + 1);
+    if y + 1 == e { pl := 16 } else { pl := 18 };
     a := call read_nat(v + 1, e - 1)
   } else { pl := 17; a := 0 };
   c := v + 1;
@@ -501,7 +501,9 @@ def litEnd (b : Array UInt8) (k v : Word) : Word :=
 def lrLit (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ litEnd b k v ≠ 0 ∧ ks < litEnd b k v then
     ⟨litEnd b k v, ik, 3,
-      if k = 35 then ⟨16, f.idx, rdNatN b (v + 1) (litEnd b k v - 1), v + 1, litEnd b k v - 1⟩
+      if k = 35 then
+        ⟨if UInt64.ofNat (L.Scan.Leaves.skipDigitsN b (v + 1).toNat) + 1 = litEnd b k v then 16 else 18,
+          f.idx, rdNatN b (v + 1) (litEnd b k v - 1), v + 1, litEnd b k v - 1⟩
       else ⟨17, f.idx, 0, v + 1, litEnd b k v - 1⟩⟩
   else .fail
 
@@ -913,7 +915,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmLit]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       scanQuotedNat_spec p b hb hpd hpq hes hpss n,
-      L.Scan.Leaves.hasEscape_spec p hpe b (by omega) n,
+      L.Scan.Leaves.skipDigits_spec p hpd b (by omega) n,
       L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt n,
       readNat_spec p b hprn n]
   all_goals subst_vars
