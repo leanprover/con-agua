@@ -137,7 +137,7 @@ def subLoop : Stmt := lblk (o, kd, mk, i, w, seen, x0, x1, x2, x3, tag, ks, k, v
     if bt == 0 { return (0, 0, 0, 0, 0) };
     if (seen & bt) != 0 { return (0, 0, 0, 0, 0) };
     e := call sub_val(ks, k, v);
-    if k == 56 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0) };
+    if (k == 56 || k == 5) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0) };
     if e <= ks { return (0, 0, 0, 0, 0) };
     if k == 13 || k == 61 || k == 62 || k == 47 {
       x0 := call read_nat(v, e)
@@ -224,6 +224,7 @@ def lrArmExpr : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   else { y := 15 };
   (e, t0, t1, t2, t3) := call sub_rec(v, k, y);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
+  if (k == 29 || k == 14) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 2 { pl := 10; a := t0; c := t1; d := t1 }
   else if k == 29 { pl := 11; a := t0; c := t1; d := t1 }
@@ -239,7 +240,7 @@ def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
   if k == 35 { e := call scan_quoted_nat(v) } else { e := call scan_string(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if k == 57 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 35 {
     -- digits between the quotes (`16`); a digit string written with escapes is `18`, which
@@ -361,7 +362,7 @@ def subPut (b : Array UInt8) (k v e : Word) (o : Obj) : Obj :=
 def _root_.L.Front.Fields.Obj.bad (c : Word) : Obj := ⟨c, 0, 0, 0, 0⟩
 
 /-- The object loop (`subLoop`): the end and the slots, `Obj.none` when it does not scan, or
-`Obj.bad` with a `str` name's bad string's code. -/
+`Obj.bad` with a bad string's code (a `str` name's string, a binder's `binderInfo`). -/
 def subN (b : Array UInt8) (kd mk i w seen : Word) (o : Obj) : Obj :=
   if (nextMemberN b i w).tag = 0 then .none
   else if (nextMemberN b i w).tag = 1 then
@@ -370,7 +371,7 @@ def subN (b : Array UInt8) (kd mk i w seen : Word) (o : Obj) : Obj :=
     else ⟨(nextMemberN b i w).pos + 1, o.x0, o.x1, o.x2, o.x3⟩
   else if subBit kd (nextMemberN b i w).key = 0 then .none
   else if seen &&& subBit kd (nextMemberN b i w).key ≠ 0 then .none
-  else if (nextMemberN b i w).key = 56 ∧
+  else if ((nextMemberN b i w).key = 56 ∨ (nextMemberN b i w).key = 5) ∧
       IsBad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
     .bad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
   else if _h : (nextMemberN b i w).pos <
@@ -407,7 +408,7 @@ theorem subN_key (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).
     subN b kd mk i w seen o =
       if subBit kd (nextMemberN b i w).key = 0 then .none
       else if seen &&& subBit kd (nextMemberN b i w).key ≠ 0 then .none
-      else if (nextMemberN b i w).key = 56 ∧
+      else if ((nextMemberN b i w).key = 56 ∨ (nextMemberN b i w).key = 5) ∧
           IsBad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
         .bad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
       else if (nextMemberN b i w).pos <
@@ -517,10 +518,12 @@ def lrMeta (b : Array UInt8) (_k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ metaN b v ≠ 0 ∧ ks < metaN b v then ⟨metaN b v, ik, 5, ⟨7, f.idx, f.a, f.c, f.d⟩⟩
   else .fail
 
-/-- The value a string key (`lineStr`: a `str` name, `strVal`, `def`, `quot`) reads: its arm's
-scanner's end, or its bad string's code. -/
+/-- The value a string key (`lineStr`: a `str` name, `strVal`, `def`, `quot`, `lam`, `forallE`,
+`natVal`) reads: its arm's scanner's end, or its bad string's code. -/
 def strEndN (b : Array UInt8) (k v : Word) : Word :=
-  if k = 56 then (subRecN b v 56 3).e else if k = 57 then L.Scan.Str.scanStringN b v else lineVal b k 0 v
+  if k = 56 then (subRecN b v 56 3).e
+  else if k = 29 ∨ k = 14 then (subRecN b v k 15).e
+  else if k = 57 then L.Scan.Str.scanStringN b v else lineVal b k 0 v
 
 /-- The key dispatch (`lrDisp`) on a member that is no bad string. -/
 def lrStepD (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
@@ -883,8 +886,8 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
 
 attribute [local lang_grind] LRS.fail Fld.none in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss in
--- The post's string-key conjunct (`lineStr`, four keys) is decided on every one of the six keys'
--- paths; with the default limit the proof runs out at 200 000 heartbeats.
+-- The post's string-key conjunct (`lineStr`) and the binders' bad-string branch are decided on
+-- every one of the six keys' paths; with the default limit the proof runs out at 200 000 heartbeats.
 set_option maxHeartbeats 1000000 in
 theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
@@ -899,8 +902,8 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval, Bool.or_eq_true,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrExpr, exprF,
-    exprMask, objFld, Obj.enc, Sig.retOr]
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr,
+    IsBad, badSurW, LRS.bad, lrExpr, exprF, exprMask, objFld, Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpq hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hes hpss in
@@ -924,7 +927,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
   all_goals grind (splits := 40) [natFast, lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrLit, litEnd,
-    Sig.retOr]
+    lineVal, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss in
