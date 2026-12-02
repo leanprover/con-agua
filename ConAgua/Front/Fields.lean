@@ -304,7 +304,7 @@ def pairLoop : Stmt := lblk (i, cnt, x0, x1, c, e, x) {
     if len(IN.u8) <= i { return (0, 0, 0) };
     c := IN.u8[i];
     if c == 93 { return (i + 1, x0, x1) };
-    if 48 <= c && c <= 57 {
+    if (48 <= c && c <= 57) || c == 45 {
       e := call num_end(i);
       if e <= i { return (0, 0, 0) };
       x := call read_nat(i, e);
@@ -330,7 +330,7 @@ def recNatList : FunDecl := lfn (i) locals (cnt, x0, x1, c, e, x) {
 def pairN (b : Array UInt8) (i cnt x0 x1 : Word) : Word × Word × Word :=
   if h : i < UInt64.ofNat b.size then
     if byteW b i = 93 then (i + 1, x0, x1)
-    else if 48 ≤ byteW b i ∧ byteW b i ≤ 57 then
+    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
       if hj : i < UInt64.ofNat (numEndN b i.toNat) then
         pairN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
           (if cnt = 0 then rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) else x0)
@@ -357,17 +357,17 @@ theorem pairN_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
     pairN b i cnt x0 x1 = (i + 1, x0, x1) := by
   rw [pairN, dite_eq_left h, ite_eq_left hc]
 theorem pairN_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
     pairN b i cnt x0 x1 = pairN b (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
       (if cnt = 0 then rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) else x0)
       (if cnt = 1 then rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) else x1) := by
   rw [pairN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
 theorem pairN_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : 48 ≤ byteW b i ∧ byteW b i ≤ 57) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
+    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
     pairN b i cnt x0 x1 = (0, 0, 0) := by
   rw [pairN, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
 theorem pairN_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ (48 ≤ byteW b i ∧ byteW b i ≤ 57)) :
+    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) :
     pairN b i cnt x0 x1 = pairN b (i + 1) cnt x0 x1 := by
   rw [pairN, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end
