@@ -137522,9 +137522,26 @@ jmp .Lca_line_rec_0R
 jmp .Lca_line_rec_2162221555542221X
 .Lca_line_rec_2162221555542221E:
 .Lca_line_rec_2162221555542221X:
+cmpq $29, 88(%rsp)
+je .Lca_line_rec_2162221555542222137S
+cmpq $14, 88(%rsp)
+jne .Lca_line_rec_21622215555422221E
+.Lca_line_rec_2162221555542222137S:
+cmpq $-2, 104(%rsp)
+jb .Lca_line_rec_21622215555422221E
+movq $0, %rdi
+movq $0, %r8
+movq $0, %r9
+movq $0, %r10
+movq $0, %r11
+movq 104(%rsp), %rax
+jmp .Lca_line_rec_0R
+jmp .Lca_line_rec_21622215555422221X
+.Lca_line_rec_21622215555422221E:
+.Lca_line_rec_21622215555422221X:
 movq 104(%rsp), %rax
 cmpq 80(%rsp), %rax
-ja .Lca_line_rec_21622215555422221E
+ja .Lca_line_rec_216222155554222221E
 movq $0, %rdi
 movq $0, %r8
 movq $0, %r9
@@ -137532,11 +137549,11 @@ movq $0, %r10
 movq $0, %r11
 movq $0, %rax
 jmp .Lca_line_rec_0R
-jmp .Lca_line_rec_21622215555422221X
-.Lca_line_rec_21622215555422221E:
-.Lca_line_rec_21622215555422221X:
+jmp .Lca_line_rec_216222155554222221X
+.Lca_line_rec_216222155554222221E:
+.Lca_line_rec_216222155554222221X:
 cmpq $2, 88(%rsp)
-jne .Lca_line_rec_216222155554222221E
+jne .Lca_line_rec_2162221555542222221E
 movq $10, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -137544,10 +137561,10 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_line_rec_216222155554222221X
-.Lca_line_rec_216222155554222221E:
+jmp .Lca_line_rec_2162221555542222221X
+.Lca_line_rec_2162221555542222221E:
 cmpq $29, 88(%rsp)
-jne .Lca_line_rec_2162221555542222215E
+jne .Lca_line_rec_21622215555422222215E
 movq $11, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -137555,10 +137572,10 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_line_rec_2162221555542222215X
-.Lca_line_rec_2162221555542222215E:
+jmp .Lca_line_rec_21622215555422222215X
+.Lca_line_rec_21622215555422222215E:
 cmpq $14, 88(%rsp)
-jne .Lca_line_rec_21622215555422222155E
+jne .Lca_line_rec_216222155554222222155E
 movq $12, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -137566,10 +137583,10 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_line_rec_21622215555422222155X
-.Lca_line_rec_21622215555422222155E:
+jmp .Lca_line_rec_216222155554222222155X
+.Lca_line_rec_216222155554222222155E:
 cmpq $30, 88(%rsp)
-jne .Lca_line_rec_216222155554222221555E
+jne .Lca_line_rec_2162221555542222221555E
 movq $13, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -137577,10 +137594,10 @@ movq 136(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_line_rec_216222155554222221555X
-.Lca_line_rec_216222155554222221555E:
+jmp .Lca_line_rec_2162221555542222221555X
+.Lca_line_rec_2162221555542222221555E:
 cmpq $48, 88(%rsp)
-jne .Lca_line_rec_2162221555542222215555E
+jne .Lca_line_rec_21622215555422222215555E
 movq $14, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -137588,8 +137605,8 @@ movq 136(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_line_rec_2162221555542222215555X
-.Lca_line_rec_2162221555542222215555E:
+jmp .Lca_line_rec_21622215555422222215555X
+.Lca_line_rec_21622215555422222215555E:
 movq $15, 32(%rsp)
 movq 144(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -137597,11 +137614,11 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-.Lca_line_rec_2162221555542222215555X:
-.Lca_line_rec_216222155554222221555X:
-.Lca_line_rec_21622215555422222155X:
-.Lca_line_rec_2162221555542222215X:
-.Lca_line_rec_216222155554222221X:
+.Lca_line_rec_21622215555422222215555X:
+.Lca_line_rec_2162221555542222221555X:
+.Lca_line_rec_216222155554222222155X:
+.Lca_line_rec_21622215555422222215X:
+.Lca_line_rec_2162221555542222221X:
 movq $3, 24(%rsp)
 jmp .Lca_line_rec_21622215555X
 .Lca_line_rec_21622215555E:
@@ -137649,8 +137666,6 @@ jmp .Lca_line_rec_0R
 jmp .Lca_line_rec_2162221555554221X
 .Lca_line_rec_2162221555554221E:
 .Lca_line_rec_2162221555554221X:
-cmpq $57, 88(%rsp)
-jne .Lca_line_rec_21622215555542221E
 cmpq $-2, 104(%rsp)
 jb .Lca_line_rec_21622215555542221E
 movq $0, %rdi
@@ -206728,14 +206743,21 @@ jmp .Lca_scan_def_0R
 jmp .Lca_scan_def_14226222154221X
 .Lca_scan_def_14226222154221E:
 .Lca_scan_def_14226222154221X:
+cmpq $-2, 56(%rsp)
+jb .Lca_scan_def_142262221542221E
 movq 56(%rsp), %rax
-cmpq 32(%rsp), %rax
-ja .Lca_scan_def_142262221542221E
-movq $0, %rax
 jmp .Lca_scan_def_0R
 jmp .Lca_scan_def_142262221542221X
 .Lca_scan_def_142262221542221E:
 .Lca_scan_def_142262221542221X:
+movq 56(%rsp), %rax
+cmpq 32(%rsp), %rax
+ja .Lca_scan_def_1422622215422221E
+movq $0, %rax
+jmp .Lca_scan_def_0R
+jmp .Lca_scan_def_1422622215422221X
+.Lca_scan_def_1422622215422221E:
+.Lca_scan_def_1422622215422221X:
 orq $2, 16(%rsp)
 jmp .Lca_scan_def_1422622215X
 .Lca_scan_def_1422622215E:
@@ -215923,17 +215945,21 @@ jb ca_exhausted
 call ca_f_scan_string
 movq %rax, 16(%rsp)
 cmpq $0, 16(%rsp)
-je .Lca_spell_slow_213S
-cmpq $-2, 16(%rsp)
-jb .Lca_spell_slow_21E
-.Lca_spell_slow_213S:
+jne .Lca_spell_slow_21E
 movq $0, %rax
 jmp .Lca_spell_slow_0R
 jmp .Lca_spell_slow_21X
 .Lca_spell_slow_21E:
 .Lca_spell_slow_21X:
+cmpq $-2, 16(%rsp)
+jb .Lca_spell_slow_221E
+movq 16(%rsp), %rax
+jmp .Lca_spell_slow_0R
+jmp .Lca_spell_slow_221X
+.Lca_spell_slow_221E:
+.Lca_spell_slow_221X:
 cmpq $2, 8(%rsp)
-jne .Lca_spell_slow_221E
+jne .Lca_spell_slow_2221E
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -215943,19 +215969,19 @@ jb ca_exhausted
 call ca_f_esc_digits
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_221421E
+je .Lca_spell_slow_2221421E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_221421X
-.Lca_spell_slow_221421E:
-.Lca_spell_slow_221421X:
+jmp .Lca_spell_slow_2221421X
+.Lca_spell_slow_2221421E:
+.Lca_spell_slow_2221421X:
 movq $0, %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_221X
-.Lca_spell_slow_221E:
-.Lca_spell_slow_221X:
+jmp .Lca_spell_slow_2221X
+.Lca_spell_slow_2221E:
+.Lca_spell_slow_2221X:
 cmpq $0, 8(%rsp)
-jne .Lca_spell_slow_2221E
+jne .Lca_spell_slow_22221E
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -215967,12 +215993,12 @@ jb ca_exhausted
 call ca_f_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_2221421E
+je .Lca_spell_slow_22221421E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_2221421X
-.Lca_spell_slow_2221421E:
-.Lca_spell_slow_2221421X:
+jmp .Lca_spell_slow_22221421X
+.Lca_spell_slow_22221421E:
+.Lca_spell_slow_22221421X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -215984,12 +216010,12 @@ jb ca_exhausted
 call ca_f_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_222142221E
+je .Lca_spell_slow_2222142221E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_222142221X
-.Lca_spell_slow_222142221E:
-.Lca_spell_slow_222142221X:
+jmp .Lca_spell_slow_2222142221X
+.Lca_spell_slow_2222142221E:
+.Lca_spell_slow_2222142221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -216001,12 +216027,12 @@ jb ca_exhausted
 call ca_f_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_22214222221E
+je .Lca_spell_slow_222214222221E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_22214222221X
-.Lca_spell_slow_22214222221E:
-.Lca_spell_slow_22214222221X:
+jmp .Lca_spell_slow_222214222221X
+.Lca_spell_slow_222214222221E:
+.Lca_spell_slow_222214222221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -216018,17 +216044,17 @@ jb ca_exhausted
 call ca_f_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_2221422222221E
+je .Lca_spell_slow_22221422222221E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_2221422222221X
-.Lca_spell_slow_2221422222221E:
-.Lca_spell_slow_2221422222221X:
+jmp .Lca_spell_slow_22221422222221X
+.Lca_spell_slow_22221422222221E:
+.Lca_spell_slow_22221422222221X:
 movq $0, %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_2221X
-.Lca_spell_slow_2221E:
-.Lca_spell_slow_2221X:
+jmp .Lca_spell_slow_22221X
+.Lca_spell_slow_22221E:
+.Lca_spell_slow_22221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -216040,12 +216066,12 @@ jb ca_exhausted
 call ca_f_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_222221E
+je .Lca_spell_slow_2222221E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_222221X
-.Lca_spell_slow_222221E:
-.Lca_spell_slow_222221X:
+jmp .Lca_spell_slow_2222221X
+.Lca_spell_slow_2222221E:
+.Lca_spell_slow_2222221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -216057,12 +216083,12 @@ jb ca_exhausted
 call ca_f_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_spell_slow_22222221E
+je .Lca_spell_slow_222222221E
 movq 16(%rsp), %rax
 jmp .Lca_spell_slow_0R
-jmp .Lca_spell_slow_22222221X
-.Lca_spell_slow_22222221E:
-.Lca_spell_slow_22222221X:
+jmp .Lca_spell_slow_222222221X
+.Lca_spell_slow_222222221E:
+.Lca_spell_slow_222222221X:
 movq $0, %rax
 jmp .Lca_spell_slow_0R
 .Lca_spell_slow_0Z:
@@ -222819,7 +222845,10 @@ jb ca_exhausted
 call ca_f_sub_val
 movq %rax, 112(%rsp)
 cmpq $56, 96(%rsp)
+je .Lca_sub_rec_222162222222137S
+cmpq $5, 96(%rsp)
 jne .Lca_sub_rec_2221622222221E
+.Lca_sub_rec_222162222222137S:
 cmpq $-2, 112(%rsp)
 jb .Lca_sub_rec_2221622222221E
 movq $0, %rdi
@@ -246561,9 +246590,26 @@ jmp .Lca_pre_line_rec_0R
 jmp .Lca_pre_line_rec_2162221555542221X
 .Lca_pre_line_rec_2162221555542221E:
 .Lca_pre_line_rec_2162221555542221X:
+cmpq $29, 88(%rsp)
+je .Lca_pre_line_rec_2162221555542222137S
+cmpq $14, 88(%rsp)
+jne .Lca_pre_line_rec_21622215555422221E
+.Lca_pre_line_rec_2162221555542222137S:
+cmpq $-2, 104(%rsp)
+jb .Lca_pre_line_rec_21622215555422221E
+movq $0, %rdi
+movq $0, %r8
+movq $0, %r9
+movq $0, %r10
+movq $0, %r11
+movq 104(%rsp), %rax
+jmp .Lca_pre_line_rec_0R
+jmp .Lca_pre_line_rec_21622215555422221X
+.Lca_pre_line_rec_21622215555422221E:
+.Lca_pre_line_rec_21622215555422221X:
 movq 104(%rsp), %rax
 cmpq 80(%rsp), %rax
-ja .Lca_pre_line_rec_21622215555422221E
+ja .Lca_pre_line_rec_216222155554222221E
 movq $0, %rdi
 movq $0, %r8
 movq $0, %r9
@@ -246571,11 +246617,11 @@ movq $0, %r10
 movq $0, %r11
 movq $0, %rax
 jmp .Lca_pre_line_rec_0R
-jmp .Lca_pre_line_rec_21622215555422221X
-.Lca_pre_line_rec_21622215555422221E:
-.Lca_pre_line_rec_21622215555422221X:
+jmp .Lca_pre_line_rec_216222155554222221X
+.Lca_pre_line_rec_216222155554222221E:
+.Lca_pre_line_rec_216222155554222221X:
 cmpq $2, 88(%rsp)
-jne .Lca_pre_line_rec_216222155554222221E
+jne .Lca_pre_line_rec_2162221555542222221E
 movq $10, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -246583,10 +246629,10 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_pre_line_rec_216222155554222221X
-.Lca_pre_line_rec_216222155554222221E:
+jmp .Lca_pre_line_rec_2162221555542222221X
+.Lca_pre_line_rec_2162221555542222221E:
 cmpq $29, 88(%rsp)
-jne .Lca_pre_line_rec_2162221555542222215E
+jne .Lca_pre_line_rec_21622215555422222215E
 movq $11, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -246594,10 +246640,10 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_pre_line_rec_2162221555542222215X
-.Lca_pre_line_rec_2162221555542222215E:
+jmp .Lca_pre_line_rec_21622215555422222215X
+.Lca_pre_line_rec_21622215555422222215E:
 cmpq $14, 88(%rsp)
-jne .Lca_pre_line_rec_21622215555422222155E
+jne .Lca_pre_line_rec_216222155554222222155E
 movq $12, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -246605,10 +246651,10 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_pre_line_rec_21622215555422222155X
-.Lca_pre_line_rec_21622215555422222155E:
+jmp .Lca_pre_line_rec_216222155554222222155X
+.Lca_pre_line_rec_216222155554222222155E:
 cmpq $30, 88(%rsp)
-jne .Lca_pre_line_rec_216222155554222221555E
+jne .Lca_pre_line_rec_2162221555542222221555E
 movq $13, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -246616,10 +246662,10 @@ movq 136(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_pre_line_rec_216222155554222221555X
-.Lca_pre_line_rec_216222155554222221555E:
+jmp .Lca_pre_line_rec_2162221555542222221555X
+.Lca_pre_line_rec_2162221555542222221555E:
 cmpq $48, 88(%rsp)
-jne .Lca_pre_line_rec_2162221555542222215555E
+jne .Lca_pre_line_rec_21622215555422222215555E
 movq $14, 32(%rsp)
 movq 120(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -246627,8 +246673,8 @@ movq 136(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-jmp .Lca_pre_line_rec_2162221555542222215555X
-.Lca_pre_line_rec_2162221555542222215555E:
+jmp .Lca_pre_line_rec_21622215555422222215555X
+.Lca_pre_line_rec_21622215555422222215555E:
 movq $15, 32(%rsp)
 movq 144(%rsp), %rax
 movq %rax, 48(%rsp)
@@ -246636,11 +246682,11 @@ movq 128(%rsp), %rax
 movq %rax, 56(%rsp)
 movq 128(%rsp), %rax
 movq %rax, 64(%rsp)
-.Lca_pre_line_rec_2162221555542222215555X:
-.Lca_pre_line_rec_216222155554222221555X:
-.Lca_pre_line_rec_21622215555422222155X:
-.Lca_pre_line_rec_2162221555542222215X:
-.Lca_pre_line_rec_216222155554222221X:
+.Lca_pre_line_rec_21622215555422222215555X:
+.Lca_pre_line_rec_2162221555542222221555X:
+.Lca_pre_line_rec_216222155554222222155X:
+.Lca_pre_line_rec_21622215555422222215X:
+.Lca_pre_line_rec_2162221555542222221X:
 movq $3, 24(%rsp)
 jmp .Lca_pre_line_rec_21622215555X
 .Lca_pre_line_rec_21622215555E:
@@ -246688,8 +246734,6 @@ jmp .Lca_pre_line_rec_0R
 jmp .Lca_pre_line_rec_2162221555554221X
 .Lca_pre_line_rec_2162221555554221E:
 .Lca_pre_line_rec_2162221555554221X:
-cmpq $57, 88(%rsp)
-jne .Lca_pre_line_rec_21622215555542221E
 cmpq $-2, 104(%rsp)
 jb .Lca_pre_line_rec_21622215555542221E
 movq $0, %rdi
@@ -249634,14 +249678,21 @@ jmp .Lca_pre_scan_def_0R
 jmp .Lca_pre_scan_def_14226222154221X
 .Lca_pre_scan_def_14226222154221E:
 .Lca_pre_scan_def_14226222154221X:
+cmpq $-2, 56(%rsp)
+jb .Lca_pre_scan_def_142262221542221E
 movq 56(%rsp), %rax
-cmpq 32(%rsp), %rax
-ja .Lca_pre_scan_def_142262221542221E
-movq $0, %rax
 jmp .Lca_pre_scan_def_0R
 jmp .Lca_pre_scan_def_142262221542221X
 .Lca_pre_scan_def_142262221542221E:
 .Lca_pre_scan_def_142262221542221X:
+movq 56(%rsp), %rax
+cmpq 32(%rsp), %rax
+ja .Lca_pre_scan_def_1422622215422221E
+movq $0, %rax
+jmp .Lca_pre_scan_def_0R
+jmp .Lca_pre_scan_def_1422622215422221X
+.Lca_pre_scan_def_1422622215422221E:
+.Lca_pre_scan_def_1422622215422221X:
 orq $2, 16(%rsp)
 jmp .Lca_pre_scan_def_1422622215X
 .Lca_pre_scan_def_1422622215E:
@@ -253935,17 +253986,21 @@ jb ca_exhausted
 call ca_f_pre_scan_string
 movq %rax, 16(%rsp)
 cmpq $0, 16(%rsp)
-je .Lca_pre_spell_slow_213S
-cmpq $-2, 16(%rsp)
-jb .Lca_pre_spell_slow_21E
-.Lca_pre_spell_slow_213S:
+jne .Lca_pre_spell_slow_21E
 movq $0, %rax
 jmp .Lca_pre_spell_slow_0R
 jmp .Lca_pre_spell_slow_21X
 .Lca_pre_spell_slow_21E:
 .Lca_pre_spell_slow_21X:
+cmpq $-2, 16(%rsp)
+jb .Lca_pre_spell_slow_221E
+movq 16(%rsp), %rax
+jmp .Lca_pre_spell_slow_0R
+jmp .Lca_pre_spell_slow_221X
+.Lca_pre_spell_slow_221E:
+.Lca_pre_spell_slow_221X:
 cmpq $2, 8(%rsp)
-jne .Lca_pre_spell_slow_221E
+jne .Lca_pre_spell_slow_2221E
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -253955,19 +254010,19 @@ jb ca_exhausted
 call ca_f_pre_esc_digits
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_221421E
+je .Lca_pre_spell_slow_2221421E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_221421X
-.Lca_pre_spell_slow_221421E:
-.Lca_pre_spell_slow_221421X:
+jmp .Lca_pre_spell_slow_2221421X
+.Lca_pre_spell_slow_2221421E:
+.Lca_pre_spell_slow_2221421X:
 movq $0, %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_221X
-.Lca_pre_spell_slow_221E:
-.Lca_pre_spell_slow_221X:
+jmp .Lca_pre_spell_slow_2221X
+.Lca_pre_spell_slow_2221E:
+.Lca_pre_spell_slow_2221X:
 cmpq $0, 8(%rsp)
-jne .Lca_pre_spell_slow_2221E
+jne .Lca_pre_spell_slow_22221E
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -253979,12 +254034,12 @@ jb ca_exhausted
 call ca_f_pre_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_2221421E
+je .Lca_pre_spell_slow_22221421E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_2221421X
-.Lca_pre_spell_slow_2221421E:
-.Lca_pre_spell_slow_2221421X:
+jmp .Lca_pre_spell_slow_22221421X
+.Lca_pre_spell_slow_22221421E:
+.Lca_pre_spell_slow_22221421X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -253996,12 +254051,12 @@ jb ca_exhausted
 call ca_f_pre_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_222142221E
+je .Lca_pre_spell_slow_2222142221E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_222142221X
-.Lca_pre_spell_slow_222142221E:
-.Lca_pre_spell_slow_222142221X:
+jmp .Lca_pre_spell_slow_2222142221X
+.Lca_pre_spell_slow_2222142221E:
+.Lca_pre_spell_slow_2222142221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -254013,12 +254068,12 @@ jb ca_exhausted
 call ca_f_pre_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_22214222221E
+je .Lca_pre_spell_slow_222214222221E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_22214222221X
-.Lca_pre_spell_slow_22214222221E:
-.Lca_pre_spell_slow_22214222221X:
+jmp .Lca_pre_spell_slow_222214222221X
+.Lca_pre_spell_slow_222214222221E:
+.Lca_pre_spell_slow_222214222221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -254030,17 +254085,17 @@ jb ca_exhausted
 call ca_f_pre_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_2221422222221E
+je .Lca_pre_spell_slow_22221422222221E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_2221422222221X
-.Lca_pre_spell_slow_2221422222221E:
-.Lca_pre_spell_slow_2221422222221X:
+jmp .Lca_pre_spell_slow_22221422222221X
+.Lca_pre_spell_slow_22221422222221E:
+.Lca_pre_spell_slow_22221422222221X:
 movq $0, %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_2221X
-.Lca_pre_spell_slow_2221E:
-.Lca_pre_spell_slow_2221X:
+jmp .Lca_pre_spell_slow_22221X
+.Lca_pre_spell_slow_22221E:
+.Lca_pre_spell_slow_22221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -254052,12 +254107,12 @@ jb ca_exhausted
 call ca_f_pre_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_222221E
+je .Lca_pre_spell_slow_2222221E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_222221X
-.Lca_pre_spell_slow_222221E:
-.Lca_pre_spell_slow_222221X:
+jmp .Lca_pre_spell_slow_2222221X
+.Lca_pre_spell_slow_2222221E:
+.Lca_pre_spell_slow_2222221X:
 movq (%rsp), %rdi
 addq $1, %rdi
 movq 16(%rsp), %r8
@@ -254069,12 +254124,12 @@ jb ca_exhausted
 call ca_f_pre_esc_eq
 movq %rax, 24(%rsp)
 cmpq $0, 24(%rsp)
-je .Lca_pre_spell_slow_22222221E
+je .Lca_pre_spell_slow_222222221E
 movq 16(%rsp), %rax
 jmp .Lca_pre_spell_slow_0R
-jmp .Lca_pre_spell_slow_22222221X
-.Lca_pre_spell_slow_22222221E:
-.Lca_pre_spell_slow_22222221X:
+jmp .Lca_pre_spell_slow_222222221X
+.Lca_pre_spell_slow_222222221E:
+.Lca_pre_spell_slow_222222221X:
 movq $0, %rax
 jmp .Lca_pre_spell_slow_0R
 .Lca_pre_spell_slow_0Z:
@@ -254632,7 +254687,10 @@ jb ca_exhausted
 call ca_f_pre_sub_val
 movq %rax, 112(%rsp)
 cmpq $56, 96(%rsp)
+je .Lca_pre_sub_rec_222162222222137S
+cmpq $5, 96(%rsp)
 jne .Lca_pre_sub_rec_2221622222221E
+.Lca_pre_sub_rec_222162222222137S:
 cmpq $-2, 112(%rsp)
 jb .Lca_pre_sub_rec_2221622222221E
 movq $0, %rdi
