@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Scan.EscSpec
 public import ConAgua.Scan.Str
-import ConAgua.Scan.StrLink
+public import ConAgua.Scan.StrLink
 import ConAgua.Scan.Link
 import ConAgua.Scan.Utf8Link
 
@@ -247,5 +247,131 @@ theorem unescapeGo_high (n : Nat) (hn : n < B.size) (ha : 128 ≤ B[n]) (acc s :
     simp [String.toList_append, hch]
 
 end run
+
+/-! ## One step of the walk, at a body position -/
+
+theorem charOfNat_toNat (n : Nat) (h : n.isValidChar) : (Char.ofNat n).toNat = n := by
+  simp [Char.ofNat, h, Char.ofNatAux, Char.toNat]
+
+section step
+variable (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) (s e : Word)
+    (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size)
+include h64 hsize hse he
+
+/-- The byte at body position `n`. -/
+theorem byteE_body (n : Nat) (hn : n < e.toNat - s.toNat) :
+    byteE b.data e (pw s n) = ((b.extract s.toNat e.toNat)[n]'(by rw [body_size b s e he]; omega)).toUInt64 := by
+  rw [byteAt_eq h64 b hsize s e hse he n (by omega)]
+  have hu := body_usize h64 b hsize s e hse he
+  have hn' := usz h64 n (by omega)
+  have h1 : USize.ofNat n < (b.extract s.toNat e.toNat).usize := USize.lt_iff_toNat_lt.mpr (by omega)
+  unfold byteAt
+  simp only [h1, dite_true, uget_eq', hn']
+
+/-- `esc_next` at a backslash: con-leche's escape (`escCL`), when it is a character below `0x80`;
+otherwise con-leche's escape fails or is a character `≥ 0x80`. -/
+theorem escNext_bs (n : Nat) (hn : n < e.toNat - s.toNat) (hc : byteE b.data e (pw s n) = 92) :
+    ((escNextN b.data e (pw s n)).1 ≠ 256 → ∃ k, 1 ≤ k ∧ k ≤ 6 ∧
+        (escNextN b.data e (pw s n)).2 = pw s (n + k) ∧ (escNextN b.data e (pw s n)).1.toNat < 128 ∧
+        escCL (b.extract s.toNat e.toNat) (USize.ofNat n) =
+          .ok (Char.ofNat (escNextN b.data e (pw s n)).1.toNat, USize.ofNat (n + k))) ∧
+    ((escNextN b.data e (pw s n)).1 = 256 → ∀ ch j',
+        escCL (b.extract s.toNat e.toNat) (USize.ofNat n) = .ok (ch, j') → 128 ≤ ch.toNat) := by
+  have hlU : ∀ k, k ≤ 16 → 0 < k → USize.ofNat n < USize.ofNat (n + k) := fun k hk hk0 =>
+    USize.lt_iff_toNat_lt.mpr (by rw [usz h64 _ (by omega), usz h64 _ (by omega)]; omega)
+  have hU2 := hlU 2 (by omega) (by omega)
+  have hU6 := hlU 6 (by omega) (by omega)
+  have h10 : ¬ (1 : Word) = 0 := by decide
+  unfold escNextN escCL ConLeche.Frontend.escChar
+  rw [ite_eq_right (show ¬ byteE b.data e (pw s n) ≠ 92 from fun h => h hc)]
+  dsimp only
+  simp only [uofs, pw_add1, pw_add2, pw_add6, Nat.add_assoc, Nat.reduceAdd,
+    byteAt_eq h64 b hsize s e hse he (n + 1) (by omega),
+    hex4_eq h64 b hsize s e hse he (n + 2) (by omega)]
+  generalize byteAt (b.extract s.toNat e.toNat) (USize.ofNat (n + 1)) = d
+  have hb4 := hex4_lt (b.extract s.toNat e.toNat) (USize.ofNat (n + 2))
+  generalize ConLeche.Frontend.hex4 (b.extract s.toNat e.toNat) (USize.ofNat (n + 2)) = H4 at hb4 ⊢
+  simp only [ne_eq, u8eq, u8beq, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, UInt64.reduceToNat,
+    UInt8.reduceToNat]
+  have hd := d.toNat_lt
+  by_cases h117 : d.toNat = 117
+  · simp only [h117, ite_true, Nat.reduceEqDiff, or_self, ite_false, not_true_eq_false]
+    rcases H4 with _ | u
+    · simp [optW]
+    have hu4 := hb4 u rfl
+    have hU : (UInt64.ofNat u).toNat = u := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+    simp only [optW, h10, false_or, UInt64.le_iff_toNat_le (b := UInt64.ofNat u), hU,
+      UInt64.reduceToNat]
+    by_cases h128 : 128 ≤ u
+    · simp only [h128, ite_true, true_implies, not_true_eq_false, false_implies, true_and]
+      intro ch j' h
+      by_cases hv1 : u < 55296 ∨ 57344 ≤ u
+      · simp only [hv1, ite_true, hU6, Except.ok.injEq, Prod.mk.injEq] at h
+        rw [← h.1, charOfNat_toNat u (by unfold Nat.isValidChar; omega)]; exact h128
+      simp only [hv1, ite_false] at h
+      split at h
+      · simp at h
+      split at h
+      · split at h
+        · simp at h
+        · split at h
+          · split at h
+            · simp only [Except.ok.injEq, Prod.mk.injEq] at h
+              rw [← h.1, charOfNat_toNat _ (by unfold Nat.isValidChar; omega)]; omega
+            · simp at h
+          · simp at h
+      · simp at h
+    · simp only [h128, ite_false]
+      have hv1 : u < 55296 := by omega
+      refine ⟨fun _ => ⟨6, by omega, by omega, rfl, by omega, ?_⟩, fun h => ?_⟩
+      · simp only [show u < 55296 ∨ 57344 ≤ u from Or.inl hv1, ite_true, hU6, hU]
+      · exfalso; have := congrArg UInt64.toNat h; rw [hU] at this; simp at this; omega
+  · simp only [h117, ite_false]
+    have w : ∀ (x : UInt8) (k : Nat), x.toNat = k → k < 256 → x.toUInt64 = UInt64.ofNat k :=
+      fun x k h hk => UInt64.toNat_inj.mp (by simp [h]; omega)
+    have ok2 : ∀ v : Nat, v < 128 → ¬ (UInt64.ofNat v = 256) := fun v hv h => by
+      have := congrArg UInt64.toNat h; simp at this; omega
+    have hv : ∀ v : Nat, v < 128 → (UInt64.ofNat v).toNat = v := fun v hv =>
+      UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+    by_cases h1 : d.toNat = 34 ∨ d.toNat = 92 ∨ d.toNat = 47
+    · simp only [h1, ite_true]
+      rw [w d d.toNat rfl hd]
+      refine ⟨fun _ => ⟨2, by omega, by omega, rfl, ?_, ?_⟩, fun h => ?_⟩
+      · rw [hv _ (by omega)]; omega
+      · rw [hv _ (by omega)]
+        rcases h1 with h | h | h <;>
+          simp only [h, ite_true, ite_false, Nat.reduceEqDiff, hU2]
+      · exfalso; exact ok2 _ (by omega) h
+    simp only [h1, ite_false]
+    obtain ⟨h1a, h1b, h1c⟩ : d.toNat ≠ 34 ∧ d.toNat ≠ 92 ∧ d.toNat ≠ 47 := by omega
+    simp only [h1a, h1b, h1c, ite_false]
+    by_cases h98 : d.toNat = 98
+    · simp only [h98, ite_true, Nat.reduceEqDiff, ite_false]
+      exact ⟨fun _ => ⟨2, by omega, by omega, rfl, by decide, by simp only [hU2, ite_true]; rfl⟩,
+        fun h => absurd h (by decide)⟩
+    simp only [h98, ite_false]
+    by_cases h102 : d.toNat = 102
+    · simp only [h102, ite_true, Nat.reduceEqDiff, ite_false]
+      exact ⟨fun _ => ⟨2, by omega, by omega, rfl, by decide, by simp only [hU2, ite_true]; rfl⟩,
+        fun h => absurd h (by decide)⟩
+    simp only [h102, ite_false]
+    by_cases h110 : d.toNat = 110
+    · simp only [h110, ite_true, Nat.reduceEqDiff, ite_false]
+      exact ⟨fun _ => ⟨2, by omega, by omega, rfl, by decide, by simp only [hU2, ite_true]; rfl⟩,
+        fun h => absurd h (by decide)⟩
+    simp only [h110, ite_false]
+    by_cases h114 : d.toNat = 114
+    · simp only [h114, ite_true, Nat.reduceEqDiff, ite_false]
+      exact ⟨fun _ => ⟨2, by omega, by omega, rfl, by decide, by simp only [hU2, ite_true]; rfl⟩,
+        fun h => absurd h (by decide)⟩
+    simp only [h114, ite_false]
+    by_cases h116 : d.toNat = 116
+    · simp only [h116, ite_true]
+      exact ⟨fun _ => ⟨2, by omega, by omega, rfl, by decide, by simp only [hU2, ite_true]; rfl⟩,
+        fun h => absurd h (by decide)⟩
+    simp only [h116, ite_false, not_false_eq_true, ite_true]
+    simp
+
+end step
 
 end L.Scan.Esc
