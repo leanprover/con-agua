@@ -255,10 +255,10 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
       (hP.scan.get "newline_from") b.data hb64 n ⟨m, Locals.init []⟩ hm i.toUInt64 hi') h5
     obtain rfl : m = m5 := by rw [← hs5, hsm5]
     by_cases hq : UInt64.ofNat (L.Scan.Leaves.newlineFromN b.data i.toUInt64.toNat) = 0
-    · rw [frontLineE.k_newline_from.arm1 _ _ _ m hq]; exact keep0
-    rw [frontLineE.k_newline_from.arm2 _ _ _ m hq]
+    · rw [frontLineE.k_newline_from.arm1 _ _ _ m (by simpa using hq)]; exact keep0
+    rw [frontLineE.k_newline_from.arm2 _ _ _ m (by simpa using hq)]
     have hn : newlineFrom b i = true := by
-      rw [ConAgua.Scan.newlineFrom_iff b h64 hsize]
+      rw [ConAgua.Scan.newlineFrom_iff b h64 (by omega)]
       rw [USize.toNat_toUInt64] at hq
       cases L.Scan.Leaves.newlineFromN_01 b.data i.toNat with
       | inl h => rw [h] at hq; exact absurd rfl hq
@@ -279,9 +279,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
   generalize hQ : UInt64.ofNat (skipWsN b.data R.e.toNat) = q
   have hend2 : lineFwdN b.data i.toUInt64 = lineFwdN.lineEndN b.data q := by
     rw [hfwd]; unfold lineFwdN.lineFwd2N
-    rw [ite_eq_right (fun h => by rw [hb] at h; exact absurd h.2 (by decide)),
-      ite_eq_right (UInt64.not_le.mpr hlt), ite_eq_right (fun h => h hb), hL, ite_eq_right hne,
-      ite_eq_right hbad, hQ]
+    rw [ite_eq_right (fun h => h ⟨hlt, hb⟩), hL, ite_eq_right hne, ite_eq_right hbad, hQ]
   -- the line scans: its record, applied
   have hj : ∀ nx, lineFwdN b.data i.toUInt64 = (1, nx) →
       RefC (FrontLineG p b st a) (frontLineE.j1 p n first nx s R.f.pl R.f.idx R.f.a R.f.c R.f.d m)
