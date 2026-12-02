@@ -154,7 +154,6 @@ def strCloseLoop : Stmt := lblk (j, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:125-146 ConLeche.Frontend.strClose -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.strClose`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.strClose]
 def strClose : FunDecl := lfn (j) locals (c) {
   ⟪strCloseLoop⟫;

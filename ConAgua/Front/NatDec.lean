@@ -82,7 +82,6 @@ def chunkLoop : Stmt := lblk (i, k, ch, pw, j) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:503-515 ConLeche.Frontend.readNat64 -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.readNat64`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def decChunk : FunDecl := lfn (i, k) locals (ch, pw, j) {
   pw := 1;
   ⟪chunkLoop⟫;
@@ -123,7 +122,6 @@ def madLoop : Stmt := lblk (o, n, w, y, i, x, lo, pt, pb) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:503-515 ConLeche.Frontend.readNat64 -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.readNat64`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def natMad : FunDecl := lfn (o, n, w, y) locals (i, x, lo, pt, pb) {
   pt := ⦃o⦄.tier;
   pb := ⦃o⦄.idx;
@@ -201,7 +199,6 @@ def decLoop : Stmt := lblk (c, d, top, n, i, k, ch, pw, cy, pt, pb) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:503-515 ConLeche.Frontend.readNat64 -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.readNat64`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def natDecChunks : FunDecl := lfn (c, d) locals (top, n, i, k, ch, pw, cy, pt, pb) {
   top := CTL.u64[0];
   pt := ⦃top⦄.tier;
@@ -286,8 +283,6 @@ the old top. -/
 /-- `nat_dec(c, d)`: at most `decBase` digits by the chunk loop, longer ones by
 `nat_dec_big`.
 con-leche: ConLeche/Frontend/Scan/Scanner.lean:503-515 ConLeche.Frontend.readNat64 -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.readNat64`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.readNat`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:114-123 ConLeche.Frontend.readNat
 @[no_expose, l_impl ConLeche.Frontend.readNat64 ConLeche.Frontend.readNat]
 def natDec : FunDecl := lfn (c, d) locals (o, l) {

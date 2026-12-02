@@ -75,7 +75,6 @@ def readNatLoop : Stmt := lblk (v, e, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:546-554 ConLeche.Frontend.readNatAt -/
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.readNatAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.readNatAt]
 def readNat : FunDecl := lfn (v, e) locals (x, w, h, y) {
   if e == v + 2 && v < len(IN.u8) && IN.u8[v] == 45 { return 0 };  -- `-0`

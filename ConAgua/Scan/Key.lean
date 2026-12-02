@@ -299,7 +299,6 @@ def keyAtN (b : Array UInt8) (i kl : Word) : Word :=
   else 0
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG1 : FunDecl := lfn (i, kl, c) {
   if c == 105 {  -- 'i'
@@ -353,7 +352,6 @@ def keyAtG1 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG2 : FunDecl := lfn (i, kl, c) {
   if c == 110 {  -- 'n'
@@ -406,7 +404,6 @@ def keyAtG2 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG3 : FunDecl := lfn (i, kl, c) {
   if c == 115 {  -- 's'
@@ -457,7 +454,6 @@ def keyAtG3 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG4 : FunDecl := lfn (i, kl, c) {
   if c == 114 {  -- 'r'
@@ -507,7 +503,6 @@ def keyAtG4 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG5 : FunDecl := lfn (i, kl, c) {
   if c == 112 {  -- 'p'
@@ -557,7 +552,6 @@ def keyAtG5 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG6 : FunDecl := lfn (i, kl, c) {
   if c == 97 {  -- 'a'
@@ -612,7 +606,6 @@ def keyAtG6 : FunDecl := lfn (i, kl, c) {
 
 /-- `key_at(i, kl)`, split into the six groups above (same reason as `keyAtN`). -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:261-480 ConLeche.Frontend.keyAt
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyAt`, `ConLeche.Frontend.lit1`, `ConLeche.Frontend.lit10`, `ConLeche.Frontend.lit2`, `ConLeche.Frontend.lit3`, `ConLeche.Frontend.lit4`, `ConLeche.Frontend.lit5`, `ConLeche.Frontend.lit6`, `ConLeche.Frontend.lit7`, `ConLeche.Frontend.lit8`, `ConLeche.Frontend.lit9` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAt : FunDecl := lfn (i, kl) locals (c, g) {
   c := IN.u8[i + 1];

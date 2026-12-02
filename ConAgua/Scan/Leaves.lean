@@ -42,7 +42,6 @@ namespace L.Scan.Leaves
 /-! ## `is_ws` / `skip_ws` (`scan_fast.rs:96,107`) -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:95-102 ConLeche.Frontend.skipWs -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.skipWs`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:89-91 ConLeche.Frontend.isWs
 @[no_expose, l_impl ConLeche.Frontend.skipWs ConLeche.Frontend.isWs]
 def skipWs : FunDecl := lfn (i) {
@@ -117,7 +116,6 @@ end skipWs
 /-! ## `skip_digits` (`scan_fast.rs:118`) -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:104-112 ConLeche.Frontend.skipDigits -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.skipDigits`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:93 ConLeche.Frontend.isDigit
 @[no_expose, l_impl ConLeche.Frontend.skipDigits ConLeche.Frontend.isDigit]
 def skipDigits : FunDecl := lfn (i) {
@@ -222,7 +220,6 @@ def newlineFromLoop : Stmt := lblk (k) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2776-2785 ConLeche.Frontend.newlineFrom -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.newlineFrom`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.newlineFrom]
 def newlineFrom : FunDecl := lfn (k) { ⟪newlineFromLoop⟫; return 0 }
 
@@ -285,8 +282,6 @@ end newlineFrom
 /-! ## `key_end` (`scan_fast.rs:149`) -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:167-183 ConLeche.Frontend.keyEnd -/
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.keyEnd` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.keyEnd`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.keyEnd]
 def keyEnd : FunDecl := lfn (j) locals (c) {
   if len(IN.u8) <= j { return 0 };
@@ -403,7 +398,6 @@ end keyEnd
 /-! ## `has_escape` (`scan_fast.rs:818`) -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:556-565 ConLeche.Frontend.hasEscape -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.hasEscape`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.hasEscape]
 def hasEscape : FunDecl := lfn (j, e) {
   if len(IN.u8) < e { e := len(IN.u8) };

@@ -212,7 +212,6 @@ grind_pattern [lang_grind] utf8CharN_no_wrap => utf8CharN b k n
 def byteE (b : Array UInt8) (e k : Word) : Word := if k < e then byteW b k else 0
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:83-87 ConLeche.Frontend.byteAt -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.byteAt`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def byteIn : FunDecl := lfn (k, e) {
   if k < e { return IN.u8[k] };
   return 0
@@ -294,7 +293,6 @@ surrogate followed by a `\u` escape of a low one; `badSurW` for a low surrogate 
 without its pair (con-leche's `badSurrogate`), `0` (no progress: con-leche's `badEscape`) for a
 high one followed by `\u` without four hexadecimal digits. -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.unescapeGo`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def uNext : FunDecl := lfn (j, e, v) locals (c, d, ok, w) {
   if v < 0xD800 || 0xE000 <= v { return j + 6 };
   if 0xDC00 <= v { return 18446744073709551614 };
@@ -309,8 +307,6 @@ high one followed by `\u` without four hexadecimal digits. -/
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.unescapeGo`, `ConLeche.Frontend.usizeInBounds` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.runEnd`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:575-586 ConLeche.Frontend.escChar
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:596-604 ConLeche.Frontend.runEnd
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar ConLeche.Frontend.runEnd]

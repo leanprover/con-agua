@@ -71,9 +71,7 @@ def strNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:999-1003 ConLeche.Frontend.scanStrName -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanStrNameLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:949-997 ConLeche.Frontend.scanStrNameLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanStrNameLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanStrName ConLeche.Frontend.scanStrNameLoop]
 def scanStrName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -123,9 +121,7 @@ def numNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1054-1058 ConLeche.Frontend.scanNumName -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanNumNameLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1005-1052 ConLeche.Frontend.scanNumNameLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanNumNameLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanNumName ConLeche.Frontend.scanNumNameLoop]
 def scanNumName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -175,9 +171,7 @@ def appLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1109-1113 ConLeche.Frontend.scanAppExpr -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanAppExprLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1060-1107 ConLeche.Frontend.scanAppExprLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanAppExprLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanAppExpr ConLeche.Frontend.scanAppExprLoop]
 def scanApp : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -239,15 +233,9 @@ def binderLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1183-1187 ConLeche.Frontend.scanLamExpr
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanForallExprLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanLamExprLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLamExpr` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/Scan/Scanner.lean:1257-1261 ConLeche.Frontend.scanForallExpr -/
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanForallExpr` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1115-1181 ConLeche.Frontend.scanLamExprLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLamExprLoop` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1189-1255 ConLeche.Frontend.scanForallExprLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanForallExprLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanLamExpr ConLeche.Frontend.scanForallExpr ConLeche.Frontend.scanLamExprLoop ConLeche.Frontend.scanForallExprLoop]
 def scanBinder : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -313,10 +301,7 @@ def letELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1340-1344 ConLeche.Frontend.scanLetExpr -/
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLetExpr` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanLetExprLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1263-1338 ConLeche.Frontend.scanLetExprLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanLetExprLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanLetExpr ConLeche.Frontend.scanLetExprLoop]
 def scanLetE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -367,9 +352,7 @@ def constELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1396-1400 ConLeche.Frontend.scanConstExpr -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanConstExprLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1346-1394 ConLeche.Frontend.scanConstExprLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanConstExprLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanConstExpr ConLeche.Frontend.scanConstExprLoop]
 def scanConstE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -424,9 +407,7 @@ def projLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1460-1464 ConLeche.Frontend.scanProjExpr -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanProjExprLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1402-1458 ConLeche.Frontend.scanProjExprLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanProjExprLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanProjExpr ConLeche.Frontend.scanProjExprLoop]
 def scanProj : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -481,9 +462,7 @@ def ruleLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1524-1528 ConLeche.Frontend.scanRule -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanRuleLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1466-1522 ConLeche.Frontend.scanRuleLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanRuleLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanRule ConLeche.Frontend.scanRuleLoop]
 def scanRule : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -532,7 +511,6 @@ def rulesLoop : Stmt := lblk (i, cnt, w, c, e) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1558-1562 ConLeche.Frontend.scanRules -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanRuleListLoop`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1530-1556 ConLeche.Frontend.scanRuleListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanRules ConLeche.Frontend.scanRuleListLoop]
 def scanRules : FunDecl := lfn (i) locals (cnt, w, c, e) {
@@ -627,9 +605,7 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1699-1703 ConLeche.Frontend.scanIndRec -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndRecLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1564-1697 ConLeche.Frontend.scanIndRecLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanIndRecLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndRec ConLeche.Frontend.scanIndRecLoop]
 def scanIndRec : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -678,7 +654,6 @@ def indRecsLoop : Stmt := lblk (i, cnt, w, c, e) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1733-1737 ConLeche.Frontend.scanIndRecs -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndRecListLoop`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1705-1731 ConLeche.Frontend.scanIndRecListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndRecs ConLeche.Frontend.scanIndRecListLoop]
 def scanIndRecs : FunDecl := lfn (i) locals (cnt, w, c, e) {
@@ -774,9 +749,7 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1875-1879 ConLeche.Frontend.scanIndType -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndTypeLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1739-1873 ConLeche.Frontend.scanIndTypeLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanIndTypeLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndTypeLoop]
 def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -825,7 +798,6 @@ def indTypesLoop : Stmt := lblk (i, cnt, w, c, e) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1909-1913 ConLeche.Frontend.scanIndTypes -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndTypeListLoop`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1881-1907 ConLeche.Frontend.scanIndTypeListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndTypes ConLeche.Frontend.scanIndTypeListLoop]
 def scanIndTypes : FunDecl := lfn (i) locals (cnt, w, c, e) {
@@ -902,9 +874,7 @@ def indCtorLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2022-2028 ConLeche.Frontend.scanIndCtor -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndCtorLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1915-2020 ConLeche.Frontend.scanIndCtorLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanIndCtorLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndCtor ConLeche.Frontend.scanIndCtorLoop]
 def scanIndCtor : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -953,7 +923,6 @@ def indCtorsLoop : Stmt := lblk (i, cnt, w, c, e) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2058-2062 ConLeche.Frontend.scanIndCtors -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndCtorListLoop`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2030-2056 ConLeche.Frontend.scanIndCtorListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndCtors ConLeche.Frontend.scanIndCtorListLoop]
 def scanIndCtors : FunDecl := lfn (i) locals (cnt, w, c, e) {
@@ -1010,9 +979,7 @@ def axiomDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2133-2137 ConLeche.Frontend.scanAxiomDecl -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanAxiomDeclLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2064-2131 ConLeche.Frontend.scanAxiomDeclLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanAxiomDeclLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanAxiomDecl ConLeche.Frontend.scanAxiomDeclLoop]
 def scanAxiomD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1093,9 +1060,7 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2236-2242 ConLeche.Frontend.scanDefDecl -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanDefDeclLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2139-2234 ConLeche.Frontend.scanDefDeclLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanDefDeclLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanDefDecl ConLeche.Frontend.scanDefDeclLoop]
 def scanDefD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1162,9 +1127,7 @@ def thmDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2321-2325 ConLeche.Frontend.scanThmDecl -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanThmDeclLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2244-2319 ConLeche.Frontend.scanThmDeclLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanThmDeclLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanThmDecl ConLeche.Frontend.scanThmDeclLoop]
 def scanThmD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1237,9 +1200,7 @@ def opaqueDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2414-2418 ConLeche.Frontend.scanOpaqueDecl -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanOpaqueDeclLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2327-2412 ConLeche.Frontend.scanOpaqueDeclLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanOpaqueDeclLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanOpaqueDecl ConLeche.Frontend.scanOpaqueDeclLoop]
 def scanOpaqueD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1302,9 +1263,7 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2489-2493 ConLeche.Frontend.scanQuotDecl -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanQuotDeclLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2420-2487 ConLeche.Frontend.scanQuotDeclLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanQuotDeclLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanQuotDecl ConLeche.Frontend.scanQuotDeclLoop]
 def scanQuotD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1374,9 +1333,7 @@ def indDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.scanIndDeclLoop`, `ConLeche.Frontend.keyOfMember`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2495-2572 ConLeche.Frontend.scanIndDeclLoop
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.scanIndDeclLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndDecl ConLeche.Frontend.scanIndDeclLoop]
 def scanIndD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {

@@ -50,7 +50,6 @@ def matchLitLoop : Stmt := lblk (i, o, n, k, c) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:155-165 ConLeche.Frontend.matchLit -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.matchLit`, `ConLeche.Frontend.usizeInBounds`, `ConLeche.Frontend.usizeStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.matchLit]
 def matchLit : FunDecl := lfn (i, o, n) locals (k, c) { ⟪matchLitLoop⟫; return 1 }
 
