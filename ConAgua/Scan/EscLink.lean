@@ -87,8 +87,7 @@ decreasing_by
 spelling `t' ≥ t` that the key's body `[i + 1, ke)` decodes to, `0` if there is none. -/
 def keySlowW (b : Array UInt8) (i ke t off : Word) : Word :=
   if t < 65 then
-    if UInt64.ofNat (escEqN b (i + 1).toNat ke.toNat off.toNat (escKeyLen.getD t.toNat 0).toUInt64.toNat) ≠ 0
-    then t + 1
+    if escEqW b ke off (escKeyLen.getD t.toNat 0).toUInt64 (i + 1) 0 ≠ 0 then t + 1
     else keySlowW b i ke (t + 1) (off + (escKeyLen.getD t.toNat 0).toUInt64)
   else 0
 termination_by 65 - t.toNat
@@ -754,8 +753,13 @@ theorem key_ofString_ctorIdx (str : String) :
   | none => rfl
   | some p => rfl
 
+section key
+variable (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize : b.size < 2 ^ 63) (i ke : Word)
+    (hik : (i + 1).toNat ≤ ke.toNat) (he : ke.toNat ≤ b.size)
+include h64 hsize hik he
+
 /-- The loop's model from spelling `t`, once the key's body decodes to `str`. -/
-theorem keySlowW_ok (b : Array UInt8) (i ke : Word) (str : String)
+theorem keySlowW_ok (str : String)
     (hd : decN b (i + 1).toNat ke.toNat = .ok str) :
     ∀ d t, t + d = 65 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) =
       UInt64.ofNat (((((List.range' t d).map
@@ -773,7 +777,8 @@ theorem keySlowW_ok (b : Array UInt8) (i ke : Word) (str : String)
     have ho : (UInt64.ofNat (escKeyOff t)).toNat = escKeyOff t :=
       UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
     have hl : (escKeyLen.getD t 0).toUInt64.toNat = (escKeyLen.getD t 0).toNat := by simp
-    rw [keySlowW, ite_eq_left (by rw [UInt64.lt_iff_toNat_lt, ht']; simp; omega), ht', ho, hl,
+    rw [keySlowW, ite_eq_left (by rw [UInt64.lt_iff_toNat_lt, ht']; simp; omega), ht',
+      escEqW_eq h64 b hsize (i + 1) ke _ _ hik he (by rw [ho, hl]; exact hb), ho, hl,
       List.range'_succ, List.map_cons, List.find?_cons]
     simp only [escEqN, hd]
     by_cases hs : str = escLit (escKeyOff t) (escKeyLen.getD t 0).toNat
@@ -790,38 +795,46 @@ theorem keySlowW_ok (b : Array UInt8) (i ke : Word) (str : String)
       exact ih (t + 1) (by omega)
 
 /-- The loop's model from spelling `t`, when the key's body does not decode. -/
-theorem keySlowW_err (b : Array UInt8) (i ke : Word) (err : ErrTag)
-    (hd : decN b (i + 1).toNat ke.toNat = .error err) :
-    ∀ d (t off : Word), 65 - t.toNat = d → keySlowW b i ke t off = 0 := by
+theorem keySlowW_err (err : ErrTag) (hd : decN b (i + 1).toNat ke.toNat = .error err) :
+    ∀ d t, t + d = 65 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) = 0 := by
   intro d
   induction d with
   | zero =>
-    intro t off ht
-    rw [keySlowW, ite_eq_right (by rw [UInt64.lt_iff_toNat_lt]; simp; omega)]
+    intro t ht
+    obtain rfl : t = 65 := by omega
+    rw [keySlowW, ite_eq_right (by decide)]
   | succ d ih =>
-    intro t off ht
-    have hlt : t < 65 := by rw [UInt64.lt_iff_toNat_lt]; simp; omega
-    rw [keySlowW, ite_eq_left hlt]
+    intro t ht
+    have ht' : (UInt64.ofNat t).toNat = t := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+    have hb := escKey_bound t (by omega)
+    have ho : (UInt64.ofNat (escKeyOff t)).toNat = escKeyOff t :=
+      UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
+    have hl : (escKeyLen.getD t 0).toUInt64.toNat = (escKeyLen.getD t 0).toNat := by simp
+    rw [keySlowW, ite_eq_left (by rw [UInt64.lt_iff_toNat_lt, ht']; simp; omega), ht',
+      escEqW_eq h64 b hsize (i + 1) ke _ _ hik he (by rw [ho, hl]; exact hb)]
     simp only [escEqN, hd, show (UInt64.ofNat 0 : Word) = 0 from rfl, ne_eq, not_true_eq_false,
       ite_false]
-    apply ih
-    rw [UInt64.lt_iff_toNat_lt] at hlt
-    rw [UInt64.toNat_add]; simp at hlt ⊢; omega
+    rw [show UInt64.ofNat t + 1 = UInt64.ofNat (t + 1) by simp [UInt64.ofNat_add],
+      show UInt64.ofNat (escKeyOff t) + (escKeyLen.getD t 0).toUInt64 = UInt64.ofNat (escKeyOff (t + 1)) by
+        rw [escKeyOff_succ t (by omega)]; apply UInt64.toNat_inj.mp; simp]
+    exact ih (t + 1) (by omega)
 
 /-- **`key_slow`'s model is `keySlowN`.** -/
-theorem keySlowW_eq (b : Array UInt8) (i ke : Word) (hi : i.toNat + 1 < 2 ^ 64) :
+theorem keySlowW_eq (hi : i.toNat + 1 < 2 ^ 64) :
     keySlowW b i ke 0 0 = UInt64.ofNat (keySlowN b i.toNat ke.toNat) := by
   have hi1 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
   unfold keySlowN
   cases hd : decN b (i.toNat + 1) ke.toNat with
   | error err =>
     rw [← hi1] at hd
-    exact keySlowW_err b i ke err hd _ 0 0 rfl
+    exact keySlowW_err h64 b hsize i ke hik he err hd 65 0 rfl
   | ok str =>
     rw [← hi1] at hd
-    have h := keySlowW_ok b i ke str hd 65 0 rfl
+    have h := keySlowW_ok h64 b hsize i ke hik he str hd 65 0 rfl
     simp only
     rw [key_ofString_ctorIdx, List.range_eq_range']
     exact h
+
+end key
 
 end L.Scan.Esc
