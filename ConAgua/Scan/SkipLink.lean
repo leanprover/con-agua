@@ -281,6 +281,96 @@ theorem skipMembers_step (i : USize) (hV : ∀ k, i < k ∧ i < b.usize → VEq 
         · rw [dite_eq_right h2, dite_eq_right (fun h => h2 ⟨(lt_toUInt64_iff _ _).mpr h.1,
             (lt_usize_iff b h64 hsize i).mpr h.2⟩)]; rfl
 
+omit h64 hsize in
+theorem u8w (c k : UInt8) (w : Word) (hw : k.toUInt64 = w) : c.toUInt64 = w ↔ (c == k) = true := by
+  subst hw; rw [beq_iff_eq]; exact UInt8.toUInt64_inj
+
+theorem skipValue_step (i : USize) (hA : i < b.usize → AEq b (i + 1))
+    (hO : i < b.usize → OEq b (i + 1)) : VEq b i := by
+  unfold VEq
+  have hU : b.size < USize.size := by rw [USize.size_eq_two_pow, h64]; omega
+  rw [skipValue, skipValueN]
+  by_cases h : i < b.usize
+  · have hW := (lt_usize_iff b h64 hsize i).mp h
+    rw [dite_eq_left h, dite_eq_left hW]
+    have hc : byteW b.data i.toUInt64 = (b.uget i (usizeInBounds b i h)).toUInt64 := by
+      rw [← byteAt_toUInt64_eq b i h64 (by omega)]; simp only [byteAt, h, dite_true]
+    rw [hc]
+    generalize b.uget i (usizeInBounds b i h) = c
+    simp only [u8w c 34 34 rfl, u8w c 91 91 rfl, u8w c 123 123 rfl, u8w c 110 110 rfl,
+      u8w c 116 116 rfl, u8w c 102 102 rfl]
+    by_cases c34 : (c == 34) = true
+    · rw [ite_eq_left c34, ite_eq_left c34]; exact scanString_skip b h64 hsize i
+    rw [ite_eq_right c34, ite_eq_right c34]
+    by_cases c91 : (c == 91) = true
+    · rw [ite_eq_left c91, ite_eq_left c91, ← add_one h64]; exact hA h
+    rw [ite_eq_right c91, ite_eq_right c91]
+    by_cases c123 : (c == 123) = true
+    · rw [ite_eq_left c123, ite_eq_left c123, ← add_one h64]; exact hO h
+    rw [ite_eq_right c123, ite_eq_right c123]
+    by_cases c110 : (c == 110) = true
+    · rw [ite_eq_left c110, ite_eq_left c110,
+        matchLit_eq_N b (i + 1) hU "ull" 10 3 lit_ull (by decide) (size_toUTF8_lt "ull" 3 rfl (by decide)),
+        ← add_one h64, USize.toNat_toUInt64]
+      split <;> simp [add_num h64 i 4]
+    rw [ite_eq_right c110, ite_eq_right c110]
+    by_cases c116 : (c == 116) = true
+    · rw [ite_eq_left c116, ite_eq_left c116,
+        matchLit_eq_N b (i + 1) hU "rue" 1 3 lit_rue (by decide) (size_toUTF8_lt "rue" 3 rfl (by decide)),
+        ← add_one h64, USize.toNat_toUInt64]
+      split <;> simp [add_num h64 i 4]
+    rw [ite_eq_right c116, ite_eq_right c116]
+    by_cases c102 : (c == 102) = true
+    · rw [ite_eq_left c102, ite_eq_left c102,
+        matchLit_eq_N b (i + 1) hU "alse" 5 4 lit_alse (by decide) (size_toUTF8_lt "alse" 4 rfl (by decide)),
+        ← add_one h64, USize.toNat_toUInt64]
+      split <;> simp [add_num h64 i 5]
+    rw [ite_eq_right c102, ite_eq_right c102, USize.toNat_toUInt64,
+      ← numberEnd_toUInt64_eq b h64 (by omega) i]
+    by_cases hx : numberEnd b i = i
+    · simp [hx]
+    · have hx' : ¬ (numberEnd b i).toUInt64 = i.toUInt64 := fun h => hx ((eq_toUInt64_iff _ _).mpr h)
+      simp [hx, hx']
+  · rw [dite_eq_right h, dite_eq_right (fun h' => h ((lt_usize_iff b h64 hsize i).mpr h'))]; rfl
+
+/-! ## The induction on con-leche's measure -/
+
+theorem skip_eqs (m : Nat) : ∀ i : USize,
+    (5 * (b.size - i.toNat) + 2 < m → VEq b i) ∧ (5 * (b.size - i.toNat) + 4 < m → AEq b i) ∧
+    (5 * (b.size - i.toNat) + 3 < m → EEq b i) ∧ (5 * (b.size - i.toNat) < m → AEEq b i) ∧
+    (5 * (b.size - i.toNat) + 4 < m → OEq b i) ∧ (5 * (b.size - i.toNat) + 3 < m → MEq b i) ∧
+    (5 * (b.size - i.toNat) < m → AMEq b i) := by
+  induction m with
+  | zero => intro i; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro h <;> omega
+  | succ m ih =>
+    intro i
+    have st : ∀ {i : USize}, i < b.usize → (i + 1).toNat = i.toNat + 1 ∧ i.toNat < b.size :=
+      fun {i} h => ⟨usizeStep b i h, usizeInBounds b i h⟩
+    have lt : ∀ {a c : USize}, a < c → a.toNat < c.toNat := fun h => USize.lt_iff_toNat_lt.mp h
+    have le : ∀ {a c : USize}, a ≤ c → a.toNat ≤ c.toNat := fun h => USize.le_iff_toNat_le.mp h
+    refine ⟨fun hm => ?_, fun hm => ?_, fun hm => ?_, fun hm => ?_, fun hm => ?_, fun hm => ?_,
+      fun hm => ?_⟩
+    · exact skipValue_step b h64 hsize i
+        (fun h => (ih (i + 1)).2.1 (by have := st h; omega))
+        (fun h => (ih (i + 1)).2.2.2.2.1 (by have := st h; omega))
+    · exact skipArrayRest_step b h64 hsize i (fun h => (ih _).2.2.1 (by have := le h; omega))
+    · exact skipElements_step b h64 hsize i ((ih i).1 (by omega))
+        (fun h => (ih _).2.2.2.1 (by have := lt h.1; have := st h.2; omega))
+    · exact skipAfterElement_step b h64 hsize i
+        (fun k h => (ih k).2.2.1 (by have := lt h.1; have := st h.2; omega))
+    · exact skipObjectRest_step b h64 hsize i (fun h => (ih _).2.2.2.2.2.1 (by have := le h; omega))
+    · exact skipMembers_step b h64 hsize i
+        (fun k h => (ih k).1 (by have := lt h.1; have := st h.2; omega))
+        (fun e h => (ih e).2.2.2.2.2.2 (by have := lt h.1; have := st h.2; omega))
+    · exact skipAfterMember_step b h64 hsize i
+        (fun k h => (ih k).2.2.2.2.2.1 (by have := lt h.1; have := st h.2; omega))
+
 end
+
+/-- **`skip_value`'s model is con-leche's `skipValue`**, position for position. -/
+@[refines ConLeche.Frontend.skipValue]
+theorem skipValue_eq (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63)
+    (i : USize) : (ConLeche.Frontend.skipValue b i).toUInt64 = skipValueN b.data i.toUInt64 :=
+  (skip_eqs b h64 hsize (5 * (b.size - i.toNat) + 3) i).1 (by omega)
 
 end ConAgua.Scan.SkipLink
