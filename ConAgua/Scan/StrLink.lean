@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Scan.Str
 import ConAgua.Census.Attr
-public import ConLeche.Frontend.Scan.Fast
+public import ConLeche.Frontend.Scan.Scanner
 import ConAgua.Scan.Link
 public import ConAgua.Scan.WordLink
 import ConAgua.Scan.Utf8Link

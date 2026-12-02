@@ -1,6 +1,6 @@
 module
 
-public import ConLeche.Frontend.Scan.Fast
+public import ConLeche.Frontend.Scan.Scanner
 
 @[expose] public section
 

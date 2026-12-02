@@ -1,7 +1,8 @@
 module
 
 public import ConAgua.Arena.MemoLibRel
-public import ConLeche.Frontend.Scan.Types
+public import ConLeche.Frontend.Scan.Records
+public import ConLeche.Frontend.IdTable
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec

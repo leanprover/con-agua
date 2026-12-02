@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Scan.Leaves
 import ConAgua.Census.Attr
-public import ConLeche.Frontend.Scan.Fast
+public import ConLeche.Frontend.Scan.Scanner
 import ConAgua.Scan.Link
 import ConAgua.Scan.WordLink
 import Std.Tactic.BVDecide.Normalize.Prop

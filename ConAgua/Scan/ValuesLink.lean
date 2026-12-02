@@ -3,12 +3,12 @@ module
 public import ConAgua.Scan.WordLink
 public import ConAgua.Scan.Values
 import ConAgua.Census.Attr
-public import ConLeche.Frontend.Scan.Naive
+public import ConLeche.Verify.Scan.Kit
 import ConAgua.Scan.KeyLink
 import ConAgua.Scan.LeafLink
 import ConAgua.Scan.Link
 import ConAgua.Scan.LitLink
-import ConLeche.Frontend.Scan.Equiv.Scalars
+import ConLeche.Verify.Scan.Scalars
 import Std.Tactic.BVDecide.Normalize.Prop
 import all ConAgua.Scan.Key
 import all ConAgua.Scan.Leaves

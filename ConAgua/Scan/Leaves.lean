@@ -4,6 +4,7 @@ meta import ConAgua.L.Semantics
 public import ConAgua.L.Notation
 public import ConAgua.L.Logic
 public import ConAgua.L.ByteClass
+public import ConAgua.L.Examples
 import ConAgua.Census.Attr
 import ConAgua.L.Blocks
 import ConAgua.L.GrindAttr
@@ -286,15 +287,23 @@ end newlineFrom
 def keyEnd : FunDecl := lfn (j) locals (c) {
   if len(IN.u8) <= j { return 0 };
   j := scan!(IN.u8, j, len(IN.u8), strStopC);
-  if j < len(IN.u8) { if IN.u8[j] == 34 { return j } };
+  if j < len(IN.u8) {
+    if IN.u8[j] == 34 { return j };
+    if IN.u8[j] == 92 {
+      c := call str_close(j);
+      return c
+    }
+  };
   return 0
 }
 
-/-- The model: the closing quote of the key whose contents start at `j`, or `0`. -/
+/-- The model: the closing quote of the key whose contents start at `j`, or `0`; a backslash hands
+over to `strCloseN`, which steps over escapes. -/
 def keyEndN (b : Array UInt8) (j : Nat) : Nat :=
   if h : j < b.size then
     if b[j] = 34 then j
-    else if b[j] < 32 ∨ b[j] = 92 then 0
+    else if b[j] = 92 then L.Examples.strCloseN b j
+    else if b[j] < 32 then 0
     else keyEndN b (j + 1)
   else 0
 termination_by b.size - j
@@ -303,14 +312,17 @@ variable (b : Array UInt8) (j : Nat)
 
 theorem keyEndN_quote (h : j < b.size) (hc : b[j] = 34) : keyEndN b j = j := by
   rw [keyEndN]; simp [h, hc]
-theorem keyEndN_ctrl (h : j < b.size) (h1 : b[j] ≠ 34) (h2 : b[j] < 32 ∨ b[j] = 92) :
-    keyEndN b j = 0 := by rw [keyEndN]; simp [h, h1, h2]
+theorem keyEndN_esc (h : j < b.size) (hc : b[j] = 92) : keyEndN b j = L.Examples.strCloseN b j := by
+  rw [keyEndN]; simp [h, hc]
+theorem keyEndN_ctrl (h : j < b.size) (h1 : b[j] ≠ 34) (h0 : b[j] ≠ 92) (h2 : b[j] < 32) :
+    keyEndN b j = 0 := by rw [keyEndN]; simp [h, h1, h0, h2]
 theorem keyEndN_other (k : Nat) (hk : k = j + 1) (h : j < b.size) (h1 : b[j] ≠ 34)
-    (h2 : ¬ (b[j] < 32 ∨ b[j] = 92)) : keyEndN b j = keyEndN b k := by
-  subst hk; rw [keyEndN]; simp [h, h1, h2]
+    (h0 : b[j] ≠ 92) (h2 : ¬ b[j] < 32) : keyEndN b j = keyEndN b k := by
+  subst hk; rw [keyEndN]; simp [h, h1, h0, h2]
 theorem keyEndN_end (h : b.size ≤ j) : keyEndN b j = 0 := by rw [keyEndN]; simp; omega
 
 grind_pattern [lang_grind] keyEndN_quote => keyEndN b j, b[j]
+grind_pattern [lang_grind] keyEndN_esc => keyEndN b j, b[j]
 grind_pattern [lang_grind] keyEndN_ctrl => keyEndN b j, b[j]
 grind_pattern [lang_grind] keyEndN_other => keyEndN b j, b[j], keyEndN b k
 grind_pattern [lang_grind] keyEndN_end => keyEndN b j
@@ -318,13 +330,17 @@ grind_pattern [lang_grind] keyEndN_end => keyEndN b j
 /-- `keyEndN` is a `scan` to the first quote, backslash or control byte. -/
 theorem keyEndN_scan : ∀ k j, b.size - j = k → j ≤ b.size →
     keyEndN b j = if scanN b strStopC j b.size < b.size ∧ b[scanN b strStopC j b.size]! = 34 then
-      scanN b strStopC j b.size else 0 := by
+      scanN b strStopC j b.size
+    else if scanN b strStopC j b.size < b.size ∧ b[scanN b strStopC j b.size]! = 92 then
+      L.Examples.strCloseN b (scanN b strStopC j b.size)
+    else 0 := by
   intro k
   induction k with
   | zero =>
     intro j hk hj
     have h1 : ¬ j < b.size := by omega
-    rw [keyEndN, scanN_end b _ _ _ (by omega), dite_eq_right h1, ite_eq_right (by omega)]
+    rw [keyEndN, scanN_end b _ _ _ (by omega), dite_eq_right h1, ite_eq_right (by omega),
+      ite_eq_right (by omega)]
   | succ k ih =>
     intro j hk hj
     have h : j < b.size := by omega
@@ -334,22 +350,28 @@ theorem keyEndN_scan : ∀ k j, b.size - j = k → j ≤ b.size →
     by_cases hq : b[j] = 34
     · rw [keyEndN, dite_eq_left h, ite_eq_left hq, scanN_hit b _ _ _ h (hcls.mpr (.inl hq))]
       simp [h, hq]
-    · by_cases hc : b[j] < 32 ∨ b[j] = 92
-      · rw [keyEndN, dite_eq_left h, ite_eq_right hq, ite_eq_left hc,
-          scanN_hit b _ _ _ h (hcls.mpr (by rcases hc with hc | hc <;> simp [hc]))]
-        simp [h, hq]
-      · rw [keyEndN, dite_eq_left h, ite_eq_right hq, ite_eq_right hc, ih (j + 1) (by omega) (by omega),
-          scanN_miss b _ _ _ h (by
-            have : ¬ (b[j] = 34 ∨ b[j] = 92 ∨ b[j] < 32) := by
-              simp only [not_or] at hc ⊢; exact ⟨hq, hc.2, hc.1⟩
-            exact Classical.byContradiction fun hn => this (hcls.mp hn))]
+    · by_cases he : b[j] = 92
+      · rw [keyEndN, dite_eq_left h, ite_eq_right hq, ite_eq_left he,
+          scanN_hit b _ _ _ h (hcls.mpr (.inr (.inl he)))]
+        simp [h, he]
+      · by_cases hc : b[j] < 32
+        · rw [keyEndN, dite_eq_left h, ite_eq_right hq, ite_eq_right he, ite_eq_left hc,
+            scanN_hit b _ _ _ h (hcls.mpr (.inr (.inr hc)))]
+          simp [h, hq, he]
+        · rw [keyEndN, dite_eq_left h, ite_eq_right hq, ite_eq_right he, ite_eq_right hc,
+            ih (j + 1) (by omega) (by omega),
+            scanN_miss b _ _ _ h (by
+              have : ¬ (b[j] = 34 ∨ b[j] = 92 ∨ b[j] < 32) := by
+                simp only [not_or]; exact ⟨hq, he, hc⟩
+              exact Classical.byContradiction fun hn => this (hcls.mp hn))]
 
 section keyEnd
 variable (p : Prog) (hp : p.lookup "key_end" = some keyEnd)
+    (hpc : p.lookup "str_close" = some L.Examples.strClose)
     (b : Array UInt8) (hb : b.size < 2 ^ 64)
 include hb
 
-include hp in
+include hp hpc in
 @[refines ConLeche.Frontend.keyEnd]
 theorem keyEnd_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j : Word)
     (hj : j.toNat ≤ b.size) :
@@ -361,14 +383,16 @@ theorem keyEnd_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j : Word)
   have hsc := scanN_le_end b strStopC j.toNat b.size hj
   have hs1 : scanN b strStopC j.toNat b.size < 2 ^ 64 := by omega
   have h34 : ∀ x : UInt8, x.toUInt64 = 34 ↔ x = 34 := by decide
+  have h92 : ∀ x : UInt8, x.toUInt64 = 92 ↔ x = 92 := by decide
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld8]
-    all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr, Nat.mod_eq_of_lt hs1, UInt64.le_iff_toNat_le, UInt64.lt_iff_toNat_lt,
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+      L.Examples.strClose_spec p hpc b hb n]
+    all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, St.setLocs, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr, Nat.mod_eq_of_lt hs1, UInt64.le_iff_toNat_le, UInt64.lt_iff_toNat_lt,
       UInt64.toNat_ofNat_of_lt' hb])
-    · rw [scanN_end _ _ _ _ (by omega), ite_eq_right (by omega)]; rfl
-    · rw [ite_eq_right (by omega)]; rfl
+    all_goals (try rw [scanN_end _ _ _ _ (by omega)])
+    all_goals (split <;> (try split) <;> (try simp_all) <;> omega)
 
 end keyEnd
 
@@ -475,30 +499,60 @@ theorem hasEscape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : 
 
 end hasEscape
 
-/-! ## `num_end` (`scan_fast.rs:733`)
+/-! ## `num_end`, `number_end` (`scan_scanner.rs:316,298`)
 
-No loop: a call to `skip_digits` and two comparisons. -/
+No loop: a call to `skip_digits` and a few comparisons. con-leche's `intEnd` (a JSON `int`: a
+digit run, `0` alone or not starting with `0`) is written out in both, so that each keeps
+`skip_digits` as its one callee. -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:537-544 ConLeche.Frontend.numEnd -/
--- con-leche: CHANGED since b3998526 — below `ConLeche.Frontend.numEnd`, `ConLeche.Frontend.intEnd` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since b3998526 — `ConLeche.Frontend.numEnd` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConLeche.Frontend.numEnd]
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:517-526 ConLeche.Frontend.intEnd
+@[no_expose, l_impl ConLeche.Frontend.numEnd ConLeche.Frontend.intEnd]
 def numEnd : FunDecl := lfn (i) locals (e) {
+  if i < len(IN.u8) && IN.u8[i] == 45 {
+    if i + 1 < len(IN.u8) && IN.u8[i + 1] == 48 {
+      if i + 2 < len(IN.u8) && 48 <= IN.u8[i + 2] && IN.u8[i + 2] <= 57 { return i };
+      return i + 2
+    };
+    return i
+  };
   e := call skip_digits(i);
   if e == i { return i }
   else if (IN.u8[i] == 48 && e != i + 1) { return i }
   else { return e }
 }
 
-/-- The model, following con-leche's `numEnd` (`byteAt`'s "0 past the end" via `Array.getD`,
-since `e ≠ i` already proves `i` in bounds — `skipDigitsN_bounds` — so the L side's direct read
-`IN.u8[i]` never actually needs it, but the model does not need the bound either way). -/
-def numEndN (b : Array UInt8) (i : Nat) : Nat :=
+/-- con-leche's `intEnd`, with `byteAt`'s "0 past the end" as `Array.getD` (`e ≠ i` already
+proves `i` in bounds, `skipDigitsN_bounds`). -/
+def intEndN (b : Array UInt8) (i : Nat) : Nat :=
   let e := skipDigitsN b i
   if e = i then i
   else if b.getD i 0 = 48 ∧ e ≠ i + 1 then i else e
 
-attribute [local lang_grind] numEndN
+/-- con-leche's `numEnd`: a number with no minus, or `-0`. -/
+def numEndN (b : Array UInt8) (i : Nat) : Nat :=
+  if b.getD i 0 = 45 then
+    if b.getD (i + 1) 0 = 48 ∧ ¬ (48 ≤ b.getD (i + 2) 0 ∧ b.getD (i + 2) 0 ≤ 57) then i + 2 else i
+  else intEndN b i
+
+/-- con-leche's `numberEnd`: an optional minus and an `int`. -/
+def numberEndN (b : Array UInt8) (i : Nat) : Nat :=
+  if b.getD i 0 = 45 then
+    if intEndN b (i + 1) = i + 1 then i else intEndN b (i + 1)
+  else intEndN b i
+
+attribute [local lang_grind] numEndN numberEndN intEndN
+
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:528-535 ConLeche.Frontend.numberEnd -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:517-526 ConLeche.Frontend.intEnd
+@[no_expose, l_impl ConLeche.Frontend.numberEnd ConLeche.Frontend.intEnd]
+def numberEnd : FunDecl := lfn (i) locals (e, j) {
+  if i < len(IN.u8) && IN.u8[i] == 45 { j := i + 1 } else { j := i };
+  e := call skip_digits(j);
+  if e == j { return i };
+  if IN.u8[j] == 48 && e != j + 1 { return i };
+  return e
+}
 
 section numEnd
 variable (p : Prog) (hp1 : p.lookup "skip_digits" = some skipDigits)
@@ -508,8 +562,8 @@ include hb
 
 include hp1 hp2 in
 @[refines ConLeche.Frontend.numEnd]
-theorem numEnd_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
-    (hi : i.toNat ≤ b.size) :
+theorem numEnd_spec (n : Nat) (s₀ : St)
+    (hm : s₀.mem.arr8 IN = b) (i : Word) (hi : i.toNat ≤ b.size) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "num_end" [i]
     ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (numEndN b i.toNat)]; ⊤⦄ := by
@@ -520,9 +574,39 @@ theorem numEnd_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
   | succ n =>
     have hgetD : ∀ (k : Nat) (hk : k < b.size), b.getD k 0 = b[k]'hk := by
       intro k hk; simp [Array.getD, hk]
+    have hgetD' : ∀ (k : Nat), b.size ≤ k → b.getD k 0 = 0 := by
+      intro k hk; simp [Array.getD]; omega
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, skipDigits_spec p hp1 b hb n] <;> finish
 
 end numEnd
+
+section numberEnd
+variable (p : Prog) (hp1 : p.lookup "skip_digits" = some skipDigits)
+    (hp2 : p.lookup "number_end" = some numberEnd)
+    (b : Array UInt8) (hb : b.size < 2 ^ 64)
+include hb
+
+include hp1 hp2 in
+@[refines ConLeche.Frontend.numberEnd]
+theorem numberEnd_spec (n : Nat) (s₀ : St)
+    (hm : s₀.mem.arr8 IN = b) (i : Word) (hi : i.toNat ≤ b.size) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "number_end" [i]
+    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (numberEndN b i.toNat)]; ⊤⦄ := by
+  rw [invoke_eq _ hp2]
+  simp only [callFn, numberEnd]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    have hgetD : ∀ (k : Nat) (hk : k < b.size), b.getD k 0 = b[k]'hk := by
+      intro k hk; simp [Array.getD, hk]
+    have hgetD' : ∀ (k : Nat), b.size ≤ k → b.getD k 0 = 0 := by
+      intro k hk; simp [Array.getD]; omega
+    -- the minus doubles `intEndN`'s case splits (its two tests, at `i` or `i + 1`)
+    sym only [lang_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, skipDigits_spec p hp1 b hb n] <;> finish (splits := 16)
+
+end numberEnd
 
 end L.Scan.Leaves

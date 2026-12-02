@@ -1,9 +1,9 @@
 module
 
 public import ConAgua.L.Examples
-public import ConLeche.Frontend.Scan.Fast
+public import ConLeche.Frontend.Scan.Scanner
 import ConAgua.Census.Attr
-import ConLeche.Frontend.Scan.Equiv.Scalars
+import ConLeche.Verify.Scan.Scalars
 @[expose] public section
 
 /-!
@@ -26,7 +26,7 @@ one, since the model was written to match these functions directly), with con-le
 needed only for the one place a `USize` position can run past the array without this: `ByteArray`
 has no upper bound on `.size`, so `¬ i < b.usize` only gives `b.size ≤ i.toNat` once `b.usize.toNat`
 is known to equal `b.size` outright, rather than `b.size % USize.size` (`usizeGe`). Every other
-step (`usizeInBounds`, `usizeStep`, both imported from `ConLeche.Frontend.Scan.Fast`) holds on any
+step (`usizeInBounds`, `usizeStep`, both imported from `ConLeche.Frontend.Scan.Scanner`) holds on any
 platform: a position inside the array never overflows regardless of the word width.
 -/
 
