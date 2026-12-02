@@ -1,18 +1,13 @@
 module
 
 meta import ConAgua.L.Semantics
-meta import ConAgua.L.Examples
 meta import ConAgua.Scan.Str
 meta import ConAgua.Scan.EscSpec
 public import ConAgua.Scan.EscLink
 public import ConAgua.Scan.Str
 public import ConAgua.Layout
 import ConAgua.Census.Attr
-import ConAgua.Front.Preserve
-import ConAgua.L.Blocks
 import ConAgua.L.GrindAttr
-import Std.Tactic.BVDecide.Normalize.BitVec
-import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 
@@ -200,6 +195,29 @@ grind_pattern [lang_grind] escDigW_dig => escDigW b e j k, escNextN b e j, escDi
 
 end digW
 
+section keyW
+variable (b : Array UInt8) (i ke t off : Word)
+
+theorem keySlowW_end (h : ¬ t < 65) : keySlowW b i ke t off = 0 := by
+  rw [keySlowW, ite_eq_right h]
+theorem keySlowW_hit (h : t < 65) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 ≠ 0) :
+    keySlowW b i ke t off = t + 1 := by
+  unfold rdc at h1
+  rw [keySlowW, ite_eq_left h, ite_eq_left h1]
+theorem keySlowW_miss (t' off' : Word) (ht' : t' = t + 1) (ho' : off' = off + rdc escKeyLen t)
+    (h : t < 65) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 = 0) :
+    keySlowW b i ke t off = keySlowW b i ke t' off' := by
+  subst ht' ho'
+  unfold rdc at h1 ⊢
+  rw [keySlowW, ite_eq_left h, ite_eq_right (fun h => h h1)]
+
+grind_pattern [lang_grind] keySlowW_end => keySlowW b i ke t off
+grind_pattern [lang_grind] keySlowW_hit => keySlowW b i ke t off, escEqW b ke off (rdc escKeyLen t) (i + 1) 0
+grind_pattern [lang_grind] keySlowW_miss => keySlowW b i ke t off, escEqW b ke off (rdc escKeyLen t) (i + 1) 0,
+  keySlowW b i ke t' off'
+
+end keyW
+
 /-! ## Specs -/
 
 section specs
@@ -246,6 +264,162 @@ theorem escEqLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
       vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
         escNext_spec p b hpb hph hp4 hpn n] <;> finish
 
+include hpb hph hp4 hpn hpq in
+/-- `esc_eq` computes its model. -/
+theorem escEqW_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e o l : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "esc_eq" [j, e, o, l]
+    ⦃fun r s' => s' = s₀ ∧ r = [escEqW b e o l j 0]; ⊤⦄ := by
+  rw [invoke_eq _ hpq]
+  simp only [callFn, escEq]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs,
+        fun s₀ hm => Triple.step_exec (escEqLoop_spec p b hpb hph hp4 hpn (n + 1) s₀ hm)] <;> finish
+
+include hb hpb hph hp4 hpn hpq in
+/-- **`esc_eq(j, e, o, n)`**: whether the body `[j, e)` decodes to the slice `(o, n)` of `ESCW`. -/
+@[refines_part ConLeche.Frontend.unescapeGo "comparison with an ASCII literal"]
+theorem escEq_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
+    (j e o l : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hol : o.toNat + l.toNat ≤ 376) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "esc_eq" [j, e, o, l]
+    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (escEqN b j.toNat e.toNat o.toNat l.toNat)]; ⊤⦄ := by
+  rw [← escEqW_eq h64 b hb j e o l hje he hol]
+  exact escEqW_spec p b hpb hph hp4 hpn hpq n s₀ hm j e o l
+
+include hpb hph hp4 hpn in
+theorem escDigitsLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
+    ⦃fun s => s = s₀⦄
+    exec p n escDigitsLoop
+    ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
+      r.retOr [s'.loc 2] = [escDigW b (s₀.loc 1) (s₀.loc 0) (s₀.loc 2)]; ⊤⦄ := by
+  induction n generalizing s₀ with
+  | zero => vcgen [exec] <;> grind
+  | succ n ih =>
+    rw [exec, step_while (w := escDigitsLoop) rfl]
+    sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
+      vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
+        escNext_spec p b hpb hph hp4 hpn n] <;> finish
+
+include hpb hph hp4 hpn hpd in
+/-- `esc_digits` computes its model. -/
+theorem escDigW_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "esc_digits" [j, e]
+    ⦃fun r s' => s' = s₀ ∧ r = [escDigW b e j 0]; ⊤⦄ := by
+  rw [invoke_eq _ hpd]
+  simp only [callFn, escDigits]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs,
+        fun s₀ hm => Triple.step_exec (escDigitsLoop_spec p b hpb hph hp4 hpn (n + 1) s₀ hm)] <;> finish
+
+include hb hpb hph hp4 hpn hpd in
+/-- **`esc_digits(j, e)`**: whether the body `[j, e)` decodes to a non-empty string of decimal
+digits. -/
+@[refines_part ConLeche.Frontend.decimalValue? "validity"]
+theorem escDigits_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St)
+    (hm : s₀.mem.arr8 IN = b) (j e : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "esc_digits" [j, e]
+    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (escDigitsN b j.toNat e.toNat)]; ⊤⦄ := by
+  rw [← escDigW_eq h64 b hb j e hje he]
+  exact escDigW_spec p b hpb hph hp4 hpn hpd n s₀ hm j e
+
+include hpb hph hp4 hpn hpq in
+theorem keySlowLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
+    ⦃fun s => s = s₀⦄
+    exec p n keySlowLoop
+    ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
+      r.retOr [0] = [keySlowW b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2) (s₀.loc 3)]; ⊤⦄ := by
+  induction n generalizing s₀ with
+  | zero => vcgen [exec] <;> grind
+  | succ n ih =>
+    rw [exec, step_while (w := keySlowLoop) rfl]
+    sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
+      vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
+        escEqW_spec p b hpb hph hp4 hpn hpq n] <;> finish
+
+include hpb hph hp4 hpn hpq hpk in
+/-- `key_slow` computes its model. -/
+theorem keySlowW_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i ke : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "key_slow" [i, ke]
+    ⦃fun r s' => s' = s₀ ∧ r = [keySlowW b i ke 0 0]; ⊤⦄ := by
+  rw [invoke_eq _ hpk]
+  simp only [callFn, keySlow]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs,
+        fun s₀ hm => Triple.step_exec (keySlowLoop_spec p b hpb hph hp4 hpn hpq (n + 1) s₀ hm)] <;> finish
+
+include hb hpb hph hp4 hpn hpq hpk in
+/-- **`key_slow(i, ke)`**: the key code of the key whose quotes are at `i` and `ke`, as
+con-leche's `keyOfMember` finds it when the key has an escape (decoded and looked up by
+`Key.ofString`). -/
+@[refines_part ConLeche.Frontend.keyOfMember "slow path"]
+theorem keySlow_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St)
+    (hm : s₀.mem.arr8 IN = b) (i ke : Word) (hik : i < ke) (he : ke.toNat ≤ b.size) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "key_slow" [i, ke]
+    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (keySlowN b i.toNat ke.toNat)]; ⊤⦄ := by
+  have hik' := UInt64.lt_iff_toNat_lt.mp hik
+  have hi1 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
+  rw [← keySlowW_eq h64 b hb i ke (by omega) he (by omega)]
+  exact keySlowW_spec p b hpb hph hp4 hpn hpq hpk n s₀ hm i ke
+
 end specs
+
+/-- The program, as `#eval`-able code. -/
+def escProg : Prog := [("byte_in", byteIn), ("hex_val", hexVal), ("hex4", hex4),
+  ("esc_next", escNext), ("esc_eq", escEq), ("esc_digits", escDigits), ("key_slow", keySlow)]
+
+/-- `f(1, e)` on the quoted string `s` (its body is `[1, e)`), with the L program. -/
+def runEsc (f : String) (s : String) (extra : List Word := []) : Option Word :=
+  let bs := s.toUTF8.data
+  match run escProg 100000 f ([1, UInt64.ofNat (bs.size - 1)] ++ extra) (Mem.ofBytes [(IN, bs)]) with
+  | .ok ([r], _) => some r
+  | _ => none
+
+/-- `key_slow(0, e)` on the quoted key `s`, and what con-leche makes of it (`keySlowN`). -/
+def runKey (s : String) : Option Word × Nat :=
+  let bs := s.toUTF8.data
+  ((match run escProg 100000 "key_slow" [0, UInt64.ofNat (bs.size - 1)] (Mem.ofBytes [(IN, bs)]) with
+    | .ok ([r], _) => some r
+    | _ => none), keySlowN bs 0 (bs.size - 1))
+
+-- keys with escapes: `all` (1), `natVal` (35), `value` (65), an unknown key, a non-ASCII one, a
+-- surrogate pair, a bad escape
+#guard runKey "\"a\\u006cl\"" == (some 1, 1)
+#guard runKey "\"\\u006eatVal\"" == (some 35, 35)
+#guard runKey "\"valu\\u0065\"" == (some 65, 65)
+#guard runKey "\"valu\\u0065s\"" == (some 0, 0)
+#guard runKey "\"\\u00e9\"" == (some 0, 0)
+#guard runKey "\"\\ud83d\\ude00\"" == (some 0, 0)
+#guard runKey "\"a\\ll\"" == (some 0, 0)
+-- `implicit` (at `escKeyOff 65 + 7` of `ESCW`) with escapes; a prefix, a longer text
+#guard runEsc "esc_eq" "\"impl\\u0069cit\"" [UInt64.ofNat (escKeyOff 65 + 7), 8] == some 1
+#guard runEsc "esc_eq" "\"impl\\u0069ci\"" [UInt64.ofNat (escKeyOff 65 + 7), 8] == some 0
+#guard runEsc "esc_eq" "\"impl\\u0069citx\"" [UInt64.ofNat (escKeyOff 65 + 7), 8] == some 0
+#guard runEsc "esc_eq" "\"\\/\"" [0, 0] == some 0
+-- digit strings with escapes; empty, a letter, a non-ASCII character
+#guard runEsc "esc_digits" "\"1\\u0032\"" == some 1
+#guard runEsc "esc_digits" "\"\"" == some 0
+#guard runEsc "esc_digits" "\"\\u0031x\"" == some 0
+#guard runEsc "esc_digits" "\"1\\u0660\"" == some 0
+
+/-- info: 'L.Scan.Esc.escEq_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms escEq_spec
+/-- info: 'L.Scan.Esc.escDigits_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms escDigits_spec
+/-- info: 'L.Scan.Esc.keySlow_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms keySlow_spec
 
 end L.Scan.Esc
