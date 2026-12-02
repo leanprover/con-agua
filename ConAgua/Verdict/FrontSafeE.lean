@@ -273,7 +273,7 @@ theorem declLine_link' (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : Lin
         (by rw [hm]; exact (by decide : (2 : Word) ≠ 1))]
       simp only [hm]
       generalize valueAt b i (keyEnd b (i + 1)) = v at h
-      generalize keyAt b i (keyEnd b (i + 1) - (i + 1)) = K at h
+      generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       cases K
       all_goals (try dsimp only at h)
       all_goals (try (cases h; done))
