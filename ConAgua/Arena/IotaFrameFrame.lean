@@ -1,5 +1,6 @@
 module
 
+import ConAgua.Arena.AddWord
 public import ConAgua.Arena.IotaFrameMotive
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.L.WordOff
@@ -104,7 +105,8 @@ theorem iotaFrame_rel {p : Prog} (P : IotaFrameProg p) (n : Nat) (vis : Word) (f
   have hs2 := stripF_of_callW P.strip h2
   obtain ⟨x2, a2, hrun2, hS2, hg2, hd2⟩ := stripF_pis_ok vis fe (nI + 1) _ hrest.1 m1 m2 a1 r2 hs2 hS1
   rw [hn1, hrest.2] at hrun2
-  rw [StateT.run_bind, hrun2, except_ok_bind]
+  have hlt : mI.toNat - rP.toNat + 1 < 2 ^ 64 := hn1 ▸ (nI + 1).toNat_lt
+  rw [addWord_of_lt hlt, pure_bind, StateT.run_bind, hrun2, except_ok_bind]
   simp only [iotaFrameW.k_strip_pis_2] at hj
   rcases x2 with _ | ⟨doms, body⟩
   · simp only [decOLE] at hd2
