@@ -2163,6 +2163,8 @@ meta def renameBinderL (stx : Syntax) : Syntax := Id.run do
     args := args.set! k (renameL `L' args[k]!)
   return stx.setArgs args
 
+-- v4.36.0's LCNF compiler needs more than the default 200000 heartbeats for this elaborator.
+set_option maxHeartbeats 1000000 in
 @[command_elab lmodel] meta def elabLModel : CommandElab := fun stx => do
   let stx := renameBinderL stx
   -- `l_model name binders* fns [..] specs? grind? fold? extra? finish? gen? …`

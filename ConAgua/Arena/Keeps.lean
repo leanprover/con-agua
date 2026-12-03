@@ -89,6 +89,12 @@ theorem keeps_viewLet {β : Type} {π : AState → β} (h : EIdx) : Keeps π (vi
 theorem keeps_viewProj {β : Type} {π : AState → β} (h : EIdx) : Keeps π (viewProj h) := by unfold Keeps; intro a r a' h; cases h; rfl
 theorem keeps_viewBVar {β : Type} {π : AState → β} (h : EIdx) : Keeps π (viewBVar h) := by unfold Keeps; intro a r a' h; cases h; rfl
 
+/-- con-ron's checked word sum (task #198) fails or answers, the state untouched. -/
+theorem keeps_addWord {β : Type} {π : AState → β} (a b : Nat) : Keeps π (addWord a b) := by
+  unfold addWord; split
+  · exact Keeps.fail _
+  · exact Keeps.pure _
+
 /-- A projection that does not read the walk memos. -/
 def MemoBlind {β : Type} (π : AState → β) : Prop := ∀ a (ms : Memos), π { a with memos := ms } = π a
 
@@ -136,6 +142,7 @@ macro "keeps_auto " "[" arms:ident,* "]" " using " ih:term ", " hb:term : tactic
     | exact keeps_liftGet _ | exact keeps_liftSet $hb _ _ | exact keeps_inst1Get _
     | exact keeps_inst1Set $hb _ _ | exact keeps_bvarBGet _ | exact keeps_bvarBSet $hb _ _
     | exact keeps_fvarBGet _ | exact keeps_fvarBSet $hb _ _ | exact Keeps.fail _
+    | exact keeps_addWord _ _
     | (unfold failDanglingE) | (unfold internBVarE) | (unfold internBindE) | (dsimp only)
     | with_reducible apply Keeps.bind | intro _ | split $[| unfold $arms:ident]* )))
 

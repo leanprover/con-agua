@@ -85,7 +85,7 @@ theorem Triple.forUp {p : Prog} {w body : Stmt} {j n : Var} (hw : w = forS j n b
     intro s₀
     rw [exec, step_while (c := .cmp .ult (.var j) (.var n)) hw, step_snoc]
     vcgen [step, evalC, evalE, setLoc, hbody k, ih]
-    all_goals (subst_vars; simp_all [Cmp.eval, BinOp.eval])
+    all_goals grind [Cmp.eval, BinOp.eval, ForPost]
 
 /-- The counted-loop rule at a start state. -/
 theorem Triple.forUp_at {p : Prog} {w body : Stmt} {j n : Var} (hw : w = forS j n body)
@@ -130,7 +130,7 @@ theorem Triple.forUp_pre {p : Prog} {w B : Stmt} {j n : Var} {P : St → Prop} {
     intro s₁
     rw [exec, step_while (c := .cmp .ult (.var j) (.var n)) hw]
     vcgen [evalC, evalE, hbody k, ih]
-    all_goals (subst_vars; simp_all [Cmp.eval])
+    all_goals grind [Cmp.eval, LoopPost]
 
 /-! ### Tests: the `for` sugar is `forS` -/
 

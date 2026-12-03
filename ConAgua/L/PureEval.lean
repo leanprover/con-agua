@@ -64,26 +64,41 @@ def Cond.pval (s : St) : Cond → Bool
   | .or p q => Cond.pval s p || Cond.pval s q
   | .not p => !Cond.pval s p
 
+theorem rd8_of_lt {m : Mem} {a : ArrId} {i : Word} (h : i.toNat < (m.arr8 a).size) :
+    rd8 m a i = (m.arr8 a)[i.toNat].toUInt64 := by
+  simp [rd8, Array.getD_eq_getD_getElem?, h]
+
+theorem rd64_of_lt {m : Mem} {a : TieredArray} {i : Word} (h : i.toNat < (m.arr64 a).size) :
+    rd64 m a i = (m.arr64 a)[i.toNat] := by
+  simp [rd64, Array.getD_eq_getD_getElem?, h]
+
+theorem rd32_of_lt {m : Mem} {a : TieredArray} {i : Word} (h : (i / 2).toNat < (m.arr64 a).size) :
+    rd32 m a i = half32 (m.arr64 a)[(i / 2).toNat] i := by
+  rw [rd32, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h, Option.getD_some]
+
+theorem rdc_of_lt {d : List UInt8} {i : Word} (h : i.toNat < d.length) :
+    rdc d i = d[i.toNat].toUInt64 := by
+  simp [rdc, h]
+
 theorem evalE_spec (e : Expr) (s₀ : St) :
     ⦃fun s => s = s₀⦄ evalE e ⦃fun v s' => s' = s₀ ∧ v = Expr.pval s₀ e; ⊤⦄ := by
   induction e with
   | const w => vcgen [evalE] <;> grind [Expr.pval]
   | var x => vcgen [evalE] <;> grind [Expr.pval]
   | bin op a b iha ihb => vcgen [evalE, iha, ihb] <;> grind [Expr.pval]
-  | ld8 a i ih => vcgen [evalE, ld8, ih] <;> simp_all [Expr.pval, rd8, Array.getD]
-  | ld64 a i ih => vcgen [evalE, ld64, ih] <;> simp_all [Expr.pval, rd64, Array.getD]
+  | ld8 a i ih => vcgen [evalE, ld8, ih] <;> grind [Expr.pval, rd8_of_lt]
+  | ld64 a i ih => vcgen [evalE, ld64, ih] <;> grind [Expr.pval, rd64_of_lt]
   | len8 a => vcgen [evalE] <;> grind [Expr.pval]
   | len64 a => vcgen [evalE] <;> grind [Expr.pval]
   | cmpw c a b iha ihb => vcgen [evalE, iha, ihb] <;> grind [Expr.pval]
-  | ldc d i ih => vcgen [evalE, ldc, ih] <;> simp_all [Expr.pval, rdc, List.getD]
+  | ldc d i ih => vcgen [evalE, ldc, ih] <;> grind [Expr.pval, rdc_of_lt]
   | glob g => vcgen [evalE] <;> grind [Expr.pval]
-  | ld64t a t i iht ihi => vcgen [evalE, ld64, iht, ihi] <;> simp_all [Expr.pval, rd64, Array.getD]
+  | ld64t a t i iht ihi => vcgen [evalE, ld64, iht, ihi] <;> grind [Expr.pval, rd64_of_lt]
   | len64t a t ih => vcgen [evalE, ih] <;> grind [Expr.pval]
   | ld8x8 b i ih => vcgen [evalE, ld8x8, ih] <;> simp_all [Expr.pval]
   | ld32t a t i iht ihi =>
-    vcgen [evalE, ld32, iht, ihi]
-    all_goals (subst_vars; rename_i h; simp only [Expr.pval, rd32, Array.getD, h, ↓reduceDIte]; trivial)
-  | ld32h a t i hi iht ihi => vcgen [evalE, ld64, iht, ihi] <;> simp_all [Expr.pval, rd64, Array.getD]
+    vcgen [evalE, ld32, iht, ihi] <;> grind [Expr.pval, rd32_of_lt]
+  | ld32h a t i hi iht ihi => vcgen [evalE, ld64, iht, ihi] <;> grind [Expr.pval, rd64_of_lt]
 
 theorem evalC_spec (c : Cond) (s₀ : St) :
     ⦃fun s => s = s₀⦄ evalC c ⦃fun b s' => s' = s₀ ∧ b = Cond.pval s₀ c; ⊤⦄ := by
