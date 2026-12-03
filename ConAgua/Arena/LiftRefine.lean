@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.LiftSpec
 import ConAgua.Arena.DerRel
+import ConAgua.Arena.AddWord
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Arena.View
 public import ConAgua.Arena.DerRelBase
@@ -120,10 +121,6 @@ def liftV (k F : Nat) (h : EIdx) (c : Nat) : ENodeView → AM EIdx
   | .forallE ty body => liftArmForallE k F h c ty body
   | .letE ty val body => liftArmLet k F h c ty val body
   | .proj n i sub => liftArmProj k F h c n i sub
-
-/-- con-ron's checked sum (task #198) below a word is the plain sum. -/
-theorem addWord_of_lt {a b : Nat} (h : a + b < 2 ^ 64) : addWord a b = pure (a + b) := by
-  unfold addWord; simp [Nat.not_le.mpr h]
 
 /-- The cutoff in words is the arena's in `Nat`. -/
 theorem cut_iff (x c : Word) :

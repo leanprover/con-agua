@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.Env
 public import ConRon.Arena.Justify
 import ConAgua.Census.Attr
@@ -570,9 +571,10 @@ theorem solRowGet_spec (hp : p.lookup "sol_row_get" = some solRowGetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, solRowGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -587,9 +589,10 @@ theorem solTblGet_spec (hp : p.lookup "sol_tbl_get" = some solTblGetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, solTblGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -604,9 +607,10 @@ theorem matesGet_spec (hp : p.lookup "mates_get" = some matesGetL) (n : Nat) (sâ
   rw [invoke_eq _ hp]
   simp only [callFn, matesGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -621,10 +625,11 @@ theorem solFind_spec (hg : p.lookup "sol_row_get" = some solRowGetL)
   rw [invoke_eq _ hp]
   simp only [callFn, solFindL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       solRowGet_spec p hg n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, List.headD_cons, List.tail_cons, Locals.init_cons_zero, Cmp.eval, BinOp.eval,
       beq_iff_eq, rd64_rdWC] at *
@@ -660,10 +665,11 @@ theorem solFindTable_spec (hg : p.lookup "sol_row_get" = some solRowGetL)
   rw [invoke_eq _ hp]
   simp only [callFn, solFindTableL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       solFind_spec p hg hf n, solTblGet_spec p ht n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, List.headD_cons, List.tail_cons, Locals.init_cons_zero, Cmp.eval, BinOp.eval,
       beq_iff_eq, rd64_rdWC] at *
