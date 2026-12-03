@@ -4,6 +4,7 @@ import all ConAgua.Checker.CmpSeqEntry
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.FreezeSpec
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Checker.CmpSeqSpec
@@ -134,28 +135,21 @@ theorem cqBankS_spec (p : Prog) (hp : p.lookup "cq_bank_s" = some cqBankSL) (hP 
     have h5 := cqSwapRows_spec p hP.en n
     have h6 := cqSwapRows_spec p hP.tn n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr,
-      (h1 ·), (h2 ·), (h3 ·), (h4 ·), (h5 ·), (h6 ·)]
+      (h1 ·), (h2 ·), (h3 ·), (h4 ·), (h5 ·), (h6 ·)] <;> vc_subst
     all_goals clear h1 h2 h3 h4 h5 h6
-    all_goals rename_i s0 e0 rs1 t1 a1 c1 rs2 t2 a2 c2 rs3 t3 a3 c3 rs4 t4 a4 c4 rs5 t5 a5 c5 t6 a6 c6 d0 d1 q1 q2 d2 k1 k2 d3 k3 k4 l0 l1 q3 q4 d4 k5 k6
-    all_goals subst e0
-    all_goals simp only [L.reduceLoc, L.St.setLocs_mem] at a1 a2 a3 a4 a5 a6
-    all_goals obtain ⟨-, o1, e1, r1⟩ := a1
-    all_goals obtain ⟨-, o2, e2, r2⟩ := a2
-    all_goals obtain ⟨-, o3, e3, r3⟩ := a3
-    all_goals obtain ⟨-, o4, e4, r4⟩ := a4
-    all_goals obtain ⟨-, o5, e5, r5⟩ := a5
-    all_goals obtain ⟨-, o6, e6, r6⟩ := a6
-    all_goals have H1 : t1.mem.set64 CCTL 0 (rs1.headD 0) = cqRowStep EIXA SIXA 34 0 s0.mem := by simp only [cqRowStep, e1, r1]
-    all_goals have H2 : t2.mem.set64 CCTL 1 (rs2.headD 0) = cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s0.mem) := by simp only [e2, r2, H1, cqRowStep]
-    all_goals have H3 : t3.mem.set64 CCTL 2 (rs3.headD 0) = cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s0.mem)) := by simp only [e3, r3, H2, cqRowStep]
-    all_goals have H4 : t4.mem.set64 CCTL 3 (rs4.headD 0) = cqRowStep TIXS STXS 36 3 (cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s0.mem))) := by simp only [e4, r4, H3, cqRowStep]
-    all_goals have H5 : t5.mem.set64 CCTL 4 (rs5.headD 0) = cqRowStep EIXN SIXN 38 4 (cqRowStep TIXS STXS 36 3 (cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s0.mem)))) := by simp only [e5, r5, H4, cqRowStep]
-    all_goals have HM : t6.mem.set64 CCTL 5 (rs.headD 0) = cqRowsS s0.mem := by simp only [e6, r6, H5, cqRowStep, cqRowsS]
-    all_goals have hsz : ∀ b, ((cqRowsS s0.mem).arr64 b).size = (s0.mem.arr64 b).size := by intro b; simp only [cqRowsS, cqRowStep, cqRowsM, xchgM_size, L.Mem.size64_set64]
-    all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem, Cmp.eval, BinOp.eval, UInt64.toNat_zero, Nat.zero_add, decide_eq_true_eq] at d0 d1 q1 q2 d2 k1 k2 d3 k3 k4 l0 l1 q3 q4 d4 k5 k6 ⊢
-    all_goals simp only [HM] at d0 d1 q1 q2 d2 k1 k2 d3 k3 k4 l0 l1 q3 q4 d4 k5 k6 ⊢
-    all_goals simp only [size_copy64, L.Mem.size64_set64, cq_getElem_rdW0, cqBankSM] at d0 d1 q1 q2 d2 k1 k2 d3 k3 k4 l0 l1 q3 q4 d4 k5 k6 ⊢
-    all_goals simp (disch := decide) only [arr64_copy64_ne, Mem.arr64_set64_ne] at d0 d1 q1 q2 d2 k1 k2 d3 k3 k4 l0 l1 q3 q4 d4 k5 k6 ⊢
+    all_goals rename_i rs1 t1 c1 rs2 t2 c2 rs3 t3 c3 rs4 t4 c4 rs5 t5 c5 t6 c6 d0 d1 q1 q2 d2 d3 l0 l1 q3 q4 d4 _ _ _ _ _ k1a k1b k2a k2b k3a k3b k4a k4b k5a k5b k6a k6b o2 o3 o4 o5 o6 e2 r2 e3 r3 e4 r4 e5 r5 e6 r6 _ o1 e1 r1
+    all_goals simp only [L.reduceLoc, L.St.setLocs_mem] at o1 e1 r1 o2 e2 r2 o3 e3 r3 o4 e4 r4 o5 e5 r5 o6 e6 r6
+    all_goals have H1 : t1.mem.set64 CCTL 0 (rs1.headD 0) = cqRowStep EIXA SIXA 34 0 s₀.mem := by simp only [cqRowStep, e1, r1]
+    all_goals have H2 : t2.mem.set64 CCTL 1 (rs2.headD 0) = cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s₀.mem) := by simp only [e2, r2, H1, cqRowStep]
+    all_goals have H3 : t3.mem.set64 CCTL 2 (rs3.headD 0) = cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s₀.mem)) := by simp only [e3, r3, H2, cqRowStep]
+    all_goals have H4 : t4.mem.set64 CCTL 3 (rs4.headD 0) = cqRowStep TIXS STXS 36 3 (cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s₀.mem))) := by simp only [e4, r4, H3, cqRowStep]
+    all_goals have H5 : t5.mem.set64 CCTL 4 (rs5.headD 0) = cqRowStep EIXN SIXN 38 4 (cqRowStep TIXS STXS 36 3 (cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s₀.mem)))) := by simp only [e5, r5, H4, cqRowStep]
+    all_goals have HM : t6.mem.set64 CCTL 5 (rs.headD 0) = cqRowsS s₀.mem := by simp only [e6, r6, H5, cqRowStep, cqRowsS]
+    all_goals have hsz : ∀ b, ((cqRowsS s₀.mem).arr64 b).size = (s₀.mem.arr64 b).size := by intro b; simp only [cqRowsS, cqRowStep, cqRowsM, xchgM_size, L.Mem.size64_set64]
+    all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem, Cmp.eval, BinOp.eval, UInt64.toNat_zero, Nat.zero_add, decide_eq_true_eq] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
+    all_goals simp only [HM] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
+    all_goals simp only [size_copy64, L.Mem.size64_set64, cq_getElem_rdW0, cqBankSM] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
+    all_goals simp (disch := decide) only [arr64_copy64_ne, Mem.arr64_set64_ne] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
     case vc1 | vc5 | vc9 | vc13 => simp only [LocEq]
     case vc2 | vc6 | vc10 | vc14 =>
       simp only [CqRowsSOK]
@@ -163,14 +157,14 @@ theorem cqBankS_spec (p : Prog) (hp : p.lookup "cq_bank_s" = some cqBankSL) (hP 
       refine ⟨o1, o2, o3, o4, o5, o6, ?_⟩
       have := hsz CCTL
       rw [this] at d4; simp at d4; omega
-    all_goals generalize cqRowsS s0.mem = M at d0 d1 q1 q2 d2 k1 k2 d3 k3 k4 l0 l1 q3 q4 d4 k5 k6 ⊢
+    all_goals generalize cqRowsS s₀.mem = M at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
     case vc4 | vc8 | vc12 | vc16 =>
       simp (disch := decide) only [cqTailS, cqDeclA, cqDlpA, cqMax, q1, q3, ite_true, ite_false,
         arr64_copy64_ne, Mem.arr64_set64_ne]
     all_goals obtain ⟨e8, hA⟩ := cq_toNat_18 q2
     all_goals obtain ⟨e9, hB⟩ := cq_toNat_1 q4
-    all_goals simp only [e8, e9] at k1 k2 k5 k6
-    all_goals exact cqTailSOK_intro (by simp only [cqDeclA, cqMax, q1, ite_true, ite_false]) (by simp only [cqDlpA, cqMax, q3, ite_true, ite_false]) d0 d1 l0 l1 hA hB k1 k2 k3 k4 k5 k6
+    all_goals simp only [e8, e9] at k1a k1b k2a k2b k5a k5b k6a k6b
+    all_goals exact cqTailSOK_intro (by simp only [cqDeclA, cqMax, q1, ite_true, ite_false]) (by simp only [cqDlpA, cqMax, q3, ite_true, ite_false]) d0 d1 l0 l1 hA hB ⟨k1a, k1b⟩ ⟨k2a, k2b⟩ ⟨k3a, k3b⟩ ⟨k4a, k4b⟩ ⟨k5a, k5b⟩ ⟨k6a, k6b⟩
 
 /-- **The rows after `cq_bank_c()`'s exchanges** at the extents `CCTL[0‥5]`. -/
 def cqRowsC (m : Mem) : Mem :=
@@ -210,18 +204,11 @@ theorem cqBankC_spec (p : Prog) (hp : p.lookup "cq_bank_c" = some cqBankCL) (hP 
     have h5 := cqXchg_spec p hP.en n
     have h6 := cqXchg_spec p hP.tn n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr,
-      (h1 · ·), (h2 · ·), (h3 · ·), (h4 · ·), (h5 · ·), (h6 · ·)]
+      (h1 · ·), (h2 · ·), (h3 · ·), (h4 · ·), (h5 · ·), (h6 · ·)] <;> vc_subst
     all_goals clear h1 h2 h3 h4 h5 h6
-    all_goals rename_i s0 e0 g0 rs1 t1 a1 c1 rs2 t2 a2 c2 rs3 t3 a3 c3 rs4 t4 a4 c4 rs5 t5 a5 c5 t6 a6 c6 j1 j2 j3 j4 j5
-    all_goals subst e0
+    all_goals rename_i rs1 t1 c1 rs2 t2 c2 rs3 t3 c3 rs4 t4 c4 rs5 t5 c5 t6 c6 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e2 _ e3 _ e4 _ e5 _ e6 g0 _ _ _ e1
     case vc1 => simp only [LocEq]
-    all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem] at a1 a2 a3 a4 a5 a6 ⊢
-    all_goals obtain ⟨-, -, -, e1⟩ := a1
-    all_goals obtain ⟨-, -, -, e2⟩ := a2
-    all_goals obtain ⟨-, -, -, e3⟩ := a3
-    all_goals obtain ⟨-, -, -, e4⟩ := a4
-    all_goals obtain ⟨-, -, -, e5⟩ := a5
-    all_goals obtain ⟨-, -, -, e6⟩ := a6
+    all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem] at e1 e2 e3 e4 e5 e6 ⊢
     all_goals have hC : ∀ (X : Mem) (d s : TieredArray) (j : Nat), d ≠ CCTL → s ≠ CCTL →
         (xchgM d s X j).arr64 CCTL = X.arr64 CCTL :=
       fun X d s j h1 h2 => xchgM_ne d s X j (Ne.symm h1) (Ne.symm h2)
