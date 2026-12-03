@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Records
 import ConAgua.Census.Attr
@@ -356,6 +357,7 @@ theorem armSlot_spec (hS : SlotSpec p b) (B sm : Word) (hB : B ≠ 0) (hBs : B &
     ⦃fun r s' => ObjArmPost (slotNatN b (s₁.loc 4) (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armSlot]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hS n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -370,6 +372,7 @@ theorem armOne_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
     ⦃fun r s' => ObjArmPost (fN (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armOne]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hf n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -384,6 +387,7 @@ theorem armStr_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
     ⦃fun r s' => ObjArmPost (fN (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armStr]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hf n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -398,6 +402,7 @@ theorem armList_spec (hL : ListSpec p b) (B sm : Word) (hB : B ≠ 0) (hBs : B &
     ⦃fun r s' => ObjArmPost (natListEntryN b (s₁.loc 6)).1 B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armList]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hL n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -412,6 +417,7 @@ theorem armBool_spec (hb : b.size < 2 ^ 63) (hB' : BoolSpec p b) (B sm : Word) (
     ⦃fun r s' => ObjArmPost (boolEndN b (s₁.loc 6)) B sm s₁ r s'; ⊤⦄ := by
   dsimp only [armBool]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, hB' n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -430,6 +436,7 @@ theorem objLoop_spec (hb : b.size < 2 ^ 63) (hN : NextSpec p b) (bit : Word → 
   | succ n ih =>
     rw [exec, step_while (w := objLoop mask disp) rfl]
     vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih, hd n, hN n]
+    all_goals vc_subst
     all_goals subst_vars
     all_goals try rfl
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -873,7 +880,7 @@ theorem rulesLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := rulesLoop) rfl]
     sym (gen := 16) only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
-        scanRule_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpsc hp_rule hes hpkm n] <;> finish
+        scanRule_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpsc hp_rule hes hpkm n] <;> finish [St.setLoc]
 
 
 include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hp_rule hp_rules hes hpkm hpsc in
@@ -952,7 +959,7 @@ theorem indRecsLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := indRecsLoop) rfl]
     sym (gen := 16) only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
-        scanIndRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hes hpkm n] <;> finish
+        scanIndRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hes hpkm n] <;> finish [St.setLoc]
 
 
 include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_rule hp_rules hp_indRec hp_indRecs hes hpkm hpsc in
@@ -1031,7 +1038,7 @@ theorem indTypesLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := indTypesLoop) rfl]
     sym (gen := 16) only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
-        scanIndType_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_indType hes hpkm n] <;> finish
+        scanIndType_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_indType hes hpkm n] <;> finish [St.setLoc]
 
 
 include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_indType hp_indTypes hes hpkm hpsc in
@@ -1107,7 +1114,7 @@ theorem indCtorsLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := indCtorsLoop) rfl]
     sym (gen := 16) only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
-        scanIndCtor_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_indCtor hes hpkm n] <;> finish
+        scanIndCtor_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_indCtor hes hpkm n] <;> finish [St.setLoc]
 
 
 include hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hp_indCtor hp_indCtors hes hpkm hpsc in
