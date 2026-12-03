@@ -128,8 +128,8 @@ def ceskipW (m : Mem) (f a : Word) : Word :=
 aborts (the library's `consInternM`). -/
 def ceinternW (m : Mem) (f a : Word) : Option (Word × Mem) := consInternM constCS m [f, a]
 
-/-- con-ron: ConRon/Arena/Monad.lean:249-267 ConRon.Arena.internE
-con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:259-277 ConRon.Arena.internE
+con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose, l_impl ConRon.Arena.internE ConRon.Arena.internNodeE]
 def internConst : FunDecl := consInternG constCS
 

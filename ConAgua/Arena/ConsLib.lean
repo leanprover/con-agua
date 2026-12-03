@@ -636,8 +636,8 @@ def ciChk (C : ConsSch) : List Stmt :=
     [.ite (.cmp .ne (.bin .shr (.bin .or (.var 0) (.var 1)) (.const 32)) (.const 0)) (.abort (.const R_CAP_KEY)) .skip]
   else []
 
-/-- con-ron: ConRon/Arena/Monad.lean:249-267 ConRon.Arena.internE
-con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:259-277 ConRon.Arena.internE
+con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose] def consInternG (C : ConsSch) : FunDecl :=
   match C.skipW with
   | some sk =>

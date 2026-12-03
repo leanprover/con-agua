@@ -47,7 +47,7 @@ namespace L.Arena
 
 /-! ## `lv_intern(p)` -/
 
-/-- con-ron: ConRon/Arena/Monad.lean:473-490 ConRon.Arena.internLevel -/
+/-- con-ron: ConRon/Arena/Monad.lean:483-500 ConRon.Arena.internLevel -/
 @[no_expose, l_impl ConRon.Arena.internLevel]
 def lvIntern : FunDecl := lfn (p) locals (g, a, b, x, y, h) {
   (g, a, b) := call lv_node(p);

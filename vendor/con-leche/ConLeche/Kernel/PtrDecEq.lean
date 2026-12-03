@@ -1,7 +1,6 @@
 module
 
 public import Init.Util
-public import ConLeche.Util.PtrEq  -- con-agua patch: the safe `withPtrEq` (nightly-2026-10-20)
 
 /-!
 # The pointer-first decision, behind one name
@@ -32,7 +31,7 @@ namespace ConLeche
 /-- `withPtrEq` is `k ()`: the equation `withPtrEqDecEq` asks for, and
 what a proof about a `withPtrEq` call rewrites with. -/
 theorem withPtrEq_eq {α : Type u} (a b : α) (k : Unit → Bool) (h : a = b → k () = true) :
-    ConLeche.withPtrEq a b k h = k () := rfl  -- con-agua patch: our shim (`Util/PtrEq.lean`)
+    withPtrEq a b k h = k () := rfl
 
 /-- `withPtrEqDecEq ptrEq hw a b k`: the pointer test `ptrEq`, then `k ()`. -/
 @[inline] def ptrDecEq {α : Type u}

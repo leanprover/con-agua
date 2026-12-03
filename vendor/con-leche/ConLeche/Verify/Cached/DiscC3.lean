@@ -1165,7 +1165,7 @@ theorem iotaRecC_spec (ih : SSimC .verified eager env f)
       iotaCertGate_of, CheckMode.verifiedChecks, → EnvWF.rules_ok henv] =>
     vcgen [iotaRecI_eq, certAtI, prepareMajorC_spec ih henv,
       iotaCertC_spec ih henv (mode := .verified) (eager := eager) (env := env),
-      ruleBodyAtM_spec (mode := .verified) (eager := eager) (env := env)] <;> finish [Expr.WScoped.of_not_hasFvar]
+      ruleBodyAtM_spec (mode := .verified) (eager := eager) (env := env)] <;> finish
 
 end Walks
 

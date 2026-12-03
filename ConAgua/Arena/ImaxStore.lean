@@ -120,7 +120,7 @@ probe, the scratch probe if the scratch tier is open, the append to the tier the
 aborts (the library's `consInternM`). -/
 def iminternW (m : Mem) (u v : Word) : Option (Word × Mem) := consInternM imaxCS m [u, v]
 
-/-- con-ron: ConRon/Arena/Monad.lean:444-460 ConRon.Arena.internLNode -/
+/-- con-ron: ConRon/Arena/Monad.lean:454-470 ConRon.Arena.internLNode -/
 @[no_expose, l_impl ConRon.Arena.internLNode]
 def internImax : FunDecl := consInternG imaxCS
 

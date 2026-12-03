@@ -106,7 +106,7 @@ probe, the scratch probe if the scratch tier is open, the append to the tier the
 aborts (the library's `consInternM`). -/
 def nainternW (m : Mem) : Option (Word × Mem) := consInternM nanonCS m []
 
-/-- con-ron: ConRon/Arena/Monad.lean:384-400 ConRon.Arena.internNNode -/
+/-- con-ron: ConRon/Arena/Monad.lean:394-410 ConRon.Arena.internNNode -/
 @[no_expose, l_impl ConRon.Arena.internNNode]
 def internNAnon : FunDecl := consInternG nanonCS
 

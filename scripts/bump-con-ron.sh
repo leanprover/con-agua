@@ -170,9 +170,13 @@ check() {
   tmp="$(scratch)"
   for repo in "${REPOS[@]}"; do
     make_patches "$repo" "$tmp/$repo" 2>"$tmp/$repo.err" || { cat "$tmp/$repo.err" >&2; rm -rf "$tmp"; return 2; }
-    if ! diff -r -q "vendor/patches/$repo" "$tmp/$repo" >/dev/null 2>&1; then
+    # an empty series has no directory in git
+    local pd="vendor/patches/$repo"
+    [[ -d $pd ]] || { pd="$tmp/empty-$repo"; mkdir -p "$pd"; }
+    mkdir -p "$tmp/$repo"
+    if ! diff -r -q "$pd" "$tmp/$repo" >/dev/null 2>&1; then
       echo "vendor/$repo differs from upstream $(rev_of "$repo" | cut -c1-8) + vendor/patches/$repo:"
-      diff -r -q "vendor/patches/$repo" "$tmp/$repo" || true
+      diff -r -q "$pd" "$tmp/$repo" || true
       ok=1
     fi
   done

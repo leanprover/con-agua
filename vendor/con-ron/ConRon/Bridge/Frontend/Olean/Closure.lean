@@ -734,7 +734,6 @@ theorem lazyEntry_run {pk : OleanPins} {r : Region} {st : DS} {i : Nat}
     rotate_left
     · cases (AM.pure_ok h).1
     rename_i hi
-    -- con-agua patch: `split at h` cannot split the `let some x := e | return none` matches of the new `do` elaborator ("Failed to find match-expression discriminants"); case on each `e` instead (no `pure () >>=` left either)
     rcases hg : r.loc v with _ | g
     · simp only [hg] at h; cases (AM.pure_ok h).1
     simp only [hg] at h
@@ -753,7 +752,6 @@ theorem lazyEntry_run {pk : OleanPins} {r : Region} {st : DS} {i : Nat}
     rcases ha : List.mapM (DS.nameOf pk r st) all with _ | all'
     · simp only [ha] at h; cases (AM.pure_ok h).1
     simp only [ha] at h
-    try simp only [pure_bind] at h  -- con-agua patch: no `pure () >>=` left (new `do` elaborator)
     obtain ⟨vh, s₂, hv, h⟩ := AM.bind_ok h
     obtain ⟨he, rfl⟩ := AM.pure_ok h
     cases he
@@ -926,7 +924,7 @@ theorem loadAt_runOf {pk : OleanPins} {i : Nat} {m : NIdx} {mn : ConLeche.Name}
     cases (AM.pure_ok h).1
   | true =>
   obtain ⟨hst1, hcno⟩ := constNamesOk_run hctx h1
-  simp only [↓reduceIte, pure_bind] at h
+  simp only [↓reduceIte] at h
   cases hsk : moduleSkel r a with
   | none =>
     simp only [hsk] at h
@@ -1023,7 +1021,6 @@ theorem loadModule_run {pk : OleanPins} {F : FS} {sp : ConLeche.Frontend.Olean.R
   obtain ⟨hv, hs⟩ := AM.pure_ok h3
   cases hv
   rw [hs] at h4
-  -- con-agua patch: the new `do` elaborator leaves no trailing `>>= pure`
   have h5 := h4
   unfold ConRon.Arena.Frontend.Olean.loadView at h5
   obtain ⟨o, s₄, h7, h8⟩ := AM.bind_ok h5

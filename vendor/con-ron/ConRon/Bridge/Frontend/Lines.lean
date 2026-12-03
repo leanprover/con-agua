@@ -900,19 +900,14 @@ theorem denoteNList_snoc {st : NStore} :
 /-! ## `validateIndD`'s machinery
 
 `validateIndD` is the tier's one function written with `for` loops and early
-`return`s, on both sides.  The two `do` elaborators do not produce the same
-term — the twin is built with `backward.do.legacy` (an `MProd` state,
-`⟨none, j, ordered⟩`) and con-leche with the new one (a `Prod` state,
-`(none, ordered, j)`) — so the proof never compares loop terms: `forIn_sim`
+`return`s, on both sides.  The two loops are not the same term — the twin's
+reads names through the store and its early exits carry its own messages —
+so the proof never compares loop terms (both states are `Prod`s, `(none,
+ordered, j)`, since task #201 dropped `backward.do.legacy`): `forIn_sim`
 relates a read-only `AM` loop to an `Except String` one through ANY relation on
 the two states, and every step is proved by splitting the twin's branch and
 taking con-leche's same branch.  The steps are written once as the tactic
 macros below. -/
-
--- con-agua patch: on nightly-2026-10-20 the twin's loops elaborate with a
--- `Prod` state too (`(none, ())`, `(none, arr, j)`), not `MProd`; the four
--- `forIn_sim` relations below are retyped accordingly (and the inner loop's
--- counter/array conjuncts re-paired so the destructuring names stay put).
 
 /-- con-leche: none — `Except`'s bind at a success, as a rewrite. -/
 theorem except_ok_bind {ε α β : Type} (a : α) (f : α → Except ε β) :
@@ -1296,6 +1291,9 @@ macro "vind_ctor_num" : tactic => `(tactic| (
   obtain ⟨tele, s₃, htele, hsti⟩ := AM.bind_ok hsti
   obtain ⟨hs3, rfl⟩ := indPiTeleLen_run hok fuel hdcty htele
   rw [hs3] at hsti
+  obtain ⟨nf, s₃, hnf, hsti⟩ := AM.bind_ok hsti
+  obtain ⟨hs3, rfl⟩ := addWord_run hnf
+  rw [hs3] at hsti
   split at hsti
   · rename_i hnf; rw [ite_eq_left hnf]
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hsti
@@ -1459,6 +1457,9 @@ macro "vind_rec_tail" : tactic => `(tactic| (
       | some n =>
         rw [hpo] at hst3
         dsimp only at hst3 ⊢
+        obtain ⟨ni, s₅, hni, hst3⟩ := AM.bind_ok hst3
+        obtain ⟨hs5, rfl⟩ := addWord_run hni
+        rw [hs5] at hst3
         by_cases hn : ((List.map (fun x => x.numParams) tys).head?.getD 0 + r0.numIndices == n) = true
         · rw [ite_eq_left hn] at hst3; rw [ite_eq_left hn]
           obtain ⟨rfl, rfl⟩ := AM.pure_ok hst3
@@ -1539,8 +1540,6 @@ theorem allMismatch_loop_run {s : AState} (hok : StateOK s) {sd : StateD}
     {tyNames : List NIdx} {tyNamesC : List ConLeche.Name}
     (htyR : ListRel (fun h n => denoteN s.store.ns h = some n) tyNames tyNamesC)
     {ρ : Type} (all : ρ → List Nat) (name : ρ → Nat) (pre : String)
-    -- con-agua patch: the loop as nightly-2026-10-20's `do` elaborates it (a `Prod` state, no
-    -- `have _r`, no `pure PUnit.unit`), where upstream's toolchain builds an `MProd`
     {xs : List ρ} {b : Option (Option String) × Unit} {s' : AState}
     (hloop : (forIn (m := AM) xs ((none, ()) : Option (Option String) × Unit)
       (fun t _ => do
@@ -1636,7 +1635,7 @@ theorem allMismatchD_run {s s' : AState} (hok : StateOK s) {sd : StateD}
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun1
     exact ⟨rfl, _, rfl, rfl⟩
   rw [hr] at hrun1; rw [hc1]
-  simp only [pure_bind] at hrun1 ⊢
+  simp only at hrun1 ⊢
   obtain ⟨r2, s₂, h2, hrun2⟩ := AM.bind_ok hrun1
   clear hrun1
   obtain ⟨hs2, c2, hc2, hR2⟩ := allMismatch_loop_run hok hrel htyR
@@ -1674,7 +1673,7 @@ theorem validateIndD_run' {s s' : AState} (hok : StateOK s) {sd : StateD}
       VRes s.store.ns x y := by
   rw [validateIndD] at hrun
   rw [validateIndF]
-  simp only [pure_bind] at hrun ⊢
+  simp only at hrun ⊢
   by_cases hu : (tys.any fun x => x.isUnsafe) = true
   · rw [ite_eq_left hu] at hrun; rw [ite_eq_left hu]
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
@@ -2011,9 +2010,10 @@ theorem installIndD_run {s s' : AState} (hok : StateOK s)
       {out : List IConstantInfo} {t : AState},
       (ts.mapM fun (x : ConLeche.Frontend.IndRecRec) => do
         let rules ← x.rules.mapM (parseRuleD sd)
-        pure (IConstantInfo.recInfo (← parseCVD sd x.cv)
-          (x.numParams + x.numMotives + x.numMinors + x.numIndices)
-          (x.numParams + x.numMotives + x.numMinors) x.k rules)) s = .ok (out, t) →
+        let cv ← parseCVD sd x.cv
+        let s3 ← addWord (← addWord x.numParams x.numMotives) x.numMinors
+        let s4 ← addWord s3 x.numIndices
+        pure (IConstantInfo.recInfo cv s4 s3 x.k rules)) s = .ok (out, t) →
       t = s ∧ ∃ outP, (ts.mapM fun (x : ConLeche.Frontend.IndRecRec) => do
           let rules ← x.rules.mapM (ruleOfF sc.name sc.level sc.expr)
           pure (ConstantInfo.recInfo (← cvOfF sc.name sc.level sc.expr x.cv)
@@ -2039,6 +2039,15 @@ theorem installIndD_run {s s' : AState} (hok : StateOK s)
       obtain ⟨cv, s₃, hcv, hone3⟩ := AM.bind_ok hone2
       obtain ⟨hs3, cvP, hclcv, hdcv⟩ := parseCVD_run hok hrel hcv
       rw [hs3] at hone3
+      obtain ⟨w1, s₅, hw1, hone3⟩ := AM.bind_ok hone3
+      obtain ⟨hs5, rfl⟩ := addWord_run hw1
+      rw [hs5] at hone3
+      obtain ⟨w2, s₅, hw2, hone3⟩ := AM.bind_ok hone3
+      obtain ⟨hs5, rfl⟩ := addWord_run hw2
+      rw [hs5] at hone3
+      obtain ⟨w3, s₅, hw3, hone3⟩ := AM.bind_ok hone3
+      obtain ⟨hs5, rfl⟩ := addWord_run hw3
+      rw [hs5] at hone3
       obtain ⟨hv1, hst1⟩ := AM.pure_ok hone3
       rw [hst1] at hrest
       obtain ⟨ys, s₄, hmany, hrest2⟩ := AM.bind_ok hrest
@@ -2197,7 +2206,7 @@ theorem processLineCoreD_run {s s' : AState} (hok : StateOK s)
       obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
       exact ⟨ParseStep.refl hok, (fun _ h => by cases h), _, rfl, trivial⟩
     | false =>
-      simp only [Bool.false_eq_true, ite_false, pure_bind] at hrun ⊢
+      simp only [Bool.false_eq_true, ite_false] at hrun ⊢
       obtain ⟨vl, s₂, h2, hrun⟩ := AM.bind_ok hrun
       obtain ⟨hs2, e, he, hde⟩ := getDeclD_run hrel h2
       rw [hs2] at hrun

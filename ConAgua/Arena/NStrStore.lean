@@ -161,7 +161,7 @@ def nspushOK (m : Mem) (t : Word) : Bool :=
 aborts (the library's `consInternM`). -/
 def nsinternW (m : Mem) (q o l : Word) : Option (Word × Mem) := consInternM nstrCS m [q, o, l]
 
-/-- con-ron: ConRon/Arena/Monad.lean:384-400 ConRon.Arena.internNNode -/
+/-- con-ron: ConRon/Arena/Monad.lean:394-410 ConRon.Arena.internNNode -/
 @[no_expose, l_impl ConRon.Arena.internNNode]
 def internNStr : FunDecl := consInternG nstrCS
 

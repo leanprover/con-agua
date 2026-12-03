@@ -133,7 +133,7 @@ def lsNodeW (m : Mem) (h : Word) : List Word :=
   else if tcnt m LVLS (tierW h) ≤ idxW h then []
   else [tfld m LVLS (tierW h) (idxW h) 0, tfld m LVLS (tierW h) (idxW h) 1]
 
-/-- con-ron: ConRon/Arena/Monad.lean:494-500 ConRon.Arena.viewLs -/
+/-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
 @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
   if ⟦h⟧.tag != 0 { abort };
   (t, i) := node LVLS⟦h⟧;

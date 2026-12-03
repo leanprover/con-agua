@@ -885,7 +885,7 @@ def slNodup : FunDecl := lfn (o, l) locals (b, r) {
 `(9, s, i, e)`; unused fields `0`. A dangling handle (a closed scratch tier, an index past the
 count, an unknown tag) aborts, as the twin's `view` fails. The projections `viewBind`,
 `viewApp`, … are reads of this (the twin tests the tag first). -/
--- con-ron: ConRon/Arena/Monad.lean:156-163 ConRon.Arena.view
+-- con-ron: ConRon/Arena/Monad.lean:166-173 ConRon.Arena.view
 @[no_expose] def eView : FunDecl := lfn (h) locals (g, t, i) {
   g := ⟦h⟧.tag;
   t := ⟦h⟧.tier;
@@ -928,7 +928,7 @@ count, an unknown tag) aborts, as the twin's `view` fails. The projections `view
 }
 
 /-- `view_ls(us)`: the level handles of a level list (`viewLs`), copied from `POOL` into `IW`. -/
--- con-ron: ConRon/Arena/Monad.lean:494-500 ConRon.Arena.viewLs
+-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs
 @[no_expose] def viewLsL : FunDecl := lfn (us) locals (o, l, q, u) {
   (o, l) := call ls_node(us);
   q := call iw_alloc(l);
@@ -938,7 +938,7 @@ count, an unknown tag) aborts, as the twin's `view` fails. The projections `view
 
 /-- `view_ls_len(us)`: `viewLsLen us` as `(1, n)` (a dangling list aborts in `ls_node`, where the
 twin answers `none` and its callers fail). -/
--- con-ron: ConRon/Arena/Monad.lean:542-547 ConRon.Arena.viewLsLen
+-- con-ron: ConRon/Arena/Monad.lean:552-557 ConRon.Arena.viewLsLen
 @[no_expose] def viewLsLenL : FunDecl := lfn (us) locals (o, l) {
   (o, l) := call ls_node(us);
   return (1, l)

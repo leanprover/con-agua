@@ -161,7 +161,7 @@ def lspushOK (m : Mem) (t : Word) : Bool :=
 aborts (the library's `consInternM`). -/
 def lsinternW (m : Mem) (o l : Word) : Option (Word × Mem) := consInternM lsCS m [o, l]
 
-/-- con-ron: ConRon/Arena/Monad.lean:502-518 ConRon.Arena.internLsNode -/
+/-- con-ron: ConRon/Arena/Monad.lean:512-528 ConRon.Arena.internLsNode -/
 @[no_expose, l_impl ConRon.Arena.internLsNode]
 def internLs : FunDecl := consInternG lsCS
 

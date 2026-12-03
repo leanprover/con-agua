@@ -111,7 +111,7 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
 }
 
 /-- `name_rec(n)`: the name `n.rec`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:318-326 ConRon.Arena.blockRecNameSetOk
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:322-330 ConRon.Arena.blockRecNameSetOk
 @[no_expose] def nameRecL : FunDecl := lfn (n) locals (o, s, pt, pb) {
   o := call pool_room(3);
   pt := ⦃o⦄.tier;
@@ -175,7 +175,7 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
 
 /-- `intern_ls_iw(o, l)`: the `IW` slice of level handles, copied to the pool top and interned
 as a list node. -/
--- con-ron: ConRon/Arena/Monad.lean:502-518 ConRon.Arena.internLsNode
+-- con-ron: ConRon/Arena/Monad.lean:512-528 ConRon.Arena.internLsNode
 @[no_expose] def internLsIwL : FunDecl := lfn (o, l) locals (top, u, h) {
   top := call pool_room(l);
   u := call iw_pool(o, top, l);

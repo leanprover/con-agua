@@ -25,6 +25,8 @@ namespace L.Arena
 /-! ## The L code -/
 
 /-- con-ron: ConRon/Arena/ExprOps.lean:672-705 ConRon.Arena.liftLooseBVarsGo -/
+-- con-ron: CHANGED since df9311ae — below `ConRon.Arena.liftLooseBVarsGo`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since df9311ae — `ConRon.Arena.liftLooseBVarsGo` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.liftLooseBVarsGo]
 def liftGo : FunDecl := lfn (h, c, k, fu) locals (x, g, t, i, r) {
   if fu == 0 { abort };
