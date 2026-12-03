@@ -5,16 +5,24 @@ public meta import Lean
 public section
 
 /-!
-# `vc_subst`: the verification conditions of `vcgen` in their substituted form
+# `vc_subst`: a v4.36.0 workaround, the verification conditions of `vcgen` in substituted form
 
-Since Lean v4.36.0, `vcgen` leaves a precondition `s = s₀` and a callee's post `s' = s ∧ r = …`
-as hypotheses of the verification condition (`h : s✝ = s₀`, `h : s✝¹ = s✝.setLocs [1] rs ∧ …`)
-instead of substituting them. A proof written for the substituted form (`simp only [St.setLoc_loc,
-…]; trivial`, `rename_i`, a `grind` that needs `(s.setLoc x v).mem` as a term) then fails.
-`vc_subst` restores that form: it splits every hypothesis that is a conjunction (recursively) and
-then substitutes the variables `vcgen` introduced by their equations (`substOK`: `s = s₀`, `s` goes;
-the theorem's own names stay), and closes the goal by `contradiction` where a split hypothesis
-is one (`Sig.brk = Sig.normal`). It never fails.
+**A toolchain workaround; it should go at the next toolchain move.** Lean v4.36.0's `vcgen`
+predates the substitution of a precondition `s = s₀` and the splitting of a callee's post
+`s' = s ∧ r = …` that later nightlies do (con-agua's proofs were written on nightly-2026-10-20,
+which does both). On v4.36.0 they stay hypotheses of the verification condition (`h : s = s₀`,
+`h : s✝¹ = s✝.setLocs [1] rs ∧ …`), and a proof written for the substituted form
+(`simp only [St.setLoc_loc, …]; trivial`, `rename_i`, a `grind` that needs `(s.setLoc x v).mem`
+as a term) fails. `vc_subst` restores that form: it splits every hypothesis that is a conjunction
+(recursively), then substitutes the variables `vcgen` introduced by their equations (`substOK`:
+`s = s₀`, `s` goes; the theorem's own names stay), and closes the goal by `contradiction` where a
+split hypothesis is one (`Sig.brk = Sig.normal`). It keeps the goal's case tag and never fails.
+
+One idiom, in the proofs that need it: right after the `vcgen` call, `vcgen [..] <;> vc_subst`
+(or `all_goals vc_subst` on its own line). Inside a `sym … => vcgen … <;> finish` block, where
+no tactic step fits, the same gap is closed by `finish [.., St.setLoc]` (unfolding `setLoc`
+connects `t.mem` with `s.mem` for `t = s.setLoc x v`). At the next toolchain move: delete this
+module, its imports and every `vc_subst`/`St.setLoc` argument, and rebuild.
 -/
 
 namespace L
