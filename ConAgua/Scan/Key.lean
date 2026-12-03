@@ -6,6 +6,7 @@ public import ConAgua.Scan.Leaves
 public import ConAgua.Scan.Utf8
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -665,6 +666,7 @@ theorem keyAtG1_spec (hp : p.lookup "key_at_g1" = some keyAtG1) (n : Nat) (s₀ 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, rd8_byteW, hm, Locals.init,
       List.getD_cons_zero, List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true,
       beq_iff_eq] at *
@@ -687,6 +689,7 @@ theorem keyAtG2_spec (hp : p.lookup "key_at_g2" = some keyAtG2) (n : Nat) (s₀ 
     -- `evalC_spec`: one path per `if`, not one per exit of the 8-byte `&&` chains, whose
     -- `return 0` tails multiplied (DESIGN.md, "Slow declarations").
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, rd8_byteW, hm, Locals.init,
       List.getD_cons_zero, List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true,
       beq_iff_eq] at *
@@ -710,6 +713,7 @@ theorem keyAtG3_spec (hp : p.lookup "key_at_g3" = some keyAtG3) (n : Nat) (s₀ 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, rd8_byteW, hm, Locals.init,
       List.getD_cons_zero, List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true,
       beq_iff_eq] at *
@@ -730,6 +734,7 @@ theorem keyAtG4_spec (hp : p.lookup "key_at_g4" = some keyAtG4) (n : Nat) (s₀ 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, rd8_byteW, hm, Locals.init,
       List.getD_cons_zero, List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true,
       beq_iff_eq] at *
@@ -750,6 +755,7 @@ theorem keyAtG5_spec (hp : p.lookup "key_at_g5" = some keyAtG5) (n : Nat) (s₀ 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, rd8_byteW, hm, Locals.init,
       List.getD_cons_zero, List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true,
       beq_iff_eq] at *
@@ -770,6 +776,7 @@ theorem keyAtG6_spec (hp : p.lookup "key_at_g6" = some keyAtG6) (n : Nat) (s₀ 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, rd8_byteW, hm, Locals.init,
       List.getD_cons_zero, List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true,
       beq_iff_eq] at *
@@ -808,7 +815,7 @@ theorem keyAt_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i kl : Wor
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
         keyAtG1_spec p b hp1 n, keyAtG2_spec p b hp2 n, keyAtG3_spec p b hp3 n,
-        keyAtG4_spec p b hp4 n, keyAtG5_spec p b hp5 n, keyAtG6_spec p b hp6 n] <;> finish
+        keyAtG4_spec p b hp4 n, keyAtG5_spec p b hp5 n, keyAtG6_spec p b hp6 n] <;> finish [St.setLoc]
 
 end keyAt
 
@@ -835,7 +842,7 @@ theorem valueAt_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i ke : W
     have hofnat_le : ∀ j : Nat, (UInt64.ofNat j).toNat ≤ j := fun _ => UInt64.toNat_ofNat_le
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-        L.Scan.Leaves.skipWs_spec p hp1 b hb64 n] <;> finish
+        L.Scan.Leaves.skipWs_spec p hp1 b hb64 n] <;> finish [St.setLoc]
 
 end valueAt
 

@@ -227,6 +227,7 @@ theorem kEst_spec (T B : Nat) (n : Nat) (s₀ : St) (hs : pcap s₀.mem < 2 ^ 64
     (hd0 : 0 < (s₀.loc 4).toNat) (hT : T < B * 2 ^ 64)
     (hTd : T = pv (vpool s₀.mem) (s₀.loc 0).toNat ((s₀.loc 1).toNat + 1)) :
     ⦃fun s => s = s₀⦄ step p (exec p n) kEst ⦃fun r s' => KEstPost s₀ T B r s'; ⊤⦄ := by
+  subst hTd
   unfold kEst
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, div2by1_spec p hp2 n]
   all_goals vc_subst

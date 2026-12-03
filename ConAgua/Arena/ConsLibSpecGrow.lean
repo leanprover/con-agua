@@ -689,18 +689,18 @@ theorem ktopBody_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀
   all_goals (try simp (disch := decide) only [St.setLoc_loc, Nat.add_left_cancel_iff, Nat.reduceEqDiff,
     self_eq_addlit, zero_eq_addlit, ↓reduceIte] at *)
   case vc3 =>
-    rename_i hz _ _
+    rename_i hz _ _ _
     exact keepT_of C s₀ _ _ _ hz
   case vc4 =>
-    rename_i hz _ _
+    rename_i hz _ _ _
     rw [hz (gO C + 2) (by omega) (by omega) (by omega) (by omega) (by omega)]
     simp only [show (gO C + 2 = gO C + 8) = False by simp, ↓reduceIte]
   case vc5 =>
-    rename_i hc _ hm _
-    rw [ktopS_live _ _ _ _ _ _ _ _ _ (by simpa using hc.symm)]; exact hm
+    rename_i hm _ hc
+    rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hm
   case vc6 =>
-    rename_i hc _ _ hr
-    rw [ktopS_live _ _ _ _ _ _ _ _ _ (by simpa using hc.symm)]; exact hr
+    rename_i hr hc
+    rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hr
   case vc7 =>
     exact keepT_of C s₀ _ (rdW (s₀.mem.arr64 (tierA C.sa (s₀.loc 0)))
       (s₀.loc (gO C + 4) + (s₀.loc (gO C + 2) - 1)) &&& VMASK) (s₀.loc (gO C + 2) - 1)

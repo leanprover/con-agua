@@ -13,6 +13,7 @@ import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.ConsLib
 import ConAgua.L.Records
+import ConAgua.L.VcSubst
 
 @[expose] public section
 /-!
@@ -157,9 +158,7 @@ theorem copies_spec (p : Prog) (n o : Nat) :
     refine triple_seq (· = copyS o (k + 1) s₀) ?_ (fun s₁ h₁ => h₁ ▸ ht)
     have e : (copyS o k s₀).loc (1 + k) = s₀.loc (1 + k) := by
       rw [copyS_loc]; rw [ite_eq_right (by omega)]
-    vcgen [step, evalE_spec, setLoc]
-    rename_i h
-    subst h
+    vcgen [step, evalE_spec, setLoc] <;> vc_subst
     simp only [Expr.pval, e]
     rfl
 
@@ -186,7 +185,7 @@ theorem cpKey_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₁ : 
   unfold cpKey
   by_cases hlt : C.nk < C.np
   · simp only [hlt, ↓reduceIte]
-    vcgen [step, evalE_spec, setLoc]
+    vcgen [step, evalE_spec, setLoc] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, pval_fragE, Expr.pval] at *)
     all_goals (simp only [kwP, ↓reduceIte, hlt, argsOf_getD 1 C.nk C.np hlt] at *)
     all_goals grind [lang_grind, KeepLo]
@@ -194,7 +193,7 @@ theorem cpKey_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₁ : 
     simp only [hlt, ↓reduceIte]
     have hI := hO.ihashG he
     refine copies_spec p n (gO C + 14) C.nk (by simp [gO]; omega) _ s₁ _ ?_
-    vcgen [step, evalE_spec, setLoc, hI n]
+    vcgen [step, evalE_spec, setLoc, hI n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, pval_fragE, Expr.pval, argsOf_copyS _ _
       (show C.nk + 1 ≤ gO C + 14 by simp [gO]; omega)] at *)
     all_goals (simp only [kwP, he, Nat.lt_irrefl, ↓reduceIte,
@@ -223,14 +222,14 @@ theorem cpRest_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₁ :
   cases hc : C.col with
   | none =>
     simp only [cpSlot, cpCnt, cpGrowIf, cpColW, hc, Option.map_none, seqO, mapS, mapE, lvF, Nat.reduceLT, Nat.reduceEqDiff, ↓reduceIte, Nat.reduceSub]
-    vcgen [step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, st64, kgrowBlk_spec p C hO n]
+    vcgen [step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, st64, kgrowBlk_spec p C hO n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
           Expr.pval, Cond.pval, decide_eq_true_eq, rd64_rdWC, ↓reduceIte, colW, hc] at *)
     all_goals grind [lang_grind, growK, tailM, krW, knW, koW, pk]
   | some A =>
     have hA := hO.colA A hc
     simp only [cpSlot, cpCnt, cpGrowIf, cpColW, hc, Option.map_some, seqO, mapS, mapE, lvF, Nat.reduceLT, Nat.reduceEqDiff, ↓reduceIte, Nat.reduceSub]
-    vcgen [step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, st64, kgrowBlk_spec p C hO n]
+    vcgen [step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, st64, kgrowBlk_spec p C hO n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
           Expr.pval, Cond.pval, decide_eq_true_eq, rd64_rdWC, ↓reduceIte, colW, hc] at *)
     all_goals grind [lang_grind, growK, tailM, krW, knW, koW, pk]
@@ -270,13 +269,13 @@ theorem cpWr_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) :
     by_cases hf0 : f = 0
     · subst hf0
       simp only [↓reduceIte]
-      vcgen [step, evalE_spec, st64, ih hes (0 + 1)]
+      vcgen [step, evalE_spec, st64, ih hes (0 + 1)] <;> vc_subst
       all_goals (simp only [Expr.pval, List.map_cons, wrRecK, ef, e0,
         UInt64.add_zero, Nat.zero_add, hkw, hsa] at *)
       all_goals (try simp only [hmap _ rfl] at *)
       all_goals grind
     · simp only [hf0, ↓reduceIte]
-      vcgen [step, evalE_spec, st64, ih hes (f + 1)]
+      vcgen [step, evalE_spec, st64, ih hes (f + 1)] <;> vc_subst
       all_goals (simp only [BinOp.eval, Expr.pval, List.map_cons,
         wrRecK, ef, hkw, hsa] at *)
       all_goals (try simp only [hmap _ rfl] at *)
@@ -323,7 +322,7 @@ theorem consPushG_specV (p : Prog) (C : ConsSch) (hO : ConsOK p C)
     | zero => vcgen [exec] <;> grind
     | succ n =>
       vcgen [exec, step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64,
-        cpWr_spec p C hO n C.recW hO.recs.1 0]
+        cpWr_spec p C hO n C.recW hO.recs.1 0] <;> vc_subst
       all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
           Expr.pval, Cond.pval, decide_eq_true_eq, Nat.add_right_cancel_iff,
           Nat.reduceEqDiff, rd64_rdWC, argsOf_setLoc_add 1 C.np 2 (by decide),
@@ -342,7 +341,7 @@ theorem consPushG_specV (p : Prog) (C : ConsSch) (hO : ConsOK p C)
     | zero => vcgen [exec] <;> grind
     | succ n =>
       vcgen [exec, step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, hPO n,
-        cpWr_spec p C hO n C.recW hO.recs.1 0]
+        cpWr_spec p C hO n C.recW hO.recs.1 0] <;> vc_subst
       all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
           Expr.pval, Cond.pval, decide_eq_true_eq, Nat.add_right_cancel_iff,
           Nat.reduceEqDiff, rd64_rdWC, argsOf_setLoc_add 1 C.np 2 (by decide),
@@ -353,7 +352,9 @@ theorem consPushG_specV (p : Prog) (C : ConsSch) (hO : ConsOK p C)
           hO.room_eq, hO.recs.2, ofNat_zero', pushMX,
           ↓reduceIte, kgrowIf_growK, pushMC, pushOKC,
           cntC, hw, UInt64.mul_one] at *)
-      all_goals (obtain ⟨hm1, hk1, hx1⟩ := ‹_ ∧ KeepLo _ _ _ ∧ _›
+      all_goals (have hm1 := ‹St.mem _ = St.mem _›
+                 have hk1 := ‹KeepLo _ _ _›
+                 have hx1 := ‹St.loc _ (4 + C.np) = _›
                  have e0 := hk1 0 (by omega)
                  have e1 := hk1 (1 + C.np) (by omega)
                  have ea := argsOf_keepLo 1 C.np (2 + C.np) (by omega) _ _ hk1
@@ -517,7 +518,7 @@ theorem consInternG_sk_x (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
-      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n]
+      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
@@ -559,7 +560,7 @@ theorem consInternG_sk_nx (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
-      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n]
+      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
@@ -601,7 +602,7 @@ theorem consInternG_nsk_x (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
-      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n]
+      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
@@ -642,7 +643,7 @@ theorem consInternG_nsk_nx (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
-      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n]
+      consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
     all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
