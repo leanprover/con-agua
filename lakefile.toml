@@ -16,7 +16,7 @@ rev = "ba12834902fd19e837c97d0e5ea585d41348ee7e"
 # transitively: Lake clones them, but nothing here imports them, so they are never built.
 [[require]]
 name = "con-ron"
-git = "/home/joachim/p/con-ron"
+git = "https://github.com/leanprover/con-ron"
 rev = "4c451831e1beb52d175bb545ce9102571d1ccadf"
 subDir = "proof"
 
