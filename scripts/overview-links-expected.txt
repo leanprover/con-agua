@@ -10,7 +10,7 @@
 == lakefile.toml#L17-L21
     17  [[require]]
     18  name = "con-ron"
-    19  git = "/home/joachim/p/con-ron"
+    19  git = "https://github.com/leanprover/con-ron"
     20  rev = "4c451831e1beb52d175bb545ce9102571d1ccadf"
     21  subDir = "proof"
 
