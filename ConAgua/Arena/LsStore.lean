@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.Arena.LpCol
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
@@ -78,9 +79,8 @@ theorem lsMatch_spec (n : Nat) (s₀ : St) (t i o l h : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;>
-      finish [lsmatchW, baseW]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;> vc_subst <;>
+      grind only [lang_grind, arena_grind, lsmatchW, baseW]
 
 end match_
 
@@ -220,7 +220,7 @@ theorem lsOK (hpm : p.lookup "ls_match" = some lsMatch) : ConsOK p lsCS where
     simp only [lsCS, argsOf, List.range_succ, List.range_zero, List.map, List.nil_append,
       List.cons_append, List.getD_cons_zero, List.getD_cons_succ] at hs hb ⊢
     vcgen [step, evalArgs, evalE, setLocs,
-      litHash_spec p hph n s₀ (s₀.loc (0 + 0)) (s₀.loc (1 + 0)) hs hb]
+      litHash_spec p hph n] <;> vc_subst
     all_goals simp_all [St.setLocs_cons, St.setLocs_nil]
   pre := by
     unfold PreOK
@@ -235,8 +235,9 @@ theorem lsOK (hpm : p.lookup "ls_match" = some lsMatch) : ConsOK p lsCS where
       fun s₁ => triple_pre_and fun ⟨hq, hx⟩ => hpLoopLs_step_spec p n s₁ hq hx
     simp only [lsPre, L.Notation.blk]
     vcgen [step, evalE, setLoc, hL]
+    all_goals vc_subst
     all_goals simp_all [St.setLoc_loc, L.St.setLoc_mem, KeepLo, argsOf, List.range_succ, lsOrW_zero]
-    all_goals (intro x hx; obtain ⟨e0, e1, e2, e3, e4, -⟩ := ‹_ ∧ _›
+    all_goals (intro x hx
                rcases (show x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 by omega) with
                  rfl | rfl | rfl | rfl | rfl <;> assumption)
   colA := by simp only [lsCS, Option.some.injEq]; rintro A rfl; decide

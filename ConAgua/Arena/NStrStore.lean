@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.Store
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
@@ -80,9 +81,8 @@ theorem nsMatch_spec (n : Nat) (s₀ : St) (t i q o l h : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;>
-      finish [nsmatchW, baseW]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;> vc_subst <;>
+      grind only [lang_grind, arena_grind, nsmatchW, baseW]
 
 end match_
 
@@ -223,7 +223,7 @@ theorem nstrOK (hpm : p.lookup "nstr_match" = some nsMatch) : ConsOK p nstrCS wh
     simp only [nstrCS, argsOf, List.range_succ, List.range_zero, List.map, List.nil_append,
       List.cons_append, List.getD_cons_zero, List.getD_cons_succ, L.Notation.blk] at hs hb ⊢
     vcgen [step, evalArgs, evalE, setLoc, setLocs,
-      litHash_spec p hph n s₀ (s₀.loc (1 + 0)) (s₀.loc (2 + 0)) hs hb]
+      litHash_spec p hph n] <;> vc_subst
     all_goals simp_all [St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, setLoc_twice, BinOp.eval,
       nstrHashW]
   pre := rfl
