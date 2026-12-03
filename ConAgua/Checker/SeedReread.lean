@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Checker.Entry
 public import ConAgua.Arena.FreezeBuf
 import all ConAgua.Checker.Entry
@@ -147,6 +148,7 @@ theorem seedReread_bnd (p : Prog) (hp : p.lookup "seed_reread" = some seedReread
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr]
+    all_goals vc_subst
     all_goals simp only [Cmp.eval] at *
     all_goals (try simp only [L.Mem.size64_set64, size_copy64, arr64_copy64_ne _ _ _ _ _ _
       (show (CTLF : TieredArray) ≠ CTL by decide), Mem.arr64_set64_ne _ _ _ _ _
@@ -169,6 +171,7 @@ theorem seedReread_spec (p : Prog) (hp : p.lookup "seed_reread" = some seedRerea
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr]
+    all_goals vc_subst
     all_goals simp only [Cmp.eval] at *
     case vc1 | vc4 => simp only [LocEq]
     case vc3 | vc6 => rfl

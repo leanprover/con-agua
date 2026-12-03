@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.IndCallM
 public import ConAgua.Arena.IndDecStab
 public import ConAgua.Arena.IndPosSpec.MatesW
@@ -258,6 +259,7 @@ theorem blockShapeWithSort_specC (cR : CallM) (hcR : CallSpec p cR) (n : Nat) (s
   | succ n =>
     vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rd_spec, st64,
       pinWord_specV p hpw n, hcR n "lvl_eq_c", iwAlloc_specW p ha n]
+    all_goals vc_subst
     all_goals subst_vars
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       BinOp.eval, Nat.reduceEqDiff, reduceIte] at *)
