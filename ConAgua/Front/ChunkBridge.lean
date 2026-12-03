@@ -18,7 +18,7 @@ of the bytes from the line's start (`chunkFinish`: `applyFinalLine st (b.extract
 con-leche (task #641) proves the line scanner equal to its specification on the line's bytes for
 the successes (`scanLineFwd_spec`: the record is the line's), so the two reads of a last line that
 scans agree (`scanLineFwd_extract`). For a last line that does not scan, the error tag of the copy's
-scan is not determined by the vendored lemmas; `front_run` claims no verdict there
+scan is not determined by con-leche's lemmas; `front_run` claims no verdict there
 (docs/deviations.md, D62), so the refinement (`DriverRefine.lean`, `finishFrom`) carries a flag for
 the read of the last line and holds for both drivers.
 -/

@@ -1,9 +1,10 @@
 import os
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..')
+import sys; sys.path.insert(0,os.path.join(HERE,'..')); import twin; LECHE=twin.src_dir('con-leche')
 import json
 import subprocess,sys
 recs=json.loads(subprocess.check_output([sys.executable,os.path.join(HERE,'parserec.py')]))
-ty=open(os.path.join(ROOT,'vendor/con-leche/ConLeche/Frontend/Scan/Types.lean')).read()
+ty=open(os.path.join(LECHE,'ConLeche/Frontend/Scan/Types.lean')).read()
 NAMES=[("scanStrNameLoop","strName","scan_str_name","`{\"pre\":p,\"str\":s}`"),
  ("scanNumNameLoop","numName","scan_num_name","`{\"i\":n,\"pre\":p}`"),
  ("scanAppExprLoop","app","scan_app","`{\"arg\":A,\"fn\":F}`"),

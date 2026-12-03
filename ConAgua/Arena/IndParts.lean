@@ -8,8 +8,8 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The block reader in L (lane `induct`, module `IndParts`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/FieldTele.lean`'s `piBinders`, all of
-`vendor/con-ron/ConRon/Arena/Inductives/BlockShape.lean`, `BlockRec.lean`'s
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/FieldTele.lean`'s `piBinders`, all of
+`proof/ConRon/Arena/Inductives/BlockShape.lean`, `BlockRec.lean`'s
 `blockLargeElimAllowed`, and `CheckDecl.lean`'s `.indDecl` arm of `checkDeclKind` (as
 `check_ind_decl`). No proofs this round (IndIface, "No proofs
 this round"); the point is a faithful translation, one `FunDecl` per twin function, split into

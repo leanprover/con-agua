@@ -27,7 +27,7 @@ Three warning kinds are fixed:
   (`div_eq` inside `namespace Nat` → `div_eq_ite`); otherwise the site is
   reported and skipped (a warning raised inside a macro points elsewhere).
 
-Only paths under `ConAgua/` are touched: dependencies, `vendor/` and generated files
+Only paths under `ConAgua/` are touched: dependencies and generated files
 are out of scope, and warnings from them are ignored.  Run it once per
 build log: a second run over the same log would edit again.
 """

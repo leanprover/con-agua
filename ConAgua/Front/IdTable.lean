@@ -16,7 +16,7 @@ import Std.WP.Triple.SpecLemmas
 /-!
 # The parse state's id tables: a dense array plus a sparse overflow (`IdTable`)
 
-con-ron's `StateD` (`vendor/con-ron/ConRon/Arena/Frontend/ExportC.lean:99`) keeps its name, level
+con-ron's `StateD` (`proof/ConRon/Arena/Frontend/ExportC.lean:99`) keeps its name, level
 and expression tables as con-leche's `IdTable` (`ConLeche/Frontend/Scan/Types.lean:330`): a dense
 `Array` that grows by `push` at its frontier, and a sparse `Std.HashMap Nat` for a gap or an
 out-of-order id. Here, for table `b` (`NID` 64, `LID` 65, `EID` 66):

@@ -14,12 +14,11 @@ the same steps for the same change. Master is green, so only what the delta can 
 
 Prints the selected steps, comma-separated, in gate order (`--why`: one `step  reason` line each).
 
-The table (first match per path; "cheap" = links, vendor, modules, layering, provenance, reasons, always run):
+The table (first match per path; "cheap" = links, twin, modules, layering, provenance, reasons, always run):
 
   path                                                        steps
   lakefile.toml, lake-manifest.json, lean-toolchain,          ALL (a toolchain, dependency, twin or
-    vendor/**, scripts/lake, scripts/gates.sh,                gate change: everything)
-    scripts/gate_select.py
+    scripts/lake, scripts/gates.sh, scripts/gate_select.py    gate change: everything)
   *.md (anywhere), docs/**, LICENSE, .gitignore,              cheap
     .gitattributes, .github/**
   checker.s, pins.bin                                         build, e2e (checker.s is an input file
@@ -65,7 +64,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHEAP = ["links", "vendor", "modules", "layering", "provenance", "reasons"]
+CHEAP = ["links", "twin", "modules", "layering", "provenance", "reasons"]
 CLOSURES = ["core-fns", "loop-fns", "leaf-fns", "phaseb-fns", "preloop-ws"]
 ORDER = CHEAP + ["build", "warnings", "check-asm", "shake"] + CLOSURES + ["checker-prog", "e2e"]
 
@@ -122,7 +121,7 @@ def closure_modules(root):
 def classify(path, root):
     """The steps (beyond the cheap ones) a change to `path` selects; {"ALL"} for everything."""
     top = path.split("/")[0]
-    if path in ALL_EXACT or top == "vendor":
+    if path in ALL_EXACT:
         return {"ALL"}
     if path.endswith(".md") or path in CHEAP_EXACT or top in ("docs", ".github"):
         return set()

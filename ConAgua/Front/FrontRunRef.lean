@@ -85,7 +85,7 @@ theorem finishFrom_fail (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (
 /-- **A line holding a string that is no `String` ends the twin's parse with a reject**: con-leche's
 scan fails with the tag `badUtf8` or `badSurrogate` (`errW` not `0`), which `scanErrToError` makes
 `.invalid` (through `feedChunk`: the line has a newline after it; a last line without one is read
-from a copy by the streaming driver, whose scan's error tag the vendored lemmas do not determine,
+from a copy by the streaming driver, whose scan's error tag con-leche's lemmas do not determine,
 docs/deviations.md, D62). -/
 theorem finishFrom_scanBad (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
     (a : AState) (hi : i < b.usize) (e : ScanErr) (hs : scanLineFwd b i = .err e)

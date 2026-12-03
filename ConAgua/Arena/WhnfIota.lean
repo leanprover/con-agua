@@ -8,7 +8,7 @@ public import ConAgua.Arena.WhnfCore
 /-!
 # ι-reduction: `ConRon.Arena.Core.lean`, the recursor rule fire
 
-Twin: `vendor/con-ron/ConRon/Arena/Core.lean` (roughly lines 1285-2100): `iotaRecAt` and
+Twin: con-ron's `proof/ConRon/Arena/Core.lean` (roughly lines 1285-2100): `iotaRecAt` and
 everything it calls that is not already owned by another file (`WhnfSpine.lean`'s spine helpers,
 `WhnfBase.lean`'s knot/slot machinery, `Env.lean`/`EnvRec.lean`'s `env_find`/record decoders,
 `Pins.lean`'s `pin_at`, `LevelEquiv.lean`'s `lvl_eq`/`lvls_eq`).

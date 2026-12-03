@@ -14,7 +14,7 @@ public import ConAgua.Arena.Reasons
 /-!
 # The pinned basis blocks in L: a pin at a stream's names, the block's comparison, the quotient
 
-The twin's `Basis.lean` (`vendor/con-ron/ConRon/Arena/Basis.lean`) but for `andPinOk`
+The twin's `Basis.lean` (`proof/ConRon/Arena/Basis.lean`) but for `andPinOk`
 (`DeclAndPin.lean`) and `BasisKind.decls`/`natA` (the ROM's `rom_basis_decls`, `rom_ci`): a pin at
 a stream's level-parameter names (`IConstantInfo.atLps`), the block's comparison with its pin
 (`pinListOk`), the name test that says a record is a pinned block's (`basisNameHit`), the reserved

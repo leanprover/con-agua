@@ -31,7 +31,7 @@ now see several goals with the `rfl` conjuncts already closed).
 Misleading diagnostic: in the failing goal's `grind` diagnostics the lemma
 still shows "Theorem Instance Count ↦ 1" (below: `hit ↦ 1`), although no
 instance can be built in that VC; the count does not refer to that goal.
-This sent the first investigation (vendor/README.md history) in the wrong
+This sent the first investigation (the history section of vendor/README.md, which lane unvendor removed: git history) in the wrong
 direction ("the conjunction is not re-split").
 
 EXPECTED (v4.35.0 .. nightly-2026-10-05): no error (only the `sorry` warning

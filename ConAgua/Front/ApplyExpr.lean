@@ -33,7 +33,7 @@ import Std.WP.Triple.SpecLemmas
 /-!
 # Expression lines into the stores: `apply_expr`
 
-con-ron's `parseExprEntryD` (`vendor/con-ron/ConRon/Arena/Frontend/ExportC.lean:211`) interns one
+con-ron's `parseExprEntryD` (`proof/ConRon/Arena/Frontend/ExportC.lean:211`) interns one
 expression record and binds its export id. Here the expression id table is `IdTable.lean`'s table
 `EID` (66, its sparse overflow array 74), and
 

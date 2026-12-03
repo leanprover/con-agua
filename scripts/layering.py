@@ -17,7 +17,7 @@ is on the L side.
 
 Exit 1, listing each L-side module that reaches the backend with one import path to it, or each
 pattern of scripts/layering-backend.txt that matches no module that reaches the backend (stale:
-remove it, the modules it names are L-side now). The vendored trees (`vendor/`) are not checked.
+remove it, the modules it names are L-side now). The dependencies (con-ron, con-leche) are not checked.
 
     scripts/layering.py           check
     scripts/layering.py --why M   print the import path from module M to the backend

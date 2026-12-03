@@ -5,7 +5,7 @@ An abort's code (`L.Err.abort k`, the compiled program's `rax` on its `ca_abort`
 `k = 4 * r + c`: `c` the class (`0` other, `1` reject, `2` decline), `r` the reason, a row of
 `scripts/reasons.tsv` (numbered from 1 in file order; `0` is no reason). The rows are the twin's own
 messages (every distinct string literal of a `.invalid`, `.notImplemented` or frontend `.declined`
-error in `vendor/con-ron/ConRon/Arena`, interpolations shown as `…`: class 1 for `invalid`, 2 for the
+error in con-ron's `proof/ConRon/Arena`, interpolations shown as `…`: class 1 for `invalid`, 2 for the
 others) and, at the end, L's own reasons (class 0: capacities, defensive checks).
 
 Usage:
@@ -19,6 +19,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import twin  # noqa: E402
 TSV = os.path.join(ROOT, "scripts", "reasons.tsv")
 LEAN = os.path.join(ROOT, "ConAgua", "Arena", "Reasons.lean")
 HDR = os.path.join(ROOT, "reasons.h")
@@ -75,7 +77,7 @@ def balanced(s, i):
 def twin_messages():
     """(class, message) for every distinct reject/decline literal of the twin's arena."""
     seen = {}
-    files = sorted(glob.glob(os.path.join(ROOT, "vendor", "con-ron", "ConRon", "Arena", "**", "*.lean"),
+    files = sorted(glob.glob(os.path.join(twin.src_dir("con-ron"), "ConRon", "Arena", "**", "*.lean"),
                              recursive=True))
     for f in files:
         if f.endswith("Test.lean"):
@@ -90,7 +92,7 @@ def twin_messages():
                     continue
                 seen.setdefault((cls, t), os.path.relpath(f, ROOT))
     # con-leche's message for a nonstandard axiom (the twin calls `ConLeche.nonStdAxiomMsg`)
-    for f in glob.glob(os.path.join(ROOT, "vendor", "con-leche", "ConLeche", "**", "*.lean"), recursive=True):
+    for f in glob.glob(os.path.join(twin.src_dir("con-leche"), "ConLeche", "**", "*.lean"), recursive=True):
         s = re.sub(r"\\\n\s*", "", open(f, encoding="utf-8").read())
         m = re.search(r"def nonStdAxiomMsg[^\n]*\n((?:  [^\n]*\n)+)", s)
         if m:

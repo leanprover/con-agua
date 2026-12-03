@@ -16,7 +16,7 @@ import Std.WP.Triple.SpecLemmas
 # The name store's `anonymous` node store in L: a table with no fields
 
 The arena's name store keeps the single `anonymous` node in a `Tbl AnonNode NIdx UInt64` per tier
-(`vendor/con-ron/ConRon/Arena/Store.lean:137`, `NTables.anons`). `AnonNode` has no fields
+(`proof/ConRon/Arena/Store.lean:137`, `NTables.anons`). `AnonNode` has no fields
 (`mk ::`), so there is at most one node per tier and the cons key never distinguishes two nodes:
 the match function is the constant `true` (**any** node that is there is the `anonymous` node).
 As the level store's `zero` table (`ZeroStore.lean`), this uses a one-word dummy record (`w = 0`

@@ -58,6 +58,8 @@ import sys
 import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import twin  # noqa: E402
 RUST_TSV = os.path.join(ROOT, "scripts", "census-rust.tsv")
 
 # A target whose refinement is split over parts: it is proven when every listed part is (status =
@@ -176,8 +178,8 @@ def phase_of(name, module, line):
 
 def src_path(module):
     rel = module.replace(".", "/") + ".lean"
-    for base in ("vendor/con-ron", "vendor/con-leche", "."):
-        p = os.path.join(ROOT, base, rel)
+    for base in (twin.src_dir("con-ron"), twin.src_dir("con-leche"), ROOT):
+        p = os.path.join(base, rel)
         if os.path.exists(p):
             return p
     return None

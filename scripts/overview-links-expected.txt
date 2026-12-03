@@ -7,9 +7,12 @@
 
 >>> OVERVIEW.md
 
-== vendor/UPSTREAM#L3-L4
-     3  con-ron	c536af2127e8cd3ef0b555daa63a31eabe689863	https://github.com/leanprover/con-ron.git
-     4  con-leche	f619b39396be03e2a51ee96aa9ff20f9df6f3b78	https://github.com/leanprover/con-leche.git
+== lakefile.toml#L17-L21
+    17  [[require]]
+    18  name = "con-ron"
+    19  git = "https://github.com/leanprover/con-ron"
+    20  rev = "4c451831e1beb52d175bb545ce9102571d1ccadf"
+    21  subDir = "proof"
 
 == main.c#L1-L44
      1  /* The harness for the compiled checker: the trusted C side of the end-to-end theorem.
@@ -136,11 +139,6 @@
     29  /-- The code `c` sits at index `k` of the host program. -/
     30  abbrev Code (c : Program) (k : Nat) : Prop := c.IsInfixAt Host.prog k
 
-== vendor/con-leche/ConLeche/Semantics/DeclWF.lean#L306-L308
-   306  theorem foldlM_checkDecl_envWF :
-   307      ∀ (ds : List Declaration) {env env' : Env}, EnvWF env →
-   308        ds.foldlM (checkDecl .verified (pureOps .verified) pins) env = .ok env' → EnvWF env'
-
 == ConAgua/Final/Twin.lean#L81-L91
     81  /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
     82  `AState.init EStore.empty`, at some pin list, the check phase on one worker. -/
@@ -153,11 +151,6 @@
     89      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
     90      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
     91      SeqAccepts .verified ipins ds sE I sF
-
-== vendor/con-ron/ConRon/Arena/CoreState.lean#L147-L149
-   147  /-- con-leche: ConLeche/Cached/StateC.lean:144-145 maxNatSizeDefault — the
-   148  official kernel's default maximum `Nat` size, 128 MiB. -/
-   149  def maxNatSizeDefault : Nat := 134217728
 
 == ConAgua/Final/Twin.lean#L63-L68
     63  /-- **The x64 checker's check phase**: the stream index built (`buildIndex`, ending in `s'`), then
@@ -843,59 +836,6 @@
    132    return 9223372036854775808 + cnt
    133  }
 
-== vendor/con-ron/ConRon/Arena/Main.lean#L166-L203
-   166  def runPipelineHead :
-   167      AM (Except (CheckError × Nat) (Frontend.PreludeIx × Frontend.StateD)) := do
-   168    -- **The reserved-name pins, interned ONCE** (task #97-P6-4a): immediately
-   169    -- after the state is made and before the prelude, so the scratch tier is
-   170    -- closed and every pinned handle is persistent.
-   171    internReservedPins
-   172    match ← Frontend.builtinPreludeE with
-   173    | .error e => pure (.error e)
-   174    | .ok pre => pure (.ok (pre, ← Frontend.StateD.init))
-   175  
-   176  /-- con-leche: ConLeche/Driver/CheckMain.lean:235-387 checkMainG
-   177  con-leche's `checkMainG` runs its check at `justify = none` (`checkDeclsIO … J rfl`) and
-   178  its verdict with `who = ""` on this path: neither is a parameter here.
-   179  The pipeline AFTER the parse: `preparePrelude`, then **the check**: the
-   180  stream's index and every record's job (`checkStream`), then the verdict number.  Shared verbatim by the pure seam and by the
-   181  driver's interleaved loop, which is what makes the two the same computation.
-   182  
-   183  The verdict number is con-leche's own, "a property of the INPUT"
-   184  (`ConLeche/Driver/CheckMain.lean`'s `checkMainG`): the records the parse produced, which no later step
-   185  moves.
-   186  
-   187  `internAllPins` runs BEFORE the check and while the scratch tier is still off,
-   188  which is what DESIGN §8.6 P2d means by "at startup": every pinned datum is in
-   189  the persistent cons table before any declaration's check can intern one into
-   190  a tier that is about to vanish; so does the index build (`checkStream`). -/
-   191  def runPipelineTail (mode : CheckMode) (pins : List NatOpPinSet) (maxNatSize : Nat)
-   192      (pre : Frontend.PreludeIx) (r : Frontend.ParseResultD) :
-   193      AM (Except CheckError Nat) := do
-   194    -- The verdict number is read HERE, before the fold, so that `r` dies at
-   195    -- `preparePrelude` instead of being pinned across the whole check (DESIGN
-   196    -- §8.4: decide the rare branch, and read what a later line needs, BEFORE
-   197    -- the expensive step).
-   198    let records := r.decls.size
-   199    let ds ← Frontend.preparePrelude pre r.decls
-   200    let ipins ← internAllPins pins maxNatSize
-   201    match ← checkStream mode ipins ds with
-   202    | .error (e, n) => pure (.error (atDecl e n))
-   203    | .ok _ => pure (.ok records)
-
-== vendor/con-ron/ConRon/Arena/Checker.lean#L101-L111
-   101  /-- con-leche: ConLeche/Driver/Run.lean:74-99 checkDeclsIO — **the check of a
-   102  stream, as one worker runs it** (`justify = none`, so `sideRecords none ds = ds`):
-   103  the index of the records, then every record's job in
-   104  fold order, from the worker's state.  The `× Nat` of the error is the failure's
-   105  POSITION in the fold. -/
-   106  def checkStream (mode : CheckMode) (pins : List INatOpPinSet)
-   107      (ds : Array IDeclaration) : AM (Except (CheckError × Nat) Unit) := fun s =>
-   108    match buildIndex ds s with
-   109    | .ok (.ok I, s₁) => checkJobList mode pins none I ds (List.range ds.size) s₁.worker
-   110    | .ok (.error e, s₁) => .ok (.error e, s₁)
-   111    | .error e => .error e
-
 == ConAgua/Arena/LevelEquiv.lean#L137-L142
    137  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
    138  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
@@ -903,15 +843,6 @@
    140    (t, i) := node LVLS⟦h⟧;
    141    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
    142  }
-
-== vendor/con-ron/ConRon/Arena/Monad.lean#L504-L510
-   504  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
-   505  universe-argument list handle (the `const` node's second field, line 404). -/
-   506  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
-   507    let s ← get
-   508    match s.store.lss.view h with
-   509    | some v => pure v
-   510    | none => fail (.internal "arena: dangling level-list handle")
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
@@ -1771,26 +1702,6 @@
    270      (h : lvlEqW n m u.word.toUInt64 v.word.toUInt64 = some (z, m')) :
    271      ∃ o a', (lvlEq? u v).run a = .ok (o, a') ∧ z = encO o ∧ ArenaR m' a' := by
 
-== vendor/con-ron/ConRon/Arena/Core.lean#L168-L185
-   168  /-- con-leche: ConLeche/Kernel/Level.lean:164-169 isEquiv — `Level.isEquiv`
-   169  at two level HANDLES, with the verdict cached on the pair.  `none` is
-   170  con-leche's fuel exhaustion and is never cached. -/
-   171  def lvlEq? (u v : LIdx) : AM (Option Bool) := do
-   172    let s ← get
-   173    match s.caches.lvlEqC[(u, v)]? with
-   174    | some r => pure (some r)
-   175    | none => do
-   176      let lu ← readLevelM u
-   177      let lv ← readLevelM v
-   178      match Level.isEquiv lu lv with
-   179      | some r => do
-   180        let s ← get
-   181        let mp := s.caches.lvlEqC
-   182        let s := { s with caches := { s.caches with lvlEqC := ∅ } }
-   183        set { s with caches := { s.caches with lvlEqC := mp.insert (u, v) r } }
-   184        pure (some r)
-   185      | none => pure none
-
 == ConAgua/L/ModelGen.lean#L12-L65
     12  /-!
     13  # Generated word models and specs (`l_model`)
@@ -2362,35 +2273,6 @@
    640    exact safeIdx_sound hs h1 hmn (hk σ0 h2 h3)
    641      (by rw [evalP_congr h2 (fun y hy => h3 y (hsub y hy))]; exact hj)
 
-== vendor/con-ron/ConRon/Arena/Pooled.lean#L20-L46
-    20  /-! ## The pool, as the twin sees it
-    21  
-    22  The binary's check phase is not one walk but a POOL: the jobs (one per record,
-    23  `recordJob` at the record's view of the stream's index) are shared among
-    24  workers, and each worker runs the jobs it claimed, in increasing order, on ONE
-    25  state it built with `worker_state` and threads through them.  `PooledAccepts` is
-    26  that shape on the twin side: the index built, and a family of job lists — one per
-    27  worker — covering every position, each accepted by `checkJobList` from the
-    28  driver's state's worker.  It says nothing about which worker ran which job.  It does say that a worker's
-    29  jobs increase: Theorem 1 inducts in fold order, and a job's start state is reached
-    30  through the jobs its worker ran before it, whose specifications need the fold up
-    31  to their own, smaller, positions. -/
-    32  
-    33  /-- con-leche: ConLeche/Driver/CheckPool.lean:211-239 checkPool — **the pooled
-    34  check, accepted** (the cited `Jobs ds justify` at `justify = none`, no solution):
-    35  the index of `ds` built from `s`, ending in `s'`; and `parts`,
-    36  one job list per worker, each drawn from the positions of `ds`, together covering
-    37  them, each strictly increasing (the pool claims off one monotone counter), each accepted by `checkJobList` from `s'.worker`.  The twin of the Rust's
-    38  `PoolAccepts` (`Refine2/Checker/Phased.lean`). -/
-    39  def PooledAccepts (mode : CheckMode) (pins : List INatOpPinSet)
-    40      (ds : Array IDeclaration) (s : AState) (I : IStreamIndex) (s' : AState) : Prop :=
-    41    ∃ (parts : List (List Nat)),
-    42      buildIndex ds s = .ok (.ok I, s') ∧
-    43      (∀ t < ds.size, ∃ w ∈ parts, t ∈ w) ∧
-    44      (∀ w ∈ parts, ∀ t ∈ w, t < ds.size) ∧
-    45      (∀ w ∈ parts, w.Pairwise (· < ·)) ∧
-    46      (∀ w ∈ parts, ∃ s'', checkJobList mode pins none I ds w s'.worker = .ok (.ok (), s''))
-
 == ConAgua/Checker/Entry.lean#L105-L112
    105  /-! ## The parallel mode's entries (lane parmode, docs/design/parmode.md)
    106  
@@ -2678,7 +2560,7 @@
      5      scripts/diff-e2e.py [--bin PATH] [--jobs N] [--parallel P] [--timeout S] [--tests DIR] [--only REGEX]
      6                          [--refs] [--no-cache]
      7  
-     8  The fixtures and the expected exit codes are con-leche's `tests/` at the revision `vendor/UPSTREAM`
+     8  The fixtures and the expected exit codes are con-leche's `tests/` at the revision `lake-manifest.json`
      9  pins: `tests/e2e-expected.txt` ("<exit> <fixture>" under `tests/e2e/`, gzipped or not) and
     10  `tests/arena-expected.txt` ("<exit> <path>" inside `tests/arena/lean-arena-tests.tar.gz`).
     11  con-leche's exit codes are 0 accept, 1 reject, 2 decline, 3 error, 124 a deliberate non-terminating
@@ -2710,68 +2592,68 @@
     37  first run, `--refs` costs about as much as the plain run, until a twin sync changes a binary. Timeouts are
     38  never cached. A fixture expecting 124 gets T_LOOP seconds on every system.
     39  (`--no-cache` ignores the cache.) The references: `.lake/build/bin/con-ron-lean-twin`, built (`scripts/lake build
-    40  con-ron-lean-twin`) when it is missing or older than `vendor/UPSTREAM` or `pins.bin`, so a twin bump never meets a
+    40  con-ron-lean-twin`) when it is missing or older than `lake-manifest.json` or `pins.bin`, so a twin bump never meets a
     41  stale one; con-ron at `$CON_RON` or `_tmp/ref/con-ron-integrate/target/release/con-ron`, refused when its
-    42  checkout is not at `vendor/UPSTREAM`'s con-ron revision or the binary is older than that commit.
+    42  checkout is not at `lake-manifest.json`'s con-ron revision or the binary is older than that commit.
     43  
     44  `--jobs N` is passed to the checker (`--jobs=N`, the threaded mode; 1, the default, passes nothing
     45  and runs the sequential path). `--parallel P` is how many fixtures run at once (default 4).
     46  """
 
-== scripts/gates.sh#L11-L25
+== scripts/gates.sh#L11-L26
     11  # Steps, in order (stops at the first failure):
     12  #   links       scripts/overview-links.sh            OVERVIEW.md/README.md line anchors
-    13  #   vendor      scripts/bump-con-ron.sh --check      vendor/ = upstream + patches
+    13  #   twin        scripts/bump-con-ron.sh --check      the twin's pins agree (lakefile, manifest, con-ron's own)
     14  #   modules     scripts/modules_check.py             every module is built by a target
     15  #   layering    scripts/layering.py                  the L side imports nothing of the x64 backend (nor Kraken)
     16  #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
     17  #   reasons     scripts/reasons.py --check           (when the script exists)
-    18  #   build       scripts/lake build ConAgua           (timeout 90 min)
-    19  #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (vendor/
-    20  #               excluded), also for modules restored from the shared cache (their logs are in the log store)
-    21  #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
-    22  #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
-    23  #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
-    24  #   checker-prog  scripts/checker_prog.py --no-build --check   the generated program files are current
-    25  #   e2e         make checker; scripts/diff-e2e.py --parallel 16   verdicts on every fixture
+    18  #   build       scripts/lake build ConAgua @con-ron/ConRonBridge   (timeout 90 min; con-ron's Theorem 1,
+    19  #               the twin's bridge to con-leche, is ours to check too)
+    20  #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (ours,
+    21  #               not the dependencies'), also for modules restored from the shared cache (their logs are in the log store)
+    22  #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
+    23  #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
+    24  #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
+    25  #   checker-prog  scripts/checker_prog.py --no-build --check   the generated program files are current
+    26  #   e2e         make checker; scripts/diff-e2e.py --parallel 16   verdicts on every fixture
 
-== scripts/gate_select.py#L17-L50
-    17  The table (first match per path; "cheap" = links, vendor, modules, layering, provenance, reasons, always run):
+== scripts/gate_select.py#L17-L49
+    17  The table (first match per path; "cheap" = links, twin, modules, layering, provenance, reasons, always run):
     18  
     19    path                                                        steps
     20    lakefile.toml, lake-manifest.json, lean-toolchain,          ALL (a toolchain, dependency, twin or
-    21      vendor/**, scripts/lake, scripts/gates.sh,                gate change: everything)
-    22      scripts/gate_select.py
-    23    *.md (anywhere), docs/**, LICENSE, .gitignore,              cheap
-    24      .gitattributes, .github/**
-    25    checker.s, pins.bin                                         build, e2e (checker.s is an input file
-    26                                                                of ConAguaAsm; both go into ./checker);
-    27                                                                checker.s also check-asm
-    28    scripts/check-asm.sh, scripts/check_asm.py                  check-asm (which builds what it needs)
-    29    main.c, Makefile, reasons.h, scripts/diff-e2e.py            e2e
-    30    scripts/{core,loop,leaf,phaseb}_fns.{py,lean}, preloop_ws.py  build + that closure check
-    31    scripts/shake{.py,-setup.sh,-allowlist.txt,-keep.txt}       build, shake
-    32    scripts/checker_prog.py; ConAgua/E2E/Dump.lean,             build, checker-prog (`checker_prog.py
-    33      ConAgua/Checker/{Sources,Entry,Prelude}.lean and the        --no-build --check`: the generator still
-    34      generated ConAgua/Checker/{Prog,ProgTab,ProgNrt,ProgSkt,    runs and writes the committed text);
-    35      ProgWf,Asm,AsmPart*}.lean; scripts/e2e.py                   .lean files also shake + the closures,
-    36                                                                e2e.py also e2e
-    37    ConAgua.lean, ConAgua/**.lean, ConAguaAsm/**                build, shake; + check-asm for the trusted
-    38                                                                parser (ConAgua/AsmFile/**), the text
-    39                                                                emitter (ConAgua/Compiler/{Run,Abi}) and
-    40                                                                check-asm.sh's drivers (EmitScan,
-    41                                                                EmitStore, WalkEmit); + the five closure checks if
-    42                                                                the module is in the import closure of
-    43                                                                ConAgua.Checker.Prog or of a closure's
-    44                                                                generated file (CoreErec, LoopFns,
-    45                                                                LeafFns, PhaseBReads, PreLoopWS,
-    46                                                                PreLoopWSStages)
-    47    other scripts/** (not run by a gate)                        cheap
-    48    anything else                                               ALL (when unsure, everything)
-    49  
-    50  The closure checks (`core_fns.py`, `loop_fns.py`, `leaf_fns.py`, `phaseb_fns.py`, `preloop_ws.py --check`) run
+    21      scripts/lake, scripts/gates.sh, scripts/gate_select.py    gate change: everything)
+    22    *.md (anywhere), docs/**, LICENSE, .gitignore,              cheap
+    23      .gitattributes, .github/**
+    24    checker.s, pins.bin                                         build, e2e (checker.s is an input file
+    25                                                                of ConAguaAsm; both go into ./checker);
+    26                                                                checker.s also check-asm
+    27    scripts/check-asm.sh, scripts/check_asm.py                  check-asm (which builds what it needs)
+    28    main.c, Makefile, reasons.h, scripts/diff-e2e.py            e2e
+    29    scripts/{core,loop,leaf,phaseb}_fns.{py,lean}, preloop_ws.py  build + that closure check
+    30    scripts/shake{.py,-setup.sh,-allowlist.txt,-keep.txt}       build, shake
+    31    scripts/checker_prog.py; ConAgua/E2E/Dump.lean,             build, checker-prog (`checker_prog.py
+    32      ConAgua/Checker/{Sources,Entry,Prelude}.lean and the        --no-build --check`: the generator still
+    33      generated ConAgua/Checker/{Prog,ProgTab,ProgNrt,ProgSkt,    runs and writes the committed text);
+    34      ProgWf,Asm,AsmPart*}.lean; scripts/e2e.py                   .lean files also shake + the closures,
+    35                                                                e2e.py also e2e
+    36    ConAgua.lean, ConAgua/**.lean, ConAguaAsm/**                build, shake; + check-asm for the trusted
+    37                                                                parser (ConAgua/AsmFile/**), the text
+    38                                                                emitter (ConAgua/Compiler/{Run,Abi}) and
+    39                                                                check-asm.sh's drivers (EmitScan,
+    40                                                                EmitStore, WalkEmit); + the five closure checks if
+    41                                                                the module is in the import closure of
+    42                                                                ConAgua.Checker.Prog or of a closure's
+    43                                                                generated file (CoreErec, LoopFns,
+    44                                                                LeafFns, PhaseBReads, PreLoopWS,
+    45                                                                PreLoopWSStages)
+    46    other scripts/** (not run by a gate)                        cheap
+    47    anything else                                               ALL (when unsure, everything)
+    48  
+    49  The closure checks (`core_fns.py`, `loop_fns.py`, `leaf_fns.py`, `phaseb_fns.py`, `preloop_ws.py --check`) run
 
-== .github/workflows/ci.yml#L4-L84
+== .github/workflows/ci.yml#L4-L85
      4  # WHAT THE JOBS COVER
      5  #
      6  #   checker  The shipped binary, with no Lean anywhere (a few minutes):
@@ -2795,64 +2677,65 @@
     24  #                                 run) and `--jobs=4` (the threaded mode),
     25  #                                 which must give the same verdicts.
     26  #            The fixtures are con-leche's own `tests/`, checked out at the
-    27  #            revision `vendor/UPSTREAM` pins (sparse: `tests/` only).
-    28  #
-    29  #   proof    The proofs and every gate that guards the committed files:
-    30  #              overview-links.sh  every line-anchored link of OVERVIEW.md
-    31  #                                 and README.md still cites the recorded
-    32  #                                 lines (no build);
-    33  #              modules_check.py   every `ConAgua/**` module is built by
-    34  #                                 some target (no build);
-    35  #              layering.py        the L side (every module not listed in
-    36  #                                 scripts/layering-backend.txt) imports
-    37  #                                 nothing of the x64 backend nor Kraken
-    38  #                                 (no build);
-    39  #              bump-con-ron.sh --check  `vendor/` is exactly the upstream
-    40  #                                 files at `vendor/UPSTREAM` plus
-    41  #                                 `vendor/patches/` (clones con-ron and
-    42  #                                 con-leche into `_tmp/ref/`);
-    43  #              provenance.py check  every L function's twin citation is
-    44  #                                 exact at the vendored revisions;
-    45  #              scripts/lake build  the default targets: L, the compiler,
-    46  #                                 the checker, every proof, the vendored
-    47  #                                 con-leche and con-ron.  This includes
-    48  #                                 the axiom guards (`#guard_msgs` on the
-    49  #                                 final theorems' `#print axioms`), the
-    50  #                                 kernel's check that `checker.s` is the
-    51  #                                 compiler's output (`checkerFile_eq`) and
-    52  #                                 the staleness checks of the generated
-    53  #                                 call closures;
-    54  #              check-no-warnings.sh  the build's log holds no warning
-    55  #                                 outside Kraken (a Lake dependency);
-    56  #              shake.py           every import Lean's import minimizer
-    57  #                                 (`lake shake`) finds unused is on
-    58  #                                 `scripts/shake-allowlist.txt`;
-    59  #              the `--check` modes of the generators: asm_file.py
-    60  #                                 (`checker.s` and `pins.bin` are what the
-    61  #                                 generators print now, plus Kraken's own
-    62  #                                 parser reading `checker.s` as the
-    63  #                                 trusted parser does), core_fns.py,
-    64  #                                 loop_fns.py, leaf_fns.py, preloop_ws.py;
-    65  #              check-asm.sh       `as` + `objdump` encode every
-    66  #                                 instruction of `checker.s` the way
-    67  #                                 Kraken's semantics reads its text (a
-    68  #                                 trusted-base check, about 10 s).
-    69  #
-    70  # WHAT IT DELIBERATELY DOES **NOT** COVER
+    27  #            revision `lake-manifest.json` pins (sparse: `tests/` and
+    28  #            `pins/`, whose prelude `make check` reads).
+    29  #
+    30  #   proof    The proofs and every gate that guards the committed files:
+    31  #              overview-links.sh  every line-anchored link of OVERVIEW.md
+    32  #                                 and README.md still cites the recorded
+    33  #                                 lines (no build);
+    34  #              modules_check.py   every `ConAgua/**` module is built by
+    35  #                                 some target (no build);
+    36  #              layering.py        the L side (every module not listed in
+    37  #                                 scripts/layering-backend.txt) imports
+    38  #                                 nothing of the x64 backend nor Kraken
+    39  #                                 (no build);
+    40  #              bump-con-ron.sh --check  the twin's pins agree: con-ron
+    41  #                                 (a Lake dependency) from GitHub at the
+    42  #                                 manifest's revision, con-leche at the
+    43  #                                 one con-ron pins;
+    44  #              provenance.py check  every L function's twin citation is
+    45  #                                 exact at the pinned revisions;
+    46  #              scripts/lake build  the default targets (L, the compiler,
+    47  #                                 the checker, every proof) and
+    48  #                                 con-ron's `ConRonBridge` (Theorem 1,
+    49  #                                 with the con-leche it imports).  This includes
+    50  #                                 the axiom guards (`#guard_msgs` on the
+    51  #                                 final theorems' `#print axioms`), the
+    52  #                                 kernel's check that `checker.s` is the
+    53  #                                 compiler's output (`checkerFile_eq`) and
+    54  #                                 the staleness checks of the generated
+    55  #                                 call closures;
+    56  #              check-no-warnings.sh  the build's log holds no warning
+    57  #                                 outside Kraken (a Lake dependency);
+    58  #              shake.py           every import Lean's import minimizer
+    59  #                                 (`lake shake`) finds unused is on
+    60  #                                 `scripts/shake-allowlist.txt`;
+    61  #              the `--check` modes of the generators: asm_file.py
+    62  #                                 (`checker.s` and `pins.bin` are what the
+    63  #                                 generators print now, plus Kraken's own
+    64  #                                 parser reading `checker.s` as the
+    65  #                                 trusted parser does), core_fns.py,
+    66  #                                 loop_fns.py, leaf_fns.py, preloop_ws.py;
+    67  #              check-asm.sh       `as` + `objdump` encode every
+    68  #                                 instruction of `checker.s` the way
+    69  #                                 Kraken's semantics reads its text (a
+    70  #                                 trusted-base check, about 10 s).
     71  #
-    72  #   * the differential against the two reference checkers
-    73  #     (`scripts/e2e.py`: con-ron's arena checker compiled by Lean, and
-    74  #     con-ron's Rust binary), and its interpreter and per-function
-    75  #     sweeps: they need a Rust build of con-ron and Lean executables
-    76  #     on top of the proof build, and take far longer than the verdict
-    77  #     sweep above, which already compares every fixture with the
-    78  #     pinned expectation.
-    79  #   * `scripts/bench.py` and the `Init` benchmark: an export of `Init`
-    80  #     is not in the repository, and a shared runner measures noise.
-    81  #     Timings are measured with `perf stat` on a quiet machine.
-    82  #   * the progress census (`scripts/census.py`) and the build
-    83  #     statistics: reports, not gates.
-    84  #
+    72  # WHAT IT DELIBERATELY DOES **NOT** COVER
+    73  #
+    74  #   * the differential against the two reference checkers
+    75  #     (`scripts/e2e.py`: con-ron's arena checker compiled by Lean, and
+    76  #     con-ron's Rust binary), and its interpreter and per-function
+    77  #     sweeps: they need a Rust build of con-ron and Lean executables
+    78  #     on top of the proof build, and take far longer than the verdict
+    79  #     sweep above, which already compares every fixture with the
+    80  #     pinned expectation.
+    81  #   * `scripts/bench.py` and the `Init` benchmark: an export of `Init`
+    82  #     is not in the repository, and a shared runner measures noise.
+    83  #     Timings are measured with `perf stat` on a quiet machine.
+    84  #   * the progress census (`scripts/census.py`) and the build
+    85  #     statistics: reports, not gates.
 
 >>> README.md
 

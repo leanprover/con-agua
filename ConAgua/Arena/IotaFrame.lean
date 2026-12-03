@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The ι reading rule in L, part 1: the recursor's frame and the two readings (lane ronsync8)
 
-The L translation of the first two sections of `vendor/con-ron/ConRon/Arena/Inductives/IotaRead.lean`
+The L translation of the first two sections of con-ron's `proof/ConRon/Arena/Inductives/IotaRead.lean`
 (con-leche #622, con-ron #164 lane I): a recursor's own type read once (`iota_rec_of`: the rule
 prefix, the minor premises of the motive the body applies, the major's levels and parameters),
 a rule's parts read off it (`iota_parts_of_at`) and read through the constructor

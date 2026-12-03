@@ -76,7 +76,7 @@ This file holds what the statements share: `ACCEPT`, the loaded memory `loadMem`
 * buffer to stream: the file's bytes are `b`, read whole (the analogue of con-ron's `hreads`);
 * `System.Platform.numBits = 64`;
 * for the model and no-`False` corollaries, a model `[ConLeche.SetTheory V]` (ZF⁻ with an ω-chain
-  of Grothendieck universes, `vendor/con-leche/ConLeche/SetTheory/Core.lean`): it cannot be built
+  of Grothendieck universes, `ConLeche/SetTheory/Core.lean`): it cannot be built
   inside Lean, so these are relative to ZFC plus ω inaccessible cardinals.
 
 Not trusted: the capacities (the setup stub gives every word array `2^32` words; the refinements

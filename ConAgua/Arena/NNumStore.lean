@@ -16,7 +16,7 @@ import Std.WP.Triple.SpecLemmas
 # The name store's `num` node store in L: a prefix handle and a `Nat` field per node
 
 The arena's name store keeps `num pre n` nodes in a `Tbl NumNode NIdx UInt64` per tier
-(`vendor/con-ron/ConRon/Arena/Store.lean:119`, `NTables.nums`). Its L representation is the
+(`proof/ConRon/Arena/Store.lean:119`, `NTables.nums`). Its L representation is the
 `max` store's (`MaxStore.lean`) two-word shape, but the second field is the `Nat` itself (as
 `bvar` stores its index, `BVarStore.lean`), not a handle:
 

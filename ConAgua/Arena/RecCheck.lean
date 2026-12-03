@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The recursor stage's class kit, in L (lane `induct`, module `RecCheck`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/RecCheck.lean`: the member
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/RecCheck.lean`: the member
 abstraction (`target_abs`), the per-component class match (`target_class_match`) and the table
 entries it selects (`target_major_nfs`), a class resolved from a major (`target_major_of`) and
 typed (`target_major_pins`), the recursor records' pins (`target_rec_pins`), node agreement

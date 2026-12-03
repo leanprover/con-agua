@@ -13,7 +13,7 @@ meta import ConAgua.Arena.IndProg
 # `checkDeclKind`'s one-constant arms in L, part 3: the arms (lane `decls2`)
 
 The `.axiomDecl`, `.defnDecl`, `.thmDecl`, `.opaqueDecl` and `.quotDecl` arms of the twin's
-`checkDeclKind` and its gates (`vendor/con-ron/ConRon/Arena/CheckDecl.lean`: `checkStructuralNatPin`,
+`checkDeclKind` and its gates (`proof/ConRon/Arena/CheckDecl.lean`: `checkStructuralNatPin`,
 `checkStructuralNatPinAtFe2`) and what they call: `checkConstantVal` (`CheckerBase.lean`),
 `valueGuards`, `checkDefnVal`/`checkThmVal`/`checkOpaqueVal`, `stdAxiomOk`, `trustCompilerOk`,
 `reduceStoredOk`, `reduceElemOk`, `ofReduceAxOk`, `reducePinGuard`, `checkReducePinPre`,

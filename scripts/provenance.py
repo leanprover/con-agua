@@ -18,13 +18,13 @@ several (an L function that merges several twin functions).  A `con-ron:`
 line whose text starts with anything but `ConRon/`, `ConLeche/` or `none` is
 prose, not a citation, and is not checked.
 
-Paths and ranges are UPSTREAM's at the revisions in `vendor/UPSTREAM`: the
-con-ron path is relative to its `proof/` directory (the same path as under
-`vendor/con-ron/`), the con-leche path relative to its root (as under
-`vendor/con-leche/`).  The text is read from the reference clones
+Paths and ranges are UPSTREAM's at the revisions `lake-manifest.json` pins
+(con-ron and con-leche are Lake dependencies, scripts/twin.py): the con-ron
+path is relative to its `proof/` directory (its Lake package), the con-leche
+path relative to its root.  The text is read from the reference clones
 `_tmp/ref/<repo>` with `git cat-file` (so `update --old` is a diff of two
-upstream revisions, untouched by our patches); without them, `check` falls
-back to `vendor/` (the patches do not move lines of cited code).
+upstream revisions); without them, `check` reads Lake's checkout of the
+package under `.lake/packages/`.
 
 Modes (pure python, no build, a second or so):
 
@@ -36,7 +36,7 @@ Modes (pure python, no build, a second or so):
                    `@[refines]` theorems of their twin targets;
                    `--strict` fails on them too.
   update [--old R] after a bump: R is the OLD con-ron revision (default:
-                   vendor/UPSTREAM at HEAD, when the working tree's differs);
+                   lake-manifest.json at HEAD, when the working tree's differs);
                    the old con-leche revision is the one con-ron pins at R.
                    For every citation: the cited text at the old revision vs
                    the declaration's block at the new one.  Identical →
@@ -58,7 +58,7 @@ Modes (pure python, no build, a second or so):
   report REV       the impact of moving the twin to con-ron REV (and the
                    con-leche it pins), before the bump, writing nothing: the
                    same analysis as `update` with the citations at
-                   vendor/UPSTREAM as the old side; every twin declaration
+                   lake-manifest.json as the old side; every twin declaration
                    that changed, is new or removed (matched by qualified name
                    across files, comments ignored); the L items hit (directly
                    or through the callee pass); their `@[refines]` theorems;
@@ -89,6 +89,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "scripts"))
+import twin  # noqa: E402
 ROOTS = ["ConAgua"]
 # Not scanned: throwaway experiments.
 EXEMPT = ("ConAgua/Spike/",)
@@ -111,15 +113,15 @@ def rel(p):
 # ------------------------------------------------------------- upstream trees
 
 def upstream_revs(text=None):
+    """{repo: rev} from `lake-manifest.json` (its text when given, else the working tree's)."""
     if text is None:
-        with open(os.path.join(REPO, "vendor/UPSTREAM"), encoding="utf-8") as f:
+        with open(os.path.join(REPO, "lake-manifest.json"), encoding="utf-8") as f:
             text = f.read()
     revs = {}
-    for line in text.splitlines():
-        if line.startswith("#") or not line.strip():
-            continue
-        parts = line.split()
-        revs[parts[0]] = parts[1]
+    for p in json.loads(text)["packages"]:
+        name = p["name"].strip("«»")
+        if name in UPSTREAMS:
+            revs[name] = p["rev"]
     return revs
 
 
@@ -138,8 +140,8 @@ def has_rev(repo, rev):
 
 
 class Tree:
-    """One upstream at one revision (from the reference clone), or the
-    vendored copy (`rev=None`)."""
+    """One upstream at one revision (from the reference clone), or Lake's
+    checkout of the pinned revision under `.lake/packages/` (`rev=None`)."""
 
     def __init__(self, repo, rev):
         self.repo, self.rev = repo, rev
@@ -165,7 +167,7 @@ class Tree:
     def read(self, path):
         if path not in self.cache:
             if self.rev is None:
-                full = os.path.join(REPO, "vendor", self.repo, path)
+                full = os.path.join(twin.src_dir(self.repo, REPO), path)
                 text = open(full, encoding="utf-8").read() if os.path.isfile(full) else None
             else:
                 text = self._batch("%s:%s%s" % (self.rev, self.prefix, path))
@@ -175,7 +177,7 @@ class Tree:
     def paths(self, dirs):
         out = []
         if self.rev is None:
-            base = os.path.join(REPO, "vendor", self.repo)
+            base = twin.src_dir(self.repo, REPO)
             for d in dirs:
                 for dp, dn, fns in os.walk(os.path.join(base, d)):
                     out += [os.path.relpath(os.path.join(dp, f), base)
@@ -196,7 +198,7 @@ class Tree:
         return self._index
 
     def label(self):
-        return (self.rev or "vendor")[:8]
+        return (self.rev or "package")[:8]
 
 
 def current_trees(quiet=False):
@@ -208,7 +210,7 @@ def current_trees(quiet=False):
             trees[repo] = Tree(repo, rev)
         else:
             if not quiet:
-                print("note: _tmp/ref/%s lacks %s; reading vendor/%s (patched) instead"
+                print("note: _tmp/ref/%s lacks %s; reading .lake/packages/%s instead"
                       % (repo, rev[:8], repo), file=sys.stderr)
             trees[repo] = Tree(repo, None)
     return trees
@@ -758,11 +760,11 @@ def old_revs(args):
     cur = upstream_revs()
     if args.old:
         return revs_at(args.old, args.old_leche)
-    r = subprocess.run(["git", "-C", REPO, "show", "HEAD:vendor/UPSTREAM"],
+    r = subprocess.run(["git", "-C", REPO, "show", "HEAD:lake-manifest.json"],
                        capture_output=True, text=True)
     old = upstream_revs(r.stdout) if r.returncode == 0 else {}
     if not old or old == cur:
-        sys.exit("vendor/UPSTREAM matches HEAD's; pass --old <con-ron rev>")
+        sys.exit("lake-manifest.json's twin revisions match HEAD's; pass --old <con-ron rev>")
     return old
 
 
@@ -860,7 +862,7 @@ def marker_line(indent, repo, old, what):
 def analyse(old, new, items, depth):
     """Every citation of `items` (written at the revisions `old`) against the
     revisions `new`: the shared core of `update` (old = the previous pin, new
-    = vendor/UPSTREAM) and `report` (old = vendor/UPSTREAM, new = a target).
+    = lake-manifest.json) and `report` (old = lake-manifest.json, new = a target).
     Returns a dict: `findings` (one per citation that moved or changed, and
     one per callee hit: kind, cite, item, loc, decl, diff, hits), `rewrites`
     and `inserts` (what `update` writes), `counts`, `cited` ({(repo, new
@@ -1119,7 +1121,7 @@ def cmd_report(args):
     cur = current_trees()
     for repo in UPSTREAMS:
         if cur[repo].rev is None:
-            sys.exit("report needs _tmp/ref/%s at vendor/UPSTREAM's revision" % repo)
+            sys.exit("report needs _tmp/ref/%s at lake-manifest.json's revision" % repo)
     tgt = revs_at(args.rev, args.leche)
     for repo in UPSTREAMS:
         if not has_rev(repo, tgt[repo]):
@@ -1176,7 +1178,7 @@ def cmd_report(args):
         cur["con-ron"].label(), new["con-ron"].label(), cur["con-leche"].label(), new["con-leche"].label()))
     w("")
     w("con-ron: %s commit(s); con-leche: %s commit(s). Generated by `scripts/provenance.py report %s`; "
-      "citations at vendor/UPSTREAM against the target, nothing written." % (
+      "citations at lake-manifest.json's revisions against the target, nothing written." % (
           (crc or "?").strip(), (clc or "?").strip(), args.rev))
     if markers:
         w("")

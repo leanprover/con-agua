@@ -1,4 +1,4 @@
-"""con-leche's `tests/` at exactly the revision `vendor/UPSTREAM` pins, read from git.
+"""con-leche's `tests/` at exactly the revision `lake-manifest.json` pins (scripts/twin.py), read from git.
 
 `tests_dir()` returns a directory holding that tree: `$CON_LECHE_TESTS` if set (an override, not
 checked), else a cache `_tmp/ref/con-leche-tests/<rev>/tests` extracted with `git archive` from the
@@ -18,12 +18,9 @@ CACHE = os.path.join(ROOT, "_tmp", "ref", "con-leche-tests")
 
 
 def pinned(repo="con-leche"):
-    with open(os.path.join(ROOT, "vendor", "UPSTREAM"), encoding="utf-8") as f:
-        for line in f:
-            w = line.split()
-            if len(w) >= 3 and w[0] == repo:
-                return w[1], w[2]
-    sys.exit(f"vendor/UPSTREAM names no {repo} revision")
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import twin
+    return twin.rev(repo), twin.url(repo)
 
 
 def _has(rev):
@@ -47,7 +44,7 @@ def tests_dir():
         if not _has(rev):
             subprocess.run(["git", "-C", CLONE, "fetch", "origin"], check=True)
     if not _has(rev):
-        sys.exit(f"con-leche revision {rev} (vendor/UPSTREAM) is not in {CLONE}, even after fetching")
+        sys.exit(f"con-leche revision {rev} (lake-manifest.json) is not in {CLONE}, even after fetching")
     tmp = os.path.join(CACHE, f"{rev}.part{os.getpid()}")
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp)

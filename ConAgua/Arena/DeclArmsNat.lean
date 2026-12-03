@@ -17,7 +17,7 @@ The twin's structural-`Nat` gate (`Core.lean`: `natOpNames`, `natDivModNames`, `
 `divModCertApplied`, the guards, `checkDivModCerts`, `checkDivModPinAt`, `checkDivModPinLoop`,
 `checkDivModPin`), on lane `induct`'s conventions.
 
-* The pinned names are `pin_at` reads (`PIN_*` slots of `vendor/con-ron/ConRon/Arena/Pins.lean`);
+* The pinned names are `pin_at` reads (`PIN_*` slots of `proof/ConRon/Arena/Pins.lean`);
   the name lists (`natOpNames`, …) are `IW` slices built from them, so a pin read fails where the
   twin's does.
 * `List (EIdx × EIdx)` (the recurrence equations) is an `IW` slice of pointers to 2-word records

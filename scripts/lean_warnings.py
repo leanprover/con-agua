@@ -2,7 +2,7 @@
 """The Lean warnings of the modules a change touches, including those restored from the shared cache.
 
     scripts/lean_warnings.py [--base REV]     the .lean files changed since BASE (default: the merge-base of
-                                              HEAD and master; uncommitted changes count), vendor/ excluded
+                                              HEAD and master; uncommitted changes count)
     scripts/lean_warnings.py --all            every module under ConAgua/ and ConAguaAsm/
     scripts/lean_warnings.py FILE...          these files
     --no-elab                                 do not elaborate a module whose log is unknown (list it instead)
@@ -224,7 +224,7 @@ def main():
             how["elaborated"] = how.get("elaborated", 0) + 1
             logs[rel] = msgs
     warnings = [f"{lvl}: {m}" for rel in files for lvl, m in logs.get(rel, [])
-                if lvl in ("warning", "error") and not m.startswith("vendor/")]
+                if lvl in ("warning", "error")]
     for w in warnings:
         print(w)  # Lake's format, which scripts/fix-lean-warnings.py reads
     print(f"lean_warnings: {len(files)} module(s) ("

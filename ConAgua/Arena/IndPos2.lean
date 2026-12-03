@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The inductive stage in L: nested positivity, part 2 (lane `induct`, worker E)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/Positivity.lean`'s family telescope
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/Positivity.lean`'s family telescope
 (`reducedFormer`, `familyTelescope`, `checkSpineAt`, `familyKeyCheck`; `whnfTelescope` is in
 `IndSum`), and from `nestInstType` to the end of the file: the container's former (`nestInstType`), a frame constructor's residual
 checks (`nestResHead`, `nestCtorNf`), a frame's helpers (`nestGroupCtors`, `nestBlockOf`,

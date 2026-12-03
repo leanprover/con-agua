@@ -15,7 +15,7 @@ import Std.WP.Triple.SpecLemmas
 /-!
 # The `whnf` half of the whnf family: `whnf`, its loop, the literal/delta step, and their helpers
 
-Twin: `vendor/con-ron/ConRon/Arena/Core.lean`. L names and their twins:
+Twin: con-ron's `proof/ConRon/Arena/Core.lean`. L names and their twins:
 
 | L | twin | notes |
 |---|---|---|

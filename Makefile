@@ -13,8 +13,9 @@ checker: main.c checker.s pins.bin reasons.h
 	$(CC) -std=gnu23 $(CFLAGS) -pthread -o $@ main.c checker.s
 
 # A smoke test: the prelude (a small export) is accepted (exit 0), a malformed line is not
-# (exit 3, `ok 1`).
-PRELUDE = vendor/con-leche/pins/leanprover-lean4-v4.36.0.prelude.ndjson
+# (exit 3, `ok 1`). The prelude is con-leche's, where Lake checks it out (con-leche is a dependency
+# of the twin); without Lean, pass PRELUDE=<con-leche checkout>/pins/<the same file>.
+PRELUDE ?= .lake/packages/con-leche/pins/leanprover-lean4-v4.36.0.prelude.ndjson
 check: checker
 	./checker $(PRELUDE)
 	printf 'not json\n' > checker-smoke.ndjson

@@ -110,7 +110,7 @@ theorem checkerFile_accepts [Host]
 assume beyond the call.
 
 **Relative to set theory.** The theorem assumes `[ConLeche.SetTheory V]`: a model of ZF⁻ with an
-ω-chain of Grothendieck universes (`vendor/con-leche/ConLeche/SetTheory/Core.lean`). No instance
+ω-chain of Grothendieck universes (`ConLeche/SetTheory/Core.lean`). No instance
 can be built inside Lean (a model of a theory of Lean's own strength would prove Lean consistent),
 so the result is relative to ZFC plus ω inaccessible cardinals (the strength con-leche cites for
 Lean itself): it gives its conclusion only given such a model. -/
@@ -138,7 +138,7 @@ does not return reporting accept: no state `st` the machine reaches at the retur
 not a fact about the harness) reports `rdx = 0` with `rax = ACCEPT`.
 
 **Relative to set theory.** The theorem assumes `[ConLeche.SetTheory V]`: a model of ZF⁻ with an
-ω-chain of Grothendieck universes (`vendor/con-leche/ConLeche/SetTheory/Core.lean`). No instance
+ω-chain of Grothendieck universes (`ConLeche/SetTheory/Core.lean`). No instance
 can be built inside Lean (a model of a theory of Lean's own strength would prove Lean consistent),
 so the result is relative to ZFC plus ω inaccessible cardinals (the strength con-leche cites for
 Lean itself): it gives its conclusion only given such a model. -/

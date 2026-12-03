@@ -23,7 +23,7 @@ Run [`make`](./Makefile) and call `./checker FILE.ndjson`. Pass `--jobs=n` if yo
 
 We use the [Kraken](https://github.com/AeneasVerif/kraken) x86 semantics to prove that if the type checker in the assembly file [`checker.s`](./checker.s) accepts, then `con-leche` and `con-ron` accept too (up to resource limits). See [`EndToEnd.lean`](./ConAgua/Final/EndToEnd.lean) for the main theorems of this development.
 
-The assembly is produced from code written in our own little ad-hoc low-level language [L](./ConAgua/L/) with a [verified compiler](./ConAgua/Compiler/). The L code is proven to simulate `con-leche` (via [`con-ron`’s Lean model](./vendor/con-ron/ConRon/Arena/), which already handles hash-consing and caching).
+The assembly is produced from code written in our own little ad-hoc low-level language [L](./ConAgua/L/) with a [verified compiler](./ConAgua/Compiler/). The L code is proven to simulate `con-leche` (via [`con-ron`’s Lean model](https://github.com/leanprover/con-ron/tree/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena), which already handles hash-consing and caching).
 
 The small, trusted [`main.c`](./main.c) file reads the input and invokes the entry point of the assembly function. With `--jobs=n`, after parsing the input (using the verified assembly for that), it spawns threads and invokes the verified assembly once for each declaration group.
 

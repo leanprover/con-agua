@@ -10,13 +10,13 @@ meta import ConAgua.Arena.IndIface
 
 The L translation of:
 
-* `vendor/con-ron/ConRon/Arena/Inductives/SumInstall.lean`: `checkSumTele`,
+* `proof/ConRon/Arena/Inductives/SumInstall.lean`: `checkSumTele`,
   `checkStructFieldSortsI`, `fieldDomsResolve`, `idxArgsResolve`, `checkSumCtor`,
   `checkSumCtors`, `consSumCtors`, `sumRules`; `Positivity.lean`'s `whnfTelescope` (it moved
   there upstream; its L stays here).
-* `vendor/con-ron/ConRon/Arena/Inductives/StructInstall.lean`: `checkStructDomsAt`,
+* `proof/ConRon/Arena/Inductives/StructInstall.lean`: `checkStructDomsAt`,
   `checkStructProjTable` (the checks only: the table is the block's install).
-* `vendor/con-ron/ConRon/Arena/Inductives/StructParts.lean`: `paramLevels` (+ `.go`),
+* `proof/ConRon/Arena/Inductives/StructParts.lean`: `paramLevels` (+ `.go`),
   `structPsAt` (+ `.go`), `structElimLevel`, `structCtorResidOk`, `structProjPs`,
   `structProjArgP`, `structProjBodiesGo`, `structProjBodies`, `mentionsConstGo`, `mentionsConst`;
   `Core.lean`'s `hasLooseBVarBIns`, `hasLooseBVarBGo`, `hasLooseBVarBFast`, `structUsedLater`

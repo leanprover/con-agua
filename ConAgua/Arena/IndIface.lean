@@ -15,7 +15,7 @@ import Std.WP.Triple.SpecLemmas
 /-!
 # The inductive stage in L: the interface (lane `induct`)
 
-The twin's inductive route (`vendor/con-ron/ConRon/Arena/Inductives/**`, phase 8, and
+The twin's inductive route (`proof/ConRon/Arena/Inductives/**`, phase 8, and
 `checkDecl`'s `.indDecl` arm) threads rich values: lists of handles, records (`BlockShape`,
 `MemberShape`, `NestCtx`, `TargetMajor`, …), lists of lists, sums (`ClassSlot`,
 `NestFieldKind`). This file fixes how they live in L memory, how the L functions call each

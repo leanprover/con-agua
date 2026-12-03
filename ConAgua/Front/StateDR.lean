@@ -14,7 +14,7 @@ public import Std.Tactic.BVDecide.Normalize.Prop
 # The parse state relation `StateDR`, and the refinement of the front functions
 
 `StateDR m st`: the name, level and expression id tables of con-ron's `StateD`
-(`vendor/con-ron/ConRon/Arena/Frontend/ExportC.lean:99`) are the L tables `NID`, `LID`, `EID`
+(`proof/ConRon/Arena/Frontend/ExportC.lean:99`) are the L tables `NID`, `LID`, `EID`
 (`IdTable.lean`'s `TblR`: a dense array plus a sparse overflow, every handle word below `2^32`, as
 the stores' refinements require); the declarations are `DECL`/`DLP` (`DeclsF`).
 

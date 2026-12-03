@@ -75,7 +75,7 @@ DEFAULT_JOBS = 8           # shared machine: at most ~8 runs at a time (each wel
 # classes that count as passing for `--rerun-failing`
 PASSING = ("agree-accept", "agree-reject", "agree-reject (L aborts)", "agree-decline", "agree-timeout", "agree-memout")
 
-# the real con-ron binary (the Rust checker, built from the vendored revision: DESIGN.md, lane
+# the real con-ron binary (the Rust checker, built from the pinned revision: DESIGN.md, lane
 # `integrate`, "A second reference"); `$CON_RON` overrides
 CON_RON = os.environ.get("CON_RON", os.path.join(ROOT, "_tmp", "ref", "con-ron-integrate", "target", "release", "con-ron"))
 T_CONRON = 120      # seconds per con-ron run
@@ -525,10 +525,10 @@ def sha(path):
 
 def ref_key():
     h = hashlib.sha1()
-    for p in [os.path.join(ROOT, "vendor", "UPSTREAM"), os.path.join(ROOT, "ConAgua", "E2E", "Ref.lean")]:
-        h.update(open(p, "rb").read())
-    for p in sorted(glob.glob(os.path.join(ROOT, "vendor", "patches", "**", "*.patch"), recursive=True)):
-        h.update(open(p, "rb").read())
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import twin
+    h.update(" ".join(twin.rev(r) for r in twin.REPOS).encode())
+    h.update(open(os.path.join(ROOT, "ConAgua", "E2E", "Ref.lean"), "rb").read())
     return h.hexdigest()[:12]
 
 
@@ -795,7 +795,7 @@ def conron_report(res):
     if not rs:
         return []
     lines = ["## `check` against both references: `con-ron-lean-twin` (the twin, compiled by Lean) and `con-ron` (the Rust binary)", "",
-             "`con-ron --jobs=1 --pins P FILE` at the vendored revision (exit codes: 0 accept, 1 reject, 2 decline, "
+             "`con-ron --jobs=1 --pins P FILE` at the pinned revision (exit codes: 0 accept, 1 reject, 2 decline, "
              f"3 error; `P`: the same pin list as the others, `natOpPinSets.take {PIN_VARIANTS}` (all of it, as `pins.bin`) in its `con-ron-pins/1` format), `con-ron-lean-twin FILE --pins={PIN_VARIANTS}`, and the compiled `check`. Accept is the "
              "verdict compared.", "",
              "| con-ron | con-ron-lean-twin | L `check` | fixtures |", "|---|---|---|---:|"]
