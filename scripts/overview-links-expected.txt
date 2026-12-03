@@ -11,7 +11,7 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "4c451831e1beb52d175bb545ce9102571d1ccadf"
+    20  rev = "485d8a3faba5877294fdcd8b2702ea2b16d03922"
     21  subDir = "proof"
 
 == main.c#L1-L44
