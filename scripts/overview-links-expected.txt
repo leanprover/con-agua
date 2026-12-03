@@ -695,19 +695,19 @@
     33    | .error .outOfFuel, _ => False
     34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
-== ConAgua/Arena/IndIface.lean#L358-L369
-   358  /-- **A refinement of the twin's `op` by the L call `f(args)`**: from any memory satisfying `pre`
-   359  against `a₀`, a returning run keeps the caller's locals, the twin's run succeeds, and `post`
-   360  relates the memories before and after, the twin's state after, the L results and the twin's
-   361  result. Every stub spec and every refinement of the stage has this shape. -/
-   362  def RefAM {α : Type} [Inhabited α] (p : Prog) (f : FnName) (args : List Word)
-   363      (pre : Mem → AState → Prop) (op : AM α)
-   364      (post : Mem → Mem → AState → List Word → α → Prop) : Prop :=
-   365    ∀ (n : Nat) (s₀ : St) (a₀ : AState), pre s₀.mem a₀ →
-   366      ⦃fun s => s = s₀⦄ invoke p (exec p n) f args
-   367      ⦃fun r s' => LocEq s' s₀ ∧ AM.ok op a₀ ∧
-   368        post s₀.mem s'.mem (AM.st op a₀) r (AM.res op a₀); ⊤⦄
-   369  
+== ConAgua/Arena/IndIface.lean#L359-L370
+   359  /-- **A refinement of the twin's `op` by the L call `f(args)`**: from any memory satisfying `pre`
+   360  against `a₀`, a returning run keeps the caller's locals, the twin's run succeeds, and `post`
+   361  relates the memories before and after, the twin's state after, the L results and the twin's
+   362  result. Every stub spec and every refinement of the stage has this shape. -/
+   363  def RefAM {α : Type} [Inhabited α] (p : Prog) (f : FnName) (args : List Word)
+   364      (pre : Mem → AState → Prop) (op : AM α)
+   365      (post : Mem → Mem → AState → List Word → α → Prop) : Prop :=
+   366    ∀ (n : Nat) (s₀ : St) (a₀ : AState), pre s₀.mem a₀ →
+   367      ⦃fun s => s = s₀⦄ invoke p (exec p n) f args
+   368      ⦃fun r s' => LocEq s' s₀ ∧ AM.ok op a₀ ∧
+   369        post s₀.mem s'.mem (AM.st op a₀) r (AM.res op a₀); ⊤⦄
+   370  
 
 == ConAgua/Checker/Pipeline.lean#L97-L130
     97  /-- **Stage `cap_check`**: from the loaded memory to `R1`. -/
@@ -904,14 +904,14 @@
    141    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
    142  }
 
-== vendor/con-ron/ConRon/Arena/Monad.lean#L494-L500
-   494  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
-   495  universe-argument list handle (the `const` node's second field, line 404). -/
-   496  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
-   497    let s ← get
-   498    match s.store.lss.view h with
-   499    | some v => pure v
-   500    | none => fail (.internal "arena: dangling level-list handle")
+== vendor/con-ron/ConRon/Arena/Monad.lean#L504-L510
+   504  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
+   505  universe-argument list handle (the `const` node's second field, line 404). -/
+   506  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
+   507    let s ← get
+   508    match s.store.lss.view h with
+   509    | some v => pure v
+   510    | none => fail (.internal "arena: dangling level-list handle")
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
@@ -1536,104 +1536,104 @@
     58    return 0
     59  }
 
-== ConAgua/Arena/Scratch.lean#L18-L37
-    18  /-!
-    19  # The scratch tier's lifecycle in L: open and drop without zeroing a slot
-    20  
-    21  con-ron's arena brackets every declaration check with `enterScratch` (open the scratch tier of all
-    22  four stores, clear the walk memos) and `dropScratch` (`flushCaches`, then close the scratch tier
-    23  and truncate it). In L the 19 tables keep their scratch tier as tier 1 of their slot and record
-    24  arrays (`StoreLib.lean`); a slot of tier 1 holds the value `B + i + 1` for node `i` (and the key's
-    25  fragment above it), with the **slot base** `B = CTL[62]` (`SCB`), and reads free at or below `B`
-    26  (`slotV`). So emptying the scratch tier of every table is O(1) per table:
-    27  
-    28  * `scratch_reset(f)`: `B += 2^32`, the scratch flag `CTL[1] := f`, and the 19 tier-1 node
-    29    counts `CTL[ca + 1] := 0`. Every old scratch slot's value is at most `B + 2^30` and reads free
-    30    against the new base; no slot is written. Once every 32 766 resets (`B ≥ SCBLIM = 2^47 - 2^33`:
-    31    the stamp `B / 2^32` has 15 bits, bit 47 being the growth's mark) the base wraps: the 19 scratch
-    32    slot tables are zeroed and `B` restarts at `0` (con-ron's `ConsMap::clear` at `EPOCH_MAX`), so
-    33    `B < 2^47 - 2^32` always holds.
-    34  * `scratch_enter()`: `scratch_reset(1)` and the four walk memos' `clear` (epoch bumps).
-    35  * `scratch_drop()`: `flush_caches()` (`CoreCaches.lean`, the per-declaration caches), then
-    36    `scratch_reset(0)`.
-    37  
-
-== ConAgua/Arena/MemoLib.lean#L20-L50
-    20  /-!
-    21  # The memo library: per-call memo tables with two-word keys and epoch stamps
-    22  
-    23  con-ron's arena keeps six per-call memos keyed `(EIdx × Nat)` (`inst1C`, `instLC`, `liftC`,
-    24  `abs1C`, `inst1LC`, `instLPC`), two keyed `EIdx` (`bvarBC`, `fvarBC`) and two level ones
-    25  (`Arena/Monad.lean`'s `Memos`); con-ron's Rust keeps them in `HashMap2` (`ron/hashmap2.rs`): open
-    26  addressing, linear probing, an **epoch stamp** per slot so that `clear` is `epoch += 1`.
-    27  
-    28  A memo here is a **schema** `MemoSch`: a word array `arr` and a `CTL` index `cs` (`CTL[cs]` is the
-    29  live stamp minus one, `CTL[cs + 1]` the live count). Four words per slot: the stamp, the key's two
-    30  words, the value. A one-word key (`bvarBC`) is the two-word key with second word `0`. Slot `j` is
-    31  **live** iff its stamp is `CTL[cs] + 1`; anything else is free space, so all-zero memory is an
-    32  empty memo.
-    33  
-    34  The L code is **generic in the schema**: `memoFindG S`, `memoPutG S`, `memoClearG S` are Lean
-    35  functions producing L functions with the schema's array and `CTL` words spliced in (`S.arr.u64[…]`,
-    36  `CTL.u64[⟪S.cs⟫]`), and their `vcgen` specs are proved once, for a variable schema. An instance is
-    37  three entries of the program (`("bm_find", memoFindG bmSch)`, …) and no proof.
+== ConAgua/Arena/Scratch.lean#L19-L38
+    19  /-!
+    20  # The scratch tier's lifecycle in L: open and drop without zeroing a slot
+    21  
+    22  con-ron's arena brackets every declaration check with `enterScratch` (open the scratch tier of all
+    23  four stores, clear the walk memos) and `dropScratch` (`flushCaches`, then close the scratch tier
+    24  and truncate it). In L the 19 tables keep their scratch tier as tier 1 of their slot and record
+    25  arrays (`StoreLib.lean`); a slot of tier 1 holds the value `B + i + 1` for node `i` (and the key's
+    26  fragment above it), with the **slot base** `B = CTL[62]` (`SCB`), and reads free at or below `B`
+    27  (`slotV`). So emptying the scratch tier of every table is O(1) per table:
+    28  
+    29  * `scratch_reset(f)`: `B += 2^32`, the scratch flag `CTL[1] := f`, and the 19 tier-1 node
+    30    counts `CTL[ca + 1] := 0`. Every old scratch slot's value is at most `B + 2^30` and reads free
+    31    against the new base; no slot is written. Once every 32 766 resets (`B ≥ SCBLIM = 2^47 - 2^33`:
+    32    the stamp `B / 2^32` has 15 bits, bit 47 being the growth's mark) the base wraps: the 19 scratch
+    33    slot tables are zeroed and `B` restarts at `0` (con-ron's `ConsMap::clear` at `EPOCH_MAX`), so
+    34    `B < 2^47 - 2^32` always holds.
+    35  * `scratch_enter()`: `scratch_reset(1)` and the four walk memos' `clear` (epoch bumps).
+    36  * `scratch_drop()`: `flush_caches()` (`CoreCaches.lean`, the per-declaration caches), then
+    37    `scratch_reset(0)`.
     38  
-    39  * `X_find(k1, k2)`: the probe from `mhome k1 k2 n`, the high word of `((k1 + k2 * golden) * golden) * n`
-    40    (a multiplicative hash), returning `(found, slot, steps)`. Both halves of `k2` enter the hash:
-    41    banked memos (`MemoBank.genW`), the eager bit and `rrSch` keep a second component in `k2`'s high
-    42    half (lane `rfhash`: with only `k2 << 32` it was shifted out, and all banks' entries for one `k1`
-    43    shared one probe cluster).
-    44  * `X_put(k1, k2, v, fd, j)`: given the probe's `fd`, `j` **on the current memory**, write the
-    45    value (and on a miss, the stamp and the key, growing the table past 3/4 load, con-ron's `HashMap2` load factor). Callers probe right
-    46    before (`set` = `find; put`); a walk that recursed since its first probe probes again.
-    47  * `X_clear()`: `CTL[cs] += 1`, `CTL[cs + 1] := 0`, aborting where the stamp would wrap.
-    48  * `X_clear_fit()`: `X_clear()` that also sizes the next round's region, as the twin's
-    49    `HashMap2::clear_fit` (below).
-    50  -/
 
-== ConAgua/Arena/MemoLib.lean#L435-L462
-   435  /-- con-ron: none — the memo library (open addressing over fixed arrays; the twin's `Std.HashMap` caches)
-   436  
-   437  A leaf with 13 locals: the growth reuses `fd`, `j` and the region's `b`, `n`, so that the leaf
-   438  register allocation keeps the common path (no growth) in registers; `fd` also holds `4 j` for the
-   439  key's three stores. -/
-   440  @[no_expose] def memoPutG (S : MemoSch) : FunDecl :=
-   441    lfn (k1, k2, v, fd, j) locals (c, e, b, n, d, x, y, w) {
-   442    if fd == 0 {
-   443      c := CTL.u64[⟪S.cs + 1⟫];
-   444      e := CTL.u64[⟪S.cs⟫] + 1;
-   445      if S.arr.u64[0] == e {
-   446        b := S.arr.u64[1];
-   447        n := S.arr.u64[2]
-   448      } else {
-   449        b := 1;
-   450        n := len(S.arr.u64) >> 2;
-   451        if n > ⟪MN0⟫ { n := ⟪MN0⟫ } else { n := n - u64(n > 0) }
-   452      };
-   453      if n * 3 < (c + 1) * 4 { ⟪mgrowBlkG S⟫ };
-   454      fd := j * 4;
-   455      S.arr.u64[fd] := e;
-   456      S.arr.u64[fd + 1] := k1;
-   457      S.arr.u64[fd + 2] := k2;
-   458      CTL.u64[⟪S.cs + 1⟫] := c + 1
-   459    };
-   460    S.arr.u64[j * 4 + 3] := v;
-   461    return 0
-   462  }
+== ConAgua/Arena/MemoLib.lean#L21-L51
+    21  /-!
+    22  # The memo library: per-call memo tables with two-word keys and epoch stamps
+    23  
+    24  con-ron's arena keeps six per-call memos keyed `(EIdx × Nat)` (`inst1C`, `instLC`, `liftC`,
+    25  `abs1C`, `inst1LC`, `instLPC`), two keyed `EIdx` (`bvarBC`, `fvarBC`) and two level ones
+    26  (`Arena/Monad.lean`'s `Memos`); con-ron's Rust keeps them in `HashMap2` (`ron/hashmap2.rs`): open
+    27  addressing, linear probing, an **epoch stamp** per slot so that `clear` is `epoch += 1`.
+    28  
+    29  A memo here is a **schema** `MemoSch`: a word array `arr` and a `CTL` index `cs` (`CTL[cs]` is the
+    30  live stamp minus one, `CTL[cs + 1]` the live count). Four words per slot: the stamp, the key's two
+    31  words, the value. A one-word key (`bvarBC`) is the two-word key with second word `0`. Slot `j` is
+    32  **live** iff its stamp is `CTL[cs] + 1`; anything else is free space, so all-zero memory is an
+    33  empty memo.
+    34  
+    35  The L code is **generic in the schema**: `memoFindG S`, `memoPutG S`, `memoClearG S` are Lean
+    36  functions producing L functions with the schema's array and `CTL` words spliced in (`S.arr.u64[…]`,
+    37  `CTL.u64[⟪S.cs⟫]`), and their `vcgen` specs are proved once, for a variable schema. An instance is
+    38  three entries of the program (`("bm_find", memoFindG bmSch)`, …) and no proof.
+    39  
+    40  * `X_find(k1, k2)`: the probe from `mhome k1 k2 n`, the high word of `((k1 + k2 * golden) * golden) * n`
+    41    (a multiplicative hash), returning `(found, slot, steps)`. Both halves of `k2` enter the hash:
+    42    banked memos (`MemoBank.genW`), the eager bit and `rrSch` keep a second component in `k2`'s high
+    43    half (lane `rfhash`: with only `k2 << 32` it was shifted out, and all banks' entries for one `k1`
+    44    shared one probe cluster).
+    45  * `X_put(k1, k2, v, fd, j)`: given the probe's `fd`, `j` **on the current memory**, write the
+    46    value (and on a miss, the stamp and the key, growing the table past 3/4 load, con-ron's `HashMap2` load factor). Callers probe right
+    47    before (`set` = `find; put`); a walk that recursed since its first probe probes again.
+    48  * `X_clear()`: `CTL[cs] += 1`, `CTL[cs + 1] := 0`, aborting where the stamp would wrap.
+    49  * `X_clear_fit()`: `X_clear()` that also sizes the next round's region, as the twin's
+    50    `HashMap2::clear_fit` (below).
+    51  -/
 
-== ConAgua/Arena/MemoLib.lean#L649-L660
-   649  /-! ## `X_clear()` with a capacity policy (`X_clear_fit`)
-   650  
-   651  con-ron's `HashMap2::clear_fit` (`ron/hashmap2.rs`): the clear also sizes the next round's table
-   652  to twice a **decaying high-water mark** `hw` of the entries, `hw := max(entries, hw - hw / 8)`,
-   653  rounded up to a power of two (`pow2_at_least(2 hw + 1, MIN_CAPACITY)`), and re-makes the table
-   654  when that size is above the current one or more than 64 times below it. Here the mark is the
-   655  header's word 3 (the header slot's value word, which no region covers), and "re-made" is a new
-   656  header: the stamp of the new epoch, region from slot `1` of the chosen size (at most the slots the
-   657  array has after the header). The floor is the default region's `MN0` slots (the twin's
-   658  `MIN_CAPACITY` is 32, a size L's measurements do not favour), so a mark of at most `FITLO`
-   659  (`2 hw + 1 ≤ MN0`) sizes the default region, and the clear leaves the header stale (the epoch bump
-   660  alone, as `X_clear`) and the mark `0`. -/
+== ConAgua/Arena/MemoLib.lean#L437-L464
+   437  /-- con-ron: none — the memo library (open addressing over fixed arrays; the twin's `Std.HashMap` caches)
+   438  
+   439  A leaf with 13 locals: the growth reuses `fd`, `j` and the region's `b`, `n`, so that the leaf
+   440  register allocation keeps the common path (no growth) in registers; `fd` also holds `4 j` for the
+   441  key's three stores. -/
+   442  @[no_expose] def memoPutG (S : MemoSch) : FunDecl :=
+   443    lfn (k1, k2, v, fd, j) locals (c, e, b, n, d, x, y, w) {
+   444    if fd == 0 {
+   445      c := CTL.u64[⟪S.cs + 1⟫];
+   446      e := CTL.u64[⟪S.cs⟫] + 1;
+   447      if S.arr.u64[0] == e {
+   448        b := S.arr.u64[1];
+   449        n := S.arr.u64[2]
+   450      } else {
+   451        b := 1;
+   452        n := len(S.arr.u64) >> 2;
+   453        if n > ⟪MN0⟫ { n := ⟪MN0⟫ } else { n := n - u64(n > 0) }
+   454      };
+   455      if n * 3 < (c + 1) * 4 { ⟪mgrowBlkG S⟫ };
+   456      fd := j * 4;
+   457      S.arr.u64[fd] := e;
+   458      S.arr.u64[fd + 1] := k1;
+   459      S.arr.u64[fd + 2] := k2;
+   460      CTL.u64[⟪S.cs + 1⟫] := c + 1
+   461    };
+   462    S.arr.u64[j * 4 + 3] := v;
+   463    return 0
+   464  }
+
+== ConAgua/Arena/MemoLib.lean#L651-L662
+   651  /-! ## `X_clear()` with a capacity policy (`X_clear_fit`)
+   652  
+   653  con-ron's `HashMap2::clear_fit` (`ron/hashmap2.rs`): the clear also sizes the next round's table
+   654  to twice a **decaying high-water mark** `hw` of the entries, `hw := max(entries, hw - hw / 8)`,
+   655  rounded up to a power of two (`pow2_at_least(2 hw + 1, MIN_CAPACITY)`), and re-makes the table
+   656  when that size is above the current one or more than 64 times below it. Here the mark is the
+   657  header's word 3 (the header slot's value word, which no region covers), and "re-made" is a new
+   658  header: the stamp of the new epoch, region from slot `1` of the chosen size (at most the slots the
+   659  array has after the header). The floor is the default region's `MN0` slots (the twin's
+   660  `MIN_CAPACITY` is 32, a size L's measurements do not favour), so a mark of at most `FITLO`
+   661  (`2 hw + 1 ≤ MN0`) sizes the default region, and the clear leaves the header stale (the epoch bump
+   662  alone, as `X_clear`) and the mark `0`. -/
 
 == ConAgua/Arena/InstListSpec.lean#L98-L103
     98  def instListL : FunDecl := lfn (e, o, l, d) locals (r, u) {
@@ -1742,26 +1742,26 @@
     29    let l := Tab.ofArrs (checkerArrays.ids .byte) (checkerWordRows.map fun d => (d.id, d.tiered)) t.rom t.nres t.ng
     30    { l with mins := checkerArrays.mins, tbl := checkerArrays.tblArr.map fun x => (x.1, l.tblBase) }
 
-== ConAgua/Arena/LevelEquiv.lean#L107-L117
-   107  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
-   108  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
-   109  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
-   110  `lvlEq_refines`). -/
-   111  -- con-ron: ConRon/Arena/Core.lean:168-185 ConRon.Arena.lvlEq?
-   112  @[no_expose, l_impl ConRon.Arena.lvlEq?]
-   113  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
-   114    CTL.u64[192] := 0;
-   115    z := call lv_equiv(u, v);
-   116    return z
-   117  }
+== ConAgua/Arena/LevelEquiv.lean#L108-L118
+   108  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
+   109  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
+   110  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
+   111  `lvlEq_refines`). -/
+   112  -- con-ron: ConRon/Arena/Core.lean:168-185 ConRon.Arena.lvlEq?
+   113  @[no_expose, l_impl ConRon.Arena.lvlEq?]
+   114  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
+   115    CTL.u64[192] := 0;
+   116    z := call lv_equiv(u, v);
+   117    return z
+   118  }
 
-== ConAgua/Arena/LevelEquiv.lean#L119-L124
-   119  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
-   120  l_model lvlEq_spec (p : Prog) (hp : LevelProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
-   121      (hpl : p.lookup "lvl_eq" = some lvlEqL)
-   122    fns [hpl ↦ lvlEqW]
-   123    specs [lvEquiv_spec p hp hpe n]
-   124    grind [arena_grind, level_grind]
+== ConAgua/Arena/LevelEquiv.lean#L120-L125
+   120  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
+   121  l_model lvlEq_spec (p : Prog) (hp : LevelProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
+   122      (hpl : p.lookup "lvl_eq" = some lvlEqL)
+   123    fns [hpl ↦ lvlEqW]
+   124    specs [lvEquiv_spec p hp hpe n]
+   125    grind [arena_grind, level_grind]
 
 == ConAgua/Arena/LevelArena.lean#L266-L271
    266  theorem lvlEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
