@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.NatAdd
 public import ConAgua.Arena.NatAdd
@@ -427,10 +428,11 @@ theorem natLand_spec (hpa : p.lookup "nat_land" = some natLand) (hpn : p.lookup 
   rw [invoke_eq _ hpa]
   simp only [callFn, natLand]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       andCore_spec p hpn' n, natTrim_spec p hpt n]
+    all_goals vc_subst
     all_goals (try simp only [LocEq, AndCorePre, AndCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval.eq_1,
@@ -491,10 +493,11 @@ theorem natBitG_spec (op : BinOp) (g fn : FnName) (hfa : ∀ x, BinOp.eval op x 
   rw [invoke_eq _ hpf]
   simp only [callFn, natBitG]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       bitCore_spec p op g hpg hpc hfa hfb n, natTrim_spec p hpt n]
+    all_goals vc_subst
     all_goals (try simp only [LocEq, BitCorePre, BitCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval.eq_1,
