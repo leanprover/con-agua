@@ -584,7 +584,7 @@ theorem litEq_spec (p : Prog) (hle : p.lookup "lit_eq" = some litEqL)
   sym only [lang_grind, arena_grind] =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld, evalE_cnt,
       tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE, limbsEq_spec p hlq n] <;>
-    finish [litEqW, tierW, idxW]
+    finish [litEqW, tierW, idxW, St.setLoc]
 
 /-- **A `lit` node's record**, past the view checks: a `natVal` is a normalised slice of its value,
 a `strVal` a slice of its bytes; kind word `0`/`1`; the slice below the pool top. -/

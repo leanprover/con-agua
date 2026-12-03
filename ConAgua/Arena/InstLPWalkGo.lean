@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.InstLPWalk
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
@@ -41,6 +42,7 @@ theorem lpGo_spec (n : Nat) (s₀ : St) (h ko kc vo vc fu : Word) :
     callW_spec p n "intern_sort", callW_spec p n "intern_const", callW_spec p n "lp_fvar",
     callW_spec p n "lp_app", callW_spec p n "lp_lam", callW_spec p n "lp_forall",
     callW_spec p n "lp_let", callW_spec p n "lp_proj"]
+  all_goals vc_subst
   all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
     Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, Nat.reduceEqDiff,
     reduceIte, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Cond.pval, Expr.pval,

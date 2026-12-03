@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 import ConAgua.Arena.RecClassSpec.CloseLams
 public import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
@@ -329,7 +330,7 @@ theorem targetPiDomsWith_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
   induction n with
   | zero =>
     intro s₀ xo xl e; rw [invoke_eq _ hp]; simp only [callFn, targetPiDomsWith]
-    vcgen [exec] <;> grind
+    vcgen [exec] <;> vc_subst <;> grind
   | succ n ih =>
     intro s₀ xo xl e
     rw [invoke_eq _ hp]
@@ -337,7 +338,7 @@ theorem targetPiDomsWith_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
     sym only [lang_grind, arena_grind, ind_grind] =>
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
         eView_spec p hv n, i1F_spec p hi1 n, slCons_specW p ha hc hsc n, ih] <;>
-      finish (gen := 20)
+      finish (gen := 20) [St.setLoc]
 
 /-- The result words of `target_pi_doms_with` against the twin's result. -/
 def PdRes (m' : Mem) (r : List Word) : Option (List EIdx) → Prop

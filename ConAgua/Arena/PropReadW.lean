@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.PropReadLoops
 import ConAgua.Arena.InferBodySpine
 public import ConAgua.Arena.LevelSubstL
@@ -111,7 +112,7 @@ theorem headTypeConst_spec (p : Prog) (hp : PropReadProg p) (n : Nat) (s₀ : St
   simp only [callFn, headTypeConstL]
   vcgen [evalE_tld, tld, ld64_rdT_spec, evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rdW_spec,
       callW_spec p n "env_find", lsNode_spec p (hp.get "ls_node") n, callW_spec p n "head_type_res",
-      callW_spec p n "subst_pw_at"] <;>
+      callW_spec p n "subst_pw_at"] <;> vc_subst <;>
   simp_all [cArmK1, cArmK2, t3W, erRd, rec_unfold, LocEq, BinOp.eval, St.setLocs_cons,
     Cmp.eval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, Sig.retVal, Sig.retOr,
     Locals.init_cons_zero, Locals.init_cons_succ]
@@ -126,7 +127,7 @@ theorem headProofConst_spec (p : Prog) (hp : PropReadProg p) (n : Nat) (s₀ : S
   simp only [callFn, headProofConstL]
   vcgen [evalE_tld, tld, ld64_rdT_spec, evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rdW_spec,
       callW_spec p n "env_find", lsNode_spec p (hp.get "ls_node") n, callW_spec p n "type_sort_pw",
-      callW_spec p n "subst_pw_at"] <;>
+      callW_spec p n "subst_pw_at"] <;> vc_subst <;>
   simp_all [cArmK1, cArmK2, t3W, erRd, rec_unfold, LocEq, BinOp.eval, St.setLocs_cons,
     Cmp.eval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, Sig.retVal, Sig.retOr,
     Locals.init_cons_zero, Locals.init_cons_succ]
