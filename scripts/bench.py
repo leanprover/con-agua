@@ -23,7 +23,7 @@ Systems:
                       `ConAgua/Checker/AsmEmit.lean`, as `scripts/e2e.py` does).
   --asm NAME=PATH.s   as --bin, but assemble the `.s` file first (with main.c).
   --leche PATH        the con-leche binary (default: `LECHE` below, the build at the revision
-                      `vendor/UPSTREAM` pins, when present); run as `con-leche --jobs=1 -- FILE`,
+                      `lake-manifest.json` pins, when present); run as `con-leche --jobs=1 -- FILE`,
                       in its default (verified) mode with its own embedded pins. Its `Nat`
                       arithmetic is Lean's, i.e. GMP.
   --no-conron / --no-leche / --no-twin   leave out con-ron / con-leche / con-ron-lean-twin

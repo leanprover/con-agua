@@ -129,14 +129,19 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
   **No lane adds time gates to merging**; this report is advisory.
 
 ## Bumping the twin (con-ron, and the con-leche it pins)
-- **State.** `vendor/UPSTREAM` names the two vendored revisions; `vendor/` is exactly those upstream
-  files plus the patch series `vendor/patches/{con-leche,con-ron}/NNNN-*.patch`, applied in order
-  (`scripts/bump-con-ron.sh --check`). Never edit a vendored file without putting the edit in a
-  patch: edit, then `scripts/bump-con-ron.sh --refresh-patches` (an edit outside every patch lands in
-  `NNNN-new.patch`: rename it and give it a description), and commit both.
+- **State.** con-ron's Lean package (its `proof/` directory) is a Lake dependency: `lakefile.toml`'s
+  `[[require]] con-ron` pins it by `rev`, from GitHub; con-leche comes through con-ron's own
+  manifest, at the revision con-ron pins (no pin of ours). `lake-manifest.json` records both
+  (`scripts/twin.py rev con-ron|con-leche`); Lake checks them out under `.lake/packages/` with
+  Aeneas, Mathlib and the rest of con-ron's dependencies, which are cloned but never built (nothing
+  of ours imports them). We build con-ron's `ConRonBridge` (Theorem 1, the twin's bridge to
+  con-leche: the `build` gate) and what our modules import. We do not change the twin: a fix it
+  needs is made upstream, then bumped to. The gate `twin` (`scripts/bump-con-ron.sh --check`)
+  checks that the lakefile, the manifest and con-ron's own con-leche pin agree, and that con-ron
+  comes from GitHub, not a local path.
 - **Citations** (DESIGN.md, "Provenance: citations instead of fingerprints"). Every L `FunDecl` carries
   a line in its declaration block naming the twin code it stands for, at the upstream revision in
-  `vendor/UPSTREAM`: `/-- con-ron: ConRon/Arena/Core.lean:3682-3688 ConRon.Arena.flushCaches -/` (path
+  `lake-manifest.json`: `/-- con-ron: ConRon/Arena/Core.lean:3682-3688 ConRon.Arena.flushCaches -/` (path
   relative to con-ron's `proof/`, the block's line range, the qualified name; `con-leche:
   ConLeche/...` for code ported from con-leche; several lines for an L function that merges several
   twin functions; `con-ron: none — <reason>` for L plumbing with no twin). New code: write
@@ -154,10 +159,9 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
      `_tmp/bump-<short>/report.{txt,md,json}`: commit counts; **upstream's own task headings**
      between the two revisions (con-leche's `## TASK #N`, con-ron's `### Task #N`; read those
      sections before anything else: they say whether a change touches the executed checker,
-     which L must mirror, or only upstream's proofs and tooling); the toolchain; the vendored
-     diffstat; whether con-leche's `pins/` (so `pins.bin` and the ROM's pin records) and its test
-     expectations moved; each patch rehearsed against the new pristine tree (`applies`, `3-way
-     ok`, or `CONFLICT` with the files); and `scripts/provenance.py report <rev>`: every twin
+     which L must mirror, or only upstream's proofs and tooling); the toolchain; the diffstat
+     of the twin's Lean files; whether con-leche's `pins/` (so `pins.bin` and the ROM's pin
+     records) and its test expectations moved; and `scripts/provenance.py report <rev>`: every twin
      declaration that changed, is new or is removed (by qualified name, comment-only changes
      excluded), the L items whose citation hits it (directly, or through a changed uncited
      helper one call below a cited declaration), their `@[refines]` theorems, the declarations
@@ -166,20 +170,22 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
      code to port, or removed code a proof still names). `--diffs` (on by default here) appends
      the diffs of the changed cited code and types. Report the summary to the coordinator
      before touching L.
-  2. **The bump**: `scripts/bump-con-ron.sh <rev>` re-vendors con-ron at `<rev>` and con-leche at
-     the rev con-ron's `proof/lake-manifest.json` pins (it writes the report of step 1 again
-     first), re-applies the patches with `git apply --3way` (conflicts are reported and left with
-     markers), regenerates `scripts/census-rust.tsv`, runs `scripts/provenance.py update --old
-     <old rev>` (relocates moved citations, inserts a `-- con-ron: CHANGED since …` marker under
-     every citation whose twin code, or a helper right below it, changed; a citation is
-     relocated by exact qualified name, never onto a parent declaration it did not sit on),
-     builds, runs the census, and lists the changed upstream files. Commit the result as one
-     commit (vendor/, `vendor/UPSTREAM`, the patches, the markers): `vendor/` and
-     `vendor/UPSTREAM` must agree at every commit (the `vendor` gate), so unlike con-ron's
-     "pin last" rule our pin moves first, and `update --old` is given explicitly.
-  3. **Reconcile, function by function**, in the order that keeps the tree buildable: the
-     vendored files (conflicts, toolchain fallout; each edit in a patch,
-     `--refresh-patches`), then the L code (data layout and ROM records first when a twin type
+  2. **The bump**: `scripts/bump-con-ron.sh <rev>` (it writes the report of step 1 again first)
+     gives the worktree a private `.lake/packages` (the shared one stays at master's manifest for
+     the other worktrees), sets the rev in `lakefile.toml`, runs `lake update` (with
+     `MATHLIB_NO_CACHE_ON_UPDATE=1`: Mathlib's hook would unpack 7 GB of oleans we never use),
+     checks that con-leche is at con-ron's pin, regenerates `scripts/census-rust.tsv`, runs
+     `scripts/provenance.py update --old <old rev>` (relocates moved citations, inserts a `--
+     con-ron: CHANGED since …` marker under every citation whose twin code, or a helper right
+     below it, changed; a citation is relocated by exact qualified name, never onto a parent
+     declaration it did not sit on), builds, runs the census, and lists the changed upstream
+     files. Commit the result as one commit (`lakefile.toml`, `lake-manifest.json`, the markers).
+     A con-ron commit not yet on GitHub is taken from the local checkout (`$CON_RON_LOCAL`, by
+     default `../con-ron`) and `lakefile.toml` names that path, which the `twin` gate refuses:
+     run the bump again once the commit is pushed, before landing.
+  3. **Reconcile, function by function**, in the order that keeps the tree buildable: a
+     twin that does not build on our toolchain is fixed upstream first (then bump to the fix),
+     then the L code (data layout and ROM records first when a twin type
      changed, then the functions), then the proofs, in the stages a–d below. Delete each marker when its item
      matches the new twin and its proofs are back; `provenance.py check` lists the markers left
      and the stale `@[refines]` theorems (the staleness ledger). Mirror a redesign exactly: if
@@ -227,7 +233,8 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
      (`DIR`: `git -C _tmp/ref/con-leche archive <rev> tests | tar -x -C _tmp/<lane>/`; the
      reference clone's checkout stays where it is), and the census. Announce it in the lane's journal: what changed upstream,
      the report's numbers, markers before and after.
-  5. **After landing** (the coordinator, once the sync is on master): refresh the shared Lake
+  5. **After landing** (the coordinator, once the sync is on master): `lake env true` in the main
+     tree (checks the new revisions out in the shared `.lake/packages`, no build), refresh the shared Lake
      cache with `CACHE_RESET_ANYWAY=1 _tmp/cache-reset.sh` (builds master, keeps only master's
      entries; a sync obsoletes most of the old ones), and copy the sync's con-ron build to the
      scripts' default `_tmp/ref/con-ron-integrate/target/release/con-ron`.
@@ -322,7 +329,7 @@ Lanes do not merge into master: they **submit** a gated branch to the merge queu
    sources, the lakefile, the manifest or checker.s, the closure `--check`s only when their inputs changed, `e2e`
    only for main.c, checker.s or pins.bin; `--list` shows the selection and why, `--all` runs everything).
    With `build` comes `warnings` (`scripts/lean_warnings.py`): it fails on any Lean warning in the .lean
-   files your branch changed (vendor/ excluded), modules restored from the shared cache included, whose
+   files your branch changed, modules restored from the shared cache included, whose
    warnings a build log never shows: it reads each module's log from its trace, from the log store
    `scripts/lake` keeps beside the cache (`_tmp/lake-cache-v2/logs/`), or, if neither has it, elaborates
    the file once (`lake lean`, and stores that log). CI fails on any warning, so fix them before submitting

@@ -197,7 +197,7 @@ supportInterpreter = true
 # The twin compiled by Lean, as the e2e references run it (`ConAgua/E2E/Ref.lean`):
 # `con-ron-lean-twin FILE [--no-prelude] [--pins=N]`, the whole file as one buffer, at
 # `natOpPinSets.take N`, printing `verdict CODE MESSAGE`. Not con-ron's own `con-ron-lean`
-# (`scripts/lake build con-ron/con-ron-lean`): that takes all
+# (`scripts/lake build @con-ron/con-ron-lean`): that takes all
 # pins or none, has no `--no-prelude` (the reference of `scripts/e2e.py`'s `check_np` entry) and
 # writes its messages to stderr.
 [[lean_exe]]

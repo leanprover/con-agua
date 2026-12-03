@@ -26,7 +26,7 @@ The reader is assumed to know con-leche and con-ron. Three names recur:
 * **con-leche**, its pure checker `checkDeclsPure`, whose soundness theorems are
   the ones inherited here.
 * **the twin**: con-ron's checker written in Lean
-  ([`vendor/con-ron/ConRon/Arena/`](vendor/con-ron/ConRon/Arena/)), which works
+  ([`proof/ConRon/Arena/`](https://github.com/leanprover/con-ron/tree/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena)), which works
   on con-ron's data representation (handles, per-tier stores, hash-consing) and
   mirrors con-ron's Rust function for function. con-ron proves that the twin
   refines con-leche (its Theorem 1) and that its Rust refines the twin (its
@@ -36,9 +36,10 @@ The reader is assumed to know con-leche and con-ron. Three names recur:
   ([`ConAgua/L/`](ConAgua/L/)), and **the checker** `checkerProg`, an L program
   of about 1800 functions ([`ConAgua/Checker/Prog.lean`](ConAgua/Checker/Prog.lean)).
 
-con-ron and con-leche are vendored under [`vendor/`](vendor/) at the revisions
-in [`vendor/UPSTREAM`](https://github.com/leanprover/con-agua/blob/master/vendor/UPSTREAM#L3-L4);
-only their Lean parts that do not need Aeneas are built.
+con-ron's Lean package is a Lake dependency, pinned by
+[rev](https://github.com/leanprover/con-agua/blob/master/lakefile.toml#L17-L21), and brings
+con-leche at the revision con-ron pins; the links into them below cite those
+revisions. Only their Lean parts that do not need Aeneas are built.
 
 ## 1. Building and usage
 
@@ -144,7 +145,7 @@ input. The theorem takes no set-theory model: a record's job is checked at the
 stream index's view of its position, and con-ron's Theorem 1 obtains the fold
 invariant there from con-leche's model-free fact that the pure fold keeps the
 environment well formed
-([`foldlM_checkDecl_envWF`](https://github.com/leanprover/con-agua/blob/master/vendor/con-leche/ConLeche/Semantics/DeclWF.lean#L306-L308)).
+([`foldlM_checkDecl_envWF`](https://github.com/leanprover/con-leche/blob/f619b39396be03e2a51ee96aa9ff20f9df6f3b78/ConLeche/Semantics/DeclWF.lean#L306-L308)).
 
 [`TwinAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L81-L91)
 is the stages con-ron's binary runs, from the twin's start state: intern the
@@ -152,7 +153,7 @@ reserved names, parse the built-in prelude, parse the input, prepare the
 records, intern the pins, then the check phase, at some pin list. The pins
 are interned with the run's maximum `Nat` size, which here is always the
 default, 134 217 728 bytes
-([`maxNatSizeDefault`](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/CoreState.lean#L147-L149));
+([`maxNatSizeDefault`](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/CoreState.lean#L147-L149));
 the checker has no `--max-nat-size` flag, which con-ron's binary has. The check
 phase is
 [`SeqAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L63-L68):
@@ -179,7 +180,7 @@ con-leche's main theorems state it); and a file in
 reaches at `ra`, `FirstReturn`, with `rdx = 0` and `rax = ACCEPT`) gives
 `False`. `FirstReturn` is a definition here (the state has every property the
 machine is guaranteed to reach at `ra`), not a fact about the harness. Their glue is con-ron's
-capstone, restated on the vendored Theorem 1
+capstone, restated on con-ron's Theorem 1
 ([`twinAccepts_pure`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L93-L113)).
 A fourth variant,
 [`checkerFile_accepts_regs`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/EndToEnd.lean#L78-L86),
@@ -398,15 +399,17 @@ One Lean toolchain,
 [`v4.36.0`](https://github.com/leanprover/con-agua/blob/master/lean-toolchain#L1)
 (from `elan`), for everything: the proofs, Kraken (a Lake dependency, pinned by
 [rev](https://github.com/leanprover/con-agua/blob/master/lakefile.toml#L9-L12)),
-and the vendored con-ron and con-leche.
+and con-ron and con-leche (Lake dependencies).
 
 ```
 scripts/lake build
 ```
 
 builds the default targets: the library `ConAgua` (L, the compiler, the
-checker, all proofs), `ConAguaAsm` (which reads `checker.s`, §8.4), and the
-vendored `ConLeche`, `ConRonArena` and `ConRonBridge`. `scripts/lake` is a
+checker, all proofs) and `ConAguaAsm` (which reads `checker.s`, §8.4), with
+the modules of con-ron and con-leche they import;
+`scripts/lake build @con-ron/ConRonBridge` builds the rest of con-ron's
+Theorem 1, which the gates and CI build too. `scripts/lake` is a
 wrapper around `lake` that shares one artifact cache between git worktrees;
 outside the project's worktree setup plain `lake build` does the same work. The
 final theorem is built with everything else; its axioms are pinned by
@@ -416,7 +419,7 @@ Regenerating the committed `checker.s` and `pins.bin` is described in §8.5.
 
 ## 3. Performance
 
-con-agua is compared with con-ron, its release binary at the vendored
+con-agua is compared with con-ron, its release binary at the pinned
 revision (on one thread with `--jobs=1`), on Lean's `Init` (exported by
 `lean4export` at Lean 4.35.0, 346 MB) and on other large inputs. con-agua
 executes more instructions than con-ron, but its code is instruction-bound
@@ -487,7 +490,7 @@ Master `d46e06a3`, 2026-11-10, `scripts/perf-overview.py`: the default run, 3 in
 checker.s          ⊑  checkerProgI (L)       the verified compiler, compile_correct, against Kraken's x64 semantics
 checkerProgI       ⊑  checkerProg            the inliner, inlineProg_run (one more unit of fuel)
 checkerProg        ⊑  the twin's pipeline    drv_twinAccepts: per-function refinements, composed along both entries
-the twin           ⊑  con-leche's pure fold  con-ron's Theorem 1 (vendored)
+the twin           ⊑  con-leche's pure fold  con-ron's Theorem 1
 con-leche accepts  ⇒  a model, no False      con-leche
 ```
 
@@ -596,8 +599,8 @@ sequential run's solution jobs (8) and challenge jobs (9).
 
 Entry 1's function, beside the twin function it cites
 ([L](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/Entry.lean#L114-L133),
-[the twin](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Main.lean#L166-L203),
-[its check phase](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Checker.lean#L101-L111)):
+[the twin](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Main.lean#L166-L203),
+[its check phase](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Checker.lean#L101-L111)):
 
 ```
 def checkAL : FunDecl := lfn (c) locals (r, z, cnt) {
@@ -630,7 +633,7 @@ entry stubs write (§9); a zero region leaves it `0`, and then `check` aborts.
 
 A function closer to the data, which decodes a level-list handle
 ([L](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L137-L142),
-[the twin's `viewLs`](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Monad.lean#L504-L510)):
+[the twin's `viewLs`](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Monad.lean#L504-L510)):
 
 ```
 def lsNode : FunDecl := lfn (h) locals (t, i) {
@@ -941,7 +944,7 @@ Take `lvl_eq`, the uncached core of the twin's `lvlEq?`:
    gives a twin run of `lvlEq? u v` that succeeds with the result `z` encodes,
    and the relation holds again
    ([`lvlEq_refines`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelArena.lean#L266-L271),
-   against [the twin](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Core.lean#L168-L185)).
+   against [the twin](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Core.lean#L168-L185)).
 
 The split keeps `vcgen` away from the twin's monad and the twin's proofs away
 from L's syntax. Most word models and specs are generated: the `l_model`
@@ -1186,7 +1189,7 @@ the instructions.
 con-ron runs the records' jobs on worker threads that share the stream index and
 the persistent tier read-only; each worker runs the jobs it claimed, in
 increasing order, on one state it threads through them
-([con-ron's pool, as the twin states it](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Pooled.lean#L20-L46)).
+([con-ron's pool, as the twin states it](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Pooled.lean#L20-L46)).
 con-agua does the same with two entry points and a frozen buffer; the
 sequential driver `ca_start` runs the same two entries one after the other
 ([`check` and its entries](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/Entry.lean#L105-L112)).
@@ -1278,15 +1281,15 @@ command-line flags the checker does not take (the smaller maximum `Nat` size,
 
 L is a close twin of con-ron: it computes what the twin computes, the way the
 twin computes it, data structure for data structure. Every L function carries a
-citation line naming the twin code it stands for, at the vendored revision
+citation line naming the twin code it stands for, at the pinned revision
 (`-- con-ron: ConRon/Arena/Core.lean:137-154 ConRon.Arena.lvlEq?`, or
 `con-ron: none — <reason>` for plumbing);
 `scripts/provenance.py check` verifies them, and `scripts/bump-con-ron.sh`
-moves them when the twin is re-vendored and marks the code whose twin changed;
+moves them when the twin is bumped and marks the code whose twin changed;
 `scripts/bump-con-ron.sh --report <rev>` lists, before a bump, the twin
 definitions that changed and the L functions and refinement theorems they reach.
-`vendor/` is exactly the upstream files at the two revisions plus a patch series
-under `vendor/patches/` (`scripts/bump-con-ron.sh --check`).
+`scripts/bump-con-ron.sh --check` checks that the pins agree: con-ron from GitHub
+at the manifest's revision, con-leche at the one con-ron pins.
 
 L functions are tagged `@[l_impl T]` and refinement theorems `@[refines T]`.
 `scripts/census.py` lists every twin and con-leche definition `TwinAccepts`
@@ -1332,7 +1335,7 @@ and completeness.
 ### 10.4 The gates
 
 A branch lands on master only after the gates of
-[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L25)
+[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L26)
 pass on its merge with master: `lake build` (which includes the axiom
 guards, `checkerFile_eq` and the staleness checks of the generated closures),
 the `--check` modes of the closure scripts and of the generator of the checker's program
@@ -1340,29 +1343,28 @@ the `--check` modes of the closure scripts and of the generator of the checker's
 module is built by some target), the import fence `scripts/layering.py` (no module of the L side
 imports the x64 backend or Kraken; `scripts/layering-backend.txt` lists the backend's modules),
 the citation check `scripts/provenance.py
-check`, the vendor check, `scripts/diff-e2e.py`, the import check `scripts/shake.py` (every
+check`, the pin check `scripts/bump-con-ron.sh --check`, `scripts/diff-e2e.py`, the import check `scripts/shake.py` (every
 import that Lean's import minimizer, `lake shake`, finds unused is listed in
 `scripts/shake-allowlist.txt` with the reason the build needs it), the assembler check
 `scripts/check-asm.sh` (§2.3), the warning check
 `scripts/lean_warnings.py` (no Lean warning in the changed modules, including those restored from the
 shared build cache, whose warnings are kept in a log store beside it), and this document's link gate.
 Each merge runs the gates its change can affect
-([the table](https://github.com/leanprover/con-agua/blob/master/scripts/gate_select.py#L17-L50)).
+([the table](https://github.com/leanprover/con-agua/blob/master/scripts/gate_select.py#L17-L49)).
 `scripts/overview-links.sh` extracts every line-anchored link of OVERVIEW.md
 and README.md with the cited lines into
 `scripts/overview-links-expected.txt`, and fails when they move or change.
 
 Continuous integration
-([`.github/workflows/ci.yml`](https://github.com/leanprover/con-agua/blob/master/.github/workflows/ci.yml#L4-L84))
+([`.github/workflows/ci.yml`](https://github.com/leanprover/con-agua/blob/master/.github/workflows/ci.yml#L4-L85))
 runs on every push and pull request to master, in two jobs. The `checker` job
 needs no Lean: `make`, `make check` and `scripts/diff-e2e.py` (§10.3) on
-con-leche's tests at the vendored revision. The `proof` job runs
-`scripts/lake build` (the axiom guards and `checkerFile_eq` included) and fails on
-any warning in its log that is not Kraken's (`scripts/check-no-warnings.sh`), the
+con-leche's tests at the pinned revision. The `proof` job runs
+`scripts/lake build` and con-ron's `ConRonBridge` (the axiom guards and `checkerFile_eq` included) and fails on
+any warning in its log that is not a dependency's (`scripts/check-no-warnings.sh`), the
 `--check` modes of `scripts/asm_file.py` (`checker.s` and `pins.bin` are what
 the generators print) and of the closure scripts, `scripts/check-asm.sh`, `scripts/modules_check.py`,
-the link gate, `scripts/bump-con-ron.sh --check` (`vendor/` is the upstream
-files plus the patch series), `scripts/provenance.py check` and the import check
+the link gate, `scripts/bump-con-ron.sh --check` (the twin's pins agree), `scripts/provenance.py check` and the import check
 `scripts/shake.py`. It caches
 `.lake/build` between runs; a cold build took 35 minutes at
 `LEAN_NUM_THREADS=4` (2026-10-25, on the development machine).
@@ -1386,9 +1388,8 @@ files plus the patch series), `scripts/provenance.py check` and the import check
 | [`Census/`](ConAgua/Census/) | the census attributes and dump |
 | [`E2E/`](ConAgua/E2E/) | executables for differential testing |
 
-[`ConAguaAsm/`](ConAguaAsm/) reads `checker.s`.
-[`vendor/`](vendor/) holds con-leche and con-ron at the pinned revisions plus a
-patch series. [`main.c`](main.c) at the root is the trusted harness; the assembler check
+[`ConAguaAsm/`](ConAguaAsm/) reads `checker.s`. con-ron and con-leche are Lake
+dependencies (`lakefile.toml`, `lake-manifest.json`). [`main.c`](main.c) at the root is the trusted harness; the assembler check
 `scripts/check-asm.sh` is in `scripts/`.
 
 **Scripts** (`scripts/`)
@@ -1400,7 +1401,7 @@ patch series. [`main.c`](main.c) at the root is the trusted harness; the assembl
 | `checker_prog.py` | generate `ConAgua/Checker/Prog.lean` (and the compiled-code literals) from the modules |
 | `core_fns.py`, `loop_fns.py`, `leaf_fns.py`, `preloop_ws.py`, `phaseb_fns.py` | regenerate the call closures the frame and read-set proofs use |
 | `modules_check.py` | every module is built |
-| `provenance.py`, `bump-con-ron.sh` | the citations; re-vendoring the twin |
+| `provenance.py`, `bump-con-ron.sh`, `twin.py` | the citations; bumping the twin; its pinned revisions |
 | `census.py` | the progress census |
 | `e2e.py`, `bench.py`, `asmprof.py` | differential testing, benchmarks, instruction profiles |
 | `overview-links.sh` | this document's link gate |

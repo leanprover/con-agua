@@ -9,7 +9,7 @@ PLAN.md): that file used the *old* (pre-2026-09-21, genuinely safe,
 `:= k ()`) shape of `withPtrEq`, which was fine on nightly-2026-09-21 but
 breaks here because `Init.Util.withPtrEq` itself became `unsafe`. The fix we
 shipped is to vendor the old safe shape under our own name
-(`vendor/con-leche/ConLeche/Util/PtrEq.lean`) rather than work around this
+(`vendor/con-leche/ConLeche/Util/PtrEq.lean`, gone since) rather than work around this
 compiler bug — this file is only the minimal reproducer, isolated from
 ConLeche entirely.
 

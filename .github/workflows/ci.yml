@@ -24,7 +24,8 @@
 #                                 run) and `--jobs=4` (the threaded mode),
 #                                 which must give the same verdicts.
 #            The fixtures are con-leche's own `tests/`, checked out at the
-#            revision `vendor/UPSTREAM` pins (sparse: `tests/` only).
+#            revision `lake-manifest.json` pins (sparse: `tests/` and
+#            `pins/`, whose prelude `make check` reads).
 #
 #   proof    The proofs and every gate that guards the committed files:
 #              overview-links.sh  every line-anchored link of OVERVIEW.md
@@ -36,15 +37,16 @@
 #                                 scripts/layering-backend.txt) imports
 #                                 nothing of the x64 backend nor Kraken
 #                                 (no build);
-#              bump-con-ron.sh --check  `vendor/` is exactly the upstream
-#                                 files at `vendor/UPSTREAM` plus
-#                                 `vendor/patches/` (clones con-ron and
-#                                 con-leche into `_tmp/ref/`);
+#              bump-con-ron.sh --check  the twin's pins agree: con-ron
+#                                 (a Lake dependency) from GitHub at the
+#                                 manifest's revision, con-leche at the
+#                                 one con-ron pins;
 #              provenance.py check  every L function's twin citation is
-#                                 exact at the vendored revisions;
-#              scripts/lake build  the default targets: L, the compiler,
-#                                 the checker, every proof, the vendored
-#                                 con-leche and con-ron.  This includes
+#                                 exact at the pinned revisions;
+#              scripts/lake build  the default targets (L, the compiler,
+#                                 the checker, every proof) and
+#                                 con-ron's `ConRonBridge` (Theorem 1,
+#                                 with the con-leche it imports).  This includes
 #                                 the axiom guards (`#guard_msgs` on the
 #                                 final theorems' `#print axioms`), the
 #                                 kernel's check that `checker.s` is the
@@ -93,8 +95,11 @@
 #     `CC` for `make`.
 #   * proof: `elan` is installed with `--default-toolchain none`, so the
 #     Lean version comes from `lean-toolchain` on the first `lake` call and
-#     is named nowhere here.  Kraken is a Lake git dependency (pinned in
-#     `lake-manifest.json`), fetched by the first build.
+#     is named nowhere here.  Kraken and con-ron are Lake git dependencies
+#     (pinned in `lake-manifest.json`); con-ron brings con-leche, Aeneas,
+#     Mathlib and theirs, which are cloned (about 400 MB) but never built,
+#     since nothing here imports them.  `lake env true` fetches them all
+#     before the first gate.
 #   * `scripts/lake` is the wrapper every script calls; here it runs with
 #     `LAKE_ARTIFACT_CACHE=false` (it then only serialises the build and
 #     checks that no source changed during it).
@@ -111,8 +116,9 @@
 # behind; the build step stops its own process group on cancellation, so
 # the save never races a running Lean):
 #
-#   * `.lake/build` (4.5 GB) and `.lake/packages` (the Kraken checkout and
-#     its own build, 35 MB), 1.3 GB compressed -- keyed by `lean-toolchain`,
+#   * `.lake/build` (4.5 GB) and `.lake/packages` (the dependencies'
+#     checkouts, about 400 MB, and the builds of Kraken, con-ron and
+#     con-leche), 1.3 GB compressed -- keyed by `lean-toolchain`,
 #     `lake-manifest.json` and `lakefile.toml`, plus a hash of every
 #     `*.lean` and of `checker.s` (which `ConAguaAsm` reads at elaboration
 #     time).  restore-keys fall back to the newest build of the same
@@ -127,7 +133,7 @@
 #   never a wrong answer.
 #
 #   NOT cached: the toolchain (elan downloads it in about a minute) and
-#   the con-ron/con-leche reference clones (130 MB, seconds).
+#   the con-leche clone of the `checker` job (seconds).
 #
 # TIME.  checker: a few minutes (the compiler install, then two sweeps of
 # about a minute each; the slowest fixture takes about 50 s and 6 GB).
@@ -189,12 +195,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Read the vendored con-leche revision
+      - name: Read the pinned con-leche revision
         id: upstream
-        run: echo "conleche=$(awk '$1 == "con-leche" { print $2 }' vendor/UPSTREAM)" >> "$GITHUB_OUTPUT"
+        run: echo "conleche=$(python3 scripts/twin.py rev con-leche)" >> "$GITHUB_OUTPUT"
 
       # The fixtures and their expected exit codes, at the revision the
-      # vendored files come from; `_tmp/ref/con-leche` is the clone
+      # twin pins; `_tmp/ref/con-leche` is the clone
       # scripts/conleche_tests.py reads the pinned revision's tests from.
       - name: Check out con-leche's tests
         uses: actions/checkout@v7
@@ -202,7 +208,9 @@ jobs:
           repository: leanprover/con-leche
           ref: ${{ steps.upstream.outputs.conleche }}
           path: _tmp/ref/con-leche
-          sparse-checkout: tests
+          sparse-checkout: |
+            tests
+            pins
 
       - name: A C compiler with C23 #embed
         run: |
@@ -236,7 +244,7 @@ jobs:
         run: make
 
       - name: make check
-        run: make check
+        run: make check PRELUDE=_tmp/ref/con-leche/pins/leanprover-lean4-v4.36.0.prelude.ndjson
 
       - name: scripts/diff-e2e.py (sequential)
         run: |
@@ -302,6 +310,11 @@ jobs:
             lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
             lake-build-${{ runner.os }}-
 
+      # Clones the dependencies the manifest pins that the cache did not
+      # restore (no build; Mathlib's update hook does not run here).
+      - name: Fetch the Lake dependencies
+        run: lake env true
+
       # ---- the gates that need no build ---------------------------------
       - name: scripts/overview-links.sh
         run: scripts/overview-links.sh
@@ -315,8 +328,7 @@ jobs:
       - name: scripts/bump-con-ron.sh --check
         run: scripts/bump-con-ron.sh --check
 
-      # After bump-con-ron.sh, so it reads the citations from the reference
-      # clones it made (without them it reads `vendor/`).
+      # Reads the cited twin code from Lake's checkouts of con-ron and con-leche.
       - name: scripts/provenance.py check
         run: python3 scripts/provenance.py check
 
@@ -332,7 +344,7 @@ jobs:
         id: build
         run: |
           mkdir -p _tmp/ci-logs
-          setsid bash -c 'set -o pipefail; scripts/lake build 2>&1 | tee _tmp/ci-logs/build.log' &
+          setsid bash -c 'set -o pipefail; scripts/lake build ConAgua ConAguaAsm @con-ron/ConRonBridge 2>&1 | tee _tmp/ci-logs/build.log' &
           pid=$!
           stop_build() {
             kill -TERM -- "-$pid" 2>/dev/null || true
@@ -350,8 +362,8 @@ jobs:
           exit "$status"
 
       # ---- the gates on the built tree ----------------------------------
-      # The build must print no warning of ours (Kraken's own are ignored).
-      # A log check, not `--wfail` (which also fails on Kraken's warnings).
+      # The build must print no warning of ours (the dependencies' are ignored).
+      # A log check, not `--wfail` (which also fails on the dependencies' warnings).
       - name: scripts/check-no-warnings.sh (the build log)
         run: scripts/check-no-warnings.sh _tmp/ci-logs/build.log
 

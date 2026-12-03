@@ -10,14 +10,15 @@
 #
 # Steps, in order (stops at the first failure):
 #   links       scripts/overview-links.sh            OVERVIEW.md/README.md line anchors
-#   vendor      scripts/bump-con-ron.sh --check      vendor/ = upstream + patches
+#   twin        scripts/bump-con-ron.sh --check      the twin's pins agree (lakefile, manifest, con-ron's own)
 #   modules     scripts/modules_check.py             every module is built by a target
 #   layering    scripts/layering.py                  the L side imports nothing of the x64 backend (nor Kraken)
 #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
 #   reasons     scripts/reasons.py --check           (when the script exists)
-#   build       scripts/lake build ConAgua           (timeout 90 min)
-#   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (vendor/
-#               excluded), also for modules restored from the shared cache (their logs are in the log store)
+#   build       scripts/lake build ConAgua @con-ron/ConRonBridge   (timeout 90 min; con-ron's Theorem 1,
+#               the twin's bridge to con-leche, is ours to check too)
+#   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (ours,
+#               not the dependencies'), also for modules restored from the shared cache (their logs are in the log store)
 #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
 #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
 #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
@@ -80,12 +81,12 @@ reasons() { if [ -f scripts/reasons.py ]; then python3 scripts/reasons.py --chec
 e2e() { make -s checker && timeout 1800 python3 scripts/diff-e2e.py --parallel 16; }
 
 run links      scripts/overview-links.sh
-run vendor     scripts/bump-con-ron.sh --check
+run twin       scripts/bump-con-ron.sh --check
 run modules    python3 scripts/modules_check.py
 run layering   python3 scripts/layering.py
 run provenance python3 scripts/provenance.py check
 run reasons    reasons
-run build      timeout 5400 scripts/lake build ConAgua
+run build      timeout 5400 scripts/lake build ConAgua @con-ron/ConRonBridge
 run warnings   timeout 3600 python3 scripts/lean_warnings.py ${base:+--base "$base"}
 run check-asm  timeout 1800 scripts/check-asm.sh
 run shake      timeout 900 python3 scripts/shake.py
