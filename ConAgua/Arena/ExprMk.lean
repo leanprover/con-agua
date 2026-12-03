@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.Store
 public import ConAgua.Arena.LpCol
@@ -189,6 +190,7 @@ theorem derTail_spec (p : Prog) (n : Nat) (s₁ : St) (hL : DerLocs s₁) :
   obtain ⟨h1, h2, h3⟩ := hL
   simp only [derTailS, derB, seqDrop]
   vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rd_spec, ld32_pcol_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, Cmp.eval, BinOp.eval,
       Nat.reduceEqDiff, reduceIte, beq_iff_eq, decide_eq_true_eq, bne_iff_ne, ne_eq, h1, h2, h3] at *)
@@ -205,11 +207,12 @@ theorem derB_spec (p : Prog) (hp : p.lookup "der_b" = some derB) (n : Nat) (s₀
   rw [invoke_eq _ hp]
   simp only [callFn]
   cases n with
-  | zero => simp only [derB]; vcgen [exec] <;> grind
+  | zero => simp only [derB]; vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     rw [← seqTake_drop 3 derB.body, show seqDrop 3 derB.body = derTailS from rfl]
     simp only [derB, seqTake]
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE, derTail_spec p n]
+    all_goals vc_subst
     all_goals subst_vars
     all_goals (try simp only [DerLocs, St.setLoc_loc, L.St.setLoc_mem, Nat.reduceEqDiff,
       Locals.init_cons_zero, reduceIte] at *)
@@ -224,6 +227,7 @@ theorem derBvTail_spec (p : Prog) (n : Nat) (s₁ : St) (hL : DerLocs s₁) :
   obtain ⟨h1, h2, h3⟩ := hL
   simp only [derBvTailS, derBv, seqDrop]
   vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rd_spec, ld32_pcol_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, Cmp.eval, BinOp.eval,
       reduceIte, beq_iff_eq, decide_eq_true_eq, bne_iff_ne, ne_eq, h1, h2, h3] at *)
