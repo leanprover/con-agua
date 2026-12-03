@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.Arena.LpCol
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
@@ -183,12 +184,12 @@ theorem succOK : ConsOK p succCS where
   pre := by
     intro n s₀
     vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, sPre_spec p (exec p n) s₀]
-    all_goals obtain ⟨h0, h1, h2, hx⟩ := ‹_ ∧ _›
+    all_goals vc_subst
     · assumption
     · intro x hx'
       simp only [succCS] at hx'
       rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2) with rfl | rfl | rfl <;> assumption
-    · simp [succCS, argsOf, List.range_succ, hx]
+    · simp [succCS, argsOf, List.range_succ, *]
   colA := by
     intro A h
     simp only [succCS, Option.some.injEq] at h

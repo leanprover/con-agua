@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.ConsLibRel
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.WP.Tactic
@@ -232,9 +233,10 @@ theorem consPresize_spec (p : Prog) (C : ConsSch) (f : FnName) (hp : p.lookup f 
   rw [invoke_eq _ hp]
   simp only [callFn, consPresizeG]
   cases k with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ k =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64]
+    all_goals vc_subst
     all_goals (try simp only [Cmp.eval, BinOp.eval, LocEq] at *)
     all_goals (try simp only [Locals.init_cons_zero, UInt64.toNat_zero, Mem.len64, beq_iff_eq,
       Bool.not_eq_true, Bool.false_eq_true] at *)

@@ -16,7 +16,8 @@ which does both). On v4.36.0 they stay hypotheses of the verification condition 
 as a term) fails. `vc_subst` restores that form, on `vcgen`'s own hypotheses only (the
 inaccessible ones, `a✝`; a named hypothesis of the theorem, `h : Inv s₀`, stays): it splits every
 such hypothesis that is a conjunction (recursively), then substitutes the variables `vcgen` introduced by their equations (`substOK`:
-`s = s₀`, `s` goes; the theorem's own names stay), and closes the goal by `contradiction` (at reducible transparency: cheap on big states) where a
+`s = s₀`, `s` goes; the theorem's own names stay), and closes the goal by `rfl` (a post's `Sig.normal = Sig.normal`, which the newer `vcgen` closes
+itself) or by `contradiction` (both at reducible transparency: cheap on big states) where a
 split hypothesis is one (`Sig.brk = Sig.normal`). It keeps the goal's case tag and never fails.
 
 One idiom, in the proofs that need it: right after the `vcgen` call, `vcgen [..] <;> vc_subst`
@@ -98,8 +99,8 @@ meta partial def substAll (g : MVarId) : MetaM MVarId := do
     | some g' => substAll g'
     | none => return g
 
-/-- Split the `∧` hypotheses, substitute the variables `vcgen` introduced, `try contradiction` (see
-the module note). Never fails. -/
+/-- Split the `∧` hypotheses, substitute the variables `vcgen` introduced, close a goal by `rfl` or
+`contradiction` (see the module note). Never fails. -/
 syntax (name := vcSubst) "vc_subst" : tactic
 
 open Lean Meta Elab Tactic in
@@ -108,6 +109,6 @@ open Lean Meta Elab Tactic in
   let g ← splitAndHyps g
   let g ← substAll g
   replaceMainGoal [g]
-  evalTactic (← `(tactic| try with_reducible contradiction))
+  evalTactic (← `(tactic| first | with_reducible rfl | with_reducible contradiction | skip))
 
 end L

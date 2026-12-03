@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.L.Notation
 public import ConAgua.L.Logic
 public import ConAgua.Scan.Leaves
@@ -517,7 +518,7 @@ theorem natListLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
       r.retOr [0, 0] = [(natListN b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)).1,
         (natListN b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)).2]; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n ih =>
     rw [exec, step_while (w := natListLoop) rfl]
     have hbw : ∀ (k : Word) (hk : k.toNat < b.size), byteW b k = b[k.toNat].toUInt64 := fun k hk =>
@@ -542,7 +543,7 @@ theorem natListLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
       omega
     sym only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-        L.Scan.Leaves.numEnd_spec p hpd hpn b hb n, ih] <;> finish
+        L.Scan.Leaves.numEnd_spec p hpd hpn b hb n, ih] <;> finish [St.setLoc]
 
 end natListLoop
 
@@ -666,11 +667,11 @@ theorem keyOfMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i ke
   rw [invoke_eq _ hpkm]
   simp only [callFn, keyOfMember]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        L.Scan.Key.keyAt_spec p hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa b n, hes.key n] <;> finish
+        L.Scan.Key.keyAt_spec p hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa b n, hes.key n] <;> finish [St.setLoc]
 
 include hpss hes in
 attribute [local lang_grind] spellSlowN escW in
@@ -681,12 +682,12 @@ theorem spellSlow_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i k : 
   rw [invoke_eq _ hpss]
   simp only [callFn, spellSlow]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     have hsb := scanStringN_bounds b hb i
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, hes.str n, hes.eq n,
-        hes.digits n] <;> finish
+        hes.digits n] <;> finish [St.setLoc]
 
 include hpd hpn hps in
 attribute [local lang_grind] slotNatN in
@@ -715,12 +716,12 @@ theorem scanQuotedNat_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i 
   rw [invoke_eq _ hpq]
   simp only [callFn, scanQuotedNat]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-        L.Scan.Leaves.skipDigits_spec p hpd b hb64 n, spellSlow_spec p b hb hes hpss n] <;> finish
+        L.Scan.Leaves.skipDigits_spec p hpd b hb64 n, spellSlow_spec p b hb hes hpss n] <;> finish [St.setLoc]
 
 theorem matchWordLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
     (hi : (s₀.loc 0).toNat + (s₀.loc 2).toNat < 2 ^ 64)
@@ -762,11 +763,11 @@ theorem scanBinderInfo_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i
   rw [invoke_eq _ hpi]
   simp only [callFn, scanBinderInfo]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     sym only [lang_grind, WORDS_length] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-        matchWord_spec p b hb hpm n, spellSlow_spec p b hb hes hpss n] <;> finish
+        matchWord_spec p b hb hpm n, spellSlow_spec p b hb hes hpss n] <;> finish [St.setLoc]
 
 include hpw hpd hpn hphn in
 attribute [local lang_grind] hintsN.hintsNumN in
@@ -778,13 +779,13 @@ theorem hintsNum_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Wor
   rw [invoke_eq _ hphn]
   simp only [callFn, hintsNum]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
         L.Scan.Leaves.numEnd_spec p hpd hpn b hb64 n, L.Scan.Leaves.skipWs_spec p hpw b hb64 n] <;>
-        finish
+        finish [St.setLoc]
 
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hphn hpho hpc hes hpkm in
 attribute [local lang_grind] hintsN.hintsObjN in
@@ -796,7 +797,7 @@ theorem hintsObj_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (q : Wor
   rw [invoke_eq _ hpho]
   simp only [callFn, hintsObj]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     have hval := L.Scan.Key.valueAtN_le b
@@ -805,6 +806,7 @@ theorem hintsObj_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (q : Wor
       keyOfMember_spec p b hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hes hpkm n,
       L.Scan.Key.valueAt_spec p hpw hpv b hb n,
       hintsNum_spec p b hb hpw hpd hpn hphn n]
+    all_goals vc_subst
     all_goals clear hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hphn hpho hpc hes hpkm
     all_goals subst_vars
     all_goals simp only [Cond.pval, Expr.pval, L.Scan.Key.rd8_byteW, Locals.init, St.setLoc_loc,
@@ -823,7 +825,7 @@ theorem scanHints_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wo
   rw [invoke_eq _ hph]
   simp only [callFn, scanHints]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind, WORDS_length] =>
@@ -831,7 +833,7 @@ theorem scanHints_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wo
         L.Scan.Leaves.skipWs_spec p hpw b hb64 n,
         matchWord_spec p b hb hpm n, spellSlow_spec p b hb hes hpss n,
         hintsObj_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hphn hpho hpc hes hpkm n] <;>
-        finish
+        finish [St.setLoc]
 
 include hpd hpn hpl in
 attribute [local lang_grind] natListEntryN in
