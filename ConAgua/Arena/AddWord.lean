@@ -21,4 +21,12 @@ open ConRon.Arena
 theorem addWord_of_lt {a b : Nat} (h : a + b < 2 ^ 64) : addWord a b = pure (a + b) := by
   unfold addWord; simp [Nat.not_le.mpr h]
 
+/-- A run of `addWord` that succeeds is the plain sum and changes nothing. -/
+theorem addWord_ok {a b r : Nat} {s s' : AState} (h : addWord a b s = .ok (r, s')) :
+    s' = s ∧ r = a + b := by
+  unfold addWord at h
+  split at h
+  · cases h
+  · cases h; exact ⟨rfl, rfl⟩
+
 end L.Arena

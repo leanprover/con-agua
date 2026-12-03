@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.JustifySideRefSide
 public import ConAgua.Arena.JustifySideRefMove
 import ConAgua.Census.Attr
@@ -47,7 +48,7 @@ theorem matesSet_spec (p : Prog) (hp : p.lookup "mates_set" = some matesSetL) (n
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
+    vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64] <;> vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
