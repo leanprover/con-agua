@@ -401,8 +401,6 @@ def recTargetOf : FunDecl := lfn (no, nl, mI, ty) locals (ok, bo, bl, body, g, x
 (from the binder count `bl` and the result's view tag `g`), as `(e, a, b)`: `e` the reason of the
 cited `.error` (`0` at `.ok (a, b)`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:256-283 ConRon.Arena.blockCounts
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.blockCounts`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.blockCounts` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:250-254 ConRon.Arena.recCountsError
 @[no_expose, l_impl ConRon.Arena.blockCounts ConRon.Arena.recCountsError]
 def blockCountsPure : FunDecl := lfn (nPd, k, nC, nR, bl, g, rOk, rMI, rRP) locals () {
@@ -420,8 +418,6 @@ def blockCountsPure : FunDecl := lfn (nPd, k, nC, nR, bl, g, rOk, rMI, rRP) loca
 /-- `block_counts_head(cvT)`: the binder count of the former's type and the tag of its result
 (`piBinders`, then `view`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:256-283 ConRon.Arena.blockCounts
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.blockCounts`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.blockCounts` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCounts]
 def blockCountsHead : FunDecl := lfn (cvT) locals (ty, bo, bl, res, g, x, y, z) {
   ty := EREC⦃cvT + ⟪CV.type⟫⦄;
@@ -435,8 +431,6 @@ error's reason, `0` at `.ok (a, b)`). `r : Option (Nat × Nat)` (`rOk, rMI, rRP`
 not nested in a list or record, so it is flattened rather than boxed (by analogy with the result
 convention). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:256-283 ConRon.Arena.blockCounts
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.blockCounts`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.blockCounts` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCounts]
 def blockCounts : FunDecl := lfn (nPd, k, nC, nR, cvT, rOk, rMI, rRP) locals (bl, g, a, b, c) {
   (bl, g) := call block_counts_head(cvT);

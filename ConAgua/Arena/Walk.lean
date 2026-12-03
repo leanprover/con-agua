@@ -270,8 +270,6 @@ grind_pattern [arena_grind] bbNodeW_app => bbNodeW (n + 1) m h c
 grind_pattern [arena_grind] bbNodeW_let => bbNodeW (n + 1) m h c
 
 /-- con-ron: ConRon/Arena/ExprOps.lean:1427-1452 ConRon.Arena.bvarBoundGo -/
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.bvarBoundGo`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.bvarBoundGo` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.bvarBoundGo]
 def bbGo : FunDecl := lfn (h, c) locals (fd, j, d, r, u) {
   if c == 0 { abort };
@@ -284,8 +282,6 @@ def bbGo : FunDecl := lfn (h, c) locals (fd, j, d, r, u) {
 }
 
 /-- con-ron: ConRon/Arena/ExprOps.lean:1427-1452 ConRon.Arena.bvarBoundGo -/
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.bvarBoundGo`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.bvarBoundGo` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.bvarBoundGo]
 def bbNode : FunDecl := lfn (h, c) locals (g, t, i, f, a, b, x, y, z) {
   g := ⟦h⟧.tag;

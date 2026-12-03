@@ -77,8 +77,6 @@ def motiveLevelL : FunDecl := lfn (preO, preL, nIdx, body) locals (hd, g, k, y, 
 u)` (`q` the recursor's constant value): its first `rP` binders, the `mI - rP` index binders and
 the major's domains, the body after them, the sort level of the motive the body applies. -/
 -- con-ron: ConRon/Arena/Inductives/IotaRead.lean:91-105 ConRon.Arena.iotaFrame
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.iotaFrame`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.iotaFrame` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaFrame]
 def iotaFrameL : FunDecl := lfn (q, mI, rP) locals (nI, ok, po, pl, rest, dO, dL, body, u) {
   (ok, po, pl, rest) := call strip_pis(rP, EREC⦃q + ⟪CV.type⟫⦄);
