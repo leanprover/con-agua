@@ -571,7 +571,7 @@ theorem solRowGet_spec (hp : p.lookup "sol_row_get" = some solRowGetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, solRowGetL]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
     all_goals vc_subst
@@ -589,7 +589,7 @@ theorem solTblGet_spec (hp : p.lookup "sol_tbl_get" = some solTblGetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, solTblGetL]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
     all_goals vc_subst
@@ -607,7 +607,7 @@ theorem matesGet_spec (hp : p.lookup "mates_get" = some matesGetL) (n : Nat) (sâ
   rw [invoke_eq _ hp]
   simp only [callFn, matesGetL]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
     all_goals vc_subst
@@ -625,7 +625,7 @@ theorem solFind_spec (hg : p.lookup "sol_row_get" = some solRowGetL)
   rw [invoke_eq _ hp]
   simp only [callFn, solFindL]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       solRowGet_spec p hg n]
@@ -665,7 +665,7 @@ theorem solFindTable_spec (hg : p.lookup "sol_row_get" = some solRowGetL)
   rw [invoke_eq _ hp]
   simp only [callFn, solFindTableL]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       solFind_spec p hg hf n, solTblGet_spec p ht n]

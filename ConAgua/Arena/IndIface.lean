@@ -480,7 +480,7 @@ theorem erecAlloc_specW (p : Prog) (hp : p.lookup "erec_alloc" = some erecAlloc)
   rw [invoke_eq _ hp]
   simp only [callFn, erecAlloc]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
     all_goals vc_subst
@@ -499,7 +499,7 @@ theorem erecPut_specW (p : Prog) (hp : p.lookup "erec_put" = some erecPut) (n : 
   rw [invoke_eq _ hp]
   simp only [callFn, erecPut]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
     all_goals vc_subst

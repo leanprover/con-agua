@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.Front.FieldsDecl
 public import ConAgua.L.ProgHas
@@ -129,7 +130,7 @@ theorem strCode_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (c d k : 
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind, DLITS_length] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        L.Scan.Leaves.hasEscape_spec p (hL.get "has_escape") b hb64 n, matchDlit_spec p hL b hb n] <;> finish
+        L.Scan.Leaves.hasEscape_spec p (hL.get "has_escape") b hb64 n, matchDlit_spec p hL b hb n] <;> finish [St.setLoc]
 
 include hes in
 attribute [local lang_grind] hintsWordN L.Scan.Values.escW in
@@ -146,7 +147,7 @@ theorem hintsWord_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Wo
     have hsb := L.Scan.Values.scanStringN_bounds b hb v
     sym only [lang_grind, WORDS_length] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        matchWord_spec p b hb (hL.get "match_word") n, hes.str n, hes.eq n] <;> finish
+        matchWord_spec p b hb (hL.get "match_word") n, hes.str n, hes.eq n] <;> finish [St.setLoc]
 
 include hes in
 attribute [local lang_grind] hkvN in
@@ -169,7 +170,7 @@ theorem hintsVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Wor
         hintsWord_spec p hL b hb hes n,
         L.Scan.Key.valueAt_spec p (hL.get "skip_ws") (hL.get "value_at") b hb n,
         L.Scan.Leaves.numEnd_spec p (hL.get "skip_digits") (hL.get "num_end") b hb64 n,
-        readNat_spec p b (hL.get "read_nat") n] <;> finish
+        readNat_spec p b (hL.get "read_nat") n] <;> finish [St.setLoc]
 
 include hes in
 attribute [local lang_grind] dendN dnumN dlpsN dhkN dhnN dflagN boolValN in
@@ -198,7 +199,7 @@ theorem dMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v n
         hintsVal_spec p hL b hb hes n,
         L.Scan.Str.scanString_spec p b hb (hL.get "utf8_char") (hL.get "utf8_valid") (hL.get "byte_in") (hL.get "hex_val") (hL.get "hex4")
           (hL.get "u_next") (hL.get "unescape") (hL.get "str_close") (hL.get "has_escape") (hL.get "scan_string") n,
-        strCode_spec p hL b hb n] <;> finish
+        strCode_spec p hL b hb n] <;> finish [St.setLoc]
 
 include hes in
 attribute [local lang_grind] DFld.enc DFld.none dstepN in
@@ -218,7 +219,7 @@ theorem dobjLoop_spec (n : Nat) (s₀ : St) :
         nextMember_spec p b hb (hL.get "skip_ws") (hL.get "key_end") (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3")
           (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member")
           (hL.get "str_close") hes (hL.get "key_of_member") n,
-        dMember_spec p hL b hb hes n] <;> finish
+        dMember_spec p hL b hb hes n] <;> finish [St.setLoc]
 
 include hes in
 theorem dobjLoop_step_spec (n : Nat) (s₀ : St) :
@@ -257,8 +258,7 @@ theorem declCode_spec (n : Nat) (s₀ : St) (k : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs] <;> finish
+    vcgen [exec, step, evalE, evalC, evalArgs] <;> vc_subst <;> grind only [lang_grind]
 
 include hes in
 attribute [local lang_grind] dendDN dplN dpickN dnameN in
@@ -279,6 +279,7 @@ theorem declVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
     vcgen [exec, step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs,
       recDeclObj_spec p hL b hb hes n, declCode_spec p hL n,
       L.Scan.Records.scanIndD_spec p b hb (hL.get "skip_ws") (hL.get "skip_digits") (hL.get "key_end") (hL.get "num_end") (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3") (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member") (hL.get "slot_nat") (hL.get "scan_nat_list") (hL.get "match_lit") (hL.get "scan_bool") (hL.get "str_close") (hL.get "scan_rule") (hL.get "scan_rules") (hL.get "scan_ind_rec") (hL.get "scan_ind_recs") (hL.get "scan_ind_type") (hL.get "scan_ind_types") (hL.get "scan_ind_ctor") (hL.get "scan_ind_ctors") (hL.get "scan_ind_decl") hes (hL.get "key_of_member") n]
+    all_goals vc_subst
     -- The key test's `||` chain through `L.evalC_spec`: one path per `if`, not one per exit.
     all_goals (try simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *)
     all_goals grind (gen := 16) (instances := 5000) [lang_grind]
@@ -301,7 +302,7 @@ theorem dlineLoop_spec (n : Nat) (s₀ : St) :
         nextMember_spec p b hb (hL.get "skip_ws") (hL.get "key_end") (hL.get "key_at_g1") (hL.get "key_at_g2") (hL.get "key_at_g3")
           (hL.get "key_at_g4") (hL.get "key_at_g5") (hL.get "key_at_g6") (hL.get "key_at") (hL.get "value_at") (hL.get "next_member")
           (hL.get "str_close") hes (hL.get "key_of_member") n,
-        declVal_spec p hL b hb hes n] <;> finish
+        declVal_spec p hL b hb hes n] <;> finish [St.setLoc]
 
 include hes in
 theorem dlineLoop_step_spec (n : Nat) (s₀ : St) :
