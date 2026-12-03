@@ -9,6 +9,7 @@ import ConAgua.Front.IndApplyRefine
 public import ConAgua.Front.IndInstallRefine2
 import ConAgua.L.WordOff
 import ConAgua.Arena.DeclRec
+import ConAgua.Arena.AddWord
 
 @[expose] public section
 
@@ -227,10 +228,23 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
       rw [e]; exact rC
     have rR' : (rcs.mapM fun r => (do
         let rules ← r.rules.mapM (ConRon.Arena.Frontend.parseRuleD st)
-        pure (IConstantInfo.recInfo (← parseCVD st r.cv)
-          (r.numParams + r.numMotives + r.numMinors + r.numIndices)
-          (r.numParams + r.numMotives + r.numMinors) r.k rules) : AM _)).run a =
-        .ok (rcs.map fun r => resOf (recT st r) a, a) := rR
+        let cv ← parseCVD st r.cv
+        let s3 ← addWord (← addWord r.numParams r.numMotives) r.numMinors
+        let s4 ← addWord s3 r.numIndices
+        pure (IConstantInfo.recInfo cv s4 s3 r.k rules) : AM _)).run a =
+        .ok (rcs.map fun r => resOf (recT st r) a, a) :=
+      mapM_run _ _ a rcs (fun x hx => by
+        obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hx
+        -- the four counts are below `10 ^ 18`, so their sums are below a word
+        obtain ⟨-, -, fI, fMi, fMo, fP, -⟩ := hRc.2.2 k hk
+        have b1 : rcs[k].numParams + rcs[k].numMotives < 2 ^ 64 := by
+          have := fP.2; have := fMo.2; omega
+        have b2 : rcs[k].numParams + rcs[k].numMotives + rcs[k].numMinors < 2 ^ 64 := by
+          have := fP.2; have := fMo.2; have := fMi.2; omega
+        have b3 : rcs[k].numParams + rcs[k].numMotives + rcs[k].numMinors + rcs[k].numIndices < 2 ^ 64 := by
+          have := fP.2; have := fMo.2; have := fMi.2; have := fI.2; omega
+        simp only [L.Arena.addWord_of_lt b1, L.Arena.addWord_of_lt b2, L.Arena.addWord_of_lt b3, pure_bind]
+        have := (R5 k hk (Nat.zero_le _)).1; rwa [getElem!_eq _ _ hk] at this)
     unfold ConRon.Arena.Frontend.installIndD
     rw [run_bind _ _ a _ rT', run_bind _ _ a _ rC', run_bind _ _ a _ rR']; rfl
   · have hf : MemFrame [DLP, DECL] [] m m' :=

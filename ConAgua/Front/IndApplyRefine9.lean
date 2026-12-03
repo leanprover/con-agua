@@ -448,7 +448,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     intro R hR hrecs
     refine ⟨hsafe, np1, np2, by simpa using t1, hallT, hR, by simpa using u1, l1, by simpa using v1, hnd, hflen,
       hfuel.symm, islice_length _ _ _, islice_length _ _ _, hLSl, ordListP_length _ _ _ _ _ _, hordf,
-      hrecs⟩
+      hrecs, fuel.toNat_lt⟩
   -- the recursors
   have hTy₅ : ListF (TyF b m₅) m₅ 13 to.toNat tys := hTy.ext e15 (fun _ _ x => x.ext e15)
   have hRc₅ : ListF (RecF b m₅) m₅ 13 ro.toNat rcs := hRc.ext e15 (fun _ _ x => x.ext e15)
