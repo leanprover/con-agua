@@ -896,22 +896,22 @@
    110    | .ok (.error e, s₁) => .ok (.error e, s₁)
    111    | .error e => .error e
 
-== ConAgua/Arena/LevelEquiv.lean#L136-L141
-   136  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
-   137  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
-   138    if ⟦h⟧.tag != 0 { abort };
-   139    (t, i) := node LVLS⟦h⟧;
-   140    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
-   141  }
+== ConAgua/Arena/LevelEquiv.lean#L137-L142
+   137  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
+   138  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
+   139    if ⟦h⟧.tag != 0 { abort };
+   140    (t, i) := node LVLS⟦h⟧;
+   141    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
+   142  }
 
 == vendor/con-ron/ConRon/Arena/Monad.lean#L494-L500
-   494    | .imax u v => do
-   495      let hu ← internLevel u
-   496      let hv ← internLevel v
-   497      internLNode (.imax hu hv)
-   498    | .param n => do
-   499      let hn ← internName n
-   500      internLNode (.param hn)
+   494  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
+   495  universe-argument list handle (the `const` node's second field, line 404). -/
+   496  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
+   497    let s ← get
+   498    match s.store.lss.view h with
+   499    | some v => pure v
+   500    | none => fail (.internal "arena: dangling level-list handle")
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
