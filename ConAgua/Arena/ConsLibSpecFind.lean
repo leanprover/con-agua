@@ -121,7 +121,7 @@ theorem cfLoop_spec (p : Prog) (C : ConsSch) (hM : CMatchOK p C) (hml : C.mpre �
   revert s₀
   change CfLoopSpec p C n
   induction n with
-  | zero => intro s₀; vcgen [exec] <;> vc_subst <;> grind
+  | zero => intro s₀; vcgen [exec] <;> grind
   | succ n ih =>
     cases hm : C.mpre with
     | none => exact cfLoop_succ_none p C hM n ih hm
@@ -218,7 +218,7 @@ theorem consFindG_specV (p : Prog) (C : ConsSch) (hM : CMatchOK p C)
   simp only [callFn, consFindG, kfHead, mapS, mapE, fvF, L.Notation.blk,
     Nat.reduceLT, Nat.reduceEqDiff, ↓reduceIte]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, cfLoop_step_spec p C hM hml n]
     all_goals vc_subst

@@ -131,7 +131,7 @@ theorem utf8Char_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (k e : W
   rw [invoke_eq _ hp]
   simp only [callFn, utf8Char]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
     all_goals vc_subst

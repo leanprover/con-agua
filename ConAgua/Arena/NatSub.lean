@@ -294,7 +294,7 @@ theorem natSub_spec (n : Nat) (sâ‚€ : St) (oa la ob lb : Word) (hok : PoolOK sâ‚
   rw [invoke_eq _ hpn]
   simp only [callFn, natSub]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       subCore_spec p hps hp1 hpt n, natTrim_spec p hpt n]

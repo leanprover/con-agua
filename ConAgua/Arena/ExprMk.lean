@@ -207,7 +207,7 @@ theorem derB_spec (p : Prog) (hp : p.lookup "der_b" = some derB) (n : Nat) (s₀
   rw [invoke_eq _ hp]
   simp only [callFn]
   cases n with
-  | zero => simp only [derB]; vcgen [exec] <;> vc_subst <;> grind
+  | zero => simp only [derB]; vcgen [exec] <;> grind
   | succ n =>
     rw [← seqTake_drop 3 derB.body, show seqDrop 3 derB.body = derTailS from rfl]
     simp only [derB, seqTake]

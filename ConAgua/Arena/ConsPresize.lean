@@ -233,7 +233,7 @@ theorem consPresize_spec (p : Prog) (C : ConsSch) (f : FnName) (hp : p.lookup f 
   rw [invoke_eq _ hp]
   simp only [callFn, consPresizeG]
   cases k with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ k =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64]
     all_goals vc_subst

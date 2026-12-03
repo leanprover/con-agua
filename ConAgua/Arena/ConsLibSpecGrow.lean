@@ -78,7 +78,7 @@ theorem kzeroLs_spec (p : Prog) (sa : ArrId) (f : Var → Var) (a xv ev : Var) (
     ⦃fun r s' => r = .normal ∧ Keep2 xv ev s₀ s' ∧
       s'.mem = kzeroW (tierA sa (s₀.loc a)) (s₀.loc xv) (s₀.loc ev).toNat s₀.mem; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
   rw [exec, step_while (w := mapS f (kzeroLs sa)) rfl]
   simp only [mapS, mapE, mapC, h0, h7, h8]
@@ -278,7 +278,7 @@ theorem kprobeL_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
         (s₀.loc (gO C + 2)) (s₀.loc (gO C + 13)) (s₀.loc (gO C + 11)) (s₀.loc (gO C + 12)) =
         some (s'.loc (gO C + 11)); ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
   rw [exec, step_while (w := mapS (gmap C) (kprobeL C)) rfl]
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero,
@@ -375,7 +375,7 @@ theorem kinnerL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ 
         (s₀.loc (gO C + 13)) (s₀.loc (gO C + 2)) (s₀.loc (gO C + 7)) (s₀.loc (gO C + 8)) s₀.mem =
         some (s'.mem, s'.loc (gO C + 7)); ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
   rw [exec, step_while (w := mapS (gmap C) (kinnerL C)) rfl]
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit,
@@ -417,7 +417,7 @@ theorem krehashL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (u : Var) (hu :
       krehashW (tierA C.sa (s₀.loc 0)) (ghC C (s₀.loc 0)) (s₀.loc (gO C)) (s₀.loc (gmap C u)) (s₀.loc (gO C + 4))
         (s₀.loc (gO C + 13)) (s₀.loc (gO C + 2)) (s₀.loc (gO C + 7)) s₀.mem = some s'.mem; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
   rw [exec, step_while (w := mapS (gmap C) (krehashL C u)) rfl]
   simp (disch := decide) only [krehashS, mapS, mapE, mapC, gmap_lit, gmap_zero,
@@ -485,7 +485,7 @@ theorem kupLoop_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
       s'.loc (gO C + 6) = rdW (s₀.mem.arr64 (tierA C.sa (s₀.loc 0)))
         (s₀.loc (gO C + 4) + s'.loc (gO C + 11)) &&& VMASK; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
   rw [exec, step_while (w := mapS (gmap C) (kupLoop C)) rfl]
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero,
@@ -747,7 +747,7 @@ theorem ktopL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ : 
       mkOf C s' = (ktopW (tierA C.sa (s₀.loc 0)) (ghC C (s₀.loc 0)) (s₀.loc (gO C)) (s₀.loc (gO C + 1))
         (s₀.loc (gO C + 4)) (s₀.loc (gO C + 13)) (s₀.loc (gO C + 2)) (mkOf C s₀) s₀.mem).2; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
   rw [exec, step_while (w := mapS (gmap C) (ktopL C)) rfl]
   simp (disch := decide) only [mapE, mapC, gmap_lit, Nat.reduceSub]

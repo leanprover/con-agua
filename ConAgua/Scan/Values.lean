@@ -518,7 +518,7 @@ theorem natListLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
       r.retOr [0, 0] = [(natListN b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)).1,
         (natListN b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2)).2]; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := natListLoop) rfl]
     have hbw : ∀ (k : Word) (hk : k.toNat < b.size), byteW b k = b[k.toNat].toUInt64 := fun k hk =>
@@ -667,7 +667,7 @@ theorem keyOfMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i ke
   rw [invoke_eq _ hpkm]
   simp only [callFn, keyOfMember]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
@@ -682,7 +682,7 @@ theorem spellSlow_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i k : 
   rw [invoke_eq _ hpss]
   simp only [callFn, spellSlow]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hsb := scanStringN_bounds b hb i
     sym only [lang_grind] =>
@@ -716,7 +716,7 @@ theorem scanQuotedNat_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i 
   rw [invoke_eq _ hpq]
   simp only [callFn, scanQuotedNat]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind] =>
@@ -763,7 +763,7 @@ theorem scanBinderInfo_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i
   rw [invoke_eq _ hpi]
   simp only [callFn, scanBinderInfo]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, WORDS_length] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
@@ -779,7 +779,7 @@ theorem hintsNum_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v : Wor
   rw [invoke_eq _ hphn]
   simp only [callFn, hintsNum]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind] =>
@@ -797,7 +797,7 @@ theorem hintsObj_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (q : Wor
   rw [invoke_eq _ hpho]
   simp only [callFn, hintsObj]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     have hval := L.Scan.Key.valueAtN_le b
@@ -825,7 +825,7 @@ theorem scanHints_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wo
   rw [invoke_eq _ hph]
   simp only [callFn, scanHints]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind, WORDS_length] =>

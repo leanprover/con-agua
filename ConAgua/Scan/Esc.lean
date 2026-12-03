@@ -237,7 +237,7 @@ theorem escNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Wo
   rw [invoke_eq _ hpn]
   simp only [callFn, escNext]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n]
@@ -257,7 +257,7 @@ theorem escEqLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
       r.retOr [if s'.loc 4 = s₀.loc 3 then 1 else 0] =
         [escEqW b (s₀.loc 1) (s₀.loc 2) (s₀.loc 3) (s₀.loc 0) (s₀.loc 4)]; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := escEqLoop) rfl]
     sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
@@ -297,7 +297,7 @@ theorem escDigitsLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
       r.retOr [s'.loc 2] = [escDigW b (s₀.loc 1) (s₀.loc 0) (s₀.loc 2)]; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := escDigitsLoop) rfl]
     sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
@@ -338,7 +338,7 @@ theorem keySlowLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
       r.retOr [0] = [keySlowW b (s₀.loc 0) (s₀.loc 1) (s₀.loc 2) (s₀.loc 3)]; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := keySlowLoop) rfl]
     sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>

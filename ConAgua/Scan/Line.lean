@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Skip
 public import ConAgua.Scan.Records
@@ -680,6 +681,7 @@ theorem lineArmIdx_spec (n : Nat) (s₁ : St) :
   dsimp only [lineArmIdx, lineDisp, sThen, sElse, sFst, sSnd, sBody, lineLoop]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       slotNat_spec p b hb ‹_› ‹_› ‹_› n]
+  all_goals vc_subst
   all_goals clear hpd hpn hps
   all_goals subst_vars
   all_goals try rfl
@@ -697,6 +699,7 @@ theorem lineArmNat_spec (n : Nat) (s₁ : St) :
   dsimp only [lineArmNat, lineDisp, sThen, sElse, sFst, sSnd, sBody, lineLoop]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       slotNat_spec p b hb ‹_› ‹_› ‹_› n]
+  all_goals vc_subst
   all_goals clear hpd hpn hps
   all_goals subst_vars
   all_goals try rfl
@@ -714,6 +717,7 @@ theorem lineArmList_spec (n : Nat) (s₁ : St) :
   dsimp only [lineArmList, lineDisp, sThen, sElse, sFst, sSnd, sBody, lineLoop]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       scanNatList_spec p b hb ‹_› ‹_› ‹_› n]
+  all_goals vc_subst
   all_goals clear hpd hpn hpl
   all_goals subst_vars
   all_goals try rfl
@@ -732,6 +736,7 @@ theorem lineArmName_spec (n : Nat) (s₁ : St) :
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       L.Scan.Records.scanStrName_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hes hpkm n,
       L.Scan.Records.scanNumName_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpsc hp_numName hes hpkm n]
+  all_goals vc_subst
   all_goals clear hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName
   all_goals subst_vars
   all_goals try rfl
@@ -753,6 +758,7 @@ theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
       L.Scan.Records.scanLetE_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpml hpb hpsc hp_letE hes hpkm n,
       L.Scan.Records.scanConstE_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpsc hp_constE hes hpkm n,
       L.Scan.Records.scanProj_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpsc hp_proj hes hpkm n]
+  all_goals vc_subst
   all_goals clear hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpb hp_app hp_binder hp_letE hp_constE hp_proj
   all_goals subst_vars
   all_goals try rfl
@@ -771,6 +777,7 @@ theorem lineArmLit_spec (n : Nat) (s₁ : St) :
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       scanQuotedNat_spec p b hb hpd hpq hes hpss n,
       L.Scan.Str.scanString_spec p b hb ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› n]
+  all_goals vc_subst
   all_goals clear hpd hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hpq
   all_goals subst_vars
   all_goals try rfl
@@ -793,6 +800,7 @@ theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
       L.Scan.Records.scanOpaqueD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_opaqueD hes hpkm n,
       L.Scan.Records.scanQuotD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_quotD hes hpkm n,
       L.Scan.Records.scanIndD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpb hpsc hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_indD hes hpkm n]
+  all_goals vc_subst
   all_goals clear hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD
   all_goals subst_vars
   all_goals try rfl
@@ -810,6 +818,7 @@ theorem lineArmMeta_spec (n : Nat) (s₁ : St) :
   dsimp only [lineArmMeta, lineDisp, sThen, sElse, sFst, sSnd, sBody, lineLoop]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       hsk n]
+  all_goals vc_subst
   all_goals clear hsk
   all_goals subst_vars
   all_goals try rfl
@@ -848,7 +857,7 @@ theorem lineDisp_spec (n : Nat) (s₁ : St) :
   all_goals clear eIdx eNat eList eName eExpr eLit eDecl eMeta hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq
   all_goals subst_vars
   all_goals try rfl
-  all_goals simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *
+  all_goals simp only [Cond.pval, Expr.pval, Cmp.eval] at *
   all_goals grind (splits := 40) [lang_grind, LineArmPost, lineKind]
 
 omit hpll hpln hpvd in
@@ -868,6 +877,7 @@ theorem lineLoop_spec (n : Nat) (s₀ : St) :
     vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
         nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm n,
         lineDisp_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq n]
+    all_goals vc_subst
     all_goals clear ih eD hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq
     all_goals subst_vars
     all_goals try rfl
@@ -888,7 +898,7 @@ theorem scanLineLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i :
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, lineLoopN] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, fun s₀ => Triple.step_exec (lineLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq (n + 1) s₀)] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, fun s₀ => Triple.step_exec (lineLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq (n + 1) s₀)] <;> finish [St.setLoc]
 
 grind_pattern [lang_grind] lineN_le => lineN b i w idx pl
 
@@ -908,7 +918,7 @@ theorem scanLine_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wor
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
         L.Scan.Leaves.skipWs_spec p ‹_› b hb64 n,
-        scanLineLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll n] <;> finish
+        scanLineLoop_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll n] <;> finish [St.setLoc]
 
 
 omit hpvd in

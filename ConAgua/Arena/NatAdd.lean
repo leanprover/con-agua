@@ -58,7 +58,7 @@ theorem trimLoop_spec (n : Nat) (s₀ : St) (hs : pcap s₀.mem < 2 ^ 64)
         pv (vpool s₀.mem) (s₀.loc 0).toNat (s₀.loc 1).toNat ∧
       Norm (vpool s₀.mem) (s₀.loc 0).toNat (s'.loc 1).toNat; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := trimLoop) rfl]
     sym only [lang_grind, arena_grind] => vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ih] <;>
@@ -86,7 +86,7 @@ theorem natTrim_spec (n : Nat) (s₀ : St) (o l : Word) (hs : pcap s₀.mem < 2 
   rw [invoke_eq _ hp]
   simp only [callFn, natTrim]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, arena_grind] =>
       vcgen [exec, step, evalE, evalArgs, trimLoop_step_spec p n] <;> finish
@@ -376,7 +376,7 @@ theorem natAdd_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
   rw [invoke_eq _ hpa]
   simp only [callFn, natAdd]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       addCore_spec p hpn hp1 n, natTrim_spec p hpt n]

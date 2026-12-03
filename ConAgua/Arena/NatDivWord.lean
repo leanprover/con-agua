@@ -217,7 +217,7 @@ def D2DownPost (m : Mem) (D U : Nat) (r : Sig) (s' : St) : Prop :=
 theorem d2Down_spec (m : Mem) (D U : Nat) (n : Nat) (s₀ : St) (h : D2DownInv m D U s₀) :
     ⦃fun s => s = s₀⦄ exec p n d2Down ⦃fun r s' => D2DownPost m D U r s'; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     simp only [D2DownInv, D2DownPost] at h ⊢
     rw [exec, step_while (w := d2Down) rfl]
@@ -274,7 +274,7 @@ def D2UpPost (m : Mem) (D U : Nat) (r : Sig) (s' : St) : Prop :=
 theorem d2Up_spec (m : Mem) (D U : Nat) (n : Nat) (s₀ : St) (h : D2UpInv m D U s₀) :
     ⦃fun s => s = s₀⦄ exec p n d2Up ⦃fun r s' => D2UpPost m D U r s'; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     simp only [D2UpInv, D2UpPost] at h ⊢
     rw [exec, step_while (w := d2Up) rfl]
@@ -317,7 +317,7 @@ def RcpPost (m : Mem) (D : Word) (r : Sig) (s' : St) : Prop := r = .normal ∧ s
 theorem rcpLoop_spec (m : Mem) (D : Word) (n : Nat) (s₀ : St) (h : RcpInv m D s₀) :
     ⦃fun s => s = s₀⦄ exec p n rcpLoop ⦃fun r s' => RcpPost m D r s'; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     simp only [RcpInv, RcpPost] at h ⊢
     rw [exec, step_while (w := rcpLoop) rfl]
@@ -463,7 +463,7 @@ theorem divNorm_spec (n : Nat) (s₀ : St) (x : Word) (hx : 0 < x.toNat) :
   rw [invoke_eq _ hpn]
   simp only [callFn, divNorm]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalArgs, nrmFirst_spec p n _ x.toNat,
       nrmStep_spec p 0x1000000000000 16 48 16 rfl rfl rfl (by decide) x.toNat n,
@@ -489,7 +489,7 @@ theorem div2by1_spec (n : Nat) (s₀ : St) (u1 u0 d v : Word) (hlt : u1.toNat < 
   rw [invoke_eq _ hp2]
   simp only [callFn, div2by1_body]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     simp only [exec, step_snoc]
     unfold d2Tail
@@ -514,7 +514,7 @@ theorem divRecip_spec (n : Nat) (s₀ : St) (d : Word) (hd : 2 ^ 63 ≤ d.toNat)
   rw [invoke_eq _ hpr]
   simp only [callFn, divRecip_body]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     simp only [exec, step_snoc]
     unfold rcpTail

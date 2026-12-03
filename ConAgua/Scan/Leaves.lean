@@ -98,7 +98,7 @@ theorem skipWs_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
   rw [skipWsN_scan b _ i.toNat rfl hi, invoke_eq _ hp]
   simp only [callFn, skipWs]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
     all_goals vc_subst
@@ -196,7 +196,7 @@ theorem skipDigits_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
   rw [skipDigitsN_scan b _ i.toNat rfl hi, invoke_eq _ hp]
   simp only [callFn, skipDigits]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
     all_goals vc_subst
@@ -256,7 +256,7 @@ theorem newlineFromLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
     ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
       r.retOr [0] = [UInt64.ofNat (newlineFromN b (s₀.loc 0).toNat)]; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := newlineFromLoop) rfl]
     sym only [lang_grind] => vcgen [step, evalE, evalC, evalArgs, setLoc, ld8, ih] <;> finish
@@ -271,7 +271,7 @@ theorem newlineFrom_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : 
   rw [invoke_eq _ hp]
   simp only [callFn, newlineFrom]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind] =>
       vcgen [exec, step, evalE, evalArgs, fun s₀ hm hi => Triple.step_exec (newlineFromLoop_spec p b hb (n + 1) s₀ hm hi)] <;> finish
@@ -383,7 +383,7 @@ theorem keyEnd_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j : Word)
   have h34 : ∀ x : UInt8, x.toUInt64 = 34 ↔ x = 34 := by decide
   have h92 : ∀ x : UInt8, x.toUInt64 = 92 ↔ x = 92 := by decide
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
       L.Examples.strClose_spec p hpc b hb n]
@@ -481,7 +481,7 @@ theorem hasEscape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : 
   rw [hasEscapeN_eq b j.toNat e.toNat, invoke_eq _ hp]
   simp only [callFn, hasEscape]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hs1 := scanN_le_end b bslashC j.toNat b.size
     have hs2 := scanN_le_end b bslashC j.toNat e.toNat
@@ -569,7 +569,7 @@ theorem numEnd_spec (n : Nat) (s₀ : St)
   rw [invoke_eq _ hp2]
   simp only [callFn, numEnd]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hgetD : ∀ (k : Nat) (hk : k < b.size), b.getD k 0 = b[k]'hk := by
       intro k hk; simp [Array.getD, hk]
@@ -596,7 +596,7 @@ theorem numberEnd_spec (n : Nat) (s₀ : St)
   rw [invoke_eq _ hp2]
   simp only [callFn, numberEnd]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     have hgetD : ∀ (k : Nat) (hk : k < b.size), b.getD k 0 = b[k]'hk := by
       intro k hk; simp [Array.getD, hk]

@@ -1,6 +1,5 @@
 module
 
-import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.Arena.ViewL
 public import ConAgua.Arena.P32
@@ -373,7 +372,7 @@ theorem hpLoopLs_spec (n : Nat) (s₀ : St) (hq : s₀.loc 12 ≤ s₀.loc 2)
       s'.loc 2 = s₀.loc 2 ∧ s'.loc 3 = s₀.loc 3 ∧ s'.loc 4 = s₀.loc 4 ∧ s'.loc 5 = s₀.loc 5 ∧
       s'.loc 6 = s₀.loc 6 ∧ s'.loc 7 = lsOrW s₀.mem (s₀.loc 1) (s₀.loc 2).toNat; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := hpLoopLs) rfl]
     sym only [lang_grind, arena_grind] =>

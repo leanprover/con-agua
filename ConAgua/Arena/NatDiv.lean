@@ -525,7 +525,7 @@ include hp2 in
 theorem d1Loop_spec (n : Nat) (s₀ : St) (h : D1Inv Pg C b0 s₀) :
     ⦃fun s => s = s₀⦄ exec p n d1Loop ⦃fun r s' => D1Post Pg C b0 s₀ r s'; ⊤⦄ := by
   induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n ih =>
     have h' := h
     simp only [D1Inv] at h'
@@ -1064,7 +1064,7 @@ theorem divMod1_spec (n : Nat) (s₀ : St) (oa la ob : Word) (hok : PoolOK s₀.
   rw [invoke_eq _ hf.mod1]
   simp only [callFn, divMod1]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       divNorm_spec p hf.norm n, divRecip_spec p hf.d2by1 hf.recip n,
@@ -1291,7 +1291,7 @@ theorem divModK_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
   rw [invoke_eq _ hf.modk]
   simp only [callFn, divModK]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       divNorm_spec p hf.norm n, divRecip_spec p hf.d2by1 hf.recip n,
@@ -1354,7 +1354,7 @@ theorem natDivmod_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK 
   rw [invoke_eq _ hf.divmod]
   simp only [callFn, natDivmod]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       natTrim_spec p hf.trim n, divMod1_spec p hf n, divModK_spec p hf n]

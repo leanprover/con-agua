@@ -428,7 +428,7 @@ theorem natLand_spec (hpa : p.lookup "nat_land" = some natLand) (hpn : p.lookup 
   rw [invoke_eq _ hpa]
   simp only [callFn, natLand]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       andCore_spec p hpn' n, natTrim_spec p hpt n]
@@ -493,7 +493,7 @@ theorem natBitG_spec (op : BinOp) (g fn : FnName) (hfa : ∀ x, BinOp.eval op x 
   rw [invoke_eq _ hpf]
   simp only [callFn, natBitG]
   cases n with
-  | zero => vcgen [exec] <;> vc_subst <;> grind
+  | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       bitCore_spec p op g hpg hpc hfa hfb n, natTrim_spec p hpt n]
