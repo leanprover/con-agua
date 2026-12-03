@@ -22,7 +22,7 @@ import ConAgua.L.ModelGen
 /-!
 # Declaration lines into the parse state: `apply_decl`
 
-con-ron's `processLineCoreD` (`vendor/con-ron/ConRon/Arena/Frontend/ExportC.lean:405`) reads a
+con-ron's `processLineCoreD` (`proof/ConRon/Arena/Frontend/ExportC.lean:405`) reads a
 declaration record's common data (`parseCVD`: the name, the type, the universe parameter names),
 its value, and appends one `IDeclaration` to `StateD.decls`. Nothing is interned: the arena state
 is unchanged. Here the declarations are two word arrays:

@@ -12,7 +12,7 @@ import ConAgua.Census.Attr
 # `inductive` lines into the parse state: `validateIndD`, `installIndD` (lane `induct`, worker I)
 
 The L translation of con-ron's `processLineCoreD` `.ind` arm
-(`vendor/con-ron/ConRon/Arena/Frontend/ExportC.lean:411`): `validateIndD` (the block's checks,
+(`proof/ConRon/Arena/Frontend/ExportC.lean:411`): `validateIndD` (the block's checks,
 reading the state and changing nothing), then `installIndD` (the block's constants, pushed as one
 `indDecl`), with their helpers `indPiTeleLen`, `parseRuleD` (same file) and
 `piSortTeleLen?` (`ConRon/Arena/Env.lean:326`). Every `return .inl (.declined …)`/`.invalid …` and

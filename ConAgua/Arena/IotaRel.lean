@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The ι reading rule in L, part 2: the comparisons and the driver (lane ronsync8)
 
-The L translation of the last section of `vendor/con-ron/ConRon/Arena/Inductives/IotaRead.lean`
+The L translation of the last section of con-ron's `proof/ConRon/Arena/Inductives/IotaRead.lean`
 (con-leche #622, con-ron #164 lane I): terms equal up to equivalent levels (`expr_lvl_eq`, the
 twin's `lvlEq`; `lvl_eq`/`lvls_eq` answer `2` for `some true`), up to consumed annotations
 (`ann_eq`), the two readings of a rule related (`iota_parts_rel`), and the driver over a

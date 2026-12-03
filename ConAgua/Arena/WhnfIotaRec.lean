@@ -7,7 +7,7 @@ public import ConAgua.Arena.WhnfBase
 /-!
 # ι-reduction: `iota_rec_at` split into small functions
 
-The twin's `ConRon.Arena.iotaRecAt` (`vendor/con-ron/ConRon/Arena/Core.lean:2490-2541`) is one
+The twin's `ConRon.Arena.iotaRecAt` (`proof/ConRon/Arena/Core.lean:2490-2541`) is one
 long nest of checks at the record its caller found. `iota_rec_at` (`WhnfIota.lean`, the
 `@[l_impl]` function) peels the recursor's telescope and calls the pieces below, one per block of
 the twin's nest:

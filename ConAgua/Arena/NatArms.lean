@@ -40,7 +40,7 @@ public import ConAgua.Arena.NatBits
 /-!
 # The `Nat` arms of `natBinOpResult`, refined under `ArenaR`
 
-`natBinOpResult` (`vendor/con-ron/ConRon/Arena/Core.lean`) runs one arm per operation; an arm with a literal result is
+`natBinOpResult` (`proof/ConRon/Arena/Core.lean`) runs one arm per operation; an arm with a literal result is
 `do let x ← internE (.lit (.natVal (F a b))); pure (some x)` (`litArm F`). `natAddArm`
 (`Refine.lean`) is the `+` arm; this file does the others, following `natAddLit_refines`:
 

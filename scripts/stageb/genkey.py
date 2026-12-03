@@ -1,8 +1,9 @@
 import os
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..')
+import sys; sys.path.insert(0,os.path.join(HERE,'..')); import twin; LECHE=twin.src_dir('con-leche')
 import re,sys
-src=open(os.path.join(ROOT,'vendor/con-leche/ConLeche/Frontend/Scan/Fast.lean')).read()
-ty=open(os.path.join(ROOT,'vendor/con-leche/ConLeche/Frontend/Scan/Types.lean')).read()
+src=open(os.path.join(LECHE,'ConLeche/Frontend/Scan/Fast.lean')).read()
+ty=open(os.path.join(LECHE,'ConLeche/Frontend/Scan/Types.lean')).read()
 keys=re.findall(r'\| (k[A-Za-z]+)', ty[ty.index('inductive Key where'):ty.index('deriving DecidableEq', ty.index('inductive Key where'))])
 code={k:i for i,k in enumerate(keys)}
 body=src[src.index('def keyAt '):src.index('def valueAt')]

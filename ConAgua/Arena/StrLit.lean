@@ -8,7 +8,7 @@ import ConAgua.Census.Attr
 /-!
 # String literals in L: `lit_shape_ok`, `str_lit_ctor` (lane `defeq2`, helper `defeq2-str`)
 
-Twin: `vendor/con-ron/ConRon/Arena/Core.lean` ("String literals"). L names and their twins:
+Twin: con-ron's `proof/ConRon/Arena/Core.lean` ("String literals"). L names and their twins:
 
 | L | twin | notes |
 |---|---|---|

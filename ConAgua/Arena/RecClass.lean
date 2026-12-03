@@ -8,9 +8,9 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The generated-recursor stage in L: the pre-pass and the generator (lane `induct`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/ClassRead.lean` (the pre-pass that
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/ClassRead.lean` (the pre-pass that
 reads the shared prefix and every recursor's class, syntactically) and the top of
-`vendor/con-ron/ConRon/Arena/Inductives/GenRec.lean` through `classGenRule` (the generator: the
+`proof/ConRon/Arena/Inductives/GenRec.lean` through `classGenRule` (the generator: the
 recursor family's prefix, each class's recursor type, each constructor's rule). No proofs this
 round (IndIface's note); correctness of the translation is what matters.
 

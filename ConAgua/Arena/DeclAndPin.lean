@@ -10,7 +10,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 /-!
 # The fold's `And` pin: `and_pin_ok(i)` refines `andPinOk` (con-leche's ANDPIN)
 
-The twin's `andPinOk` (`vendor/con-ron/ConRon/Arena/Basis.lean`) rejects a record that declares
+The twin's `andPinOk` (`proof/ConRon/Arena/Basis.lean`) rejects a record that declares
 `And`, `And.intro` or `And.rec` unless it is the pinned `And` block. For every record kind the
 front produces (`DeclAt`: axiom, definition, theorem, opaque, quotient), that is
 `andPinNameFree cv.name`: the name is not one of the three pinned handles (`PINS[12]`,

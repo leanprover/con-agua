@@ -9,7 +9,7 @@ A monitoring tool for the coordinator, NOT part of any lane's merge path: nothin
     scripts/buildstats.py --write         also write _tmp/buildstats/buildstats.md and append to _tmp/buildstats/buildstats.csv
                                           (the measurements always go to _tmp/buildstats/buildstats.json)
 
-LINES (every .lean file under ConAgua/, vendor excluded) are counted in the measuring worktree.
+LINES (every .lean file under ConAgua/) are counted in the measuring worktree.
 
 TIMES are measured in a dedicated worktree `_tmp/wt/buildstats-run` (created on first use, moved to
 master's HEAD on each run), built WITHOUT the shared Lake cache: plain `lake` (not scripts/lake) with
@@ -39,6 +39,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import twin  # noqa: E402
 from census import tree_pids  # noqa: E402  (the memory-guard helper)
 
 # ---- thresholds (the watch list) -------------------------------------------------------------
@@ -180,13 +181,12 @@ def decl_name(path, line):
 
 
 def module_file(mod):
-    """ConAgua.Arena.X -> ConAgua/Arena/X.lean; vendored modules -> their vendor path."""
+    """ConAgua.Arena.X -> ConAgua/Arena/X.lean; the twin's modules -> their path in its Lake package."""
     rel = mod.replace(".", "/") + ".lean"
     if mod.startswith("ConAgua"):
         return rel
-    if mod.startswith("ConLeche"):
-        return "vendor/con-leche/" + rel
-    return "vendor/con-ron/" + rel
+    repo = "con-leche" if mod.startswith("ConLeche") else "con-ron"
+    return os.path.relpath(os.path.join(twin.src_dir(repo), rel), ROOT)
 
 
 # ---- data ------------------------------------------------------------------------------------
@@ -241,7 +241,7 @@ def report(data, lines):
     return dict(
         by_lines=by_lines, by_time=by_time, decls=decls, lines=lines,
         total_lines=sum(lines.values()), total_s=sum(ca_mods.values()),
-        vendor_s=sum(s for m, s in data["modules"].items() if not m.startswith("ConAgua")),
+        twin_s=sum(s for m, s in data["modules"].items() if not m.startswith("ConAgua")),
         big=[f for f, n in by_lines if n > FILE_LINES_WATCH],
         slow_files=[m for m, s in by_time if s > FILE_SECS_WATCH],
         slow_decls=[x for x in decls if x[1]["secs"] > DECL_SECS_WATCH])
@@ -256,7 +256,7 @@ def render(data, r):
       f"Lake job (cache off, contended); steps are Lean profiler entries above "
       f"{PROFILER_THRESHOLD_MS / 1000:g} s.\n")
     w(f"Totals: {len(r['lines'])} files under `ConAgua/`, {r['total_lines']} lines; elaboration "
-      f"{r['total_s']:.0f} s in ConAgua modules ({r['vendor_s']:.0f} s in vendored ones).\n")
+      f"{r['total_s']:.0f} s in ConAgua modules ({r['twin_s']:.0f} s in the twin's, con-ron and con-leche).\n")
     w("## Watch list\n")
     w(f"Files over {FILE_LINES_WATCH} lines or {FILE_SECS_WATCH} s are split by a lane (statements and "
       f"names stay stable); steps over {DECL_SECS_WATCH} s are investigated by a separate lane, off the "

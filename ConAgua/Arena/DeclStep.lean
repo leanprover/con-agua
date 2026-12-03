@@ -8,7 +8,7 @@ public import ConAgua.Front.IndApply
 /-!
 # A record's check in L: `check_decl`, the front's records as constant records
 
-The twin's `checkDecl` dispatch (`vendor/con-ron/ConRon/Arena/CheckDecl.lean`), on lane `induct`'s
+The twin's `checkDecl` dispatch (`proof/ConRon/Arena/CheckDecl.lean`), on lane `induct`'s
 conventions (`IndIface.lean`: the work pool `IW`, constants as `EREC` records, the view word for
 the environment).
 

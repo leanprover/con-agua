@@ -35,7 +35,7 @@ import Std.WP.Triple.SpecLemmas
 /-!
 # The parse state's id tables in L: `front_init`, `apply_nstr`, `apply_nnum`, `apply_level`
 
-con-ron's `StateD` (`vendor/con-ron/ConRon/Arena/Frontend/ExportC.lean:99`) maps the export
+con-ron's `StateD` (`proof/ConRon/Arena/Frontend/ExportC.lean:99`) maps the export
 file's name and level ids to the handles the store interned them at (`IdTable`, a dense array with
 a sparse overflow). Here they are `IdTable.lean`'s tables `NID` (64) and `LID` (65): a dense word
 array with its size in `CTL`, and a memo-library table for the ids past it.

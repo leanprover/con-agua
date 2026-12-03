@@ -10,7 +10,7 @@ meta import ConAgua.Arena.Reasons
 /-!
 # `RecGen`: the generated-recursor stage, from `ClassSlot.isMinor` to `genRecCheck`
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/GenRec.lean` from `ClassSlot.isMinor`
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/GenRec.lean` from `ClassSlot.isMinor`
 to the end (lane `induct`, round 1, worker G). No proofs this round: every `FunDecl` here is a
 best-effort faithful translation, tagged `@[l_impl ConRon.Arena.<T>]` for its twin function `T`;
 a helper split off a twin function carries the same tag.

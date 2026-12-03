@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # What a declaration installs (lane `induct`, module `IndDeclConsts`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Install.lean`: a declaration's constants and
+The L translation of con-ron's `proof/ConRon/Arena/Install.lean`: a declaration's constants and
 projection tables, read off the record with no environment, no inference and no reduction
 (`declConstants`, `declTables`, `blockConstants`, `blockFormers`, `blockCtors`, `blockRecs`,
 `recFire`, `exprDropVars`, `blockTables`), and the pushes (`IFEnv.pushAll`, `pushTables`,

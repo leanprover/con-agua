@@ -32,7 +32,7 @@ public import ConRon.Bridge.Checker.Decl
 con-ron's `ConRon/Capstone.lean` composes its Theorem 2 (Aeneas Rust ⇄ twin) with Theorem 1 (twin ⇒
 con-leche's pure fold). It imports `ConRon.Refine2` (Aeneas), which is not built here. Its twin-side
 glue (`stages_frame`, `stages_model`, `stages_false_mem`, `stages_no_False`) uses only `Bridge`
-lemmas; this file restates it on top of the vendored `ConRonBridge`, for the x64 checker's single
+lemmas; this file restates it on top of con-ron's `ConRonBridge`, for the x64 checker's single
 worker:
 
 * `SeqAccepts`: the stream index (`buildIndex`) and then every record's job, in fold order, as ONE

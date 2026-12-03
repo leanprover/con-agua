@@ -7,7 +7,7 @@ public import ConRon.Arena.Main
 /-!
 # The e2e reference: the twin's pipeline, whole or without the prelude (lane `e2e`)
 
-`con-ron-lean-twin FILE [--no-prelude] [--pins=N]` runs con-ron's arena checker (the vendored twin, compiled
+`con-ron-lean-twin FILE [--no-prelude] [--pins=N]` runs con-ron's arena checker (the twin, compiled
 by Lean) on the whole file as one buffer (`parseBytes`, what `front_run` refines), at the pin list
 `natOpPinSets.take N` (default `0`: the empty list, while the program's readers read the ROM, whose
 `L.Rom.romPins = []`; `1` once they read the pin-data buffer `lake exe romgen` writes), in

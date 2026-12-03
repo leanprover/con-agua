@@ -15,7 +15,7 @@ import Std.WP.Tactic
 /-!
 # Refinement of an arena-tier function: L code against `AM := StateT AState (Except CheckError)`
 
-The first refinement of L code against con-ron's arena twin (`vendor/con-ron/ConRon/Arena`). The
+The first refinement of L code against con-ron's arena twin (`proof/ConRon/Arena`). The
 arena represents a `Nat` literal as a Lean `Nat` inside an interned `lit` node
 (`ENodeView.lit (.natVal n)`, `Arena/Store.lean`); its arithmetic is Lean's `Nat` (`natBinOpResult`,
 `Arena/Core.lean:1001`). In L, a literal is a slice of the limb pool, and the arithmetic is

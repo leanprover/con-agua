@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The stream's recursors, against the generated ones (lane `induct`, module `IndStream`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/StreamRecs.lean`: the block's check
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/StreamRecs.lean`: the block's check
 generates every recursor (`gen_rec_check`) and compares the stream's records with them up to
 definitional equality (`stream_recs_check`), and checks the records' K flags against the block
 (`stream_k_check`). What is installed is the record (`block_recs`, `IndDeclConsts.lean`).

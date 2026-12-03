@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The inductive block's check, at k members (lane `induct`, module `IndInstall`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/BlockInstall.lean` and
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/BlockInstall.lean` and
 `.../BlockTail.lean`: the capability record per member, official's `is_rec`, the formers' stage
 (telescopes, the two agreements, the cons as declared), the constructors' stage, the positivity
 check on the stored constructors, the index sorts and the constructors' cons

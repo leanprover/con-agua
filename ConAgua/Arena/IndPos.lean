@@ -8,7 +8,7 @@ meta import ConAgua.Arena.IndIface
 /-!
 # The positivity walk in L (lane `induct`, module `IndPos`)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Inductives/Positivity.lean`, from the top
+The L translation of con-ron's `proof/ConRon/Arena/Inductives/Positivity.lean`, from the top
 through `nestCrest`: the occurrence walks (`mentionsAnyConst`, `nestOcc`), the telescope closer,
 the input-derived fuel (`depth`, `whnfWalkFuel`), the container lookup (`nestContainer`,
 `nestCtorEntry`), the frame records' small helpers (`NestCtx.hiAt`, `NestCtx.rootHoles`,

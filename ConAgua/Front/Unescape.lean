@@ -25,7 +25,7 @@ import ConAgua.L.WordOff
 
 `str_put_esc(vs, ve)` copies the body `[vs, ve)` of a JSON string (between its quotes, validated
 by Stage B's `scan_string`) to the pool top, one byte per word, decoding the escapes as con-leche's
-`unescapeGo` does (`vendor/con-leche/ConLeche/Frontend/Scan/Fast.lean`): `\" \\ \/ \b \f \n \r \t`,
+`unescapeGo` does (`ConLeche/Frontend/Scan/Fast.lean`): `\" \\ \/ \b \f \n \r \t`,
 `\uXXXX` of a scalar value, a high surrogate's `\uXXXX` followed by a low one's (the pair's code
 point), each code point written as its UTF-8 bytes. A surrogate escape that is not such a pair is
 an error (the L code aborts; Stage B has rejected the string already). It moves the top past

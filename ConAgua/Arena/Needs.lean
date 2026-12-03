@@ -11,7 +11,7 @@ import ConAgua.Census.Attr
 /-!
 # What a record reads, in L (lane compare, helper H1)
 
-The L translation of `vendor/con-ron/ConRon/Arena/Needs.lean` (Rust:
+The L translation of con-ron's `proof/ConRon/Arena/Needs.lean` (Rust:
 `crates/con-ron-core/src/arena/needs.rs`): the names a term, a constant's laws and a projection
 table read, one memoised walk of each expression's DAG (`needs_go`). Its reader is the
 solution's justification (the cone walk).

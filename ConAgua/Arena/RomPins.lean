@@ -17,7 +17,7 @@ import ConAgua.Arena.RomItems
 /-!
 # `internReservedPins` in L: the pin table filled from the ROM
 
-The twin's `internReservedPins` (`vendor/con-ron/ConRon/Arena/Pins.lean`) interns the 51 pinned
+The twin's `internReservedPins` (`proof/ConRon/Arena/Pins.lean`) interns the 51 pinned
 names (`pinNames`) and the 16 reserved basis names (`reservedBasisNameValues`), then the empty
 universe-argument list, the level `0`, the level `1` and the expression `Sort 1`, and installs
 them as the state's `Pins`. In L the two name lists are ROM bytes (`encNames`, one after the

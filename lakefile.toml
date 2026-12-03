@@ -1,6 +1,6 @@
 name = "ConAgua"
 version = "0.1.0"
-defaultTargets = ["ConAgua", "ConAguaAsm", "ConLeche", "ConRonArena", "ConRonBridge"]
+defaultTargets = ["ConAgua", "ConAguaAsm"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,12 +11,21 @@ name = "Kraken"
 git = "https://github.com/sgraf812/kraken"
 rev = "ba12834902fd19e837c97d0e5ea585d41348ee7e"
 
+# The twin: con-ron's Lean proof package (its `proof/` directory), which brings con-leche at the
+# revision con-ron's own manifest pins. Aeneas, Mathlib and their dependencies come with it
+# transitively: Lake clones them, but nothing here imports them, so they are never built.
+[[require]]
+name = "con-ron"
+git = "/home/joachim/p/con-ron"
+rev = "4c451831e1beb52d175bb545ce9102571d1ccadf"
+subDir = "proof"
+
 [[lean_lib]]
 name = "ConAgua"
 allowNonModules = true
 # `ConAgua.Arena.Refine` imports con-ron's arena (not `module` files), so the `module` root
-# `ConAgua` cannot import it; it is built through the glob (the root is listed too, see
-# vendor/README.md, "Lake quirk").
+# `ConAgua` cannot import it; it is built through the glob (the root is listed too: with a
+# bare-file root plus a `+` glob, Lake can fail to schedule the root).
 globs = ["ConAgua", "ConAgua.L.ModelGenTest", "ConAgua.Arena.IndPartsSpec.+", "ConAgua.Arena.IndInstallSpec.+", "ConAgua.Arena.RecGenSpec.+", "ConAgua.Arena.RecClassSpec.+", "ConAgua.Arena.RecCheckSpec.+", "ConAgua.Arena.IndSumSpec.+", "ConAgua.Arena.IndPosSpec.+", "ConAgua.Arena.DeclDivModSpec.+", "ConAgua.Arena.Refine", "ConAgua.Arena.StoreRel", "ConAgua.Arena.StoreLib", "ConAgua.Arena.LitRefine",
   "ConAgua.Arena.AppStore", "ConAgua.Arena.AppRefine",
   "ConAgua.Arena.Verdict", "ConAgua.Arena.KnotE", "ConAgua.Checker.NoVerdictFns", "ConAgua.Checker.SyncFns", "ConAgua.Checker.NoVerdictClosed",
@@ -148,45 +157,6 @@ roots = []
 globs = ["ConAguaAsm.+"]
 needs = ["checker_s"]
 
-# Vendored from con-leche and con-ron (proof/ dir) at the revisions in vendor/UPSTREAM, plus the
-# patch series vendor/patches/ (scripts/bump-con-ron.sh; vendor/README.md).
-[[lean_lib]]
-name = "ConLeche"
-srcDir = "vendor/con-leche"
-# Everything under ConLeche/ (incl. the bare aggregator and MainTheorem). The
-# root is listed in `globs` verbatim too: with a bare-file root plus a `+`
-# glob, Lake can fail to schedule the root (vendor/README.md, "Lake quirk").
-roots = ["ConLeche"]
-globs = ["ConLeche", "ConLeche.+"]
-# con-leche's own lakefile sets no leanOptions (so autoImplicit/relaxedAutoImplicit
-# are Lean's defaults, both true); override our package-level false so vendored
-# files need no edits for this.
-leanOptions = {autoImplicit = true, relaxedAutoImplicit = true}
-
-# con-ron's arena checker (B): imports ConLeche's kernel types only, no
-# Aeneas/Mathlib. See vendor/README.md for what of ConRon builds and why.
-[[lean_lib]]
-name = "ConRonArena"
-srcDir = "vendor/con-ron"
-roots = ["ConRon.Arena", "ConRon.Dump.Pins"]
-leanOptions = {autoImplicit = true, relaxedAutoImplicit = true}
-
-# Theorem 1 (DESIGN.md §8.2): the bridge from the arena twin to con-leche's
-# pure checker. Imports ConRonArena + ConLeche only, no Aeneas/Mathlib. Its
-# eighty-odd modules are siblings, not all reachable from the root, hence the
-# glob (as in con-ron's own lakefile). Not `ConRon.Bridge.Modular.+` (con-ron #166, the modular
-# modes L does not have, deviation D50; nothing else imports it): its run-style proofs meet the new
-# `do` elaborator of our toolchain at every `pure () >>=` (ronsync8), for no theorem L uses; except
-# `Rel`, `Worker` and `Roots` (patch con-ron/0004), whose needs-walk lemmas L's compare verdict imports.
-[[lean_lib]]
-name = "ConRonBridge"
-srcDir = "vendor/con-ron"
-roots = ["ConRon.Bridge"]
-globs = ["ConRon.Bridge", "ConRon.Bridge.Axioms","ConRon.Bridge.Checker","ConRon.Bridge.Core","ConRon.Bridge.EnvDenote","ConRon.Bridge.ExprOps","ConRon.Bridge.Frontend","ConRon.Bridge.GrindAttr","ConRon.Bridge.Grind","ConRon.Bridge.Inductives","ConRon.Bridge.Pers","ConRon.Bridge.Rel","ConRon.Bridge.Specs","ConRon.Bridge.SpecsL","ConRon.Bridge.Stages","ConRon.Bridge.StateOK","ConRon.Bridge.StoreBind","ConRon.Bridge.StoreNested",
-  "ConRon.Bridge.Checker.+", "ConRon.Bridge.Compare.+", "ConRon.Bridge.Core.+", "ConRon.Bridge.ExprOps.+",
-  "ConRon.Bridge.Frontend.+", "ConRon.Bridge.Inductives.+", "ConRon.Bridge.Modular.Rel", "ConRon.Bridge.Modular.Worker", "ConRon.Bridge.Modular.Roots"]
-leanOptions = {autoImplicit = true, relaxedAutoImplicit = true}
-
 # Baseline for the compiled-L measurement (DESIGN.md, "The compiler"): con-leche's compiled
 # `skipBraced` over a lean4export file.
 [[lean_exe]]
@@ -224,16 +194,10 @@ name = "census"
 root = "ConAgua.Census.Main"
 supportInterpreter = true
 
-# The e2e lane's reference (DESIGN.md, lane `e2e`): con-ron's arena checker (the twin) compiled by
-# Lean, `con-ron-lean FILE [--no-pins]` (exit 0 accept, 1 reject, 2 decline, 3 error).
-[[lean_exe]]
-name = "con-ron-lean"
-srcDir = "vendor/con-ron"
-root = "ConRon.Arena.Exe"
-
-# The twin compiled by Lean again, as the e2e references run it (`ConAgua/E2E/Ref.lean`):
+# The twin compiled by Lean, as the e2e references run it (`ConAgua/E2E/Ref.lean`):
 # `con-ron-lean-twin FILE [--no-prelude] [--pins=N]`, the whole file as one buffer, at
-# `natOpPinSets.take N`, printing `verdict CODE MESSAGE`. Not `con-ron-lean` above: that takes all
+# `natOpPinSets.take N`, printing `verdict CODE MESSAGE`. Not con-ron's own `con-ron-lean`
+# (`scripts/lake build con-ron/con-ron-lean`): that takes all
 # pins or none, has no `--no-prelude` (the reference of `scripts/e2e.py`'s `check_np` entry) and
 # writes its messages to stderr.
 [[lean_exe]]
