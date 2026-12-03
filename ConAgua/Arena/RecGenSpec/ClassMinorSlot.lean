@@ -125,7 +125,7 @@ theorem leafAt_spec (p : Prog) (hp : p.lookup "class_leaf_at" = some classLeafAt
   sym only [lang_grind, arena_grind, ind_grind] =>
     vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       gafF_spec p had n, eView_spec p hv n] <;>
-    finish (gen := 20) [leafAtW, rdW_eq]
+    finish (gen := 20) [leafAtW, rdW_eq, St.setLoc]
 
 theorem leafAtW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (m m' : Mem)
     (a : AState) (Mp leaf : Word) (bigM : TargetMajor) (r : List Word) (hS : StageR vis fe m a)

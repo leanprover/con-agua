@@ -123,7 +123,7 @@ theorem ipoLoop_spec (p : Prog) (hps : p.lookup "pi_sort_tele_len" = some L.Fron
     sym only [lang_grind, arena_grind, ind_grind] =>
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rdW_spec, ld64_rdT_spec, ih,
         L.Front.Ind.sortTele_spec p hps hev k] <;>
-      finish (gen := 40) (instances := 20000) [CWF, erRd]
+      finish (gen := 40) (instances := 20000) [CWF, erRd, St.setLoc]
 
 theorem ipoW_ne_brk : ∀ (k : Nat) (m : Mem) (np o l j : Word), ipoW k m np o l j ≠ some .brk := by
   intro k
