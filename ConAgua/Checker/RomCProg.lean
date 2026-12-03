@@ -326,6 +326,9 @@ theorem viaC_lookup_of {rom : List UInt8} {p : Prog} {g : FnName} (h : (romCTabR
 
 theorem romCTabR_noSt8 : (romCTabR romDataLit).all (fun f => f.2.body.noSt8) = true := by decide +kernel
 
+-- v4.36.0: the ~64 `chk_lk` calls (each interprets `chkNames checkerProg`, ~0.13 s) take this
+-- proof just past the default 200000 heartbeats.
+set_option maxHeartbeats 300000 in
 /-- **The generic readers' lookups in `Prog.viaC` at the checker's program.** -/
 theorem checkerProg_romCVia (bs : List UInt8) :
     ExprProg romDataLit (Prog.viaC romDataLit (Prog.subPB bs checkerProg)) := by
