@@ -8,6 +8,7 @@ import ConAgua.Arena.NatCmpFacts
 import ConAgua.Arena.GrindAttr
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
@@ -401,9 +402,9 @@ theorem shiftLeftRefused_spec (p : Prog) (hz : p.lookup "size_bytes" = some size
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, sizeBytes_spec p hz n]
+    all_goals vc_subst
     all_goals (try simp only [BinOp.eval] at *)
-    case vc3 _ _ s₂ hA hb =>
-      obtain ⟨hloc, hmem, hs⟩ := hA
+    case vc3 s₂ hb hloc hmem hs =>
       have hl1 : (s₂.setLocs [2] rs).loc 1 = e := by
         simp only [St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, LocEq] at hloc ⊢
         rw [hloc]; rfl

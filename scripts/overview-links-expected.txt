@@ -8,7 +8,7 @@
 >>> OVERVIEW.md
 
 == vendor/UPSTREAM#L3-L4
-     3  con-ron	df9311aee1929ec49b3b7e53fd05272557e4f4de	https://github.com/leanprover/con-ron.git
+     3  con-ron	c536af2127e8cd3ef0b555daa63a31eabe689863	https://github.com/leanprover/con-ron.git
      4  con-leche	f619b39396be03e2a51ee96aa9ff20f9df6f3b78	https://github.com/leanprover/con-leche.git
 
 == main.c#L1-L44
@@ -639,7 +639,7 @@
     34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
 == lean-toolchain#L1
-     1  leanprover/lean4:nightly-2026-10-20
+     1  leanprover/lean4:v4.36.0
 
 == lakefile.toml#L9-L12
      9  [[require]]
@@ -897,7 +897,7 @@
    111    | .error e => .error e
 
 == ConAgua/Arena/LevelEquiv.lean#L136-L141
-   136  /-- con-ron: ConRon/Arena/Monad.lean:494-500 ConRon.Arena.viewLs -/
+   136  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
    137  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
    138    if ⟦h⟧.tag != 0 { abort };
    139    (t, i) := node LVLS⟦h⟧;
@@ -905,13 +905,13 @@
    141  }
 
 == vendor/con-ron/ConRon/Arena/Monad.lean#L494-L500
-   494  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
-   495  universe-argument list handle (the `const` node's second field, line 404). -/
-   496  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
-   497    let s ← get
-   498    match s.store.lss.view h with
-   499    | some v => pure v
-   500    | none => fail (.internal "arena: dangling level-list handle")
+   494    | .imax u v => do
+   495      let hu ← internLevel u
+   496      let hv ← internLevel v
+   497      internLNode (.imax hu hv)
+   498    | .param n => do
+   499      let hn ← internName n
+   500      internLNode (.param hn)
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
@@ -1208,7 +1208,7 @@
     85      intro s₀
     86      rw [exec, step_while (c := .cmp .ult (.var j) (.var n)) hw, step_snoc]
     87      vcgen [step, evalC, evalE, setLoc, hbody k, ih]
-    88      all_goals (subst_vars; simp_all [Cmp.eval, BinOp.eval])
+    88      all_goals grind [Cmp.eval, BinOp.eval, ForPost]
 
 == ConAgua/L/Semantics.lean#L7-L21
      7  /-!
@@ -2558,7 +2558,7 @@
     25  
     26  | id | where (L) | twin | L | effect | owner | proposed fix |
     27  |---|---|---|---|---|---|---|
-    28  | D2 | `Front/Fields.lean:38,80` (`read_nat` → `NONE`); its users in `Line.lean`, `ApplyExpr.lean`, `ApplyDecl.lean`, `IndFields.lean` | con-leche's `readNatAt` reads any `Nat` | an id, a name's `num` part, a `bvar`/`proj` index or a hint height of more than 18 digits aborts (`NONE`); the id tables refuse `NONE = TOMB` (`IdTable.lean`) | completeness (exotic exports) | front (done) → unassigned | read long numbers into the limb pool (as `nat_dec`), or prove they cannot name a bound id |
+    28  | D2 | `Front/Fields.lean:38,80` (`read_nat` → `NONE`); its users in `Line.lean`, `ApplyExpr.lean`, `ApplyDecl.lean`, `IndFields.lean` | con-leche's `readNatAt` reads any `Nat` | an id, a name's `num` part, a `bvar`/`proj` index or a hint height of more than 18 digits aborts (`NONE`); the id tables refuse `NONE = TOMB` (`IdTable.lean`) | completeness (exotic exports); con-ron declines (exit 2) on con-ron #198's `word_overflow` fixtures, L exits 3 here first; once D2 is fixed, the eight #198 `addWord` sites need a `.native` decline class or a row (`docs/design/tc436.md` §3) | front (done) → unassigned | read long numbers into the limb pool (as `nat_dec`), or prove they cannot name a bound id |
     29  | D3 | `Front/FieldsDecl.lean:73,103` `str_code`; `ApplyDecl.lean:23` | the `safety` / quotient `kind` strings are compared after unescaping | a backslash in these strings reads as "not `safe`" and aborts | completeness (lean4export never escapes them) | front2 (done) → unassigned | compare after `str_put_esc` |
     30  | D6 | `Arena/Rom.lean:220-266` (`ascii_loop`, `rom_put`, `rom_lit`, `memo_push`) | `internPinSets` takes any con-leche value | pin data aborts on non-ASCII names, `natVal ≥ 2^64`, string literals, non-canonical back references | completeness (unusual pin data only) | romload (done) → unassigned | add the readers when a toolchain needs them |
     31  | D8 | `Front/IdTable.lean` `tbl_fresh` | `IdTable.bound` skips the hash when `sparse.isEmpty` | probes the sparse memo (one slot when empty): one hash per line | performance (constant) | twinaudit (done) → unassigned | relate the memo's live count to the map's emptiness (`MemoRV` does not), then test it first |
@@ -2569,14 +2569,14 @@
     36  | D24 | `Arena/StrLit.lean` `str_ls1`, `str_cons_spine` (via `rom_lit`); formerly also listed as D21 and D26 | `internLsNode [u]`, `internE (.lit (.natVal c))` take the key as a value | the one-element list / one-limb literal is pushed at the pool top first and stays there even when the node already exists (one word per call) | performance (memory: two pool words per string-literal unfolding, a few per `List` test) | defeq2 | intern from a scratch word, or pop the top on a hit |
     37  | D28b | `Arena/StubNames.lean` `name_rec`, `name_rec_i`, `intern_ls_iw` | `internNNode (.str n "rec")`, `.str n s!"rec_{i}"`, `internLsNode us` take the key as a value | the string (3, or 4 + digits words) / the level list is written at the pool top (`pool_room`) and stays there even when the node exists | performance (memory: a few pool words per block member / recursor / level list built) | stubs | as D24: pop the top on a hit |
     38  | D37 | `Arena/Scratch.lean` `scratch_reset`, `Arena/MemoLib.lean` `memoClearG` | `ron/hashmap2.rs` `clear_fit`: at each per-declaration / per-call reset the table is re-made at twice a decaying high-water mark of its entries | the scratch cons tables keep their largest size (the epoch bump empties them); the memos cleared by `memoClearG` return to their default region (`MN0` slots), regions grown within a stamp stay resident. `inst_list`'s memo (`ilSch`) clears with `memoClearFitG`, the twin's policy with the default region as its floor (the twin's floor is 32 slots) | performance (a round past 3/4 of the default region grows it in place; outside `ilSch` a handful of such rounds per run on the perf fixtures and `Init`, docs/design/d37.md; memory stays resident) | unassigned | the scratch tables: a decaying high-water mark per table, shrinking the slot count at reset; the other memos: `memoClearFitG` (with the fast-path test in the caller) where a measurement shows growth |
-    39  | D60 | `Front/LineRec.lean` `line_rec` (`lrArmLit`: payload `18`), `Front/ApplyExpr.lean` `expr_node` | con-leche's `scanQuotedNat` (task #641) reads a `natVal` digit string written with escapes by decoding it (`scanString`, `decimalValue?`) | Stage B validates it as con-leche does (`spell_slow`, `esc_digits`), but the single pass marks such a literal payload `18`, which `expr_node` does not apply (`abort`, class 0) | completeness (exit 3 where the twin accepts; lean4export never escapes digits, no fixture has one) | ronsync13 → unassigned | decode the digits into the limb pool and apply them: an L function `nat_dec_esc(c, d)` (`esc_next` digit by digit, `nat_mad(top, n, 10, digit)` and the carry limb, as `nat_dec_chunks`' loop), `node_lit` at payload `18`, its value against `decimalValue?` of `decN` (`NatDecLink`'s `madW_val`/`dec_step` pattern with `EscLink`'s walk), `ExprR`'s `natVal` case `18` with that relation, `ApplyExprRefine`'s arm. Not done in ronsync13: estimated larger than the rest of that sync (≈ 500 lines of new proof, the program tables and closure lists). Fixtures: `natval_escaped_digits` (con-leche 0), `natval_escaped_wrong` (1), `docs/design/ronsync13.md` §4 |
+    39  
 
 == docs/deviations.md#L41-L75
-    41  ## Deliberate
-    42  
-    43  | id | where (L) | twin | L | effect | owner | proposed fix |
-    44  |---|---|---|---|---|---|---|
-    45  | D62 | `Front/Line.lean` `front_line` (a bad string's claim needs `newline_from`); `Front/DriverRefine.lean` `finishFrom` (its flag: the last line read in place or from a copy) | the streaming driver reads a last line with no newline after it from the carried tail (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`); a string there that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject (`scanErrToError`) | `front_line` claims the reject only for a line with a newline after it; on a last line with none it answers `(0, 0)`: the run ends with `ok N` (exit 3). Since con-leche #641 the vendored line lemmas compare successes only (`scanLineFwd_spec`, `parseChunks_toOption_parseBytes`): the error tag of the copy's scan is not determined by them, so `front_run` claims no verdict there | completeness of the verdict only (exit 3 where the twin rejects; only a non-`String` string on a last line with no trailing newline) | ronsync13 | accepted by maintainer ruling (2026-12-02): con-leche will not restore an error-inclusive line-locality theorem, and the scanner's error tags are not proved position-independent inside con-agua |
+    41  
+    42  | id | where (L) | twin | L | effect | owner | proposed fix |
+    43  |---|---|---|---|---|---|---|
+    44  | D62 | `Front/Line.lean` `front_line` (a bad string's claim needs `newline_from`); `Front/DriverRefine.lean` `finishFrom` (its flag: the last line read in place or from a copy) | the streaming driver reads a last line with no newline after it from the carried tail (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`); a string there that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject (`scanErrToError`) | `front_line` claims the reject only for a line with a newline after it; on a last line with none it answers `(0, 0)`: the run ends with `ok N` (exit 3). Since con-leche #641 the vendored line lemmas compare successes only (`scanLineFwd_spec`, `parseChunks_toOption_parseBytes`): the error tag of the copy's scan is not determined by them, so `front_run` claims no verdict there | completeness of the verdict only (exit 3 where the twin rejects; only a non-`String` string on a last line with no trailing newline) | ronsync13 | accepted by maintainer ruling (2026-12-02): con-leche will not restore an error-inclusive line-locality theorem, and the scanner's error tags are not proved position-independent inside con-agua |
+    45  | D60 | `Front/LineRec.lean` `line_rec` (`lrArmLit`: payload `18`), `Front/ApplyExpr.lean` `expr_node` | con-leche's `scanQuotedNat` (task #641) reads a `natVal` digit string written with escapes by decoding it (`scanString`, `decimalValue?`) | Stage B validates it as con-leche does (`spell_slow`, `esc_digits`), but the single pass marks such a literal payload `18`, which `expr_node` does not apply (`abort`, class 0) | completeness (exit 3 where the twin accepts; lean4export never escapes digits, no fixture has one) | ronsync13 | accepted by maintainer ruling (2026-12-02): lean4export never escapes digits, and requiring ASCII digits in the schema would cut across the JSON/schema split, so the divergence stays. If it is ever closed: decode the digits into the limb pool and apply them: an L function `nat_dec_esc(c, d)` (`esc_next` digit by digit, `nat_mad(top, n, 10, digit)` and the carry limb, as `nat_dec_chunks`' loop), `node_lit` at payload `18`, its value against `decimalValue?` of `decN` (`NatDecLink`'s `madW_val`/`dec_step` pattern with `EscLink`'s walk), `ExprR`'s `natVal` case `18` with that relation, `ApplyExprRefine`'s arm. Not done in ronsync13: estimated larger than the rest of that sync (≈ 500 lines of new proof, the program tables and closure lists). Fixtures: `natval_escaped_digits` (con-leche 0), `natval_escaped_wrong` (1), `docs/design/ronsync13.md` §4 |
     46  | D9 | `Front/IdTable.lean` `tbl_put` | `IdTable.insert` pushes at the frontier without bound (`Array.push` reallocates) | the dense array stops at its fixed capacity; later ids go to the sparse memo (aborting at its 3/4 load) | none within capacity (the capacity rule) | – | by design: the capacity rule (a full array aborts by design) |
     47  | D13 | DESIGN.md (`readLC`/`readNC`/`readLsC`) | readback caches | not mirrored: L never reads back (the level algorithms work on handles) | none | – | by design: L works on handles and never reads back |
     48  | D14 | `lv_equiv`, DESIGN.md (levels) | con-leche's `leq` simplifies again | simplifies each side once (proved equal) | none | – | by design: proved equal; simplifying once suffices |
