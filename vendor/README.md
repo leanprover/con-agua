@@ -7,11 +7,12 @@ Apache License 2.0, the same license as this repository (see [`LICENSE`](../LICE
 Our changes to them are the patches in `vendor/patches/`.
 
 This directory holds Lean sources copied in from two upstream repos, so that
-con-agua builds everything with one `lake build` on our pinned toolchain
-(`leanprover/lean4:nightly-2026-10-20`, via a Kraken fork — see "Toolchain
-switch" below; originally `nightly-2026-09-21`). Both upstreams pin
-`leanprover/lean4:v4.35.0`; we did not change their actual proof content
-except where noted below.
+con-agua builds everything with one `lake build` on the toolchain both
+upstreams pin, `leanprover/lean4:v4.36.0` (since 2026-12-03; the Kraken fork,
+`lakefile.toml`, rev `ba128349`, builds on it). We do not change their proof
+content except in the patches of the table below. From 2026-10 to 2026-12
+con-agua ran on `nightly-2026-10-20` (the Kraken fork's own toolchain), which
+needed many more patches: "History: the nightly-2026-10-20 toolchain" below.
 
 ## Layout: upstream revisions + a patch series
 
@@ -72,26 +73,35 @@ Bumps since (DESIGN.md has the details):
   #195–#196, con-leche #641–#642: the line format is standard JSON, then a schema; the line locality
   lemma goes, the chunk theorem compares successes only). Every patch applied unchanged;
   `con-ron/0002` refreshed for offsets.
+* 2026-12-03: con-ron `df9311ae` → `c536af21` (con-ron tasks #197–#201: the scanner is total, a
+  word overflow declines (`addWord`), `PINS_TEXT` opaque, the `_embedded` lemmas gone, con-ron
+  elaborates under Lean's defaults), con-leche `f619b393` unchanged, together with the move to
+  `v4.36.0`. Every patch but `con-leche/0004` dropped: the vendored files are pristine
+  otherwise.
 
-Patches at the first vendoring:
+The patches:
 
 | patch | what |
 |---|---|
-| `con-leche/0001-withptreq-shim.patch` | `ConLeche.withPtrEq` shim and its three call sites, `withPtrEqDecEq`'s new signature |
-| `con-leche/0002-discc3-grind-finish.patch` | `iotaRecC_spec`: one lemma passed to `finish` |
-| `con-leche/0003-withptreq-name.patch` | the shim at `Kernel/Name.lean`'s two `ptrDecEq` sites (upstream #604's spelling; ronsync8). The former 0003/0004 (`KnotC`'s, `DiscC4`'s ∧-split `*_hit_ws` lemmas) went: upstream has them since v4.36.0 |
 | `con-leche/0004-nat-big-hash-lean.patch` | `natBigHash` (#598, `native/nat_hash.c` upstream) `@[implemented_by]` a constant-time Lean mix (lowest word, highest word, bit length): we compile no C and the runtime does not export `lean_nat_big_hash` (ronsync8) |
-| `con-ron/0001-wfproofs-rfl.patch` | `Tbl.node?_push_eq`: a trailing `rfl` |
-| `con-ron/0002-bridge-toolchain.patch` | the 31 `ConRon.Bridge` files (three toolchain changes, see "ConRonBridge") |
-| `con-ron/0003-checker-base-do.patch` | `Bridge/Checker/Base.lean`'s `checkConstantVal_bridge`: `try replace` (as 0002; split out at ronsync8, upstream rewrote the file) |
-| `con-ron/0004-modular-roots-do.patch` | `Bridge/Modular/Roots.lean`: the four `pure () >>=` steps (as 0002), so that module and its imports `Modular.Rel`, `Modular.Worker` build; L's compare verdict (`Arena/CmpVCone.lean`) imports its needs-walk lemmas |
+
+`con-ron` has no patch. Dropped with the move to `v4.36.0` (2026-12-03), each needed only on
+`nightly-2026-10-20`: `con-leche/0001` and `0003` (the `ConLeche.withPtrEq` shim: on v4.36.0 core's
+`withPtrEq` is safe again and `rfl` proves `withPtrEq a b k h = k ()`), `con-leche/0002`
+(`iotaRecC_spec`'s `finish` hint), `con-ron/0001` (`Tbl.node?_push_eq`'s trailing `rfl`) and
+`con-ron/0002`–`0004` (the `Bridge` adaptations to that nightly's `vcgen`, `do` elaborator and
+`simp`; con-ron #201 builds under Lean's defaults).
 
 `ConRon.Bridge.Modular.*` (con-ron #166, the modular modes; deviation D50) is not built (`lakefile.toml`'s
-`ConRonBridge` globs), except `Rel`, `Worker` and `Roots` (patch `con-ron/0004`), whose needs-walk
-lemmas L's compare verdict uses: the rest's run-style proofs meet our toolchain's `do` elaborator at
-every `pure () >>=` (ronsync8), for no theorem L uses.
+`ConRonBridge` globs), except `Rel`, `Worker` and `Roots`, whose needs-walk lemmas L's compare
+verdict (`Arena/CmpVCone.lean`) uses.
 
-## Toolchain switch: nightly-2026-09-21 → nightly-2026-10-20 (Kraken fork)
+## History: the nightly-2026-10-20 toolchain (2026-10-20 to 2026-12-03)
+
+Everything from here to the end of this file describes the vendoring on `nightly-2026-09-21` and
+`nightly-2026-10-20` and the patches that toolchain needed; none of those patches is left.
+
+### Toolchain switch: nightly-2026-09-21 → nightly-2026-10-20 (Kraken fork)
 
 Kraken's author recommended building against their fork
 (`https://github.com/sgraf812/kraken`, branch `vcgen`, rev

@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.IndPos
 import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 import ConAgua.Arena.GrindAttr
@@ -65,9 +66,8 @@ theorem nestFieldKindFlat_refines (p : Prog) (hp : p.lookup "nest_field_kind_fla
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;>
-      finish
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;> vc_subst <;>
+      grind only [lang_grind, arena_grind]
 
 /-! ## `NestCtx.hiAt` -/
 
@@ -186,14 +186,14 @@ theorem nestFieldKindFlat_wordSpec (p : Prog)
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;> finish [kindFlatW]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;> vc_subst <;>
+      grind only [lang_grind, arena_grind, kindFlatW]
 
 l_model nestKindsFlatInner_spec (p : Prog) (hf : p.lookup "nest_field_kind_flat" = some nestFieldKindFlat)
     (hp : p.lookup "nest_kinds_flat_inner" = some nestKindsFlatInner)
   fns [hp ↦ kindsFlatInnerW ro]
   specs [nestFieldKindFlat_wordSpec p hf n]
-  grind [arena_grind] fold [tierW, idxW, kindFlatW] finish [tierW, idxW]
+  grind [arena_grind] fold [tierW, idxW, kindFlatW] finish [tierW, idxW, St.setLoc]
 
 /-- A decoded `List NestFieldKind` slice, head first. -/
 theorem decKL_succ (m : Mem) (o n : Nat) :

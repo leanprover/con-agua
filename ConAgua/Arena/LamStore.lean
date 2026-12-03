@@ -129,8 +129,8 @@ def lainternW (m : Mem) (ty body : Word) : Option (Word × Mem) := consInternM l
 /-- The L FunDecl for `intern_lam`. Named `internLamL`, not `internLam`: con-ron's
 `EStore.internLam` (`ConRon/Arena/Store.lean`) is a sibling name in a different namespace, but the
 `L`-suffix keeps the two visually apart in this file, which `open`s `ConRon.Arena`. -/
--- con-ron: ConRon/Arena/Monad.lean:249-267 ConRon.Arena.internE
--- con-ron: ConRon/Arena/Monad.lean:172-200 ConRon.Arena.internLamE
+-- con-ron: ConRon/Arena/Monad.lean:259-277 ConRon.Arena.internE
+-- con-ron: ConRon/Arena/Monad.lean:182-210 ConRon.Arena.internLamE
 @[no_expose, l_impl ConRon.Arena.internE ConRon.Arena.internLamE]
 def internLamL : FunDecl := consInternG lamCS
 

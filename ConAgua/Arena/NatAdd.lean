@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Layout
 meta import ConAgua.Arena.NatLeaf
@@ -307,6 +308,7 @@ theorem addCore_spec (n : Nat) (s₀ : St) (h : AddCorePre s₀) :
   unfold addCore
   vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, st64,
     addN_spec p hpn n, add1_spec p hp1 n]
+  all_goals vc_subst
   all_goals (try simp only [LocEq] at *)
   all_goals (try simp_all only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
     BinOp.eval, Cmp.eval, reduceIte, Nat.reduceEqDiff])
@@ -378,6 +380,7 @@ theorem natAdd_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       addCore_spec p hpn hp1 n, natTrim_spec p hpt n]
+    all_goals vc_subst
     all_goals (try simp only [LocEq, AddCorePre, AddCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval,

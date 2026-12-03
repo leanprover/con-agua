@@ -1,5 +1,7 @@
 module
 
+import ConAgua.L.VcSubst
+
 public import ConAgua.Arena.WhnfDeltaRefine
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
@@ -914,12 +916,11 @@ theorem unfoldDefnAt_spec (p : Prog) (hp : WhnfDeltaProg p) (n : Nat) (s₀ : St
       ((r.headD 0 ≠ 0) → (136 : Word).toNat < (s'.mem.arr64 CTL).size); ⊤⦄ := by
   rw [invoke_eq _ hp.unfoldDefnAt]
   simp only [callFn, unfoldDefnAtL]
-  sym only [lang_grind, arena_grind] =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld, evalE_cnt,
-      tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE, st64, ld64_rdT_spec,
-      callW_spec p n "const_val_at", callW_spec p n "get_app_args",
-      callW_spec p n "mk_app_n"] <;>
-    finish (gen := 30) [unfoldDefnAtW, tierW, idxW, erRd]
+  vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld, evalE_cnt,
+    tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE, st64, ld64_rdT_spec,
+    callW_spec p n "const_val_at", callW_spec p n "get_app_args",
+    callW_spec p n "mk_app_n"] <;> vc_subst <;>
+  grind (gen := 30) only [lang_grind, arena_grind, unfoldDefnAtW, tierW, idxW, erRd]
 
 /-- The model of `unfold_definition`: `(flag, result, memory)`. -/
 l_model unfoldDefinition_spec (p : Prog) (hp : WhnfDeltaProg p)

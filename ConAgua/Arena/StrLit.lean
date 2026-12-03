@@ -64,7 +64,7 @@ def charTyOkL : FunDecl := stringTyOkL
 }
 
 /-- `str_ls1(u)`: the level list `[u]`, its one handle word at the pool top. -/
--- con-ron: ConRon/Arena/Monad.lean:502-518 ConRon.Arena.internLsNode
+-- con-ron: ConRon/Arena/Monad.lean:512-528 ConRon.Arena.internLsNode
 @[no_expose] def strLs1L : FunDecl := lfn (u) locals (o, h, pt, pb) {
   o := CTL.u64[0];
   pt := ⦃o⦄.tier;

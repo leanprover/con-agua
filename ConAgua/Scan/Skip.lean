@@ -9,6 +9,7 @@ public import ConAgua.Scan.Lit
 public import ConAgua.Scan.Str
 import ConAgua.Census.Attr
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -359,38 +360,46 @@ theorem skip_specs (n : Nat) :
   | succ n ih =>
     obtain ⟨hv, ha, he, hae, ho, hms, ham⟩ := ih
     unfold SkipSpec at hv ha he hae ho hms ham
+    -- the induction hypotheses are `vcgen`'s specs only; `grind` runs without them
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro s₀ hm i
     · rw [invoke_eq _ hsv, skipValueN]; simp only [callFn, skipValue]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat,
-          L.Scan.Lit.LITS_length] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
           L.Scan.Str.scanString_spec p b hb hpc hpv hpb hph hp4 hpx hpu hps hpe hpt n,
           L.Scan.Lit.matchLit_spec p hpl b hb64 n,
-          L.Scan.Leaves.numberEnd_spec p hpd hpn b hb64 n, ha, ho] <;> finish
+          L.Scan.Leaves.numberEnd_spec p hpd hpn b hb64 n, ha, ho] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat,
+          L.Scan.Lit.LITS_length]
     · rw [invoke_eq _ hsa, skipArrayRestN]; simp only [callFn, skipArrayRest]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-          skipWs_spec' p b hb hpw n, he] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+          skipWs_spec' p b hb hpw n, he] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat]
     · rw [invoke_eq _ hse, skipElementsN]; simp only [callFn, skipElements]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, hv, hae] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, hv, hae] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat]
     · rw [invoke_eq _ hsae, skipAfterElementN]; simp only [callFn, skipAfterElement]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-          skipWs_spec' p b hb hpw n, he] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+          skipWs_spec' p b hb hpw n, he] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat]
     · rw [invoke_eq _ hso, skipObjectRestN]; simp only [callFn, skipObjectRest]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-          skipWs_spec' p b hb hpw n, hms] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+          skipWs_spec' p b hb hpw n, hms] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat]
     · rw [invoke_eq _ hsm, skipMembersN]; simp only [callFn, skipMembers]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
           L.Scan.Str.scanString_spec p b hb hpc hpv hpb hph hp4 hpx hpu hps hpe hpt n,
-          skipWs_spec' p b hb hpw n, hv, ham] <;> finish
+          skipWs_spec' p b hb hpw n, hv, ham] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat]
     · rw [invoke_eq _ hsam, skipAfterMemberN]; simp only [callFn, skipAfterMember]
-      sym only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat] =>
-        vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
-          skipWs_spec' p b hb hpw n, hms] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
+          skipWs_spec' p b hb hpw n, hms] <;> vc_subst <;>
+        clear hv ha he hae ho hms ham <;>
+        grind only [lang_grind, L.Scan.lt_of_lt_ofNat, L.Scan.toNat_add_one_of_lt_ofNat]
 
 @[refines ConLeche.Frontend.skipValue]
 theorem skipValue_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word) :

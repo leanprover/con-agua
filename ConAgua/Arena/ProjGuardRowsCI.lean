@@ -155,6 +155,10 @@ theorem ci_derivedE (h : EIdx) : CI (derivedE h) := by prim_ci derivedE
 theorem ci_bvarBGet (k : EIdx) : CI (bvarBGet k) := by prim_ci bvarBGet
 theorem ci_bvarBSet (k : EIdx) (v : Nat) : CI (bvarBSet k v) := by prim_ci bvarBSet
 theorem ci_bvarBClear : CI bvarBClear := by prim_ci bvarBClear
+theorem ci_addWord (a b : Nat) : CI (addWord a b) := by
+  unfold addWord; split
+  · exact CI.fail _
+  · exact CI.pure _
 
 /-- **One step of a walk family's `succ` case**: split binds, `if`s and `match`es, unfold the
 named arms, close leaves by the primitives and the induction hypothesis `ih`. -/
@@ -162,7 +166,7 @@ macro "ci_auto " "[" arms:ident,* "]" " using " ih:term : tactic => `(tactic| (
   repeat' (first
     | exact CI.pure _ | exact CI.fail _ | exact $ih _ _ _ | exact $ih _ _ | exact $ih _
     | exact ci_view _ | exact ci_viewBind _ | exact ci_derivedE _
-    | exact ci_bvarBGet _ | exact ci_bvarBSet _ _ | exact ci_bvarBClear
+    | exact ci_bvarBGet _ | exact ci_bvarBSet _ _ | exact ci_bvarBClear | exact ci_addWord _ _
     | (unfold failDanglingE) | (dsimp only)
     | with_reducible apply CI.bind | intro _ | split $[| unfold $arms:ident]* )))
 

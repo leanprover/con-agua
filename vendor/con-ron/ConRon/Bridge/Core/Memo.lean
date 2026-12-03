@@ -244,7 +244,6 @@ theorem enterEager_spec (eager : Bool) (s₀ : AState) :
               inferIOC := s₀.caches.eagerMemos.inferIOC,
               defeqC := s₀.caches.eagerMemos.defeqC,
               eagerMemos := ModeMemos.empty } }); ⊤⦄ := by
-  dsimp only  -- con-agua patch: zeta the nested `with` (`let __src`) as `defeqSet_spec` does
   vcgen [enterEager] with finish
 
 /-- con-leche: ConLeche/Cached/StateC.lean:365-375 CState.leaveEager —
@@ -260,7 +259,6 @@ theorem leaveEager_spec (sv : Option ModeMemos) (s₀ : AState) :
               whnfCoreC := mm.whnfCoreC, whnfCoreCheapC := mm.whnfCoreCheapC,
               whnfC := mm.whnfC, inferC := mm.inferC,
               inferIOC := mm.inferIOC, defeqC := mm.defeqC } }); ⊤⦄ := by
-  dsimp only  -- con-agua patch: zeta the nested `with` (`let __src`) as `defeqSet_spec` does
   vcgen [leaveEager] with finish
 
 /-! ## 3. The cache invariant under an insert

@@ -300,7 +300,7 @@ structure Cur where
 driver sends the very tables round 0 was sent, so the pointer test
 answers; behind it is one pass over the tables (`Prior`'s `LawfulBEq`). -/
 @[inline] def Cur.is (x : Cur) (P : Prior) (c0 : Ctr) : Bool :=
-  x.c0.beq c0 && sameB ConLeche.withPtrEq x.P P
+  x.c0.beq c0 && sameB withPtrEq x.P P
 
 theorem Cur.is_eq {x : Cur} {P c0} (h : x.is P c0 = true) : x.c0 = c0 ∧ x.P = P := by
   simp only [Cur.is, Bool.and_eq_true, sameB_iff ConLeche.withPtrEq_eq] at h
@@ -431,7 +431,7 @@ def gather {β : Type} {Q : Nat → ByteArray → β → Prop} (bs : Array ByteA
       | none => none
     | some x =>
       if hx : x.ok && x.c == acc.size &&
-          (match bs[acc.size]? with | some b => sameB ConLeche.withPtrEq x.b b | none => false) then
+          (match bs[acc.size]? with | some b => sameB withPtrEq x.b b | none => false) then
         gather bs rs dflt (acc.push x.v) (gather_push hacc fun hb => by
           simp only [Bool.and_eq_true, beq_iff_eq, Array.getElem?_eq_getElem hb, sameB_iff ConLeche.withPtrEq_eq] at hx
           obtain ⟨⟨hok, hcc⟩, hbb⟩ := hx

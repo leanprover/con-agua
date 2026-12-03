@@ -1,5 +1,6 @@
 module
 
+import ConAgua.Arena.AddWord
 public import ConAgua.Arena.IndPartsSpec.RecTW
 public import ConAgua.Arena.IndPartsSpec.ReadCode
 import ConAgua.Arena.GrindAttr
@@ -155,22 +156,28 @@ theorem bcTail_snd {nPd k nC nR p q : Nat} {rr : Option (Nat × Nat)}
     all_goals (try simp only [Except.ok.injEq, Prod.mk.injEq, reduceCtorEq] at e)
     all_goals omega
 
-theorem bcTail_run (nPd k nC nR : Nat) (rr : Option (Nat × Nat)) (a : AState) :
+theorem bcTail_run (nPd k nC nR : Nat) (rr : Option (Nat × Nat)) (a : AState)
+    (hck : nC + k < 2 ^ 64) (hs : nPd + nR + nC < 2 ^ 64) :
     (match rr with
       | none => (pure (.error (.invalid "no recursor of the block eliminates the inductive type")) :
           AM (Except CheckError (Nat × Nat)))
-      | some (mI, rP) =>
-        if rP < nC + k || mI < rP then pure (.error recCountsError)
-        else if rP - (nC + k) == nPd then pure (.ok (nPd, mI - rP))
-        else if k < nR && nPd + nR + nC ≤ rP then pure (.ok (nPd, mI - rP))
+      | some (mI, rP) => do
+        let ck ← addWord nC k
+        if rP < ck || mI < rP then pure (.error recCountsError)
+        else if rP - ck == nPd then pure (.ok (nPd, mI - rP))
+        else if k < nR then do
+          let s ← addWord (← addWord nPd nR) nC
+          if s ≤ rP then pure (.ok (nPd, mI - rP))
+          else pure (.error recCountsError)
         else pure (.error recCountsError)).run a = .ok (bcTail nPd k nC nR rr, a) := by
   cases rr with
   | none => rfl
   | some q =>
     obtain ⟨mI, rP⟩ := q
-    simp only [bcTail]
+    simp only [bcTail, addWord_of_lt hck, addWord_of_lt (show nPd + nR < 2 ^ 64 by omega),
+      addWord_of_lt hs, pure_bind]
     repeat' split
-    all_goals rfl
+    all_goals first | rfl | grind
 
 theorem excNN_err {r : List Word} {s : String} (hr : r = [r.headD 0, 0, 0]) (hc : RCode (r.headD 0)) :
     ExcNN (.error (.invalid s)) r :=
@@ -329,7 +336,7 @@ theorem bcW_ok (n : Nat) (m m' : Mem) (a : AState) (nPd k nC nR cvT rOk rMI rRP 
       simp only [StateT.run_bind, hrun, except_ok_bind, hvr]
       cases v with
       | sort u => exact absurd rfl (hns u)
-      | _ => exact bcTail_run _ _ _ _ rr a
+      | _ => exact bcTail_run _ _ _ _ rr a (by omega) (by omega)
     · rw [hrr]; exact excNN_three (bcPure_nonsort _ _ _ _ _ _ _ _ _ _ hs h1 h2 h3 h4 h5 h6 hr0)
 
 /-- **`pi_binders` is `piBinders`**: under `ArenaR`, a returning run is a successful twin run

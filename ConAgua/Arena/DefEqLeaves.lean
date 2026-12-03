@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.DefEq
 import ConAgua.Arena.IndPartsSpec.RecTW
 import ConAgua.Arena.DefEqGrindAttr
@@ -854,6 +855,7 @@ theorem sameConstHeads_spec (p : Prog) (hp : DefEqLeafProg p) (n : Nat) (s₀ : 
   simp only [callFn, sameConstHeadsL]
   vcgen [exec, step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld,
     evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE, callW_spec p n "get_app_fn"]
+  all_goals vc_subst
   all_goals (try simp only [Cond.pval, Expr.pval_tagE, Expr.pval, Expr.pval_cntE, L.Arena.rd64_rdW, St.setLoc_loc, L.St.setLoc_mem,
     St.setLocs_nil, St.setLocs_cons,
     L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval,

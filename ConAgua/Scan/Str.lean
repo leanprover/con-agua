@@ -10,6 +10,7 @@ import ConAgua.Census.Attr
 import ConAgua.Front.Preserve
 import ConAgua.L.Blocks
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 public import ConAgua.Scan.Common
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -543,7 +544,7 @@ theorem utf8ValidLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
       fun k e h => utf8ValidN_scan b k e (UInt64.le_of_lt h)
     sym only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, L.Scan.Utf8.utf8Char_spec p hpc b n, ih] <;>
-      finish [Mem.src8]
+      finish [Mem.src8, St.setLoc]
 
 include hpc hpv in
 theorem utf8Valid_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (k e : Word) :
@@ -587,7 +588,7 @@ theorem hexVal_spec (n : Nat) (s₀ : St) (c : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind] => vcgen [exec, step, evalE, evalC, evalArgs] <;> finish
+    vcgen [exec, step, evalE, evalC, evalArgs] <;> vc_subst <;> grind only [lang_grind]
 
 /- `hex4_spec`: four chained calls nest the state terms deeper than
 `grind`'s default generation limit (`gen := 8`); with `sym (gen := 24)` they go through. The
@@ -609,6 +610,7 @@ theorem hex4_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word)
     vcgen [exec, step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       byteIn_spec p b hpb n, hexVal_spec p hph n]
     all_goals clear hpb hph hp4
+    all_goals vc_subst
     all_goals subst_vars
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
@@ -632,6 +634,7 @@ theorem uNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Wo
     vcgen [exec, step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       byteIn_spec p b hpb n, hex4_spec p b hpb hph hp4 n]
     all_goals clear hpb hph hp4 hpx
+    all_goals vc_subst
     all_goals subst_vars
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
@@ -657,7 +660,7 @@ theorem unescapeLoop_spec (n : Nat) (s₀ : St) :
     sym (gen := 16) only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
       vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ld8, ih,
         utf8Valid_spec p b hb hpc hpv n, byteIn_spec p b hpb n,
-        hex4_spec p b hpb hph hp4 n, uNext_spec p b hpb hph hp4 hpx n] <;> finish
+        hex4_spec p b hpb hph hp4 n, uNext_spec p b hpb hph hp4 hpx n] <;> finish [St.setLoc]
 
 include hpc hpv hpb hph hp4 hpx hpu in
 theorem unescape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word) :
@@ -693,7 +696,7 @@ theorem scanString_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
         L.Examples.strClose_spec p hps b hb64 n,
         L.Scan.Leaves.hasEscape_spec p hpe b hb64 n,
         unescape_spec p b hb hpc hpv hpb hph hp4 hpx hpu n,
-        utf8Valid_spec p b hb hpc hpv n] <;> finish [utf8ValidN_01]
+        utf8Valid_spec p b hb hpc hpv n] <;> finish [utf8ValidN_01, St.setLoc]
 
 end specs
 

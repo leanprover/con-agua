@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Front.IndAlloc
 public import ConAgua.Front.ApplyExpr
 public import ConAgua.Scan.SlowOK
@@ -221,8 +222,8 @@ theorem indSize_spec (n : Nat) (s₀ : St) (kind : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs] <;> finish [indSizeN]
+    vcgen [exec, step, evalE, evalC, evalArgs] <;> vc_subst <;>
+      grind only [lang_grind, arena_grind, indSizeN]
 
 theorem indSlot_spec (n : Nat) (s₀ : St) (kind k : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "ind_slot" [kind, k]
@@ -233,8 +234,11 @@ theorem indSlot_spec (n : Nat) (s₀ : St) (kind k : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs] <;> finish [indSlotN]
+    -- grind alone times out on the 275 cases: normalize the branch conditions first
+    vcgen [exec, step, evalE, evalC, evalArgs] <;> vc_subst <;>
+      simp only [Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, beq_iff_eq, Sig.retVal,
+        Sig.retOr] at * <;>
+      grind only [indSlotN]
 
 variable (b : Array UInt8) (hb : b.size < 2 ^ 63)
 include hb
@@ -253,7 +257,7 @@ theorem idsLoop_spec (n : Nat) (s₀ : St) :
     sym (gen := 16) only [lang_grind, arena_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
         L.Scan.Leaves.numEnd_spec p hL.skip_digits hL.num_end b hb64 n,
-        L.Front.Fields.readNat_spec p b hL.read_nat n, hpush] <;> finish [NONE]
+        L.Front.Fields.readNat_spec p b hL.read_nat n, hpush] <;> finish [NONE, St.setLoc]
 
 theorem idsLoop_step_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄

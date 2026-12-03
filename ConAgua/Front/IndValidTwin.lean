@@ -4,6 +4,7 @@ public import ConAgua.Front.IndApplyRefine7
 public import ConAgua.Front.IndApplyRefine5
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Front.IndApplyRefine
+import ConAgua.Arena.AddWord
 
 @[expose] public section
 
@@ -52,6 +53,46 @@ structure VFacts (st : StateD) (a : AState) (tys : List IndTypeRec) (cts : List 
       CtorOK st a cts CN LS[i][c] c (TN[i]!) nPd fuel k
   recs : ∀ r ∈ (if (tys.any fun x => x.numNested != 0) = true then [] else rcs),
     RecOK st a TN TT nPd tys.length ordered.length fuel r
+  /-- the fuel is a word (it bounds the telescopes, so the twin's `addWord`s stay below a word) -/
+  fuelW : fuel < 2 ^ 64
+
+/-- `indPiTeleLen` counts fewer binders than its fuel. -/
+theorem indPiTeleLen_lt : ∀ (fuel : Nat) (h : EIdx) (a a' : AState) (n : Nat),
+    (ConRon.Arena.Frontend.indPiTeleLen fuel h).run a = .ok (n, a') → n < fuel
+  | 0, _, _, _, _, e => by cases e
+  | fuel + 1, h, a, a', n, e => by
+    unfold ConRon.Arena.Frontend.indPiTeleLen at e
+    simp only [StateT.run_bind] at e
+    rcases hv : (view h).run a with _ | ⟨v, a1⟩ <;> rw [hv] at e
+    · cases e
+    · cases v
+      case forallE =>
+        dsimp only [bind, Except.bind, StateT.bind, StateT.run] at e
+        rcases hr : ConRon.Arena.Frontend.indPiTeleLen fuel _ a1 with _ | ⟨k, a2⟩ <;> rw [hr] at e
+        · cases e
+        · cases e
+          exact Nat.succ_lt_succ (indPiTeleLen_lt fuel _ a1 a2 k hr)
+      all_goals (cases e; omega)
+
+/-- `piSortTeleLen?` counts fewer binders than its fuel. -/
+theorem piSortTeleLen?_lt : ∀ (fuel : Nat) (h : EIdx) (a a' : AState) (k : Nat),
+    (piSortTeleLen? fuel h).run a = .ok (some k, a') → k < fuel
+  | 0, _, _, _, _, e => by cases e
+  | fuel + 1, h, a, a', n, e => by
+    unfold piSortTeleLen? at e
+    simp only [StateT.run_bind] at e
+    rcases hv : (view h).run a with _ | ⟨v, a1⟩ <;> rw [hv] at e
+    · cases e
+    · cases v
+      case forallE =>
+        dsimp only [bind, Except.bind, StateT.bind, StateT.run] at e
+        rcases hr : piSortTeleLen? fuel _ a1 with _ | ⟨_ | k, a2⟩ <;> rw [hr] at e
+        · cases e
+        · cases e
+        · cases e
+          exact Nat.succ_lt_succ (piSortTeleLen?_lt fuel _ a1 a2 k hr)
+      case sort => cases e; omega
+      all_goals cases e
 
 theorem storeFuel_run (a : AState) :
     (ConRon.Arena.Frontend.storeFuel).run a = .ok (a.store.nodeCount + 1, a) := by rfl
@@ -176,7 +217,9 @@ macro "recs_tac" : tactic => `(tactic| (
               rw [run_bind _ _ a _ ho]
               cases o with
               | none => rfl
-              | some x => simp only [hon x rfl, beq_self_eq_true, ite_true]; rfl
+              | some x =>
+                have hW := Nat.lt_trans (hon x rfl ▸ piSortTeleLen?_lt _ _ _ _ _ ho) hV.fuelW
+                simp only [L.Arena.addWord_of_lt hW, pure_bind, hon x rfl, beq_self_eq_true, ite_true]; rfl
             · simp only [hT, beq_iff_eq, ite_false]
               rfl
         · split
@@ -223,6 +266,9 @@ theorem validateIndD_ok {st : StateD} {a : AState} {tys : List IndTypeRec} {cts 
           (ordered.take (fpos LS i + (c + 1))).toArray := by
         rw [← hord, take_push _ _ hp, Nat.add_assoc]
       simp only [hfold, hA]
+      have hW : nPd + cts[k].numFields < 2 ^ 64 := by
+        have := indPiTeleLen_lt _ _ _ _ _ htele; have := hV.fuelW; omega
+      simp only [L.Arena.addWord_of_lt hW, pure_bind]
       cases hci : cts[k].cidx <;> cases hiw : cts[k].induct
       · simp only [run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_self_eq_true, ite_true, hpush]; rfl
       · simp only [run_bind _ _ a _ (hind _ hiw), beq_self_eq_true, ite_true,

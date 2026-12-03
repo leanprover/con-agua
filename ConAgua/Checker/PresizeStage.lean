@@ -5,6 +5,7 @@ import ConAgua.Checker.RomProg
 import ConAgua.Checker.RomProgInit
 import ConRon.Bridge.Checker.Pins
 import all ConAgua.Checker.Presize
+import ConAgua.L.VcSubst
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ theorem pow2AtLeast_spec (p : Prog) (hp : p.lookup "pow2_at_least" = some pow2At
   cases k with
   | zero => vcgen [exec] <;> grind
   | succ k =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;> vc_subst
     all_goals simp only [L.St.setLoc_mem, LocEq]
 
 /-- **`presize_tables()`**: a returning call keeps the caller's locals and writes the three
@@ -71,11 +72,11 @@ theorem presizeTables_spec (p : Prog) (hp : p.lookup "presize_tables" = some pre
       (pow2AtLeast_spec p h2 k · ·),
       (consPresize_spec p appCS "app_presize" ha k · ·),
       (consPresize_spec p lamCS "lam_presize" hl k · ·),
-      (consPresize_spec p forallCS "forall_presize" hf k · ·)]
+      (consPresize_spec p forallCS "forall_presize" hf k · ·)] <;> vc_subst
     all_goals (simp only [L.St.setLocs_mem, LocEq] at *)
-    rename_i h4 h3 h2 h1 h0
-    rw [h0.2, h1.2, h2.2, h3.2, h4.2]
-    exact ⟨_, _, _, by congr 3; exact (‹_ ∧ _ = s₀.mem› : _ ∧ _).2⟩
+    rename_i m5 m4 m3 m2 m1 m0
+    rw [m0, m1, m2, m3, m4, m5]
+    exact ⟨_, _, _, rfl⟩
 
 /-! ## The memory after the presize -/
 

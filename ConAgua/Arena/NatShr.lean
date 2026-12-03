@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.NatAdd
 public import ConAgua.Arena.NatAdd
@@ -329,6 +330,7 @@ theorem natShr_spec (n : Nat) (sâ‚€ : St) (oa la ob lb : Word) (hok : PoolOK sâ‚
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64,
       shrCore_spec p hps n, natTrim_spec p hpt n]
+    all_goals vc_subst
     all_goals (try simp only [LocEq, ShrCorePre, ShrCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval.eq_1,

@@ -76,7 +76,7 @@ abbrev lplsSch : MemoSch := ⟨LPLSMEMO, 58⟩
 /-! ## Level lists: substitute each element, intern the list -/
 
 /-- con-ron: ConRon/Arena/ExprOps.lean:2085-2092 ConRon.Arena.substLevelList
-con-ron: ConRon/Arena/Monad.lean:528-534 ConRon.Arena.internLevelList -/
+con-ron: ConRon/Arena/Monad.lean:538-544 ConRon.Arena.internLevelList -/
 @[no_expose, l_impl ConRon.Arena.substLevelList]
 def slsGo : FunDecl := lfn (o, l, b, ko, kc, vo, vc) locals (h, r) {
   if l == 0 { return 0 };
@@ -121,7 +121,7 @@ def slpGo : FunDecl := lfn (o, l, b, ko, kc, vo, vc) locals (f, v, h, r) {
 }
 
 /-- The stack slice `(b, l)` of level handles, copied to the pool top and interned as a list node.
-con-ron: ConRon/Arena/Monad.lean:536-540 ConRon.Arena.internLevels -/
+con-ron: ConRon/Arena/Monad.lean:546-550 ConRon.Arena.internLevels -/
 @[no_expose] def spnLs : FunDecl := lfn (b, l) locals (top, r, h, pt, pb) {
   top := CTL.u64[0];
   pt := ⦃top⦄.tier;

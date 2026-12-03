@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.Arena.LpCol
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
@@ -128,8 +129,8 @@ def ceskipW (m : Mem) (f a : Word) : Word :=
 aborts (the library's `consInternM`). -/
 def ceinternW (m : Mem) (f a : Word) : Option (Word × Mem) := consInternM constCS m [f, a]
 
-/-- con-ron: ConRon/Arena/Monad.lean:249-267 ConRon.Arena.internE
-con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:259-277 ConRon.Arena.internE
+con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose, l_impl ConRon.Arena.internE ConRon.Arena.internNodeE]
 def internConst : FunDecl := consInternG constCS
 
@@ -184,12 +185,12 @@ theorem constOK : ConsOK p constCS where
   pre := by
     intro n s₀
     vcgen [lsBlkC_spec p (exec p n) s₀]
-    all_goals obtain ⟨h0, h1, h2, h3, -, -, hx⟩ := ‹_ ∧ _›
+    all_goals vc_subst
     · assumption
     · intro x hx'
       simp only [constCS] at hx'
       rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) with rfl | rfl | rfl | rfl <;> assumption
-    · simp [constCS, argsOf, List.range_succ, hx]
+    · simp [constCS, argsOf, List.range_succ, *]
   colA := by
     intro A h
     simp only [constCS, Option.some.injEq] at h

@@ -686,7 +686,7 @@ theorem lsLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : S
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
         L.Scan.Leaves.numEnd_spec p hE.skip_digits hE.num_end b hb64 n,
         L.Front.Fields.readNat_spec p b hE.read_nat n,
-        levelGet_spec p hE.front n] <;> finish [NONE]
+        levelGet_spec p hE.front n] <;> finish [NONE, St.setLoc]
 
 theorem lsLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b ∧ s.loc 8 = s.loc 2 >>> 40 ∧

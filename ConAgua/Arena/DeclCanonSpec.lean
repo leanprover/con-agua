@@ -1,5 +1,7 @@
 module
 
+import ConAgua.L.VcSubst
+
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
@@ -294,7 +296,7 @@ theorem cvEq_spec' (n : Nat) (s₀ : St) (x : Word) (y : Word) :
   | succ n =>
     sym only [lang_grind, arena_grind, ind_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, erSlEq_spec p hp n] <;>
-      finish (gen := 20) [rdW_eq, cvEqB, erRd]
+      finish (gen := 20) [rdW_eq, cvEqB, erRd, St.setLoc]
 
 theorem hintEq_spec (n : Nat) (s₀ : St) (h : Word) (g : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "hint_eq" [h, g]
@@ -320,7 +322,7 @@ theorem erSlAt_spec (n : Nat) (s₀ : St) (x : Word) (y : Word) (i : Word) :
   | succ n =>
     sym only [lang_grind, arena_grind, ind_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, erSlEq_spec p hp n] <;>
-      finish (gen := 20) [rdW_eq, erSlAtB, erRd]
+      finish (gen := 20) [rdW_eq, erSlAtB, erRd, St.setLoc]
 
 theorem capsEqA_spec (n : Nat) (s₀ : St) (x : Word) (y : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "caps_eq_a" [x, y]
@@ -359,7 +361,7 @@ theorem capsEqC_spec (n : Nat) (s₀ : St) (x : Word) (y : Word) :
   | succ n =>
     sym only [lang_grind, arena_grind, ind_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, erSlAt_spec p hp n] <;>
-      finish (gen := 20) [rdW_eq, capsEqCB, erRd]
+      finish (gen := 20) [rdW_eq, capsEqCB, erRd, St.setLoc]
 
 theorem capsEq_spec (n : Nat) (s₀ : St) (x : Word) (y : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "caps_eq" [x, y]
@@ -505,9 +507,9 @@ theorem ciEqRest_spec (n : Nat) (s₀ : St) (x : Word) (y : Word) (k : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind, ind_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, hintEq_spec p hp n, capsEq_spec p hp n, rulesEq_spec p hp n, bEq_spec p hp n] <;>
-      finish (gen := 20) [rdW_eq, ciEqRestB, erRd]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, hintEq_spec p hp n, capsEq_spec p hp n, rulesEq_spec p hp n, bEq_spec p hp n] <;> vc_subst <;>
+      simp -failIfUnchanged only [L.reduceLoc, L.reduceLocMem] at * <;>
+      grind (gen := 20) only [lang_grind, arena_grind, ind_grind, rdW_eq, ciEqRestB, erRd]
 
 theorem ciEq_spec' (n : Nat) (s₀ : St) (x : Word) (y : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "ci_eq" [x, y]
@@ -520,7 +522,7 @@ theorem ciEq_spec' (n : Nat) (s₀ : St) (x : Word) (y : Word) :
   | succ n =>
     sym only [lang_grind, arena_grind, ind_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, cvEq_spec' p hp n, ciEqRest_spec p hp n] <;>
-      finish (gen := 20) [rdW_eq, ciEqB, erRd]
+      finish (gen := 20) [rdW_eq, ciEqB, erRd, St.setLoc]
 
 end specs
 

@@ -139,6 +139,7 @@ macro "keeps_auto_i1 " "[" arms:ident,* "]" " using " ih:term : tactic => `(tact
     | exact keeps_view _ | exact keeps_derivedE _
     | exact keeps_liftGet _ | exact keeps_liftSet_i1 _ _
     | exact keeps_bvarBGet _ | exact keeps_bvarBSet_i1 _ _
+    | exact keeps_addWord _ _
     | (unfold failDanglingE) | (unfold internBVarE) | (unfold internBindE) | (dsimp only)
     | with_reducible apply Keeps.bind | intro _ | split $[| unfold $arms:ident]* )))
 

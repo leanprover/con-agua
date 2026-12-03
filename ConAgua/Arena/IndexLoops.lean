@@ -9,6 +9,7 @@ import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import all ConAgua.Arena.CheckerL
 import ConAgua.L.WordOff
+import ConAgua.L.VcSubst
 
 @[expose] public section
 
@@ -308,35 +309,28 @@ theorem idxConstsLoop_spec (hg : p.lookup "base_row_get" = some baseRowGetL)
       exact ⟨rfl, by rw [hl, ← this]; exact h3⟩)
     (fun k' s₁ => by
       vcgen [step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
-        baseRowGet_spec p hg k', baseRowSet_spec p hs k', st64]
+        baseRowGet_spec p hg k', baseRowSet_spec p hs k', st64] <;> vc_subst
       all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
         St.setLocs_nil, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq, LoopPost_normal] at *
       all_goals subst_vars
       all_goals simp (config := { decide := true }) only [ite_true, ite_false, List.headD_cons, List.tail_cons,
         decide_eq_true_eq, LocEq] at *
       case vc1 =>
-        rename_i s2 s1 s _ hinv hm1 hnx hloc1 hc0 hset
-        obtain ⟨⟨h0, h1, -, hI⟩, hlt⟩ := hinv
-        obtain ⟨hmem, hloc2, ht⟩ := hset
+        rename_i hlt hI _ hm1 _ hnx hloc1 hc0 htag htier hloc2 hix hmem
         have e1 := congrFun hloc1; have e2 := congrFun hloc2
         simp only [St.setLoc_loc] at e1 e2
-        simp only [e1, e2, ite_true, hm1] at ht hmem ⊢
-        rw [h1] at hlt
-        subst h0 h1
+        simp only [e1, e2, ite_true, hm1] at htag htier hix hmem ⊢
         refine ⟨by simp, by simp, ?_⟩
         refine icLoop_close hL hl hc hsz hlt hI hnx ?_ (fun _ => ?_)
         · simp (config := { decide := true }) only [erecRd, ite_true, ite_false,
             hc0]; exact hmem
         · simp (config := { decide := true }) only [erecRd,
-            ite_false]; exact ht
+            ite_false]; exact ⟨htag, htier, hix⟩
       case vc2 =>
-        rename_i s1 s _ hinv hm hnx hloc hc0
-        obtain ⟨⟨h0, h1, -, hI⟩, hlt⟩ := hinv
+        rename_i hlt hI hm _ _ hnx hloc hc0
         have e1 := congrFun hloc
         simp only [St.setLoc_loc] at e1
         simp only [e1, ite_true, hm] at ⊢
-        rw [h1] at hlt
-        subst h0 h1
         refine ⟨by simp, by simp, ?_⟩
         refine icLoop_close hL hl hc hsz hlt hI hnx ?_ (fun h => absurd h ?_)
         · simp (config := { decide := true }) only [erecRd, ite_false,
@@ -378,16 +372,16 @@ theorem idxConsts_spec (hp : p.lookup "idx_consts" = some idxConstsL)
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalArgs, setLoc, idxConstsLoop_step_spec p hg hs (I := I) hL hl hc hsz n]
+    vcgen [exec, step, evalE, evalArgs, setLoc, idxConstsLoop_step_spec p hg hs (I := I) hL hl hc hsz n] <;> vc_subst
     all_goals try simp only [St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ,
       Sig.retVal, LocEq, ite_true] at *
     all_goals first
       | decide
       | rfl
       | exact hI0
-      | (rename_i h; simpa [List.take_length] using h.idx)
-      | (rename_i h; exact h.frame)
-      | (rename_i h; have := h.nlt; rwa [List.take_length] at this)
+      | (have := (‹IcInv _ _ _ cs.length _›).idx; rwa [List.take_length] at this)
+      | exact (‹IcInv _ _ _ cs.length _›).frame
+      | (have := (‹IcInv _ _ _ cs.length _›).nlt; rwa [List.take_length] at this)
 
 theorem idxTablesLoop_spec (hg : p.lookup "tbl_base_get" = some tblBaseGetL)
     (hs : p.lookup "tbl_base_set" = some tblBaseSetL) {m₀ : Mem} {I : IStreamIndex}
@@ -407,34 +401,27 @@ theorem idxTablesLoop_spec (hg : p.lookup "tbl_base_get" = some tblBaseGetL)
       exact ⟨rfl, by rw [hl, ← this]; exact h4⟩)
     (fun k' s₁ => by
       vcgen [step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
-        tblBaseGet_spec p hg k', tblBaseSet_spec p hs k', st64]
+        tblBaseGet_spec p hg k', tblBaseSet_spec p hs k', st64] <;> vc_subst
       all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
         St.setLocs_nil, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq, LoopPost_normal] at *
       all_goals subst_vars
       all_goals simp (config := { decide := true }) only [ite_true, ite_false, List.headD_cons, List.tail_cons, LocEq] at *
       case vc1 =>
-        rename_i s2 s1 s hinv hm1 hloc1 hc0 hset
-        obtain ⟨⟨h0, h1, h2, -, hI⟩, hlt⟩ := hinv
-        obtain ⟨hmem, hloc2, ht⟩ := hset
+        rename_i hlt hm1 _ hI hloc1 hc0 htag htier hloc2 hix hmem
         have e1 := congrFun hloc1; have e2 := congrFun hloc2
         simp only [St.setLoc_loc] at e1 e2
-        simp only [e1, e2, ite_true, hm1] at ht hmem ⊢
-        rw [h1] at hlt
-        subst h0 h1 h2
+        simp only [e1, e2, ite_true, hm1] at htag htier hix hmem ⊢
         refine ⟨by simp, by simp, by simp, ?_⟩
         refine itLoop_close hL hl hsz hr hlt hI ?_ (fun _ => ?_)
         · simp (config := { decide := true }) only [erecRd, ite_true, ite_false,
             hc0]; exact hmem
         · simp (config := { decide := true }) only [erecRd,
-            ite_false]; exact ht
+            ite_false]; exact ⟨htag, htier, hix⟩
       case vc2 =>
-        rename_i s1 s hinv hm hloc hc0
-        obtain ⟨⟨h0, h1, h2, -, hI⟩, hlt⟩ := hinv
+        rename_i hlt hm _ hI hloc hc0
         have e1 := congrFun hloc
         simp only [St.setLoc_loc] at e1
         simp only [e1, hm] at ⊢
-        rw [h1] at hlt
-        subst h0 h1 h2
         refine ⟨by simp, by simp, by simp, ?_⟩
         refine itLoop_close hL hl hsz hr hlt hI ?_ (fun h => absurd h ?_)
         · simp (config := { decide := true }) only [erecRd, ite_false,
@@ -475,15 +462,15 @@ theorem idxTables_spec (hp : p.lookup "idx_tables" = some idxTablesL)
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalArgs, setLoc, idxTablesLoop_step_spec p hg hs (I := I) hL hl hsz hr n]
+    vcgen [exec, step, evalE, evalArgs, setLoc, idxTablesLoop_step_spec p hg hs (I := I) hL hl hsz hr n] <;> vc_subst
     all_goals simp only [St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ,
       Sig.retVal, LocEq, ite_true] at *
     all_goals first
       | decide
       | rfl
       | exact hI0
-      | (rename_i h; simpa [List.take_length] using h.idx)
-      | (rename_i h; exact h.frame)
+      | (have := (‹ItInv _ _ _ _ ts.length _›).idx; rwa [List.take_length] at this)
+      | exact (‹ItInv _ _ _ _ ts.length _›).frame
 
 end loops
 

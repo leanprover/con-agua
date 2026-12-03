@@ -141,6 +141,10 @@ theorem keeps_internE (v : ENodeView) : Keeps (internE v) := by
   unfold internE internLamE internForallEE internNodeE
   repeat' keeps_step
 
+/-- con-ron's checked word sum (task #198): an `if` of `fail` and `pure`. -/
+theorem keeps_addWord (a b : Nat) : Keeps (addWord a b) := by
+  intro c p; unfold addWord; repeat' keeps_step
+
 theorem keeps_storeFuel : Keeps storeFuel := by
   intro c p; unfold storeFuel; repeat' keeps_step
 
@@ -220,13 +224,13 @@ theorem keeps_validateIndD (st : StateD) (tys : List ConLeche.Frontend.IndTypeRe
   intro c p; unfold validateIndD getDeclD
   repeat' keeps_step [keeps_StateD_name, keeps_StateD_expr, keeps_storeFuel, keeps_readName,
     keeps_indPiTeleLen, keeps_view, keeps_readLevel, keeps_viewN,
-    keeps_piSortTeleLen, keeps_allMismatchD]
+    keeps_piSortTeleLen, keeps_allMismatchD, keeps_addWord]
 
 theorem keeps_installIndD (st : StateD) (tys : List ConLeche.Frontend.IndTypeRec)
     (cts : List (ConLeche.Frontend.IndCtorRec × NIdx)) (rcs : List ConLeche.Frontend.IndRecRec) (nPd : Nat) :
     Keeps (installIndD st tys cts rcs nPd) := by
   intro c p; unfold installIndD pushDecl
-  repeat' keeps_step [keeps_parseCVD, keeps_parseRuleD]
+  repeat' keeps_step [keeps_parseCVD, keeps_parseRuleD, keeps_addWord]
 
 theorem keeps_applyRecord (st : StateD) (r : ConLeche.Frontend.LineRec) : Keeps (applyRecord st r) := by
   intro c p; unfold applyRecord applyDeclD processLineCoreD pushDecl getDeclD

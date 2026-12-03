@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.DeclNatSpec
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LdRd
@@ -172,6 +173,7 @@ theorem natOpDeps_specW (p : Prog) (hp : p.lookup "nat_op_deps" = some natOpDeps
   simp only [natOpDepsL, seqTake]
   vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rd_spec,
     callW_spec p n "nat_op_pins", depsTail_spec p n]
+  all_goals vc_subst
   all_goals (try exact LocEq.restore _ _)
   all_goals subst_vars
   all_goals (try simp only [DepsLocs, pw, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,

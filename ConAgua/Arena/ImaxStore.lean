@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.Arena.LpCol
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
@@ -120,7 +121,7 @@ probe, the scratch probe if the scratch tier is open, the append to the tier the
 aborts (the library's `consInternM`). -/
 def iminternW (m : Mem) (u v : Word) : Option (Word × Mem) := consInternM imaxCS m [u, v]
 
-/-- con-ron: ConRon/Arena/Monad.lean:444-460 ConRon.Arena.internLNode -/
+/-- con-ron: ConRon/Arena/Monad.lean:454-470 ConRon.Arena.internLNode -/
 @[no_expose, l_impl ConRon.Arena.internLNode]
 def internImax : FunDecl := consInternG imaxCS
 
@@ -182,12 +183,12 @@ theorem imaxOK : ConsOK p imaxCS where
   pre := by
     intro n s₀
     vcgen [imPre_spec p (exec p n) s₀]
-    all_goals obtain ⟨h0, h1, h2, h3, hx⟩ := ‹_ ∧ _›
+    all_goals vc_subst
     · assumption
     · intro x hx'
       simp only [imaxCS] at hx'
       rcases (by omega : x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3) with rfl | rfl | rfl | rfl <;> assumption
-    · simp [imaxCS, argsOf, List.range_succ, hx]
+    · simp [imaxCS, argsOf, List.range_succ, *]
   colA := by
     intro A h
     simp only [imaxCS, Option.some.injEq] at h

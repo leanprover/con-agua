@@ -131,8 +131,8 @@ def fainternW (m : Mem) (ty body : Word) : Option (Word × Mem) := consInternM f
 /-- The L FunDecl for `intern_forall`. Named `internForallL`, not `internForallE`: con-ron's
 `ConRon.Arena.internForallEE`/`EStore.internForallE` are sibling names in a different namespace,
 but the `L`-suffix keeps the two visually apart in this file, which `open`s `ConRon.Arena`. -/
--- con-ron: ConRon/Arena/Monad.lean:249-267 ConRon.Arena.internE
--- con-ron: ConRon/Arena/Monad.lean:202-219 ConRon.Arena.internForallEE
+-- con-ron: ConRon/Arena/Monad.lean:259-277 ConRon.Arena.internE
+-- con-ron: ConRon/Arena/Monad.lean:212-229 ConRon.Arena.internForallEE
 @[no_expose, l_impl ConRon.Arena.internE ConRon.Arena.internForallEE]
 def internForallL : FunDecl := consInternG forallCS
 

@@ -12,6 +12,7 @@ import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.IndIface
 public import ConAgua.Arena.LoopT
 import ConAgua.Arena.IlpRdReal
+import ConAgua.L.VcSubst
 
 @[expose] public section
 
@@ -425,7 +426,7 @@ theorem erecAlloc_specV (p : Prog) (hp : p.lookup "erec_alloc" = some erecAlloc)
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
+    vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64] <;> vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, Locals.init,
       Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq] at *
     all_goals subst_vars

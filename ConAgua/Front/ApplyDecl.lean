@@ -86,7 +86,7 @@ def lpLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
   }
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def lpPut : FunDecl := lfn (v) locals (i, top, cnt, c, e, x, h) {
   if len(DLP.u64) == 0 { abort };
   top := DLP.u64[0];
@@ -161,7 +161,7 @@ def lpPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
 
 /-! ## `decl_kind`, `decl_push`, `apply_decl` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declKind : FunDecl := lfn (pl, hk, hn, flag) {
   if pl == 20 { if flag != 0 { if flag == 1 { fail R_UNSAFE_AXIOM_2 }; abort }; return (1, 0) };
   if pl == 21 {
@@ -176,7 +176,7 @@ def lpPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
   abort
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declPush : FunDecl := lfn (k, n, o, l, t, v, q, h) locals (c, x) {
   if len(DECL.u64) == 0 { abort };
   c := DECL.u64[0];
@@ -208,7 +208,7 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
   else some ((recM m (1 + rdW (m.arr64 DECL) 0 * 8) k n o l t v q h).set64 DECL 0
     (rdW (m.arr64 DECL) 0 + 1))
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declCv : FunDecl := lfn (name, lps, type) locals (n, t, o, l) {
   n := call name_get(name);
   t := call expr_get(type);
@@ -216,7 +216,7 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
   return (n, t, o, l)
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:405-455 ConRon.Arena.Frontend.processLineCoreD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.processLineCoreD]
 def applyDecl : FunDecl :=
     lfn (pl, name, lps, type, value, hk, hn, flag) locals (n, t, o, l, k, q, v, z) {
@@ -340,7 +340,7 @@ theorem lpLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : S
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
         L.Scan.Leaves.numEnd_spec p hE.expr.skip_digits hE.expr.num_end b hb64 n,
         L.Front.Fields.readNat_spec p b hE.expr.read_nat n,
-        nameGet_spec p hE.expr.front n] <;> finish [NONE]
+        nameGet_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
 
 theorem lpLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄

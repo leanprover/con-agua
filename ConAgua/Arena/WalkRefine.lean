@@ -3,6 +3,7 @@ module
 public import ConAgua.Arena.Walk
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Arena.View
+import ConAgua.Arena.AddWord
 public import ConAgua.Arena.ArenaRel
 public import ConRon.Arena.ExprOps
 import ConAgua.L.WordOff
@@ -63,7 +64,7 @@ theorem ArenaR.memo_clear (m : Mem) (a : AState) (hR : ArenaR m a)
 
 /-- The arms of `bvarBoundGo` on a view (its inner `match`), named. -/
 def bbArm (F : Nat) : ENodeView → AM Nat
-  | .bvar i => pure (i + 1)
+  | .bvar i => addWord i 1
   | .fvar _ _ | .sort _ | .const _ _ | .lit _ => pure 0
   | .app f a => bvarBoundArmApp F f a
   | .lam ty body | .forallE ty body => bvarBoundArmBind F ty body
@@ -223,7 +224,11 @@ theorem nodeOK_succ (n : Nat) (ih : GoOK n) : NodeOK (n + 1) := by
     rw [bbNodeW_bvar n m h c (vok BVAR hc) g0 h1] at hb
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hb)
     refine ⟨a, ?_, hR⟩
-    rw [bbNodeA_run F _ a _ (view_bvar m a hR h hh (vok BVAR hc) g0), L.toNat_add_one_of_ne _ h1]; rfl
+    have hlt : (tfld m BVAR (tierW h) (idxW h) 0).toNat + 1 < 2 ^ 64 := by
+      have := (tfld m BVAR (tierW h) (idxW h) 0 + 1).toNat_lt; rw [L.toNat_add_one_of_ne _ h1] at this
+      exact this
+    rw [bbNodeA_run F _ a _ (view_bvar m a hR h hh (vok BVAR hc) g0), L.toNat_add_one_of_ne _ h1]
+    simp only [bbArm, addWord_of_lt hlt]; rfl
   by_cases g4 : tagW h = 4
   · by_cases hc : tcnt m APP (tierW h) ≤ idxA h
     · rw [bbNodeW] at hb; simp [hs, g4, hc] at hb

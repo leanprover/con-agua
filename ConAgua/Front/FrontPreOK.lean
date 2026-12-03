@@ -94,7 +94,9 @@ theorem post_installIndD (st : StateD) (tys : List IndTypeRec) (cts : List (IndC
   refine Post.bind (Post.mapM (Q := GoodCI) _ fun ⟨_, _⟩ _ =>
     Post.bind (Post.any _) fun _ _ => Post.ret trivial) fun ctors hc => ?_
   refine Post.bind (Post.mapM (Q := GoodCI) _ fun t _ =>
-    Post.bind (Post.any _) fun _ _ => Post.bind (Post.any _) fun _ _ => Post.ret trivial)
+    Post.bind (Post.any _) fun _ _ => Post.bind (Post.any _) fun _ _ =>
+      Post.bind (Post.any _) fun _ _ => Post.bind (Post.any _) fun _ _ =>
+        Post.bind (Post.any _) fun _ _ => Post.ret trivial)
     fun recs hr => ?_
   refine Post.ret ⟨_, rfl, ?_⟩
   intro ci hci

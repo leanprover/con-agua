@@ -13,7 +13,7 @@ ConLeche/Driver/CheckMain	checkOleansG	41
 ConLeche/Driver/CheckMain	diagLine	92
 ConLeche/Driver/CheckMain	oleanJobRun	49
 ConLeche/Driver/CheckMain	usedOf	6
-ConLeche/Driver/CheckMain	verdictG	64
+ConLeche/Driver/CheckMain	verdictG	65
 ConLeche/Driver/CheckPool	checkHeartbeat	21
 ConLeche/Driver/CheckPool	collect	9
 ConLeche/Driver/CheckPool	collectFrom	10
@@ -127,7 +127,7 @@ ConLeche/Driver/Reach	viewStep	9
 ConLeche/Driver/Reach	withPart	46
 ConLeche/Driver/Run	beat	5
 ConLeche/Driver/Run	checkDeclsIO	38
-ConLeche/Driver/Run	checkDone	30
+ConLeche/Driver/Run	checkDone	35
 ConLeche/Driver/Run	checkStarts	15
 ConLeche/Driver/Run	readStarts	19
 ConLeche/Driver/Schedule	scheduleG	131
@@ -189,11 +189,11 @@ ConLeche/Frontend/ExportC	ScanErr.toError	8
 ConLeche/Frontend/ExportC	allMismatchF	144
 ConLeche/Frontend/ExportC	declOfF	39
 ConLeche/Frontend/ExportC	exprOfF	100
-ConLeche/Frontend/ExportC	indBlockOfF	77
+ConLeche/Frontend/ExportC	indBlockOfF	84
 ConLeche/Frontend/ExportC	levelOfF	26
 ConLeche/Frontend/ExportC	parseBytes	17
 ConLeche/Frontend/ExportC	ruleOfF	13
-ConLeche/Frontend/ExportC	validateIndF	580
+ConLeche/Frontend/ExportC	validateIndF	588
 ConLeche/Frontend/IdTable	IdTable	6
 ConLeche/Frontend/IdTable	IdTable.get?	8
 ConLeche/Frontend/IdTable	IdTable.insert	10
@@ -594,14 +594,8 @@ ConLeche/Frontend/Scan/Scanner	scanStrNameLoop	58
 ConLeche/Frontend/Scan/Scanner	scanString	21
 ConLeche/Frontend/Scan/Scanner	scanThmDecl	7
 ConLeche/Frontend/Scan/Scanner	scanThmDeclLoop	111
-ConLeche/Frontend/Scan/Scanner	skipAfterElement	15
-ConLeche/Frontend/Scan/Scanner	skipAfterMember	15
-ConLeche/Frontend/Scan/Scanner	skipArrayRest	10
 ConLeche/Frontend/Scan/Scanner	skipDigits	7
-ConLeche/Frontend/Scan/Scanner	skipElements	10
-ConLeche/Frontend/Scan/Scanner	skipMembers	27
-ConLeche/Frontend/Scan/Scanner	skipObjectRest	10
-ConLeche/Frontend/Scan/Scanner	skipValue	45
+ConLeche/Frontend/Scan/Scanner	skipValue	118
 ConLeche/Frontend/Scan/Scanner	skipWs	7
 ConLeche/Frontend/Scan/Scanner	strClose	23
 ConLeche/Frontend/Scan/Scanner	unescapeGo	51
@@ -773,7 +767,7 @@ ConLeche/Kernel/Inductives/ClassRead	ClassKey	7
 ConLeche/Kernel/Inductives/ClassRead	ClassRead.classes	6
 ConLeche/Kernel/Inductives/ClassRead	ClassRead.motiveSlot	11
 ConLeche/Kernel/Inductives/ClassRead	ClassSlot	6
-ConLeche/Kernel/Inductives/ClassRead	classRead	31
+ConLeche/Kernel/Inductives/ClassRead	classRead	35
 ConLeche/Kernel/Inductives/ClassRead	classReadMinor	24
 ConLeche/Kernel/Inductives/GenRec	ClassCtor	9
 ConLeche/Kernel/Inductives/GenRec	ClassField	6
@@ -1325,7 +1319,7 @@ ConRon/Arena/ExprOps	leafGuard	22
 ConRon/Arena/ExprOps	leafMem	12
 ConRon/Arena/ExprOps	leavesSubGo	82
 ConRon/Arena/ExprOps	liftLooseBVarsFast	17
-ConRon/Arena/ExprOps	liftLooseBVarsGo	126
+ConRon/Arena/ExprOps	liftLooseBVarsGo	129
 ConRon/Arena/ExprOps	looseBVarsBoundedFast	12
 ConRon/Arena/ExprOps	mkAppN	24
 ConRon/Arena/ExprOps	piResult	14
@@ -1449,7 +1443,7 @@ ConRon/Arena/Inductives/BlockShape	BlockShape.rulePrefixAt	7
 ConRon/Arena/Inductives/BlockShape	BlockShape.withSort	19
 ConRon/Arena/Inductives/BlockShape	MemberShape	13
 ConRon/Arena/Inductives/BlockShape	MemberShape.structCtor?	7
-ConRon/Arena/Inductives/BlockShape	blockCounts	42
+ConRon/Arena/Inductives/BlockShape	blockCounts	64
 ConRon/Arena/Inductives/BlockShape	blockGroups	17
 ConRon/Arena/Inductives/BlockShape	blockMemberCounts	29
 ConRon/Arena/Inductives/BlockShape	blockRecLpsOk	13
@@ -1532,7 +1526,7 @@ ConRon/Arena/Inductives/IotaRead	annWitness	23
 ConRon/Arena/Inductives/IotaRead	blockReadsAt	26
 ConRon/Arena/Inductives/IotaRead	ctorLevelsAt	12
 ConRon/Arena/Inductives/IotaRead	iotaBVars	21
-ConRon/Arena/Inductives/IotaRead	iotaFrame	25
+ConRon/Arena/Inductives/IotaRead	iotaFrame	29
 ConRon/Arena/Inductives/IotaRead	iotaParamsAt	15
 ConRon/Arena/Inductives/IotaRead	iotaPartsAt	26
 ConRon/Arena/Inductives/IotaRead	iotaPartsAtBody	31

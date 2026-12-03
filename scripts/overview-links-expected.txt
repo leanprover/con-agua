@@ -8,7 +8,7 @@
 >>> OVERVIEW.md
 
 == vendor/UPSTREAM#L3-L4
-     3  con-ron	df9311aee1929ec49b3b7e53fd05272557e4f4de	https://github.com/leanprover/con-ron.git
+     3  con-ron	c536af2127e8cd3ef0b555daa63a31eabe689863	https://github.com/leanprover/con-ron.git
      4  con-leche	f619b39396be03e2a51ee96aa9ff20f9df6f3b78	https://github.com/leanprover/con-leche.git
 
 == main.c#L1-L44
@@ -639,7 +639,7 @@
     34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
 == lean-toolchain#L1
-     1  leanprover/lean4:nightly-2026-10-20
+     1  leanprover/lean4:v4.36.0
 
 == lakefile.toml#L9-L12
      9  [[require]]
@@ -695,19 +695,19 @@
     33    | .error .outOfFuel, _ => False
     34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
-== ConAgua/Arena/IndIface.lean#L358-L369
-   358  /-- **A refinement of the twin's `op` by the L call `f(args)`**: from any memory satisfying `pre`
-   359  against `a₀`, a returning run keeps the caller's locals, the twin's run succeeds, and `post`
-   360  relates the memories before and after, the twin's state after, the L results and the twin's
-   361  result. Every stub spec and every refinement of the stage has this shape. -/
-   362  def RefAM {α : Type} [Inhabited α] (p : Prog) (f : FnName) (args : List Word)
-   363      (pre : Mem → AState → Prop) (op : AM α)
-   364      (post : Mem → Mem → AState → List Word → α → Prop) : Prop :=
-   365    ∀ (n : Nat) (s₀ : St) (a₀ : AState), pre s₀.mem a₀ →
-   366      ⦃fun s => s = s₀⦄ invoke p (exec p n) f args
-   367      ⦃fun r s' => LocEq s' s₀ ∧ AM.ok op a₀ ∧
-   368        post s₀.mem s'.mem (AM.st op a₀) r (AM.res op a₀); ⊤⦄
-   369  
+== ConAgua/Arena/IndIface.lean#L359-L370
+   359  /-- **A refinement of the twin's `op` by the L call `f(args)`**: from any memory satisfying `pre`
+   360  against `a₀`, a returning run keeps the caller's locals, the twin's run succeeds, and `post`
+   361  relates the memories before and after, the twin's state after, the L results and the twin's
+   362  result. Every stub spec and every refinement of the stage has this shape. -/
+   363  def RefAM {α : Type} [Inhabited α] (p : Prog) (f : FnName) (args : List Word)
+   364      (pre : Mem → AState → Prop) (op : AM α)
+   365      (post : Mem → Mem → AState → List Word → α → Prop) : Prop :=
+   366    ∀ (n : Nat) (s₀ : St) (a₀ : AState), pre s₀.mem a₀ →
+   367      ⦃fun s => s = s₀⦄ invoke p (exec p n) f args
+   368      ⦃fun r s' => LocEq s' s₀ ∧ AM.ok op a₀ ∧
+   369        post s₀.mem s'.mem (AM.st op a₀) r (AM.res op a₀); ⊤⦄
+   370  
 
 == ConAgua/Checker/Pipeline.lean#L97-L130
     97  /-- **Stage `cap_check`**: from the loaded memory to `R1`. -/
@@ -896,22 +896,22 @@
    110    | .ok (.error e, s₁) => .ok (.error e, s₁)
    111    | .error e => .error e
 
-== ConAgua/Arena/LevelEquiv.lean#L136-L141
-   136  /-- con-ron: ConRon/Arena/Monad.lean:494-500 ConRon.Arena.viewLs -/
-   137  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
-   138    if ⟦h⟧.tag != 0 { abort };
-   139    (t, i) := node LVLS⟦h⟧;
-   140    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
-   141  }
+== ConAgua/Arena/LevelEquiv.lean#L137-L142
+   137  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
+   138  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
+   139    if ⟦h⟧.tag != 0 { abort };
+   140    (t, i) := node LVLS⟦h⟧;
+   141    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
+   142  }
 
-== vendor/con-ron/ConRon/Arena/Monad.lean#L494-L500
-   494  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
-   495  universe-argument list handle (the `const` node's second field, line 404). -/
-   496  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
-   497    let s ← get
-   498    match s.store.lss.view h with
-   499    | some v => pure v
-   500    | none => fail (.internal "arena: dangling level-list handle")
+== vendor/con-ron/ConRon/Arena/Monad.lean#L504-L510
+   504  /-- con-leche: ConLeche/Kernel/Expr.lean:376-504 Expr — decode a
+   505  universe-argument list handle (the `const` node's second field, line 404). -/
+   506  @[inline] def viewLs (h : LsIdx) : AM LsNodeView := do
+   507    let s ← get
+   508    match s.store.lss.view h with
+   509    | some v => pure v
+   510    | none => fail (.internal "arena: dangling level-list handle")
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
@@ -1208,7 +1208,7 @@
     85      intro s₀
     86      rw [exec, step_while (c := .cmp .ult (.var j) (.var n)) hw, step_snoc]
     87      vcgen [step, evalC, evalE, setLoc, hbody k, ih]
-    88      all_goals (subst_vars; simp_all [Cmp.eval, BinOp.eval])
+    88      all_goals grind [Cmp.eval, BinOp.eval, ForPost]
 
 == ConAgua/L/Semantics.lean#L7-L21
      7  /-!
@@ -1536,104 +1536,104 @@
     58    return 0
     59  }
 
-== ConAgua/Arena/Scratch.lean#L18-L37
-    18  /-!
-    19  # The scratch tier's lifecycle in L: open and drop without zeroing a slot
-    20  
-    21  con-ron's arena brackets every declaration check with `enterScratch` (open the scratch tier of all
-    22  four stores, clear the walk memos) and `dropScratch` (`flushCaches`, then close the scratch tier
-    23  and truncate it). In L the 19 tables keep their scratch tier as tier 1 of their slot and record
-    24  arrays (`StoreLib.lean`); a slot of tier 1 holds the value `B + i + 1` for node `i` (and the key's
-    25  fragment above it), with the **slot base** `B = CTL[62]` (`SCB`), and reads free at or below `B`
-    26  (`slotV`). So emptying the scratch tier of every table is O(1) per table:
-    27  
-    28  * `scratch_reset(f)`: `B += 2^32`, the scratch flag `CTL[1] := f`, and the 19 tier-1 node
-    29    counts `CTL[ca + 1] := 0`. Every old scratch slot's value is at most `B + 2^30` and reads free
-    30    against the new base; no slot is written. Once every 32 766 resets (`B ≥ SCBLIM = 2^47 - 2^33`:
-    31    the stamp `B / 2^32` has 15 bits, bit 47 being the growth's mark) the base wraps: the 19 scratch
-    32    slot tables are zeroed and `B` restarts at `0` (con-ron's `ConsMap::clear` at `EPOCH_MAX`), so
-    33    `B < 2^47 - 2^32` always holds.
-    34  * `scratch_enter()`: `scratch_reset(1)` and the four walk memos' `clear` (epoch bumps).
-    35  * `scratch_drop()`: `flush_caches()` (`CoreCaches.lean`, the per-declaration caches), then
-    36    `scratch_reset(0)`.
-    37  
-
-== ConAgua/Arena/MemoLib.lean#L20-L50
-    20  /-!
-    21  # The memo library: per-call memo tables with two-word keys and epoch stamps
-    22  
-    23  con-ron's arena keeps six per-call memos keyed `(EIdx × Nat)` (`inst1C`, `instLC`, `liftC`,
-    24  `abs1C`, `inst1LC`, `instLPC`), two keyed `EIdx` (`bvarBC`, `fvarBC`) and two level ones
-    25  (`Arena/Monad.lean`'s `Memos`); con-ron's Rust keeps them in `HashMap2` (`ron/hashmap2.rs`): open
-    26  addressing, linear probing, an **epoch stamp** per slot so that `clear` is `epoch += 1`.
-    27  
-    28  A memo here is a **schema** `MemoSch`: a word array `arr` and a `CTL` index `cs` (`CTL[cs]` is the
-    29  live stamp minus one, `CTL[cs + 1]` the live count). Four words per slot: the stamp, the key's two
-    30  words, the value. A one-word key (`bvarBC`) is the two-word key with second word `0`. Slot `j` is
-    31  **live** iff its stamp is `CTL[cs] + 1`; anything else is free space, so all-zero memory is an
-    32  empty memo.
-    33  
-    34  The L code is **generic in the schema**: `memoFindG S`, `memoPutG S`, `memoClearG S` are Lean
-    35  functions producing L functions with the schema's array and `CTL` words spliced in (`S.arr.u64[…]`,
-    36  `CTL.u64[⟪S.cs⟫]`), and their `vcgen` specs are proved once, for a variable schema. An instance is
-    37  three entries of the program (`("bm_find", memoFindG bmSch)`, …) and no proof.
+== ConAgua/Arena/Scratch.lean#L19-L38
+    19  /-!
+    20  # The scratch tier's lifecycle in L: open and drop without zeroing a slot
+    21  
+    22  con-ron's arena brackets every declaration check with `enterScratch` (open the scratch tier of all
+    23  four stores, clear the walk memos) and `dropScratch` (`flushCaches`, then close the scratch tier
+    24  and truncate it). In L the 19 tables keep their scratch tier as tier 1 of their slot and record
+    25  arrays (`StoreLib.lean`); a slot of tier 1 holds the value `B + i + 1` for node `i` (and the key's
+    26  fragment above it), with the **slot base** `B = CTL[62]` (`SCB`), and reads free at or below `B`
+    27  (`slotV`). So emptying the scratch tier of every table is O(1) per table:
+    28  
+    29  * `scratch_reset(f)`: `B += 2^32`, the scratch flag `CTL[1] := f`, and the 19 tier-1 node
+    30    counts `CTL[ca + 1] := 0`. Every old scratch slot's value is at most `B + 2^30` and reads free
+    31    against the new base; no slot is written. Once every 32 766 resets (`B ≥ SCBLIM = 2^47 - 2^33`:
+    32    the stamp `B / 2^32` has 15 bits, bit 47 being the growth's mark) the base wraps: the 19 scratch
+    33    slot tables are zeroed and `B` restarts at `0` (con-ron's `ConsMap::clear` at `EPOCH_MAX`), so
+    34    `B < 2^47 - 2^32` always holds.
+    35  * `scratch_enter()`: `scratch_reset(1)` and the four walk memos' `clear` (epoch bumps).
+    36  * `scratch_drop()`: `flush_caches()` (`CoreCaches.lean`, the per-declaration caches), then
+    37    `scratch_reset(0)`.
     38  
-    39  * `X_find(k1, k2)`: the probe from `mhome k1 k2 n`, the high word of `((k1 + k2 * golden) * golden) * n`
-    40    (a multiplicative hash), returning `(found, slot, steps)`. Both halves of `k2` enter the hash:
-    41    banked memos (`MemoBank.genW`), the eager bit and `rrSch` keep a second component in `k2`'s high
-    42    half (lane `rfhash`: with only `k2 << 32` it was shifted out, and all banks' entries for one `k1`
-    43    shared one probe cluster).
-    44  * `X_put(k1, k2, v, fd, j)`: given the probe's `fd`, `j` **on the current memory**, write the
-    45    value (and on a miss, the stamp and the key, growing the table past 3/4 load, con-ron's `HashMap2` load factor). Callers probe right
-    46    before (`set` = `find; put`); a walk that recursed since its first probe probes again.
-    47  * `X_clear()`: `CTL[cs] += 1`, `CTL[cs + 1] := 0`, aborting where the stamp would wrap.
-    48  * `X_clear_fit()`: `X_clear()` that also sizes the next round's region, as the twin's
-    49    `HashMap2::clear_fit` (below).
-    50  -/
 
-== ConAgua/Arena/MemoLib.lean#L435-L462
-   435  /-- con-ron: none — the memo library (open addressing over fixed arrays; the twin's `Std.HashMap` caches)
-   436  
-   437  A leaf with 13 locals: the growth reuses `fd`, `j` and the region's `b`, `n`, so that the leaf
-   438  register allocation keeps the common path (no growth) in registers; `fd` also holds `4 j` for the
-   439  key's three stores. -/
-   440  @[no_expose] def memoPutG (S : MemoSch) : FunDecl :=
-   441    lfn (k1, k2, v, fd, j) locals (c, e, b, n, d, x, y, w) {
-   442    if fd == 0 {
-   443      c := CTL.u64[⟪S.cs + 1⟫];
-   444      e := CTL.u64[⟪S.cs⟫] + 1;
-   445      if S.arr.u64[0] == e {
-   446        b := S.arr.u64[1];
-   447        n := S.arr.u64[2]
-   448      } else {
-   449        b := 1;
-   450        n := len(S.arr.u64) >> 2;
-   451        if n > ⟪MN0⟫ { n := ⟪MN0⟫ } else { n := n - u64(n > 0) }
-   452      };
-   453      if n * 3 < (c + 1) * 4 { ⟪mgrowBlkG S⟫ };
-   454      fd := j * 4;
-   455      S.arr.u64[fd] := e;
-   456      S.arr.u64[fd + 1] := k1;
-   457      S.arr.u64[fd + 2] := k2;
-   458      CTL.u64[⟪S.cs + 1⟫] := c + 1
-   459    };
-   460    S.arr.u64[j * 4 + 3] := v;
-   461    return 0
-   462  }
+== ConAgua/Arena/MemoLib.lean#L21-L51
+    21  /-!
+    22  # The memo library: per-call memo tables with two-word keys and epoch stamps
+    23  
+    24  con-ron's arena keeps six per-call memos keyed `(EIdx × Nat)` (`inst1C`, `instLC`, `liftC`,
+    25  `abs1C`, `inst1LC`, `instLPC`), two keyed `EIdx` (`bvarBC`, `fvarBC`) and two level ones
+    26  (`Arena/Monad.lean`'s `Memos`); con-ron's Rust keeps them in `HashMap2` (`ron/hashmap2.rs`): open
+    27  addressing, linear probing, an **epoch stamp** per slot so that `clear` is `epoch += 1`.
+    28  
+    29  A memo here is a **schema** `MemoSch`: a word array `arr` and a `CTL` index `cs` (`CTL[cs]` is the
+    30  live stamp minus one, `CTL[cs + 1]` the live count). Four words per slot: the stamp, the key's two
+    31  words, the value. A one-word key (`bvarBC`) is the two-word key with second word `0`. Slot `j` is
+    32  **live** iff its stamp is `CTL[cs] + 1`; anything else is free space, so all-zero memory is an
+    33  empty memo.
+    34  
+    35  The L code is **generic in the schema**: `memoFindG S`, `memoPutG S`, `memoClearG S` are Lean
+    36  functions producing L functions with the schema's array and `CTL` words spliced in (`S.arr.u64[…]`,
+    37  `CTL.u64[⟪S.cs⟫]`), and their `vcgen` specs are proved once, for a variable schema. An instance is
+    38  three entries of the program (`("bm_find", memoFindG bmSch)`, …) and no proof.
+    39  
+    40  * `X_find(k1, k2)`: the probe from `mhome k1 k2 n`, the high word of `((k1 + k2 * golden) * golden) * n`
+    41    (a multiplicative hash), returning `(found, slot, steps)`. Both halves of `k2` enter the hash:
+    42    banked memos (`MemoBank.genW`), the eager bit and `rrSch` keep a second component in `k2`'s high
+    43    half (lane `rfhash`: with only `k2 << 32` it was shifted out, and all banks' entries for one `k1`
+    44    shared one probe cluster).
+    45  * `X_put(k1, k2, v, fd, j)`: given the probe's `fd`, `j` **on the current memory**, write the
+    46    value (and on a miss, the stamp and the key, growing the table past 3/4 load, con-ron's `HashMap2` load factor). Callers probe right
+    47    before (`set` = `find; put`); a walk that recursed since its first probe probes again.
+    48  * `X_clear()`: `CTL[cs] += 1`, `CTL[cs + 1] := 0`, aborting where the stamp would wrap.
+    49  * `X_clear_fit()`: `X_clear()` that also sizes the next round's region, as the twin's
+    50    `HashMap2::clear_fit` (below).
+    51  -/
 
-== ConAgua/Arena/MemoLib.lean#L649-L660
-   649  /-! ## `X_clear()` with a capacity policy (`X_clear_fit`)
-   650  
-   651  con-ron's `HashMap2::clear_fit` (`ron/hashmap2.rs`): the clear also sizes the next round's table
-   652  to twice a **decaying high-water mark** `hw` of the entries, `hw := max(entries, hw - hw / 8)`,
-   653  rounded up to a power of two (`pow2_at_least(2 hw + 1, MIN_CAPACITY)`), and re-makes the table
-   654  when that size is above the current one or more than 64 times below it. Here the mark is the
-   655  header's word 3 (the header slot's value word, which no region covers), and "re-made" is a new
-   656  header: the stamp of the new epoch, region from slot `1` of the chosen size (at most the slots the
-   657  array has after the header). The floor is the default region's `MN0` slots (the twin's
-   658  `MIN_CAPACITY` is 32, a size L's measurements do not favour), so a mark of at most `FITLO`
-   659  (`2 hw + 1 ≤ MN0`) sizes the default region, and the clear leaves the header stale (the epoch bump
-   660  alone, as `X_clear`) and the mark `0`. -/
+== ConAgua/Arena/MemoLib.lean#L437-L464
+   437  /-- con-ron: none — the memo library (open addressing over fixed arrays; the twin's `Std.HashMap` caches)
+   438  
+   439  A leaf with 13 locals: the growth reuses `fd`, `j` and the region's `b`, `n`, so that the leaf
+   440  register allocation keeps the common path (no growth) in registers; `fd` also holds `4 j` for the
+   441  key's three stores. -/
+   442  @[no_expose] def memoPutG (S : MemoSch) : FunDecl :=
+   443    lfn (k1, k2, v, fd, j) locals (c, e, b, n, d, x, y, w) {
+   444    if fd == 0 {
+   445      c := CTL.u64[⟪S.cs + 1⟫];
+   446      e := CTL.u64[⟪S.cs⟫] + 1;
+   447      if S.arr.u64[0] == e {
+   448        b := S.arr.u64[1];
+   449        n := S.arr.u64[2]
+   450      } else {
+   451        b := 1;
+   452        n := len(S.arr.u64) >> 2;
+   453        if n > ⟪MN0⟫ { n := ⟪MN0⟫ } else { n := n - u64(n > 0) }
+   454      };
+   455      if n * 3 < (c + 1) * 4 { ⟪mgrowBlkG S⟫ };
+   456      fd := j * 4;
+   457      S.arr.u64[fd] := e;
+   458      S.arr.u64[fd + 1] := k1;
+   459      S.arr.u64[fd + 2] := k2;
+   460      CTL.u64[⟪S.cs + 1⟫] := c + 1
+   461    };
+   462    S.arr.u64[j * 4 + 3] := v;
+   463    return 0
+   464  }
+
+== ConAgua/Arena/MemoLib.lean#L651-L662
+   651  /-! ## `X_clear()` with a capacity policy (`X_clear_fit`)
+   652  
+   653  con-ron's `HashMap2::clear_fit` (`ron/hashmap2.rs`): the clear also sizes the next round's table
+   654  to twice a **decaying high-water mark** `hw` of the entries, `hw := max(entries, hw - hw / 8)`,
+   655  rounded up to a power of two (`pow2_at_least(2 hw + 1, MIN_CAPACITY)`), and re-makes the table
+   656  when that size is above the current one or more than 64 times below it. Here the mark is the
+   657  header's word 3 (the header slot's value word, which no region covers), and "re-made" is a new
+   658  header: the stamp of the new epoch, region from slot `1` of the chosen size (at most the slots the
+   659  array has after the header). The floor is the default region's `MN0` slots (the twin's
+   660  `MIN_CAPACITY` is 32, a size L's measurements do not favour), so a mark of at most `FITLO`
+   661  (`2 hw + 1 ≤ MN0`) sizes the default region, and the clear leaves the header stale (the epoch bump
+   662  alone, as `X_clear`) and the mark `0`. -/
 
 == ConAgua/Arena/InstListSpec.lean#L98-L103
     98  def instListL : FunDecl := lfn (e, o, l, d) locals (r, u) {
@@ -1742,26 +1742,26 @@
     29    let l := Tab.ofArrs (checkerArrays.ids .byte) (checkerWordRows.map fun d => (d.id, d.tiered)) t.rom t.nres t.ng
     30    { l with mins := checkerArrays.mins, tbl := checkerArrays.tblArr.map fun x => (x.1, l.tblBase) }
 
-== ConAgua/Arena/LevelEquiv.lean#L107-L117
-   107  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
-   108  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
-   109  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
-   110  `lvlEq_refines`). -/
-   111  -- con-ron: ConRon/Arena/Core.lean:168-185 ConRon.Arena.lvlEq?
-   112  @[no_expose, l_impl ConRon.Arena.lvlEq?]
-   113  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
-   114    CTL.u64[192] := 0;
-   115    z := call lv_equiv(u, v);
-   116    return z
-   117  }
+== ConAgua/Arena/LevelEquiv.lean#L108-L118
+   108  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
+   109  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
+   110  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
+   111  `lvlEq_refines`). -/
+   112  -- con-ron: ConRon/Arena/Core.lean:168-185 ConRon.Arena.lvlEq?
+   113  @[no_expose, l_impl ConRon.Arena.lvlEq?]
+   114  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
+   115    CTL.u64[192] := 0;
+   116    z := call lv_equiv(u, v);
+   117    return z
+   118  }
 
-== ConAgua/Arena/LevelEquiv.lean#L119-L124
-   119  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
-   120  l_model lvlEq_spec (p : Prog) (hp : LevelProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
-   121      (hpl : p.lookup "lvl_eq" = some lvlEqL)
-   122    fns [hpl ↦ lvlEqW]
-   123    specs [lvEquiv_spec p hp hpe n]
-   124    grind [arena_grind, level_grind]
+== ConAgua/Arena/LevelEquiv.lean#L120-L125
+   120  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
+   121  l_model lvlEq_spec (p : Prog) (hp : LevelProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
+   122      (hpl : p.lookup "lvl_eq" = some lvlEqL)
+   123    fns [hpl ↦ lvlEqW]
+   124    specs [lvEquiv_spec p hp hpe n]
+   125    grind [arena_grind, level_grind]
 
 == ConAgua/Arena/LevelArena.lean#L266-L271
    266  theorem lvlEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
@@ -2558,7 +2558,7 @@
     25  
     26  | id | where (L) | twin | L | effect | owner | proposed fix |
     27  |---|---|---|---|---|---|---|
-    28  | D2 | `Front/Fields.lean:38,80` (`read_nat` → `NONE`); its users in `Line.lean`, `ApplyExpr.lean`, `ApplyDecl.lean`, `IndFields.lean` | con-leche's `readNatAt` reads any `Nat` | an id, a name's `num` part, a `bvar`/`proj` index or a hint height of more than 18 digits aborts (`NONE`); the id tables refuse `NONE = TOMB` (`IdTable.lean`) | completeness (exotic exports) | front (done) → unassigned | read long numbers into the limb pool (as `nat_dec`), or prove they cannot name a bound id |
+    28  | D2 | `Front/Fields.lean:38,80` (`read_nat` → `NONE`); its users in `Line.lean`, `ApplyExpr.lean`, `ApplyDecl.lean`, `IndFields.lean` | con-leche's `readNatAt` reads any `Nat` | an id, a name's `num` part, a `bvar`/`proj` index or a hint height of more than 18 digits aborts (`NONE`); the id tables refuse `NONE = TOMB` (`IdTable.lean`) | completeness (exotic exports); con-ron declines (exit 2) on con-ron #198's `word_overflow` fixtures, L exits 3 here first; once D2 is fixed, the eight #198 `addWord` sites need a `.native` decline class or a row (`docs/design/tc436.md` §3) | front (done) → unassigned | read long numbers into the limb pool (as `nat_dec`), or prove they cannot name a bound id |
     29  | D3 | `Front/FieldsDecl.lean:73,103` `str_code`; `ApplyDecl.lean:23` | the `safety` / quotient `kind` strings are compared after unescaping | a backslash in these strings reads as "not `safe`" and aborts | completeness (lean4export never escapes them) | front2 (done) → unassigned | compare after `str_put_esc` |
     30  | D6 | `Arena/Rom.lean:220-266` (`ascii_loop`, `rom_put`, `rom_lit`, `memo_push`) | `internPinSets` takes any con-leche value | pin data aborts on non-ASCII names, `natVal ≥ 2^64`, string literals, non-canonical back references | completeness (unusual pin data only) | romload (done) → unassigned | add the readers when a toolchain needs them |
     31  | D8 | `Front/IdTable.lean` `tbl_fresh` | `IdTable.bound` skips the hash when `sparse.isEmpty` | probes the sparse memo (one slot when empty): one hash per line | performance (constant) | twinaudit (done) → unassigned | relate the memo's live count to the map's emptiness (`MemoRV` does not), then test it first |
@@ -2569,14 +2569,14 @@
     36  | D24 | `Arena/StrLit.lean` `str_ls1`, `str_cons_spine` (via `rom_lit`); formerly also listed as D21 and D26 | `internLsNode [u]`, `internE (.lit (.natVal c))` take the key as a value | the one-element list / one-limb literal is pushed at the pool top first and stays there even when the node already exists (one word per call) | performance (memory: two pool words per string-literal unfolding, a few per `List` test) | defeq2 | intern from a scratch word, or pop the top on a hit |
     37  | D28b | `Arena/StubNames.lean` `name_rec`, `name_rec_i`, `intern_ls_iw` | `internNNode (.str n "rec")`, `.str n s!"rec_{i}"`, `internLsNode us` take the key as a value | the string (3, or 4 + digits words) / the level list is written at the pool top (`pool_room`) and stays there even when the node exists | performance (memory: a few pool words per block member / recursor / level list built) | stubs | as D24: pop the top on a hit |
     38  | D37 | `Arena/Scratch.lean` `scratch_reset`, `Arena/MemoLib.lean` `memoClearG` | `ron/hashmap2.rs` `clear_fit`: at each per-declaration / per-call reset the table is re-made at twice a decaying high-water mark of its entries | the scratch cons tables keep their largest size (the epoch bump empties them); the memos cleared by `memoClearG` return to their default region (`MN0` slots), regions grown within a stamp stay resident. `inst_list`'s memo (`ilSch`) clears with `memoClearFitG`, the twin's policy with the default region as its floor (the twin's floor is 32 slots) | performance (a round past 3/4 of the default region grows it in place; outside `ilSch` a handful of such rounds per run on the perf fixtures and `Init`, docs/design/d37.md; memory stays resident) | unassigned | the scratch tables: a decaying high-water mark per table, shrinking the slot count at reset; the other memos: `memoClearFitG` (with the fast-path test in the caller) where a measurement shows growth |
-    39  | D60 | `Front/LineRec.lean` `line_rec` (`lrArmLit`: payload `18`), `Front/ApplyExpr.lean` `expr_node` | con-leche's `scanQuotedNat` (task #641) reads a `natVal` digit string written with escapes by decoding it (`scanString`, `decimalValue?`) | Stage B validates it as con-leche does (`spell_slow`, `esc_digits`), but the single pass marks such a literal payload `18`, which `expr_node` does not apply (`abort`, class 0) | completeness (exit 3 where the twin accepts; lean4export never escapes digits, no fixture has one) | ronsync13 → unassigned | decode the digits into the limb pool and apply them: an L function `nat_dec_esc(c, d)` (`esc_next` digit by digit, `nat_mad(top, n, 10, digit)` and the carry limb, as `nat_dec_chunks`' loop), `node_lit` at payload `18`, its value against `decimalValue?` of `decN` (`NatDecLink`'s `madW_val`/`dec_step` pattern with `EscLink`'s walk), `ExprR`'s `natVal` case `18` with that relation, `ApplyExprRefine`'s arm. Not done in ronsync13: estimated larger than the rest of that sync (≈ 500 lines of new proof, the program tables and closure lists). Fixtures: `natval_escaped_digits` (con-leche 0), `natval_escaped_wrong` (1), `docs/design/ronsync13.md` §4 |
+    39  
 
 == docs/deviations.md#L41-L75
-    41  ## Deliberate
-    42  
-    43  | id | where (L) | twin | L | effect | owner | proposed fix |
-    44  |---|---|---|---|---|---|---|
-    45  | D62 | `Front/Line.lean` `front_line` (a bad string's claim needs `newline_from`); `Front/DriverRefine.lean` `finishFrom` (its flag: the last line read in place or from a copy) | the streaming driver reads a last line with no newline after it from the carried tail (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`); a string there that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject (`scanErrToError`) | `front_line` claims the reject only for a line with a newline after it; on a last line with none it answers `(0, 0)`: the run ends with `ok N` (exit 3). Since con-leche #641 the vendored line lemmas compare successes only (`scanLineFwd_spec`, `parseChunks_toOption_parseBytes`): the error tag of the copy's scan is not determined by them, so `front_run` claims no verdict there | completeness of the verdict only (exit 3 where the twin rejects; only a non-`String` string on a last line with no trailing newline) | ronsync13 | accepted by maintainer ruling (2026-12-02): con-leche will not restore an error-inclusive line-locality theorem, and the scanner's error tags are not proved position-independent inside con-agua |
+    41  
+    42  | id | where (L) | twin | L | effect | owner | proposed fix |
+    43  |---|---|---|---|---|---|---|
+    44  | D62 | `Front/Line.lean` `front_line` (a bad string's claim needs `newline_from`); `Front/DriverRefine.lean` `finishFrom` (its flag: the last line read in place or from a copy) | the streaming driver reads a last line with no newline after it from the carried tail (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`); a string there that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject (`scanErrToError`) | `front_line` claims the reject only for a line with a newline after it; on a last line with none it answers `(0, 0)`: the run ends with `ok N` (exit 3). Since con-leche #641 the vendored line lemmas compare successes only (`scanLineFwd_spec`, `parseChunks_toOption_parseBytes`): the error tag of the copy's scan is not determined by them, so `front_run` claims no verdict there | completeness of the verdict only (exit 3 where the twin rejects; only a non-`String` string on a last line with no trailing newline) | ronsync13 | accepted by maintainer ruling (2026-12-02): con-leche will not restore an error-inclusive line-locality theorem, and the scanner's error tags are not proved position-independent inside con-agua |
+    45  | D60 | `Front/LineRec.lean` `line_rec` (`lrArmLit`: payload `18`), `Front/ApplyExpr.lean` `expr_node` | con-leche's `scanQuotedNat` (task #641) reads a `natVal` digit string written with escapes by decoding it (`scanString`, `decimalValue?`) | Stage B validates it as con-leche does (`spell_slow`, `esc_digits`), but the single pass marks such a literal payload `18`, which `expr_node` does not apply (`abort`, class 0) | completeness (exit 3 where the twin accepts; lean4export never escapes digits, no fixture has one) | ronsync13 | accepted by maintainer ruling (2026-12-02): lean4export never escapes digits, and requiring ASCII digits in the schema would cut across the JSON/schema split, so the divergence stays. If it is ever closed: decode the digits into the limb pool and apply them: an L function `nat_dec_esc(c, d)` (`esc_next` digit by digit, `nat_mad(top, n, 10, digit)` and the carry limb, as `nat_dec_chunks`' loop), `node_lit` at payload `18`, its value against `decimalValue?` of `decN` (`NatDecLink`'s `madW_val`/`dec_step` pattern with `EscLink`'s walk), `ExprR`'s `natVal` case `18` with that relation, `ApplyExprRefine`'s arm. Not done in ronsync13: estimated larger than the rest of that sync (≈ 500 lines of new proof, the program tables and closure lists). Fixtures: `natval_escaped_digits` (con-leche 0), `natval_escaped_wrong` (1), `docs/design/ronsync13.md` §4 |
     46  | D9 | `Front/IdTable.lean` `tbl_put` | `IdTable.insert` pushes at the frontier without bound (`Array.push` reallocates) | the dense array stops at its fixed capacity; later ids go to the sparse memo (aborting at its 3/4 load) | none within capacity (the capacity rule) | – | by design: the capacity rule (a full array aborts by design) |
     47  | D13 | DESIGN.md (`readLC`/`readNC`/`readLsC`) | readback caches | not mirrored: L never reads back (the level algorithms work on handles) | none | – | by design: L works on handles and never reads back |
     48  | D14 | `lv_equiv`, DESIGN.md (levels) | con-leche's `leq` simplifies again | simplifies each side once (proved equal) | none | – | by design: proved equal; simplifying once suffices |

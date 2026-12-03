@@ -357,7 +357,7 @@ theorem lpBlkF_spec (s₀ : St) :
   simp only [lpBlkF, L.Notation.blk]
   sym only [lang_grind, arena_grind] =>
     vcgen [step, evalE, evalC, evalArgs, setLoc, ld64, ld32_pcol_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;>
-    finish [exprLPW, tierW, idxW]
+    finish [exprLPW, tierW, idxW, St.setLoc]
 
 /-- One more element of the slice (`k' = q + 1`, as words: `q < l`). -/
 theorem lsOrW_step (m : Mem) (o q : Word) (k' : Nat) (hk : k' = q.toNat + 1) :

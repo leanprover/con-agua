@@ -107,7 +107,7 @@ the scratch probe if the scratch tier is open, the append to the tier the store 
 aborts (the library's `consInternM`). -/
 def zinternW (m : Mem) : Option (Word × Mem) := consInternM zeroCS m []
 
-/-- con-ron: ConRon/Arena/Monad.lean:444-460 ConRon.Arena.internLNode -/
+/-- con-ron: ConRon/Arena/Monad.lean:454-470 ConRon.Arena.internLNode -/
 @[no_expose, l_impl ConRon.Arena.internLNode]
 def internZero : FunDecl := consInternG zeroCS
 

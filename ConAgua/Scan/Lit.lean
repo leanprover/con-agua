@@ -180,7 +180,7 @@ theorem scanBool_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Wor
   | zero => vcgen [exec] <;> grind
   | succ n =>
     sym only [lang_grind, LITS_length] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, matchLit_spec p hp1 b hb n] <;> finish
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, matchLit_spec p hp1 b hb n] <;> finish [St.setLoc]
 
 end scanBool
 

@@ -395,7 +395,7 @@ pin-data generator, the layout of memory, the capacities.
 ### 2.5 Building the proof
 
 One Lean toolchain,
-[`nightly-2026-10-20`](https://github.com/leanprover/con-agua/blob/master/lean-toolchain#L1)
+[`v4.36.0`](https://github.com/leanprover/con-agua/blob/master/lean-toolchain#L1)
 (from `elan`), for everything: the proofs, Kraken (a Lake dependency, pinned by
 [rev](https://github.com/leanprover/con-agua/blob/master/lakefile.toml#L9-L12)),
 and the vendored con-ron and con-leche.
@@ -540,7 +540,7 @@ The checker mirrors the twin function for function. Each L function has a
 twin function it stands for (a citation line names it, §10.1), and a
 refinement theorem: if the L function returns, the twin function succeeds on a
 related state with a related result
-([`RefAM`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/IndIface.lean#L358-L369),
+([`RefAM`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/IndIface.lean#L359-L370),
 the shape most refinements have). The relations say how L's arrays represent
 the twin's state (§6, §7). The refinements compose along entry 1's stages
 ([the stage specs](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/Pipeline.lean#L97-L130)) and the stream index's build into
@@ -629,8 +629,8 @@ records: one job each, the second half, which entry 2 runs. `check` itself only 
 entry stubs write (§9); a zero region leaves it `0`, and then `check` aborts.
 
 A function closer to the data, which decodes a level-list handle
-([L](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L136-L141),
-[the twin's `viewLs`](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Monad.lean#L494-L500)):
+([L](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L137-L142),
+[the twin's `viewLs`](https://github.com/leanprover/con-agua/blob/master/vendor/con-ron/ConRon/Arena/Monad.lean#L504-L510)):
 
 ```
 def lsNode : FunDecl := lfn (h) locals (t, i) {
@@ -838,7 +838,7 @@ in O(1) per table: a scratch slot's value is `B + i + 1` for node `i`, and reads
 free at or below the slot base `B`, so raising `B` empties every scratch table
 without writing a slot (con-ron's epoch stamps; ours are 15 bits, so every
 32 766 resets the scratch tables are zeroed, D43)
-([`scratch_reset`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/Scratch.lean#L18-L37)).
+([`scratch_reset`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/Scratch.lean#L19-L38)).
 Nothing moves from the scratch tier to the persistent one: what a record's job
 creates, the constants of an inductive block included, stays in the scratch
 tier and is dropped with it, as in con-ron.
@@ -846,16 +846,16 @@ tier and is dropped with it, as in con-ron.
 The **memos** (con-ron's per-call maps) are one generic library: a schema names
 the array and the stamp word, four words per slot, epoch stamps, growth at load
 3/4
-([`MemoLib`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/MemoLib.lean#L20-L50)).
+([`MemoLib`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/MemoLib.lean#L21-L51)).
 The put is one leaf function whose growth reuses its locals, so that the leaf
 register allocation keeps the common case, an insertion without growth, in
 registers
-([`memoPutG`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/MemoLib.lean#L435-L462)).
+([`memoPutG`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/MemoLib.lean#L437-L464)).
 A clear is an epoch bump, after which the table restarts at its default region;
 `inst_list`'s memo clears as con-ron's `clear_fit` instead: the next call's
 region is sized from a decaying high-water mark of the entries, kept in the
 header slot
-([`X_clear_fit`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/MemoLib.lean#L649-L660)),
+([`X_clear_fit`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/MemoLib.lean#L651-L662)),
 and the caller makes the common case (no mark, a small call) the epoch bump
 alone
 ([`inst_list`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/InstListSpec.lean#L98-L103)).
@@ -930,13 +930,13 @@ Where L's representation differs from con-ron's beyond layout, it is listed in
 Take `lvl_eq`, the uncached core of the twin's `lvlEq?`:
 
 1. **The L code**, with its citation and census tag
-   ([`lvlEqL`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L107-L117)).
+   ([`lvlEqL`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L108-L118)).
 2. **A word model and a spec.** The model `lvlEqW` is the L code as a Lean
    function on `Mem` and words, `none` where L aborts; the spec says a run of
    the function is the model. Both are generated from the `lfn` by `l_model`,
    which also proves the spec (`vcgen`, then `grind` over the model's
    equations)
-   ([`lvlEq_spec`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L119-L124)).
+   ([`lvlEq_spec`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L120-L125)).
 3. **The refinement**: under the arena relation, a model that returns `z`
    gives a twin run of `lvlEq? u v` that succeeds with the result `z` encodes,
    and the relation holds again

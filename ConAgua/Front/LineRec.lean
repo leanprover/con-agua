@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.Front.FieldsExpr
 public import ConAgua.Scan.Line
@@ -720,6 +721,7 @@ theorem subBit_spec (n : Nat) (s₀ : St) (kd k : Word) :
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Locals.init, List.getD_cons_zero,
       List.getD_cons_succ, Cmp.eval, Bool.or_eq_true,
       beq_iff_eq] at *
@@ -760,12 +762,11 @@ theorem subLoop_spec (n : Nat) (s₀ : St) :
   | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := subLoop) rfl]
-    sym (gen := 16) only [lang_grind] =>
-      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih,
-        nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm n,
-        subBit_spec p hpsb n,
-        subVal_spec p b hb hpd hpn hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hpsv hes hpss n,
-        readNat_spec p b hprn n] <;> finish
+    vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ih,
+      nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm n,
+      subBit_spec p hpsb n,
+      subVal_spec p b hb hpd hpn hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hpsv hes hpss n,
+      readNat_spec p b hprn n] <;> vc_subst <;> grind (gen := 16) only [lang_grind]
 
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss in
 attribute [local lang_grind] subRecN Obj.enc Obj.none in
@@ -815,6 +816,7 @@ theorem lrArmIdx_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmIdx]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       slotNat_spec p b hb hpd hpn hps n, readNat_spec p b hprn n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -833,6 +835,7 @@ theorem lrArmNat_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmNat]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       slotNat_spec p b hb hpd hpn hps n, readNat_spec p b hprn n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -851,6 +854,7 @@ theorem lrArmList_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmList]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       scanNatList_spec p b hb hpd hpn hpl n, recNatList_spec p b hb hpd hpn hprn hprp n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -868,6 +872,7 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmName]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       subRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval,
@@ -889,6 +894,7 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmExpr]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       subRec_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval, Bool.or_eq_true,
@@ -912,6 +918,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
       L.Scan.Leaves.skipDigits_spec p hpd b (by omega) n,
       L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt n,
       readNat_spec p b hprn n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, L.Scan.Key.rd8_byteW, L.St.setLoc_mem, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -939,6 +946,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
       L.Scan.Records.scanOpaqueD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpbo hpsc hp_opaqueD hes hpkm n,
       L.Scan.Records.scanQuotD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_quotD hes hpkm n,
       L.Scan.Records.scanIndD_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpl hpml hpbo hpsc hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_indD hes hpkm n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -957,6 +965,7 @@ theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
   dsimp only [lrArmMeta]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       hsk n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, L.rd8, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
@@ -981,6 +990,7 @@ theorem lrDisp_spec (n : Nat) (s₁ : St) :
       lrArmLit_spec p b hb hpd hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpq hes hpss n,
       lrArmDecl_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss n,
       lrArmMeta_spec p b hb hsk n]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *
@@ -1001,6 +1011,7 @@ theorem lrLoop_spec (n : Nat) (s₀ : St) :
     vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
         nextMember_spec p b hb hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpsc hes hpkm n,
         lrDisp_spec p b hb hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hsk hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss n]
+    all_goals vc_subst
     all_goals clear ih hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hsk hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD
     all_goals subst_vars
     all_goals try rfl

@@ -11,6 +11,7 @@ import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.NatCmpFacts
 import ConAgua.Arena.NatGrindAttr
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
@@ -226,9 +227,10 @@ theorem kEst_spec (T B : Nat) (n : Nat) (s₀ : St) (hs : pcap s₀.mem < 2 ^ 64
     (hd0 : 0 < (s₀.loc 4).toNat) (hT : T < B * 2 ^ 64)
     (hTd : T = pv (vpool s₀.mem) (s₀.loc 0).toNat ((s₀.loc 1).toNat + 1)) :
     ⦃fun s => s = s₀⦄ step p (exec p n) kEst ⦃fun r s' => KEstPost s₀ T B r s'; ⊤⦄ := by
+  subst hTd
   unfold kEst
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, div2by1_spec p hp2 n]
-  all_goals (try subst_vars)
+  all_goals vc_subst
   all_goals (try simp only [KEstPost, Expr.pval, Cond.pval, St.setLoc_loc, L.St.setLoc_mem,
     St.setLocs_nil, St.setLocs_cons, Cmp.eval, BinOp.eval, Nat.reduceEqDiff, reduceIte,
     decide_eq_true_eq] at *)
@@ -237,7 +239,7 @@ theorem kEst_spec (T B : Nat) (n : Nat) (s₀ : St) (hs : pcap s₀.mem < 2 ^ 64
     have hB := kest_Bpos _ _ _ _ hd hd0
     have hU := kest_words _ _ _ _ B hs hw hlb hs63 (by rw [← hd]; exact UInt64.toNat_lt _) hT
   · exact kest_max _ _ hB hT
-  · obtain ⟨hq, hr⟩ := ‹_ ∧ _›
+  · rename_i hr hq
     rw [hU] at hq
     rw [hd] at hq hr hd0
     exact kest_q _ _ _ _ _ _ _ (Nat.two_pow_pos _) hd0 rfl hq hr
@@ -358,17 +360,18 @@ theorem dcLoop_spec (m0 : Mem) (wj lb ob : Word) (T B : Nat) (n : Nat) (s₀ : S
   induction n generalizing s₀ with
   | zero => vcgen [exec] <;> grind
   | succ n ih =>
-    simp only [DcInv, DcPost] at h ⊢
+    simp only [DcPost]
     rw [exec, step_while (w := dcLoop) rfl]
     vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
       divAdd_spec p hpN hp1 hpa n]
     all_goals clear ih
-    all_goals (try subst_vars)
+    all_goals vc_subst
     all_goals (try simp only [DcInv, DcPost, Expr.pval, Cond.pval, St.setLoc_loc, L.St.setLoc_mem,
       St.setLocs_nil, St.setLocs_cons, Cmp.eval, Cmp.evalW, BinOp.eval, Nat.reduceEqDiff,
       reduceIte] at *)
     all_goals first
-      | exact dc_step_goal m0 wj lb ob T B _ _ _ h ‹_› ‹_›
+      | exact dc_step_goal m0 wj lb ob T B _ _ _ h (by first | assumption | exact Eq.symm ‹_›)
+          ⟨‹_›, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›⟩
       | (obtain ⟨hs, hw, hb, hB, hBd, h0, h1, h2, hF, hcap, hO, hc1, hq, heq⟩ := h
          subst h0 h1 h2
          have hpc := pcap_eq _ hs

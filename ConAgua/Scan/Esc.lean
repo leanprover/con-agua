@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Scan.Str
 meta import ConAgua.Scan.EscSpec
@@ -240,6 +241,7 @@ theorem escNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Wo
   | succ n =>
     vcgen [exec, step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
       L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n]
+    all_goals vc_subst
     all_goals clear hpb hph hp4 hpn
     all_goals subst_vars
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
@@ -260,7 +262,7 @@ theorem escEqLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
     rw [exec, step_while (w := escEqLoop) rfl]
     sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
       vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
-        escNext_spec p b hpb hph hp4 hpn n] <;> finish
+        escNext_spec p b hpb hph hp4 hpn n] <;> finish [St.setLoc]
 
 include hpb hph hp4 hpn hpq in
 /-- `esc_eq` computes its model. -/
@@ -300,7 +302,7 @@ theorem escDigitsLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
     rw [exec, step_while (w := escDigitsLoop) rfl]
     sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
       vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
-        escNext_spec p b hpb hph hp4 hpn n] <;> finish
+        escNext_spec p b hpb hph hp4 hpn n] <;> finish [St.setLoc]
 
 include hpb hph hp4 hpn hpd in
 /-- `esc_digits` computes its model. -/
@@ -341,7 +343,7 @@ theorem keySlowLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
     rw [exec, step_while (w := keySlowLoop) rfl]
     sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
       vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
-        escEqW_spec p b hpb hph hp4 hpn hpq n] <;> finish
+        escEqW_spec p b hpb hph hp4 hpn hpq n] <;> finish [St.setLoc]
 
 include hpb hph hp4 hpn hpq hpk in
 /-- `key_slow` computes its model. -/

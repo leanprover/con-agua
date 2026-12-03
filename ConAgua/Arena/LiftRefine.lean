@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.LiftSpec
 import ConAgua.Arena.DerRel
+import ConAgua.Arena.AddWord
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Arena.View
 public import ConAgua.Arena.DerRelBase
@@ -110,7 +111,7 @@ def LArmOK (n : Nat) : Prop :=
 
 /-- The arena dispatcher's arms on a view (`liftLooseBVarsGo`'s inner `match`), named. -/
 def liftV (k F : Nat) (h : EIdx) (c : Nat) : ENodeView → AM EIdx
-  | .bvar i => if i ≥ c then internE (.bvar (i + k)) else pure h
+  | .bvar i => if i ≥ c then do let j ← addWord i k; internE (.bvar j) else pure h
   | .fvar _ _ => pure h
   | .sort _ => pure h
   | .const _ _ => pure h
@@ -169,7 +170,10 @@ theorem lgoOK_succ (n : Nat) (ih : LArmOK n) : LGoOK (n + 1) := by
     have hge : (tfld m BVAR (tierW h) (idxW h) 0).toNat ≥ c.toNat := by
       have := UInt64.not_lt.mp hl; exact UInt64.le_iff_toNat_le.mp this
     simp only [hge, ↓reduceIte]
-    rw [← L.toNat_add_of_not_lt ho, AM.run_of_ok _ _ hok, hres]; exact ⟨_, rfl, hA'⟩
+    have hlt : (tfld m BVAR (tierW h) (idxW h) 0).toNat + k.toNat < 2 ^ 64 := by
+      have := (tfld m BVAR (tierW h) (idxW h) 0 + k).toNat_lt; rw [L.toNat_add_of_not_lt ho] at this; exact this
+    rw [addWord_of_lt hlt, pure_bind, ← L.toNat_add_of_not_lt ho, AM.run_of_ok _ _ hok, hres]
+    exact ⟨_, rfl, hA'⟩
   have arm := fun c0 (hc : ¬ tcnt m c0 (tierW h) ≤ idxW h) =>
     ih m m' a h c k (fu - 1) r hA hh
   by_cases g4 : tagW h = 4

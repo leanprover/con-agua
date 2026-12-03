@@ -10,6 +10,7 @@ import all ConAgua.Arena.FreezeCmp
 import all ConAgua.Checker.CmpSeqEntry
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 
@@ -142,18 +143,15 @@ theorem cmpStash_spec (p : Prog) (hp : p.lookup "cmp_stash" = some cmpStashL) (h
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr,
-      (frontReset_spec p hpp n ·)]
+      (frontReset_spec p hpp n ·)] <;> vc_subst
     all_goals (try simp only [L.St.setLoc_mem,
       St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, BinOp.eval] at *)
     case vc1 => grind [lang_grind]
-    all_goals rename_i _ hD0 hlt _ h240 _ _ _ hb _ hpost
-    all_goals simp only [ite_true] at hb hpost
-    all_goals obtain ⟨-, hok, hm⟩ := hpost
+    all_goals rename_i hD0 hlt _ h240 _ _ _ hb1 hb2 _ hok hm
+    all_goals simp only [ite_true] at hb1 hb2 hok hm
     all_goals obtain ⟨eN, eM⟩ := stash_eqs s₀.mem (by simpa using hD0) (by simpa [L.St.setLoc_mem] using h240)
     case vc2 =>
       have hD0' : 0 < (s₀.mem.arr64 DECL).size := by simpa using hD0
-      have hb1 := hb.1
-      have hb2 := hb.2
       simp only [UInt64.toNat_zero, Nat.zero_add] at hb1 hb2
       refine ⟨by rw [rdW_eq _ 0 0 rfl hD0']; simp at hlt; exact UInt64.lt_iff_toNat_lt.mp hlt,
         by rw [eN]; exact hb1, by rw [eN]; exact hb2, by rw [eM (by simpa [L.St.setLoc_mem] using h240)]; exact hok⟩
@@ -184,16 +182,16 @@ theorem cmpRestore_spec (p : Prog) (hp : p.lookup "cmp_restore" = some cmpRestor
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr] <;> vc_subst
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, BinOp.eval] at *)
     case vc1 => grind [lang_grind]
-    all_goals rename_i hD0 hlt _ _ _ hb
-    all_goals simp only [ite_true, UInt64.toNat_zero, Nat.zero_add] at hb
+    all_goals rename_i hD0 hlt _ _ _ hb1 hb2
+    all_goals simp only [ite_true, UInt64.toNat_zero, Nat.zero_add] at hb1 hb2
     all_goals have hD0' : 0 < (s₀.mem.arr64 CDECL).size := by simpa using hD0
     all_goals have eN := restoreN_eq s₀.mem hD0'
     case vc2 =>
       refine ⟨by rw [rdW_eq _ 0 0 rfl hD0']; simp at hlt; exact UInt64.lt_iff_toNat_lt.mp hlt,
-        by rw [eN]; exact hb.1, by rw [eN]; exact hb.2⟩
+        by rw [eN]; exact hb1, by rw [eN]; exact hb2⟩
     case vc3 => rw [restoreM, eN]; rfl
 
 end L.Checker

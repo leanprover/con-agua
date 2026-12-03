@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.NatSub
 meta import ConAgua.Arena.NatAdd
@@ -531,6 +532,7 @@ theorem d1Loop_spec (n : Nat) (s₀ : St) (h : D1Inv Pg C b0 s₀) :
     simp only [D1Post]
     rw [exec, step_while (w := d1Loop) rfl]
     vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, ih, div2by1_d1_spec p hp2 n]
+    all_goals vc_subst
     all_goals clear ih
     all_goals (try simp only [D1Post] at *)
     all_goals (try simp only [D1Inv] at ⊢)
@@ -1068,6 +1070,7 @@ theorem divMod1_spec (n : Nat) (s₀ : St) (oa la ob : Word) (hok : PoolOK s₀.
       divNorm_spec p hf.norm n, divRecip_spec p hf.d2by1 hf.recip n,
       d1Loop_step_spec p hf.d2by1 (vpool s₀.mem) (pcap s₀.mem) (pv (vpool s₀.mem) ob.toNat 1) n,
       natTrim_spec p hf.trim n]
+    all_goals vc_subst
     all_goals (try simp only [D1Inv, D1Post] at *)
     all_goals (try subst_vars)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
@@ -1296,6 +1299,7 @@ theorem divModK_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
       dkLoop_step_spec p (vpool s₀.mem) (pcap s₀.mem) hf.addN hf.add1 hf.add hf.d2by1 hf.submul
         hf.kstep n,
       natTrim_spec p hf.trim n]
+    all_goals vc_subst
     all_goals (try simp only [DcpInv, DcpPost, DkInv, DkPost, KBase] at *)
     all_goals (try subst_vars)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
@@ -1354,6 +1358,7 @@ theorem natDivmod_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK 
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       natTrim_spec p hf.trim n, divMod1_spec p hf n, divModK_spec p hf n]
+    all_goals vc_subst
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, List.headD_cons, List.tail_cons,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero, Sig.retVal, Sig.retOr] at *)

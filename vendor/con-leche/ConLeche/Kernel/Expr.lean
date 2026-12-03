@@ -83,7 +83,7 @@ before the structural step, at every node — `level.cpp:125` is `kind` →
 `hash` → `is_eqp` → structural.  The children start over with the
 pointer, the parameter with `Name.decEqPtr`. -/
 def Level.decEqPtr (a b : Level) : Decidable (a = b) :=
-  ConLeche.ptrDecEq ConLeche.withPtrEq ConLeche.withPtrEq_eq a b fun _ =>
+  ConLeche.ptrDecEq withPtrEq ConLeche.withPtrEq_eq a b fun _ =>
     if hh : a.hashData = b.hashData then
       match a, b with
       | .zero, .zero => isTrue rfl
@@ -158,10 +158,10 @@ the literal's hash (`Expr.beqMemo`, `enterBeq`).  A memo hit on a
 literal that was found again in a new node is then one pointer test,
 not a walk over the number's words. -/
 @[inline] def Literal.decEqPtr (a b : Literal) : Decidable (a = b) :=
-  ConLeche.ptrDecEq ConLeche.withPtrEq ConLeche.withPtrEq_eq a b fun _ =>
+  ConLeche.ptrDecEq withPtrEq ConLeche.withPtrEq_eq a b fun _ =>
     match a, b with
     | .natVal n, .natVal m =>
-      match ConLeche.ptrDecEq ConLeche.withPtrEq ConLeche.withPtrEq_eq n m (fun _ => Nat.decEq n m) with
+      match ConLeche.ptrDecEq withPtrEq ConLeche.withPtrEq_eq n m (fun _ => Nat.decEq n m) with
       | isTrue h => isTrue (by rw [h])
       | isFalse h => isFalse (fun e => h (Literal.natVal.inj e))
     | .strVal s, .strVal t =>
@@ -991,7 +991,7 @@ on equal addresses only, where the runtime pointer test answers
 to the structural `decEq`, which `decEqPtr` does not exist yet to
 replace.  Code outside the equality uses `ptrDec`. -/
 @[inline] def ptrDecStruct (a b : Expr) : Decidable (a = b) :=
-  ConLeche.ptrDecEq ConLeche.withPtrEq ConLeche.withPtrEq_eq a b (fun _ => decEq a b)
+  ConLeche.ptrDecEq withPtrEq ConLeche.withPtrEq_eq a b (fun _ => decEq a b)
 
 /-- Does the entry at `key` identify the pair `(a, b)`?  The stored
 addresses are the filter; the stored objects, tested by identity, are
@@ -1289,7 +1289,7 @@ def beqDec (a b : Expr) : Decidable (a = b) :=
 memoised descent.  What both `==` (`beq_eq_beqMemo`) and every
 `DecidableEq` use (`decEqPtr`, `decEq_eq_decEqPtr`) run. -/
 @[inline] def beqMemo (a b : Expr) : Bool :=
-  ConLeche.withPtrEq a b (fun _ => if a.data == b.data then @decide (a = b) (beqDec a b) else false)
+  withPtrEq a b (fun _ => if a.data == b.data then @decide (a = b) (beqDec a b) else false)
     (fun h => by subst h; simp)
 
 /-- The executed equality decides `a = b`: `withPtrEq a b k h` is
@@ -1321,7 +1321,7 @@ pure model.  The memo tables' hit validation (`Cached/ExprOpsC.lean`);
 a fallback that compiled code would run is `decEqPtr`, never the
 structural walk. -/
 @[inline] def ptrDec (a b : Expr) : Decidable (a = b) :=
-  ConLeche.ptrDecEq ConLeche.withPtrEq ConLeche.withPtrEq_eq a b (fun _ => inferInstance)
+  ConLeche.ptrDecEq withPtrEq ConLeche.withPtrEq_eq a b (fun _ => inferInstance)
 
 /-- The executed equality is the specification. -/
 theorem beqMemo_eq (a b : Expr) : beqMemo a b = decide (a = b) := by

@@ -212,6 +212,8 @@ theorem checkB_thrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) 
     have hFl := flushCaches_specNV n
     have hRR := seedReread_specNV n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · ·), (hFl ·), (hRR ·)]
+    -- v4.36.0 workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
+    all_goals subst s
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc,
       L.Locals.init_nil, Cmp.eval,
       reduceIte, beq_iff_eq, decide_eq_true_eq] at *)
@@ -221,6 +223,9 @@ theorem checkB_thrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) 
       | exact ErrClaimV.of_cls0 ‹_›
       | (simp_all (config := { decide := true }) [Mem.arr64]; done)
       | skip
+    -- v4.36.0: `seed_reread`'s postcondition stays a conjunction; split it, else the search for
+    -- `‹St.mem _ = rereadMem _›` below (not finding it) hits maxRecDepth, which `first` does not catch
+    all_goals (try obtain ⟨-, hrr, -⟩ := ‹LocEq _ _ ∧ St.mem _ = rereadMem _ ∧ _›)
     all_goals first
       | (obtain ⟨-, hfx, hm⟩ := ‹LocEq _ _ ∧ FlushOK _ ∧ _›
          first

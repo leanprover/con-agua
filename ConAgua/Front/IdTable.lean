@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.MemoLibRel
 public import ConLeche.Frontend.Scan.Records
 public import ConLeche.Frontend.IdTable
@@ -689,10 +690,9 @@ theorem tblGetG_spec (f : FnName) (hp : p.lookup f = some (tblGetG b fnd)) (n : 
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld32_dn,
-        memoFindG_spec (spS b) p fnd hf n] <;>
-      finish [tblOK, tblW, szW, spF, mvG, spS, BinOp.eval]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld32_dn,
+      memoFindG_spec (spS b) p fnd hf n] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, tblOK, tblW, szW, spF, mvG, spS, BinOp.eval]
 
 theorem tblFreshG_spec (f : FnName) (hp : p.lookup f = some (tblFreshG b fnd)) (n : Nat)
     (s₀ : St) (i : Word) :
@@ -722,7 +722,7 @@ theorem tblPutG_spec (hpt : p.lookup pt = some (memoPutG (spS b))) (f : FnName)
     sym only [lang_grind, arena_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, st32_dn,
         memoFindG_spec (spS b) p fnd hf n, memoPutG_spec (spS b) p pt hpt n] <;>
-      finish [tblPutW, szW, msetG, BinOp.eval]
+      finish [tblPutW, szW, msetG, BinOp.eval, St.setLoc]
 
 end specs
 

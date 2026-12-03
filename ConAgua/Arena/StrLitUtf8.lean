@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.StrLit
 public import ConAgua.Arena.WhnfBase
 import ConAgua.Scan.Utf8Link
@@ -98,7 +99,7 @@ theorem strUtf8Char_spec (n : Nat) (s₀ : St) (hm : tpool s₀.mem = a) (k e : 
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind] => vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld64] <;> finish
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld64] <;> vc_subst <;> grind only [lang_grind]
 
 end strUtf8Char
 

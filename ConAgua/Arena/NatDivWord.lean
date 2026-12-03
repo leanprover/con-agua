@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 import ConAgua.Census.Attr
 public import ConAgua.L.Notation
@@ -221,6 +222,7 @@ theorem d2Down_spec (m : Mem) (D U : Nat) (n : Nat) (s₀ : St) (h : D2DownInv m
     simp only [D2DownInv, D2DownPost] at h ⊢
     rw [exec, step_while (w := d2Down) rfl]
     vcgen [step, evalE, evalC, setLoc, setLocs, ih]
+    all_goals vc_subst
     all_goals clear ih
     all_goals (try simp only [D2DownInv, D2DownPost, St.setLoc_loc, St.setLoc_mem, Cmp.eval, Cmp.evalW, BinOp.eval,
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
@@ -277,6 +279,7 @@ theorem d2Up_spec (m : Mem) (D U : Nat) (n : Nat) (s₀ : St) (h : D2UpInv m D U
     simp only [D2UpInv, D2UpPost] at h ⊢
     rw [exec, step_while (w := d2Up) rfl]
     vcgen [step, evalE, evalC, setLoc, setLocs, ih]
+    all_goals vc_subst
     all_goals clear ih
     all_goals (try simp only [D2UpInv, D2UpPost, St.setLoc_loc, St.setLoc_mem, Cmp.eval, Cmp.evalW, BinOp.eval,
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
@@ -299,7 +302,7 @@ theorem d2Est_spec (n : Nat) (s₀ : St) :
     ⦃fun r s' => r = .normal ∧ s'.mem = s₀.mem ∧ s'.loc 0 = s₀.loc 0 ∧ s'.loc 1 = s₀.loc 1 ∧
       s'.loc 2 = s₀.loc 2; ⊤⦄ := by
   unfold d2Est
-  vcgen [step, evalE, evalC, setLoc] <;>
+  vcgen [step, evalE, evalC, setLoc] <;> vc_subst <;>
     simp only [St.setLoc_loc, St.setLoc_mem, Nat.reduceEqDiff, reduceIte] <;> trivial
 
 /-- A call that keeps the memory returns the caller's state (`callFn` restores the locals). -/
@@ -319,6 +322,7 @@ theorem rcpLoop_spec (m : Mem) (D : Word) (n : Nat) (s₀ : St) (h : RcpInv m D 
     simp only [RcpInv, RcpPost] at h ⊢
     rw [exec, step_while (w := rcpLoop) rfl]
     vcgen [step, evalE, evalC, setLoc, setLocs, ih]
+    all_goals vc_subst
     all_goals clear ih
     all_goals (try simp only [RcpInv, RcpPost, St.setLoc_loc, St.setLoc_mem, Nat.reduceEqDiff,
       reduceIte] at *)
@@ -329,7 +333,7 @@ theorem rcpInit_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀⦄ step p (exec p n) rcpInit
     ⦃fun r s' => r = .normal ∧ s'.mem = s₀.mem ∧ s'.loc 0 = s₀.loc 0; ⊤⦄ := by
   unfold rcpInit
-  vcgen [step, evalE, evalC, setLoc] <;>
+  vcgen [step, evalE, evalC, setLoc] <;> vc_subst <;>
     simp only [St.setLoc_loc, St.setLoc_mem, Nat.reduceEqDiff, reduceIte] <;> trivial
 
 theorem rcpLoop_step_spec (m : Mem) (D : Word) (n : Nat) (s₀ : St) (h : RcpInv m D s₀) :
@@ -393,6 +397,7 @@ theorem nrmFirst_spec (n : Nat) (s₀ : St) (X : Nat) (h0 : s₀.loc 1 = 0) (hX 
     ⦃fun r s' => r = .normal ∧ s'.mem = s₀.mem ∧ NrmInv X 32 s'; ⊤⦄ := by
   unfold nrmFirst
   vcgen [step, evalE, evalC, setLoc]
+  all_goals vc_subst
   all_goals (try simp only [NrmInv, St.setLoc_loc, St.setLoc_mem, Cmp.eval, BinOp.eval,
     Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
   · rename_i hlt
@@ -410,6 +415,7 @@ theorem nrmStep_spec (c k : Word) (a b : Nat) (hc : c.toNat = 2 ^ a) (hk : k.toN
     ⦃fun r s' => r = .normal ∧ s'.mem = s₀.mem ∧ NrmInv X a s'; ⊤⦄ := by
   unfold nrmStep
   vcgen [step, evalE, evalC, setLoc]
+  all_goals vc_subst
   all_goals (try simp only [NrmInv, St.setLoc_loc, St.setLoc_mem, Cmp.eval, BinOp.eval,
     Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
   · rename_i hlt
@@ -424,6 +430,7 @@ theorem nrmLast_spec (n : Nat) (s₀ : St) (X : Nat) (h : NrmInv X 62 s₀) :
     ⦃fun r s' => r = .normal ∧ s'.mem = s₀.mem ∧ NrmFin X s'; ⊤⦄ := by
   unfold nrmLast
   vcgen [step, evalE, evalC, setLoc]
+  all_goals vc_subst
   all_goals (try simp only [NrmInv, NrmFin, St.setLoc_loc, St.setLoc_mem, Cmp.eval, BinOp.eval,
     reduceIte, decide_eq_true_eq] at *)
   · rename_i hlt
@@ -464,6 +471,7 @@ theorem divNorm_spec (n : Nat) (s₀ : St) (x : Word) (hx : 0 < x.toNat) :
       nrmStep_spec p 0x1000000000000000 4 60 4 rfl rfl rfl (by decide) x.toNat n,
       nrmStep_spec p 0x4000000000000000 2 62 2 rfl rfl rfl (by decide) x.toNat n,
       nrmLast_spec p n _ x.toNat]
+    all_goals vc_subst
     all_goals first
       | (apply St.restore; simp_all)
       | (simp only [NrmFin, sh, Sig.retVal, Sig.retOr, List.headD_cons] at *; grind)
@@ -488,6 +496,7 @@ theorem div2by1_spec (n : Nat) (s₀ : St) (u1 u0 d v : Word) (hlt : u1.toNat < 
     vcgen [ step, evalE, evalC, evalArgs, setLoc, setLocs, d2Est_spec p n,
       d2Down_step_spec p s₀.mem d.toNat (u1.toNat * 2 ^ 64 + u0.toNat) n,
       d2Up_step_spec p s₀.mem d.toNat (u1.toNat * 2 ^ 64 + u0.toNat) n]
+    all_goals vc_subst
     all_goals (try simp only [D2DownInv, D2DownPost, D2UpInv, D2UpPost, St.setLoc_loc, St.setLoc_mem,
       Cmp.eval, Cmp.evalW, BinOp.eval, Nat.reduceEqDiff, reduceIte, decide_eq_true_eq,
       List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero, List.getD_cons_succ,
@@ -512,11 +521,12 @@ theorem divRecip_spec (n : Nat) (s₀ : St) (d : Word) (hd : 2 ^ 63 ≤ d.toNat)
     vcgen [ step, evalE, evalC, evalArgs, setLoc, setLocs, rcpInit_spec p n,
       rcpLoop_step_spec p s₀.mem d n,
       div2by1_spec p hp2 n]
+    all_goals vc_subst
     all_goals (try simp only [RcpInv, RcpPost, St.setLoc_loc, St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, BinOp.eval, Nat.reduceEqDiff, reduceIte, Locals.init, List.getD_cons_zero] at *)
     all_goals first
       | (apply St.restore; simp_all)
-      | (obtain ⟨-, -, h0⟩ := ‹_ = Sig.normal ∧ _ ∧ (_ : St).loc 0 = d›; rw [h0]; exact recip_hi_lt d hd)
+      | (simp_all; exact recip_hi_lt d (by simpa using hd))
       | simp_all
 
 end specs

@@ -204,6 +204,8 @@ theorem checkB_thr (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = some
     have hFl := flushCaches_spec checkerProg L.Checker.checkerProg_flushProg n
     have hRR := seedReread_spec checkerProg (by chk_lk) n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · ·), (hFl ·), (hRR ·)]
+    -- v4.36.0 workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
+    all_goals subst s
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc,
       L.Locals.init_nil, Cmp.eval,
       reduceIte, beq_iff_eq, decide_eq_true_eq] at *)
@@ -211,6 +213,9 @@ theorem checkB_thr (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = some
     all_goals first
       | (simp_all (config := { decide := true }) [Mem.arr64]; done)
       | skip
+    -- v4.36.0: `seed_reread`'s postcondition stays a conjunction; split it, else the search for
+    -- `‹St.mem _ = rereadMem _›` below (not finding it) hits maxRecDepth, which `first` does not catch
+    all_goals (try obtain ⟨-, hrr, -⟩ := ‹LocEq _ _ ∧ St.mem _ = rereadMem _ ∧ _›)
     all_goals first
       | (obtain ⟨-, hfx, hm⟩ := ‹LocEq _ _ ∧ FlushOK _ ∧ _›
          first
@@ -348,6 +353,8 @@ theorem checkB_ctlT (n : Nat) (s₀ : St) :
     obtain ⟨F, hF1, -, hcl⟩ := checkerProg_jobsW
     have hJ := fun (x y : Word) => invoke_memFrame hcl n hF1 [x, y]
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · · ·), (hFl ·), (hRR ·)]
+    -- v4.36.0 workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
+    all_goals subst s
     all_goals
       obtain ⟨-, hr, hb⟩ := ‹LocEq _ _ ∧ _ = rereadMem _ ∧ _›
       obtain ⟨-, -, hf⟩ := ‹LocEq _ _ ∧ FlushOK _ ∧ _›

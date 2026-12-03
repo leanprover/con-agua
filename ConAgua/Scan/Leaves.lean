@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.L.Examples
 import ConAgua.Census.Attr
@@ -100,6 +101,7 @@ theorem skipWs_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr,
       Nat.mod_eq_of_lt hb])
     rename_i h
@@ -197,6 +199,7 @@ theorem skipDigits_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr,
       Nat.mod_eq_of_lt hb])
     rename_i h
@@ -384,6 +387,7 @@ theorem keyEnd_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j : Word)
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8,
       L.Examples.strClose_spec p hpc b hb n]
+    all_goals vc_subst
     all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, St.setLocs, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr, Nat.mod_eq_of_lt hs1, UInt64.le_iff_toNat_le, UInt64.lt_iff_toNat_lt,
       UInt64.toNat_ofNat_of_lt' hb])
     all_goals (try rw [scanN_end _ _ _ _ (by omega)])
@@ -483,6 +487,7 @@ theorem hasEscape_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : 
     have hs2 := scanN_le_end b bslashC j.toNat e.toNat
     have he := e.toNat_lt
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
+    all_goals vc_subst
     all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr, UInt64.le_iff_toNat_le, UInt64.lt_iff_toNat_lt, UInt64.toNat_ofNat_of_lt' hb])
     all_goals (first
       | (have := hs1 (by omega); rw [Nat.mod_eq_of_lt (by omega)] at *; (try simp only [Nat.min_def] at *);
@@ -599,7 +604,7 @@ theorem numberEnd_spec (n : Nat) (s₀ : St)
       intro k hk; simp [Array.getD]; omega
     -- the minus doubles `intEndN`'s case splits (its two tests, at `i` or `i + 1`)
     sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, skipDigits_spec p hp1 b hb n] <;> finish (splits := 16)
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, skipDigits_spec p hp1 b hb n] <;> finish (splits := 16) [St.setLoc]
 
 end numberEnd
 

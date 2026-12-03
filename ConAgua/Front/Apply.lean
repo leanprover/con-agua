@@ -90,7 +90,7 @@ con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound 
 
 /-! ## `front_init()` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:511-520 ConRon.Arena.Frontend.StateD.init -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:512-521 ConRon.Arena.Frontend.StateD.init -/
 @[no_expose, l_impl ConRon.Arena.Frontend.StateD.init]
 def frontInit : FunDecl := lfn () locals (h, z) {
   h := call intern_nanon();
@@ -395,7 +395,7 @@ theorem applyNStr_spec (hp : p.lookup "apply_nstr" = some applyNStr) (n : Nat) (
         nameGet_spec p hL n, nameFresh_spec p hL n, namePut_spec p hL n,
         internNStr_spec p hL.lit_hash hL.limbs_eq hL.nstr_match hL.nstr_find hL.nstr_push
           hL.intern_nstr n] <;>
-      finish [applyNStrW]
+      finish [applyNStrW, St.setLoc]
 
 theorem applyNNum_spec (hp : p.lookup "apply_nnum" = some applyNNum) (n : Nat) (s₀ : St)
     (i pre x : Word) :
@@ -411,7 +411,7 @@ theorem applyNNum_spec (hp : p.lookup "apply_nnum" = some applyNNum) (n : Nat) (
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, st64,
         nameGet_spec p hL n, nameFresh_spec p hL n, namePut_spec p hL n,
         internNNum_spec p hL.nnum_find hL.nnum_push hL.intern_nnum n] <;>
-      finish [applyNNumW]
+      finish [applyNNumW, St.setLoc]
 
 theorem applyLevel_spec (hp : p.lookup "apply_level" = some applyLevel) (n : Nat) (s₀ : St)
     (i k a c : Word) :
@@ -430,7 +430,7 @@ theorem applyLevel_spec (hp : p.lookup "apply_level" = some applyLevel) (n : Nat
         internMax_spec p hL.max_find hL.max_push hL.intern_max n,
         internImax_spec p hL.imax_find hL.imax_push hL.intern_imax n,
         internParam_spec p hL.param_find hL.param_push hL.intern_param n] <;>
-      finish [applyLevelW, levelW]
+      finish [applyLevelW, levelW, St.setLoc]
 
 end specs
 

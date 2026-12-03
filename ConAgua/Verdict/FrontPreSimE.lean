@@ -450,13 +450,28 @@ theorem step_simE {p : Prog} {t : NTree} {S : FnName → Bool} (hP : PreSimProg 
   | st8 _ _ _ => exact fun _ => krelE_of_noAb (by simp only [step]; noabS)
   | st64 _ _ _ => exact fun _ => krelE_of_noAb (by simp only [step]; noabS)
   | st64t _ _ _ _ => exact fun _ => krelE_of_noAb (by simp only [step]; noabS)
-  | st32t _ _ _ _ => exact fun _ => krelE_of_noAb (by simp only [step]; noabS)
+  -- `st32t`, `copy64`, `copy8w`, `scan8`: spelled out, since `noabS` on them became costly with
+  -- v4.36.0 (it unfolds the store lemmas' bodies against theirs) and exceeded the heartbeat budget.
+  | st32t _ _ _ _ => exact fun _ => krelE_of_noAb (by
+      simp only [step]
+      exact NoAb.bind (noAb_evalE _) fun _ => NoAb.bind (noAb_evalE _) fun _ =>
+        NoAb.bind (noAb_evalE _) fun _ => NoAb.bind (NoAb.st32 _ _ _) fun _ => NoAb.pure _)
   | copy64 _ _ _ _ _ => exact fun _ => krelE_of_noAb (by
-      simp only [step]; noabS)
+      simp only [step]
+      exact NoAb.bind (noAb_warr _) fun _ => NoAb.bind (noAb_evalE _) fun _ =>
+        NoAb.bind (noAb_warr _) fun _ => NoAb.bind (noAb_evalE _) fun _ =>
+        NoAb.bind (noAb_evalE _) fun _ => NoAb.bind NoAb.get fun _ =>
+        NoAb.ite (NoAb.bind (NoAb.set _) fun _ => NoAb.pure _) NoAb.oob)
   | copy8w _ _ _ _ _ => exact fun _ => krelE_of_noAb (by
-      simp only [step]; noabS)
+      simp only [step]
+      exact NoAb.bind (noAb_warr _) fun _ => NoAb.bind (noAb_evalE _) fun _ =>
+        NoAb.bind (noAb_evalE _) fun _ => NoAb.bind (noAb_evalE _) fun _ =>
+        NoAb.bind NoAb.get fun _ =>
+        NoAb.ite (NoAb.bind (NoAb.set _) fun _ => NoAb.pure _) NoAb.oob)
   | scan8 _ _ _ _ _ => exact fun _ => krelE_of_noAb (by
-      simp only [step, setLoc]; noabS)
+      simp only [step, setLoc]
+      exact NoAb.bind (noAb_evalE _) fun _ => NoAb.bind (noAb_evalE _) fun _ =>
+        NoAb.bind NoAb.get fun _ => NoAb.ite (NoAb.bind (NoAb.modify _) fun _ => NoAb.pure _) NoAb.oob)
   | ret _ => exact fun _ => krelE_of_noAb (by simp only [step]; noabS)
   | seq h1 h2 ih1 ih2 =>
     intro ha s e h hc

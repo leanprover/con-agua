@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.Tiers
 public import ConRon.Arena.Core
 public import ConAgua.Arena.NatGcd
@@ -526,17 +527,18 @@ theorem natPowLit_refines (hg : p.lookup "nat_pow_lit" = some natPowLit) (n : Na
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       powRefused_spec p hz hpr n, powNat_spec p hph hpt hpm hpn hps hpz hpsn hpw hlp n, hI a₀ n]
+    all_goals vc_subst
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons, St.setLocs_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval, reduceIte, beq_iff_eq,
       bne_iff_ne, ne_eq, decide_eq_true_eq] at *)
     all_goals try simp only [
       List.headD_cons, Locals.init_nil, reduceIte,
       Nat.reduceEqDiff, LocEq, Sig.retVal, Sig.retOr] at *
-    case vc2 _ _ h =>
+    case vc2 h =>
       apply NatRes.refused (by decide)
       rw [hrun, ite_eq_left]
       have := hbig (by simp only [decide_eq_true_eq, UInt64.lt_iff_toNat_lt] at h; exact h); omega
-    case vc4 _ _ _ hbd hl1 hX =>
+    case vc4 hbd hl1 hX =>
       simp only [BinOp.eval, Locals.init_cons_zero, Locals.init_cons_succ] at hbd
       rw [prd_ld _ _ hbd] at hX
       subst hl1
@@ -544,9 +546,8 @@ theorem natPowLit_refines (hg : p.lookup "nat_pow_lit" = some natPowLit) (n : Na
       rw [hrun, ite_eq_left]
       rw [show (1 : Word).toNat = 1 from rfl, pv_one_prd _ _ (hob (by decide))]
       exact UInt64.lt_iff_toNat_lt.mp hX
-    case vc6 _ _ _ hbd s hl1 hX hr hA =>
+    case vc6 hbd _ _ hr hl1 hX hrs =>
       simp only [BinOp.eval, Locals.init_cons_zero, Locals.init_cons_succ] at hbd
-      obtain ⟨-, -, hrs⟩ := hA
       simp only [prd_ld _ _ hbd] at hX hrs
       subst hl1
       have hb1 : pv (vpool s₀.mem) ob.toNat (1 : Word).toNat = (prd s₀.mem ob).toNat :=
@@ -557,11 +558,8 @@ theorem natPowLit_refines (hg : p.lookup "nat_pow_lit" = some natPowLit) (n : Na
       rw [powRefusedW_iff _ _ _ _ _ hna hoa, ← hb1] at hW
       apply NatRes.refused (by decide)
       rw [hrun, ite_eq_right (by rw [hb1]; exact fun h => hX (UInt64.lt_iff_toNat_lt.mpr h)), ite_eq_left hW]
-    case vc8 _ _ _ hbd _ _ _ s₁ _ hl1 hX hr hP hA hI =>
+    case vc8 hbd hl2 hm2 hr hl1 hX hpv hok' hR' hres' hrs =>
       simp only [BinOp.eval, Locals.init_cons_zero, Locals.init_cons_succ] at hbd
-      obtain ⟨hl2, hm2, hrs⟩ := hA
-      obtain ⟨hl1', -, -, -, -, hpv⟩ := hP
-      obtain ⟨-, hok', hR', hres'⟩ := hI
       simp only [prd_ld _ _ hbd] at hX hrs hl2
       subst hl1
       have hb1 : pv (vpool s₀.mem) ob.toNat (1 : Word).toNat = (prd s₀.mem ob).toNat :=
@@ -574,26 +572,20 @@ theorem natPowLit_refines (hg : p.lookup "nat_pow_lit" = some natPowLit) (n : Na
       rw [hpv, ← hb1] at hok' hR' hres'
       refine NatRes.ofIntern _ _ rfl ?_ hok' hR' hres'
       rw [hrun, ite_eq_right (by rw [hb1]; exact fun h => hX (UInt64.lt_iff_toNat_lt.mpr h)), ite_eq_right hW]
-    case vc14 _ _ _ _ s _ _ _ hA =>
-      obtain ⟨hloc, hmem, -⟩ := hA
+    case vc14 s _ _ hloc hmem _ _ _ _ =>
       rw [hmem, show s.loc 0 = oa by rw [hloc]; rfl, show s.loc 1 = la by rw [hloc]; rfl]; exact ha
-    case vc15 _ _ _ hbd s _ hX _ hA =>
-      obtain ⟨hloc, -, -⟩ := hA
+    case vc15 s _ _ hloc _ _ _ hX _ =>
       rw [show s.loc 4 = _ by rw [hloc]; try rfl]
       have := UInt64.not_lt.mp hX
       exact Nat.lt_of_le_of_lt (UInt64.le_iff_toNat_le.mp this) (by decide)
-    case vc21 _ _ _ _ _ hr _ hA =>
-      obtain ⟨-, -, hrs⟩ := hA
+    case vc21 _ _ _ _ hr _ _ hrs =>
       exact (hr (by simpa [powRefusedW] using hrs)).elim
-    case vc23 _ _ h1 _ _ _ _ _ hl1 _ _ hA hP hI =>
+    case vc23 h1 hl2 hm2 _ hl1 hpv _ _ hok' hR' hres' =>
       have hl0 : lb.toNat = 0 := by
         simp only [decide_eq_true_eq, UInt64.lt_iff_toNat_lt] at h1
         have : lb.toNat ≠ 1 := fun e => hl1 (UInt64.toNat_inj.mp (by simpa using e))
         simp at h1; omega
       have hb0 : pv (vpool s₀.mem) ob.toNat lb.toNat = 0 := by rw [hl0]; rfl
-      obtain ⟨hl1', -, -, -, -, hpv⟩ := hP
-      obtain ⟨hl2, hm2, -⟩ := hA
-      obtain ⟨-, hok', hR', hres'⟩ := hI
       rw [hl2, hm2] at hpv
       simp only [Locals.init_cons_zero, Locals.init_cons_succ, Locals.init_nil, UInt64.toNat_zero] at hpv
       rw [hpv] at hok' hR' hres'
@@ -769,18 +761,19 @@ theorem natShlLit_refines (hg : p.lookup "nat_shl_lit" = some natShlLit) (n : Na
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       shiftLeftRefused_spec p hz hsl n, natShl_spec p hpz hpsn hpt hps n, hI a₀ n]
+    all_goals vc_subst
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons, St.setLocs_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval, reduceIte, beq_iff_eq,
       bne_iff_ne, ne_eq, decide_eq_true_eq] at *)
     all_goals try simp only [St.setLocs_cons, St.setLocs_nil, L.St.setLoc_mem,
       List.headD_cons, Locals.init_nil, reduceIte,
       Nat.reduceEqDiff, Sig.retVal, Sig.retOr] at *
-    case vc2 _ _ h hla =>
+    case vc2 h hla =>
       have hb : 4294967295 < pv (vpool s₀.mem) ob.toNat lb.toNat := by
         have := hbig (by simp only [decide_eq_true_eq, UInt64.lt_iff_toNat_lt] at h; exact h); omega
       apply NatRes.refused (by decide)
       rw [hrun, ite_eq_left ⟨fun h0 => hla (ha0.mp h0), hb⟩]
-    case vc4 _ _ _ hbd hla hl1 hX =>
+    case vc4 hbd hla hl1 hX =>
       simp only [BinOp.eval, Locals.init_cons_zero, Locals.init_cons_succ] at hbd
       rw [prd_ld _ _ hbd] at hX
       subst hl1
@@ -789,9 +782,8 @@ theorem natShlLit_refines (hg : p.lookup "nat_shl_lit" = some natShlLit) (n : Na
         exact UInt64.lt_iff_toNat_lt.mp hX
       apply NatRes.refused (by decide)
       rw [hrun, ite_eq_left ⟨fun h0 => hla (ha0.mp h0), hb⟩]
-    case vc6 _ _ _ hbd _ hla hl1 hX hr hA =>
+    case vc6 hbd _ _ hr hla hl1 hX hrs =>
       simp only [BinOp.eval, Locals.init_cons_zero, Locals.init_cons_succ] at hbd
-      obtain ⟨-, -, hrs⟩ := hA
       simp only [prd_ld _ _ hbd] at hX hrs
       subst hl1
       have hb1 : pv (vpool s₀.mem) ob.toNat (1 : Word).toNat = (prd s₀.mem ob).toNat :=
@@ -803,11 +795,8 @@ theorem natShlLit_refines (hg : p.lookup "nat_shl_lit" = some natShlLit) (n : Na
       apply NatRes.refused (by decide)
       rw [hrun, ite_eq_right (fun h => hX (UInt64.lt_iff_toNat_lt.mpr (hb1 ▸ h.2))),
         ite_eq_left ⟨fun h0 => hla (ha0.mp h0), hW⟩]
-    case vc8 _ _ _ hbd _ s₂ hc _ s₁ _ hla hl1 hX hr hP hA hI =>
+    case vc8 s₂ hc _ s₁ _ hl₁ _ _ _ _ _ _ _ _ hbd hl₂ hm₂ hr hla hl1 hX hpv hok' hR' hres' hrs =>
       simp only [BinOp.eval, Locals.init_cons_zero, Locals.init_cons_succ] at hbd
-      obtain ⟨hl₁, -, -, -, -, hpv, -, -⟩ := hP
-      obtain ⟨hl₂, hm₂, hrs⟩ := hA
-      obtain ⟨-, hok', hR', hres'⟩ := hI
       simp only [prd_ld _ _ hbd] at hX hrs hl₂
       subst hl1
       have hb1 : pv (vpool s₀.mem) ob.toNat (1 : Word).toNat = (prd s₀.mem ob).toNat :=
@@ -829,12 +818,11 @@ theorem natShlLit_refines (hg : p.lookup "nat_shl_lit" = some natShlLit) (n : Na
       refine NatRes.ofIntern _ _ rfl ?_ hok' hR' hres'
       rw [hrun, ite_eq_right (fun h => hX (UInt64.lt_iff_toNat_lt.mpr (hb1 ▸ h.2))),
         ite_eq_right (fun h => hW h.2)]
-    case vc20 _ _ h1 _ hla hl1 hr _ hA =>
+    case vc20 h1 _ _ hr hla hl1 _ hrs =>
       have hl0 : lb.toNat = 0 := by
         have : lb.toNat ≠ 1 := fun e => hl1 (UInt64.toNat_inj.mp (by simpa using e))
         simp only [decide_eq_true_eq, UInt64.lt_iff_toNat_lt] at h1; simp at h1; omega
       have hb0 : pv (vpool s₀.mem) ob.toNat lb.toNat = 0 := by rw [hl0]; rfl
-      obtain ⟨-, -, hrs⟩ := hA
       try simp only [Locals.init_cons_zero, Locals.init_cons_succ, Locals.init_nil] at hrs
       have hW : shlRefusedN (rdW (s₀.mem.arr64 PINS) 72).toNat (pv (vpool s₀.mem) oa.toNat la.toNat)
           (pv (vpool s₀.mem) ob.toNat lb.toNat) := by
@@ -843,14 +831,11 @@ theorem natShlLit_refines (hg : p.lookup "nat_shl_lit" = some natShlLit) (n : Na
       apply NatRes.refused (by decide)
       rw [hrun, ite_eq_right (fun h => by rw [hb0] at h; exact absurd h.2 (by decide)),
         ite_eq_left ⟨fun h0 => hla (ha0.mp h0), hW⟩]
-    case vc22 _ _ h1 _ s₂ hc _ s₁ _ hla hl1 hr _ hA hP hI =>
+    case vc22 s₂ hc _ s₁ _ hl₁ _ _ _ _ _ _ _ h1 hl₂ hm₂ hr hla hl1 hpv _ hrs hok' hR' hres' =>
       have hl0 : lb.toNat = 0 := by
         have : lb.toNat ≠ 1 := fun e => hl1 (UInt64.toNat_inj.mp (by simpa using e))
         simp only [decide_eq_true_eq, UInt64.lt_iff_toNat_lt] at h1; simp at h1; omega
       have hb0 : pv (vpool s₀.mem) ob.toNat lb.toNat = 0 := by rw [hl0]; rfl
-      obtain ⟨hl₂, hm₂, hrs⟩ := hA
-      obtain ⟨hl₁, -, -, -, -, hpv, -, -⟩ := hP
-      obtain ⟨-, hok', hR', hres'⟩ := hI
       try simp only [Locals.init_cons_zero, Locals.init_cons_succ, Locals.init_nil] at hrs
       have hW : ¬ shlRefusedN (rdW (s₀.mem.arr64 PINS) 72).toNat (pv (vpool s₀.mem) oa.toNat la.toNat)
           (pv (vpool s₀.mem) ob.toNat lb.toNat) := by
@@ -869,10 +854,8 @@ theorem natShlLit_refines (hg : p.lookup "nat_shl_lit" = some natShlLit) (n : Na
       refine NatRes.ofIntern _ _ rfl ?_ hok' hR' hres'
       rw [hrun, ite_eq_right (fun h => by rw [hb0] at h; exact absurd h.2 (by decide)),
         ite_eq_right (fun h => hW h.2)]
-    case vc32 _ _ hc _ s₁ _ hla hP hI =>
+    case vc32 s₁ _ _ hc hl₁ _ _ _ _ _ _ hla hpv hok' hR' hres' =>
       have ha00 : pv (vpool s₀.mem) oa.toNat la.toNat = 0 := ha0.mpr (Classical.not_not.mp hla)
-      obtain ⟨hl₁, -, -, -, -, hpv, -, -⟩ := hP
-      obtain ⟨-, hok', hR', hres'⟩ := hI
       have h6 : s₁.loc 6 = s₀.mem.top := by
         rw [hl₁.loc 6, St.setLoc_loc]; exact (Mem.top_eq _ hc).symm
       rw [h6, hpv, ← Nat.shiftLeft_eq, ← Nat.shiftLeft_eq'] at hok' hR' hres'

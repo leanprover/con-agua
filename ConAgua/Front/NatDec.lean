@@ -502,7 +502,7 @@ theorem decLoop_spec (n : Nat) (s₀ : St) :
     rw [exec, step_while (w := decLoop) rfl]
     sym only [lang_grind, arena_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, st64, ih,
-        decChunk_spec p b hpc n, natMad_spec p hpm n] <;> finish
+        decChunk_spec p b hpc n, natMad_spec p hpm n] <;> finish [St.setLoc]
 
 include hpc hpm in
 theorem decLoop_step_spec (n : Nat) (s₀ : St) :

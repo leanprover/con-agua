@@ -8,6 +8,7 @@ import ConAgua.Arena.LevelGrindAttr
 import ConAgua.Arena.LevelLeqSpec
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
+import ConAgua.L.VcSubst
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -133,7 +134,7 @@ def lsNodeW (m : Mem) (h : Word) : List Word :=
   else if tcnt m LVLS (tierW h) ≤ idxW h then []
   else [tfld m LVLS (tierW h) (idxW h) 0, tfld m LVLS (tierW h) (idxW h) 1]
 
-/-- con-ron: ConRon/Arena/Monad.lean:494-500 ConRon.Arena.viewLs -/
+/-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
 @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
   if ⟦h⟧.tag != 0 { abort };
   (t, i) := node LVLS⟦h⟧;
@@ -150,10 +151,9 @@ theorem lsNode_spec (p : Prog) (hp : p.lookup "ls_node" = some lsNode) (n : Nat)
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind, level_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld,
-        evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;>
-      finish [lsNodeW, tierW, idxW]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld,
+      evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, level_grind, lsNodeW, tierW, idxW]
 
 /-- con-ron's `lvlsEq?` (`Arena/Core.lean:155`) on two level-list handles: `isEquivList` on their
 slices, on a fresh heap; the verdict cache `lvlsEqC` is not represented (as for `lvl_eq`). -/

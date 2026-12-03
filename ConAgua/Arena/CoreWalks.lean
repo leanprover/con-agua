@@ -128,6 +128,7 @@ macro "keepsL_auto " "[" arms:ident,* "]" " using " ih:term : tactic => `(tactic
     | with_reducible exact keepsW_instLGet _ | with_reducible exact keepsW_instLSet cplW_blind _ _
     | with_reducible exact keepsW_abs1Get _ | with_reducible exact keepsW_abs1Set cplW_blind _ _
     | with_reducible exact keepsW_fvarB _ _ | with_reducible exact keepsW_viewFVarIdx _
+    | with_reducible exact keeps_addWord _ _
     | (unfold internRebuiltApp) | (unfold internRebuiltBind) | (unfold internRebuiltLetE)
     | (unfold internRebuiltProj) | (unfold internAppE) | (unfold internLetEE) | (unfold internProjE)
     | (unfold failDanglingE) | (unfold internBVarE) | (unfold internBindE) | (dsimp only)

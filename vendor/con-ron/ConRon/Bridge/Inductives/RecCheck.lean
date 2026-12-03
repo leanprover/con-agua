@@ -1889,14 +1889,14 @@ theorem targetRecPins_spec (p : Arena.BlockShape) (pP : ConLeche.BlockShape)
   case neg => rw [ite_eq_right c1] at hrun; exact absurd hrun RC.failBindOk
   rw [ite_eq_left c1] at hrun
   have hL : ConLeche.blockRecLpsOk pP = true := by rw [← blockRecLpsOk_spec hok.wf hsh]; exact c1
-  have z1 := hrun  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+  have z1 := hrun
   obtain ⟨u, s2, k2, z2⟩ := AM.bind_ok z1
   obtain ⟨p2, rfl⟩ := blockRecNamesUnreserved_spec pP p.recs _ _ u hok hp hrecs k2
   by_cases c2 : ConLeche.blockRecNamesUnreserved pP = true
   case neg => rw [ite_eq_right c2] at z2; exact absurd z2 RC.failBindOk
   rw [ite_eq_left c2] at z2
   have hU := c2
-  have z3 := z2  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+  have z3 := z2
   obtain ⟨u3, s4, k4, z4⟩ := AM.bind_ok z3
   have hown := RC.filter_recs (fun t => decide (t < pP.k))
     (mapM_option_ext (fun x y h => dRec_ext p2.ext x y h) _ _ hrecs)
@@ -1911,7 +1911,7 @@ theorem targetRecPins_spec (p : Arena.BlockShape) (pP : ConLeche.BlockShape)
   case neg => rw [ite_eq_right c3] at z4; exact absurd z4 RC.failBindOk
   rw [ite_eq_left c3] at z4
   have hS := c3
-  have z5 := z4  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+  have z5 := z4
   have p24 := p2.trans p4
   clear hown
   cases hm : p.members with
@@ -1972,14 +1972,14 @@ theorem targetRecPins_spec (p : Arena.BlockShape) (pP : ConLeche.BlockShape)
     case neg => rw [ite_eq_right cA] at zB; exact absurd zB RC.failBindOk
     rw [ite_eq_left cA] at zB
     rw [hA] at cA
-    have zC := zB  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+    have zC := zB
     have hnames := recShapeNames_go hrecsB
     have hnd := nameNodup_spec pB.ok.wf _ _ hnames
     by_cases cN : nameNodup (List.map (fun x => x.cvR.name) p.recs) = true
     case neg => rw [ite_eq_right cN] at zC; exact absurd zC RC.failBindOk
     rw [ite_eq_left cN] at zC
     rw [hnd] at cN
-    have zD := zC  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+    have zD := zC
     have hsp := blockSplit_spec sB.store block blockP (denoteCIList_mono pAB.ext _ _ hblk)
     cases hbs : Arena.blockSplit block with
     | none => rw [hbs] at zD; exact absurd zD (fun hc => AM.fail_ok hc)
@@ -2063,14 +2063,14 @@ theorem targetRecPins_spec (p : Arena.BlockShape) (pP : ConLeche.BlockShape)
     case neg => rw [ite_eq_right cA] at zB; exact absurd zB RC.failBindOk
     rw [ite_eq_left cA] at zB
     rw [hA] at cA
-    have zC := zB  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+    have zC := zB
     have hnames := recShapeNames_go hrecsB
     have hnd := nameNodup_spec pB.ok.wf _ _ hnames
     by_cases cN : nameNodup (List.map (fun x => x.cvR.name) p.recs) = true
     case neg => rw [ite_eq_right cN] at zC; exact absurd zC RC.failBindOk
     rw [ite_eq_left cN] at zC
     rw [hnd] at cN
-    have zD := zC  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+    have zD := zC
     have hsp := blockSplit_spec sB.store block blockP (denoteCIList_mono pAB.ext _ _ hblk)
     cases hbs : Arena.blockSplit block with
     | none => rw [hbs] at zD; exact absurd zD (fun hc => AM.fail_ok hc)
@@ -2277,7 +2277,7 @@ theorem targetMajorOf_spec {env : Env} (fe : IFEnv)
     rw [ite_eq_left ca] at z7
     rw [han] at ca
     rw [ite_eq_left ca]
-    have z8 := z7  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+    have z8 := z7
     obtain ⟨ni, s9, k9, z9⟩ := AM.bind_ok z8
     obtain ⟨c9, ⟨niP, lP⟩, ⟨hni1, hni2⟩, hFo⟩ := targetOutsideInst_spec fe hk henv I IP us usP _ _
       s7 s9 ni c7.ok ⟨denoteN_ext hI c7.ext, denoteLs_ext hus c7.ext,
@@ -2294,7 +2294,7 @@ theorem targetMajorOf_spec {env : Env} (fe : IFEnv)
     by_cases cb : b = true
     case neg => rw [ite_eq_right cb] at z11; exact absurd z11 RC.failBindOk
     rw [ite_eq_left cb] at z11
-    have z12 := z11  -- con-agua patch: no `pure () >>=` after the guard (new `do` elaborator)
+    have z12 := z11
     obtain ⟨rfl, rfl⟩ := AM.pure_ok z12
     have c10' := c79.trans c10
     refine ⟨c10', ConLeche.TargetMajor.mk IP usP (List.take nPc mtyP.getAppArgs) nPc niP ctorsP

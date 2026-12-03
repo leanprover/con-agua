@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
 public import ConAgua.Arena.ConsLibSpecBase
@@ -82,6 +83,7 @@ theorem kzeroLs_spec (p : Prog) (sa : ArrId) (f : Var → Var) (a xv ev : Var) (
   rw [exec, step_while (w := mapS f (kzeroLs sa)) rfl]
   simp only [mapS, mapE, mapC, h0, h7, h8]
   vcgen [step, evalE_spec, evalC_spec, setLoc, st64, ih]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, bne_iff_ne, ne_eq, ↓reduceIte, hax, hae,
     hxe, Ne.symm hxe] at *)
@@ -205,6 +207,7 @@ theorem khash_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ : 
   unfold khashB
   simp only [mapS]
   vcgen [step, evalE_spec, setLoc]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, hH, mapE, Expr.pval,
     BinOp.eval, gmap_lit, Nat.reduceSub, ↓reduceIte] at *)
   all_goals grind [ghC]
@@ -239,13 +242,13 @@ theorem triple_seq {p : Prog} {k : Stmt → M Sig} {a b : Stmt} {s₀ : St} {Q :
     (ha : ⦃fun s => s = s₀⦄ step p k a ⦃fun r s => r = .normal ∧ R s; ⊤⦄)
     (hb : ∀ s₁, R s₁ → ⦃fun s => s = s₁⦄ step p k b ⦃Q; ⊤⦄) :
     ⦃fun s => s = s₀⦄ step p k (.seq a b) ⦃Q; ⊤⦄ := by
-  vcgen [step, ha, hb] <;> assumption
+  vcgen [step, ha, hb] <;> vc_subst <;> grind
 
 /-- A weaker postcondition. -/
 theorem triple_weaken {p : Prog} {k : Stmt → M Sig} {a : Stmt} {s₀ : St} {Q Q' : Sig → St → Prop}
     (ha : ⦃fun s => s = s₀⦄ step p k a ⦃Q; ⊤⦄) (h : ∀ r s, Q r s → Q' r s) :
     ⦃fun s => s = s₀⦄ step p k a ⦃Q'; ⊤⦄ := by
-  vcgen [ha] <;> grind
+  vcgen [ha] <;> vc_subst <;> grind
 
 /-- Every local but `x`, `y` and `z` is kept. -/
 def Keep3 (x y z : Var) (s s' : St) : Prop := ∀ w, w ≠ x → w ≠ y → w ≠ z → s'.loc w = s.loc w
@@ -281,6 +284,7 @@ theorem kprobeL_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero,
     Nat.reduceSub, Nat.add_zero]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, ih]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, decide_eq_true_eq, Nat.add_left_cancel_iff, Nat.reduceEqDiff,
     bne_iff_ne, ne_eq, rd64_rdWC, self_eq_addlit, zero_eq_addlit,
@@ -318,6 +322,7 @@ theorem kpickB_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ :
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero,
     Nat.reduceSub, Nat.add_zero]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, khash_spec p C hO n]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, beq_iff_eq, rd64_rdWC, zero_eq_addlit, homeW_eq, ↓reduceIte] at *)
   all_goals grind [lang_grind, arena_grind, lt_ne_addlit]
@@ -335,6 +340,7 @@ theorem kplaceB_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero,
     Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, st64]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, decide_eq_true_eq, Nat.add_left_cancel_iff, Nat.reduceEqDiff, beq_iff_eq, rd64_rdWC, zero_eq_addlit, ↓reduceIte] at *)
   all_goals grind [lang_grind, arena_grind, Keep3, kplaceW, vwd, pk]
@@ -376,6 +382,7 @@ theorem kinnerL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ 
     Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, kpickB_spec p C hO n, kprobeL_step_spec p C n,
     kplaceB_spec p C n, ih]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [Cmp.eval,
     Expr.pval, Cond.pval] at *)
   all_goals grind [lang_grind, arena_grind, KeepR, KeepLo, Keep2, Keep3, kinnerW_done,
@@ -416,6 +423,7 @@ theorem krehashL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (u : Var) (hu :
   simp (disch := decide) only [krehashS, mapS, mapE, mapC, gmap_lit, gmap_zero,
     Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, kinnerL_step_spec p C hO n, ih]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, rd64_rdWC, self_eq_addlit, zero_eq_addlit,
     ↓reduceIte] at *)
@@ -483,6 +491,7 @@ theorem kupLoop_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero,
     Nat.reduceSub, Nat.add_zero]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, ih]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, rd64_rdWC, self_eq_addlit, zero_eq_addlit,
     Bool.and_eq_true, ↓reduceIte] at *)
@@ -511,6 +520,7 @@ theorem kupL_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   unfold kupL
   simp (disch := decide) only [mapS, mapE, gmap_lit, gmap_zero, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, kupLoop_step_spec p C n]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval,
     Expr.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, rd64_rdWC, self_eq_addlit, zero_eq_addlit, ↓reduceIte] at *)
   all_goals grind [lang_grind, Keep2]
@@ -524,6 +534,7 @@ theorem kdefB_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   unfold kdefB
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff,
     beq_iff_eq, ↓reduceIte] at *)
@@ -560,6 +571,7 @@ theorem ktopP_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ : 
   unfold ktopP
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero, Nat.reduceSub, Nat.add_zero]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, khash_spec p C hO n, kupL_spec p C n]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, rd64_rdWC, zero_eq_addlit,
     homeW_eq, ↓reduceIte] at *)
@@ -579,6 +591,7 @@ theorem ktopQ_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   unfold ktopQ
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc, st64, kdefB_spec p C n]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval,
     bne_iff_ne, ne_eq] at *)
@@ -670,31 +683,32 @@ theorem ktopBody_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀
   unfold ktopBody
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64, ktopB_spec p C hO n]
+  all_goals vc_subst
   all_goals (try simp (disch := omega) only [L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, decide_eq_true_eq, rd64_rdWC, mkOf_setLoc] at *)
   all_goals (try simp (disch := decide) only [St.setLoc_loc, Nat.add_left_cancel_iff, Nat.reduceEqDiff,
     self_eq_addlit, zero_eq_addlit, ↓reduceIte] at *)
-  case vc2 =>
-    rename_i hp
-    exact keepT_of C s₀ _ _ _ hp.1
   case vc3 =>
-    rename_i hp
-    rw [hp.1 (gO C + 2) (by omega) (by omega) (by omega) (by omega) (by omega)]
-    simp only [show (gO C + 2 = gO C + 8) = False by simp, ↓reduceIte]
+    rename_i hz _ _ _
+    exact keepT_of C s₀ _ _ _ hz
   case vc4 =>
-    rename_i hc hp
-    rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hp.2.1
+    rename_i hz _ _ _
+    rw [hz (gO C + 2) (by omega) (by omega) (by omega) (by omega) (by omega)]
+    simp only [show (gO C + 2 = gO C + 8) = False by simp, ↓reduceIte]
   case vc5 =>
-    rename_i hc hp
-    rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hp.2.2
+    rename_i hm _ hc
+    rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hm
   case vc6 =>
+    rename_i hr hc
+    rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hr
+  case vc7 =>
     exact keepT_of C s₀ _ (rdW (s₀.mem.arr64 (tierA C.sa (s₀.loc 0)))
       (s₀.loc (gO C + 4) + (s₀.loc (gO C + 2) - 1)) &&& VMASK) (s₀.loc (gO C + 2) - 1)
       (fun z _ _ _ _ _ => by simp only [St.setLoc_loc])
-  case vc8 =>
+  case vc9 =>
     rename_i hc
     rw [ktopS_dead _ _ _ _ _ _ _ _ _ hc]
-  case vc9 =>
+  case vc10 =>
     rename_i hc
     rw [ktopS_dead _ _ _ _ _ _ _ _ _ hc]
 
@@ -738,19 +752,14 @@ theorem ktopL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ : 
   rw [exec, step_while (w := mapS (gmap C) (ktopL C)) rfl]
   simp (disch := decide) only [mapE, mapC, gmap_lit, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, ktopBody_spec p C hO n, ih]
+  all_goals vc_subst
   all_goals (try simp (disch := decide) only [Cmp.eval, Expr.pval, Cond.pval, bne_iff_ne, ne_eq] at *)
-  case vc1 =>
-    obtain ⟨k1, h1, m1, r1⟩ := ‹KeepT C s₀ _ ∧ _›
-    obtain ⟨k2, m2, r2⟩ := ‹KeepT C _ _ ∧ _›
-    exact (ktopW_cons C s₀ _ _ ‹_› k1 h1 m1 r1 k2 m2 r2).1
   case vc2 =>
-    obtain ⟨k1, h1, m1, r1⟩ := ‹KeepT C s₀ _ ∧ _›
-    obtain ⟨k2, m2, r2⟩ := ‹KeepT C _ _ ∧ _›
-    exact (ktopW_cons C s₀ _ _ ‹_› k1 h1 m1 r1 k2 m2 r2).2.1
+    exact (ktopW_cons C s₀ _ _ (by grind) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›).1
   case vc3 =>
-    obtain ⟨k1, h1, m1, r1⟩ := ‹KeepT C s₀ _ ∧ _›
-    obtain ⟨k2, m2, r2⟩ := ‹KeepT C _ _ ∧ _›
-    exact (ktopW_cons C s₀ _ _ ‹_› k1 h1 m1 r1 k2 m2 r2).2.2
+    exact (ktopW_cons C s₀ _ _ (by grind) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›).2.1
+  case vc4 =>
+    exact (ktopW_cons C s₀ _ _ (by grind) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›).2.2
   all_goals first
     | exact ⟨fun _ _ => rfl, rfl, rfl, rfl, rfl⟩
     | (rename_i hH; rw [ktopW_zero _ _ _ _ _ _ _ _ _ (Classical.not_not.mp hH)])
@@ -780,6 +789,7 @@ theorem kgrowH1_spec (p : Prog) (C : ConsSch) (n : Nat) (s₀ : St) :
   simp (disch := decide) only [mapS, mapE, gmap_lit, gmap_zero, Nat.reduceSub,
     Nat.add_zero]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval,
     Expr.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, rd64_rdWC, self_eq_addlit, addlit_eq_self, zero_eq_addlit, zero_eq_gO, ↓reduceIte] at *)
   all_goals grind [lang_grind, KeepLo, knW, koW, lt_ne_addlit]
@@ -793,6 +803,7 @@ theorem kgrowH2_spec (p : Prog) (C : ConsSch) (n : Nat) (s₁ : St) :
   simp (disch := decide) only [mapS, mapE, mapC, gmap_lit, gmap_zero, Nat.reduceSub,
     Nat.add_zero]
   vcgen [step, evalE_spec, evalC_spec, setLoc, st64]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval] at *)
   all_goals grind [lang_grind]
@@ -806,6 +817,7 @@ theorem kgrowH3_spec (p : Prog) (C : ConsSch) (n : Nat) (s₂ : St) :
   unfold kgrowH3
   simp (disch := decide) only [mapS, mapE, gmap_lit, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval,
     Expr.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, ↓reduceIte] at *)
   all_goals grind [lang_grind, Keep2]
@@ -821,6 +833,7 @@ theorem kgrowH4_spec (p : Prog) (C : ConsSch) (n : Nat) (s₂ : St) :
   unfold kgrowH4
   simp (disch := decide) only [mapS, mapE, gmap_lit, gmap_zero, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc, ld64]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval,
     Expr.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, rd64_rdWC, ↓reduceIte] at *)
   all_goals grind [lang_grind, mkOf]
@@ -833,6 +846,7 @@ theorem kgrowH5_spec (p : Prog) (C : ConsSch) (n : Nat) (s₂ : St) :
   unfold kgrowH5
   simp (disch := decide) only [mapS, mapE, gmap_lit, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem,
     Expr.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, ↓reduceIte] at *)
   all_goals grind [lang_grind, Keep2]
@@ -845,6 +859,7 @@ theorem kgrowH6_spec (p : Prog) (C : ConsSch) (n : Nat) (s₂ : St) :
   unfold kgrowH6
   simp (disch := decide) only [mapS, mapE, gmap_lit, Nat.reduceSub]
   vcgen [step, evalE_spec, evalC_spec, setLoc]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem,
     Expr.pval, Nat.add_left_cancel_iff, Nat.reduceEqDiff, ↓reduceIte] at *)
   all_goals grind [lang_grind, Keep2]

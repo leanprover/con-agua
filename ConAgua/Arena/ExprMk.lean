@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.Store
 public import ConAgua.Arena.LpCol
@@ -189,6 +190,7 @@ theorem derTail_spec (p : Prog) (n : Nat) (s₁ : St) (hL : DerLocs s₁) :
   obtain ⟨h1, h2, h3⟩ := hL
   simp only [derTailS, derB, seqDrop]
   vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rd_spec, ld32_pcol_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, Cmp.eval, BinOp.eval,
       Nat.reduceEqDiff, reduceIte, beq_iff_eq, decide_eq_true_eq, bne_iff_ne, ne_eq, h1, h2, h3] at *)
@@ -210,6 +212,7 @@ theorem derB_spec (p : Prog) (hp : p.lookup "der_b" = some derB) (n : Nat) (s₀
     rw [← seqTake_drop 3 derB.body, show seqDrop 3 derB.body = derTailS from rfl]
     simp only [derB, seqTake]
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE, derTail_spec p n]
+    all_goals vc_subst
     all_goals subst_vars
     all_goals (try simp only [DerLocs, St.setLoc_loc, L.St.setLoc_mem, Nat.reduceEqDiff,
       Locals.init_cons_zero, reduceIte] at *)
@@ -224,6 +227,7 @@ theorem derBvTail_spec (p : Prog) (n : Nat) (s₁ : St) (hL : DerLocs s₁) :
   obtain ⟨h1, h2, h3⟩ := hL
   simp only [derBvTailS, derBv, seqDrop]
   vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64_rd_spec, ld32_pcol_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  all_goals vc_subst
   all_goals subst_vars
   all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, Cmp.eval, BinOp.eval,
       reduceIte, beq_iff_eq, decide_eq_true_eq, bne_iff_ne, ne_eq, h1, h2, h3] at *)
@@ -787,7 +791,7 @@ def mkAppW (m : Mem) (f a : Word) : Option (Word × Mem) :=
     (packBFL (maxW (derBW m f) (derBW m a)) (maxW (derFW m f) (derFW m a))
       (exprLPW m f ||| exprLPW m a)) (ainternW m f a)
 
-/-- con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose] def mkApp : FunDecl := lfn (f, a) locals (x, y, s, r, q, xf, yf, xl, yl, tr) {
   if (f | a) >> 32 != 0 { abort };
   s := CTL.u64[4] + CTL.u64[5];
@@ -817,7 +821,7 @@ def mkLamW (m : Mem) (t b : Word) : Option (Word × Mem) :=
       (exprLPW m t ||| exprLPW m b))
     (lainternW m t b)
 
-/-- con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose] def mkLam : FunDecl := lfn (t, b) locals (x, y, s, r, q, xf, yf, xl, yl, tr) {
   if (t | b) >> 32 != 0 { abort };
   s := CTL.u64[28] + CTL.u64[29];
@@ -845,7 +849,7 @@ def mkForallW (m : Mem) (t b : Word) : Option (Word × Mem) :=
       (exprLPW m t ||| exprLPW m b))
     (fainternW m t b)
 
-/-- con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose] def mkForall : FunDecl := lfn (t, b) locals (x, y, s, r, q, xf, yf, xl, yl, tr) {
   if (t | b) >> 32 != 0 { abort };
   s := CTL.u64[30] + CTL.u64[31];
@@ -876,7 +880,7 @@ def mkLetW (m : Mem) (t v b : Word) : Option (Word × Mem) :=
       (exprLPW m t ||| exprLPW m v ||| exprLPW m b))
     (leinternW m t v b)
 
-/-- con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose] def mkLet : FunDecl := lfn (t, v, b) locals (x, y, z, s, r, q, xf, yf, zf, xl, yl, zl, tr) {
   if (t | v | b) >> 32 != 0 { abort };
   (x, xf, xl) := call der_b(t);
@@ -905,7 +909,7 @@ def mkProjW (m : Mem) (n i e : Word) : Option (Word × Mem) :=
   if (n ||| e) >>> 32 ≠ 0 then none
   else mkK PJDER 32 (cnt2 m 32) (packBFL (derBW m e) (derFW m e) (exprLPW m e)) (pjinternW m n i e)
 
-/-- con-ron: ConRon/Arena/Monad.lean:221-247 ConRon.Arena.internNodeE -/
+/-- con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
 @[no_expose] def mkProj : FunDecl := lfn (n, i, e) locals (x, s, r, q, xf, xl, tr) {
   if (n | e) >> 32 != 0 { abort };
   (x, xf, xl) := call der_b(e);

@@ -5,6 +5,7 @@ import all ConAgua.Checker.CmpSeqEntry
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.FreezeSpec
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import ConAgua.L.For
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
@@ -141,16 +142,13 @@ theorem cqXchgLoop_spec (p : Prog) (d s : ArrId) (m₀ : Mem) (k : Nat) (s₀ : 
     rw [this] at h2 h3 h4
     exact ⟨rfl, h0, h2, h3, h4⟩
   · intro k s₁
-    vcgen [step, evalE, evalC, evalArgs, setLoc, ld64, st64, warr]
+    vcgen [step, evalE, evalC, evalArgs, setLoc, ld64, st64, warr] <;> vc_subst
     all_goals simp only [St.setLoc_loc, L.St.setLoc_mem, LoopPost_normal, Mem.size64_set64, Nat.reduceEqDiff,
       ite_true, ite_false, BinOp.eval] at *
-    all_goals rename_i hs1 hI _ _ _ _
-    all_goals obtain rfl := hs1
-    all_goals obtain ⟨⟨h0, h1, h2, h3, h4⟩, hlt⟩ := hI
+    all_goals rename_i hlt h0 h1 h2 h3 h4 hd hs
     all_goals have hj1 := L.toNat_add_one_of_word_lt _ _ hlt
     all_goals have hj := UInt64.lt_iff_toNat_lt.mp hlt
     all_goals rw [h0] at hj
-    all_goals rename_i hd hs
     all_goals have zd := hd
     all_goals have zs := hs
     all_goals rw [h4, xchgM_size] at zd zs
@@ -177,10 +175,8 @@ theorem cqXchg_spec (p : Prog) {f : FnName} {d s : ArrId}
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, cqXchgLoop_step_spec p d s _ n]
-    all_goals rename_i h
-    all_goals obtain ⟨-, h1, h2, h3⟩ := h
-    all_goals first | exact rfl | exact h1 | exact h2 | exact h3
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, cqXchgLoop_step_spec p d s _ n] <;> vc_subst
+    all_goals first | exact rfl | assumption
 
 theorem cqSwapRows_spec (p : Prog) {f : FnName} {d s : ArrId} {ca : Word}
     (hp : p.lookup f = some (cqSwapRowsG d s ca)) (n : Nat) (s₀ : St) :
@@ -192,12 +188,11 @@ theorem cqSwapRows_spec (p : Prog) {f : FnName} {d s : ArrId} {ca : Word}
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, cqXchgLoop_step_spec p d s _ n]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, cqXchgLoop_step_spec p d s _ n] <;> vc_subst
     all_goals simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, BinOp.eval,
       Locals.init, ite_true, Nat.reduceEqDiff, ite_false, decide_eq_true_eq] at *
     case vc1 => rfl
-    all_goals rename_i hc _ _ hlt h
-    all_goals obtain ⟨h0, h1, h2, h3⟩ := h
+    all_goals rename_i hc hlt h0 h1 h2 h3 _
     all_goals have e : rdW (s₀.mem.arr64 CTL) ca = (s₀.mem.arr64 CTL)[ca.toNat] := rdW_eq _ _ _ rfl hc
     case vc2 => exact rfl
     case vc3 =>

@@ -884,7 +884,7 @@ theorem romExpr_stepO (n : Nat) (ih : ExprSpecs rom p n) : SpecO rom p (n + 1) :
       romU64_spec rom p hL.rom_u64 n,
       internFVar_spec p hL.fvar_find hL.fvar_push hL.intern_fvar n,
       mkProj_spec p hL.der_b hL.proj_find hL.proj_push hL.intern_proj hL.mk_proj n] <;>
-    finish [Keep.size, L.Front.Keep.pcap, memoCnt, Option.map_some]
+    finish [Keep.size, L.Front.Keep.pcap, memoCnt, Option.map_some, St.setLoc]
 
 theorem romExpr_stepT (n : Nat) (ih : ExprSpecs rom p n) : SpecT rom p (n + 1) := by
   obtain ⟨ihE, _, _⟩ := ih

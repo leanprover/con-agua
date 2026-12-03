@@ -1,5 +1,6 @@
 module
 
+import ConAgua.Arena.AddWord
 public import ConAgua.Arena.IndRealPartsC2
 public import ConAgua.Arena.IndT.Block
 public import ConAgua.Arena.IndArmLps
@@ -135,13 +136,21 @@ theorem blockCounts_nP {nPd k nC nR : Nat} {cvT : IConstantVal} {r : Option (Nat
     · cases (AM.pure_ok h).1
     · right; refine ⟨mI, rP, rfl, ?_⟩
       dsimp only at h
+      obtain ⟨ck, s3, hck, h⟩ := AM.bind_ok h
+      obtain ⟨-, rfl⟩ := addWord_ok hck
       split at h
       · cases (AM.pure_ok h).1
       · rename_i h1; simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at h1
         split at h
         · rename_i h2; simp only [beq_iff_eq] at h2; omega
         · split at h
-          · rename_i h3; simp only [Bool.and_eq_true, decide_eq_true_eq] at h3; omega
+          · obtain ⟨x, s4, hx, h⟩ := AM.bind_ok h
+            obtain ⟨-, rfl⟩ := addWord_ok hx
+            obtain ⟨y, s5, hy, h⟩ := AM.bind_ok h
+            obtain ⟨-, rfl⟩ := addWord_ok hy
+            split at h
+            · omega
+            · cases (AM.pure_ok h).1
           · cases (AM.pure_ok h).1
 
 theorem findM?_mem {α : Type} {f : α → AM Bool} : ∀ {l : List α} {s s' : AState} {q : α},

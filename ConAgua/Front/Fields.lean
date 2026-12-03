@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 public import ConAgua.Scan.Skip
 import ConAgua.Census.Attr
@@ -673,6 +674,7 @@ theorem readNat_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v e : Wo
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, readNatLoop_step_spec p b n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, Locals.init,
       L.Scan.Key.rd8_byteW,
       List.getD_cons_zero, List.getD_cons_succ, List.getD_nil, Cmp.eval, BinOp.eval, Mem.src8, Mem.len8, hm,
@@ -687,8 +689,7 @@ theorem readNat_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v e : Wo
       | (simp only [beq_iff_eq] at *; simp only [rdNatN, NONE, Sig.retVal,
           Sig.retOr, *, ↓reduceIte, and_self]; done)
       | grind [Sig.retVal, Sig.retOr]
-      | (obtain ⟨-, hb, hr⟩ := ‹_ ∧ ¬_ = Sig.brk ∧ _›
-         rw [retVal_of_retOr _ ‹_› hb [0]]; exact hr)
+      | (rw [retVal_of_retOr _ ‹_› ‹¬_ = Sig.brk› [0]]; exact ‹Sig.retOr _ [0] = _›)
 
 include hpd hpn hprn in
 theorem pairLoop_spec (n : Nat) (s₀ : St) :
@@ -705,7 +706,7 @@ theorem pairLoop_spec (n : Nat) (s₀ : St) :
     have hb64 : b.size < 2 ^ 64 := by omega
     sym only [lang_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ih,
-        L.Scan.Leaves.numEnd_spec p hpd hpn b hb64 n, readNat_spec p b hprn n] <;> finish
+        L.Scan.Leaves.numEnd_spec p hpd hpn b hb64 n, readNat_spec p b hprn n] <;> finish [St.setLoc]
 
 include hpd hpn hprn in
 theorem pairLoop_step_spec (n : Nat) (s₀ : St) :

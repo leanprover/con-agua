@@ -85,7 +85,9 @@ theorem post_installIndDF (st : StateD) (tys : List IndTypeRec) (cts : List (Ind
     Post.bind (Post.any _) fun _ _ => Post.ret trivial) fun ctors hc => ?_
   refine Post.bind (Post.mapM (Q := L.Arena.FrontCI) _ fun t _ =>
     Post.bind (Post.mapM _ fun ru _ => post_parseRuleD st ru) fun rules hr =>
-      Post.bind (Post.any _) fun _ _ => Post.ret hr) fun recs hr => ?_
+      Post.bind (Post.any _) fun _ _ => Post.bind (Post.any _) fun _ _ =>
+        Post.bind (Post.any _) fun _ _ => Post.bind (Post.any _) fun _ _ => Post.ret hr)
+    fun recs hr => ?_
   refine Post.ret ⟨_, rfl, ?_⟩
   intro ci hci
   simp only [List.mem_append] at hci

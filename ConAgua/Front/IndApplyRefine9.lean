@@ -206,6 +206,13 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   obtain ⟨hmp, np1, np2, np3⟩ := h2r
   dsimp only at hmp np1 np2 np3
   rw [hmp]
+  -- the declared counts are below `10 ^ 18`, so the twin's checked sums stay below a word
+  have hcW : ∀ c ∈ cts, np.toNat + c.numFields < 2 ^ 64 := fun c hc => by
+    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hc
+    have := (hCt.2.2 k hk).2.1.2; omega
+  have hrW : ∀ r ∈ rcs, np.toNat + r.numIndices < 2 ^ 64 := fun r hr => by
+    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hr
+    have := (hRc.2.2 k hk).2.2.1.2; omega
   -- the type names
   have hidT : ∀ s : Word, s.toNat < 13 → ∀ k (hk : k < tys.length),
       rdW (m.arr64 IFR) (to + 13 * UInt64.ofNat k + s) = wd m IFR (to.toNat + 13 * k + s.toNat) := by
@@ -395,7 +402,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
         rw [((u2.trans (l2.trans v2)).keep _ (by omega) (by omega))]; rw [hTn] at hk; exact t7 k hk) hk
     have hO := orderFail_of_W (LS := LS) (TN := islice (k := .name) m₁ tyn.toNat tys.length) hOW
       (by rw [hLSl, hTn]) (fun i hi => hps4 i (by omega)) hcntL hnnL hTNL rfl
-    obtain ⟨v, hv, hc⟩ := validateIndD_orderFail_cls (rcs := rcs) hVP hnd hflen hzl hX.1 hfuel.symm hO
+    obtain ⟨v, hv, hc⟩ := validateIndD_orderFail_cls (rcs := rcs) hVP hnd hflen hzl hX.1 hfuel.symm hcW hO
     exact .inr ⟨v, a, hv, by rw [hc, hc1]⟩
   rw [viTailE.k_vi_order.arm1]
   obtain ⟨o1, o1T, o2, o3, o4, o5, o6⟩ := hor
@@ -448,7 +455,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     intro R hR hrecs
     refine ⟨hsafe, np1, np2, by simpa using t1, hallT, hR, by simpa using u1, l1, by simpa using v1, hnd, hflen,
       hfuel.symm, islice_length _ _ _, islice_length _ _ _, hLSl, ordListP_length _ _ _ _ _ _, hordf,
-      hrecs⟩
+      hrecs, fuel.toNat_lt⟩
   -- the recursors
   have hTy₅ : ListF (TyF b m₅) m₅ 13 to.toNat tys := hTy.ext e15 (fun _ _ x => x.ext e15)
   have hRc₅ : ListF (RecF b m₅) m₅ 13 ro.toNat rcs := hRc.ext e15 (fun _ _ x => x.ext e15)
@@ -464,7 +471,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     rw [hTN, hTT, hTn, hCn] at hRF
     rw [← ordListP_length m₅ oo.toNat tf.toNat co.toNat cts cts.length] at hRF
     obtain ⟨w, hw⟩ := validateIndD_recsFail (hV [] (fun r hr => by simp at hr)
-      (fun r hr => by split at hr <;> simp at hr)) hany hRF hX.2.1 hX.2.2 hallR
+      (fun r hr => by split at hr <;> simp at hr)) hany hRF hX.2.1 hX.2.2 hallR hrW
     exact .inr ⟨_, a, hw, by rw [twinCls_invalid, hc1]⟩
   rw [viTailE.k_vi_recs.arm1, validateE.k_vi_tail.arm1]
   obtain ⟨hm7, hrecs⟩ := hrs
