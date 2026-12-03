@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 import ConAgua.Census.Attr
 public import ConAgua.Arena.StoreFields
@@ -107,12 +108,11 @@ theorem lvNode_spec (p : Prog) (hp : p.lookup "lv_node" = some lvNode) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, lvNode]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind, level_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld,
-        evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;>
-      finish [lvNodeW, tierW, idxW]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld,
+      evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, level_grind, lvNodeW, tierW, idxW]
 
 /-! ## `lh_mk(g, a, b)`: allocate a heap node -/
 
@@ -147,7 +147,7 @@ theorem lhMk_spec (p : Prog) (hp : p.lookup "lh_mk" = some lhMk) (n : Nat) (s₀
   rw [invoke_eq _ hp]
   simp only [callFn, lhMk]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     sym only [lang_grind, arena_grind, level_grind] =>
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64] <;>

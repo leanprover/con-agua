@@ -1,0 +1,91 @@
+module
+
+public meta import Lean
+
+public section
+
+/-!
+# `vc_subst`: the verification conditions of `vcgen` in their substituted form
+
+Since Lean v4.36.0, `vcgen` leaves a precondition `s = s₀` and a callee's post `s' = s ∧ r = …`
+as hypotheses of the verification condition (`h : s✝ = s₀`, `h : s✝¹ = s✝.setLocs [1] rs ∧ …`)
+instead of substituting them. A proof written for the substituted form (`simp only [St.setLoc_loc,
+…]; trivial`, `rename_i`, a `grind` that needs `(s.setLoc x v).mem` as a term) then fails.
+`vc_subst` restores that form: it splits every hypothesis that is a conjunction (recursively) and
+then substitutes the variables `vcgen` introduced by their equations (`substOK`: `s = s₀`, `s` goes;
+the theorem's own names stay), and closes the goal by `contradiction` where a split hypothesis
+is one (`Sig.brk = Sig.normal`). It never fails.
+-/
+
+namespace L
+
+open Lean Meta Elab Tactic in
+/-- Split every `∧` hypothesis of the goal into its conjuncts (recursively). -/
+meta partial def splitAndHyps (g : MVarId) : MetaM MVarId := g.withContext do
+  for d in (← getLCtx) do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    if ty.isAppOfArity ``And 2 then
+      let tag ← g.getTag
+      let gs ← g.cases d.fvarId
+      if h : gs.size = 1 then
+        gs[0].mvarId.setTag tag
+        return ← splitAndHyps gs[0].mvarId
+      else
+        return g
+  return g
+
+open Lean Meta in
+/-- Whether `vc_subst` may eliminate `x` by an equation with `x` on side `lhs`: a variable on the
+left of `x = t` (the shape of `vcgen`'s hypotheses: the precondition's `s = s₀`, a post's
+`s' = …`, `v = …`, `rs = […]`; `vcgen` names them after the program's binders, `s`, `v`, shadowed
+ones print as `v✝`); on the right only an inaccessible one or a state (`hX : … = X` keeps the
+theorem's `X`). -/
+meta def substOK (lctx : LocalContext) (x : FVarId) (lhs : Bool) : Bool :=
+  let d := lctx.get! x
+  !d.isLet && (lhs || d.userName.hasMacroScopes || d.type.isConstOf `L.St)
+
+open Lean Meta in
+/-- One substitution by an equation hypothesis (`substOK`); between two variables the later one
+goes, so `s = s₀` keeps the theorem's `s₀`. -/
+meta def substOne (g : MVarId) : MetaM (Option MVarId) := g.withContext do
+  let lctx ← getLCtx
+  for d in lctx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    let some (_, a, b) := ty.eq? | continue
+    let cands : List FVarId :=
+      match a, b with
+      | .fvar x, .fvar y =>
+        if x == y then []
+        else if (lctx.get! x).index > (lctx.get! y).index then
+          (if substOK lctx x true then [x] else []) ++ (if substOK lctx y false then [y] else [])
+        else (if substOK lctx y false then [y] else []) ++ (if substOK lctx x true then [x] else [])
+      | .fvar x, _ => if substOK lctx x true then [x] else []
+      | _, .fvar y => if substOK lctx y false then [y] else []
+      | _, _ => []
+    for x in cands do
+      try
+        return some (← substVar g x)
+      catch _ => pure ()
+  return none
+
+open Lean Meta in
+meta partial def substAll (g : MVarId) : MetaM MVarId := do
+  match ← substOne g with
+  | some g' => substAll g'
+  | none => return g
+
+/-- Split the `∧` hypotheses, substitute the variables `vcgen` introduced, `try contradiction` (see
+the module note). Never fails. -/
+syntax (name := vcSubst) "vc_subst" : tactic
+
+open Lean Meta Elab Tactic in
+@[tactic vcSubst] meta def evalVcSubst : Tactic := fun _ => do
+  let g ← getMainGoal
+  let g ← splitAndHyps g
+  let g ← substAll g
+  replaceMainGoal [g]
+  evalTactic (← `(tactic| try contradiction))
+
+end L

@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.SlotGrow
 public import ConAgua.Arena.ConsLibSpecBase
@@ -77,6 +78,7 @@ theorem cfLoop_succ_none (p : Prog) (C : ConsSch) (hM : CMatchOK p C) (n : Nat)
     ↓reduceIte, seqO, hm, List.map, mapS, mapE, mapC, lvF, fvF, L.Notation.blk, Nat.reduceLT,
     Nat.reduceEqDiff]
   vcgen [step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, ih]
+  all_goals vc_subst
   all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, decide_eq_true_eq, Nat.add_right_cancel_iff,
     Nat.reduceEqDiff, rd64_rdWC, zero_ne_add, argsOf_setLoc_add1 1 C.nk 3 (by decide),
@@ -99,6 +101,7 @@ theorem cfLoop_succ_some (p : Prog) (C : ConsSch) (hM : CMatchOK p C) (n : Nat)
     ↓reduceIte, seqO, hm, List.map, mapS, mapE, mapC, lvF, fvF, L.Notation.blk, Nat.reduceLT,
     Nat.reduceEqDiff]
   vcgen [step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, hM n, ih]
+  all_goals vc_subst
   all_goals (try simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval, Cmp.eval,
     Expr.pval, Cond.pval, decide_eq_true_eq, Nat.add_right_cancel_iff,
     Nat.reduceEqDiff, rd64_rdWC, zero_ne_add, argsOf_setLoc_add1 1 C.nk 3 (by decide),
@@ -118,7 +121,7 @@ theorem cfLoop_spec (p : Prog) (C : ConsSch) (hM : CMatchOK p C) (hml : C.mpre �
   revert s₀
   change CfLoopSpec p C n
   induction n with
-  | zero => intro s₀; vcgen [exec] <;> grind
+  | zero => intro s₀; vcgen [exec] <;> vc_subst <;> grind
   | succ n ih =>
     cases hm : C.mpre with
     | none => exact cfLoop_succ_none p C hM n ih hm
@@ -215,9 +218,10 @@ theorem consFindG_specV (p : Prog) (C : ConsSch) (hM : CMatchOK p C)
   simp only [callFn, consFindG, kfHead, mapS, mapE, fvF, L.Notation.blk,
     Nat.reduceLT, Nat.reduceEqDiff, ↓reduceIte]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs, setLoc, ld64, cfLoop_step_spec p C hM hml n]
+    all_goals vc_subst
     all_goals (simp (disch := decide) only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval,
         Expr.pval, Nat.add_right_cancel_iff,
         Nat.reduceEqDiff, rd64_rdWC, argsOf_setLoc_add1 1 C.nk 2 (by decide),
@@ -247,6 +251,7 @@ theorem consFindG_spec (p : Prog) (C : ConsSch) (hM : CMatchOK p C)
   have eh := init_last t ks h C.nk hks
   have ez := init_past2 t ks h C.nk 4 hks (by decide)
   vcgen [consFindG_specV p C hM hml hp n s₀]
+  all_goals vc_subst
   all_goals simp_all [Locals.init_cons_zero]
 
 
