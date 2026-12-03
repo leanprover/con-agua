@@ -179,7 +179,7 @@ theorem apdGo_step (n : Nat) (ih : ApdGoSpec p n) : ApdGoSpec p (n + 1) := by
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       eView_spec p hv n, lsNode_spec p hls n, memoFindG_spec apdSch p _ hf n,
       memoPutG_spec apdSch p _ hput n, lvApd_spec IW p hlm hln hlv n,
-      alpdLs_spec p hlm hln hlv hl n, ih] <;> finish (gen := 20)
+      alpdLs_spec p hlm hln hlv hl n, ih] <;> finish (gen := 20) [St.setLoc]
 
 include hv hls hf hput hlm hln hlv hl hgo in
 theorem apdGo_spec (n : Nat) : ApdGoSpec p n := by
