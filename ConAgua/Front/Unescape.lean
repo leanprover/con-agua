@@ -11,6 +11,7 @@ import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.Blocks
 import ConAgua.L.GrindAttr
+import ConAgua.L.VcSubst
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -465,7 +466,7 @@ theorem escSur_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : W
   | succ n =>
     sym (gen := 24) only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n] <;> finish
+        L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n] <;> finish [St.setLoc]
 
 omit hb in
 include hpb hph hp4 hps hpo in
@@ -483,7 +484,7 @@ theorem escOne_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Wor
     sym (gen := 24) only [lang_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
         L.Scan.Str.byteIn_spec p b hpb n, L.Scan.Str.hex4_spec p b hpb hph hp4 n,
-        escSur_spec p b hpb hph hp4 hps n] <;> finish
+        escSur_spec p b hpb hph hp4 hps n] <;> finish [St.setLoc]
 
 end specs
 
@@ -531,12 +532,13 @@ theorem escRun_spec (n : Nat) (s₀ : St) :
         escLoopW b s'.mem (s₀.loc 2) (s₀.loc 1) (s'.loc 4) (s'.loc 3); ⊤⦄ := by
   unfold escRun
   vcgen [step, evalE, evalC, evalArgs, setLoc, warr]
+  all_goals vc_subst
   all_goals (simp_all [Mem.src8, St.setLoc, Cmp.eval, BinOp.eval, Mem.copy8w_arr8])
-  rename_i hp h0 h1 h2 _
+  rename_i h1 h2 _ h0 _ _ _ _ _ hp
   have h1' := UInt64.le_iff_toNat_le.mp h1
   have h2' := UInt64.le_iff_toNat_le.mp h2
   rw [UInt64.toNat_sub_of_le _ _ h1] at h2'
-  exact escLoopW_run b _ _ _ _ _ hp.2.2.2 h0.2 (by omega)
+  exact escLoopW_run b _ _ _ _ _ hp h0 (by omega)
 
 omit hb in
 theorem escLoop_spec (n : Nat) (s₀ : St) :

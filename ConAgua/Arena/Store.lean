@@ -19,6 +19,7 @@ import Std.WP.Triple.SpecLemmas
 import ConAgua.L.For
 import ConAgua.Front.Preserve
 import ConAgua.L.WordOff
+import ConAgua.L.VcSubst
 
 @[expose] public section
 
@@ -179,7 +180,7 @@ theorem hashLoop8_spec (H : Word) (n : Nat) (s₀ : St) (h : HashInv H s₀) (hi
   | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := hashLoop8) rfl]
-    vcgen [step, L.evalE_spec, L.evalC_spec, setLoc, setLocs, ih]
+    vcgen [step, L.evalE_spec, L.evalC_spec, setLoc, setLocs, ih] <;> vc_subst
     all_goals clear ih
     all_goals (try simp only [HashInv] at *)
     all_goals (try subst_vars)
@@ -189,7 +190,7 @@ theorem hashLoop8_spec (H : Word) (n : Nat) (s₀ : St) (h : HashInv H s₀) (hi
     all_goals (obtain ⟨h1, h2, h3, h4, h5⟩ := h)
     all_goals (simp only [hi, UInt64.toNat_zero, Nat.add_zero, Nat.sub_zero] at h2 h4 h5 ⊢)
     all_goals (try exact ⟨h1, h2, h3, Nat.zero_le _, h5⟩)
-    all_goals (try (rename_i ha; first | exact ha.1 | exact ha.2.1 | exact ha.2.2))
+    all_goals (try assumption)
     all_goals
       have h8 : (8 : Word) ≤ _ := of_decide_eq_true ‹decide ((8 : Word) ≤ _) = true›
       refine ⟨h1, ?_, h3, Nat.zero_le _, ?_⟩
@@ -222,12 +223,14 @@ theorem hashTail_spec (H : Word) (n : Nat) (s₀ : St) :
       refine ⟨rfl, hm, ?_⟩
       rw [h5, this, Nat.sub_self, hashFrom])
     (fun k s₁ => by
-      vcgen [step, L.evalE_spec, L.evalC_spec, setLoc]
+      vcgen [step, L.evalE_spec, L.evalC_spec, setLoc] <;> vc_subst
       all_goals (try simp only [HashInv] at *)
       all_goals (try subst_vars)
       all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, BinOp.eval,
         Nat.reduceEqDiff, reduceIte, Expr.pval, rd64, LoopPost_normal] at *)
-      obtain ⟨⟨hm, h1, h2, h3, h4, h5⟩, hlt⟩ := ‹_ ∧ _›
+      obtain ⟨h1, h2, h3, h4, h5⟩ := ‹_ ∧ _›
+      have hm : s₁.mem = s₀.mem := ‹_›
+      have hlt : s₁.loc 2 < s₁.loc 1 := ‹_›
       have := UInt64.lt_iff_toNat_lt.mp hlt
       refine ⟨hm, h1, h2, h3, ?_, ?_⟩
       · rw [UInt64.toNat_add]; simp only [UInt64.reduceToNat]; omega
@@ -267,17 +270,16 @@ theorem litHash_spec (hp : p.lookup "lit_hash" = some litHash) (n : Nat) (s₀ :
   | succ n =>
     vcgen [exec, step, evalE, evalArgs, setLoc, sliceRes_spec p _ 0 1 4 5 (by decide) (by decide)
       (by decide), hashLoop8_step_spec p (hashN (tpool s₀.mem) o.toNat l.toNat) n,
-      hashTail_step_spec p (hashN (tpool s₀.mem) o.toNat l.toNat) n]
+      hashTail_step_spec p (hashN (tpool s₀.mem) o.toNat l.toNat) n] <;> vc_subst
     all_goals (try simp only [HashInv] at *)
     all_goals (try subst_vars)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, L.Locals.init_nil, Locals.init_cons_zero,
       Locals.init_cons_succ, Sig.retVal, Sig.retOr, Nat.reduceEqDiff, reduceIte, UInt64.toNat_zero] at *)
-    · rename_i s hb
-      obtain ⟨h1, h2⟩ := hash_start s.mem o l
-      exact ⟨h1, hb, trivial, Nat.zero_le _, h2⟩
-    · rename_i h; exact h.2.2
-    · rename_i h2 _ h1; rw [h2.1, h1.1]
-    · rename_i h2 _ _; exact h2.2
+    · obtain ⟨h1, h2⟩ := hash_start s₀.mem o l
+      exact ⟨h1, ‹_ ≤ 2 ^ 40›, trivial, Nat.zero_le _, h2⟩
+    · assumption
+    · rename_i h2 _ _ _ _ _ _ _ h1; rw [h2, h1]
+    · exact ‹St.loc _ 3 = _›
 
 end hash
 
@@ -435,9 +437,8 @@ theorem litMatch_spec (n : Nat) (s₀ : St) (t i o l h : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;>
-      finish [matchW]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, matchW]
 
 end match_
 
@@ -605,9 +606,8 @@ theorem litMatchStr_spec (n : Nat) (s₀ : St) (t i o l h : Word) :
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;>
-      finish [matchWStr]
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, matchWStr]
 
 end matchStr
 
@@ -671,7 +671,7 @@ theorem litCSk_ihash (kd : Word) (mf fname pname : String)
   simp only [litCSk, argsOf, List.range_succ, List.range_zero, List.map, List.nil_append,
     List.cons_append, List.getD_cons_zero, List.getD_cons_succ] at hs hb ⊢
   vcgen [step, evalArgs, evalE, setLocs,
-    litHash_spec p hph n s₀ (s₀.loc (0 + 0)) (s₀.loc (1 + 0)) hs hb]
+    litHash_spec p hph n] <;> vc_subst
   all_goals simp_all [St.setLocs_cons, St.setLocs_nil]
 
 theorem litOK (hph : p.lookup "lit_hash" = some litHash) (hpe : p.lookup "limbs_eq" = some limbsEq)
