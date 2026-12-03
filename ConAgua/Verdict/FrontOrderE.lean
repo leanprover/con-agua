@@ -7,6 +7,7 @@ public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import ConRon.Bridge.Frontend.Lines
 import ConAgua.Front.IndApplyRefine
+import ConAgua.Arena.AddWord
 
 @[expose] public section
 
@@ -327,6 +328,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
     {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd)
     (hnd : LS.flatten.Nodup) (hlen : LS.flatten.length = cts.length) (hzl : TN.length = LS.length)
     (hRN : NamesRead st a) (hfuel : a.store.nodeCount + 1 = fuel)
+    (hcW : ∀ c ∈ cts, nPd + c.numFields < 2 ^ 64)
     (hO : OrderFail st a cts CN TN LS nPd fuel) :
     ∃ z, (∃ w, z = Sum.inl (RecordVerdict.invalid w)) ∧
       (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (z, a) := by
@@ -411,7 +413,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
       have hpush : (ordered.take (fpos LS i' + c)).toArray.push (cts[k], TN[i']) =
           (ordered.take (fpos LS i' + (c + 1))).toArray := by
         rw [← hord', take_push _ _ hp, Nat.add_assoc]
-      simp only [hfold, hA]
+      simp only [hfold, hA, L.Arena.addWord_of_lt (hcW _ (List.getElem_mem hk)), pure_bind]
       cases hci : cts[k].cidx <;> cases hiw : cts[k].induct
       · simp only [run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_self_eq_true, ite_true, hpush]; rfl
       · simp only [run_bind _ _ a _ (hind _ hiw), beq_self_eq_true, ite_true,
@@ -445,7 +447,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
       have hpush : (ordered.take (fpos LS i + c')).toArray.push (cts[k], TN[i]) =
           (ordered.take (fpos LS i + (c' + 1))).toArray := by
         rw [← hord', take_push _ _ hp, Nat.add_assoc]
-      simp only [hfold, hA]
+      simp only [hfold, hA, L.Arena.addWord_of_lt (hcW _ (List.getElem_mem hk)), pure_bind]
       cases hci : cts[k].cidx <;> cases hiw : cts[k].induct
       · simp only [run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_self_eq_true, ite_true, hpush]; rfl
       · simp only [run_bind _ _ a _ (hind _ hiw), beq_self_eq_true, ite_true,
@@ -491,6 +493,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
       · have hci' : ∀ ci, cts[k].cidx = some ci → (ci == c) = true := fun ci h => by simp [hcidx ci h]
         have hiw' : ∀ iw, cts[k].induct = some iw → (TN[i] == TN[i]) = true := fun _ _ => by simp
         have htl : (nPd + cts[k].numFields == tele) = false := by simp [hne]
+        simp only [L.Arena.addWord_of_lt (hcW _ (List.getElem_mem hk)), pure_bind]
         rcases hci : cts[k].cidx with _ | ci <;> rcases hiw : cts[k].induct with _ | iw
         · simp only [run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_iff_eq, hne, ite_false]
           refine ⟨?_, ?_, ?_⟩
@@ -520,10 +523,11 @@ theorem validateIndD_orderFail_cls {st : StateD} {a : AState} {tys : List IndTyp
     {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd)
     (hnd : LS.flatten.Nodup) (hlen : LS.flatten.length = cts.length) (hzl : TN.length = LS.length)
     (hRN : NamesRead st a) (hfuel : a.store.nodeCount + 1 = fuel)
+    (hcW : ∀ c ∈ cts, nPd + c.numFields < 2 ^ 64)
     (hO : OrderFail st a cts CN TN LS nPd fuel) :
     ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
       twinCls v.toError = 1 := by
-  obtain ⟨z, ⟨w, rfl⟩, h⟩ := validateIndD_orderFail (rcs := rcs) hV hnd hlen hzl hRN hfuel hO
+  obtain ⟨z, ⟨w, rfl⟩, h⟩ := validateIndD_orderFail (rcs := rcs) hV hnd hlen hzl hRN hfuel hcW hO
   exact ⟨_, h, twinCls_invalid w⟩
 
 /-- **Where `vi_order` stops**, on the memory `m` it was called from: constructor `c` of type `k`

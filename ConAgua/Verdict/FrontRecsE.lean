@@ -7,6 +7,7 @@ public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import ConAgua.L.ModelGen
 import ConAgua.Front.IndApplyRefine
+import ConAgua.Arena.AddWord
 
 @[expose] public section
 
@@ -143,7 +144,9 @@ macro "recsfail_tac" : tactic => `(tactic| (
               rw [run_bind _ _ a _ ho]
               cases o with
               | none => rfl
-              | some x => simp only [hon x rfl, beq_self_eq_true, ite_true]; rfl
+              | some x =>
+                have hW := Nat.lt_trans (hon x rfl ▸ piSortTeleLen?_lt _ _ _ _ _ ho) hV.fuelW
+                simp only [L.Arena.addWord_of_lt hW, pure_bind, hon x rfl, beq_self_eq_true, ite_true]; rfl
             · simp only [hT, beq_iff_eq, ite_false]
               rfl
         · split
@@ -185,12 +188,14 @@ macro "recsfail_tac" : tactic => `(tactic| (
             rw [run_bind _ _ a _ ho]
             cases o with
             | none => rfl
-            | some x => simp only [hon x rfl, beq_self_eq_true, ite_true]; rfl
+            | some x =>
+              have hW := Nat.lt_trans (hon x rfl ▸ piSortTeleLen?_lt _ _ _ _ _ ho) hV.fuelW
+              simp only [L.Arena.addWord_of_lt hW, pure_bind, hon x rfl, beq_self_eq_true, ite_true]; rfl
           · simp only [hT', beq_iff_eq, ite_false]
             rfl
         · simp only [List.getElem_zip, hT, beq_self_eq_true, ite_true]
           rw [run_bind _ _ a _ hk2]
-          try simp only []
+          simp only [L.Arena.addWord_of_lt (hrW _ (List.getElem_mem hj)), pure_bind]
           rw [ite_eq_right (by simpa using hne)]
           rw [run_bind _ _ a _ hxr, run_bind _ _ a _ hxT]
           exact ⟨_, rfl, _, rfl, _, rfl⟩))
@@ -202,7 +207,8 @@ theorem validateIndD_recsFail {st : StateD} {a : AState} {tys : List IndTypeRec}
     (hnest : (tys.any fun x => x.numNested != 0) = false)
     (hF : RecsFail st a TN TT nPd tys.length ordered.length fuel rcs)
     (hRN : NamesReadR st a) (hRV : ViewReadR a)
-    (hAR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a)) :
+    (hAR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a))
+    (hrW : ∀ r ∈ rcs, nPd + r.numIndices < 2 ^ 64) :
     ∃ w, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl (.invalid w), a) := by
 
   unfold ConRon.Arena.Frontend.validateIndD
@@ -236,6 +242,9 @@ theorem validateIndD_recsFail {st : StateD} {a : AState} {tys : List IndTypeRec}
           (ordered.take (fpos LS i + (c + 1))).toArray := by
         rw [← hord, take_push _ _ hp, Nat.add_assoc]
       simp only [hfold, hA]
+      have hW : nPd + cts[k].numFields < 2 ^ 64 := by
+        have := indPiTeleLen_lt _ _ _ _ _ htele; have := hV.fuelW; omega
+      simp only [L.Arena.addWord_of_lt hW, pure_bind]
       cases hci : cts[k].cidx <;> cases hiw : cts[k].induct
       · simp only [run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_self_eq_true, ite_true, hpush]; rfl
       · simp only [run_bind _ _ a _ (hind _ hiw), beq_self_eq_true, ite_true,
