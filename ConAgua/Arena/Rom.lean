@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 import ConAgua.Front.StateDR
 import ConAgua.L.Blocks
 import ConAgua.Arena.GrindAttr
@@ -429,15 +430,16 @@ theorem romPut_specW (hp : p.lookup "rom_put" = some (romPut rom)) (n : Nat) (s�
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld64, st64, warr]
+    all_goals vc_subst
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, L.Locals.init_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, Nat.reduceEqDiff,
-      reduceIte, bne_iff_ne, ne_eq, decide_eq_true_eq, Mem.src8, not_true_eq_false,
+      reduceIte, bne_iff_ne, ne_eq, decide_eq_true_eq, Mem.src8,
       Decidable.not_not] at *)
     all_goals (
       have hv' : i ≤ i + l := UInt64.not_lt.mp (by simpa using ‹¬decide (i + l < i) = true›)
       have hr' : i + l ≤ UInt64.ofNat rom.length :=
         UInt64.not_lt.mp (by simpa using ‹¬decide (UInt64.ofNat rom.length < i + l) = true›)
-      have hb : UInt64.toNat (i + l) ≤ rom.toArray.size := ‹i ≤ i + l ∧ UInt64.toNat (i + l) ≤ rom.toArray.size›.2
+      have hb : UInt64.toNat (i + l) ≤ rom.toArray.size := ‹_›
       have hs : UInt64.ofNat (scanN rom.toArray hiC (UInt64.toNat i) (UInt64.toNat (i + l))) = i + l := ‹_›
       have hil : (i + l).toNat = i.toNat + l.toNat := by
         have h1 := UInt64.le_iff_toNat_le.mp hv'; have := i.toNat_lt; have := l.toNat_lt
