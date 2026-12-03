@@ -43,4 +43,29 @@ every citation, line range and the census stay as they were.
 
 ## Measurements
 
-(filled in below)
+* Resolution: `MATHLIB_NO_CACHE_ON_UPDATE=1 lake update` into an empty `.lake/packages` (Kraken
+  copied in): 39 s. Without the variable Mathlib's `post_update` hook runs `lake exe cache get` and
+  unpacks 9116 oleans, 7 GB, that nothing here reads (that run: 51 s). Materialising from the
+  committed manifest (`lake env true`, what a fresh clone, CI or the main tree after landing does)
+  runs no hook: 44 s.
+* `.lake/packages`: 384 MB of checkouts (mathlib 166 MB, con-leche 102 MB, con-ron 76 MB, Kraken
+  37 MB, the rest under 40 MB each); 2.1 GB after the build (con-ron's and con-leche's own
+  `.lake/build`, restored from the shared cache by hard link). Mathlib, Aeneas, Batteries, … have
+  no `.lake`: cloned, never built.
+* Build: `scripts/lake build @con-ron/ConRonBridge` 1767 jobs, 2 min 40 s; then `ConAgua
+  ConAguaAsm` 4995 jobs, 10 min (LEAN_NUM_THREADS=24; mostly cache restores). Every `lean_exe`
+  (`con-ron-lean-twin`, `romgen`, `census`, `e2e-l`, `e2e-diff`, `romtest`, `compopt-asm`, the
+  five benches) and con-ron's `con-ron-lean` link: 36 s; each holds con-leche's C
+  `lean_nat_big_hash`.
+* Checks: `asm_file.py --check` (`checker.s`, `pins.bin` unchanged), `make check`,
+  `diff-e2e.py --refs` (786 fixtures agree, REFDIFF 0, con-ron's binary at `4c451831`),
+  `provenance.py check` (1663 citations exact), `bump-con-ron.sh --report 365241b8` (the report
+  path end to end).
+
+## After landing (main tree)
+
+`lake env true` (clones con-ron, con-leche, Aeneas, Mathlib, … into the shared `.lake/packages`
+at the manifest's revisions; no build, no Mathlib hook), then `scripts/lake build
+@con-ron/ConRonBridge` once, so that the worktrees, which share that directory through
+`scripts/new-worktree.sh`'s symlink, find con-ron's and con-leche's builds there instead of
+building them concurrently. A bump lane's worktree gets a private copy (`bump-con-ron.sh` does it).

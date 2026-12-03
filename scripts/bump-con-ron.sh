@@ -137,6 +137,7 @@ check() {
 report() { # rev
   local want="$1" old_cr old_cl new_cr new_cl short work tmp
   old_cr="$(rev_of con-ron)"; old_cl="$(rev_of con-leche)"
+  ensure_ref con-ron "$old_cr"; ensure_ref con-leche "$old_cl"
   ensure_ref con-ron "$want"
   git -C "$(ref_dir con-ron)" cat-file -e "$want^{commit}" 2>/dev/null \
     || git -C "$(ref_dir con-ron)" fetch -q origin
@@ -174,6 +175,7 @@ bump() {
     echo "lakefile.toml, lake-manifest.json or scripts/census-rust.tsv has uncommitted changes; commit or stash them first" >&2; exit 1
   fi
   old_cr="$(rev_of con-ron)"; old_cl="$(rev_of con-leche)"
+  ensure_ref con-ron "$old_cr"; ensure_ref con-leche "$old_cl"
   ensure_ref con-ron "$want"
   git -C "$(ref_dir con-ron)" fetch -q origin || true
   fetch_local_rev con-ron "$want"
