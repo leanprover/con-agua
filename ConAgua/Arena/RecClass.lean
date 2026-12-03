@@ -262,8 +262,6 @@ def classReadSlotsNext : FunDecl := lfn (p, vis, np, n, mo, ml, d, dom, body, sl
 
 /-- `class_read_rec_cls(nP, mo, ml, ro, rl)`: every recursor's class off its conclusion. -/
 -- con-ron: ConRon/Arena/Inductives/ClassRead.lean:215-233 ConRon.Arena.classReadRecCls
--- con-ron: CHANGED since df9311ae — `ConRon.Arena.classReadRecCls` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since df9311ae — below `ConRon.Arena.classReadRecCls`, `ConRon.Arena.addWord` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.classReadRecCls]
 def classReadRecCls : FunDecl := lfn (nP, mo, ml, ro, rl) locals
     (rc, mI, ty, ok, p, c, concl, reo, rel, co, cl) {

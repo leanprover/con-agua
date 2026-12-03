@@ -28,6 +28,8 @@ import ConAgua.L.WordOff
 import ConAgua.Arena.IndRealAbsPos
 import ConAgua.Arena.Inst1Refine
 import ConAgua.Arena.RecClassSpec.MjProg
+import ConAgua.Arena.AddWord
+import ConAgua.L.VcSubst
 
 @[expose] public section
 
@@ -125,42 +127,52 @@ theorem decRS_fields {m : Mem} {p : Nat} {R : RecShape} (h : decRS m p = some R)
 section crsteps
 variable (nP : Nat) (motPos : List Nat) (rc : RecShape) (rest : List RecShape) (a a1 a2 a4 : AState)
 
-theorem cr_fail1 (hrun1 : (openPisAtFvarsF (rc.mI + 1) rc.cvR.type 0) a = .ok (none, a1)) :
+theorem cr_fail1 (hlt : rc.mI + 1 < 2 ^ 64)
+    (hrun1 : (openPisAtFvarsF (rc.mI + 1) rc.cvR.type 0) a = .ok (none, a1)) :
     (ConRon.Arena.classReadRecCls nP motPos (rc :: rest)) a = .ok (none, a1) := by
-  simp only [ConRon.Arena.classReadRecCls, bind, StateT.bind, hrun1, Except.bind]
+  simp only [ConRon.Arena.classReadRecCls, addWord_of_lt hlt, pure_bind]
+  simp only [bind, StateT.bind, hrun1, Except.bind]
   rfl
 
 theorem cr_fail2 (xs : List EIdx) (concl : EIdx)
+    (hlt : rc.mI + 1 < 2 ^ 64)
     (hrun1 : (openPisAtFvarsF (rc.mI + 1) rc.cvR.type 0) a = .ok (some (xs, concl), a1))
     (hrun2 : (ConRon.Arena.fvarHead concl) a1 = .ok (none, a2)) :
     (ConRon.Arena.classReadRecCls nP motPos (rc :: rest)) a = .ok (none, a2) := by
-  simp only [ConRon.Arena.classReadRecCls, bind, StateT.bind, hrun1, hrun2, Except.bind]
+  simp only [ConRon.Arena.classReadRecCls, addWord_of_lt hlt, pure_bind]
+  simp only [bind, StateT.bind, hrun1, hrun2, Except.bind]
   rfl
 
 theorem cr_fail3 (xs : List EIdx) (concl : EIdx) (i : Nat)
+    (hlt : rc.mI + 1 < 2 ^ 64)
     (hrun1 : (openPisAtFvarsF (rc.mI + 1) rc.cvR.type 0) a = .ok (some (xs, concl), a1))
     (hrun2 : (ConRon.Arena.fvarHead concl) a1 = .ok (some i, a2))
     (hc : ConRon.Arena.classOfMotiveVar nP motPos i = none) :
     (ConRon.Arena.classReadRecCls nP motPos (rc :: rest)) a = .ok (none, a2) := by
-  simp only [ConRon.Arena.classReadRecCls, bind, StateT.bind, hrun1, hrun2, hc, Except.bind]
+  simp only [ConRon.Arena.classReadRecCls, addWord_of_lt hlt, pure_bind]
+  simp only [bind, StateT.bind, hrun1, hrun2, hc, Except.bind]
   rfl
 
 theorem cr_fail4 (xs : List EIdx) (concl : EIdx) (i c : Nat)
+    (hlt : rc.mI + 1 < 2 ^ 64)
     (hrun1 : (openPisAtFvarsF (rc.mI + 1) rc.cvR.type 0) a = .ok (some (xs, concl), a1))
     (hrun2 : (ConRon.Arena.fvarHead concl) a1 = .ok (some i, a2))
     (hc : ConRon.Arena.classOfMotiveVar nP motPos i = some c)
     (hrun4 : (ConRon.Arena.classReadRecCls nP motPos rest) a2 = .ok (none, a4)) :
     (ConRon.Arena.classReadRecCls nP motPos (rc :: rest)) a = .ok (none, a4) := by
-  simp only [ConRon.Arena.classReadRecCls, bind, StateT.bind, hrun1, hrun2, hc, hrun4, Except.bind]
+  simp only [ConRon.Arena.classReadRecCls, addWord_of_lt hlt, pure_bind]
+  simp only [bind, StateT.bind, hrun1, hrun2, hc, hrun4, Except.bind]
   rfl
 
 theorem cr_ok (xs : List EIdx) (concl : EIdx) (i c : Nat) (cs : List Nat)
+    (hlt : rc.mI + 1 < 2 ^ 64)
     (hrun1 : (openPisAtFvarsF (rc.mI + 1) rc.cvR.type 0) a = .ok (some (xs, concl), a1))
     (hrun2 : (ConRon.Arena.fvarHead concl) a1 = .ok (some i, a2))
     (hc : ConRon.Arena.classOfMotiveVar nP motPos i = some c)
     (hrun4 : (ConRon.Arena.classReadRecCls nP motPos rest) a2 = .ok (some cs, a4)) :
     (ConRon.Arena.classReadRecCls nP motPos (rc :: rest)) a = .ok (some (c :: cs), a4) := by
-  simp only [ConRon.Arena.classReadRecCls, bind, StateT.bind, hrun1, hrun2, hc, hrun4, Except.bind]
+  simp only [ConRon.Arena.classReadRecCls, addWord_of_lt hlt, pure_bind]
+  simp only [bind, StateT.bind, hrun1, hrun2, hc, hrun4, Except.bind]
   rfl
 end crsteps
 
@@ -219,16 +231,16 @@ theorem crW_ok (vis : Word) (fe : IFEnv) (cR : CallM)
         rw [UInt64.ofNat_add, UInt64.ofNat_toNat]
       have hguard : rdW (m.arr64 IW) (rdW (m.arr64 IW) ro + 2) + 1 ≠ 0 := by
         intro h0; rw [crW.abort1 cR n m nP mo ml ro rl hrl h0] at h; cases h
+      have hmI1 : rc.mI + 1 < 2 ^ 64 := by
+        rw [hrd0.1, hrdm.2] at hguard
+        have hlt : rc.mI < 2 ^ 64 := (iwN_rdW hmIq (by have := iwN_lt hmIq; omega)).2
+        refine Nat.lt_of_not_ge fun hc => hguard ?_
+        rw [show rc.mI = 2 ^ 64 - 1 by omega]; decide
       have hmIw : (UInt64.ofNat rc.mI + 1).toNat = rc.mI + 1 := by
-        have h1 : rc.mI + 1 < 2 ^ 64 := by
-          rw [hrd0.1, hrdm.2] at hguard
-          have hlt : rc.mI < 2 ^ 64 := (iwN_rdW hmIq (by have := iwN_lt hmIq; omega)).2
-          refine Nat.lt_of_not_ge fun hc => hguard ?_
-          rw [show rc.mI = 2 ^ 64 - 1 by omega]; decide
         have hh : (UInt64.ofNat rc.mI).toNat = rc.mI := UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
         rw [UInt64.toNat_add, hh]
         show (rc.mI + 1) % 2 ^ 64 = _
-        exact Nat.mod_eq_of_lt h1
+        exact Nat.mod_eq_of_lt hmI1
       simp only [crW.arm2 cR n m nP mo ml ro rl hrl hguard, erRd_foldN, hrd0.1, hrdm.2, hrdq.1, hq3w, hwt] at h
       obtain ⟨⟨r1', m1⟩, hs, h⟩ := of_K h (by simp only [crW.k_open_pis_at_fvars_f])
       obtain ⟨res1, a1, hrun1, ⟨hS1, hg1, hdec1⟩, hJ1⟩ :=
@@ -240,7 +252,7 @@ theorem crW_ok (vis : Word) (fe : IFEnv) (cR : CallM)
         have h0 : r1'.headD 0 = 0 := hdec1
         rw [crW.k_open_pis_at_fvars_f.arm1 (hc1 := h0)] at h
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-        exact ⟨none, a1, cr_fail1 nP.toNat motPos rc rest a a1 hrun1', hS1, hg1, rfl, hJ1⟩
+        exact ⟨none, a1, cr_fail1 nP.toNat motPos rc rest a a1 hmI1 hrun1', hS1, hg1, rfl, hJ1⟩
       | some xl =>
         obtain ⟨xs, concl⟩ := xl
         obtain ⟨h1, -, hleaf⟩ := hdec1
@@ -260,7 +272,7 @@ theorem crW_ok (vis : Word) (fe : IFEnv) (cR : CallM)
           have hr20 : r2.headD 0 = 0 := by rw [hr2]; rfl
           rw [crW.k_fvar_head.arm1 (hc1 := hr20)] at h
           obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-          exact ⟨none, a2, cr_fail2 nP.toNat motPos rc rest a a1 a2 xs concl hrun1' hrun2',
+          exact ⟨none, a2, cr_fail2 nP.toNat motPos rc rest a a1 a2 xs concl hmI1 hrun1' hrun2',
             hS2, hg1.trans hg2, rfl, hJ2⟩
         | some i =>
           have hi64 : i < 2 ^ 64 := hxb i rfl
@@ -280,7 +292,7 @@ theorem crW_ok (vis : Word) (fe : IFEnv) (cR : CallM)
             have hr30 : r3.headD 0 = 0 := by rw [hcm]; rfl
             rw [crW.k_class_of_motive_var.arm1 (hc1 := hr30)] at h
             obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-            exact ⟨none, a2, cr_fail3 nP.toNat motPos rc rest a a1 a2 xs concl i hrun1' hrun2' co,
+            exact ⟨none, a2, cr_fail3 nP.toNat motPos rc rest a a1 a2 xs concl i hmI1 hrun1' hrun2' co,
               hS2, hg1.trans hg2, rfl, hJ2⟩
           | some cc =>
             rw [co] at hcm
@@ -308,7 +320,7 @@ theorem crW_ok (vis : Word) (fe : IFEnv) (cR : CallM)
               have hr40 : r4.headD 0 = 0 := hres4
               rw [crW.k_class_read_rec_cls.arm1 (hc1 := hr40)] at h
               obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-              exact ⟨none, a4, cr_fail4 nP.toNat motPos rc rest a a1 a2 a4 xs concl i cc hrun1' hrun2' co hrun4,
+              exact ⟨none, a4, cr_fail4 nP.toNat motPos rc rest a a1 a2 a4 xs concl i cc hmI1 hrun1' hrun2' co hrun4,
                 hS4, hg14, rfl, hJ4⟩
             | some cs =>
               obtain ⟨hr41, hdn4, hle4⟩ := hres4
@@ -319,7 +331,7 @@ theorem crW_ok (vis : Word) (fe : IFEnv) (cR : CallM)
               obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
               obtain ⟨hS5, hg5, hdn5, htop5⟩ := consW_stageN hcw hS4 hle4 hdn4
               refine ⟨some (cc :: cs), a4, cr_ok nP.toNat motPos rc rest a a1 a2 a4 xs concl i cc cs
-                hrun1' hrun2' co hrun4, hS5, hg14.trans hg5, ?_, hO.1 _ _ (consW_afr hcw) hJ4⟩
+                hmI1 hrun1' hrun2' co hrun4, hS5, hg14.trans hg5, ?_, hO.1 _ _ (consW_afr hcw) hJ4⟩
               refine ⟨rfl, ?_, ?_⟩
               · simpa [UInt64.toNat_ofNat_of_lt' hcc64] using hdn5
               · simpa using Nat.le_of_eq htop5
@@ -1627,9 +1639,8 @@ theorem classReadNSlots_spec (p : Prog) (hP : ReadProg p) (N : Nat) (s₀ : St) 
   rw [invoke_eq _ hP.ns]; simp only [callFn, classReadNSlots]
   rcases N with _ | N
   · vcgen [exec] <;> grind
-  sym only [lang_grind, arena_grind, ind_grind] =>
-    vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;>
-    finish (gen := 20)
+  vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs] <;>
+    vc_subst <;> grind only [lang_grind, arena_grind, ind_grind]
 
 theorem classRead_spec (p : Prog) (hP : ReadProg p) (cR : CallM) (hcR : CallSpec p cR) (N : Nat) (s₀ : St)
     (q vis nP ro rl : Word) :
@@ -1638,11 +1649,11 @@ theorem classRead_spec (p : Prog) (hP : ReadProg p) (cR : CallM) (hcR : CallSpec
   rw [invoke_eq _ hP.rd]; simp only [callFn, classRead]
   rcases N with _ | N
   · vcgen [exec] <;> grind
-  sym only [lang_grind, arena_grind, ind_grind] =>
-    vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
-      hcR N "open_pis_at_fvars_f", classReadNSlots_spec p hP N,
-      (classReadSlots_specs p hP.toSlotsProg cR hcR N).1, classReadFinish_spec p hP cR hcR N] <;>
-    finish (gen := 20) [rdW_eq, loc_init4, loc_init5, loc_init6, loc_init7]
+  vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
+    hcR N "open_pis_at_fvars_f", classReadNSlots_spec p hP N,
+    (classReadSlots_specs p hP.toSlotsProg cR hcR N).1, classReadFinish_spec p hP cR hcR N] <;>
+    vc_subst <;> grind (gen := 20) [lang_grind, arena_grind, ind_grind, rdW_eq, loc_init4, loc_init5,
+      loc_init6, loc_init7]
 
 end L.Ind
 
