@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.Store
 public import ConAgua.Arena.SlotGrow
@@ -229,8 +230,8 @@ theorem mfindLoopG_spec (n : Nat) (s₀ : St) :
   | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := mfindLoopG S) rfl]
-    sym only [lang_grind, arena_grind] =>
-      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ih] <;> finish
+    vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ih] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind]
 
 theorem mfindLoopG_step_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀⦄
@@ -265,6 +266,7 @@ theorem memoFindG_spec (f : FnName) (hp : p.lookup f = some (memoFindG S)) (n : 
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld64_rd_spec, mfindLoopG_step_spec S p n]
+    all_goals vc_subst
     all_goals subst_vars
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ,
       Cmp.eval, BinOp.eval, Nat.reduceEqDiff, reduceIte, beq_iff_eq, decide_eq_true_eq] at *)
@@ -475,8 +477,8 @@ theorem mslotLoopG_spec (n : Nat) (s₀ : St) :
   | zero => vcgen [exec] <;> grind
   | succ n ih =>
     rw [exec, step_while (w := mslotLoopG S) rfl]
-    sym only [lang_grind, arena_grind] =>
-      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ih] <;> finish [mprobeG_end]
+    vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ih] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, mprobeG_end]
 
 theorem mslotLoopG_step_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀⦄
