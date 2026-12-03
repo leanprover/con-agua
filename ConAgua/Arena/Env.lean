@@ -1,5 +1,6 @@
 module
 
+import ConAgua.L.VcSubst
 public import ConAgua.Arena.Tiers
 public import ConAgua.Arena.RecLayout.CVDec
 import ConAgua.Census.Attr
@@ -1227,9 +1228,10 @@ theorem envRowGet_spec (hp : p.lookup "env_row_get" = some envRowGetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, envRowGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq] at *
@@ -1246,9 +1248,10 @@ theorem envRowSet_spec (hp : p.lookup "env_row_set" = some envRowSetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, envRowSetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval,
       rd64_rdWC, beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -1264,9 +1267,10 @@ theorem baseRowGet_spec (hp : p.lookup "base_row_get" = some baseRowGetL) (n : N
   rw [invoke_eq _ hp]
   simp only [callFn, baseRowGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -1281,9 +1285,10 @@ theorem tblBaseGet_spec (hp : p.lookup "tbl_base_get" = some tblBaseGetL) (n : N
   rw [invoke_eq _ hp]
   simp only [callFn, tblBaseGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -1298,9 +1303,10 @@ theorem tblOwnGet_spec (hp : p.lookup "tbl_own_get" = some tblOwnGetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, tblOwnGetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Cmp.eval, BinOp.eval, rd64_rdWC,
       beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -1317,9 +1323,10 @@ theorem tblOwnSet_spec (hp : p.lookup "tbl_own_set" = some tblOwnSetL) (n : Nat)
   rw [invoke_eq _ hp]
   simp only [callFn, tblOwnSetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval,
       rd64_rdWC, beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -1348,10 +1355,11 @@ theorem envFind_spec (hg : p.lookup "env_row_get" = some envRowGetL)
   rw [invoke_eq _ hp]
   simp only [callFn, envFindL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       envRowGet_spec p hg n, baseRowGet_spec p hb n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, Locals.init, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq,
@@ -1400,10 +1408,11 @@ theorem rawTable_spec (ho : p.lookup "tbl_own_get" = some tblOwnGetL)
   rw [invoke_eq _ hp]
   simp only [callFn, rawTableL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       tblOwnGet_spec p ho n, tblBaseGet_spec p hb n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, Locals.init, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq,
@@ -1467,10 +1476,11 @@ theorem findTable_spec (hP : FindTableProg p) (n : Nat) (s₀ : St) (vis t : Wor
   rw [invoke_eq _ hP.findTable]
   simp only [callFn, findTableL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
       envFind_spec p hP.rowGet hP.baseGet hP.find n, rawTable_spec p hP.tblOwn hP.tblBase hP.raw n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, Locals.init, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq,
@@ -1519,9 +1529,10 @@ theorem envPopTemp_spec (hs : p.lookup "env_row_set" = some envRowSetL)
   rw [invoke_eq _ hp]
   simp only [callFn, envPopTempL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, envRowSet_spec p hs n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, Locals.init, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq,
@@ -1559,9 +1570,10 @@ theorem envPushTable_spec (hs : p.lookup "tbl_own_set" = some tblOwnSetL)
   rw [invoke_eq _ hp]
   simp only [callFn, envPushTableL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, tblOwnSet_spec p hs n]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
       St.setLocs_nil, Locals.init, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil,
       Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq,
@@ -1598,9 +1610,10 @@ theorem baseRowSet_spec (hp : p.lookup "base_row_set" = some baseRowSetL) (n : N
   rw [invoke_eq _ hp]
   simp only [callFn, baseRowSetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval,
       rd64_rdWC, beq_iff_eq, bne_iff_ne, ne_eq] at *
@@ -1618,9 +1631,10 @@ theorem tblBaseSet_spec (hp : p.lookup "tbl_base_set" = some tblBaseSetL) (n : N
   rw [invoke_eq _ hp]
   simp only [callFn, tblBaseSetL]
   cases n with
-  | zero => vcgen [exec] <;> grind
+  | zero => vcgen [exec] <;> vc_subst <;> grind
   | succ n =>
     vcgen [exec, step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs, st64]
+    all_goals vc_subst
     all_goals simp only [Cond.pval, Expr.pval, Expr.pval_tagE, Expr.pval_tierE, Expr.pval_idxE,
       St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ, Cmp.eval, BinOp.eval,
       rd64_rdWC, beq_iff_eq, bne_iff_ne, ne_eq] at *

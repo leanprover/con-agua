@@ -376,7 +376,7 @@ theorem bbGo_step (n : Nat) (ih : BbNodeSpec p n) : BbGoSpec p (n + 1) := by
   sym only [lang_grind, arena_grind] =>
     vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       memoFindG_spec bmSch p _ hpf n, memoPutG_spec bmSch p _ hps n, ih] <;>
-    finish
+    finish [St.setLoc]
 
 set_option maxHeartbeats 1000000 in
 include hpn in
