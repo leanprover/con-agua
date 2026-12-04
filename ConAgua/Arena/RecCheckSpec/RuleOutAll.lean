@@ -16,6 +16,8 @@ import ConAgua.L.WordOff
 import ConAgua.Arena.RecClassSpec.PiBWRoom
 import ConAgua.Arena.IndRealAbsSim
 import ConAgua.Arena.IndSumSpec.ConsSumCtors
+import ConAgua.Arena.IndPosSpec.GgW2
+public import ConAgua.Arena.RecGenSpec.ClassFeR
 
 @[expose] public section
 
@@ -95,7 +97,7 @@ theorem roaW_ok {vis : Word} {fe : IFEnv} {a : AState} (n : Nat) :
     ∀ (m m' : Mem) (o l : Word) (gs : List (IConstantVal × TargetMajor × List EIdx)) (r : List Word),
     roaW n m o l = some (r, m') → StageR vis fe m a → PSlR decRR gs o l m → AbsOK m →
     StageR vis fe m' a ∧ IWGrow m m' ∧ AbsOK m' ∧
-      PSlR decRR (ConRon.Arena.ruleOutAll gs) (r.headD 0) (r.tail.headD 0) m' := by
+      PSlR decRR (ConRon.Arena.ruleOutAll gs) (r.headD 0) (r.tail.headD 0) m' ∧ ownC m' = ownC m := by
   induction n with
   | zero => intro m m' o l gs r h; simp [roaW] at h
   | succ n ih =>
@@ -108,7 +110,7 @@ theorem roaW_ok {vis : Word} {fe : IFEnv} {a : AState} (n : Nat) :
       have := decPL_length _ (hgs.1.get (OMono.decPL decRR_mono _ _)); rw [hl] at this
       exact List.eq_nil_of_length_eq_zero (by simpa using this)
     subst this
-    exact ⟨hS, IWGrow.refl _, hA, by simpa [ConRon.Arena.ruleOutAll] using PSlR.nil decRR m⟩
+    exact ⟨hS, IWGrow.refl _, hA, by simpa [ConRon.Arena.ruleOutAll] using PSlR.nil decRR m, rfl⟩
   rw [roaW.arm2 n m o l hl] at h
   have hT : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
   have hob := hgs.bound
@@ -196,7 +198,7 @@ theorem roaW_ok {vis : Word} {fe : IFEnv} {a : AState} (n : Nat) :
   rcases h3 : roaW n m2 (o + 1) (l - 1) with _ | ⟨r3, m3⟩
   · rw [h3] at h; simp [roaW.k_rule_out_all] at h
   rw [h3, roaW.k_rule_out_all.arm1] at h
-  obtain ⟨hS3, hg3, hA3, hpl3⟩ := ih m2 m3 (o + 1) (l - 1) gs' r3 h3 hS2
+  obtain ⟨hS3, hg3, hA3, hpl3, ho3⟩ := ih m2 m3 (o + 1) (l - 1) gs' r3 h3 hS2
     (hgs'.grow (fun q => decRR_mono q) hg02) (hA2 (hA1 hA))
   -- `sl_cons`
   rcases h4 : consW n m3 (r2.headD 0) (r3.headD 0) (r3.tail.headD 0) with _ | ⟨r4, m4⟩
@@ -205,8 +207,9 @@ theorem roaW_ok {vis : Word} {fe : IFEnv} {a : AState} (n : Nat) :
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
   obtain ⟨hS4, hg4, hpl4, -⟩ := consW_pslr (fun q => decRR_mono q) h4 hS3 hpl3
     (hdR.grow (decRR_mono _) hg3)
-  refine ⟨hS4, hg02.trans (hg3.trans hg4), consW_afr h4 hA3, ?_⟩
-  simpa [ConRon.Arena.ruleOutAll] using hpl4
+  refine ⟨hS4, hg02.trans (hg3.trans hg4), consW_afr h4 hA3, by simpa [ConRon.Arena.ruleOutAll] using hpl4, ?_⟩
+  rw [ownC_iw (consW_iwFrame h4), ho3, ownC_iw (recW_post h2 hS1.iw.ctl hS1.iw.iwSize rfl).2.2.2.1,
+    ownC_iw (posRecW_iwFr h1)]
 
 /-- **`rule_out_all` refines `ruleOutAll`**: the generated triples a slice of `rec4` records decoded
 below the tops; the result a fresh slice of the triples without rules or constructors. -/
@@ -216,7 +219,8 @@ theorem ruleOutAll_refines (p : Prog) (hP : RoaLook p) (n : Nat) (s₀ : St) {vi
     (hS : StageR vis fe s₀.mem a) (hgs : PSlR decRR gs o l s₀.mem) (hA : AbsOK s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "rule_out_all" [o, l]
     ⦃fun r s' => LocEq s' s₀ ∧ StageR vis fe s'.mem a ∧ IWGrow s₀.mem s'.mem ∧ AbsOK s'.mem ∧
-      PSlR decRR (ConRon.Arena.ruleOutAll gs) (r.headD 0) (r.tail.headD 0) s'.mem; ⊤⦄ :=
+      PSlR decRR (ConRon.Arena.ruleOutAll gs) (r.headD 0) (r.tail.headD 0) s'.mem ∧
+      ownC s'.mem = ownC s₀.mem; ⊤⦄ :=
   triple_post (roa_spec p hP n s₀ o l) fun _ _ ⟨hl, hm⟩ => ⟨hl, roaW_ok n _ _ _ _ _ _ hm hS hgs hA⟩
 
 end L.Ind

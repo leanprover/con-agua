@@ -268,10 +268,10 @@ macro_rules
 /-- **The reader's parameter count is below `2^64 - 1`** (`block_tables`' `struct_proj_bodies`
 computes `o + nP - 1 - k` in words): `blockCounts`' first arm bounds it by the fuel of
 `piBinders`, its other two by a recursor's `rP`, which `hrp` bounds (a decoded word: `decCIsR_rP`). -/
-theorem readBlock_nP_lt {nPd : Nat} {block : List IConstantInfo} {s s' : AState} {bs : BlockShape}
+theorem readBlockShape_nP_lt {nPd : Nat} {block : List IConstantInfo} {s s' : AState} {bs : BlockShape}
     (hrp : ∀ cv mI rP isK rules, IConstantInfo.recInfo cv mI rP isK rules ∈ block → rP < 2 ^ 64)
-    (h : (ConRon.Arena.readBlock nPd block).run s = .ok (.ok bs, s')) : bs.nP + 1 < 2 ^ 64 := by
-  unfold ConRon.Arena.readBlock at h
+    (h : (ConRon.Arena.readBlockShape nPd block).run s = .ok (.ok bs, s')) : bs.nP + 1 < 2 ^ 64 := by
+  unfold ConRon.Arena.readBlockShape at h
   cases hsp : ConRon.Arena.blockSplit block with
   | none => rw [hsp] at h; cases (AM.pure_ok h).1
   | some q =>
@@ -293,6 +293,20 @@ theorem readBlock_nP_lt {nPd : Nat} {block : List IConstantInfo} {s s' : AState}
   dsimp only at z1
   have key : ∀ x : BlockShape, x.nP = nPd → x.nP + 1 < 2 ^ 64 := fun x hx => hx ▸ hb
   chase3 z1 key
+
+/-- **The reader's parameter count is below `2^64 - 1`**: `readBlockShape_nP_lt`, the flags read
+after it leaving the count. -/
+theorem readBlock_nP_lt {nPd : Nat} {block : List IConstantInfo} {s s' : AState} {bs : BlockShape}
+    (hrp : ∀ cv mI rP isK rules, IConstantInfo.recInfo cv mI rP isK rules ∈ block → rP < 2 ^ 64)
+    (h : (ConRon.Arena.readBlock nPd block).run s = .ok (.ok bs, s')) : bs.nP + 1 < 2 ^ 64 := by
+  unfold ConRon.Arena.readBlock at h
+  obtain ⟨x, s1, h1, h2⟩ := AM.bind_ok h
+  cases x with
+  | error e => cases (AM.pure_ok h2).1
+  | ok p =>
+    obtain ⟨e, -⟩ := AM.pure_ok h2
+    cases e
+    exact readBlockShape_nP_lt (bs := p) hrp h1
 
 theorem decCI_recInfo_rP {a : Nat → Option Word} {p : Nat} {cv : IConstantVal} {mI rP : Nat} {isK : Bool}
     {rules : List IRecRule} (h : L.Arena.decCI a p = some (.recInfo cv mI rP isK rules)) : rP < 2 ^ 64 := by

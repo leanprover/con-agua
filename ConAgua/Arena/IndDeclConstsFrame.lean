@@ -135,7 +135,9 @@ def dcFns : List FnName :=
    "sl_new1", "quot_at", "quot_pin", "erec_ci", "dlp_copy", "decl_constants_axiom", "pin_at",
    "block_flag_recs", "block_flags_all", "block_flags_of", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_proj_allowed", "block_shape_proj_members", "cv_eq", "cv_lps", "er_sl_eq", "proj_members_from", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "read_block_shape", "rom_quot_lifted", "sl_nodup"]
 
-/-- **The call closure of `decl_constants`, `ind_block_to_erec` and `read_block`** (what `decl_tables` calls before `block_tables`), without the leaves. -/
+/-- **The call closure of `decl_constants`, `ind_block_to_erec`, `read_block` and
+`block_shape_proj_members`** (what `decl_tables` calls before `block_tables`), without the
+leaves. -/
 def dc0Fns : List FnName :=
   ["read_block", "read_block_at", "block_shape_tail", "block_shape_fin", "block_shape_seal",
    "block_shape_pack", "iw_alloc", "intern_nanon", "nanon_push", "nanon_find", "block_shape_large",
@@ -183,7 +185,7 @@ def dc0Fns : List FnName :=
    "fire_levels_at", "spn_to_er", "sle_go", "lv_sub_int", "lv_intern", "lp_substl", "lp_lookup",
    "keys_push", "ek_copy", "inst_lp", "er_copy_er", "cv_at_lps", "sl_new1", "quot_at", "quot_pin",
    "erec_ci", "dlp_copy", "decl_constants_axiom", "pin_at",
-   "block_flag_recs", "block_flags_all", "block_flags_of", "block_shape_derived_flags", "block_shape_flags_at", "cv_eq", "cv_lps", "er_sl_eq", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "read_block_shape", "rom_quot_lifted", "sl_nodup"]
+   "block_flag_recs", "block_flags_all", "block_flags_of", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_proj_allowed", "block_shape_proj_members", "cv_eq", "cv_lps", "er_sl_eq", "proj_members_from", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "read_block_shape", "rom_quot_lifted", "sl_nodup"]
 
 /-- **The program hypothesis**: both closures store only into `dcA`/`dcC`. -/
 structure DcClosed (p : Prog) : Prop where
