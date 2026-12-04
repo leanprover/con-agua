@@ -31,7 +31,9 @@ section census
 variable {p : Prog} (L : NbLook p) (hq : KnotStageProg p) (hIlpf : IlpfF p) (hLC : LvlCacheProg p)
   (hFt : FtProg p) (hFk : FkcProg p) (n : Nat) (dn : NIdx → Option ConLeche.Name)
   (vis : Word) (fe : IFEnv) {env : ConLeche.Env} (henv : ConLeche.EnvWF env)
-include L hq hIlpf hLC hFt hFk henv
+  (hPfs : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
+      callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m')
+include L hq hIlpf hLC hFt hFk henv hPfs
 
 @[refines ConRon.Arena.nestPos]
 theorem nestPos_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx fu po pl dep kb e ns : Word) (c : NestCtx) (prog : List NestHole) (NS : NestState) (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole) (eP : ConLeche.Expr) (nsP : ConLeche.NestState)
@@ -40,7 +42,7 @@ theorem nestPos_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx fu
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestPos V fe c fu.toNat prog dep.toNat kb.toNat (decI e) NS).run a₀ = .ok (x, a') ∧
       PosPost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (npE_spec p L.ppos n s₀ vis ctx fu po pl dep kb e ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).pos s₀.mem a₀ ctx fu po pl dep kb e ns c prog NS ctxP progP eP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).pos s₀.mem a₀ ctx fu po pl dep kb e ns c prog NS ctxP progP eP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -52,7 +54,7 @@ theorem nestPosBind_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ct
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (posBindT V fe c fu.toNat prog dep.toNat kb.toNat (c.hiAt prog.length) (decI w) NS).run a₀ = .ok (x, a') ∧
       PosPost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (npbE_spec p L.pbind n s₀ vis ctx fu po pl dep kb w ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).bind s₀.mem a₀ ctx fu po pl dep kb w ns c prog NS ctxP progP wP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).bind s₀.mem a₀ ctx fu po pl dep kb w ns c prog NS ctxP progP wP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -64,7 +66,7 @@ theorem nestPosApp_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (posAppT V fe c fu.toNat prog kb.toNat hi.toNat (decI w) NS).run a₀ = .ok (x, a') ∧
       AppPost dn vis fe env a₀ s₀.mem w r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (npaE_spec p L.papp n s₀ vis ctx fu po pl kb hi w ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).app s₀.mem a₀ ctx fu po pl kb hi w ns c prog NS ctxP progP wP nsP dep
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).app s₀.mem a₀ ctx fu po pl kb hi w ns c prog NS ctxP progP wP nsP dep
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -76,7 +78,7 @@ theorem nestCont_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx f
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestCont V fe c fu.toNat prog kb.toNat (decI nn) (decI us) args NS).run a₀ = .ok (x, a') ∧
       KindPost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (ncE_spec p L.pcont n s₀ vis ctx fu po pl kb nn us aO aL ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).cont s₀.mem a₀ ctx fu po pl kb nn us aO aL ns c prog args NS ctxP progP nP usP argsP nsP dep
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).cont s₀.mem a₀ ctx fu po pl kb nn us aO aL ns c prog args NS ctxP progP nP usP argsP nsP dep
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -88,7 +90,7 @@ theorem nestContKey_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ct
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestContKey V fe c fu.toNat prog kb.toNat (decI nn) (decI us) ds nPc.toNat (decI cty) NS).run a₀ = .ok (x, a') ∧
       KindPost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nckE_spec p L.pkey n s₀ vis ctx fu po pl kb nn us dO dL nPc cty ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).key s₀.mem a₀ ctx fu po pl kb nn us dO dL nPc cty ns c prog ds NS ctxP progP nP usP dsP ctyP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).key s₀.mem a₀ ctx fu po pl kb nn us dO dL nPc cty ns c prog ds NS ctxP progP nP usP dsP ctyP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -100,7 +102,7 @@ theorem nestContNew_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ct
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestContNew V fe c fu.toNat prog kb.toNat (decI nn) (decI us) ds nPc.toNat (decI cty) NS).run a₀ = .ok (x, a') ∧
       KindPost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nnewE_spec p L.pnew n s₀ vis ctx fu po pl kb nn us dO dL nPc cty ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).new s₀.mem a₀ ctx fu po pl kb nn us dO dL nPc cty ns c prog ds NS ctxP progP nP usP dsP ctyP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).new s₀.mem a₀ ctx fu po pl kb nn us dO dL nPc cty ns c prog ds NS ctxP progP nP usP dsP ctyP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -112,7 +114,7 @@ theorem nestFrame_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx 
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestFrame V fe c fu.toNat prog hi.toNat (decI us) ds nPc.toNat grp NS).run a₀ = .ok (x, a') ∧
       FramePost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nfrE_spec p L.pframe n s₀ vis ctx fu po pl hi us dO dL nPc gO gL ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).frame s₀.mem a₀ ctx fu po pl hi us dO dL nPc gO gL ns c prog ds grp NS ctxP progP usP dsP grpP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).frame s₀.mem a₀ ctx fu po pl hi us dO dL nPc gO gL ns c prog ds grp NS ctxP progP usP dsP grpP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -124,7 +126,7 @@ theorem nestCtors_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx 
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestCtors V fe c (decide (root ≠ 0)) fu.toNat prog hi.toNat (decI us) ds names holes cs NS outs).run a₀ = .ok (x, a') ∧
       CtorsPost dn vis fe env a₀ s₀.mem r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nctE_spec p L.pctors n s₀ vis ctx root fu po pl hi us dO dL no nl hO hL cO cL ns oO oL)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).ctors s₀.mem a₀ ctx root fu po pl hi us dO dL no nl hO hL cO cL ns oO oL c prog ds names holes cs NS outs ctxP progP usP dsP namesP holesP csP nsP outsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).ctors s₀.mem a₀ ctx root fu po pl hi us dO dL no nl hO hL cO cL ns oO oL c prog ds names holes cs NS outs ctxP progP usP dsP namesP holesP csP nsP outsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -136,7 +138,7 @@ theorem nestCtorsOne_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (c
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (oneT V fe c fu.toNat prog (decide (root ≠ 0)) hi.toNat (decI us) ds names holes cvv nF.toNat NS).run a₀ = .ok (x, a') ∧
       OnePost dn vis fe env a₀ s₀.mem hi r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (noE_spec p L.pone n s₀ vis ctx root fu po pl hi us dO dL no nl hO hL cv nF ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).one s₀.mem a₀ ctx root fu po pl hi us dO dL no nl hO hL cv nF ns c prog ds names holes cvv NS ctxP progP usP dsP namesP holesP cvP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).one s₀.mem a₀ ctx root fu po pl hi us dO dL no nl hO hL cv nF ns c prog ds names holes cvv NS ctxP progP usP dsP namesP holesP cvP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -148,7 +150,7 @@ theorem nestCtorsWalk_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (walkT V fe c fu.toNat prog (decide (root ≠ 0)) hi.toNat nF.toNat (decI crest) NS).run a₀ = .ok (x, a') ∧
       WalkPost dn vis fe env a₀ s₀.mem hi nF r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nwE_spec p L.pwalk n s₀ vis ctx root fu po pl hi nF crest ns)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).walk s₀.mem a₀ ctx root fu po pl hi nF crest ns c prog NS ctxP progP crestP nsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).walk s₀.mem a₀ ctx root fu po pl hi nF crest ns c prog NS ctxP progP crestP nsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩
@@ -160,7 +162,7 @@ theorem nestFields_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ x a', (nestFields V fe c fu.toNat prog base.toNat nF.toNat j.toNat (decI cur) NS ks nds).run a₀ = .ok (x, a') ∧
       FieldsPost dn vis fe env a₀ s₀.mem base nF j ks nds r s'.mem x a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nfE_spec p L.pfields n s₀ vis ctx fu po pl base nF j cur ns kO kL dO dL)
-    ((nbRef_all L hq hIlpf hLC hFt hFk henv n hn).fields s₀.mem a₀ ctx fu po pl base nF j cur ns kO kL dO dL c prog NS ks nds ctxP progP curP nsP ndsP
+    ((nbRef_all L hq hIlpf hLC hFt hFk henv hPfs n hn).fields s₀.mem a₀ ctx fu po pl base nF j cur ns kO kL dO dL c prog NS ks nds ctxP progP curP nsP ndsP
       h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16)) ?_
   rintro r s' ⟨hlc, x, a', hrun, hR⟩
   exact ⟨hlc, x, a', hrun, hR⟩

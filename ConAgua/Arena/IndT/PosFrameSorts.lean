@@ -22,6 +22,7 @@ import ConAgua.Arena.IndPosSpec.Snoc
 import ConAgua.Arena.IndPosSpec.FgW
 import ConAgua.Arena.IndDecPLB
 import ConAgua.L.WordOff
+import ConAgua.Arena.IndPartsSpec.BlockRecLpsOk
 
 @[expose] public section
 
@@ -67,6 +68,21 @@ structure NfsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   pos : PosMR m'
   core : ConRon.Bridge.CoreStep env fe a a'
 
+/-- A `NestCtx` record decoded below the top: its `bound` word (`13`), as L tests it. -/
+theorem ctx_bound_rd {m : Mem} {p : Word} {c : NestCtx} (hc : decCtx m p.toNat = some c)
+    (hin : CtxIn m p.toNat (· < iwTop m)) (hsz : iwTop m < 2 ^ 64) :
+    (p + 13).toNat < iwTop m ∧ (rdW (m.arr64 IW) (p + 13) != 0) = c.bound := by
+  simp only [decCtx, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at hc
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, y, hy, rfl⟩ := hc
+  have h13 := hin.1 13 (by omega)
+  have e : (p + 13).toNat = p.toNat + 13 := by rw [UInt64.toNat_add]; simp; omega
+  refine ⟨by rw [e]; exact h13, ?_⟩
+  have := iwB_rdW hy (by omega)
+  have e2 : (UInt64.ofNat (p.toNat + 13) : Word) = p + 13 := by
+    apply UInt64.toNat_inj.mp
+    rw [e, UInt64.toNat_ofNat_of_lt' (by have : p.toNat + 13 < iwTop m := h13; simp only [UInt64.size]; omega)]
+  rwa [e2] at this
+
 /-- The first record of a `(kinds, closed)` slice decoded below the tops: its closed form's word,
 the rest of the slice. -/
 theorem outsB_cons {m : Mem} {oO oL : Word} {outs : List (List NestFieldKind × EIdx)}
@@ -111,7 +127,7 @@ include hq henv hLC hLT in
 (`open_pis_at_fvars_f`, an abort of class `0` where the twin's `unwrapOr` fails, and where the depth
 plus the field count overflows a word), its fields' sorts (`check_struct_field_sorts_i` through its
 run, `fsorts_ref`), the rest by induction. -/
-theorem nfs_ref (hP : SumProg p) (hOpf : OpfF p)
+theorem nfs_ref (hP : SumProg p)
     (hPos : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
       callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m')
     (srt hi : Word) (hs : H srt) (n : Nat) (hn : n ≤ 2 ^ 62) :

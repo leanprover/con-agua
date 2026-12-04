@@ -5,6 +5,8 @@ public import ConAgua.Arena.IndPosSpec.FgW2
 public import ConAgua.Arena.IndPosSpec.NtyLook
 public import ConAgua.Arena.IndPosSpec.U4W
 public import ConAgua.Arena.IndRealNames
+public import ConAgua.Arena.IndSumSpec.SumProg
+public import ConAgua.Arena.IndRealOpf
 
 @[expose] public section
 
@@ -80,6 +82,10 @@ structure NbLook (p : Prog) : Prop where
   papp : p.lookup "nest_pos_app" = some nestPosAppL
   pbind : p.lookup "nest_pos_bind" = some nestPosBindL
   ppos : p.lookup "nest_pos" = some nestPosL
+  pfs : p.lookup "nest_frame_sorts" = some nestFrameSortsL
+  sum : SumProg p
+  opf : OpfF p
+  lt : p.lookup "lv_leq_top" = some lvLeqTop
 
 end L.Ind
 
