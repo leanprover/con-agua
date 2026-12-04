@@ -180,7 +180,7 @@ open scoped Lean.Order
 
 /-! ## `front_run` -/
 
-/-- The call closure of `front_run` in `checkerProg` (266 functions). -/
+/-- The call closure of `front_run` in `checkerProg` (267 functions). -/
 def stageFns_front_run : List FnName := [
   "add_1", "add_n", "app_find", "app_push", "apply_decl", "apply_dline", "apply_expr", "apply_ind",
   "apply_level", "apply_nnum", "apply_nstr", "apply_rec", "apply_str", "bvar_find", "bvar_push",
@@ -218,10 +218,10 @@ def stageFns_front_run : List FnName := [
   "skip_value", "skip_ws", "slot_nat", "sort_find", "sort_push", "spell_slow", "store_fuel",
   "str_close", "str_code", "str_put_esc", "sub_bit", "sub_rec", "sub_row", "sub_val", "succ_find",
   "succ_push", "u_next", "unescape", "utf8_char", "utf8_put", "utf8_valid", "validate_ind_d",
-  "value_at", "vi_all_go", "vi_ctor", "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map",
-  "vi_map_go", "vi_nested", "vi_np_go", "vi_nparams", "vi_order", "vi_order_go", "vi_order_in",
-  "vi_rec", "vi_rec_idx", "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find",
-  "zero_push"]
+  "value_at", "vi_all_go", "vi_ctor", "vi_flags_go", "vi_ids_go", "vi_listed", "vi_listed_go",
+  "vi_map", "vi_map_go", "vi_nested", "vi_np_go", "vi_nparams", "vi_order", "vi_order_go",
+  "vi_order_in", "vi_rec", "vi_rec_idx", "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe",
+  "zero_find", "zero_push"]
 
 /-- The word arrays (other than `CTL`) the functions of `stageFns_front_run` store
 into. -/

@@ -55,41 +55,19 @@ def piTeleL : FunDecl := lfn (e) locals (n, h, g, x, y, z) {
   return (n, h)
 }
 
-/-- `motive_level(preO, preL, nIdx, body)`: the sort level of the motive the body applies,
-`(1, u)`, or `(0, 0)`: the body's head a prefix variable (below the `nIdx` indices and the major)
-whose domain ends in `Sort u`. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:68-89 ConRon.Arena.motiveLevel?
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.motiveLevel?` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.motiveLevel?]
-def motiveLevelL : FunDecl := lfn (preO, preL, nIdx, body) locals (hd, g, k, y, z, d, r, u) {
-  hd := call get_app_fn_f(⟪CWF⟫, body);
-  if ⟦hd⟧.tag != 0 { return (0, 0) };
-  (g, k, y, z) := call e_view(hd);
-  if k < nIdx + 1 { return (0, 0) };
-  if nIdx + 1 + preL <= k { return (0, 0) };
-  d := call expr_get_d(preO, preL, preL - 1 - (k - (nIdx + 1)));
-  r := call pi_result_f(⟪CWF⟫, d);
-  if ⟦r⟧.tag != 2 { return (0, 0) };
-  (g, u, y, z) := call e_view(r);
-  return (1, u)
-}
-
-/-- `iota_frame(q, mI, rP)`: a recursor's frame, `(ok, pre.off, pre.len, doms.off, doms.len, body,
-u)` (`q` the recursor's constant value): its first `rP` binders, the `mI - rP` index binders and
-the major's domains, the body after them, the sort level of the motive the body applies. -/
+/-- `iota_frame(q, mI, rP)`: a recursor's frame, `(ok, pre.off, pre.len, doms.off, doms.len, body)`
+(`q` the recursor's constant value): its first `rP` binders, the `mI - rP` index binders and the
+major's domains, the body after them. -/
 -- con-ron: ConRon/Arena/Inductives/IotaRead.lean:68-79 ConRon.Arena.iotaFrame
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.iotaFrame` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaFrame]
-def iotaFrameL : FunDecl := lfn (q, mI, rP) locals (nI, ok, po, pl, rest, dO, dL, body, u) {
+def iotaFrameL : FunDecl := lfn (q, mI, rP) locals (nI, ok, po, pl, rest, dO, dL, body) {
   (ok, po, pl, rest) := call strip_pis(rP, EREC⦃q + ⟪CV.type⟫⦄);
-  if ok == 0 { return (0, 0, 0, 0, 0, 0, 0) };
+  if ok == 0 { return (0, 0, 0, 0, 0, 0) };
   nI := mI - rP;
   if mI < rP { nI := 0 };
   (ok, dO, dL, body) := call strip_pis(nI + 1, rest);
-  if ok == 0 { return (0, 0, 0, 0, 0, 0, 0) };
-  (ok, u) := call motive_level(po, pl, nI, body);
-  if ok == 0 { return (0, 0, 0, 0, 0, 0, 0) };
-  return (1, po, pl, dO, dL, body, u)
+  if ok == 0 { return (0, 0, 0, 0, 0, 0) };
+  return (1, po, pl, dO, dL, body)
 }
 
 /-- `is_minor_at(preO, preL, mot, q)`: whether the prefix binder at `q` is a minor premise of the
@@ -151,14 +129,13 @@ def iotaReadMajorL : FunDecl := lfn (preO, preL, domO, domL, nIdx, rP, k) locals
 /-- `iota_rec_of(q, mI, rP)`: what every rule of the recursor (constant value `q`) reads off its
 type, `(ok, IotaRec)`: the frame, the motive the body applies (a variable), `iota_read_major`. -/
 -- con-ron: ConRon/Arena/Inductives/IotaRead.lean:136-150 ConRon.Arena.iotaRecOf
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.iotaRecOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaRecOf]
 def iotaRecOfL : FunDecl := lfn (q, mI, rP) locals
-    (nI, ok, po, pl, dO, dL, body, u, hd, g, k, y, z, r1, r2, r3, r4, r5, r6, r7) {
+    (nI, ok, po, pl, dO, dL, body, hd, g, k, y, z, r1, r2, r3, r4, r5, r6, r7) {
   if 4294967296 <= mI || 4294967296 <= rP { abort };
   nI := mI - rP;
   if mI < rP { nI := 0 };
-  (ok, po, pl, dO, dL, body, u) := call iota_frame(q, mI, rP);
+  (ok, po, pl, dO, dL, body) := call iota_frame(q, mI, rP);
   if ok == 0 { return (0, 0, 0, 0, 0, 0, 0, 0) };
   hd := call get_app_fn_f(⟪CWF⟫, body);
   if ⟦hd⟧.tag != 0 { return (0, 0, 0, 0, 0, 0, 0, 0) };
@@ -319,7 +296,7 @@ def iotaPartsAtL : FunDecl := lfn (qj, cnP, mI, rP, r) locals
 
 /-- This module's functions. -/
 def iotaFrameFns : Prog :=
-  [("pi_tele", piTeleL), ("motive_level", motiveLevelL), ("iota_frame", iotaFrameL),
+  [("pi_tele", piTeleL), ("iota_frame", iotaFrameL),
    ("is_minor_at", isMinorAtL), ("minors_from", minorsFromL), ("iota_read_major", iotaReadMajorL),
    ("iota_rec_of", iotaRecOfL), ("lift_field_doms", liftFieldDomsL),
    ("lift_idx_args", liftIdxArgsL), ("iota_parts_of_at", iotaPartsOfAtL),

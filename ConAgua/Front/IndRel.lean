@@ -52,12 +52,63 @@ def NumsF (m : Mem) (off : Nat) (ns : List Nat) : Prop :=
   1 ≤ off ∧ off + ns.length ≤ topN m IFL + 1 ∧
     ∀ k (h : k < ns.length), NumW (wd m IFL (off + k)) ns[k]
 
+/-- One feature flag in a type record's `flags` word: none when its key is absent, else its bit
+`m`, and `32 · m` when its value is `true`. -/
+def optFlagW (o : Option Bool) (m : Word) : Word :=
+  match o with
+  | none => 0
+  | some x => m ||| (if x then 32 * m else 0)
+
+/-- A type record's `flags` word (slot 6): its five feature flags, `isImpredicative` bit 1, `isK`
+2, `hasProjections` 4, `hasEta` 8, `hasLargeElim` 16 (`ind_bool`). -/
+def tyFlagsW (fI fK fP fE fL : Option Bool) : Word :=
+  optFlagW fI 1 ||| optFlagW fK 2 ||| optFlagW fP 4 ||| optFlagW fE 8 ||| optFlagW fL 16
+
+/-- `ind_bool`'s write of the flag of bit `s` with value `x` into a `flags` word. -/
+def flagSetW (w s : Word) (x : Bool) : Word :=
+  (w &&& (1023 - s - 32 * s)) ||| s ||| ((if x then 1 else 0) * 32 * s)
+
+theorem flagSetW_I (fI fK fP fE fL : Option Bool) (x : Bool) :
+    flagSetW (tyFlagsW fI fK fP fE fL) 1 x = tyFlagsW (some x) fK fP fE fL := by
+  unfold flagSetW
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> cases x <;> decide
+
+theorem flagSetW_K (fI fK fP fE fL : Option Bool) (x : Bool) :
+    flagSetW (tyFlagsW fI fK fP fE fL) 2 x = tyFlagsW fI (some x) fP fE fL := by
+  unfold flagSetW
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> cases x <;> decide
+
+theorem flagSetW_P (fI fK fP fE fL : Option Bool) (x : Bool) :
+    flagSetW (tyFlagsW fI fK fP fE fL) 4 x = tyFlagsW fI fK (some x) fE fL := by
+  unfold flagSetW
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> cases x <;> decide
+
+theorem flagSetW_E (fI fK fP fE fL : Option Bool) (x : Bool) :
+    flagSetW (tyFlagsW fI fK fP fE fL) 8 x = tyFlagsW fI fK fP (some x) fL := by
+  unfold flagSetW
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> cases x <;> decide
+
+theorem flagSetW_L (fI fK fP fE fL : Option Bool) (x : Bool) :
+    flagSetW (tyFlagsW fI fK fP fE fL) 16 x = tyFlagsW fI fK fP fE (some x) := by
+  unfold flagSetW
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> cases x <;> decide
+
+/-- A type record's `flags` word, of con-leche's record. -/
+abbrev tyRecFlagsW (ty : IndTypeRec) : Word :=
+  tyFlagsW ty.isImpredicative ty.isK ty.hasProjections ty.hasEta ty.hasLargeElim
+
 /-- A type record (13 words at `IFR[t]`): what `validateIndD`/`installIndD` read of it. -/
 def TyF (b : ByteArray) (m : Mem) (t : Nat) (ty : IndTypeRec) : Prop :=
   CVF b m t ty.cv ∧ (wd m IFR (t + 4)).toNat = ty.ctors.length ∧
     NumsF m (wd m IFR (t + 3)).toNat ty.ctors ∧ BoolW (wd m IFR (t + 7)) ty.isUnsafe ∧
     NumW (wd m IFR (t + 9)) ty.numNested ∧ NumW (wd m IFR (t + 10)) ty.numParams ∧
-    (wd m IFR (t + 12)).toNat = ty.all.length ∧ NumsF m (wd m IFR (t + 11)).toNat ty.all
+    (wd m IFR (t + 12)).toNat = ty.all.length ∧ NumsF m (wd m IFR (t + 11)).toNat ty.all ∧
+    wd m IFR (t + 6) = tyRecFlagsW ty
 
 /-- A constructor record (10 words at `IFR[c]`). -/
 def CtF (b : ByteArray) (m : Mem) (c : Nat) (ct : IndCtorRec) : Prop :=

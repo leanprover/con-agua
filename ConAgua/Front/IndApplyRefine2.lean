@@ -327,8 +327,8 @@ theorem CVF.ext {p : Nat} {cv : ConLeche.Frontend.CVRec} (h : CVF b m p cv) : CV
   simp only [CVF, hE.wdR] at h ⊢; exact h
 
 theorem TyF.ext {t : Nat} {ty : ConLeche.Frontend.IndTypeRec} (h : TyF b m t ty) : TyF b m' t ty := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-  refine ⟨h1.ext hE, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [hE.wdR] at * <;>
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
+  refine ⟨h1.ext hE, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp only [hE.wdR] at * <;>
     first | assumption | exact h3.ext hE | exact h8.ext hE
 
 theorem OptW.ext {i : Nat} {o : Option Nat} (h : OptW m i o) : OptW m' i o := by

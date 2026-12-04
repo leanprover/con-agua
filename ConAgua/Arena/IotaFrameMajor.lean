@@ -230,12 +230,12 @@ theorem iotaRecOf_rel' {p : Prog} (P : IotaFrameProg p) (n : Nat) (vis : Word) (
   unfold iotaRecOf
   rw [StateT.run_bind, hrun1, except_ok_bind]
   simp only [iotaRecOfW.k_iota_frame] at hj
-  rcases x1 with _ | ⟨pre, doms, body, u⟩
+  rcases x1 with _ | ⟨pre, doms, body⟩
   · simp only [decOF] at hd1
     rw [ite_eq_left hd1] at hj
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hj)
     exact ⟨none, a1, rfl, hS1, hg1, rfl⟩
-  obtain ⟨h11, hpl1, hpre, hdoms, hb1, hb2, -⟩ := hd1
+  obtain ⟨h11, hpl1, hpre, hdoms, hb1, hb2⟩ := hd1
   rw [ite_eq_right (by rw [h11]; decide)] at hj
   dsimp only
   simp only [decRL, L.getD_one, L.getD_two, L.getD_three, L.getD_four, Nat.reduceAdd] at hpre hdoms

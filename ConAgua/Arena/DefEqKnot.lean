@@ -239,7 +239,7 @@ theorem KnotAllProg.stuck : StuckCallees p :=
   ⟨KnotAllProg.defeq hq, KnotAllProg.proofIrrel hq, hq.walks.inst1OK, defeqLstOK_of p hq.lst,
     lvlsEqCH_of p hq.lvc, coreDen_of, strLitCtor_core p hq.str,
     lazyDeltaStepH_of p hq.body.lazy (KnotAllProg.lazy hq), KnotAllProg.reduceProjCore hq,
-    hq.instLP, hq.walks.instListOK, hq.lvc⟩
+    hq.instLP, hq.walks.instListOK, hq.lvc, KnotAllProg.coreC hq⟩
 
 include hq in
 /-- The literal callee `const_e` (lane `whnf`'s proof). -/

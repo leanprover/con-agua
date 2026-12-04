@@ -2,8 +2,9 @@
 
 Lane of 2026-12-04 (Opus), con-ron `485d8a3f → a2c19727` (117 commits: con-ron's `renovation`
 branch, tasks #172–#186 and #191, landed by #204), con-leche `f619b393 → e9368082` (40 commits:
-#630, #632, #644, #645). Both revisions are local, not yet pushed (fetched from `~/p/con-ron`,
-`~/p/con-leche`). Branch `ronsync14`, worktree `_tmp/wt/ronsync14`.
+#630, #632, #644, #645). Both were first local (fetched from `~/p/con-ron`, `~/p/con-leche`),
+then pushed; the bump was run again from GitHub (`bf57eeee7`). Branch `ronsync14`, worktree
+`_tmp/wt/ronsync14`; helpers `ronsync14-front`, `ronsync14-install`, `ronsync14-core`.
 
 ## 0. Footprint
 
@@ -20,7 +21,10 @@ expectations moved. Toolchain unchanged (v4.36.0).
 the con-leche that con-ron's manifest pins: `lake update` failed to fetch e9368082 from GitHub.
 The fix was by hand: `git fetch --refetch ~/p/con-leche e9368082` into the worktree's private
 `.lake/packages/con-leche` (a `tree:0` partial clone, so a plain fetch from the local repository
-fails on missing objects), then the bump again. Not needed once both are pushed.
+fails on missing objects), then the bump again. Not needed once both are pushed. A second run
+of the bump at the same revision (to re-pin from GitHub) re-inserted the `GONE` markers (`update
+a2c19727 → a2c19727`) and overwrote the shared `_tmp/bump-a2c19727/report.*`: the duplicates were
+reverted, and the report regenerated from the main tree (`_tmp/ronsync14/report-485d-a2c1/`).
 
 **Markers after the bump**: 162 lines in 18 files (`Front/IndApply` 60, `Arena/IndParts` 31,
 `Scan/Key` 14, `Arena/IndInstall` 14, `Arena/RecCheck` 9, `Arena/DefEq` 7, `Arena/IndPos2` 6,
@@ -52,3 +56,35 @@ stuck fallback takes `mode` and calls `recEtaCert`), `Arena/DeclKindEnvOne`,
   `checkBlockTail(Stream)`; `generatedRules`, `blockRecInfosTF`, `sumRules`, `motiveLevel?`
   removed (L's `generatedRule*`, `ruleCopy`, `rulesToErec*`, `recInfoRec`, `blockRecInfosTF`,
   `sumRules*`, `motiveLevelL` go with their proofs); `iotaFrame`, `iotaRecOf`, `recKExpected`.
+
+## 2. Interfaces (stage a, lead)
+
+* **Caps flags.** `IIndCaps.flags : Option IndFlags` is a ninth caps word `Caps.flags`
+  (`RecLayout/Caps.lean`): `0` none, else `32` plus the mask `isImpredicative` 1, `isK` 2,
+  `hasProjections` 4, `hasEta` 8, `hasLargeElim` 16 (`flagsOfWord`, `flg?` in `EnvRec.lean`).
+  Installed records carry none (`block_caps_fin` writes `0`); the front's type records carry the
+  declared flags (`ind_caps(q, f)`); the ROM's constants carry none (`capsFits` requires it,
+  `rci_caps` writes `0` with the scalars). `caps_eq_b` compares the flags words (the twin's
+  `IIndCaps` equality includes them).
+* **BlockShape** (IW) is 12 words: `p + 9` present flag, `p + 10`, `p + 11` the flags slice
+  (`decBF`, `decFL`; both slice words are read always, so a decoded record is 12 words below the
+  top). **NestCtx** is 14 words: `bound` at `p + 13`.
+* **Reasons.** `scripts/reasons.py --add` gave the twin's 12 new messages; the front's two flag
+  messages (`blockFlagsErrD`, a string the script does not see) were added by hand
+  (`R_AN_INDUCTIVE_TYPE_RECORD`, `R_THE_INDUCTIVE_BLOCKS_TYPE`).
+
+## 3. Lifted `Quot` (lead)
+
+* L: `quot_pin_of`, `quot_pin_hit_at`, `quot_lifted`, `quot_stored_lifted`, `quot_form_ok`;
+  `quot_pin_hit`, `quot_at` restated over them; `check_quot_record` checks the form
+  (`R_QUOT_SOUND_S`).
+* ROM: the lifted pins (`quotAOf true`, `quotSoundAOf true`) are two new entries at slots `25`,
+  `26` of the structured region (`romQuotLiftedVals`), read by the new stub `rom_quot_lifted(i)`
+  (spec `RomQuotLiftedRef`, proof `romQuotLiftedRef_of`, as `rom_ci`'s). No existing slot moved.
+* Proofs: `QuotPinSim.ql`; `quotPinOf_sim`, `quotPinHitAt_sim` (the old `quotPinHit_sim` with the
+  pin given), `quotLifted_sim`, `quotPinHit_sim`, `quotAt_sim`, `quotStoredLifted_sim`,
+  `quotFormOk_sim`; `QuotSims.qfo`. `cqr_ref`/`cdq_ref` take the fold invariant
+  (`∃ env, FoldOK env fe a`, as `cda_ref` does): the Bridge's `quotFormOk_run` needs the pins'
+  and the environment's invariants, and `quot_stored_lifted` reads the stored `Quot`'s names,
+  which denote by `IFEnvOK.hit`.
+* The built-in prelude is the twin's 46 chunks (no quotient record).

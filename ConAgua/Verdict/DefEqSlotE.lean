@@ -21,12 +21,12 @@ namespace L.Arena
 knot, the error knot up to `n`, and the whnf family's claims `defeq_body`'s callees take. -/
 theorem defeqSlotE_step (p : Prog) (hq : DefeqBodyProg p) (hc : DefeqBodyCallees p)
     (hnv : closedNV p L.Checker.nvFns = true) (hrn : ReduceNatE p) (hpi : ProofIrrelWE p)
-    (hlst : DefeqLstWE p) (hrpc : ReduceProjCoreE p) (n : Nat) (hk : KnotUpTo p n)
+    (hlst : DefeqLstWE p) (hrpc : ReduceProjCoreE p) (hI : IotaRecAtE p) (n : Nat) (hk : KnotUpTo p n)
     (hkE : KnotUpToE p n) : DefeqSlotE p (n + 1) :=
   fun F s₀ a₀ dn vis fe MM eb mode d x y hF hn hs hx hy =>
     RefE.coreSpecE (dslE_spec p hq.knot.defeq (n + 1) s₀ mode vis d x y) hnv
       ⟨fun F s₀ a₀ dn vis fe MM eb mode d x y hF hn hs hx hy hk hkE =>
-        RefE.coreSpecE (bodyE_spec p hq.body n s₀ mode vis d x y) hnv ⟨hkE, hnv, hrn, hpi, hlst, hrpc⟩
+        RefE.coreSpecE (bodyE_spec p hq.body n s₀ mode vis d x y) hnv ⟨hkE, hnv, hrn, hpi, hlst, hrpc, hI⟩
           (body_ref p hq hc n hk F s₀ a₀ dn vis fe MM eb mode d x y hF hn hs hx hy), hkE⟩
       (dsl_ref p hq.knot n hk (defeqBody_refines p hq hc n) F s₀ a₀ dn vis fe MM eb mode d x y hF hn hs
         hx hy)

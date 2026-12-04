@@ -7,6 +7,8 @@ public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import ConAgua.Verdict.WhnfModels7E
 public import ConAgua.Arena.CoreLevels
+public import ConAgua.Arena.DefEqCtor
+public import ConAgua.Arena.Abs1
 
 @[expose] public section
 
@@ -54,6 +56,10 @@ structure StuckProg (p : Prog) : Prop extends CertProg p where
   ldpr : p.lookup "lazy_delta_proj_reduction" = some lazyDeltaProjReductionL
   projPair : p.lookup "defeq_proj_pair" = some defeqProjPairL
   defeqTail : p.lookup "defeq_tail" = some defeqTailL
+  /-- `app_count_at` (`rec_eta_partial`'s spine count) and the constructor shortcut's readers. -/
+  ctor : CtorProg p
+  /-- The abstraction walk and the binder constructors (`rec_eta_tele`'s `mk_lam`). -/
+  abs : AbsProg p
 
 /-- `defeq_lst(mode, vis, d, ao, an, bo, bn)` refines the twin's `defEqList` on two stack slices
 below the top (helper `defeq-mid` proves it; a hypothesis here). -/
@@ -159,6 +165,8 @@ structure StuckCallees (p : Prog) : Prop where
   instLP : InstLPOK p
   instList : InstListOK p
   lvc : LvlCacheProg p
+  /-- `whnf_app_iota`'s callees (recursor η's ι step, `iota_rec_spine`). -/
+  coreC : CoreCallees p
 
 /-- `proof_irrel` at every L fuel up to `n + 1` from the knot up to `n`. -/
 theorem proofIrrel_at (p : Prog) (hc : StuckCallees p) :

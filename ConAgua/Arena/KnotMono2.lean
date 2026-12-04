@@ -73,6 +73,13 @@ smono_derive ConRon.Arena.unitLikeShape
 smono_derive ConRon.Arena.unitLikeStruct
 smono_derive ConRon.Arena.unitLikeLoop
 smono_derive ConRon.Arena.structUnitCert
+smono_derive ConRon.Arena.abstract1ArmFVar
+smono_derive ConRon.Arena.abstract1Go
+smono_derive ConRon.Arena.abstract1Fast
+smono_derive ConRon.Arena.recEtaPartial
+smono_derive ConRon.Arena.iotaRecSpine
+smono_derive ConRon.Arena.recEtaTele
+smono_derive ConRon.Arena.recEtaCert
 smono_derive ConRon.Arena.stuckIrrel
 smono_derive ConRon.Arena.etaCert
 smono_derive ConRon.Arena.defeqStuck
@@ -84,9 +91,6 @@ smono_derive ConRon.Arena.defeqBody
 smono_derive ConRon.Arena.defeqSet
 smono_derive ConRon.Arena.enterEager
 smono_derive ConRon.Arena.leaveEager
-smono_derive ConRon.Arena.abstract1ArmFVar
-smono_derive ConRon.Arena.abstract1Go
-smono_derive ConRon.Arena.abstract1Fast
 smono_derive ConRon.Arena.inferLamResult
 smono_derive ConRon.Arena.inferSpineIO
 smono_derive ConRon.Arena.inferAppIOAt

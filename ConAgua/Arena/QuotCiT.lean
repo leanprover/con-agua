@@ -1005,9 +1005,10 @@ theorem ciAtLpsSim_of {p : Prog} (hP : CiProg p) (hR : RulesAtSim p dn) : CiAtLp
 /-- **The simulations `check_quot_record` takes**, from the quotient block reader's refinement,
 the leaves' write set, `QuotDn` and the rules' simulation. -/
 theorem quotSims_of' {p : Prog} (hP : CiProg p) (hp : p.lookup "quot_pin" = some quotPin)
-    (hRom : ∀ vis fe, L.Rom.RomQuotRef p dn vis fe) (hcl : LeafClosed p) (hq : QuotDn dn)
+    (hRom : ∀ vis fe, L.Rom.RomQuotRef p dn vis fe)
+    (hRq : ∀ vis fe, L.Rom.RomQuotLiftedRef p dn vis fe) (hcl : LeafClosed p) (hq : QuotDn dn)
     (hR : RulesAtSim p dn) : QuotSims p dn :=
-  quotSims_of hP.toQuotAtProg (quotPinSim_of hp hRom hcl hq) (ciAtLpsSim_of hP hR)
+  quotSims_of hP.toQuotAtProg (quotPinSim_of hp hRom hRq hcl hq) (ciAtLpsSim_of hP hR)
 
 end ci
 

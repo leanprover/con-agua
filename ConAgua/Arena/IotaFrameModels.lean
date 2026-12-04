@@ -33,16 +33,9 @@ l_model piTele_specW (p : Prog) (hf : p.lookup "pi_tele" = some piTeleL)
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
-l_model motiveLevel_specW (p : Prog) (hf : p.lookup "motive_level" = some motiveLevelL)
-  fns [hf ↦ motiveLevelW list]
-  specs [callW_spec p n "get_app_fn_f", callW_spec p n "e_view", callW_spec p n "expr_get_d",
-    callW_spec p n "pi_result_f"]
-  grind [arena_grind] fold [tierW, idxW]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
-
 l_model iotaFrame_specW (p : Prog) (hf : p.lookup "iota_frame" = some iotaFrameL)
   fns [hf ↦ iotaFrameW list]
-  specs [callW_spec p n "strip_pis", callW_spec p n "motive_level"]
+  specs [callW_spec p n "strip_pis"]
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
