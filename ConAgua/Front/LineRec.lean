@@ -810,7 +810,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hps hprn in
 theorem lrArmIdx_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 21 ∨ s.loc 11 = 19 ∨ s.loc 11 = 18)⦄
+      (s.loc 11 = 24 ∨ s.loc 11 = 22 ∨ s.loc 11 = 21)⦄
     step p (exec p n) lrArmIdx
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmIdx]
@@ -829,7 +829,7 @@ attribute [local lang_grind] LRS.fail Fld.none natF in
 include hpd hpn hps hprn in
 theorem lrArmNat_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 7 ∨ s.loc 11 = 55 ∨ s.loc 11 = 59 ∨ s.loc 11 = 46)⦄
+      (s.loc 11 = 7 ∨ s.loc 11 = 60 ∨ s.loc 11 = 64 ∨ s.loc 11 = 51)⦄
     step p (exec p n) lrArmNat
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmNat]
@@ -848,7 +848,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hpl hprn hprp in
 theorem lrArmList_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 32 ∨ s.loc 11 = 20)⦄
+      (s.loc 11 = 37 ∨ s.loc 11 = 23)⦄
     step p (exec p n) lrArmList
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmList]
@@ -866,7 +866,7 @@ attribute [local lang_grind] LRS.fail Fld.none nameF in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss in
 theorem lrArmName_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 56 ∨ s.loc 11 = 38)⦄
+      (s.loc 11 = 61 ∨ s.loc 11 = 43)⦄
     step p (exec p n) lrArmName
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmName]
@@ -887,8 +887,8 @@ include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi h
 set_option maxHeartbeats 1000000 in
 theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 2 ∨ s.loc 11 = 29 ∨ s.loc 11 = 14 ∨ s.loc 11 = 30 ∨ s.loc 11 = 9 ∨
-        s.loc 11 = 48)⦄
+      (s.loc 11 = 2 ∨ s.loc 11 = 34 ∨ s.loc 11 = 14 ∨ s.loc 11 = 35 ∨ s.loc 11 = 9 ∨
+        s.loc 11 = 53)⦄
     step p (exec p n) lrArmExpr
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmExpr]
@@ -906,7 +906,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpq hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hes hpss in
 theorem lrArmLit_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 35 ∨ s.loc 11 = 57)⦄
+      (s.loc 11 = 40 ∨ s.loc 11 = 62)⦄
     step p (exec p n) lrArmLit
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   have hq : ∀ v, L.Scan.Values.quotedNatN b v ≠ 0 → (v + 1).toNat ≤ b.size := fun v h => by
@@ -934,8 +934,8 @@ include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl h
 set_option maxHeartbeats 1000000 in
 theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 4 ∨ s.loc 11 = 12 ∨ s.loc 11 = 60 ∨ s.loc 11 = 45 ∨ s.loc 11 = 49 ∨
-        s.loc 11 = 23)⦄
+      (s.loc 11 = 4 ∨ s.loc 11 = 12 ∨ s.loc 11 = 65 ∨ s.loc 11 = 50 ∨ s.loc 11 = 54 ∨
+        s.loc 11 = 26)⦄
     step p (exec p n) lrArmDecl
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmDecl]
@@ -958,7 +958,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
 attribute [local lang_grind] LRS.fail Fld.none in
 include hsk in
 theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧ s.loc 11 = 33⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧ s.loc 11 = 38⦄
     step p (exec p n) lrArmMeta
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega

@@ -674,7 +674,7 @@ attribute [local lang_grind] Mbr.err idxCode
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmIdx_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 21 ∨ s.loc 6 = 19 ∨ s.loc 6 = 18)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 24 ∨ s.loc 6 = 22 ∨ s.loc 6 = 21)⦄
     step p (exec p n) lineArmIdx
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -692,7 +692,7 @@ theorem lineArmIdx_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmNat_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 7 ∨ s.loc 6 = 55 ∨ s.loc 6 = 59 ∨ s.loc 6 = 46)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 7 ∨ s.loc 6 = 60 ∨ s.loc 6 = 64 ∨ s.loc 6 = 51)⦄
     step p (exec p n) lineArmNat
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -710,7 +710,7 @@ theorem lineArmNat_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmList_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 32 ∨ s.loc 6 = 20)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 37 ∨ s.loc 6 = 23)⦄
     step p (exec p n) lineArmList
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -728,7 +728,7 @@ theorem lineArmList_spec (n : Nat) (s₁ : St) :
 
 omit hpmw hpi hphn hpho hph hpl hpml hpb hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpss hsk hpq hpll hpln hpvd in
 theorem lineArmName_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 56 ∨ s.loc 6 = 38)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 61 ∨ s.loc 6 = 43)⦄
     step p (exec p n) lineArmName
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -747,7 +747,7 @@ theorem lineArmName_spec (n : Nat) (s₁ : St) :
 
 omit hphn hpho hph hpc hpu8 hpbi hphv hp4 hpux hpue hpe hpt hp_strName hp_numName hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hsk hpq hpll hpln hpvd in
 theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 2 ∨ s.loc 6 = 29 ∨ s.loc 6 = 14 ∨ s.loc 6 = 30 ∨ s.loc 6 = 9 ∨ s.loc 6 = 48)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 2 ∨ s.loc 6 = 34 ∨ s.loc 6 = 14 ∨ s.loc 6 = 35 ∨ s.loc 6 = 9 ∨ s.loc 6 = 53)⦄
     step p (exec p n) lineArmExpr
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -769,7 +769,7 @@ theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpkm hsk hpll hpln hpvd in
 theorem lineArmLit_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 35 ∨ s.loc 6 = 57)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 40 ∨ s.loc 6 = 62)⦄
     step p (exec p n) lineArmLit
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -788,7 +788,7 @@ theorem lineArmLit_spec (n : Nat) (s₁ : St) :
 
 omit hpi hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hsk hpq hpll hpln hpvd in
 theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 4 ∨ s.loc 6 = 12 ∨ s.loc 6 = 60 ∨ s.loc 6 = 45 ∨ s.loc 6 = 49 ∨ s.loc 6 = 23)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 4 ∨ s.loc 6 = 12 ∨ s.loc 6 = 65 ∨ s.loc 6 = 50 ∨ s.loc 6 = 54 ∨ s.loc 6 = 26)⦄
     step p (exec p n) lineArmDecl
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -811,7 +811,7 @@ theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpq hpll hpln hpvd hes hpkm hpsc hpss in
 theorem lineArmMeta_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 33)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 38)⦄
     step p (exec p n) lineArmMeta
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega

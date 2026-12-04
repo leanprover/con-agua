@@ -1255,10 +1255,10 @@ theorem indRecs_link (i : USize) : okW (ConLeche.Frontend.scanIndRecs b i) = ind
   rw [entry_link b h64 hsize i 91 91 (by decide) rfl (by decide)
     (indRecsLoop_link b h64 hsize (i + 1) [] true (by simp)), succ_toUInt64 h64]; rfl
 
-/-- con-leche's `scanIndTypeLoop`. -/
 -- the 16-slot loop (#630's five flag slots): `obj_loop`'s per-key `simp` over the longer tuple
 -- needs more than the default
 set_option maxHeartbeats 1600000 in
+/-- con-leche's `scanIndTypeLoop`. -/
 theorem indTypeLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : List Nat) (a1 : Bool) (a2 : Bool) (a3 : List Nat) (a4 : Nat) (a5 : Nat) (a6 : Nat) (a7 : Nat) (a8 : Nat) (a9 : List Nat) (a10 : Option Bool) (a11 : Option Bool) (a12 : Option Bool) (a13 : Option Bool) (a14 : Option Bool) :
     okW (ConLeche.Frontend.scanIndTypeLoop b i w seen a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14) =
       objN indTypeBit (indTypeVal b.data) 2039 0 b.data i.toUInt64 (bw w) seen.toUInt64 :=

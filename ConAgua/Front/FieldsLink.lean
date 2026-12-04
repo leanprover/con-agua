@@ -537,7 +537,7 @@ theorem strRec_link (i : USize) (w : Bool) (seen : UInt32) (pre : Nat) (s : Stri
         · cases h
       · -- `str`
         simp only [show UInt64.ofNat Key.kStr.ctorIdx = 61 from rfl,
-          show (56 : Word) ≠ 47 by decide, ite_false]
+          show (61 : Word) ≠ 52 by decide, ite_false]
         split at h; cases h
         split at h; cases h; rename_i x e' hx
         split at h
@@ -622,7 +622,7 @@ theorem numRec_link (i : USize) (w : Bool) (seen : UInt32) (n pre : Nat) (r : Na
         · rename_i hie
           obtain ⟨hsl, hR⟩ := num_val b h64 hsize i v (by simpa using hne) hie hvle
           rw [hsl, ite_eq_left ((lt_toUInt64_iff _ _).mp hie),
-            ite_eq_right (show (16 : Word) ≠ 47 by decide)]
+            ite_eq_right (show (19 : Word) ≠ 52 by decide)]
           exact numRec_link (numEnd b v) false _ _ pre r e pw _ h hp hR
         · cases h
       · -- `pre`
