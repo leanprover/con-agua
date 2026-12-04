@@ -284,7 +284,7 @@ theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : Lis
 /-- **A record's `all` list is not the block's type names**: invalid. -/
 theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
     {rcs : List IndRecRec} {TN : List NIdx} {nPd : Nat} (hsafe : (tys.any fun x => x.isUnsafe) = false)
-    (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
+    (hfl : blockFlagsErrD tys = none) (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
     (np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true)
     (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
     (hF : AllFail st a TN tys rcs) (hRN : NamesRead st a) :
@@ -294,7 +294,7 @@ theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts
       (fun t => name_all st t.cv.name) _ a a TN htn).1 y hy
     exact hRN j y hj)
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hsafe, Bool.false_eq_true, ite_false]
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
   rw [← np1, ite_eq_left np2]
   rw [run_bind _ _ a _ htn, run_bind _ _ a _ he]
   exact ⟨e, rfl⟩

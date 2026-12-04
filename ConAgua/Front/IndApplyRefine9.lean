@@ -89,7 +89,7 @@ l_model viTail_specE (p : Prog) (hL : IndApplyLookups p)
 
 l_model validate_specE (p : Prog) (hL : IndApplyLookups p)
   fns [hL.validate_ind_d ↦ validateE]
-  specs [viUnsafe_specE p hL.vi_unsafe n, viNparams_specE p hL n, map_spec p hL n, viAllGo_specE p hL n,
+  specs [viUnsafe_specE p hL.vi_unsafe n, viFlagsGo_specE p hL.vi_flags_go n, viNparams_specE p hL n, map_spec p hL n, viAllGo_specE p hL n,
     listed_spec p hL n,
     nodup_spec p hL n, viTail_specE p hL n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
@@ -194,13 +194,43 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     intro x hx
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
     simp [hu k hk (Nat.zero_le _)]
+  -- `vi_flags_go`, then the block's agreement on carrying the feature flags
+  have hfr := flags_ref hTy hTn hto p st cts rcs a hsafe n 0
+  rcases hf1 : viFlagsGoE p n m to tn 0 with ef | ⟨fc, mf⟩ <;> rw [hf1] at hfr
+  · rw [validateE.k_vi_flags_go.none]; exact fun _ => hfr trivial
+  obtain ⟨hmf, hnp0, hcnt⟩ := hfr
+  dsimp only at hmf hcnt
+  subst hmf
+  have hNone := blockFlagsErrD_isNone (tys := tys) (fun k hk => hnp0 k hk (Nat.zero_le _))
+  simp only [show (0 : Word).toNat = 0 from rfl, List.drop_zero] at hcnt
+  have hfcW : ∀ x : Word, x.toNat < 2 ^ 63 → (fc = x ↔ (flagged tys).length = x.toNat) := fun x hx => by
+    rw [← hcnt]; exact ⟨fun h => by rw [h], fun h => UInt64.toNat_inj.mp h⟩
+  by_cases hbad : fc ≠ 0 ∧ fc ≠ tn
+  · rw [validateE.k_vi_flags_go.abort1 _ _ _ _ _ _ _ _ _ _ hbad]
+    intro _ _
+    have hfl : (blockFlagsErrD tys).isSome := by
+      rw [← Option.not_isNone_iff_isSome, hNone]
+      rintro (h | h)
+      · exact hbad.1 ((hfcW 0 (by decide)).mpr h)
+      · exact hbad.2 ((hfcW tn (by omega)).mpr (by rw [h, hTn]))
+    obtain ⟨v, hv, hcl⟩ := validateIndD_flags (st := st) (a := a) (cts := cts) (rcs := rcs) hsafe hfl
+    exact .inr ⟨v, a, hv, by rw [hcl]; decide⟩
+  rw [validateE.k_vi_flags_go.arm1 _ _ _ _ _ _ _ _ _ _ hbad]
+  have hflags : blockFlagsErrD tys = none := by
+    rw [← Option.isNone_iff_eq_none, hNone]
+    by_cases h0 : fc = 0
+    · exact .inl ((hfcW 0 (by decide)).mp h0)
+    · have := Classical.not_and_iff_not_or_not.mp hbad
+      rcases this with h | h
+      · exact absurd (not_not.mp h) h0
+      · exact .inr (by rw [(hfcW tn (by omega)).mp (not_not.mp h), hTn])
   -- `vi_nparams`
   have h2r := nparams_ref hTy hTn hto p n
   rcases h2 : viNparamsE p n m to tn with e2 | ⟨np, mp⟩ <;> rw [h2] at h2r
   · rw [validateE.k_vi_nparams.none]
     intro _ hk
     obtain ⟨he, hall⟩ := h2r trivial hk
-    obtain ⟨v, hv, hcl⟩ := validateIndD_np (st := st) (a := a) (cts := cts) (rcs := rcs) hsafe hall
+    obtain ⟨v, hv, hcl⟩ := validateIndD_np (st := st) (a := a) (cts := cts) (rcs := rcs) hsafe hflags hall
     exact .inr ⟨v, a, hv, by rw [hcl, he]; decide⟩
   rw [validateE.k_vi_nparams.arm1]
   obtain ⟨hmp, np1, np2, np3⟩ := h2r
@@ -243,7 +273,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   · rw [validateE.k_vi_all_go.none]
     intro hX hk
     obtain ⟨he, k, hk', -, hpre, hb⟩ := hA1 trivial hk
-    obtain ⟨w, hw⟩ := validateIndD_all (cts := cts) (rcs := rcs) hsafe np1 np2 (by simpa using t1)
+    obtain ⟨w, hw⟩ := validateIndD_all (cts := cts) (rcs := rcs) hsafe hflags np1 np2 (by simpa using t1)
       (.inl ⟨k, hk', fun j hj => hpre j hj (Nat.zero_le _), hb⟩) hX.1
     exact .inr ⟨_, a, hw, by rw [twinCls_invalid, he]; decide⟩
   rw [validateE.k_vi_all_go.arm1]
@@ -262,7 +292,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   · rw [validateE.k_vi_all_go_2.none]
     intro hX hk
     obtain ⟨he, k, hk', -, hpre, hb⟩ := hA2 trivial hk
-    obtain ⟨w, hw⟩ := validateIndD_all (cts := cts) (rcs := rcs) hsafe np1 np2 (by simpa using t1)
+    obtain ⟨w, hw⟩ := validateIndD_all (cts := cts) (rcs := rcs) hsafe hflags np1 np2 (by simpa using t1)
       (.inr ⟨hallT, k, hk', fun j hj => hpre j hj (Nat.zero_le _), hb⟩) hX.1
     exact .inr ⟨_, a, hw, by rw [twinCls_invalid, he]; decide⟩
   rw [validateE.k_vi_all_go_2.arm1]
@@ -313,7 +343,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     fun c hc => v2.keep _ (by omega) (by omega)
   have hVP : VPre st a tys cts rcs (islice m₁ tyn.toNat tys.length) (islice m₂ tyt.toNat tys.length) LS
       (islice m₄ cno.toNat cts.length) np.toNat :=
-    ⟨hsafe, np1, np2, by simpa using t1, hallT, hallR, by simpa using u1, l1, by simpa using v1⟩
+    ⟨hsafe, hflags, np1, np2, by simpa using t1, hallT, hallR, by simpa using u1, l1, by simpa using v1⟩
   -- `ifl_nodup`, the count
   rcases h7 : nodupW n m₄ fo x 0 with _ | u
   · rw [liftE_none, validateE.k_ifl_nodup.none]; exact fun _ hk => absurd Err.cls_oob hk
@@ -453,7 +483,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
       VFacts st a tys cts R (islice m₁ tyn.toNat tys.length) (islice m₂ tyt.toNat tys.length) LS
         (islice m₄ cno.toNat cts.length) fuel.toNat np.toNat (ordListP m₅ oo.toNat tf.toNat co.toNat cts cts.length) := by
     intro R hR hrecs
-    refine ⟨hsafe, np1, np2, by simpa using t1, hallT, hR, by simpa using u1, l1, by simpa using v1, hnd, hflen,
+    refine ⟨hsafe, hflags, np1, np2, by simpa using t1, hallT, hR, by simpa using u1, l1, by simpa using v1, hnd, hflen,
       hfuel.symm, islice_length _ _ _, islice_length _ _ _, hLSl, ordListP_length _ _ _ _ _ _, hordf,
       hrecs, fuel.toNat_lt⟩
   -- the recursors
