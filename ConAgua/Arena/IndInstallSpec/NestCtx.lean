@@ -176,7 +176,7 @@ theorem nckW_ok (n : Nat) (s₀ s' : St) (a₀ : AState)
   · rw [h5b] at hm; cases hm
   rw [h5b] at hm; simp only at hm
   have hbnd : bnd = bw bs.boundedProp :=
-    bpW_ok ((hq.grow (decBS_mono _) (hg04.trans hg5)).get (decBS_mono _) ▸ rfl) h5b
+    bpW_ok (hq.grow (decBS_mono _) (hg04.trans hg5)) h5b
   -- the record
   have hpr := partsNctx_eq m5 (r1.headD 0) (r1.tail.headD 0) (r2.headD 0) (r2.tail.headD 0)
     (rdW (m4.arr64 IW) (q + 4)) (r3.headD 0) (r3.tail.headD 0) fo fl (rdW (m4.arr64 IW) (q + 6)) (r4.headD 0)
