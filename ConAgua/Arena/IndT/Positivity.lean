@@ -101,7 +101,9 @@ by `nbRef_all`), `pin_word(53)`, `lvl_eq_true`, the fields' universes (`iaa_ref`
 theorem cbp_ref (hP : PosBlkProg p) (hMc : McLook p) (hF : FtProg p) (hFk : FkcProg p) (hWt : WhnfTopE p)
     (hbnc : BncRefS (VerdictCtxU p) p dn) (hk : ∀ f ∈ posKeepCalleesC, AbsKeep p f)
     (hPos : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
-      callW p k "check_abs_ctor_sorts_all" vs m = some (r, m') → PosMR m → PosMR m') (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
+      callW p k "check_abs_ctor_sorts_all" vs m = some (r, m') → PosMR m → PosMR m')
+    (hPfs : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
+      callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m') (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {pp : Word} {bs : BlockShape} {bsP : ConLeche.BlockShape}
     (hB : BkSt dn vis fe env m a) (hqd : DecB (fun m => decBS m pp.toNat) m bs) (hsl : ShapeSl m pp)
     (hdP : ConRon.Bridge.Inductives.dShape a.store bs = some bsP)
@@ -202,7 +204,7 @@ theorem cbp_ref (hP : PosBlkProg p) (hMc : McLook p) (hF : FtProg p) (hFk : FkcP
   have hlenP : ctxP.names.length ≤ holesP.length := by
     rw [ConLeche.nestHoles_length hnh]; exact Nat.le_refl _
   have hg14 := hg2.trans hg24
-  have hnrt := nrt_ref hP.rs dn vis fe henv (nbRef_all hP.rs.nb hq hIlpf hLC hF hFk henv)
+  have hnrt := nrt_ref hP.rs dn vis fe henv (nbRef_all hP.rs.nb hq hIlpf hLC hF hFk henv hPfs)
     (r1.headD 0) (r1.tail.headD 0) (r1.tail.tail.headD 0) c holes hctxOk (fun y hy => (hhw y hy).1) hlenP hpar
     n (by omega) m4 a3 caO caL (r4.headD 0) 0 0 bs.memberCtors {} [] bsP.memberCtors {} [] hC4 (hU1.grow hg14) hhi1
     hpn1 (by rw [L.Ind.decHL_grow hg14 hhob1]; exact hho1) (Nat.le_trans hhob1 hg14.iw) hlen
@@ -293,6 +295,8 @@ theorem checkBlockPositivity_refinesC (hP : PosBlkProg p) (hMc : McLook p) (hF :
     (hWt : WhnfTopE p) (hbnc : BncRefS (VerdictCtxU p) p dn) (hk : ∀ f ∈ posKeepCalleesC, AbsKeep p f)
     (hPos : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
       callW p k "check_abs_ctor_sorts_all" vs m = some (r, m') → PosMR m → PosMR m')
+    (hPfs : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
+      callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m')
     (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (pp : Word) (bs : BlockShape)
     {bsP : ConLeche.BlockShape} (hB : BkSt dn vis fe env s₀.mem a₀)
     (hqd : DecB (fun m => decBS m pp.toNat) s₀.mem bs) (hsl : ShapeSl s₀.mem pp)
@@ -304,7 +308,7 @@ theorem checkBlockPositivity_refinesC (hP : PosBlkProg p) (hMc : McLook p) (hF :
       CbpPost dn vis fe env s₀.mem r s'.mem (AM.res (ConRon.Arena.checkBlockPositivity V fe bs) a₀)
         (AM.st (ConRon.Arena.checkBlockPositivity V fe bs) a₀); ⊤⦄ := by
   refine triple_post (RefE.triple (cbpE_spec p hP n s₀ vis pp)
-    (cbp_ref hq hIlpf henv hOpf hLC hLT hApd hP hMc hF hFk hWt hbnc hk hPos n hn hB hqd hsl hdP hT hct)) ?_
+    (cbp_ref hq hIlpf henv hOpf hLC hLT hApd hP hMc hF hFk hWt hbnc hk hPos hPfs n hn hB hqd hsl hdP hT hct)) ?_
   rintro r s' ⟨hl, x, a', hrun, hR⟩
   obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hrun
   refine ⟨hl, hok, ?_⟩
@@ -321,10 +325,12 @@ theorem posRefS_of {p : Prog} {dn : NIdx → Option ConLeche.Name} (hq : KnotSta
     (hbnc : BncRefS (VerdictCtxU p) p dn) (hk : ∀ f ∈ posKeepCalleesC, AbsKeep p f)
     (hPos : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
       callW p k "check_abs_ctor_sorts_all" vs m = some (r, m') → PosMR m → PosMR m')
+    (hPfs : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
+      callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m')
     (hK : WmKeep p "check_block_positivity") : PosRefS (VerdictCtxU p) p dn := by
   intro n hn vis fe env m a pp bs bsP hB henv hqd hsl hdP hT hct
   have h := RefE.ofCallE (s₀ := ⟨m, Locals.init []⟩) (cbpE_spec p hP n _ vis pp) (fun hG => hG.nv)
-    (cbp_ref hq hIlpf henv hOpf hLC hLT hApd hP hMc hF hFk hWt hbnc hk hPos n hn hB hqd hsl hdP hT hct)
+    (cbp_ref hq hIlpf henv hOpf hLC hLT hApd hP hMc hF hFk hWt hbnc hk hPos hPfs n hn hB hqd hsl hdP hT hct)
   refine RefE.callOk h fun ⟨r, m'⟩ x a' hc hR => ?_
   obtain ⟨s', hs', -, hR⟩ := hR
   simp only at hs'; subst hs'
