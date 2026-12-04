@@ -217,7 +217,7 @@ def blockShapeMajorIdxAt : FunDecl := lfn (p, r) locals (off, l, rc) {
   return IW.u64[rc + 2]
 }
 
-/-- `block_shape_with_sort(p, s)`: `BlockShape.withSort`, a fresh record (values are immutable once
+/-- `block_shape_with_sort(p, s)`: `BlockShape.withSort`, a fresh 12-word record (values are immutable once
 built) with `resSort := s` and `isProp` recomputed (`lvlEq? s zeroLevel`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:243-253 ConRon.Arena.BlockShape.withSort
 @[no_expose, l_impl ConRon.Arena.BlockShape.withSort]
@@ -241,13 +241,13 @@ def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
   return q
 }
 
-/-- `block_shape_with_members(p, ms.off, ms.len)`: `{ p with members := ms }`, a fresh 9-word
+/-- `block_shape_with_members(p, ms.off, ms.len)`: `{ p with members := ms }`, a fresh 12-word
 record (`checkBlock`'s record update after `reduceMembers`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
 -- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkBlock` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def blockShapeWithMembers : FunDecl := lfn (p, mo, ml) locals (q) {
-  q := call iw_alloc(9);
+  q := call iw_alloc(12);
   IW.u64[q] := mo;
   IW.u64[q + 1] := ml;
   IW.u64[q + 2] := IW.u64[p + 2];
@@ -257,6 +257,9 @@ def blockShapeWithMembers : FunDecl := lfn (p, mo, ml) locals (q) {
   IW.u64[q + 6] := IW.u64[p + 6];
   IW.u64[q + 7] := IW.u64[p + 7];
   IW.u64[q + 8] := IW.u64[p + 8];
+  IW.u64[q + 9] := IW.u64[p + 9];
+  IW.u64[q + 10] := IW.u64[p + 10];
+  IW.u64[q + 11] := IW.u64[p + 11];
   return q
 }
 
