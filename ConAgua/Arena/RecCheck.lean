@@ -12,8 +12,8 @@ The L translation of con-ron's `proof/ConRon/Arena/Inductives/RecCheck.lean`: th
 abstraction (`target_abs`), the per-component class match (`target_class_match`) and the table
 entries it selects (`target_major_nfs`), a class resolved from a major (`target_major_of`) and
 typed (`target_major_pins`), the recursor records' pins (`target_rec_pins`), node agreement
-(`target_k53`, K.53′), and the generated family's records (`generated_rules`, `rec_k_expected`,
-`block_rec_infos_tf`) with the container bit (`block_nested_bit`).
+(`target_k53`, K.53′), the generated family's K flag and comparison list (`rec_k_expected`,
+`rule_out_all`), a recursor record (`rec_info_rec`) and the container bit (`block_nested_bit`).
 
 No proofs this round (DESIGN §8, lane `induct`): every `FunDecl` below is tagged with the twin
 function it translates; a later round proves refinement.
