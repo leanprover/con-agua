@@ -228,7 +228,7 @@ def cdFns : List FnName :=
     "block_large_elim_allowed", "block_link_ok_at", "block_links_ok", "block_links_ok_go",
     "block_member_counts", "block_member_counts_find", "block_member_counts_go", "block_names_eq",
     "block_nest_ctx", "block_nested_bit", "block_nested_bit_go", "block_rec", "block_rec_got",
-    "block_rec_infos_tf", "block_rec_lps_ok", "block_rec_lps_ok_go", "block_rec_lps_one",
+    "block_rec_lps_ok", "block_rec_lps_ok_go", "block_rec_lps_one",
     "block_rec_name_set_ok", "block_rec_names_unreserved", "block_rec_split_own_aux",
     "block_rec_want", "block_rec_want_aux_names", "block_recs", "read_block",
     "block_shape_all_ctors", "block_shape_all_ctors_go", "read_block_at",
@@ -313,7 +313,7 @@ def cdFns : List FnName :=
     "eta_fab_args", "eta_projs", "eta_rescue_table", "expr_drop_vars", "expr_drop_vars_list",
     "expr_get_d", "expr_view_ok", "fab_scope_ok", "family_key_check", "family_key_checks",
     -- the ι reading rule (ronsync8)
-    "pi_tele", "motive_level", "iota_frame", "is_minor_at", "minors_from", "iota_read_major", "iota_rec_of", "lift_field_doms", "lift_idx_args", "iota_parts_of_at", "ctor_levels_at", "iota_bvars", "iota_params_at", "iota_parts_at_body", "iota_parts_at", "expr_lvl_eq", "name_opt_param", "name_auto_param", "name_out_param", "name_semi_out_param", "name_missing", "ann_witness", "ann_ident_body", "ann_ident_val", "ann_ident", "ann_eq", "list_lvl_eq", "list_ann_eq", "params_ann_eq", "iota_parts_rel", "rule_reads", "rules_read", "rec_reads", "recs_read", "block_reads_at", "block_constants", "block_ctors", "block_formers", "block_ctors_go", "block_ctors_groups", "block_formers_go", "family_telescope",
+    "pi_tele", "iota_frame", "is_minor_at", "minors_from", "iota_read_major", "iota_rec_of", "lift_field_doms", "lift_idx_args", "iota_parts_of_at", "ctor_levels_at", "iota_bvars", "iota_params_at", "iota_parts_at_body", "iota_parts_at", "expr_lvl_eq", "name_opt_param", "name_auto_param", "name_out_param", "name_semi_out_param", "name_missing", "ann_witness", "ann_ident_body", "ann_ident_val", "ann_ident", "ann_eq", "list_lvl_eq", "list_ann_eq", "params_ann_eq", "iota_parts_rel", "rule_reads", "rules_read", "rec_reads", "recs_read", "block_reads_at", "block_constants", "block_ctors", "block_formers", "block_ctors_go", "block_ctors_groups", "block_formers_go", "family_telescope",
     "field_doms_resolve", "find_pinned", "find_pinned_cv", "find_proj", "find_rule", "find_table",
     "fire_levels_at", "fl_clear", "fl_find", "fl_go", "fl_node", "fl_put", "flush_caches",
     "fm_clear", "fm_find", "fm_put", "forall_find", "forall_push", "former_def_headed",
@@ -321,8 +321,7 @@ def cdFns : List FnName :=
     "fr_go", "fr_memo", "fr_node", "fv_map_at", "fvar_b", "fvar_find", "fvar_head", "fvar_push",
     "fvar_type_d", "fvar_type_ds", "gcd_step", "gen_rec_check", "gen_rec_check_any_no_member",
     "gen_rec_check_former_tys", "gen_rec_check_former_tys_c", "gen_rec_check_minor_ok",
-    "gen_rec_check_pop_all", "gen_rec_check_prep", "generated_fire", "generated_rule_nested",
-    "generated_rules", "generated_rules_remap", "get_app_args", "get_app_args_f", "get_app_fn",
+    "gen_rec_check_pop_all", "gen_rec_check_prep", "generated_fire", "get_app_args", "get_app_args_f", "get_app_fn",
     "get_app_fn_f", "get_app_spine", "ground_guards", "has_fvar", "has_fvar_fast",
     "has_loose_b_var_b_fast", "has_loose_b_var_b_go", "has_loose_b_var_b_ins", "has_loose_bvar_in", "has_loose_bvar_in_go", "has_str_lit_go",
     "hb_clear", "hb_find", "hb_put", "head_and_args", "head_hint", "head_is_proj",
@@ -428,9 +427,8 @@ def cdFns : List FnName :=
     "rom_ex_ref_c", "rom_ex_two_c", "rom_expr_c", "rom_expr_pin", "rom_exprs_to_c", "rom_level_c",
     "rom_levels_c", "rom_lit", "rom_lvls_go_c", "rom_name_c", "rom_pin_sets", "rom_put_c",
     "rom_u64_c", "rr_clear", "rr_find", "rr_put", "rset_clear", "rset_find", "rset_put",
-    "rule_agree", "rule_copy", "rule_eq_a", "rule_eq_b", "rule_eq_but_rhs", "rule_body_at", "lam_body",
-    "rules_at_lps_go", "rules_eq", "rules_link_ok", "rules_refire", "rules_to_erec",
-    "rules_to_erec_go", "same_const_heads", "sl_all_in", "sl_append", "sl_cons", "sl_contains",
+    "rule_agree", "rule_eq_a", "rule_eq_b", "rule_eq_but_rhs", "rule_body_at", "lam_body",
+    "rules_at_lps_go", "rules_eq", "rules_link_ok", "rules_refire", "same_const_heads", "sl_all_in", "sl_append", "sl_cons", "sl_contains",
     "sl_eq", "sl_find", "sl_get", "sl_getd", "sl_memo", "sl_new1", "sl_nodup", "sl_set_eq",
     "sl_snoc", "sle_go", "slp_go", "sls_go", "sls_memo", "sort_find", "sort_push", "spine_cmp",
     "spine_head", "spn_get", "spn_ls", "spn_pool", "spn_push", "spn_to_er", "spn_to_iw",
@@ -447,7 +445,7 @@ def cdFns : List FnName :=
     "struct_unit_cert", "eta_ctor_partial_fam", "eta_ctor_partial", "struct_eta_full_at", "struct_eta_full", "struct_eta_expand", "struct_eta_cert_partial", "is_prop_type", "unit_like_fields", "unit_like_shape_at", "unit_like_shape", "unit_like_struct", "unit_like_loop", "struct_unit_tail", "struct_used_later", "stuck_app",
     "stuck_app_cong", "stuck_irrel", "stuck_rest", "stuck_str", "subst_const0",
     "subst_const0_list", "subst_const0_pairs", "subst_const_all", "subst_pw_at", "succ_find",
-    "succ_push", "sum_rules", "sum_rules_go", "ta_clear", "ta_find", "ta_put", "target_abs",
+    "succ_push", "ta_clear", "ta_find", "ta_put", "target_abs",
     "target_abs_const", "target_abs_go", "target_abs_node", "target_canon_params",
     "target_class_match", "target_ctor_at", "target_ctors_of", "target_holes", "target_k53",
     "target_k53_args", "target_k53_heads", "target_k53_tele", "target_major_at",
@@ -471,7 +469,8 @@ def cdFns : List FnName :=
     "needs_expr", "needs_exprs", "needs_go", "needs_name", "needs_names", "needs_names_iw",
     "needs_reset", "needs_rule", "needs_rules", "needs_table", "pin_footprint",
     "pin_footprint_nat", "pin_footprint_reduce", "rec_names", "refines_b", "same_cv_up_to_levels",
-    "sol_find", "sol_find_table", "sol_row_get", "sol_tbl_get", "tbl_beq_p", "tbl_eq"]
+    "sol_find", "sol_find_table", "sol_row_get", "sol_tbl_get", "tbl_beq_p", "tbl_eq",
+   "block_flag_recs", "block_flags_agree", "block_flags_all", "block_flags_check", "block_flags_of", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "read_block_shape", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rom_quot_lifted", "rule_out_all"]
 
 names_tree apTree : apFns
 names_tree cdTree : cdFns
