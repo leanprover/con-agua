@@ -225,7 +225,7 @@ def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
   z := call pin_word(53);
   eq := call lvl_eq_c(s, z);
   isProp := u64(eq == 2);
-  q := call iw_alloc(9);
+  q := call iw_alloc(12);
   IW.u64[q] := IW.u64[p];
   IW.u64[q + 1] := IW.u64[p + 1];
   IW.u64[q + 2] := IW.u64[p + 2];
@@ -235,16 +235,18 @@ def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
   IW.u64[q + 6] := s;
   IW.u64[q + 7] := IW.u64[p + 7];
   IW.u64[q + 8] := isProp;
+  IW.u64[q + 9] := IW.u64[p + 9];
+  IW.u64[q + 10] := IW.u64[p + 10];
+  IW.u64[q + 11] := IW.u64[p + 11];
   return q
 }
 
-/-- `block_shape_with_members(p, ms.off, ms.len)`: `{ p with members := ms }`, a fresh 9-word
+/-- `block_shape_with_members(p, ms.off, ms.len)`: `{ p with members := ms }`, a fresh 12-word
 record (`checkBlock`'s record update after `reduceMembers`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkBlock` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def blockShapeWithMembers : FunDecl := lfn (p, mo, ml) locals (q) {
-  q := call iw_alloc(9);
+  q := call iw_alloc(12);
   IW.u64[q] := mo;
   IW.u64[q + 1] := ml;
   IW.u64[q + 2] := IW.u64[p + 2];
@@ -254,6 +256,9 @@ def blockShapeWithMembers : FunDecl := lfn (p, mo, ml) locals (q) {
   IW.u64[q + 6] := IW.u64[p + 6];
   IW.u64[q + 7] := IW.u64[p + 7];
   IW.u64[q + 8] := IW.u64[p + 8];
+  IW.u64[q + 9] := IW.u64[p + 9];
+  IW.u64[q + 10] := IW.u64[p + 10];
+  IW.u64[q + 11] := IW.u64[p + 11];
   return q
 }
 
@@ -635,10 +640,8 @@ def blockMemberCounts : FunDecl := lfn (nPd, k, nC, no, nl, ro, rl, cto, ctl) lo
 /-! ### `readBlock`: one helper per stretch -/
 
 /-- `block_shape_names_of(cto, ctl)`: the former `cv` pointers' names (`cvTs.map (·.name)`). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeNamesOf : FunDecl := lfn (cto, ctl) locals (o, l) {
   if ctl == 0 { return (0, 0) };
   (o, l) := call block_shape_names_of(cto + 1, ctl - 1);
@@ -647,10 +650,8 @@ def blockShapeNamesOf : FunDecl := lfn (cto, ctl) locals (o, l) {
 }
 
 /-- `formers_lps_ok(cto, ctl, lo, ll)`: `cvTs.all fun c => c.levelParams == lps`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def formersLpsOk : FunDecl := lfn (cto, ctl, lo, ll) locals (cv, plo, pll, eqv, r) {
   if ctl == 0 { return 1 };
   cv := IW.u64[cto];
@@ -662,10 +663,8 @@ def formersLpsOk : FunDecl := lfn (cto, ctl, lo, ll) locals (cv, plo, pll, eqv, 
 }
 
 /-- `ctors_params_ok(nP, cso, csl)`: `cs.all fun c => c.2.1 == nP`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def ctorsParamsOk : FunDecl := lfn (nP, cso, csl) locals (r) {
   if csl == 0 { return 1 };
   if IW.u64[IW.u64[cso] + 1] != nP { return 0 };
@@ -674,10 +673,8 @@ def ctorsParamsOk : FunDecl := lfn (nP, cso, csl) locals (r) {
 }
 
 /-- `ctors_lps_ok(cso, csl, lo, ll)`: `cs.all fun c => c.1.levelParams == lps`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def ctorsLpsOk : FunDecl := lfn (cso, csl, lo, ll) locals (cv, plo, pll, eqv, r) {
   if csl == 0 { return 1 };
   cv := IW.u64[IW.u64[cso]];
@@ -690,10 +687,8 @@ def ctorsLpsOk : FunDecl := lfn (cso, csl, lo, ll) locals (cv, plo, pll, eqv, r)
 
 /-- The result sort: the sort at the end of `nP + nIdxs[0]` leading `∀`s off `cvT0.type`, else
 `zeroLevel` (the install's whnf loop replaces the placeholder). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeResultSort : FunDecl := lfn (nP, io, il, ty) locals (h0, ok, bo, bl, body, g, x, y, z, s) {
   h0 := call sl_getd(io, il, 0, 0);
   if nP + h0 < nP { abort };
@@ -706,10 +701,8 @@ def blockShapeResultSort : FunDecl := lfn (nP, io, il, ty) locals (h0, ok, bo, b
 }
 
 /-- `cs.map fun c => (c.1, c.2.2)`: the constructors, as `[cv, nF]` (dropping each's own `nP`). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeCtorsOf : FunDecl := lfn (cso, csl) locals (c, o, l, e) {
   if csl == 0 { return (0, 0) };
   c := IW.u64[cso];
@@ -722,10 +715,8 @@ def blockShapeCtorsOf : FunDecl := lfn (cso, csl) locals (c, o, l, e) {
 /-- The members: `((cvTs.zip nIdxs).zip groups).map`, each a fresh `[cvT, nIdx, ctors.off,
 ctors.len, declared]` with `declared := cvT` (a group is a pointer to a `[off, len]` header; its
 fields are inlined here). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeMembersOf : FunDecl := lfn (cto, ctl, io, go) locals (o, l, hdr, ms) {
   if ctl == 0 { return (0, 0) };
   (o, l) := call block_shape_members_of(cto + 1, ctl - 1, io + 1, go + 1);
@@ -738,10 +729,8 @@ def blockShapeMembersOf : FunDecl := lfn (cto, ctl, io, go) locals (o, l, hdr, m
 /-- The recursors: `rs.mapM` building a fresh `RecShape` (`[cvR, rP, mI, tgt, rules.off,
 rules.len, isK]`, `decRS`'s order; the rules the record's `EREC` slice, not copied) per element,
 `tgt` by `rec_target_of`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeRecsOf : FunDecl := lfn (no, nl, ro, rl) locals (e, tgt, rc, o, l) {
   if rl == 0 { return (0, 0) };
   e := IW.u64[ro];
@@ -755,10 +744,8 @@ def blockShapeRecsOf : FunDecl := lfn (no, nl, ro, rl) locals (e, tgt, rc, o, l)
 
 /-- `cvR0.levelParams` as `elim :: relps` with `relps == lps` and `elim ∉ lps`: `(1, elim)`;
 anything else (including no level parameters at all): `(0, 0)`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeLarge : FunDecl := lfn (cvR0, lo, ll) locals (off, cnt, elim, rlo, rll, eqv, has) {
   off := EREC⦃cvR0 + ⟪CV.lpsOff⟫⦄;
   cnt := EREC⦃cvR0 + ⟪CV.lpsLen⟫⦄;
@@ -772,13 +759,12 @@ def blockShapeLarge : FunDecl := lfn (cvR0, lo, ll) locals (off, cnt, elim, rlo,
   return (1, elim)
 }
 
-/-- The final 9-word `BlockShape` record. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+/-- The final 12-word `BlockShape` record, without declared flags (`p + 9` is `0`; the twin's
+`flags := none`). -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp) locals (q) {
-  q := call iw_alloc(9);
+  q := call iw_alloc(12);
   IW.u64[q] := mo;
   IW.u64[q + 1] := ml;
   IW.u64[q + 2] := ro;
@@ -788,14 +774,15 @@ def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp)
   IW.u64[q + 6] := s;
   IW.u64[q + 7] := large;
   IW.u64[q + 8] := isProp;
+  IW.u64[q + 9] := 0;
+  IW.u64[q + 10] := 0;
+  IW.u64[q + 11] := 0;
   return q
 }
 
 /-- `block_shape_seal`: which eliminator, then the record (split off `read_block_at`). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeSeal : FunDecl := lfn (mo, ml, ro2, rl2, nPd, s, isProp, largeOk, elim) locals (e, q) {
   if largeOk != 0 {
     q := call block_shape_pack(mo, ml, ro2, rl2, nPd, elim, s, 1, isProp);
@@ -809,10 +796,8 @@ def blockShapeSeal : FunDecl := lfn (mo, ml, ro2, rl2, nPd, s, isProp, largeOk, 
 /-- `block_shape_fin`: `readBlock`'s last stretch — the constructors, the levels, the groups,
 the members and recursors, which eliminator, the record (lane `indproofs2`: split off
 `read_block_at`). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeFin : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl, no, nl, io, lo, ll, s, isProp)
     locals (cvR0, cof, cl2, lvls, go, gl, mo, ml, ro2, rl2, largeOk, elim, ok, q) {
   cvR0 := IW.u64[IW.u64[rso]];
@@ -828,10 +813,8 @@ def blockShapeFin : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl, no, nl, i
 
 /-- `block_shape_tail`: the result sort and `isProp`, then `block_shape_fin` (split off
 `read_block_at`). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeTail : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl, no, nl, io, il, lo, ll)
     locals (s, z, eq, isProp, ok, q) {
   s := call block_shape_result_sort(nPd, io, il, EREC⦃IW.u64[cto] + ⟪CV.type⟫⦄);
@@ -847,10 +830,8 @@ components, as `(e, q)` (`e` the reason of the cited `.error`, `0` at `.ok q`): 
 counts, the universe and parameter declarations (the formers' level parameters, the constructors'
 parameter counts, the constructors' level parameters; each cited `all`, its failure's reason),
 then `block_shape_tail` (the Rust's `read_block_at`, from the counts on). -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
 def readBlockAt : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl)
     locals (cvT0, no, nl, e, io, il, lo, ll, b, ok, q) {
   cvT0 := IW.u64[cto];
@@ -871,14 +852,12 @@ def readBlockAt : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl)
   return (0, q)
 }
 
-/-- `read_block(nPd, off, l)`: `readBlock`, as `(e, q)` (`e` the reason of the cited `.error`, `0`
+/-- `read_block_shape(nPd, off, l)`: `readBlockShape`, as `(e, q)` (`e` the reason of the cited `.error`, `0`
 at `.ok q`): split the block; its records out of order, no formers, or no recursors (the twin's
 `cvT0 :: _, (cvR0, _, _, _) :: _` match) are the three structural reasons; else `read_block_at`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.readBlock`, `ConRon.Arena.blockFlagsOf`, `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.readBlock` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.readBlock]
-def readBlock : FunDecl := lfn (nPd, off, l) locals (ok, q, cto, ctl, cso, csl, rso, rsl, e, r) {
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
+@[no_expose, l_impl ConRon.Arena.readBlockShape]
+def readBlockShape : FunDecl := lfn (nPd, off, l) locals (ok, q, cto, ctl, cso, csl, rso, rsl, e, r) {
   (ok, q) := call block_split(off, l);
   if ok == 0 { return (⟪R_INDUCTIVE_BLOCK_ITS⟫, 0) };
   cto := IW.u64[q];
@@ -891,6 +870,148 @@ def readBlock : FunDecl := lfn (nPd, off, l) locals (ok, q, cto, ctl, cso, csl, 
   if rsl == 0 { return (⟪R_INDUCTIVE_BLOCK_CARRIES⟫, 0) };
   (e, r) := call read_block_at(nPd, cto, ctl, cso, csl, rso, rsl);
   return (e, r)
+}
+
+/-- `block_flag_recs(off, l)`: `blockFlagRecs`, the flags words (`Caps.flags`, `0` none) of the
+leading type records (kind `3`) of the `EREC` slice of constant-record pointers, a fresh `IW`
+slice (consed on the way out, as the twin's recursion). -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:433-437 ConRon.Arena.blockFlagRecs
+@[no_expose, l_impl ConRon.Arena.blockFlagRecs]
+def blockFlagRecs : FunDecl := lfn (off, l) locals (ci, o, n) {
+  if l == 0 { return (0, 0) };
+  ci := EREC⦃off⦄;
+  if EREC⦃ci⦄ != 3 { return (0, 0) };
+  (o, n) := call block_flag_recs(off + 1, l - 1);
+  (o, n) := call sl_cons(EREC⦃ci + ⟪CI.indCaps + Caps.flags⟫⦄, o, n);
+  return (o, n)
+}
+
+/-- `block_flags_all(o, n)`: the `mapM id` of `blockFlagsOf` — every word of the `IW` slice is
+present (not `0`), recursively. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:439-443 ConRon.Arena.blockFlagsOf
+@[no_expose, l_impl ConRon.Arena.blockFlagsOf]
+def blockFlagsAll : FunDecl := lfn (o, n) locals (r) {
+  if n == 0 { return 1 };
+  if IW.u64[o] == 0 { return 0 };
+  r := call block_flags_all(o + 1, n - 1);
+  return r
+}
+
+/-- `block_flags_of(off, l)`: `blockFlagsOf`, as `(b, o, n)`: `b = 0` is `none`; else the slice of
+flags words (each present), the decoder's `decFL`. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:439-443 ConRon.Arena.blockFlagsOf
+@[no_expose, l_impl ConRon.Arena.blockFlagsOf]
+def blockFlagsOf : FunDecl := lfn (off, l) locals (o, n, b) {
+  (o, n) := call block_flag_recs(off, l);
+  b := call block_flags_all(o, n);
+  if b == 0 { return (0, 0, 0) };
+  return (1, o, n)
+}
+
+/-- `read_block(nPd, off, l)`: `readBlock`, as `(e, q)`: the shape (`read_block_shape`), then the
+declared flags (`block_flags_of`) written into its record's words `9`–`11` (`{ p with flags :=
+blockFlagsOf block }`: the record is the fresh one `block_shape_pack` built, read by no one
+yet). -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
+@[no_expose, l_impl ConRon.Arena.readBlock]
+def readBlock : FunDecl := lfn (nPd, off, l) locals (e, q, b, fo, fl) {
+  (e, q) := call read_block_shape(nPd, off, l);
+  if e != 0 { return (e, 0) };
+  (b, fo, fl) := call block_flags_of(off, l);
+  IW.u64[q + 9] := b;
+  IW.u64[q + 10] := fo;
+  IW.u64[q + 11] := fl;
+  return (0, q)
+}
+
+/-! ## The feature flags (`BlockShape.derivedFlags` …), as flags words
+
+A flags word is `32` plus the mask of `isImpredicative` (1), `isK` (2), `hasProjections` (4),
+`hasEta` (8), `hasLargeElim` (16) (`flagsOfWord`); `32` is the default flags. -/
+
+/-- `block_shape_derived_flags(p, i)`: `BlockShape.derivedFlags p i`, a flags word: the
+structure-like shape of member `i` (one constructor: no index; its field count `0`), `isK` at one
+member of a proposition, `hasProjections` and `hasEta` the first, `isImpredicative` the
+proposition bit, `hasLargeElim` the large bit. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:114-132 ConRon.Arena.BlockShape.derivedFlags
+@[no_expose, l_impl ConRon.Arena.BlockShape.derivedFlags]
+def blockShapeDerivedFlags : FunDecl := lfn (p, i) locals (ms, sf1, sf2, isK, ip, lg) {
+  sf1 := 0;
+  sf2 := 0;
+  if i < IW.u64[p + 1] {
+    ms := IW.u64[IW.u64[p] + i];
+    if IW.u64[ms + 3] == 1 {
+      sf1 := u64(IW.u64[ms + 1] == 0);
+      sf2 := u64(IW.u64[IW.u64[ms + 2] + 1] == 0)
+    }
+  };
+  ip := u64(IW.u64[p + 8] != 0);
+  lg := u64(IW.u64[p + 7] != 0);
+  isK := 0;
+  if IW.u64[p + 1] == 1 { if ip != 0 { isK := sf2 } };
+  return 32 + ip + 2 * isK + 4 * sf1 + 8 * sf1 + 16 * lg
+}
+
+/-- `block_shape_flags_at(p, i)`: `BlockShape.flagsAt p i`, a flags word: the declared slice's
+word `i` (the default `32` past it), or the derived ones at a block without. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:134-140 ConRon.Arena.BlockShape.flagsAt
+@[no_expose, l_impl ConRon.Arena.BlockShape.flagsAt]
+def blockShapeFlagsAt : FunDecl := lfn (p, i) locals (w) {
+  if IW.u64[p + 9] != 0 {
+    if i < IW.u64[p + 11] { return IW.u64[IW.u64[p + 10] + i] };
+    return 32
+  };
+  w := call block_shape_derived_flags(p, i);
+  return w
+}
+
+/-- `block_shape_no_rules(p)`: `BlockShape.noRules` — declared flags and no large eliminator. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:142-148 ConRon.Arena.BlockShape.noRules
+@[no_expose, l_impl ConRon.Arena.BlockShape.noRules]
+def blockShapeNoRules : FunDecl := lfn (p) locals () {
+  if IW.u64[p + 9] != 0 { return u64(IW.u64[p + 7] == 0) };
+  return 0
+}
+
+/-- `block_shape_bounded_prop(p)`: `BlockShape.boundedProp` — a proposition, no large eliminator,
+member `0` not `isImpredicative`. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:150-158 ConRon.Arena.BlockShape.boundedProp
+@[no_expose, l_impl ConRon.Arena.BlockShape.boundedProp]
+def blockShapeBoundedProp : FunDecl := lfn (p) locals (f) {
+  if IW.u64[p + 8] == 0 { return 0 };
+  if IW.u64[p + 7] != 0 { return 0 };
+  f := call block_shape_flags_at(p, 0);
+  if f & 1 != 0 { return 0 };
+  return 1
+}
+
+/-- `block_shape_proj_allowed(p, i)`: `BlockShape.projAllowed` — member `i`'s `hasProjections`. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:160-163 ConRon.Arena.BlockShape.projAllowed
+@[no_expose, l_impl ConRon.Arena.BlockShape.projAllowed]
+def blockShapeProjAllowed : FunDecl := lfn (p, i) locals (f) {
+  f := call block_shape_flags_at(p, i);
+  return u64(f & 4 != 0)
+}
+
+/-- `proj_members_from(p, i, o, l)`: `projMembersFrom p i`, the members of the `IW` slice `(o, l)`
+(member records) from position `i` on that may have projections, a fresh slice (consed on the way
+out, as the twin's recursion). -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:165-170 ConRon.Arena.projMembersFrom
+@[no_expose, l_impl ConRon.Arena.projMembersFrom]
+def projMembersFrom : FunDecl := lfn (p, i, o, l) locals (b, ro, rl) {
+  if l == 0 { return (0, 0) };
+  b := call block_shape_proj_allowed(p, i);
+  (ro, rl) := call proj_members_from(p, i + 1, o + 1, l - 1);
+  if b != 0 { (ro, rl) := call sl_cons(IW.u64[o], ro, rl) };
+  return (ro, rl)
+}
+
+/-- `block_shape_proj_members(p)`: `BlockShape.projMembers`. -/
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:172-176 ConRon.Arena.BlockShape.projMembers
+@[no_expose, l_impl ConRon.Arena.BlockShape.projMembers]
+def blockShapeProjMembers : FunDecl := lfn (p) locals (o, l) {
+  (o, l) := call proj_members_from(p, 0, IW.u64[p], IW.u64[p + 1]);
+  return (o, l)
 }
 
 /-! ## `BlockRec.blockLargeElimAllowed` -/
@@ -972,7 +1093,13 @@ def indPartsFns : Prog :=
    ("block_shape_ctors_of", blockShapeCtorsOf), ("block_shape_members_of", blockShapeMembersOf),
    ("block_shape_recs_of", blockShapeRecsOf),
    ("block_shape_large", blockShapeLarge), ("block_shape_pack", blockShapePack),
-   ("block_shape_seal", blockShapeSeal), ("block_shape_fin", blockShapeFin), ("block_shape_tail", blockShapeTail), ("read_block_at", readBlockAt), ("read_block", readBlock),
+   ("block_shape_seal", blockShapeSeal), ("block_shape_fin", blockShapeFin), ("block_shape_tail", blockShapeTail), ("read_block_at", readBlockAt), ("read_block_shape", readBlockShape),
+   ("block_flag_recs", blockFlagRecs), ("block_flags_all", blockFlagsAll),
+   ("block_flags_of", blockFlagsOf), ("read_block", readBlock),
+   ("block_shape_derived_flags", blockShapeDerivedFlags), ("block_shape_flags_at", blockShapeFlagsAt),
+   ("block_shape_no_rules", blockShapeNoRules), ("block_shape_bounded_prop", blockShapeBoundedProp),
+   ("block_shape_proj_allowed", blockShapeProjAllowed), ("proj_members_from", projMembersFrom),
+   ("block_shape_proj_members", blockShapeProjMembers),
    ("block_large_elim_allowed", blockLargeElimAllowed),
    ("check_ind_decl", checkIndDecl)]
 
