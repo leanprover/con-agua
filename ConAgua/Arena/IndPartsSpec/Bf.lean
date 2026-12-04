@@ -8,6 +8,7 @@ import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.IndParts
 import ConAgua.L.ModelGen
+import ConAgua.Arena.IndPartsSpec.Bsp
 
 @[expose] public section
 
@@ -108,12 +109,36 @@ l_model rba_spec (p : Prog) (hP : IndPartsProg5 p) (c : CallM) (hc : CallSpec p 
       clo_spec p hP.alloc hP.erCopy hP.erToIw hP.slEq hP.clo (n + 3), bt_spec p hP c hc n]
   grind [arena_grind, ind_grind] fold [erRd] finish [rdW_eq, erRd] pfuel 4
 
-/-- **The model of `read_block`** (at exec fuel `n + 5`). -/
-l_model rb_spec (p : Prog) (hP : IndPartsProg5 p) (c : CallM) (hc : CallSpec p c)
-  fns [hP.read ↦ readBlockW list]
+/-- **The model of `read_block_shape`** (at exec fuel `n + 5`). -/
+l_model rbs_spec (p : Prog) (hP : IndPartsProg5 p) (c : CallM) (hc : CallSpec p c)
+  fns [hP.readShape ↦ rbsW list]
   specs [bs_spec p hP.alloc hP.copy hP.cons hP.rec3 hP.rec6 hP.recs hP.ctors hP.split (n + 4),
       rba_spec p hP c hc n]
   grind [arena_grind, ind_grind] finish [rdW_eq] pfuel 5
+
+/-- **The model of `block_flag_recs`** (generated). -/
+l_model bfr_spec (p : Prog) (hP : IndPartsProg5 p)
+  fns [hP.flagRecs ↦ bfrW list]
+  specs [slCons_specW p hP.alloc hP.copy hP.cons n]
+  grind [arena_grind, ind_grind] fold [erRd] finish [rdW_eq, erRd]
+
+/-- **The model of `block_flags_all`** (generated, read-only). -/
+l_model bfa_spec (p : Prog) (hP : IndPartsProg5 p)
+  fns [hP.flagsAll ↦ bfaW ro]
+  grind [arena_grind]
+
+/-- **The model of `block_flags_of`** (generated). -/
+l_model bfo_spec (p : Prog) (hP : IndPartsProg5 p)
+  fns [hP.flagsOf ↦ bfoW list]
+  specs [bfr_spec p hP n, bfa_spec p hP n]
+  grind [arena_grind]
+
+/-- **The model of `read_block`** (at exec fuel `n + 6`). -/
+l_model rb_spec (p : Prog) (hP : IndPartsProg5 p) (c : CallM) (hc : CallSpec p c)
+  fns [hP.read ↦ readBlockW list]
+  specs [rbs_spec p hP c hc n, bfo_spec p hP (n + 5), bsp_spec p hP.alloc hP.pack (n + 5)]
+  grind [arena_grind, ind_grind] finish [rdW_eq] pfuel 6
+
 
 end L.Ind
 
