@@ -284,6 +284,19 @@ theorem partsShapeFacts {m : Mem} {q : Word} {bs : BlockShape}
   obtain ⟨-, ⟨a, ha, -⟩, -⟩ := decMS_some hms
   have := partsIwLt ha; omega
 
+/-- A shape record decoded below the tops has its 12 words below the top (`decBF` reads the flags
+slice's words). -/
+theorem partsShapeTop12 {m : Mem} {q : Word} {bs : BlockShape}
+    (hq : DecB (fun m => decBS m q.toNat) m bs) : q.toNat + 12 ≤ iwTop m := by
+  have hqt : decBS (truncM m) q.toNat = some bs := hq
+  have hf := decBS_flags hqt
+  simp only [decBF, bind, Option.bind_eq_some_iff] at hf
+  obtain ⟨_, _, _, _, l, hl, -⟩ := hf
+  simp only [iwN, nat?, Option.map_eq_some_iff] at hl
+  obtain ⟨w, hw, -⟩ := hl
+  have := (truncM_iw_get hw).1
+  omega
+
 /-- The members' count word of a decoded shape record. -/
 theorem partsShapeK {m : Mem} {q : Word} {bs : BlockShape} (hq : decBS m q.toNat = some bs)
     (hb : q.toNat + 9 ≤ iwTop m) : rdW (m.arr64 IW) (q + 1) = UInt64.ofNat bs.k := by

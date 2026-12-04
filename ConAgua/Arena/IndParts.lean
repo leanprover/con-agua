@@ -225,7 +225,7 @@ def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
   z := call pin_word(53);
   eq := call lvl_eq_c(s, z);
   isProp := u64(eq == 2);
-  q := call iw_alloc(9);
+  q := call iw_alloc(12);
   IW.u64[q] := IW.u64[p];
   IW.u64[q + 1] := IW.u64[p + 1];
   IW.u64[q + 2] := IW.u64[p + 2];
@@ -235,6 +235,9 @@ def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
   IW.u64[q + 6] := s;
   IW.u64[q + 7] := IW.u64[p + 7];
   IW.u64[q + 8] := isProp;
+  IW.u64[q + 9] := IW.u64[p + 9];
+  IW.u64[q + 10] := IW.u64[p + 10];
+  IW.u64[q + 11] := IW.u64[p + 11];
   return q
 }
 

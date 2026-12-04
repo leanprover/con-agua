@@ -185,9 +185,12 @@ def decFL (o l : Nat) : Option (List ConLeche.IndFlags) :=
   (List.range l).mapM fun j => do flagsOfWord (← iwA m (o + j))
 
 /-- `BlockShape.flags` at word `i`: `0` none, else the flags slice `(off, len)` at `i + 1`,
-`i + 2`. -/
+`i + 2`. The two slice words are read either way, so a decoded record has all its 12 words. -/
 def decBF (i : Nat) : Option (Option (List ConLeche.IndFlags)) := do
-  if ← iwB m i then pure (some (← decAt m (decFL m) (i + 1))) else pure none
+  let b ← iwB m i
+  let o ← iwN m (i + 1)
+  let l ← iwN m (i + 2)
+  if b then pure (some (← decFL m o l)) else pure none
 
 /-- `BlockShape`: … `isProp` at `p + 8`, the declared flags at `p + 9` (`decBF`). -/
 def decBS (p : Nat) : Option BlockShape := do
