@@ -129,7 +129,8 @@ def armPosFns : List FnName :=
     "block_caps_at_er_copy", "block_caps_at_er_copy_go", "block_caps_ctor_names", "block_caps_one",
     "block_caps_head", "block_shape_declared", "block_shape_with_sort", "check_block_agree",
     "check_block_agree_one", "lvl_eq_fueled", "check_block_doms_at", "check_block_teles",
-    "check_block_tele", "check_sum_tele"]
+    "check_block_tele", "check_sum_tele",
+   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
 
 /-- `tailCallees`, closed under calls but for the leaf `struct_used_later`. -/
 def armHbFns : List FnName :=
@@ -277,7 +278,8 @@ def armHbFns : List FnName :=
     "block_rec_lps_one", "block_nested_bit", "block_nested_bit_go", "nest_kinds_flat",
     "nest_kinds_flat_mid", "nest_kinds_flat_inner", "nest_field_kind_flat", "cons_block_ctors", "block_shape_ctor_groups",
     "cons_sum_ctors", "ctor_info_rec", "check_block_idx_sorts", "check_struct_field_sorts_i",
-    "check_field_sort_bound", "lvl_eq_true", "lv_leq_top"]
+    "check_field_sort_bound", "lvl_eq_true", "lv_leq_top",
+   "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
 
 /-- `tailRcCallees`, `grcRcCallees`, `block_shape_member_ctors` and `check_block_tail_stream`, closed under calls but for the leaf `struct_used_later`. -/
 def armRcFns : List FnName :=
@@ -376,10 +378,10 @@ def armRcFns : List FnName :=
     "lift_let", "lift_forall", "lift_lam", "lift_app", "get_app_args_f", "view_ls", "pool_copy",
     "get_app_fn_f", "strip_pis", "generated_fire", "aux_rule_fire", "abstract_prefix_list",
     "abstract_prefix", "abstract1_fast", "stream_rules_shape", "cons_block_recs_temp", "sl_snoc",
-    "env_push", "lit_name_at", "lits_stored", "env_set_flags", "rec3", "block_rec_infos_tf", "rec_info_rec", "erec_put", "erec_alloc",
-    "rules_to_erec", "rules_to_erec_go", "rule_copy", "rec_k_expected", "block_shape_major_idx_at",
-    "generated_rules", "generated_rules_remap", "generated_rule_nested", "er_from_iw",
-    "er_from_iw_go", "sum_rules", "sum_rules_go", "block_shape_rule_prefix_at", "stream_k_check",
+    "env_push", "lit_name_at", "lits_stored", "env_set_flags", "rec3", "rec_info_rec", "erec_put", "erec_alloc",
+    "rec_k_expected", "block_shape_major_idx_at",
+    "er_from_iw",
+    "er_from_iw_go", "block_shape_rule_prefix_at", "stream_k_check",
     "block_shape_member_ctors", "member_ctors_copy", "class_recs_rules_ok", "class_recs_rules_ok_go",
     "rec4", "target_major_at", "target_major_default", "mk_target_major", "intern_nanon",
     "nanon_push", "nanon_find", "class_rules_ok", "class_rules_ok_one", "class_rule_ok",
@@ -419,7 +421,8 @@ def armRcFns : List FnName :=
     "block_rec_lps_one", "block_shape_lps", "block_nested_bit", "block_nested_bit_go",
     "nest_kinds_flat", "nest_kinds_flat_mid", "nest_kinds_flat_inner", "nest_field_kind_flat",
     "cons_block_ctors", "block_shape_ctor_groups", "cons_sum_ctors", "ctor_info_rec", "check_block_idx_sorts",
-    "check_struct_field_sorts_i", "check_field_sort_bound", "lvl_eq_true", "lv_leq_top"]
+    "check_struct_field_sorts_i", "check_field_sort_bound", "lvl_eq_true", "lv_leq_top",
+   "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_rules", "cons_block_recs_bare_temp", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all"]
 
 /-- `blockTaCallees`, closed under calls. -/
 def armTaFns : List FnName :=
@@ -568,7 +571,8 @@ def armTaFns : List FnName :=
     "block_shape_with_sort", "check_block_agree", "check_block_agree_one", "check_block_doms_at",
     "check_block_teles", "check_block_tele", "check_sum_tele", "block_is_rec", "block_is_rec_go",
     "block_is_rec_member", "pi_doms_mention_any", "mentions_any_const", "ma_clear",
-    "mentions_any_go", "ma_put", "ma_find", "mentions_any_node"]
+    "mentions_any_go", "ma_put", "ma_find", "mentions_any_node",
+   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "nest_frame_sorts", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
 
 /-- `cidFrameCallees`, closed under calls. -/
 def armCidFns : List FnName :=
@@ -600,7 +604,8 @@ def armCidFns : List FnName :=
     "zero_push", "zero_find", "rom_lit", "intern_lit", "lit_push", "lit_find", "lit_match",
     "intern_sort", "sort_push", "sort_find", "intern_bvar", "bvar_push", "bvar_find", "rom_ex_ref_c",
     "memo_get", "rom_exprs_to_c", "erec_alloc", "rci_lvls_to", "rci_caps", "rci_name_sl",
-    "rci_names_to", "rci_cv", "rci_fresh", "rset_clear", "rci_slot"]
+    "rci_names_to", "rci_cv", "rci_fresh", "rset_clear", "rci_slot",
+   "block_flag_recs", "block_flags_all", "block_flags_of", "read_block_shape"]
 
 /-- `check_block_tables`, closed under calls. -/
 def armRcHbFns : List FnName :=
@@ -728,10 +733,7 @@ def armMaFns : List FnName :=
     "stream_nested_bvars", "stream_nested_pins", "get_app_args_f", "view_ls", "pool_copy",
     "get_app_fn_f", "generated_fire", "aux_rule_fire", "abstract_prefix_list", "abstract_prefix",
     "abstract1_fast", "stream_rules_shape", "cons_block_recs_temp", "sl_snoc", "env_push", "lit_name_at", "lits_stored", "env_set_flags", "rec3",
-    "block_rec_infos_tf", "rec_info_rec", "erec_put", "erec_alloc", "rules_to_erec",
-    "rules_to_erec_go", "rule_copy", "rec_k_expected", "block_shape_major_idx_at", "generated_rules",
-    "generated_rules_remap", "generated_rule_nested", "er_from_iw", "er_from_iw_go", "sum_rules",
-    "sum_rules_go", "block_shape_rule_prefix_at", "stream_k_check", "check_block_rec",
+    "rec_info_rec", "erec_put", "erec_alloc", "rec_k_expected", "block_shape_major_idx_at", "er_from_iw", "er_from_iw_go", "block_shape_rule_prefix_at", "stream_k_check", "check_block_rec",
     "gen_rec_check", "class_recs_rules_ok", "class_recs_rules_ok_go", "rec4", "target_major_at",
     "target_major_default", "mk_target_major", "intern_nanon", "nanon_push", "nanon_find",
     "class_rules_ok", "class_rules_ok_one", "class_rule_ok", "class_rule_check",
@@ -821,7 +823,8 @@ def armMaFns : List FnName :=
     "block_caps_at", "member_never_zero", "block_caps_fin", "block_caps_at_er_copy", "block_caps_at_er_copy_go",
     "block_caps_ctor_names", "block_caps_one", "block_caps_head", "block_shape_declared",
     "block_shape_with_sort", "check_block_agree", "check_block_agree_one", "check_block_doms_at",
-    "check_block_teles", "check_block_tele", "check_sum_tele"]
+    "check_block_teles", "check_block_tele", "check_sum_tele",
+   "block_flags_agree", "block_flags_check", "block_is_rec", "block_is_rec_go", "block_is_rec_member", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "pi_doms_mention_any", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all"]
 
 /-- `check_block`, closed under calls. -/
 def armMcFns : List FnName :=
@@ -931,9 +934,8 @@ def armMcFns : List FnName :=
     "stream_nested_ok", "stream_nested_dom", "sl_eq", "sl_append", "stream_nested_bvars",
     "stream_nested_pins", "generated_fire", "aux_rule_fire", "abstract_prefix_list",
     "abstract_prefix", "abstract1_fast", "stream_rules_shape", "cons_block_recs_temp", "sl_snoc",
-    "rec3", "block_rec_infos_tf", "rules_to_erec", "rules_to_erec_go", "rule_copy", "rec_k_expected",
-    "block_shape_major_idx_at", "generated_rules", "generated_rules_remap", "generated_rule_nested",
-    "sum_rules", "sum_rules_go", "block_shape_rule_prefix_at", "stream_k_check", "check_block_rec",
+    "rec3", "rec_k_expected",
+    "block_shape_major_idx_at", "block_shape_rule_prefix_at", "stream_k_check", "check_block_rec",
     "gen_rec_check", "class_recs_rules_ok", "class_recs_rules_ok_go", "rec4", "target_major_at",
     "target_major_default", "mk_target_major", "intern_nanon", "nanon_push", "nanon_find",
     "class_rules_ok", "class_rules_ok_one", "class_rule_ok", "class_rule_check",
@@ -1026,7 +1028,8 @@ def armMcFns : List FnName :=
     "block_shape_with_sort", "check_block_agree", "check_block_agree_one", "check_block_doms_at",
     "check_block_teles", "check_block_tele", "check_sum_tele", "block_shape_with_members",
     "block_is_rec", "block_is_rec_go", "block_is_rec_member", "pi_doms_mention_any",
-    "reduce_members", "reduce_member", "declined_at_definition", "check_block_names"]
+    "reduce_members", "reduce_member", "declined_at_definition", "check_block_names",
+   "block_flags_agree", "block_flags_check", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all"]
 
 /-- The `AbsKeep` callees of the arm whose closure leaves the walk memos alone (`armAbsEasy`) and `cons_block_recs_temp`, closed under calls. -/
 def armAbsFns : List FnName :=
@@ -1066,7 +1069,8 @@ def armAbsFns : List FnName :=
     "const_push", "const_find", "nest_hole_img_ds", "nest_hole_img_ds_go", "rec2", "nest_ctx_hi_at",
     "nest_hole_img_root", "sl_getd", "rf_bank_enter", "class_read_classes", "check_block_pass_rec",
     "class_seeds", "nest_seed_of", "nest_seed_of_go", "replace_apps", "ra_clear", "replace_apps_go",
-    "ra_put", "ra_find", "replace_apps_node", "app_hole", "nest_canon_sub", "sl_find", "ph_app"]
+    "ra_put", "ra_find", "replace_apps_node", "app_hole", "nest_canon_sub", "sl_find", "ph_app",
+   "block_shape_derived_flags", "block_shape_flags_at"]
 
 /-- `class_recs_rules_ok`, `stream_recs_check` and `flush_caches`, closed under calls (the own rows'
 counters kept: no `OIX*` array, no `CTL[133]`). -/
@@ -1180,6 +1184,7 @@ def armOwnFns : List FnName :=
     "expr_get_d", "class_rec_of", "class_gen_ih_parts", "class_gen_rule_pvars_go",
     "target_pi_doms_with", "instantiate1_fast", "class_gen_rule_find_slot",
     "class_gen_rule_find_slot_go", "param_levels", "intern_ls_iw", "iw_pool", "pool_room",
-    "param_levels_go", "sl_get"]
+    "param_levels_go", "sl_get",
+   "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
 
 end L.Checker

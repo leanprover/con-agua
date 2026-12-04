@@ -215,7 +215,8 @@ def imFns : List FnName :=
    "basis_names_ok", "basis_names_error", "basis_name_unreserved",
    "block_names_unreserved", "basis_name_hit", "basis_name_hit_go", "block_names_eq",
    "pin_list_ok", "block_links_ok", "block_links_ok_go", "block_link_ok_at", "rules_link_ok",
-   "pin_link_ok", "pin_link_go", "const_named", "pin_copies_ok", "pin_copy_ok", "pin_agrees"]
+   "pin_link_ok", "pin_link_go", "const_named", "pin_copies_ok", "pin_copy_ok", "pin_agrees",
+   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rom_quot_lifted"]
 
 /-- `imFns` as a tree of name codes. -/
 names_tree imTree : imFns
