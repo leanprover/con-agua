@@ -92,10 +92,15 @@ counts only for a regular hint (kind `2`). -/
   return e
 }
 
-/-- `caps_eq_b(q, q')`: `nIdx` and `neverZero`. -/
+/-- `caps_eq_b(q, q')`: `nIdx`, `flags` (as `flagsOfWord` decodes them: both none, or both
+present with the same five mask bits) and `neverZero`. -/
 -- con-ron: none — the derived `IIndCaps` equality, at `decCaps`' decoding
 @[no_expose] def capsEqB : FunDecl := lfn (q, r) locals (e) {
   if EREC⦃q + ⟪Caps.nIdx⟫⦄ != EREC⦃r + ⟪Caps.nIdx⟫⦄ { return 0 };
+  if u64(EREC⦃q + ⟪Caps.flags⟫⦄ == 0) != u64(EREC⦃r + ⟪Caps.flags⟫⦄ == 0) { return 0 };
+  if EREC⦃q + ⟪Caps.flags⟫⦄ != 0 && EREC⦃q + ⟪Caps.flags⟫⦄ & 31 != EREC⦃r + ⟪Caps.flags⟫⦄ & 31 {
+    return 0
+  };
   e := call b_eq(EREC⦃q + ⟪Caps.neverZero⟫⦄, EREC⦃r + ⟪Caps.neverZero⟫⦄);
   return e
 }

@@ -306,12 +306,25 @@ def romAndPinL : FunDecl := lfn () locals (o, l) {
   return (o, l)
 }
 
+/-- `rom_quot_lifted(i)`: the lifted quotient pin `i` (`0` `Quot`, `1` `Quot.sound`: con-leche's
+`quotAOf true`, `quotSoundAOf true`, which the twin's `quotPinOf true` interns) at a fresh memo, an
+`EREC` record pointer. -/
+@[no_expose, l_impl ConRon.Arena.quotPinOf]
+def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
+  if id >= 2 { abort };
+  q := call rci_slot(25 + id);
+  z := call rci_fresh();
+  (p, q) := call rci_ci(q);
+  return p
+}
+
 /-- **The ROM stubs' readers.** The functions they call from other modules: `rom_u64`,
 `rom_name`, `rom_level`, `rom_expr`, `rom_exprs_to`, `rset_clear` (`romProgPB`), `erec_alloc`,
 `iw_alloc` (`IndIface.lean`). -/
 def romCIProg : Prog :=
   [("rom_basis_decls", romBasisDeclsL), ("rom_ci", romCiL),
    ("rom_cv", romCvL), ("rom_expr_pin", romExprPinL), ("rom_and_pin", romAndPinL),
+   ("rom_quot_lifted", romQuotLiftedL),
    ("rci_slot", rciSlot), ("rci_fresh", rciFresh),
    ("rci_names_to", rciNamesTo), ("rci_name_sl", rciNameSl), ("rci_lvls_to", rciLvlsTo),
    ("rci_cv", rciCv), ("rci_caps", rciCaps), ("rci_rule", rciRule), ("rci_rules_to", rciRulesTo),

@@ -258,4 +258,6 @@ static const char *const reasons[] = {
   "inductive type is declared with eta (hasEta), but it has no projections or is recursive",
   "inductive type is declared with projections (hasProjections), but it does not have exactly one constructor and no indices, or it is impredicative",
   "the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none",
+  "an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim",
+  "the inductive block's type records disagree on whether they carry feature flags",
 };

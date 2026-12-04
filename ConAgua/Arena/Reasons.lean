@@ -526,5 +526,9 @@ abbrev R_INDUCTIVE_TYPE_IS_DECLARED : L.Word := 1017
 abbrev R_INDUCTIVE_TYPE_IS_DECLARED_WITH : L.Word := 1021
 /-- reject: the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none -/
 abbrev R_THE_RECURSOR_CARRIES_REDUCTION : L.Word := 1025
+/-- reject: an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim -/
+abbrev R_AN_INDUCTIVE_TYPE_RECORD : L.Word := 1029
+/-- reject: the inductive block's type records disagree on whether they carry feature flags -/
+abbrev R_THE_INDUCTIVE_BLOCKS_TYPE : L.Word := 1033
 
 end L.Arena

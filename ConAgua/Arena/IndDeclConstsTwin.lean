@@ -4,6 +4,7 @@ public import ConRon.Bridge.Checker.Install
 import ConRon.Bridge.Checker.Names
 import ConRon.Bridge.Checker.Basis
 import ConRon.Bridge.Inductives.Install
+import ConRon.Bridge.Inductives.BlockShape
 
 @[expose] public section
 
@@ -105,9 +106,9 @@ theorem declTables_chk {env : Env} {fe : IFEnv} {s s' : AState} {pd : IDeclarati
     | ok p =>
       simp only [ROp, Except.toOption] at hq
       obtain ⟨pP, -, hdp⟩ := hq
-      obtain ⟨hms, -⟩ := dShape_inv hdp
+      have hms := Inductives.BlockShape.projMembers_spec hdp
       obtain ⟨o, s3, k3, k4⟩ := AM.bind_ok k2
-      obtain ⟨hp3, -, -⟩ := blockTables_run p.members pP.members hok2.state hdp hms k3
+      obtain ⟨hp3, -, -⟩ := blockTables_run p.projMembers pP.projMembers hok2.state hdp hms k3
       cases o with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok k4

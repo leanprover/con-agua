@@ -147,6 +147,9 @@ def capsEqAB (a : Word → Word) (q r : Word) : Bool := bEqB (a (q + Caps.eta)) 
 /-- **`caps_eq_b`**. -/
 def capsEqBB (a : Word → Word) (q r : Word) : Bool :=
   if a (q + Caps.nIdx) ≠ a (r + Caps.nIdx) then false
+  else if (if a (q + Caps.flags) = 0 then (1 : Word) else 0) ≠
+      (if a (r + Caps.flags) = 0 then (1 : Word) else 0) then false
+  else if a (q + Caps.flags) ≠ 0 ∧ a (q + Caps.flags) &&& 31 ≠ a (r + Caps.flags) &&& 31 then false
   else bEqB (a (q + Caps.neverZero)) (a (r + Caps.neverZero))
 
 /-- **`caps_eq_c`**. -/
