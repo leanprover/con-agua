@@ -53,7 +53,7 @@ structure CbfLook (p : Prog) : Prop where
   ft : FindTableProg p
 
 /-- **`block_flags_agree`'s model `bfagW`** (generated, read-only). -/
-l_model bfaW_spec (p : Prog) (hL : CbfLook p)
+l_model bfagW_spec (p : Prog) (hL : CbfLook p)
   fns [hL.bfa ↦ bfagW ro]
   grind [arena_grind]
 

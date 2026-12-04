@@ -625,6 +625,193 @@ theorem leoW_ok {p : Prog} (hL : CbfLook p) {vis : Word} {fe : IFEnv} {n : Nat} 
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
     exact ⟨true, _, htw _ _ (by simp only [hnv, ite_true]; rfl), hSX, rfl, rfl⟩
 
+/-! ## `block_flags_check` -/
+
+/-- `blockFlagsCheck` at declared flags, its failures named: the count an internal error (class
+`0`), the other four of class `1`. -/
+theorem blockFlagsCheck_some (bs : BlockShape) (isRec : Bool) (Ms : List TargetMajor) (fe : IFEnv)
+    {fl : List ConLeche.IndFlags} (hf : bs.flags = some fl) :
+    ∃ ce1 ce2 ce3 ce4 ce5, ConRon.Arena.blockFlagsCheck bs isRec Ms fe =
+      (if (fl.length != bs.k) = true then fail ce1
+       else if (!(fl.all fun f => f.isImpredicative == (fl.headD default).isImpredicative &&
+           f.hasLargeElim == (fl.headD default).hasLargeElim)) = true then fail ce2
+       else if ((fl.headD default).isImpredicative && !bs.isProp) = true then fail ce3
+       else if ((fl.headD default).hasLargeElim != bs.large) = true then fail ce4
+       else ConRon.Arena.largeElimFlagOk bs (fl.headD default) >>= fun ok =>
+         if (!ok) = true then fail ce5
+         else ConRon.Arena.membersFlagsCheck bs isRec 0 bs.members fl >>= fun _ =>
+           ConRon.Arena.majorsFlagsCheck bs (fl.headD default) fe Ms) ∧
+      twinCls ce1 = 0 ∧ twinCls ce2 = 1 ∧ twinCls ce3 = 1 ∧ twinCls ce4 = 1 ∧ twinCls ce5 = 1 := by
+  rw [ConRon.Arena.blockFlagsCheck.eq_1, hf]
+  exact ⟨_, _, _, _, _, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- **The declared flags of a shape record decoded below the tops**: word `9` is `0` exactly
+without them, else the flags slice is at words `10`, `11`. -/
+theorem shapeFlagsRd {m : Mem} {pp : Word} {bs : BlockShape} (hq : decBS (truncM m) pp.toNat = some bs) :
+    (rdW (m.arr64 IW) (pp + 9) = 0 ↔ bs.flags = none) ∧ ∀ fl, bs.flags = some fl →
+      decFL (truncM m) (rdW (m.arr64 IW) (pp + 10)).toNat (rdW (m.arr64 IW) (pp + 11)).toNat = some fl ∧
+      (rdW (m.arr64 IW) (pp + 11)).toNat = fl.length := by
+  have hf := decBS_flags hq
+  simp only [decBF, bind, Option.bind_eq_some_iff] at hf
+  obtain ⟨b, hb, o, ho, l, hl, hf⟩ := hf
+  have b9 := rdTB (a := pp) (b := 9) (by simpa using hb)
+  have r10 := rdT (a := pp) (b := 10) (by simpa using ho)
+  have r11 := rdT (a := pp) (b := 11) (by simpa using hl)
+  cases b with
+  | false =>
+    simp only [Bool.false_eq_true, ite_false, pure, Option.some.injEq] at hf
+    refine ⟨⟨fun _ => hf.symm, fun _ => b9.2.mpr rfl⟩, fun fl h => ?_⟩
+    rw [← hf] at h; cases h
+  | true =>
+    simp only [ite_true, Option.bind_eq_some_iff, pure, Option.some.injEq] at hf
+    obtain ⟨fl0, hfl, hfe⟩ := hf
+    refine ⟨⟨fun h0 => absurd (b9.2.mp h0) (by decide), fun h => by rw [← hfe] at h; cases h⟩,
+      fun fl h => ?_⟩
+    rw [← hfe] at h; cases h
+    have hlen : fl0.length = l := by simpa using mapM_opt_length _ _ _ hfl
+    rw [r10.1, r11.1, UInt64.toNat_ofNat_of_lt' r10.2, UInt64.toNat_ofNat_of_lt' r11.2]
+    exact ⟨hfl, hlen.symm⟩
+
+/-- **`block_flags_check` refines `blockFlagsCheck`, both outcomes**: nothing without declared
+flags; the count against the members' (an abort of class `0`), the agreement (`bfagW_ok`), the
+proposition and large-eliminator flags, `large_elim_flag_ok` (`leoW_ok`, the twin's step a
+`PStep`), the members' flags (`mfs_ref`) and the classes (`mj_ref`); the memory unchanged. -/
+theorem bfc_ref {p : Prog} (hL : CbfLook p) {G : Prop} {dn : NIdx → Option ConLeche.Name}
+    {vis : Word} {fe : IFEnv} {env : ConLeche.Env} (n : Nat) {m : Mem} {a : AState}
+    {pp isRec mo ml : Word} {bs : BlockShape} {bsP : ConLeche.BlockShape} {b : Bool}
+    {Ms : List TargetMajor} (hB : BkSt dn vis fe env m a) (hq : DecB (fun m => decBS m pp.toNat) m bs)
+    (hsl : ShapeSl m pp) (hdS : ConRon.Bridge.Inductives.dShape a.store bs = some bsP)
+    (hb : (isRec != 0) = b) (hMs : PSlR decTM Ms mo ml m) :
+    RefE G (bfcE p n m pp isRec mo ml vis) (ConRon.Arena.blockFlagsCheck bs b Ms fe) a
+      (fun v _ a' => BkGo dn vis fe env m a v.2 a') := by
+  rcases n with _ | n
+  · rw [bfcE.eq_1]; exact RefE.of_cls0 Err.cls_outOfFuel
+  have hq' : decBS (truncM m) pp.toNat = some bs := hq
+  have hS := hB.c.stage
+  have hsz : (m.arr64 IW).size < 2 ^ 64 := hS.iw.iwSize
+  have hok := hB.c.check.state
+  obtain ⟨h9, hfl⟩ := shapeFlagsRd hq'
+  obtain ⟨hk, hkb, hpr, hlg⟩ := shapeKP hq'
+  cases hf : bs.flags with
+  | none =>
+    rw [bfcE.arm1 (hc1 := h9.mpr hf)]
+    refine RefE.ret (y := ()) (a' := a) (by rw [ConRon.Arena.blockFlagsCheck.eq_1, hf]; rfl)
+      ⟨hB, IWGrow.refl m, ⟨hok, ConRon.Arena.Ext.refl _, rfl⟩⟩
+  | some fls =>
+  have h9' : rdW (m.arr64 IW) (pp + 9) ≠ 0 := fun h => by rw [h9.mp h] at hf; cases hf
+  obtain ⟨hdfl, hlen⟩ := hfl fls hf
+  obtain ⟨ce1, ce2, ce3, ce4, ce5, heq, h1, h2, h3, h4, h5⟩ := blockFlagsCheck_some bs b Ms fe hf
+  rw [heq]
+  -- `(fls.headD default)`: the first flags word, or `32`
+  obtain ⟨f0w, hj, hf0⟩ : ∃ f0w, bfcE p (n + 1) m pp isRec mo ml vis =
+      bfcE.j1 p n pp isRec mo ml vis (rdW (m.arr64 IW) (pp + 10)) (rdW (m.arr64 IW) (pp + 11)) f0w m ∧
+      flagsOfWord f0w = some (fls.headD default) := by
+    by_cases h11 : rdW (m.arr64 IW) (pp + 11) ≠ 0
+    · refine ⟨_, by rw [bfcE.arm2 (hc1 := h9') (hc2 := h11)], ?_⟩
+      obtain ⟨f, fs, rfl, hfw, -⟩ := decFL_uncons hdfl h11
+      exact hfw
+    · have h11' : rdW (m.arr64 IW) (pp + 11) = 0 := Classical.not_not.mp h11
+      refine ⟨_, by rw [bfcE.arm3 (hc1 := h9') (hc2 := h11')], ?_⟩
+      have : fls = [] := by
+        apply List.eq_nil_of_length_eq_zero; rw [← hlen, h11']; rfl
+      subst this
+      exact flagsOfWord_32
+  rw [hj]
+  -- the count
+  by_cases hc : (rdW (m.arr64 IW) (pp + 11)) ≠ rdW (m.arr64 IW) (pp + 1)
+  · rw [bfcE.j1.abort1 (hc1 := hc)]
+    exact RefE.of_cls0 rfl
+  have hc' : (rdW (m.arr64 IW) (pp + 11)) = rdW (m.arr64 IW) (pp + 1) := Classical.not_not.mp hc
+  rw [bfcE.j1.arm1 (hc1 := hc')]
+  have hlk : (fls.length != bs.k) = false := by
+    have : fls.length = bs.k := by
+      have e := congrArg UInt64.toNat hc'
+      rw [hlen, hk, UInt64.toNat_ofNat_of_lt' hkb] at e
+      exact e
+    simp [this]
+  rw [ite_eq_right (by rw [hlk]; decide)]
+  -- the agreement
+  refine RefE.onlySim (fun _ => bfcE.k_block_flags_agree.none ..)
+    (Q := fun r m₁ => m₁ = m ∧ (r.headD 0 != 0) = fls.all (fun f =>
+      f.isImpredicative == (fls.headD default).isImpredicative && f.hasLargeElim == (fls.headD default).hasLargeElim))
+    (fun r m₁ hc => ?_) fun r m₁ ⟨hm₁, hag⟩ => ?_
+  · obtain ⟨s', hs', -, hm', hbf⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+      (bfagW_spec p hL n _ (rdW (m.arr64 IW) (pp + 10)) (rdW (m.arr64 IW) (pp + 11)) f0w) hc
+    exact ⟨hs'.symm.trans hm', bfagW_ok hf0 n m (rdW (m.arr64 IW) (pp + 10)) (rdW (m.arr64 IW) (pp + 11)) _ fls hdfl hbf⟩
+  subst m₁
+  have himp := flagsOfWord_imp hf0
+  have hle := flagsOfWord_le hf0
+  by_cases hA : r.headD 0 = 0
+  · rw [bfcE.k_block_flags_agree.abort1 (hc1 := hA)]
+    have : (!(fls.all fun f => f.isImpredicative == (fls.headD default).isImpredicative &&
+        f.hasLargeElim == (fls.headD default).hasLargeElim)) = true := by rw [← hag, hA]; rfl
+    rw [ite_eq_left this]
+    exact fun _ => ErrClaim.fail _ _ (by rw [h2]; decide)
+  have hA' : (!(fls.all fun f => f.isImpredicative == (fls.headD default).isImpredicative &&
+      f.hasLargeElim == (fls.headD default).hasLargeElim)) = false := by
+    rw [← hag, bne_iff_ne.mpr hA]; rfl
+  rw [ite_eq_right (by rw [hA']; decide)]
+  -- `isImpredicative` only at a proposition
+  have hIc : (f0w &&& 1 ≠ 0 ∧ rdW (m.arr64 IW) (pp + 8) = 0) ↔
+      ((fls.headD default).isImpredicative && !bs.isProp) = true := by
+    rw [Bool.and_eq_true, Bool.not_eq_true', ← himp, ← Bool.not_eq_true, ← hpr]
+    simp
+  by_cases hI : f0w &&& 1 ≠ 0 ∧ rdW (m.arr64 IW) (pp + 8) = 0
+  · rw [bfcE.k_block_flags_agree.abort2 (hc1 := hA) (hc2 := hI), ite_eq_left (hIc.mp hI)]
+    exact fun _ => ErrClaim.fail _ _ (by rw [h3]; decide)
+  rw [ite_eq_right (fun h => hI (hIc.mpr h))]
+  -- `hasLargeElim` what the recursors eliminate at
+  have hLc : ((if f0w &&& 16 ≠ 0 then (1 : Word) else 0) ≠
+      (if rdW (m.arr64 IW) (pp + 7) ≠ 0 then (1 : Word) else 0)) ↔
+      ((fls.headD default).hasLargeElim != bs.large) = true := by
+    have fx : ∀ (c : Prop) [Decidable c] (B : Bool), (c ↔ B = true) →
+        (if c then (1 : Word) else 0) = bw B := by
+      intro c _ B h; cases B <;> simp_all [bw]
+    rw [fx _ _ hle, fx _ _ hlg]
+    cases (fls.headD default).hasLargeElim <;> cases bs.large <;> decide
+  by_cases hLg : (if f0w &&& 16 ≠ 0 then (1 : Word) else 0) ≠
+      (if rdW (m.arr64 IW) (pp + 7) ≠ 0 then (1 : Word) else 0)
+  · rw [bfcE.k_block_flags_agree.abort3 (hc1 := hA) (hc2 := hI) (hc3 := hLg), ite_eq_left (hLc.mp hLg)]
+    exact fun _ => ErrClaim.fail _ _ (by rw [h4]; decide)
+  rw [bfcE.k_block_flags_agree.arm1 (hc1 := hA) (hc2 := hI) (hc3 := Classical.not_not.mp hLg),
+    ite_eq_right (fun h => hLg (hLc.mpr h))]
+  -- `large_elim_flag_ok`
+  have hrl : ReadLCOK a := hB.c.stageT.twin.readL
+  obtain ⟨-, -, -, -, hsP, -, -⟩ := ConRon.Bridge.Inductives.dShape_inv hdS
+  refine RefE.bindLift (fun _ => bfcE.k_large_elim_flag_ok.none ..) fun r2 m₂ hc2 => ?_
+  obtain ⟨s2, hs2, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (leoW_spec p hL n _ pp f0w) hc2
+  obtain ⟨x, a1, hrun, hS1, hm2, hx⟩ := leoW_ok hL hf0 hW hS hq hsl.1 hrl hsP
+  obtain rfl : m = m₂ := (hs2.symm.trans hm2).symm
+  refine ⟨x, a1, hrun, ?_⟩
+  obtain ⟨ps, -⟩ := ConRon.Bridge.Inductives.largeElimFlagOk_run hok hB.c.check.caches.readL
+    (ConRon.Bridge.Inductives.PStep.refl hok) hdS hrun
+  by_cases hO : r2.headD 0 = 0
+  · rw [bfcE.k_large_elim_flag_ok.abort1 (hc1 := hO)]
+    have : (!x) = true := by rw [← hx, hO]; rfl
+    rw [ite_eq_left this]
+    exact fun _ => ErrClaim.fail _ _ (by rw [h5]; decide)
+  rw [bfcE.k_large_elim_flag_ok.arm1 (hc1 := hO), ite_eq_right (by rw [← hx, bne_iff_ne.mpr hO]; decide)]
+  -- the members' flags and the classes
+  have hB1 : BkSt dn vis fe env m a1 := ⟨hB.c.of_pstep hS1 hB.abs ps, hB.ind, hB.abs⟩
+  obtain ⟨hmd, hmb, -, -⟩ := bsAt hq hsl
+  have hM := mfs_ref (G := G) p hb n m a1 0 _ _ (rdW (m.arr64 IW) (pp + 10))
+    (rdW (m.arr64 IW) (pp + 11)) bs.members fls hq' hsz ⟨hmd, hmb⟩ hdfl
+    (by simpa using (rdW (m.arr64 IW) (pp + 1)).toNat_lt)
+  rw [show UInt64.toNat 0 = 0 from rfl] at hM
+  refine RefE.bindE (fun _ => bfcE.k_members_flags_check.none ..) id hM
+    fun ⟨u, m3⟩ _ a3 _ ⟨ha3, hm3⟩ => ?_
+  simp only at ha3 hm3
+  subst a3 m3
+  rw [bfcE.k_members_flags_check.arm1]
+  exact RefE.lastE (K := bfcE.k_majors_flags_check p) (f := fun v => (0, v.2)) (fun _ => rfl)
+    (fun _ => rfl) id (mj_ref hL hf0 n m a1 mo ml Ms hq' hsz hS.check.env hMs)
+    fun v _ a4 _ ⟨ha4, hm4⟩ => by
+      subst a4
+      show BkGo dn vis fe env m a v.2 a1
+      rw [hm4]
+      exact ⟨hB1, IWGrow.refl m, ps.toInst⟩
+
 end L.Ind
 
 end
