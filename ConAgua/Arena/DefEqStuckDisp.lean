@@ -45,7 +45,7 @@ theorem viewR_tag {r : List Word} {v : ENodeView} (h : L.Ind.ViewR r v) : r.head
 /-- `defeqStuck`'s λ arms: η on the λ's side, else the fallback. -/
 def lamArmT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b t bd x : EIdx) :
     AM Bool := do
-  if ← etaCert mode r fe depth t bd x then pure true else stuckIrrel r fe depth a b
+  if ← etaCert mode r fe depth t bd x then pure true else stuckIrrel mode r fe depth a b
 
 section dsRuns
 variable (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx)
@@ -53,20 +53,20 @@ variable (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (
 
 theorem ds_strL (l : ConLeche.Literal) (fo x : EIdx) (hva : st.store.view a = some (.lit l))
     (hvb : st.store.view b = some (.app fo x)) :
-    (defeqStuck mode r fe depth a b).run st = (stuckStrT r fe depth a b false l fo).run st := by
+    (defeqStuck mode r fe depth a b).run st = (stuckStrT mode r fe depth a b false l fo).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
   cases l <;> rfl
 
 theorem ds_strR (l : ConLeche.Literal) (fo x : EIdx) (hva : st.store.view a = some (.app fo x))
     (hvb : st.store.view b = some (.lit l)) :
-    (defeqStuck mode r fe depth a b).run st = (stuckStrT r fe depth a b true l fo).run st := by
+    (defeqStuck mode r fe depth a b).run st = (stuckStrT mode r fe depth a b true l fo).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
   cases l <;> rfl
 
 theorem ds_fvar (i j : Nat) (t u : EIdx) (hva : st.store.view a = some (.fvar i t))
     (hvb : st.store.view b = some (.fvar j u)) :
     (defeqStuck mode r fe depth a b).run st =
-      (if i == j then pure true else stuckIrrel r fe depth a b).run st := by
+      (if i == j then pure true else stuckIrrel mode r fe depth a b).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
 
 theorem ds_const (n n' : NIdx) (us us' : LsIdx) (hva : st.store.view a = some (.const n us))
@@ -74,13 +74,13 @@ theorem ds_const (n n' : NIdx) (us us' : LsIdx) (hva : st.store.view a = some (.
     (defeqStuck mode r fe depth a b).run st =
       (if n = n' then (do
           if ← liftFueled "level comparison" (← lvlsEq? us us') then pure true
-          else stuckIrrel r fe depth a b)
-        else stuckIrrel r fe depth a b).run st := by
+          else stuckIrrel mode r fe depth a b)
+        else stuckIrrel mode r fe depth a b).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
 
 theorem ds_app (f x g y : EIdx) (hva : st.store.view a = some (.app f x))
     (hvb : st.store.view b = some (.app g y)) :
-    (defeqStuck mode r fe depth a b).run st = (stuckAppT r fe depth a b).run st := by
+    (defeqStuck mode r fe depth a b).run st = (stuckAppT mode r fe depth a b).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
   rfl
 
@@ -101,7 +101,7 @@ theorem ds_irrel (va vb : ENodeView) (hva : st.store.view a = some va)
     (h1 : ¬ (tagV va = 8 ∧ tagV vb = 4)) (h2 : ¬ (tagV va = 4 ∧ tagV vb = 8))
     (h3 : ¬ (tagV va = 1 ∧ tagV vb = 1)) (h4 : ¬ (tagV va = 3 ∧ tagV vb = 3))
     (h5 : ¬ (tagV va = 4 ∧ tagV vb = 4)) (h6 : tagV va ≠ 5) (h7 : tagV vb ≠ 5) :
-    (defeqStuck mode r fe depth a b).run st = (stuckIrrel r fe depth a b).run st := by
+    (defeqStuck mode r fe depth a b).run st = (stuckIrrel mode r fe depth a b).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
   cases va <;> cases vb <;> first | rfl | (simp [tagV] at h1 h2 h3 h4 h5 h6 h7)
 
@@ -171,7 +171,7 @@ theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
   have hS := hs.rel
   have hirr : ∀ (st : AState) (m : Mem) (M' : ModeMaps), CoreS dn m st vis fe M' eb →
       RefE (StuckG p n) (drE.k_stuck_irrel p (siE p n m mode vis d a b))
-        (stuckIrrel (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) st
+        (stuckIrrel (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) st
         (CorePost decBool dn m vis fe M' eb ResH) := fun st m M' hS' =>
     si_tail hq hi hc (fun _ => rfl) (fun _ => rfl) n hk F hF hn m st dn vis fe M' eb mode d a b hS'
       hs.mode4 hs.eb_mode ha hb

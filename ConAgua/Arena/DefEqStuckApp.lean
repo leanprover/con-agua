@@ -32,7 +32,7 @@ namespace L.Arena
 /-! ## The twin -/
 
 /-- **`defeqStuck`'s application arm**, copied. -/
-def stuckAppT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) : AM Bool := do
+def stuckAppT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) : AM Bool := do
   let aa ← getAppArgs coreWalkFuel a
   let bb ← getAppArgs coreWalkFuel b
   if aa.length = bb.length then do
@@ -40,9 +40,9 @@ def stuckAppT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) : AM Bool :
     let fb ← getAppFn coreWalkFuel b
     if ← r.defeq depth fa fb then do
       if ← defEqList r fe depth aa bb then pure true
-      else stuckIrrel r fe depth a b
-    else stuckIrrel r fe depth a b
-  else stuckIrrel r fe depth a b
+      else stuckIrrel mode r fe depth a b
+    else stuckIrrel mode r fe depth a b
+  else stuckIrrel mode r fe depth a b
 
 /-- The arm's congruence (`stuck_app_cong`). -/
 def appCongT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) : AM Bool := do
@@ -54,9 +54,9 @@ def appCongT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) : AM Bool :=
     if ← r.defeq depth fa fb then defEqList r fe depth aa bb else pure false
   else pure false
 
-theorem stuckAppT_eq (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) :
-    stuckAppT r fe depth a b =
-      (appCongT r fe depth a b >>= fun ok => if ok then pure true else stuckIrrel r fe depth a b) := by
+theorem stuckAppT_eq (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) :
+    stuckAppT mode r fe depth a b =
+      (appCongT r fe depth a b >>= fun ok => if ok then pure true else stuckIrrel mode r fe depth a b) := by
   simp only [stuckAppT, appCongT, bind_assoc]
   congr 1; funext aa; congr 1; funext bb
   by_cases h : aa.length = bb.length
@@ -223,7 +223,7 @@ theorem sa_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
     (eb mode d a b : Word) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
     (hs : SlotPre s₀ a₀ dn vis fe M eb mode) (ha : HW a) (hb : HW b) :
     RefE (StuckG p n) (saE p (n + 1) s₀.mem mode vis d a b)
-      (stuckAppT (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) a₀
+      (stuckAppT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) a₀
       (CorePost decBool dn s₀.mem vis fe M eb ResH) := by
   rw [stuckAppT_eq]
   cases n with
@@ -250,7 +250,7 @@ theorem stuckApp_refines (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : 
     (eb mode d a b : Word) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
     (hs : SlotPre s₀ a₀ dn vis fe M eb mode) (ha : HW a) (hb : HW b) :
     CoreSpec p (n + 1) "stuck_app" [mode, vis, d, a, b]
-      (stuckAppT (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) decBool
+      (stuckAppT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) decBool
       s₀ a₀ dn vis fe M eb :=
   RefE.coreSpec (saE_spec p hq.stuckApp hq.stuckAppCong hq.stuckIrrel hq.toCertProg (n + 1) s₀ mode vis d a b)
     (sa_ref p hq hi hc n hk F s₀ a₀ dn vis fe M eb mode d a b hF hn hs ha hb)
