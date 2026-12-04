@@ -772,12 +772,13 @@ theorem bool_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (x : Bool) (
   unfold boolW at hmem
   obtain ⟨hh, hend, hval⟩ := boolV_link b h64 hsize v x e hx
   rw [ite_eq_right hh, ite_eq_left rfl] at hmem
+  simp only [boolW.j1, boolW.j2, show ¬ ((2 : Word) = 8 ∧ s ≠ 0) by decide, ite_false] at hmem
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
   exact ⟨hend, by rw [← hval]; rfl⟩
 
-/-- A Boolean key read past (slot `(8, _, _)`). -/
-theorem boolp_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (x : Bool) (e : USize)
-    (e' : Word) (hk : indSlotN kind K = (8, s, sb)) (hx : scanBool b v = .ok x e)
+/-- A Boolean key read past (slot `(8, 0, _)`). -/
+theorem boolp_arm (m m' : Mem) (kind q ks K sb : Word) (v : USize) (x : Bool) (e : USize)
+    (e' : Word) (hk : indSlotN kind K = (8, 0, sb)) (hx : scanBool b v = .ok x e)
     (hmem : memberW b.data m kind q ks K v.toUInt64 = some (e', m')) :
     e' = e.toUInt64 ∧ m' = m := by
   rw [memberW_eq, hk] at hmem
@@ -785,8 +786,27 @@ theorem boolp_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (x : Bool) 
   unfold boolW at hmem
   obtain ⟨hh, hend, -⟩ := boolV_link b h64 hsize v x e hx
   rw [ite_eq_right hh, ite_eq_right (by decide)] at hmem
+  simp only [boolW.j1, boolW.j2, show ¬ ((8 : Word) = 8 ∧ (0 : Word) ≠ 0) by decide, ite_false] at hmem
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
   exact ⟨hend, rfl⟩
+
+/-- A type record's feature flag (slot `(8, s, _)`, `s ≠ 0` its bit): set in the `flags` word,
+slot 6. -/
+theorem flag_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (x : Bool) (e : USize)
+    (e' : Word) (hk : indSlotN kind K = (8, s, sb)) (hs : s ≠ 0) (hx : scanBool b v = .ok x e)
+    (hmem : memberW b.data m kind q ks K v.toUInt64 = some (e', m')) :
+    e' = e.toUInt64 ∧ m' = fldPutW m kind q 6 (flagSetW (rdW (m.arr64 IFR) (q + 6)) s x) := by
+  rw [memberW_eq, hk] at hmem
+  simp only [show ¬ ((8 : Word) = 1 ∨ (8 : Word) = 6) by decide, or_true, ite_true, ite_false] at hmem
+  unfold boolW at hmem
+  obtain ⟨hh, hend, hval⟩ := boolV_link b h64 hsize v x e hx
+  rw [ite_eq_right hh, ite_eq_right (by decide)] at hmem
+  simp only [boolW.j1, boolW.j2, show (8 : Word) = 8 from rfl, hs, ne_eq, not_false_eq_true,
+    and_self, ite_true] at hmem
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
+  refine ⟨hend, ?_⟩
+  unfold boolValN at hval
+  rw [hval]; rfl
 
 /-- A number list's position (slot `(3, s, _)`, `levelParams`). -/
 theorem lps_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (xs : List Nat) (e : USize)
