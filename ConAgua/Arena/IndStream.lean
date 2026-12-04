@@ -10,8 +10,8 @@ meta import ConAgua.Arena.IndIface
 
 The L translation of con-ron's `proof/ConRon/Arena/Inductives/StreamRecs.lean`: the block's check
 generates every recursor (`gen_rec_check`) and compares the stream's records with them up to
-definitional equality (`stream_recs_check`), and checks the records' K flags against the block
-(`stream_k_check`). What is installed is the record (`block_recs`, `IndDeclConsts.lean`).
+definitional equality (`stream_recs_check`), checks the records' K flags against the block
+(`stream_k_check`), and validates the block's declared feature flags (`block_flags_check`). What is installed is the record (`block_recs`, `IndDeclConsts.lean`).
 
 Representation: a stream recursor is a `RecShape` record (`IndIface`: `[cvR, rP, mI, tgt,
 rules.off, rules.len, isK]`, its rules the record's `EREC` run of 11-word rules); a generated one
@@ -298,16 +298,129 @@ def streamRecsCheckL : FunDecl := lfn (vis, ro, rl, go, gl) locals (u) {
 }
 
 /-- `stream_k_check(p, recs.off, recs.len, gs.off, gs.len)`: the records' K flags against the
-block — each record's flag the one the generated recursor has (`rec_k_expected`). -/
+block — each record's flag the one the generated recursor has (`rec_k_expected`), and at a block
+whose recursors carry no rules (`block_shape_no_rules`) a record with rules rejected. -/
 -- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:233-248 ConRon.Arena.streamKCheck
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.streamKCheck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.streamKCheck]
-def streamKCheckL : FunDecl := lfn (p, ro, rl, go, gl) locals (rc, e, u) {
+def streamKCheckL : FunDecl := lfn (p, ro, rl, go, gl) locals (rc, nr, e, u) {
   if rl == 0 || gl == 0 { return 0 };
   rc := IW.u64[ro];
+  nr := call block_shape_no_rules(p);
+  if nr != 0 && IW.u64[rc + 5] != 0 { fail R_THE_RECURSOR_CARRIES_REDUCTION };
   e := call rec_k_expected(p, IW.u64[IW.u64[go] + 1]);
   if u64(IW.u64[rc + 6] != 0) != e { fail R_RECURSOR_DECLARES_K_THE };
   u := call stream_k_check(p, ro + 1, rl - 1, go + 1, gl - 1);
+  return 0
+}
+
+/-! ## The declared feature flags (flags words, `block_shape_flags_at`'s encoding) -/
+
+/-- `member_flags_check(p, isRec, i, ms, f)`: `memberFlagsCheck` — `isK` only at the first member
+of a block of one, a proposition with one constructor without fields; `hasProjections` only at one
+constructor, no index, not impredicative; `hasEta` only with `hasProjections`, at a block that is
+not recursive (`f` a flags word, `ms` a member record). -/
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:252-277 ConRon.Arena.memberFlagsCheck
+@[no_expose, l_impl ConRon.Arena.memberFlagsCheck]
+def memberFlagsCheckL : FunDecl := lfn (p, isRec, i, ms, f) locals (kOk, projOk, etaOk) {
+  kOk := 0;
+  if IW.u64[ms + 3] == 1 {
+    if i == 0 && IW.u64[p + 1] == 1 && IW.u64[p + 8] != 0 {
+      kOk := u64(IW.u64[IW.u64[IW.u64[ms + 2]] + 1] == 0)
+    }
+  };
+  projOk := 0;
+  if IW.u64[ms + 3] == 1 && IW.u64[ms + 1] == 0 { projOk := u64(f & 1 == 0) };
+  etaOk := 0;
+  if f & 4 != 0 { etaOk := u64(isRec == 0) };
+  if f & 2 != 0 && kOk == 0 { fail R_INDUCTIVE_TYPE_IS };
+  if f & 4 != 0 && projOk == 0 { fail R_INDUCTIVE_TYPE_IS_DECLARED_WITH };
+  if f & 8 != 0 && etaOk == 0 { fail R_INDUCTIVE_TYPE_IS_DECLARED };
+  return 0
+}
+
+/-- `members_flags_check(p, isRec, i, ms.off, ms.len, fl.off, fl.len)`: `membersFlagsCheck`, the
+members' flags from position `i` on, pairwise, stopping at the shorter list. -/
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:279-287 ConRon.Arena.membersFlagsCheck
+@[no_expose, l_impl ConRon.Arena.membersFlagsCheck]
+def membersFlagsCheckL : FunDecl := lfn (p, isRec, i, mo, ml, fo, fl) locals (u) {
+  if ml == 0 || fl == 0 { return 0 };
+  u := call member_flags_check(p, isRec, i, IW.u64[mo], IW.u64[fo]);
+  u := call members_flags_check(p, isRec, i + 1, mo + 1, ml - 1, fo + 1, fl - 1);
+  return 0
+}
+
+/-- `large_elim_flag_ok(p, f0)`: `largeElimFlagOk` — the declared `hasLargeElim` allowed: only at
+a block that is not impredicative whose sort is never zero (`lv_nz`, read only there), or of one
+type with no constructor, or with one constructor and `hasEta` or `isK`. -/
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:289-303 ConRon.Arena.largeElimFlagOk
+@[no_expose, l_impl ConRon.Arena.largeElimFlagOk]
+def largeElimFlagOkL : FunDecl := lfn (p, f0) locals (nz, n) {
+  if f0 & 16 == 0 { return 1 };
+  if f0 & 1 != 0 { return 0 };
+  nz := call lv_nz(IW.u64[p + 6]);
+  if nz != 0 { return 1 };
+  n := call block_shape_num_ctors(p);
+  if IW.u64[p + 1] != 1 { return 0 };
+  if n == 0 { return 1 };
+  if n == 1 { return u64(f0 & 8 != 0) | u64(f0 & 2 != 0) };
+  return 0
+}
+
+/-- `majors_flags_check(p, f0, vis, Ms.off, Ms.len)`: `majorsFlagsCheck`, the cited `for M in Ms
+do` — an outside class (`member` word `0`) that is a proposition with one constructor without
+fields is rejected, and so is an outside class with a projection table (`find_table`) at an
+impredicative block. -/
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:305-325 ConRon.Arena.majorsFlagsCheck
+@[no_expose, l_impl ConRon.Arena.majorsFlagsCheck]
+def majorsFlagsCheckL : FunDecl := lfn (p, f0, vis, mo, ml) locals (M, t, u) {
+  if ml == 0 { return 0 };
+  M := IW.u64[mo];
+  if IW.u64[M + 8] == 0 {
+    if IW.u64[p + 8] != 0 && IW.u64[M + 7] == 1 {
+      if IW.u64[IW.u64[IW.u64[M + 6]] + 1] == 0 { fail R_INDUCTIVE_BLOCK_NESTS }
+    };
+    if f0 & 1 != 0 {
+      t := call find_table(vis, IW.u64[M]);
+      if t != 0 { fail R_INDUCTIVE_BLOCK_IS_IMPREDICATIVE }
+    }
+  };
+  u := call majors_flags_check(p, f0, vis, mo + 1, ml - 1);
+  return 0
+}
+
+/-- `block_flags_agree(fl.off, fl.len, f0)`: every flags word of the slice agrees with `f0` on
+`isImpredicative` and `hasLargeElim` (mask bits `1`, `16`). -/
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:327-361 ConRon.Arena.blockFlagsCheck
+@[no_expose, l_impl ConRon.Arena.blockFlagsCheck]
+def blockFlagsAgree : FunDecl := lfn (fo, fl, f0) locals (r) {
+  if fl == 0 { return 1 };
+  if IW.u64[fo] & 17 != f0 & 17 { return 0 };
+  r := call block_flags_agree(fo + 1, fl - 1, f0);
+  return r
+}
+
+/-- `block_flags_check(p, isRec, Ms.off, Ms.len, vis)`: `blockFlagsCheck` (nothing at a block
+without declared flags) — one flags word per member (else an internal error, an `abort`),
+`isImpredicative` and `hasLargeElim` agreeing across the block, `isImpredicative` only at a
+proposition, `hasLargeElim` what the recursors eliminate at and allowed (`large_elim_flag_ok`),
+the members' own flags, the outside classes. -/
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:327-361 ConRon.Arena.blockFlagsCheck
+@[no_expose, l_impl ConRon.Arena.blockFlagsCheck]
+def blockFlagsCheckL : FunDecl := lfn (p, isRec, mo, ml, vis) locals (fo, fl, f0, ag, ok, u) {
+  if IW.u64[p + 9] == 0 { return 0 };
+  fo := IW.u64[p + 10];
+  fl := IW.u64[p + 11];
+  f0 := 32;
+  if fl != 0 { f0 := IW.u64[fo] };
+  if fl != IW.u64[p + 1] { abort };
+  ag := call block_flags_agree(fo, fl, f0);
+  if ag == 0 { fail R_INDUCTIVE_BLOCK_ITS_TYPES };
+  if f0 & 1 != 0 && IW.u64[p + 8] == 0 { fail R_INDUCTIVE_BLOCK_IS };
+  if u64(f0 & 16 != 0) != u64(IW.u64[p + 7] != 0) { fail R_INDUCTIVE_BLOCK_HASLARGEELIM };
+  ok := call large_elim_flag_ok(p, f0);
+  if ok == 0 { fail R_INDUCTIVE_BLOCK_IS_DECLARED };
+  u := call members_flags_check(p, isRec, 0, IW.u64[p], IW.u64[p + 1], fo, fl);
+  u := call majors_flags_check(p, f0, vis, mo, ml);
   return 0
 }
 
@@ -321,12 +434,17 @@ def indStreamFns : Prog :=
    ("stream_rules_shape", streamRulesShapeL), ("rule_binds", ruleBindsL),
    ("stream_rules_check", streamRulesCheckL),
    ("stream_rec_compare", streamRecCompareL), ("stream_rec_check", streamRecCheckL),
-   ("stream_recs_check", streamRecsCheckL), ("stream_k_check", streamKCheckL)]
+   ("stream_recs_check", streamRecsCheckL), ("stream_k_check", streamKCheckL),
+   ("member_flags_check", memberFlagsCheckL), ("members_flags_check", membersFlagsCheckL),
+   ("large_elim_flag_ok", largeElimFlagOkL), ("majors_flags_check", majorsFlagsCheckL),
+   ("block_flags_agree", blockFlagsAgree), ("block_flags_check", blockFlagsCheckL)]
 
 /-- Stubs for the functions of OTHER modules this module calls. -/
 def indStreamForeign : Prog :=
   [("opa_go", stub 3), ("spn_to_iw", stub 3), ("unresolved_consts_error", stub 3),
-   ("lift_entry", stub 4), ("rec_k_expected", stub 2), ("aux_rule_fire", stub 2)]
+   ("lift_entry", stub 4), ("rec_k_expected", stub 2), ("aux_rule_fire", stub 2),
+   ("block_shape_no_rules", stub 1), ("block_shape_num_ctors", stub 1),
+   ("find_table", stub 2)]
 
 -- `stream_recs_check` and `stream_k_check` at empty lists: nothing read.
 #guard

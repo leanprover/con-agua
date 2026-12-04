@@ -37,9 +37,10 @@ each tagged `@[l_impl …]`.
 * `RecGen`: `check_block_classes(vis, p, params.off, params.len) → (rd, ms.off, ms.len)`,
   `class_seeds`, `gen_rec_check(vis, p, nested, params.off, params.len, tbl.off, tbl.len, rd,
   ms.off, ms.len, block.off, block.len) → (vis', out.off, out.len)`, `gen_rec_check_pop_all`.
-* `RecCheck`: `block_nested_bit`, `block_rec_infos_tf(p, m, out.off, out.len) → (infos.off,
-  infos.len)`.
-* `IndStream`: `stream_k_check(p, recs.off, recs.len, out.off, out.len)`,
+* `RecCheck`: `block_nested_bit`, `rule_out_all(out.off, out.len) → (out'.off, out'.len)`,
+  `rec_info_rec(cv, mI, rP, isK, rules.off, rules.len) → ci`.
+* `IndStream`: `stream_k_check(p, recs.off, recs.len, out.off, out.len)`, `block_flags_check(p,
+  isRec, cls.off, cls.len, vis)`,
   `stream_recs_check(vis, recs.off, recs.len, out.off, out.len)`.
 * `IndDeclConsts`: `block_recs(p, recs.off, recs.len)`, `block_tables(p, ms.off, ms.len)`,
   `ifenv_push_delta(vis, L.off, L.len, Q.off, Q.len) → vis'`.
@@ -56,7 +57,6 @@ open L.Arena
 /-- `block_caps_ctor_names(o, l)`: the ctor-name list of a `(cv, nF)` pointer slice `(o, l)`, built
 fresh in `IW`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
 def blockCapsCtorNames : FunDecl := lfn (o, l) locals (q, u) {
   q := call iw_alloc(l);
@@ -67,7 +67,6 @@ def blockCapsCtorNames : FunDecl := lfn (o, l) locals (q, u) {
 /-- `block_caps_at_er_copy(o, l)`: an `IW` slice copied into fresh `EREC` words (the reverse of
 `er_to_iw`), for `IIndCaps`'s `all`/`ctors` fields (both EREC slices). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
 def blockCapsAtErCopy : FunDecl := lfn (o, l) locals (q, u) {
   q := call erec_alloc(l);
@@ -77,7 +76,6 @@ def blockCapsAtErCopy : FunDecl := lfn (o, l) locals (q, u) {
 
 /-- `block_caps_at_er_copy_go(d, s, l)`: `EREC[d + j] := IW[s + j]` for `j < l`, recursively. -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
 def blockCapsAtErCopyGo : FunDecl := lfn (d, s, l) locals (u, ez) {
   if l == 0 { return 0 };
@@ -104,18 +102,18 @@ def memberNeverZero : FunDecl := lfn (p, mi) locals (ms, t0, w, o, c) {
 /-- `block_caps_at(p, mi, is_rec)`: member `mi`'s `IIndCaps`, a fresh `IW` record of `Caps.size`
 words (the `EREC` layout of `decCaps`, `RecLayout/Caps.lean`; `ind_info_rec` copies it into the
 former's record). First the member's never-zero fact (`member_never_zero`), then: at exactly one
-constructor `eta` (index-free, the block not recursive: official's `is_non_rec_structure`); else
+constructor `eta` (index-free, the block not recursive: official's `is_non_rec_structure`, and the
+member's `hasEta`); else
 its default `0`. At every member `all` (the member names, copied into `EREC`), `nparams`, `nIdx`
 (`0` past the members), the member's ctor names (copied into `EREC`) and `neverZero`. Every field
 is computed first, the record written last (`block_caps_fin`, field by field). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
 def blockCapsAt : FunDecl := lfn (p, mi, isRec) locals (nz, coff, clen, one, ms, nIdx, w0, caps) {
   nz := call member_never_zero(p, mi);
   (coff, clen, one, ms, nIdx) := call block_caps_head(p, mi);
   if one == 1 {
-    w0 := call block_caps_one(ms, isRec)
+    w0 := call block_caps_one(p, mi, ms, isRec)
   } else {
     w0 := 0
   };
@@ -127,7 +125,6 @@ def blockCapsAt : FunDecl := lfn (p, mi, isRec) locals (nz, coff, clen, one, ms,
 the ctor names copied into `EREC`, then a fresh record of `Caps.size` words at the pool top, its
 fields written by name (words no field names are left as `iw_alloc` gives them). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
 def blockCapsFin : FunDecl := lfn (p, coff, clen, w0, nIdx, nz) locals
     (namesO, namesL, allQ, allL, ctNO, ctNL, ctQ, ctL, np, caps) {
@@ -153,7 +150,6 @@ def blockCapsFin : FunDecl := lfn (p, coff, clen, w0, nIdx, nz) locals
 members, and at no constructor), whether it has exactly one constructor, its record pointer, and
 its index count (`0` past the members: the default member's). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
 def blockCapsHead : FunDecl := lfn (p, mi) locals (ms) {
   if IW.u64[p + 1] <= mi { return (0, 0, 0, 0, 0) };
@@ -162,13 +158,16 @@ def blockCapsHead : FunDecl := lfn (p, mi) locals (ms) {
   return (IW.u64[ms + 2], IW.u64[ms + 3], u64(IW.u64[ms + 3] == 1), ms, IW.u64[ms + 1])
 }
 
-/-- `block_caps_one(ms, is_rec)`: the one-constructor field `eta` (index-free, the block not
-recursive: official's `is_non_rec_structure`). -/
+/-- `block_caps_one(p, mi, ms, is_rec)`: the one-constructor field `eta` (index-free, the block not
+recursive: official's `is_non_rec_structure`, and member `mi`'s `hasEta`, `block_shape_flags_at`'s
+mask bit `8`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:57-85 ConRon.Arena.blockCapsAt
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.blockCapsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockCapsAt]
-def blockCapsOne : FunDecl := lfn (ms, isRec) locals () {
-  return u64(IW.u64[ms + 1] == 0) & u64(isRec == 0)
+def blockCapsOne : FunDecl := lfn (p, mi, ms, isRec) locals (f) {
+  if IW.u64[ms + 1] != 0 { return 0 };
+  if isRec != 0 { return 0 };
+  f := call block_shape_flags_at(p, mi);
+  return u64(f & 8 != 0)
 }
 
 /-! ## `piDomsMentionAny`, `blockIsRec`: official's `is_rec` -/
@@ -374,13 +373,12 @@ def checkBlockInds : FunDecl := lfn (vis, p, isRec) locals
 /-! ## Stage 1b: the constructors, and the positivity check -/
 
 /-- `block_shape_nest_ctx(p, fvsP.off, fvsP.len)`: the block's positivity context at the
-canonical parameter variables `fvsP`, with the members' formers at their telescopes (a pointer to
-the 13-word `NestCtx` record). -/
+canonical parameter variables `fvsP`, with the members' formers at their telescopes, the container
+frames bounded at a `boundedProp` block (a pointer to the 14-word `NestCtx` record). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:206-217 ConRon.Arena.BlockShape.nestCtx
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.BlockShape.nestCtx` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.BlockShape.nestCtx]
 def blockShapeNestCtx : FunDecl := lfn (p, fvsPO, fvsPL) locals
-    (namesO, namesL, lpsO, lpsL, nIdxsO, nIdxsL, lvls, np, srt, fO, fL, q) {
+    (namesO, namesL, lpsO, lpsL, nIdxsO, nIdxsL, lvls, np, srt, fO, fL, bnd, q) {
   (namesO, namesL) := call block_shape_member_names(p);
   (lpsO, lpsL) := call block_shape_lps(p);
   (nIdxsO, nIdxsL) := call block_shape_n_idxs(p);
@@ -388,7 +386,8 @@ def blockShapeNestCtx : FunDecl := lfn (p, fvsPO, fvsPL) locals
   np := IW.u64[p + 4];
   srt := IW.u64[p + 6];
   (fO, fL) := call block_shape_formers(p);
-  q := call iw_alloc(13);
+  bnd := call block_shape_bounded_prop(p);
+  q := call iw_alloc(14);
   IW.u64[q] := namesO; IW.u64[q + 1] := namesL;
   IW.u64[q + 2] := lpsO; IW.u64[q + 3] := lpsL;
   IW.u64[q + 4] := np;
@@ -397,6 +396,7 @@ def blockShapeNestCtx : FunDecl := lfn (p, fvsPO, fvsPL) locals
   IW.u64[q + 9] := srt;
   IW.u64[q + 10] := lvls;
   IW.u64[q + 11] := fO; IW.u64[q + 12] := fL;
+  IW.u64[q + 13] := bnd;
   return q
 }
 
@@ -631,6 +631,75 @@ def consBlockRecsTemp : FunDecl := lfn (io, il, vis, po, pl) locals (ci, nm, c, 
   return (rv, ro, rl)
 }
 
+/-- `cons_block_recs_bare_temp(p, m, out.off, out.len, vis, prevs.off, prevs.len)`: the generated
+family consed WITHOUT its rules, TEMPORARILY — each generated recursor `m` (`[cv, M, rhss]`) at its
+record's major index and rule prefix, K flag `0`, no rule (`rec_info_rec`), pushed in place;
+returns the new view and the rows the pushes displaced (`[name, c, q]`, `env_row_get` before each
+push), in push order (`sl_snoc`), for the pop. -/
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:109-125 ConRon.Arena.consBlockRecsBareTemp
+@[no_expose, l_impl ConRon.Arena.consBlockRecsBareTemp]
+def consBlockRecsBareTemp : FunDecl := lfn (p, m, oo, ol, vis, po, pl)
+    locals (cv, nm, c, q, e, mI, rP, ci, v, no, nl, rv, ro, rl) {
+  if ol == 0 { return (vis, po, pl) };
+  cv := IW.u64[IW.u64[oo]];
+  nm := EREC⦃cv⦄;
+  (c, q) := call env_row_get(nm);
+  e := call rec3(nm, c, q);
+  mI := call block_shape_major_idx_at(p, m);
+  rP := call block_shape_rule_prefix_at(p, m);
+  ci := call rec_info_rec(cv, mI, rP, 0, 0, 0);
+  v := call env_push(vis, ci);
+  (no, nl) := call sl_snoc(po, pl, e);
+  (rv, ro, rl) := call cons_block_recs_bare_temp(p, m + 1, oo + 1, ol - 1, v, no, nl);
+  return (rv, ro, rl)
+}
+
+/-- `block_shape_no_prop(p)`: `{ p with isProp := false }`, a fresh 12-word record
+(`checkBlockBound`'s record update). -/
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:127-134 ConRon.Arena.checkBlockBound
+@[no_expose, l_impl ConRon.Arena.checkBlockBound]
+def blockShapeNoProp : FunDecl := lfn (p) locals (q) {
+  q := call iw_alloc(12);
+  IW.u64[q] := IW.u64[p];
+  IW.u64[q + 1] := IW.u64[p + 1];
+  IW.u64[q + 2] := IW.u64[p + 2];
+  IW.u64[q + 3] := IW.u64[p + 3];
+  IW.u64[q + 4] := IW.u64[p + 4];
+  IW.u64[q + 5] := IW.u64[p + 5];
+  IW.u64[q + 6] := IW.u64[p + 6];
+  IW.u64[q + 7] := IW.u64[p + 7];
+  IW.u64[q + 8] := 0;
+  IW.u64[q + 9] := IW.u64[p + 9];
+  IW.u64[q + 10] := IW.u64[p + 10];
+  IW.u64[q + 11] := IW.u64[p + 11];
+  return q
+}
+
+/-- `check_block_bound(vis, p)`: `checkBlockBound` — at a `boundedProp` block the constructors'
+stage again, at the block taken as no proposition (`block_shape_no_prop`). -/
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:127-134 ConRon.Arena.checkBlockBound
+@[no_expose, l_impl ConRon.Arena.checkBlockBound]
+def checkBlockBound : FunDecl := lfn (vis, p) locals (b, p2, u) {
+  b := call block_shape_bounded_prop(p);
+  if b == 0 { return 0 };
+  p2 := call block_shape_no_prop(p);
+  u := call check_block_ctors(vis, vis, p2, IW.u64[p], IW.u64[p + 1]);
+  return 0
+}
+
+/-- `check_block_flags(q)`: `checkBlockFlags` — at a block with declared flags, `block_flags_check`
+at official's `is_rec` of the pass's record, its classes and the formers' environment (`q` a
+`BlockPass` pointer). -/
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:146-156 ConRon.Arena.checkBlockFlags
+@[no_expose, l_impl ConRon.Arena.checkBlockFlags]
+def checkBlockFlags : FunDecl := lfn (q) locals (p, isRec, u) {
+  p := IW.u64[q + 1];
+  if IW.u64[p + 9] == 0 { return 0 };
+  isRec := call block_is_rec(p);
+  u := call block_flags_check(p, isRec, IW.u64[q + 7], IW.u64[q + 8], IW.u64[q]);
+  return 0
+}
+
 /-- `check_block_tables(vis, Q.off, Q.len)`: the checks of the block's projection tables (the
 `IW` slice of table records `block_tables` built), at the environment holding the formers and the
 constructors. -/
@@ -645,42 +714,48 @@ def checkBlockTables : FunDecl := lfn (vis, tO, tL) locals (u) {
 
 /-- `check_block_tail_stream(p, fe2b, out.off, out.len)`: the second half of `checkBlockTail` (the
 Rust's `check_block_tail_stream`): the stream's K flags against the generated recursors, the
-generated family's records pushed in place (a flush entering), the stream's recursors against them,
-the pushes undone in reverse order (`gen_rec_check_pop_all`), the literal flags set back (`env_set_flags`
-of `CTL[160]`, `CTL[161]` saved before the pushes) and the flush leaving. Returns the
-constructors' environment. -/
+generated family pushed in place WITHOUT its rules (`cons_block_recs_bare_temp`, a flush entering),
+the stream's recursors against the generated ones (at a block whose recursors carry no rules,
+`block_shape_no_rules`, against them without rules or constructors, `rule_out_all`), the pushes
+undone in reverse order (`gen_rec_check_pop_all`), the literal flags set back (`env_set_flags` of
+`CTL[160]`, `CTL[161]` saved before the pushes) and the flush leaving. Returns the constructors'
+environment. -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:158-193 ConRon.Arena.checkBlockTail
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkBlockTail` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.checkBlockTail`, `ConRon.Arena.checkBlockBound`, `ConRon.Arena.checkBlockFlags`, `ConRon.Arena.consBlockRecsBareTemp`, `ConRon.Arena.ruleOutAll` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlockTail]
 def checkBlockTailStream : FunDecl := lfn (p, fe2b, outO, outL) locals
-    (u, io, il, feG, po, pl, fe3, nl, sl) {
+    (u, feB, po, pl, fe3, nl, sl, nr, ro, rl) {
   u := call stream_k_check(p, IW.u64[p + 2], IW.u64[p + 3], outO, outL);
   nl := CTL.u64[160];
   sl := CTL.u64[161];
-  (io, il) := call block_rec_infos_tf(p, 0, outO, outL);
-  (feG, po, pl) := call cons_block_recs_temp(io, il, fe2b, 0, 0);
+  (feB, po, pl) := call cons_block_recs_bare_temp(p, 0, outO, outL, fe2b, 0, 0);
   u := call flush_caches();
-  u := call stream_recs_check(feG, IW.u64[p + 2], IW.u64[p + 3], outO, outL);
-  fe3 := call gen_rec_check_pop_all(feG, po, pl);
+  nr := call block_shape_no_rules(p);
+  if nr != 0 {
+    (ro, rl) := call rule_out_all(outO, outL);
+    u := call stream_recs_check(feB, IW.u64[p + 2], IW.u64[p + 3], ro, rl)
+  } else {
+    u := call stream_recs_check(feB, IW.u64[p + 2], IW.u64[p + 3], outO, outL)
+  };
+  fe3 := call gen_rec_check_pop_all(feB, po, pl);
   u := call env_set_flags(nl, sl);
   u := call flush_caches();
   return fe3
 }
 
-/-- `check_block_tail(block.off, block.len, q, Q.off, Q.len)`: the checks after the pass — the index
-binders' sorts, the constructors consed (and the flush entering that environment), the generated
+/-- `check_block_tail(block.off, block.len, q, Q.off, Q.len)`: the checks after the pass — the
+declared feature flags (`check_block_flags`), the field bound at a `boundedProp` block
+(`check_block_bound`), the index binders' sorts, the constructors consed (and the flush entering that environment), the generated
 recursors, the stream's K flags and recursors against them (`check_block_tail_stream`), and the
 checks of the block's projection tables `Q` (an `IW` slice of table records); returns the
 constructors' environment (`q` a `BlockPass` pointer). -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:158-193 ConRon.Arena.checkBlockTail
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkBlockTail` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.checkBlockTail`, `ConRon.Arena.checkBlockBound`, `ConRon.Arena.checkBlockFlags`, `ConRon.Arena.consBlockRecsBareTemp`, `ConRon.Arena.ruleOutAll` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlockTail]
 def checkBlockTail : FunDecl := lfn (blockO, blockL, q, tO, tL) locals
     (env1, p, u, mcO, mcL, fe2, nested, fe2b, outO, outL, fe3) {
   env1 := IW.u64[q];
   p := IW.u64[q + 1];
+  u := call check_block_flags(q);
+  u := call check_block_bound(env1, p);
   u := call check_block_idx_sorts(env1, p, IW.u64[p], IW.u64[p + 1]);
   (mcO, mcL) := call block_shape_ctor_groups(p);
   fe2 := call cons_block_ctors(IW.u64[p + 4], mcO, mcL, env1);
@@ -750,7 +825,6 @@ def reduceMembers : FunDecl := lfn (vis, nP, msO, msL) locals (u, m, ro, rl, o, 
 /-- `check_block_names(p0)`: `checkBlock`'s opening guards — the distinct constructor and member
 names, and no member at a `Bool` constructor's name. -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkBlock` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def checkBlockNames : FunDecl := lfn (p0) locals (ctO, ctL, cnO, cnL, nmO, nmL, nd1, nd2, bt, bf, h1, h2) {
   (ctO, ctL) := call block_shape_all_ctors(p0);
@@ -770,22 +844,22 @@ def checkBlockNames : FunDecl := lfn (p0) locals (ctO, ctL, cnO, cnL, nmO, nmL, 
 /-- `check_block(vis, boff, blen, p0)`: check an inductive block and install it — the names'
 guards, each former reduced to its telescope once (`reduce_members`), the flush, the pass at
 official's `is_rec` (`block_is_rec`, read off the block as declared), the projection tables read
-off the block once (`block_tables`; an internal error, an `abort`, where a constructor is too short
+off the block's `projMembers` once (`block_tables`; an internal error, an `abort`, where a constructor is too short
 for them), the checks after the pass (those tables' among them), and the block's install
 (`block_recs` and the same tables pushed onto the constructors' environment the tail hands back,
 `ifenv_push_delta`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkBlock` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def checkBlock : FunDecl := lfn (vis, blockO, blockL, p0) locals
-    (u, msO, msL, isRec, p1, q, tok, tO, tL, fe2, rO, rL, fe) {
+    (u, msO, msL, isRec, p1, q, pmO, pmL, tok, tO, tL, fe2, rO, rL, fe) {
   u := call check_block_names(p0);
   (msO, msL) := call reduce_members(vis, IW.u64[p0 + 4], IW.u64[p0], IW.u64[p0 + 1]);
   u := call flush_caches();
   isRec := call block_is_rec(p0);
   p1 := call block_shape_with_members(p0, msO, msL);
   q := call check_block_pass(vis, p1, isRec);
-  (tok, tO, tL) := call block_tables(p0, IW.u64[p0], IW.u64[p0 + 1]);
+  (pmO, pmL) := call block_shape_proj_members(p0);
+  (tok, tO, tL) := call block_tables(p0, pmO, pmL);
   if tok == 0 { abort };
   fe2 := call check_block_tail(blockO, blockL, q, tO, tL);
   (rO, rL) := call block_recs(p0, IW.u64[p0 + 2], IW.u64[p0 + 3]);
@@ -816,7 +890,10 @@ def indInstallFns : Prog :=
    ("check_block_idx_sorts", checkBlockIdxSorts),
    ("cons_block_ctors", consBlockCtors), ("check_block_pass_rec", checkBlockPassRec),
    ("check_block_pass", checkBlockPass), ("check_block_rec", checkBlockRec),
-   ("cons_block_recs_temp", consBlockRecsTemp), ("check_block_tables", checkBlockTables),
+   ("cons_block_recs_temp", consBlockRecsTemp),
+   ("cons_block_recs_bare_temp", consBlockRecsBareTemp), ("block_shape_no_prop", blockShapeNoProp),
+   ("check_block_bound", checkBlockBound), ("check_block_flags", checkBlockFlags),
+   ("check_block_tables", checkBlockTables),
    ("check_block_tail_stream", checkBlockTailStream), ("check_block_tail", checkBlockTail),
    ("declined_at_definition", declinedAtDefinition), ("reduce_member", reduceMember),
    ("reduce_members", reduceMembers), ("check_block_names", checkBlockNames),
@@ -837,10 +914,14 @@ def indInstallForeign : Prog :=
    ("block_shape_all_ctors", stub 1), ("check_block_classes", stub 4),
    ("class_seeds", stub 5), ("gen_rec_check", stub 12), ("block_nested_bit", stub 3),
    ("gen_rec_check_pop_all", stub 3), ("stream_k_check", stub 5), ("stream_recs_check", stub 5),
-   ("block_rec_infos_tf", stub 4), ("block_recs", stub 3), ("block_tables", stub 3),
+   ("block_recs", stub 3), ("block_tables", stub 3),
    ("ifenv_push_delta", stub 5), ("former_def_headed", stub 1), ("reduced_former", stub 3),
    ("check_constant_val", stub 3), ("member_names_copy", stub 3), ("former_z", stub 1),
-   ("env_set_flags", stub 2)]
+   ("env_set_flags", stub 2), ("block_shape_flags_at", stub 2),
+   ("block_shape_bounded_prop", stub 1), ("block_shape_no_rules", stub 1),
+   ("block_shape_proj_members", stub 1), ("rule_out_all", stub 2), ("rec_info_rec", stub 6),
+   ("block_shape_major_idx_at", stub 2), ("block_shape_rule_prefix_at", stub 2),
+   ("block_flags_check", stub 5)]
 
 -- `check_block_doms_at` at `j = 0`: no binders to compare, no callee touched.
 #guard
