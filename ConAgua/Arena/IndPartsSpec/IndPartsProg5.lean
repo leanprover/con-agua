@@ -64,6 +64,10 @@ structure IndPartsProg5 (p : Prog) : Prop extends IndPartsProg4 p where
   tail : p.lookup "block_shape_tail" = some blockShapeTail
   readAt : p.lookup "read_block_at" = some readBlockAt
   read : p.lookup "read_block" = some readBlock
+  readShape : p.lookup "read_block_shape" = some readBlockShape
+  flagRecs : p.lookup "block_flag_recs" = some blockFlagRecs
+  flagsAll : p.lookup "block_flags_all" = some blockFlagsAll
+  flagsOf : p.lookup "block_flags_of" = some blockFlagsOf
   na : NaF p
 
 /-- **The model of `block_shape_fin`** (at exec fuel `n + 2`). -/

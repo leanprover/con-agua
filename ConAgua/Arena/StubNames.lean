@@ -111,7 +111,7 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
 }
 
 /-- `name_rec(n)`: the name `n.rec`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:322-330 ConRon.Arena.blockRecNameSetOk
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:392-400 ConRon.Arena.blockRecNameSetOk
 @[no_expose] def nameRecL : FunDecl := lfn (n) locals (o, s, pt, pb) {
   o := call pool_room(3);
   pt := ⦃o⦄.tier;
@@ -137,7 +137,7 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
 }
 
 /-- `name_rec_i(n, i)`: the name `n.rec_i` (`i` in decimal). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:367-402 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
 @[no_expose] def nameRecIL : FunDecl := lfn (n, i) locals (k, o, j, x, q, s, pt, pb) {
   k := call dec_len(i);
   o := call pool_room(k + 4);

@@ -33,6 +33,7 @@ structure VFacts (st : StateD) (a : AState) (tys : List IndTypeRec) (cts : List 
     (rcs : List IndRecRec) (TN : List NIdx) (TT : List EIdx) (LS : List (List NIdx))
     (CN : List NIdx) (fuel nPd : Nat) (ordered : List (IndCtorRec × NIdx)) : Prop where
   safe : (tys.any fun x => x.isUnsafe) = false
+  flags : blockFlagsErrD tys = none
   np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0
   np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true
   tn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a)
@@ -236,7 +237,7 @@ theorem validateIndD_ok {st : StateD} {a : AState} {tys : List IndTypeRec} {cts 
     (hV : VFacts st a tys cts rcs TN TT LS CN fuel nPd ordered) :
     (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inr (ordered, nPd), a) := by
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hV.safe, Bool.false_eq_true, ite_false]
+  simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR)]
   rw [run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]

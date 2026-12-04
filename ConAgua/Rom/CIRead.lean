@@ -90,7 +90,7 @@ def rciCv : FunDecl := lfn (q, p) locals (h, ez) {
 }
 
 /-- `rci_caps(q, c)`: an inductive's capabilities to the record at `c` (`decCaps`); the position
-after. -/
+after. The ROM's constants carry no feature flags (`capsFits`): the flags word is `0`. -/
 -- con-ron: ConRon/Arena/Frontend/Readback.lean:312-316 ConRon.Arena.Frontend.internCaps
 @[no_expose, l_impl ConRon.Arena.Frontend.internCaps]
 def rciCaps : FunDecl := lfn (q, c) locals (x, ez) {
@@ -100,6 +100,7 @@ def rciCaps : FunDecl := lfn (q, c) locals (x, ez) {
   ez := call erec_put(c + ⟪Caps.nIdx⟫, x);
   x := call rom_u64_c(q + 16);
   ez := call erec_put(c + ⟪Caps.nparams⟫, x);
+  ez := call erec_put(c + ⟪Caps.flags⟫, 0);
   q := call rci_name_sl(q + 24, c + ⟪Caps.allOff⟫);
   q := call rci_name_sl(q, c + ⟪Caps.ctorsOff⟫);
   x := call rom_u64_c(q);
@@ -297,11 +298,24 @@ def romExprPinL : FunDecl := lfn (id) locals (q, z, h) {
 }
 
 /-- `rom_and_pin()`: the pinned `And` block (`andPinDecls`, `internCIList andPin`), an `IW` slice. -/
--- con-ron: ConRon/Arena/Basis.lean:286-290 ConRon.Arena.andPinDecls
+-- con-ron: ConRon/Arena/Basis.lean:332-336 ConRon.Arena.andPinDecls
 @[no_expose, l_impl ConRon.Arena.andPinDecls]
 def romAndPinL : FunDecl := lfn () locals (o, l) {
   (o, l) := call rci_block(24);
   return (o, l)
+}
+
+/-- `rom_quot_lifted(i)`: the lifted quotient pin `i` (`0` `Quot`, `1` `Quot.sound`: con-leche's
+`quotAOf true`, `quotSoundAOf true`, which the twin's `quotPinOf true` interns) at a fresh memo, an
+`EREC` record pointer. -/
+-- con-ron: ConRon/Arena/Basis.lean:255-265 ConRon.Arena.quotPinOf
+@[no_expose, l_impl ConRon.Arena.quotPinOf]
+def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
+  if id >= 2 { abort };
+  q := call rci_slot(25 + id);
+  z := call rci_fresh();
+  (p, q) := call rci_ci(q);
+  return p
 }
 
 /-- **The ROM stubs' readers.** The functions they call from other modules: `rom_u64`,
@@ -310,6 +324,7 @@ def romAndPinL : FunDecl := lfn () locals (o, l) {
 def romCIProg : Prog :=
   [("rom_basis_decls", romBasisDeclsL), ("rom_ci", romCiL),
    ("rom_cv", romCvL), ("rom_expr_pin", romExprPinL), ("rom_and_pin", romAndPinL),
+   ("rom_quot_lifted", romQuotLiftedL),
    ("rci_slot", rciSlot), ("rci_fresh", rciFresh),
    ("rci_names_to", rciNamesTo), ("rci_name_sl", rciNameSl), ("rci_lvls_to", rciLvlsTo),
    ("rci_cv", rciCv), ("rci_caps", rciCaps), ("rci_rule", rciRule), ("rci_rules_to", rciRulesTo),

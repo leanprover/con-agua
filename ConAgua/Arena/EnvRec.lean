@@ -55,6 +55,13 @@ namespace L.Arena
 
 open ConRon.Arena
 
+/-- **The feature-flags word** (`Caps.flags`): `0` is none, any other word the flags of its
+mask bits `1` (`isImpredicative`), `2` (`isK`), `4` (`hasProjections`), `8` (`hasEta`), `16`
+(`hasLargeElim`); a writer writes `32` plus the mask. -/
+def flagsOfWord (w : Word) : Option ConLeche.IndFlags :=
+  if w == 0 then none
+  else some ⟨w &&& 1 != 0, w &&& 2 != 0, w &&& 4 != 0, w &&& 8 != 0, w &&& 16 != 0⟩
+
 section dec
 variable (a : Nat → Option Word)
 
@@ -63,6 +70,9 @@ def nat? (i : Nat) : Option Nat := (a i).map (·.toNat)
 
 /-- Word `i`, a `Bool` (`0` is `false`). -/
 def bool? (i : Nat) : Option Bool := (a i).map (· != 0)
+
+/-- Word `i`, the feature flags of an inductive record (`flagsOfWord`). -/
+def flg? (i : Nat) : Option (Option ConLeche.IndFlags) := (a i).map flagsOfWord
 
 /-- Word `i`, a handle (a word below `2^32`). -/
 def hd? {k : IdxKind} (i : Nat) : Option (Idx k) := do
@@ -109,7 +119,8 @@ def decCaps (q : Nat) : Option IIndCaps := do
   pure { eta := ← bool? a (q + Caps.eta.toNat), nIdx := ← nat? a (q + Caps.nIdx.toNat),
          all := ← hlist? a (q + Caps.allOff.toNat), nparams := ← nat? a (q + Caps.nparams.toNat),
          ctors := ← hlist? a (q + Caps.ctorsOff.toNat),
-         neverZero := ← bool? a (q + Caps.neverZero.toNat) }
+         neverZero := ← bool? a (q + Caps.neverZero.toNat),
+         flags := ← flg? a (q + Caps.flags.toNat) }
 
 /-- `IProjTable` at `p` (a table record), laid out by `RecLayout/Tbl.lean`. -/
 def decTbl (p : Nat) : Option IProjTable := do
@@ -166,6 +177,11 @@ theorem ArrExt.nat? {i : Nat} {x : Nat} (hx : nat? a i = some x) : nat? b i = so
 
 theorem ArrExt.bool? {i : Nat} {x : Bool} (hx : bool? a i = some x) : bool? b i = some x := by
   simp only [L.Arena.bool?, Option.map_eq_some_iff] at hx ⊢
+  obtain ⟨v, hv, rfl⟩ := hx; exact ⟨v, h i v hv, rfl⟩
+
+theorem ArrExt.flg? {i : Nat} {x : Option ConLeche.IndFlags} (hx : flg? a i = some x) :
+    flg? b i = some x := by
+  simp only [L.Arena.flg?, Option.map_eq_some_iff] at hx ⊢
   obtain ⟨v, hv, rfl⟩ := hx; exact ⟨v, h i v hv, rfl⟩
 
 theorem ArrExt.hd? {k : IdxKind} {i : Nat} {x : Idx k} (hx : hd? a i = some x) : hd? b i = some x := by
@@ -260,9 +276,9 @@ theorem ArrExt.decRules {o c : Nat} {xs : List IRecRule} (hx : decRules a o c = 
 
 theorem ArrExt.decCaps {q : Nat} {x : IIndCaps} (hx : decCaps a q = some x) : decCaps b q = some x := by
   simp only [L.Arena.decCaps, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hx ⊢
-  obtain ⟨e1, h1, e7, h7, e9, h9, e10, h10, e11, h11, e12, h12, e⟩ := hx
+  obtain ⟨e1, h1, e7, h7, e9, h9, e10, h10, e11, h11, e12, h12, e13, h13, e⟩ := hx
   exact ⟨e1, h.bool? h1, e7, h.nat? h7, e9, h.hlist? h9, e10, h.nat? h10, e11, h.hlist? h11,
-    e12, h.bool? h12, e⟩
+    e12, h.bool? h12, e13, h.flg? h13, e⟩
 
 theorem ArrExt.decTbl {p : Nat} {x : IProjTable} (hx : decTbl a p = some x) : decTbl b p = some x := by
   simp only [L.Arena.decTbl, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hx ⊢

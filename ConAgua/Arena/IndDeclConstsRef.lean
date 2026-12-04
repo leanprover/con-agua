@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.IndDeclConstsTable
 public import ConAgua.Arena.IndDeclConstsFrame
 public import ConAgua.Arena.IndDeclConstsTwin
 public import ConAgua.Arena.IndRealPartsC2
@@ -18,8 +17,9 @@ public import ConAgua.Arena.IndGrindAttr
 public import ConAgua.L.GrindAttr
 import all ConAgua.Arena.IndDeclConsts
 public import ConAgua.Arena.IndPartsSpec.IndPartsProg5
+public import ConAgua.Arena.IndT.ProjMembers
+import ConRon.Bridge.Inductives.BlockShape
 import ConAgua.Arena.IndInstallSpec.BlockCapsAt
-import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 
 import ConAgua.L.ModelGen
 import ConAgua.Arena.IndT.BlockCS
@@ -90,7 +90,7 @@ theorem dconW.k_erec_ci_3_some (p : Prog) (n : Nat) (i : Word) (r : List Word) (
 l_model dt_spec (p : Prog) (hp : p.lookup "decl_tables" = some declTables)
   fns [hp ↦ dtW list]
   specs [callW_spec p n "ind_block_to_erec", callW_spec p n "read_block",
-    callW_spec p n "block_tables"]
+    callW_spec p n "block_shape_proj_members", callW_spec p n "block_tables"]
   grind [arena_grind]
 
 /-! ## The state the arms thread -/
@@ -186,6 +186,7 @@ structure DeclConstsProg (p : Prog) : Prop extends TablesProg p where
   decl_constants_axiom : p.lookup "decl_constants_axiom" = some declConstantsAxiom
   decl_constants_ind : p.lookup "decl_constants_ind" = some declConstantsInd
   decl_tables : p.lookup "decl_tables" = some declTables
+  pm : PmLook p
 
 /-! The callees in the write set. -/
 theorem dcF_ibe : "ind_block_to_erec" ∈ dcFns := List.elem_iff.mp (by decide)
@@ -193,6 +194,7 @@ theorem dcF_rb : "read_block" ∈ dcFns := List.elem_iff.mp (by decide)
 theorem dcF_bk : "block_constants" ∈ dcFns := List.elem_iff.mp (by decide)
 theorem dcF_eci : "erec_ci" ∈ dcFns := List.elem_iff.mp (by decide)
 theorem dcF_qa : "quot_at" ∈ dcFns := List.elem_iff.mp (by decide)
+theorem dcF_pm : "block_shape_proj_members" ∈ dcFns := List.elem_iff.mp (by decide)
 theorem dcF_new1 : "sl_new1" ∈ dcFns := List.elem_iff.mp (by decide)
 theorem dcF_pin : "pin_at" ∈ dcFns := List.elem_iff.mp (by decide)
 theorem dcF_dca : "decl_constants_axiom" ∈ dcFns := List.elem_iff.mp (by decide)
@@ -206,6 +208,7 @@ theorem dc0F_new1 : "sl_new1" ∈ dc0Fns := List.elem_iff.mp (by decide)
 theorem dc0F_pin : "pin_at" ∈ dc0Fns := List.elem_iff.mp (by decide)
 theorem dc0F_dca : "decl_constants_axiom" ∈ dc0Fns := List.elem_iff.mp (by decide)
 theorem dc0F_dci : "decl_constants_ind" ∈ dc0Fns := List.elem_iff.mp (by decide)
+theorem dc0F_pm : "block_shape_proj_members" ∈ dc0Fns := List.elem_iff.mp (by decide)
 
 theorem decTblL_nil (m : Mem) : decTblL m [0, 0] [] := by simp [decTblL, decRL, decPL]
 theorem decCIL_nil (m : Mem) : decCIL m [0, 0] [] := by simp [decCIL, decRL, decPL]
@@ -262,7 +265,7 @@ theorem dtW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
     decB_decEBlk_of_decCIs hb1
   obtain ⟨s3, hs3, -, hok3, hR3, hS3, hg3⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩)
     (readBlock_refinesC p hP.hcl hP.hL hP.parts n ⟨m1, Locals.init []⟩ a _ _ _ b h01.stageC
-      h01.abs hbP hblk) (callW_mono h3 (Nat.le_add_right n 5))
+      h01.abs hbP hblk) (callW_mono h3 (Nat.le_add_right n 6))
   subst hs3
   have hrun3 := AM.run_of_ok _ _ hok3
   rw [hnP] at hrun3 hR3 hS3
@@ -280,22 +283,18 @@ theorem dtW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
     simp only [ConRon.Arena.declTables, StateT.run_bind, hrun3]
     rfl
   | ok bs =>
-  obtain ⟨e3, hq, -⟩ := hR3
+  obtain ⟨e3, hq, hsl3⟩ := hR3
   rw [dtW.k_read_block.arm2 (hc1 := e3)] at h
-  generalize r3.tail.headD 0 = pp at hq h
-  -- the members' slice
-  have hqt : decBS (truncM s3.mem) pp.toNat = some bs := hq
-  obtain ⟨hmem, -⟩ := decBS_some hqt
-  obtain ⟨o, l, ho, hl, hdm, hob⟩ := partsAt decMS_mono hmem
-  obtain ⟨hoW, -⟩ := iwRd (o := pp) (w := 0) (by simpa using ho)
-  obtain ⟨hlW, -⟩ := iwRd (o := pp) (w := 1) (by simpa using hl)
-  have eo : rdW (s3.mem.arr64 IW) pp = o := by
-    have := UInt64.toNat_inj.mp hoW; simpa using this
-  have el : rdW (s3.mem.arr64 IW) (pp + 1) = l := UInt64.toNat_inj.mp hlW
-  rw [eo, el] at h
+  generalize r3.tail.headD 0 = pp at hq hsl3 h
+  -- the members that may have projections
+  obtain ⟨⟨r35, m35⟩, h35, h⟩ := of_K h (by simp [dtW.k_block_shape_proj_members.none])
+  rw [dtW.k_block_shape_proj_members.arm1] at h
+  obtain ⟨s35, rfl, -, hS35, hg35, hfr35, hpm⟩ := triple_of_callW (s₀ := ⟨s3.mem, Locals.init []⟩)
+    (blockShapeProjMembers_refines p hP.pm n _ pp bs hS3 hq hsl3) h35
+  obtain ⟨h035, hX35⟩ := h03.step0 hP.leaf dcF_pm dc0F_pm h35 hS35 h03.chk (Ext.refl _)
   obtain ⟨⟨r4, m4⟩, h4, h⟩ := of_K h (by simp [dtW.k_block_tables.none])
-  obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨s3.mem, Locals.init []⟩)
-    (bts_spec hP.toTablesProg n _ pp o l) h4
+  obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨s35.mem, Locals.init []⟩)
+    (bts_spec hP.toTablesProg n _ pp _ _) h4
   -- the parameter count
   simp only [ConRon.Bridge.Inductives.ROp] at hq3
   obtain ⟨pP, hpP, hdP⟩ := hq3
@@ -303,27 +302,28 @@ theorem dtW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
     (ConLeche.readBlock_inv (except_toOption_eq_some.mp hpP)).1
   have hnPb : 1 + bs.nP < 2 ^ 64 := by rw [hbnP]; have := hpre.nPb b nP rfl; omega
   obtain ⟨ts, a4, hrun4, hB4, hS4, hg4, hA4⟩ := btsW_ok hP.toTablesProg pp bs vis fe hnPb n
-    s3.mem s4.mem a3 o l bs.members r4 hS3 h03.abs hq ⟨hdm, hob⟩ hW4
-  obtain ⟨hms, -⟩ := ConRon.Bridge.Inductives.dShape_inv hdP
-  obtain ⟨hps4, -, -⟩ := ConRon.Bridge.Inductives.blockTables_run bs.members pP.members
-    h03.chk.state hdP hms hrun4
-  obtain ⟨h04, hX4⟩ := h03.step hP.leaf L.Ind.dcF_bts h4 hS4 (checkOK_of_pstep h03.chk hps4)
+    s35.mem s4.mem a3 _ _ bs.projMembers r4 hS35 h035.abs (hq.grow (decBS_mono _) hg35)
+    ⟨hpm.dec, Or.inr hpm.bound⟩ hW4
+  have hms := ConRon.Bridge.Inductives.BlockShape.projMembers_spec hdP
+  obtain ⟨hps4, -, -⟩ := ConRon.Bridge.Inductives.blockTables_run bs.projMembers pP.projMembers
+    h035.chk.state hdP hms hrun4
+  obtain ⟨h04, hX4⟩ := h035.step hP.leaf L.Ind.dcF_bts h4 hS4 (checkOK_of_pstep h035.chk hps4)
     hps4.ext hA4.i1
   cases ts with
   | none =>
     have hz : r4.headD 0 = 0 := hB4
     rw [dtW.k_block_tables.arm1 p r4 _ hz] at h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-    refine ⟨[], a4, ?_, ⟨hS4, hg1.trans (hg3.trans hg4), decTblL_nil _⟩, h04,
-      hX1.trans (hX3.trans hX4)⟩
+    refine ⟨[], a4, ?_, ⟨hS4, hg1.trans (hg3.trans (hg35.trans hg4)), decTblL_nil _⟩, h04,
+      hX1.trans (hX3.trans (hX35.trans hX4))⟩
     simp only [ConRon.Arena.declTables, StateT.run_bind, hrun3, except_ok_bind, hrun4]
     rfl
   | some ts =>
     obtain ⟨h1', hd4, hb4⟩ := hB4
     rw [dtW.k_block_tables.arm2 p r4 _ (by rw [h1']; decide)] at h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-    refine ⟨ts, a4, ?_, ⟨hS4, hg1.trans (hg3.trans hg4), ?_⟩, h04,
-      hX1.trans (hX3.trans hX4)⟩
+    refine ⟨ts, a4, ?_, ⟨hS4, hg1.trans (hg3.trans (hg35.trans hg4)), ?_⟩, h04,
+      hX1.trans (hX3.trans (hX35.trans hX4))⟩
     · simp only [ConRon.Arena.declTables, StateT.run_bind, hrun3, except_ok_bind, hrun4]
       rfl
     · exact ⟨by simpa using hd4, by simpa using hb4⟩
@@ -387,7 +387,7 @@ theorem diW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
     decB_decEBlk_of_decCIs hblk.1
   obtain ⟨s3, hs3, -, hok3, hR3, hS3, hg3⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (readBlock_refinesC p hP.hcl hP.hL hP.parts n ⟨m, Locals.init []⟩ a _ _ _ b h0.stageC
-      h0.abs hbP hblk') (callW_mono h3 (Nat.le_add_right n 5))
+      h0.abs hbP hblk') (callW_mono h3 (Nat.le_add_right n 6))
   subst hs3
   have hrun3 := AM.run_of_ok _ _ hok3
   rw [hw] at hrun3 hR3 hS3

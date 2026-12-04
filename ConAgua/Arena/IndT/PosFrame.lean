@@ -12,6 +12,8 @@ import ConAgua.Arena.IndRealAbsPos
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.WordOff
 import ConAgua.Arena.RefWalk
+import ConAgua.Arena.IndT.PosFrameSorts
+import ConAgua.Arena.IndT.PosFields
 
 @[expose] public section
 
@@ -21,7 +23,9 @@ import ConAgua.Arena.RefWalk
 `fkcs_ref`: `family_key_checks` refines `familyKeyChecks` (every group mate's family at the key,
 typed). `frameRef_step`, on the unified model `nfrE`, its twin side con-ron's `nestFrame_spec`'s: the
 group mates' families at the key (`fkcs_ref`), the group's constructors (`ngc_ref`), the frame's holes
-(`frameHoles_run`), the constructors walked (the block's `CtorsRef` at `n`).
+(`frameHoles_run`), the constructors walked (the block's `CtorsRef` at `n`), and at a bounded
+context their fields' sorts (`nest_frame_sorts`, `nfs_ref`; the walked forms denote and are scoped by
+con-ron's `nestCtors_spec` on the twin's run).
 -/
 
 
@@ -111,8 +115,12 @@ variable {p : Prog} (hq : KnotStageProg p) (dn : NIdx → Option ConLeche.Name) 
 include hq henv in
 /-- **`nest_frame` refines `nestFrame`, both outcomes**, at L fuel `n + 1`: every group mate's family
 at the key typed (`fkcs_ref`), the frame's stack entries (`fgW_ok`), the group's constructors
-(`ngc_ref`), the holes, the constructors walked (the block's `CtorsRef` at `n`). -/
-theorem frameRef_step (L : NbLook p) (hFk : FkcProg p) (hIlpf : IlpfF p) (n : Nat) (hn : n ≤ 2 ^ 62)
+(`ngc_ref`), the holes, the constructors walked (the block's `CtorsRef` at `n`), at a bounded context
+their fields' sorts (`nfs_ref`; `check_struct_field_sorts_i` keeps the walk memos by `hPfs`). -/
+theorem frameRef_step (L : NbLook p) (hFk : FkcProg p) (hIlpf : IlpfF p) (hLC : LvlCacheProg p)
+    (hPfs : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
+      callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m')
+    (n : Nat) (hn : n ≤ 2 ^ 62)
     (ih : NbRef p dn vis fe env n) : FrameRef p dn vis fe env (n + 1) := by
   have R := L.ct.cr.rx
   intro m a ctx fu po pl hi us dO dL nPc gO gL ns c prog ds grp NS ctxP progP usP dsP grpP nsP hC hW hhi hus
@@ -263,15 +271,59 @@ theorem frameRef_step (L : NbLook p) (hFk : FkcProg p) (hIlpf : IlpfF p) (n : Na
     exact RefE.bind_left fun hG => by simpa using RefE.run_err hsp8 True.intro hG hR8 h8
   | ok q8 =>
   obtain ⟨r8, m8⟩ := q8
-  rw [nfrE.k_nest_ctors.arm1]
   obtain ⟨s8, hs8, -, x, a8, hrun8, hpost⟩ := RefE.run_ok hsp8 hR8 h8
   dsimp only at hpost
   rw [hs8] at hpost
   have e8 : (ConRon.Arena.nestCtors V fe c false fu.toNat
       (prog ++ fr) (hi.toNat + grp.length)
       (decI us) ds (grp.map (·.1)) holes ctors NS []).run a7 = .ok (x, a8) := by simpa using hrun8
-  refine RefE.bind_right e8 (RefE.ret rfl ⟨hpost.stage, hg17.trans hpost.grow, by simpa using hpost.ns, hpost.pos,
-    hpost.abs, k2.core.trans ((p57.toCore k2.stage.check).trans hpost.core)⟩)
+  refine RefE.bind_right e8 ?_
+  obtain ⟨outs, ns2⟩ := x
+  have hg08 := hg17.trans hpost.grow
+  have hcore8 := k2.core.trans ((p57.toCore k2.stage.check).trans hpost.core)
+  have htop0 : iwTop m < 2 ^ 64 := htop
+  obtain ⟨hc13, hbd⟩ := ctx_bound_rd hW.u.dec hW.u.inn htop0
+  rw [← rdW_iw_grow hg08 hc13] at hbd
+  cases hb : c.bound with
+  | false =>
+    have h0 : rdW (m8.arr64 IW) (ctx + 13) = 0 := by
+      rw [hb] at hbd; simpa using hbd
+    rw [nfrE.k_nest_ctors.arm2 _ _ _ _ _ _ _ _ _ h0, nfrE.j1.arm1]
+    exact RefE.ret rfl ⟨hpost.stage, hg08, by simpa using hpost.ns, hpost.pos, hpost.abs, hcore8⟩
+  | true =>
+    have h0 : rdW (m8.arr64 IW) (ctx + 13) ≠ 0 := by
+      rw [hb] at hbd; simpa using hbd
+    rw [nfrE.k_nest_ctors.arm1 _ _ _ _ _ _ _ _ _ h0]
+    -- the walked constructors' fields bounded (con-ron's `nestFrameSorts_specF` on the twin's run)
+    obtain ⟨-, v, ⟨hv1, -, hv3⟩, -⟩ := ConRon.Bridge.Inductives.nestCtors_spec coreSpecV henv false fu.toNat
+      (fun _ => ConLeche.nestPos (ConLeche.pureOps V) env ctxP fu.toNat) (fun _ => by simp)
+      (fun _ => by simpa using ConRon.Bridge.Inductives.nestPos_spec coreSpecV henv hc fu.toNat)
+      (prog ++ fr) progP2 (hi.toNat + grp.length) (decI us) usP ds dsP (grp.map (fun x : NIdx × EIdx => x.1))
+      (grpP.map (fun x : ConLeche.Name × ConLeche.Expr => x.1))
+      holes (ConLeche.Cached.frameHoles hi.toNat grpP)
+      (by rw [← hgl, ← hhg]; exact hpre.wds) (by rw [← hgl, ← hhg]; exact hpre.wholes) hpre.hlen
+      ctors vc NS nsP [] [] hvcl a7 a8 (outs, ns2) hC7.check
+      ⟨dCtx_ext _ hx07 _ _ hctx, hprog2, hpre.hus, hpre.hds, hpre.hnames, hpre.hholes,
+        ConRon.Bridge.Inductives.dCtors_ext p6.ext _ _ hvc, dState_ext hx07 _ _ hnsP, rfl⟩ e8
+    simp only [List.nil_append] at hv1
+    have hx08 : ConRon.Arena.Ext a.store a8.store := hcore8.ext
+    obtain ⟨_, _, _, sP8, _, -, -, -, -, hsP8, -⟩ := ConRon.Bridge.Inductives.dCtx_inv (dCtx_ext _ hx08 _ _ hctx)
+    obtain ⟨-, -, -, -, -, -, -, hsH, hsD, hc11⟩ := ctx_fields hW.u.dec hW.u.inn htop0
+    have hc9 : (ctx + 9).toNat < iwTop m := by
+      have := hW.u.inn.1 9 (by omega); rw [UInt64.toNat_add]; simp; omega
+    rw [← rdW_iw_grow hg08 hc9] at hsH hsD
+    have hR9 := nfs_ref hq henv hLC L.lt L.sum hPfs (rdW (m8.arr64 IW) (ctx + 9)) (hi + gL) hsH n hn m8 a8
+      (rc.headD 0) (rc.tail.headD 0) (r8.headD 0) (r8.tail.headD 0) ctors outs v.1 hpost.stage hpost.abs
+      hpost.pos hcl6 (by have := (hg7.trans hpost.grow).iw; omega) (hcs6.grow hcb6 (hg7.trans hpost.grow))
+      hpost.outs ⟨_, by rw [hsD]; exact hsP8⟩ hv1 (by rw [hhg, hgl]; exact hv3)
+    rw [hsD, hhg, hgl] at hR9
+    refine RefE.bindRun (s₀ := ⟨m8, Locals.init []⟩) (fun _ => nfrE.k_nest_frame_sorts.none ..)
+      (nfsE_spec p L.pfs L.opf n _ vis _ _ _ _ _ _) (fun hG => hG.nv) (fun hG => (⟨hG.nv, hG.core⟩ : VerdictCtx p))
+      hR9 fun r9 s9 u a9 _ _ hrun9 hQ9 => ?_
+    rw [nfrE.k_nest_frame_sorts.arm1, nfrE.j1.arm1]
+    exact RefE.ret rfl ⟨hQ9.stage, hg08.trans hQ9.grow,
+      by simpa using hpost.ns.grow hQ9.grow (Nat.lt_of_le_of_lt hpost.stage.stage.iw.iw hpost.stage.stage.iw.iwSize),
+      hQ9.pos, hQ9.abs, hcore8.trans hQ9.core⟩
 
 end steps
 

@@ -62,49 +62,49 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if pl == 5 && idx == 0 { return ks + 1 };
       return 0
     };
-    if k == 21 || k == 19 || k == 18 {  -- `in`, `il`, `ie`
+    if k == 24 || k == 22 || k == 21 {  -- `in`, `il`, `ie`
       if idx != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
-      if k == 21 { idx := 1 } else if k == 19 { idx := 2 } else { idx := 3 }
-    } else if k == 7 || k == 55 || k == 59 || k == 46 {  -- `bvar`, `sort`, `succ`, `param`
+      if k == 24 { idx := 1 } else if k == 22 { idx := 2 } else { idx := 3 }
+    } else if k == 7 || k == 60 || k == 64 || k == 51 {  -- `bvar`, `sort`, `succ`, `param`
       if pl != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
-      if k == 7 || k == 55 { pl := 3 } else { pl := 2 }
-    } else if k == 32 || k == 20 {  -- `max`, `imax`
+      if k == 7 || k == 60 { pl := 3 } else { pl := 2 }
+    } else if k == 37 || k == 23 {  -- `max`, `imax`
       if pl != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if x != 2 { return 0 };
       if e <= ks { return 0 };
       pl := 2
-    } else if k == 56 || k == 38 {  -- `str`, `num`
+    } else if k == 61 || k == 43 {  -- `str`, `num`
       if pl != 0 { return 0 };
-      if k == 56 {
+      if k == 61 {
         e := call scan_str_name(v);
         if 18446744073709551614 <= e { return e }
       } else { e := call scan_num_name(v) };
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 1
-    } else if k == 2 || k == 29 || k == 14 || k == 30 || k == 9 || k == 48 {
+    } else if k == 2 || k == 34 || k == 14 || k == 35 || k == 9 || k == 53 {
       -- `app`, `lam`, `forallE`, `letE`, `const`, `proj`
       if pl != 0 { return 0 };
       if k == 2 { e := call scan_app(v) }
-      else if k == 29 || k == 14 {
+      else if k == 34 || k == 14 {
         e := call scan_binder(v);
         if 18446744073709551614 <= e { return e }
       }
-      else if k == 30 { e := call scan_let(v) }
+      else if k == 35 { e := call scan_let(v) }
       else if k == 9 { e := call scan_const(v) }
       else { e := call scan_proj(v) };
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 3
-    } else if k == 35 || k == 57 {  -- `natVal`, `strVal`
+    } else if k == 40 || k == 62 {  -- `natVal`, `strVal`
       if pl != 0 { return 0 };
-      if k == 35 {
+      if k == 40 {
         e := call scan_quoted_nat(v);
         if 18446744073709551614 <= e { return e }
       } else {
@@ -114,7 +114,7 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 3
-    } else if k == 4 || k == 12 || k == 60 || k == 45 || k == 49 || k == 23 {
+    } else if k == 4 || k == 12 || k == 65 || k == 50 || k == 54 || k == 26 {
       -- `axiom`, `def`, `thm`, `opaque`, `quot`, `inductive`
       if pl != 0 { return 0 };
       if k == 4 { e := call scan_axiom(v) }
@@ -122,9 +122,9 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
         e := call scan_def(v);
         if 18446744073709551614 <= e { return e }
       }
-      else if k == 60 { e := call scan_thm(v) }
-      else if k == 45 { e := call scan_opaque(v) }
-      else if k == 49 {
+      else if k == 65 { e := call scan_thm(v) }
+      else if k == 50 { e := call scan_opaque(v) }
+      else if k == 54 {
         e := call scan_quot(v);
         if 18446744073709551614 <= e { return e }
       }
@@ -132,7 +132,7 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 4
-    } else if k == 33 {  -- `meta`
+    } else if k == 38 {  -- `meta`
       if pl != 0 { return 0 };
       if !(v < len(IN.u8) && IN.u8[v] == 123) { return 0 };
       e := call skip_value(v);
@@ -147,8 +147,8 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2600-2602 ConLeche.Frontend.LinePayload.isAbsent
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2685-2687 ConLeche.Frontend.LinePayload.isAbsent
 @[no_expose, l_impl ConLeche.Frontend.scanLineLoop ConLeche.Frontend.LinePayload.isAbsent]
 def scanLineLoop : FunDecl := lfn (i) locals (w, idx, pl, tag, ks, k, v, e, ok, x) {
   w := 1;
@@ -157,43 +157,43 @@ def scanLineLoop : FunDecl := lfn (i) locals (w, idx, pl, tag, ks, k, v, e, ok, 
 }
 
 /-- Its code. -/
-def idxCode (k : Word) : Word := if k = 21 then 1 else if k = 19 then 2 else 3
+def idxCode (k : Word) : Word := if k = 24 then 1 else if k = 22 then 2 else 3
 /-- The payload a key gives, `0` if it is not a payload key. -/
 def lineKind (k : Word) : Word :=
-  if k = 7 ∨ k = 55 then 3 else if k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 then 2
-  else if k = 56 ∨ k = 38 then 1
-  else if k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 then 3
-  else if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 then 4
-  else if k = 33 then 5 else 0
+  if k = 7 ∨ k = 60 then 3 else if k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 then 2
+  else if k = 61 ∨ k = 43 then 1
+  else if k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 then 3
+  else if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 then 4
+  else if k = 38 then 5 else 0
 /-- A payload key whose value holds a string (`str` names, `strVal`, `def`, `quot`, and the
 spellings written as strings: `lam`/`forallE`'s `binderInfo`, `natVal`): its scanner fails with the
 code of a string that is no `String` (`L.Scan.IsBad`). -/
-def lineStr (k : Word) : Prop := k = 56 ∨ k = 57 ∨ k = 12 ∨ k = 49 ∨ k = 29 ∨ k = 14 ∨ k = 35
+def lineStr (k : Word) : Prop := k = 61 ∨ k = 62 ∨ k = 12 ∨ k = 54 ∨ k = 34 ∨ k = 14 ∨ k = 40
 
 instance (k : Word) : Decidable (lineStr k) := inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The value scanner of a payload key: the end of the value, or `0` (or a bad string's code). -/
 def lineVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 then slotNatN b ks v
-  else if k = 32 ∨ k = 20 then
+  if k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 then slotNatN b ks v
+  else if k = 37 ∨ k = 23 then
     (if (natListEntryN b v).1 = 0 then 0
      else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0)
-  else if k = 56 then strNameN b v
-  else if k = 38 then numNameN b v
+  else if k = 61 then strNameN b v
+  else if k = 43 then numNameN b v
   else if k = 2 then appN b v
-  else if k = 29 ∨ k = 14 then binderN b v
-  else if k = 30 then letEN b v
+  else if k = 34 ∨ k = 14 then binderN b v
+  else if k = 35 then letEN b v
   else if k = 9 then constEN b v
-  else if k = 48 then projN b v
-  else if k = 35 then quotedNatN b v
-  else if k = 57 then L.Scan.Str.scanStringN b v
+  else if k = 53 then projN b v
+  else if k = 40 then quotedNatN b v
+  else if k = 62 then L.Scan.Str.scanStringN b v
   else if k = 4 then axiomDN b v
   else if k = 12 then defDN b v
-  else if k = 60 then thmDN b v
-  else if k = 45 then opaqueDN b v
-  else if k = 49 then quotDN b v
-  else if k = 23 then indDN b v
-  else if k = 33 then
+  else if k = 65 then thmDN b v
+  else if k = 50 then opaqueDN b v
+  else if k = 54 then quotDN b v
+  else if k = 26 then indDN b v
+  else if k = 38 then
     (if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
       L.Scan.Skip.skipValueN b v else 0)
   else 0
@@ -208,7 +208,7 @@ def lineN (b : Array UInt8) (i w idx pl : Word) : Word :=
     else if (pl = 1 ∧ idx = 1) ∨ (pl = 2 ∧ idx = 2) ∨ (pl = 3 ∧ idx = 3) ∨ (pl = 4 ∧ idx = 0) ∨
         (pl = 5 ∧ idx = 0) then (nextMemberN b i w).pos + 1
     else 0
-  else if ((nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 18) then
+  else if ((nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨ (nextMemberN b i w).key = 21) then
     if idx ≠ 0 then 0
     else if _h : (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       lineN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
@@ -246,7 +246,7 @@ theorem lineN_close (h : (nextMemberN b i w).tag = 1) :
       else 0 := by
   rw [lineN, ite_eq_right (by simp [h]), ite_eq_left h]
 theorem lineN_idx (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1)
-    (hk : ((nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 18)) :
+    (hk : ((nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨ (nextMemberN b i w).key = 21)) :
     lineN b i w idx pl =
       if idx ≠ 0 then 0
       else if (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
@@ -256,7 +256,7 @@ theorem lineN_idx (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w)
   rw [lineN, ite_eq_right h0, ite_eq_right h1, ite_eq_left hk]
   simp only [dite_eq_ite]
 theorem lineN_pay (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1)
-    (hk : ¬ ((nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 18)) :
+    (hk : ¬ ((nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨ (nextMemberN b i w).key = 21)) :
     lineN b i w idx pl =
       if lineKind (nextMemberN b i w).key = 0 then 0
       else if pl ≠ 0 then 0
@@ -289,7 +289,7 @@ arms: 46 s, most of it `simp`/`grind` on the long path conditions). The arms are
 nor an error: `(e, idx, pl)`, `e = 0` if the line fails there, `e` a bad string's code if it
 fails with one (a string key, `lineStr`). -/
 def lineStepN (b : Array UInt8) (k ks v idx pl : Word) : Word × Word × Word :=
-  if k = 21 ∨ k = 19 ∨ k = 18 then
+  if k = 24 ∨ k = 22 ∨ k = 21 then
     if idx = 0 ∧ ks < slotNatN b ks v then (slotNatN b ks v, idxCode k, pl) else (0, idx, pl)
   else if lineKind k ≠ 0 ∧ pl = 0 ∧ lineStr k ∧ IsBad (lineVal b k ks v) then (lineVal b k ks v, idx, pl)
   else if lineKind k ≠ 0 ∧ pl = 0 ∧ ks < lineVal b k ks v then (lineVal b k ks v, idx, lineKind k)
@@ -310,8 +310,8 @@ theorem lineN_step (b : Array UInt8) (i w idx pl : Word) (h0 : (nextMemberN b i 
           idx pl).2.1
         (lineStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val
           idx pl).2.2 := by
-  by_cases hk : (nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨
-      (nextMemberN b i w).key = 18
+  by_cases hk : (nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨
+      (nextMemberN b i w).key = 21
   · rw [lineN_idx b i w idx pl h0 h1 hk]
     have hns : ¬ lineStr (nextMemberN b i w).key := by
       unfold lineStr; rcases hk with h | h | h <;> rw [h] <;> decide
@@ -376,66 +376,66 @@ matches them modulo the key's value in the context, instead of unfolding the 20 
     lineVal b 7 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_55 (b : Array UInt8) (ks v : Word) :
-    lineVal b 55 ks v = slotNatN b ks v := by
+@[local lang_grind =] theorem lineVal_60 (b : Array UInt8) (ks v : Word) :
+    lineVal b 60 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_59 (b : Array UInt8) (ks v : Word) :
-    lineVal b 59 ks v = slotNatN b ks v := by
+@[local lang_grind =] theorem lineVal_64 (b : Array UInt8) (ks v : Word) :
+    lineVal b 64 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_46 (b : Array UInt8) (ks v : Word) :
-    lineVal b 46 ks v = slotNatN b ks v := by
+@[local lang_grind =] theorem lineVal_51 (b : Array UInt8) (ks v : Word) :
+    lineVal b 51 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_32 (b : Array UInt8) (ks v : Word) :
-    lineVal b 32 ks v = (if (natListEntryN b v).1 = 0 then 0
+@[local lang_grind =] theorem lineVal_37 (b : Array UInt8) (ks v : Word) :
+    lineVal b 37 ks v = (if (natListEntryN b v).1 = 0 then 0
       else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0) := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_20 (b : Array UInt8) (ks v : Word) :
-    lineVal b 20 ks v = (if (natListEntryN b v).1 = 0 then 0
+@[local lang_grind =] theorem lineVal_23 (b : Array UInt8) (ks v : Word) :
+    lineVal b 23 ks v = (if (natListEntryN b v).1 = 0 then 0
       else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0) := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_56 (b : Array UInt8) (ks v : Word) :
-    lineVal b 56 ks v = strNameN b v := by
+@[local lang_grind =] theorem lineVal_61 (b : Array UInt8) (ks v : Word) :
+    lineVal b 61 ks v = strNameN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_38 (b : Array UInt8) (ks v : Word) :
-    lineVal b 38 ks v = numNameN b v := by
+@[local lang_grind =] theorem lineVal_43 (b : Array UInt8) (ks v : Word) :
+    lineVal b 43 ks v = numNameN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_2 (b : Array UInt8) (ks v : Word) :
     lineVal b 2 ks v = appN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_29 (b : Array UInt8) (ks v : Word) :
-    lineVal b 29 ks v = binderN b v := by
+@[local lang_grind =] theorem lineVal_34 (b : Array UInt8) (ks v : Word) :
+    lineVal b 34 ks v = binderN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_14 (b : Array UInt8) (ks v : Word) :
     lineVal b 14 ks v = binderN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_30 (b : Array UInt8) (ks v : Word) :
-    lineVal b 30 ks v = letEN b v := by
+@[local lang_grind =] theorem lineVal_35 (b : Array UInt8) (ks v : Word) :
+    lineVal b 35 ks v = letEN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_9 (b : Array UInt8) (ks v : Word) :
     lineVal b 9 ks v = constEN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_48 (b : Array UInt8) (ks v : Word) :
-    lineVal b 48 ks v = projN b v := by
+@[local lang_grind =] theorem lineVal_53 (b : Array UInt8) (ks v : Word) :
+    lineVal b 53 ks v = projN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_35 (b : Array UInt8) (ks v : Word) :
-    lineVal b 35 ks v = quotedNatN b v := by
+@[local lang_grind =] theorem lineVal_40 (b : Array UInt8) (ks v : Word) :
+    lineVal b 40 ks v = quotedNatN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_57 (b : Array UInt8) (ks v : Word) :
-    lineVal b 57 ks v = L.Scan.Str.scanStringN b v := by
+@[local lang_grind =] theorem lineVal_62 (b : Array UInt8) (ks v : Word) :
+    lineVal b 62 ks v = L.Scan.Str.scanStringN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_4 (b : Array UInt8) (ks v : Word) :
@@ -446,57 +446,57 @@ matches them modulo the key's value in the context, instead of unfolding the 20 
     lineVal b 12 ks v = defDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_60 (b : Array UInt8) (ks v : Word) :
-    lineVal b 60 ks v = thmDN b v := by
+@[local lang_grind =] theorem lineVal_65 (b : Array UInt8) (ks v : Word) :
+    lineVal b 65 ks v = thmDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_45 (b : Array UInt8) (ks v : Word) :
-    lineVal b 45 ks v = opaqueDN b v := by
+@[local lang_grind =] theorem lineVal_50 (b : Array UInt8) (ks v : Word) :
+    lineVal b 50 ks v = opaqueDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_49 (b : Array UInt8) (ks v : Word) :
-    lineVal b 49 ks v = quotDN b v := by
+@[local lang_grind =] theorem lineVal_54 (b : Array UInt8) (ks v : Word) :
+    lineVal b 54 ks v = quotDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_23 (b : Array UInt8) (ks v : Word) :
-    lineVal b 23 ks v = indDN b v := by
+@[local lang_grind =] theorem lineVal_26 (b : Array UInt8) (ks v : Word) :
+    lineVal b 26 ks v = indDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_33 (b : Array UInt8) (ks v : Word) :
-    lineVal b 33 ks v = (if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
+@[local lang_grind =] theorem lineVal_38 (b : Array UInt8) (ks v : Word) :
+    lineVal b 38 ks v = (if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
       L.Scan.Skip.skipValueN b v else 0) := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineKind_7 : lineKind 7 = 3 := by decide
-@[local lang_grind =] theorem lineKind_55 : lineKind 55 = 3 := by decide
-@[local lang_grind =] theorem lineKind_59 : lineKind 59 = 2 := by decide
-@[local lang_grind =] theorem lineKind_46 : lineKind 46 = 2 := by decide
-@[local lang_grind =] theorem lineKind_32 : lineKind 32 = 2 := by decide
-@[local lang_grind =] theorem lineKind_20 : lineKind 20 = 2 := by decide
-@[local lang_grind =] theorem lineKind_56 : lineKind 56 = 1 := by decide
-@[local lang_grind =] theorem lineKind_38 : lineKind 38 = 1 := by decide
+@[local lang_grind =] theorem lineKind_60 : lineKind 60 = 3 := by decide
+@[local lang_grind =] theorem lineKind_64 : lineKind 64 = 2 := by decide
+@[local lang_grind =] theorem lineKind_51 : lineKind 51 = 2 := by decide
+@[local lang_grind =] theorem lineKind_37 : lineKind 37 = 2 := by decide
+@[local lang_grind =] theorem lineKind_23 : lineKind 23 = 2 := by decide
+@[local lang_grind =] theorem lineKind_61 : lineKind 61 = 1 := by decide
+@[local lang_grind =] theorem lineKind_43 : lineKind 43 = 1 := by decide
 @[local lang_grind =] theorem lineKind_2 : lineKind 2 = 3 := by decide
-@[local lang_grind =] theorem lineKind_29 : lineKind 29 = 3 := by decide
+@[local lang_grind =] theorem lineKind_34 : lineKind 34 = 3 := by decide
 @[local lang_grind =] theorem lineKind_14 : lineKind 14 = 3 := by decide
-@[local lang_grind =] theorem lineKind_30 : lineKind 30 = 3 := by decide
-@[local lang_grind =] theorem lineKind_9 : lineKind 9 = 3 := by decide
-@[local lang_grind =] theorem lineKind_48 : lineKind 48 = 3 := by decide
 @[local lang_grind =] theorem lineKind_35 : lineKind 35 = 3 := by decide
-@[local lang_grind =] theorem lineKind_57 : lineKind 57 = 3 := by decide
+@[local lang_grind =] theorem lineKind_9 : lineKind 9 = 3 := by decide
+@[local lang_grind =] theorem lineKind_53 : lineKind 53 = 3 := by decide
+@[local lang_grind =] theorem lineKind_40 : lineKind 40 = 3 := by decide
+@[local lang_grind =] theorem lineKind_62 : lineKind 62 = 3 := by decide
 @[local lang_grind =] theorem lineKind_4 : lineKind 4 = 4 := by decide
 @[local lang_grind =] theorem lineKind_12 : lineKind 12 = 4 := by decide
-@[local lang_grind =] theorem lineKind_60 : lineKind 60 = 4 := by decide
-@[local lang_grind =] theorem lineKind_45 : lineKind 45 = 4 := by decide
-@[local lang_grind =] theorem lineKind_49 : lineKind 49 = 4 := by decide
-@[local lang_grind =] theorem lineKind_23 : lineKind 23 = 4 := by decide
-@[local lang_grind =] theorem lineKind_33 : lineKind 33 = 5 := by decide
+@[local lang_grind =] theorem lineKind_65 : lineKind 65 = 4 := by decide
+@[local lang_grind =] theorem lineKind_50 : lineKind 50 = 4 := by decide
+@[local lang_grind =] theorem lineKind_54 : lineKind 54 = 4 := by decide
+@[local lang_grind =] theorem lineKind_26 : lineKind 26 = 4 := by decide
+@[local lang_grind =] theorem lineKind_38 : lineKind 38 = 5 := by decide
 
-theorem lineStepN_idx (b : Array UInt8) (k ks v idx pl : Word) (hk : k = 21 ∨ k = 19 ∨ k = 18) :
+theorem lineStepN_idx (b : Array UInt8) (k ks v idx pl : Word) (hk : k = 24 ∨ k = 22 ∨ k = 21) :
     lineStepN b k ks v idx pl =
       if idx = 0 ∧ ks < slotNatN b ks v then (slotNatN b ks v, idxCode k, pl) else (0, idx, pl) := by
   simp only [lineStepN, hk, ↓reduceIte]
-theorem lineStepN_pay (b : Array UInt8) (k ks v idx pl : Word) (h1 : k ≠ 21) (h2 : k ≠ 19)
-    (h3 : k ≠ 18) :
+theorem lineStepN_pay (b : Array UInt8) (k ks v idx pl : Word) (h1 : k ≠ 24) (h2 : k ≠ 22)
+    (h3 : k ≠ 21) :
     lineStepN b k ks v idx pl =
       if lineKind k ≠ 0 ∧ pl = 0 ∧ lineStr k ∧ IsBad (lineVal b k ks v) then (lineVal b k ks v, idx, pl)
       else if lineKind k ≠ 0 ∧ pl = 0 ∧ ks < lineVal b k ks v then (lineVal b k ks v, idx, lineKind k)
@@ -524,7 +524,7 @@ def lineLoopN (b : Array UInt8) (i : Word) : Word := lineN b i 1 0 0
 
 /-! ## `scan_line` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2753-2774 ConLeche.Frontend.scanLineFwd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2838-2859 ConLeche.Frontend.scanLineFwd -/
 @[no_expose, l_impl ConLeche.Frontend.scanLineFwd]
 def scanLine : FunDecl := lfn (i) locals (s, j, q) {
   s := call skip_ws(i);
@@ -567,7 +567,7 @@ def validateLoop : Stmt := lblk (i, ln, ok, j) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2753-2774 ConLeche.Frontend.scanLineFwd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2838-2859 ConLeche.Frontend.scanLineFwd -/
 @[no_expose] def validate : FunDecl := lfn () locals (i, ln, ok, j) {
   ⟪validateLoop⟫;
   return 0
@@ -674,7 +674,7 @@ attribute [local lang_grind] Mbr.err idxCode
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmIdx_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 21 ∨ s.loc 6 = 19 ∨ s.loc 6 = 18)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 24 ∨ s.loc 6 = 22 ∨ s.loc 6 = 21)⦄
     step p (exec p n) lineArmIdx
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -692,7 +692,7 @@ theorem lineArmIdx_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmNat_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 7 ∨ s.loc 6 = 55 ∨ s.loc 6 = 59 ∨ s.loc 6 = 46)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 7 ∨ s.loc 6 = 60 ∨ s.loc 6 = 64 ∨ s.loc 6 = 51)⦄
     step p (exec p n) lineArmNat
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -710,7 +710,7 @@ theorem lineArmNat_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmList_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 32 ∨ s.loc 6 = 20)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 37 ∨ s.loc 6 = 23)⦄
     step p (exec p n) lineArmList
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -728,7 +728,7 @@ theorem lineArmList_spec (n : Nat) (s₁ : St) :
 
 omit hpmw hpi hphn hpho hph hpl hpml hpb hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpss hsk hpq hpll hpln hpvd in
 theorem lineArmName_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 56 ∨ s.loc 6 = 38)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 61 ∨ s.loc 6 = 43)⦄
     step p (exec p n) lineArmName
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -747,7 +747,7 @@ theorem lineArmName_spec (n : Nat) (s₁ : St) :
 
 omit hphn hpho hph hpc hpu8 hpbi hphv hp4 hpux hpue hpe hpt hp_strName hp_numName hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hsk hpq hpll hpln hpvd in
 theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 2 ∨ s.loc 6 = 29 ∨ s.loc 6 = 14 ∨ s.loc 6 = 30 ∨ s.loc 6 = 9 ∨ s.loc 6 = 48)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 2 ∨ s.loc 6 = 34 ∨ s.loc 6 = 14 ∨ s.loc 6 = 35 ∨ s.loc 6 = 9 ∨ s.loc 6 = 53)⦄
     step p (exec p n) lineArmExpr
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -769,7 +769,7 @@ theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpkm hsk hpll hpln hpvd in
 theorem lineArmLit_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 35 ∨ s.loc 6 = 57)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 40 ∨ s.loc 6 = 62)⦄
     step p (exec p n) lineArmLit
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -788,7 +788,7 @@ theorem lineArmLit_spec (n : Nat) (s₁ : St) :
 
 omit hpi hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hsk hpq hpll hpln hpvd in
 theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 4 ∨ s.loc 6 = 12 ∨ s.loc 6 = 60 ∨ s.loc 6 = 45 ∨ s.loc 6 = 49 ∨ s.loc 6 = 23)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 4 ∨ s.loc 6 = 12 ∨ s.loc 6 = 65 ∨ s.loc 6 = 50 ∨ s.loc 6 = 54 ∨ s.loc 6 = 26)⦄
     step p (exec p n) lineArmDecl
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
@@ -811,7 +811,7 @@ theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
 
 omit hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpq hpll hpln hpvd hes hpkm hpsc hpss in
 theorem lineArmMeta_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 33)⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 7).toNat ≤ b.size ∧ (s.loc 6 = 38)⦄
     step p (exec p n) lineArmMeta
     ⦃fun r s' => LineArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega

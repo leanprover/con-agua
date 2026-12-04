@@ -160,7 +160,7 @@ theorem sim_caps (c : ConLeche.IndCaps) (m : EMemo) : Sim (internCaps c) m (item
   have h : internCaps c = Frontend.internNameList c.all >>= fun al =>
       Frontend.internNameList c.ctors >>= fun ctors =>
         pure { eta := c.eta, all := al, nparams := c.nparams,
-               nIdx := c.nIdx, ctors := ctors, neverZero := c.neverZero } := rfl
+               nIdx := c.nIdx, ctors := ctors, neverZero := c.neverZero, flags := c.flags } := rfl
   rw [h]
   exact (Sim.bind (is := c.all.map .nm) (js := c.ctors.map .nm ++ []) (sim_nameList _ m) fun _ =>
     Sim.bind (is := c.ctors.map .nm) (js := []) (sim_nameList _ m) fun _ => Sim.pure _ _ _ rfl).congr

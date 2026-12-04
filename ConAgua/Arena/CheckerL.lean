@@ -91,7 +91,7 @@ def idxAddL : FunDecl := lfn (k) locals (o, n, z) {
 `CTL[162 + i‥162 + stop)`: from which counter a view holds them all, as `optW` (`0` none, `k + 1`
 some `k`): one past the largest counter of their rows, none if one has no row (or the range is
 past the ten names). -/
--- con-ron: ConRon/Arena/Env.lean:244-258 ConRon.Arena.litFrom
+-- con-ron: ConRon/Arena/Env.lean:248-262 ConRon.Arena.litFrom
 @[no_expose, l_impl ConRon.Arena.litFrom]
 def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
   if stop <= i { return 1 };
@@ -167,7 +167,7 @@ def buildIndexL : FunDecl := lfn (cnt) locals (k, z) {
 
 /-- `from_le(o, c)`: `fromLe` of the threshold `o` (`optW`: `0` none, `k + 1` some `k`) at the
 counter `c`: `k ≤ c`. -/
--- con-ron: ConRon/Arena/Env.lean:260-264 ConRon.Arena.fromLe
+-- con-ron: ConRon/Arena/Env.lean:264-268 ConRon.Arena.fromLe
 @[no_expose, l_impl ConRon.Arena.fromLe]
 def fromLeL : FunDecl := lfn (o, c) locals () {
   if o == 0 { return 0 };

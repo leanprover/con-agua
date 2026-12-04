@@ -51,7 +51,7 @@ open L.Scan.Str (scanStringN)
 
 /-! ## The L code -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:834-855 ConLeche.Frontend.skipValue -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:873-894 ConLeche.Frontend.skipValue -/
 @[no_expose, l_impl ConLeche.Frontend.skipValue]
 def skipValue : FunDecl := lfn (i) locals (c, e, m) {
   if len(IN.u8) <= i { return 0 };
@@ -83,7 +83,7 @@ def skipValue : FunDecl := lfn (i) locals (c, e, m) {
   return e
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:857-864 ConLeche.Frontend.skipArrayRest -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:896-903 ConLeche.Frontend.skipArrayRest -/
 @[no_expose, l_impl ConLeche.Frontend.skipArrayRest]
 def skipArrayRest : FunDecl := lfn (i) locals (j, e) {
   j := call skip_ws(i);
@@ -95,7 +95,7 @@ def skipArrayRest : FunDecl := lfn (i) locals (j, e) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:866-874 ConLeche.Frontend.skipElements -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:905-913 ConLeche.Frontend.skipElements -/
 @[no_expose, l_impl ConLeche.Frontend.skipElements]
 def skipElements : FunDecl := lfn (i) locals (e) {
   e := call skip_value(i);
@@ -107,7 +107,7 @@ def skipElements : FunDecl := lfn (i) locals (e) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:876-886 ConLeche.Frontend.skipAfterElement -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:915-925 ConLeche.Frontend.skipAfterElement -/
 @[no_expose, l_impl ConLeche.Frontend.skipAfterElement]
 def skipAfterElement : FunDecl := lfn (i) locals (j, k) {
   j := call skip_ws(i);
@@ -123,7 +123,7 @@ def skipAfterElement : FunDecl := lfn (i) locals (j, k) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:888-895 ConLeche.Frontend.skipObjectRest -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:927-934 ConLeche.Frontend.skipObjectRest -/
 @[no_expose, l_impl ConLeche.Frontend.skipObjectRest]
 def skipObjectRest : FunDecl := lfn (i) locals (j, e) {
   j := call skip_ws(i);
@@ -135,7 +135,7 @@ def skipObjectRest : FunDecl := lfn (i) locals (j, e) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:897-916 ConLeche.Frontend.skipMembers -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:936-955 ConLeche.Frontend.skipMembers -/
 @[no_expose, l_impl ConLeche.Frontend.skipMembers]
 def skipMembers : FunDecl := lfn (i) locals (e, j, k) {
   if len(IN.u8) <= i { return 0 };
@@ -160,7 +160,7 @@ def skipMembers : FunDecl := lfn (i) locals (e, j, k) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:918-928 ConLeche.Frontend.skipAfterMember -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:957-967 ConLeche.Frontend.skipAfterMember -/
 @[no_expose, l_impl ConLeche.Frontend.skipAfterMember]
 def skipAfterMember : FunDecl := lfn (i) locals (j, k) {
   j := call skip_ws(i);

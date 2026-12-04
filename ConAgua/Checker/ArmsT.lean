@@ -259,7 +259,7 @@ theorem checkerProg_axArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romD
     AxArmProg (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
   prog_bundle [checkerProg_cvgAgreePB bs, StepIn.subPB bs checkerProg_cvgIn, hR.ci, hR.cv,
-    hR.expr, hR.basis, hR.quot, hR.andPin]
+    hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted]
 theorem checkerProg_thmArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
     ThmArmProg (Prog.subPB bs checkerProg) :=
   ⟨by chk_lk, (checkerProg_axArmPB bs hr hpre).ccv⟩
@@ -268,7 +268,7 @@ theorem checkerProg_opqArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop rom
     OpqArmProg (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
   prog_bundle [checkerProg_cvgAgreePB bs, StepIn.subPB bs checkerProg_cvgIn, hR.ci, hR.cv,
-    hR.expr, hR.basis, hR.quot, hR.andPin, checkerProg_rcvaClosedPB bs]
+    hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted, checkerProg_rcvaClosedPB bs]
 theorem checkerProg_quotArmPB : QuotArmProg (Prog.subPB bs checkerProg) := by
   prog_bundle [checkerProg_leafClosedPB bs]
 theorem checkerProg_rulesPB : RulesProg (Prog.subPB bs checkerProg) := by
@@ -286,7 +286,7 @@ theorem checkerProg_quotSimsPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop r
     {dn : NIdx → Option ConLeche.Name} (hq : QuotDn dn) :
     QuotSims (Prog.subPB bs checkerProg) dn :=
   quotSims_of'' (checkerProg_rulesPB bs) (by chk_lk) ((checkerProg_romRefsPB bs hr hpre).quot dn)
-    (checkerProg_leafClosedPB bs) hq
+    ((checkerProg_romRefsPB bs hr hpre).quotLifted dn) (checkerProg_leafClosedPB bs) hq
 
 /-- **The pinned basis blocks' program facts at the checker** (`basisRefs_of`'s premise; the
 stream index's `DeclConstsProg.basis`). -/

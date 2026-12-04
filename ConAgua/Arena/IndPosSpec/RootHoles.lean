@@ -97,6 +97,9 @@ theorem iwH_agree {k : IdxKind} {m m' : Mem} {P : Nat → Prop} (h : RdS m m' P)
     (iwH m' i : Option (Idx k)) = iwH m i := by
   simp only [iwH, hd?, iwA, aread_apply, aread_apply]; rw [h i hi]
 
+theorem iwB_agree {m m' : Mem} {P : Nat → Prop} (h : RdS m m' P) {i : Nat} (hi : P i) : iwB m' i = iwB m i := by
+  simp only [iwB, bool?, iwA, aread_apply, aread_apply]; rw [h i hi]
+
 theorem decHL_agree {k : IdxKind} {m m' : Mem} {P : Nat → Prop} (h : RdS m m' P) {o l : Nat}
     (hi : ∀ j < l, P (o + j)) : (decHL m' o l : Option (List (Idx k))) = decHL m o l := by
   simp only [decHL, hslice?]
@@ -397,8 +400,8 @@ theorem CtxIn.agree {m m' : Mem} {P : Nat → Prop} {p : Nat} (hc : CtxIn m p P)
     (hE : ArrExt (erecP m) (erecP m')) :
     (∀ {c : NestCtx}, decCtx m p = some c → decCtx m' p = some c) ∧ CtxIn m' p P := by
   obtain ⟨h13, hs⟩ := hc
-  have e : ∀ j < 13, iwN m' (p + j) = iwN m (p + j) := fun j hj => iwN_agree h (h13 j hj)
-  have eH : ∀ {k : IdxKind} j, j < 13 → (iwH m' (p + j) : Option (Idx k)) = iwH m (p + j) :=
+  have e : ∀ j < 14, iwN m' (p + j) = iwN m (p + j) := fun j hj => iwN_agree h (h13 j hj)
+  have eH : ∀ {k : IdxKind} j, j < 14 → (iwH m' (p + j) : Option (Idx k)) = iwH m (p + j) :=
     fun j hj => iwH_agree h (h13 j hj)
   have hat : ∀ {α : Type} {g g' : Nat → Nat → Option (List α)} (i : Nat),
       (i = 0 ∨ i = 2 ∨ i = 5 ∨ i = 7 ∨ i = 11) →
@@ -414,7 +417,7 @@ theorem CtxIn.agree {m m' : Mem} {P : Nat → Prop} {p : Nat} (hc : CtxIn m p P)
     (by rw [show p + i + 1 = p + (i + 1) by omega, ← e (i + 1) (by omega)]
         rw [show p + (i + 1) = p + i + 1 by omega]; exact hl)⟩
   simp only [decCtx, Option.bind_eq_bind, Option.pure_def, Option.bind_eq_some_iff] at hc0 ⊢
-  obtain ⟨a1, h1, a2, h2, a3, h3, a4, h4, a5, h5, a6, h6, a7, h7, a8, h8, hceq⟩ := hc0
+  obtain ⟨a1, h1, a2, h2, a3, h3, a4, h4, a5, h5, a6, h6, a7, h7, a8, h8, a9, h9, hceq⟩ := hc0
   obtain rfl := Option.some.inj hceq
   have h1' := hat (g := decHL m) (g' := decHL m') 0 (by omega) (fun o l xs hol hx => by rw [decHL_agree h hol]; exact hx) a1
     (by simpa using h1)
@@ -425,7 +428,8 @@ theorem CtxIn.agree {m m' : Mem} {P : Nat → Prop} {p : Nat} (hc : CtxIn m p P)
     a5, hat (g := decHL m) (g' := decHL m') 7 (by omega) (fun o l xs hol hx => by rw [decHL_agree h hol]; exact hx) a5 h5,
     a6, by rw [eH 9 (by omega)]; exact h6,
     a7, hat (g := decPL m (decCVp m)) (g' := decPL m' (decCVp m')) 11 (by omega) (fun o l xs hol hx => decPL_agreeX h (fun q x hq => ArrExt.decCV hE hq) hol hx) a7 h7,
-    a8, by rw [eH 10 (by omega)]; exact h8, rfl⟩
+    a8, by rw [eH 10 (by omega)]; exact h8,
+    a9, by rw [iwB_agree h (h13 13 (by omega))]; exact h9, rfl⟩
 
 theorem CtxIn.mono {m : Mem} {P Q : Nat → Prop} {p : Nat} (h : CtxIn m p P) (hq : ∀ i, P i → Q i) :
     CtxIn m p Q := ⟨fun j hj => hq _ (h.1 j hj), fun i hi o l ho hl j hj => hq _ (h.2 i hi o l ho hl j hj)⟩

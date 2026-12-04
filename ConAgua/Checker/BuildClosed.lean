@@ -239,7 +239,8 @@ def biFns : List FnName :=
    "sort_find", "sort_push", "spn_ls", "spn_pool", "spn_to_er", "spn_to_iw", "stk_pool",
    "stk_push", "strip_pis", "struct_proj_arg_p", "struct_proj_bodies", "struct_proj_bodies_go",
    "struct_proj_ps", "struct_ps_at", "struct_ps_at_go", "succ_find", "succ_push", "tbl_base_get",
-   "tbl_base_set", "view_ls", "zero_find", "zero_push"]
+   "tbl_base_set", "view_ls", "zero_find", "zero_push",
+   "block_flag_recs", "block_flags_all", "block_flags_of", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_proj_allowed", "block_shape_proj_members", "cv_eq", "cv_lps", "er_sl_eq", "proj_members_from", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "read_block_shape", "rom_quot_lifted", "sl_nodup"]
 
 names_tree biTree : biFns
 

@@ -96,17 +96,17 @@ theorem installWithSortSimC {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCache
   intro r m' e
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (blockShapeWithSort_specC p ha hpw hp (realCall p) (realCall_spec p) n _ pp s) e
-  obtain ⟨-, hq9, -⟩ := partsShapeFacts hq hsrc
   have hS := hC.stage
   obtain ⟨bs', a', q, hrun, rfl, -, hS', hg, htopq, hcell, hD⟩ :=
     wsC_ok (realCall p) n dn fe vis m s'.mem a pp s r bs hW hS hs
-      (fun m'' hg => hq.stab (decBS_mono _) m'' hg) hq9 (fun k r2 m2 h0 e2 => by
+      (fun m'' hg => hq.stab (decBS_mono _) m'' hg) (partsShapeTop12 hq) (fun k r2 m2 h0 e2 => by
         have hF := hS.check.pins.full h0
         obtain ⟨lz, hdz⟩ : ∃ l, denoteL _ _ = some l := ⟨_, hC.stageT.twin.den.zero⟩
         rw [hF.zeroLevel] at hdz
         obtain ⟨x, a2, hrun2, hC2, hg2, hd2, -, -⟩ :=
           lvlEqC_simC p hcl hLC k hC hA s (pinW m 53) hs hF.lv_lt.2.1 sP lz hsP hdz r2 m2 e2
         exact ⟨x, a2, hrun2, hC2.stage, hg2, hd2⟩)
+  have h12 := partsShapeTop12 hq
   have hmbC : MsB m pp → MsB s'.mem q := fun hmb => by
     have e0 := hcell 0 (by decide) (by decide) (by decide)
     have e1 := hcell 1 (by decide) (by decide) (by decide)

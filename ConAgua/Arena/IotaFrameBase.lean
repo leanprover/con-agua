@@ -46,7 +46,7 @@ def iotaRFns : List FnName :=
    "letE_find", "letE_push", "lf_clear", "lf_find", "lf_put", "lift_app", "lift_entry",
    "lift_field_doms", "lift_forall", "lift_go", "lift_idx_args", "lift_lam", "lift_let",
    "lift_proj", "limbs_eq", "lit_hash", "ls_find", "ls_match", "ls_push", "minors_from",
-   "mk_app", "mk_forall", "mk_lam", "mk_let", "mk_proj", "motive_level", "param_find",
+   "mk_app", "mk_forall", "mk_lam", "mk_let", "mk_proj", "param_find",
    "param_levels", "param_levels_go", "param_push", "pi_result", "pi_result_f", "pi_tele",
    "pin_word", "pool_room", "proj_find", "proj_push", "sl_cons", "sl_get", "sort_find",
    "sort_push", "spn_to_iw", "strip_pis"]
@@ -54,7 +54,6 @@ def iotaRFns : List FnName :=
 /-- What the phase-1 refinements need of a program. -/
 structure IotaFrameProg (p : Prog) : Prop where
   pi_tele : p.lookup "pi_tele" = some piTeleL
-  motive_level : p.lookup "motive_level" = some motiveLevelL
   iota_frame : p.lookup "iota_frame" = some iotaFrameL
   is_minor_at : p.lookup "is_minor_at" = some isMinorAtL
   minors_from : p.lookup "minors_from" = some minorsFromL

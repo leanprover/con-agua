@@ -124,6 +124,11 @@ l_model ciEntry_specW (rom : List UInt8) (p : Prog) (hL : RomCIProg rom p)
   specs [callW_spec p n "rci_slot", callW_spec p n "rci_fresh", callW_spec p n "rci_ci"]
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW pfuel
 
+l_model qlEntry_specW (rom : List UInt8) (p : Prog) (hL : RomCIProg rom p)
+  fns [hL.rom_quot_lifted ↦ qlEntryW list]
+  specs [callW_spec p n "rci_slot", callW_spec p n "rci_fresh", callW_spec p n "rci_ci"]
+  grind [arena_grind] finish [ntBW] gen 20 bind ntBW pfuel
+
 l_model cvEntry_specW (rom : List UInt8) (p : Prog) (hL : RomCIProg rom p)
   fns [hL.rom_cv ↦ cvEntryW list]
   specs [callW_spec p n "rci_slot", callW_spec p n "erec_alloc", callW_spec p n "rci_fresh", callW_spec p n "rci_cv"]

@@ -90,7 +90,7 @@ con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound 
 
 /-! ## `front_init()` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:512-521 ConRon.Arena.Frontend.StateD.init -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:542-551 ConRon.Arena.Frontend.StateD.init -/
 @[no_expose, l_impl ConRon.Arena.Frontend.StateD.init]
 def frontInit : FunDecl := lfn () locals (h, z) {
   h := call intern_nanon();

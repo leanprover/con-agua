@@ -28,7 +28,7 @@ on the fly.
   `0`.
 * `esc_digits(j, e)`: `1` if the body decodes to a non-empty string of decimal digits, else `0`.
 * `key_slow(i, ke)`: the key code of the key whose quotes are at `i` and `ke` (`0`: unknown), by
-  `esc_eq` against each of con-leche's 65 spellings (`escKeyLen`, in `keyTable`'s order).
+  `esc_eq` against each of con-leche's 70 spellings (`escKeyLen`, in `keyTable`'s order).
 
 The models (`escNextN`, `escEqW`, `escDigW`, `keySlowW`) compute with words, as the L code does;
 `ConAgua.Scan.EscLink` proves them equal to con-leche's slow paths.
@@ -45,8 +45,8 @@ open L.Scan.Str (byteE hex4N hexValN byteIn hexVal hex4)
 
 /-! ## The L code -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:575-586 ConLeche.Frontend.escChar
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:614-625 ConLeche.Frontend.escChar
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar]
 def escNext : FunDecl := lfn (j, e) locals (c, d, ok, v) {
   c := call byte_in(j, e);
@@ -79,9 +79,9 @@ def escEqLoop : Stmt := lblk (j, e, o, n, k, c, d) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:701-707 ConLeche.Frontend.BinderInfoRec.ofString?
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:775-779 ConLeche.Frontend.HintsRec.ofString?
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:740-746 ConLeche.Frontend.BinderInfoRec.ofString?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:814-818 ConLeche.Frontend.HintsRec.ofString?
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.BinderInfoRec.ofString?
   ConLeche.Frontend.HintsRec.ofString?]
 def escEq : FunDecl := lfn (j, e, o, n) locals (k, c, d) {
@@ -101,8 +101,8 @@ def escDigitsLoop : Stmt := lblk (j, e, k, c, d) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-655 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:679-684 ConLeche.Frontend.decimalValue?
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:718-723 ConLeche.Frontend.decimalValue?
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.decimalValue?]
 def escDigits : FunDecl := lfn (j, e) locals (k, c, d) {
   ⟪escDigitsLoop⟫;
@@ -110,7 +110,7 @@ def escDigits : FunDecl := lfn (j, e) locals (k, c, d) {
 }
 
 def keySlowLoop : Stmt := lblk (i, ke, t, off, l, m) {
-  while t < 65 {
+  while t < 70 {
     l := escKeyLen.c8[t];
     m := call esc_eq(i + 1, ke, off, l);
     if m != 0 { return t + 1 };
@@ -119,8 +119,8 @@ def keySlowLoop : Stmt := lblk (i, ke, t, off, l, m) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:725-735 ConLeche.Frontend.keyOfMember -/
--- con-leche: ConLeche/Frontend/Scan/Records.lean:357-361 ConLeche.Frontend.Key.ofString
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:764-774 ConLeche.Frontend.keyOfMember -/
+-- con-leche: ConLeche/Frontend/Scan/Records.lean:370-374 ConLeche.Frontend.Key.ofString
 @[no_expose, l_impl ConLeche.Frontend.keyOfMember ConLeche.Frontend.Key.ofString]
 def keySlow : FunDecl := lfn (i, ke) locals (t, off, l, m) {
   ⟪keySlowLoop⟫;
@@ -197,14 +197,14 @@ end digW
 section keyW
 variable (b : Array UInt8) (i ke t off : Word)
 
-theorem keySlowW_end (h : ¬ t < 65) : keySlowW b i ke t off = 0 := by
+theorem keySlowW_end (h : ¬ t < 70) : keySlowW b i ke t off = 0 := by
   rw [keySlowW, ite_eq_right h]
-theorem keySlowW_hit (h : t < 65) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 ≠ 0) :
+theorem keySlowW_hit (h : t < 70) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 ≠ 0) :
     keySlowW b i ke t off = t + 1 := by
   unfold rdc at h1
   rw [keySlowW, ite_eq_left h, ite_eq_left h1]
 theorem keySlowW_miss (t' off' : Word) (ht' : t' = t + 1) (ho' : off' = off + rdc escKeyLen t)
-    (h : t < 65) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 = 0) :
+    (h : t < 70) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 = 0) :
     keySlowW b i ke t off = keySlowW b i ke t' off' := by
   subst ht' ho'
   unfold rdc at h1 ⊢
@@ -283,7 +283,7 @@ include hb hpb hph hp4 hpn hpq in
 /-- **`esc_eq(j, e, o, n)`**: whether the body `[j, e)` decodes to the slice `(o, n)` of `ESCW`. -/
 @[refines_part ConLeche.Frontend.unescapeGo "comparison with an ASCII literal"]
 theorem escEq_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
-    (j e o l : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hol : o.toNat + l.toNat ≤ 376) :
+    (j e o l : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hol : o.toNat + l.toNat ≤ 426) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "esc_eq" [j, e, o, l]
     ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (escEqN b j.toNat e.toNat o.toNat l.toNat)]; ⊤⦄ := by
@@ -395,19 +395,19 @@ def runKey (s : String) : Option Word × Nat :=
     | .ok ([r], _) => some r
     | _ => none), keySlowN bs 0 (bs.size - 1))
 
--- keys with escapes: `all` (1), `natVal` (35), `value` (65), an unknown key, a non-ASCII one, a
+-- keys with escapes: `all` (1), `natVal` (40), `value` (70), an unknown key, a non-ASCII one, a
 -- surrogate pair, a bad escape
 #guard runKey "\"a\\u006cl\"" == (some 1, 1)
-#guard runKey "\"\\u006eatVal\"" == (some 35, 35)
-#guard runKey "\"valu\\u0065\"" == (some 65, 65)
+#guard runKey "\"\\u006eatVal\"" == (some 40, 40)
+#guard runKey "\"valu\\u0065\"" == (some 70, 70)
 #guard runKey "\"valu\\u0065s\"" == (some 0, 0)
 #guard runKey "\"\\u00e9\"" == (some 0, 0)
 #guard runKey "\"\\ud83d\\ude00\"" == (some 0, 0)
 #guard runKey "\"a\\ll\"" == (some 0, 0)
--- `implicit` (at `escKeyOff 65 + 7` of `ESCW`) with escapes; a prefix, a longer text
-#guard runEsc "esc_eq" "\"impl\\u0069cit\"" [UInt64.ofNat (escKeyOff 65 + 7), 8] == some 1
-#guard runEsc "esc_eq" "\"impl\\u0069ci\"" [UInt64.ofNat (escKeyOff 65 + 7), 8] == some 0
-#guard runEsc "esc_eq" "\"impl\\u0069citx\"" [UInt64.ofNat (escKeyOff 65 + 7), 8] == some 0
+-- `implicit` (at `escKeyOff 70 + 7` of `ESCW`) with escapes; a prefix, a longer text
+#guard runEsc "esc_eq" "\"impl\\u0069cit\"" [UInt64.ofNat (escKeyOff 70 + 7), 8] == some 1
+#guard runEsc "esc_eq" "\"impl\\u0069ci\"" [UInt64.ofNat (escKeyOff 70 + 7), 8] == some 0
+#guard runEsc "esc_eq" "\"impl\\u0069citx\"" [UInt64.ofNat (escKeyOff 70 + 7), 8] == some 0
 #guard runEsc "esc_eq" "\"\\/\"" [0, 0] == some 0
 -- digit strings with escapes; empty, a letter, a non-ASCII character
 #guard runEsc "esc_digits" "\"1\\u0032\"" == some 1

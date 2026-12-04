@@ -23,6 +23,8 @@ namespace L.Arena
 structure DefeqWhnfE (p : Prog) : Prop where
   reduceProjCore : ReduceProjCoreE p
   proofIrrel : ProofIrrelWE p
+  /-- `iota_rec_at`'s (recursor η's ι step, through `whnf_app_iota`). -/
+  iota : IotaRecAtE p
 
 section all
 variable {p : Prog} (hq : KnotAllProg p) (hw : DefeqWhnfE p) (hnv : closedNV p L.Checker.nvFns = true)
@@ -32,7 +34,7 @@ include hq hw hnv in
 theorem KnotAllProg.defeqSlotE_all (n : Nat) (hk : KnotUpTo p n) (hkE : KnotUpToE p n) :
     DefeqSlotE p (n + 1) :=
   defeqSlotE_step p hq.body ⟨KnotAllProg.stuck hq, KnotAllProg.lazy hq⟩ hnv (reduceNatE_of p hq.delta hnv)
-    hw.proofIrrel (defeqLst_refinesE p hq.lst) hw.reduceProjCore n hk hkE
+    hw.proofIrrel (defeqLst_refinesE p hq.lst) hw.reduceProjCore hw.iota n hk hkE
 
 end all
 

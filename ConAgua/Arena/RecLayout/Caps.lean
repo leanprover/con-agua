@@ -41,8 +41,12 @@ namespace L.Caps
 @[reducible] def ctorsOff : Word := 6
 /-- `ctors`: the slice's length word. -/
 @[reducible] def ctorsLen : Word := 7
+/-- `flags`: the feature flags the stream's record declares (`flagsOfWord`: `0` none, else
+`32` plus the mask of `isImpredicative` (1), `isK` (2), `hasProjections` (4), `hasEta` (8),
+`hasLargeElim` (16)); an installed record has none. -/
+@[reducible] def flags : Word := 8
 /-- The record's size in words. -/
-@[reducible] def size : Word := 8
+@[reducible] def size : Word := 9
 
 /-! ## The layout facts -/
 
@@ -56,6 +60,7 @@ theorem size_le : size.toNat ≤ 64 := by simp [size]
 @[rec_layout] theorem nparams_lt : nparams.toNat < size.toNat := by simp [nparams, size]
 @[rec_layout] theorem ctorsOff_lt : ctorsOff.toNat < size.toNat := by simp [ctorsOff, size]
 @[rec_layout] theorem ctorsLen_lt : ctorsLen.toNat < size.toNat := by simp [ctorsLen, size]
+@[rec_layout] theorem flags_lt : flags.toNat < size.toNat := by simp [flags, size]
 
 /-- A slice's length word follows its offset word. -/
 theorem allLen_eq : allLen = allOff + 1 := by simp [allLen, allOff]
@@ -66,6 +71,6 @@ theorem ctorsLen_toNat : ctorsLen.toNat = ctorsOff.toNat + 1 := by simp [ctorsLe
 /-- The record's size as a number (a `toNat` bound for `omega`). -/
 theorem size_pos : 0 < size.toNat := by simp [size]
 
-attribute [rec_unfold] eta nIdx neverZero allOff allLen nparams ctorsOff ctorsLen size
+attribute [rec_unfold] eta nIdx neverZero allOff allLen nparams ctorsOff ctorsLen flags size
 
 end L.Caps

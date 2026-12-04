@@ -36,10 +36,10 @@ l_model quotPin_specW (p : Prog) (hp : p.lookup "quot_pin" = some quotPin)
   specs [callW_spec p n "rom_basis_decls"]
   grind [arena_grind]
 
-/-- **The model of `quot_at(k, q)`**: the pin, then `ci_at_lps` at `q`'s names. -/
+/-- **The model of `quot_at(k, q)`**: the form, its pin, then `ci_at_lps` at `q`'s names. -/
 l_model quotAt_specW (p : Prog) (hp : p.lookup "quot_at" = some quotAt)
   fns [hp ↦ quotAtW list]
-  specs [callW_spec p n "quot_pin", callW_spec p n "ci_at_lps"]
+  specs [callW_spec p n "quot_lifted", callW_spec p n "quot_pin_of", callW_spec p n "ci_at_lps"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
 
@@ -87,13 +87,45 @@ l_model ciAtLps_specW (p : Prog) (hp : p.lookup "ci_at_lps" = some ciAtLps)
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
 
-/-- **The model of `quot_pin_hit(k, q)`**. -/
-l_model quotPinHit_specW (p : Prog) (hp : p.lookup "quot_pin_hit" = some quotPinHitL)
-  fns [hp ↦ quotPinHitW list]
-  specs [callW_spec p n "quot_pin", callW_spec p n "cv_lps", callW_spec p n "sl_nodup",
+/-- **The model of `quot_pin_of(l, k)`**: a lifted pin from the ROM, else the slot's pin. -/
+l_model quotPinOf_specW (p : Prog) (hp : p.lookup "quot_pin_of" = some quotPinOfL)
+  fns [hp ↦ quotPinOfW list]
+  specs [callW_spec p n "rom_quot_lifted", callW_spec p n "quot_pin"]
+  grind [arena_grind]
+
+/-- **The model of `quot_pin_hit_at(c, q)`**. -/
+l_model quotPinHitAt_specW (p : Prog) (hp : p.lookup "quot_pin_hit_at" = some quotPinHitAtL)
+  fns [hp ↦ quotPinHitAtW list]
+  specs [callW_spec p n "cv_lps", callW_spec p n "sl_nodup",
     callW_spec p n "erec_alloc", callW_spec p n "cv_at_lps", callW_spec p n "cv_eq"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
+
+/-- **The model of `quot_lifted(k, q)`**. -/
+l_model quotLifted_specW (p : Prog) (hp : p.lookup "quot_lifted" = some quotLiftedL)
+  fns [hp ↦ quotLiftedW list]
+  specs [callW_spec p n "quot_pin_of", callW_spec p n "quot_pin_hit_at"]
+  grind [arena_grind]
+
+/-- **The model of `quot_pin_hit(k, q)`**. -/
+l_model quotPinHit_specW (p : Prog) (hp : p.lookup "quot_pin_hit" = some quotPinHitL)
+  fns [hp ↦ quotPinHitW list]
+  specs [callW_spec p n "quot_lifted", callW_spec p n "quot_pin_of", callW_spec p n "quot_pin_hit_at"]
+  grind [arena_grind]
+
+/-- **The model of `quot_stored_lifted(vis)`**. -/
+l_model quotStoredLifted_specW (p : Prog) (hp : p.lookup "quot_stored_lifted" = some quotStoredLiftedL)
+  fns [hp ↦ quotStoredLiftedW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "env_find", callW_spec p n "rom_quot_lifted",
+    callW_spec p n "erec_alloc", callW_spec p n "cv_at_lps", callW_spec p n "cv_eq"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
+
+/-- **The model of `quot_form_ok(vis, k, q)`**. -/
+l_model quotFormOk_specW (p : Prog) (hp : p.lookup "quot_form_ok" = some quotFormOkL)
+  fns [hp ↦ quotFormOkW list]
+  specs [callW_spec p n "quot_stored_lifted", callW_spec p n "quot_lifted"]
+  grind [arena_grind]
 
 /-- **The model of `quot_preds_ok(vis, k)`**. -/
 l_model quotPredsOk_specW (p : Prog) (hp : p.lookup "quot_preds_ok" = some quotPredsOk)
@@ -106,8 +138,8 @@ verdict closure) through their runs, `install_basis_decl` by its unified model. 
 l_model checkQuotRecord_specE (p : Prog) (hp : p.lookup "check_quot_record" = some checkQuotRecordL)
   (hB : BasisProg p)
   fns [hp ↦ checkQuotRecordE]
-  specs [callW_spec p n "quot_pin_hit", callW_spec p n "quot_preds_ok", callW_spec p n "quot_at",
-    installBasisDecl_specE p hB n]
+  specs [callW_spec p n "quot_pin_hit", callW_spec p n "quot_preds_ok", callW_spec p n "quot_form_ok",
+    callW_spec p n "quot_at", installBasisDecl_specE p hB n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, ld64_rdW_specT, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
   heartbeats 400000 unified

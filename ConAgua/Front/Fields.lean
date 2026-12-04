@@ -73,7 +73,7 @@ def readNatLoop : Stmt := lblk (v, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:546-554 ConLeche.Frontend.readNatAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:585-593 ConLeche.Frontend.readNatAt -/
 @[no_expose, l_impl ConLeche.Frontend.readNatAt]
 def readNat : FunDecl := lfn (v, e) locals (x, w, h, y) {
   if e == v + 2 && v < len(IN.u8) && IN.u8[v] == 45 { return 0 };  -- `-0`
@@ -316,7 +316,7 @@ def pairLoop : Stmt := lblk (i, cnt, x0, x1, c, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:769-771 ConLeche.Frontend.scanNatList -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:808-810 ConLeche.Frontend.scanNatList -/
 @[no_expose, l_impl ConLeche.Frontend.scanNatList]
 def recNatList : FunDecl := lfn (i) locals (cnt, x0, x1, c, e, x) {
   i += 1;
@@ -381,7 +381,7 @@ grind_pattern [lang_grind] pairN_other => pairN b i cnt x0 x1, b[i.toNat]
 def strRecN (b : Array UInt8) (i w pre vs ve : Word) : Word × Word × Word × Word :=
   if (nextMemberN b i w).tag = 0 then (0, pre, vs, ve)
   else if (nextMemberN b i w).tag = 1 then ((nextMemberN b i w).pos + 1, pre, vs, ve)
-  else if (nextMemberN b i w).key = 47 then
+  else if (nextMemberN b i w).key = 52 then
     if _h : (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       strRecN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
         (rdNatN b (nextMemberN b i w).val
@@ -406,7 +406,7 @@ def numRecN (b : Array UInt8) (i w pre n : Word) : Word × Word × Word :=
   if (nextMemberN b i w).tag = 0 then (0, pre, n)
   else if (nextMemberN b i w).tag = 1 then ((nextMemberN b i w).pos + 1, pre, n)
   else if _h : (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
-    if (nextMemberN b i w).key = 47 then
+    if (nextMemberN b i w).key = 52 then
       numRecN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
         (rdNatN b (nextMemberN b i w).val
           (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val)) n
@@ -438,7 +438,7 @@ theorem strRecN_close (h : (nextMemberN b i w).tag = 1) :
   rw [strRecN, ite_eq_right (by simp [h]), ite_eq_left h]
 theorem strRecN_key (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) :
     strRecN b i w pre vs ve =
-      if (nextMemberN b i w).key = 47 then
+      if (nextMemberN b i w).key = 52 then
         if (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
           strRecN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
             (rdNatN b (nextMemberN b i w).val
@@ -459,7 +459,7 @@ theorem numRecN_close (h : (nextMemberN b i w).tag = 1) :
 theorem numRecN_key (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) :
     numRecN b i w pre n =
       if (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
-        if (nextMemberN b i w).key = 47 then
+        if (nextMemberN b i w).key = 52 then
           numRecN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
             (rdNatN b (nextMemberN b i w).val
               (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val)) n
@@ -503,41 +503,41 @@ def metaN (b : Array UInt8) (v : Word) : Word :=
 def recN (b : Array UInt8) (i w : Word) (f : Fld) : Fld :=
   if (nextMemberN b i w).tag = 0 then .none
   else if (nextMemberN b i w).tag = 1 then f
-  else if (nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨
-      (nextMemberN b i w).key = 18 then
+  else if (nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨
+      (nextMemberN b i w).key = 21 then
     if _h : (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       recN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
         ⟨f.pl, rdNatN b (nextMemberN b i w).val
           (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val), f.a, f.c, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 59 ∨ (nextMemberN b i w).key = 46 then
+  else if (nextMemberN b i w).key = 64 ∨ (nextMemberN b i w).key = 51 then
     if _h : (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       recN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
-        ⟨if (nextMemberN b i w).key = 59 then 3 else 6, f.idx,
+        ⟨if (nextMemberN b i w).key = 64 then 3 else 6, f.idx,
           rdNatN b (nextMemberN b i w).val
             (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val), f.c, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 32 ∨ (nextMemberN b i w).key = 20 then
+  else if (nextMemberN b i w).key = 37 ∨ (nextMemberN b i w).key = 23 then
     if _h : (nextMemberN b i w).pos < (pairEntryN b (nextMemberN b i w).val).1 then
       recN b (pairEntryN b (nextMemberN b i w).val).1 0
-        ⟨if (nextMemberN b i w).key = 32 then 4 else 5, f.idx,
+        ⟨if (nextMemberN b i w).key = 37 then 4 else 5, f.idx,
           (pairEntryN b (nextMemberN b i w).val).2.1,
           (pairEntryN b (nextMemberN b i w).val).2.2, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 56 then
+  else if (nextMemberN b i w).key = 61 then
     if _h : (nextMemberN b i w).pos < (strRecEntryN b (nextMemberN b i w).val).1 then
       recN b (strRecEntryN b (nextMemberN b i w).val).1 0
         ⟨1, f.idx, (strRecEntryN b (nextMemberN b i w).val).2.1,
           (strRecEntryN b (nextMemberN b i w).val).2.2.1,
           (strRecEntryN b (nextMemberN b i w).val).2.2.2⟩
     else .none
-  else if (nextMemberN b i w).key = 38 then
+  else if (nextMemberN b i w).key = 43 then
     if _h : (nextMemberN b i w).pos < (numRecEntryN b (nextMemberN b i w).val).1 then
       recN b (numRecEntryN b (nextMemberN b i w).val).1 0
         ⟨2, f.idx, (numRecEntryN b (nextMemberN b i w).val).2.1,
           (numRecEntryN b (nextMemberN b i w).val).2.2, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 33 then
+  else if (nextMemberN b i w).key = 38 then
     if _h : (nextMemberN b i w).pos < metaN b (nextMemberN b i w).val then
       recN b (metaN b (nextMemberN b i w).val) 0 ⟨7, f.idx, f.a, f.c, f.d⟩
     else .none
@@ -562,41 +562,41 @@ theorem recN_close (h : (nextMemberN b i w).tag = 1) : recN b i w f = f := by
   rw [recN, ite_eq_right (by simp [h]), ite_eq_left h]
 theorem recN_key (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1) :
     recN b i w f =
-  if (nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨
-      (nextMemberN b i w).key = 18 then
+  if (nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨
+      (nextMemberN b i w).key = 21 then
     if (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       recN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
         ⟨f.pl, rdNatN b (nextMemberN b i w).val
           (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val), f.a, f.c, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 59 ∨ (nextMemberN b i w).key = 46 then
+  else if (nextMemberN b i w).key = 64 ∨ (nextMemberN b i w).key = 51 then
     if (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       recN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
-        ⟨if (nextMemberN b i w).key = 59 then 3 else 6, f.idx,
+        ⟨if (nextMemberN b i w).key = 64 then 3 else 6, f.idx,
           rdNatN b (nextMemberN b i w).val
             (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val), f.c, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 32 ∨ (nextMemberN b i w).key = 20 then
+  else if (nextMemberN b i w).key = 37 ∨ (nextMemberN b i w).key = 23 then
     if (nextMemberN b i w).pos < (pairEntryN b (nextMemberN b i w).val).1 then
       recN b (pairEntryN b (nextMemberN b i w).val).1 0
-        ⟨if (nextMemberN b i w).key = 32 then 4 else 5, f.idx,
+        ⟨if (nextMemberN b i w).key = 37 then 4 else 5, f.idx,
           (pairEntryN b (nextMemberN b i w).val).2.1,
           (pairEntryN b (nextMemberN b i w).val).2.2, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 56 then
+  else if (nextMemberN b i w).key = 61 then
     if (nextMemberN b i w).pos < (strRecEntryN b (nextMemberN b i w).val).1 then
       recN b (strRecEntryN b (nextMemberN b i w).val).1 0
         ⟨1, f.idx, (strRecEntryN b (nextMemberN b i w).val).2.1,
           (strRecEntryN b (nextMemberN b i w).val).2.2.1,
           (strRecEntryN b (nextMemberN b i w).val).2.2.2⟩
     else .none
-  else if (nextMemberN b i w).key = 38 then
+  else if (nextMemberN b i w).key = 43 then
     if (nextMemberN b i w).pos < (numRecEntryN b (nextMemberN b i w).val).1 then
       recN b (numRecEntryN b (nextMemberN b i w).val).1 0
         ⟨2, f.idx, (numRecEntryN b (nextMemberN b i w).val).2.1,
           (numRecEntryN b (nextMemberN b i w).val).2.2, f.d⟩
     else .none
-  else if (nextMemberN b i w).key = 33 then
+  else if (nextMemberN b i w).key = 38 then
     if (nextMemberN b i w).pos < metaN b (nextMemberN b i w).val then
       recN b (metaN b (nextMemberN b i w).val) 0 ⟨7, f.idx, f.a, f.c, f.d⟩
     else .none

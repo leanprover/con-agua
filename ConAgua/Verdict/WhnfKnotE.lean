@@ -8,7 +8,6 @@ import ConAgua.Verdict.WhnfSlotE
 import ConAgua.Verdict.WhnfPirrE
 import ConAgua.Arena.WhnfM2CRefine5
 public import ConAgua.Arena.DefEqKnot
-public import ConAgua.Arena.WhnfCoreAppLoop
 public import ConAgua.Arena.WhnfIotaRecRefine2
 
 @[expose] public section

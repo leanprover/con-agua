@@ -189,7 +189,7 @@ def decEBlk (_dn : NIdx → Option ConLeche.Name) (m : Mem) (off cnt : Nat) :
 /-- One word copy inside `IW`: `IW[d] := IW[s]`. -/
 def cpyIW (m : Mem) (d s : Word) : Mem := m.set64 IW d (rdW (m.arr64 IW) s)
 
-/-- The nine writes of `block_shape_with_sort` to the fresh record `q` (copying `p`'s words, with
+/-- The twelve writes of `block_shape_with_sort` to the fresh record `q` (copying `p`'s words, with
 the sort `s` and the flag `f` in words 6 and 8). -/
 def wsWrites (m : Mem) (q p s f : Word) : Mem :=
   let m4 := cpyIW m q p
@@ -200,7 +200,10 @@ def wsWrites (m : Mem) (q p s f : Word) : Mem :=
   let m9 := cpyIW m8 (q + 5) (p + 5)
   let m10 := m9.set64 IW (q + 6) s
   let m11 := cpyIW m10 (q + 7) (p + 7)
-  m11.set64 IW (q + 8) f
+  let m12 := m11.set64 IW (q + 8) f
+  let m13 := cpyIW m12 (q + 9) (p + 9)
+  let m14 := cpyIW m13 (q + 10) (p + 10)
+  cpyIW m14 (q + 11) (p + 11)
 
 mutual
 
@@ -211,14 +214,14 @@ def wsK1 (p s : Word) (m : Mem) : Option Word → Option (List Word × Mem)
 def wsK2 (p s : Word) : Option (List Word × Mem) → Option (List Word × Mem)
   | none => none
   | some (r2, m2) =>
-    match allocW m2 9 with
+    match allocW m2 12 with
     | none => none
     | some (q, m3) => some ([q], wsWrites m3 q p s (if r2.headD 0 = 2 then 1 else 0))
 end
 
 section arms
 variable (n : Nat) (m m1 m2 : Mem) (p s : Word) (r1 r2 : List Word)
-theorem wsK2_some : wsK2 p s (some (r2, m2)) = (match allocW m2 9 with
+theorem wsK2_some : wsK2 p s (some (r2, m2)) = (match allocW m2 12 with
     | none => none
     | some (q, m3) => some ([q], wsWrites m3 q p s (if r2.headD 0 = 2 then 1 else 0))) := rfl
 end arms
@@ -272,8 +275,8 @@ def wsWd (m : Mem) (p s f : Word) (j : Nat) : Word :=
   if j = 6 then s else if j = 8 then f else rdW (m.arr64 IW) (p + UInt64.ofNat j)
 
 section wsget
-variable (m : Mem) (q p s f : Word) (hpq : p.toNat + 9 ≤ q.toNat)
-  (hqs : q.toNat + 9 ≤ (m.arr64 IW).size) (hsz : (m.arr64 IW).size < 2 ^ 64)
+variable (m : Mem) (q p s f : Word) (hpq : p.toNat + 12 ≤ q.toNat)
+  (hqs : q.toNat + 12 ≤ (m.arr64 IW).size) (hsz : (m.arr64 IW).size < 2 ^ 64)
 
 /-- After `k` writes the first `k` cells of the record hold their words. -/
 def WsP (k : Nat) (m' : Mem) : Prop :=
@@ -282,7 +285,7 @@ def WsP (k : Nat) (m' : Mem) : Prop :=
     if q.toNat ≤ i ∧ i < q.toNat + k then some (wsWd m p s f (i - q.toNat)) else (m.arr64 IW)[i]?
 
 include hpq hqs hsz in
-theorem wsP_step (k : Nat) (hk : k < 9) (m' : Mem) (hP : WsP m q p s f k m') (d v : Word)
+theorem wsP_step (k : Nat) (hk : k < 12) (m' : Mem) (hP : WsP m q p s f k m') (d v : Word)
     (hd : d.toNat = q.toNat + k) (hv : v = wsWd m p s f k) :
     WsP m q p s f (k + 1) (m'.set64 IW d v) := by
   obtain ⟨hS, hG⟩ := hP
@@ -299,7 +302,7 @@ theorem wsP_step (k : Nat) (hk : k < 9) (m' : Mem) (hP : WsP m q p s f k m') (d 
     · rw [ite_eq_right (by omega), ite_eq_right hi2, ite_eq_right (by omega)]
 
 include hpq hqs hsz in
-theorem wsP_rd (k : Nat) (m' : Mem) (hP : WsP m q p s f k m') (j : Nat) (hj : j < 9) :
+theorem wsP_rd (k : Nat) (m' : Mem) (hP : WsP m q p s f k m') (j : Nat) (hj : j < 12) :
     rdW (m'.arr64 IW) (p + UInt64.ofNat j) = rdW (m.arr64 IW) (p + UInt64.ofNat j) := by
   obtain ⟨hS, hG⟩ := hP
   have hx : (p + UInt64.ofNat j).toNat = p.toNat + j := by
@@ -308,13 +311,13 @@ theorem wsP_rd (k : Nat) (m' : Mem) (hP : WsP m q p s f k m') (j : Nat) (hj : j 
   simp only [rdW, hx, hG, ite_eq_right (show ¬ (q.toNat ≤ p.toNat + j ∧ p.toNat + j < q.toNat + k) by omega)]
 
 include hpq hqs hsz in
-theorem wsWrites_get : WsP m q p s f 9 (wsWrites m q p s f) := by
+theorem wsWrites_get : WsP m q p s f 12 (wsWrites m q p s f) := by
   have h0 : WsP m q p s f 0 m := ⟨rfl, fun i => by rw [ite_eq_right (by omega)]⟩
-  have qk : ∀ k : Nat, k < 9 → (q + UInt64.ofNat k).toNat = q.toNat + k := by
+  have qk : ∀ k : Nat, k < 12 → (q + UInt64.ofNat k).toNat = q.toNat + k := by
     intro k hk
     rw [UInt64.toNat_add, UInt64.toNat_ofNat_of_lt' (by rw [UInt64_size_eq]; omega)]
     exact Nat.mod_eq_of_lt (by omega)
-  have cpy : ∀ (k : Nat) (hk : k < 9) (hk6 : k ≠ 6) (hk8 : k ≠ 8) (m' : Mem) (d e : Word)
+  have cpy : ∀ (k : Nat) (hk : k < 12) (hk6 : k ≠ 6) (hk8 : k ≠ 8) (m' : Mem) (d e : Word)
       (hd : d = q + UInt64.ofNat k) (he : e = p + UInt64.ofNat k), WsP m q p s f k m' →
       WsP m q p s f (k + 1) (cpyIW m' d e) := by
     intro k hk hk6 hk8 m' d e hd he hP
@@ -322,7 +325,7 @@ theorem wsWrites_get : WsP m q p s f 9 (wsWrites m q p s f) := by
     exact wsP_step m q p s f hpq hqs hsz k hk m' hP (q + UInt64.ofNat k)
       (rdW (m'.arr64 IW) (p + UInt64.ofNat k)) (qk k hk)
       (by rw [wsP_rd m q p s f hpq hqs hsz k m' hP k hk]; simp [wsWd, hk6, hk8])
-  have lit : ∀ (k : Nat) (hk : k < 9) (v : Word) (hv : v = wsWd m p s f k) (m' : Mem) (d : Word)
+  have lit : ∀ (k : Nat) (hk : k < 12) (v : Word) (hv : v = wsWd m p s f k) (m' : Mem) (d : Word)
       (hd : d = q + UInt64.ofNat k), WsP m q p s f k m' → WsP m q p s f (k + 1) (m'.set64 IW d v) := by
     intro k hk v hv m' d hd hP
     subst hd
@@ -336,7 +339,9 @@ theorem wsWrites_get : WsP m q p s f 9 (wsWrites m q p s f) := by
   have h7 := lit 6 (by omega) s (by simp [wsWd]) _ (q + 6) (by simp) h6
   have h8 := cpy 7 (by omega) (by omega) (by omega) _ (q + 7) (p + 7) (by simp) (by simp) h7
   have h9 := lit 8 (by omega) f (by simp [wsWd]) _ (q + 8) (by simp) h8
-  exact h9
+  have h10 := cpy 9 (by omega) (by omega) (by omega) _ (q + 9) (p + 9) (by simp) (by simp) h9
+  have h11 := cpy 10 (by omega) (by omega) (by omega) _ (q + 10) (p + 10) (by simp) (by simp) h10
+  exact cpy 11 (by omega) (by omega) (by omega) _ (q + 11) (p + 11) (by simp) (by simp) h11
 
 end wsget
 
@@ -355,7 +360,10 @@ theorem decBS_ws {m : Mem} {q p : Nat} {s f : Word} {bs : BlockShape}
     (c2 : (m.arr64 IW)[q + 2]? = (m.arr64 IW)[p + 2]?) (c3 : (m.arr64 IW)[q + 3]? = (m.arr64 IW)[p + 3]?)
     (c4 : (m.arr64 IW)[q + 4]? = (m.arr64 IW)[p + 4]?) (c5 : (m.arr64 IW)[q + 5]? = (m.arr64 IW)[p + 5]?)
     (c7 : (m.arr64 IW)[q + 7]? = (m.arr64 IW)[p + 7]?)
-    (c6 : (m.arr64 IW)[q + 6]? = some s) (c8 : (m.arr64 IW)[q + 8]? = some f) :
+    (c6 : (m.arr64 IW)[q + 6]? = some s) (c8 : (m.arr64 IW)[q + 8]? = some f)
+    (c9 : (m.arr64 IW)[q + 9]? = (m.arr64 IW)[p + 9]?)
+    (c10 : (m.arr64 IW)[q + 10]? = (m.arr64 IW)[p + 10]?)
+    (c11 : (m.arr64 IW)[q + 11]? = (m.arr64 IW)[p + 11]?) :
     decBS m q = some { bs with resSort := decI s, isProp := f != 0 } := by
   obtain ⟨h1, h2, h3, h4, -, h6, -⟩ := decBS_some hp
   have e1 := decAt_congr (m := m) (decPL m (decMS m)) c0 c1
@@ -380,14 +388,24 @@ theorem decBS_ws {m : Mem} {q p : Nat} {s f : Word} {bs : BlockShape}
   simp only [Option.bind_some]
   have e8 : iwB m (q + 8) = some (f != 0) := by simp only [iwB, bool?, iwA, aread_apply, c8]; rfl
   rw [e8]
+  simp only [Option.bind_some]
+  have e9 : decBF m (q + 9) = decBF m (p + 9) := by
+    have b9 : iwB m (q + 9) = iwB m (p + 9) := by simp only [iwB, bool?, iwA, aread_apply, c9]
+    have n10 : iwN m (q + 9 + 1) = iwN m (p + 9 + 1) := iwN_congr (by
+      rw [show q + 9 + 1 = q + 10 by omega, show p + 9 + 1 = p + 10 by omega]; exact c10)
+    have n11 : iwN m (q + 9 + 2) = iwN m (p + 9 + 2) := iwN_congr (by
+      rw [show q + 9 + 2 = q + 11 by omega, show p + 9 + 2 = p + 11 by omega]; exact c11)
+    simp only [decBF, b9, n10, n11]
+  rw [e9, decBS_flags hp]
   rfl
 
 theorem wsWrites_frame (m : Mem) (q p s f : Word) : MemFrame [IW] [] m (wsWrites m q p s f) := by
   have fr : ∀ (m : Mem) (d x : Word), MemFrame [IW] [] m (m.set64 IW d x) :=
     fun m d x => MemFrame.set64 m IW (by decide) d x
   unfold wsWrites cpyIW
-  exact ((((((((fr _ _ _).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans
-    (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)
+  exact (((((((((((fr _ _ _).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans
+    (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans
+    (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)
 
 /-- Writing a fresh record above the top (given the pool's sizes) keeps the stage relation. -/
 theorem stage_frame_iw {vis : Word} {fe : IFEnv} {m m' : Mem}
@@ -414,7 +432,7 @@ theorem lvlEq_prop {m : Mem} {r2 : List Word} {f : Word} {x2 : Option Bool}
 theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (p s : Word) (r : List Word) (bs : BlockShape)
     (h : wsC cR n m p s = some (r, m')) (hS : StageR vis fe m a) (hs : s.toNat < 2 ^ 32)
-    (hstab : ∀ m'', IWGrow m m'' → decBS m'' p.toNat = some bs) (hp : p.toNat + 9 ≤ iwTop m)
+    (hstab : ∀ m'', IWGrow m m'' → decBS m'' p.toNat = some bs) (hp : p.toNat + 12 ≤ iwTop m)
     (hlvl : ∀ (k : Nat) (r2 : List Word) (m2 : Mem), pinW m 0 ≠ 0 →
       cR k "lvl_eq_c" [s, pinW m 53] m = some (r2, m2) →
       ∃ x2 a2, (lvlEq? (decI s) (decI (pinW m 53))).run a = .ok (x2, a2) ∧
@@ -444,7 +462,7 @@ theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe 
   obtain ⟨x2, a2, hrun2, hS2, hg2, hdec2⟩ :=
     hlvl n r2 m2 hpin0 (by rw [← hz]; exact hrb)
   rw [← hz] at hrun2
-  rcases hal : allocW m2 9 with _ | ⟨q, m3⟩ <;> rw [hal] at h
+  rcases hal : allocW m2 12 with _ | ⟨q, m3⟩ <;> rw [hal] at h
   · simp at h
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
   have hg12 : IWGrow m m2 := hg2
@@ -452,30 +470,30 @@ theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe 
   have hCsz2 := hS2.iw.ctl
   obtain ⟨hq, hm3, hroom⟩ := allocW_facts hal hIsz2
   subst hm3
-  have hIW3 : (allocMem m2 9).arr64 IW = m2.arr64 IW := allocMem_IW m2 9
+  have hIW3 : (allocMem m2 12).arr64 IW = m2.arr64 IW := allocMem_IW m2 12
   have hqtop : q.toNat = iwTop m2 := by rw [hq]; rfl
-  have hpq : p.toNat + 9 ≤ q.toNat := by
+  have hpq : p.toNat + 12 ≤ q.toNat := by
     have := hg12.iw; omega
-  have hqs : q.toNat + 9 ≤ ((allocMem m2 9).arr64 IW).size := by
+  have hqs : q.toNat + 12 ≤ ((allocMem m2 12).arr64 IW).size := by
     rw [hIW3]; simpa using hroom
-  have hsz3 : ((allocMem m2 9).arr64 IW).size < 2 ^ 64 := by rw [hIW3]; exact hIsz2
+  have hsz3 : ((allocMem m2 12).arr64 IW).size < 2 ^ 64 := by rw [hIW3]; exact hIsz2
   generalize hf : (if r2.headD 0 = 2 then (1 : Word) else 0) = f
-  have hWs := wsWrites_get (allocMem m2 9) q p s f hpq hqs hsz3
-  have hfr : MemFrame [IW] [] (allocMem m2 9) (wsWrites (allocMem m2 9) q p s f) :=
+  have hWs := wsWrites_get (allocMem m2 12) q p s f hpq hqs hsz3
+  have hfr : MemFrame [IW] [] (allocMem m2 12) (wsWrites (allocMem m2 12) q p s f) :=
     wsWrites_frame _ _ _ _ _
-  generalize hm' : wsWrites (allocMem m2 9) q p s f = m' at hWs hfr
+  generalize hm' : wsWrites (allocMem m2 12) q p s f = m' at hWs hfr
   have hfr2 : MemFrame [IW] [200] m2 m' :=
-    ((allocMem_frame m2 9).trans (hfr.mono (by simp) (by simp)))
+    ((allocMem_frame m2 12).trans (hfr.mono (by simp) (by simp)))
   -- the pool grew
-  have htop : rdW (m'.arr64 CTL) 200 = rdW (m2.arr64 CTL) 200 + 9 := by
-    rw [hfr.ctl 200 (by simp), allocMem_top m2 9 hCsz2]
+  have htop : rdW (m'.arr64 CTL) 200 = rdW (m2.arr64 CTL) 200 + 12 := by
+    rw [hfr.ctl 200 (by simp), allocMem_top m2 12 hCsz2]
   have hlow : ∀ i < iwTop m2, (m'.arr64 IW)[i]? = (m2.arr64 IW)[i]? := by
     intro i hi
     rw [hWs.2 i, ite_eq_right (by omega), hIW3]
-  have hg2' : IWGrow m2 m' := iwGrow_of_frame hfr2 (N := 9) htop (by have := hroom; simp at this; omega) hIsz2 hlow
+  have hg2' : IWGrow m2 m' := iwGrow_of_frame hfr2 (N := 12) htop (by have := hroom; simp at this; omega) hIsz2 hlow
   have hgm : IWGrow m m' := hg12.trans hg2'
   have hdecp := hstab m' hgm
-  have hcell : ∀ j, j < 9 → j ≠ 6 → j ≠ 8 → (m'.arr64 IW)[q.toNat + j]? = (m'.arr64 IW)[p.toNat + j]? := by
+  have hcell : ∀ j, j < 12 → j ≠ 6 → j ≠ 8 → (m'.arr64 IW)[q.toNat + j]? = (m'.arr64 IW)[p.toNat + j]? := by
     intro j hj h6 h8
     rw [hWs.2, ite_eq_left (by omega)]
     have e : q.toNat + j - q.toNat = j := by omega
@@ -498,21 +516,23 @@ theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe 
     (hcell 1 (by omega) (by omega) (by omega)) (hcell 2 (by omega) (by omega) (by omega))
     (hcell 3 (by omega) (by omega) (by omega)) (hcell 4 (by omega) (by omega) (by omega))
     (hcell 5 (by omega) (by omega) (by omega)) (hcell 7 (by omega) (by omega) (by omega)) c6 c8
+    (hcell 9 (by omega) (by omega) (by omega)) (hcell 10 (by omega) (by omega) (by omega))
+    (hcell 11 (by omega) (by omega) (by omega))
   have hprop := lvlEq_prop (m := m2) hf hdec2
   have htop' : iwTop m' ≤ (m'.arr64 IW).size := by
-    have e : iwTop m' = iwTop m2 + 9 := by
+    have e : iwTop m' = iwTop m2 + 12 := by
       simp only [iwTop, htop]; rw [UInt64.toNat_add]; simp
       have := hroom; simp at this; simp only [iwTop] at hqtop; omega
     rw [hfr2.size IW, e]; have := hroom; simp at this; omega
-  have htopq : q.toNat + 9 ≤ iwTop m' := by
+  have htopq : q.toNat + 12 ≤ iwTop m' := by
     simp only [iwTop, htop]; rw [UInt64.toNat_add]; simp
     have := hroom; simp at this; simp only [iwTop] at hqtop; omega
-  have hpT : ∀ j, j < 9 → p.toNat + j < iwTop m' := fun j hj => by have := hg12.iw; have := hg2'.iw; omega
+  have hpT : ∀ j, j < 12 → p.toNat + j < iwTop m' := fun j hj => by have := hg12.iw; have := hg2'.iw; omega
   have hDecB : DecB (fun m => decBS m p.toNat) m bs →
       DecB (fun m => decBS m q.toNat) m' { bs with resSort := decI s, isProp := f != 0 } := by
     intro hT
     have hpd : decBS (truncM m') p.toNat = some bs := hT.grow (decBS_mono _) hgm
-    have cT : ∀ j, j < 9 → j ≠ 6 → j ≠ 8 →
+    have cT : ∀ j, j < 12 → j ≠ 6 → j ≠ 8 →
         ((truncM m').arr64 IW)[q.toNat + j]? = ((truncM m').arr64 IW)[p.toNat + j]? := by
       intro j hj h6 h8
       have e1 := truncM_iw_eq (m := m') (i := q.toNat + j) (by omega)
@@ -530,9 +550,11 @@ theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe 
       (cT 1 (by omega) (by omega) (by omega)) (cT 2 (by omega) (by omega) (by omega))
       (cT 3 (by omega) (by omega) (by omega)) (cT 4 (by omega) (by omega) (by omega))
       (cT 5 (by omega) (by omega) (by omega)) (cT 7 (by omega) (by omega) (by omega)) c6T c8T
+      (cT 9 (by omega) (by omega) (by omega)) (cT 10 (by omega) (by omega) (by omega))
+      (cT 11 (by omega) (by omega) (by omega))
     exact this
   refine ⟨{ bs with resSort := decI s, isProp := f != 0 }, a2, q, ?_, rfl, hdecq,
-    stage_frame_iw hS2 hfr2 (by rw [← hfr2.size IW]; exact htop'), hgm, htopq, hcell, hDecB⟩
+    stage_frame_iw hS2 hfr2 (by rw [← hfr2.size IW]; exact htop'), hgm, by omega, fun j hj => hcell j (by omega), hDecB⟩
   unfold BlockShape.withSort
   simp only [StateT.run_bind, hrun1, except_ok_bind]
   simp only [hrun2, except_ok_bind]

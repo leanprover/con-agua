@@ -741,9 +741,10 @@ theorem rulesAtSim_of {p : Prog} (hP : RulesProg p) : RulesAtSim p dn := by
 /-- **The simulations `check_quot_record` takes**, from the program's lookups, the quotient
 block reader's refinement, the leaves' write set and `QuotDn`. -/
 theorem quotSims_of'' {p : Prog} (hP : RulesProg p) (hp : p.lookup "quot_pin" = some quotPin)
-    (hRom : ∀ vis fe, L.Rom.RomQuotRef p dn vis fe) (hcl : LeafClosed p) (hq : QuotDn dn) :
+    (hRom : ∀ vis fe, L.Rom.RomQuotRef p dn vis fe)
+    (hRq : ∀ vis fe, L.Rom.RomQuotLiftedRef p dn vis fe) (hcl : LeafClosed p) (hq : QuotDn dn) :
     QuotSims p dn :=
-  quotSims_of' hP.toCiProg hp hRom hcl hq (rulesAtSim_of hP)
+  quotSims_of' hP.toCiProg hp hRom hRq hcl hq (rulesAtSim_of hP)
 
 end stage
 

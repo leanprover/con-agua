@@ -70,6 +70,7 @@ structure RomCIProg (rom : List UInt8) (p : Prog) : Prop where
   rom_cv : p.lookup "rom_cv" = some romCvL
   rom_expr_pin : p.lookup "rom_expr_pin" = some romExprPinL
   rom_and_pin : p.lookup "rom_and_pin" = some romAndPinL
+  rom_quot_lifted : p.lookup "rom_quot_lifted" = some romQuotLiftedL
   rci_slot : p.lookup "rci_slot" = some rciSlot
   rci_fresh : p.lookup "rci_fresh" = some rciFresh
   rci_names_to : p.lookup "rci_names_to" = some rciNamesTo
@@ -115,12 +116,21 @@ def _root_.L.Ind.romCiT : Nat → AM IConstantInfo
   | 0 => natA | 1 => iffA | 2 => iffIntroA | 3 => iffRecA | 4 => nonemptyA
   | 5 => nonemptyIntroA | _ => nonemptyRecA
 
+/-- `rom_quot_lifted(id)`'s constant (`quotPinOf true` at `Quot`, `Quot.sound`). -/
+def _root_.L.Ind.romQuotLiftedT : Nat → AM IConstantInfo
+  | 0 => internCI (ConLeche.quotAOf true) | _ => internCI (ConLeche.quotSoundAOf true)
+
 section specs
 variable (p : Prog) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
 
 /-- **`rom_ci(id)` refines `romCiT id`** (`natA`, the `Iff`/`Nonempty` families). -/
 def RomCiRef : Prop := ∀ id : Word, id.toNat < 7 →
   RomRef p "rom_ci" [id] (StageR vis fe) (L.Ind.romCiT id.toNat) (KeepPost vis fe (decRCI dn))
+
+/-- **`rom_quot_lifted(id)` refines `romQuotLiftedT id`** (the lifted quotient pins). -/
+def RomQuotLiftedRef : Prop := ∀ id : Word, id.toNat < 2 →
+  RomRef p "rom_quot_lifted" [id] (StageR vis fe) (L.Ind.romQuotLiftedT id.toNat)
+    (KeepPost vis fe (decRCI dn))
 
 /-- **`rom_cv(id)` refines `romCvT id`**. -/
 def RomCvRef : Prop := ∀ id : Word, id.toNat < 10 →
@@ -155,6 +165,7 @@ structure RomRefs : Prop where
   basis : ∀ dn vis fe, RomBasisRef p dn vis fe
   quot : ∀ dn vis fe, RomQuotRef p dn vis fe
   andPin : ∀ dn vis fe, RomAndPinRef p dn vis fe
+  quotLifted : ∀ dn vis fe, RomQuotLiftedRef p dn vis fe
 
 end specs
 

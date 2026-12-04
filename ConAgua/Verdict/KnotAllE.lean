@@ -229,6 +229,7 @@ theorem KnotAllProg.defeqWhnfE : DefeqWhnfE p where
         (KnotAllProg.projC hq) (erecKept_of hq.hcl) n hk F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs
         hsn hc)
   proofIrrel := proofIrrelE_of p hq.m2c.toIotaProg4 (LvlDen.of_den coreDen_of) hnv
+  iota := KnotAllProg.iotaRecAtE hq hnv
 
 include hq hnv in
 /-- **The error knot's step**: the five slots' error halves one level up from the knot and the

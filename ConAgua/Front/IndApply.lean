@@ -58,7 +58,7 @@ index `j` (`…_go`), so that its refinement is one induction mirroring the list
 
 `store_fuel()`, `ind_pi_tele_len(f, e)`, `pi_sort_tele_len(f, e)`,
 `name_rec_pre(n)` (`viewN n` matched against `.str T "rec"`), `ifl_contains`, `ifl_nodup`,
-`ifl_find_last`, `ifl_eq`; `vi_unsafe`, `vi_np_go`/`vi_nparams`, `vi_map_go`/`vi_map`,
+`ifl_find_last`, `ifl_eq`; `vi_unsafe`, `vi_flags_go`, `vi_np_go`/`vi_nparams`, `vi_map_go`/`vi_map`,
 `vi_ids_go`/`vi_listed_go`/`vi_listed`, `vi_all_go`, `vi_ctor`, `vi_order_in`/`vi_order_go`/`vi_order`,
 `vi_rec_idx`, `vi_rec`, `vi_nested`/`vi_recs_go`/`vi_recs`, `vi_tail`,
 `validate_ind_d`;
@@ -109,7 +109,7 @@ def indPiTeleLen : FunDecl := lfn (f, h) locals (g, x, y, z, r) {
 }
 
 /-- `pi_sort_tele_len(f, e)`: `piSortTeleLen? f e` as `(ok, n)`. -/
--- con-ron: ConRon/Arena/Env.lean:410-420 ConRon.Arena.piSortTeleLen?
+-- con-ron: ConRon/Arena/Env.lean:414-424 ConRon.Arena.piSortTeleLen?
 @[no_expose, l_impl ConRon.Arena.piSortTeleLen?]
 def piSortTeleLen : FunDecl := lfn (f, h) locals (g, x, y, z, ok, r) {
   if f == 0 { abort };
@@ -182,7 +182,7 @@ def nameRecPre : FunDecl := lfn (h) locals (g, t, i, o) {
 
 /-- `vi_unsafe(to, tn, j)`: no type record from the `j`-th on is `isUnsafe` (else the block is
 declined: abort). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viUnsafe : FunDecl := lfn (to, tn, j) locals (u) {
   if tn <= j { return 0 };
@@ -191,9 +191,26 @@ def viUnsafe : FunDecl := lfn (to, tn, j) locals (u) {
   return 0
 }
 
+/-- `vi_flags_go(to, tn, j)`: the number of type records from the `j`-th on that carry the
+feature flags (all five bits of their `flags` word, slot 6); a record with some but not all of
+them is rejected (`blockFlagsErrD`'s first check: abort). -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:268-277 ConRon.Arena.Frontend.blockFlagsErrD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:262-266 ConRon.Arena.Frontend.indTypeRecFlagsPartial
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
+@[no_expose, l_impl ConRon.Arena.Frontend.validateIndD ConRon.Arena.Frontend.blockFlagsErrD
+  ConRon.Arena.Frontend.indTypeRecFlagsPartial]
+def viFlagsGo : FunDecl := lfn (to, tn, j) locals (w, c) {
+  if tn <= j { return 0 };
+  w := IFR.u64[to + 13 * j + 6] & 31;
+  if w != 0 && w != 31 { fail R_AN_INDUCTIVE_TYPE_RECORD };
+  c := call vi_flags_go(to, tn, j + 1);
+  if w == 31 { return c + 1 };
+  return c
+}
+
 /-- `vi_np_go(to, tn, d, j)`: every type record from the `j`-th on has `numParams = d` (else
 declined: abort). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viNpGo : FunDecl := lfn (to, tn, d, j) locals (u) {
   if tn <= j { return 0 };
@@ -204,7 +221,7 @@ def viNpGo : FunDecl := lfn (to, tn, d, j) locals (u) {
 
 /-- `vi_nparams(to, tn)`: `nPd`, the first type's `numParams` (`0` without types); every type
 agrees (else declined: abort). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viNparams : FunDecl := lfn (to, tn) locals (d, u) {
   if tn == 0 { return 0 };
@@ -215,7 +232,7 @@ def viNparams : FunDecl := lfn (to, tn) locals (d, u) {
 
 /-- `vi_map_go(o, n, sz, s, f, j)`: for the records of size `sz` at `o` from the `j`-th to the
 `n`-th, the id in word `s` looked up (`f = 0`: `name_get`, else `expr_get`) and pushed to `IFL`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viMapGo : FunDecl := lfn (o, n, sz, s, f, j) locals (h, u) {
   if n <= j { return 0 };
@@ -228,7 +245,7 @@ def viMapGo : FunDecl := lfn (o, n, sz, s, f, j) locals (h, u) {
 
 /-- `vi_map(o, n, sz, s, f)`: `vi_map_go` from the first record, into a fresh `IFL` slice
 `(off, n)`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viMap : FunDecl := lfn (o, n, sz, s, f) locals (lo, u) {
   lo := call ifl_alloc(0);
@@ -237,7 +254,7 @@ def viMap : FunDecl := lfn (o, n, sz, s, f) locals (lo, u) {
 }
 
 /-- `vi_ids_go(o, n, k)`: the name ids `IFL[o + k‥o + n)` looked up and pushed to `IFL`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viIdsGo : FunDecl := lfn (o, n, k) locals (h, u) {
   if n <= k { return 0 };
@@ -249,7 +266,7 @@ def viIdsGo : FunDecl := lfn (o, n, k) locals (h, u) {
 
 /-- `vi_listed_go(to, tn, j)`: `vi_ids_go` on the constructor list of every type record from the
 `j`-th on. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viListedGo : FunDecl := lfn (to, tn, j) locals (t, u) {
   if tn <= j { return 0 };
@@ -261,7 +278,7 @@ def viListedGo : FunDecl := lfn (to, tn, j) locals (t, u) {
 
 /-- `vi_listed(to, tn)`: `(listed).flatten`, every type's constructor name ids looked up, type by
 type, into a fresh `IFL` slice `(off, cnt)`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viListed : FunDecl := lfn (to, tn) locals (lo, u) {
   lo := call ifl_alloc(0);
@@ -283,7 +300,7 @@ recursor records (`f = 1`, both 13 words) at `o`, from the `j`-th to the `n`-th:
 (the `IFL` slice at its words `11`, `12`) looked up into a fresh `IFL` slice and compared with the
 block's type names `IFL[tyN‥tyN + tn)`; on a mismatch the record's own name is looked up (the
 twin's message reads it) and the block is invalid (abort). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:254-272 ConRon.Arena.Frontend.allMismatchD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:280-298 ConRon.Arena.Frontend.allMismatchD
 @[no_expose, l_impl ConRon.Arena.Frontend.allMismatchD]
 def viAllGo : FunDecl := lfn (o, n, tyn, tn, f, j) locals (q, lo, u, x) {
   if n <= j { return 0 };
@@ -304,7 +321,7 @@ def viAllGo : FunDecl := lfn (o, n, tyn, tn, f, j) locals (q, lo, u, x) {
 /-- `vi_ctor(n, j, T, nP, fuel, cno, cn, co)`: constructor `n`, number `j` of type `T`: its
 record (the last of the constructor records named `n`, `ctorIx`), checked (`cidx`, `induct`,
 `numFields` against the telescope); the record's pointer. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viCtor : FunDecl := lfn (n, j, tt, np, fuel, cno, cn, co) locals (f, k, c, x, t) {
   (f, k) := call ifl_find_last(cno, n, cn);
@@ -325,7 +342,7 @@ def viCtor : FunDecl := lfn (n, j, tt, np, fuel, cno, cn, co) locals (f, k, c, x
 record at `IFR[t]` (named `T`) from its `jj`-th on, the `pos`-th of the block's own order first:
 each checked by `vi_ctor`, its record pointer written to `IFL[oo + pos]` and the type that lists it,
 its `induct`, to `IFL[tf + pos]`; the position after. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viOrderIn : FunDecl := lfn (fo, cno, co, cn, fuel, np, oo, tf, t, tt, jj, pos) locals (c, r) {
   if IFR.u64[t + 4] <= jj { return pos };
@@ -338,7 +355,7 @@ def viOrderIn : FunDecl := lfn (fo, cno, co, cn, fuel, np, oo, tf, t, tt, jj, po
 
 /-- `vi_order_go(to, tn, tyN, fo, cno, co, cn, fuel, nP, oo, tf, ti, pos)`: `vi_order_in` for every
 type record from the `ti`-th on. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viOrderGo : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np, oo, tf, ti, pos) locals (p, u) {
   if tn <= ti { return 0 };
@@ -351,7 +368,7 @@ def viOrderGo : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np, oo, tf, 
 (`types[].ctors`, type by type), each checked by `vi_ctor`, each paired with the type that lists it:
 two `IFL` slices of `cn` words, the record pointers `(oo, cn)` and the types' names `(tf, cn)` (`cn`
 is the flattened list's length, checked before). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viOrder : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np) locals (oo, tf, u) {
   oo := call ifl_alloc(cn);
@@ -362,7 +379,7 @@ def viOrder : FunDecl := lfn (to, tn, tyn, fo, cno, co, cn, fuel, np) locals (oo
 
 /-- `vi_rec_idx(T, nI, nP, tn, tyN, tyT, fuel, j)`: for every type from the `j`-th on named `T`
 (in order), its telescope to a sort, if any, has `nP + nI` binders (else invalid: abort). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRecIdx : FunDecl := lfn (tt, ni, np, tn, tyn, tyt, fuel, j) locals (ok, n, u) {
   if tn <= j { return 0 };
@@ -375,7 +392,7 @@ def viRecIdx : FunDecl := lfn (tt, ni, np, tn, tyn, tyt, fuel, j) locals (ok, n,
 }
 
 /-- `vi_rec(r, nP, tn, cn, tyN, tyT, fuel)`: the recursor record at `r` checked. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRec : FunDecl := lfn (r, np, tn, cn, tyn, tyt, fuel) locals (rn, f, tt, u) {
   rn := call name_get(IFR.u64[r]);
@@ -389,7 +406,7 @@ def viRec : FunDecl := lfn (r, np, tn, cn, tyn, tyt, fuel) locals (rn, f, tt, u)
 
 /-- `vi_nested(to, tn, j)`: some type record from the `j`-th on has `numNested ≠ 0` (`1`), else
 `0`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viNested : FunDecl := lfn (to, tn, j) locals (r) {
   if tn <= j { return 0 };
@@ -400,7 +417,7 @@ def viNested : FunDecl := lfn (to, tn, j) locals (r) {
 
 /-- `vi_recs_go(ro, rn, nP, tn, cn, tyN, tyT, fuel, j)`: the recursor records from the `j`-th
 on checked. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRecsGo : FunDecl := lfn (ro, rn, np, tn, cn, tyn, tyt, fuel, j) locals (u) {
   if rn <= j { return 0 };
@@ -411,7 +428,7 @@ def viRecsGo : FunDecl := lfn (ro, rn, np, tn, cn, tyn, tyt, fuel, j) locals (u)
 
 /-- `vi_recs(to, tn, ro, rn, nP, cn, tyN, tyT, fuel)`: the recursor records checked, unless
 the block is nested (some type has `numNested ≠ 0`). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRecs : FunDecl := lfn (to, tn, ro, rn, np, cn, tyn, tyt, fuel) locals (u) {
   u := call vi_nested(to, tn, 0);
@@ -423,7 +440,7 @@ def viRecs : FunDecl := lfn (to, tn, ro, rn, np, cn, tyn, tyt, fuel) locals (u) 
 /-- `vi_tail(to, tn, co, cn, ro, rn, nP, tyN, tyT, fo, cno)`: `validateIndD` after the length
 check: the store's fuel, the ordered constructors, the recursors; the ordered constructors' two
 slices' offsets (`vi_order`). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viTail : FunDecl := lfn (to, tn, co, cn, ro, rn, np, tyn, tyt, fo, cno) locals (fuel, oo, tf, u) {
   fuel := call store_fuel();
@@ -435,11 +452,13 @@ def viTail : FunDecl := lfn (to, tn, co, cn, ro, rn, np, tyn, tyt, fo, cno) loca
 /-- `validate_ind_d(to, tn, co, cn, ro, rn)`: `validateIndD` on the block's three lists (`IFR`
 records); `(ordered.off, families.off, nPd)` (the ordered constructors are `cn` record pointers,
 each paired with its type's name at the same position of the second slice). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:274-376 ConRon.Arena.Frontend.validateIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def validateIndD : FunDecl := lfn (to, tn, co, cn, ro, rn)
     locals (np, tyn, tyt, fo, cno, x, u, oo, tf) {
   u := call vi_unsafe(to, tn, 0);
+  x := call vi_flags_go(to, tn, 0);
+  if x != 0 && x != tn { fail R_THE_INDUCTIVE_BLOCKS_TYPE };
   np := call vi_nparams(to, tn);
   (tyn, x) := call vi_map(to, tn, 13, 0, 0);
   u := call vi_all_go(to, tn, tyn, tn, 0, 0);
@@ -457,7 +476,7 @@ def validateIndD : FunDecl := lfn (to, tn, co, cn, ro, rn)
 /-! ## `installIndD` -/
 
 /-- `dind_alloc(n)`: `n` words of `DIND`; their absolute index. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def dindAlloc : FunDecl := lfn (n) locals (o) {
   if len(DIND.u64) == 0 { abort };
@@ -484,15 +503,16 @@ def indCv : FunDecl := lfn (q, nm, lps, ty) locals (n, t, o, l) {
   return 0
 }
 
-/-- `ind_caps(q)`: the default `IIndCaps` (`{}`) in the record at `DIND[q]` (`decCaps`): every
-field `0`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+/-- `ind_caps(q, f)`: the type record's capabilities `{ flags := … }` in the record at `DIND[q]`
+(`decCaps`): the flags word `f`, every other field `0`. -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
-def indCaps : FunDecl := lfn (q) {
+def indCaps : FunDecl := lfn (q, f) {
   DIND.u64[q + ⟪Caps.eta⟫] := 0; DIND.u64[q + ⟪Caps.nIdx⟫] := 0;
   DIND.u64[q + ⟪Caps.neverZero⟫] := 0; DIND.u64[q + ⟪Caps.allOff⟫] := 0;
   DIND.u64[q + ⟪Caps.allLen⟫] := 0; DIND.u64[q + ⟪Caps.nparams⟫] := 0;
   DIND.u64[q + ⟪Caps.ctorsOff⟫] := 0; DIND.u64[q + ⟪Caps.ctorsLen⟫] := 0;
+  DIND.u64[q + ⟪Caps.flags⟫] := f;
   return 0
 }
 
@@ -513,7 +533,7 @@ def parseRuleD : FunDecl := lfn (q, rp) locals (n, e) {
 
 /-- `ind_rules_go(lo, o, n, j)`: the rule records at `IFL[o]` from the `j`-th to the `n`-th,
 written as rule records at `DIND[lo]`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def indRulesGo : FunDecl := lfn (lo, o, n, j) locals (u) {
   if n <= j { return 0 };
@@ -524,7 +544,7 @@ def indRulesGo : FunDecl := lfn (lo, o, n, j) locals (u) {
 
 /-- `ind_rules(o, n)`: the `n` rule records at `IFL[o]` (3 words each) as a fresh `DIND` slice of
 rule records; `(off, n)`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def indRules : FunDecl := lfn (o, n) locals (lo, u) {
   if 4294967296 <= n { abort R_CAP_WORD };
@@ -533,20 +553,25 @@ def indRules : FunDecl := lfn (o, n) locals (lo, u) {
   return (lo, n)
 }
 
-/-- `ind_type(t)`: the `indInfo` record of the type record at `IFR[t]`; its pointer. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
-@[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
-def indType : FunDecl := lfn (t) locals (q, u) {
+/-- `ind_type(t)`: the `indInfo` record of the type record at `IFR[t]`; its pointer. Its
+capabilities carry `indTypeRecFlags`: the flags word (`32` plus the five values) when the record's
+`flags` word has all five flags, else `0`. -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:254-260 ConRon.Arena.Frontend.indTypeRecFlags
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
+@[no_expose, l_impl ConRon.Arena.Frontend.installIndD ConRon.Arena.Frontend.indTypeRecFlags]
+def indType : FunDecl := lfn (t) locals (q, u, f) {
   q := call dind_alloc(⟪CI.indSize⟫);
   DIND.u64[q] := 3;
   u := call ind_cv(q + ⟪CI.cv⟫, IFR.u64[t], IFR.u64[t + 1], IFR.u64[t + 2]);
-  u := call ind_caps(q + ⟪CI.indCaps⟫);
+  f := IFR.u64[t + 6];
+  if (f & 31) == 31 { f := 32 + (f >> 5) } else { f := 0 };
+  u := call ind_caps(q + ⟪CI.indCaps⟫, f);
   return q
 }
 
 /-- `ind_ctor(c, T)`: the `ctorInfo` record of the constructor record at `IFR[c]`, its family `T`;
 its pointer. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def indCtor : FunDecl := lfn (c, tt) locals (q, u) {
   q := call dind_alloc(⟪CI.ctorSize⟫);
@@ -560,7 +585,7 @@ def indCtor : FunDecl := lfn (c, tt) locals (q, u) {
 
 /-- `ind_rec(r)`: the `recInfo` record of the recursor record at `IFR[r]` (its rules first, then
 its constant value, as the twin); its pointer. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def indRec : FunDecl := lfn (r) locals (q, u, lo, ln, a) {
   q := call dind_alloc(⟪CI.recSize⟫);
@@ -578,7 +603,7 @@ def indRec : FunDecl := lfn (r) locals (q, u, lo, ln, a) {
 
 /-- `inst_types(bo, to, tn, j)`: the `indInfo` records of the type records from the `j`-th on,
 their pointers at `DIND[bo + j]`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def instTypes : FunDecl := lfn (bo, to, tn, j) locals (q, u) {
   if tn <= j { return 0 };
@@ -591,7 +616,7 @@ def instTypes : FunDecl := lfn (bo, to, tn, j) locals (q, u) {
 /-- `inst_ctors(bo, oo, tf, on, j)`: the `ctorInfo` records of the ordered constructors (record
 pointers `IFL[oo + j]`, their families `IFL[tf + j]`) from the `j`-th on, their pointers at
 `DIND[bo + j]`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def instCtors : FunDecl := lfn (bo, oo, tf, on, j) locals (q, u) {
   if on <= j { return 0 };
@@ -603,7 +628,7 @@ def instCtors : FunDecl := lfn (bo, oo, tf, on, j) locals (q, u) {
 
 /-- `inst_recs(bo, ro, rn, j)`: the `recInfo` records of the recursor records from the `j`-th on,
 their pointers at `DIND[bo + j]`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def instRecs : FunDecl := lfn (bo, ro, rn, j) locals (q, u) {
   if rn <= j { return 0 };
@@ -616,7 +641,7 @@ def instRecs : FunDecl := lfn (bo, ro, rn, j) locals (q, u) {
 /-- `install_ind_d(to, tn, oo, tf, on, ro, rn, nP)`: `installIndD`: the block (types, the ordered
 constructors with their families, recursors) as `DIND` constant records, pushed as one `DECL`
 record of kind `6`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:378-404 ConRon.Arena.Frontend.installIndD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD]
 def installIndD : FunDecl := lfn (to, tn, oo, tf, on, ro, rn, np) locals (bo, u) {
   if 4294967296 <= tn || 4294967296 <= on || 4294967296 <= rn { abort R_CAP_WORD };
@@ -632,7 +657,7 @@ def installIndD : FunDecl := lfn (to, tn, oo, tf, on, ro, rn, np) locals (bo, u)
 
 /-- `apply_ind(v)`: the `.ind` arm of `processLineCoreD` for the `inductive` object whose `{` is
 at `v`: its fields, `validateIndD`, `installIndD`. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:436-486 ConRon.Arena.Frontend.processLineCoreD
 @[no_expose, l_impl ConRon.Arena.Frontend.processLineCoreD]
 def applyInd : FunDecl := lfn (v) locals (to, tn, co, cn, ro, rn, oo, tf, np, u) {
   (to, tn, co, cn, ro, rn) := call ind_fields(v);
@@ -643,11 +668,11 @@ def applyInd : FunDecl := lfn (v) locals (to, tn, co, cn, ro, rn, oo, tf, np, u)
 
 /-- `apply_ind_line(j)`: an `inductive` declaration line (`j` after its `{`; `rec_decl_line`
 reported `pl = 25`, so its one member is `inductive`, key `23`), applied. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:406-456 ConRon.Arena.Frontend.processLineCoreD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:436-486 ConRon.Arena.Frontend.processLineCoreD
 @[no_expose, l_impl ConRon.Arena.Frontend.processLineCoreD]
 def applyIndLine : FunDecl := lfn (j) locals (tag, ks, w, k, v, u) {
   (tag, ks, w, k, v) := call next_member(j, 1);
-  if tag == 0 || tag == 1 || k != 23 { abort };
+  if tag == 0 || tag == 1 || k != 26 { abort };
   u := call apply_ind(v);
   return 0
 }
@@ -658,7 +683,7 @@ def indApplyFns : Prog :=
    ("pi_sort_tele_len", piSortTeleLen), ("name_rec_pre", nameRecPre),
    ("ifl_contains", iflContains), ("ifl_nodup", iflNodup), ("ifl_find_last", iflFindLast),
    ("ifl_eq", iflEq),
-   ("vi_unsafe", viUnsafe), ("vi_np_go", viNpGo), ("vi_nparams", viNparams),
+   ("vi_unsafe", viUnsafe), ("vi_flags_go", viFlagsGo), ("vi_np_go", viNpGo), ("vi_nparams", viNparams),
    ("vi_map_go", viMapGo), ("vi_map", viMap), ("vi_ids_go", viIdsGo),
    ("vi_listed_go", viListedGo), ("vi_listed", viListed), ("vi_all_go", viAllGo),
    ("vi_ctor", viCtor),

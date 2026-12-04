@@ -289,7 +289,7 @@ theorem basisRefs_of {p : Prog} (hB : BasisLProg p) : BasisRefs p := by
     have hqd : QuotDn dn := by
       obtain ⟨x, hx1, -⟩ := hnd (.str .anonymous "u") (by simp [L.Rom.quotNames]); exact ⟨x, hx1⟩
     obtain ⟨ci, a', hrun, hT', hg', hd'⟩ :=
-      quotAt_sim hB.rules.toQuotAtProg (quotPinSim_of hB.qp (hB.rom.quot dn) hB.leaf hqd)
+      quotAt_sim hB.rules.toQuotAtProg (quotPinSim_of hB.qp (hB.rom.quot dn) (hB.rom.quotLifted dn) hB.leaf hqd)
         (ciAtLpsSim_of hB.rules.toCiProg (rulesAtSim_of hB.rules)) n k hT hok hr hq hc r m' h
     exact ⟨ci, a', hrun, hT', hg', by show decCI (erA (truncM m')) _ = some ci; rw [truncM_erA]; exact hd'⟩
 

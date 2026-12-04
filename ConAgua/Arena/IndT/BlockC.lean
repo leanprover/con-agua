@@ -14,6 +14,7 @@ import ConAgua.Arena.RefWalk
 import all ConAgua.Arena.IndInstall
 import ConAgua.Arena.RecClassSpec.MjProg
 import ConAgua.Arena.IndInstallSpec.PosFreeMfr
+import ConRon.Bridge.Inductives.BlockShape
 
 @[expose] public section
 
@@ -22,7 +23,7 @@ import ConAgua.Arena.IndInstallSpec.PosFreeMfr
 
 `check_block(vis, bo, bl, p0)` (`IndInstall.lean`) calls, in order: `check_block_names`,
 `reduce_members`, `flush_caches`, `block_is_rec`, `block_shape_with_members`, `check_block_pass`,
-`check_block_tail`, `block_recs`, `block_tables`, `ifenv_push_delta`. Its unified model `icbE`
+`block_shape_proj_members`, `block_tables`, `check_block_tail`, `block_recs`, `ifenv_push_delta`. Its unified model `icbE`
 reads every callee through its call (`callE`); each callee has a **contract at the call** here
 (`…RefS`, the style of `CbbRef`/`BlockRefS`), and `blockRefS_of` proves `check_block`'s contract
 `BlockRefS` from them: the twin's `checkBlock` split at the same points (`checkBlock_split`,
@@ -65,7 +66,7 @@ theorem checkBlock_split (mode : ConLeche.CheckMode) (fe : IFEnv) (block : List 
       ConRon.Arena.flushCaches
       let isRec ← ConRon.Arena.blockIsRec p₀
       let q ← ConRon.Arena.checkBlockPass mode fe { p₀ with members := ms } isRec
-      let Q ← ConRon.Arena.unwrapOr (← ConRon.Arena.blockTables p₀ p₀.members)
+      let Q ← ConRon.Arena.unwrapOr (← ConRon.Arena.blockTables p₀ p₀.projMembers)
         (.internal "direct structure: projection bodies")
       let fe₂ ← ConRon.Arena.checkBlockTail mode block q Q
       let recs ← ConRon.Arena.blockRecs p₀ p₀.recs
@@ -260,6 +261,16 @@ def BtRefS : Prop :=
     RefE G (callE p n "block_tables" [pp, mo, ml] m) (ConRon.Arena.blockTables bs mss) a
       (fun rm ts a' => BkGo dn vis fe env m a rm.2 a' ∧ BtsR rm.2 rm.1 ts)
 
+/-- **`block_shape_proj_members(p)`'s contract**: the members that may have projections
+(`BlockShape.projMembers`, the twin's pure function), a fresh slice of member records. -/
+def PmRefS : Prop :=
+  ∀ (n : Nat) (vis : Word) (fe : IFEnv) (env : ConLeche.Env) (m : Mem) (a : AState) (pp : Word)
+    (bs : BlockShape), BkSt dn vis fe env m a → DecB (fun m => decBS m pp.toNat) m bs →
+    ShapeSl m pp →
+    RefE G (callE p n "block_shape_proj_members" [pp] m) (pure ()) a
+      (fun rm _ a' => BkGo dn vis fe env m a rm.2 a' ∧
+        PSlR0 decMS bs.projMembers (rm.1.headD 0) (rm.1.tail.headD 0) rm.2)
+
 /-- **`ifenv_push_delta(vis, L.off, L.len, Q.off, Q.len)`'s contract**: the view of
 `fe.pushDelta L Q` (the twin has no step). -/
 def PdRefS : Prop :=
@@ -284,6 +295,7 @@ structure CbRefs (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name) : Pr
   pass : PassRefS G p dn
   tail : TailRefS G p dn
   br : BrRefS G p
+  pm : PmRefS G p dn
   bt : BtRefS G p dn
   pd : PdRefS G p
 
@@ -586,11 +598,16 @@ theorem cb_ref (R : CbRefs G p dn) {N : Nat} {vis bO bL p0 : Word} {fe : IFEnv} 
   have g16 := (g14.trans h5.grow).trans h6.grow
   have x06 := x05.trans h6.inst
   have hq6' := hq.grow (decBS_mono _) g16
-  obtain ⟨hdm6, hbm6, -, -⟩ := bsAt hq6' (hsl.grow' hq g16)
+  refine RefE.bindNone (fun _ => icbE.k_block_shape_proj_members.none ..) id
+    (R.pm n _ q.env1 env₁ m6 a6 p0 bs hB6 hq6' (hsl.grow' hq g16)) fun ⟨r65, m65⟩ h65 => ?_
+  obtain ⟨h65, hpm65⟩ := h65
+  rw [icbE.k_block_shape_proj_members.arm1]
+  have hq65 := hq6'.grow (decBS_mono _) h65.grow
+  have hpmP := ConRon.Bridge.Inductives.BlockShape.projMembers_spec
+    (ConRon.Bridge.Inductives.dShape_ext (x06.trans h65.inst).ext _ _ hdP)
   refine RefE.bindE (fun _ => icbE.k_block_tables.none ..) id
-    (R.bt n _ q.env1 env₁ m6 a6 p0 _ _ bs bsP bs.members bsP.members hB6 hnPb hq6' ⟨hdm6, .inr hbm6⟩
-      (ConRon.Bridge.Inductives.dShape_ext x06.ext _ _ hdP)
-      (ConRon.Bridge.Inductives.dMember_ext.list x06.ext _ _ hms₀))
+    (R.bt n _ q.env1 env₁ m65 a6 p0 _ _ bs bsP bs.projMembers _ h65.st hnPb hq65 hpm65
+      (ConRon.Bridge.Inductives.dShape_ext (x06.trans h65.inst).ext _ _ hdP) hpmP)
     fun ⟨r7, m7⟩ oQ a7 hrun7 h7 => ?_
   obtain ⟨h7, hts7⟩ := h7
   cases oQ with
@@ -600,13 +617,14 @@ theorem cb_ref (R : CbRefs G p dn) {N : Nat} {vis bO bL p0 : Word} {fe : IFEnv} 
   rw [icbE.k_block_tables.arm1 _ _ _ _ _ _ _ _ (by rw [ht1]; decide)]
   simp only [ConRon.Arena.unwrapOr, pure_bind]
   -- the checks after it
-  have g17 := g16.trans h7.grow
-  have x07 := x06.trans h7.inst
-  obtain ⟨hBP7, hSl7⟩ := h6.record.grow h6.shape h7.grow
+  have g67 := h65.grow.trans h7.grow
+  have g17 := g16.trans g67
+  have x07 := (x06.trans h65.inst).trans h7.inst
+  obtain ⟨hBP7, hSl7⟩ := h6.record.grow h6.shape g67
   have hTb : TblsOK a7.store Q := by
     obtain ⟨ks, hks⟩ := lps_names_of_dShape (ConRon.Bridge.Inductives.dShape_ext x07.ext _ _ hdP)
     intro t ht
-    obtain ⟨e1, e2⟩ := blockTables_tbls bs bs.members a6 a7 Q hrun7 t ht
+    obtain ⟨e1, e2⟩ := blockTables_tbls bs bs.projMembers a6 a7 Q hrun7 t ht
     exact ⟨⟨ks, by rw [e1]; exact hks⟩, by rw [e2]; exact hnPb⟩
   refine RefE.bindE (fun _ => icbE.k_check_block_tail.none ..) id
     (R.tail n (by omega) _ env₁ m7 a7 bO bL _ block blockP q qP h7.st hBP7 hSl7

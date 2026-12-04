@@ -189,7 +189,7 @@ theorem decNK_of_words {m : Mem} {k : Nat} {c u o l : Word} {ds : List EIdx}
 
 /-- The indices `decCtx m p` reads lie in `P`. -/
 def CtxIn (m : Mem) (p : Nat) (P : Nat → Prop) : Prop :=
-  (∀ j < 13, P (p + j)) ∧ ∀ i, (i = 0 ∨ i = 2 ∨ i = 5 ∨ i = 7 ∨ i = 11) → ∀ o l, iwN m (p + i) = some o →
+  (∀ j < 14, P (p + j)) ∧ ∀ i, (i = 0 ∨ i = 2 ∨ i = 5 ∨ i = 7 ∨ i = 11) → ∀ o l, iwN m (p + i) = some o →
     iwN m (p + i + 1) = some l → ∀ j < l, P (o + j)
 
 /-- A `NestCtx` record decoded below the top: its fields as the words L reads. -/

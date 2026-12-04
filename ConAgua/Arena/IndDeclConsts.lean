@@ -352,17 +352,18 @@ def declConstants : FunDecl := lfn (i) locals (k, q, w, slot, r, bo, bl, o, l) {
   abort
 }
 
-/-- `decl_tables(i)`: the projection tables `DECL` record `i` installs: those of an inductive
-block the reader reads (none where a constructor is too short for them, `block_tables`' flag);
+/-- `decl_tables(i)`: the projection tables `DECL` record `i` installs: those of the members that
+may have projections (`block_shape_proj_members`) of an inductive block the reader reads (none where a constructor is too short for them, `block_tables`' flag);
 none for any other record. -/
--- con-ron: ConRon/Arena/Install.lean:167-179 ConRon.Arena.declTables
+-- con-ron: ConRon/Arena/Install.lean:167-180 ConRon.Arena.declTables
 @[no_expose, l_impl ConRon.Arena.declTables]
-def declTables : FunDecl := lfn (i) locals (bo, bl, e, p, ok, o, l) {
+def declTables : FunDecl := lfn (i) locals (bo, bl, e, p, pmO, pmL, ok, o, l) {
   if DECL.u64[1 + 8 * i] != 6 { return (0, 0) };
   (bo, bl) := call ind_block_to_erec(i);
   (e, p) := call read_block(DECL.u64[5 + 8 * i], bo, bl);
   if e != 0 { return (0, 0) };
-  (ok, o, l) := call block_tables(p, IW.u64[p], IW.u64[p + 1]);
+  (pmO, pmL) := call block_shape_proj_members(p);
+  (ok, o, l) := call block_tables(p, pmO, pmL);
   if ok == 0 { return (0, 0) };
   return (o, l)
 }
@@ -386,7 +387,7 @@ def indDeclConstsForeign : Prog :=
    ("block_shape_declared", stub 1), ("block_shape_ctor_groups", stub 1), ("block_shape_lps", stub 1),
    ("struct_proj_bodies", stub 4), ("rec_info_rec", stub 6), ("er_from_iw", stub 2),
    ("block_is_rec", stub 1), ("read_block", stub 3), ("quot_at", stub 2), ("erec_ci", stub 2),
-   ("ind_block_to_erec", stub 1), ("env_push_table", stub 1)]
+   ("ind_block_to_erec", stub 1), ("env_push_table", stub 1), ("block_shape_proj_members", stub 1)]
 
 -- `ifenv_push_delta` of two empty lists: the view unchanged.
 #guard

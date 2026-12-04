@@ -98,26 +98,29 @@ open L.Arena
 /-! ## `block_shape_pack` -/
 
 /-- The memory after `block_shape_pack`. -/
-def packMem (m : Mem) (a b c d e f g h i : Word) : Mem :=
+def packMem (m : Mem) (a b c d e f g h i j k l : Word) : Mem :=
   let q := rdW (m.arr64 CTL) 200
-  (((((((((allocMem m 9).set64 IW q a).set64 IW (q + 1) b).set64 IW (q + 2) c).set64 IW (q + 3) d).set64
-    IW (q + 4) e).set64 IW (q + 5) f).set64 IW (q + 6) g).set64 IW (q + 7) h).set64 IW (q + 8) i
+  ((((((((((((allocMem m 12).set64 IW q a).set64 IW (q + 1) b).set64 IW (q + 2) c).set64 IW (q + 3) d).set64
+    IW (q + 4) e).set64 IW (q + 5) f).set64 IW (q + 6) g).set64 IW (q + 7) h).set64 IW (q + 8) i).set64
+    IW (q + 9) j).set64 IW (q + 10) k).set64 IW (q + 11) l
 
-theorem packMem_eq (m : Mem) (a b c d e f g h i : Word) :
-    packMem m a b c d e f g h i = wrIW (allocMem m 9) (rdW (m.arr64 CTL) 200) [a, b, c, d, e, f, g, h, i] := by
+theorem packMem_eq (m : Mem) (a b c d e f g h i j k l : Word) :
+    packMem m a b c d e f g h i j k l =
+      wrIW (allocMem m 12) (rdW (m.arr64 CTL) 200) [a, b, c, d, e, f, g, h, i, j, k, l] := by
   simp [packMem, wrIW, UInt64.add_assoc]
 
-theorem partsPack_eq (m : Mem) (a b c d e f g h i : Word) :
-    (match allocW m 9 with | none => none | some (q, _) => some (q, packMem m a b c d e f g h i)) =
-      posRecW m [a, b, c, d, e, f, g, h, i] := by
-  rw [posRecW_eq m _ 9 rfl, packMem_eq]; cases allocW m 9 <;> rfl
+theorem partsPack_eq (m : Mem) (a b c d e f g h i j k l : Word) :
+    (match allocW m 12 with | none => none | some (q, _) => some (q, packMem m a b c d e f g h i j k l)) =
+      posRecW m [a, b, c, d, e, f, g, h, i, j, k, l] := by
+  rw [posRecW_eq m _ 12 rfl, packMem_eq]; cases allocW m 12 <;> rfl
 
 theorem bsp_spec (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
     (hp : p.lookup "block_shape_pack" = some blockShapePack) (n : Nat) (s₀ : St)
-    (mo ml ro rl nP elim s large isProp : Word) :
-    ⦃fun st => st = s₀⦄ invoke p (exec p n) "block_shape_pack" [mo, ml, ro, rl, nP, elim, s, large, isProp]
+    (mo ml ro rl nP elim s large isProp hf fo fl : Word) :
+    ⦃fun st => st = s₀⦄ invoke p (exec p n) "block_shape_pack"
+      [mo, ml, ro, rl, nP, elim, s, large, isProp, hf, fo, fl]
     ⦃fun r s' => LocEq s' s₀ ∧
-      posRecW s₀.mem [mo, ml, ro, rl, nP, elim, s, large, isProp] = some (r.headD 0, s'.mem); ⊤⦄ := by
+      posRecW s₀.mem [mo, ml, ro, rl, nP, elim, s, large, isProp, hf, fo, fl] = some (r.headD 0, s'.mem); ⊤⦄ := by
   rw [← partsPack_eq, invoke_eq _ hp]
   simp only [callFn, blockShapePack]
   cases n with

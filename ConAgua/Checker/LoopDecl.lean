@@ -228,7 +228,8 @@ def declExtFns : List FnName :=
    "rom_expr_c", "rom_exprs_to_c", "rom_level_c", "rom_levels_c", "rom_lvls_go_c", "rom_name_c",
    "rom_put_c", "rom_u64_c", "rules_at_lps_go", "sl_get", "spn_to_er", "spn_to_iw", "str_cv",
    "str_param_sort", "string_of_list_ty_ok", "string_ty_ok", "strip_pis", "struct_used_later",
-   "value_guards"]
+   "value_guards",
+   "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "rom_quot_lifted"]
 
 /-- The call-closed superset: the texts' lists, their open callees' callees and the core. -/
 def declLoopFns : List FnName :=

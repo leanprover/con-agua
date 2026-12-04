@@ -44,7 +44,7 @@ open L L.Arena L.Ind L.Front L.Front.Ind
 
 /-! ## The prelude bytes -/
 
-/-- The prelude's bytes, as the program's constant data (the twin's 62 chunks, concatenated). -/
+/-- The prelude's bytes, as the program's constant data (the twin's 46 chunks, concatenated). -/
 def preludeBytes : List UInt8 := List.flatten
   [ConRon.Arena.Frontend.P00.data.toList, ConRon.Arena.Frontend.P01.data.toList,
    ConRon.Arena.Frontend.P02.data.toList, ConRon.Arena.Frontend.P03.data.toList,
@@ -68,15 +68,7 @@ def preludeBytes : List UInt8 := List.flatten
    ConRon.Arena.Frontend.P38.data.toList, ConRon.Arena.Frontend.P39.data.toList,
    ConRon.Arena.Frontend.P40.data.toList, ConRon.Arena.Frontend.P41.data.toList,
    ConRon.Arena.Frontend.P42.data.toList, ConRon.Arena.Frontend.P43.data.toList,
-   ConRon.Arena.Frontend.P44.data.toList, ConRon.Arena.Frontend.P45.data.toList,
-   ConRon.Arena.Frontend.P46.data.toList, ConRon.Arena.Frontend.P47.data.toList,
-   ConRon.Arena.Frontend.P48.data.toList, ConRon.Arena.Frontend.P49.data.toList,
-   ConRon.Arena.Frontend.P50.data.toList, ConRon.Arena.Frontend.P51.data.toList,
-   ConRon.Arena.Frontend.P52.data.toList, ConRon.Arena.Frontend.P53.data.toList,
-   ConRon.Arena.Frontend.P54.data.toList, ConRon.Arena.Frontend.P55.data.toList,
-   ConRon.Arena.Frontend.P56.data.toList, ConRon.Arena.Frontend.P57.data.toList,
-   ConRon.Arena.Frontend.P58.data.toList, ConRon.Arena.Frontend.P59.data.toList,
-   ConRon.Arena.Frontend.P60.data.toList, ConRon.Arena.Frontend.P61.data.toList]
+   ConRon.Arena.Frontend.P44.data.toList, ConRon.Arena.Frontend.P45.data.toList]
 
 set_option maxRecDepth 100000 in
 /-- **L's prelude is the twin's** (`builtinPreludeE` parses `preludeText`; DESIGN.md lane
@@ -162,7 +154,7 @@ def nameTree (fs : List String) : NTree :=
 
 /-- `front_reset()`: the id tables emptied (their dense sizes `0`, their sparse maps cleared);
 the declaration records stay. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:512-521 ConRon.Arena.Frontend.StateD.init
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:542-551 ConRon.Arena.Frontend.StateD.init
 @[no_expose] def frontResetL : FunDecl := lfn () locals (z) {
   CTL.u64[70] := 0;
   CTL.u64[71] := 0;
@@ -175,7 +167,7 @@ the declaration records stay. -/
 
 /-- `builtin_prelude()`: `builtinPreludeE` — the frontend on the prelude's bytes; the number of
 prelude records into `CTL[240]`; the id tables emptied. -/
--- con-ron: ConRon/Arena/Frontend/Prelude.lean:44-57 ConRon.Arena.Frontend.builtinPreludeE
+-- con-ron: ConRon/Arena/Frontend/Prelude.lean:45-58 ConRon.Arena.Frontend.builtinPreludeE
 @[no_expose, l_impl ConRon.Arena.Frontend.builtinPreludeE]
 def builtinPreludeL : FunDecl := lfn () locals (r, z) {
   r := call pre_front_run();

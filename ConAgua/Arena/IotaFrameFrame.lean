@@ -1,9 +1,9 @@
 module
 
 import ConAgua.Arena.AddWord
-public import ConAgua.Arena.IotaFrameMotive
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.L.WordOff
+public import ConAgua.Arena.IotaFrameMotive
 
 @[expose] public section
 
@@ -43,14 +43,13 @@ theorem stripF_len {tg : Word} {m m' : Mem} {k e : Word} {r : List Word}
 theorem headD_drop3 (r : List Word) : (r.drop 3).headD 0 = r.tail.tail.tail.headD 0 := by
   rcases r with _ | ⟨a, _ | ⟨b, _ | ⟨c, t⟩⟩⟩ <;> rfl
 
-/-- `iotaFrame`'s answer as `(ok, pre.off, pre.len, doms.off, doms.len, body, u)` (`pre.len` the
+/-- `iotaFrame`'s answer as `(ok, pre.off, pre.len, doms.off, doms.len, body)` (`pre.len` the
 count `rP` asked for). -/
-def decOF (rP : Word) (m : Mem) (r : List Word) : Option (List EIdx × List EIdx × EIdx × LIdx) → Prop
+def decOF (rP : Word) (m : Mem) (r : List Word) : Option (List EIdx × List EIdx × EIdx) → Prop
   | none => r.headD 0 = 0
-  | some (pre, doms, body, u) => r.headD 0 = 1 ∧ r.tail.tail.headD 0 = rP ∧
+  | some (pre, doms, body) => r.headD 0 = 1 ∧ r.tail.tail.headD 0 = rP ∧
       decRL (fun m => decHL m) 1 m r pre ∧
-      decRL (fun m => decHL m) 3 m r doms ∧ HW (r.getD 5 0) ∧ decE (r.getD 5 0) = body ∧
-      HW (r.getD 6 0) ∧ decI (r.getD 6 0) = u
+      decRL (fun m => decHL m) 3 m r doms ∧ HW (r.getD 5 0) ∧ decE (r.getD 5 0) = body
 
 /-- **`iota_frame` refines `iotaFrame`**. -/
 @[refines ConRon.Arena.iotaFrame]
@@ -116,33 +115,9 @@ theorem iotaFrame_rel {p : Prog} (P : IotaFrameProg p) (n : Nat) (vis : Word) (f
   obtain ⟨h21, hdoms, hbody⟩ := hd2
   rw [ite_eq_right (by rw [h21]; decide)] at hj
   simp only [decW0E, headD_drop3] at hbody
-  -- the motive's level
-  rcases h3 : callW p n "motive_level" [r1.tail.headD 0, r1.tail.tail.headD 0, nI,
-      r2.tail.tail.tail.headD 0] m2 with _ | ⟨r3, m3⟩
-  · rw [h3] at hj; simp [iotaFrameW.k_motive_level] at hj
-  rw [h3] at hj
-  have hp1 : decHL m1 (r1.tail.headD 0).toNat (r1.tail.tail.headD 0).toNat = some pre ∧
-      (r1.tail.headD 0).toNat + (r1.tail.tail.headD 0).toNat ≤ iwTop m1 := by
-    have := hpre; simp only [decRL, L.getD_one, L.getD_two, Nat.reduceAdd] at this; exact this
-  have hpre2 := decHL_grow' hg2 hp1.2 hp1.1
-  have htop2 : (r1.tail.headD 0).toNat + (r1.tail.tail.headD 0).toNat ≤ iwTop m2 :=
-    Nat.le_trans hp1.2 hg2.iw
-  obtain ⟨x3, a3, hrun3, hS3, hg3, hd3⟩ := motiveLevel_rel P n vis fe _ _ nI _ pre
-    (by rw [hpl]; exact hrP) (by rw [hnI]; omega) hbody.1 m2 m3 a2 r3 h3 ⟨hS2, hpre2, htop2⟩
-  rw [hnI, decE_eq, hbody.2] at hrun3
-  rw [StateT.run_bind, hrun3, except_ok_bind]
-  simp only [iotaFrameW.k_motive_level] at hj
-  have hg := hg1.trans (hg2.trans hg3)
-  rcases x3 with _ | u
-  · simp only [decOL] at hd3
-    rw [ite_eq_left hd3] at hj
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hj)
-    exact ⟨none, a3, rfl, hS3, hg, rfl⟩
-  obtain ⟨h31, hu1, hu2⟩ := hd3
-  rw [ite_eq_right (by rw [h31]; decide)] at hj
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hj)
-  refine ⟨_, a3, rfl, hS3, hg, rfl, hpl, ?_, ?_, hbody.1, hbody.2, hu1, hu2⟩
-  · exact decRL_hl_grow (hg2.trans hg3) (by simpa [decRL] using hpre)
-  · exact decRL_hl_grow hg3 (by simpa [decRL] using hdoms)
+  refine ⟨_, a2, rfl, hS2, hg1.trans hg2, rfl, hpl, ?_, ?_, hbody.1, hbody.2⟩
+  · exact decRL_hl_grow hg2 (by simpa [decRL] using hpre)
+  · simpa [decRL] using hdoms
 
 end L.Ind

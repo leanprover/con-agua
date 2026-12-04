@@ -42,8 +42,16 @@ theorem decBS_some {m : Mem} {p : Nat} {bs : BlockShape} (h : decBS m p = some b
     iwB m (p + 7) = some bs.large ∧ iwB m (p + 8) = some bs.isProp := by
   rw [decBS] at h
   simp only [bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
-  obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, f, hf, g, hg, rfl⟩ := h
+  obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, f, hf, g, hg, fl, hfl, rfl⟩ := h
   exact ⟨ha, hb, hc, hd, he, hf, hg⟩
+
+/-- A decoded shape's declared flags (`decBF` at word `p + 9`). -/
+theorem decBS_flags {m : Mem} {p : Nat} {bs : BlockShape} (h : decBS m p = some bs) :
+    decBF m (p + 9) = some bs.flags := by
+  rw [decBS] at h
+  simp only [bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
+  obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, f, hf, g, hg, fl, hfl, rfl⟩ := h
+  exact hfl
 
 /-- The members' count of a decoded shape is word `p + 1`. -/
 theorem decBS_k {m : Mem} {p : Nat} {bs : BlockShape} (h : decBS m p = some bs)

@@ -50,7 +50,7 @@ open L.Scan.Key (keyAtN valueAtN)
 
 /-! ## `slot_nat` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def slotNat : FunDecl := lfn (ks, v) locals (e) {
   e := call num_end(v);
   if e == v { return 0 };
@@ -71,9 +71,9 @@ def slotNatN (b : Array UInt8) (ks v : Word) : Word :=
 `String` answers its code, `L.Scan.IsBad`, as con-leche passes `scanString`'s failure on) and its
 text checked (`k = 0`: a binder info, `1`: a hint spelled as a string, `2`: decimal digits). The
 string's end, else `0`. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:701-707 ConLeche.Frontend.BinderInfoRec.ofString?
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:775-779 ConLeche.Frontend.HintsRec.ofString?
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:679-684 ConLeche.Frontend.decimalValue?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:740-746 ConLeche.Frontend.BinderInfoRec.ofString?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:814-818 ConLeche.Frontend.HintsRec.ofString?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:718-723 ConLeche.Frontend.decimalValue?
 @[no_expose] def spellSlow : FunDecl := lfn (i, k) locals (e, m) {
   e := call scan_string(i);
   if e == 0 { return 0 };
@@ -84,19 +84,19 @@ string's end, else `0`. -/
     return 0
   };
   if k == 0 {
-    m := call esc_eq(i + 1, e - 1, 329, 7);
+    m := call esc_eq(i + 1, e - 1, 379, 7);
     if m != 0 { return e };
-    m := call esc_eq(i + 1, e - 1, 336, 8);
+    m := call esc_eq(i + 1, e - 1, 386, 8);
     if m != 0 { return e };
-    m := call esc_eq(i + 1, e - 1, 344, 14);
+    m := call esc_eq(i + 1, e - 1, 394, 14);
     if m != 0 { return e };
-    m := call esc_eq(i + 1, e - 1, 358, 12);
+    m := call esc_eq(i + 1, e - 1, 408, 12);
     if m != 0 { return e };
     return 0
   };
-  m := call esc_eq(i + 1, e - 1, 370, 6);
+  m := call esc_eq(i + 1, e - 1, 420, 6);
   if m != 0 { return e };
-  m := call esc_eq(i + 1, e - 1, 232, 6);
+  m := call esc_eq(i + 1, e - 1, 282, 6);
   if m != 0 { return e };
   return 0
 }
@@ -114,17 +114,17 @@ def spellSlowN (b : Array UInt8) (i k : Word) : Word :=
     then L.Scan.Str.scanStringN b i
     else 0
   else if k = 0 then
-    if escW b i (L.Scan.Str.scanStringN b i) 329 7 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 336 8 ≠ 0 ∨
-        escW b i (L.Scan.Str.scanStringN b i) 344 14 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 358 12 ≠ 0
+    if escW b i (L.Scan.Str.scanStringN b i) 379 7 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 386 8 ≠ 0 ∨
+        escW b i (L.Scan.Str.scanStringN b i) 394 14 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 408 12 ≠ 0
     then L.Scan.Str.scanStringN b i
     else 0
-  else if escW b i (L.Scan.Str.scanStringN b i) 370 6 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 232 6 ≠ 0
+  else if escW b i (L.Scan.Str.scanStringN b i) 420 6 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 282 6 ≠ 0
   then L.Scan.Str.scanStringN b i
   else 0
 
 /-! ## `scan_quoted_nat` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:686-699 ConLeche.Frontend.scanQuotedNat -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:725-738 ConLeche.Frontend.scanQuotedNat -/
 @[no_expose, l_impl ConLeche.Frontend.scanQuotedNat]
 def scanQuotedNat : FunDecl := lfn (i) locals (e, m) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -179,7 +179,7 @@ def matchWordLoop : Stmt := lblk (i, o, n, k, c) {
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:155-165 ConLeche.Frontend.matchLit
 @[no_expose] def matchWord : FunDecl := lfn (i, o, n) locals (k, c) { ⟪matchWordLoop⟫; return 1 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:709-723 ConLeche.Frontend.scanBinderInfo -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:748-762 ConLeche.Frontend.scanBinderInfo -/
 @[no_expose, l_impl ConLeche.Frontend.scanBinderInfo]
 def scanBinderInfo : FunDecl := lfn (i) locals (m, e) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -207,7 +207,7 @@ def binderInfoN (b : Array UInt8) (i : Word) : Word :=
     else spellSlowN b i 0
   else 0
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:725-735 ConLeche.Frontend.keyOfMember -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:764-774 ConLeche.Frontend.keyOfMember -/
 @[no_expose, l_impl ConLeche.Frontend.keyOfMember]
 def keyOfMember : FunDecl := lfn (i, ke) locals (k) {
   k := call key_at(i, ke - (i + 1));
@@ -222,7 +222,7 @@ def keyOfMemberN (b : Array UInt8) (i ke : Word) : Word :=
   else keyAtN b i (ke - (i + 1))
 
 /-- The number of `{"regular":n}` at `v`, and the closing brace. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:820-851 ConLeche.Frontend.scanHints
 @[no_expose] def hintsNum : FunDecl := lfn (v) locals (e, q) {
   e := call num_end(v);
   if e == v { return 0 };
@@ -233,20 +233,20 @@ def keyOfMemberN (b : Array UInt8) (i ke : Word) : Word :=
 
 /-- `{"regular":n}` from the key's opening quote at `p`. Rust's `scan_hints` has this inline; it is
 a function of its own here so that each verification condition stays short. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:820-851 ConLeche.Frontend.scanHints
 @[no_expose] def hintsObj : FunDecl := lfn (p) locals (ke, k, v, e) {
   if !(p < len(IN.u8) && IN.u8[p] == 34) { return 0 };
   ke := call key_end(p + 1);
   if ke == 0 { return 0 };
   k := call key_of_member(p, ke);
-  if k != 51 { return 0 };  -- `regular`
+  if k != 56 { return 0 };  -- `regular`
   v := call value_at(p, ke);
   if v == p { return 0 };
   e := call hints_num(v);
   return e
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:820-851 ConLeche.Frontend.scanHints -/
 @[no_expose, l_impl ConLeche.Frontend.scanHints]
 def scanHints : FunDecl := lfn (i) locals (m, p, e) {
   if i < len(IN.u8) && IN.u8[i] == 34 {
@@ -279,7 +279,7 @@ where
   hintsObjN (b : Array UInt8) (p : Word) : Word :=
     if ¬ (p < UInt64.ofNat b.size ∧ byteW b p = 34) then 0
     else if UInt64.ofNat (keyEndN b (p + 1).toNat) = 0 then 0
-    else if keyOfMemberN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)) ≠ 51 then 0
+    else if keyOfMemberN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)) ≠ 56 then 0
     else if valueAtN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)) = p then 0
     else hintsNumN b (valueAtN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)))
   /-- The number at `v` and the closing brace. -/
@@ -317,8 +317,8 @@ def natListLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:769-771 ConLeche.Frontend.scanNatList -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:739-767 ConLeche.Frontend.scanNatListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:808-810 ConLeche.Frontend.scanNatList -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:778-806 ConLeche.Frontend.scanNatListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanNatList ConLeche.Frontend.scanNatListLoop]
 def scanNatList : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -553,7 +553,7 @@ end natListLoop
 `scan_string`), as the one hypothesis the scanner's specs take for them and their callees. -/
 structure EscOK (p : Prog) (b : Array UInt8) : Prop where
   eq : ∀ (n : Nat) (s₀ : St) (j e o l : Word), s₀.mem.arr8 IN = b → j.toNat ≤ e.toNat →
-    e.toNat ≤ b.size → o.toNat + l.toNat ≤ 376 →
+    e.toNat ≤ b.size → o.toNat + l.toNat ≤ 426 →
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "esc_eq" [j, e, o, l]
     ⦃fun r s' => s' = s₀ ∧
       r = [UInt64.ofNat (L.Scan.Esc.escEqN b j.toNat e.toNat o.toNat l.toNat)]; ⊤⦄

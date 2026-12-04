@@ -42,17 +42,55 @@ open L.Arena
 
 local notation "V" => ConLeche.CheckMode.verified
 
+/-- `checkBlockTail` after the declared flags and the field bound (from `check_block_idx_sorts` on),
+the `let`s inlined. -/
+def tailRestT (mode : ConLeche.CheckMode) (block : List IConstantInfo) (q : BlockPass)
+    (Q : List IProjTable) : AM IFEnv :=
+  ConRon.Arena.checkBlockIdxSorts mode q.env1 q.p q.p.members >>= fun _ =>
+    ConRon.Arena.flushCaches >>= fun _ =>
+    ConRon.Arena.checkBlockRec mode (ConRon.Arena.consBlockCtors q.p.nP q.p.ctorGroups q.env1) q.p
+        (ConRon.Arena.blockNestedBit q.p q.kinds) q.params q.tbl q.rd q.cls block >>= fun x =>
+    tailStreamT mode q.p x.1 x.2 >>= fun fe₃ =>
+    ConRon.Arena.checkBlockTables fe₃ Q >>= fun _ => pure fe₃
+
 /-- **`checkBlockTail` at `check_block_tail`'s calls, the `let`s inlined.** -/
 theorem checkBlockTail_split' (mode : ConLeche.CheckMode) (block : List IConstantInfo) (q : BlockPass)
     (Q : List IProjTable) :
     ConRon.Arena.checkBlockTail mode block q Q =
-      (ConRon.Arena.checkBlockIdxSorts mode q.env1 q.p q.p.members >>= fun _ =>
-        ConRon.Arena.flushCaches >>= fun _ =>
-        ConRon.Arena.checkBlockRec mode (ConRon.Arena.consBlockCtors q.p.nP q.p.ctorGroups q.env1) q.p
-            (ConRon.Arena.blockNestedBit q.p q.kinds) q.params q.tbl q.rd q.cls block >>= fun x =>
-        tailStreamT mode q.p x.1 x.2 >>= fun fe₃ =>
-        ConRon.Arena.checkBlockTables fe₃ Q >>= fun _ => pure fe₃) := by
-  rw [checkBlockTail_split]
+      (ConRon.Arena.checkBlockFlags q >>= fun _ =>
+        ConRon.Arena.checkBlockBound mode q.env1 q.p >>= fun _ => tailRestT mode block q Q) := by
+  rw [checkBlockTail_split]; rfl
+
+/-! ## The contracts of the checks before the index sorts -/
+
+section contracts
+variable (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name)
+
+/-- **`check_block_flags(q)`'s contract**: `checkBlockFlags`, both outcomes, from `BkSt` at the
+formers' index, the pass record decoded and denoted. -/
+def CbfRefS : Prop :=
+  ∀ (n : Nat) (vis : Word) (env₁ : ConLeche.Env) (m : Mem) (a : AState) (w : Word) (q : BlockPass)
+    (qP : ConLeche.BlockPass ConLeche.Env),
+    BkSt dn vis q.env1 env₁ m a → BPassR vis q.env1 m w q → ShapeSl m (rdW (m.arr64 IW) (w + 1)) →
+    ConRon.Bridge.Inductives.EnvRel env₁ q.env1 a.store → ConLeche.EnvWF env₁ →
+    ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP →
+    RefE G (callE p n "check_block_flags" [w] m) (ConRon.Arena.checkBlockFlags q) a
+      (fun rm _ a' => BkGo dn vis q.env1 env₁ m a rm.2 a')
+
+/-- **`check_block_bound(vis, p)`'s contract**: `checkBlockBound` at the pass record's shape, both
+outcomes, as `CbfRefS`. -/
+def CbbRefS : Prop :=
+  ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (vis : Word) (env₁ : ConLeche.Env) (m : Mem) (a : AState) (w : Word)
+    (q : BlockPass) (qP : ConLeche.BlockPass ConLeche.Env),
+    BkSt dn vis q.env1 env₁ m a → BPassR vis q.env1 m w q → ShapeSl m (rdW (m.arr64 IW) (w + 1)) →
+    ConRon.Bridge.Inductives.EnvRel env₁ q.env1 a.store → ConLeche.EnvWF env₁ →
+    ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP →
+    (∀ cv ∈ qP.p.formers, ConLeche.Expr.WScoped 0 cv.type) →
+    RefE G (callE p n "check_block_bound" [vis, rdW (m.arr64 IW) (w + 1)] m)
+      (ConRon.Arena.checkBlockBound V q.env1 q.p) a
+      (fun rm _ a' => BkGo dn vis q.env1 env₁ m a rm.2 a')
+
+end contracts
 
 /-- What `check_block_tail`'s model gives (from `m`, `a`): the stage at the returned view, the
 pools grown, `AbsOK`, the recursor stage's memos, the twin's step. -/
@@ -89,14 +127,15 @@ variable {p : Prog} (hkp : KnotStageProg p) (hV : CcvProg p) (hApd : ApdF p) (hC
   (hLT : p.lookup "lv_leq_top" = some lvLeqTop)
 
 include hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT in
-/-- **`check_block_tail`'s model refines `checkBlockTail`, both outcomes.** -/
-theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtProg p)
+/-- **`check_block_tail`'s model from `check_block_idx_sorts` on refines `tailRestT`, both
+outcomes.** -/
+theorem tail_rest (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtProg p)
     (hWt : WhnfTopE p) {dn : NIdx → Option ConLeche.Name} (hCs : CcvSims p dn)
     (hfR : ∀ f ∈ grcMemoCallees, RcKeepF p f) (hfRc : ∀ f ∈ grcRcCallees, RcKeepF p f)
     (hMa : ∀ f ∈ ["gen_rec_check_prep", "class_fe_r", "block_shape_names_of", "flush_caches"], MaKeepF p f)
     (hOwn : OwnKeepF p "class_recs_rules_ok") (hkeep : ∀ f ∈ tailKeepCalleesC, AbsKeep p f)
     (hRk : ∀ f ∈ tailPreCallees, RcKeepF p f) (hMk : ∀ f ∈ tailPreCallees, MaKeepF p f)
-    (hts : TsRefS (VerdictCtxU p) p dn) (N : Nat) (hN : N ≤ 2 ^ 62 + 1)
+    (hts : TsRefS (VerdictCtxU p) p dn) (n : Nat) (hn : n ≤ 2 ^ 62)
     {vis : Word} {env₁ : ConLeche.Env} {m : Mem} {a : AState} {bO bL w : Word}
     {block : List IConstantInfo} {blockP : List ConLeche.ConstantInfo} {q : BlockPass}
     {qP : ConLeche.BlockPass ConLeche.Env}
@@ -108,11 +147,15 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
     (hqP : ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP)
     (hT : ∀ cv ∈ qP.p.formers, ConLeche.Expr.WScoped 0 cv.type)
     (henv₂ : ConLeche.EnvWF (ConLeche.consBlockCtors qP.p.nP qP.p.ctorGroups env₁))
-    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M) (hpl : qP.params.length = qP.p.nP)
+    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M)
     (hnPb : q.p.nP + 1 < 2 ^ 64) {tO tL : Word} {Q : List IProjTable}
     (hQ : decPL m (decTbl (erecP m)) tO.toNat tL.toNat = some Q) (hbQ : tO.toNat + tL.toNat ≤ iwTop m)
     (hTb : TblsOK a.store Q) :
-    RefE (VerdictCtxU p) (ictlE p N m bO bL w tO tL) (ConRon.Arena.checkBlockTail V block q Q) a
+    RefE (VerdictCtxU p)
+      (ictlE.k_check_block_idx_sorts p n bO bL w tO tL (rdW (m.arr64 IW) w) (rdW (m.arr64 IW) (w + 1))
+        (callE p n "check_block_idx_sorts" [rdW (m.arr64 IW) w, rdW (m.arr64 IW) (w + 1),
+          rdW (m.arr64 IW) (rdW (m.arr64 IW) (w + 1)), rdW (m.arr64 IW) (rdW (m.arr64 IW) (w + 1) + 1)] m))
+      (tailRestT V block q Q) a
       (fun v x a' => TailPostM m a v.1 x v.2 a') := by
   obtain ⟨fe, bs, kinds, params, rd, cls, tbl⟩ := q
   obtain ⟨hdq, hBB, hw0, hsrc⟩ := hq
@@ -154,10 +197,8 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
   have htbl' := bpPSl (fun q => decNCN_mono q) htbl0 (hBB.2 9 (by simp)) (w := w + 9) (w1 := w + 10)
     (e 9 (by decide) _ rfl) (e 10 (by decide) _ rfl)
   -- `check_block_idx_sorts`
-  rcases N with _ | n
-  · rw [ictlE.eq_1]; exact RefE.of_cls0 Err.cls_outOfFuel
-  have hn : n ≤ 2 ^ 62 := by omega
-  rw [ictlE.arm1, hw0, checkBlockTail_split']
+  rw [hw0]
+  unfold tailRestT
   dsimp only
   generalize hpp : rdW (m.arr64 IW) (w + 1) = pp at hsl hsrc hw1 ⊢
   have hbsD : DecB (fun m => decBS m pp.toNat) m bs := by
@@ -275,8 +316,8 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
   obtain ⟨c6', outP, ⟨hout, -, hfeq⟩, hGRF⟩ := ConRon.Bridge.Inductives.genRecCheck_spec _
     ConRon.Bridge.CoreSpec.of_core henv₂' hrel₂.gate bs qP.p _ params qP.params tbl qP.tbl.toList rd qP.rd
     cls qP.cls block blockP hMs hT a4 a6 y hck4 ⟨dd1, dd2, dd3, dd4, dd5, dd6⟩ hrun6
-  have henvG : ConLeche.EnvWF (ConLeche.consBlockRecsT qP.p 0 outP env₂) := by
-    exact ConLeche.Cached.genRecCheck_recsWF henv₂' hGRF hpl (fun M hM => (hMs M hM).2.1)
+  have henvG : ConLeche.EnvWF (ConLeche.consBlockRecsBare qP.p 0 (outP.map fun t => (t.1, t.2.1.nIdx)) env₂) :=
+    ConLeche.Cached.genRecCheck_bareWF henv₂' hGRF
   have x16 : ConRon.Arena.Ext a1.store a6.store := by rw [← hst4]; exact c6'.ext
   have hrel₂b := ConRon.Bridge.Inductives.BT.EnvRel.feq hfeq.1 (hrel₂.mono x16)
     (hfeq.2 (hrel₂.ienv _ rfl).flags)
@@ -305,6 +346,69 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
     (c1'.toInst.trans i4).trans (c6'.toInst.trans (hT7.inst.trans hTb.step.toInst))⟩
 
 include hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT in
+/-- **`check_block_tail`'s model refines `checkBlockTail`, both outcomes**: the declared flags
+(`CbfRefS`) and the field bound (`CbbRefS`) through their calls, then `tail_rest` at the state they
+leave. -/
+theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtProg p)
+    (hWt : WhnfTopE p) {dn : NIdx → Option ConLeche.Name} (hCs : CcvSims p dn)
+    (hfR : ∀ f ∈ grcMemoCallees, RcKeepF p f) (hfRc : ∀ f ∈ grcRcCallees, RcKeepF p f)
+    (hMa : ∀ f ∈ ["gen_rec_check_prep", "class_fe_r", "block_shape_names_of", "flush_caches"], MaKeepF p f)
+    (hOwn : OwnKeepF p "class_recs_rules_ok") (hkeep : ∀ f ∈ tailKeepCalleesC, AbsKeep p f)
+    (hRk : ∀ f ∈ tailPreCallees, RcKeepF p f) (hMk : ∀ f ∈ tailPreCallees, MaKeepF p f)
+    (hts : TsRefS (VerdictCtxU p) p dn) (hcbf : CbfRefS (VerdictCtxU p) p dn)
+    (hcbb : CbbRefS (VerdictCtxU p) p dn) (N : Nat) (hN : N ≤ 2 ^ 62 + 1)
+    {vis : Word} {env₁ : ConLeche.Env} {m : Mem} {a : AState} {bO bL w : Word}
+    {block : List IConstantInfo} {blockP : List ConLeche.ConstantInfo} {q : BlockPass}
+    {qP : ConLeche.BlockPass ConLeche.Env}
+    (hB : BkSt dn vis q.env1 env₁ m a) (hq : BPassR vis q.env1 m w q)
+    (hsl : ShapeSl m (rdW (m.arr64 IW) (w + 1)))
+    (hblk : DecB (fun m => decEBlk dn m bO.toNat bL.toNat) m block)
+    (hbP : Frontend.denoteCIList a.store block = some blockP)
+    (hrel : ConRon.Bridge.Inductives.EnvRel env₁ q.env1 a.store) (henv₁ : ConLeche.EnvWF env₁)
+    (hqP : ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP)
+    (hT : ∀ cv ∈ qP.p.formers, ConLeche.Expr.WScoped 0 cv.type)
+    (henv₂ : ConLeche.EnvWF (ConLeche.consBlockCtors qP.p.nP qP.p.ctorGroups env₁))
+    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M) (_hpl : qP.params.length = qP.p.nP)
+    (hnPb : q.p.nP + 1 < 2 ^ 64) {tO tL : Word} {Q : List IProjTable}
+    (hQ : decPL m (decTbl (erecP m)) tO.toNat tL.toNat = some Q) (hbQ : tO.toNat + tL.toNat ≤ iwTop m)
+    (hTb : TblsOK a.store Q) :
+    RefE (VerdictCtxU p) (ictlE p N m bO bL w tO tL) (ConRon.Arena.checkBlockTail V block q Q) a
+      (fun v x a' => TailPostM m a v.1 x v.2 a') := by
+  rcases N with _ | n
+  · rw [ictlE.eq_1]; exact RefE.of_cls0 Err.cls_outOfFuel
+  have hn : n ≤ 2 ^ 62 := by omega
+  rw [ictlE.arm1, checkBlockTail_split']
+  have hBB := hq.2.1
+  have hT0 : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
+  have e0 : ∀ m', IWGrow m m' → rdW (m'.arr64 IW) w = rdW (m.arr64 IW) w :=
+    fun m' hg => rdW_iw_grow hg (by have := hBB.1; omega)
+  have e1 : ∀ m', IWGrow m m' → rdW (m'.arr64 IW) (w + 1) = rdW (m.arr64 IW) (w + 1) :=
+    fun m' hg => rdW_iw_grow hg (by have := hBB.1; rw [UInt64.toNat_add]; simp; omega)
+  -- the declared feature flags
+  refine RefE.bindE (fun _ => ictlE.k_check_block_flags.none ..) id
+    (hcbf n vis env₁ m a w q qP hB hq hsl hrel henv₁ hqP) fun ⟨r1, m1⟩ _ a1 _ h1 => ?_
+  rw [ictlE.k_check_block_flags.arm1]
+  obtain ⟨hq1, hsl1⟩ := hq.grow hsl h1.grow
+  have x1 := h1.inst.ext
+  -- the field bound
+  rw [← e0 m1 h1.grow, ← e1 m1 h1.grow, hq1.2.2.1]
+  refine RefE.bindE (fun _ => ictlE.k_check_block_bound.none ..) id
+    (hcbb n hn vis env₁ m1 a1 w q qP h1.st hq1 hsl1 (hrel.mono x1) henv₁
+      (ConRon.Bridge.Inductives.dPass_ext x1 hqP) hT) fun ⟨r2, m2⟩ _ a2 _ h2 => ?_
+  rw [ictlE.k_check_block_bound.arm1]
+  have g02 := h1.grow.trans h2.grow
+  obtain ⟨hq2, hsl2⟩ := hq.grow hsl g02
+  have i02 := h1.inst.trans h2.inst
+  have x2 := i02.ext
+  rw [← hq2.2.2.1, e1 m1 h1.grow, ← e1 m2 g02]
+  refine RefE.mono (tail_rest hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT hP _hMc P hF hWt hCs hfR hfRc hMa
+    hOwn hkeep hRk hMk hts n hn h2.st hq2 hsl2 (hblk.grow (decEBlk_mono _ _ _) g02)
+    (ConRon.Bridge.denoteCIList_mono x2 _ _ hbP) (hrel.mono x2) henv₁
+    (ConRon.Bridge.Inductives.dPass_ext x2 hqP) hT henv₂ hMs hnPb (decPL_tbl_grow g02 hbQ hQ)
+    (Nat.le_trans hbQ g02.iw) (hTb.mono x2)) fun v x a' hR => ?_
+  exact ⟨hR.stage, g02.trans hR.grow, hR.abs, hR.rc, i02.trans hR.inst⟩
+
+include hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT in
 /-- **`check_block_tail`'s contract** (`TailRefS`): `tail_ref` through the call; the walk memos
 outside the recursor stage's (`maMR`, `mcMR`) kept across the whole call, the core's memos from
 `AbsOK`. -/
@@ -314,7 +418,8 @@ theorem tailRefS_of (hP : TailProg p) (hMc : McLook p) (P : GrcProgE p) (hF : Ft
     (hMa : ∀ f ∈ ["gen_rec_check_prep", "class_fe_r", "block_shape_names_of", "flush_caches"], MaKeepF p f)
     (hOwn : OwnKeepF p "class_recs_rules_ok") (hkeep : ∀ f ∈ tailKeepCalleesC, AbsKeep p f)
     (hRk : ∀ f ∈ tailPreCallees, RcKeepF p f) (hMk : ∀ f ∈ tailPreCallees, MaKeepF p f)
-    (hts : TsRefS (VerdictCtxU p) p dn) (hMaT : MaKeepF p "check_block_tail")
+    (hts : TsRefS (VerdictCtxU p) p dn) (hcbf : CbfRefS (VerdictCtxU p) p dn)
+    (hcbb : CbbRefS (VerdictCtxU p) p dn) (hMaT : MaKeepF p "check_block_tail")
     (hMcT : ∀ (n : Nat) (vs : List Word) (m : Mem) (r : List Word) (m' : Mem),
       callW p n "check_block_tail" vs m = some (r, m') → (∃ mp, mcMR m mp) → ∃ mp, mcMR m' mp) :
     TailRefS (VerdictCtxU p) p dn := by
@@ -322,7 +427,8 @@ theorem tailRefS_of (hP : TailProg p) (hMc : McLook p) (P : GrcProgE p) (hF : Ft
     tO tL Q hQ hbQ hTb
   have h := RefE.ofCallE (s₀ := ⟨m, Locals.init []⟩) (G := VerdictCtxU p) (ictlE_spec p hP n _ bO bL w tO tL)
     (fun (hG : VerdictCtxU p) => hG.nv)
-    (tail_ref hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT hP hMc P hF hWt hCs hfR hfRc hMa hOwn hkeep hRk hMk hts n
+    (tail_ref hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT hP hMc P hF hWt hCs hfR hfRc hMa hOwn hkeep hRk hMk hts
+      hcbf hcbb n
       (by omega) hB hq hsl hblk hbP hrel henv₁ hqP hT henv₂ hMs hpl hnPb hQ hbQ hTb)
   refine RefE.callOk h fun ⟨r, m'⟩ x a' hc hR => ?_
   obtain ⟨s', hs', -, hR⟩ := hR

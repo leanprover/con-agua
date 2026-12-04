@@ -50,11 +50,12 @@ def cvM (m : Mem) (q n o l t : Word) : Mem :=
   (((m.set64 DLP q n).set64 DLP (q + CV.lpsOff) (o + 1)).set64 DLP (q + CV.lpsLen) l).set64 DLP
     (q + CV.type) t
 
-/-- **The model of `ind_caps(q)`**: every field of the capabilities `0`. -/
-def capsM (m : Mem) (q : Word) : Mem :=
-  (((((((m.set64 DLP (q + Caps.eta) 0).set64 DLP (q + Caps.nIdx) 0).set64 DLP (q + Caps.neverZero) 0
+/-- **The model of `ind_caps(q, f)`**: the flags word `f`, every other field of the capabilities
+`0`. -/
+def capsM (m : Mem) (q f : Word) : Mem :=
+  ((((((((m.set64 DLP (q + Caps.eta) 0).set64 DLP (q + Caps.nIdx) 0).set64 DLP (q + Caps.neverZero) 0
     ).set64 DLP (q + Caps.allOff) 0).set64 DLP (q + Caps.allLen) 0).set64 DLP (q + Caps.nparams) 0
-    ).set64 DLP (q + Caps.ctorsOff) 0).set64 DLP (q + Caps.ctorsLen) 0
+    ).set64 DLP (q + Caps.ctorsOff) 0).set64 DLP (q + Caps.ctorsLen) 0).set64 DLP (q + Caps.flags) f
 
 /-- A rule's live fields at `q` (`RecLayout/Rule.lean`; the constructor at offset 0 is word `q`):
 a `plain` fire, no levels, no pins. -/
@@ -125,13 +126,13 @@ theorem ruleW_eq (m : Mem) (q rp : Word) : ruleW m q rp =
   unfold ruleW; simp only [lkW]
   split <;> (try split) <;> simp_all [wK] <;> rfl
 
-/-- **The model of `ind_caps(q)`** (`capsM`). -/
+/-- **The model of `ind_caps(q, f)`** (`capsM`). -/
 l_model caps_spec (p : Prog) (hI : IndInstallLookups p)
   fns [hI.ind_caps ↦ capsW void]
   grind [arena_grind]
 
 /-- `capsW` by its memory `capsM`. -/
-theorem capsW_eq (m : Mem) (q : Word) : capsW m q = some (capsM m q) := rfl
+theorem capsW_eq (m : Mem) (q f : Word) : capsW m q f = some (capsM m q f) := rfl
 
 /-- **The model of `ind_rules_go(lo, o, l, j)`.** -/
 l_model rulesGo_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)

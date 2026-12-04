@@ -292,8 +292,8 @@ theorem hasEscapeN_eq_zero (j e : Nat)
 `"safe"`, and a `kind` of code `1`‥`4` is its literal. -/
 theorem strCode_link (v : USize) (s : String) (e : USize)
     (h : ConLeche.Frontend.scanString b v = .ok s e) (k : Word) :
-    (k = 54 → strCodeN b.data (v.toUInt64 + 1) (e.toUInt64 - 1) k = 1 → s = "safe") ∧
-    (k ≠ 54 → QuotR s (strCodeN b.data (v.toUInt64 + 1) (e.toUInt64 - 1) k)) := by
+    (k = 59 → strCodeN b.data (v.toUInt64 + 1) (e.toUInt64 - 1) k = 1 → s = "safe") ∧
+    (k ≠ 59 → QuotR s (strCodeN b.data (v.toUInt64 + 1) (e.toUInt64 - 1) k)) := by
   have lit := fun (o n : Nat) (bytes : Array UInt8) (t : String)
       (hlit : (DLITS.drop o).take n = bytes.toList) (hon : o + n ≤ 19) (hn : n ≤ 4)
       (ht : String.fromUTF8? ⟨bytes⟩ = some t)
@@ -592,15 +592,15 @@ theorem axiom_loop : DObjLoop b (fun i w seen (st : Bool × List Nat × Nat × N
   · dloop_key scanAxiomDeclLoop
     all_goals obtain ⟨hf, hl, hn, ht⟩ := hR
     case kName =>
-      rw [show UInt64.ofNat Key.kName.ctorIdx = (34 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kName.ctorIdx = (39 : Word) from rfl]
       dkey_num (st.1, st.2.1, readNatAt b v (numEnd b v), st.2.2.2)
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hRn, ht⟩
     case kType =>
-      rw [show UInt64.ofNat Key.kType.ctorIdx = (61 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kType.ctorIdx = (66 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, readNatAt b v (numEnd b v))
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hn, hRn⟩
     case kLevelParams =>
-      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (31 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl]
       dkey_res
       have hend := scanNatList_link b h64 hsize v
       rw [hx] at hend
@@ -608,7 +608,7 @@ theorem axiom_loop : DObjLoop b (fun i w seen (st : Bool × List Nat × Nat × N
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, ↓reduceIte]
       exact ⟨hf, .inl (list_link b h64 hsize v x e' hx), hn, ht⟩
     case kIsUnsafe =>
-      rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (26 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (31 : Word) from rfl]
       dkey_res
       obtain ⟨hh, hend, hval⟩ := boolV_link b h64 hsize v x e' hx
       refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2), by simp (config := {decide := true}) only [dstepN, dendN, ↓reduceIte, hh, hend], hie, hok, ?_⟩
@@ -636,19 +636,19 @@ theorem thm_loop : DObjLoop b (fun i w seen (st : List Nat × Nat × Nat × Nat)
   · dloop_key scanThmDeclLoop
     all_goals obtain ⟨hl, hn, ht, hvl⟩ := hR
     case kName =>
-      rw [show UInt64.ofNat Key.kName.ctorIdx = (34 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kName.ctorIdx = (39 : Word) from rfl]
       dkey_num (st.1, readNatAt b v (numEnd b v), st.2.2.1, st.2.2.2)
       exact ⟨lpsR_or b _ _ _ _ _ hl (by decide), hRn, ht, hvl⟩
     case kType =>
-      rw [show UInt64.ofNat Key.kType.ctorIdx = (61 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kType.ctorIdx = (66 : Word) from rfl]
       dkey_num (st.1, st.2.1, readNatAt b v (numEnd b v), st.2.2.2)
       exact ⟨lpsR_or b _ _ _ _ _ hl (by decide), hn, hRn, hvl⟩
     case kValue =>
-      rw [show UInt64.ofNat Key.kValue.ctorIdx = (65 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kValue.ctorIdx = (70 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, readNatAt b v (numEnd b v))
       exact ⟨lpsR_or b _ _ _ _ _ hl (by decide), hn, ht, hRn⟩
     case kLevelParams =>
-      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (31 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl]
       dkey_res
       have hend := scanNatList_link b h64 hsize v
       rw [hx] at hend
@@ -686,19 +686,19 @@ theorem opaque_loop : DObjLoop b (fun i w seen (st : Bool × List Nat × Nat × 
   · dloop_key scanOpaqueDeclLoop
     all_goals obtain ⟨hf, hl, hn, ht, hvl⟩ := hR
     case kName =>
-      rw [show UInt64.ofNat Key.kName.ctorIdx = (34 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kName.ctorIdx = (39 : Word) from rfl]
       dkey_num (st.1, st.2.1, readNatAt b v (numEnd b v), st.2.2.2.1, st.2.2.2.2)
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hRn, ht, hvl⟩
     case kType =>
-      rw [show UInt64.ofNat Key.kType.ctorIdx = (61 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kType.ctorIdx = (66 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, readNatAt b v (numEnd b v), st.2.2.2.2)
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hn, hRn, hvl⟩
     case kValue =>
-      rw [show UInt64.ofNat Key.kValue.ctorIdx = (65 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kValue.ctorIdx = (70 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, st.2.2.2.1, readNatAt b v (numEnd b v))
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hn, ht, hRn⟩
     case kLevelParams =>
-      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (31 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl]
       dkey_res
       have hend := scanNatList_link b h64 hsize v
       rw [hx] at hend
@@ -715,7 +715,7 @@ theorem opaque_loop : DObjLoop b (fun i w seen (st : Bool × List Nat × Nat × 
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, ↓reduceIte]
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hn, ht, hvl⟩
     case kIsUnsafe =>
-      rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (26 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (31 : Word) from rfl]
       dkey_res
       obtain ⟨hh, hend, hval⟩ := boolV_link b h64 hsize v x e' hx
       refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2),
@@ -744,15 +744,15 @@ theorem quot_loop : DObjLoop b (fun i w seen (st : String × List Nat × Nat × 
   · dloop_key scanQuotDeclLoop
     all_goals obtain ⟨hf, hl, hn, ht⟩ := hR
     case kName =>
-      rw [show UInt64.ofNat Key.kName.ctorIdx = (34 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kName.ctorIdx = (39 : Word) from rfl]
       dkey_num (st.1, st.2.1, readNatAt b v (numEnd b v), st.2.2.2)
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hRn, ht⟩
     case kType =>
-      rw [show UInt64.ofNat Key.kType.ctorIdx = (61 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kType.ctorIdx = (66 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, readNatAt b v (numEnd b v))
       exact ⟨hf, lpsR_or b _ _ _ _ _ hl (by decide), hn, hRn⟩
     case kLevelParams =>
-      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (31 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl]
       dkey_res
       have hend := scanNatList_link b h64 hsize v
       rw [hx] at hend
@@ -760,11 +760,11 @@ theorem quot_loop : DObjLoop b (fun i w seen (st : String × List Nat × Nat × 
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, ↓reduceIte]
       exact ⟨hf, .inl (list_link b h64 hsize v x e' hx), hn, ht⟩
     case kKind =>
-      rw [show UInt64.ofNat Key.kKind.ctorIdx = (28 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kKind.ctorIdx = (33 : Word) from rfl]
       dkey_res
       have hend := scanString_link b h64 hsize v
       rw [hx] at hend
-      have hq := (strCode_link b h64 hsize v x e' hx 28).2 (by decide)
+      have hq := (strCode_link b h64 hsize v x e' hx 33).2 (by decide)
       refine ⟨e', _, (x, st.2.1, st.2.2.1, st.2.2.2), by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, ↓reduceIte, ← hend, resW]
       exact ⟨hq, lpsR_or b _ _ _ _ _ hl (by decide), hn, ht⟩
@@ -792,19 +792,19 @@ theorem def_loop : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat ×
   · dloop_key scanDefDeclLoop
     all_goals obtain ⟨hh, hl, hn, hs, ht, hvl⟩ := hR
     case kName =>
-      rw [show UInt64.ofNat Key.kName.ctorIdx = (34 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kName.ctorIdx = (39 : Word) from rfl]
       dkey_num (st.1, st.2.1, readNatAt b v (numEnd b v), st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2)
       exact ⟨hh, lpsR_or b _ _ _ _ _ hl (by decide), hRn, hs, ht, hvl⟩
     case kType =>
-      rw [show UInt64.ofNat Key.kType.ctorIdx = (61 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kType.ctorIdx = (66 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, st.2.2.2.1, readNatAt b v (numEnd b v), st.2.2.2.2.2)
       exact ⟨hh, lpsR_or b _ _ _ _ _ hl (by decide), hn, hs, hRn, hvl⟩
     case kValue =>
-      rw [show UInt64.ofNat Key.kValue.ctorIdx = (65 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kValue.ctorIdx = (70 : Word) from rfl]
       dkey_num (st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, readNatAt b v (numEnd b v))
       exact ⟨hh, lpsR_or b _ _ _ _ _ hl (by decide), hn, hs, ht, hRn⟩
     case kLevelParams =>
-      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (31 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl]
       dkey_res
       have hend := scanNatList_link b h64 hsize v
       rw [hx] at hend
@@ -821,7 +821,7 @@ theorem def_loop : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat ×
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte]
       exact ⟨hh, lpsR_or b _ _ _ _ _ hl (by decide), hn, hs, ht, hvl⟩
     case kHints =>
-      rw [show UInt64.ofNat Key.kHints.ctorIdx = (15 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kHints.ctorIdx = (18 : Word) from rfl]
       dkey_res
       have hend := scanHints_link b h64 hsize v
       rw [hx] at hend
@@ -831,11 +831,11 @@ theorem def_loop : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat ×
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte]
       exact ⟨hH, lpsR_or b _ _ _ _ _ hl (by decide), hn, hs, ht, hvl⟩
     case kSafety =>
-      rw [show UInt64.ofNat Key.kSafety.ctorIdx = (54 : Word) from rfl]
+      rw [show UInt64.ofNat Key.kSafety.ctorIdx = (59 : Word) from rfl]
       dkey_res
       have hend := scanString_link b h64 hsize v
       rw [hx] at hend
-      have hq := (strCode_link b h64 hsize v x e' hx 54).1 rfl
+      have hq := (strCode_link b h64 hsize v x e' hx 59).1 rfl
       refine ⟨e', _, (st.1, st.2.1, st.2.2.1, x, st.2.2.2.2.1, st.2.2.2.2.2),
         by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte,

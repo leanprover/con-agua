@@ -52,6 +52,7 @@ structure IndApplyLookups (p : Prog) : Prop where
   ifl_find_last : p.lookup "ifl_find_last" = some iflFindLast
   ifl_eq : p.lookup "ifl_eq" = some iflEq
   vi_unsafe : p.lookup "vi_unsafe" = some viUnsafe
+  vi_flags_go : p.lookup "vi_flags_go" = some viFlagsGo
   vi_np_go : p.lookup "vi_np_go" = some viNpGo
   vi_nparams : p.lookup "vi_nparams" = some viNparams
   vi_map_go : p.lookup "vi_map_go" = some viMapGo

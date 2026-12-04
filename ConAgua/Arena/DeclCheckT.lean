@@ -130,7 +130,7 @@ theorem checkDeclQuot_loopT {p : Prog} (hQ : QuotArmProg p) (hQs : QuotSims p dn
   intro s r s' hs hrun
   obtain ⟨hloc, fe', a', hrun', hP⟩ := M.of_run (P := fun s => s = s₀) hs hrun
     (RefE.triple (checkDeclQuot_specE p hQ.cdq hQ.rcp hQ.cqr.cqr hQ.cqr.basis n s₀ i vis)
-      (cdq_ref (pins := pins) hQ hQs n hS hR.decls hi hd' hok hF.check.readOK hc))
+      (cdq_ref (pins := pins) hQ hQs n hS hR.decls hi hd' hok hF.check.readOK hc ⟨env, hF⟩))
   obtain ⟨-, hW⟩ := M.of_run (P := fun s => s = s₀) hs hrun
     (callW_spec p n "check_decl_quot" [i, vis] s₀)
   obtain ⟨hf, -⟩ := M.of_run (P := fun s => s = s₀) hs hrun
