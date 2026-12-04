@@ -54,9 +54,10 @@ structure BodyG (p : Prog) (n : Nat) : Prop where
   pirr : ProofIrrelWE p
   lst : DefeqLstWE p
   rpc : ReduceProjCoreE p
+  iota : IotaRecAtE p
 
 theorem BodyG.mono {p : Prog} {n n' : Nat} (h : BodyG p n) (hn : n' ≤ n) : BodyG p n' :=
-  ⟨h.knot.mono hn, h.nv, h.reduceNat, h.pirr, h.lst, h.rpc⟩
+  ⟨h.knot.mono hn, h.nv, h.reduceNat, h.pirr, h.lst, h.rpc, h.iota⟩
 
 /-! ## The twin side -/
 
@@ -196,7 +197,7 @@ theorem dlz_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : ASta
             ⟨hG.knot.mono (by omega), hG.nv⟩
             (lds_ref p hq.lazy hc.lazy j (hk'.mono hj) F hF hn s₀ a₀ dn vis fe M eb mode d a b hs ha hb
               hd),
-        hG.knot.mono (by omega), hG.rpc⟩, hG.pirr, hG.lst⟩
+        hG.knot.mono (by omega), hG.rpc⟩, hG.pirr, hG.lst, hG.iota, hG.nv⟩
       (dt_ref p hq.stuck hq.iota hc.stuck k hk' F ⟨m₉, Locals.init []⟩ _ dn vis fe M₉ eb mode d _ _
         (by omega) (by omega) (hSP hS₉) g1 g2 hd) c10
   obtain ⟨hrun, hP⟩ := (CoreSpec.of_callW (s₀ := ⟨m₉, Locals.init []⟩)
