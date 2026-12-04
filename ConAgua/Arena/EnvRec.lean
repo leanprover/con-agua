@@ -179,6 +179,11 @@ theorem ArrExt.bool? {i : Nat} {x : Bool} (hx : bool? a i = some x) : bool? b i 
   simp only [L.Arena.bool?, Option.map_eq_some_iff] at hx ⊢
   obtain ⟨v, hv, rfl⟩ := hx; exact ⟨v, h i v hv, rfl⟩
 
+theorem ArrExt.flg? {i : Nat} {x : Option ConLeche.IndFlags} (hx : flg? a i = some x) :
+    flg? b i = some x := by
+  simp only [L.Arena.flg?, Option.map_eq_some_iff] at hx ⊢
+  obtain ⟨v, hv, rfl⟩ := hx; exact ⟨v, h i v hv, rfl⟩
+
 theorem ArrExt.hd? {k : IdxKind} {i : Nat} {x : Idx k} (hx : hd? a i = some x) : hd? b i = some x := by
   simp only [L.Arena.hd?, Option.bind_eq_bind, Option.bind_eq_some_iff] at hx ⊢
   obtain ⟨v, hv, hx⟩ := hx; exact ⟨v, h i v hv, hx⟩
@@ -271,9 +276,9 @@ theorem ArrExt.decRules {o c : Nat} {xs : List IRecRule} (hx : decRules a o c = 
 
 theorem ArrExt.decCaps {q : Nat} {x : IIndCaps} (hx : decCaps a q = some x) : decCaps b q = some x := by
   simp only [L.Arena.decCaps, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hx ⊢
-  obtain ⟨e1, h1, e7, h7, e9, h9, e10, h10, e11, h11, e12, h12, e⟩ := hx
+  obtain ⟨e1, h1, e7, h7, e9, h9, e10, h10, e11, h11, e12, h12, e13, h13, e⟩ := hx
   exact ⟨e1, h.bool? h1, e7, h.nat? h7, e9, h.hlist? h9, e10, h.nat? h10, e11, h.hlist? h11,
-    e12, h.bool? h12, e⟩
+    e12, h.bool? h12, e13, h.flg? h13, e⟩
 
 theorem ArrExt.decTbl {p : Nat} {x : IProjTable} (hx : decTbl a p = some x) : decTbl b p = some x := by
   simp only [L.Arena.decTbl, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def] at hx ⊢

@@ -166,7 +166,7 @@ theorem decCaps_congr {R R' : Nat → Option Word} {q q' : Nat} {c : IIndCaps}
   exact decCaps_of (wb _ Caps.eta_lt h1) (wn _ Caps.nIdx_lt h2)
     (wl _ _ Caps.allOff_lt Caps.allLen_lt Caps.allLen_toNat h3) (wn _ Caps.nparams_lt h4)
     (wl _ _ Caps.ctorsOff_lt Caps.ctorsLen_lt Caps.ctorsLen_toNat h5) (wb _ Caps.neverZero_lt h6)
-    (by obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h7; simp [flg?, w _ Caps.flags_lt v hv])
+    (by obtain ⟨v, hv, hv'⟩ := Option.map_eq_some_iff.mp h7; simp [flg?, w _ Caps.flags_lt v hv, hv'])
 
 /-! ## In an `indInfo` constant record -/
 
