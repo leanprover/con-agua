@@ -200,7 +200,6 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   · rw [validateE.k_vi_flags_go.none]; exact fun _ => hfr trivial
   obtain ⟨hmf, hnp0, hcnt⟩ := hfr
   dsimp only at hmf hcnt
-  subst hmf
   have hNone := blockFlagsErrD_isNone (tys := tys) (fun k hk => hnp0 k hk (Nat.zero_le _))
   simp only [show (0 : Word).toNat = 0 from rfl, List.drop_zero] at hcnt
   have hfcW : ∀ x : Word, x.toNat < 2 ^ 63 → (fc = x ↔ (flagged tys).length = x.toNat) := fun x hx => by
@@ -209,21 +208,27 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   · rw [validateE.k_vi_flags_go.abort1 _ _ _ _ _ _ _ _ _ _ hbad]
     intro _ _
     have hfl : (blockFlagsErrD tys).isSome := by
-      rw [← Option.not_isNone_iff_isSome, hNone]
-      rintro (h | h)
-      · exact hbad.1 ((hfcW 0 (by decide)).mpr h)
-      · exact hbad.2 ((hfcW tn (by omega)).mpr (by rw [h, hTn]))
+      cases hb : blockFlagsErrD tys with
+      | some _ => rfl
+      | none =>
+        have hAB : (flagged tys).length = 0 ∨ (flagged tys).length = tys.length := by
+          simpa [hb] using hNone
+        rcases hAB with h | h
+        · exact absurd ((hfcW 0 (by decide)).mpr h) hbad.1
+        · exact absurd ((hfcW tn (by omega)).mpr (by rw [h, hTn])) hbad.2
     obtain ⟨v, hv, hcl⟩ := validateIndD_flags (st := st) (a := a) (cts := cts) (rcs := rcs) hsafe hfl
     exact .inr ⟨v, a, hv, by rw [hcl]; decide⟩
-  rw [validateE.k_vi_flags_go.arm1 _ _ _ _ _ _ _ _ _ _ hbad]
+  rw [validateE.k_vi_flags_go.arm1 _ _ _ _ _ _ _ _ _ _ hbad, hmf]
   have hflags : blockFlagsErrD tys = none := by
-    rw [← Option.isNone_iff_eq_none, hNone]
-    by_cases h0 : fc = 0
-    · exact .inl ((hfcW 0 (by decide)).mp h0)
-    · have := Classical.not_and_iff_not_or_not.mp hbad
-      rcases this with h | h
-      · exact absurd (not_not.mp h) h0
-      · exact .inr (by rw [(hfcW tn (by omega)).mp (not_not.mp h), hTn])
+    have hAB : (flagged tys).length = 0 ∨ (flagged tys).length = tys.length := by
+      by_cases h0 : fc = 0
+      · exact .inl ((hfcW 0 (by decide)).mp h0)
+      · have htn' : fc = tn := Classical.byContradiction fun h => hbad ⟨h0, h⟩
+        exact .inr (by rw [(hfcW tn (by omega)).mp htn', hTn])
+    have h := hNone
+    rw [show ((flagged tys).length = 0 ∨ (flagged tys).length = tys.length) = True from
+      propext ⟨fun _ => trivial, fun _ => hAB⟩] at h
+    simpa using h
   -- `vi_nparams`
   have h2r := nparams_ref hTy hTn hto p n
   rcases h2 : viNparamsE p n m to tn with e2 | ⟨np, mp⟩ <;> rw [h2] at h2r
