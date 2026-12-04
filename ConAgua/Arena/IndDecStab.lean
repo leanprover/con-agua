@@ -158,10 +158,22 @@ theorem decRS_mono (p : Nat) : OMono (fun m => decRS m p) := by
     | intro _
     )
 
+theorem decFL_mono (o l : Nat) : OMono (fun m => decFL m o l) := by
+  unfold decFL
+  exact OMono.mapM (fun j => OMono.bind (OMono.iwGet (o + j)) fun w => OMono.const (flagsOfWord w)) _
+
+theorem decBF_mono (i : Nat) : OMono (fun m => decBF m i) := by
+  unfold decBF
+  refine OMono.bind (OMono.iwB i) fun b => ?_
+  cases b
+  · exact OMono.const _
+  · exact OMono.bind (OMono.decAt decFL_mono _) fun _ => OMono.const _
+
 theorem decBS_mono (p : Nat) : OMono (fun m => decBS m p) := by
   unfold decBS
   repeat' (first
     | exact OMono.const _
+    | apply decBF_mono
     | apply OMono.iwN
     | apply OMono.iwB
     | apply OMono.iwH
