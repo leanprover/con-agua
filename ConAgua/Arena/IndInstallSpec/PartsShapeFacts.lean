@@ -215,7 +215,7 @@ def nckRec (n : Nat) (p fo fl : Word) (r1 r2 r3 : List Word) : Option (List Word
     match formersW n m4 p with
     | none => none
     | some (r5, m5) =>
-      match bpW n m5 p with
+      match bpW m5 p with
       | none => none
       | some b =>
         match allocW m5 14 with

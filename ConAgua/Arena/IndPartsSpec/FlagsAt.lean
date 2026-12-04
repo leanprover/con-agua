@@ -38,13 +38,24 @@ namespace L.Ind
 
 open L.Arena
 
-/-- **`block_shape_derived_flags`, `block_shape_flags_at`, `block_shape_bounded_prop`: their models
-`dfW`, `faW`, `bpW`** (generated, read-only). -/
-l_model blockShapeFlags_spec (p : Prog)
-    (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
+/-- **`block_shape_derived_flags`'s model `dfW`** (generated, read-only). -/
+l_model dfW_spec (p : Prog) (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
+  fns [hd ↦ dfW ro]
+  grind [arena_grind]
+
+/-- **`block_shape_flags_at`'s model `faW`** (generated, read-only). -/
+l_model faW_spec (p : Prog) (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
+    (hf : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt)
+  fns [hf ↦ faW ro]
+  specs [dfW_spec p hd n]
+  grind [arena_grind]
+
+/-- **`block_shape_bounded_prop`'s model `bpW`** (generated, read-only). -/
+l_model bpW_spec (p : Prog) (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
     (hf : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt)
     (hb : p.lookup "block_shape_bounded_prop" = some blockShapeBoundedProp)
-  fns [hd ↦ dfW ro, hf ↦ faW ro, hb ↦ bpW ro]
+  fns [hb ↦ bpW ro]
+  specs [faW_spec p hd hf n]
   grind [arena_grind]
 
 /-! ## Flags words -/
@@ -67,6 +78,14 @@ theorem flagsOfWord_32 : flagsOfWord 32 = some default := by decide
 /-- A present flags word's `isImpredicative` is its bit `1`. -/
 theorem flagsOfWord_imp {w : Word} {f : ConLeche.IndFlags} (h : flagsOfWord w = some f) :
     (w &&& 1 ≠ 0) ↔ f.isImpredicative = true := by
+  unfold flagsOfWord at h
+  split at h
+  · cases h
+  · cases h; simp
+
+/-- A present flags word's `isK` is its bit `2`. -/
+theorem flagsOfWord_isK {w : Word} {f : ConLeche.IndFlags} (h : flagsOfWord w = some f) :
+    (w &&& 2 ≠ 0) ↔ f.isK = true := by
   unfold flagsOfWord at h
   split at h
   · cases h
@@ -128,9 +147,19 @@ theorem if_ofNat_zero {x : Nat} (hx : x < 2 ^ 64) :
     (if UInt64.ofNat x = 0 then (1 : Word) else 0) = bw (x == 0) := by
   by_cases h : x = 0 <;> simp [h, bw, ofNat_eq_zero_iff hx]
 
+/-- `block_shape_derived_flags` does not abort. -/
+theorem dfW_some (m : Mem) (q i : Word) : ∃ w, dfW m q i = some w := by
+  unfold dfW dfW.j1 dfW.j2; split <;> (try split) <;> (try split) <;> (try split) <;> simp
+
+/-- `block_shape_flags_at` does not abort. -/
+theorem faW_some (m : Mem) (q i : Word) : ∃ w, faW m q i = some w := by
+  unfold faW; split
+  · split <;> simp
+  · exact dfW_some m q i
+
 /-- **`block_shape_derived_flags` is `BlockShape.derivedFlags`**, as a flags word. -/
-theorem dfW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
-    (hq : decBS (truncM m) q.toNat = some bs) (h : dfW n m q i = some w) :
+theorem dfW_ok {m : Mem} {q i w : Word} {bs : BlockShape}
+    (hq : decBS (truncM m) q.toNat = some bs) (h : dfW m q i = some w) :
     flagsOfWord w = some (bs.derivedFlags i.toNat) := by
   obtain ⟨hmem, -, -, -, -, hlg, hpr⟩ := decBS_some hq
   obtain ⟨o, l, ho, hl, hd, -⟩ := partsAt decMS_mono hmem
@@ -142,8 +171,6 @@ theorem dfW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
   have b8 := rdTB (a := q) (b := 8) (by simpa using hpr)
   have b7 := rdTB (a := q) (b := 7) (by simpa using hlg)
   rw [L.ofNat_toNat] at r1
-  rcases n with _ | n
-  · simp [dfW] at h
   have hj1 := @dfW_j1_eq m q l.toNat bs.isProp bs.large (by rw [r1]; simp) l.toNat_lt b8.1 b7.1
   simp only [BlockShape.derivedFlags, hk]
   by_cases hi : i < rdW (m.arr64 IW) (q + 1)
@@ -173,11 +200,11 @@ theorem dfW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
       simp only [decCN, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at hcn
       obtain ⟨-, -, -, -, nf, hnf, rfl⟩ := hcn
       have rnf := rdT (a := UInt64.ofNat cp) (b := 1) (by rw [ecp]; simpa using hnf)
-      rw [dfW.arm1 n m q i (by rw [r1]; exact hi) (by rw [r0, rv.1, r3.1, hcl1]), r0, rv.1, r1'.1,
+      rw [dfW.arm1 m q i (by rw [r1]; exact hi) (by rw [r0, rv.1, r3.1, hcl1]), r0, rv.1, r1'.1,
         r2.1, rcp.1, rnf.1, if_ofNat_zero r1'.2, if_ofNat_zero rnf.2, hj1] at h
       cases h
       simp only [flagsOfWord_bw]
-    · rw [dfW.arm2 n m q i (by rw [r1]; exact hi) (by
+    · rw [dfW.arm2 m q i (by rw [r1]; exact hi) (by
           rw [r0, rv.1, r3.1]; intro h; exact hc1 ((ofNat_eq_one_iff r3.2).mp h)),
         show (0 : Word) = bw false from rfl, hj1] at h
       cases h
@@ -186,7 +213,7 @@ theorem dfW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
       | [c] => exact absurd hcs (this c)
       | [] => simp [flagsOfWord_bw]
       | _ :: _ :: _ => simp [flagsOfWord_bw]
-  · rw [dfW.arm3 n m q i hi, show (0 : Word) = bw false from rfl, hj1] at h
+  · rw [dfW.arm3 m q i hi, show (0 : Word) = bw false from rfl, hj1] at h
     cases h
     rw [r1] at hi
     have : bs.members[i.toNat]? = none := by
@@ -206,20 +233,18 @@ theorem decFL_get {m : Mem} {o l : Nat} {fl : List ConLeche.IndFlags}
   exact ⟨w, hw, by rw [List.getElem?_eq_getElem (by omega), hf]⟩
 
 /-- **`block_shape_flags_at` is `BlockShape.flagsAt`**, as a flags word. -/
-theorem faW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
-    (hq : decBS (truncM m) q.toNat = some bs) (h : faW n m q i = some w) :
+theorem faW_ok {m : Mem} {q i w : Word} {bs : BlockShape}
+    (hq : decBS (truncM m) q.toNat = some bs) (h : faW m q i = some w) :
     flagsOfWord w = some (bs.flagsAt i.toNat) := by
   have hT : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
   have hf := decBS_flags hq
   simp only [decBF, bind, Option.bind_eq_some_iff] at hf
   obtain ⟨b, hb, o, ho, l, hl, hf⟩ := hf
   have b9 := rdTB (a := q) (b := 9) (by simpa using hb)
-  rcases n with _ | n
-  · simp [faW] at h
   cases b with
   | false =>
     simp only [Bool.false_eq_true, ite_false, pure, Option.some.injEq] at hf
-    rw [faW.arm3 n m q i (b9.2.mpr rfl)] at h
+    rw [faW.arm3 m q i (b9.2.mpr rfl)] at h
     rw [dfW_ok hq h, BlockShape.flagsAt, ← hf]
   | true =>
     simp only [ite_true, Option.bind_eq_some_iff, pure, Option.some.injEq] at hf
@@ -230,7 +255,7 @@ theorem faW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
     have h9 : rdW (m.arr64 IW) (q + 9) ≠ 0 := fun h0 => by simpa using b9.2.mp h0
     rw [BlockShape.flagsAt, ← hfe]
     by_cases hi : i < rdW (m.arr64 IW) (q + 11)
-    · rw [faW.arm1 n m q i h9 hi, r10.1] at h
+    · rw [faW.arm1 m q i h9 hi, r10.1] at h
       cases h
       rw [r11.1] at hi
       have hi' : i.toNat < l := by
@@ -243,7 +268,7 @@ theorem faW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
       cases e : flagsOfWord w' with
       | none => rw [e] at hfw; rw [List.getElem?_eq_getElem (by omega)] at hfw; cases hfw
       | some x => simp
-    · rw [faW.arm2 n m q i h9 hi] at h
+    · rw [faW.arm2 m q i h9 hi] at h
       cases h
       rw [r11.1] at hi
       have hi' : l ≤ i.toNat := by
@@ -253,25 +278,23 @@ theorem faW_ok {n : Nat} {m : Mem} {q i w : Word} {bs : BlockShape}
       exact flagsOfWord_32
 
 /-- **`block_shape_bounded_prop` is `BlockShape.boundedProp`**, as a word. -/
-theorem bpW_ok {n : Nat} {m : Mem} {q w : Word} {bs : BlockShape}
-    (hq : decBS (truncM m) q.toNat = some bs) (h : bpW n m q = some w) :
+theorem bpW_ok {m : Mem} {q w : Word} {bs : BlockShape}
+    (hq : decBS (truncM m) q.toNat = some bs) (h : bpW m q = some w) :
     w = bw bs.boundedProp := by
   obtain ⟨-, -, -, -, -, hlg, hpr⟩ := decBS_some hq
   have b8 := rdTB (a := q) (b := 8) (by simpa using hpr)
   have b7 := rdTB (a := q) (b := 7) (by simpa using hlg)
-  rcases n with _ | n
-  · simp [bpW] at h
   unfold BlockShape.boundedProp
   by_cases h8 : rdW (m.arr64 IW) (q + 8) = 0
-  · rw [bpW.arm1 n m q h8] at h; cases h; simp [b8.2.mp h8, bw]
+  · rw [bpW.arm1 m q h8] at h; cases h; simp [b8.2.mp h8, bw]
   have hP : bs.isProp = true := by cases e : bs.isProp <;> simp_all
   by_cases h7 : rdW (m.arr64 IW) (q + 7) ≠ 0
-  · rw [bpW.arm2 n m q h8 h7] at h; cases h
+  · rw [bpW.arm2 m q h8 h7] at h; cases h
     have hL : bs.large = true := by cases e : bs.large <;> simp_all
     simp [hP, hL, bw]
   have hL : bs.large = false := b7.2.mp (by simpa using h7)
-  rw [bpW.arm3 n m q h8 (by simpa using h7)] at h
-  rcases hf : faW n m q 0 with _ | f
+  rw [bpW.arm3 m q h8 (by simpa using h7)] at h
+  rcases hf : faW m q 0 with _ | f
   · rw [hf] at h; cases h
   rw [hf] at h
   have hfo := faW_ok hq hf
@@ -294,27 +317,24 @@ theorem bpW_ok {n : Nat} {m : Mem} {q w : Word} {bs : BlockShape}
 the tops; the result a flags word for member `i`'s derived flags. -/
 @[refines ConRon.Arena.BlockShape.derivedFlags]
 theorem blockShapeDerivedFlags_refines (p : Prog)
-    (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
-    (hf : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt)
-    (hb : p.lookup "block_shape_bounded_prop" = some blockShapeBoundedProp) (n : Nat) (s₀ : St)
+    (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags) (n : Nat) (s₀ : St)
     (q i : Word) (bs : BlockShape) (hq : DecB (fun m => decBS m q.toNat) s₀.mem bs) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "block_shape_derived_flags" [q, i]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧
       flagsOfWord (r.headD 0) = some (bs.derivedFlags i.toNat); ⊤⦄ :=
-  triple_post ((blockShapeFlags_spec p hd hf hb n).1 s₀ q i) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, dfW_ok hq h⟩
+  triple_post (dfW_spec p hd n s₀ q i) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, dfW_ok hq h⟩
 
 /-- **`block_shape_flags_at` refines `BlockShape.flagsAt`**: a flags word for member `i`'s
 flags. -/
 @[refines ConRon.Arena.BlockShape.flagsAt]
 theorem blockShapeFlagsAt_refines (p : Prog)
     (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
-    (hf : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt)
-    (hb : p.lookup "block_shape_bounded_prop" = some blockShapeBoundedProp) (n : Nat) (s₀ : St)
+    (hf : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt) (n : Nat) (s₀ : St)
     (q i : Word) (bs : BlockShape) (hq : DecB (fun m => decBS m q.toNat) s₀.mem bs) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "block_shape_flags_at" [q, i]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧
       flagsOfWord (r.headD 0) = some (bs.flagsAt i.toNat); ⊤⦄ :=
-  triple_post ((blockShapeFlags_spec p hd hf hb n).2.1 s₀ q i) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, faW_ok hq h⟩
+  triple_post (faW_spec p hd hf n s₀ q i) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, faW_ok hq h⟩
 
 /-- **`block_shape_bounded_prop` refines `BlockShape.boundedProp`**. -/
 @[refines ConRon.Arena.BlockShape.boundedProp]
@@ -325,7 +345,7 @@ theorem blockShapeBoundedProp_refines (p : Prog)
     (q : Word) (bs : BlockShape) (hq : DecB (fun m => decBS m q.toNat) s₀.mem bs) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "block_shape_bounded_prop" [q]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ r.headD 0 = bw bs.boundedProp; ⊤⦄ :=
-  triple_post ((blockShapeFlags_spec p hd hf hb n).2.2 s₀ q) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, bpW_ok hq h⟩
+  triple_post (bpW_spec p hd hf hb n s₀ q) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, bpW_ok hq h⟩
 
 end L.Ind
 

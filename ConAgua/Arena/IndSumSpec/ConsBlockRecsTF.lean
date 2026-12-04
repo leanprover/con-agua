@@ -12,6 +12,7 @@ import ConAgua.L.ModelGen
 import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 import ConAgua.Arena.IndSumSpec.ConsSumCtors
 public import ConAgua.Arena.RecInfoW
+public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import ConAgua.Arena.RecClassSpec.MjProg
 import ConAgua.Arena.IndInstallSpec.InstallIwB
 import all ConAgua.Arena.IndParts
@@ -158,6 +159,8 @@ structure CbrLook (p : Prog) : Prop where
   mi : p.lookup "block_shape_major_idx_at" = some blockShapeMajorIdxAt
   rpa : p.lookup "block_shape_rule_prefix_at" = some blockShapeRulePrefixAt
   rke : p.lookup "rec_k_expected" = some recKExpected
+  derived : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags
+  flagsAt : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt
 
 /-! ## Records at shifted addresses -/
 
@@ -385,7 +388,7 @@ theorem bmjW_rpW_eq {m : Mem} {q r : Word} {bs : BlockShape} (hq : DecB (fun m =
 
 l_model rk_spec (p : Prog) (hL : CbrLook p)
   fns [hL.rke ↦ rkW ro]
-  specs []
+  specs [faW_spec p hL.derived hL.flagsAt n]
   grind [arena_grind]
 
 /-- **`rec_k_expected` is `recKExpected`** at a shape and a target major decoded below the tops. -/
@@ -408,14 +411,6 @@ theorem rkW_ok {m : Mem} {p M : Word} {bs : BlockShape} {TM : TargetMajor}
   simp only [show UInt64.ofNat 6 = (6 : Word) from rfl, show UInt64.ofNat 7 = (7 : Word) from rfl,
     show UInt64.ofNat 8 = (8 : Word) from rfl] at e6 e7 e8
   have hbs0 : decBS (truncM m) p.toNat = some bs := hbs
-  obtain ⟨hmem, -, -, -, -, -, hprop⟩ := decBS_some hbs0
-  obtain ⟨mo, ml, -, hml, hmd⟩ := decAt_some hmem
-  obtain ⟨-, hmlm⟩ := L.Ind.iwN_truncM_some hml
-  obtain ⟨e1, t1⟩ := rec2RdN (w := p) (k := 1) hmlm hsz
-  have ek : bs.k = ml := by
-    have := decPL_length _ hmd; simp only [BlockShape.k]; exact this
-  have eP := installIwB (k := 8) hprop hsz
-  simp only [show UInt64.ofNat 1 = (1 : Word) from rfl, show UInt64.ofNat 8 = (8 : Word) from rfl] at e1 eP
   unfold rkW ConRon.Arena.recKExpected
   rw [e8, e7, eMem, eCs]
   by_cases hk0 : k8 = 0
@@ -440,16 +435,19 @@ theorem rkW_ok {m : Mem} {p M : Word} {bs : BlockShape} {TM : TargetMajor}
       UInt64.add_zero] at e9 e10
     have h1' : ¬ (UInt64.ofNat 1 : Word) ≠ 1 := by decide
     simp only [h1', ↓reduceIte]
-    rw [e6, e9, e10, e1]
+    rw [e6, e9]
+    obtain ⟨f, hf⟩ := faW_some m p 0
+    have hfo := faW_ok hbs0 hf
+    rw [UInt64.toNat_zero] at hfo
+    have hK := flagsOfWord_isK hfo
+    rw [hf]
+    simp only [rkW.k_block_shape_flags_at, e10]
     refine ⟨_, rfl, ?_⟩
-    simp only [decON, hk0, ite_false, ek]
-    rw [← eP, ← t1, ← t10]
-    generalize (UInt64.ofNat ml : Word) = a
+    simp only [decON, hk0, ite_false]
+    rw [← t10]
     generalize (UInt64.ofNat nF : Word) = b
-    generalize rdW (m.arr64 IW) (p + 8) = c
-    have ha' : a.toNat = 1 ↔ a = 1 := by rw [← UInt64.toNat_inj]; rfl
     have hb' : b.toNat = 0 ↔ b = 0 := by rw [← UInt64.toNat_inj]; rfl
-    by_cases ha : a = 1 <;> by_cases hb : b = 0 <;> by_cases hc : c = 0 <;> simp [ha, hb, hc, ha', hb']
+    by_cases hf2 : f &&& 2 ≠ 0 <;> by_cases hb : b = 0 <;> simp_all
   · have h7 : (UInt64.ofNat cl : Word) ≠ 1 := by
       intro e; apply hc1; rw [← t7, e]; rfl
     simp only [ne_eq, h7, not_false_eq_true, ↓reduceIte]
