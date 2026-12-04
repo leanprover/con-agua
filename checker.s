@@ -37778,7 +37778,7 @@ movq $0, %rax
 addq $32, %rsp
 ret
 ca_f_block_shape_pack:
-subq $104, %rsp
+subq $128, %rsp
 movq (%rsi), %rax
 movq %rax, (%rsp)
 movq 8(%rsi), %rax
@@ -37797,115 +37797,124 @@ movq 56(%rsi), %rax
 movq %rax, 56(%rsp)
 movq 64(%rsi), %rax
 movq %rax, 64(%rsp)
-movq $12, 80(%rsp)
-movq 34432(%r15), %rax
+movq 72(%rsi), %rax
+movq %rax, 72(%rsp)
+movq 80(%rsi), %rax
+movq %rax, 80(%rsp)
+movq 88(%rsi), %rax
 movq %rax, 88(%rsp)
+movq $12, 104(%rsp)
+movq 34432(%r15), %rax
+movq %rax, 112(%rsp)
 movq 3024(%r15), %rax
-cmpq 88(%rsp), %rax
+cmpq 112(%rsp), %rax
 jae .Lca_block_shape_pack_1222E
 jmp ca_error
 jmp .Lca_block_shape_pack_1222X
 .Lca_block_shape_pack_1222E:
 movq 3024(%r15), %rax
-subq 88(%rsp), %rax
-cmpq 80(%rsp), %rax
+subq 112(%rsp), %rax
+cmpq 104(%rsp), %rax
 jae .Lca_block_shape_pack_122252E
 jmp ca_error
 jmp .Lca_block_shape_pack_122252X
 .Lca_block_shape_pack_122252E:
-movq 88(%rsp), %rax
-addq 80(%rsp), %rax
+movq 112(%rsp), %rax
+addq 104(%rsp), %rax
 movq %rax, 34432(%r15)
-movq 88(%rsp), %rax
-movq %rax, 72(%rsp)
+movq 112(%rsp), %rax
+movq %rax, 96(%rsp)
 .Lca_block_shape_pack_122252X:
 .Lca_block_shape_pack_1222X:
 movq (%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 8(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $1, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 16(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $2, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 24(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $3, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 32(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $4, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 40(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $5, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 48(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $6, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 56(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $7, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 64(%rsp), %rax
-movq 72(%rsp), %rcx
+movq 96(%rsp), %rcx
 addq $8, %rcx
 cmpq 3024(%r15), %rcx
 jae ca_error
 movq 1384(%r15), %rdx
 movq %rax, (%rdx,%rcx,8)
 movq 72(%rsp), %rax
-addq $9, %rax
-cmpq 3024(%r15), %rax
+movq 96(%rsp), %rcx
+addq $9, %rcx
+cmpq 3024(%r15), %rcx
 jae ca_error
-movq 1384(%r15), %rcx
-movq $0, (%rcx,%rax,8)
-movq 72(%rsp), %rax
-addq $10, %rax
-cmpq 3024(%r15), %rax
+movq 1384(%r15), %rdx
+movq %rax, (%rdx,%rcx,8)
+movq 80(%rsp), %rax
+movq 96(%rsp), %rcx
+addq $10, %rcx
+cmpq 3024(%r15), %rcx
 jae ca_error
-movq 1384(%r15), %rcx
-movq $0, (%rcx,%rax,8)
-movq 72(%rsp), %rax
-addq $11, %rax
-cmpq 3024(%r15), %rax
+movq 1384(%r15), %rdx
+movq %rax, (%rdx,%rcx,8)
+movq 88(%rsp), %rax
+movq 96(%rsp), %rcx
+addq $11, %rcx
+cmpq 3024(%r15), %rcx
 jae ca_error
-movq 1384(%r15), %rcx
-movq $0, (%rcx,%rax,8)
-movq 72(%rsp), %rax
+movq 1384(%r15), %rdx
+movq %rax, (%rdx,%rcx,8)
+movq 96(%rsp), %rax
 jmp .Lca_block_shape_pack_0R
 .Lca_block_shape_pack_0Z:
 movq $0, %rax
 .Lca_block_shape_pack_0R:
-addq $104, %rsp
+addq $128, %rsp
 ret
 ca_f_block_shape_proj_allowed:
 movq %rsp, %rax
@@ -38227,9 +38236,9 @@ ret
 ca_f_block_shape_seal:
 movq %rsp, %rax
 subq 8(%r15), %rax
-cmpq $272, %rax
+cmpq $320, %rax
 jb ca_exhausted
-subq $160, %rsp
+subq $184, %rsp
 movq (%rsi), %rax
 movq %rax, (%rsp)
 movq 8(%rsi), %rax
@@ -38268,6 +38277,12 @@ movq $1, %rax
 movq %rax, 144(%rsp)
 movq 48(%rsp), %rax
 movq %rax, 152(%rsp)
+movq $0, %rax
+movq %rax, 160(%rsp)
+movq $0, %rax
+movq %rax, 168(%rsp)
+movq $0, %rax
+movq %rax, 176(%rsp)
 lea 88(%rsp), %rsi
 subq $1, %r14
 jb ca_exhausted
@@ -38301,6 +38316,12 @@ movq $0, %rax
 movq %rax, 144(%rsp)
 movq 48(%rsp), %rax
 movq %rax, 152(%rsp)
+movq $0, %rax
+movq %rax, 160(%rsp)
+movq $0, %rax
+movq %rax, 168(%rsp)
+movq $0, %rax
+movq %rax, 176(%rsp)
 lea 88(%rsp), %rsi
 subq $1, %r14
 jb ca_exhausted
@@ -38313,7 +38334,7 @@ jmp .Lca_block_shape_seal_0R
 movq $0, %rax
 movq $0, %rdi
 .Lca_block_shape_seal_0R:
-addq $160, %rsp
+addq $184, %rsp
 ret
 ca_f_block_shape_tail:
 movq %rsp, %rax
@@ -192396,9 +192417,9 @@ ret
 ca_f_read_block:
 movq %rsp, %rax
 subq 8(%r15), %rax
-cmpq $72, %rax
+cmpq $304, %rax
 jb ca_exhausted
-subq $64, %rsp
+subq $168, %rsp
 movq %rdi, (%rsp)
 movq %r8, 8(%rsp)
 movq %r9, 16(%rsp)
@@ -192426,35 +192447,87 @@ call ca_f_block_flags_of
 movq %rax, 40(%rsp)
 movq %rdi, 48(%rsp)
 movq %r8, 56(%rsp)
+movq 32(%rsp), %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 72(%rsp)
+movq 32(%rsp), %rax
+addq $1, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 80(%rsp)
+movq 32(%rsp), %rax
+addq $2, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 88(%rsp)
+movq 32(%rsp), %rax
+addq $3, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 96(%rsp)
+movq 32(%rsp), %rax
+addq $4, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 104(%rsp)
+movq 32(%rsp), %rax
+addq $5, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 112(%rsp)
+movq 32(%rsp), %rax
+addq $6, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 120(%rsp)
+movq 32(%rsp), %rax
+addq $7, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 128(%rsp)
+movq 32(%rsp), %rax
+addq $8, %rax
+cmpq 3024(%r15), %rax
+jae ca_error
+movq 1384(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+movq %rax, 136(%rsp)
 movq 40(%rsp), %rax
-movq 32(%rsp), %rcx
-addq $9, %rcx
-cmpq 3024(%r15), %rcx
-jae ca_error
-movq 1384(%r15), %rdx
-movq %rax, (%rdx,%rcx,8)
+movq %rax, 144(%rsp)
 movq 48(%rsp), %rax
-movq 32(%rsp), %rcx
-addq $10, %rcx
-cmpq 3024(%r15), %rcx
-jae ca_error
-movq 1384(%r15), %rdx
-movq %rax, (%rdx,%rcx,8)
+movq %rax, 152(%rsp)
 movq 56(%rsp), %rax
-movq 32(%rsp), %rcx
-addq $11, %rcx
-cmpq 3024(%r15), %rcx
-jae ca_error
-movq 1384(%r15), %rdx
-movq %rax, (%rdx,%rcx,8)
-movq 32(%rsp), %rdi
+movq %rax, 160(%rsp)
+lea 72(%rsp), %rsi
+subq $1, %r14
+jb ca_exhausted
+call ca_f_block_shape_pack
+movq %rax, 64(%rsp)
+movq 64(%rsp), %rdi
 movq $0, %rax
 jmp .Lca_read_block_0R
 .Lca_read_block_0Z:
 movq $0, %rax
 movq $0, %rdi
 .Lca_read_block_0R:
-addq $64, %rsp
+addq $168, %rsp
 ret
 ca_f_read_block_at:
 movq %rsp, %rax
