@@ -73,11 +73,14 @@ side's (`StuckG`). -/
 structure TailG (p : Prog) (n : Nat) : Prop extends LdprG p n where
   pirr : ProofIrrelWE p
   lst : DefeqLstWE p
+  iota : IotaRecAtE p
+  nv : closedNV p L.Checker.nvFns = true
 
 theorem TailG.mono {p : Prog} {n n' : Nat} (h : TailG p n) (hn : n' ≤ n) : TailG p n' :=
-  ⟨h.toLdprG.mono hn, h.pirr, h.lst⟩
+  ⟨h.toLdprG.mono hn, h.pirr, h.lst, h.iota, h.nv⟩
 
-theorem TailG.stuck {p : Prog} {n : Nat} (h : TailG p n) : StuckG p n := ⟨h.knot, h.pirr, h.lst⟩
+theorem TailG.stuck {p : Prog} {n : Nat} (h : TailG p n) : StuckG p n :=
+  ⟨h.knot, h.pirr, h.lst, h.iota, h.nv⟩
 
 /-- **`defeq_tail` refines `defeqTailT` (`defeqBody` past the lazy-delta loop), both outcomes**: the
 errors are the projection pair's, the stuck side's and the slots'. -/
