@@ -10,6 +10,9 @@ import ConAgua.Arena.RecClassSpec.CloseLams
 import ConAgua.Arena.RecClassSpec.MjProg
 import ConAgua.Arena.IndPosSpec.PiBWStage
 import ConAgua.Arena.IndRealBle
+import ConAgua.Arena.LevelSimpRel
+import ConAgua.Arena.IndInstallSpec.PartsShapeFacts
+import ConAgua.Arena.CoreLevels
 import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree
 import ConRon.Bridge.Inductives.StreamRecs
@@ -498,6 +501,129 @@ theorem mj_ref {p : Prog} (hL : CbfLook p) {G : Prop} {pp f0 vis : Word} {bs : B
           · rfl
       rw [htw false hx]
       exact hJ
+
+/-! ## `large_elim_flag_ok` -/
+
+/-- The word `u64(f0 & 8 != 0) | u64(f0 & 2 != 0)` of a present flags word: `hasEta || isK`. -/
+theorem etaK_word {f0 : Word} {g : ConLeche.IndFlags} (hg : flagsOfWord f0 = some g) :
+    (((if f0 &&& 8 ≠ 0 then (1 : Word) else 0) ||| (if f0 &&& 2 ≠ 0 then (1 : Word) else 0)) != 0) =
+      (g.hasEta || g.isK) := by
+  have hE := flagsOfWord_eta hg
+  have hK := flagsOfWord_isK hg
+  by_cases h8 : f0 &&& 8 ≠ 0 <;> by_cases h2 : f0 &&& 2 ≠ 0
+  · simp [h8, h2, hE.mp h8, hK.mp h2]
+  · have : g.isK = false := by cases e : g.isK; rfl; exact absurd (hK.mpr e) h2
+    simp [h8, h2, hE.mp h8, this]
+  · have : g.hasEta = false := by cases e : g.hasEta; rfl; exact absurd (hE.mpr e) h8
+    simp [h8, h2, hK.mp h2, this]
+  · have e1 : g.isK = false := by cases e : g.isK; rfl; exact absurd (hK.mpr e) h2
+    have e2 : g.hasEta = false := by cases e : g.hasEta; rfl; exact absurd (hE.mpr e) h8
+    simp [h8, h2, e1, e2]
+
+/-- **`large_elim_flag_ok`'s model refines `largeElimFlagOk`** under `StageR`, the readback cache
+holding readbacks and the result sort's readback (as `bleW_ok`): the memory unchanged, the verdict
+the word's. -/
+theorem leoW_ok {p : Prog} (hL : CbfLook p) {vis : Word} {fe : IFEnv} {n : Nat} {m m' : Mem}
+    {a : AState} {pp f0 r : Word} {bs : BlockShape} {g : ConLeche.IndFlags}
+    (hg : flagsOfWord f0 = some g) (h : leoW p n m pp f0 = some (r, m')) (hS : StageR vis fe m a)
+    (hq : DecB (fun m => decBS m pp.toNat) m bs) (hsrc : ShapeSrc m pp) (hrl : ReadLCOK a)
+    {lv : ConLeche.Level} (hd : denoteL a.store.ls bs.resSort = some lv) :
+    ∃ x a', (ConRon.Arena.largeElimFlagOk bs g).run a = .ok (x, a') ∧ StageR vis fe m a' ∧
+      m' = m ∧ (r != 0) = x := by
+  have hT : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
+  obtain ⟨hdec, hq9, -⟩ := partsShapeFacts hq hsrc
+  obtain ⟨-, -, hrs32, hrse⟩ := partsShapeWords (IWGrow.refl m) hq hq9
+  have hsz : (m.arr64 IW).size < 2 ^ 64 := hS.iw.iwSize
+  have hle := flagsOfWord_le hg
+  have himp := flagsOfWord_imp hg
+  rcases n with _ | n
+  · simp [leoW] at h
+  by_cases h16 : f0 &&& 16 = 0
+  · rw [leoW.arm1 (hc1 := h16)] at h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+    have e : g.hasLargeElim = false := by
+      cases e : g.hasLargeElim
+      · rfl
+      · exact absurd h16 (hle.mpr e)
+    exact ⟨true, a, by simp only [ConRon.Arena.largeElimFlagOk, e]; rfl, hS, rfl, rfl⟩
+  have hL1 : g.hasLargeElim = true := hle.mp h16
+  by_cases h1 : f0 &&& 1 ≠ 0
+  · rw [leoW.arm2 (hc1 := h16) (hc2 := h1)] at h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+    exact ⟨false, a, by simp only [ConRon.Arena.largeElimFlagOk, hL1, himp.mp h1]; rfl, hS, rfl, rfl⟩
+  have h1' : f0 &&& 1 = 0 := Classical.not_not.mp h1
+  have hI0 : g.isImpredicative = false := by
+    cases e : g.isImpredicative
+    · rfl
+    · exact absurd (himp.mpr e) h1
+  rw [leoW.arm3 (hc1 := h16) (hc2 := h1')] at h
+  obtain ⟨⟨r1, m1⟩, c1, h⟩ := of_K h rfl
+  obtain ⟨s1, hs1, -, hm1, hnz⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (lvNz_spec p hL.node hL.nz n _ (rdW (m.arr64 IW) (pp + 6))) c1
+  simp only at hs1 hm1 hnz
+  rw [hm1] at hs1; subst hs1
+  have hlv := denoteL_lvR hS.check.arena.base (decI (rdW (m.arr64 IW) (pp + 6))) lv
+    (by rw [hrse]; exact hd)
+  rw [word_decI _ _ hrs32 |>.mpr rfl] at hlv
+  have hx := nzW_ok n m _ _ lv hlv hnz
+  obtain ⟨X, hrun, hcX⟩ := readLevelM_run' a bs.resSort lv hd hrl
+  have hSX := hS.withReadLC X
+  have htw : ∀ (y : Bool) (aY : AState),
+      ((if ConLeche.Level.isNeverZero lv then pure true
+        else pure (bs.k == 1 && (bs.numCtors == 0 || (bs.numCtors == 1 && (g.hasEta || g.isK)))) :
+          AM Bool).run { a with caches := { a.caches with readLC := X } } = .ok (y, aY)) →
+      (ConRon.Arena.largeElimFlagOk bs g).run a = .ok (y, aY) := by
+    intro y aY e
+    simp only [ConRon.Arena.largeElimFlagOk, hL1, hI0, Bool.false_eq_true, ite_false, ite_true,
+      StateT.run_bind, hrun, except_ok_bind]
+    exact e
+  cases hnv : ConLeche.Level.isNeverZero lv
+  · rw [hnv] at hx
+    simp only [Bool.false_eq_true, ite_false] at hx
+    rw [leoW.k_lv_nz.arm2 (hc1 := hx)] at h
+    rcases n with _ | k
+    · rw [callW_zero] at h; cases h
+    obtain ⟨⟨r2, m2⟩, c2, h⟩ := of_K h rfl
+    obtain ⟨s2, hs2, hm2, hnc⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+      (blockShapeNumCtorsW_spec p hL.nco hL.nc k _ pp) c2
+    subst hm2
+    simp only at hs2 hnc
+    subst hs2
+    obtain ⟨hnc', hncb⟩ := bsncW_ok k _ pp _ bs hdec (by omega)
+      (fun o l h1 h2 => by have := hsrc o l h1 h2; omega) hsz hnc
+    obtain ⟨hk, hkb, -, -⟩ := shapeKP (show decBS (truncM m) pp.toNat = some bs from hq)
+    have ek : (UInt64.ofNat bs.k : Word) = 1 ↔ bs.k = 1 := ofNat_eq_one_iff hkb
+    have e0 : (UInt64.ofNat bs.numCtors : Word) = 0 ↔ bs.numCtors = 0 := ofNat_eq_zero_iff hncb
+    have e1 : (UInt64.ofNat bs.numCtors : Word) = 1 ↔ bs.numCtors = 1 := ofNat_eq_one_iff hncb
+    refine ⟨_, _, htw _ _ (by simp only [hnv, Bool.false_eq_true, ite_false]; rfl), hSX, ?_⟩
+    by_cases hk1 : rdW (m.arr64 IW) (pp + 1) ≠ 1
+    · rw [leoW.k_block_shape_num_ctors.arm1 (hc1 := hk1)] at h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+      rw [hk, Ne, ek] at hk1
+      simp [hk1]
+    have hk1' : rdW (m.arr64 IW) (pp + 1) = 1 := Classical.not_not.mp hk1
+    have hK1 : bs.k = 1 := by rw [hk, ek] at hk1'; exact hk1'
+    by_cases h0 : r2.headD 0 = 0
+    · rw [leoW.k_block_shape_num_ctors.arm2 (hc1 := hk1') (hc2 := h0)] at h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+      rw [hnc', e0] at h0
+      simp [hK1, h0]
+    by_cases h1 : r2.headD 0 = 1
+    · rw [leoW.k_block_shape_num_ctors.arm3 (hc1 := hk1') (hc2 := h0) (hc3 := h1)] at h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+      rw [hnc', e1] at h1
+      rw [etaK_word hg]
+      simp [hK1, h1]
+    · rw [leoW.k_block_shape_num_ctors.arm4 (hc1 := hk1') (hc2 := h0) (hc3 := h1)] at h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+      rw [hnc', e0] at h0
+      rw [hnc', e1] at h1
+      simp [h0, h1]
+  · rw [hnv] at hx
+    simp only [ite_true] at hx
+    rw [leoW.k_lv_nz.arm1 (hc1 := by rw [hx]; decide)] at h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+    exact ⟨true, _, htw _ _ (by simp only [hnv, ite_true]; rfl), hSX, rfl, rfl⟩
 
 end L.Ind
 
