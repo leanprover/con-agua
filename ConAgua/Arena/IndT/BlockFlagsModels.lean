@@ -20,7 +20,7 @@ The generated models of `check_block_flags` (`cbfE`, unified: `block_is_rec` thr
 `block_flags_agree` and `large_elim_flag_ok` lifted, the members' and the classes' checks through
 their unified models), `members_flags_check` (`mfsE`), `member_flags_check` (`mfcE`),
 `majors_flags_check` (`mjE`, `find_table` lifted), and the `Option` models of the lifted callees
-`block_flags_agree` (`bfaW`, read-only) and `large_elim_flag_ok` (`leoW`, `lv_nz` and
+`block_flags_agree` (`bfagW`, read-only) and `large_elim_flag_ok` (`leoW`, `lv_nz` and
 `block_shape_num_ctors` through their calls). `IndT/BlockFlags`: their refinements and the contract
 `CbfRefS`.
 -/
@@ -52,9 +52,9 @@ structure CbfLook (p : Prog) : Prop where
   nc : p.lookup "block_shape_num_ctors" = some blockShapeNumCtors
   ft : FindTableProg p
 
-/-- **`block_flags_agree`'s model `bfaW`** (generated, read-only). -/
+/-- **`block_flags_agree`'s model `bfagW`** (generated, read-only). -/
 l_model bfaW_spec (p : Prog) (hL : CbfLook p)
-  fns [hL.bfa ↦ bfaW ro]
+  fns [hL.bfa ↦ bfagW ro]
   grind [arena_grind]
 
 /-- **`large_elim_flag_ok`'s model `leoW`** (generated): `lv_nz` and `block_shape_num_ctors`
