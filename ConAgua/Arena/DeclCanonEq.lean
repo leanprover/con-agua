@@ -3,6 +3,7 @@ module
 public import ConAgua.Arena.DeclCanonSpec
 import ConAgua.Arena.RecLayout.CapsDec
 import ConRon.Bridge.Grind
+import Std.Tactic.BVDecide
 import ConAgua.Arena.IndLibSpec
 import ConAgua.Arena.RecLayout.RuleDec
 import ConAgua.Arena.RecLayout.CIDec
@@ -72,6 +73,13 @@ theorem boolW_ {q k : Word} {kn : Nat} {b : Bool} (hR : RdOK R rd) (hk : k.toNat
   obtain ⟨w, hw, rfl⟩ := boolD h
   exact ⟨w, rdW_off hR (by rw [hk]; exact hw), rfl⟩
 
+theorem flgW_ {q k : Word} {kn : Nat} {f : Option ConLeche.IndFlags} (hR : RdOK R rd)
+    (hk : k.toNat = kn) (h : flg? R (q.toNat + kn) = some f) :
+    ∃ w, rd (q + k) = w ∧ f = flagsOfWord w := by
+  simp only [flg?, Option.map_eq_some_iff] at h
+  obtain ⟨w, hw, rfl⟩ := h
+  exact ⟨w, rdW_off hR (by rw [hk]; exact hw), rfl⟩
+
 theorem boolW0_ (hR : RdOK R rd) {q : Word} {b : Bool} (h : bool? R q.toNat = some b) :
     ∃ w, rd q = w ∧ b = (w != 0) := by
   obtain ⟨w, hw, rfl⟩ := boolD h
@@ -81,6 +89,29 @@ end rd
 
 theorem fld_nat {w w' : Word} : (w.toNat = w'.toNat) ↔ w = w' :=
   ⟨fun h => UInt64.toNat_inj.mp h, fun h => by rw [h]⟩
+
+/-- Two flags words decode alike (`flagsOfWord`) iff both are none, or both present with the
+same five mask bits (`caps_eq_b`'s test). -/
+theorem fld_flags {w w' : Word} : flagsOfWord w = flagsOfWord w' ↔
+    ((if w = 0 then (1 : Word) else 0) = (if w' = 0 then 1 else 0) ∧
+      ¬ (w ≠ 0 ∧ w &&& 31 ≠ w' &&& 31)) := by
+  unfold flagsOfWord
+  by_cases h0 : w = 0 <;> by_cases h0' : w' = 0 <;> simp [h0, h0']
+  simp only [bne, ← UInt64.toBitVec_inj, UInt64.toBitVec_and] at *
+  bv_decide
+
+/-- `caps_eq_b`'s two flags tests in front of the rest `b`: the decoded flags' equality. -/
+theorem fld_flags_ite {w w' : Word} {b : Bool} :
+    (if (if w = 0 then (1 : Word) else 0) ≠ (if w' = 0 then 1 else 0) then false
+      else if w ≠ 0 ∧ w &&& 31 ≠ w' &&& 31 then false else b) =
+      (decide (flagsOfWord w = flagsOfWord w') && b) := by
+  have h := (fld_flags (w := w) (w' := w'))
+  by_cases c1 : (if w = 0 then (1 : Word) else 0) = (if w' = 0 then 1 else 0) <;>
+    by_cases c2 : w ≠ 0 ∧ w &&& 31 ≠ w' &&& 31 <;> simp_all
+  intro _
+  by_cases hw : w = 0
+  · exact .inl hw
+  · exact .inr (c2 hw)
 
 theorem fld_bool {w w' : Word} : ((w != 0) = (w' != 0)) ↔ bEqB w w' = true := by
   simp [bEqB]
@@ -287,10 +318,12 @@ theorem capsEqAll_ok {R : Nat → Option Word} {rd : Word → Word}
     (hR : RdOK R rd) {q r : Word} {x y : IIndCaps}
     (hx : decCaps R q.toNat = some x) (hy : decCaps R r.toNat = some y) :
     capsEqAll rd q r = decide (x = y) := by
-  rcases x with ⟨b0, al, n12, n6, ct, nz⟩
-  rcases y with ⟨b0', al', n12', n6', ct', nz'⟩
-  obtain ⟨h0, h6, h8, h9, h10, h7⟩ := decCaps_eq_some.mp hx
-  obtain ⟨h0', h6', h8', h9', h10', h7'⟩ := decCaps_eq_some.mp hy
+  rcases x with ⟨b0, al, n12, n6, ct, nz, fl⟩
+  rcases y with ⟨b0', al', n12', n6', ct', nz', fl'⟩
+  obtain ⟨h0, h6, h8, h9, h10, h7, h11⟩ := decCaps_eq_some.mp hx
+  obtain ⟨h0', h6', h8', h9', h10', h7', h11'⟩ := decCaps_eq_some.mp hy
+  obtain ⟨w11, f11, rfl⟩ := flgW_ (q := q) (k := Caps.flags) hR rfl h11
+  obtain ⟨w11', f11', rfl⟩ := flgW_ (q := r) (k := Caps.flags) hR rfl h11'
   obtain ⟨w0, f0, rfl⟩ := boolW_ (q := q) (k := Caps.eta) hR rfl h0
   obtain ⟨w0', f0', rfl⟩ := boolW_ (q := r) (k := Caps.eta) hR rfl h0'
   obtain ⟨w6, f6, rfl⟩ := natW_ (q := q) (k := Caps.nIdx) hR rfl h6
@@ -305,7 +338,7 @@ theorem capsEqAll_ok {R : Nat → Option Word} {rd : Word → Word}
     Caps.ctorsLen_toNat Caps.ctorsLen_eq.symm h10 h10'
   apply bool_of_iff
   simp only [capsEqAll, capsEqAB, capsEqBB, capsEqCB, f0, f0', f6, f6', f7, f7', f12, f12', hal, hct,
-    Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, IIndCaps.mk.injEq, fld_nat, fld_bool]
+    Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, IIndCaps.mk.injEq, fld_nat, fld_bool, f11, f11', fld_flags_ite]
   by_cases e6 : w6 = w6'
   · simp only [e6, ne_eq, not_true_eq_false, ite_false]
     exact ⟨fun h => by simp_all, fun h => by simp_all⟩
