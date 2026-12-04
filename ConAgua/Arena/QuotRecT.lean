@@ -136,8 +136,8 @@ structure QuotSims (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
       (fun r ci m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
         decCI (erecP m') (r.headD 0).toNat = some ci)
   qfo : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (q : Word) (cv : IConstantVal)
-    (c : ConLeche.ConstantVal) (k : ConLeche.QuotKind), StageT dn vis fe m a →
-    ConRon.Bridge.StateOK a → ConRon.Bridge.ReadOK a → decCV (erecP m) q.toNat = some cv →
+    (c : ConLeche.ConstantVal) (k : ConLeche.QuotKind) (env : ConLeche.Env), StageT dn vis fe m a →
+    ConRon.Bridge.CheckOK false env fe a → ConRon.Bridge.ReadOK a → decCV (erecP m) q.toNat = some cv →
     ConRon.Arena.Frontend.denoteCV a.store cv = some c →
     Sim (callW p n "quot_form_ok" [vis, UInt64.ofNat k.slot, q] m) (ConRon.Arena.quotFormOk fe k cv) a
       (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0 ≠ 0 ↔ b = true))
@@ -243,7 +243,7 @@ theorem cqr_ref {p : Prog} (hP : QuotRecProg p) (hcl : LeafClosed p) {dn : NIdx 
   have hck1 := hst1.checkOK hFo.check
   -- `quot_form_ok(vis, k, q)`
   refine RefE.onlySim (fun _ => checkQuotRecordE.k_quot_form_ok.none ..)
-    (fun r m4 h => hQ.qfo n vis fe m1 a1 q cv c k hS1 hst1.ok hst1.read hq1 hden1 r m4 h)
+    (fun r m4 h => hQ.qfo n vis fe m1 a1 q cv c k env hS1 hck1 hst1.read hq1 hden1 r m4 h)
     fun r4 m4 ⟨b4, a4, hrun4, hS4, hg4, hb4⟩ => ?_
   obtain ⟨hst4, -⟩ := ConRon.Bridge.quotFormOk_run hck1.state hst1.read hck1.pins hck1.ienv hden1 hrun4
   refine RefE.bind_right hrun4 ?_
