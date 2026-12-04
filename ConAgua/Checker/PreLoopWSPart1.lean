@@ -180,7 +180,7 @@ open scoped Lean.Order
 
 /-! ## `builtin_prelude` -/
 
-/-- The call closure of `builtin_prelude` in `checkerProg` (271 functions). -/
+/-- The call closure of `builtin_prelude` in `checkerProg` (272 functions). -/
 def stageFns_builtin_prelude : List FnName := [
   "add_1", "add_n", "app_find", "app_push", "apply_level", "apply_nnum", "apply_nstr",
   "builtin_prelude", "bvar_find", "bvar_push", "const_find", "const_push", "ctl_sum", "decl_code",
@@ -224,10 +224,10 @@ def stageFns_builtin_prelude : List FnName := [
   "pre_str_code", "pre_str_put_esc", "pre_sub_rec", "pre_sub_val", "pre_u_next", "pre_unescape",
   "pre_utf8_char", "pre_utf8_valid", "pre_value_at", "proj_find", "proj_push", "sort_find",
   "sort_push", "store_fuel", "sub_bit", "sub_row", "succ_find", "succ_push", "utf8_put",
-  "validate_ind_d", "vi_all_go", "vi_ctor", "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map",
-  "vi_map_go", "vi_nested", "vi_np_go", "vi_nparams", "vi_order", "vi_order_go", "vi_order_in",
-  "vi_rec", "vi_rec_idx", "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find",
-  "zero_push"]
+  "validate_ind_d", "vi_all_go", "vi_ctor", "vi_flags_go", "vi_ids_go", "vi_listed",
+  "vi_listed_go", "vi_map", "vi_map_go", "vi_nested", "vi_np_go", "vi_nparams", "vi_order",
+  "vi_order_go", "vi_order_in", "vi_rec", "vi_rec_idx", "vi_recs", "vi_recs_go", "vi_tail",
+  "vi_unsafe", "zero_find", "zero_push"]
 
 /-- The word arrays (other than `CTL`) the functions of `stageFns_builtin_prelude` store
 into. -/

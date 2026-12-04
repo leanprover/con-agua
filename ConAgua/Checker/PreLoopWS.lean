@@ -168,7 +168,7 @@ import all ConAgua.Arena.NatSized
 `check_a` (`Entry.lean`) runs the stages `cap_check`, `pb_check`, `intern_reserved_pins`,
 `builtin_prelude`, `front_run`, `prepare_prelude` and `intern_all_pins` before
 phase A's fold; the compared run's mode `4` (`check_c1`, `CompareEntry.lean`) runs the first five,
-then `cmp_stash`, which is a stage here as well. `preLoopFns` is their call closure in `checkerProg` (477 functions, computed
+then `cmp_stash`, which is a stage here as well. `preLoopFns` is their call closure in `checkerProg` (478 functions, computed
 by `scripts/preloop_ws.py`), `preLoopA` the word arrays and `preLoopC` the `CTL` words their bodies
 store into (every `CTL` index in the closure is a literal or `k + (e &&& 1)`). Per-chunk kernel
 checks as `LoopCore.lean`. Corollaries: every stage's run is a `MemFrame preLoopA preLoopC`
@@ -258,9 +258,9 @@ def preLoopFns : List FnName := [
   "spell_slow", "stk_pool", "stk_push", "store_fuel", "str_close", "str_code", "str_put_esc",
   "sub_bit", "sub_rec", "sub_row", "sub_val", "succ_find", "succ_push", "u_next", "unescape",
   "utf8_char", "utf8_put", "utf8_valid", "validate_ind_d", "value_at", "vi_all_go", "vi_ctor",
-  "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map", "vi_map_go", "vi_nested", "vi_np_go",
-  "vi_nparams", "vi_order", "vi_order_go", "vi_order_in", "vi_rec", "vi_rec_idx", "vi_recs",
-  "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find", "zero_push"]
+  "vi_flags_go", "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map", "vi_map_go", "vi_nested",
+  "vi_np_go", "vi_nparams", "vi_order", "vi_order_go", "vi_order_in", "vi_rec", "vi_rec_idx",
+  "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find", "zero_push"]
 
 /-- The word arrays (other than `CTL`) the functions of `preLoopFns` store into. -/
 def preLoopA : List TieredArray :=
