@@ -1274,10 +1274,16 @@ def recEtaPartialL : FunDecl := lfn (vis, e) locals (hh, t, i, c, f, q, mi, k, n
 }
 
 /-- **The ι step at a spine `e`**: its head and arguments (`head_and_args`), then
-`whnf_app_iota`'s gate and step; the stack top put back. -/
+`whnf_app_iota`'s gate and step; the stack top put back. A head that is no application has no
+arguments: the empty slice at `0` (split off for the proofs: `head_and_args`'s empty slice at the
+top needs the top in bounds). -/
 -- con-ron: ConRon/Arena/Core.lean:2722-2729 ConRon.Arena.iotaRecSpine
 @[no_expose, l_impl ConRon.Arena.iotaRecSpine]
 def iotaRecSpineL : FunDecl := lfn (mode, vis, d, e) locals (top, h, o, n, st, e2) {
+  if ⟦e⟧.tag != 4 {
+    (st, e2) := call whnf_app_iota(mode, vis, d, e, 0, 0);
+    return (st, e2)
+  };
   top := CTL.u64[136];
   (h, o, n) := call head_and_args(e);
   (st, e2) := call whnf_app_iota(mode, vis, d, h, o, n);
