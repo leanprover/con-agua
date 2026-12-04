@@ -10,6 +10,7 @@ public import ConAgua.Arena.IndInstall
 public import ConAgua.Arena.IndPartsSpec.MemberNames
 public import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 public import ConAgua.Arena.IndPosSpec.CtxFields
+public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import all ConAgua.Arena.IndParts
 import ConAgua.Arena.LdRd
 import ConAgua.L.ModelGen
@@ -189,35 +190,39 @@ theorem formersW_dec {n : Nat} {m m' : Mem} {p : Word} {r : List Word} {bs : Blo
   · simp only [iwTop, htop, hsum, hk]
   · simp only [iwTop, htop, hsum]; omega
 
-/-- The memory after `block_shape_nest_ctx`'s thirteen writes. -/
-def nctxMem (m : Mem) (a b c d e f g h i j k l o : Word) : Mem :=
+/-- The memory after `block_shape_nest_ctx`'s fourteen writes. -/
+def nctxMem (m : Mem) (a b c d e f g h i j k l o t : Word) : Mem :=
   let q := rdW (m.arr64 CTL) 200
-  (((((((((((((allocMem m 13).set64 IW q a).set64 IW (q + 1) b).set64 IW (q + 2) c).set64 IW (q + 3) d).set64
+  ((((((((((((((allocMem m 14).set64 IW q a).set64 IW (q + 1) b).set64 IW (q + 2) c).set64 IW (q + 3) d).set64
     IW (q + 4) e).set64 IW (q + 5) f).set64 IW (q + 6) g).set64 IW (q + 7) h).set64 IW (q + 8) i).set64
-    IW (q + 9) j).set64 IW (q + 10) k).set64 IW (q + 11) l).set64 IW (q + 12) o
+    IW (q + 9) j).set64 IW (q + 10) k).set64 IW (q + 11) l).set64 IW (q + 12) o).set64 IW (q + 13) t
 
-theorem nctxMem_eq (m : Mem) (a b c d e f g h i j k l o : Word) :
-    nctxMem m a b c d e f g h i j k l o =
-      wrIW (allocMem m 13) (rdW (m.arr64 CTL) 200) [a, b, c, d, e, f, g, h, i, j, k, l, o] := by
+theorem nctxMem_eq (m : Mem) (a b c d e f g h i j k l o t : Word) :
+    nctxMem m a b c d e f g h i j k l o t =
+      wrIW (allocMem m 14) (rdW (m.arr64 CTL) 200) [a, b, c, d, e, f, g, h, i, j, k, l, o, t] := by
   simp [nctxMem, wrIW, UInt64.add_assoc]
 
-theorem partsNctx_eq (m : Mem) (a b c d e f g h i j k l o : Word) :
-    (match allocW m 13 with | none => none | some (q, _) => some (q, nctxMem m a b c d e f g h i j k l o)) =
-      posRecW m [a, b, c, d, e, f, g, h, i, j, k, l, o] := by
-  rw [posRecW_eq m _ 13 rfl, nctxMem_eq]; cases allocW m 13 <;> rfl
+theorem partsNctx_eq (m : Mem) (a b c d e f g h i j k l o t : Word) :
+    (match allocW m 14 with | none => none | some (q, _) => some (q, nctxMem m a b c d e f g h i j k l o t)) =
+      posRecW m [a, b, c, d, e, f, g, h, i, j, k, l, o, t] := by
+  rw [posRecW_eq m _ 14 rfl, nctxMem_eq]; cases allocW m 14 <;> rfl
 
-/-- After `param_levels`: the formers, then the record (`np`, `srt` read before the formers). -/
+/-- After `param_levels`: the formers, `boundedProp`, then the record (`np`, `srt` read before the
+formers). -/
 def nckRec (n : Nat) (p fo fl : Word) (r1 r2 r3 : List Word) : Option (List Word × Mem) → Option (List Word × Mem)
   | none => none
   | some (r4, m4) =>
     match formersW n m4 p with
     | none => none
     | some (r5, m5) =>
-      match allocW m5 13 with
+      match bpW n m5 p with
       | none => none
-      | some (q, _) => some ([q], nctxMem m5 (r1.headD 0) (r1.tail.headD 0) (r2.headD 0) (r2.tail.headD 0)
-          (rdW (m4.arr64 IW) (p + 4)) (r3.headD 0) (r3.tail.headD 0) fo fl (rdW (m4.arr64 IW) (p + 6)) (r4.headD 0)
-          (r5.headD 0) (r5.tail.headD 0))
+      | some b =>
+        match allocW m5 14 with
+        | none => none
+        | some (q, _) => some ([q], nctxMem m5 (r1.headD 0) (r1.tail.headD 0) (r2.headD 0) (r2.tail.headD 0)
+            (rdW (m4.arr64 IW) (p + 4)) (r3.headD 0) (r3.tail.headD 0) fo fl (rdW (m4.arr64 IW) (p + 6))
+            (r4.headD 0) (r5.headD 0) (r5.tail.headD 0) b)
 
 /-- **The model of `block_shape_nest_ctx`** (at exec fuel `n + 1`). -/
 def nckW (n : Nat) (m : Mem) (p fo fl : Word) : Option (List Word × Mem) :=
@@ -253,6 +258,9 @@ structure NckProg (p : Prog) : Prop where
   nctx : p.lookup "block_shape_nest_ctx" = some blockShapeNestCtx
   fieldCopy : p.lookup "member_field_copy" = some memberFieldCopy
   formers : p.lookup "block_shape_formers" = some blockShapeFormers
+  derived : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags
+  flagsAt : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt
+  bounded : p.lookup "block_shape_bounded_prop" = some blockShapeBoundedProp
 
 /-! ## The shape record's members, below the tops -/
 

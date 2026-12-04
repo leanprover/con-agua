@@ -942,7 +942,7 @@ def blockShapeDerivedFlags : FunDecl := lfn (p, i) locals (ms, sf1, sf2, isK, ip
     ms := IW.u64[IW.u64[p] + i];
     if IW.u64[ms + 3] == 1 {
       sf1 := u64(IW.u64[ms + 1] == 0);
-      sf2 := u64(IW.u64[IW.u64[ms + 2] + 1] == 0)
+      sf2 := u64(IW.u64[IW.u64[IW.u64[ms + 2]] + 1] == 0)
     }
   };
   ip := u64(IW.u64[p + 8] != 0);
