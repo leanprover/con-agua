@@ -165,16 +165,16 @@ theorem blockFlagsErrD_isNone {tys : List IndTypeRec}
     rw [List.all_eq_true, List.length_eq_zero_iff, List.filter_eq_nil_iff]
     simp [Option.isNone_iff_eq_none]
   unfold blockFlagsErrD
-  rw [if_neg (by simp [h1])]
+  rw [ite_eq_right (by simp [h1])]
   by_cases hc : ((tys.all fun t => (indTypeRecFlags t).isSome) ||
       (tys.all fun t => (indTypeRecFlags t).isNone)) = true
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     simp only [Bool.or_eq_true] at hc
     apply propext; simp only [Option.isNone_none, true_iff]
     rcases hc with hc | hc
     · exact .inr (hA.mp hc)
     · exact .inl (hN.mp hc)
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     simp only [Bool.or_eq_true, not_or] at hc
     apply propext; simp only [Option.isNone_some, Bool.false_eq_true, false_iff, not_or]
     exact ⟨fun h => hc.2 (hN.mpr h), fun h => hc.1 (hA.mpr h)⟩
@@ -219,7 +219,7 @@ theorem flags_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Wor
       rw [hw] at hp
       have hfl : (blockFlagsErrD tys).isSome := by
         unfold blockFlagsErrD
-        rw [if_pos (List.any_eq_true.mpr ⟨_, List.getElem_mem _, hP.mp hp⟩)]; rfl
+        rw [ite_eq_left (List.any_eq_true.mpr ⟨_, List.getElem_mem _, hP.mp hp⟩)]; rfl
       obtain ⟨v, hv, hcl⟩ := validateIndD_flags (st := st) (a := a) (cts := cts) (rcs := rcs) hsafe hfl
       exact .inr ⟨v, a, hv, by rw [hcl]; decide⟩
     rw [viFlagsGoE.arm2 p n m to tn j hle hp]

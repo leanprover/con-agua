@@ -131,8 +131,8 @@ theorem typeW_k_ind_cv_eq (b : Array UInt8) (t q : Word) (m₁ : Mem) :
     typeW.k_ind_cv b t q (some m₁) =
       typeW.k_ind_caps b q (capsW m₁ (q + CI.indCaps) (indFlW (rdW (m₁.arr64 IFR) (t + 6)))) := by
   by_cases h : rdW (m₁.arr64 IFR) (t + 6) &&& 31 = 31
-  · rw [typeW.k_ind_cv.arm1 _ _ _ _ h, indFlW, if_pos h]; rfl
-  · rw [typeW.k_ind_cv.arm2 _ _ _ _ h, indFlW, if_neg h]; rfl
+  · rw [typeW.k_ind_cv.arm1 _ _ _ _ h, indFlW, ite_eq_left h]; rfl
+  · rw [typeW.k_ind_cv.arm2 _ _ _ _ h, indFlW, ite_eq_right h]; rfl
 
 /-- The twin's constant of a constructor record (`installIndD`'s `ctors`). -/
 def ctT (st : StateD) (c : IndCtorRec) (T : NIdx) : AM IConstantInfo := do
