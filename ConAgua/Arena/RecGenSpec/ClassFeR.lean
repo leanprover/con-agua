@@ -540,7 +540,7 @@ theorem classFeR_refines (p : Prog) (hp : CfrProg p) (n : Nat) (s₀ : St) (a₀
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hm)
   have hP' : decBS (truncM s₀.mem) pp.toNat = some P := hP
   simp only [decBS, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at hP'
-  obtain ⟨_m1, _hm1, rs, hrs, _x2, _h2, _x3, _h3, _x4, _h4, _x5, _h5, _x6, _h6, hPe⟩ := hP'
+  obtain ⟨_m1, _hm1, rs, hrs, _x2, _h2, _x3, _h3, _x4, _h4, _x5, _h5, _x6, _h6, _x7, _h7, hPe⟩ := hP'
   obtain ⟨ro, rl, hro, hrl, hrecs⟩ := decAt_some hrs
   have hrsP : rs = P.recs := by rw [← hPe]
   rw [hrsP] at hrecs
