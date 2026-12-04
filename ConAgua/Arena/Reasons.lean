@@ -502,5 +502,29 @@ abbrev R_RECURSOR_LISTS : L.Word := 969
 abbrev R_STRING_IS_NOT : L.Word := 973
 /-- reject: string escapes a surrogate without its pair (byte …) -/
 abbrev R_STRING_ESCAPES_A : L.Word := 977
+/-- reject: Quot.sound's equation is at another universe than the stored Quot's type -/
+abbrev R_QUOT_SOUND_S : L.Word := 981
+/-- reject: a constructor field lives in a larger universe than its inductive type -/
+abbrev R_A_CONSTRUCTOR_FIELD : L.Word := 985
+/-- reject: inductive block : hasLargeElim is , but its recursors eliminate -/
+abbrev R_INDUCTIVE_BLOCK_HASLARGEELIM : L.Word := 989
+/-- reject: inductive block : its types disagree on isImpredicative or hasLargeElim -/
+abbrev R_INDUCTIVE_BLOCK_ITS_TYPES : L.Word := 993
+/-- reject: inductive block is declared impredicative (isImpredicative), but its type is not a proposition -/
+abbrev R_INDUCTIVE_BLOCK_IS : L.Word := 997
+/-- reject: inductive block is declared with a large eliminator (hasLargeElim), but it may be a proposition and is not a single type with no constructor, or with one constructor that has eta or K-like reduction -/
+abbrev R_INDUCTIVE_BLOCK_IS_DECLARED : L.Word := 1001
+/-- reject: inductive block is impredicative (isImpredicative) and nests , which has projections; an impredicative type cannot have projections -/
+abbrev R_INDUCTIVE_BLOCK_IS_IMPREDICATIVE : L.Word := 1005
+/-- reject: inductive block nests , a proposition with one constructor without fields; its K-like reduction cannot be kept inside the block -/
+abbrev R_INDUCTIVE_BLOCK_NESTS : L.Word := 1009
+/-- reject: inductive type is declared with K-like reduction (isK), but it is not a proposition alone in its block with one constructor without fields -/
+abbrev R_INDUCTIVE_TYPE_IS : L.Word := 1013
+/-- reject: inductive type is declared with eta (hasEta), but it has no projections or is recursive -/
+abbrev R_INDUCTIVE_TYPE_IS_DECLARED : L.Word := 1017
+/-- reject: inductive type is declared with projections (hasProjections), but it does not have exactly one constructor and no indices, or it is impredicative -/
+abbrev R_INDUCTIVE_TYPE_IS_DECLARED_WITH : L.Word := 1021
+/-- reject: the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none -/
+abbrev R_THE_RECURSOR_CARRIES_REDUCTION : L.Word := 1025
 
 end L.Arena
