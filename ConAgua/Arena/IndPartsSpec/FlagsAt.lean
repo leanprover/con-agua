@@ -96,6 +96,14 @@ theorem flagsOfWord_isK {w : Word} {f : ConLeche.IndFlags} (h : flagsOfWord w = 
   · cases h
   · cases h; simp
 
+/-- A present flags word's `hasProjections` is its bit `4`. -/
+theorem flagsOfWord_proj {w : Word} {f : ConLeche.IndFlags} (h : flagsOfWord w = some f) :
+    (w &&& 4 ≠ 0) ↔ f.hasProjections = true := by
+  unfold flagsOfWord at h
+  split at h
+  · cases h
+  · cases h; simp
+
 /-! ## Reads of a record decoded below the tops -/
 
 /-- A number decoded below the top at `a + b`: the word L reads at `a + b`. -/
