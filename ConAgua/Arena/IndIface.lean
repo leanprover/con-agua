@@ -63,8 +63,8 @@ other, and the not-yet-translated callees (**stubs**) with their specs (stated, 
 | `IConstantVal × Nat` (a constructor with its field count) | `[cv, nF]` (`cv` an `EREC` pointer) |
 | `MemberShape` | `[cvT, nIdx, ctors.off, ctors.len, declared]` (ctors: pointers to `[cv, nF]`; `cvT` the former at its telescope, `declared` as the stream declares it, both `EREC` pointers) |
 | `RecShape` | `[cvR, rP, mI, tgt, rules.off, rules.len, isK]` (rules: the record's `EREC` slice of 11-word rules) |
-| `BlockShape` | `[members.off, members.len, recs.off, recs.len, nP, elim, resSort, large, isProp]` |
-| `NestCtx` | `[names.off, names.len, lps.off, lps.len, nP, nIdxs.off, nIdxs.len, params.off, params.len, sort, lvls, formers.off, formers.len]` (formers: `EREC` pointers) |
+| `BlockShape` | `[members.off, members.len, recs.off, recs.len, nP, elim, resSort, large, isProp, hasFlags, flags.off, flags.len]` (12 words; `flags` an `IW` slice of flags words, `flagsOfWord`; both slice words read even without flags, `decBF`) |
+| `NestCtx` | `[names.off, names.len, lps.off, lps.len, nP, nIdxs.off, nIdxs.len, params.off, params.len, sort, lvls, formers.off, formers.len, bound]` (14 words; formers: `EREC` pointers) |
 | `NestKey`, `ClassKey` | `[name, lvls, ds.off, ds.len]` |
 | `NestHole` | `[key, base, nIdx]` (`key` a `NestKey` pointer) |
 | `NestCtorNf` | `[ctor, lvls, ds.off, ds.len, ty]` |

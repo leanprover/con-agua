@@ -49,6 +49,7 @@ theorem nck_spec (p : Prog) (hP : NckProg p) (n : Nat) (s₀ : St) (q fo fl : Wo
       blockShapeNIdxs_spec p hP.alloc hP.nIdxsCopy hP.nIdxs n,
       plW_spec p hP.alloc hP.copy hP.cons hP.slGet hP.paramFind hP.paramPush hP.internParam hP.plGo hP.pl hP.il n,
       blockShapeFormers_spec p hP.alloc hP.fieldCopy hP.formers n,
+      (blockShapeFlags_spec p hP.derived hP.flagsAt hP.bounded n).2.2,
       iwAlloc_specW p hP.alloc n] <;>
     finish (gen := 20) [nckW, nckRec, nctxMem, allocMem, allocW, rdW_eq]
 
@@ -170,11 +171,17 @@ theorem nckW_ok (n : Nat) (s₀ s' : St) (a₀ : AState)
   obtain ⟨hr5, hd5, hg5, hf5, ht5, hroom5⟩ := formersW_dec h5f hsz4 hcl4 hq'4 hq94
     (partsHsrc_grow hg04 hq9 hsrc) (fun o l j v h1 h2 h3 h4 => by have := hptr4 o l j v h1 h2 h3 h4; omega)
   have hS5 : StageR vis fe m5 a4 := stage_frame_iw hS4 hf5 hroom5
+  -- `boundedProp`
+  rcases h5b : bpW n m5 q with _ | bnd
+  · rw [h5b] at hm; cases hm
+  rw [h5b] at hm; simp only at hm
+  have hbnd : bnd = bw bs.boundedProp :=
+    bpW_ok (hq.grow (decBS_mono _) (hg04.trans hg5)) h5b
   -- the record
   have hpr := partsNctx_eq m5 (r1.headD 0) (r1.tail.headD 0) (r2.headD 0) (r2.tail.headD 0)
     (rdW (m4.arr64 IW) (q + 4)) (r3.headD 0) (r3.tail.headD 0) fo fl (rdW (m4.arr64 IW) (q + 6)) (r4.headD 0)
-    (r5.headD 0) (r5.tail.headD 0)
-  rcases h6 : allocW m5 13 with _ | ⟨qq, m6⟩
+    (r5.headD 0) (r5.tail.headD 0) bnd
+  rcases h6 : allocW m5 14 with _ | ⟨qq, m6⟩
   · rw [h6] at hm; cases hm
   rw [h6] at hm hpr
   simp only [Option.some.injEq, Prod.mk.injEq] at hm hpr
@@ -183,24 +190,25 @@ theorem nckW_ok (n : Nat) (s₀ s' : St) (a₀ : AState)
   obtain ⟨hS6, hg6', htop6, hget⟩ := partsFreshGet hpr.symm hS5 (by simp)
   have hg6 := hg5.trans hg6'
   obtain ⟨hnpw, hnpb, hsl, hse⟩ := partsShapeWords hg04 hq hq9
-  have g : ∀ j (hj : j < 13), iwA (truncM s'.mem) (qq.toNat + j) = some ([r1.headD 0, r1.tail.headD 0,
+  have g : ∀ j (hj : j < 14), iwA (truncM s'.mem) (qq.toNat + j) = some ([r1.headD 0, r1.tail.headD 0,
       r2.headD 0, r2.tail.headD 0, rdW (m4.arr64 IW) (q + 4), r3.headD 0, r3.tail.headD 0, fo, fl,
-      rdW (m4.arr64 IW) (q + 6), r4.headD 0, r5.headD 0, r5.tail.headD 0][j]'(by simpa using hj)) :=
+      rdW (m4.arr64 IW) (q + 6), r4.headD 0, r5.headD 0, r5.tail.headD 0, bnd][j]'(by simpa using hj)) :=
     fun j hj => hget j (by simpa using hj)
   have g0 := g 0 (by omega); have g1 := g 1 (by omega); have g2 := g 2 (by omega); have g3 := g 3 (by omega)
   have g4 := g 4 (by omega); have g5 := g 5 (by omega); have g6 := g 6 (by omega); have g7 := g 7 (by omega)
   have g8 := g 8 (by omega); have g9 := g 9 (by omega); have g10 := g 10 (by omega)
-  have g11 := g 11 (by omega); have g12 := g 12 (by omega)
-  simp only [Nat.add_zero, List.getElem_cons_zero, List.getElem_cons_succ] at g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12
-  have hrun : (bs.nestCtx fvsP).run a₀ = .ok (⟨bs.memberNames, bs.lps, bs.nP, bs.nIdxs, fvsP, bs.resSort, bs.formers, lv⟩, a4) := by
+  have g11 := g 11 (by omega); have g12 := g 12 (by omega); have g13 := g 13 (by omega)
+  simp only [Nat.add_zero, List.getElem_cons_zero, List.getElem_cons_succ] at g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13
+  have hrun : (bs.nestCtx fvsP).run a₀ = .ok (⟨bs.memberNames, bs.lps, bs.nP, bs.nIdxs, fvsP, bs.resSort, bs.formers, lv,
+      bs.boundedProp⟩, a4) := by
     simp only [ConRon.Arena.BlockShape.nestCtx, StateT.run_bind, hrun4]; rfl
   obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hrun
   subst hr1 hr3 hr5
   simp only [List.length_cons, List.length_nil] at htop6
-  have gi : ∀ j (hj : j < 13), iwN s'.mem (qq.toNat + j) = some ([rdW (s₀.mem.arr64 CTL) 200,
+  have gi : ∀ j (hj : j < 14), iwN s'.mem (qq.toNat + j) = some ([rdW (s₀.mem.arr64 CTL) 200,
       UInt64.ofNat bs.k, r2.headD 0, r2.tail.headD 0, rdW (m4.arr64 IW) (q + 4), rdW (m2.arr64 CTL) 200,
       UInt64.ofNat bs.k, fo, fl, rdW (m4.arr64 IW) (q + 6), r4.headD 0, rdW (m4.arr64 CTL) 200,
-      UInt64.ofNat bs.k][j]'(by simpa using hj)).toNat := by
+      UInt64.ofNat bs.k, bnd][j]'(by simpa using hj)).toNat := by
     intro j hj
     rw [← iwN_truncM (by omega)]
     simp only [iwN, nat?]; rw [g j hj]; simp
@@ -260,7 +268,8 @@ theorem nckW_ok (n : Nat) (s₀ s' : St) (a₀ : AState)
   have hl4' : (r4.headD 0).toNat < 2 ^ 32 := hl4
   have hsl' : (rdW (m4.arr64 IW) (q + 6)).toNat < 2 ^ 32 := hsl
   show decCtx (truncM s'.mem) qq.toNat = _
-  simp only [decCtx, decAt, iwN, iwH, nat?, hd?, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, Nat.add_assoc,
+  simp only [decCtx, decAt, iwN, iwH, iwB, nat?, hd?, bool?, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13,
+    hbnd, bw_ne_zero, Nat.add_assoc,
     Option.map_some, Option.bind_some, bind, pure, hnpw, UInt64.toNat_ofNat_of_lt' hnpb, hl4', hsl', ite_true]
   simp only [show decHL _ _ _ = _ from hn1, show decHL _ _ _ = _ from hn2, show decNL _ _ _ = _ from hn3,
     show decHL _ _ _ = _ from hn4, show decPL _ _ _ _ = _ from hn5, Option.bind_some, hle4, hse]
