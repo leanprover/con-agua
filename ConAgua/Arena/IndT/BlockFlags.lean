@@ -1,22 +1,10 @@
 module
 
 public import ConAgua.Arena.IndT.BlockFlagsModels
-public import ConAgua.Arena.IndPartsSpec.FlagsAt
-import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 import ConAgua.Arena.IndPartsSpec.RbFlags
-import ConAgua.Arena.IndPartsSpec.PartsConsPL
-import ConAgua.Arena.IndSumSpec.ConsBlockRecsTF
-import ConAgua.Arena.RecClassSpec.CloseLams
-import ConAgua.Arena.RecClassSpec.MjProg
-import ConAgua.Arena.IndPosSpec.PiBWStage
-import ConAgua.Arena.IndRealBle
 import ConAgua.Arena.IndInstallSpec.PosFreeMfr
-import ConAgua.Arena.IndInstallSpec.HbFreeMfr
 import ConAgua.Arena.LevelSimpRel
-import ConAgua.Arena.IndInstallSpec.PartsShapeFacts
-import ConAgua.Arena.CoreLevels
 import ConAgua.Arena.RefWalk
-import ConAgua.Checker.NoVerdictTree
 import ConRon.Bridge.Inductives.StreamRecs
 import ConRon.Bridge.Inductives.BlockTail
 

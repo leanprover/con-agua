@@ -2,8 +2,6 @@ module
 
 import ConAgua.Arena.DefEqStuckUnit
 public import ConAgua.Arena.DefEqModels
-import ConAgua.Arena.DefEqStuckCert
-public import ConAgua.Arena.DefEqStuckWith
 public import ConAgua.Arena.DefEqRecEta
 
 @[expose] public section

@@ -1,12 +1,12 @@
 module
 
-public import ConAgua.Verdict.WhnfModels7E
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.Verdict
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import all ConAgua.Arena.DefEq
+public import ConAgua.Verdict.WhnfModels7E
 
 @[expose] public section
 

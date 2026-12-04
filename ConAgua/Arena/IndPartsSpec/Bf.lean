@@ -8,7 +8,6 @@ import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.IndParts
 import ConAgua.L.ModelGen
-import ConAgua.Arena.IndPartsSpec.Bsp
 
 @[expose] public section
 

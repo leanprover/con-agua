@@ -14,7 +14,6 @@ import ConAgua.L.WordOff
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.IndT.PosFrameSorts
 import ConAgua.Arena.IndT.PosFields
-import ConAgua.Arena.IndPosSpec.CtxFields
 
 @[expose] public section
 

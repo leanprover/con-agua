@@ -1,8 +1,6 @@
 module
 
 public import ConAgua.Arena.IndT.Sum3
-public import ConAgua.Verdict.PosE
-public import ConAgua.Arena.IndRealOpf
 public import ConAgua.Arena.IndSumSpec.SumProg
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
@@ -15,14 +13,16 @@ import ConAgua.Arena.IndT.Install1
 import ConAgua.Arena.IndT.RecGen27
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.IndPosSpec.NestKeyMap
-import ConAgua.Arena.IndPosSpec.CtxFields
-import ConAgua.Arena.IndPosSpec.UCtx
 import ConAgua.Arena.IndPosSpec.NcGoW
 import ConAgua.Arena.IndPosSpec.Snoc
 import ConAgua.Arena.IndPosSpec.FgW
 import ConAgua.Arena.IndDecPLB
 import ConAgua.L.WordOff
 import ConAgua.Arena.IndPartsSpec.BlockRecLpsOk
+import ConAgua.Arena.IndPosSpec.CtxFields
+import ConAgua.Arena.IndPosSpec.UCtx
+public import ConAgua.Arena.IndRealOpf
+public import ConAgua.Verdict.PosE
 
 @[expose] public section
 

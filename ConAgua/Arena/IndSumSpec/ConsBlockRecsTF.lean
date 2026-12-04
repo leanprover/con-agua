@@ -2,22 +2,22 @@ module
 
 public import ConAgua.Arena.IndSumSpec.TsrW
 public import ConAgua.Arena.RecGenSpec.DecRR
-public import ConAgua.Arena.RecLayout.RuleDec
-import ConAgua.Arena.RecLayout.CIDec
 public import ConAgua.Arena.IndPartsSpec.PartsConsPL
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.Arena.IndGrindAttr
 public import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.IndPartsSpec.RulePrefixAt
-import ConAgua.Arena.IndSumSpec.ConsSumCtors
 public import ConAgua.Arena.RecInfoW
 public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import ConAgua.Arena.RecClassSpec.MjProg
-import ConAgua.Arena.IndInstallSpec.InstallIwB
 import all ConAgua.Arena.IndParts
 import all ConAgua.Arena.IndSum
 import all ConAgua.Arena.RecCheck
+import ConAgua.Arena.IndInstallSpec.InstallIwB
+import ConAgua.Arena.IndSumSpec.ConsSumCtors
+import ConAgua.Arena.RecLayout.CIDec
+public import ConAgua.Arena.RecLayout.RuleDec
 
 @[expose] public section
 

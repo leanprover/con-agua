@@ -4,7 +4,6 @@ public import ConAgua.Arena.IndPosSpec.EnvFindWHit
 public import ConAgua.Arena.IndPosSpec.FgW2
 public import ConAgua.Arena.IndPosSpec.NtyLook
 public import ConAgua.Arena.IndPosSpec.U4W
-public import ConAgua.Arena.IndRealNames
 public import ConAgua.Arena.IndSumSpec.SumProg
 public import ConAgua.Arena.IndRealOpf
 

@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.DefEqStuck
 public import ConAgua.Arena.DefEqRecEtaModels
 public import ConAgua.Arena.WhnfCoreAppLoop
 import ConAgua.Arena.DefEqStuckShape
@@ -8,15 +7,11 @@ public import ConAgua.Arena.DefEqStuckCert
 import ConAgua.Arena.WhnfCoreRefine
 import ConAgua.Arena.DefEqStuckEta
 import ConAgua.Arena.IndRecRead
-import ConAgua.Arena.IndView
 import ConAgua.Arena.RefWalk
-import ConAgua.Arena.WhnfSpine
 import ConAgua.Arena.InferBodySpine
 import ConAgua.Arena.DerRel
-import ConAgua.Arena.Abs1Refine
 import ConAgua.Arena.DeclNatBase
 import ConAgua.Arena.CoreWalks
-import ConAgua.Arena.InferLeaves
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.Arena.RecLayout.RuleDec
 import ConAgua.L.WordOff

@@ -1,24 +1,16 @@
 module
 
-public import ConAgua.Arena.IndT.BlockC
 public import ConAgua.Arena.IndT.TailRef
 public import ConAgua.Arena.IndT.Pass
-public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LdRd
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
-import ConAgua.Arena.IndT.Lift
-import ConAgua.Arena.IndT.BlockWM
-import ConAgua.Arena.IndPartsSpec.RulePrefixAt
-import ConAgua.Arena.IndPartsSpec.BlockRecNamesUnreserved
 import ConAgua.Checker.NoVerdictTree
 import ConRon.Bridge.Grind
 import all ConAgua.Arena.IndInstall
 import ConAgua.L.ModelGen
-import ConAgua.Arena.IndInstallSpec.HbFreeMfr
 import ConAgua.Arena.IWFrame
-import ConAgua.Arena.BasisBlockC
 import ConRon.Bridge.Inductives.BlockInstall
 import ConRon.Bridge.Inductives.BlockTail
 import ConAgua.Arena.IndT.PosFields

@@ -1,9 +1,8 @@
 module
 
 public import ConAgua.Arena.IotaFrameRef
-public import ConAgua.Arena.IotaFrameBase
-import ConAgua.Arena.RecClassSpec.CloseLams
 import ConRon.Bridge.Checker.PooledOleans
+public import ConAgua.Arena.IotaFrameBase
 
 @[expose] public section
 

@@ -8,7 +8,6 @@ import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import all ConAgua.Arena.RecCheck
 import ConAgua.Arena.IndSumSpec.ParamLevels
-import ConAgua.Arena.IndPosSpec.RootHoles
 import ConAgua.Arena.RecClassSpec.MkTMWAfr
 import ConAgua.Arena.IndSumSpec.SoaW
 import ConAgua.Arena.RecClassSpec.MjProg

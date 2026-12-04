@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.IndDeclConstsTable
 public import ConAgua.Arena.IndDeclConstsFrame
 public import ConAgua.Arena.IndDeclConstsTwin
 public import ConAgua.Arena.IndRealPartsC2
@@ -21,7 +20,6 @@ public import ConAgua.Arena.IndPartsSpec.IndPartsProg5
 public import ConAgua.Arena.IndT.ProjMembers
 import ConRon.Bridge.Inductives.BlockShape
 import ConAgua.Arena.IndInstallSpec.BlockCapsAt
-import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 
 import ConAgua.L.ModelGen
 import ConAgua.Arena.IndT.BlockCS

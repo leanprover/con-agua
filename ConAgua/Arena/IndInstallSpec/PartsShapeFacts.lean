@@ -5,7 +5,6 @@ import ConAgua.Arena.IndInstallSpec.BlockCapsAt
 public import ConAgua.Arena.IndSumSpec.ColW
 import ConAgua.Arena.IndPartsSpec.IndPartsProg2
 import ConAgua.Arena.RecClassSpec.CloseLams
-public import ConAgua.Arena.IndDecStab
 public import ConAgua.Arena.IndInstall
 public import ConAgua.Arena.IndPartsSpec.MemberNames
 public import ConAgua.Arena.IndPartsSpec.RulePrefixAt

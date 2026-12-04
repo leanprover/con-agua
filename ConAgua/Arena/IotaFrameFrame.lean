@@ -1,9 +1,9 @@
 module
 
 import ConAgua.Arena.AddWord
-public import ConAgua.Arena.IotaFrameMotive
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.L.WordOff
+public import ConAgua.Arena.IotaFrameMotive
 
 @[expose] public section
 

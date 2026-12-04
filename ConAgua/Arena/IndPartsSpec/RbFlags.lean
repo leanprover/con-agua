@@ -1,13 +1,9 @@
 module
 
 public import ConAgua.Arena.IndPartsSpec.BrsW
-public import ConAgua.Arena.IndPartsSpec.BsW
 import ConAgua.Arena.RecClassSpec.Classes
-import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 import ConAgua.Arena.RecLayout.CapsDec
-import ConAgua.Arena.IndPartsSpec.FlagsAt
 import all ConAgua.Arena.IndParts
-import ConAgua.L.WordOff
 import ConAgua.Arena.IndPartsSpec.BlockSplitRecs
 import ConAgua.Arena.IndInstallSpec.PartsShapeFacts
 

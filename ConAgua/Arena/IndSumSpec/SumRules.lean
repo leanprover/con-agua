@@ -1,25 +1,25 @@
 module
 
-public import ConAgua.Arena.IWFrame
-import ConAgua.Arena.IndSumSpec.ConsSumCtors
-import ConAgua.Arena.IndSim
-import ConAgua.Arena.RecLayout.RuleDec
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
-import ConAgua.Arena.IndInstallSpec.BlockCapsAt
-import ConAgua.Arena.IndPartsSpec.BlockRecNamesUnreserved
 import ConRon.Bridge.Grind
-public import ConAgua.Arena.IndDecStab
 public import ConAgua.Arena.IndMaster
-public import ConAgua.Arena.IndSum
 public import ConAgua.Arena.SimLib
 import all ConAgua.Arena.IndSum
 public import ConAgua.Arena.StripTeleSpec
-import ConAgua.L.ModelGen
-import ConAgua.Arena.IndSumSpec.TblProg
-import ConAgua.L.WordOff
 import ConAgua.Arena.DeclCanonInfo
+import ConAgua.Arena.IndInstallSpec.BlockCapsAt
+import ConAgua.Arena.IndPartsSpec.BlockRecNamesUnreserved
+import ConAgua.Arena.IndSim
+import ConAgua.Arena.IndSumSpec.ConsSumCtors
+import ConAgua.Arena.IndSumSpec.TblProg
+import ConAgua.Arena.RecLayout.RuleDec
+import ConAgua.L.ModelGen
+import ConAgua.L.WordOff
+public import ConAgua.Arena.IWFrame
+public import ConAgua.Arena.IndDecStab
+public import ConAgua.Arena.IndSum
 
 @[expose] public section
 

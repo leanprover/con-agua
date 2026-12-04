@@ -1,14 +1,14 @@
 module
 
-public import ConAgua.Arena.IndT.TailRef
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
-public import ConAgua.Arena.LevelSimp
 import ConAgua.L.ModelGen
 import ConAgua.Checker.NoVerdictTree
-import ConAgua.Arena.RefWalk
 import all ConAgua.Arena.IndInstall
 import all ConAgua.Arena.IndStream
+import ConAgua.Arena.RefWalk
+public import ConAgua.Arena.IndT.TailRef
+public import ConAgua.Arena.LevelSimp
 
 @[expose] public section
 

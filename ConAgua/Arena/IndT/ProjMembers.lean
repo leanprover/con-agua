@@ -1,15 +1,11 @@
 module
 
 public import ConAgua.Arena.IndT.BlockC
-public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.IndSumSpec.SoaW
-import ConAgua.Arena.IndSumSpec.ConsBlockRecsTF
-import ConAgua.Arena.IndPartsSpec.PartsConsPL
-import ConAgua.Arena.IndRealAbs
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.IndT.Lift
 import all ConAgua.Arena.IndParts

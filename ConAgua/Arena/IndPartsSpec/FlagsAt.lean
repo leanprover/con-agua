@@ -10,11 +10,9 @@ import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.IndParts
 import ConAgua.L.WordOff
 import ConAgua.L.ModelGen
-import ConAgua.Arena.SimLib
 import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 import ConAgua.Arena.IndPartsSpec.IndPartsProg2
 import ConAgua.Arena.IndInstallSpec.PartsAt
-import ConAgua.Arena.RecClassSpec.CloseLams
 
 @[expose] public section
 

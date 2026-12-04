@@ -19,7 +19,6 @@ import ConAgua.Arena.IndInstallSpec.IcvgW
 public import ConAgua.Arena.IndT.IdxSorts
 public import ConAgua.Arena.IndT.GenRec3
 import all ConRon.Bridge.Inductives.BlockTail
-public import ConAgua.Arena.IndSumSpec.ConsBlockRecsTF
 public import ConAgua.Arena.RecCheckSpec.RuleOutAll
 import ConRon.Bridge.Inductives.BlockShape
 

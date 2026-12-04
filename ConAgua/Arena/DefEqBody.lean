@@ -6,7 +6,6 @@ public import ConAgua.Arena.LdRd
 import ConAgua.Arena.RefWalk
 public import ConAgua.Arena.DefEqMidLazy
 public import ConAgua.Verdict.WhnfNatE
-public import ConAgua.Arena.DefEqCtor
 
 @[expose] public section
 
