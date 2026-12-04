@@ -164,10 +164,11 @@ theorem decFL_mono (o l : Nat) : OMono (fun m => decFL m o l) := by
 
 theorem decBF_mono (i : Nat) : OMono (fun m => decBF m i) := by
   unfold decBF
-  refine OMono.bind (OMono.iwB i) fun b => ?_
+  refine OMono.bind (OMono.iwB i) fun b => OMono.bind (OMono.iwN _) fun o =>
+    OMono.bind (OMono.iwN _) fun l => ?_
   cases b
   · exact OMono.const _
-  · exact OMono.bind (OMono.decAt decFL_mono _) fun _ => OMono.const _
+  · exact OMono.bind (decFL_mono o l) fun _ => OMono.const _
 
 theorem decBS_mono (p : Nat) : OMono (fun m => decBS m p) := by
   unfold decBS

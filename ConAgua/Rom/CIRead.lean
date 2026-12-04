@@ -90,9 +90,8 @@ def rciCv : FunDecl := lfn (q, p) locals (h, ez) {
 }
 
 /-- `rci_caps(q, c)`: an inductive's capabilities to the record at `c` (`decCaps`); the position
-after. -/
+after. The ROM's constants carry no feature flags (`capsFits`): the flags word is `0`. -/
 -- con-ron: ConRon/Arena/Frontend/Readback.lean:312-316 ConRon.Arena.Frontend.internCaps
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.Frontend.internCaps` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.internCaps]
 def rciCaps : FunDecl := lfn (q, c) locals (x, ez) {
   x := call rom_u64_c(q);
@@ -101,11 +100,11 @@ def rciCaps : FunDecl := lfn (q, c) locals (x, ez) {
   ez := call erec_put(c + ⟪Caps.nIdx⟫, x);
   x := call rom_u64_c(q + 16);
   ez := call erec_put(c + ⟪Caps.nparams⟫, x);
+  ez := call erec_put(c + ⟪Caps.flags⟫, 0);
   q := call rci_name_sl(q + 24, c + ⟪Caps.allOff⟫);
   q := call rci_name_sl(q, c + ⟪Caps.ctorsOff⟫);
   x := call rom_u64_c(q);
   ez := call erec_put(c + ⟪Caps.neverZero⟫, x);
-  ez := call erec_put(c + ⟪Caps.flags⟫, 0);
   return q + 8
 }
 

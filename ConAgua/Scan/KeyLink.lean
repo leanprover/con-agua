@@ -15,7 +15,7 @@ import all ConAgua.Scan.Key
 
 `keyAt`/`keyAtN` are the same decision tree, generated from the same source branch for branch
 (`ConAgua.Scan.Key`'s doc comment): a switch on the byte at `i + 1`, then on `kl`, then an
-unrolled compare of the remaining bytes (`lit1`…`lit10` on the `ByteArray` side, a conjunction of
+unrolled compare of the remaining bytes (`lit1`…`lit14` on the `ByteArray` side, a conjunction of
 `byteW` reads on the model side). `UInt8_ofNat_toUInt64`/`byteAt_pos_iff` are the bridge: for a
 position `pos : USize` and its word form `wpos : Word` with equal `.toNat` (always arithmetic,
 discharged by the shared `h64`/`hsize`-driven `simp … <;> omega`), a `byteAt` equality against a
@@ -25,7 +25,7 @@ The proof of `keyAt_eq_keyAtN`: `split` on `byteAt b (i + 1)`'s match (one goal 
 first byte, plus the catch-all); in each goal one `simp only` turns every `byteAt b (i + 1 + … + k)`
 compare into the model's `byteW b.data (i.toUInt64 + k')` compare (`hb`, `add_toUInt64`,
 `UInt64.add_assoc`) and every `kl` test into a test on `kl.toUInt64`, also in the split's
-hypotheses; a `simp` with those hypotheses, `apply_ite` and `and_assoc` (realigning `lit1`…`lit10`'s
+hypotheses; a `simp` with those hypotheses, `apply_ite` and `and_assoc` (realigning `lit1`…`lit14`'s
 left-associated `&&` against the model's right-associated `∧`) then leaves both sides computing the
 same number, closed by `rfl`.
 -/
@@ -79,7 +79,7 @@ theorem keyAt_eq_keyAtN (hsize : b.size < 2 ^ 63) (i kl : USize)
     intro pos c
     rw [byteAt_eq_getD b h64 (by omega)]
     exact ⟨congrArg _, fun h => UInt8.toUInt64_inj.mp h⟩
-  unfold keyAt keyAtN lit1 lit2 lit3 lit4 lit5 lit6 lit7 lit8 lit9 lit10
+  unfold keyAt keyAtN lit1 lit2 lit3 lit4 lit5 lit6 lit7 lit8 lit9 lit10 lit11 lit13 lit14
   dsimp only
   split <;> simp only [hb, add_toUInt64 h64, ofNat_toUInt64 h64, UInt8.toUInt64_ofNat, Nat.reduceLT, UInt64.add_assoc, UInt64.reduceAdd,
     Bool.and_eq_true, beq_iff_eq, eq_toUInt64_iff kl, imp_false] at * <;>

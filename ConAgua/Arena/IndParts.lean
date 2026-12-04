@@ -217,7 +217,7 @@ def blockShapeMajorIdxAt : FunDecl := lfn (p, r) locals (off, l, rc) {
   return IW.u64[rc + 2]
 }
 
-/-- `block_shape_with_sort(p, s)`: `BlockShape.withSort`, a fresh record (values are immutable once
+/-- `block_shape_with_sort(p, s)`: `BlockShape.withSort`, a fresh 12-word record (values are immutable once
 built) with `resSort := s` and `isProp` recomputed (`lvlEq? s zeroLevel`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:243-253 ConRon.Arena.BlockShape.withSort
 @[no_expose, l_impl ConRon.Arena.BlockShape.withSort]

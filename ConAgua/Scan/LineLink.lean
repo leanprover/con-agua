@@ -53,7 +53,7 @@ theorem lineN_congr (b : Array UInt8) (i w j w' idx pl : Word)
 theorem lineN_key (b : Array UInt8) (i w idx pl p w' k v : Word)
     (h : nextMemberN b i w = ⟨2, p, w', k, v⟩) :
     lineN b i w idx pl =
-      if k = 21 ∨ k = 19 ∨ k = 18 then
+      if k = 24 ∨ k = 22 ∨ k = 21 then
         (if idx ≠ 0 then 0
          else if p < L.Scan.Values.slotNatN b p v then
            lineN b (L.Scan.Values.slotNatN b p v) 0 (idxCode k) pl
@@ -65,7 +65,7 @@ theorem lineN_key (b : Array UInt8) (i w idx pl p w' k v : Word)
       else 0 := by
   have h0 : (nextMemberN b i w).tag ≠ 0 := by rw [h]; exact (by decide : (2 : Word) ≠ 0)
   have h1 : (nextMemberN b i w).tag ≠ 1 := by rw [h]; exact (by decide : (2 : Word) ≠ 1)
-  by_cases hk : k = 21 ∨ k = 19 ∨ k = 18
+  by_cases hk : k = 24 ∨ k = 22 ∨ k = 21
   · rw [lineN_idx b i w idx pl h0 h1 (by rw [h]; exact hk), ite_eq_left hk, h]
   · rw [lineN_pay b i w idx pl h0 h1 (by rw [h]; exact hk), ite_eq_right hk, h]
 

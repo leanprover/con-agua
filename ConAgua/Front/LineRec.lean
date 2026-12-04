@@ -57,40 +57,40 @@ open L.Scan (IsBad badSurW)
     if k == 13 { return 2 };
     return 0
   };
-  if kd == 29 || kd == 14 {  -- `lam`, `forallE`: `binderInfo`, `body`, `name`, `type`
+  if kd == 34 || kd == 14 {  -- `lam`, `forallE`: `binderInfo`, `body`, `name`, `type`
     if k == 5 { return 1 };
     if k == 6 { return 2 };
-    if k == 34 { return 4 };
-    if k == 61 { return 8 };
+    if k == 39 { return 4 };
+    if k == 66 { return 8 };
     return 0
   };
-  if kd == 30 {  -- `letE`: `body`, `name`, `nondep`, `type`, `value`
+  if kd == 35 {  -- `letE`: `body`, `name`, `nondep`, `type`, `value`
     if k == 6 { return 1 };
-    if k == 34 { return 2 };
-    if k == 37 { return 4 };
-    if k == 61 { return 8 };
-    if k == 65 { return 16 };
+    if k == 39 { return 2 };
+    if k == 42 { return 4 };
+    if k == 66 { return 8 };
+    if k == 70 { return 16 };
     return 0
   };
   if kd == 9 {  -- `const`: `name`, `us`
-    if k == 34 { return 1 };
-    if k == 64 { return 2 };
+    if k == 39 { return 1 };
+    if k == 69 { return 2 };
     return 0
   };
-  if kd == 48 {  -- `proj`: `idx`, `struct`, `typeName`
-    if k == 17 { return 1 };
-    if k == 58 { return 2 };
-    if k == 62 { return 4 };
+  if kd == 53 {  -- `proj`: `idx`, `struct`, `typeName`
+    if k == 20 { return 1 };
+    if k == 63 { return 2 };
+    if k == 67 { return 4 };
     return 0
   };
-  if kd == 56 {  -- a `str` name: `pre`, `str`
-    if k == 47 { return 1 };
-    if k == 56 { return 2 };
+  if kd == 61 {  -- a `str` name: `pre`, `str`
+    if k == 52 { return 1 };
+    if k == 61 { return 2 };
     return 0
   };
-  if kd == 38 {  -- a `num` name: `i`, `pre`
-    if k == 16 { return 1 };
-    if k == 47 { return 2 };
+  if kd == 43 {  -- a `num` name: `i`, `pre`
+    if k == 19 { return 1 };
+    if k == 52 { return 2 };
     return 0
   };
   return 0
@@ -103,16 +103,16 @@ open L.Scan (IsBad badSurW)
     e := call scan_binder_info(v);
     return e
   };
-  if k == 37 {  -- `nondep`
+  if k == 42 {  -- `nondep`
     (ok, x, e) := call scan_bool(v);
     if ok == 0 { return 0 };
     return e
   };
-  if k == 64 {  -- `us`
+  if k == 69 {  -- `us`
     (e, x) := call scan_nat_list(v);
     return e
   };
-  if k == 56 {  -- a name's `str`
+  if k == 61 {  -- a name's `str`
     e := call scan_string(v);
     return e
   };
@@ -133,19 +133,19 @@ def subLoop : Stmt := lblk (o, kd, mk, i, w, seen, x0, x1, x2, x3, tag, ks, k, v
     if bt == 0 { return (0, 0, 0, 0, 0) };
     if (seen & bt) != 0 { return (0, 0, 0, 0, 0) };
     e := call sub_val(ks, k, v);
-    if (k == 56 || k == 5) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0) };
+    if (k == 61 || k == 5) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0) };
     if e <= ks { return (0, 0, 0, 0, 0) };
-    if k == 13 || k == 61 || k == 62 || k == 47 {
+    if k == 13 || k == 66 || k == 67 || k == 52 {
       x0 := call read_nat(v, e)
-    } else if k == 3 || k == 6 || k == 58 || k == 16 {
+    } else if k == 3 || k == 6 || k == 63 || k == 19 {
       x1 := call read_nat(v, e)
-    } else if k == 64 {
+    } else if k == 69 {
       x1 := v
-    } else if k == 65 || k == 17 {
+    } else if k == 70 || k == 20 {
       x2 := call read_nat(v, e)
-    } else if k == 34 {
+    } else if k == 39 {
       x3 := call read_nat(v, e)
-    } else if k == 56 {
+    } else if k == 61 {
       x1 := v + 1;
       x2 := e - 1
     };
@@ -173,7 +173,7 @@ def lrArmIdx : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
   e := call slot_nat(ks, v);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
   idx := call read_nat(v, e);
-  if k == 21 { ik := 1 } else if k == 19 { ik := 2 } else { ik := 3 }
+  if k == 24 { ik := 1 } else if k == 22 { ik := 2 } else { ik := 3 }
 }
 
 /-- `bvar`, `sort` (expressions), `succ`, `param` (levels): one number. -/
@@ -183,8 +183,8 @@ def lrArmNat : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
   x := call read_nat(v, e);
   if k == 7 { pl := 8; a := x; c := 0; d := 0; pk := 3 }
-  else if k == 55 { pl := 9; a := x; c := 0; d := 0; pk := 3 }
-  else if k == 59 { pl := 3; a := x; pk := 2 }
+  else if k == 60 { pl := 9; a := x; c := 0; d := 0; pk := 3 }
+  else if k == 64 { pl := 3; a := x; pk := 2 }
   else { pl := 6; a := x; pk := 2 }
 }
 
@@ -196,7 +196,7 @@ def lrArmList : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   if x != 2 { return (0, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   (y, a, c) := call rec_nat_list(v);
-  if k == 32 { pl := 4 } else { pl := 5 };
+  if k == 37 { pl := 4 } else { pl := 5 };
   pk := 2
 }
 
@@ -205,26 +205,26 @@ def lrArmName : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
   (e, t0, t1, t2, t3) := call sub_rec(v, k, 3);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if k == 56 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if k == 61 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
-  if k == 56 { pl := 1; a := t0; c := t1; d := t2 } else { pl := 2; a := t0; c := t1 };
+  if k == 61 { pl := 1; a := t0; c := t1; d := t2 } else { pl := 2; a := t0; c := t1 };
   pk := 1
 }
 
 /-- `app`, `lam`, `forallE`, `letE`, `const`, `proj`: an expression's sub-object. -/
 def lrArmExpr : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x, t0, t1, t2, t3, y) {
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
-  if k == 2 || k == 9 { y := 3 } else if k == 30 { y := 27 } else if k == 48 { y := 7 }
+  if k == 2 || k == 9 { y := 3 } else if k == 35 { y := 27 } else if k == 53 { y := 7 }
   else { y := 15 };
   (e, t0, t1, t2, t3) := call sub_rec(v, k, y);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if (k == 29 || k == 14) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if (k == 34 || k == 14) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 2 { pl := 10; a := t0; c := t1; d := t1 }
-  else if k == 29 { pl := 11; a := t0; c := t1; d := t1 }
+  else if k == 34 { pl := 11; a := t0; c := t1; d := t1 }
   else if k == 14 { pl := 12; a := t0; c := t1; d := t1 }
-  else if k == 30 { pl := 13; a := t0; c := t2; d := t1 }
-  else if k == 48 { pl := 14; a := t0; c := t2; d := t1 }
+  else if k == 35 { pl := 13; a := t0; c := t2; d := t1 }
+  else if k == 53 { pl := 14; a := t0; c := t2; d := t1 }
   else { pl := 15; a := t3; c := t1; d := t1 };
   pk := 3
 }
@@ -232,11 +232,11 @@ def lrArmExpr : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
 /-- `natVal`, `strVal`: a literal. -/
 def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x, t0, t1, t2, t3, y) {
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
-  if k == 35 { e := call scan_quoted_nat(v) } else { e := call scan_string(v) };
+  if k == 40 { e := call scan_quoted_nat(v) } else { e := call scan_string(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
   if 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
-  if k == 35 {
+  if k == 40 {
     -- digits between the quotes (`16`); a digit string written with escapes is `18`, which
     -- `expr_node` does not apply (docs/deviations.md, D60)
     y := call skip_digits(v + 1);
@@ -253,12 +253,12 @@ def lrArmDecl : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
   if k == 4 { e := call scan_axiom(v) }
   else if k == 12 { e := call scan_def(v) }
-  else if k == 60 { e := call scan_thm(v) }
-  else if k == 45 { e := call scan_opaque(v) }
-  else if k == 49 { e := call scan_quot(v) }
+  else if k == 65 { e := call scan_thm(v) }
+  else if k == 50 { e := call scan_opaque(v) }
+  else if k == 54 { e := call scan_quot(v) }
   else { e := call scan_ind_decl(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if (k == 12 || k == 49) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if (k == 12 || k == 54) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   pk := 4
 }
@@ -276,14 +276,14 @@ def lrArmMeta : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
 
 /-- One member of the line: its value's end `e`, the kinds, the fields; else `return` zeros. -/
 def lrDisp : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x, t0, t1, t2, t3, y) {
-  if k == 21 || k == 19 || k == 18 { ⟪lrArmIdx⟫ }
-  else if k == 7 || k == 55 || k == 59 || k == 46 { ⟪lrArmNat⟫ }
-  else if k == 32 || k == 20 { ⟪lrArmList⟫ }
-  else if k == 56 || k == 38 { ⟪lrArmName⟫ }
-  else if k == 2 || k == 29 || k == 14 || k == 30 || k == 9 || k == 48 { ⟪lrArmExpr⟫ }
-  else if k == 35 || k == 57 { ⟪lrArmLit⟫ }
-  else if k == 4 || k == 12 || k == 60 || k == 45 || k == 49 || k == 23 { ⟪lrArmDecl⟫ }
-  else if k == 33 { ⟪lrArmMeta⟫ }
+  if k == 24 || k == 22 || k == 21 { ⟪lrArmIdx⟫ }
+  else if k == 7 || k == 60 || k == 64 || k == 51 { ⟪lrArmNat⟫ }
+  else if k == 37 || k == 23 { ⟪lrArmList⟫ }
+  else if k == 61 || k == 43 { ⟪lrArmName⟫ }
+  else if k == 2 || k == 34 || k == 14 || k == 35 || k == 9 || k == 53 { ⟪lrArmExpr⟫ }
+  else if k == 40 || k == 62 { ⟪lrArmLit⟫ }
+  else if k == 4 || k == 12 || k == 65 || k == 50 || k == 54 || k == 26 { ⟪lrArmDecl⟫ }
+  else if k == 38 { ⟪lrArmMeta⟫ }
   else { return (0, 0, 0, 0, 0, 0) }
 }
 
@@ -321,33 +321,33 @@ closing brace (`0` if the line does not scan), the fields as the record passes r
 /-- The key bits (`sub_bit`). -/
 def subBit (kd k : Word) : Word :=
   if kd = 2 then appBit k
-  else if kd = 29 ∨ kd = 14 then binderBit k
-  else if kd = 30 then letEBit k
+  else if kd = 34 ∨ kd = 14 then binderBit k
+  else if kd = 35 then letEBit k
   else if kd = 9 then constEBit k
-  else if kd = 48 then projBit k
-  else if kd = 56 then strNameBit k
-  else if kd = 38 then numNameBit k
+  else if kd = 53 then projBit k
+  else if kd = 61 then strNameBit k
+  else if kd = 43 then numNameBit k
   else 0
 
 /-- A key with a number value. -/
-def NumVal (k : Word) : Prop := k ≠ 5 ∧ k ≠ 37 ∧ k ≠ 64 ∧ k ≠ 56
+def NumVal (k : Word) : Prop := k ≠ 5 ∧ k ≠ 42 ∧ k ≠ 69 ∧ k ≠ 61
 
 /-- The value ends (`sub_val`). -/
 def subVal (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 5 then binderInfoN b v
-  else if k = 37 then boolEndN b v
-  else if k = 64 then (natListEntryN b v).1
-  else if k = 56 then L.Scan.Str.scanStringN b v
+  else if k = 42 then boolEndN b v
+  else if k = 69 then (natListEntryN b v).1
+  else if k = 61 then L.Scan.Str.scanStringN b v
   else slotNatN b ks v
 
 /-- The slots after key `k` with its value `[v, e)`. -/
 def subPut (b : Array UInt8) (k v e : Word) (o : Obj) : Obj :=
-  if k = 13 ∨ k = 61 ∨ k = 62 ∨ k = 47 then ⟨o.e, rdNatN b v e, o.x1, o.x2, o.x3⟩
-  else if k = 3 ∨ k = 6 ∨ k = 58 ∨ k = 16 then ⟨o.e, o.x0, rdNatN b v e, o.x2, o.x3⟩
-  else if k = 64 then ⟨o.e, o.x0, v, o.x2, o.x3⟩
-  else if k = 65 ∨ k = 17 then ⟨o.e, o.x0, o.x1, rdNatN b v e, o.x3⟩
-  else if k = 34 then ⟨o.e, o.x0, o.x1, o.x2, rdNatN b v e⟩
-  else if k = 56 then ⟨o.e, o.x0, v + 1, e - 1, o.x3⟩
+  if k = 13 ∨ k = 66 ∨ k = 67 ∨ k = 52 then ⟨o.e, rdNatN b v e, o.x1, o.x2, o.x3⟩
+  else if k = 3 ∨ k = 6 ∨ k = 63 ∨ k = 19 then ⟨o.e, o.x0, rdNatN b v e, o.x2, o.x3⟩
+  else if k = 69 then ⟨o.e, o.x0, v, o.x2, o.x3⟩
+  else if k = 70 ∨ k = 20 then ⟨o.e, o.x0, o.x1, rdNatN b v e, o.x3⟩
+  else if k = 39 then ⟨o.e, o.x0, o.x1, o.x2, rdNatN b v e⟩
+  else if k = 61 then ⟨o.e, o.x0, v + 1, e - 1, o.x3⟩
   else o
 
 /-- A failure with the code `c` of a string that is no `String`. -/
@@ -363,7 +363,7 @@ def subN (b : Array UInt8) (kd mk i w seen : Word) (o : Obj) : Obj :=
     else ⟨(nextMemberN b i w).pos + 1, o.x0, o.x1, o.x2, o.x3⟩
   else if subBit kd (nextMemberN b i w).key = 0 then .none
   else if seen &&& subBit kd (nextMemberN b i w).key ≠ 0 then .none
-  else if ((nextMemberN b i w).key = 56 ∨ (nextMemberN b i w).key = 5) ∧
+  else if ((nextMemberN b i w).key = 61 ∨ (nextMemberN b i w).key = 5) ∧
       IsBad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
     .bad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
   else if _h : (nextMemberN b i w).pos <
@@ -400,7 +400,7 @@ theorem subN_key (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).
     subN b kd mk i w seen o =
       if subBit kd (nextMemberN b i w).key = 0 then .none
       else if seen &&& subBit kd (nextMemberN b i w).key ≠ 0 then .none
-      else if ((nextMemberN b i w).key = 56 ∨ (nextMemberN b i w).key = 5) ∧
+      else if ((nextMemberN b i w).key = 61 ∨ (nextMemberN b i w).key = 5) ∧
           IsBad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val) then
         .bad (subVal b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val)
       else if (nextMemberN b i w).pos <
@@ -443,14 +443,14 @@ def lrIdx (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
 /-- The fields of `bvar`, `sort`, `succ`, `param` with the number `x`. -/
 def natF (k : Word) (f : Fld) (x : Word) : Fld :=
   if k = 7 then ⟨8, f.idx, x, 0, 0⟩
-  else if k = 55 then ⟨9, f.idx, x, 0, 0⟩
-  else if k = 59 then ⟨3, f.idx, x, f.c, f.d⟩
+  else if k = 60 then ⟨9, f.idx, x, 0, 0⟩
+  else if k = 64 then ⟨3, f.idx, x, f.c, f.d⟩
   else ⟨6, f.idx, x, f.c, f.d⟩
 
 /-- `bvar`, `sort`, `succ`, `param`. -/
 def lrNat (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ slotNatN b ks v ≠ 0 then
-    ⟨slotNatN b ks v, ik, if k = 7 ∨ k = 55 then 3 else 2,
+    ⟨slotNatN b ks v, ik, if k = 7 ∨ k = 60 then 3 else 2,
       natF k f (rdNatN b v (slotNatN b ks v))⟩
   else .fail
 
@@ -459,12 +459,12 @@ def lrList (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ (natListEntryN b v).1 ≠ 0 ∧ (natListEntryN b v).2 = 2 ∧ ks < (natListEntryN b v).1
   then
     ⟨(natListEntryN b v).1, ik, 2,
-      ⟨if k = 32 then 4 else 5, f.idx, (pairEntryN b v).2.1, (pairEntryN b v).2.2, f.d⟩⟩
+      ⟨if k = 37 then 4 else 5, f.idx, (pairEntryN b v).2.1, (pairEntryN b v).2.2, f.d⟩⟩
   else .fail
 
 /-- The fields of a name with the slots `o`. -/
 def nameF (k : Word) (f : Fld) (o : Obj) : Fld :=
-  if k = 56 then ⟨1, f.idx, o.x0, o.x1, o.x2⟩ else ⟨2, f.idx, o.x0, o.x1, f.d⟩
+  if k = 61 then ⟨1, f.idx, o.x0, o.x1, o.x2⟩ else ⟨2, f.idx, o.x0, o.x1, f.d⟩
 
 /-- `str`, `num`. -/
 def lrName (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
@@ -474,7 +474,7 @@ def lrName (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
 
 /-- The required keys of an expression's sub-object. -/
 def exprMask (k : Word) : Word :=
-  if k = 2 ∨ k = 9 then 3 else if k = 30 then 27 else if k = 48 then 7 else 15
+  if k = 2 ∨ k = 9 then 3 else if k = 35 then 27 else if k = 53 then 7 else 15
 
 /-- The fields of an expression with the sub-object's slots `o` (`objFld`'s, without the end). -/
 def exprF (k : Word) (f : Fld) (o : Obj) : Fld :=
@@ -488,13 +488,13 @@ def lrExpr (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
 
 /-- The end of a literal. -/
 def litEnd (b : Array UInt8) (k v : Word) : Word :=
-  if k = 35 then quotedNatN b v else L.Scan.Str.scanStringN b v
+  if k = 40 then quotedNatN b v else L.Scan.Str.scanStringN b v
 
 /-- `natVal`, `strVal`. -/
 def lrLit (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ litEnd b k v ≠ 0 ∧ ks < litEnd b k v then
     ⟨litEnd b k v, ik, 3,
-      if k = 35 then
+      if k = 40 then
         ⟨if natFast b v then 16 else 18,
           f.idx, rdNatN b (v + 1) (litEnd b k v - 1), v + 1, litEnd b k v - 1⟩
       else ⟨17, f.idx, 0, v + 1, litEnd b k v - 1⟩⟩
@@ -513,20 +513,20 @@ def lrMeta (b : Array UInt8) (_k ks v ik pk : Word) (f : Fld) : LRS :=
 /-- The value a string key (`lineStr`: a `str` name, `strVal`, `def`, `quot`, `lam`, `forallE`,
 `natVal`) reads: its arm's scanner's end, or its bad string's code. -/
 def strEndN (b : Array UInt8) (k v : Word) : Word :=
-  if k = 56 then (subRecN b v 56 3).e
-  else if k = 29 ∨ k = 14 then (subRecN b v k 15).e
-  else if k = 57 then L.Scan.Str.scanStringN b v else lineVal b k 0 v
+  if k = 61 then (subRecN b v 61 3).e
+  else if k = 34 ∨ k = 14 then (subRecN b v k 15).e
+  else if k = 62 then L.Scan.Str.scanStringN b v else lineVal b k 0 v
 
 /-- The key dispatch (`lrDisp`) on a member that is no bad string. -/
 def lrStepD (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
-  if k = 21 ∨ k = 19 ∨ k = 18 then lrIdx b k ks v ik pk f
-  else if k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 then lrNat b k ks v ik pk f
-  else if k = 32 ∨ k = 20 then lrList b k ks v ik pk f
-  else if k = 56 ∨ k = 38 then lrName b k ks v ik pk f
-  else if k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 then lrExpr b k ks v ik pk f
-  else if k = 35 ∨ k = 57 then lrLit b k ks v ik pk f
-  else if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 then lrDecl b k ks v ik pk f
-  else if k = 33 then lrMeta b k ks v ik pk f
+  if k = 24 ∨ k = 22 ∨ k = 21 then lrIdx b k ks v ik pk f
+  else if k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 then lrNat b k ks v ik pk f
+  else if k = 37 ∨ k = 23 then lrList b k ks v ik pk f
+  else if k = 61 ∨ k = 43 then lrName b k ks v ik pk f
+  else if k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 then lrExpr b k ks v ik pk f
+  else if k = 40 ∨ k = 62 then lrLit b k ks v ik pk f
+  else if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 then lrDecl b k ks v ik pk f
+  else if k = 38 then lrMeta b k ks v ik pk f
   else .fail
 
 /-- One member `k` with its quote at `ks` and its value at `v` (`lrDisp`): a string key's
@@ -810,7 +810,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hps hprn in
 theorem lrArmIdx_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 21 ∨ s.loc 11 = 19 ∨ s.loc 11 = 18)⦄
+      (s.loc 11 = 24 ∨ s.loc 11 = 22 ∨ s.loc 11 = 21)⦄
     step p (exec p n) lrArmIdx
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmIdx]
@@ -829,7 +829,7 @@ attribute [local lang_grind] LRS.fail Fld.none natF in
 include hpd hpn hps hprn in
 theorem lrArmNat_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 7 ∨ s.loc 11 = 55 ∨ s.loc 11 = 59 ∨ s.loc 11 = 46)⦄
+      (s.loc 11 = 7 ∨ s.loc 11 = 60 ∨ s.loc 11 = 64 ∨ s.loc 11 = 51)⦄
     step p (exec p n) lrArmNat
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmNat]
@@ -848,7 +848,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hpl hprn hprp in
 theorem lrArmList_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 32 ∨ s.loc 11 = 20)⦄
+      (s.loc 11 = 37 ∨ s.loc 11 = 23)⦄
     step p (exec p n) lrArmList
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmList]
@@ -866,7 +866,7 @@ attribute [local lang_grind] LRS.fail Fld.none nameF in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss in
 theorem lrArmName_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 56 ∨ s.loc 11 = 38)⦄
+      (s.loc 11 = 61 ∨ s.loc 11 = 43)⦄
     step p (exec p n) lrArmName
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmName]
@@ -887,8 +887,8 @@ include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi h
 set_option maxHeartbeats 1000000 in
 theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 2 ∨ s.loc 11 = 29 ∨ s.loc 11 = 14 ∨ s.loc 11 = 30 ∨ s.loc 11 = 9 ∨
-        s.loc 11 = 48)⦄
+      (s.loc 11 = 2 ∨ s.loc 11 = 34 ∨ s.loc 11 = 14 ∨ s.loc 11 = 35 ∨ s.loc 11 = 9 ∨
+        s.loc 11 = 53)⦄
     step p (exec p n) lrArmExpr
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmExpr]
@@ -906,7 +906,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpq hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hes hpss in
 theorem lrArmLit_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 35 ∨ s.loc 11 = 57)⦄
+      (s.loc 11 = 40 ∨ s.loc 11 = 62)⦄
     step p (exec p n) lrArmLit
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   have hq : ∀ v, L.Scan.Values.quotedNatN b v ≠ 0 → (v + 1).toNat ≤ b.size := fun v h => by
@@ -934,8 +934,8 @@ include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl h
 set_option maxHeartbeats 1000000 in
 theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 4 ∨ s.loc 11 = 12 ∨ s.loc 11 = 60 ∨ s.loc 11 = 45 ∨ s.loc 11 = 49 ∨
-        s.loc 11 = 23)⦄
+      (s.loc 11 = 4 ∨ s.loc 11 = 12 ∨ s.loc 11 = 65 ∨ s.loc 11 = 50 ∨ s.loc 11 = 54 ∨
+        s.loc 11 = 26)⦄
     step p (exec p n) lrArmDecl
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmDecl]
@@ -958,7 +958,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
 attribute [local lang_grind] LRS.fail Fld.none in
 include hsk in
 theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧ s.loc 11 = 33⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧ s.loc 11 = 38⦄
     step p (exec p n) lrArmMeta
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega

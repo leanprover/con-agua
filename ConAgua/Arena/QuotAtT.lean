@@ -57,6 +57,9 @@ structure QuotAtProg (p : Prog) : Prop where
   quot : QuotClosed p
   plc : PlClosed p
   qph : p.lookup "quot_pin_hit" = some quotPinHitL
+  qpha : p.lookup "quot_pin_hit_at" = some quotPinHitAtL
+  qpof : p.lookup "quot_pin_of" = some quotPinOfL
+  qlift : p.lookup "quot_lifted" = some quotLiftedL
   cvLps : p.lookup "cv_lps" = some cvLps
   slContains : p.lookup "sl_contains" = some slContains
   slNodup : p.lookup "sl_nodup" = some slNodup
@@ -327,6 +330,11 @@ structure QuotPinSim (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop wher
     Sim (callW p n "quot_pin" [UInt64.ofNat k.slot] m) (ConRon.Arena.quotPin k) a
       (fun r ci m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
         decCI (erecP m') (r.headD 0).toNat = some ci)
+  ql : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (i : Nat), i < 2 →
+    StageT dn vis fe m a → ConRon.Bridge.StateOK a →
+    Sim (callW p n "rom_quot_lifted" [UInt64.ofNat i] m) (L.Ind.romQuotLiftedT i) a
+      (fun r ci m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
+        decCI (erecP m') (r.headD 0).toNat = some ci)
 
 /-- **`Quot`'s `sortZ` name has a handle** under the record pool's name decoder `dn` (a fact about
 the startup store, state-free; the loop threads it from its start). -/
@@ -358,7 +366,23 @@ theorem StageT.of_leafI {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : 
 (`RomQuotRef`, `RomRefs.quot`), the leaves' write set (`rom_basis_decls` is a leaf) and `QuotDn`. -/
 theorem quotPinSim_of {p : Prog} {dn : NIdx → Option ConLeche.Name}
     (hp : p.lookup "quot_pin" = some quotPin) (hR : ∀ vis fe, L.Rom.RomQuotRef p dn vis fe)
+    (hRq : ∀ vis fe, L.Rom.RomQuotLiftedRef p dn vis fe)
     (hcl : LeafClosed p) (hq : QuotDn dn) : QuotPinSim p dn where
+  ql n vis fe m a i hi hT hok := by
+    intro r m' h
+    have hiw : (UInt64.ofNat i : Word).toNat = i := by
+      rw [UInt64.toNat_ofNat']; exact Nat.mod_eq_of_lt (by omega)
+    obtain ⟨ci, a1, hrun1, hS1, hg1, hD1⟩ :=
+      hRq vis fe (UInt64.ofNat i) (by rw [hiw]; exact hi) n m a r m' hT.stage h
+    rw [hiw] at hrun1
+    have hs1 : ConRon.Bridge.Frontend.IStepS a a1 := by
+      match i, hi, hrun1 with
+      | 0, _, hrun1 => exact (ConRon.Bridge.internCI_fresh hok hrun1).1
+      | 1, _, hrun1 => exact (ConRon.Bridge.internCI_fresh hok hrun1).1
+    have hf1 : MemFrame leafA leafC m m' := (run_memFrame hcl (leaf_mem _ rfl) (run_of_callW h)).1
+    have hD1' : decCI (erA (truncM m')) (r.headD 0).toNat = some ci := hD1
+    rw [truncM_erA] at hD1'
+    exact ⟨ci, a1, hrun1, hT.of_leafI hS1 hs1 hf1, hg1, hD1'⟩
   qp n vis fe m a k hT hok := by
     intro r m' h
     obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -409,39 +433,31 @@ theorem quotPinSim_of {p : Prog} {dn : NIdx → Option ConLeche.Name}
 section qph
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 
-/-- **`quot_pin_hit(k, q)` refines `quotPinHit k cv`**: the slot's pin, `cv`'s names
+/-- **`quot_pin_hit_at(c, q)` refines `quotPinHitAt ci cv`** (`c` the pin's record): `cv`'s names
 (`cv_lps`, `sl_nodup`), their count against the pin's, the pin at them (`erec_alloc`,
 `cv_at_lps`) and the comparison (`cv_eq`). -/
-theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n : Nat) {m : Mem}
-    {a : AState} {q : Word} {cv : IConstantVal} {c : ConLeche.ConstantVal} (k : ConLeche.QuotKind)
-    (hT : StageT dn vis fe m a) (hok : ConRon.Bridge.StateOK a)
-    (hq : decCV (erecP m) q.toNat = some cv)
-    (hden : ConRon.Arena.Frontend.denoteCV a.store cv = some c) :
-    Sim (callW p n "quot_pin_hit" [UInt64.ofNat k.slot, q] m) (ConRon.Arena.quotPinHit k cv) a
-      (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0 ≠ 0 ↔ b = true)) := by
+theorem quotPinHitAt_sim {p : Prog} (hP : QuotAtProg p) (n : Nat) {m1 : Mem}
+    {a1 : AState} {q c0 : Word} {cv : IConstantVal} {ci : IConstantInfo} {c : ConLeche.ConstantVal}
+    (hT1 : StageT dn vis fe m1 a1) (hok : ConRon.Bridge.StateOK a1)
+    (hci : decCI (erecP m1) c0.toNat = some ci)
+    (hq1 : decCV (erecP m1) q.toNat = some cv)
+    (hden : ConRon.Arena.Frontend.denoteCV a1.store cv = some c) :
+    Sim (callW p n "quot_pin_hit_at" [c0, q] m1) (ConRon.Arena.quotPinHitAt ci cv) a1
+      (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m1 m' ∧ (r.headD 0 ≠ 0 ↔ b = true)) := by
   intro r m' h
-  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (quotPinHit_specW p hP.qph n _ (UInt64.ofNat k.slot) q) h
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩)
+    (quotPinHitAt_specW p hP.qpha n _ c0 q) h
   cases n with
-  | zero => simp [quotPinHitW] at hW
+  | zero => simp [quotPinHitAtW] at hW
   | succ n =>
-  simp only [quotPinHitW] at hW
-  -- `quot_pin(k)`
-  cases h1 : callW p n "quot_pin" [UInt64.ofNat k.slot] m with
-  | none => rw [h1] at hW; simp [quotPinHitW.k_quot_pin] at hW
-  | some x1 =>
-  obtain ⟨r1, m1⟩ := x1
-  rw [h1] at hW; simp only [quotPinHitW.k_quot_pin] at hW
-  obtain ⟨ci, a1, hrun1, hT1, hg1, hci⟩ := hQ.qp n vis fe m a k hT hok r1 m1 h1
-  obtain ⟨hst1, -⟩ := ConRon.Bridge.quotPin_run (s' := a1) hok hrun1
-  have hpcv : decCV (erecP m1) ((r1.headD 0).toNat + CI.cv.toNat) = some ci.toConstantVal := decCI_cv hci
-  have hq1 : decCV (erecP m1) q.toNat = some cv := ArrExt.decCV hg1.erecGrow.ext hq
+  simp only [quotPinHitAtW] at hW
+  have hpcv : decCV (erecP m1) (c0.toNat + CI.cv.toNat) = some ci.toConstantVal := decCI_cv hci
   -- `cv_lps(q)`
   cases h2 : callW p n "cv_lps" [q] m1 with
-  | none => rw [h2] at hW; simp [quotPinHitW.k_cv_lps] at hW
+  | none => rw [h2] at hW; simp [quotPinHitAtW.k_cv_lps] at hW
   | some x2 =>
   obtain ⟨r2, m2⟩ := x2
-  rw [h2] at hW; simp only [quotPinHitW.k_cv_lps] at hW
+  rw [h2] at hW; simp only [quotPinHitAtW.k_cv_lps] at hW
   obtain ⟨s2, rfl, -, hW2, hr2⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩)
     (cvLps_specW p hP.iwAlloc hP.erCopy hP.erToIw hP.cvLps n _ q) h2
   cases n with
@@ -460,27 +476,27 @@ theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
     (by have := (rdW (s2.mem.arr64 CTL) 200).toNat_lt; simp only [iwTop] at htop2; omega)
   simp only [UInt64.ofNat_toNat] at hws
   cases h3 : callW p (n0 + 1) "sl_nodup" [r2.headD 0, r2.tail.headD 0] s2.mem with
-  | none => rw [h3] at hW; simp [quotPinHitW.k_sl_nodup] at hW
+  | none => rw [h3] at hW; simp [quotPinHitAtW.k_sl_nodup] at hW
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
   obtain ⟨s3, rfl, -, hm3, hnd⟩ := triple_of_callW (s₀ := ⟨s2.mem, Locals.init []⟩)
     (slNodup_refines p hP.slContains hP.slNodup (n0 + 1) _ _ _ ws hws hwH) h3
-  rw [h3] at hW; simp only [quotPinHitW.k_sl_nodup] at hW
+  rw [h3] at hW; simp only [quotPinHitAtW.k_sl_nodup] at hW
   simp only [hm3, hrd2] at hW
   rw [← hwsd] at hnd
   obtain ⟨-, -, -, hplen, -, -⟩ := decCV_rd_ci (erRdOK m1) hpcv
   have hlen2 : cv.levelParams.length = (r2.tail.headD 0).toNat := hslice?_lenR hdl2
-  have hcond : (r3.headD 0 ≠ 0 ∧ r2.tail.headD 0 = erRd m1 (r1.headD 0 + (CI.cv + CV.lpsLen))) ↔
+  have hcond : (r3.headD 0 ≠ 0 ∧ r2.tail.headD 0 = erRd m1 (c0 + (CI.cv + CV.lpsLen))) ↔
       (nameNodup cv.levelParams && cv.levelParams.length == ci.toConstantVal.levelParams.length) = true := by
     rw [Bool.and_eq_true, ← hnd, beq_iff_eq, hlen2, hplen, bne_iff_ne, ne_eq]
     exact and_congr_right fun _ => ⟨fun e => by rw [e], fun e => UInt64.toNat_inj.mp e⟩
-  have hrunP : ∀ b a', (ConRon.Arena.quotPinHit k cv).run a = .ok (b, a') ↔
+  have hrunP : ∀ b a', (ConRon.Arena.quotPinHitAt ci cv).run a1 = .ok (b, a') ↔
       (if (nameNodup cv.levelParams && cv.levelParams.length == ci.toConstantVal.levelParams.length)
         then (do let x ← ci.toConstantVal.atLps cv.levelParams; pure (cv == x) : AM Bool)
         else pure false).run a1 = .ok (b, a') := by
     intro b a'
-    simp only [ConRon.Arena.quotPinHit, StateT.run_bind, hrun1, L.Arena.except_ok_bind]
-  by_cases hc : r3.headD 0 ≠ 0 ∧ r2.tail.headD 0 = erRd m1 (r1.headD 0 + (CI.cv + CV.lpsLen))
+    simp only [ConRon.Arena.quotPinHitAt]
+  by_cases hc : r3.headD 0 ≠ 0 ∧ r2.tail.headD 0 = erRd m1 (c0 + (CI.cv + CV.lpsLen))
   case neg =>
     rw [ite_eq_right hc] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
@@ -490,14 +506,14 @@ theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
     have hc' := mt hcond.mpr hc
     refine ⟨false, a1, (hrunP _ _).mpr (by simp [hc']; rfl), ?_, ?_, by simp⟩
     · rw [e2]; exact hT2
-    · rw [e2]; exact hg1.trans hg2
+    · rw [e2]; exact hg2
   rw [ite_eq_left_iff.mpr (fun h => absurd hc h)] at hW
   -- `erec_alloc(CV.size)`
   cases h4 : callW p (n0 + 1) "erec_alloc" [CV.size] s2.mem with
-  | none => rw [h4] at hW; simp [quotPinHitW.k_erec_alloc] at hW
+  | none => rw [h4] at hW; simp [quotPinHitAtW.k_erec_alloc] at hW
   | some x4 =>
   obtain ⟨r4, m4⟩ := x4
-  rw [h4] at hW; simp only [quotPinHitW.k_erec_alloc] at hW
+  rw [h4] at hW; simp only [quotPinHitAtW.k_erec_alloc] at hW
   have hA := callW_erecAlloc hP.erAlloc h4
   obtain ⟨hT4, hg4, hoff4, htop4, hq41⟩ := erAlloc_stageT hA hT2
   obtain ⟨-, hf4, -⟩ := erAllocW_spec hA hT2.stage.iw
@@ -506,23 +522,23 @@ theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
     (hf4.arr _ (by simp) (by decide)) x).trans (hrd2 x)
   simp only [hrd4] at hW
   -- `cv_at_lps(a, c + CI.cv, EREC⦃q + CV.lpsOff⦄, EREC⦃q + CV.lpsLen⦄)`
-  cases h5 : callW p (n0 + 1) "cv_at_lps" [r4.headD 0, r1.headD 0 + CI.cv, erRd m1 (q + CV.lpsOff), erRd m1 (q + CV.lpsLen)] m4 with
-  | none => rw [h5] at hW; simp [quotPinHitW.k_cv_at_lps] at hW
+  cases h5 : callW p (n0 + 1) "cv_at_lps" [r4.headD 0, c0 + CI.cv, erRd m1 (q + CV.lpsOff), erRd m1 (q + CV.lpsLen)] m4 with
+  | none => rw [h5] at hW; simp [quotPinHitAtW.k_cv_at_lps] at hW
   | some x5 =>
   obtain ⟨r5, m5⟩ := x5
-  rw [h5] at hW; simp only [quotPinHitW.k_cv_at_lps] at hW
-  obtain ⟨cv', a2, hrun2, hT5, hg5, -, hdec5, -, -, -, -⟩ := cvAtLps_sim hP (n0 + 1) hT2.stage hT4 hst1.ok hqf4 hg4
-    (d := r4.headD 0) (c := r1.headD 0) (by rw [hoff4]; exact Nat.le_refl _) (by rw [htop4, hoff4]; simp) hq41
+  rw [h5] at hW; simp only [quotPinHitAtW.k_cv_at_lps] at hW
+  obtain ⟨cv', a2, hrun2, hT5, hg5, -, hdec5, -, -, -, -⟩ := cvAtLps_sim hP (n0 + 1) hT2.stage hT4 hok hqf4 hg4
+    (d := r4.headD 0) (c := c0) (by rw [hoff4]; exact Nat.le_refl _) (by rw [htop4, hoff4]; simp) hq41
     (ArrExt.decCV (hg2.trans hg4).erecGrow.ext hpcv) (by rw [he2]; exact hsl1)
-    (ConRon.Bridge.denoteNListE_ext hst1.ext _ _ (ConRon.Bridge.denoteCV_inv hden).2.1) r5 m5 h5
+    (ConRon.Bridge.denoteCV_inv hden).2.1 r5 m5 h5
   -- `cv_eq(q, a)`
   cases h6 : callW p (n0 + 1) "cv_eq" [q, r4.headD 0] m5 with
-  | none => rw [h6] at hW; simp [quotPinHitW.k_cv_eq] at hW
+  | none => rw [h6] at hW; simp [quotPinHitAtW.k_cv_eq] at hW
   | some x6 =>
   obtain ⟨r6, m6⟩ := x6
   obtain ⟨s6, rfl, -, hm6, hr6⟩ := triple_of_callW (s₀ := ⟨m5, Locals.init []⟩)
     (cvEq_spec' p hP.canon (n0 + 1) _ q (r4.headD 0)) h6
-  rw [h6] at hW; simp only [quotPinHitW.k_cv_eq, Option.some.injEq, Prod.mk.injEq] at hW
+  rw [h6] at hW; simp only [quotPinHitAtW.k_cv_eq, Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨rfl, e⟩ := hW
   have e2 : s'.mem = m5 := by
     first | exact e.symm.trans hm6 | exact e.trans hm6 | exact (hm6.symm.trans e).symm | exact hm6.symm.trans e
@@ -533,7 +549,7 @@ theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
   · simp only [hcond.mp hc, ite_true, StateT.run_bind, hrun2, L.Arena.except_ok_bind, StateT.run_pure]
     rfl
   · rw [e2]; exact hT5
-  · rw [e2]; exact hg1.trans (hg2.trans hg5)
+  · rw [e2]; exact hg2.trans hg5
   · simp only [List.headD_cons, hr6, hb, beq_iff_eq]
     by_cases hcc : cv = cv' <;> simp [hcc]
 
