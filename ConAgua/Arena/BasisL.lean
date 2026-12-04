@@ -431,25 +431,29 @@ def quotPin : FunDecl := lfn (k) locals (o, l) {
   return IW.u64[o + k]
 }
 
-/-- `quot_at(k, q)`: `quotAt k cv` (`q` a constant value): the slot's pin at `cv`'s names. -/
--- con-ron: ConRon/Arena/Basis.lean:284-288 ConRon.Arena.quotAt
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.quotAt`, `ConRon.Arena.quotLifted`, `ConRon.Arena.quotPinOf` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.quotAt` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.quotAt]
-def quotAt : FunDecl := lfn (k, q) locals (c, r) {
+/-- `quot_pin_of(l, k)`: `quotPinOf l k`, the quotient package's record at slot `k` in a form:
+the lifted one (`l ≠ 0`) at `Quot` (slot `0`) and `Quot.sound` (slot `4`) is the ROM's lifted pin
+(`rom_quot_lifted`); every other slot, and the released form, the pinned block's (`quot_pin`). -/
+@[no_expose, l_impl ConRon.Arena.quotPinOf]
+def quotPinOfL : FunDecl := lfn (l, k) locals (c) {
+  if l != 0 {
+    if k == 0 {
+      c := call rom_quot_lifted(0);
+      return c
+    };
+    if k == 4 {
+      c := call rom_quot_lifted(1);
+      return c
+    }
+  };
   c := call quot_pin(k);
-  r := call ci_at_lps(c, EREC⦃q + ⟪CV.lpsOff⟫⦄, EREC⦃q + ⟪CV.lpsLen⟫⦄);
-  return r
+  return c
 }
 
-/-- `quot_pin_hit(k, q)`: `quotPinHit k cv`: `cv`'s names distinct and as many as the pin's, and
-`cv` the pin's constant value at them. -/
--- con-ron: ConRon/Arena/Basis.lean:290-295 ConRon.Arena.quotPinHit
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.quotPinHit` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.quotPinHit`, `ConRon.Arena.quotLifted`, `ConRon.Arena.quotPinHitAt`, `ConRon.Arena.quotPinOf` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.quotPinHit]
-def quotPinHitL : FunDecl := lfn (k, q) locals (c, io, il, d, a, z, e) {
-  c := call quot_pin(k);
+/-- `quot_pin_hit_at(c, q)`: `quotPinHitAt pin cv` (`c` the pin's record, `q` the constant value):
+`cv`'s names distinct and as many as the pin's, and `cv` the pin's constant value at them. -/
+@[no_expose, l_impl ConRon.Arena.quotPinHitAt]
+def quotPinHitAtL : FunDecl := lfn (c, q) locals (io, il, d, a, z, e) {
   (io, il) := call cv_lps(q);
   d := call sl_nodup(io, il);
   if d != 0 && il == EREC⦃c + ⟪CI.cv + CV.lpsLen⟫⦄ {
@@ -459,6 +463,68 @@ def quotPinHitL : FunDecl := lfn (k, q) locals (c, io, il, d, a, z, e) {
     return e
   };
   return 0
+}
+
+/-- `quot_lifted(k, q)`: `quotLifted k cv`: at `Quot` and `Quot.sound`, whether `cv` matches the
+lifted pin; `0` at every other slot. -/
+@[no_expose, l_impl ConRon.Arena.quotLifted]
+def quotLiftedL : FunDecl := lfn (k, q) locals (c, e) {
+  if k == 0 || k == 4 {
+    c := call quot_pin_of(1, k);
+    e := call quot_pin_hit_at(c, q);
+    return e
+  };
+  return 0
+}
+
+/-- `quot_at(k, q)`: `quotAt k cv` (`q` a constant value): the slot's pin in the form `cv`
+declares, at `cv`'s names. -/
+@[no_expose, l_impl ConRon.Arena.quotAt]
+def quotAt : FunDecl := lfn (k, q) locals (l, c, r) {
+  l := call quot_lifted(k, q);
+  c := call quot_pin_of(l, k);
+  r := call ci_at_lps(c, EREC⦃q + ⟪CV.lpsOff⟫⦄, EREC⦃q + ⟪CV.lpsLen⟫⦄);
+  return r
+}
+
+/-- `quot_pin_hit(k, q)`: `quotPinHit k cv`: `cv` matches the slot's pin in the form it declares. -/
+@[no_expose, l_impl ConRon.Arena.quotPinHit]
+def quotPinHitL : FunDecl := lfn (k, q) locals (l, c, e) {
+  l := call quot_lifted(k, q);
+  c := call quot_pin_of(l, k);
+  e := call quot_pin_hit_at(c, q);
+  return e
+}
+
+/-- `quot_stored_lifted(vis)`: `quotStoredLifted fe`: the stored `Quot` (pin slot `47`) is the
+lifted pin at its own names. -/
+@[no_expose, l_impl ConRon.Arena.quotStoredLifted]
+def quotStoredLiftedL : FunDecl := lfn (vis) locals (n, f, r, p, a, z, e) {
+  n := call pin_at(47);
+  (f, r) := call env_find(n, vis);
+  if f == 0 { return 0 };
+  p := call rom_quot_lifted(0);
+  a := call erec_alloc(⟪CV.size⟫);
+  z := call cv_at_lps(a, p + ⟪CI.cv⟫, EREC⦃r + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃r + ⟪CI.cv + CV.lpsLen⟫⦄);
+  e := call cv_eq(r + ⟪CI.cv⟫, a);
+  return e
+}
+
+/-- `quot_form_ok(vis, k, q)`: `quotFormOk fe k cv`: a `Quot.sound` (slot `4`) is in the stored
+`Quot`'s form (both lifted or both not); every other slot passes. -/
+@[no_expose, l_impl ConRon.Arena.quotFormOk]
+def quotFormOkL : FunDecl := lfn (vis, k, q) locals (s, l) {
+  if k == 4 {
+    s := call quot_stored_lifted(vis);
+    l := call quot_lifted(4, q);
+    if s != 0 {
+      if l != 0 { return 1 };
+      return 0
+    };
+    if l != 0 { return 0 };
+    return 1
+  };
+  return 1
 }
 
 /-- `quot_preds_ok(vis, k)`: `quotPredsOk fe k`: the constants slot `k`'s type mentions stored
@@ -496,6 +562,8 @@ def basisFns : Prog :=
    ("basis_name_hit", basisNameHit), ("basis_name_unreserved", basisNameUnreserved),
    ("block_names_unreserved", blockNamesUnreserved), ("basis_names_ok", basisNamesOk),
    ("basis_names_error", basisNamesError), ("quot_pin", quotPin), ("quot_at", quotAt),
-   ("quot_pin_hit", quotPinHitL), ("quot_preds_ok", quotPredsOk)]
+   ("quot_pin_hit", quotPinHitL), ("quot_preds_ok", quotPredsOk), ("quot_pin_of", quotPinOfL),
+   ("quot_pin_hit_at", quotPinHitAtL), ("quot_lifted", quotLiftedL),
+   ("quot_stored_lifted", quotStoredLiftedL), ("quot_form_ok", quotFormOkL)]
 
 end L.Ind

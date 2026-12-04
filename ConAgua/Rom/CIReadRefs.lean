@@ -59,6 +59,20 @@ theorem ciEntries_b (i : Nat) (hi : i < 5) :
 
 theorem ciEntries_and : ciEntries[24]'(by rw [ciEntries_len]; omega) = encBlock ConLeche.andPin := rfl
 
+theorem ciEntries_ql (i : Nat) (hi : i < 2) :
+    ciEntries[25 + i]'(by rw [ciEntries_len]; omega) =
+      (encCI [] (romQuotLiftedVals[i]'(by simp [romQuotLiftedVals]; omega))).1 := by
+  match i, hi with
+  | 0, _ | 1, _ => rfl
+  | _ + 2, h => exact absurd h (by omega)
+
+theorem romQuotLiftedT_eq (i : Nat) (hi : i < 2) :
+    L.Ind.romQuotLiftedT i =
+      ConRon.Arena.internCI (romQuotLiftedVals[i]'(by simp [romQuotLiftedVals]; omega)) := by
+  match i, hi with
+  | 0, _ | 1, _ => rfl
+  | _ + 2, h => exact absurd h (by omega)
+
 theorem romCiT_eq (i : Nat) (hi : i < 7) :
     L.Ind.romCiT i = ConRon.Arena.internCI (romCiVals[i]'(by simp [romCiVals]; omega)) := by
   match i, hi with
@@ -135,6 +149,44 @@ theorem romCiRef_of (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEn
     ci_rel hL hr [] ∅ _ hfit n m2 a _ rest' r3 m3 hI2 hM2 hs2 hpos h3
   refine ⟨ici, a', ?_, hI3.stage hS, hI3.grow, ?_⟩
   · rw [romCiT_eq id.toNat hid]
+    simp only [ConRon.Arena.internCI]
+    rw [run_bind_of _ _ _ _ _ hrun]; rfl
+  · unfold decRCI
+    simp only [List.headD_cons]
+    exact hH.decB (fun _ h => h.elim)
+
+/-- **`rom_quot_lifted(id)` refines `romQuotLiftedT id`.** -/
+@[refines_part ConRon.Arena.quotPinOf "the lifted pins"]
+theorem romQuotLiftedRef_of (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) :
+    RomQuotLiftedRef p dn vis fe := by
+  intro id hid n m a r m' hS hc
+  cases n with
+  | zero => rw [callW_zero] at hc; cases hc
+  | succ n =>
+  have hw := callW_model (M := fun mq => qlEntryW p n mq id) (qlEntry_specW rom p hL n · id) hc
+  unfold qlEntryW at hw
+  rw [ite_eq_right (by rw [UInt64.le_iff_toNat_le]; simp; omega)] at hw
+  obtain ⟨r1, m1, h1, hw⟩ := L.Ind.ntBW_some hw
+  obtain ⟨rfl, rfl⟩ := slotCall hL h1
+  have h25 : (25 + id).toNat = 25 + id.toNat := word_add_toNat 25 id (by omega)
+  obtain ⟨rest', hpos⟩ := slot_pos hr rest hrom (25 + id) (by omega)
+  simp only [h25, ciEntries_ql id.toNat hid] at hpos
+  have hI0 := RInv.refl hS
+  obtain ⟨r2, m2, h2, hw⟩ := L.Ind.ntBW_some hw
+  obtain ⟨hI2, hM2, hs2, -, -, -, -, -⟩ := freshCall hL hI0 h2
+  cases n with
+  | zero => rw [callW_zero] at hw; simp at hw
+  | succ n =>
+  simp only [List.headD_cons] at hw
+  obtain ⟨r3, m3, h3, hw⟩ := L.Ind.ntBW_some hw
+  simp only [Option.some.injEq, Prod.mk.injEq] at hw
+  obtain ⟨rfl, rfl⟩ := hw
+  have hfit : ciFits (romQuotLiftedVals[id.toNat]'(by simp [romQuotLiftedVals]; omega)) = true :=
+    List.all_eq_true.mp romQuotLiftedVals_fit _ (List.getElem_mem _)
+  obtain ⟨memo', ici, a', hrun, hI3, -, -, -, -, -, -, hH⟩ :=
+    ci_rel hL hr [] ∅ _ hfit n m2 a _ rest' r3 m3 hI2 hM2 hs2 hpos h3
+  refine ⟨ici, a', ?_, hI3.stage hS, hI3.grow, ?_⟩
+  · rw [romQuotLiftedT_eq id.toNat hid]
     simp only [ConRon.Arena.internCI]
     rw [run_bind_of _ _ _ _ _ hrun]; rfl
   · unfold decRCI
@@ -221,7 +273,7 @@ theorem romExprPinRef_of (vis : Word) (fe : IFEnv) : RomExprPinRef p vis fe := b
 /-- **`rci_block(s)` refines `internCIList`** of the block at slot `s`. -/
 @[refines_part ConRon.Arena.internCIList "the blocks of the ROM region"]
 theorem blockCall (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (s : Word)
-    (hs : s.toNat < 25) (cs : List ConLeche.ConstantInfo)
+    (hs : s.toNat < 27) (cs : List ConLeche.ConstantInfo)
     (hcs : ciEntries[s.toNat]'(by rw [ciEntries_len]; exact hs) = encBlock cs)
     (hfit : cs.all ciFits = true) (hcl : cs.length < 2 ^ 63) {n : Nat} {m m' : Mem} {a : AState}
     {r : List Word} (hS : StageR vis fe m a) (hc : callW p n "rci_block" [s] m = some (r, m')) :
@@ -343,6 +395,7 @@ theorem romRefs_of (p : Prog) (h : RomReady p) : RomRefs p := by
   have hr : RomOK romData := romData_len
   have hrom : romData = romData ++ [] := by simp
   exact ⟨romCiRef_of hL hr [] hrom, romCvRef_of hL hr [] hrom, romExprPinRef_of hL hr [] hrom,
-    romBasisRef_lt4 hL hr [] hrom, romBasisRef_quot hL hr [] hrom, romAndPinRef_of hL hr [] hrom⟩
+    romBasisRef_lt4 hL hr [] hrom, romBasisRef_quot hL hr [] hrom, romAndPinRef_of hL hr [] hrom,
+    romQuotLiftedRef_of hL hr [] hrom⟩
 
 end L.Rom
