@@ -235,7 +235,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     fun i hi => by rw [hTn] at hi; exact t7 i hi
   have hA1 := allGo_ref hD₁ a tys (fun t : IndTypeRec => t.all) (fun t => t.cv.name) (o := to)
     (fun k hk => by
-      obtain ⟨⟨c1, -, -⟩, -, -, -, -, -, a12, a11⟩ := hTy.2.2 k hk
+      obtain ⟨⟨c1, -, -⟩, -, -, -, -, -, a12, a11, -⟩ := hTy.2.2 k hk
       exact ⟨by rw [t2.wdR]; exact a12, by rw [t2.wdR]; exact NumsF.ext t2 a11, by rw [t2.wdR]; exact c1⟩)
     hTn hto (by omega) (by omega) hTNw₁ p 0 n m₁ 0 (IExt.refl _) t3
   rw [hTn] at hA1

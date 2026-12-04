@@ -41,6 +41,9 @@ open L.Front
 l_model viUnsafe_specE (p : Prog) (hf : p.lookup "vi_unsafe" = some viUnsafe)
   fns [hf ↦ viUnsafeE] grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified
 
+l_model viFlagsGo_specE (p : Prog) (hf : p.lookup "vi_flags_go" = some viFlagsGo)
+  fns [hf ↦ viFlagsGoE] grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified
+
 l_model viNpGo_specE (p : Prog) (hf : p.lookup "vi_np_go" = some viNpGo)
   fns [hf ↦ viNpGoE] grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified
 
