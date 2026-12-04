@@ -10,6 +10,8 @@ import ConAgua.Arena.RecClassSpec.CloseLams
 import ConAgua.Arena.RecClassSpec.MjProg
 import ConAgua.Arena.IndPosSpec.PiBWStage
 import ConAgua.Arena.IndRealBle
+import ConAgua.Arena.IndInstallSpec.PosFreeMfr
+import ConAgua.Arena.IndInstallSpec.HbFreeMfr
 import ConAgua.Arena.LevelSimpRel
 import ConAgua.Arena.IndInstallSpec.PartsShapeFacts
 import ConAgua.Arena.CoreLevels
@@ -811,6 +813,80 @@ theorem bfc_ref {p : Prog} (hL : CbfLook p) {G : Prop} {dn : NIdx → Option Con
       show BkGo dn vis fe env m a v.2 a1
       rw [hm4]
       exact ⟨hB1, IWGrow.refl m, ps.toInst⟩
+
+/-! ## `check_block_flags` and the contract -/
+
+/-- **`check_block_flags` refines `checkBlockFlags`, both outcomes**: nothing without declared
+flags, else `block_is_rec` through its contract `BirRefS` and `block_flags_check` (`bfc_ref`) at
+the pass record's shape, classes and view. -/
+theorem cbf_ref {p : Prog} (hL : CbfLook p) {G : Prop} {dn : NIdx → Option ConLeche.Name}
+    (hbir : BirRefS G p dn) (n : Nat) {vis : Word} {env₁ : ConLeche.Env} {m : Mem} {a : AState}
+    {w : Word} {q : BlockPass} {qP : ConLeche.BlockPass ConLeche.Env}
+    (hB : BkSt dn vis q.env1 env₁ m a) (hq : BPassR vis q.env1 m w q)
+    (hsl : ShapeSl m (rdW (m.arr64 IW) (w + 1)))
+    (hqP : ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP) :
+    RefE G (cbfE p n m w) (ConRon.Arena.checkBlockFlags q) a
+      (fun v _ a' => BkGo dn vis q.env1 env₁ m a v.2 a') := by
+  rcases n with _ | n
+  · rw [cbfE.eq_1]; exact RefE.of_cls0 Err.cls_outOfFuel
+  obtain ⟨fe, bs, kinds, params, rd, cls, tbl⟩ := q
+  obtain ⟨hdq, hBB, hw0, hsrc⟩ := hq
+  dsimp only at hB hdq hw0 hsrc hqP ⊢
+  have hT0 : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
+  have e : ∀ k : Nat, k < 11 → ∀ x : Word, x = w + UInt64.ofNat k → x.toNat = w.toNat + k :=
+    fun k hk x hx => by rw [hx]; exact L.toNat_add_ofNat_of_lt _ _ (by have := hBB.1; omega)
+  have hdq' : decBPass fe (truncM m) w.toNat = some ⟨fe, bs, kinds, params, rd, cls, tbl⟩ := hdq
+  simp only [decBPass, bind, Option.bind_eq_some_iff, pure, Option.some.injEq, BlockPass.mk.injEq,
+    true_and] at hdq'
+  obtain ⟨pw, hpw, bs, hbs0, kinds, -, params, -, rdp, -, rd, -, cls, hcls0, tbl, -, rfl, rfl, rfl,
+    rfl, rfl, rfl⟩ := hdq'
+  obtain ⟨-, hpP, -, -, -, -, -⟩ := ConRon.Bridge.Inductives.dPass_inv hqP
+  obtain ⟨hw1, hpwb⟩ := bpWord hpw (e 1 (by decide) (w + 1) rfl)
+  have hqd : DecB (fun m' => decBS m' (rdW (m.arr64 IW) (w + 1)).toNat) m bs := by
+    show decBS (truncM m) (rdW (m.arr64 IW) (w + 1)).toNat = some bs
+    rw [hw1, UInt64.toNat_ofNat_of_lt' hpwb]; exact hbs0
+  have hcls' := bpPSl (fun q => decTM_mono q) hcls0 (hBB.2 7 (by simp)) (w := w + 7) (w1 := w + 8)
+    (e 7 (by decide) _ rfl) (e 8 (by decide) _ rfl)
+  obtain ⟨h9, -⟩ := shapeFlagsRd (show decBS (truncM m) (rdW (m.arr64 IW) (w + 1)).toNat = some bs from hqd)
+  cases hf : bs.flags with
+  | none =>
+    rw [cbfE.arm1 (hc1 := h9.mpr hf)]
+    refine RefE.ret (y := ()) (a' := a) (by simp only [ConRon.Arena.checkBlockFlags, hf]; rfl)
+      ⟨hB, IWGrow.refl m, ⟨hB.c.check.state, ConRon.Arena.Ext.refl _, rfl⟩⟩
+  | some fls =>
+  have h9' : rdW (m.arr64 IW) (rdW (m.arr64 IW) (w + 1) + 9) ≠ 0 := fun h => by
+    rw [h9.mp h] at hf; cases hf
+  rw [cbfE.arm2 (hc1 := h9')]
+  have htw : ConRon.Arena.checkBlockFlags ⟨fe, bs, kinds, params, rd, cls, tbl⟩ =
+      (ConRon.Arena.blockIsRec bs >>= fun isRec => ConRon.Arena.blockFlagsCheck bs isRec cls fe) := by
+    simp only [ConRon.Arena.checkBlockFlags, hf]
+  rw [htw]
+  refine RefE.bindE (fun _ => cbfE.k_block_is_rec.none ..) id
+    (hbir n vis fe env₁ m a _ bs qP.p hB hqd hsl hpP) fun ⟨r1, m1⟩ b a1 _ ⟨hG1, hb1⟩ => ?_
+  rw [cbfE.k_block_is_rec.arm1]
+  have r : ∀ k, k < 11 → rdW (m1.arr64 IW) (w + UInt64.ofNat k) = rdW (m.arr64 IW) (w + UInt64.ofNat k) :=
+    fun k hk => rdW_iw_grow hG1.grow (by rw [e k hk _ rfl]; have := hBB.1; omega)
+  have r0 : rdW (m1.arr64 IW) w = vis := by
+    have := r 0 (by decide)
+    rw [show (UInt64.ofNat 0 : Word) = 0 from rfl, UInt64.add_zero] at this; rw [this, hw0]
+  rw [show w + 7 = w + UInt64.ofNat 7 from rfl, show w + 8 = w + UInt64.ofNat 8 from rfl,
+    r 7 (by decide), r 8 (by decide), r0]
+  have x1 := hG1.inst.ext
+  exact RefE.lastE (K := cbfE.k_block_flags_check p) (f := fun v => (0, v.2)) (fun _ => rfl)
+    (fun _ => rfl) id
+    (bfc_ref hL n hG1.st (hqd.grow (decBS_mono _) hG1.grow) (hsl.grow' hqd hG1.grow)
+      (ConRon.Bridge.Inductives.dShape_ext x1 _ _ hpP) hb1 (hcls'.grow (fun q => decTM_mono q) hG1.grow))
+    fun v _ a2 _ h2 => ⟨h2.st, hG1.grow.trans h2.grow, hG1.inst.trans h2.inst⟩
+
+/-- **`check_block_flags(q)`'s contract** (`TailRef`'s `CbfRefS`): `cbf_ref` through the call, from
+`block_is_rec`'s contract. -/
+theorem cbfRefS_of {G : Prop} {p : Prog} {dn : NIdx → Option ConLeche.Name} (hL : CbfLook p)
+    (hbir : BirRefS G p dn) (hGnv : G → closedNV p _root_.L.Checker.nvFns = true) :
+    CbfRefS G p dn := by
+  intro n vis env₁ m a w q qP hB hq hsl _ _ hqP
+  refine RefE.mono (RefE.ofCallE (s₀ := ⟨m, Locals.init []⟩) (cbfE_spec p hL n _ w) hGnv
+    (cbf_ref hL hbir n hB hq hsl hqP)) fun rm _ a' ⟨s', hm, _, hR⟩ => ?_
+  rw [← hm]; exact hR
 
 end L.Ind
 
