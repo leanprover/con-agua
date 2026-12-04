@@ -244,6 +244,7 @@ macro "rfields" : tactic => `(tactic| (
     | exact .inl hx
     | exact .inl rfl
     | exact seenR_or ‹_› (by decide) id
+    | exact trivial
     | assumption
     | exact hx
     | rfl
@@ -838,7 +839,9 @@ theorem ty_loop (m₁ : Mem) (q : Word) :
       ikey_res
       obtain ⟨he, rfl⟩ := boolp_arm b h64 hsize m m' 0 q _ 30 0 v xv ev e' rfl hx hmem
       subst he
-      exact ⟨ev, _, st, rfl, hok, hI, ht, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+      exact ⟨ev, _, st, rfl, hok, hI, ht, seenR_or h1 (by decide) id, seenR_or h2 (by decide) id,
+        seenR_or h3 (by decide) id, seenR_or h4 (by decide) id, seenR_or h5 (by decide) id,
+        seenR_or h6 (by decide) id, seenR_or h7 (by decide) id, seenR_or h8 (by decide) id, h9⟩
     case kIsImpredicative =>
       rw [show UInt64.ofNat Key.kIsImpredicative.ctorIdx = (27 : Word) from rfl] at hmem
       ikey_res
@@ -1021,8 +1024,7 @@ theorem tys_link (v : USize) (m : Mem) (l : List IndTypeRec) (e : USize) (r : Wo
       i mF q x e e₂ m₂ hS ⟨hIF, rfl, seenR_zero _ _, seenR_zero _ _, seenR_zero _ _, seenR_zero _ _,
         seenR_zero _ _, seenR_zero _ _, seenR_zero _ _, seenR_zero _ _,
         (by show wd mF IFR (q.toNat + 6) = 0
-            rw [g1, ite_eq_left (by decide)]
-            rfl)⟩ hob
+            rw [g1, ite_eq_left (by decide)])⟩ hob
     exact ⟨t1, t4, f1.1.trans t2.1, t2.2.1, ⟨by rw [t3, f5], trivial⟩⟩
 
 end kinds

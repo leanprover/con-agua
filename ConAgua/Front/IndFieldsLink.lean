@@ -786,7 +786,7 @@ theorem boolp_arm (m m' : Mem) (kind q ks K sb : Word) (v : USize) (x : Bool) (e
   unfold boolW at hmem
   obtain ⟨hh, hend, -⟩ := boolV_link b h64 hsize v x e hx
   rw [ite_eq_right hh, ite_eq_right (by decide)] at hmem
-  simp only [boolW.j1, boolW.j2, ite_false] at hmem
+  simp only [boolW.j1, boolW.j2] at hmem
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
   exact ⟨hend, rfl⟩
 
