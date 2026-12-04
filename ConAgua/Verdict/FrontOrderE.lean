@@ -159,19 +159,6 @@ theorem validateIndD_np {st : StateD} {a : AState} {tys : List IndTypeRec} {cts 
   simp only [hsafe, hfl, Bool.false_eq_true, ite_false, hnp]
   rfl
 
-/-- **The block's feature flags are malformed** (`blockFlagsErrD`: a type record with some but
-not all of them, or type records that disagree on carrying them): invalid. -/
-theorem validateIndD_flags {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
-    {rcs : List IndRecRec} (hsafe : (tys.any fun x => x.isUnsafe) = false)
-    (hfl : (blockFlagsErrD tys).isSome) :
-    ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
-      twinCls v.toError = 1 := by
-  obtain ⟨msg, hm⟩ := Option.isSome_iff_exists.mp hfl
-  refine ⟨.invalid msg, ?_, twinCls_invalid msg⟩
-  unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hsafe, hm, Bool.false_eq_true, ite_false]
-  rfl
-
 
 /-- **A constructor name listed twice**: invalid. -/
 theorem validateIndD_nodup {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
