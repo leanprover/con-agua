@@ -4,6 +4,7 @@ public import ConAgua.Arena.IndRealLvlC
 public import ConAgua.Arena.IndPartsSpec.BpW
 import ConAgua.Arena.IndPartsSpec.Bf
 import ConAgua.Arena.IndPartsSpec.BrsW
+import ConAgua.Arena.IndPartsSpec.RbFlags
 import ConAgua.Arena.IndSim
 import ConAgua.Arena.IndT.Lift
 import ConRon.Bridge.Specs
@@ -116,7 +117,7 @@ theorem readBlock_refinesC (hP : IndPartsProg5 p) (n : Nat) (s₀ : St) (a₀ : 
     (hC : StageC dn vis fe env s₀.mem a₀) (hA : AbsOK s₀.mem)
     (hbP : Frontend.denoteCIList a₀.store blk = some blkP)
     (hblk : DecB (fun m => decEBlk dn m off.toNat l.toNat) s₀.mem blk) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p (n + 5)) "read_block" [nPd, off, l]
+    ⦃fun s => s = s₀⦄ invoke p (exec p (n + 6)) "read_block" [nPd, off, l]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.readBlock nPd.toNat blk) a₀ ∧
       RbR (AM.res (ConRon.Arena.readBlock nPd.toNat blk) a₀) r s'.mem ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.readBlock nPd.toNat blk) a₀) ∧

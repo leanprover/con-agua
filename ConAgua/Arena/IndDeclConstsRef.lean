@@ -262,7 +262,7 @@ theorem dtW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
     decB_decEBlk_of_decCIs hb1
   obtain ⟨s3, hs3, -, hok3, hR3, hS3, hg3⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩)
     (readBlock_refinesC p hP.hcl hP.hL hP.parts n ⟨m1, Locals.init []⟩ a _ _ _ b h01.stageC
-      h01.abs hbP hblk) (callW_mono h3 (Nat.le_add_right n 5))
+      h01.abs hbP hblk) (callW_mono h3 (Nat.le_add_right n 6))
   subst hs3
   have hrun3 := AM.run_of_ok _ _ hok3
   rw [hnP] at hrun3 hR3 hS3
@@ -387,7 +387,7 @@ theorem diW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
     decB_decEBlk_of_decCIs hblk.1
   obtain ⟨s3, hs3, -, hok3, hR3, hS3, hg3⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (readBlock_refinesC p hP.hcl hP.hL hP.parts n ⟨m, Locals.init []⟩ a _ _ _ b h0.stageC
-      h0.abs hbP hblk') (callW_mono h3 (Nat.le_add_right n 5))
+      h0.abs hbP hblk') (callW_mono h3 (Nat.le_add_right n 6))
   subst hs3
   have hrun3 := AM.run_of_ok _ _ hok3
   rw [hw] at hrun3 hR3 hS3
