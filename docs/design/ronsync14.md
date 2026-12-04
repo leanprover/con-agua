@@ -141,3 +141,45 @@ stuck fallback takes `mode` and calls `recEtaCert`), `Arena/DeclKindEnvOne`,
 * `diff-e2e --tests` (con-leche e93680820): 829/829 agree (470 accepted, 359 not), the new
   fixtures (`ind_flags_*`, `mutual_rec_motive_redex`, …) included. `tests/corners`: 9 agree, 1
   INCOMPLETE (`natval_escaped_digits`, D60, as before).
+
+## 8. Proofs after the port (helpers, second round)
+
+* Install: `FlagsAt` (`derived_flags`, `flags_at`, `bounded_prop`), `RbFlags` (`block_flag_recs`,
+  `block_flags_all`, `block_flags_of`, `read_block`), `readBlock_refinesC` at fuel n+6, IcaW
+  (`block_caps_one` through `flags_at`), `nck_spec` (word 13), `RuleOutAll`, `cbrbt_ok`,
+  `ProjMembers` (`pmRefS_of`), `TailStream`/`Tail`/`TailRef` at the rule-less generated family
+  (`genRecCheck_bareWF`), `PosFrameSorts` (`nfs_ref`), `BlockBound` (`cbbRefS_of`),
+  `BlockFlagsModels`/`BlockFlags` (`cbfRefS_of`). Model names that clashed were renamed
+  (`nrW` → `bnrW`, `papW` → `bpaW`, `bfaW` → `bfagW` for `block_flags_agree`); `mfcE` at
+  `heartbeats 1000000` (commented).
+* `read_block` writes the flags into a fresh 12-word copy (`block_shape_pack` takes the three
+  flags words), not in place: nothing proved the shape's data lies outside words 9–11.
+* `caps_eq_b`'s flags-word lemma is proved by a 32 × 32 `decide` over the low five bits
+  (`flagBits_low`), not `bv_decide` (native axioms).
+* Checker: `BlockRefsProg` discharges `CbfRefS`, `CbbRefS`, `PmRefS` and the frame-sorts
+  hypothesis; the arm bundles (`ArmsT`, `DefnArmT`, `CrsProgPB`) take `RomQuotLiftedRef`; the
+  hand-kept closure lists (`JobsClosed`, `BuildClosed`, `CrsKeepPB`, `CmpStashFrame`,
+  `IotaArmTrees`, `armAbsFns`) follow the program. Shake: 50 imports deleted, 34 the build needs
+  allowlisted.
+
+## 9. Checks (final tree)
+
+* `scripts/lake build`: 5015 jobs, green. No `sorry` in the sync's diff, no new axiom
+  (`bv_decide` replaced; the axiom guards build).
+* `scripts/gates.sh --all`: 17/17 OK. `provenance.py check --strict`: 1692 citations, all exact
+  at con-ron a2c19727, con-leche e9368082; no marker left (162 after the bump).
+* `asm_file.py --check`: current (`pins.bin` changed with the prelude). `check-asm` OK.
+* `diff-e2e --refs` (con-ron a2c19727 built in `_tmp/ref/con-ron-a2c1`, `con-ron-lean-twin`):
+  829/829 agree (470 accepted, 359 not), REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0.
+  `tests/corners`: 9 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60, accepted).
+* Census: 1572/1588 targets proven, 0 sorry, e2e cone 100.0 %; the one `todo`
+  (`maxNatSizeDefault`) is as on master.
+
+## 10. Open points
+
+* No new deviation. Two places where L's code path differs from the twin's with the same result
+  (not rows of `docs/deviations.md`, listed for review): `iota_rec_spine` on a non-application
+  calls `whnf_app_iota` with the empty slice directly; `rec_eta_partial` aborts (capacity) when
+  the major index plus one overflows a word.
+* `bump-con-ron.sh` does not fetch an unpushed con-leche into the package checkout (§0); a second
+  bump at the same revision re-inserts the `GONE` markers and overwrites the shared report.
