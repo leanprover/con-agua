@@ -49,10 +49,10 @@ structure TsLook (p : Prog) : Prop where
   skc : p.lookup "stream_k_check" = some streamKCheckL
 
 set_option experimental.vcgen true in
-/-- **`stream_k_check`'s unified model**: `rec_k_expected` lifted. -/
+/-- **`stream_k_check`'s unified model**: `block_shape_no_rules` and `rec_k_expected` lifted. -/
 l_model skcE_spec (p : Prog) (hP : TsLook p)
   fns [hP.skc ↦ skcE]
-  specs [callW_spec p n "rec_k_expected"]
+  specs [callW_spec p n "block_shape_no_rules", callW_spec p n "rec_k_expected"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -92,8 +92,12 @@ theorem rkW_01 {m : Mem} {p M w : Word} (h : rkW m p M = some w) : w = 0 ∨ w =
   · exact .inl (Option.some.inj h).symm
   split at h
   · exact .inl (Option.some.inj h).symm
-  obtain rfl := (Option.some.inj h).symm
-  split <;> split <;> split <;> simp
+  rcases hf : faW m p 0 with _ | f
+  · rw [hf] at h; cases h
+  rw [hf] at h
+  simp only [rkW.k_block_shape_flags_at, Option.some.injEq] at h
+  subst h
+  split <;> split <;> simp
 
 /-- **`stream_k_check` refines `streamKCheck`, both outcomes**: the records' flags against
 `rec_k_expected` (`rkW_ok`), the memory and the twin's state unchanged. -/
@@ -138,8 +142,32 @@ theorem skc_ref {p : Prog} (hL : CbrLook p) {G : Prop} (pp : Word) (bs : BlockSh
   have hM : DecB (fun m => decTM m (UInt64.ofNat mp : Word).toNat) m TM' := by
     show decTM (truncM m) _ = some TM'; rw [t1]; exact hTM'
   obtain ⟨isK, hk, hkE⟩ := rkW_ok hbs hM hsz
-  -- the record's flag
   have hrc0 : decRS (truncM m) (rdW (m.arr64 IW) ro).toNat = some rc := hrc
+  -- a block without rules: the record's rules
+  refine RefE.onlySim (fun _ => skcE.k_block_shape_no_rules.none _ _ _ _ _ _ _ _ _)
+    (Q := fun r m₁ => m₁ = m ∧ r.headD 0 = bw bs.noRules) (fun r m₁ hc => ?_) fun r0 m₀ ⟨hm₀, hr0⟩ => ?_
+  · obtain ⟨s', hs', -, hm', hnr⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+      (bnrW_spec p hL.nr n ⟨m, Locals.init []⟩ pp) hc
+    exact ⟨hs' ▸ hm', bnrW_ok hbs hnr⟩
+  subst m₀
+  obtain ⟨-, -, -, -, ⟨ro5, c5, -, hc5, hrs5⟩, -⟩ := decRS_some hrc0
+  have r5 := rdT (a := rdW (m.arr64 IW) ro) (b := 5) (by simpa using hc5)
+  have hrl5 : rc.rules.length = c5 := decRules_length hrs5
+  have hnr : (r0.headD 0 ≠ 0 ∧ rdW (m.arr64 IW) (rdW (m.arr64 IW) ro + 5) ≠ 0) ↔
+      (bs.noRules && !rc.rules.isEmpty) = true := by
+    rw [hr0, r5.1]
+    have : (UInt64.ofNat c5 : Word) ≠ 0 ↔ c5 ≠ 0 := by
+      rw [Ne, Ne, ofNat_eq_zero_iff r5.2]
+    rw [this, ← hrl5]
+    cases bs.noRules <;> cases rc.rules <;> simp [bw]
+  by_cases hrej : r0.headD 0 ≠ 0 ∧ rdW (m.arr64 IW) (rdW (m.arr64 IW) ro + 5) ≠ 0
+  · rw [skcE.k_block_shape_no_rules.abort1 _ _ _ _ _ _ _ _ _ _ hrej]
+    intro _
+    simp only [ConRon.Arena.streamKCheck, hnr.mp hrej, ite_true]
+    exact ErrClaim.fail _ _ (by decide)
+  rw [skcE.k_block_shape_no_rules.arm1 _ _ _ _ _ _ _ _ _ _ hrej]
+  have hnr' : (bs.noRules && !rc.rules.isEmpty) = false := Bool.eq_false_iff.mpr (mt hnr.mpr hrej)
+  -- the record's flag
   have hK : (rdW (m.arr64 IW) (rdW (m.arr64 IW) ro + 6) != 0) = rc.isK :=
     iwB_trunc_rd (k := 6) (decRS_some hrc0).2.2.2.2.2
   rw [e1]
@@ -160,7 +188,7 @@ theorem skc_ref {p : Prog} (hL : CbrLook p) {G : Prop} (pp : Word) (bs : BlockSh
     have hc' : (rc.isK == ConRon.Arena.recKExpected bs TM') = true := hcond.mpr hkk
     have htw : ConRon.Arena.streamKCheck bs (rc :: rcs') ((cv, TM', rh) :: gs') =
         ConRon.Arena.streamKCheck bs rcs' gs' := by
-      simp only [ConRon.Arena.streamKCheck, hc']; rfl
+      simp only [ConRon.Arena.streamKCheck, hnr', hc']; rfl
     have IH := ih m a (ro + 1) (rl - 1) (go + 1) (gl - 1) rcs' gs' hbs hr' hg' hsz
     rw [htw]
     rcases hx : skcE p n m pp (ro + 1) (rl - 1) (go + 1) (gl - 1) with e | ⟨v, m2⟩
@@ -172,7 +200,7 @@ theorem skc_ref {p : Prog} (hL : CbrLook p) {G : Prop} (pp : Word) (bs : BlockSh
     have hc' : (rc.isK == ConRon.Arena.recKExpected bs TM') = false := by
       exact Bool.eq_false_iff.mpr (mt hcond.mp hkk)
     intro _
-    simp only [ConRon.Arena.streamKCheck, hc']
+    simp only [ConRon.Arena.streamKCheck, hnr', hc']
     exact ErrClaim.bind_left (ErrClaim.fail _ _ (by decide))
 
 /-! ## `stream_recs_check`'s contract -/

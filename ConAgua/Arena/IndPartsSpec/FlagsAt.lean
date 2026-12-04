@@ -58,6 +58,11 @@ l_model bpW_spec (p : Prog) (hd : p.lookup "block_shape_derived_flags" = some bl
   specs [faW_spec p hd hf n]
   grind [arena_grind]
 
+/-- **`block_shape_no_rules`'s model `bnrW`** (generated, read-only). -/
+l_model bnrW_spec (p : Prog) (hn : p.lookup "block_shape_no_rules" = some blockShapeNoRules)
+  fns [hn ↦ bnrW ro]
+  grind [arena_grind]
+
 /-! ## Flags words -/
 
 /-- A Boolean as the word `u64(·)` makes of it. -/
@@ -311,6 +316,35 @@ theorem bpW_ok {m : Mem} {q w : Word} {bs : BlockShape}
       · exact absurd (himp.mpr e) hb
     simp [this, bw]
 
+/-- **`block_shape_no_rules` is `BlockShape.noRules`**, as a word. -/
+theorem bnrW_ok {m : Mem} {q w : Word} {bs : BlockShape}
+    (hq : decBS (truncM m) q.toNat = some bs) (h : bnrW m q = some w) :
+    w = bw bs.noRules := by
+  obtain ⟨-, -, -, -, -, hlg, -⟩ := decBS_some hq
+  have b7 := rdTB (a := q) (b := 7) (by simpa using hlg)
+  have hf := decBS_flags hq
+  simp only [decBF, bind, Option.bind_eq_some_iff] at hf
+  obtain ⟨b, hb, o, ho, l, hl, hf⟩ := hf
+  have b9 := rdTB (a := q) (b := 9) (by simpa using hb)
+  unfold BlockShape.noRules
+  by_cases h9 : rdW (m.arr64 IW) (q + 9) = 0
+  · rw [bnrW.arm2 m q h9] at h; cases h
+    have : b = false := b9.2.mp h9
+    subst this
+    simp only [Bool.false_eq_true, ite_false, pure, Option.some.injEq] at hf
+    rw [← hf]; rfl
+  · rw [bnrW.arm1 m q h9] at h; cases h
+    have : b = true := by cases e : b <;> simp_all
+    subst this
+    simp only [ite_true, Option.bind_eq_some_iff, pure, Option.some.injEq] at hf
+    obtain ⟨fl, -, hfe⟩ := hf
+    rw [← hfe]
+    by_cases h7 : rdW (m.arr64 IW) (q + 7) = 0
+    · have : bs.large = false := b7.2.mp h7
+      simp [this, h7, bw]
+    · have : bs.large = true := by cases e : bs.large <;> simp_all
+      simp [this, h7, bw]
+
 /-! ## The refinement theorems -/
 
 /-- **`block_shape_derived_flags` refines `BlockShape.derivedFlags`**: a shape record decoded below
@@ -346,6 +380,15 @@ theorem blockShapeBoundedProp_refines (p : Prog)
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "block_shape_bounded_prop" [q]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ r.headD 0 = bw bs.boundedProp; ⊤⦄ :=
   triple_post (bpW_spec p hd hf hb n s₀ q) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, bpW_ok hq h⟩
+
+/-- **`block_shape_no_rules` refines `BlockShape.noRules`**. -/
+@[refines ConRon.Arena.BlockShape.noRules]
+theorem blockShapeNoRules_refines (p : Prog)
+    (hn : p.lookup "block_shape_no_rules" = some blockShapeNoRules) (n : Nat) (s₀ : St)
+    (q : Word) (bs : BlockShape) (hq : DecB (fun m => decBS m q.toNat) s₀.mem bs) :
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "block_shape_no_rules" [q]
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ r.headD 0 = bw bs.noRules; ⊤⦄ :=
+  triple_post (bnrW_spec p hn n s₀ q) fun _ _ ⟨hl, hm, h⟩ => ⟨hl, hm, bnrW_ok hq h⟩
 
 end L.Ind
 

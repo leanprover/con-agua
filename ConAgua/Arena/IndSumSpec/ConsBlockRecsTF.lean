@@ -151,7 +151,7 @@ namespace L.Ind
 open L.Arena
 
 /-- The lookups of the recursor records' builders (`rec_info_rec`, the shape's per-recursor
-reads, `rec_k_expected`). -/
+reads, `rec_k_expected`, `block_shape_no_rules`). -/
 structure CbrLook (p : Prog) : Prop where
   tsr : TsrLook p
   rp : RecProg p
@@ -161,6 +161,7 @@ structure CbrLook (p : Prog) : Prop where
   rke : p.lookup "rec_k_expected" = some recKExpected
   derived : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags
   flagsAt : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt
+  nr : p.lookup "block_shape_no_rules" = some blockShapeNoRules
 
 /-! ## Records at shifted addresses -/
 
