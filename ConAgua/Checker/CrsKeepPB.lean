@@ -215,7 +215,7 @@ def kdFns : List FnName := [
   "block_link_ok_at", "block_links_ok", "block_links_ok_go", "block_member_counts",
   "block_member_counts_find", "block_member_counts_go", "block_names_eq", "block_names_unreserved",
   "block_nest_ctx", "block_nested_bit", "block_nested_bit_go", "block_reads_at", "block_rec",
-  "block_rec_got", "block_rec_infos_tf", "block_rec_lps_ok", "block_rec_lps_ok_go",
+  "block_rec_got", "block_rec_lps_ok", "block_rec_lps_ok_go",
   "block_rec_lps_one", "block_rec_name_set_ok", "block_rec_names_unreserved",
   "block_rec_split_own_aux", "block_rec_want", "block_rec_want_aux_names", "block_recs",
   "block_shape_all_ctors", "block_shape_all_ctors_go", "block_shape_ctor_groups",
@@ -306,8 +306,7 @@ def kdFns : List FnName := [
   "fr_go", "fr_memo", "fr_node", "fv_map_at", "fvar_b", "fvar_find", "fvar_head", "fvar_push",
   "fvar_type_d", "fvar_type_ds", "gcd_step", "gen_rec_check", "gen_rec_check_any_no_member",
   "gen_rec_check_former_tys", "gen_rec_check_former_tys_c", "gen_rec_check_minor_ok",
-  "gen_rec_check_pop_all", "gen_rec_check_prep", "generated_fire", "generated_rule_nested",
-  "generated_rules", "generated_rules_remap", "get_app_args", "get_app_args_f", "get_app_fn",
+  "gen_rec_check_pop_all", "gen_rec_check_prep", "generated_fire", "get_app_args", "get_app_args_f", "get_app_fn",
   "get_app_fn_f", "get_app_spine", "ground_guards", "has_fvar", "has_fvar_fast",
   "has_loose_b_var_b_fast", "has_loose_b_var_b_go", "has_loose_b_var_b_ins", "has_loose_bvar_in",
   "has_loose_bvar_in_go", "has_str_lit_go", "hb_clear", "hb_find", "hb_put", "head_and_args",
@@ -362,8 +361,7 @@ def kdFns : List FnName := [
   "matches_pin", "max_find", "max_push", "member_ctors_copy", "member_field_copy", "member_idx_at",
   "member_names_copy", "member_never_zero", "memo_get", "memo_push", "mentions_any_const",
   "mentions_any_go", "mentions_any_node", "minors_from", "mk_app", "mk_app_n", "mk_app_n_f",
-  "mk_app_n_from", "mk_forall", "mk_lam", "mk_let", "mk_proj", "mk_target_major", "motive_level",
-  "mul_row", "mul_win", "mul_zeros", "n_idxs_copy", "name_auto_param", "name_missing",
+  "mk_app_n_from", "mk_forall", "mk_lam", "mk_let", "mk_proj", "mk_target_major", "mul_row", "mul_win", "mul_zeros", "n_idxs_copy", "name_auto_param", "name_missing",
   "name_opt_param", "name_out_param", "name_rec", "name_rec_i", "name_semi_out_param",
   "nanon_find", "nanon_push", "nat_add", "nat_add_lit", "nat_ap1", "nat_ap2", "nat_beq_lit",
   "nat_bin_op_of_name", "nat_bin_op_result", "nat_ble_lit", "nat_cmp", "nat_div_lit",
@@ -422,10 +420,8 @@ def kdFns : List FnName := [
   "rom_cv", "rom_ex_leaf_c", "rom_ex_one_c", "rom_ex_ref_c", "rom_ex_two_c", "rom_expr_c",
   "rom_expr_pin", "rom_exprs_to_c", "rom_level_c", "rom_levels_c", "rom_lit", "rom_lvls_go_c",
   "rom_name_c", "rom_pin_sets", "rom_put_c", "rom_u64_c", "rr_clear", "rr_find", "rr_put",
-  "rset_clear", "rset_find", "rset_put", "rule_agree", "rule_binds", "rule_body_at", "rule_copy",
-  "rule_eq_a", "rule_eq_b", "rule_eq_but_rhs", "rule_reads", "rules_at_lps_go", "rules_eq",
-  "rules_link_ok", "rules_read", "rules_refire", "rules_to_erec", "rules_to_erec_go",
-  "same_const_heads", "shift_left_refused", "shl_n", "shr_n", "size_bytes", "sl_all_in",
+  "rset_clear", "rset_find", "rset_put", "rule_agree", "rule_binds", "rule_body_at", "rule_eq_a", "rule_eq_b", "rule_eq_but_rhs", "rule_reads", "rules_at_lps_go", "rules_eq",
+  "rules_link_ok", "rules_read", "rules_refire", "same_const_heads", "shift_left_refused", "shl_n", "shr_n", "size_bytes", "sl_all_in",
   "sl_append", "sl_cons", "sl_contains", "sl_eq", "sl_find", "sl_get", "sl_getd", "sl_memo",
   "sl_new1", "sl_nodup", "sl_set_eq", "sl_snoc", "sle_go", "slp_go", "sls_go", "sls_memo",
   "sort_find", "sort_push", "spine_cmp", "spine_head", "spn_get", "spn_ls", "spn_pool", "spn_push",
@@ -441,8 +437,7 @@ def kdFns : List FnName := [
   "struct_proj_ps", "struct_ps_at", "struct_ps_at_go", "struct_unit_cert", "struct_unit_tail",
   "struct_used_later", "stuck_app", "stuck_app_cong", "stuck_irrel", "stuck_rest", "stuck_str",
   "sub_1", "sub_n", "sub_row", "subst_const0", "subst_const0_list", "subst_const0_pairs",
-  "subst_const_all", "subst_pw_at", "succ_find", "succ_push", "sum_rules", "sum_rules_go",
-  "ta_clear", "ta_find", "ta_put", "target_abs", "target_abs_const", "target_abs_go",
+  "subst_const_all", "subst_pw_at", "succ_find", "succ_push", "ta_clear", "ta_find", "ta_put", "target_abs", "target_abs_const", "target_abs_go",
   "target_abs_node", "target_canon_params", "target_class_match", "target_ctor_at",
   "target_ctors_of", "target_holes", "target_k53", "target_k53_args", "target_k53_heads",
   "target_k53_tele", "target_major_at", "target_major_default", "target_major_nfs",
@@ -461,8 +456,8 @@ def kdFns : List FnName := [
   "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop", "whnf_step", "whnf_stuck",
   "whnf_telescope", "whnf_top", "whnf_walk_fuel", "wk_clear", "wk_find", "wk_put", "ws_clear",
   "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n",
-  "zero_push"
-]
+  "zero_push",
+   "block_flag_recs", "block_flags_agree", "block_flags_all", "block_flags_check", "block_flags_of", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "read_block_shape", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rom_quot_lifted", "rule_out_all"]
 
 /-- `kdFns` as a tree of name codes. -/
 names_tree kdTree : kdFns

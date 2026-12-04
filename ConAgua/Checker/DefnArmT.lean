@@ -200,7 +200,7 @@ variable (bs : List UInt8)
 theorem checkerProg_defnArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
     DefnProgT (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
-  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, (checkerProg_thmArmPB bs hr hpre).ccv, closedW_subPB bs checkerProg_fe2Closed,
+  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted, (checkerProg_thmArmPB bs hr hpre).ccv, closedW_subPB bs checkerProg_fe2Closed,
     StepIn.subPB bs defnCall_stepIn]
 
 /-- **The definition arm's contract at the substituted checker program** (`checkerProg_cdProgPB`'s
