@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.IndT.BlockC
 public import ConAgua.Arena.IndT.TailRef
+public import ConAgua.Arena.IndT.Pass
 public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LdRd
@@ -15,6 +16,14 @@ import ConAgua.Checker.NoVerdictTree
 import ConRon.Bridge.Grind
 import all ConAgua.Arena.IndInstall
 import ConAgua.L.ModelGen
+import ConAgua.Arena.IndInstallSpec.HbFreeMfr
+import ConAgua.Arena.IWFrame
+import ConAgua.Arena.BasisBlockC
+import ConRon.Bridge.Inductives.BlockInstall
+import ConRon.Bridge.Inductives.BlockTail
+import ConAgua.Arena.IndT.PosFields
+import ConAgua.Arena.RefWalk
+import ConAgua.Arena.IndT.PassCS
 
 @[expose] public section
 
@@ -38,6 +47,8 @@ set_option experimental.vcgen true
 namespace L.Ind
 
 open L.Arena
+
+local notation "V" => ConLeche.CheckMode.verified
 
 /-- The twelve writes of `block_shape_no_prop` to the fresh record `q`. -/
 def npWrites (m : Mem) (q p : Word) : Mem :=
@@ -239,6 +250,112 @@ theorem npW_ok {vis : Word} {fe : IFEnv} {a : AState} {m m' : Mem} {p : Word}
     show decAt (truncM m') _ q.toNat = some ms
     rw [decAt_congr (m := truncM m') _ (by simpa using cT 0 (by omega) (by omega)) (cT 1 (by omega) (by omega))]
     exact hms
+
+/-- The lookups of `check_block_bound` and its callees outside `check_block_ctors`. -/
+structure CbbLook (p : Prog) : Prop where
+  derived : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags
+  flagsAt : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt
+  bp : p.lookup "block_shape_bounded_prop" = some blockShapeBoundedProp
+  alloc : p.lookup "iw_alloc" = some iwAlloc
+  np : p.lookup "block_shape_no_prop" = some blockShapeNoProp
+  cbb : p.lookup "check_block_bound" = some checkBlockBound
+
+/-- **`check_block_bound`'s unified model**: `block_shape_bounded_prop` and `block_shape_no_prop`
+through their models, `check_block_ctors` through its run (`callE`). -/
+l_model cbbE_spec (p : Prog) (hL : CbbLook p)
+  fns [hL.cbb ↦ cbbE]
+  specs [bpW_spec p hL.derived hL.flagsAt hL.bp n, blockShapeNoProp_spec p hL.alloc hL.np n]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-- **The pass record's shape, decoded below the tops** (its word `1`). -/
+theorem BPassR.shape {vis : Word} {fe : IFEnv} {m : Mem} {w : Word} {q : BlockPass}
+    (hq : BPassR vis fe m w q) : DecB (fun m' => decBS m' (rdW (m.arr64 IW) (w + 1)).toNat) m q.p := by
+  obtain ⟨fe', bs, kinds, params, rd, cls, tbl⟩ := q
+  obtain ⟨hdq, hBB, -, -⟩ := hq
+  have hdq' : decBPass fe (truncM m) w.toNat = some ⟨fe', bs, kinds, params, rd, cls, tbl⟩ := hdq
+  have hT0 : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
+  simp only [decBPass, bind, Option.bind_eq_some_iff, pure, Option.some.injEq, BlockPass.mk.injEq] at hdq'
+  obtain ⟨pw, hpw, bs', hbs0, -, -, -, -, -, -, -, -, -, -, -, -, -, rfl, -⟩ := hdq'
+  obtain ⟨hw1, hpwb⟩ := bpWord hpw (w := w + 1) (by rw [UInt64.toNat_add]; have := hBB.1; simp; omega)
+  show decBS (truncM m) (rdW (m.arr64 IW) (w + 1)).toNat = some _
+  rw [hw1, UInt64.toNat_ofNat_of_lt' hpwb]; exact hbs0
+
+/-- The shape taken as no proposition denotes as con-leche's. -/
+theorem dShape_noProp {st : EStore} {bs : BlockShape} {bsP : ConLeche.BlockShape}
+    (h : ConRon.Bridge.Inductives.dShape st bs = some bsP) :
+    ConRon.Bridge.Inductives.dShape st { bs with isProp := false } = some { bsP with isProp := false } := by
+  unfold ConRon.Bridge.Inductives.dShape at h ⊢
+  simp only [bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h ⊢
+  obtain ⟨ms, h1, rs, h2, e, h3, s, h4, rfl⟩ := h
+  exact ⟨ms, h1, rs, h2, e, h3, s, h4, rfl⟩
+
+/-- **`check_block_bound`'s contract** (`IndT/TailRef`'s `CbbRefS`): `block_shape_bounded_prop`
+(`bpW_ok`), at a `boundedProp` block the copy `block_shape_no_prop` (`npW_ok`) and the constructors'
+stage at it through `check_block_ctors`' contract `CtorsRefS` (the twin's step by con-ron's
+`checkBlockCtors_specF` on its run). -/
+theorem cbbRefS_of {G : Prop} {p : Prog} {dn : NIdx → Option ConLeche.Name} (hL : CbbLook p)
+    (hct : CtorsRefS G p dn) (hGnv : G → closedNV p _root_.L.Checker.nvFns = true) : CbbRefS G p dn := by
+  intro n hn vis env₁ m a w q qP hB hq hsl hrel henv hqP hT
+  have hbs := hq.shape
+  generalize hpp : rdW (m.arr64 IW) (w + 1) = pp at hbs hsl ⊢
+  obtain ⟨-, hpP, -⟩ := ConRon.Bridge.Inductives.dPass_inv hqP
+  obtain ⟨hmsP, -⟩ := ConRon.Bridge.Inductives.dShape_inv hpP
+  have hws : ∀ ms ∈ qP.p.members, ConLeche.Expr.WScoped 0 ms.cvT.type :=
+    fun ms hms => hT ms.cvT (List.mem_map_of_mem hms)
+  have hT0 : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
+  have hp11 : pp.toNat + 11 < iwTop m := by
+    have h8 := decBS_flags (show decBS (truncM m) pp.toNat = some q.p from hbs)
+    simp only [decBF, bind, Option.bind_eq_some_iff] at h8
+    obtain ⟨_, _, _, _, l, hl, -⟩ := h8
+    simp only [iwN, nat?, Option.map_eq_some_iff] at hl
+    obtain ⟨w, hw, -⟩ := hl
+    have := (truncM_iw_get hw).1
+    omega
+  have R : RefE G (cbbE p n m vis pp) (ConRon.Arena.checkBlockBound V q.env1 q.p) a
+      (fun v _ a' => BkGo dn vis q.env1 env₁ m a v.2 a') := by
+    rcases n with _ | n
+    · rw [cbbE.eq_1]; exact RefE.of_cls0 Err.cls_outOfFuel
+    rw [cbbE.arm1]
+    rcases hbp : bpW m pp with _ | b
+    · rw [liftE_none]; simp only [cbbE.k_block_shape_bounded_prop]; exact RefE.of_cls0 (by simp)
+    rw [liftE_some]; simp only [cbbE.k_block_shape_bounded_prop]
+    have hbw := bpW_ok hbs hbp
+    unfold ConRon.Arena.checkBlockBound
+    cases hbd : q.p.boundedProp
+    · rw [hbw, hbd]
+      simp only [bw, Bool.false_eq_true, ite_false, ite_true]
+      exact RefE.ret rfl ⟨hB, IWGrow.refl m, ⟨hB.c.check.state, ConRon.Arena.Ext.refl _, rfl⟩⟩
+    rw [hbw, hbd]
+    simp only [bw, ite_true, show ¬ ((1 : Word) = 0) by decide, ite_false]
+    rcases hnp : npW m pp with _ | ⟨r1, m1⟩
+    · rw [liftE_none]; simp only [cbbE.k_block_shape_no_prop]; exact RefE.of_cls0 (by simp)
+    rw [liftE_some]; simp only [cbbE.k_block_shape_no_prop]
+    obtain ⟨q1, rfl, hS1, hg1, hfr1, hdec1, hsl1, hr0, hr1⟩ := npW_ok hnp hB.c.stage hbs hsl
+    simp only [List.headD_cons]
+    have e0 : rdW (m1.arr64 IW) pp = rdW (m1.arr64 IW) q1 := by
+      rw [hr0, rdW_iw_grow hg1 (by omega)]
+    have e1 : rdW (m1.arr64 IW) (pp + 1) = rdW (m1.arr64 IW) (q1 + 1) := by
+      rw [hr1, rdW_iw_grow hg1 (by rw [UInt64.toNat_add]; simp; omega)]
+    rw [e0, e1]
+    have hA1 : AbsOK m1 := AFr.of_frame hfr1 (by decide) (by decide) hB.abs
+    have hI1 : IndMemos m1 := hB.ind.frame hfr1 (fun b hb => by simp only [List.mem_singleton] at hb; subst hb; exact ⟨by decide, by decide, by decide⟩) (fun x hx => by simp only [List.mem_singleton] at hx; subst hx; decide)
+    have hB1 : BkSt dn vis q.env1 env₁ m1 a :=
+      ⟨StageC.of_check hB.c hS1 hA1 hB.c.check (ConRon.Arena.Ext.refl _), hI1, hA1⟩
+    have hdP' := dShape_noProp hpP
+    refine RefE.lastE (K := cbbE.k_check_block_ctors p) (f := fun v => (0, v.2)) (fun _ => rfl)
+      (fun _ => rfl) id (hct n (by omega) vis q.env1 env₁ env₁ m1 a q1 _ _ hB1 henv hdec1 hsl1 hdP' hws
+        hB.c.check.ienv.toS) fun v _ a3 hrun3 ⟨hB3, hg3⟩ => ?_
+    obtain ⟨c3, _, -, -⟩ := ConRon.Bridge.Inductives.checkBlockCtors_specF q.env1 q.env1 coreSpecV henv
+      { q.p with isProp := false } { qP.p with isProp := false } env₁ q.p.members qP.p.members hws a a3 _
+      hB.c.check ⟨hdP', hmsP, hB.c.check.ienv.toS⟩ hrun3
+    exact ⟨hB3, hg1.trans hg3, c3.toInst⟩
+  have h := RefE.ofCallE (s₀ := ⟨m, Locals.init []⟩) (G := G) (cbbE_spec p hL n _ vis pp) hGnv R
+  refine RefE.callOk h fun ⟨r, m'⟩ x a' hc hR => ?_
+  obtain ⟨s', hs', -, hR⟩ := hR
+  simp only at hs'; subst hs'
+  exact hR
 
 end L.Ind
 
