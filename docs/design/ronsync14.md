@@ -88,3 +88,56 @@ stuck fallback takes `mode` and calls `recEtaCert`), `Arena/DeclKindEnvOne`,
   and the environment's invariants, and `quot_stored_lifted` reads the stored `Quot`'s names,
   which denote by `IFEnvOK.hit`.
 * The built-in prelude is the twin's 46 chunks (no quotient record).
+
+## 4. The feature flags, front (helper `ronsync14-front`)
+
+* con-leche's `Key` gained five constructors (`kHasEta`, `kHasLargeElim`, `kHasProjections` after
+  `kForallE`; `kIsImpredicative`, `kIsK` after `kInductive`): L's key codes stay `Key.ctorIdx`
+  (+3 for 15‥23, +5 from 24) across `Scan/*` and `Front/*`, so the link statements are unchanged.
+  `keyAtG1`/`keyAtG2` read the new keys (up to length 15); `ESCW` 376 → 426 bytes, `escKeyLen` 70.
+* The validator's type loop has five optional flag arms (bits 2048‥32768); the required mask is
+  2039, so `isReflexive` is optional (checked to be a boolean, then dropped). The type record's
+  slot 6 (formerly `isReflexive`) is the flags word `tyFlagsW` (presence bit, plus 32 × bit when
+  true); record sizes and strides are unchanged. `indTypeLoop_link` at `maxHeartbeats 1600000`
+  (commented).
+* `validateIndD`'s `blockFlagsErrD`: the new `vi_flags_go` and an agreement check;
+  `installIndD` writes `indTypeRecFlags`' word through `ind_caps(q, f)`.
+
+## 5. The feature flags, install; rule-less recursors (helpers `ronsync14-install`)
+
+* `read_block_shape` (the old reader), `read_block` (`{ p with flags := blockFlagsOf block }` as a
+  fresh 12-word copy through `block_shape_pack`), `block_flag_recs`, `block_flags_all`,
+  `block_flags_of`; `block_shape_{derived_flags, flags_at, no_rules, bounded_prop, proj_allowed,
+  proj_members}`, `proj_members_from`. Flags travel as one word everywhere (`flagsOfWord`; `32` is
+  the default flags), so the flag checks are bit tests.
+* `blockCapsAt` (`hasEta`), `nestCtx` (`bound`, word 13), `checkBlockFlags` and its parts
+  (`block_flags_check`, `member(s)_flags_check`, `large_elim_flag_ok`, `majors_flags_check`,
+  `block_flags_agree`), `checkBlockBound` (`block_shape_no_prop`: a fresh copy),
+  `consBlockRecsBareTemp`, `ruleOutAll`, `streamKCheck`, `recKExpected` (`flagsAt 0`'s `isK`),
+  `nestFrameSorts`, `checkStructFieldSortsI` (`R_A_CONSTRUCTOR_FIELD`), `checkBlock`/`declTables`
+  over `projMembers`.
+* Removed with their proofs: `generated_rule_nested`, `generated_rules_remap`, `generated_rules`,
+  `rule_copy`, `rules_to_erec(_go)`, `block_rec_infos_tf`, `sum_rules(_go)`.
+* Found while proving: `block_shape_derived_flags` read the constructor's field count from the
+  constructors slice instead of the first constructor record (fixed before any verdict run).
+
+## 6. Recursor η and #644 (helper `ronsync14-core`)
+
+* `rec_major_eta`, `rec_eta_partial` (aborts when the major index plus one overflows a word: a
+  capacity check, as `eta_ctor_partial`'s), `iota_rec_spine`, `rec_eta_tele`, `rec_eta_cert`;
+  `stuck_irrel` tries recursor η both ways first; `defeq_stuck`'s L code is unchanged.
+  `iota_rec_spine` on a non-application calls `whnf_app_iota` with the empty slice directly (same
+  result as `head_and_args`' empty slice, whose top-in-bounds fact `CoreS` does not give).
+  Proofs: `DefEqRecEtaModels.lean`, `DefEqRecEta.lean`; `si_ref`'s two new arms; `KnotMono2`.
+* #644: `iota_frame` returns six words (no motive level); `motive_level` removed with its proofs.
+
+## 7. Integration (lead)
+
+* `checker_prog.py` (with `CHECKER_PROG_BUILT_ONLY=1` while proofs were still open): 2021
+  functions (was 1996), 0 stubs; the call-closure lists regenerated; the hand-kept closure lists
+  (`imFns`, `dcFns`, `dc0Fns`, `declExtFns`, the nine `arm*Fns`) take the new callees and drop the
+  removed functions (computed by a closure script over `checkerProg`).
+* `checker.s`, `pins.bin` regenerated (`pins.bin`: the prelude without the quotient record).
+* `diff-e2e --tests` (con-leche e93680820): 829/829 agree (470 accepted, 359 not), the new
+  fixtures (`ind_flags_*`, `mutual_rec_motive_redex`, …) included. `tests/corners`: 9 agree, 1
+  INCOMPLETE (`natval_escaped_digits`, D60, as before).
