@@ -759,11 +759,11 @@ def blockShapeLarge : FunDecl := lfn (cvR0, lo, ll) locals (off, cnt, elim, rlo,
   return (1, elim)
 }
 
-/-- The final 12-word `BlockShape` record, without declared flags (`p + 9` is `0`; the twin's
-`flags := none`). -/
+/-- The final 12-word `BlockShape` record: the words in order, the declared flags `(hf, fo, fl)`
+(`hf = 0`: the twin's `flags := none`, as `block_shape_seal` builds it). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:445-516 ConRon.Arena.readBlockShape
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
-def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp) locals (q) {
+def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp, hf, fo, fl) locals (q) {
   q := call iw_alloc(12);
   IW.u64[q] := mo;
   IW.u64[q + 1] := ml;
@@ -774,9 +774,9 @@ def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp)
   IW.u64[q + 6] := s;
   IW.u64[q + 7] := large;
   IW.u64[q + 8] := isProp;
-  IW.u64[q + 9] := 0;
-  IW.u64[q + 10] := 0;
-  IW.u64[q + 11] := 0;
+  IW.u64[q + 9] := hf;
+  IW.u64[q + 10] := fo;
+  IW.u64[q + 11] := fl;
   return q
 }
 
@@ -785,11 +785,11 @@ def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp)
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeSeal : FunDecl := lfn (mo, ml, ro2, rl2, nPd, s, isProp, largeOk, elim) locals (e, q) {
   if largeOk != 0 {
-    q := call block_shape_pack(mo, ml, ro2, rl2, nPd, elim, s, 1, isProp);
+    q := call block_shape_pack(mo, ml, ro2, rl2, nPd, elim, s, 1, isProp, 0, 0, 0);
     return (1, q)
   };
   e := call intern_nanon();
-  q := call block_shape_pack(mo, ml, ro2, rl2, nPd, e, s, 0, isProp);
+  q := call block_shape_pack(mo, ml, ro2, rl2, nPd, e, s, 0, isProp, 0, 0, 0);
   return (1, q)
 }
 
@@ -909,19 +909,17 @@ def blockFlagsOf : FunDecl := lfn (off, l) locals (o, n, b) {
 }
 
 /-- `read_block(nPd, off, l)`: `readBlock`, as `(e, q)`: the shape (`read_block_shape`), then the
-declared flags (`block_flags_of`) written into its record's words `9`–`11` (`{ p with flags :=
-blockFlagsOf block }`: the record is the fresh one `block_shape_pack` built, read by no one
-yet). -/
+declared flags (`block_flags_of`) in a fresh copy of its record (`{ p with flags := blockFlagsOf
+block }`, by `block_shape_pack`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:518-524 ConRon.Arena.readBlock
 @[no_expose, l_impl ConRon.Arena.readBlock]
-def readBlock : FunDecl := lfn (nPd, off, l) locals (e, q, b, fo, fl) {
+def readBlock : FunDecl := lfn (nPd, off, l) locals (e, q, b, fo, fl, p) {
   (e, q) := call read_block_shape(nPd, off, l);
   if e != 0 { return (e, 0) };
   (b, fo, fl) := call block_flags_of(off, l);
-  IW.u64[q + 9] := b;
-  IW.u64[q + 10] := fo;
-  IW.u64[q + 11] := fl;
-  return (0, q)
+  p := call block_shape_pack(IW.u64[q], IW.u64[q + 1], IW.u64[q + 2], IW.u64[q + 3], IW.u64[q + 4],
+    IW.u64[q + 5], IW.u64[q + 6], IW.u64[q + 7], IW.u64[q + 8], b, fo, fl);
+  return (0, p)
 }
 
 /-! ## The feature flags (`BlockShape.derivedFlags` …), as flags words

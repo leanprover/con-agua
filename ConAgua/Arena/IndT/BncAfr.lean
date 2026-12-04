@@ -79,10 +79,15 @@ theorem nckW_afr {n : Nat} {m m' : Mem} {p fo fl : Word} {r : List Word}
       obtain ⟨r5, m5⟩ := y
       rw [h5] at h
       simp only at h
+      cases hb : bpW m5 p with
+      | none => rw [hb] at h; cases h
+      | some b =>
+      rw [hb] at h
+      simp only at h
       have hm := partsNctx_eq m5 (r1.headD 0) (r1.tail.headD 0) (r2.headD 0) (r2.tail.headD 0)
         (rdW (m4.arr64 IW) (p + 4)) (r3.headD 0) (r3.tail.headD 0) fo fl (rdW (m4.arr64 IW) (p + 6)) (r4.headD 0)
-        (r5.headD 0) (r5.tail.headD 0)
-      cases ha : allocW m5 13 with
+        (r5.headD 0) (r5.tail.headD 0) b
+      cases ha : allocW m5 14 with
       | none => rw [ha] at h; cases h
       | some z =>
         obtain ⟨q, m6⟩ := z

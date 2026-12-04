@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.IndInstallSpec.IcbiW
 import ConAgua.Arena.RecLayout.CIDec
+public import ConAgua.Arena.IndPartsSpec.FlagsAt
 import ConAgua.Arena.IndInstallSpec.PartsShapeFacts
 import ConAgua.Arena.IndPartsSpec.PartsPSlCons
 import ConAgua.Arena.IndSumSpec.ConsSumCtors
@@ -53,8 +54,11 @@ l_model capsHead_spec (p : Prog) (hp : p.lookup "block_caps_head" = some blockCa
   fns [hp ↦ capsHead ro list]
   grind [arena_grind] extra [ld64_rd_spec] simp []
 
-l_model capsOne_spec (p : Prog) (hp : p.lookup "block_caps_one" = some blockCapsOne)
+l_model capsOne_spec (p : Prog) (hd : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags)
+    (hf : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt)
+    (hp : p.lookup "block_caps_one" = some blockCapsOne)
   fns [hp ↦ capsOne ro list]
+  specs [faW_spec p hd hf n]
   grind [arena_grind] extra [ld64_rd_spec] simp []
 
 l_model icf_spec (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
@@ -135,23 +139,23 @@ theorem installErCopy {p : Prog} (hP : CapsProg p) {n : Nat}
 (`block_caps_fin`'s last statements): the stage relation kept, the pool grown, the record's words
 (`CapsRecW`) at the old top. -/
 theorem capsFin_rec {vis : Word} {fe : IFEnv} {a : AState} {m m5 : Mem}
-    {q w0 w1 w2 w3 w4 w5 w6 w7 : Word} (ha : allocW m Caps.size = some (q, m5))
+    {q w0 w1 w2 w3 w4 w5 w6 w7 w8 : Word} (ha : allocW m Caps.size = some (q, m5))
     (hS : StageR vis fe m a) :
-    StageR vis fe ((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
+    StageR vis fe (((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
       (q + Caps.neverZero) w2).set64 IW (q + Caps.allOff) w3).set64 IW (q + Caps.allLen) w4).set64 IW
-      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7) a ∧
-    IWGrow m ((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
+      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7).set64 IW (q + Caps.flags) w8) a ∧
+    IWGrow m (((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
       (q + Caps.neverZero) w2).set64 IW (q + Caps.allOff) w3).set64 IW (q + Caps.allLen) w4).set64 IW
-      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7) ∧
+      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7).set64 IW (q + Caps.flags) w8) ∧
     q.toNat = iwTop m ∧
-    iwTop ((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
+    iwTop (((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
       (q + Caps.neverZero) w2).set64 IW (q + Caps.allOff) w3).set64 IW (q + Caps.allLen) w4).set64 IW
-      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7) =
+      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7).set64 IW (q + Caps.flags) w8) =
       iwTop m + Caps.size.toNat ∧
-    CapsRecW (iwA ((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
+    CapsRecW (iwA (((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
       (q + Caps.neverZero) w2).set64 IW (q + Caps.allOff) w3).set64 IW (q + Caps.allLen) w4).set64 IW
-      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7))
-      q.toNat w0 w1 w2 w3 w4 w5 w6 w7 := by
+      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7).set64 IW (q + Caps.flags) w8))
+      q.toNat w0 w1 w2 w3 w4 w5 w6 w7 w8 := by
   obtain ⟨hS5, hg5, hq, ht5⟩ := allocW_stage ha hS
   have hb := hS5.iw.iw
   have h64 := hS5.iw.iwSize
@@ -161,9 +165,9 @@ theorem capsFin_rec {vis : Word} {fe : IFEnv} {a : AState} {m m5 : Mem}
     rw [UInt64.toNat_add]; omega
   have hk : ∀ f : Word, f.toNat < Caps.size.toNat → iwTop m ≤ (q + f).toNat := fun f hf => by
     rw [e f hf]; omega
-  have hf : MemFrame [IW] [200] m5 ((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
+  have hf : MemFrame [IW] [200] m5 (((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
       (q + Caps.neverZero) w2).set64 IW (q + Caps.allOff) w3).set64 IW (q + Caps.allLen) w4).set64 IW
-      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7) := by
+      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7).set64 IW (q + Caps.flags) w8) := by
     refine MemFrame.mono (A := [IW]) (C := []) ?_ (by simp) (by simp)
     refine MemFrame.trans ?_ (MemFrame.set64 _ IW (by decide) _ _)
     refine MemFrame.trans ?_ (MemFrame.set64 _ IW (by decide) _ _)
@@ -172,17 +176,18 @@ theorem capsFin_rec {vis : Word} {fe : IFEnv} {a : AState} {m m5 : Mem}
     refine MemFrame.trans ?_ (MemFrame.set64 _ IW (by decide) _ _)
     refine MemFrame.trans ?_ (MemFrame.set64 _ IW (by decide) _ _)
     refine MemFrame.trans ?_ (MemFrame.set64 _ IW (by decide) _ _)
+    refine MemFrame.trans ?_ (MemFrame.set64 _ IW (by decide) _ _)
     exact MemFrame.set64 _ IW (by decide) _ _
-  have htop : iwTop ((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
+  have htop : iwTop (((((((((m5.set64 IW (q + Caps.eta) w0).set64 IW (q + Caps.nIdx) w1).set64 IW
       (q + Caps.neverZero) w2).set64 IW (q + Caps.allOff) w3).set64 IW (q + Caps.allLen) w4).set64 IW
-      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7) =
+      (q + Caps.nparams) w5).set64 IW (q + Caps.ctorsOff) w6).set64 IW (q + Caps.ctorsLen) w7).set64 IW (q + Caps.flags) w8) =
       iwTop m5 := by
     simp [iwTop, rdW_set64, show (CTL : TieredArray) ≠ IW by decide]
   refine ⟨stage_frame_iw hS5 hf (by rw [htop]; exact hb), ?_, hq, by rw [htop, ht5], ?_⟩
-  · exact ((((((((hg5.set_iw _ _ (hk _ Caps.eta_lt)).set_iw _ _ (hk _ Caps.nIdx_lt)).set_iw _ _
+  · exact (((((((((hg5.set_iw _ _ (hk _ Caps.eta_lt)).set_iw _ _ (hk _ Caps.nIdx_lt)).set_iw _ _
       (hk _ Caps.neverZero_lt)).set_iw _ _ (hk _ Caps.allOff_lt)).set_iw _ _
       (hk _ Caps.allLen_lt)).set_iw _ _ (hk _ Caps.nparams_lt)).set_iw _ _
-      (hk _ Caps.ctorsOff_lt)).set_iw _ _ (hk _ Caps.ctorsLen_lt))
+      (hk _ Caps.ctorsOff_lt)).set_iw _ _ (hk _ Caps.ctorsLen_lt)).set_iw _ _ (hk _ Caps.flags_lt))
   · exact capsRecW_set64 (m := m5) (A := IW) (by omega) (by omega)
 
 /-- **`block_caps_fin`'s record**: the stage relation kept, the record's words at the returned pointer,
@@ -196,7 +201,7 @@ theorem icfW_ok {p : Prog} (hP : CapsProg p) {n : Nat}
     (hcs : PSlR decCN cs coff clen m) :
     StageR vis fe m' a ∧ IWGrow m m' ∧ ∃ aq al cq cl : Word,
       (r.headD 0).toNat + Caps.size.toNat ≤ iwTop m' ∧
-      CapsRecW (iwA m') (r.headD 0).toNat w0 nIdx nz aq al (UInt64.ofNat bs.nP) cq cl ∧
+      CapsRecW (iwA m') (r.headD 0).toNat w0 nIdx nz aq al (UInt64.ofNat bs.nP) cq cl 0 ∧
       ESl m' aq al bs.memberNames ∧ ESl m' cq cl (cs.map (·.1.name)) := by
   have hsz := hS.iw.iwSize
   have hcl := hS.iw.ctl
@@ -298,6 +303,38 @@ theorem installPureCall {p : Prog} {n : Nat} {f : FnName} {args : List Word} {m 
   obtain ⟨s', rfl, -, h1, h2⟩ := triple_of_callW h hc
   exact ⟨h2, h1⟩
 
+/-- **`block_caps_one`**: member `mi`'s η bit (`blockCapsAt`'s one-constructor arm). -/
+theorem capsOne_ok {m : Mem} {p mi ms isRec : Word} {bs : BlockShape} {nI : Nat} {b : Bool}
+    (hq : decBS (truncM m) p.toNat = some bs) (hn : rdW (m.arr64 IW) (ms + 1) = UInt64.ofNat nI)
+    (hnb : nI < 2 ^ 64) (hb : (isRec != 0) = b) :
+    ∃ w, capsOne m p mi ms isRec = some [w] ∧
+      (w != 0) = (if nI != 0 then false else if b then false else (bs.flagsAt mi.toNat).hasEta) := by
+  have e0 : (UInt64.ofNat nI = (0 : Word)) ↔ nI = 0 := by
+    constructor
+    · intro h; have := congrArg UInt64.toNat h; rwa [UInt64.toNat_ofNat_of_lt' hnb] at this
+    · rintro rfl; rfl
+  unfold capsOne
+  rw [hn]
+  by_cases h0 : nI = 0
+  · simp only [ne_eq, h0, bne_self_eq_false]
+    subst hb
+    by_cases hr : isRec = 0
+    · simp only [hr, not_true_eq_false, ite_false, bne_self_eq_false]
+      obtain ⟨f, hf⟩ := faW_some m p mi
+      rw [hf]
+      have hfo := faW_ok hq hf
+      unfold flagsOfWord at hfo
+      split at hfo
+      · cases hfo
+      · have he := congrArg ConLeche.IndFlags.hasEta (Option.some.inj hfo)
+        simp only at he
+        refine ⟨_, rfl, ?_⟩
+        rw [← he]
+        by_cases h8 : f &&& 8 = 0 <;> simp [h8]
+    · simp [hr]
+  · have : UInt64.ofNat nI ≠ (0 : Word) := fun h => h0 (e0.mp h)
+    simp [this, h0]
+
 /-- **`block_caps_fin`'s run: the record.** A capability record with the branch words, the index
 count, the member names and the ctor names. -/
 theorem installCapsTail {p : Prog} (hP : CapsProg p) (n : Nat)
@@ -318,6 +355,7 @@ theorem installCapsTail {p : Prog} (hP : CapsProg p) (n : Nat)
   refine ⟨hS2, hg2, htop, fun a e ha he => ?_⟩
   have hd := decCaps_of_words (hcw.shift ha) (he.hslice? hEa) (he.hslice? hEc)
   rw [hd, UInt64.toNat_ofNat_of_lt' hnpb]
+  rfl
 
 /-- **`block_caps_at`'s model refines `blockCapsAt`** (pure in the twin): the stage relation kept,
 the capability record at the returned pointer. -/
@@ -325,7 +363,7 @@ theorem icaHead_ok {p : Prog} (hP : CapsProg p) (n : Nat)
     {vis : Word} {fe : IFEnv} {m m' : Mem} {a : AState} {pp mi isRec nz : Word} {bs : BlockShape} {b : Bool}
     {r : List Word} (hq : DecB (fun m => decBS m pp.toNat) m bs) (hsrc : ShapeSrc m pp)
     (hb : (isRec != 0) = b)
-    (h : icaW.k_block_caps_head p n pp isRec nz (callW p n "block_caps_head" [pp, mi] m) = some (r, m'))
+    (h : icaW.k_block_caps_head p n pp mi isRec nz (callW p n "block_caps_head" [pp, mi] m) = some (r, m'))
     (hS : StageR vis fe m a) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
       CapsAt m' (r.headD 0).toNat
@@ -417,21 +455,20 @@ theorem icaHead_ok {p : Prog} (hP : CapsProg p) (n : Nat)
     rw [icaW.k_block_caps_head.arm1 (hc1 := by simp)] at h
     simp only [List.headD_cons, List.tail_cons] at h
     obtain ⟨⟨r1, m1⟩, h1, h⟩ := of_K h rfl
-    obtain ⟨hr1, hm1⟩ := installPureCall (capsOne_spec p hP.one (n + 1) _ (UInt64.ofNat v) isRec) h1
+    obtain ⟨hr1, hm1⟩ := installPureCall (capsOne_spec p hP.derived hP.flagsAt hP.one (n + 1) _ pp mi
+      (UInt64.ofNat v) isRec) h1
     subst m1
-    rw [capsOne.arm1] at hr1
+    obtain ⟨w, hw, hwe⟩ := capsOne_ok (bs := bs) hqt hw1n hnb hb (m := m) (p := pp) (mi := mi)
+      (ms := UInt64.ofNat v) (isRec := isRec) (nI := msh.nIdx)
+    rw [hw] at hr1
     cases hr1
     rw [icaW.k_block_caps_one.arm1] at h
     simp only [List.headD_cons] at h
     have hcb1 : co.toNat + (1 : Word).toNat ≤ iwTop m := hcb.resolve_left (by decide)
     refine hfin _ [c] co 1 (UInt64.ofNat msh.nIdx) _
       ⟨by rw [← hcs]; exact hcd, hcb1⟩ ?_ h
-    simp only [hw1n, installEvalW2]
-    have e1 : decide (UInt64.ofNat msh.nIdx = (0 : Word)) = (msh.nIdx == 0) := by
-      rw [← installOfNatBeq (c := 0) hnb (by decide)]; rfl
-    have e4 : decide (isRec = 0) = !b := by rw [← hb, bne, Bool.not_not]; rfl
-    simp only [e1, e4, hnI, List.map_cons, List.map_nil]
-    by_cases h1 : msh.nIdx = 0 <;> cases b <;> simp [h1, bne]
+    rw [hwe, hnI]
+    rfl
   · -- two or more
     have hcl2 : 2 ≤ cl.toNat := by rw [← hlenc, hcs]; simp
     have hne0 : cl ≠ 0 := fun e => by rw [e] at hcl2; simp at hcl2

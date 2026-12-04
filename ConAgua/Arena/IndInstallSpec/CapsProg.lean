@@ -47,6 +47,8 @@ structure CapsProg (p : Prog) : Prop where
   fin : p.lookup "block_caps_fin" = some blockCapsFin
   head : p.lookup "block_caps_head" = some blockCapsHead
   one : p.lookup "block_caps_one" = some blockCapsOne
+  derived : p.lookup "block_shape_derived_flags" = some blockShapeDerivedFlags
+  flagsAt : p.lookup "block_shape_flags_at" = some blockShapeFlagsAt
   caps : p.lookup "block_caps_at" = some blockCapsAt
   mnz : MnzProg p
 

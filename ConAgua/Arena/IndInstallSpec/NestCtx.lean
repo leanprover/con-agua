@@ -49,7 +49,7 @@ theorem nck_spec (p : Prog) (hP : NckProg p) (n : Nat) (s₀ : St) (q fo fl : Wo
       blockShapeNIdxs_spec p hP.alloc hP.nIdxsCopy hP.nIdxs n,
       plW_spec p hP.alloc hP.copy hP.cons hP.slGet hP.paramFind hP.paramPush hP.internParam hP.plGo hP.pl hP.il n,
       blockShapeFormers_spec p hP.alloc hP.fieldCopy hP.formers n,
-      (blockShapeFlags_spec p hP.derived hP.flagsAt hP.bounded n).2.2,
+      bpW_spec p hP.derived hP.flagsAt hP.bounded n,
       iwAlloc_specW p hP.alloc n] <;>
     finish (gen := 20) [nckW, nckRec, nctxMem, allocMem, allocW, rdW_eq]
 
@@ -172,7 +172,7 @@ theorem nckW_ok (n : Nat) (s₀ s' : St) (a₀ : AState)
     (partsHsrc_grow hg04 hq9 hsrc) (fun o l j v h1 h2 h3 h4 => by have := hptr4 o l j v h1 h2 h3 h4; omega)
   have hS5 : StageR vis fe m5 a4 := stage_frame_iw hS4 hf5 hroom5
   -- `boundedProp`
-  rcases h5b : bpW n m5 q with _ | bnd
+  rcases h5b : bpW m5 q with _ | bnd
   · rw [h5b] at hm; cases hm
   rw [h5b] at hm; simp only at hm
   have hbnd : bnd = bw bs.boundedProp :=
