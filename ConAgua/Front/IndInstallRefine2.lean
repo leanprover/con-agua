@@ -118,7 +118,7 @@ def tyT (st : StateD) (t : IndTypeRec) : AM IConstantInfo := do
   pure (IConstantInfo.indInfo (← parseCVD st t.cv) { flags := indTypeRecFlags t })
 
 /-- `ind_type`'s caps flags word from a type record's `flags` word (`indTypeRecFlags`). -/
-def indFlW (w : Word) : Word := if w &&& 31 = 31 then 32 + (w >>> 5) else 0
+def indFlW (w : Word) : Word := if w &&& 31 = 31 then (32 : Word) + (w >>> 5) else 0
 
 /-- The caps flags word decodes as the twin's `indTypeRecFlags`. -/
 theorem indFlW_dec (t : IndTypeRec) : flagsOfWord (indFlW (tyRecFlagsW t)) = indTypeRecFlags t := by
@@ -212,7 +212,7 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
     have gcaps : decCaps (L.Arena.aread P) (q1.toNat + CI.indCaps.toNat) =
         some { flags := indTypeRecFlags ty } := by
       rw [← hq5, ← hF6]
-      exact capsM_dec m₂ (q1 + CI.indCaps) (by rw [hs2]; omega) (by omega) P
+      exact capsM_dec m₂ (q1 + CI.indCaps) _ (by rw [hs2]; omega) (by omega) P
         (fun k hk => hP.get (by omega) (by rw [ht3, ht2]; omega))
     exact decCI_indInfo_iff.mpr ⟨by simp [nat?, g0], gcv, gcaps⟩
 

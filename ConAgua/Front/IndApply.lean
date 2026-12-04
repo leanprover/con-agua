@@ -194,8 +194,11 @@ def viUnsafe : FunDecl := lfn (to, tn, j) locals (u) {
 /-- `vi_flags_go(to, tn, j)`: the number of type records from the `j`-th on that carry the
 feature flags (all five bits of their `flags` word, slot 6); a record with some but not all of
 them is rejected (`blockFlagsErrD`'s first check: abort). -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:268-277 ConRon.Arena.Frontend.blockFlagsErrD
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:262-266 ConRon.Arena.Frontend.indTypeRecFlagsPartial
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:300-406 ConRon.Arena.Frontend.validateIndD
-@[no_expose, l_impl ConRon.Arena.Frontend.blockFlagsErrD ConRon.Arena.Frontend.indTypeRecFlagsPartial]
+@[no_expose, l_impl ConRon.Arena.Frontend.validateIndD ConRon.Arena.Frontend.blockFlagsErrD
+  ConRon.Arena.Frontend.indTypeRecFlagsPartial]
 def viFlagsGo : FunDecl := lfn (to, tn, j) locals (w, c) {
   if tn <= j { return 0 };
   w := IFR.u64[to + 13 * j + 6] & 31;
@@ -553,6 +556,7 @@ def indRules : FunDecl := lfn (o, n) locals (lo, u) {
 /-- `ind_type(t)`: the `indInfo` record of the type record at `IFR[t]`; its pointer. Its
 capabilities carry `indTypeRecFlags`: the flags word (`32` plus the five values) when the record's
 `flags` word has all five flags, else `0`. -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:254-260 ConRon.Arena.Frontend.indTypeRecFlags
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:408-434 ConRon.Arena.Frontend.installIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.installIndD ConRon.Arena.Frontend.indTypeRecFlags]
 def indType : FunDecl := lfn (t) locals (q, u, f) {

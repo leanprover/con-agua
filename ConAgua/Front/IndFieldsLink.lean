@@ -772,7 +772,7 @@ theorem bool_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (x : Bool) (
   unfold boolW at hmem
   obtain ⟨hh, hend, hval⟩ := boolV_link b h64 hsize v x e hx
   rw [ite_eq_right hh, ite_eq_left rfl] at hmem
-  simp only [boolW.j1, boolW.j2, show ¬ ((2 : Word) = 8 ∧ s ≠ 0) by decide, ite_false] at hmem
+  simp only [boolW.j1, boolW.j2, show ¬ ((2 : Word) = 8 ∧ s ≠ 0) from fun h => absurd h.1 (by decide)] at hmem
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
   exact ⟨hend, by rw [← hval]; rfl⟩
 
@@ -786,7 +786,7 @@ theorem boolp_arm (m m' : Mem) (kind q ks K sb : Word) (v : USize) (x : Bool) (e
   unfold boolW at hmem
   obtain ⟨hh, hend, -⟩ := boolV_link b h64 hsize v x e hx
   rw [ite_eq_right hh, ite_eq_right (by decide)] at hmem
-  simp only [boolW.j1, boolW.j2, show ¬ ((8 : Word) = 8 ∧ (0 : Word) ≠ 0) by decide, ite_false] at hmem
+  simp only [boolW.j1, boolW.j2, ite_false] at hmem
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
   exact ⟨hend, rfl⟩
 
@@ -801,11 +801,10 @@ theorem flag_arm (m m' : Mem) (kind q ks K s sb : Word) (v : USize) (x : Bool) (
   unfold boolW at hmem
   obtain ⟨hh, hend, hval⟩ := boolV_link b h64 hsize v x e hx
   rw [ite_eq_right hh, ite_eq_right (by decide)] at hmem
-  simp only [boolW.j1, boolW.j2, show (8 : Word) = 8 from rfl, hs, ne_eq, not_false_eq_true,
-    and_self, ite_true] at hmem
+  simp only [boolW.j1, boolW.j2, hs, ne_eq, not_false_eq_true, and_self, ite_true] at hmem
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hmem)
   refine ⟨hend, ?_⟩
-  unfold boolValN at hval
+  unfold L.Front.Fields.boolValN at hval
   rw [hval]; rfl
 
 /-- A number list's position (slot `(3, s, _)`, `levelParams`). -/
