@@ -147,7 +147,7 @@ theorem tail_rest (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtP
     (hqP : ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP)
     (hT : ∀ cv ∈ qP.p.formers, ConLeche.Expr.WScoped 0 cv.type)
     (henv₂ : ConLeche.EnvWF (ConLeche.consBlockCtors qP.p.nP qP.p.ctorGroups env₁))
-    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M) (hpl : qP.params.length = qP.p.nP)
+    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M)
     (hnPb : q.p.nP + 1 < 2 ^ 64) {tO tL : Word} {Q : List IProjTable}
     (hQ : decPL m (decTbl (erecP m)) tO.toNat tL.toNat = some Q) (hbQ : tO.toNat + tL.toNat ≤ iwTop m)
     (hTb : TblsOK a.store Q) :
@@ -368,7 +368,7 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
     (hqP : ConRon.Bridge.Inductives.dPass a.store env₁ q = some qP)
     (hT : ∀ cv ∈ qP.p.formers, ConLeche.Expr.WScoped 0 cv.type)
     (henv₂ : ConLeche.EnvWF (ConLeche.consBlockCtors qP.p.nP qP.p.ctorGroups env₁))
-    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M) (hpl : qP.params.length = qP.p.nP)
+    (hMs : ∀ M ∈ qP.cls, ConLeche.Cached.ClassMajScoped qP.p.nP M) (_hpl : qP.params.length = qP.p.nP)
     (hnPb : q.p.nP + 1 < 2 ^ 64) {tO tL : Word} {Q : List IProjTable}
     (hQ : decPL m (decTbl (erecP m)) tO.toNat tL.toNat = some Q) (hbQ : tO.toNat + tL.toNat ≤ iwTop m)
     (hTb : TblsOK a.store Q) :
@@ -404,7 +404,7 @@ theorem tail_ref (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtPr
   refine RefE.mono (tail_rest hkp hV hApd hCrk hCrf hIlpf hOpf hLC hLT hP _hMc P hF hWt hCs hfR hfRc hMa
     hOwn hkeep hRk hMk hts n hn h2.st hq2 hsl2 (hblk.grow (decEBlk_mono _ _ _) g02)
     (ConRon.Bridge.denoteCIList_mono x2 _ _ hbP) (hrel.mono x2) henv₁
-    (ConRon.Bridge.Inductives.dPass_ext x2 hqP) hT henv₂ hMs hpl hnPb (decPL_tbl_grow g02 hbQ hQ)
+    (ConRon.Bridge.Inductives.dPass_ext x2 hqP) hT henv₂ hMs hnPb (decPL_tbl_grow g02 hbQ hQ)
     (Nat.le_trans hbQ g02.iw) (hTb.mono x2)) fun v x a' hR => ?_
   exact ⟨hR.stage, g02.trans hR.grow, hR.abs, hR.rc, i02.trans hR.inst⟩
 
