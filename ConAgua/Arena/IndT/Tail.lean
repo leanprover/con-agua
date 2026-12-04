@@ -51,16 +51,17 @@ l_model ictlE_spec (p : Prog) (hP : TailProg p)
 /-! ## The twin, split at the L calls -/
 
 /-- `checkBlockTail`'s second half (the Rust's `check_block_tail_stream`): the K flags, the generated
-family pushed in place, a flush, the stream's recursors against it, the pops, the flags set back, a
-flush. -/
+family pushed in place without its rules, a flush, the stream's recursors against it (at a block
+whose recursors carry no rules, against them without rules or constructors), the pops, the flags
+set back, a flush. -/
 def tailStreamT (mode : ConLeche.CheckMode) (p : BlockShape) (fe₂b : IFEnv)
     (out : List (IConstantVal × TargetMajor × List EIdx)) : AM IFEnv := do
   ConRon.Arena.streamKCheck p p.recs out
-  let infos ← ConRon.Arena.blockRecInfosTF p 0 out
-  let (feG, prevs) := ConRon.Arena.consBlockRecsTemp infos fe₂b []
+  let (feB, prevs) := ConRon.Arena.consBlockRecsBareTemp p 0 out fe₂b []
   ConRon.Arena.flushCaches
-  ConRon.Arena.streamRecsCheck mode feG p.recs out
-  let fe₃ := (prevs.foldr (fun (n, prev) acc => acc.popTemp n prev) feG).setFlags fe₂b.natLit
+  let _ ← (if p.noRules then ConRon.Arena.streamRecsCheck mode feB p.recs (ConRon.Arena.ruleOutAll out)
+    else ConRon.Arena.streamRecsCheck mode feB p.recs out)
+  let fe₃ := (prevs.foldr (fun (n, prev) acc => acc.popTemp n prev) feB).setFlags fe₂b.natLit
     fe₂b.strLit
   ConRon.Arena.flushCaches
   pure fe₃
@@ -69,6 +70,8 @@ def tailStreamT (mode : ConLeche.CheckMode) (p : BlockShape) (fe₂b : IFEnv)
 theorem checkBlockTail_split (mode : ConLeche.CheckMode) (block : List IConstantInfo) (q : BlockPass)
     (Q : List IProjTable) :
     ConRon.Arena.checkBlockTail mode block q Q = (do
+      ConRon.Arena.checkBlockFlags q
+      ConRon.Arena.checkBlockBound mode q.env1 q.p
       ConRon.Arena.checkBlockIdxSorts mode q.env1 q.p q.p.members
       let fe₂ := ConRon.Arena.consBlockCtors q.p.nP q.p.ctorGroups q.env1
       ConRon.Arena.flushCaches
@@ -96,7 +99,7 @@ structure TsPost (dn : NIdx → Option ConLeche.Name) (env₂ : ConLeche.Env) (m
 /-- **`check_block_tail_stream(p, fe2b, out.off, out.len)`'s contract**: `tailStreamT`, both
 outcomes, from the stage at the recursor stage's environment `fe` (`EnvRel` to `env₂`, the
 constructors' environment), the shape and the generated family decoded and denoted, and the
-generated family's environment well formed (con-leche's `consBlockRecsT`). -/
+generated family's rule-less environment well formed (con-leche's `consBlockRecsBare`). -/
 def TsRefS (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
   ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (vis : Word) (fe : IFEnv) (env₂ : ConLeche.Env) (m : Mem) (a : AState)
     (pp go gl : Word) (bs : BlockShape) (bsP : ConLeche.BlockShape)
@@ -104,7 +107,7 @@ def TsRefS (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
     (gsP : List (ConLeche.ConstantVal × ConLeche.TargetMajor × List ConLeche.Expr)),
     StageC dn vis fe env₂ m a → AbsOK m → RcMR m →
     ConRon.Bridge.Inductives.EnvRel env₂ fe a.store →
-    ConLeche.EnvWF (ConLeche.consBlockRecsT bsP 0 gsP env₂) →
+    ConLeche.EnvWF (ConLeche.consBlockRecsBare bsP 0 (gsP.map fun t => (t.1, t.2.1.nIdx)) env₂) →
     DecB (fun m => decBS m pp.toNat) m bs → RecsB m pp → pp.toNat + 3 < iwTop m →
     PSlR decRR gs go gl m →
     ConRon.Bridge.Inductives.dShape a.store bs = some bsP →
