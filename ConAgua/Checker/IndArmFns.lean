@@ -1033,7 +1033,7 @@ def armMcFns : List FnName :=
 
 /-- The `AbsKeep` callees of the arm whose closure leaves the walk memos alone (`armAbsEasy`) and `cons_block_recs_temp`, closed under calls. -/
 def armAbsFns : List FnName :=
-  ["cons_block_recs_temp", "sl_snoc", "iw_copy", "iw_alloc", "env_push", "lit_name_at", "lits_stored", "env_set_flags", "env_find", "base_row_get", "env_row_set", "rec3",
+  ["cons_block_recs_temp", "cons_block_recs_bare_temp", "rec_info_rec", "block_shape_major_idx_at", "block_shape_rule_prefix_at", "sl_snoc", "iw_copy", "iw_alloc", "env_push", "lit_name_at", "lits_stored", "env_set_flags", "env_find", "base_row_get", "env_row_set", "rec3",
     "env_row_get", "block_is_rec", "block_is_rec_go", "block_is_rec_member", "pi_doms_mention_any",
     "mentions_any_const", "ma_clear", "mentions_any_go", "ma_put", "ma_find", "mentions_any_node",
     "sl_contains", "e_view", "block_shape_member_names", "member_names_copy",

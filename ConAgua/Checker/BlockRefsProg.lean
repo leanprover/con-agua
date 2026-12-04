@@ -12,6 +12,9 @@ public import ConAgua.Arena.IndT.PassBnc
 public import ConAgua.Arena.IndT.Positivity
 public import ConAgua.Arena.IndT.RecGen21
 public import ConAgua.Arena.IndT.TailRef
+public import ConAgua.Arena.IndT.BlockBound
+public import ConAgua.Arena.IndT.BlockFlags
+public import ConAgua.Arena.IndT.ProjMembers
 public import ConAgua.Checker.StreamRecsProg
 import ConAgua.Checker.ArmsT
 import ConAgua.Verdict.PosKnotE
@@ -235,12 +238,14 @@ theorem posRefS_checker (bs : List UInt8) (hr : RomOK bs) (hpre : bs = romData +
   have hWt : WhnfTopE (Prog.subPB bs checkerProg) :=
     whnfTop_stageE (by prog_bundle []) (fun n => (checkerProg_knotTopPB bs).knotOK n) (checkerProg_knotEPB bs)
   have hmem : "check_abs_ctor_sorts_all" ∈ armPosFns := mem_of_tree armPosTree.eq (by decide +kernel)
+  have hmem2 : "check_struct_field_sorts_i" ∈ armPosFns := mem_of_tree armPosTree.eq (by decide +kernel)
   exact posRefS_of hAP.kp hAP.ilpf hAP.opf hAP.lc hAP.lt hAP.apd hP hMc hF hFk hWt
     (bncRefS_checker bs hr hpre dn)
     (fun f hf => indArmKeep_checker bs f (by
       simp only [posKeepCalleesC, List.mem_cons, List.not_mem_nil, or_false] at hf
       subst hf; simp [passKeepCalleesC, posKeepCalleesC]))
     (fun h hM => PosMR.ofClosedL (by prog_bundle [] : ProgHas (Prog.subPB bs checkerProg) L.Ind.hbLeafP) (closedWL_subPB bs checkerProg_armPos) hus hmem h hM)
+    (fun h hM => PosMR.ofClosedL (by prog_bundle [] : ProgHas (Prog.subPB bs checkerProg) L.Ind.hbLeafP) (closedWL_subPB bs checkerProg_armPos) hus hmem2 h hM)
     (wmKeep_checker bs (mem_of_tree armMaTree.eq (by decide +kernel))
       (mem_of_tree armMcTree.eq (by decide +kernel)) (mem_of_tree armTaTree.eq (by decide +kernel)))
 
@@ -278,9 +283,12 @@ theorem nsdRefS_checker (bs : List UInt8) (hr : RomOK bs) (hpre : bs = romData +
   have hFk : FkcProg (Prog.subPB bs checkerProg) := by prog_bundle []
   have hWt : WhnfTopE (Prog.subPB bs checkerProg) :=
     whnfTop_stageE (by prog_bundle []) (fun n => (checkerProg_knotTopPB bs).knotOK n) (checkerProg_knotEPB bs)
+  have hus : UsF (Prog.subPB bs checkerProg) := by prog_bundle []
+  have hmem2 : "check_struct_field_sorts_i" ∈ armPosFns := mem_of_tree armPosTree.eq (by decide +kernel)
   exact nsdRefS_of L hAP.kp hAP.ilpf hAP.lc hF hFk hWt
     (wmKeep_checker bs (mem_of_tree armMaTree.eq (by decide +kernel))
       (mem_of_tree armMcTree.eq (by decide +kernel)) (mem_of_tree armTaTree.eq (by decide +kernel)))
+    (fun h hM => PosMR.ofClosedL (by prog_bundle [] : ProgHas (Prog.subPB bs checkerProg) _root_.L.Ind.hbLeafP) (closedWL_subPB bs checkerProg_armPos) hus hmem2 h hM)
 
 /-! ## The tail's facts -/
 
@@ -339,7 +347,7 @@ theorem tsRefS_checker (bs : List UInt8) (dn : ConRon.Arena.NIdx → Option ConL
       (mem_of_tree armAbsTree.eq (by decide +kernel)))
     (indArmKeep_checker bs _ (by simp [tailKeepCalleesC, grcKeepCalleesC]))
     (ownKeep_checker bs (mem_of_tree armOwnTree.eq (by decide +kernel)))
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
+  simp only [tsRcCallees, List.mem_cons, List.not_mem_nil, or_false] at hf
   rcases hf with rfl | rfl | rfl | rfl | rfl <;> exact mem_of_tree armRcTree.eq (by decide +kernel)
 
 set_option maxRecDepth 20000 in
@@ -362,6 +370,14 @@ theorem tailRefS_checker (bs : List UInt8) (hr : RomOK bs) (hpre : bs = romData 
     intro f hf
     simp only [tailPreCallees, List.mem_cons, List.not_mem_nil, or_false] at hf
     rcases hf with rfl | rfl | rfl | rfl <;> exact rcKeep_checker bs (mem_of_tree armRcTree.eq (by decide +kernel))
+  have H := declConstsProg_checker bs hr hpre
+  have hbir : BirRefS (VerdictCtxU (Prog.subPB bs checkerProg)) (Prog.subPB bs checkerProg) dn :=
+    birRefS_of H.toTablesProg.toBlockProg H.leaf (fun hG => hG.nv)
+  have hsc : SctsRefS (VerdictCtxU (Prog.subPB bs checkerProg)) (Prog.subPB bs checkerProg) dn :=
+    sctsRefS_of hAP.kp hAP.opf hAP.lc hAP.lt hAP.apd hAP.crk (by prog_bundle [])
+      (checkerProg_thmArmPB bs hr hpre).ccv (checkerProg_crfPB bs) (checkerProg_ccvSimsPB bs dn)
+  have hct : CtorsRefS (VerdictCtxU (Prog.subPB bs checkerProg)) (Prog.subPB bs checkerProg) dn :=
+    ctorsRefS_of (by prog_bundle []) hsc hAP.crk (checkerProg_indLeavesPB bs)
   have hMk : ∀ f ∈ tailPreCallees, MaKeepF (Prog.subPB bs checkerProg) f := by
     intro f hf
     simp only [tailPreCallees, List.mem_cons, List.not_mem_nil, or_false] at hf
@@ -372,6 +388,8 @@ theorem tailRefS_checker (bs : List UInt8) (hr : RomOK bs) (hpre : bs = romData 
     (ownKeep_checker bs (mem_of_tree armOwnTree.eq (by decide +kernel)))
     (fun f hf => indArmKeep_checker bs f (List.mem_append_left _ (List.mem_append_right _ hf))) hRk hMk
     (tsRefS_checker bs dn (streamRecsRefS_checker bs dn hSno))
+    (cbfRefS_of (by prog_bundle []) hbir (fun hG => hG.nv))
+    (cbbRefS_of (by prog_bundle []) hct (fun hG => hG.nv))
     (maKeep_checker bs (armMa_pass _ (by simp)))
     (fun _ _ _ _ _ h hM => mcMR.ofClosed (closedW_subPB bs checkerProg_armMc)
       (mem_of_tree armMcTree.eq (by decide +kernel)) h hM)
@@ -444,6 +462,7 @@ theorem cbRefs_checker (bs : List UInt8) (hr : RomOK bs)
     nsdRefS_checker bs hr hpre dn
   have hpass : PassRefS (VerdictCtxU (Prog.subPB bs checkerProg)) (Prog.subPB bs checkerProg) dn :=
     passRefS_of ⟨hpl, hinds, hct, hbnc, hcls, hpos, hsd, hnsd⟩ hnv
-  exact ⟨look, hnm, hrm, hfl, hbir, hwm, hpass, tailRefS_checker bs hr hpre dn (hSno dn), hbr, hbt, hpd⟩
+  exact ⟨look, hnm, hrm, hfl, hbir, hwm, hpass, tailRefS_checker bs hr hpre dn (hSno dn), hbr,
+    pmRefS_of (by prog_bundle []) hnv, hbt, hpd⟩
 
 end L.Checker
