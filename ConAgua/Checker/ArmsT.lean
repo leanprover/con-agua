@@ -286,7 +286,7 @@ theorem checkerProg_quotSimsPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop r
     {dn : NIdx → Option ConLeche.Name} (hq : QuotDn dn) :
     QuotSims (Prog.subPB bs checkerProg) dn :=
   quotSims_of'' (checkerProg_rulesPB bs) (by chk_lk) ((checkerProg_romRefsPB bs hr hpre).quot dn)
-    (checkerProg_leafClosedPB bs) hq
+    ((checkerProg_romRefsPB bs hr hpre).quotLifted dn) (checkerProg_leafClosedPB bs) hq
 
 /-- **The pinned basis blocks' program facts at the checker** (`basisRefs_of`'s premise; the
 stream index's `DeclConstsProg.basis`). -/

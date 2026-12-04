@@ -583,8 +583,8 @@ theorem quotPinOf_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n :
     | some x1 =>
       obtain ⟨r1, m1⟩ := x1
       rw [h1] at hj; simp only [Option.some.injEq, Prod.mk.injEq] at hj
-      obtain ⟨rfl, rfl⟩ := hj
       obtain ⟨ci, a1, hrun1, hT1, hg1, hci⟩ := hQ.qp n vis fe m a k hT hok r1 m1 h1
+      obtain ⟨rfl, rfl⟩ := hj
       exact ⟨ci, a1, hrun1, hT1, hg1, by simpa using hci⟩
   have hlif : ∀ i : Nat, i < 2 →
       quotPinOfW.k_quot_pin p (callW p n "rom_quot_lifted" [UInt64.ofNat i] m) = some (r, s'.mem) →
@@ -597,27 +597,27 @@ theorem quotPinOf_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n :
     | some x1 =>
       obtain ⟨r1, m1⟩ := x1
       rw [h1] at hj; simp only [Option.some.injEq, Prod.mk.injEq] at hj
-      obtain ⟨rfl, rfl⟩ := hj
       obtain ⟨ci, a1, hrun1, hT1, hg1, hci⟩ := hQ.ql n vis fe m a i hi hT hok r1 m1 h1
+      obtain ⟨rfl, rfl⟩ := hj
       exact ⟨ci, a1, hrun1, hT1, hg1, by simpa using hci⟩
   by_cases hl : l = 0
-  · rw [if_neg (by simp [hl])] at hW
+  · rw [ite_eq_right (by simp [hl])] at hW
     obtain ⟨ci, a', h1, h2, h3, h4⟩ := hrel hW
     exact ⟨ci, a', by simpa [hl, ConRon.Arena.quotPinOf] using h1, h2, h3, h4⟩
-  · rw [if_pos hl] at hW
+  · rw [ite_eq_left hl] at hW
     have hb : (l != 0) = true := by simpa using hl
     rw [hb]
     cases k with
     | type =>
-      rw [if_pos rfl] at hW
+      rw [ite_eq_left (by decide)] at hW
       obtain ⟨ci, a', h1, h2, h3, h4⟩ := hlif 0 (by decide) hW
       exact ⟨ci, a', h1, h2, h3, h4⟩
     | sound =>
-      rw [if_neg (by decide), if_pos rfl] at hW
+      rw [ite_eq_right (by decide), ite_eq_left (by decide)] at hW
       obtain ⟨ci, a', h1, h2, h3, h4⟩ := hlif 1 (by decide) hW
       exact ⟨ci, a', h1, h2, h3, h4⟩
     | ctor | lift | ind =>
-      rw [if_neg (by decide), if_neg (by decide)] at hW
+      rw [ite_eq_right (by decide), ite_eq_right (by decide)] at hW
       obtain ⟨ci, a', h1, h2, h3, h4⟩ := hrel hW
       exact ⟨ci, a', h1, h2, h3, h4⟩
 
@@ -640,7 +640,7 @@ theorem quotLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
   have hk : (UInt64.ofNat k.slot = 0 ∨ UInt64.ofNat k.slot = 4) ↔ (k = .type ∨ k = .sound) := by
     cases k <;> decide
   by_cases hts : k = .type ∨ k = .sound
-  · rw [if_pos (hk.mpr hts)] at hW
+  · rw [ite_eq_left (hk.mpr hts)] at hW
     cases h1 : callW p n "quot_pin_of" [1, UInt64.ofNat k.slot] m with
     | none => rw [h1] at hW; simp [quotLiftedW.k_quot_pin_of] at hW
     | some x1 =>
@@ -654,15 +654,16 @@ theorem quotLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
     | some x2 =>
     obtain ⟨r2, m2⟩ := x2
     rw [h2] at hW; simp only [quotLiftedW.k_quot_pin_hit_at, Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
     obtain ⟨b, a2, hrun2, hT2, hg2, hb⟩ := quotPinHitAt_sim hP n hT1 hst1.ok hci
       (ArrExt.decCV hg1.erecGrow.ext hq) (ConRon.Bridge.denoteCV_ext hden hst1.ext) r2 m2 h2
+    obtain ⟨rfl, rfl⟩ := hW
     refine ⟨b, a2, ?_, hT2, hg1.trans hg2, by simpa using hb⟩
     rcases hts with rfl | rfl <;>
       simp only [ConRon.Arena.quotLifted, StateT.run_bind, hrun1', L.Arena.except_ok_bind, hrun2]
-  · rw [if_neg (fun h => hts (hk.mp h))] at hW
+  · rw [ite_eq_right (fun h => hts (hk.mp h))] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
+    obtain ⟨rfl, hm⟩ := hW
+    rw [← hm]
     refine ⟨false, a, ?_, hT, IWGrow.refl m, by simp⟩
     cases k <;> first | exact absurd (Or.inl rfl) hts | exact absurd (Or.inr rfl) hts | rfl
 
@@ -704,10 +705,10 @@ theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
   rw [h3] at hW; simp only [quotPinHitW.k_quot_pin_hit_at, Option.some.injEq, Prod.mk.injEq] at hW
-  obtain ⟨rfl, rfl⟩ := hW
   obtain ⟨b3, a3, hrun3, hT3, hg3, hb3⟩ := quotPinHitAt_sim hP n hT2 hs2.ok hci
     (ArrExt.decCV (hg1.trans hg2).erecGrow.ext hq)
     (ConRon.Bridge.denoteCV_ext hden (hs1.ext.trans hs2.ext)) r3 m3 h3
+  obtain ⟨rfl, rfl⟩ := hW
   refine ⟨b3, a3, ?_, hT3, hg1.trans (hg2.trans hg3), by simpa using hb3⟩
   simp only [ConRon.Arena.quotPinHit, StateT.run_bind, hrun1, L.Arena.except_ok_bind, hrun2, hrun3]
 
@@ -732,7 +733,8 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
   rw [h1] at hW; simp only [quotStoredLiftedW.k_pin_at] at hW
-  obtain ⟨rfl, rfl, hl, hrunP⟩ := pinAtW_ok (callW_pinAtW hP.pa h1) hT.stage.check.pins
+  obtain ⟨e1, rfl, hl, hrunP⟩ := pinAtW_ok (callW_pinAtW hP.pa h1) hT.stage.check.pins
+  subst m1
   simp only [List.headD_cons] at hW
   have hpq : (pinQuot).run a = .ok (decI (pinW m (1 + (47 : Word).toNat)), a) := by
     simpa [pinQuot, show PIN_QUOT = (47 : Word).toNat from rfl] using hrunP
@@ -741,21 +743,23 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
   | some x2 =>
   obtain ⟨r2, m2⟩ := x2
   rw [h2] at hW; simp only [quotStoredLiftedW.k_env_find] at hW
-  obtain ⟨rfl, rfl⟩ := envFind_callB hP.basis hl hT.stage.check.env h2
-  generalize hw : pinW m (1 + (47 : Word).toNat) = w at hl hpq
+  obtain ⟨e2, rfl⟩ := envFind_callB hP.basis hl hT.stage.check.env h2
+  subst m2
+  generalize hw : pinW m (1 + (47 : Word).toNat) = w at hl hpq hW
   by_cases h0 : (findRes m vis w).headD 0 = 0
-  · rw [if_pos h0] at hW
+  · rw [ite_eq_left h0] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
+    obtain ⟨rfl, hm⟩ := hW
+    rw [← hm]
     have hmiss := findRes_miss hT.stage.check.env hl h0
     refine ⟨false, a, ?_, hT, IWGrow.refl m, by simp⟩
     simp only [ConRon.Arena.quotStoredLifted, StateT.run_bind, hpq, L.Arena.except_ok_bind, hmiss]
     rfl
-  rw [if_neg h0] at hW
+  rw [ite_eq_right h0] at hW
   obtain ⟨hfind, ci, hci⟩ := findRes_hit hT.stage.check.env hl h0
   generalize hR : (findRes m vis w).tail.headD 0 = rec at hW hfind hci
   rw [hci] at hfind
-  obtain ⟨-, -, -, -, hdci⟩ := hie.hit _ ci hfind
+  obtain ⟨_nm, _cc, _hn, hdci, _hf⟩ := hie.hit _ ci hfind
   have hdcv := ConRon.Bridge.denoteCI_toConstantVal hdci
   -- `rom_quot_lifted(0)`
   cases h3 : callW p n "rom_quot_lifted" [0] m with
@@ -778,7 +782,7 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
   have hqf4 := callW_quotFrame hP.quot (by decide) h4
   have hrd4 := fun x => erRd_congr (m := m3) (m' := m4) (hf4.arr _ (by simp) (by decide))
     (hf4.arr _ (by simp) (by decide)) x
-  simp only [L.Ind.erRd_foldN, hrd4] at hW
+  simp only [hrd4] at hW
   have hcvS : decCV (erecP m) (rec.toNat + CI.cv.toNat) = some ci.toConstantVal := decCI_cv hci
   have hcvS3 := ArrExt.decCV hg1.erecGrow.ext hcvS
   obtain ⟨-, -, hsl3, -, -, -⟩ := decCV_rd_ci (erRdOK m3) hcvS3
@@ -836,7 +840,7 @@ theorem quotFormOk_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
   simp only [quotFormOkW] at hW
   cases k with
   | sound =>
-    rw [if_pos rfl] at hW
+    rw [ite_eq_left (by decide)] at hW
     cases h1 : callW p n "quot_stored_lifted" [vis] m with
     | none => rw [h1] at hW; simp [quotFormOkW.k_quot_stored_lifted] at hW
     | some x1 =>
@@ -866,9 +870,10 @@ theorem quotFormOk_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
       | exact hg1.trans hg2
       | (cases b1 <;> cases b2 <;> simp_all)
   | type | ctor | lift | ind =>
-    rw [if_neg (by decide)] at hW
+    rw [ite_eq_right (by decide)] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
+    obtain ⟨rfl, hm⟩ := hW
+    rw [← hm]
     exact ⟨true, a, rfl, hT, IWGrow.refl m, by simp⟩
 
 end qph
