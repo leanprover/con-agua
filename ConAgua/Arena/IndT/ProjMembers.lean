@@ -19,7 +19,7 @@ import all ConAgua.Arena.IndParts
 /-!
 # ProjMembers: `block_shape_proj_members` refines `ConRon.Arena.BlockShape.projMembers`
 
-`block_shape_proj_allowed(p, i)` is `BlockShape.projAllowed` (`papW_ok`, through
+`block_shape_proj_allowed(p, i)` is `BlockShape.projAllowed` (`bpaW_ok`, through
 `block_shape_flags_at`); `proj_members_from(p, i, o, l)` is `projMembersFrom` (`pmfW_ok`, a fresh
 slice consed on the way out); `block_shape_proj_members(p)` is `BlockShape.projMembers`
 (`bpmW_ok`). `pmRefS_of`: `IndT/BlockC`'s contract `PmRefS`.
@@ -48,16 +48,16 @@ structure PmLook (p : Prog) : Prop where
   copy : p.lookup "iw_copy" = some iwCopy
   cons : p.lookup "sl_cons" = some slCons
 
-/-- **`block_shape_proj_allowed`'s model `papW`** (generated, read-only). -/
-l_model papW_spec (p : Prog) (hL : PmLook p)
-  fns [hL.pa ↦ papW ro]
+/-- **`block_shape_proj_allowed`'s model `bpaW`** (generated, read-only). -/
+l_model bpaW_spec (p : Prog) (hL : PmLook p)
+  fns [hL.pa ↦ bpaW ro]
   specs [faW_spec p hL.derived hL.flagsAt n]
   grind [arena_grind]
 
 /-- **`proj_members_from`'s model `pmfW`** (generated). -/
 l_model pmfW_spec (p : Prog) (hL : PmLook p)
   fns [hL.pmf ↦ pmfW list]
-  specs [papW_spec p hL n, slCons_specW p hL.alloc hL.copy hL.cons n]
+  specs [bpaW_spec p hL n, slCons_specW p hL.alloc hL.copy hL.cons n]
   grind [arena_grind]
 
 /-- **`block_shape_proj_members`'s model `bpmW`** (generated). -/
@@ -67,13 +67,13 @@ l_model bpmW_spec (p : Prog) (hL : PmLook p)
   grind [arena_grind]
 
 /-- **`block_shape_proj_allowed` is `BlockShape.projAllowed`**. -/
-theorem papW_ok {m : Mem} {q i w : Word} {bs : BlockShape}
-    (hq : decBS (truncM m) q.toNat = some bs) (h : papW m q i = some w) :
+theorem bpaW_ok {m : Mem} {q i w : Word} {bs : BlockShape}
+    (hq : decBS (truncM m) q.toNat = some bs) (h : bpaW m q i = some w) :
     (w != 0) = bs.projAllowed i.toNat := by
   obtain ⟨f, hf⟩ := faW_some m q i
-  unfold papW at h
+  unfold bpaW at h
   rw [hf] at h
-  simp only [papW.k_block_shape_flags_at, Option.some.injEq] at h
+  simp only [bpaW.k_block_shape_flags_at, Option.some.injEq] at h
   subst h
   have hfo := flagsOfWord_proj (faW_ok hq hf)
   unfold BlockShape.projAllowed
@@ -106,9 +106,9 @@ theorem pmfW_ok {vis : Word} {fe : IFEnv} {a : AState} (pp : Word) (bs : BlockSh
   have hsz := hS.iw.iwSize
   have hbs0 : decBS (truncM m) pp.toNat = some bs := hbs
   obtain ⟨x, ms', rfl, hx, hms'⟩ := (hms.pslr hl).uncons hl hsz
-  rcases hpa : papW m pp i with _ | b
+  rcases hpa : bpaW m pp i with _ | b
   · rw [hpa] at h; simp [pmfW.k_block_shape_proj_allowed] at h
-  have hb := papW_ok hbs0 hpa
+  have hb := bpaW_ok hbs0 hpa
   rw [hpa, pmfW.k_block_shape_proj_allowed.arm1] at h
   have hl0 : l.toNat ≠ 0 := fun e => hl (UInt64.toNat_inj.mp (by simpa using e))
   have hi1 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
