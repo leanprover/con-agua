@@ -30,7 +30,7 @@ open ConLeche.Frontend (IndCtorRec IndTypeRec IndRecRec CVRec RuleRec)
 
 namespace L.Front.Ind
 
-instance : Inhabited IndTypeRec := ⟨⟨⟨0, [], 0⟩, [], false, false, false, 0, 0, 0, []⟩⟩
+instance : Inhabited IndTypeRec := ⟨⟨⟨0, [], 0⟩, [], false, false, 0, 0, 0, [], none, none, none, none, none⟩⟩
 instance : Inhabited IndRecRec := ⟨⟨⟨0, [], 0⟩, false, false, 0, 0, 0, 0, [], []⟩⟩
 
 theorem CVF.congr {b : ByteArray} {m m' : Mem} {p : Nat} {cv : CVRec} (h : m'.arr64 IFR = m.arr64 IFR)
@@ -219,7 +219,7 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
   refine ⟨{ st with decls := st.decls.push (.indDecl ((tys.map fun t => resOf (tyT st t) a) ++
     (ordered.map fun c => resOf (ctT st c.1 c.2) a) ++ (rcs.map fun r => resOf (recT st r) a)) np.toNat) },
     ?_, ?_, ?_, (hfr4.mono (by simp) (by simp)).trans (G1.mono (by simp) (by simp))⟩
-  · have rT' : (tys.mapM fun t => (do pure (IConstantInfo.indInfo (← parseCVD st t.cv) {}) : AM _)).run a =
+  · have rT' : (tys.mapM fun t => (do pure (IConstantInfo.indInfo (← parseCVD st t.cv) { flags := indTypeRecFlags t }) : AM _)).run a =
         .ok (tys.map fun t => resOf (tyT st t) a, a) := rT
     have rC' : (ordered.mapM fun ((c, T) : IndCtorRec × NIdx) => (do
         pure (IConstantInfo.ctorInfo (← parseCVD st c.cv) c.numParams c.numFields T) : AM _)).run a =
