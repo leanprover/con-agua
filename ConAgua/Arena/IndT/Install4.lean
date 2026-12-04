@@ -106,6 +106,7 @@ theorem installWithSortSimC {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCache
         obtain ⟨x, a2, hrun2, hC2, hg2, hd2, -, -⟩ :=
           lvlEqC_simC p hcl hLC k hC hA s (pinW m 53) hs hF.lv_lt.2.1 sP lz hsP hdz r2 m2 e2
         exact ⟨x, a2, hrun2, hC2.stage, hg2, hd2⟩)
+  have h12 := partsShapeTop12 hq
   have hmbC : MsB m pp → MsB s'.mem q := fun hmb => by
     have e0 := hcell 0 (by decide) (by decide) (by decide)
     have e1 := hcell 1 (by decide) (by decide) (by decide)
