@@ -308,6 +308,7 @@ def romAndPinL : FunDecl := lfn () locals (o, l) {
 /-- `rom_quot_lifted(i)`: the lifted quotient pin `i` (`0` `Quot`, `1` `Quot.sound`: con-leche's
 `quotAOf true`, `quotSoundAOf true`, which the twin's `quotPinOf true` interns) at a fresh memo, an
 `EREC` record pointer. -/
+-- con-ron: ConRon/Arena/Basis.lean:255-265 ConRon.Arena.quotPinOf
 @[no_expose, l_impl ConRon.Arena.quotPinOf]
 def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
   if id >= 2 { abort };
