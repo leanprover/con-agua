@@ -231,12 +231,14 @@ theorem checkBlockTail_env {block : List IConstantInfo} {q : BlockPass} {Q : Lis
   unfold checkBlockTail at h
   obtain ⟨_, _, _, h⟩ := AM.bind_ok h
   obtain ⟨_, _, _, h⟩ := AM.bind_ok h
+  obtain ⟨_, _, _, h⟩ := AM.bind_ok h
+  obtain ⟨_, _, _, h⟩ := AM.bind_ok h
   obtain ⟨⟨fe₂b, out⟩, _, hr, h⟩ := AM.bind_ok h
   have e1 : GR.FEq fe₂b (consBlockCtors q.p.nP q.p.ctorGroups q.env1) :=
     genRecCheck_env (r := (fe₂b, out)) hr
   iterate 8 (try (obtain ⟨_, _, _, h⟩ := AM.bind_ok h))
   obtain ⟨rfl, -⟩ := AM.pure_ok h
-  obtain ⟨news, hn, hf⟩ := BT.consBlockRecsTemp_pop _ fe₂b []
+  obtain ⟨news, hn, hf⟩ := BT.consBlockRecsBareTemp_pop _ 0 out fe₂b []
   simp only [List.nil_append] at hn
   rw [hn]
   exact hf.trans e1
@@ -419,8 +421,9 @@ theorem checkBlock_grow (hk : CoreSpec Arena.checkFuel)
   have x4 := i4.ext
   -- the projection tables, read off the block once
   obtain ⟨oQ, s₄₁, h81, h82⟩ := AM.bind_ok h8
-  obtain ⟨p41, -, hQ⟩ := blockTables_run p₀.members p₀P.members i4.state
-    (dShape_ext (x13.trans x4) _ _ hp) (dMember_ext.list (x13.trans x4) _ _ hms₀) h81
+  obtain ⟨p41, -, hQ⟩ := blockTables_run p₀.projMembers p₀P.projMembers i4.state
+    (dShape_ext (x13.trans x4) _ _ hp)
+    (Inductives.BlockShape.projMembers_spec (dShape_ext (x13.trans x4) _ _ hp)) h81
   obtain ⟨Q, s₄₂, h83, h84⟩ := AM.bind_ok h82
   obtain ⟨rfl, rfl⟩ := unwrapOr_ok h83
   obtain ⟨QP, hQP, hQd, -⟩ := hQ

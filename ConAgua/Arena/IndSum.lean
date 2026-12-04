@@ -10,12 +10,12 @@ meta import ConAgua.Arena.IndIface
 
 The L translation of:
 
-* `proof/ConRon/Arena/Inductives/SumInstall.lean`: `checkSumTele`,
-  `checkStructFieldSortsI`, `fieldDomsResolve`, `idxArgsResolve`, `checkSumCtor`,
-  `checkSumCtors`, `consSumCtors`, `sumRules`; `Positivity.lean`'s `whnfTelescope` (it moved
+* `proof/ConRon/Arena/Inductives/SumInstall.lean`: `checkSumTele`, `fieldDomsResolve`,
+  `idxArgsResolve`, `checkSumCtor`, `checkSumCtors`, `consSumCtors`; `Positivity.lean`'s `whnfTelescope` (it moved
   there upstream; its L stays here).
 * `proof/ConRon/Arena/Inductives/StructInstall.lean`: `checkStructDomsAt`,
-  `checkStructProjTable` (the checks only: the table is the block's install).
+  `checkStructProjTable` (the checks only: the table is the block's install),
+  `checkStructFieldSortsI`.
 * `proof/ConRon/Arena/Inductives/StructParts.lean`: `paramLevels` (+ `.go`),
   `structPsAt` (+ `.go`), `structElimLevel`, `structCtorResidOk`, `structProjPs`,
   `structProjArgP`, `structProjBodiesGo`, `structProjBodies`, `mentionsConstGo`, `mentionsConst`;
@@ -101,7 +101,6 @@ every field's domain has a sort over the opened constructor telescope, under off
 universe bound unless the family is propositional; the fields from the last to the first (field
 `j - 1`, then the fields below it), as the twin's recursion. -/
 -- con-ron: ConRon/Arena/Inductives/StructInstall.lean:72-95 ConRon.Arena.checkStructFieldSortsI
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkStructFieldSortsI` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructFieldSortsI]
 def checkStructFieldSortsIL : FunDecl :=
   lfn (vis, isProp, large, s, nP, fvsOff, fvsLen, idxOff, idxLen, j)
@@ -122,14 +121,13 @@ in `check_struct_field_sorts_i_go`: `u ≤ s` unless the family is propositional
 elimination) `u` is zero or `fv` is an index argument; aborts otherwise (lane `indproofs2`: split
 off for the proof). -/
 -- con-ron: ConRon/Arena/Inductives/StructInstall.lean:72-95 ConRon.Arena.checkStructFieldSortsI
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkStructFieldSortsI` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructFieldSortsI]
 def checkFieldSortBoundL : FunDecl :=
   lfn (isProp, large, s, idxOff, idxLen, fv, u) locals (r, z, eq, ct) {
   if isProp == 0 {
     r := call lv_leq_top(u, s);
     if r == 0 { fail R_RESOURCE_LIMIT_FUEL };
-    if r != 2 { fail R_DIRECT_SUM_FIELD_UNIVERSE }
+    if r != 2 { fail R_A_CONSTRUCTOR_FIELD }
   } else if large != 0 {
     z := call pin_word(53);
     eq := call lvl_eq_true(u, z);
@@ -284,45 +282,6 @@ def consSumCtorsL : FunDecl := lfn (nP, T, ctorsOff, ctorsLen, vis) locals (c, c
   v := call env_push(vis, rec);
   r := call cons_sum_ctors(nP, T, ctorsOff + 1, ctorsLen - 1, v);
   return r
-}
-
-/-- `sum_rules(ctorsOff, ctorsLen, rhssOff, rhssLen)`: the rules, constructor `j`'s with the
-generated right-hand side `j`, `.plain` (each a fresh `EREC` rule record, `RecLayout/Rule.lean`;
-the unread words `0`), stopping at the shorter of the two lists, as the twin's paired match does.
-Returns the rule pointers as an `IW` list. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:153-159 ConRon.Arena.sumRules
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.sumRules` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.sumRules]
-def sumRulesL : FunDecl := lfn (cO, cL, rO, rL) locals (n, o, z) {
-  n := cL;
-  if rL < n { n := rL };
-  o := call iw_alloc(n);
-  z := call sum_rules_go(cO, cL, rO, rL, o);
-  return (o, n)
-}
-
-/-- `sum_rules_go(cO, cL, rO, rL, o)`: the rules of the paired slices `(cO, cL)`, `(rO, rL)`, their
-pointers written at `o, o + 1, …`; stops at the shorter. Self-recursive, as the twin is. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:153-159 ConRon.Arena.sumRules
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.sumRules` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.sumRules]
-def sumRulesGoL : FunDecl := lfn (cO, cL, rO, rL, o) locals (c, cv, nF, rec, z, ez) {
-  if cL == 0 || rL == 0 { return 0 };
-  c := IW.u64[cO];
-  cv := IW.u64[c];
-  nF := IW.u64[c + 1];
-  rec := call erec_alloc(⟪Rule.size⟫);
-  ez := call erec_put(rec, EREC⦃cv⦄);
-  ez := call erec_put(rec + ⟪Rule.nfields⟫, nF);
-  ez := call erec_put(rec + ⟪Rule.fire⟫, 0);
-  ez := call erec_put(rec + ⟪Rule.lvlsOff⟫, 0);
-  ez := call erec_put(rec + ⟪Rule.lvlsLen⟫, 0);
-  ez := call erec_put(rec + ⟪Rule.pinsOff⟫, 0);
-  ez := call erec_put(rec + ⟪Rule.pinsLen⟫, 0);
-  ez := call erec_put(rec + ⟪Rule.rhs⟫, IW.u64[rO]);
-  IW.u64[o] := rec;
-  z := call sum_rules_go(cO + 1, cL - 1, rO + 1, rL - 1, o + 1);
-  return 0
 }
 
 /-! ## `StructInstall.lean` -/
@@ -704,7 +663,7 @@ def indSumFns : Prog :=
    ("field_doms_resolve", fieldDomsResolveL), ("idx_args_resolve", idxArgsResolveL),
    ("check_sum_ctor_tail", checkSumCtorTailL), ("check_sum_ctor", checkSumCtorL),
    ("check_sum_ctors", checkSumCtorsL), ("ctor_info_rec", ctorInfoRecL),
-   ("cons_sum_ctors", consSumCtorsL), ("sum_rules", sumRulesL), ("sum_rules_go", sumRulesGoL),
+   ("cons_sum_ctors", consSumCtorsL),
    ("check_struct_doms_at", checkStructDomsAtL),
    ("check_struct_proj_table_scoped", checkStructProjTableScopedL),
    ("check_struct_proj_table", checkStructProjTableL),
@@ -736,13 +695,6 @@ def indSumForeign : Prog := []
   match run (indSumFns ++ libFns ++ stubFns ++ masterFns ++ indSumForeign) 1000
     "cons_sum_ctors" [2, 0, 0, 0, 7] testMem with
   | .ok ([7], _) => true
-  | _ => false
-
--- `sum_rules` on the empty constructor list: the empty rule list, no rule built.
-#guard
-  match run (indSumFns ++ libFns ++ stubFns ++ masterFns ++ indSumForeign) 1000
-    "sum_rules" [0, 0, 0, 0] testMem with
-  | .ok ([_, 0], _) => true
   | _ => false
 
 -- `check_struct_doms_at` at `n = 0`: no comparison, no result words.

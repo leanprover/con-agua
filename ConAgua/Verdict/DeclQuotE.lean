@@ -39,7 +39,7 @@ theorem checkDeclQuot_errT {p : Prog} (hQ : QuotArmProg p) (hQs : QuotSims p dn)
   obtain ⟨env, hF⟩ := hF
   exact RefE.run_err (s₀ := ⟨m, Locals.init []⟩)
     (checkDeclQuot_specE p hQ.cdq hQ.rcp hQ.cqr.cqr hQ.cqr.basis n _ i vis) hnv trivial
-    (cdq_ref (pins := pins) hQ hQs n hS hR.decls hi hd' hok hF.check.readOK hcd) hc
+    (cdq_ref (pins := pins) hQ hQs n hS hR.decls hi hd' hok hF.check.readOK hcd ⟨env, hF⟩) hc
 
 end quot
 

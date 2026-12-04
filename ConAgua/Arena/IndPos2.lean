@@ -475,8 +475,6 @@ def nestCtorsL : FunDecl :=
 /-- Part of `nestFrame`: the stack grown by the group's holes (each `{key, base := hi, nIdx}`, its
 index count its instantiated former's binder count, `piBinders`), and the group's own names. -/
 -- con-ron: ConRon/Arena/Inductives/Positivity.lean:1075-1100 ConRon.Arena.nestFrame
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.nestFrame` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.nestFrame`, `ConRon.Arena.nestFrameSorts` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.nestFrame]
 def nestFrameGrpL : FunDecl :=
     lfn (hi, us, dsOff, dsLen, grpOff, grpLen, accPOff, accPLen, accNOff, accNLen) locals
@@ -495,8 +493,6 @@ def nestFrameGrpL : FunDecl :=
 
 /-- Part of `nestFrame`: the holes, the container's WHOLE recorded group, interned in order. -/
 -- con-ron: ConRon/Arena/Inductives/Positivity.lean:1075-1100 ConRon.Arena.nestFrame
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.nestFrame`, `ConRon.Arena.nestFrameSorts` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.nestFrame` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.nestFrame]
 def nestFrameHolesL : FunDecl := lfn (hi, grpOff, grpLen, accOff, accLen) locals (hv, r0, r1) {
   if grpLen == 0 { return (accOff, accLen) };
@@ -508,16 +504,34 @@ def nestFrameHolesL : FunDecl := lfn (hi, grpOff, grpLen, accOff, accLen) locals
   return (r0, r1)
 }
 
+/-- `nest_frame_sorts(vis, sort, hi, cs.off, cs.len, os.off, os.len)`: `nestFrameSorts`, a
+container frame's field bound — each walked constructor telescope (`os`' records `[k.off, k.len,
+e]`) opened at the frame's depth `hi`, its fields' sorts at most `sort`
+(`check_struct_field_sorts_i` at a non-propositional reading), pairwise over the constructors
+`cs` (`[cv, nF]` pointers), stopping at the shorter list. -/
+-- con-ron: ConRon/Arena/Inductives/Positivity.lean:918-930 ConRon.Arena.nestFrameSorts
+@[no_expose, l_impl ConRon.Arena.nestFrameSorts]
+def nestFrameSortsL : FunDecl := lfn (vis, srt, hi, cO, cL, oO, oL) locals (c, nF, ok, fo, fl, b, u) {
+  if cL == 0 || oL == 0 { return 0 };
+  c := IW.u64[cO];
+  nF := IW.u64[c + 1];
+  if hi + nF < hi { abort };
+  (ok, fo, fl, b) := call open_pis_at_fvars_f(nF, IW.u64[IW.u64[oO] + 2], hi);
+  if ok == 0 { abort };
+  u := call check_struct_field_sorts_i(vis, 0, 0, srt, hi, fo, fl, 0, 0, nF);
+  u := call nest_frame_sorts(vis, srt, hi, cO + 1, cL - 1, oO + 1, oL - 1);
+  return 0
+}
+
 /-- `nest_frame(vis, ctx, fuel, progOff, progLen, hi, us, dsOff, dsLen, nPc, grpOff, grpLen,
-ns)`: a container frame, at the instantiation `(us, ds)`. -/
+ns)`: a container frame, at the instantiation `(us, ds)`, and at a bounded context
+(`NestCtx.bound`, word `13`) the walked constructors' field bound (`nest_frame_sorts`). -/
 -- con-ron: ConRon/Arena/Inductives/Positivity.lean:1075-1100 ConRon.Arena.nestFrame
--- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.nestFrame`, `ConRon.Arena.nestFrameSorts` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.nestFrame` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.nestFrame]
 def nestFrameL : FunDecl :=
     lfn (vis, ctx, fuel, progOff, progLen, hi, us, dsOff, dsLen, nPc, grpOff, grpLen, ns) locals
       (zz, prog2Off, prog2Len, namesOff, namesLen, ctorsOff, ctorsLen, holesOff,
-        holesLen, hiTot, outsOff, outsLen, nsOut2) {
+        holesLen, hiTot, outsOff, outsLen, nsOut2, u) {
   zz := call family_key_checks(vis, hi, us, dsOff, dsLen, grpOff, grpLen);
   (prog2Off, prog2Len, namesOff, namesLen) :=
     call nest_frame_grp(hi, us, dsOff, dsLen, grpOff, grpLen, progOff, progLen, 0, 0);
@@ -528,6 +542,9 @@ def nestFrameL : FunDecl :=
   if dsLen + grpLen < dsLen { abort };
   (outsOff, outsLen, nsOut2) := call nest_ctors(vis, ctx, 0, fuel, prog2Off, prog2Len, hiTot, us,
     dsOff, dsLen, namesOff, namesLen, holesOff, holesLen, ctorsOff, ctorsLen, ns, 0, 0);
+  if IW.u64[ctx + 13] != 0 {
+    u := call nest_frame_sorts(vis, IW.u64[ctx + 9], hiTot, ctorsOff, ctorsLen, outsOff, outsLen)
+  };
   return nsOut2
 }
 
@@ -960,7 +977,8 @@ def indPos2Fns : Prog :=
    ("nest_ctors_res_ok", nestCtorsResOkL), ("nest_ctors_crest", nestCtorsCrestL),
    ("nest_ctors_walk", nestCtorsWalkL), ("nest_ctors_one", nestCtorsOneL),
    ("nest_ctors", nestCtorsL), ("nest_frame_grp", nestFrameGrpL),
-   ("nest_frame_holes", nestFrameHolesL), ("nest_frame", nestFrameL),
+   ("nest_frame_holes", nestFrameHolesL), ("nest_frame_sorts", nestFrameSortsL),
+   ("nest_frame", nestFrameL),
    ("nest_cont_new_active", nestContNewActiveL), ("nest_cont_new_finish", nestContNewFinishL),
    ("nest_cont_new", nestContNewL), ("nest_cont_key", nestContKeyL),
    ("nest_cont_params_closed", nestContParamsClosedL), ("nest_cont_checks", nestContChecksL),
@@ -979,7 +997,7 @@ def indPos2Fns : Prog :=
 `close_telescope`, `whnf_walk_fuel`, `nest_ctx_hi_at`, `nest_hole_at` (module `IndPos`);
 `pi_binders` (module `IndParts`); `struct_used_later` (module `IndSum`). -/
 def indPos2Foreign : Prog :=
-  [("nest_occ", stub 5), ("nest_container", stub 2), ("nest_crest", stub 8),
+  [("check_struct_field_sorts_i", stub 10), ("nest_occ", stub 5), ("nest_container", stub 2), ("nest_crest", stub 8),
    ("nest_canon_crest", stub 5), ("replace_fvars", stub 2), ("replace_apps", stub 6),
    ("inst_pis_with", stub 3), ("close_telescope", stub 4), ("whnf_walk_fuel", stub 1),
    ("nest_ctx_hi_at", stub 2), ("nest_hole_at", stub 4), ("pi_binders", stub 2),

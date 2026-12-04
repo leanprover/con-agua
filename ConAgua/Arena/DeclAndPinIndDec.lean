@@ -70,6 +70,13 @@ theorem ShR.bool (h : ShR T B s p K) {k i j : Nat} {x : Bool} (hk : K k)
   obtain ⟨v, hv, rfl⟩ := hx
   exact ⟨v, h k v hk hv, rfl⟩
 
+theorem ShR.flg (h : ShR T B s p K) {k i j : Nat} {x : Option ConLeche.IndFlags} (hk : K k)
+    (hi : i = s + k) (hj : j = p + k) (hx : flg? T i = some x) : flg? B j = some x := by
+  subst hi hj
+  simp only [flg?, Option.map_eq_some_iff] at hx ⊢
+  obtain ⟨v, hv, rfl⟩ := hx
+  exact ⟨v, h k v hk hv, rfl⟩
+
 end sh
 
 theorem mapM_imp {α β : Type} {f g : α → Option β} :
@@ -137,13 +144,13 @@ theorem decCaps_reloc {T B : (Nat → Option Word)} {s p : Nat}
     (hK : ∀ k, CI.indCaps.toNat ≤ k → k < CI.indSize.toNat → K k)
     (hc : decCaps T (s + CI.indCaps.toNat) = some caps) (hall : caps.all = []) (hct : caps.ctors = []) :
     decCaps B (p + CI.indCaps.toNat) = some caps := by
-  obtain ⟨h0, h6, h10, h12, h13, h7⟩ := decCaps_eq_some.mp hc
+  obtain ⟨h0, h6, h10, h12, h13, h7, h8⟩ := decCaps_eq_some.mp hc
   rw [hall] at h10; rw [hct] at h13
   have hk : ∀ f : Word, f.toNat < Caps.size.toNat → K (CI.indCaps.toNat + f.toNat) := fun f hf =>
     hK _ (by omega) (by rw [CI.indSize_toNat]; omega)
   have := Caps.allLen_lt; have := Caps.allLen_toNat; have := Caps.ctorsLen_lt
   have := Caps.ctorsLen_toNat
-  refine decCaps_eq_some.mpr ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine decCaps_eq_some.mpr ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact h.bool (hk _ Caps.eta_lt) (by omega) (by omega) h0
   · exact h.nat (hk _ Caps.nIdx_lt) (by omega) (by omega) h6
   · rw [hall]; exact hlist?_nil_sh h (hk _ Caps.allOff_lt)
@@ -152,6 +159,7 @@ theorem decCaps_reloc {T B : (Nat → Option Word)} {s p : Nat}
   · rw [hct]; exact hlist?_nil_sh h (hk _ Caps.ctorsOff_lt)
       (by rw [Nat.add_assoc, ← Caps.ctorsLen_toNat]; exact hk _ Caps.ctorsLen_lt) (by omega) (by omega) h13
   · exact h.bool (hk _ Caps.neverZero_lt) (by omega) (by omega) h7
+  · exact h.flg (hk _ Caps.flags_lt) (by omega) (by omega) h8
 
 /-- A plain recursor rule whose `Rule.size` words reappear. -/
 theorem decRule_reloc {T B : (Nat → Option Word)} {o q : Nat} {rr : IRecRule}

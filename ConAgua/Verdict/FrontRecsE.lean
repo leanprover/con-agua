@@ -212,7 +212,7 @@ theorem validateIndD_recsFail {st : StateD} {a : AState} {tys : List IndTypeRec}
     ∃ w, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl (.invalid w), a) := by
 
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hV.safe, Bool.false_eq_true, ite_false]
+  simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hAR),
     run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]

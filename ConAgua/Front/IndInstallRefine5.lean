@@ -141,7 +141,9 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
         have := w_addmul to (UInt64.ofNat k) 13 (by decide) (by rw [hk']; omega)
         rw [hk'] at this; exact this
       rw [getElem!_eq _ _ hk]
-      exact typeW_twin a hLi (by rw [hw]; exact ((hTy.2.2 k hk).1).congr hifr) (by rw [hw]; omega) hR)
+      exact typeW_twin a hLi (by rw [hw]; exact ((hTy.2.2 k hk).1).congr hifr)
+        (by rw [hw]; have h := (hTy.2.2 k hk).2.2.2.2.2.2.2.2; simp only [wd] at h ⊢; rw [hifr]; exact h)
+        (by rw [hw]; omega) hR)
     n m₁ m₂ 0 hL1 (MemFrame.refl _ _ _) (by simp) (by omega) (by omega) h2
   simp only [UInt64.toNat_zero, Nat.add_zero] at T4 T5
   -- the constructors

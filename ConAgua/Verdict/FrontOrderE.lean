@@ -129,6 +129,7 @@ theorem forIn_done_ex {α β : Type} (f : α → β → AM (ForInStep β)) (a : 
 structure VPre (st : StateD) (a : AState) (tys : List IndTypeRec) (cts : List IndCtorRec)
     (rcs : List IndRecRec) (TN : List NIdx) (TT : List EIdx) (LS : List (List NIdx)) (CN : List NIdx) (nPd : Nat) : Prop where
   safe : (tys.any fun x => x.isUnsafe) = false
+  flags : blockFlagsErrD tys = none
   np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0
   np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true
   tn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a)
@@ -148,13 +149,14 @@ theorem twinCls_invalid (w : String) : twinCls (RecordVerdict.invalid w).toError
 /-- **The block's type records disagree on `numParams`**: declined. -/
 theorem validateIndD_np {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
     {rcs : List IndRecRec} (hsafe : (tys.any fun x => x.isUnsafe) = false)
+    (hfl : blockFlagsErrD tys = none)
     (hnp : ((tys.map fun x => x.numParams).all fun x =>
       x == (tys.map fun x => x.numParams).head?.getD 0) = false) :
     ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
       twinCls v.toError = 2 := by
   refine ⟨_, ?_, twinCls_declined "inductive block whose type records disagree on numParams"⟩
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hsafe, Bool.false_eq_true, ite_false, hnp]
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false, hnp]
   rfl
 
 
@@ -166,7 +168,7 @@ theorem validateIndD_nodup {st : StateD} {a : AState} {tys : List IndTypeRec} {c
       twinCls v.toError = 1 := by
   refine ⟨_, ?_, twinCls_invalid "duplicate constructor name in an inductive type's ctors"⟩
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hV.safe, Bool.false_eq_true, ite_false]
+  simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
     run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
@@ -183,7 +185,7 @@ theorem validateIndD_len {st : StateD} {a : AState} {tys : List IndTypeRec} {cts
   refine ⟨_, ?_, twinCls_invalid (s!"the inductive block lists {LS.flatten.length} constructors \
       and carries {cts.length} constructor records")⟩
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hV.safe, Bool.false_eq_true, ite_false]
+  simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
     run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
@@ -282,7 +284,7 @@ theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : Lis
 /-- **A record's `all` list is not the block's type names**: invalid. -/
 theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
     {rcs : List IndRecRec} {TN : List NIdx} {nPd : Nat} (hsafe : (tys.any fun x => x.isUnsafe) = false)
-    (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
+    (hfl : blockFlagsErrD tys = none) (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
     (np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true)
     (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
     (hF : AllFail st a TN tys rcs) (hRN : NamesRead st a) :
@@ -292,7 +294,7 @@ theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts
       (fun t => name_all st t.cv.name) _ a a TN htn).1 y hy
     exact hRN j y hj)
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hsafe, Bool.false_eq_true, ite_false]
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
   rw [← np1, ite_eq_left np2]
   rw [run_bind _ _ a _ htn, run_bind _ _ a _ he]
   exact ⟨e, rfl⟩
@@ -344,7 +346,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
     obtain ⟨j, hj⟩ := this
     exact hRN j y hj
   unfold ConRon.Arena.Frontend.validateIndD
-  simp only [hV.safe, Bool.false_eq_true, ite_false]
+  simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
     run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]

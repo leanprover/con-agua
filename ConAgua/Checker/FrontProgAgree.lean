@@ -122,7 +122,7 @@ def frontFns : List FnName :=
    "imax_find", "imax_push", "param_find", "param_push", "bvar_find", "bvar_push", "sort_find", "sort_push",
    "expr_get", "mk_app", "mk_lam", "mk_forall", "mk_let", "mk_proj", "ls_put", "intern_ls", "intern_const",
    "nat_dec", "intern_lit", "intern_lit_str", "rec_decl_obj", "decl_code", "if_reset", "ifr_alloc",
-   "ind_obj", "vi_unsafe", "vi_nparams", "vi_map", "vi_listed", "ifl_nodup", "vi_tail", "dind_alloc",
+   "ind_obj", "vi_unsafe", "vi_flags_go", "vi_nparams", "vi_map", "vi_listed", "ifl_nodup", "vi_tail", "dind_alloc",
    "inst_types", "inst_ctors", "inst_recs", "decl_push", "lp_put", "hex_val", "hints_num", "scan_rules",
    "esc_sur", "lit_hash", "nstr_find", "nstr_push", "der_b", "intern_app", "intern_lam", "intern_forall",
    "intern_letE", "intern_proj", "ls_find", "ls_push", "const_find", "const_push", "dec_chunk", "nat_mad",

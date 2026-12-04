@@ -41,6 +41,9 @@ open L.Front
 l_model viUnsafe_specE (p : Prog) (hf : p.lookup "vi_unsafe" = some viUnsafe)
   fns [hf ↦ viUnsafeE] grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified
 
+l_model viFlagsGo_specE (p : Prog) (hf : p.lookup "vi_flags_go" = some viFlagsGo)
+  fns [hf ↦ viFlagsGoE] grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified
+
 l_model viNpGo_specE (p : Prog) (hf : p.lookup "vi_np_go" = some viNpGo)
   fns [hf ↦ viNpGoE] grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified
 
@@ -120,6 +123,141 @@ theorem unsafe_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Wo
         rfl
       · simp [RecordVerdict.toError, Err.cls, R_UNSAFE_INDUCTIVE_DECLARATION]
 
+
+/-! ## `vi_flags_go` -/
+
+/-- A type record's `flags` word against con-leche's feature flags: some but not all present
+(`indTypeRecFlagsPartial`), all present (`indTypeRecFlags` is `some`). -/
+theorem tyRecFlagsW_31 (t : IndTypeRec) :
+    ((tyRecFlagsW t &&& 31 ≠ 0 ∧ tyRecFlagsW t &&& 31 ≠ 31) ↔ indTypeRecFlagsPartial t = true) ∧
+      (tyRecFlagsW t &&& 31 = 31 ↔ (indTypeRecFlags t).isSome = true) := by
+  obtain ⟨_, _, _, _, _, _, _, _, fI, fK, fP, fE, fL⟩ := t
+  simp only [tyRecFlagsW, indTypeRecFlagsPartial, indTypeRecFlags]
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> decide
+
+/-- **The block's feature flags are malformed** (`blockFlagsErrD`): `validateIndD`'s verdict is
+`invalid`. -/
+theorem validateIndD_flags {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
+    {rcs : List IndRecRec} (hsafe : (tys.any fun x => x.isUnsafe) = false)
+    (hfl : (blockFlagsErrD tys).isSome) :
+    ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
+      twinCls v.toError = 1 := by
+  obtain ⟨msg, hm⟩ := Option.isSome_iff_exists.mp hfl
+  refine ⟨.invalid msg, ?_, by simp [RecordVerdict.toError, twinCls]⟩
+  unfold ConRon.Arena.Frontend.validateIndD
+  simp only [hsafe, hm, Bool.false_eq_true, ite_false]
+  rfl
+
+/-- The type records that carry the feature flags. -/
+abbrev flagged (tys : List IndTypeRec) : List IndTypeRec := tys.filter fun t => (indTypeRecFlags t).isSome
+
+/-- **`blockFlagsErrD`, when no type record is partial**: nothing wrong exactly when none or all
+of the type records carry the feature flags. -/
+theorem blockFlagsErrD_isNone {tys : List IndTypeRec}
+    (hp : ∀ k (hk : k < tys.length), indTypeRecFlagsPartial tys[k] = false) :
+    (blockFlagsErrD tys).isNone = ((flagged tys).length = 0 ∨ (flagged tys).length = tys.length) := by
+  have h1 : tys.any indTypeRecFlagsPartial = false := List.any_eq_false.mpr (fun t ht => by
+    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem ht; simp [hp k hk])
+  have hA : (tys.all fun t => (indTypeRecFlags t).isSome) = true ↔ (flagged tys).length = tys.length := by
+    rw [List.all_eq_true, List.length_filter_eq_length_iff]
+  have hN : (tys.all fun t => (indTypeRecFlags t).isNone) = true ↔ (flagged tys).length = 0 := by
+    rw [List.all_eq_true, List.length_eq_zero_iff, List.filter_eq_nil_iff]
+    simp [Option.isNone_iff_eq_none]
+  unfold blockFlagsErrD
+  rw [if_neg (by simp [h1])]
+  by_cases hc : ((tys.all fun t => (indTypeRecFlags t).isSome) ||
+      (tys.all fun t => (indTypeRecFlags t).isNone)) = true
+  · rw [if_pos hc]
+    simp only [Bool.or_eq_true] at hc
+    apply propext; simp only [Option.isNone_none, true_iff]
+    rcases hc with hc | hc
+    · exact .inr (hA.mp hc)
+    · exact .inl (hN.mp hc)
+  · rw [if_neg hc]
+    simp only [Bool.or_eq_true, not_or] at hc
+    apply propext; simp only [Option.isNone_some, Bool.false_eq_true, false_iff, not_or]
+    exact ⟨fun h => hc.2 (hN.mpr h), fun h => hc.1 (hA.mpr h)⟩
+
+/-- **`vi_flags_go`'s ok half**: the memory unchanged, no type record from `j` on carries some
+but not all of the feature flags, and the count of those from `j` on that carry them. -/
+structure FlagsPost (m : Mem) (tys : List IndTypeRec) (j : Word) (v : Word × Mem) : Prop where
+  mem : v.2 = m
+  nopart : ∀ k (hk : k < tys.length), j.toNat ≤ k → indTypeRecFlagsPartial tys[k] = false
+  cnt : v.1.toNat = (flagged (tys.drop j.toNat)).length
+
+/-- **`vi_flags_go`, both outcomes**: its reject is `validateIndD`'s second check
+(`blockFlagsErrD`'s first: a type record with some but not all of the feature flags). -/
+theorem flags_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Word}
+    (hL : ListF (TyF b m) m 13 to.toNat tys) (htn : tn.toNat = tys.length)
+    (hto : to.toNat + 13 * tys.length < 2 ^ 63) (p : Prog) (st : StateD) (cts : List IndCtorRec)
+    (rcs : List IndRecRec) (a : AState) (hsafe : (tys.any fun x => x.isUnsafe) = false) :
+    ∀ n j, RefC True (viFlagsGoE p n m to tn j)
+      (FlagsPost m tys j)
+      (VerdictClaimL (ConRon.Arena.Frontend.validateIndD st tys cts rcs) a) := by
+  intro n
+  induction n with
+  | zero => intro j; simp only [viFlagsGoE, RefC_error]; exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n ih =>
+    intro j
+    by_cases hle : tn ≤ j
+    · rw [viFlagsGoE.arm1 p n m to tn j hle]
+      have hj := UInt64.le_iff_toNat_le.mp hle
+      refine ⟨rfl, fun k hk hjk => by omega, ?_⟩
+      rw [List.drop_eq_nil_of_le (by omega)]; rfl
+    have hj := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hle)
+    have hj1 := L.toNat_add_one_of_word_lt j tn (UInt64.not_le.mp hle)
+    have hix : (to + 13 * j + 6).toNat = to.toNat + 13 * j.toNat + 6 := widx _ _ _ _ (by simp; omega)
+    have h9 := (hL.2.2 j.toNat (by omega)).2.2.2.2.2.2.2.2
+    have hw : rdW (m.arr64 IFR) (to + 13 * j + 6) = tyRecFlagsW tys[j.toNat] := by
+      rw [← h9, wd_eq, hix]
+    obtain ⟨hP, hS⟩ := tyRecFlagsW_31 tys[j.toNat]
+    by_cases hp : rdW (m.arr64 IFR) (to + 13 * j + 6) &&& 31 ≠ 0 ∧
+        rdW (m.arr64 IFR) (to + 13 * j + 6) &&& 31 ≠ 31
+    · rw [viFlagsGoE.abort1 p n m to tn j hle hp]
+      intro _ _
+      rw [hw] at hp
+      have hfl : (blockFlagsErrD tys).isSome := by
+        unfold blockFlagsErrD
+        rw [if_pos (List.any_eq_true.mpr ⟨_, List.getElem_mem _, hP.mp hp⟩)]; rfl
+      obtain ⟨v, hv, hcl⟩ := validateIndD_flags (st := st) (a := a) (cts := cts) (rcs := rcs) hsafe hfl
+      exact .inr ⟨v, a, hv, by rw [hcl]; decide⟩
+    rw [viFlagsGoE.arm2 p n m to tn j hle hp]
+    have ih1 := ih (j + 1)
+    rcases h1 : viFlagsGoE p n m to tn (j + 1) with e | ⟨c, m₁⟩ <;> rw [h1] at ih1
+    · rw [viFlagsGoE.k_vi_flags_go.none]; exact ih1
+    obtain ⟨hm1, ih2, ih3⟩ := ih1
+    rw [hj1] at ih2 ih3
+    have hnp : indTypeRecFlagsPartial tys[j.toNat] = false := by
+      rw [hw] at hp
+      cases h : indTypeRecFlagsPartial tys[j.toNat]
+      · rfl
+      · exact absurd (hP.mpr h) hp
+    have hpost : ∀ k (hk : k < tys.length), j.toNat ≤ k → indTypeRecFlagsPartial tys[k] = false :=
+      fun k hk hjk => by
+        by_cases hkj : k = j.toNat
+        · subst hkj; exact hnp
+        · exact ih2 k hk (by omega)
+    have hd := List.drop_eq_getElem_cons (l := tys) (i := j.toNat) (by omega)
+    have hb : (flagged (tys.drop (j.toNat + 1))).length ≤ tys.length :=
+      Nat.le_trans (List.length_filter_le _ _) (by simp)
+    by_cases h31 : rdW (m.arr64 IFR) (to + 13 * j + 6) &&& 31 = 31
+    · rw [viFlagsGoE.k_vi_flags_go.arm1 _ _ _ _ h31]
+      rw [hw] at h31
+      refine ⟨hm1, hpost, ?_⟩
+      rw [hd]
+      simp only [flagged, List.filter_cons, hS.mp h31, ite_true, List.length_cons] at ih3 hb ⊢
+      rw [L.toNat_add_of_lt c 1 (by simp; omega), ih3]; rfl
+    · rw [viFlagsGoE.k_vi_flags_go.arm2 _ _ _ _ h31]
+      rw [hw] at h31
+      have hn : (indTypeRecFlags tys[j.toNat]).isSome = false := by
+        cases h : (indTypeRecFlags tys[j.toNat]).isSome
+        · rfl
+        · exact absurd (hS.mpr h) h31
+      refine ⟨hm1, hpost, ?_⟩
+      rw [hd]
+      simp only [flagged, List.filter_cons, hn, Bool.false_eq_true, ite_false]
+      exact ih3
 
 /-! ## `vi_np_go` -/
 

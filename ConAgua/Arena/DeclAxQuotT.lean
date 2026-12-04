@@ -116,7 +116,7 @@ theorem cdq_ref {p : Prog} (hQ : QuotArmProg p) {dn : NIdx → Option ConLeche.N
     (hD : DeclsF (m.arr64 DECL) (m.arr64 DLP) ds) (hi : i.toNat < ds.size)
     (hd : ds[i.toNat] = .quotDecl k cv) (hok : ConRon.Bridge.StateOK a)
     (hr : ConRon.Bridge.ReadOK a) {c : ConLeche.ConstantVal}
-    (hden : Frontend.denoteCV a.store cv = some c) :
+    (hden : Frontend.denoteCV a.store cv = some c) (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) :
     RefE True (checkDeclQuotE p n m i vis) (checkDeclKind V pins fe (.quotDecl k cv)) a
       (fun v fe' a' => CqrPost m v.1 v.2 fe' a') := by
   have hdecl := hD.recs i.toNat hi
@@ -143,7 +143,7 @@ theorem cdq_ref {p : Prog} (hQ : QuotArmProg p) {dn : NIdx → Option ConLeche.N
   have hq1 : (r1.headD 0 + CI.cv).toNat = (r1.headD 0).toNat + CI.cv.toNat := by
     obtain ⟨w, hw, -⟩ := decCV_name hcv1
     exact off_add_toNat rfl (L.Arena.erecP_lt64 hw)
-  exact L.Arena.RefE.mono (cqr_ref hQ.cqr hQ.leaf hQs n k hS1 hok hr (by rw [hq1]; exact hcv1) hden)
+  exact L.Arena.RefE.mono (cqr_ref hQ.cqr hQ.leaf hQs n k hS1 hok hr (by rw [hq1]; exact hcv1) hden hF)
     fun v fe' a' h => ⟨h.stage, hg1.trans h.grow, h.memos⟩
 
 /-- The lookups of the axiom arm. -/
@@ -239,7 +239,7 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
     rw [ep2] at eq2
     simp only [eq2, decide_true, ite_true]
     exact L.Ind.RefE.ofTrue (L.Arena.RefE.mono
-      (cqr_ref hX.cqr hcl hQs n .sound hT1 hok hFo.check.readOK hcv1' hcvd)
+      (cqr_ref hX.cqr hcl hQs n .sound hT1 hok hFo.check.readOK hcv1' hcvd ⟨env, hFo⟩)
       fun v fe' a' h => ⟨h.stage, h.memos, hg1.trans h.grow⟩)
   ----- the ordinary axioms
   rw [checkDeclAxiomE.k_pin_at.arm2 p _ _ _ _ _ _ eq2]

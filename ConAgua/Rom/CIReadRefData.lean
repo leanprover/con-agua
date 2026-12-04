@@ -18,6 +18,9 @@ set_option maxRecDepth 100000 in
 theorem romCiVals_fit : romCiVals.all ciFits = true := by decide +kernel
 
 set_option maxRecDepth 100000 in
+theorem romQuotLiftedVals_fit : romQuotLiftedVals.all ciFits = true := by decide +kernel
+
+set_option maxRecDepth 100000 in
 theorem romCvVals_fit : romCvVals.all cvFits = true := by decide +kernel
 
 set_option maxRecDepth 100000 in

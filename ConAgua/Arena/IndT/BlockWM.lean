@@ -17,8 +17,8 @@ import ConAgua.L.ModelGen
 /-!
 # `block_shape_with_members`' contract (lane `ronsync2`, stage 3)
 
-`block_shape_with_members(p, ms.off, ms.len)` (`IndParts.lean`): a fresh 9-word record, words `0, 1`
-the members' slice, `2‥8` copied from `p`. Its model `wmW` (the nine writes `wmWrites`, as
+`block_shape_with_members(p, ms.off, ms.len)` (`IndParts.lean`): a fresh 12-word record, words `0, 1`
+the members' slice, `2‥11` copied from `p`. Its model `wmW` (the twelve writes `wmWrites`, as
 `block_shape_with_sort`'s `wsWrites`), the record's decoding (`decBS_wm`), and the contract
 `bswmRefS_of` (the twin has no step).
 -/
@@ -34,7 +34,7 @@ namespace L.Ind
 
 open L.Arena
 
-/-- The nine writes of `block_shape_with_members` to the fresh record `q`. -/
+/-- The twelve writes of `block_shape_with_members` to the fresh record `q`. -/
 def wmWrites (m : Mem) (q p mo ml : Word) : Mem :=
   let m1 := m.set64 IW q mo
   let m2 := m1.set64 IW (q + 1) ml
@@ -44,7 +44,10 @@ def wmWrites (m : Mem) (q p mo ml : Word) : Mem :=
   let m6 := cpyIW m5 (q + 5) (p + 5)
   let m7 := cpyIW m6 (q + 6) (p + 6)
   let m8 := cpyIW m7 (q + 7) (p + 7)
-  cpyIW m8 (q + 8) (p + 8)
+  let m9 := cpyIW m8 (q + 8) (p + 8)
+  let m10 := cpyIW m9 (q + 9) (p + 9)
+  let m11 := cpyIW m10 (q + 10) (p + 10)
+  cpyIW m11 (q + 11) (p + 11)
 
 /-- **`block_shape_with_members`' model `wmW`** (generated; its stores are `wmWrites`). -/
 l_model blockShapeWithMembers_spec (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
@@ -58,8 +61,8 @@ def wmWd (m : Mem) (p s f : Word) (j : Nat) : Word :=
   if j = 0 then s else if j = 1 then f else rdW (m.arr64 IW) (p + UInt64.ofNat j)
 
 section wmget
-variable (m : Mem) (q p s f : Word) (hpq : p.toNat + 9 ≤ q.toNat)
-  (hqs : q.toNat + 9 ≤ (m.arr64 IW).size) (hsz : (m.arr64 IW).size < 2 ^ 64)
+variable (m : Mem) (q p s f : Word) (hpq : p.toNat + 12 ≤ q.toNat)
+  (hqs : q.toNat + 12 ≤ (m.arr64 IW).size) (hsz : (m.arr64 IW).size < 2 ^ 64)
 
 /-- After `k` writes the first `k` cells of the record hold their words. -/
 def WmP (k : Nat) (m' : Mem) : Prop :=
@@ -68,7 +71,7 @@ def WmP (k : Nat) (m' : Mem) : Prop :=
     if q.toNat ≤ i ∧ i < q.toNat + k then some (wmWd m p s f (i - q.toNat)) else (m.arr64 IW)[i]?
 
 include hpq hqs hsz in
-theorem wmP_step (k : Nat) (hk : k < 9) (m' : Mem) (hP : WmP m q p s f k m') (d v : Word)
+theorem wmP_step (k : Nat) (hk : k < 12) (m' : Mem) (hP : WmP m q p s f k m') (d v : Word)
     (hd : d.toNat = q.toNat + k) (hv : v = wmWd m p s f k) :
     WmP m q p s f (k + 1) (m'.set64 IW d v) := by
   obtain ⟨hS, hG⟩ := hP
@@ -85,7 +88,7 @@ theorem wmP_step (k : Nat) (hk : k < 9) (m' : Mem) (hP : WmP m q p s f k m') (d 
     · rw [ite_eq_right (by omega), ite_eq_right hi2, ite_eq_right (by omega)]
 
 include hpq hqs hsz in
-theorem wmP_rd (k : Nat) (m' : Mem) (hP : WmP m q p s f k m') (j : Nat) (hj : j < 9) :
+theorem wmP_rd (k : Nat) (m' : Mem) (hP : WmP m q p s f k m') (j : Nat) (hj : j < 12) :
     rdW (m'.arr64 IW) (p + UInt64.ofNat j) = rdW (m.arr64 IW) (p + UInt64.ofNat j) := by
   obtain ⟨hS, hG⟩ := hP
   have hx : (p + UInt64.ofNat j).toNat = p.toNat + j := by
@@ -94,13 +97,13 @@ theorem wmP_rd (k : Nat) (m' : Mem) (hP : WmP m q p s f k m') (j : Nat) (hj : j 
   simp only [rdW, hx, hG, ite_eq_right (show ¬ (q.toNat ≤ p.toNat + j ∧ p.toNat + j < q.toNat + k) by omega)]
 
 include hpq hqs hsz in
-theorem wmWrites_get : WmP m q p s f 9 (wmWrites m q p s f) := by
+theorem wmWrites_get : WmP m q p s f 12 (wmWrites m q p s f) := by
   have h0 : WmP m q p s f 0 m := ⟨rfl, fun i => by rw [ite_eq_right (by omega)]⟩
-  have qk : ∀ k : Nat, k < 9 → (q + UInt64.ofNat k).toNat = q.toNat + k := by
+  have qk : ∀ k : Nat, k < 12 → (q + UInt64.ofNat k).toNat = q.toNat + k := by
     intro k hk
     rw [UInt64.toNat_add, UInt64.toNat_ofNat_of_lt' (by rw [UInt64_size_eq]; omega)]
     exact Nat.mod_eq_of_lt (by omega)
-  have cpy : ∀ (k : Nat) (hk : k < 9) (hk6 : k ≠ 0) (hk8 : k ≠ 1) (m' : Mem) (d e : Word)
+  have cpy : ∀ (k : Nat) (hk : k < 12) (hk6 : k ≠ 0) (hk8 : k ≠ 1) (m' : Mem) (d e : Word)
       (hd : d = q + UInt64.ofNat k) (he : e = p + UInt64.ofNat k), WmP m q p s f k m' →
       WmP m q p s f (k + 1) (cpyIW m' d e) := by
     intro k hk hk6 hk8 m' d e hd he hP
@@ -108,7 +111,7 @@ theorem wmWrites_get : WmP m q p s f 9 (wmWrites m q p s f) := by
     exact wmP_step m q p s f hpq hqs hsz k hk m' hP (q + UInt64.ofNat k)
       (rdW (m'.arr64 IW) (p + UInt64.ofNat k)) (qk k hk)
       (by rw [wmP_rd m q p s f hpq hqs hsz k m' hP k hk]; simp [wmWd, hk6, hk8])
-  have lit : ∀ (k : Nat) (hk : k < 9) (v : Word) (hv : v = wmWd m p s f k) (m' : Mem) (d : Word)
+  have lit : ∀ (k : Nat) (hk : k < 12) (v : Word) (hv : v = wmWd m p s f k) (m' : Mem) (d : Word)
       (hd : d = q + UInt64.ofNat k), WmP m q p s f k m' → WmP m q p s f (k + 1) (m'.set64 IW d v) := by
     intro k hk v hv m' d hd hP
     subst hd
@@ -122,7 +125,9 @@ theorem wmWrites_get : WmP m q p s f 9 (wmWrites m q p s f) := by
   have h7 := cpy 6 (by omega) (by omega) (by omega) _ (q + 6) (p + 6) (by simp) (by simp) h6
   have h8 := cpy 7 (by omega) (by omega) (by omega) _ (q + 7) (p + 7) (by simp) (by simp) h7
   have h9 := cpy 8 (by omega) (by omega) (by omega) _ (q + 8) (p + 8) (by simp) (by simp) h8
-  exact h9
+  have h10 := cpy 9 (by omega) (by omega) (by omega) _ (q + 9) (p + 9) (by simp) (by simp) h9
+  have h11 := cpy 10 (by omega) (by omega) (by omega) _ (q + 10) (p + 10) (by simp) (by simp) h10
+  exact cpy 11 (by omega) (by omega) (by omega) _ (q + 11) (p + 11) (by simp) (by simp) h11
 
 end wmget
 
@@ -131,7 +136,7 @@ with those members.** -/
 theorem decBS_wm {M : Mem} {q p : Nat} {mo ml : Word} {bs : BlockShape} {ms : List MemberShape}
     (hp : decBS M p = some bs) (hms : decPL M (decMS M) mo.toNat ml.toNat = some ms)
     (c0 : iwA M q = some mo) (c1 : iwA M (q + 1) = some ml)
-    (c : ∀ j, 2 ≤ j → j < 9 → iwA M (q + j) = iwA M (p + j)) :
+    (c : ∀ j, 2 ≤ j → j < 12 → iwA M (q + j) = iwA M (p + j)) :
     decBS M q = some { bs with members := ms } := by
   obtain ⟨-, h2, h3, h4, h5, h6, h7⟩ := decBS_some hp
   simp only [iwA, aread_apply] at c0 c1 c
@@ -163,14 +168,27 @@ theorem decBS_wm {M : Mem} {q p : Nat} {mo ml : Word} {bs : BlockShape} {ms : Li
   have e8 : iwB M (q + 8) = iwB M (p + 8) := by
     simp only [iwB, bool?, iwA, aread_apply, c 8 (by omega) (by omega)]
   rw [e8, h7]
+  simp only [Option.bind_some]
+  have e9 : decBF M (q + 9) = decBF M (p + 9) := by
+    have b9 : iwB M (q + 9) = iwB M (p + 9) := by
+      simp only [iwB, bool?, iwA, aread_apply, c 9 (by omega) (by omega)]
+    have n10 : iwN M (q + 9 + 1) = iwN M (p + 9 + 1) := by
+      simp only [iwN, nat?, iwA, aread_apply, show q + 9 + 1 = q + 10 by omega,
+        show p + 9 + 1 = p + 10 by omega, c 10 (by omega) (by omega)]
+    have n11 : iwN M (q + 9 + 2) = iwN M (p + 9 + 2) := by
+      simp only [iwN, nat?, iwA, aread_apply, show q + 9 + 2 = q + 11 by omega,
+        show p + 9 + 2 = p + 11 by omega, c 11 (by omega) (by omega)]
+    simp only [decBF, b9, n10, n11]
+  rw [e9, decBS_flags hp]
   rfl
 
 theorem wmWrites_frame (m : Mem) (q p mo ml : Word) : MemFrame [IW] [] m (wmWrites m q p mo ml) := by
   have fr : ∀ (m : Mem) (d x : Word), MemFrame [IW] [] m (m.set64 IW d x) :=
     fun m d x => MemFrame.set64 m IW (by decide) d x
   unfold wmWrites cpyIW
-  exact ((((((((fr _ _ _).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans
-    (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)
+  exact (((((((((((fr _ _ _).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans
+    (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)).trans
+    (fr _ _ _)).trans (fr _ _ _)).trans (fr _ _ _)
 
 /-- **`block_shape_with_members`' model**: a fresh record of `{ bs with members := ms }` above
 the old top, the stage kept. -/
@@ -182,7 +200,7 @@ theorem wmW_ok {vis : Word} {fe : IFEnv} {a : AState} {m m' : Mem} {p mo ml : Wo
       DecB (fun m => decBS m q.toNat) m' { bs with members := ms } ∧ ShapeSl m' q := by
   have hms : DecB (fun m => decPL m (decMS m) mo.toNat ml.toNat) m ms := decPL_decMSB hmsB
   rw [wmW.arm1] at h
-  rcases hal : allocW m 9 with _ | ⟨q, m3⟩
+  rcases hal : allocW m 12 with _ | ⟨q, m3⟩
   · rw [hal, wmW.k_iw_alloc.none] at h; cases h
   rw [hal, wmW.k_iw_alloc.arm1] at h
   change some ([q], wmWrites m3 q p mo ml) = some (r, m') at h
@@ -191,58 +209,61 @@ theorem wmW_ok {vis : Word} {fe : IFEnv} {a : AState} {m m' : Mem} {p mo ml : Wo
   have hCsz2 := hS.iw.ctl
   obtain ⟨hqe, hm3, hroom⟩ := allocW_facts hal hIsz2
   subst hm3
-  have hIW3 : (allocMem m 9).arr64 IW = m.arr64 IW := allocMem_IW m 9
+  have hIW3 : (allocMem m 12).arr64 IW = m.arr64 IW := allocMem_IW m 12
   have hqtop : q.toNat = iwTop m := by rw [hqe]; rfl
   have hqd : decBS (truncM m) p.toNat = some bs := hq
-  have hp4 : p.toNat + 8 < iwTop m := by
-    obtain ⟨-, -, -, -, -, -, h8⟩ := decBS_some hqd
-    simp only [iwB, bool?, Option.map_eq_some_iff] at h8
-    obtain ⟨w, hw, -⟩ := h8
-    exact (truncM_iw_get hw).1
-  have hpq : p.toNat + 9 ≤ q.toNat := by omega
-  have hqs : q.toNat + 9 ≤ ((allocMem m 9).arr64 IW).size := by
+  have hp4 : p.toNat + 11 < iwTop m := by
+    have h8 := decBS_flags hqd
+    simp only [decBF, bind, Option.bind_eq_some_iff] at h8
+    obtain ⟨_, _, _, _, l, hl, -⟩ := h8
+    simp only [iwN, nat?, Option.map_eq_some_iff] at hl
+    obtain ⟨w, hw, -⟩ := hl
+    have := (truncM_iw_get hw).1
+    omega
+  have hpq : p.toNat + 12 ≤ q.toNat := by omega
+  have hqs : q.toNat + 12 ≤ ((allocMem m 12).arr64 IW).size := by
     rw [hIW3]; simpa using hroom
-  have hsz3 : ((allocMem m 9).arr64 IW).size < 2 ^ 64 := by rw [hIW3]; exact hIsz2
-  have hWs := wmWrites_get (allocMem m 9) q p mo ml hpq hqs hsz3
-  have hfr : MemFrame [IW] [] (allocMem m 9) (wmWrites (allocMem m 9) q p mo ml) :=
+  have hsz3 : ((allocMem m 12).arr64 IW).size < 2 ^ 64 := by rw [hIW3]; exact hIsz2
+  have hWs := wmWrites_get (allocMem m 12) q p mo ml hpq hqs hsz3
+  have hfr : MemFrame [IW] [] (allocMem m 12) (wmWrites (allocMem m 12) q p mo ml) :=
     wmWrites_frame _ _ _ _ _
-  generalize hm' : wmWrites (allocMem m 9) q p mo ml = m' at hWs hfr
-  have hfr2 : MemFrame [IW] [200] m m' := ((allocMem_frame m 9).trans (hfr.mono (by simp) (by simp)))
-  have htop : rdW (m'.arr64 CTL) 200 = rdW (m.arr64 CTL) 200 + 9 := by
-    rw [hfr.ctl 200 (by simp), allocMem_top m 9 hCsz2]
+  generalize hm' : wmWrites (allocMem m 12) q p mo ml = m' at hWs hfr
+  have hfr2 : MemFrame [IW] [200] m m' := ((allocMem_frame m 12).trans (hfr.mono (by simp) (by simp)))
+  have htop : rdW (m'.arr64 CTL) 200 = rdW (m.arr64 CTL) 200 + 12 := by
+    rw [hfr.ctl 200 (by simp), allocMem_top m 12 hCsz2]
   have hlow : ∀ i < iwTop m, (m'.arr64 IW)[i]? = (m.arr64 IW)[i]? := by
     intro i hi
     rw [hWs.2 i, ite_eq_right (by omega), hIW3]
-  have hg : IWGrow m m' := iwGrow_of_frame hfr2 (N := 9) htop (by have := hroom; simp at this; omega) hIsz2 hlow
-  have htopq : q.toNat + 9 ≤ iwTop m' := by
+  have hg : IWGrow m m' := iwGrow_of_frame hfr2 (N := 12) htop (by have := hroom; simp at this; omega) hIsz2 hlow
+  have htopq : q.toNat + 12 ≤ iwTop m' := by
     simp only [iwTop, htop]; rw [UInt64.toNat_add]; simp
     have := hroom; simp at this; simp only [iwTop] at hqtop; omega
   have htop' : iwTop m' ≤ (m.arr64 IW).size := by
-    have e : iwTop m' = iwTop m + 9 := by
+    have e : iwTop m' = iwTop m + 12 := by
       simp only [iwTop, htop]; rw [UInt64.toNat_add]; simp
       have := hroom; simp at this; simp only [iwTop] at hqtop; omega
     rw [e]; have := hroom; simp at this; omega
   -- the record's cells, in the cut pool
-  have cell : ∀ j, j < 9 → (m'.arr64 IW)[q.toNat + j]? = some (wmWd (allocMem m 9) p mo ml j) := by
+  have cell : ∀ j, j < 12 → (m'.arr64 IW)[q.toNat + j]? = some (wmWd (allocMem m 12) p mo ml j) := by
     intro j hj
     rw [hWs.2, ite_eq_left (by omega)]
     have e : q.toNat + j - q.toNat = j := by omega
     rw [e]
-  have cpT : ∀ j, j < 9 → iwA (truncM m') (p.toNat + j) = iwA m (p.toNat + j) := by
+  have cpT : ∀ j, j < 12 → iwA (truncM m') (p.toNat + j) = iwA m (p.toNat + j) := by
     intro j hj
     rw [truncM_iw_eq (by have := hg.iw; omega)]
     simp only [iwA, aread_apply]; exact hlow _ (by omega)
-  have cqT : ∀ j, j < 9 → iwA (truncM m') (q.toNat + j) = some (wmWd (allocMem m 9) p mo ml j) := by
+  have cqT : ∀ j, j < 12 → iwA (truncM m') (q.toNat + j) = some (wmWd (allocMem m 12) p mo ml j) := by
     intro j hj
     rw [truncM_iw_eq (by omega)]
     simp only [iwA, aread_apply]; exact cell j hj
-  have cpm : ∀ j, j < 9 → 2 ≤ j → wmWd (allocMem m 9) p mo ml j = rdW (m.arr64 IW) (p + UInt64.ofNat j) := by
+  have cpm : ∀ j, j < 12 → 2 ≤ j → wmWd (allocMem m 12) p mo ml j = rdW (m.arr64 IW) (p + UInt64.ofNat j) := by
     intro j hj h2
     simp only [wmWd, show j ≠ 0 by omega, show j ≠ 1 by omega, ite_false, hIW3]
-  have hpj : ∀ j, j < 9 → (p + UInt64.ofNat j).toNat = p.toNat + j := fun j hj => by
+  have hpj : ∀ j, j < 12 → (p + UInt64.ofNat j).toNat = p.toNat + j := fun j hj => by
     rw [UInt64.toNat_add, UInt64.toNat_ofNat_of_lt' (by rw [UInt64_size_eq]; omega)]
     exact Nat.mod_eq_of_lt (by omega)
-  have cc : ∀ j, 2 ≤ j → j < 9 → iwA (truncM m') (q.toNat + j) = iwA (truncM m') (p.toNat + j) := by
+  have cc : ∀ j, 2 ≤ j → j < 12 → iwA (truncM m') (q.toNat + j) = iwA (truncM m') (p.toNat + j) := by
     intro j h2 hj
     rw [cqT j hj, cpT j hj, cpm j hj h2]
     simp only [iwA, aread_apply, rdW]
@@ -261,7 +282,7 @@ theorem wmW_ok {vis : Word} {fe : IFEnv} {a : AState} {m m' : Mem} {p mo ml : Wo
     rw [e0] at ho; rw [e1] at hl
     cases ho; cases hl
     exact Nat.le_trans hb hg.iw
-  · have cm : ∀ j, 2 ≤ j → j < 9 → iwN m' (q.toNat + j) = iwN m' (p.toNat + j) := by
+  · have cm : ∀ j, 2 ≤ j → j < 12 → iwN m' (q.toNat + j) = iwN m' (p.toNat + j) := by
       intro j h2 hj
       have := cc j h2 hj
       rw [truncM_iw_eq (by omega), truncM_iw_eq (by have := hg.iw; omega)] at this
