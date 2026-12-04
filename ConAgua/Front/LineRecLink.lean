@@ -228,7 +228,7 @@ theorem subN_numRecN (mk : Word) : ∀ i w seen o,
   induction i, w, seen, o using subN.induct b 43 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _
-    exact absurd ((subSm_iff 38 _ hb').mp hs.1) (by simp [subSm])
+    exact absurd ((subSm_iff 43 _ hb').mp hs.1) (by simp [subSm])
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he
     rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
@@ -305,12 +305,12 @@ open L.Scan.Line (lineVal lineStr) in
 /-- A string key's value is Stage B's (`lineVal`). -/
 theorem strEndN_lineVal {k : Word} (ks v : Word) (hs : lineStr k) : strEndN b k v = lineVal b k ks v := by
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · have := subRecN_lineVal (b := b) 56 ks v (by simp)
+  · have := subRecN_lineVal (b := b) 61 ks v (by simp)
     simpa [strEndN] using this
   · simp [strEndN, lineVal]
   · simp [strEndN, lineVal]
   · simp [strEndN, lineVal]
-  · have := subRecN_lineVal (b := b) 29 ks v (by simp)
+  · have := subRecN_lineVal (b := b) 34 ks v (by simp)
     simpa [strEndN, exprMask] using this
   · have := subRecN_lineVal (b := b) 14 ks v (by simp)
     simpa [strEndN, exprMask] using this

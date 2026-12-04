@@ -59,8 +59,9 @@ theorem AgreesFrom.get {P : Array Word} {m : Mem} {q : Nat} (h : AgreesFrom P m 
 
 /-! ## The capabilities -/
 
-theorem capsM_frame (m : Mem) (q : Word) : MemFrame [DLP] [] m (capsM m q) := by
+theorem capsM_frame (m : Mem) (q f : Word) : MemFrame [DLP] [] m (capsM m q f) := by
   unfold capsM
+  refine MemFrame.trans ?_ (MemFrame.set64 _ DLP (by decide) _ _)
   refine MemFrame.trans ?_ (MemFrame.set64 _ DLP (by decide) _ _)
   refine MemFrame.trans ?_ (MemFrame.set64 _ DLP (by decide) _ _)
   refine MemFrame.trans ?_ (MemFrame.set64 _ DLP (by decide) _ _)
@@ -70,29 +71,29 @@ theorem capsM_frame (m : Mem) (q : Word) : MemFrame [DLP] [] m (capsM m q) := by
   refine MemFrame.trans ?_ (MemFrame.set64 _ DLP (by decide) _ _)
   exact MemFrame.set64 _ DLP (by decide) _ _
 
-theorem capsM_size (m : Mem) (q : Word) : ((capsM m q).arr64 DLP).size = (m.arr64 DLP).size :=
-  (capsM_frame m q).size DLP
+theorem capsM_size (m : Mem) (q f : Word) : ((capsM m q f).arr64 DLP).size = (m.arr64 DLP).size :=
+  (capsM_frame m q f).size DLP
 
-/-- `ind_caps`' words decode as the default capabilities. -/
-theorem capsM_dec (m : Mem) (q : Word) (hs : q.toNat + Caps.size.toNat ≤ (m.arr64 DLP).size)
+/-- `ind_caps`' words decode as the capabilities with the flags word `f`. -/
+theorem capsM_dec (m : Mem) (q f : Word) (hs : q.toNat + Caps.size.toNat ≤ (m.arr64 DLP).size)
     (hq : q.toNat + Caps.size.toNat < 2 ^ 64) (P : Array Word)
-    (h : ∀ k, k < Caps.size.toNat → P[q.toNat + k]? = some (wd (capsM m q) DLP (q.toNat + k))) :
-    decCaps (aread P) q.toNat = some {} := by
-  have hw0 : CapsRecW (aread ((capsM m q).arr64 DLP)) q.toNat 0 0 0 0 0 0 0 0 :=
+    (h : ∀ k, k < Caps.size.toNat → P[q.toNat + k]? = some (wd (capsM m q f) DLP (q.toNat + k))) :
+    decCaps (aread P) q.toNat = some { flags := flagsOfWord f } := by
+  have hw0 : CapsRecW (aread ((capsM m q f).arr64 DLP)) q.toNat 0 0 0 0 0 0 0 0 f :=
     capsRecW_set64 (m := m) (A := DLP) hs hq
   have hw := hw0.shift (b := aread P) (e := q.toNat) (fun j hj => by
-    have hj' : q.toNat + j < ((capsM m q).arr64 DLP).size := by rw [capsM_size]; omega
+    have hj' : q.toNat + j < ((capsM m q f).arr64 DLP).size := by rw [capsM_size]; omega
     simp only [aread_apply, h j hj, wd, Array.getElem?_eq_getElem hj', Option.getD_some])
   rw [decCaps_of_words hw (xs := []) (ys := []) (by simp [hslice?]) (by simp [hslice?])]
   rfl
 
 /-- `ind_caps` writes only its record's words. -/
-theorem capsM_out (m : Mem) (q : Word) (hq : q.toNat + Caps.size.toNat < 2 ^ 64) (j : Nat)
-    (hj : j < q.toNat ∨ q.toNat + Caps.size.toNat ≤ j) : wd (capsM m q) DLP j = wd m DLP j := by
+theorem capsM_out (m : Mem) (q f : Word) (hq : q.toNat + Caps.size.toNat < 2 ^ 64) (j : Nat)
+    (hj : j < q.toNat ∨ q.toNat + Caps.size.toNat ≤ j) : wd (capsM m q f) DLP j = wd m DLP j := by
   have e : ∀ f : Word, f.toNat < Caps.size.toNat → (q + f).toNat ≠ j := fun f hf => by
     rw [UInt64.toNat_add]; omega
   unfold capsM
-  rw [wd_set_ne _ _ _ _ _ (e _ Caps.ctorsLen_lt), wd_set_ne _ _ _ _ _ (e _ Caps.ctorsOff_lt),
+  rw [wd_set_ne _ _ _ _ _ (e _ Caps.flags_lt), wd_set_ne _ _ _ _ _ (e _ Caps.ctorsLen_lt), wd_set_ne _ _ _ _ _ (e _ Caps.ctorsOff_lt),
     wd_set_ne _ _ _ _ _ (e _ Caps.nparams_lt), wd_set_ne _ _ _ _ _ (e _ Caps.allLen_lt),
     wd_set_ne _ _ _ _ _ (e _ Caps.allOff_lt), wd_set_ne _ _ _ _ _ (e _ Caps.neverZero_lt),
     wd_set_ne _ _ _ _ _ (e _ Caps.nIdx_lt), wd_set_ne _ _ _ _ _ (e _ Caps.eta_lt)]
@@ -114,7 +115,24 @@ theorem ctor_layout : 0 < CI.cv.toNat ∧ CI.cv.toNat + CV.size.toNat ≤ CI.cto
 
 /-- The twin's constant of a type record (`installIndD`'s `types`). -/
 def tyT (st : StateD) (t : IndTypeRec) : AM IConstantInfo := do
-  pure (IConstantInfo.indInfo (← parseCVD st t.cv) {})
+  pure (IConstantInfo.indInfo (← parseCVD st t.cv) { flags := indTypeRecFlags t })
+
+/-- `ind_type`'s caps flags word from a type record's `flags` word (`indTypeRecFlags`). -/
+def indFlW (w : Word) : Word := if w &&& 31 = 31 then (32 : Word) + (w >>> 5) else 0
+
+/-- The caps flags word decodes as the twin's `indTypeRecFlags`. -/
+theorem indFlW_dec (t : IndTypeRec) : flagsOfWord (indFlW (tyRecFlagsW t)) = indTypeRecFlags t := by
+  obtain ⟨_, _, _, _, _, _, _, _, fI, fK, fP, fE, fL⟩ := t
+  simp only [tyRecFlagsW, indTypeRecFlags]
+  rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
+    rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> decide
+
+theorem typeW_k_ind_cv_eq (b : Array UInt8) (t q : Word) (m₁ : Mem) :
+    typeW.k_ind_cv b t q (some m₁) =
+      typeW.k_ind_caps b q (capsW m₁ (q + CI.indCaps) (indFlW (rdW (m₁.arr64 IFR) (t + 6)))) := by
+  by_cases h : rdW (m₁.arr64 IFR) (t + 6) &&& 31 = 31
+  · rw [typeW.k_ind_cv.arm1 _ _ _ _ h, indFlW, if_pos h]; rfl
+  · rw [typeW.k_ind_cv.arm2 _ _ _ _ h, indFlW, if_neg h]; rfl
 
 /-- The twin's constant of a constructor record (`installIndD`'s `ctors`). -/
 def ctT (st : StateD) (c : IndCtorRec) (T : NIdx) : AM IConstantInfo := do
@@ -126,7 +144,8 @@ theorem rdW_wdI (m : Mem) (A : ArrId) (t w : Word) (h : t.toNat + w.toNat < 2 ^ 
 
 /-- **`ind_type` against the twin's type constant.** -/
 theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {t q : Word} {ty : IndTypeRec} (hF : CVF b m t.toNat ty.cv) (ht : t.toNat + 3 < 2 ^ 63)
+    {t q : Word} {ty : IndTypeRec} (hF : CVF b m t.toNat ty.cv)
+    (hfl : wd m IFR (t.toNat + 6) = tyRecFlagsW ty) (ht : t.toNat + 7 < 2 ^ 63)
     (h : typeW b.data m t = some (q, m')) :
     (tyT st ty).run a = .ok (resOf (tyT st ty) a, a) ∧ PExt m m' ∧ q.toNat = topN m DLP + 1 ∧
       LkR m' st ∧ RecAt m' q.toNat (resOf (tyT st ty) a) := by
@@ -146,7 +165,7 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
       (rdW (m₁.arr64 IFR) (t + 2)) with
   | none => rw [h2, typeW.k_ind_cv.none] at h; cases h
   | some m₂ =>
-  rw [h2, typeW.k_ind_cv.arm1, capsW_eq, typeW.k_ind_caps.arm1] at h
+  rw [h2, typeW_k_ind_cv_eq, capsW_eq, typeW.k_ind_caps.arm1] at h
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have Pq : PExt m (m₁.set64 DLP q1 3) := P1.set q1 3 (by omega) (by omega)
@@ -164,20 +183,25 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
   have hq1 : (q1 + CI.cv).toNat = q1.toNat + CI.cv.toNat := L.toNat_add_of_lt _ _ (by omega)
   obtain ⟨cvp, C1, C2, C3, C3', C4, C5, C6⟩ :=
     cvW_facts a hL1 n0.1 y0.1 l0 (by omega) (by rw [hq1, ht1]; omega) h2
-  have hrun : (tyT st ty).run a = .ok (.indInfo cvp {}, a) := by
+  have hF6 : flagsOfWord (indFlW (rdW (m₂.arr64 IFR) (t + 6))) = indTypeRecFlags ty := by
+    have e1 : m₂.arr64 IFR = m.arr64 IFR := by
+      rw [C2.arr IFR (by decide) (by decide), Mem.arr64_set64_ne _ _ _ _ _ (by decide), hifr]
+    rw [e1, rdW_wdI _ _ _ _ (by simp; omega)]
+    rw [show (6 : Word).toNat = 6 from rfl, hfl, indFlW_dec]
+  have hrun : (tyT st ty).run a = .ok (.indInfo cvp { flags := indTypeRecFlags ty }, a) := by
     unfold tyT; rw [run_bind _ _ a _ C1]; rfl
   rw [resOf_eq hrun]
   have hs2 : (m₂.arr64 DLP).size = (m.arr64 DLP).size := by rw [C2.size DLP, hs1]
   have ht2 : topN m₂ DLP = topN m DLP + CI.indSize.toNat + ty.cv.levelParams.length := by rw [C3, ht1]
   have hq5 : (q1 + CI.indCaps).toNat = q1.toNat + CI.indCaps.toNat := L.toNat_add_of_lt _ _ (by simp; omega)
-  have hc0 : ∀ i, (i < q1.toNat + CI.indCaps.toNat ∨ q1.toNat + CI.indSize.toNat ≤ i) → wd (capsM m₂ (q1 + CI.indCaps)) DLP i = wd m₂ DLP i :=
-    fun i hi => capsM_out _ _ (by omega) i (by omega)
-  have ht3 : topN (capsM m₂ (q1 + CI.indCaps)) DLP = topN m₂ DLP := by
+  have hc0 : ∀ i, (i < q1.toNat + CI.indCaps.toNat ∨ q1.toNat + CI.indSize.toNat ≤ i) → wd (capsM m₂ (q1 + CI.indCaps) (indFlW (rdW (m₂.arr64 IFR) (t + 6)))) DLP i = wd m₂ DLP i :=
+    fun i hi => capsM_out _ _ _ (by omega) i (by omega)
+  have ht3 : topN (capsM m₂ (q1 + CI.indCaps) (indFlW (rdW (m₂.arr64 IFR) (t + 6)))) DLP = topN m₂ DLP := by
     unfold topN; rw [hc0 0 (by omega)]
-  refine ⟨hrun, ⟨Pq.frame.trans (C2.trans (capsM_frame _ _)), by rw [ht3, ht2]; omega,
+  refine ⟨hrun, ⟨Pq.frame.trans (C2.trans (capsM_frame _ _ _)), by rw [ht3, ht2]; omega,
     fun i h1 h2 => ?_⟩, P2, ?_, ?_⟩
   · rw [hc0 i (by omega), C4 i h1 (by omega), Pq.keep i h1 h2]
-  · exact hD.frame (Pq.frame.trans (C2.trans (capsM_frame _ _)))
+  · exact hD.frame (Pq.frame.trans (C2.trans (capsM_frame _ _ _)))
       (by rw [ht3, capsM_size]; exact C3')
   · intro P hP
     have g0 : P[q1.toNat]? = some 3 := by
@@ -187,9 +211,10 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
       rw [← hq1]
       exact C6 (L.Arena.aread P) (fun i hi => by
         rw [L.Arena.aread_apply, hP.get (by omega) (by rw [ht3, ht2]; omega), hc0 i (by omega)])
-    have gcaps : decCaps (L.Arena.aread P) (q1.toNat + CI.indCaps.toNat) = some {} := by
-      rw [← hq5]
-      exact capsM_dec m₂ (q1 + CI.indCaps) (by rw [hs2]; omega) (by omega) P
+    have gcaps : decCaps (L.Arena.aread P) (q1.toNat + CI.indCaps.toNat) =
+        some { flags := indTypeRecFlags ty } := by
+      rw [← hq5, ← hF6]
+      exact capsM_dec m₂ (q1 + CI.indCaps) _ (by rw [hs2]; omega) (by omega) P
         (fun k hk => hP.get (by omega) (by rw [ht3, ht2]; omega))
     exact decCI_indInfo_iff.mpr ⟨by simp [nat?, g0], gcv, gcaps⟩
 
