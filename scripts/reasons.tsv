@@ -258,3 +258,5 @@ R_INDUCTIVE_TYPE_IS	reject	inductive type is declared with K-like reduction (isK
 R_INDUCTIVE_TYPE_IS_DECLARED	reject	inductive type is declared with eta (hasEta), but it has no projections or is recursive
 R_INDUCTIVE_TYPE_IS_DECLARED_WITH	reject	inductive type is declared with projections (hasProjections), but it does not have exactly one constructor and no indices, or it is impredicative
 R_THE_RECURSOR_CARRIES_REDUCTION	reject	the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none
+R_AN_INDUCTIVE_TYPE_RECORD	reject	an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim
+R_THE_INDUCTIVE_BLOCKS_TYPE	reject	the inductive block's type records disagree on whether they carry feature flags
