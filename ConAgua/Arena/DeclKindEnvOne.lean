@@ -244,8 +244,18 @@ theorem checkQuotRecord_env {env : ConLeche.Env} {fe fe' : IFEnv} {k : ConLeche.
   rotate_left
   · obtain ⟨_, _, h0, -⟩ := AM.bind_ok k4; exact (AM.fail_ok h0).elim
   try dsimp only at k4
-  obtain ⟨ci, s3, h3, k5⟩ := AM.bind_ok k4
-  obtain ⟨hr3, hd3⟩ := quotAt_run hok1.state hok1.readOK (denoteCV_ext hcv hr1.ext) h3
+  obtain ⟨b4, s4, h4, k4'⟩ := AM.bind_ok k4
+  obtain ⟨hr4, -⟩ := quotFormOk_run hok1.state hok1.readOK hok1.pins hok1.ienv
+    (denoteCV_ext hcv hr1.ext) h4
+  have hok4 : CheckOK false env fe s4 := hr4.checkOK hok1
+  try dsimp only at k4'
+  rcases AM.ite_ok k4' with ⟨-, k4''⟩ | ⟨-, k4''⟩
+  rotate_left
+  · obtain ⟨_, _, h0, -⟩ := AM.bind_ok k4''; exact (AM.fail_ok h0).elim
+  try dsimp only at k4''
+  obtain ⟨ci, s3, h3, k5⟩ := AM.bind_ok k4''
+  obtain ⟨hr3, hd3⟩ := quotAt_run hok4.state hok4.readOK
+    (denoteCV_ext hcv (hr1.ext.trans hr4.ext)) h3
   unfold installBasisDecl at k5
   rcases AM.ite_ok k5 with ⟨-, k6⟩ | ⟨-, k6⟩
   rotate_left
