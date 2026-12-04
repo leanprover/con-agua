@@ -154,7 +154,7 @@ theorem cfb_ref {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCacheProg p)
     rcases x with _ | _ | _ <;> simp only [decLvlEq] at hx
     · exact RefE.abortAt hx fun _ => ErrClaim.bind_left (ErrClaim.fail _ _ (by decide))
     · refine RefE.pass (by rw [hx]; decide) (RefE.abortAt (by rw [hx]; decide) fun _ => ?_)
-      exact ErrClaim.congr (T' := ConRon.Arena.fail (.invalid "direct sum: field universe too large"))
+      exact ErrClaim.congr (T' := ConRon.Arena.fail (.invalid "a constructor field lives in a larger universe than its inductive type"))
         rfl (ErrClaim.fail _ _ (by decide))
     · refine RefE.pass (by rw [hx]; decide) (RefE.pass (by rw [hx]; decide) ?_)
       rw [cfbE.j1.arm1]
