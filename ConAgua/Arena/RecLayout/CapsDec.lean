@@ -24,8 +24,9 @@ fields first, then each slice's offset word followed by its length word, the rec
 theorem order : eta.toNat < nIdx.toNat ∧ nIdx.toNat < neverZero.toNat ∧
     neverZero.toNat < allOff.toNat ∧ allLen.toNat = allOff.toNat + 1 ∧
     allLen.toNat < nparams.toNat ∧ nparams.toNat < ctorsOff.toNat ∧
-    ctorsLen.toNat = ctorsOff.toNat + 1 ∧ ctorsLen.toNat < size.toNat := by
-  simp [eta, nIdx, neverZero, allOff, allLen, nparams, ctorsOff, ctorsLen, size]
+    ctorsLen.toNat = ctorsOff.toNat + 1 ∧ ctorsLen.toNat < flags.toNat ∧
+    flags.toNat < size.toNat := by
+  simp [eta, nIdx, neverZero, allOff, allLen, nparams, ctorsOff, ctorsLen, flags, size]
 
 end L.Caps
 
@@ -38,15 +39,17 @@ theorem decCaps_eq_some {R : Nat → Option Word} {q : Nat} {c : IIndCaps} :
       hlist? R (q + Caps.allOff.toNat) = some c.all ∧
       nat? R (q + Caps.nparams.toNat) = some c.nparams ∧
       hlist? R (q + Caps.ctorsOff.toNat) = some c.ctors ∧
-      bool? R (q + Caps.neverZero.toNat) = some c.neverZero := by
-  rcases c with ⟨e, n, a, np, cs, nz⟩
+      bool? R (q + Caps.neverZero.toNat) = some c.neverZero ∧
+      flg? R (q + Caps.flags.toNat) = some c.flags := by
+  rcases c with ⟨e, n, a, np, cs, nz, fl⟩
   simp only [decCaps, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
     Option.some.injEq, IIndCaps.mk.injEq]
   constructor
-  · rintro ⟨e', he, n', hn, a', ha, np', hnp, cs', hcs, nz', hnz, rfl, rfl, rfl, rfl, rfl, rfl⟩
-    exact ⟨he, hn, ha, hnp, hcs, hnz⟩
-  · rintro ⟨he, hn, ha, hnp, hcs, hnz⟩
-    exact ⟨_, he, _, hn, _, ha, _, hnp, _, hcs, _, hnz, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  · rintro ⟨e', he, n', hn, a', ha, np', hnp, cs', hcs, nz', hnz, fl', hfl, rfl, rfl, rfl, rfl,
+      rfl, rfl, rfl⟩
+    exact ⟨he, hn, ha, hnp, hcs, hnz, hfl⟩
+  · rintro ⟨he, hn, ha, hnp, hcs, hnz, hfl⟩
+    exact ⟨_, he, _, hn, _, ha, _, hnp, _, hcs, _, hnz, _, hfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- The record built from its words. -/
 theorem decCaps_of {R : Nat → Option Word} {q : Nat} {c : IIndCaps}
@@ -54,12 +57,13 @@ theorem decCaps_of {R : Nat → Option Word} {q : Nat} {c : IIndCaps}
     (ha : hlist? R (q + Caps.allOff.toNat) = some c.all)
     (hnp : nat? R (q + Caps.nparams.toNat) = some c.nparams)
     (hcs : hlist? R (q + Caps.ctorsOff.toNat) = some c.ctors)
-    (hnz : bool? R (q + Caps.neverZero.toNat) = some c.neverZero) : decCaps R q = some c :=
-  decCaps_eq_some.mpr ⟨he, hn, ha, hnp, hcs, hnz⟩
+    (hnz : bool? R (q + Caps.neverZero.toNat) = some c.neverZero)
+    (hfl : flg? R (q + Caps.flags.toNat) = some c.flags) : decCaps R q = some c :=
+  decCaps_eq_some.mpr ⟨he, hn, ha, hnp, hcs, hnz, hfl⟩
 
 /-- **An `IIndCaps` record's words** at `q` of a reader: each field's word (a writer's
 postcondition; `decCaps_of_words` decodes it). -/
-structure CapsRecW (a : Nat → Option Word) (q : Nat) (eta nIdx nz allO allL np ctO ctL : Word) :
+structure CapsRecW (a : Nat → Option Word) (q : Nat) (eta nIdx nz allO allL np ctO ctL fl : Word) :
     Prop where
   eta : a (q + Caps.eta.toNat) = some eta
   nIdx : a (q + Caps.nIdx.toNat) = some nIdx
@@ -69,47 +73,50 @@ structure CapsRecW (a : Nat → Option Word) (q : Nat) (eta nIdx nz allO allL np
   np : a (q + Caps.nparams.toNat) = some np
   ctO : a (q + Caps.ctorsOff.toNat) = some ctO
   ctL : a (q + Caps.ctorsLen.toNat) = some ctL
+  fl : a (q + Caps.flags.toNat) = some fl
 
 /-- The record's words carried to another reader that holds the same `Caps.size` words. -/
-theorem CapsRecW.shift {a b : Nat → Option Word} {q e : Nat} {w0 w1 w2 w3 w4 w5 w6 w7 : Word}
-    (h : CapsRecW a q w0 w1 w2 w3 w4 w5 w6 w7)
-    (hw : ∀ j < Caps.size.toNat, b (e + j) = a (q + j)) : CapsRecW b e w0 w1 w2 w3 w4 w5 w6 w7 :=
+theorem CapsRecW.shift {a b : Nat → Option Word} {q e : Nat} {w0 w1 w2 w3 w4 w5 w6 w7 w8 : Word}
+    (h : CapsRecW a q w0 w1 w2 w3 w4 w5 w6 w7 w8)
+    (hw : ∀ j < Caps.size.toNat, b (e + j) = a (q + j)) : CapsRecW b e w0 w1 w2 w3 w4 w5 w6 w7 w8 :=
   ⟨(hw _ Caps.eta_lt).trans h.eta, (hw _ Caps.nIdx_lt).trans h.nIdx,
     (hw _ Caps.neverZero_lt).trans h.nz, (hw _ Caps.allOff_lt).trans h.allO,
     (hw _ Caps.allLen_lt).trans h.allL, (hw _ Caps.nparams_lt).trans h.np,
-    (hw _ Caps.ctorsOff_lt).trans h.ctO, (hw _ Caps.ctorsLen_lt).trans h.ctL⟩
+    (hw _ Caps.ctorsOff_lt).trans h.ctO, (hw _ Caps.ctorsLen_lt).trans h.ctL,
+    (hw _ Caps.flags_lt).trans h.fl⟩
 
 /-- **A record's words decode** (the two slices given). -/
-theorem decCaps_of_words {a : Nat → Option Word} {q : Nat} {w0 w1 w2 w3 w4 w5 w6 w7 : Word}
-    {xs ys : List NIdx} (h : CapsRecW a q w0 w1 w2 w3 w4 w5 w6 w7)
+theorem decCaps_of_words {a : Nat → Option Word} {q : Nat} {w0 w1 w2 w3 w4 w5 w6 w7 w8 : Word}
+    {xs ys : List NIdx} (h : CapsRecW a q w0 w1 w2 w3 w4 w5 w6 w7 w8)
     (hA : hslice? a w3.toNat w4.toNat = some xs) (hC : hslice? a w6.toNat w7.toNat = some ys) :
-    decCaps a q = some (⟨w0 != 0, xs, w5.toNat, w1.toNat, ys, w2 != 0⟩ : IIndCaps) := by
+    decCaps a q = some (⟨w0 != 0, xs, w5.toNat, w1.toNat, ys, w2 != 0, flagsOfWord w8⟩ : IIndCaps) := by
   have hl : ∀ {o : Nat} {wo wl : Word} {zs : List NIdx}, a o = some wo → a (o + 1) = some wl →
       hslice? a wo.toNat wl.toNat = some zs → hlist? a o = some zs := fun ho hl hs => by
     simp only [hlist?, nat?, ho, hl, Option.map_some, Option.bind_eq_bind, Option.bind_some, hs]
   refine decCaps_of (by simp only [bool?, h.eta, Option.map_some])
     (by simp only [nat?, h.nIdx, Option.map_some]) (hl h.allO ?_ hA)
     (by simp only [nat?, h.np, Option.map_some]) (hl h.ctO ?_ hC)
-    (by simp only [bool?, h.nz, Option.map_some])
+    (by simp only [bool?, h.nz, Option.map_some]) (by simp only [flg?, h.fl, Option.map_some])
   · rw [Nat.add_assoc, ← Caps.allLen_toNat]; exact h.allL
   · rw [Nat.add_assoc, ← Caps.ctorsLen_toNat]; exact h.ctL
 
 set_option linter.deprecated false in
-/-- **A record written field by field** (eight word stores into array `A` at `q + Caps.f`, in
+/-- **A record written field by field** (nine word stores into array `A` at `q + Caps.f`, in
 the fields' order) holds its words. -/
-theorem capsRecW_set64 {m : Mem} {A : TieredArray} {q w0 w1 w2 w3 w4 w5 w6 w7 : Word}
+theorem capsRecW_set64 {m : Mem} {A : TieredArray} {q w0 w1 w2 w3 w4 w5 w6 w7 w8 : Word}
     (hb : q.toNat + Caps.size.toNat ≤ (m.arr64 A).size) (h64 : q.toNat + Caps.size.toNat < 2 ^ 64) :
-    CapsRecW (aread ((((((((((m.set64 A (q + Caps.eta) w0).set64 A (q + Caps.nIdx) w1).set64 A
+    CapsRecW (aread (((((((((((m.set64 A (q + Caps.eta) w0).set64 A (q + Caps.nIdx) w1).set64 A
       (q + Caps.neverZero) w2).set64 A (q + Caps.allOff) w3).set64 A (q + Caps.allLen) w4).set64 A
-      (q + Caps.nparams) w5).set64 A (q + Caps.ctorsOff) w6).set64 A (q + Caps.ctorsLen) w7).arr64 A)))
-      q.toNat w0 w1 w2 w3 w4 w5 w6 w7 := by
-  obtain ⟨o1, o2, o3, o4, o5, o6, o7, o8⟩ := Caps.order
+      (q + Caps.nparams) w5).set64 A (q + Caps.ctorsOff) w6).set64 A (q + Caps.ctorsLen) w7).set64 A
+      (q + Caps.flags) w8).arr64 A)))
+      q.toNat w0 w1 w2 w3 w4 w5 w6 w7 w8 := by
+  obtain ⟨o1, o2, o3, o4, o5, o6, o7, o8, o9⟩ := Caps.order
   have e : ∀ f : Word, f.toNat < Caps.size.toNat → (q + f).toNat = q.toNat + f.toNat := fun f hf => by
     rw [UInt64.toNat_add]; omega
   simp only [Mem.arr64_set64_same, e _ Caps.eta_lt, e _ Caps.nIdx_lt, e _ Caps.neverZero_lt,
     e _ Caps.allOff_lt, e _ Caps.allLen_lt, e _ Caps.nparams_lt, e _ Caps.ctorsOff_lt,
-    e _ Caps.ctorsLen_lt]
-  have := Caps.ctorsLen_lt
+    e _ Caps.ctorsLen_lt, e _ Caps.flags_lt]
+  have := Caps.flags_lt
   constructor <;> simp (disch := omega) only [aread_apply, Array.set!_eq_setIfInBounds,
     Array.getElem?_setIfInBounds, Array.size_setIfInBounds, if_pos, if_neg, ite_true]
 
@@ -121,7 +128,7 @@ theorem decCaps_rd {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R r
     c.neverZero = (rd (q + Caps.neverZero) != 0) ∧ c.nparams = (rd (q + Caps.nparams)).toNat ∧
     hslice? R (rd (q + Caps.allOff)).toNat (rd (q + Caps.allLen)).toNat = some c.all ∧
     hslice? R (rd (q + Caps.ctorsOff)).toNat (rd (q + Caps.ctorsLen)).toNat = some c.ctors := by
-  obtain ⟨he, hn, ha, hnp, hcs, hnz⟩ := decCaps_eq_some.mp h
+  obtain ⟨he, hn, ha, hnp, hcs, hnz, -⟩ := decCaps_eq_some.mp h
   obtain ⟨we, hwe, e1⟩ := bool?_word he
   obtain ⟨wn, hwn, e2⟩ := nat?_word hn
   obtain ⟨wz, hwz, e3⟩ := bool?_word hnz
@@ -139,7 +146,7 @@ theorem decCaps_rd {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R r
 theorem decCaps_congr {R R' : Nat → Option Word} {q q' : Nat} {c : IIndCaps}
     (w : ∀ j < Caps.size.toNat, ∀ v, R (q + j) = some v → R' (q' + j) = some v) (he : ArrExt R R')
     (h : decCaps R q = some c) : decCaps R' q' = some c := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := decCaps_eq_some.mp h
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := decCaps_eq_some.mp h
   have wb : ∀ f : Word, f.toNat < Caps.size.toNat → ∀ {b}, bool? R (q + f.toNat) = some b →
       bool? R' (q' + f.toNat) = some b := fun f hf b hb => by
     obtain ⟨v, hv, rfl⟩ := bool?_word hb
@@ -159,6 +166,7 @@ theorem decCaps_congr {R R' : Nat → Option Word} {q q' : Nat} {c : IIndCaps}
   exact decCaps_of (wb _ Caps.eta_lt h1) (wn _ Caps.nIdx_lt h2)
     (wl _ _ Caps.allOff_lt Caps.allLen_lt Caps.allLen_toNat h3) (wn _ Caps.nparams_lt h4)
     (wl _ _ Caps.ctorsOff_lt Caps.ctorsLen_lt Caps.ctorsLen_toNat h5) (wb _ Caps.neverZero_lt h6)
+    (by obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h7; simp [flg?, w _ Caps.flags_lt v hv])
 
 /-! ## In an `indInfo` constant record -/
 

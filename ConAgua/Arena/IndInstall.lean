@@ -145,6 +145,7 @@ def blockCapsFin : FunDecl := lfn (p, coff, clen, w0, nIdx, nz) locals
   IW.u64[caps + ⟪Caps.nparams⟫] := np;
   IW.u64[caps + ⟪Caps.ctorsOff⟫] := ctQ;
   IW.u64[caps + ⟪Caps.ctorsLen⟫] := ctL;
+  IW.u64[caps + ⟪Caps.flags⟫] := 0;
   return caps
 }
 

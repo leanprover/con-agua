@@ -180,17 +180,26 @@ def decRS (p : Nat) : Option RecShape := do
   pure ⟨← decCVp m (← iwN m p), ← iwN m (p + 1), ← iwN m (p + 2), ← iwN m (p + 3),
     ← decRules (erA m) (← iwN m (p + 4)) (← iwN m (p + 5)), ← iwB m (p + 6)⟩
 
-/-- `BlockShape`. -/
+/-- A slice of `IW` feature-flag words (`flagsOfWord`, each one present). -/
+def decFL (o l : Nat) : Option (List ConLeche.IndFlags) :=
+  (List.range l).mapM fun j => do flagsOfWord (← iwA m (o + j))
+
+/-- `BlockShape.flags` at word `i`: `0` none, else the flags slice `(off, len)` at `i + 1`,
+`i + 2`. -/
+def decBF (i : Nat) : Option (Option (List ConLeche.IndFlags)) := do
+  if ← iwB m i then pure (some (← decAt m (decFL m) (i + 1))) else pure none
+
+/-- `BlockShape`: … `isProp` at `p + 8`, the declared flags at `p + 9` (`decBF`). -/
 def decBS (p : Nat) : Option BlockShape := do
   pure ⟨← decAt m (decPL m (decMS m)) p, ← decAt m (decPL m (decRS m)) (p + 2), ← iwN m (p + 4),
-    ← iwH m (p + 5), ← iwH m (p + 6), ← iwB m (p + 7), ← iwB m (p + 8)⟩
+    ← iwH m (p + 5), ← iwH m (p + 6), ← iwB m (p + 7), ← iwB m (p + 8), ← decBF m (p + 9)⟩
 
 /-- `NestCtx`: … `sort` at `p + 9`, `lvls` at `p + 10`, the formers (a slice of `EREC` pointers)
-at `p + 11`, `p + 12`. -/
+at `p + 11`, `p + 12`, `bound` at `p + 13`. -/
 def decCtx (p : Nat) : Option NestCtx := do
   pure ⟨← decAt m (decHL m) p, ← decAt m (decHL m) (p + 2), ← iwN m (p + 4),
     ← decAt m (decNL m) (p + 5), ← decAt m (decHL m) (p + 7), ← iwH m (p + 9),
-    ← decAt m (decPL m (decCVp m)) (p + 11), ← iwH m (p + 10)⟩
+    ← decAt m (decPL m (decCVp m)) (p + 11), ← iwH m (p + 10), ← iwB m (p + 13)⟩
 
 /-- `NestKey`. -/
 def decNK (p : Nat) : Option NestKey := do

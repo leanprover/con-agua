@@ -535,6 +535,7 @@ def indCaps : FunDecl := lfn (q) {
   DIND.u64[q + ⟪Caps.neverZero⟫] := 0; DIND.u64[q + ⟪Caps.allOff⟫] := 0;
   DIND.u64[q + ⟪Caps.allLen⟫] := 0; DIND.u64[q + ⟪Caps.nparams⟫] := 0;
   DIND.u64[q + ⟪Caps.ctorsOff⟫] := 0; DIND.u64[q + ⟪Caps.ctorsLen⟫] := 0;
+  DIND.u64[q + ⟪Caps.flags⟫] := 0;
   return 0
 }
 

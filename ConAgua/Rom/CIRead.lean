@@ -105,6 +105,7 @@ def rciCaps : FunDecl := lfn (q, c) locals (x, ez) {
   q := call rci_name_sl(q, c + ⟪Caps.ctorsOff⟫);
   x := call rom_u64_c(q);
   ez := call erec_put(c + ⟪Caps.neverZero⟫, x);
+  ez := call erec_put(c + ⟪Caps.flags⟫, 0);
   return q + 8
 }
 
