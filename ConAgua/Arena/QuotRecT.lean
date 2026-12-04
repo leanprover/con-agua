@@ -119,8 +119,8 @@ theorem quotPredsOkW_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" =
 
 /-! ## `check_quot_record(vis, k, q)` -/
 
-/-- **The two callees of `check_quot_record` that read the quotient block and rename** (their
-refinements under `StageT`: `quot_pin_hit`, `quot_at`). -/
+/-- **The callees of `check_quot_record` that read the quotient block and rename** (their
+refinements under `StageT`: `quot_pin_hit`, `quot_form_ok`, `quot_at`). -/
 structure QuotSims (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
   qph : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (q : Word) (cv : IConstantVal)
     (c : ConLeche.ConstantVal) (k : ConLeche.QuotKind), StageT dn vis fe m a →
@@ -135,6 +135,12 @@ structure QuotSims (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
     Sim (callW p n "quot_at" [UInt64.ofNat k.slot, q] m) (ConRon.Arena.quotAt k cv) a
       (fun r ci m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
         decCI (erecP m') (r.headD 0).toNat = some ci)
+  qfo : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (q : Word) (cv : IConstantVal)
+    (c : ConLeche.ConstantVal) (k : ConLeche.QuotKind), StageT dn vis fe m a →
+    ConRon.Bridge.StateOK a → ConRon.Bridge.ReadOK a → decCV (erecP m) q.toNat = some cv →
+    ConRon.Arena.Frontend.denoteCV a.store cv = some c →
+    Sim (callW p n "quot_form_ok" [vis, UInt64.ofNat k.slot, q] m) (ConRon.Arena.quotFormOk fe k cv) a
+      (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0 ≠ 0 ↔ b = true))
 
 /-- The lookups `check_quot_record` takes. -/
 structure QuotRecProg (p : Prog) : Prop where
@@ -185,14 +191,16 @@ structure CqrPost (m : Mem) (r : Word) (m' : Mem) (fe' : IFEnv) (a' : AState) : 
   memos : CoreMemos m'
 
 /-- **`check_quot_record(vis, k.slot, q)` refines `checkQuotRecord fe k cv`, both outcomes**, under
-`StageT`: the pin match (`quot_pin_hit`), the slot's predecessors (`quot_preds_ok`), the install
-of the pin at the record's names (`quot_at`, `install_basis_decl`). -/
+`StageT` and the fold invariant: the pin match (`quot_pin_hit`), the slot's predecessors
+(`quot_preds_ok`), `Quot.sound`'s form (`quot_form_ok`), the install of the pin at the record's
+names (`quot_at`, `install_basis_decl`). -/
 theorem cqr_ref {p : Prog} (hP : QuotRecProg p) (hcl : LeafClosed p) {dn : NIdx → Option ConLeche.Name}
     (hQ : QuotSims p dn) {vis : Word} {fe : IFEnv} {a : AState} (n : Nat) {m : Mem} {q : Word}
     {cv : IConstantVal} {c : ConLeche.ConstantVal} (k : ConLeche.QuotKind) (hS : StageT dn vis fe m a)
     (hok : ConRon.Bridge.StateOK a) (hr : ConRon.Bridge.ReadOK a)
     (hq : decCV (erecP m) q.toNat = some cv)
-    (hden : ConRon.Arena.Frontend.denoteCV a.store cv = some c) :
+    (hden : ConRon.Arena.Frontend.denoteCV a.store cv = some c)
+    (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) :
     RefE True (checkQuotRecordE p n m vis (UInt64.ofNat k.slot) q) (ConRon.Arena.checkQuotRecord fe k cv) a
       (fun v fe' a' => CqrPost m v.1 v.2 fe' a') := by
   cases n with
@@ -230,15 +238,34 @@ theorem cqr_ref {p : Prog} (hP : QuotRecProg p) (hcl : LeafClosed p) {dn : NIdx 
   rw [checkQuotRecordE.k_quot_preds_ok.arm1 p _ _ _ _ _ _ h2]
   simp only [bne_iff_ne, ne_eq, h2, not_false_eq_true, ite_true]
   have hq1 : decCV (erecP m1) q.toNat = some cv := ArrExt.decCV hg1.ext hq
+  have hden1 := ConRon.Bridge.denoteCV_ext hden hst1.ext
+  obtain ⟨env, hFo⟩ := hF
+  have hck1 := hst1.checkOK hFo.check
+  -- `quot_form_ok(vis, k, q)`
+  refine RefE.onlySim (fun _ => checkQuotRecordE.k_quot_form_ok.none ..)
+    (fun r m4 h => hQ.qfo n vis fe m1 a1 q cv c k hS1 hst1.ok hst1.read hq1 hden1 r m4 h)
+    fun r4 m4 ⟨b4, a4, hrun4, hS4, hg4, hb4⟩ => ?_
+  obtain ⟨hst4, -⟩ := ConRon.Bridge.quotFormOk_run hck1.state hst1.read hck1.pins hck1.ienv hden1 hrun4
+  refine RefE.bind_right hrun4 ?_
+  by_cases h4 : r4.headD 0 = 0
+  · have hb : b4 = false := by cases b4 <;> simp_all
+    subst hb
+    rw [checkQuotRecordE.k_quot_form_ok.abort1 p _ _ _ _ _ _ h4]
+    exact fun _ => ErrClaim.bind_left (ErrClaim.fail_abort _ _ (by decide))
+  have hb : b4 = true := by simp_all
+  subst hb
+  rw [checkQuotRecordE.k_quot_form_ok.arm1 p _ _ _ _ _ _ h4]
+  simp only [ite_true]
+  have hq4 : decCV (erecP m4) q.toNat = some cv := ArrExt.decCV hg4.ext hq1
   refine RefE.onlySim (fun _ => checkQuotRecordE.k_quot_at.none ..)
-    (fun r m3 h => hQ.qat n vis fe m1 a1 q cv c k hS1 hst1.ok hst1.read hq1
-      (ConRon.Bridge.denoteCV_ext hden hst1.ext) r m3 h) fun r3 m3 ⟨ci, a3, hrun3, hS3, hg3, hci⟩ => ?_
+    (fun r m3 h => hQ.qat n vis fe m4 a4 q cv c k hS4 hst4.ok hst4.read hq4
+      (ConRon.Bridge.denoteCV_ext hden1 hst4.ext) r m3 h) fun r3 m3 ⟨ci, a3, hrun3, hS3, hg3, hci⟩ => ?_
   rw [checkQuotRecordE.k_quot_at.arm1]
   refine RefE.bind_right hrun3 ?_
   rcases e : installBasisDeclE p n m3 vis (r3.headD 0) with e | v
   · have := ibd_ref (dn := dn) hP.basis n hS3.stage hci; rw [e] at this; exact this
   have := ibd_ref (dn := dn) hP.basis n hS3.stage hci; rw [e] at this
   obtain ⟨y, a', h1, h2⟩ := this
-  exact ⟨y, a', h1, h2.stage, hg1.trans (hg3.trans h2.grow), ibdE_memos hcl e hS3.twin.memos⟩
+  exact ⟨y, a', h1, h2.stage, hg1.trans (hg4.trans (hg3.trans h2.grow)), ibdE_memos hcl e hS3.twin.memos⟩
 
 end L.Ind
