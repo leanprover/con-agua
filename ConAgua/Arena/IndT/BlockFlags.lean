@@ -66,9 +66,36 @@ theorem flagsOfWord_agree {w v : Word} {f g : ConLeche.IndFlags} (hw : flagsOfWo
     (hv : flagsOfWord v = some g) :
     (w &&& 17 = v &&& 17) ↔
       (f.isImpredicative == g.isImpredicative && f.hasLargeElim == g.hasLargeElim) = true := by
-  have e : ∀ x : Word, x &&& 17 = (x &&& 1) ||| (x &&& 16) := fun x => by bv_decide
-  have b1 : ∀ x : Word, x &&& 1 = 0 ∨ x &&& 1 = 1 := fun x => by bv_decide
-  have b16 : ∀ x : Word, x &&& 16 = 0 ∨ x &&& 16 = 16 := fun x => by bv_decide
+  have e : ∀ x : Word, x &&& 17 = (x &&& 1) ||| (x &&& 16) := fun x => by
+    apply UInt64.toNat_inj.mp
+    rw [UInt64.toNat_and, UInt64.toNat_or, UInt64.toNat_and, UInt64.toNat_and]
+    rw [show (UInt64.toNat 17) = 1 ||| 16 from by decide, show (UInt64.toNat 1) = 1 from rfl,
+      show (UInt64.toNat 16) = 16 from rfl]
+    exact Nat.and_or_distrib_left _ _ _
+  have b1 : ∀ x : Word, x &&& 1 = 0 ∨ x &&& 1 = 1 := fun x => by
+    have h : (x &&& 1).toNat = x.toNat % 2 := by
+      rw [UInt64.toNat_and, show (UInt64.toNat 1) = 1 from rfl, Nat.and_one_is_mod]
+    rcases Nat.mod_two_eq_zero_or_one x.toNat with h2 | h2
+    · exact .inl (UInt64.toNat_inj.mp (by rw [h, h2]; rfl))
+    · exact .inr (UInt64.toNat_inj.mp (by rw [h, h2]; rfl))
+  have b16 : ∀ x : Word, x &&& 16 = 0 ∨ x &&& 16 = 16 := fun x => by
+    have h : (x &&& 16).toNat = if x.toNat.testBit 4 then 2 ^ 4 else 0 := by
+      rw [UInt64.toNat_and, show (UInt64.toNat 16) = 2 ^ 4 from rfl]
+      apply Nat.eq_of_testBit_eq
+      intro i
+      rw [Nat.testBit_and, Nat.testBit_two_pow]
+      by_cases hb : x.toNat.testBit 4
+      · rw [ite_eq_left hb, Nat.testBit_two_pow]
+        by_cases hi : 4 = i
+        · subst hi; simp [hb]
+        · simp [hi]
+      · rw [ite_eq_right hb, Nat.zero_testBit]
+        by_cases hi : 4 = i
+        · subst hi; simp [hb]
+        · simp [hi]
+    by_cases hb : x.toNat.testBit 4
+    · exact .inr (UInt64.toNat_inj.mp (by rw [h, ite_eq_left hb]; rfl))
+    · exact .inl (UInt64.toNat_inj.mp (by rw [h, ite_eq_right hb]; rfl))
   have hw1 := flagsOfWord_imp hw
   have hw16 := flagsOfWord_le hw
   have hv1 := flagsOfWord_imp hv
