@@ -78,7 +78,7 @@ theorem decCtx_some {m : Mem} {p : Nat} {ctx : NestCtx} (h : decCtx m p = some c
     decAt m (decHL m) (p + 7) = some ctx.params ∧ iwH m (p + 9) = some ctx.sort ∧
     iwH m (p + 10) = some ctx.lvls ∧ decAt m (decPL m (decCVp m)) (p + 11) = some ctx.formers := by
   simp only [decCtx, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
-  obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, f, hf, x, hx, g, hg, rfl⟩ := h
+  obtain ⟨a, ha, b, hb, c, hc, d, hd, e, he, f, hf, x, hx, g, hg, y, hy, rfl⟩ := h
   exact ⟨ha, hb, hc, hd, he, hf, hg, hx⟩
 
 /-- **`nest_ctx_hi_at` is `NestCtx.hiAt`.** -/
