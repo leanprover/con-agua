@@ -90,6 +90,32 @@ end rd
 theorem fld_nat {w w' : Word} : (w.toNat = w'.toNat) ↔ w = w' :=
   ⟨fun h => UInt64.toNat_inj.mp h, fun h => by rw [h]⟩
 
+/-- The five flag bits of a word (`flagsOfWord`'s), a function of its low five bits. -/
+def flagBits (x : Word) : Bool × Bool × Bool × Bool × Bool :=
+  (x &&& 1 != 0, x &&& 2 != 0, x &&& 4 != 0, x &&& 8 != 0, x &&& 16 != 0)
+
+set_option maxRecDepth 10000 in
+/-- On the 32 low-five-bit words the flag bits determine the word (no `bv_decide`: its native
+axioms would reach the final theorems). -/
+theorem flagBits_low : ∀ a b : Fin 32,
+    flagBits (UInt64.ofNat a) = flagBits (UInt64.ofNat b) ↔ a = b := by decide
+
+theorem and31_lt (w : Word) : (w &&& 31).toNat < 32 := by
+  rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+
+theorem flagBits_and31 (w : Word) : flagBits w = flagBits (w &&& 31) := by
+  simp only [flagBits, UInt64.and_assoc]; rfl
+
+/-- Two words have the same five flag bits iff their low five bits agree. -/
+theorem fld_bits {w w' : Word} :
+    ((w &&& 1 != 0) = (w' &&& 1 != 0) ∧ (w &&& 2 != 0) = (w' &&& 2 != 0) ∧
+      (w &&& 4 != 0) = (w' &&& 4 != 0) ∧ (w &&& 8 != 0) = (w' &&& 8 != 0) ∧
+      (w &&& 16 != 0) = (w' &&& 16 != 0)) ↔ w &&& 31 = w' &&& 31 := by
+  have h := flagBits_low ⟨_, and31_lt w⟩ ⟨_, and31_lt w'⟩
+  simp only [UInt64.ofNat_toNat, ← flagBits_and31, Fin.mk.injEq] at h
+  rw [← UInt64.toNat_inj, ← h]
+  simp only [flagBits, Prod.mk.injEq]
+
 /-- Two flags words decode alike (`flagsOfWord`) iff both are none, or both present with the
 same five mask bits (`caps_eq_b`'s test). -/
 theorem fld_flags {w w' : Word} : flagsOfWord w = flagsOfWord w' ↔
@@ -97,8 +123,7 @@ theorem fld_flags {w w' : Word} : flagsOfWord w = flagsOfWord w' ↔
       ¬ (w ≠ 0 ∧ w &&& 31 ≠ w' &&& 31)) := by
   unfold flagsOfWord
   by_cases h0 : w = 0 <;> by_cases h0' : w' = 0 <;> simp [h0, h0']
-  simp only [bne, ← UInt64.toBitVec_inj, UInt64.toBitVec_and] at *
-  bv_decide
+  exact fld_bits
 
 /-- `caps_eq_b`'s two flags tests in front of the rest `b`: the decoded flags' equality. -/
 theorem fld_flags_ite {w w' : Word} {b : Bool} :
