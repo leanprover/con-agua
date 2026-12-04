@@ -122,34 +122,37 @@ theorem bool?_of {a : Nat → Option Word} {i : Nat} {w : Word} (h : a i = some 
 theorem bw_ne (b : Bool) : (UInt64.ofNat (if b then 1 else 0) != 0) = b := by cases b <;> decide
 
 theorem holds_decCaps {m : Mem} {c : Nat} {SA SC : Nat → Prop}
-    (ic : IIndCaps) (we wix wnz wnp : Word)
+    (ic : IIndCaps) (we wix wnz wnp wfl : Word)
     (h0 : erA m (c + Caps.eta.toNat) = some we) (h6 : erA m (c + Caps.nIdx.toNat) = some wix)
     (h7 : erA m (c + Caps.neverZero.toNat) = some wnz)
     (h12 : erA m (c + Caps.nparams.toNat) = some wnp)
+    (h8 : erA m (c + Caps.flags.toNat) = some wfl)
     (he : ic.eta = (we != 0)) (hix : ic.nIdx = wix.toNat) (hnz : ic.neverZero = (wnz != 0))
-    (hnp : ic.nparams = wnp.toNat)
+    (hnp : ic.nparams = wnp.toNat) (hfl : ic.flags = flagsOfWord wfl)
     (hA : Holds SA (fun _ => False) (fun m => (hlist? (erA m) (c + Caps.allOff.toNat) : Option (List NIdx))) m
       ic.all)
     (hC : Holds SC (fun _ => False) (fun m => (hlist? (erA m) (c + Caps.ctorsOff.toNat) : Option (List NIdx))) m
       ic.ctors) :
     Holds (fun i => i = c + Caps.eta.toNat ∨ i = c + Caps.nIdx.toNat ∨ i = c + Caps.neverZero.toNat ∨
-        i = c + Caps.nparams.toNat ∨ SA i ∨ SC i)
+        i = c + Caps.nparams.toNat ∨ i = c + Caps.flags.toNat ∨ SA i ∨ SC i)
       (fun _ => False) (fun m => decCaps (erA m) c) m ic := by
   intro m' hE hI
   have e0 := (hE _ (.inl rfl)).trans h0
   have e6 := (hE _ (.inr (.inl rfl))).trans h6
   have e7 := (hE _ (.inr (.inr (.inl rfl)))).trans h7
   have e12 := (hE _ (.inr (.inr (.inr (.inl rfl))))).trans h12
-  have eA := hA m' (fun i hi => hE i (.inr (.inr (.inr (.inr (.inl hi)))))) (fun _ h => h.elim)
-  have eC := hC m' (fun i hi => hE i (.inr (.inr (.inr (.inr (.inr hi)))))) (fun _ h => h.elim)
+  have e8 := (hE _ (.inr (.inr (.inr (.inr (.inl rfl)))))).trans h8
+  have eA := hA m' (fun i hi => hE i (.inr (.inr (.inr (.inr (.inr (.inl hi))))))) (fun _ h => h.elim)
+  have eC := hC m' (fun i hi => hE i (.inr (.inr (.inr (.inr (.inr (.inr hi))))))) (fun _ h => h.elim)
   exact decCaps_of (by rw [bool?_of e0, he]) (by rw [nat?_of e6, hix]) eA (by rw [nat?_of e12, hnp]) eC
-    (by rw [bool?_of e7, hnz])
+    (by rw [bool?_of e7, hnz]) (by simp only [flg?, e8, Option.map_some, hfl])
 
 /-! ## `rci_caps` -/
 
 /-- The capabilities fit their encoding. -/
 def capsFits (c : ConLeche.IndCaps) : Bool :=
-  c.all.all nameFits && c.ctors.all nameFits && decide (c.nparams < 2 ^ 64) && decide (c.nIdx < 2 ^ 64)
+  c.all.all nameFits && c.ctors.all nameFits && decide (c.nparams < 2 ^ 64) && decide (c.nIdx < 2 ^ 64) &&
+    c.flags.isNone
 
 theorem encCaps_eq (c : ConLeche.IndCaps) (rest : List UInt8) :
     encCaps c ++ rest = bw c.eta ++ (u64B c.nIdx ++ (u64B c.nparams ++
@@ -183,7 +186,8 @@ theorem caps_rel {m₀ : Mem} {a₀ : AState} {T : Nat}
       Holds (fun i => (c.toNat ≤ i ∧ i < c.toNat + Caps.size.toNat) ∨ (erT m ≤ i ∧ i < erT m'))
         (fun _ => False) (fun m => decCaps (erA m) c.toNat) m' ic := by
   simp only [capsFits, Bool.and_eq_true, decide_eq_true_eq] at hfit
-  obtain ⟨⟨⟨hfa, hfc⟩, hnp⟩, hix⟩ := hfit
+  obtain ⟨⟨⟨⟨hfa, hfc⟩, hnp⟩, hix⟩, hfl⟩ := hfit
+  have hfl' : caps.flags = none := Option.isNone_iff_eq_none.mp hfl
   have hd' := hd.trans (encCaps_eq caps rest)
   simp only [bw] at hd'
   have hlt := hI.er_lt
@@ -195,6 +199,7 @@ theorem caps_rel {m₀ : Mem} {a₀ : AState} {T : Nat}
   unfold capsW at hw
   replace hw := putE_some hL (u64_some hL hw); replace hw := putE_some hL (u64_some hL hw)
   replace hw := putE_some hL (u64_some hL hw)
+  replace hw := putE_some hL hw
   have hb : ∀ b : Bool, (if b then 1 else 0) < 2 ^ 64 := fun b => by cases b <;> decide
   have e0 := u64_at hr q 0 [] _ _ (by rw [hd']; rfl) (by simp) (hb caps.eta)
   simp only [UInt64.add_zero] at e0
@@ -203,28 +208,29 @@ theorem caps_rel {m₀ : Mem} {a₀ : AState} {T : Nat}
     (by rw [hd', List.append_assoc]) (by simp [u64B]) hnp
   rw [e0, e1, e2] at hw
   clear e0 e1 e2
-  obtain ⟨o1, o2, o3, o4, o5, o6, o7, o8⟩ := Caps.order
+  obtain ⟨o1, o2, o3, o4, o5, o6, o7, o8, o9⟩ := Caps.order
   have hoff : ∀ f : Word, f.toNat < Caps.size.toNat → (c + f).toNat = c.toNat + f.toNat :=
     fun f hf => by rw [UInt64.toNat_add]; omega
   have fE := hoff _ Caps.eta_lt; have fI := hoff _ Caps.nIdx_lt
   have fZ := hoff _ Caps.neverZero_lt; have fA := hoff _ Caps.allOff_lt
   have fP := hoff _ Caps.nparams_lt; have fC := hoff _ Caps.ctorsOff_lt
+  have fF := hoff _ Caps.flags_lt
   generalize hv0 : UInt64.ofNat (if caps.eta then 1 else 0) = v0 at hw
   change ntBW (callW p k "rci_name_sl" [q + 24, c + Caps.allOff] (putERs m [(c + Caps.eta, v0),
-    (c + Caps.nIdx, UInt64.ofNat caps.nIdx), (c + Caps.nparams, UInt64.ofNat caps.nparams)])) _ =
-    some (r, m') at hw
+    (c + Caps.nIdx, UInt64.ofNat caps.nIdx), (c + Caps.nparams, UInt64.ofNat caps.nparams),
+    (c + Caps.flags, 0)])) _ = some (r, m') at hw
   generalize hws : [(c + Caps.eta, v0), (c + Caps.nIdx, UInt64.ofNat caps.nIdx),
-    (c + Caps.nparams, UInt64.ofNat caps.nparams)] = ws at hw
+    (c + Caps.nparams, UInt64.ofNat caps.nparams), (c + Caps.flags, 0)] = ws at hw
   have hwsB : ∀ jw ∈ ws, erT m₀ ≤ jw.1.toNat ∧ jw.1.toNat < erT m := by
     intro jw hjw; rw [← hws] at hjw
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hjw
-    rcases hjw with rfl | rfl | rfl <;> simp only [fE, fI, fP] <;> omega
+    rcases hjw with rfl | rfl | rfl | rfl <;> simp only [fE, fI, fP, fF] <;> omega
   have hws41 : ∀ jw ∈ ws, jw.1.toNat < 2 ^ 41 := fun jw h => by have := (hwsB jw h).2; omega
   obtain ⟨hI1, hM1, hs1, ht1, hIW1⟩ := putERs_facts ws m hI hM hwsB
   have hget : ∀ j w, (j, w) ∈ ws → erA (putERs m ws) j.toNat = some w := by
     intro j w hjw
     refine putERs_get ws m j w hI hwsB ?_ hjw
-    rw [← hws]; simp only [List.map_cons, List.map_nil, fE, fI, fP]; simp; omega
+    rw [← hws]; simp only [List.map_cons, List.map_nil, fE, fI, fP, fF]; simp; omega
   have hq24 : (q + 24).toNat = q.toNat + 24 := by rw [UInt64.toNat_add]; simp; off_omega
   clear hd
   -- the two name lists
@@ -284,12 +290,15 @@ theorem caps_rel {m₀ : Mem} {a₀ : AState} {T : Nat}
     rw [hne7 _ (by omega) (by omega)]; exact hW6'
   have hW12 : erA m12 (c.toNat + Caps.nparams.toNat) = some (UInt64.ofNat caps.nparams) := by
     rw [hne7 _ (by omega) (by omega)]; exact hW12'
+  have hW8' := hword _ 0 Caps.flags (by rw [← hws]; simp) rfl Caps.flags_lt (by omega) (by omega)
+  have hW8 : erA m12 (c.toNat + Caps.flags.toNat) = some 0 := by
+    rw [hne7 _ (by omega) (by omega)]; exact hW8'
   have hW7 : erA m12 (c.toNat + Caps.neverZero.toNat) =
       some (UInt64.ofNat (if caps.neverZero then 1 else 0)) := hget7
   have hA' := (hH10.ekeep hek11 (fun i hi => ⟨by omega, by omega⟩) hIW11).ekeep hek12
     (fun i hi => ⟨by omega, by omega⟩) hIW12
   have hC' := hH11.ekeep hek12 (fun i hi => ⟨by omega, by omega⟩) hIW12
-  refine ⟨(⟨caps.eta, wsA.map decI, caps.nparams, caps.nIdx, wsC.map decI, caps.neverZero⟩ : IIndCaps), a3, ?_, hI12, hM12,
+  refine ⟨(⟨caps.eta, wsA.map decI, caps.nparams, caps.nIdx, wsC.map decI, caps.neverZero, caps.flags⟩ : IIndCaps), a3, ?_, hI12, hM12,
     by rw [hs12, hs11, hs10, hs1, hst], ?_, ⟨by omega, fun i hi hR => ?_⟩, by omega,
     by rw [hIW12, hIW11, hIW10, hIW1], ?_⟩
   · simp only [Frontend.internCaps]
@@ -306,14 +315,16 @@ theorem caps_rel {m₀ : Mem} {a₀ : AState} {T : Nat}
       putERs_ne ws m i (by
         intro jw hjw; rw [← hws] at hjw
         simp only [List.mem_cons, List.mem_nil_iff, or_false] at hjw
-        rcases hjw with rfl | rfl | rfl <;> simp only [fE, fI, fP] <;> omega) (by omega) hws41]
+        rcases hjw with rfl | rfl | rfl | rfl <;> simp only [fE, fI, fP, fF] <;> omega) (by omega) hws41]
   · have hH := holds_decCaps (c := c.toNat)
-      (⟨caps.eta, wsA.map decI, caps.nparams, caps.nIdx, wsC.map decI, caps.neverZero⟩ : IIndCaps)
-      v0 _ _ _ hW0 hW6 hW7 hW12
+      (⟨caps.eta, wsA.map decI, caps.nparams, caps.nIdx, wsC.map decI, caps.neverZero, caps.flags⟩ : IIndCaps)
+      v0 _ _ _ 0 hW0 hW6 hW7 hW12 hW8
       (by rw [← hv0]; exact (bw_ne _).symm)
-      (L.toNat_ofNat_of_lt hix).symm (bw_ne _).symm (L.toNat_ofNat_of_lt hnp).symm hA' hC'
+      (L.toNat_ofNat_of_lt hix).symm (bw_ne _).symm (L.toNat_ofNat_of_lt hnp).symm
+      (by rw [hfl']; rfl) hA' hC'
     refine hH.mono (fun i hi => ?_) (fun _ h => h)
-    rcases hi with hi | hi | hi | hi | hi | hi
+    rcases hi with hi | hi | hi | hi | hi | hi | hi
+    · left; omega
     · left; omega
     · left; omega
     · left; omega
