@@ -125,50 +125,50 @@ record of kind `kind` is read, and where it goes. `how`: `1` a number, `2` a Boo
 past; `0` a key the record cannot have (aborts). -/
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl -/
 @[no_expose] def indSlot : FunDecl := lfn (kind, k) {
-  if k == 34 { if kind <= 2 { return (1, 0, 0) } };  -- `name`
-  if k == 61 { if kind <= 2 { return (1, 2, 0) } };  -- `type`
-  if k == 31 { if kind <= 2 { return (3, 1, 0) } };  -- `levelParams`
+  if k == 39 { if kind <= 2 { return (1, 0, 0) } };  -- `name`
+  if k == 66 { if kind <= 2 { return (1, 2, 0) } };  -- `type`
+  if k == 36 { if kind <= 2 { return (3, 1, 0) } };  -- `levelParams`
   if kind == 0 {
     if k == 1 { return (5, 11, 0) };   -- `all`
     if k == 11 { return (5, 3, 0) };   -- `ctors`
-    if k == 24 { return (2, 5, 0) };   -- `isRec`
-    if k == 25 { return (2, 6, 0) };   -- `isReflexive`
-    if k == 26 { return (2, 7, 0) };   -- `isUnsafe`
-    if k == 40 { return (1, 8, 0) };   -- `numIndices`
-    if k == 43 { return (1, 9, 0) };   -- `numNested`
-    if k == 44 { return (1, 10, 0) };  -- `numParams`
+    if k == 29 { return (2, 5, 0) };   -- `isRec`
+    if k == 30 { return (2, 6, 0) };   -- `isReflexive`
+    if k == 31 { return (2, 7, 0) };   -- `isUnsafe`
+    if k == 45 { return (1, 8, 0) };   -- `numIndices`
+    if k == 48 { return (1, 9, 0) };   -- `numNested`
+    if k == 49 { return (1, 10, 0) };  -- `numParams`
     return (0, 0, 0)
   };
   if kind == 1 {
     if k == 8 { return (6, 6, 0) };    -- `cidx`
-    if k == 22 { return (6, 8, 0) };   -- `induct`
-    if k == 26 { return (2, 3, 0) };   -- `isUnsafe`
-    if k == 39 { return (1, 4, 0) };   -- `numFields`
-    if k == 44 { return (1, 5, 0) };   -- `numParams`
+    if k == 25 { return (6, 8, 0) };   -- `induct`
+    if k == 31 { return (2, 3, 0) };   -- `isUnsafe`
+    if k == 44 { return (1, 4, 0) };   -- `numFields`
+    if k == 49 { return (1, 5, 0) };   -- `numParams`
     return (0, 0, 0)
   };
   if kind == 2 {
     if k == 1 { return (5, 11, 0) };   -- `all`
-    if k == 26 { return (2, 3, 0) };   -- `isUnsafe`
-    if k == 27 { return (2, 4, 0) };   -- `k`
-    if k == 40 { return (1, 5, 0) };   -- `numIndices`
-    if k == 41 { return (1, 6, 0) };   -- `numMinors`
-    if k == 42 { return (1, 7, 0) };   -- `numMotives`
-    if k == 44 { return (1, 8, 0) };   -- `numParams`
-    if k == 53 { return (7, 9, 3) };   -- `rules`
+    if k == 31 { return (2, 3, 0) };   -- `isUnsafe`
+    if k == 32 { return (2, 4, 0) };   -- `k`
+    if k == 45 { return (1, 5, 0) };   -- `numIndices`
+    if k == 46 { return (1, 6, 0) };   -- `numMinors`
+    if k == 47 { return (1, 7, 0) };   -- `numMotives`
+    if k == 49 { return (1, 8, 0) };   -- `numParams`
+    if k == 58 { return (7, 9, 3) };   -- `rules`
     return (0, 0, 0)
   };
   if kind == 3 {
     if k == 10 { return (1, 0, 0) };   -- `ctor`
-    if k == 36 { return (1, 1, 0) };   -- `nfields`
-    if k == 52 { return (1, 2, 0) };   -- `rhs`
+    if k == 41 { return (1, 1, 0) };   -- `nfields`
+    if k == 57 { return (1, 2, 0) };   -- `rhs`
     return (0, 0, 0)
   };
   if k == 1 { return (4, 0, 0) };      -- the block's `all`
-  if k == 26 { return (8, 0, 0) };     -- the block's `isUnsafe`
-  if k == 63 { return (7, 0, 0) };     -- `types`
+  if k == 31 { return (8, 0, 0) };     -- the block's `isUnsafe`
+  if k == 68 { return (7, 0, 0) };     -- `types`
   if k == 11 { return (7, 2, 1) };     -- `ctors`
-  if k == 50 { return (7, 4, 2) };     -- `recs`
+  if k == 55 { return (7, 4, 2) };     -- `recs`
   return (0, 0, 0)
 }
 

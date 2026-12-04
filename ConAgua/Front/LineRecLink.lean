@@ -51,14 +51,14 @@ theorem objN_congr (bit : Word → Word) (val val' : Word → Word → Word → 
 
 /-- The string keys of an object of payload key `kd` (`objN`'s `smask`): the `str` of a `str`
 name, a binder's `binderInfo`. -/
-def subSm (kd : Word) : Word := if kd = 56 then 2 else if kd = 29 ∨ kd = 14 then 1 else 0
+def subSm (kd : Word) : Word := if kd = 61 then 2 else if kd = 34 ∨ kd = 14 then 1 else 0
 
-/-- On a key of the object, the single pass's string check (`k = 56 ∨ k = 5`) is `objN`'s. -/
+/-- On a key of the object, the single pass's string check (`k = 61 ∨ k = 5`) is `objN`'s. -/
 theorem subSm_iff (kd k : Word) (h : subBit kd k ≠ 0) :
-    (k = 56 ∨ k = 5) ↔ subBit kd k &&& subSm kd ≠ 0 := by
-  by_cases hk : k = 56
+    (k = 61 ∨ k = 5) ↔ subBit kd k &&& subSm kd ≠ 0 := by
+  by_cases hk : k = 61
   · subst hk
-    by_cases hkd : kd = 56
+    by_cases hkd : kd = 61
     · subst hkd; decide
     · exfalso; apply h
       simp (config := {decide := true}) only [subBit, appBit, binderBit, letEBit, constEBit, projBit,
@@ -66,20 +66,20 @@ theorem subSm_iff (kd k : Word) (h : subBit kd k ≠ 0) :
       split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> rfl
   by_cases hk5 : k = 5
   · subst hk5
-    by_cases hkd : kd = 29 ∨ kd = 14
+    by_cases hkd : kd = 34 ∨ kd = 14
     · rcases hkd with rfl | rfl <;> decide
     · exfalso; apply h
-      have h29 : kd ≠ 29 := fun h' => hkd (.inl h')
+      have h29 : kd ≠ 34 := fun h' => hkd (.inl h')
       have h14 : kd ≠ 14 := fun h' => hkd (.inr h')
       simp (config := {decide := true}) only [subBit, appBit, letEBit, constEBit, projBit,
         strNameBit, numNameBit, h29, h14, or_self, ↓reduceIte]
       split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> rfl
   · refine ⟨fun h' => (h'.elim hk hk5).elim, fun h' => absurd ?_ h'⟩
-    by_cases hkd : kd = 56
+    by_cases hkd : kd = 61
     · subst hkd
       simp (config := {decide := true}) only [subSm, subBit, strNameBit, ↓reduceIte, hk]
       split <;> decide
-    · by_cases hkb : kd = 29 ∨ kd = 14
+    · by_cases hkb : kd = 34 ∨ kd = 14
       · have hb : subBit kd k = binderBit k := by
           rcases hkb with rfl | rfl <;> simp [subBit]
         rw [hb]
@@ -122,7 +122,7 @@ theorem subN_objN (kd mk : Word) : ∀ i w seen o,
 /-! ## The single pass's object loop against the record pass's -/
 
 /-- The payload keys of an expression's sub-object. -/
-def ExprKind (kd : Word) : Prop := kd = 2 ∨ kd = 29 ∨ kd = 14 ∨ kd = 30 ∨ kd = 9 ∨ kd = 48
+def ExprKind (kd : Word) : Prop := kd = 2 ∨ kd = 34 ∨ kd = 14 ∨ kd = 35 ∨ kd = 9 ∨ kd = 53
 
 /-- On a key of an expression's sub-object, the single pass reads and stores the value as the
 record pass does. -/
@@ -137,13 +137,13 @@ theorem sub_expr_key {kd k : Word} (hkd : ExprKind kd) (hk : subBit kd k ≠ 0) 
 
 /-- **On an expression's sub-object that scans, the single pass's slots are the record pass's.** -/
 theorem subN_objRecN (kd mk : Word) (hkd : ExprKind kd) : ∀ i w seen o,
-    (subN b kd mk i w seen o).e ≠ 0 → (kd = 29 ∨ kd = 14 → ¬ IsBad (subN b kd mk i w seen o).e) →
+    (subN b kd mk i w seen o).e ≠ 0 → (kd = 34 ∨ kd = 14 → ¬ IsBad (subN b kd mk i w seen o).e) →
       subN b kd mk i w seen o = objRecN b i w o := by
   intro i w seen o
   induction i, w, seen, o using subN.induct b kd mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _ hnb
-    by_cases hb : kd = 29 ∨ kd = 14
+    by_cases hb : kd = 34 ∨ kd = 14
     · have hnb := hnb hb
       rw [subN_key b kd mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
         ite_eq_left hs] at hnb
@@ -179,22 +179,22 @@ theorem subN_objRecN (kd mk : Word) (hkd : ExprKind kd) : ∀ i w seen o,
 /-- **On a `str` name that scans, the single pass reads the record pass's fields**: `pre`, the
 body's start and its closing quote. -/
 theorem subN_strRecN (mk : Word) : ∀ i w seen o,
-    (subN b 56 mk i w seen o).e ≠ 0 → ¬ IsBad (subN b 56 mk i w seen o).e →
-    strRecN b i w o.x0 o.x1 o.x2 = ((subN b 56 mk i w seen o).e, (subN b 56 mk i w seen o).x0,
-      (subN b 56 mk i w seen o).x1, (subN b 56 mk i w seen o).x2) := by
+    (subN b 61 mk i w seen o).e ≠ 0 → ¬ IsBad (subN b 61 mk i w seen o).e →
+    strRecN b i w o.x0 o.x1 o.x2 = ((subN b 61 mk i w seen o).e, (subN b 61 mk i w seen o).x0,
+      (subN b 61 mk i w seen o).x1, (subN b 61 mk i w seen o).x2) := by
   intro i w seen o
-  induction i, w, seen, o using subN.induct b 56 mk with
+  induction i, w, seen, o using subN.induct b 61 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _ hnb
-    rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_left hs] at hnb
     exact absurd hs.2 hnb
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he hnb
-    rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_left hp] at he hnb ⊢
     rw [← ih he hnb, strRecN_key b i w _ _ _ h0 h1]
-    have hk : (nextMemberN b i w).key = 47 ∨ (nextMemberN b i w).key = 56 := by
+    have hk : (nextMemberN b i w).key = 52 ∨ (nextMemberN b i w).key = 61 := by
       simp only [subBit, strNameBit] at hb'; simp at hb'; split at hb' <;> (try split at hb') <;>
         simp_all
     rcases hk with hk | hk
@@ -203,38 +203,38 @@ theorem subN_strRecN (mk : Word) : ∀ i w seen o,
     · rw [hk] at hp ⊢; rw [ite_eq_right (by decide), ite_eq_left (by simpa [subVal] using hp)]
       simp [subPut, subVal]
   | case6 i w seen o h0 h1 hb' hd =>
-    intro he; rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
+    intro he; rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
   | case9 i w seen o h0 h1 hb' hd hs hp =>
     intro he
-    rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_right hp] at he
     exact absurd rfl he
   | _ =>
     intro he _
     first
       | (simp_all [subN_err, subN_key, Obj.none]; done)
-      | (rw [subN_close b 56 mk _ _ _ _ ‹_›] at he ⊢
+      | (rw [subN_close b 61 mk _ _ _ _ ‹_›] at he ⊢
          rw [strRecN_close b _ _ _ _ _ ‹_›]
          split at he <;> (try split at he) <;> (try split) <;> (try split) <;> simp_all [Obj.none])
 
 /-- **On a `num` name that scans, the single pass reads the record pass's fields**: `pre` and
 `i`. -/
 theorem subN_numRecN (mk : Word) : ∀ i w seen o,
-    (subN b 38 mk i w seen o).e ≠ 0 →
-    numRecN b i w o.x0 o.x1 = ((subN b 38 mk i w seen o).e, (subN b 38 mk i w seen o).x0,
-      (subN b 38 mk i w seen o).x1) := by
+    (subN b 43 mk i w seen o).e ≠ 0 →
+    numRecN b i w o.x0 o.x1 = ((subN b 43 mk i w seen o).e, (subN b 43 mk i w seen o).x0,
+      (subN b 43 mk i w seen o).x1) := by
   intro i w seen o
-  induction i, w, seen, o using subN.induct b 38 mk with
+  induction i, w, seen, o using subN.induct b 43 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _
     exact absurd ((subSm_iff 38 _ hb').mp hs.1) (by simp [subSm])
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he
-    rw [subN_key b 38 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_left hp] at he ⊢
     rw [← ih he, numRecN_key b i w _ _ h0 h1]
-    have hk : (nextMemberN b i w).key = 16 ∨ (nextMemberN b i w).key = 47 := by
+    have hk : (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 52 := by
       simp only [subBit, numNameBit] at hb'; simp at hb'; split at hb' <;> (try split at hb') <;>
         simp_all
     rcases hk with hk | hk
@@ -243,18 +243,18 @@ theorem subN_numRecN (mk : Word) : ∀ i w seen o,
     · rw [hk] at hp ⊢; rw [ite_eq_left (by simpa [subVal] using hp), ite_eq_left rfl]
       simp [subPut, subVal]
   | case6 i w seen o h0 h1 hb' hd =>
-    intro he; rw [subN_key b 38 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
+    intro he; rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
   | case9 i w seen o h0 h1 hb' hd hs hp =>
     intro he
-    rw [subN_key b 38 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_right hp] at he
     exact absurd rfl he
   | _ =>
     intro he
     first
       | (simp_all [subN_err, subN_key, Obj.none]; done)
-      | (rw [subN_close b 38 mk _ _ _ _ ‹_›] at he ⊢
+      | (rw [subN_close b 43 mk _ _ _ _ ‹_›] at he ⊢
          rw [numRecN_close b _ _ _ _ ‹_›]
          split at he <;> (try split at he) <;> (try split) <;> (try split) <;> simp_all [Obj.none])
 
@@ -270,8 +270,8 @@ theorem subRecN_e (kd mk : Word) (bit : Word → Word) (val : Word → Word → 
 
 /-- The object of a payload key is Stage B's (`lineVal`). -/
 theorem subRecN_lineVal (k ks v : Word)
-    (hk : k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48) :
-    (subRecN b v k (if k = 56 ∨ k = 38 then 3 else exprMask k)).e = L.Scan.Line.lineVal b k ks v := by
+    (hk : k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53) :
+    (subRecN b v k (if k = 61 ∨ k = 43 then 3 else exprMask k)).e = L.Scan.Line.lineVal b k ks v := by
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
   · simp only [L.Scan.Line.lineVal, exprMask, strNameN, numNameN, appN, binderN, letEN, constEN,
       projN]
@@ -318,7 +318,7 @@ theorem strEndN_lineVal {k : Word} (ks v : Word) (hs : lineStr k) : strEndN b k 
 
 open L.Scan.Line (lineStepN lineKind lineVal lineStr) in
 /-- A payload key whose step has the standard form: Stage B's value end `E` and kind `K`. -/
-theorem std_step {k ks v ik pk E K : Word} {g : Fld} (h1 : k ≠ 21) (h2 : k ≠ 19) (h3 : k ≠ 18)
+theorem std_step {k ks v ik pk E K : Word} {g : Fld} (h1 : k ≠ 24) (h2 : k ≠ 22) (h3 : k ≠ 21)
     (hK : lineKind k = K) (hK0 : K ≠ 0) (hE : lineVal b k ks v = E)
     (hS' : ¬ (lineStr k ∧ pk = 0 ∧ IsBad (strEndN b k v))) :
     (if pk = 0 ∧ E ≠ 0 ∧ ks < E then (⟨E, ik, K, g⟩ : LRS) else .fail).e =
@@ -357,7 +357,7 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
       (lrStepN b k ks v ik pk f).ik = (lineStepN b k ks v ik pk).2.1 ∧
       (lrStepN b k ks v ik pk f).pk = (lineStepN b k ks v ik pk).2.2) := by
   by_cases hbad : lineStr k ∧ pk = 0 ∧ IsBad (strEndN b k v)
-  · have hk : k ≠ 21 ∧ k ≠ 19 ∧ k ≠ 18 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · have hk : k ≠ 24 ∧ k ≠ 22 ∧ k ≠ 21 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     have hE := strEndN_lineVal (b := b) ks v hbad.1
     have hK : lineKind k ≠ 0 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     rw [L.Scan.Line.lineStepN_pay b k ks v ik pk hk.1 hk.2.1 hk.2.2,
@@ -369,7 +369,7 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
   have hD : lrStepN b k ks v ik pk f = lrStepD b k ks v ik pk f := by
     unfold lrStepN; rw [ite_eq_right hbad]
   rw [hD]
-  by_cases hi : k = 21 ∨ k = 19 ∨ k = 18
+  by_cases hi : k = 24 ∨ k = 22 ∨ k = 21
   · rw [L.Scan.Line.lineStepN_idx b k ks v ik pk hi]
     simp only [lrStepD, hi, reduceIte, lrIdx]
     rw [slot_std]
@@ -378,15 +378,15 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
     · have hn : ¬ (ik = 0 ∧ ks < slotNatN b ks v) := fun h' => h ⟨h'.1, fun h0 => by
         have := h'.2; rw [h0] at this; exact UInt64.not_lt_zero this, h'.2⟩
       rw [ite_eq_right h, ite_eq_right hn]; simp [LRS.fail]
-  have h1 : k ≠ 21 := fun e => hi (.inl e)
-  have h2 : k ≠ 19 := fun e => hi (.inr (.inl e))
-  have h3 : k ≠ 18 := fun e => hi (.inr (.inr e))
-  by_cases hn : k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46
+  have h1 : k ≠ 24 := fun e => hi (.inl e)
+  have h2 : k ≠ 22 := fun e => hi (.inr (.inl e))
+  have h3 : k ≠ 21 := fun e => hi (.inr (.inr e))
+  by_cases hn : k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51
   · simp only [lrStepD, hi, hn, reduceIte, lrNat]
     rw [slot_std]
     exact std_step h1 h2 h3 (by rcases hn with rfl | rfl | rfl | rfl <;> decide)
       (by split <;> decide) (by rcases hn with rfl | rfl | rfl | rfl <;> simp [lineVal]) hbad
-  by_cases hl : k = 32 ∨ k = 20
+  by_cases hl : k = 37 ∨ k = 23
   · simp only [lrStepD, hi, hn, hl, reduceIte, lrList]
     have hE : lineVal b k ks v = if (natListEntryN b v).1 = 0 then 0
         else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0 := by
@@ -394,24 +394,24 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
     have hstd : (if pk = 0 ∧ (natListEntryN b v).1 ≠ 0 ∧ (natListEntryN b v).2 = 2 ∧
           ks < (natListEntryN b v).1 then
         (⟨(natListEntryN b v).1, ik, 2,
-          ⟨if k = 32 then 4 else 5, f.idx, (pairEntryN b v).2.1, (pairEntryN b v).2.2, f.d⟩⟩ : LRS)
+          ⟨if k = 37 then 4 else 5, f.idx, (pairEntryN b v).2.1, (pairEntryN b v).2.2, f.d⟩⟩ : LRS)
         else .fail) =
         if pk = 0 ∧ lineVal b k ks v ≠ 0 ∧ ks < lineVal b k ks v then
           (⟨lineVal b k ks v, ik, 2,
-            ⟨if k = 32 then 4 else 5, f.idx, (pairEntryN b v).2.1, (pairEntryN b v).2.2, f.d⟩⟩ : LRS)
+            ⟨if k = 37 then 4 else 5, f.idx, (pairEntryN b v).2.1, (pairEntryN b v).2.2, f.d⟩⟩ : LRS)
         else .fail := by
       rw [hE]
       by_cases ha : (natListEntryN b v).1 = 0 <;> by_cases hc : (natListEntryN b v).2 = 2 <;>
         simp [ha, hc]
     rw [hstd]
     exact std_step h1 h2 h3 (by rcases hl with rfl | rfl <;> decide) (by decide) rfl hbad
-  by_cases hm : k = 56 ∨ k = 38
+  by_cases hm : k = 61 ∨ k = 43
   · simp only [lrStepD, hi, hn, hl, hm, reduceIte, lrName]
     have he := subRecN_lineVal (b := b) k ks v (by rcases hm with h | h <;> simp [h])
     rw [ite_eq_left hm] at he
     rw [he]
     exact std_step h1 h2 h3 (by rcases hm with rfl | rfl <;> decide) (by decide) rfl hbad
-  by_cases hx : k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48
+  by_cases hx : k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53
   · simp only [lrStepD, hi, hn, hl, hm, hx, reduceIte, lrExpr]
     have he := subRecN_lineVal (b := b) k ks v (by
       rcases hx with h | h | h | h | h | h <;> simp [h])
@@ -419,17 +419,17 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
     rw [he]
     exact std_step h1 h2 h3 (by rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
       (by decide) rfl hbad
-  by_cases ht : k = 35 ∨ k = 57
+  by_cases ht : k = 40 ∨ k = 62
   · simp only [lrStepD, hi, hn, hl, hm, hx, ht, reduceIte, lrLit]
     have he : litEnd b k v = lineVal b k ks v := by
       rcases ht with rfl | rfl <;> simp [litEnd, lineVal]
     rw [he]
     exact std_step h1 h2 h3 (by rcases ht with rfl | rfl <;> decide) (by decide) rfl hbad
-  by_cases hd : k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23
+  by_cases hd : k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26
   · simp only [lrStepD, hi, hn, hl, hm, hx, ht, hd, reduceIte, lrDecl]
     exact std_step h1 h2 h3 (by rcases hd with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
       (by decide) rfl hbad
-  by_cases hme : k = 33
+  by_cases hme : k = 38
   · subst hme
     simp only [lrStepD, reduceIte, lrMeta]
     exact std_step h1 h2 h3 (by decide) (by decide) (by simp [lineVal, metaN]) hbad
@@ -539,22 +539,22 @@ theorem subRecN_some {v kd mk : Word} (h : (subRecN b v kd mk).e ≠ 0) :
   · exact ⟨‹_ ∧ _›.1, ‹_ ∧ _›.2, by rw [ite_eq_left ‹_›]⟩
   · exact absurd rfl h
 
-theorem strRecEntryN_sub {v : Word} (h : (subRecN b v 56 3).e ≠ 0)
-    (hb : ¬ IsBad (subRecN b v 56 3).e) :
-    strRecEntryN b v = ((subRecN b v 56 3).e, (subRecN b v 56 3).x0, (subRecN b v 56 3).x1,
-      (subRecN b v 56 3).x2) := by
+theorem strRecEntryN_sub {v : Word} (h : (subRecN b v 61 3).e ≠ 0)
+    (hb : ¬ IsBad (subRecN b v 61 3).e) :
+    strRecEntryN b v = ((subRecN b v 61 3).e, (subRecN b v 61 3).x0, (subRecN b v 61 3).x1,
+      (subRecN b v 61 3).x2) := by
   obtain ⟨-, -, hs⟩ := subRecN_some h
   rw [hs] at h hb ⊢
   exact subN_strRecN 3 _ _ _ ⟨0, 0, 0, 0, 0⟩ h hb
 
-theorem numRecEntryN_sub {v : Word} (h : (subRecN b v 38 3).e ≠ 0) :
-    numRecEntryN b v = ((subRecN b v 38 3).e, (subRecN b v 38 3).x0, (subRecN b v 38 3).x1) := by
+theorem numRecEntryN_sub {v : Word} (h : (subRecN b v 43 3).e ≠ 0) :
+    numRecEntryN b v = ((subRecN b v 43 3).e, (subRecN b v 43 3).x0, (subRecN b v 43 3).x1) := by
   obtain ⟨-, -, hs⟩ := subRecN_some h
   rw [hs] at h ⊢
   exact subN_numRecN 3 _ _ _ ⟨0, 0, 0, 0, 0⟩ h
 
 theorem recObjN_sub {v k mk : Word} (hk : ExprKind k) (h : (subRecN b v k mk).e ≠ 0)
-    (hb : k = 29 ∨ k = 14 → ¬ IsBad (subRecN b v k mk).e) :
+    (hb : k = 34 ∨ k = 14 → ¬ IsBad (subRecN b v k mk).e) :
     recObjN b v = subRecN b v k mk := by
   obtain ⟨-, -, hs⟩ := subRecN_some h
   rw [hs] at h hb ⊢
@@ -574,9 +574,9 @@ theorem recN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
   try rw [lrStepN_nb hnb]
   rw [recN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
-  by_cases hkey : k = 21 ∨ k = 19 ∨ k = 18 ∨ k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 ∨
-      k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 ∨
-      k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 ∨ k = 33
+  by_cases hkey : k = 24 ∨ k = 22 ∨ k = 21 ∨ k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 ∨
+      k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 ∨
+      k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 ∨ k = 38
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
@@ -608,9 +608,9 @@ theorem exprN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
   try rw [lrStepN_nb hnb]
   rw [exprN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
-  by_cases hkey : k = 21 ∨ k = 19 ∨ k = 18 ∨ k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 ∨
-      k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 ∨
-      k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 ∨ k = 33
+  by_cases hkey : k = 24 ∨ k = 22 ∨ k = 21 ∨ k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 ∨
+      k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 ∨
+      k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 ∨ k = 38
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
@@ -641,9 +641,9 @@ theorem lrStepN_pk (k ks v ik pk : Word) (f : Fld) (he : (lrStepN b k ks v ik pk
     (hp : pk ≠ 0) : (lrStepN b k ks v ik pk f).pk = pk := by
   rw [lrStepN_nb hnb] at he
   try rw [lrStepN_nb hnb]
-  by_cases hkey : k = 21 ∨ k = 19 ∨ k = 18 ∨ k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 ∨
-      k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 ∨
-      k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 ∨ k = 33
+  by_cases hkey : k = 24 ∨ k = 22 ∨ k = 21 ∨ k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 ∨
+      k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 ∨
+      k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 ∨ k = 38
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
@@ -669,9 +669,9 @@ theorem plOK_step (k ks v ik pk : Word) (f : Fld) (he : (lrStepN b k ks v ik pk 
   rw [lrStepN_nb hnb] at he
   try rw [lrStepN_nb hnb]
   obtain ⟨h1, h2, h3⟩ := hp
-  by_cases hkey : k = 21 ∨ k = 19 ∨ k = 18 ∨ k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 ∨
-      k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 ∨
-      k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 ∨ k = 33
+  by_cases hkey : k = 24 ∨ k = 22 ∨ k = 21 ∨ k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 ∨
+      k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 ∨
+      k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 ∨ k = 38
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
@@ -700,9 +700,9 @@ theorem recN_none_step (i w ks w' k v ik pk : Word) (f : Fld)
   subst hp
   rw [recN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
-  by_cases hkey : k = 21 ∨ k = 19 ∨ k = 18 ∨ k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 ∨
-      k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 ∨
-      k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 ∨ k = 33
+  by_cases hkey : k = 24 ∨ k = 22 ∨ k = 21 ∨ k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 ∨
+      k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 ∨
+      k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 ∨ k = 38
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
@@ -727,9 +727,9 @@ theorem exprN_none_step (i w ks w' k v ik pk : Word) (f : Fld)
   subst hp
   rw [exprN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
-  by_cases hkey : k = 21 ∨ k = 19 ∨ k = 18 ∨ k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 ∨
-      k = 56 ∨ k = 38 ∨ k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 ∨
-      k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 ∨ k = 33
+  by_cases hkey : k = 24 ∨ k = 22 ∨ k = 21 ∨ k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 ∨
+      k = 61 ∨ k = 43 ∨ k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 ∨
+      k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 ∨ k = 38
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
