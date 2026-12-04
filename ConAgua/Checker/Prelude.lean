@@ -162,7 +162,7 @@ def nameTree (fs : List String) : NTree :=
 
 /-- `front_reset()`: the id tables emptied (their dense sizes `0`, their sparse maps cleared);
 the declaration records stay. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:512-521 ConRon.Arena.Frontend.StateD.init
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:542-551 ConRon.Arena.Frontend.StateD.init
 @[no_expose] def frontResetL : FunDecl := lfn () locals (z) {
   CTL.u64[70] := 0;
   CTL.u64[71] := 0;
@@ -175,7 +175,8 @@ the declaration records stay. -/
 
 /-- `builtin_prelude()`: `builtinPreludeE` — the frontend on the prelude's bytes; the number of
 prelude records into `CTL[240]`; the id tables emptied. -/
--- con-ron: ConRon/Arena/Frontend/Prelude.lean:44-57 ConRon.Arena.Frontend.builtinPreludeE
+-- con-ron: ConRon/Arena/Frontend/Prelude.lean:45-58 ConRon.Arena.Frontend.builtinPreludeE
+-- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.Frontend.builtinPreludeE`, `ConRon.Arena.Frontend.preludeText` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.builtinPreludeE]
 def builtinPreludeL : FunDecl := lfn () locals (r, z) {
   r := call pre_front_run();

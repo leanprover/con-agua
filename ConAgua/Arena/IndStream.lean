@@ -34,7 +34,7 @@ open L.Arena
 /-- `open_pis_at_fvars(n, e, i)`: `openPisAtFvars n e i`, as `(1, fvs.off, n, body)` (the free
 variables an `IW` slice, in binder order) or `(0, 0, 0, 0)` (`opa_go` pushes them on `SPN`, read
 back and popped; a first index `i ≥ 2^63` a capacity abort, D33). -/
--- con-ron: ConRon/Arena/Core.lean:3142-3158 ConRon.Arena.openPisAtFvars
+-- con-ron: ConRon/Arena/Core.lean:3248-3264 ConRon.Arena.openPisAtFvars
 @[no_expose, l_impl ConRon.Arena.openPisAtFvars]
 def openPisAtFvarsL : FunDecl := lfn (n, e, i) locals (co, ok, b, q, u) {
   if i >> 63 != 0 { abort };
@@ -51,7 +51,7 @@ def openPisAtFvarsL : FunDecl := lfn (n, e, i) locals (co, ok, b, q, u) {
 /-- `rec_doms_at(vis, sfvs.off, sfvs.len, gfvs.off, gfvs.len, j, k)`: a record's type's domains
 against the generated one's, binder by binder from binder `j` on (`k` of them): each stored domain
 `isDefEq` to the generated one at its depth. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:35-51 ConRon.Arena.recDomsAt
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:41-57 ConRon.Arena.recDomsAt
 @[no_expose, l_impl ConRon.Arena.recDomsAt]
 def recDomsAtL : FunDecl := lfn (vis, so, sl, go, gl, j, k) locals (a, b, eq, u) {
   if k == 0 { return 0 };
@@ -67,7 +67,7 @@ def recDomsAtL : FunDecl := lfn (vis, so, sl, go, gl, j, k) locals (a, b, eq, u)
 
 /-- `rec_ty_opened(vis, n, sok, sfvs.off, sfvs.len, srest, gok, gfvs.off, gfvs.len, grest)`: the
 record's and the generated type, opened `n` binders deep: the domains, then the residues. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:53-64 ConRon.Arena.recTyOpened
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:59-70 ConRon.Arena.recTyOpened
 @[no_expose, l_impl ConRon.Arena.recTyOpened]
 def recTyOpenedL : FunDecl := lfn (vis, n, sok, so, sl, sr, gok, go, gl, gr) locals (u, eq) {
   if sok == 0 { fail R_THE_TYPE_OF_THE };
@@ -79,7 +79,7 @@ def recTyOpenedL : FunDecl := lfn (vis, n, sok, so, sl, sr, gok, go, gl, gr) loc
 }
 
 /-- `stream_closed(s, g)`: `s.looseBVarsBounded 0 && !s.hasFvar && !g.hasFvar`. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:66-77 ConRon.Arena.streamClosed
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:72-83 ConRon.Arena.streamClosed
 @[no_expose, l_impl ConRon.Arena.streamClosed]
 def streamClosedL : FunDecl := lfn (s, g) locals (b, h) {
   b := call loose_bvars_bounded_fast(⟪CWF⟫, 0, s);
@@ -93,7 +93,7 @@ def streamClosedL : FunDecl := lfn (s, g) locals (b, h) {
 /-- `rec_ty_check(vis, lps.off, lps.len, n, s, g)`: a record's type's check — closed, at the
 record's level parameters, resolving, a type, and the generated one binder by binder up to the
 major (`n` binders). -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:79-96 ConRon.Arena.recTyCheck
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:85-102 ConRon.Arena.recTyCheck
 @[no_expose, l_impl ConRon.Arena.recTyCheck]
 def recTyCheckL : FunDecl := lfn (vis, lo, ll, n, s, g)
     locals (c, u, st, sok, so, sl, sr, gok, go, gl, gr) {
@@ -114,7 +114,7 @@ def recTyCheckL : FunDecl := lfn (vis, lo, ll, n, s, g)
 /-- `rule_agree(vis, lps.off, lps.len, s, g)`: one rule's check — the record's right-hand side `s`
 closed, at the record's level parameters, resolving; it and the generated `g` inferred, their types
 definitionally equal, and so are they. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:98-115 ConRon.Arena.ruleAgree
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:104-121 ConRon.Arena.ruleAgree
 @[no_expose, l_impl ConRon.Arena.ruleAgree]
 def ruleAgreeL : FunDecl := lfn (vis, lo, ll, s, g) locals (c, u, ts, tg, eq) {
   c := call stream_closed(s, g);
@@ -134,7 +134,7 @@ def ruleAgreeL : FunDecl := lfn (vis, lo, ll, s, g) locals (c, u, ts, tg, eq) {
 
 /-- `stream_nested_pins(n, pins.off, pins.len)`: the pins lifted past the `n` index binders
 (`pins.mapM (liftLooseBVarsFast coreWalkFuel n 0)`), a fresh `IW` slice. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:117-136 ConRon.Arena.streamNestedDom
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:123-142 ConRon.Arena.streamNestedDom
 @[no_expose, l_impl ConRon.Arena.streamNestedDom]
 def streamNestedPins : FunDecl := lfn (n, po, pl) locals (x, ro, rl, o, l) {
   if pl == 0 { return (0, 0) };
@@ -147,7 +147,7 @@ def streamNestedPins : FunDecl := lfn (n, po, pl) locals (x, ro, rl, o, l) {
 
 /-- `stream_nested_bvars(n, i)`: `bvar (n - 1 - i)` for `i, …, n - 1` (`(List.range n).mapM`, from
 `i`), a fresh `IW` slice. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:117-136 ConRon.Arena.streamNestedDom
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:123-142 ConRon.Arena.streamNestedDom
 @[no_expose, l_impl ConRon.Arena.streamNestedDom]
 def streamNestedBvars : FunDecl := lfn (n, i) locals (x, ro, rl, o, l) {
   if n <= i { return (0, 0) };
@@ -161,7 +161,7 @@ def streamNestedBvars : FunDecl := lfn (n, i) locals (x, ro, rl, o, l) {
 /-- `stream_nested_dom(dom, n, lvls.off, lvls.len, pins.off, pins.len)`: the major's domain against
 the firing data — its head a constant at the firing levels, its arguments the pins lifted past the
 index binders and the index variables. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:117-136 ConRon.Arena.streamNestedDom
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:123-142 ConRon.Arena.streamNestedDom
 @[no_expose, l_impl ConRon.Arena.streamNestedDom]
 def streamNestedDomL : FunDecl := lfn (dom, n, lo, ll, po, pl)
     locals (hd, g, x, us, z, uo, ul, eq, ao, al, so, sl, bo, bl, wo, wl) {
@@ -183,7 +183,7 @@ def streamNestedDomL : FunDecl := lfn (dom, n, lo, ll, po, pl)
 recursor's type fires where the generated one does — its major's domain (binder `mI`) is the
 container at the firing data's levels, applied to the pins lifted past the index binders and the
 index variables; `1` at `.plain` (kind `0`) and `.levels` (kind `2`). -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:138-155 ConRon.Arena.streamNestedOk
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:144-161 ConRon.Arena.streamNestedOk
 @[no_expose, l_impl ConRon.Arena.streamNestedOk]
 def streamNestedOkL : FunDecl := lfn (ty, mI, rP, kind, lo, ll, po, pl)
     locals (ok, bo, bl, rest, g, dom, b, z, d, r) {
@@ -200,7 +200,7 @@ def streamNestedOkL : FunDecl := lfn (ty, mI, rP, kind, lo, ll, po, pl)
 
 /-- `generated_fire(M, rP)`: the firing mode the generated recursor's rules carry at its major —
 `.nested` (`aux_rule_fire`) at an outside major, `.plain` at a member. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:157-164 ConRon.Arena.generatedFire
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:163-170 ConRon.Arena.generatedFire
 @[no_expose, l_impl ConRon.Arena.generatedFire]
 def generatedFireL : FunDecl := lfn (M, rP) locals (k, lo, ll, po, pl) {
   if IW.u64[M + 8] != 0 { return (0, 0, 0, 0, 0) };
@@ -211,7 +211,7 @@ def generatedFireL : FunDecl := lfn (M, rP) locals (k, lo, ll, po, pl) {
 /-- `stream_rules_shape(rules.off, rules.cnt, ctors.off, ctors.len)`: the record's rules (an `EREC`
 run of rule records) against the generated recursor's class (`[cv, nF]` pointers): one rule per
 constructor, in order, each with its field count. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:166-176 ConRon.Arena.streamRulesShape
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:172-182 ConRon.Arena.streamRulesShape
 @[no_expose, l_impl ConRon.Arena.streamRulesShape]
 def streamRulesShapeL : FunDecl := lfn (ro, rl, co, cl) locals (c, u) {
   if rl == 0 && cl == 0 { return 0 };
@@ -227,7 +227,7 @@ def streamRulesShapeL : FunDecl := lfn (ro, rl, co, cl) locals (c, u) {
 /-- `rule_binds(rP, ro)`: the rule record `ro`'s right-hand side has at least `rP + nfields`
 manifest `λ`s (`strip_lams`; its domains' `IW` words are left allocated, as its other callers do).
 The count must fit a word (a capacity). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:546-554 ConRon.Arena.ruleBinds
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:523-531 ConRon.Arena.ruleBinds
 @[no_expose, l_impl ConRon.Arena.ruleBinds]
 def ruleBindsL : FunDecl := lfn (rP, ro) locals (k, ok, bo, bl, body) {
   k := rP + EREC⦃ro + ⟪Rule.nfields⟫⦄;
@@ -240,7 +240,7 @@ def ruleBindsL : FunDecl := lfn (rP, ro) locals (k, ok, bo, bl, body) {
 /-- `stream_rules_check(vis, lps.off, lps.len, rP, rules.off, rules.cnt, gs.off, gs.len)`: the
 record's rules' checks, each binding its arguments (`rule_binds`) and against the generated
 right-hand side at its position (a rule equal to the generated one needs no comparison). -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:178-191 ConRon.Arena.streamRulesCheck
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:184-197 ConRon.Arena.streamRulesCheck
 @[no_expose, l_impl ConRon.Arena.streamRulesCheck]
 def streamRulesCheckL : FunDecl := lfn (vis, lo, ll, rP, ro, rl, go, gl) locals (s, u) {
   if rl == 0 && gl == 0 { return 0 };
@@ -254,7 +254,7 @@ def streamRulesCheckL : FunDecl := lfn (vis, lo, ll, rP, ro, rl, go, gl) locals 
 
 /-- `stream_rec_compare(vis, rc, g)`: the comparison of one recursor — its type unless it is the
 generated one (`rec_ty_check` up to the major, `mI + 1` binders), and its rules. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:193-201 ConRon.Arena.streamRecCompare
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:199-207 ConRon.Arena.streamRecCompare
 @[no_expose, l_impl ConRon.Arena.streamRecCompare]
 def streamRecCompareL : FunDecl := lfn (vis, rc, g) locals (cvR, cvG, lo, ll, n, u) {
   cvR := IW.u64[rc];
@@ -272,7 +272,7 @@ def streamRecCompareL : FunDecl := lfn (vis, rc, g) locals (cvR, cvG, lo, ll, n,
 
 /-- `stream_rec_check(vis, rc, g)`: one recursor, the stream's against the generated one — the
 rules' shape and the record's major's container, then the comparison. -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:203-213 ConRon.Arena.streamRecCheck
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:209-219 ConRon.Arena.streamRecCheck
 @[no_expose, l_impl ConRon.Arena.streamRecCheck]
 def streamRecCheckL : FunDecl := lfn (vis, rc, g) locals (M, u, k, lo, ll, po, pl, ok) {
   M := IW.u64[g + 1];
@@ -287,7 +287,7 @@ def streamRecCheckL : FunDecl := lfn (vis, rc, g) locals (M, u, k, lo, ll, po, p
 
 /-- `stream_recs_check(vis, recs.off, recs.len, gs.off, gs.len)`: the block's recursors against
 the generated ones, record by record (the generated family is in the records' order). -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:215-225 ConRon.Arena.streamRecsCheck
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:221-231 ConRon.Arena.streamRecsCheck
 @[no_expose, l_impl ConRon.Arena.streamRecsCheck]
 def streamRecsCheckL : FunDecl := lfn (vis, ro, rl, go, gl) locals (u) {
   if rl == 0 && gl == 0 { return 0 };
@@ -299,7 +299,8 @@ def streamRecsCheckL : FunDecl := lfn (vis, ro, rl, go, gl) locals (u) {
 
 /-- `stream_k_check(p, recs.off, recs.len, gs.off, gs.len)`: the records' K flags against the
 block — each record's flag the one the generated recursor has (`rec_k_expected`). -/
--- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:227-236 ConRon.Arena.streamKCheck
+-- con-ron: ConRon/Arena/Inductives/StreamRecs.lean:233-248 ConRon.Arena.streamKCheck
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.streamKCheck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.streamKCheck]
 def streamKCheckL : FunDecl := lfn (p, ro, rl, go, gl) locals (rc, e, u) {
   if rl == 0 || gl == 0 { return 0 };

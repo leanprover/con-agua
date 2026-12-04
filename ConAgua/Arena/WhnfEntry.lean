@@ -31,7 +31,7 @@ open L.Ind (CWF IW)
 
 namespace L.Arena
 
-/-- con-ron: ConRon/Arena/Core.lean:4545-4550 ConRon.Arena.whnf -/
+/-- con-ron: ConRon/Arena/Core.lean:4651-4656 ConRon.Arena.whnf -/
 @[no_expose, l_impl ConRon.Arena.whnf]
 def whnfTopL : FunDecl := lfn (vis, dep, e) locals (r) {
   r := call whnf(0, vis, dep, e);

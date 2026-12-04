@@ -107,7 +107,7 @@ open L.Front
 }
 
 /-- `ind_size(kind)`: the record size of each kind. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose] def indSize : FunDecl := lfn (kind) {
   if kind == 0 || kind == 2 { return 13 };
   if kind == 1 { return 10 };
@@ -123,7 +123,7 @@ record of kind `kind` is read, and where it goes. `how`: `1` a number, `2` a Boo
 (into `IFL`, slots `slot`, `slot + 1`), `6` an optional number (flag at `slot`, value at
 `slot + 1`), `7` a list of records of kind `sub` (slots `slot`, `slot + 1`), `8` a Boolean read
 past; `0` a key the record cannot have (aborts). -/
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl -/
 @[no_expose] def indSlot : FunDecl := lfn (kind, k) {
   if k == 34 { if kind <= 2 { return (1, 0, 0) } };  -- `name`
   if k == 61 { if kind <= 2 { return (1, 2, 0) } };  -- `type`
@@ -195,7 +195,7 @@ def iflIdsLoop : Stmt := lblk (v, i, o, cnt, c, e, x) {
 
 /-- `ifl_ids(v)`: the number list whose `[` is at `v`, its items appended to `IFL`;
 `(off, cnt)`. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose] def iflIds : FunDecl := lfn (v) locals (i, o, cnt, c, e, x) {
   o := call ifl_alloc(0);
   i := v + 1;
@@ -205,7 +205,7 @@ def iflIdsLoop : Stmt := lblk (v, i, o, cnt, c, e, x) {
 
 /-- `ind_num(kind, p, ks, v, h, s)`: a number value at `v` (key quote at `ks`) into slot `s` of the
 record (`h = 6`: an optional number, its flag at `s`, the number at `s + 1`); the end. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose] def indNum : FunDecl := lfn (kind, p, ks, v, h, s) locals (e, x, o) {
   e := call slot_nat(ks, v);
   x := call read_nat(v, e);
@@ -217,7 +217,7 @@ record (`h = 6`: an optional number, its flag at `s`, the number at `s + 1`); th
 
 /-- `ind_bool(kind, p, v, h, s)`: a Boolean value at `v` into slot `s` (`h = 8`: read past);
 the end. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose] def indBool : FunDecl := lfn (kind, p, v, h, s) locals (o, x, e) {
   (o, x, e) := call scan_bool(v);
   if o == 0 { abort };
@@ -228,7 +228,7 @@ the end. -/
 /-- `ind_nlist(kind, p, v, h, s)`: a number list at `v`: its position into slot `s` (`h = 3`),
 read past (`h = 4`), or its items appended to `IFL` and the slice into slots `s`, `s + 1`
 (`h = 5`); the end. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose] def indNList : FunDecl := lfn (kind, p, v, h, s) locals (e, x, o, c) {
   (e, x) := call scan_nat_list(v);
   if h == 3 { o := call fld_put(kind, p, s, v) };
@@ -242,11 +242,12 @@ read past (`h = 4`), or its items appended to `IFL` and the slice into slots `s`
 
 /-- `ind_member(kind, p, ks, k, v)`: the member with key `k` (key quote at `ks`, value at `v`) of
 the record of kind `kind` at `p`, read into it; the end of the value. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1875-1879 ConLeche.Frontend.scanIndType
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2022-2028 ConLeche.Frontend.scanIndCtor
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1699-1703 ConLeche.Frontend.scanIndRec
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1524-1528 ConLeche.Frontend.scanRule
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1959-1964 ConLeche.Frontend.scanIndType
+-- con-leche: CHANGED since f619b393 — `ConLeche.Frontend.scanIndType` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2107-2113 ConLeche.Frontend.scanIndCtor
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1738-1742 ConLeche.Frontend.scanIndRec
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1563-1567 ConLeche.Frontend.scanRule
 @[no_expose, l_impl ConLeche.Frontend.scanIndDecl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndCtor
   ConLeche.Frontend.scanIndRec ConLeche.Frontend.scanRule]
 def indMember : FunDecl := lfn (kind, p, ks, k, v) locals (h, s, sub, e, x, o, c) {
@@ -278,7 +279,7 @@ def indObjLoop : Stmt := lblk (i, kind, p, w, tag, ks, k, v, e) {
 
 /-- `ind_obj(i, kind, p)`: the object whose `{` is at `i`, read into the record of kind `kind`
 at `p`; the position after its `}`. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose] def indObj : FunDecl := lfn (i, kind, p) locals (w, tag, ks, k, v, e) {
   i += 1;
   w := 1;
@@ -307,10 +308,10 @@ def indListLoop : Stmt := lblk (v, sub, i, o, cnt, c, e, q, sz) {
 /-- `ind_list(v, sub)`: the list of objects whose `[` is at `v`, each read into a fresh record of
 kind `sub` (consecutive records; a constructor record's two optional fields start absent, their
 flags `0`); `(off, cnt, end)`. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1909-1913 ConLeche.Frontend.scanIndTypes
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2058-2062 ConLeche.Frontend.scanIndCtors
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1733-1737 ConLeche.Frontend.scanIndRecs
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1558-1562 ConLeche.Frontend.scanRules
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1994-1998 ConLeche.Frontend.scanIndTypes
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2143-2147 ConLeche.Frontend.scanIndCtors
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1772-1776 ConLeche.Frontend.scanIndRecs
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1597-1601 ConLeche.Frontend.scanRules
 @[no_expose, l_impl ConLeche.Frontend.scanIndTypes ConLeche.Frontend.scanIndCtors
   ConLeche.Frontend.scanIndRecs ConLeche.Frontend.scanRules]
 def indList : FunDecl := lfn (v, sub) locals (i, o, cnt, c, e, q, sz) {
@@ -325,7 +326,7 @@ def indList : FunDecl := lfn (v, sub) locals (i, o, cnt, c, e, q, sz) {
 
 /-- `ind_fields(v)`: the `inductive` object whose `{` is at `v`, read (the scratch arrays reset
 first); its three lists `(types.off, types.cnt, ctors.off, ctors.cnt, recs.off, recs.cnt)`. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2574-2578 ConLeche.Frontend.scanIndDecl
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2659-2663 ConLeche.Frontend.scanIndDecl
 @[no_expose, l_impl ConLeche.Frontend.scanIndDecl]
 def indFields : FunDecl := lfn (v) locals (p, e) {
   e := call if_reset();

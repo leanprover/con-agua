@@ -32,7 +32,7 @@ namespace L.Arena
 
 /-- `str_cv(p)`: the constant value of the record at `p` (`IConstantInfo.toConstantVal`, inline at
 `p + CI.cv`) as `(lo, ll, ty)`: the level parameters `EREC[lo‥lo+ll)` and the type. -/
--- con-ron: ConRon/Arena/Env.lean:168-172 ConRon.Arena.IConstantInfo.toConstantVal
+-- con-ron: ConRon/Arena/Env.lean:172-176 ConRon.Arena.IConstantInfo.toConstantVal
 @[no_expose] def strCvL : FunDecl := lfn (p) locals () {
   return (EREC⦃p + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃p + ⟪CI.cv + CV.lpsLen⟫⦄, EREC⦃p + ⟪CI.cv + CV.type⟫⦄)
 }

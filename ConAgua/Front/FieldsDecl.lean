@@ -63,10 +63,10 @@ def matchDlitLoop : Stmt := lblk (i, o, n, k, c) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def matchDlit : FunDecl := lfn (i, o, n) locals (k, c) { ⟪matchDlitLoop⟫; return 1 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def strCode : FunDecl := lfn (c, d, k) locals (z, m) {
   if len(IN.u8) < c { return 0 };
   z := call has_escape(c, d);
@@ -109,7 +109,7 @@ def strCodeN (b : Array UInt8) (c d k : Word) : Word :=
 
 /-- A `hints` value spelled as a string at `v`: `1` abbrev, `2` opaque (in place, or decoded when
 written with escapes, as con-leche's `scanHints` reads it), `0` neither. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:781-812 ConLeche.Frontend.scanHints
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:820-851 ConLeche.Frontend.scanHints
 @[no_expose] def hintsWord : FunDecl := lfn (v) locals (x, e) {
   x := call match_word(v + 1, 45, 7);
   if x != 0 { return 1 };
@@ -130,7 +130,7 @@ def hintsWordN (b : Array UInt8) (v : Word) : Word :=
   else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 370 6 ≠ 0 then 1
   else 2
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def hintsVal : FunDecl := lfn (v) locals (p, ke, x, e) {
   if len(IN.u8) <= v { return (0, 0) };
   if IN.u8[v] == 34 {
@@ -166,7 +166,7 @@ def hkvN (b : Array UInt8) (v : Word) : Word × Word :=
 
 /-- One member, by key `k` (value at `v`, key quote at `ks`), with the fields so far: the end
 of the value (`0`: failure) and the fields after. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop
 @[no_expose] def dMember : FunDecl := lfn (ks, k, v, nm, lp, ty, vl, hk, hn, fl) locals (e, x, ok, y) {
   if k == 34 || k == 61 || k == 65 {  -- `name`, `type`, `value`
     e := call slot_nat(ks, v);
@@ -210,7 +210,7 @@ def dobjLoop : Stmt := lblk (i, w, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, v, e)
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def recDeclObj : FunDecl :=
     lfn (i) locals (w, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, v, e) {
   i += 1;
@@ -303,7 +303,7 @@ grind_pattern [lang_grind] dobjN_key => dobjN b i w f, nextMemberN b i w
 
 /-! ## `rec_decl_line` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def declCodeF : FunDecl := lfn (k) {
   if k == 4 { return 20 };
   if k == 12 { return 21 };
@@ -314,7 +314,7 @@ grind_pattern [lang_grind] dobjN_key => dobjN b i w f, nextMemberN b i w
 
 /-- One member of a declaration line, by key `k` (value at `v`, key quote at `ks`), with the
 fields so far: the end of the value (`0`: failure) and the fields after. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop
 @[no_expose] def declVal : FunDecl :=
     lfn (ks, k, v, pl, nm, lp, ty, vl, hk, hn, fl) locals (e) {
   if k == 4 || k == 12 || k == 60 || k == 45 || k == 49 {
@@ -341,7 +341,7 @@ def dlineLoop : Stmt := lblk (i, w, pl, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, 
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2604-2751 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
 @[no_expose, l_impl ConLeche.Frontend.scanLineLoop]
 def recDeclLine : FunDecl := lfn (i) locals (w, pl, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, v, e) {
   w := 1;

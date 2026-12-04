@@ -60,7 +60,7 @@ last. Self-recursive (lane `indproofs2`: split off `er_from_iw`'s `while` loop f
 binders off `e`, reducing to weak head normal form before each binder and at the end, where it
 must be a sort; binder `i` opened at the free variable `i`, the binders accumulated on the way in
 (`out ++ [dom]`, `sl_snoc`). Returns `(bs.off, bs.len, s)`. -/
--- con-ron: ConRon/Arena/Inductives/Positivity.lean:185-210 ConRon.Arena.whnfTelescope
+-- con-ron: ConRon/Arena/Inductives/Positivity.lean:186-211 ConRon.Arena.whnfTelescope
 @[no_expose, l_impl ConRon.Arena.whnfTelescope]
 def whnfTelescopeL : FunDecl := lfn (vis, i, n, e, oo, ol) locals (e', g, x, y, z, fv, b, no, nl, bo, bl, s) {
   e' := call whnf_top(vis, i, e);
@@ -84,7 +84,7 @@ def whnfTelescopeL : FunDecl := lfn (vis, i, n, e, oo, ol) locals (e', g, x, y, 
 
 /-- `check_sum_tele(n, cvTa0)`: the type former's telescope — `n` Π binders ending in a sort (the
 block's check puts a former at its telescope, `reduce_member`). Returns `(cvTa0, s)`. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:31-43 ConRon.Arena.checkSumTele
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:30-42 ConRon.Arena.checkSumTele
 @[no_expose, l_impl ConRon.Arena.checkSumTele]
 def checkSumTeleL : FunDecl := lfn (n, cvTa0) locals (ok, bso, bsl, body, g, x, y, z) {
   (ok, bso, bsl, body) := call strip_pis(n, EREC⦃cvTa0 + ⟪CV.type⟫⦄);
@@ -100,7 +100,8 @@ def checkSumTeleL : FunDecl := lfn (n, cvTa0) locals (ok, bso, bsl, body, g, x, 
 every field's domain has a sort over the opened constructor telescope, under official's per-field
 universe bound unless the family is propositional; the fields from the last to the first (field
 `j - 1`, then the fields below it), as the twin's recursion. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:47-70 ConRon.Arena.checkStructFieldSortsI
+-- con-ron: ConRon/Arena/Inductives/StructInstall.lean:72-95 ConRon.Arena.checkStructFieldSortsI
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkStructFieldSortsI` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructFieldSortsI]
 def checkStructFieldSortsIL : FunDecl :=
   lfn (vis, isProp, large, s, nP, fvsOff, fvsLen, idxOff, idxLen, j)
@@ -120,7 +121,8 @@ def checkStructFieldSortsIL : FunDecl :=
 in `check_struct_field_sorts_i_go`: `u ≤ s` unless the family is propositional, else (large
 elimination) `u` is zero or `fv` is an index argument; aborts otherwise (lane `indproofs2`: split
 off for the proof). -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:47-70 ConRon.Arena.checkStructFieldSortsI
+-- con-ron: ConRon/Arena/Inductives/StructInstall.lean:72-95 ConRon.Arena.checkStructFieldSortsI
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.checkStructFieldSortsI` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructFieldSortsI]
 def checkFieldSortBoundL : FunDecl :=
   lfn (isProp, large, s, idxOff, idxLen, fv, u) locals (r, z, eq, ct) {
@@ -140,7 +142,7 @@ def checkFieldSortBoundL : FunDecl :=
 /-- `field_doms_resolve(vis0, off, len)`: every field domain resolves at the pre-block
 environment (stops at the first that does not). Self-recursive on the slice, as the twin is on
 the list (lane `indproofs`: rewritten from a `while` loop for the refinement). -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:72-79 ConRon.Arena.fieldDomsResolve
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:46-53 ConRon.Arena.fieldDomsResolve
 @[no_expose, l_impl ConRon.Arena.fieldDomsResolve]
 def fieldDomsResolveL : FunDecl := lfn (vis0, off, n) locals (t, r) {
   if n == 0 { return 1 };
@@ -154,7 +156,7 @@ def fieldDomsResolveL : FunDecl := lfn (vis0, off, n) locals (t, r) {
 /-- `idx_args_resolve(vis0, off, len)`: the index expressions never mention the block (stops at
 the first that does). Self-recursive on the slice, as the twin is on the list (lane `indproofs`:
 rewritten from a `while` loop for the refinement). -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:81-87 ConRon.Arena.idxArgsResolve
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:55-61 ConRon.Arena.idxArgsResolve
 @[no_expose, l_impl ConRon.Arena.idxArgsResolve]
 def idxArgsResolveL : FunDecl := lfn (vis0, off, n) locals (r) {
   if n == 0 { return 1 };
@@ -168,7 +170,7 @@ def idxArgsResolveL : FunDecl := lfn (vis0, off, n) locals (r) {
 cqLen, cqBody)`: the second half of `checkSumCtor` (split off to keep each L function small): the
 constructor's field telescope, the opened residual's shape, the pre-block field/index resolution,
 and the per-field universe bound. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:89-129 ConRon.Arena.checkSumCtor
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:63-103 ConRon.Arena.checkSumCtor
 @[no_expose, l_impl ConRon.Arena.checkSumCtor]
 def checkSumCtorTailL : FunDecl :=
   lfn (vis0, vis, T, lpsOff, lpsLen, nP, nIdx, resSort, isProp, large, nF, cqOff, cqLen, cqBody)
@@ -202,7 +204,7 @@ def checkSumCtorTailL : FunDecl :=
 cvTa)`: one constructor's type (the ordinary constant check — stored AS DECLARED —, the result
 shape, the parameter pins against the opened type-former telescope); the rest is
 `check_sum_ctor_tail`. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:89-129 ConRon.Arena.checkSumCtor
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:63-103 ConRon.Arena.checkSumCtor
 @[no_expose, l_impl ConRon.Arena.checkSumCtor]
 def checkSumCtorL : FunDecl :=
   lfn (vis0, vis, T, lpsOff, lpsLen, nP, nIdx, resSort, isProp, large, cvC, nF, cvTa)
@@ -227,7 +229,7 @@ def checkSumCtorL : FunDecl :=
 /-- `check_sum_ctors(vis0, vis, T, lpsOff, lpsLen, nP, nIdx, resSort, isProp, large, cvTa,
 ctorsOff, ctorsLen)`: all constructors' types (stage 2), in order (`ctors` a slice of pointers to
 `[cv, nF]`); self-recursive on the slice, as the twin is on the list. -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:131-141 ConRon.Arena.checkSumCtors
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:105-115 ConRon.Arena.checkSumCtors
 @[no_expose, l_impl ConRon.Arena.checkSumCtors]
 def checkSumCtorsL : FunDecl :=
   lfn (vis0, vis, T, lpsOff, lpsLen, nP, nIdx, resSort, isProp, large, cvTa, ctorsOff, ctorsLen)
@@ -249,7 +251,7 @@ def checkSumCtorsL : FunDecl :=
 kind 4: `[4, cv's 4 words copied inline, nP, nF, T]`, 8 words). The name word and the family `T` are
 checked to be handles (lane `indproofs2`: `env_push`'s spec needs the name; a decoded constant's
 name and family always are). -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:143-151 ConRon.Arena.consSumCtors
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:117-125 ConRon.Arena.consSumCtors
 @[no_expose, l_impl ConRon.Arena.consSumCtors]
 def ctorInfoRecL : FunDecl := lfn (cv, nP, nF, T) locals (rec, ez) {
   rec := call erec_alloc(⟪CI.ctorSize⟫);
@@ -271,7 +273,7 @@ processes the head before recursing on the tail), each with the family `T` it is
 Pure (the index push touches no term): the only effect is the environment push. Returns the new
 view. Self-recursive on the slice, as the twin is on the list (lane `indproofs2`: rewritten from a
 `while` loop for the refinement). -/
--- con-ron: ConRon/Arena/Inductives/SumInstall.lean:143-151 ConRon.Arena.consSumCtors
+-- con-ron: ConRon/Arena/Inductives/SumInstall.lean:117-125 ConRon.Arena.consSumCtors
 @[no_expose, l_impl ConRon.Arena.consSumCtors]
 def consSumCtorsL : FunDecl := lfn (nP, T, ctorsOff, ctorsLen, vis) locals (c, cv, nF, rec, v, r) {
   if ctorsLen == 0 { return vis };
@@ -289,6 +291,7 @@ generated right-hand side `j`, `.plain` (each a fresh `EREC` rule record, `RecLa
 the unread words `0`), stopping at the shorter of the two lists, as the twin's paired match does.
 Returns the rule pointers as an `IW` list. -/
 -- con-ron: ConRon/Arena/Inductives/SumInstall.lean:153-159 ConRon.Arena.sumRules
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.sumRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.sumRules]
 def sumRulesL : FunDecl := lfn (cO, cL, rO, rL) locals (n, o, z) {
   n := cL;
@@ -301,6 +304,7 @@ def sumRulesL : FunDecl := lfn (cO, cL, rO, rL) locals (n, o, z) {
 /-- `sum_rules_go(cO, cL, rO, rL, o)`: the rules of the paired slices `(cO, cL)`, `(rO, rL)`, their
 pointers written at `o, o + 1, …`; stops at the shorter. Self-recursive, as the twin is. -/
 -- con-ron: ConRon/Arena/Inductives/SumInstall.lean:153-159 ConRon.Arena.sumRules
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.sumRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.sumRules]
 def sumRulesGoL : FunDecl := lfn (cO, cL, rO, rL, o) locals (c, cv, nF, rec, z, ez) {
   if cL == 0 || rL == 0 { return 0 };
@@ -328,7 +332,7 @@ binder-domain comparisons, binder by binder at its own frame (`off + j`), from t
 the first (`n` the twin's own recursion count, `j = n - 1` the index it checks before recursing to
 `n - 1`). No result (`Unit`): self-recursive, as the twin is, so the proof is a plain induction on
 `n` (round 2: rewritten from a `while` loop to make the refinement tractable). -/
--- con-ron: ConRon/Arena/Inductives/StructInstall.lean:27-41 ConRon.Arena.checkStructDomsAt
+-- con-ron: ConRon/Arena/Inductives/StructInstall.lean:30-44 ConRon.Arena.checkStructDomsAt
 @[no_expose, l_impl ConRon.Arena.checkStructDomsAt]
 def checkStructDomsAtL : FunDecl := lfn (vis, off, fvsOff, fvsLen, domsOff, domsLen, n)
   locals (a, b, t, r, z) {
@@ -347,7 +351,7 @@ scoping check split off `check_struct_proj_table` (the twin's `bodies.toList.all
 body, all four checks run (`&&` on already-fetched values), and the scan stops at the first body
 that fails any of them. Self-recursive on the slice, as `List.allM` is on the list (lane
 `indproofs2`: rewritten from a `while` loop for the proof). -/
--- con-ron: ConRon/Arena/Inductives/StructInstall.lean:43-65 ConRon.Arena.checkStructProjTable
+-- con-ron: ConRon/Arena/Inductives/StructInstall.lean:46-68 ConRon.Arena.checkStructProjTable
 @[no_expose, l_impl ConRon.Arena.checkStructProjTable]
 def checkStructProjTableScopedL : FunDecl :=
   lfn (vis, nP, lpsOff, lpsLen, bodiesOff, bodiesLen) locals (b, r1, r2, r3, r4, r, ez) {
@@ -369,7 +373,7 @@ def checkStructProjTableScopedL : FunDecl :=
 its bodies' scoping at its own level parameters and parameter count, validated once
 (`check_struct_proj_table_scoped`, over `IW` copies of the two lists), the structure stored (else
 an internal error, an `abort`) and its table not yet taken. Nothing is pushed. -/
--- con-ron: ConRon/Arena/Inductives/StructInstall.lean:43-65 ConRon.Arena.checkStructProjTable
+-- con-ron: ConRon/Arena/Inductives/StructInstall.lean:46-68 ConRon.Arena.checkStructProjTable
 @[no_expose, l_impl ConRon.Arena.checkStructProjTable]
 def checkStructProjTableL : FunDecl :=
   lfn (t, vis) locals (lo, ll, bo, bl, scopedOk, found, q, r) {
@@ -490,7 +494,7 @@ def structProjArgPL : FunDecl := lfn (T, j) locals (b, e) {
 
 /-- `has_loose_b_var_b_ins(e, i, r)`: record the answer `r` for `(e, i)` in the `hb` memo and
 return it (probes again right before the put, as every insert does). -/
--- con-ron: ConRon/Arena/Core.lean:3193-3198 ConRon.Arena.hasLooseBVarBIns
+-- con-ron: ConRon/Arena/Core.lean:3299-3304 ConRon.Arena.hasLooseBVarBIns
 @[no_expose, l_impl ConRon.Arena.hasLooseBVarBIns]
 def hasLooseBVarBInsL : FunDecl := lfn (e, i, r) locals (fd, j, d, u) {
   (fd, j, d) := call hb_find(e, i);
@@ -504,7 +508,7 @@ the tag: `bvar`/`fvar`/`sort`/`const`/`lit` direct answers, the rest (`app`, `la
 `letE`, `proj`) through the `hb` memo, short-circuiting at the first `true` child (as the twin's
 `match` does for `app`/`lam`/`forallE`/`letE`). The twin's `memo` is dropped (the memo is the `hb`
 array, per `IndIface`'s per-call-memo convention). -/
--- con-ron: ConRon/Arena/Core.lean:3200-3246 ConRon.Arena.hasLooseBVarBGo
+-- con-ron: ConRon/Arena/Core.lean:3306-3352 ConRon.Arena.hasLooseBVarBGo
 @[no_expose, l_impl ConRon.Arena.hasLooseBVarBGo]
 def hasLooseBVarBGoL : FunDecl :=
   lfn (f, i, h) locals (bb, g, x, y, z, fd, j, d, r1, r) {
@@ -536,7 +540,7 @@ def hasLooseBVarBGoL : FunDecl :=
 }
 
 /-- `has_loose_b_var_b_fast(i, e)`: the executed `hasLooseBVarB` — clear the `hb` memo, walk. -/
--- con-ron: ConRon/Arena/Core.lean:3248-3251 ConRon.Arena.hasLooseBVarBFast
+-- con-ron: ConRon/Arena/Core.lean:3354-3357 ConRon.Arena.hasLooseBVarBFast
 @[no_expose, l_impl ConRon.Arena.hasLooseBVarBFast]
 def hasLooseBVarBFastL : FunDecl := lfn (i, e) locals (u, r) {
   u := call hb_clear();
@@ -551,7 +555,7 @@ direct answers, the rest through the `hb` memo keyed by the node and the window'
 fixed for the walk), short-circuiting at the first `true` child. The twin's per-call `memo` is the
 `hb` array (`IndIface`'s per-call-memo convention; `hasLooseBVarBGo`'s and this walk's top calls
 each clear it, and neither runs inside the other). -/
--- con-ron: ConRon/Arena/Core.lean:3253-3298 ConRon.Arena.hasLooseBVarInGo
+-- con-ron: ConRon/Arena/Core.lean:3359-3404 ConRon.Arena.hasLooseBVarInGo
 @[no_expose, l_impl ConRon.Arena.hasLooseBVarInGo]
 def hasLooseBVarInGoL : FunDecl :=
   lfn (f, w, d, h) locals (bb, g, x, y, z, fd, j, dd, r1, r) {
@@ -584,7 +588,7 @@ def hasLooseBVarInGoL : FunDecl :=
 
 /-- `has_loose_bvar_in(d, w, e)`: the window query (one memoized DAG walk, the `hb` memo cleared);
 an empty window asks nothing. -/
--- con-ron: ConRon/Arena/Core.lean:3300-3304 ConRon.Arena.hasLooseBVarIn
+-- con-ron: ConRon/Arena/Core.lean:3406-3410 ConRon.Arena.hasLooseBVarIn
 @[no_expose, l_impl ConRon.Arena.hasLooseBVarIn]
 def hasLooseBVarInL : FunDecl := lfn (d, w, e) locals (u, r) {
   if w == 0 { return 0 };
@@ -595,7 +599,7 @@ def hasLooseBVarInL : FunDecl := lfn (d, w, e) locals (u, r) {
 
 /-- `struct_used_later(cty, nP, j)`: field `j` is used by a later field (official's `infer_proj`'s
 `has_loose_bvars(binding_body(r))` at step `j`). Its own top call (clears `hb`). -/
--- con-ron: ConRon/Arena/Core.lean:3306-3312 ConRon.Arena.structUsedLater
+-- con-ron: ConRon/Arena/Core.lean:3412-3418 ConRon.Arena.structUsedLater
 @[no_expose, l_impl ConRon.Arena.structUsedLater]
 def structUsedLaterL : FunDecl := lfn (cty, nP, j) locals (ok, bo, bl, body, r) {
   (ok, bo, bl, body) := call strip_pis(nP + j + 1, cty);

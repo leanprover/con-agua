@@ -355,7 +355,8 @@ def declConstants : FunDecl := lfn (i) locals (k, q, w, slot, r, bo, bl, o, l) {
 /-- `decl_tables(i)`: the projection tables `DECL` record `i` installs: those of an inductive
 block the reader reads (none where a constructor is too short for them, `block_tables`' flag);
 none for any other record. -/
--- con-ron: ConRon/Arena/Install.lean:167-179 ConRon.Arena.declTables
+-- con-ron: ConRon/Arena/Install.lean:167-180 ConRon.Arena.declTables
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.declTables` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.declTables]
 def declTables : FunDecl := lfn (i) locals (bo, bl, e, p, ok, o, l) {
   if DECL.u64[1 + 8 * i] != 6 { return (0, 0) };

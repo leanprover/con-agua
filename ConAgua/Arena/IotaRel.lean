@@ -34,7 +34,7 @@ open L.Arena
 
 /-- `expr_lvl_eq(a, b, fu)`: `a` and `b` the same handle, or the same node with each `Sort` and
 constant at equivalent levels and its parts so related; `1`/`0`. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:302-352 ConRon.Arena.lvlEq
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:276-326 ConRon.Arena.lvlEq
 @[no_expose, l_impl ConRon.Arena.lvlEq]
 def exprLvlEqL : FunDecl := lfn (a, b, fu) locals
     (g, ga, a1, a2, a3, gb, b1, b2, b3, z) {
@@ -87,7 +87,7 @@ def exprLvlEqL : FunDecl := lfn (a, b, fu) locals
 /-! ## The annotations' names -/
 
 /-- `name_opt_param()`: `.str .anonymous "optParam"`, interned. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:354-358 ConRon.Arena.topName
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:328-332 ConRon.Arena.topName
 @[no_expose, l_impl ConRon.Arena.topName]
 def nameOptParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
   a := call intern_nanon();
@@ -103,7 +103,7 @@ def nameOptParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
 }
 
 /-- `name_auto_param()`: `.str .anonymous "autoParam"`, interned. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:354-358 ConRon.Arena.topName
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:328-332 ConRon.Arena.topName
 @[no_expose, l_impl ConRon.Arena.topName]
 def nameAutoParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
   a := call intern_nanon();
@@ -120,7 +120,7 @@ def nameAutoParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
 }
 
 /-- `name_out_param()`: `.str .anonymous "outParam"`, interned. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:354-358 ConRon.Arena.topName
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:328-332 ConRon.Arena.topName
 @[no_expose, l_impl ConRon.Arena.topName]
 def nameOutParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
   a := call intern_nanon();
@@ -136,7 +136,7 @@ def nameOutParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
 }
 
 /-- `name_semi_out_param()`: `.str .anonymous "semiOutParam"`, interned. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:354-358 ConRon.Arena.topName
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:328-332 ConRon.Arena.topName
 @[no_expose, l_impl ConRon.Arena.topName]
 def nameSemiOutParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
   a := call intern_nanon();
@@ -153,7 +153,7 @@ def nameSemiOutParamL : FunDecl := lfn () locals (a, o, pt, pb, s) {
 }
 
 /-- `name_missing(n)`: `.str n "missing"`, interned. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:360-378 ConRon.Arena.annWitness
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:334-352 ConRon.Arena.annWitness
 @[no_expose, l_impl ConRon.Arena.annWitness]
 def nameMissingL : FunDecl := lfn (n) locals (o, pt, pb, s) {
   o := call pool_room(7);
@@ -170,7 +170,7 @@ def nameMissingL : FunDecl := lfn (n) locals (o, pt, pb, s) {
 
 /-- `ann_witness(vis, D)`: `D` a constant type `n` at no levels, and `n.missing` stored at no
 levels with type `D`. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:360-378 ConRon.Arena.annWitness
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:334-352 ConRon.Arena.annWitness
 @[no_expose, l_impl ConRon.Arena.annWitness]
 def annWitnessL : FunDecl := lfn (vis, D) locals (g, n, us, z, ok, l, m, f, q) {
   if ⟦D⟧.tag != 3 { return 0 };
@@ -187,7 +187,7 @@ def annWitnessL : FunDecl := lfn (vis, D) locals (g, n, us, z, ok, l, m, f, q) {
 /-- `ann_ident_body(vis, p, p2, arity, b)`: the value's body under `fun (α : Sort p2)`, at the
 definition's level parameter `p`: `α` at arity 1, `fun (_ : D) => α` at arity 2 with `D` either
 `α` or a type a stored constant inhabits. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:380-408 ConRon.Arena.annIdentBody
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:354-382 ConRon.Arena.annIdentBody
 @[no_expose, l_impl ConRon.Arena.annIdentBody]
 def annIdentBodyL : FunDecl := lfn (vis, p, p2, arity, b) locals (g, j, y, z, D, c, zz, r) {
   if arity == 1 {
@@ -215,7 +215,7 @@ def annIdentBodyL : FunDecl := lfn (vis, p, p2, arity, b) locals (g, j, y, z, D,
 /-- `ann_ident_val(vis, lpsO, lpsL, arity, v)`: one level parameter (the `EREC` slice `(lpsO,
 lpsL)`), the value `fun (α : Sort p2) => …` at a parameter level `p2`, `ann_ident_body` on its
 body. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:410-429 ConRon.Arena.annIdentVal
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:384-403 ConRon.Arena.annIdentVal
 @[no_expose, l_impl ConRon.Arena.annIdentVal]
 def annIdentValL : FunDecl := lfn (vis, lpsO, lpsL, arity, v) locals (g, ty, b, z, u, y, k, p2, x, r) {
   if lpsL != 1 { return 0 };
@@ -231,7 +231,7 @@ def annIdentValL : FunDecl := lfn (vis, lpsO, lpsL, arity, v) locals (g, ty, b, 
 
 /-- `ann_ident(vis, n, arity)`: `n` a stored definition whose level parameters and value
 `ann_ident_val` accepts. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:431-437 ConRon.Arena.annIdent
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:405-411 ConRon.Arena.annIdent
 @[no_expose, l_impl ConRon.Arena.annIdent]
 def annIdentL : FunDecl := lfn (vis, n, arity) locals (f, q, r) {
   (f, q) := call env_find(n, vis);
@@ -244,7 +244,7 @@ def annIdentL : FunDecl := lfn (vis, n, arity) locals (f, q, r) {
 
 /-- `ann_eq(vis, s, c, fu)`: `s` is `c` with type annotations consumed at its head, up to
 equivalent levels. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:439-482 ConRon.Arena.annEq
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:413-456 ConRon.Arena.annEq
 @[no_expose, l_impl ConRon.Arena.annEq]
 def annEqL : FunDecl := lfn (vis, s, c, fu) locals
     (z, g, f, x, y, gg, a, n, us, ok, l, o, t, w, r) {
@@ -285,7 +285,7 @@ def annEqL : FunDecl := lfn (vis, s, c, fu) locals
 /-! ## The lists -/
 
 /-- `list_lvl_eq(ao, al, bo, bl)`: two `IW` slices, pairwise `expr_lvl_eq`. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:484-490 ConRon.Arena.listLvlEq
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:458-464 ConRon.Arena.listLvlEq
 @[no_expose, l_impl ConRon.Arena.listLvlEq]
 def listLvlEqL : FunDecl := lfn (ao, al, bo, bl) locals (j, z) {
   j := 0;
@@ -298,7 +298,7 @@ def listLvlEqL : FunDecl := lfn (ao, al, bo, bl) locals (j, z) {
 }
 
 /-- `list_ann_eq(vis, ao, al, bo, bl)`: two `IW` slices, pairwise `ann_eq`. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:492-498 ConRon.Arena.listAnnEq
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:466-472 ConRon.Arena.listAnnEq
 @[no_expose, l_impl ConRon.Arena.listAnnEq]
 def listAnnEqL : FunDecl := lfn (vis, ao, al, bo, bl) locals (j, z) {
   j := 0;
@@ -312,7 +312,7 @@ def listAnnEqL : FunDecl := lfn (vis, ao, al, bo, bl) locals (j, z) {
 
 /-- `params_ann_eq(vis, cnP, q, pdO, pdL)`: the recursor's (constant value `q`) first `cnP`
 binder domains are the constructor's parameter domains `(pdO, pdL)` up to consumed annotations. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:500-509 ConRon.Arena.paramsAnnEq
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:474-483 ConRon.Arena.paramsAnnEq
 @[no_expose, l_impl ConRon.Arena.paramsAnnEq]
 def paramsAnnEqL : FunDecl := lfn (vis, cnP, q, pdO, pdL) locals (ok, ro, rl, rest, r) {
   (ok, ro, rl, rest) := call strip_pis(cnP, EREC⦃q + ⟪CV.type⟫⦄);
@@ -326,7 +326,7 @@ def paramsAnnEqL : FunDecl := lfn (vis, cnP, q, pdO, pdL) locals (ok, ro, rl, re
 /-- `iota_parts_rel(vis, cnP, q, r, IIotaParts', IIotaParts, pdO, pdL)`: the two readings of a
 rule's parts are one: the same indices, levels and parameters, the fields' domains up to
 equivalent levels, or (a plain rule whose parameters fit) up to consumed annotations. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:511-531 ConRon.Arena.iotaPartsRel
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:485-505 ConRon.Arena.iotaPartsRel
 @[no_expose, l_impl ConRon.Arena.iotaPartsRel]
 def iotaPartsRelL : FunDecl := lfn (vis, cnP, q, r, a1, a2, a3, a4, a5, a6, a7,
     b1, b2, b3, b4, b5, b6, b7, pdO, pdL) locals (z) {
@@ -347,7 +347,7 @@ def iotaPartsRelL : FunDecl := lfn (vis, cnP, q, r, a1, a2, a3, a4, a5, a6, a7,
 /-- `rule_reads(vis, q, ok, IotaRec, mI, rP, i, r)`: rule `r` (the `i`-th) of the recursor with
 constant value `q` and frame `(ok, IotaRec)` reads: its parts off the recursor's type are its
 parts through its constructor, stored under the rule's name. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:533-550 ConRon.Arena.ruleReads
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:507-524 ConRon.Arena.ruleReads
 @[no_expose, l_impl ConRon.Arena.ruleReads]
 def ruleReadsL : FunDecl := lfn (vis, q, rok, r1, r2, r3, r4, r5, r6, r7, mI, rP, i, r) locals
     (nI, ok, a1, a2, a3, a4, a5, a6, a7, f, qj, cnP, b1, b2, b3, b4, b5, b6, b7, pdO, pdL, z) {
@@ -369,7 +369,7 @@ def ruleReadsL : FunDecl := lfn (vis, q, rok, r1, r2, r3, r4, r5, r6, r7, mI, rP
 
 /-- `rules_read(vis, q, ok, IotaRec, mI, rP, ro, rl)`: each rule of the `EREC` run `(ro, rl)`
 reads, by position. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:552-560 ConRon.Arena.rulesRead
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:526-534 ConRon.Arena.rulesRead
 @[no_expose, l_impl ConRon.Arena.rulesRead]
 def rulesReadL : FunDecl := lfn (vis, q, rok, r1, r2, r3, r4, r5, r6, r7, mI, rP, ro, rl) locals
     (i, z) {
@@ -384,7 +384,7 @@ def rulesReadL : FunDecl := lfn (vis, q, rok, r1, r2, r3, r4, r5, r6, r7, mI, rP
 
 /-- `rec_reads(vis, ci)`: at a recursor (constant record `ci`), each of its rules reads; any
 other constant reads. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:562-571 ConRon.Arena.recReads
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:536-545 ConRon.Arena.recReads
 @[no_expose, l_impl ConRon.Arena.recReads]
 def recReadsL : FunDecl := lfn (vis, ci) locals
     (q, mI, rP, ok, r1, r2, r3, r4, r5, r6, r7, z) {
@@ -399,7 +399,7 @@ def recReadsL : FunDecl := lfn (vis, ci) locals
 }
 
 /-- `recs_read(vis, o, l)`: every constant of the `IW` slice reads. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:573-579 ConRon.Arena.recsRead
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:547-553 ConRon.Arena.recsRead
 @[no_expose, l_impl ConRon.Arena.recsRead]
 def recsReadL : FunDecl := lfn (vis, o, l) locals (j, z) {
   j := 0;
@@ -414,7 +414,7 @@ def recsReadL : FunDecl := lfn (vis, o, l) locals (j, z) {
 /-- `block_reads_at(vis, p)`: every recursor the block `p` installs reads, against the input
 view with the block's constants pushed in place (`cons_block_recs_temp`); `(b, vis')`, the view
 with the pushes undone (`gen_rec_check_pop_all`) and the literal flags set back. -/
--- con-ron: ConRon/Arena/Inductives/IotaRead.lean:581-594 ConRon.Arena.blockReadsAt
+-- con-ron: ConRon/Arena/Inductives/IotaRead.lean:555-568 ConRon.Arena.blockReadsAt
 @[no_expose, l_impl ConRon.Arena.blockReadsAt]
 def blockReadsAtL : FunDecl := lfn (vis, p) locals
     (nl, sl, co, cl, ro, rl, feR, po, pl, ok, fe0, u) {

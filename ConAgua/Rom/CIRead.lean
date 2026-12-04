@@ -92,6 +92,7 @@ def rciCv : FunDecl := lfn (q, p) locals (h, ez) {
 /-- `rci_caps(q, c)`: an inductive's capabilities to the record at `c` (`decCaps`); the position
 after. -/
 -- con-ron: ConRon/Arena/Frontend/Readback.lean:312-316 ConRon.Arena.Frontend.internCaps
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.Frontend.internCaps` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.internCaps]
 def rciCaps : FunDecl := lfn (q, c) locals (x, ez) {
   x := call rom_u64_c(q);
@@ -297,7 +298,7 @@ def romExprPinL : FunDecl := lfn (id) locals (q, z, h) {
 }
 
 /-- `rom_and_pin()`: the pinned `And` block (`andPinDecls`, `internCIList andPin`), an `IW` slice. -/
--- con-ron: ConRon/Arena/Basis.lean:286-290 ConRon.Arena.andPinDecls
+-- con-ron: ConRon/Arena/Basis.lean:332-336 ConRon.Arena.andPinDecls
 @[no_expose, l_impl ConRon.Arena.andPinDecls]
 def romAndPinL : FunDecl := lfn () locals (o, l) {
   (o, l) := call rci_block(24);

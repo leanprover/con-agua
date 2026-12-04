@@ -432,7 +432,9 @@ def quotPin : FunDecl := lfn (k) locals (o, l) {
 }
 
 /-- `quot_at(k, q)`: `quotAt k cv` (`q` a constant value): the slot's pin at `cv`'s names. -/
--- con-ron: ConRon/Arena/Basis.lean:255-258 ConRon.Arena.quotAt
+-- con-ron: ConRon/Arena/Basis.lean:284-288 ConRon.Arena.quotAt
+-- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.quotAt`, `ConRon.Arena.quotLifted`, `ConRon.Arena.quotPinOf` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.quotAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.quotAt]
 def quotAt : FunDecl := lfn (k, q) locals (c, r) {
   c := call quot_pin(k);
@@ -442,7 +444,9 @@ def quotAt : FunDecl := lfn (k, q) locals (c, r) {
 
 /-- `quot_pin_hit(k, q)`: `quotPinHit k cv`: `cv`'s names distinct and as many as the pin's, and
 `cv` the pin's constant value at them. -/
--- con-ron: ConRon/Arena/Basis.lean:260-268 ConRon.Arena.quotPinHit
+-- con-ron: ConRon/Arena/Basis.lean:290-295 ConRon.Arena.quotPinHit
+-- con-ron: CHANGED since 485d8a3f — `ConRon.Arena.quotPinHit` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 485d8a3f — below `ConRon.Arena.quotPinHit`, `ConRon.Arena.quotLifted`, `ConRon.Arena.quotPinHitAt`, `ConRon.Arena.quotPinOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.quotPinHit]
 def quotPinHitL : FunDecl := lfn (k, q) locals (c, io, il, d, a, z, e) {
   c := call quot_pin(k);
@@ -459,7 +463,7 @@ def quotPinHitL : FunDecl := lfn (k, q) locals (c, io, il, d, a, z, e) {
 
 /-- `quot_preds_ok(vis, k)`: `quotPredsOk fe k`: the constants slot `k`'s type mentions stored
 (`Eq`, `Quot`, `Quot.mk`: pin slots `0`, `47`, `51`), all three read first. -/
--- con-ron: ConRon/Arena/Basis.lean:270-282 ConRon.Arena.quotPredsOk
+-- con-ron: ConRon/Arena/Basis.lean:307-319 ConRon.Arena.quotPredsOk
 @[no_expose, l_impl ConRon.Arena.quotPredsOk]
 def quotPredsOk : FunDecl := lfn (vis, k) locals (n, he, hq, hm, r) {
   n := call pin_at(0);

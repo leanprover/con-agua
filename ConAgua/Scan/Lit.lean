@@ -141,7 +141,7 @@ end matchLit
 
 /-! ## `scan_bool` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:497-501 ConLeche.Frontend.scanBool -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:536-540 ConLeche.Frontend.scanBool -/
 @[no_expose, l_impl ConLeche.Frontend.scanBool]
 def scanBool : FunDecl := lfn (i) locals (m) {
   m := call match_lit(i, 0, 4);
