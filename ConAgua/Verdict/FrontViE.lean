@@ -226,7 +226,7 @@ theorem flags_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Wor
     have ih1 := ih (j + 1)
     rcases h1 : viFlagsGoE p n m to tn (j + 1) with e | ⟨c, m₁⟩ <;> rw [h1] at ih1
     · rw [viFlagsGoE.k_vi_flags_go.none]; exact ih1
-    obtain ⟨rfl, ih2, ih3⟩ := ih1
+    obtain ⟨hm1, ih2, ih3⟩ := ih1
     rw [hj1] at ih2 ih3
     have hnp : indTypeRecFlagsPartial tys[j.toNat] = false := by
       rw [hw] at hp
@@ -238,23 +238,23 @@ theorem flags_ref {b : ByteArray} {m : Mem} {tys : List IndTypeRec} {to tn : Wor
         by_cases hkj : k = j.toNat
         · subst hkj; exact hnp
         · exact ih2 k hk (by omega)
-    have hd := List.drop_eq_getElem_cons (l := tys) (n := j.toNat) (by omega)
-    have hcl : (flagged (tys.drop j.toNat)).length ≤ tys.length := by
-      refine Nat.le_trans (List.length_filter_le _ _) ?_; simp
+    have hd := List.drop_eq_getElem_cons (l := tys) (i := j.toNat) (by omega)
+    have hb : (flagged (tys.drop (j.toNat + 1))).length ≤ tys.length :=
+      Nat.le_trans (List.length_filter_le _ _) (by simp)
     by_cases h31 : rdW (m.arr64 IFR) (to + 13 * j + 6) &&& 31 = 31
     · rw [viFlagsGoE.k_vi_flags_go.arm1 _ _ _ _ h31]
       rw [hw] at h31
-      refine ⟨rfl, hpost, ?_⟩
-      rw [hd] at hcl ⊢
-      simp only [flagged, List.filter_cons, hS.mp h31, ite_true, List.length_cons] at hcl ⊢
-      rw [UInt64.toNat_add, ih3]; simp; omega
+      refine ⟨hm1, hpost, ?_⟩
+      rw [hd]
+      simp only [flagged, List.filter_cons, hS.mp h31, ite_true, List.length_cons] at ih3 hb ⊢
+      rw [L.toNat_add_of_lt c 1 (by simp; omega), ih3]; rfl
     · rw [viFlagsGoE.k_vi_flags_go.arm2 _ _ _ _ h31]
       rw [hw] at h31
       have hn : (indTypeRecFlags tys[j.toNat]).isSome = false := by
         cases h : (indTypeRecFlags tys[j.toNat]).isSome
         · rfl
         · exact absurd (hS.mpr h) h31
-      refine ⟨rfl, hpost, ?_⟩
+      refine ⟨hm1, hpost, ?_⟩
       rw [hd]
       simp only [flagged, List.filter_cons, hn, Bool.false_eq_true, ite_false]
       exact ih3
