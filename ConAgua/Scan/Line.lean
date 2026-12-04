@@ -376,66 +376,66 @@ matches them modulo the key's value in the context, instead of unfolding the 20 
     lineVal b 7 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_55 (b : Array UInt8) (ks v : Word) :
-    lineVal b 55 ks v = slotNatN b ks v := by
+@[local lang_grind =] theorem lineVal_60 (b : Array UInt8) (ks v : Word) :
+    lineVal b 60 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_59 (b : Array UInt8) (ks v : Word) :
-    lineVal b 59 ks v = slotNatN b ks v := by
+@[local lang_grind =] theorem lineVal_64 (b : Array UInt8) (ks v : Word) :
+    lineVal b 64 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_46 (b : Array UInt8) (ks v : Word) :
-    lineVal b 46 ks v = slotNatN b ks v := by
+@[local lang_grind =] theorem lineVal_51 (b : Array UInt8) (ks v : Word) :
+    lineVal b 51 ks v = slotNatN b ks v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_32 (b : Array UInt8) (ks v : Word) :
-    lineVal b 32 ks v = (if (natListEntryN b v).1 = 0 then 0
+@[local lang_grind =] theorem lineVal_37 (b : Array UInt8) (ks v : Word) :
+    lineVal b 37 ks v = (if (natListEntryN b v).1 = 0 then 0
       else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0) := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_20 (b : Array UInt8) (ks v : Word) :
-    lineVal b 20 ks v = (if (natListEntryN b v).1 = 0 then 0
+@[local lang_grind =] theorem lineVal_23 (b : Array UInt8) (ks v : Word) :
+    lineVal b 23 ks v = (if (natListEntryN b v).1 = 0 then 0
       else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0) := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_56 (b : Array UInt8) (ks v : Word) :
-    lineVal b 56 ks v = strNameN b v := by
+@[local lang_grind =] theorem lineVal_61 (b : Array UInt8) (ks v : Word) :
+    lineVal b 61 ks v = strNameN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_38 (b : Array UInt8) (ks v : Word) :
-    lineVal b 38 ks v = numNameN b v := by
+@[local lang_grind =] theorem lineVal_43 (b : Array UInt8) (ks v : Word) :
+    lineVal b 43 ks v = numNameN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_2 (b : Array UInt8) (ks v : Word) :
     lineVal b 2 ks v = appN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_29 (b : Array UInt8) (ks v : Word) :
-    lineVal b 29 ks v = binderN b v := by
+@[local lang_grind =] theorem lineVal_34 (b : Array UInt8) (ks v : Word) :
+    lineVal b 34 ks v = binderN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_14 (b : Array UInt8) (ks v : Word) :
     lineVal b 14 ks v = binderN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_30 (b : Array UInt8) (ks v : Word) :
-    lineVal b 30 ks v = letEN b v := by
+@[local lang_grind =] theorem lineVal_35 (b : Array UInt8) (ks v : Word) :
+    lineVal b 35 ks v = letEN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_9 (b : Array UInt8) (ks v : Word) :
     lineVal b 9 ks v = constEN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_48 (b : Array UInt8) (ks v : Word) :
-    lineVal b 48 ks v = projN b v := by
+@[local lang_grind =] theorem lineVal_53 (b : Array UInt8) (ks v : Word) :
+    lineVal b 53 ks v = projN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_35 (b : Array UInt8) (ks v : Word) :
-    lineVal b 35 ks v = quotedNatN b v := by
+@[local lang_grind =] theorem lineVal_40 (b : Array UInt8) (ks v : Word) :
+    lineVal b 40 ks v = quotedNatN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_57 (b : Array UInt8) (ks v : Word) :
-    lineVal b 57 ks v = L.Scan.Str.scanStringN b v := by
+@[local lang_grind =] theorem lineVal_62 (b : Array UInt8) (ks v : Word) :
+    lineVal b 62 ks v = L.Scan.Str.scanStringN b v := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineVal_4 (b : Array UInt8) (ks v : Word) :
@@ -446,50 +446,50 @@ matches them modulo the key's value in the context, instead of unfolding the 20 
     lineVal b 12 ks v = defDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_60 (b : Array UInt8) (ks v : Word) :
-    lineVal b 60 ks v = thmDN b v := by
+@[local lang_grind =] theorem lineVal_65 (b : Array UInt8) (ks v : Word) :
+    lineVal b 65 ks v = thmDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_45 (b : Array UInt8) (ks v : Word) :
-    lineVal b 45 ks v = opaqueDN b v := by
+@[local lang_grind =] theorem lineVal_50 (b : Array UInt8) (ks v : Word) :
+    lineVal b 50 ks v = opaqueDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_49 (b : Array UInt8) (ks v : Word) :
-    lineVal b 49 ks v = quotDN b v := by
+@[local lang_grind =] theorem lineVal_54 (b : Array UInt8) (ks v : Word) :
+    lineVal b 54 ks v = quotDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_23 (b : Array UInt8) (ks v : Word) :
-    lineVal b 23 ks v = indDN b v := by
+@[local lang_grind =] theorem lineVal_26 (b : Array UInt8) (ks v : Word) :
+    lineVal b 26 ks v = indDN b v := by
   simp [lineVal]
 
-@[local lang_grind =] theorem lineVal_33 (b : Array UInt8) (ks v : Word) :
-    lineVal b 33 ks v = (if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
+@[local lang_grind =] theorem lineVal_38 (b : Array UInt8) (ks v : Word) :
+    lineVal b 38 ks v = (if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
       L.Scan.Skip.skipValueN b v else 0) := by
   simp [lineVal]
 
 @[local lang_grind =] theorem lineKind_7 : lineKind 7 = 3 := by decide
-@[local lang_grind =] theorem lineKind_55 : lineKind 55 = 3 := by decide
-@[local lang_grind =] theorem lineKind_59 : lineKind 59 = 2 := by decide
-@[local lang_grind =] theorem lineKind_46 : lineKind 46 = 2 := by decide
-@[local lang_grind =] theorem lineKind_32 : lineKind 32 = 2 := by decide
-@[local lang_grind =] theorem lineKind_20 : lineKind 20 = 2 := by decide
-@[local lang_grind =] theorem lineKind_56 : lineKind 56 = 1 := by decide
-@[local lang_grind =] theorem lineKind_38 : lineKind 38 = 1 := by decide
+@[local lang_grind =] theorem lineKind_60 : lineKind 60 = 3 := by decide
+@[local lang_grind =] theorem lineKind_64 : lineKind 64 = 2 := by decide
+@[local lang_grind =] theorem lineKind_51 : lineKind 51 = 2 := by decide
+@[local lang_grind =] theorem lineKind_37 : lineKind 37 = 2 := by decide
+@[local lang_grind =] theorem lineKind_23 : lineKind 23 = 2 := by decide
+@[local lang_grind =] theorem lineKind_61 : lineKind 61 = 1 := by decide
+@[local lang_grind =] theorem lineKind_43 : lineKind 43 = 1 := by decide
 @[local lang_grind =] theorem lineKind_2 : lineKind 2 = 3 := by decide
-@[local lang_grind =] theorem lineKind_29 : lineKind 29 = 3 := by decide
+@[local lang_grind =] theorem lineKind_34 : lineKind 34 = 3 := by decide
 @[local lang_grind =] theorem lineKind_14 : lineKind 14 = 3 := by decide
-@[local lang_grind =] theorem lineKind_30 : lineKind 30 = 3 := by decide
-@[local lang_grind =] theorem lineKind_9 : lineKind 9 = 3 := by decide
-@[local lang_grind =] theorem lineKind_48 : lineKind 48 = 3 := by decide
 @[local lang_grind =] theorem lineKind_35 : lineKind 35 = 3 := by decide
-@[local lang_grind =] theorem lineKind_57 : lineKind 57 = 3 := by decide
+@[local lang_grind =] theorem lineKind_9 : lineKind 9 = 3 := by decide
+@[local lang_grind =] theorem lineKind_53 : lineKind 53 = 3 := by decide
+@[local lang_grind =] theorem lineKind_40 : lineKind 40 = 3 := by decide
+@[local lang_grind =] theorem lineKind_62 : lineKind 62 = 3 := by decide
 @[local lang_grind =] theorem lineKind_4 : lineKind 4 = 4 := by decide
 @[local lang_grind =] theorem lineKind_12 : lineKind 12 = 4 := by decide
-@[local lang_grind =] theorem lineKind_60 : lineKind 60 = 4 := by decide
-@[local lang_grind =] theorem lineKind_45 : lineKind 45 = 4 := by decide
-@[local lang_grind =] theorem lineKind_49 : lineKind 49 = 4 := by decide
-@[local lang_grind =] theorem lineKind_23 : lineKind 23 = 4 := by decide
-@[local lang_grind =] theorem lineKind_33 : lineKind 33 = 5 := by decide
+@[local lang_grind =] theorem lineKind_65 : lineKind 65 = 4 := by decide
+@[local lang_grind =] theorem lineKind_50 : lineKind 50 = 4 := by decide
+@[local lang_grind =] theorem lineKind_54 : lineKind 54 = 4 := by decide
+@[local lang_grind =] theorem lineKind_26 : lineKind 26 = 4 := by decide
+@[local lang_grind =] theorem lineKind_38 : lineKind 38 = 5 := by decide
 
 theorem lineStepN_idx (b : Array UInt8) (k ks v idx pl : Word) (hk : k = 24 ∨ k = 22 ∨ k = 21) :
     lineStepN b k ks v idx pl =

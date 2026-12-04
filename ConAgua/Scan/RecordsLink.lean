@@ -27,7 +27,7 @@ One generic theorem does the work for every loop: `objN_link` from `ObjLoop`, th
 con-leche record loop has (its six byte arms and, at a key, `KeyStep`: the key's bit, the
 duplicate check, the value scanned and the step to the next member). A loop's `ObjLoop` is proved
 by one tactic, `obj_loop`, the same for all 18: it unfolds the loop once and, at a key, does
-cases on the key (`Key`, 66 constructors) and closes every arm with `keyStep_unknown`, or
+cases on the key (`Key`, 71 constructors) and closes every arm with `keyStep_unknown`, or
 `keyStep_guard` and the value's kind (`key_value`: a `numEnd` slot, `scanBinderInfo`'s
 end-or-zero, or a `ScanRes` scanner, whose link `link_val` finds). The lists likewise
 (`objListN_link`, `ListLoop`, `list_loop`). The record state con-leche carries (the fields it
@@ -956,7 +956,11 @@ macro_rules
       | exact ⟨(_, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _), rfl⟩
       | exact ⟨(_, _, _, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _, _, _), rfl⟩
       | exact ⟨(_, _, _, _, _, _, _, _, _), rfl⟩ | exact ⟨(_, _, _, _, _, _, _, _, _, _), rfl⟩
-      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _), rfl⟩)
+      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _), rfl⟩
+      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _, _), rfl⟩
+      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _, _, _), rfl⟩
+      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _, _, _, _), rfl⟩
+      | exact ⟨(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _), rfl⟩)
 
 /-- `val k ks v = okW (scanner b v)` (or `item i = okW (scanner b i)`): a value link, then the
 key's arm of `val` by evaluation. Extended below by every link proved. -/
@@ -1252,6 +1256,9 @@ theorem indRecs_link (i : USize) : okW (ConLeche.Frontend.scanIndRecs b i) = ind
     (indRecsLoop_link b h64 hsize (i + 1) [] true (by simp)), succ_toUInt64 h64]; rfl
 
 /-- con-leche's `scanIndTypeLoop`. -/
+-- the 16-slot loop (#630's five flag slots): `obj_loop`'s per-key `simp` over the longer tuple
+-- needs more than the default
+set_option maxHeartbeats 1600000 in
 theorem indTypeLoop_link (i : USize) (w : Bool) (seen : UInt32) (a0 : List Nat) (a1 : Bool) (a2 : Bool) (a3 : List Nat) (a4 : Nat) (a5 : Nat) (a6 : Nat) (a7 : Nat) (a8 : Nat) (a9 : List Nat) (a10 : Option Bool) (a11 : Option Bool) (a12 : Option Bool) (a13 : Option Bool) (a14 : Option Bool) :
     okW (ConLeche.Frontend.scanIndTypeLoop b i w seen a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14) =
       objN indTypeBit (indTypeVal b.data) 2039 0 b.data i.toUInt64 (bw w) seen.toUInt64 :=

@@ -183,15 +183,15 @@ theorem subN_strRecN (mk : Word) : ∀ i w seen o,
     strRecN b i w o.x0 o.x1 o.x2 = ((subN b 61 mk i w seen o).e, (subN b 61 mk i w seen o).x0,
       (subN b 61 mk i w seen o).x1, (subN b 61 mk i w seen o).x2) := by
   intro i w seen o
-  induction i, w, seen, o using subN.induct b 56 mk with
+  induction i, w, seen, o using subN.induct b 61 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _ hnb
-    rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_left hs] at hnb
     exact absurd hs.2 hnb
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he hnb
-    rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_left hp] at he hnb ⊢
     rw [← ih he hnb, strRecN_key b i w _ _ _ h0 h1]
     have hk : (nextMemberN b i w).key = 52 ∨ (nextMemberN b i w).key = 61 := by
@@ -203,18 +203,18 @@ theorem subN_strRecN (mk : Word) : ∀ i w seen o,
     · rw [hk] at hp ⊢; rw [ite_eq_right (by decide), ite_eq_left (by simpa [subVal] using hp)]
       simp [subPut, subVal]
   | case6 i w seen o h0 h1 hb' hd =>
-    intro he; rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
+    intro he; rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
   | case9 i w seen o h0 h1 hb' hd hs hp =>
     intro he
-    rw [subN_key b 56 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_right hp] at he
     exact absurd rfl he
   | _ =>
     intro he _
     first
       | (simp_all [subN_err, subN_key, Obj.none]; done)
-      | (rw [subN_close b 56 mk _ _ _ _ ‹_›] at he ⊢
+      | (rw [subN_close b 61 mk _ _ _ _ ‹_›] at he ⊢
          rw [strRecN_close b _ _ _ _ _ ‹_›]
          split at he <;> (try split at he) <;> (try split) <;> (try split) <;> simp_all [Obj.none])
 
@@ -225,13 +225,13 @@ theorem subN_numRecN (mk : Word) : ∀ i w seen o,
     numRecN b i w o.x0 o.x1 = ((subN b 43 mk i w seen o).e, (subN b 43 mk i w seen o).x0,
       (subN b 43 mk i w seen o).x1) := by
   intro i w seen o
-  induction i, w, seen, o using subN.induct b 38 mk with
+  induction i, w, seen, o using subN.induct b 43 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _
     exact absurd ((subSm_iff 38 _ hb').mp hs.1) (by simp [subSm])
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he
-    rw [subN_key b 38 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_left hp] at he ⊢
     rw [← ih he, numRecN_key b i w _ _ h0 h1]
     have hk : (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 52 := by
@@ -243,18 +243,18 @@ theorem subN_numRecN (mk : Word) : ∀ i w seen o,
     · rw [hk] at hp ⊢; rw [ite_eq_left (by simpa [subVal] using hp), ite_eq_left rfl]
       simp [subPut, subVal]
   | case6 i w seen o h0 h1 hb' hd =>
-    intro he; rw [subN_key b 38 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
+    intro he; rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
   | case9 i w seen o h0 h1 hb' hd hs hp =>
     intro he
-    rw [subN_key b 38 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_right hp] at he
     exact absurd rfl he
   | _ =>
     intro he
     first
       | (simp_all [subN_err, subN_key, Obj.none]; done)
-      | (rw [subN_close b 38 mk _ _ _ _ ‹_›] at he ⊢
+      | (rw [subN_close b 43 mk _ _ _ _ ‹_›] at he ⊢
          rw [numRecN_close b _ _ _ _ ‹_›]
          split at he <;> (try split at he) <;> (try split) <;> (try split) <;> simp_all [Obj.none])
 

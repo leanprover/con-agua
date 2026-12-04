@@ -279,7 +279,7 @@ where
   hintsObjN (b : Array UInt8) (p : Word) : Word :=
     if ¬ (p < UInt64.ofNat b.size ∧ byteW b p = 34) then 0
     else if UInt64.ofNat (keyEndN b (p + 1).toNat) = 0 then 0
-    else if keyOfMemberN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)) ≠ 51 then 0
+    else if keyOfMemberN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)) ≠ 56 then 0
     else if valueAtN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)) = p then 0
     else hintsNumN b (valueAtN b p (UInt64.ofNat (keyEndN b (p + 1).toNat)))
   /-- The number at `v` and the closing brace. -/

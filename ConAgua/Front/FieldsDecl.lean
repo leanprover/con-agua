@@ -254,8 +254,8 @@ def dflagN (b : Array UInt8) (k v old : Word) : Word :=
 /-- One member of a declaration record with key `k` and value at `v` (`ks` the key's quote):
 the end of the value (`0`: failure, or no progress if `≤ ks`) and the fields after. -/
 def dstepN (b : Array UInt8) (ks k v : Word) (f : DFld) : Word × DFld :=
-  (dendN b ks k v, ⟨0, dnumN b 34 ks k v f.name, dlpsN k v f.lps, dnumN b 61 ks k v f.type,
-    dnumN b 65 ks k v f.value, dhkN b k v f.hk, dhnN b k v f.hn, dflagN b k v f.flag⟩)
+  (dendN b ks k v, ⟨0, dnumN b 39 ks k v f.name, dlpsN k v f.lps, dnumN b 66 ks k v f.type,
+    dnumN b 70 ks k v f.value, dhkN b k v f.hk, dhnN b k v f.hn, dflagN b k v f.flag⟩)
 
 /-- The member loop: the fields, with `pl` the end (`0`: failure). -/
 def dobjN (b : Array UInt8) (i w : Word) (f : DFld) : DFld :=

@@ -101,7 +101,7 @@ theorem rule_loop (m₁ : Mem) (q : Word) :
     case kNfields =>
       rw [show UInt64.ofNat Key.kNfields.ctorIdx = (41 : Word) from rfl] at hmem
       ikey_num
-      obtain ⟨he, x, rfl, hx⟩ := num_arm b h64 hsize m m' 3 q 36 1 0 i v e' rfl hne hie hvle hmem
+      obtain ⟨he, x, rfl, hx⟩ := num_arm b h64 hsize m m' 3 q 41 1 0 i v e' rfl hne hie hvle hmem
       subst he
       rw [fldPutW_rule]
       obtain ⟨p1, p2, p3, -, p5⟩ := slot_put IFL (.inr rfl) 3 (by decide) q 1 x m₁ m hI (by decide)
@@ -112,7 +112,7 @@ theorem rule_loop (m₁ : Mem) (q : Word) :
     case kRhs =>
       rw [show UInt64.ofNat Key.kRhs.ctorIdx = (57 : Word) from rfl] at hmem
       ikey_num
-      obtain ⟨he, x, rfl, hx⟩ := num_arm b h64 hsize m m' 3 q 52 2 0 i v e' rfl hne hie hvle hmem
+      obtain ⟨he, x, rfl, hx⟩ := num_arm b h64 hsize m m' 3 q 57 2 0 i v e' rfl hne hie hvle hmem
       subst he
       rw [fldPutW_rule]
       obtain ⟨p1, p2, p3, -, p5⟩ := slot_put IFL (.inr rfl) 3 (by decide) q 2 x m₁ m hI (by decide)
@@ -446,7 +446,7 @@ theorem rec_loop (m₁ : Mem) (q : Word) :
     case kLevelParams =>
       rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl] at hmem
       ikey_res
-      obtain ⟨he, rfl, hx⟩ := lps_arm b h64 hsize m m' 2 q _ 31 1 0 v xv ev e' rfl hx hmem
+      obtain ⟨he, rfl, hx⟩ := lps_arm b h64 hsize m m' 2 q _ 36 1 0 v xv ev e' rfl hx hmem
       subst he
       rput 1, 13, v.toUInt64, { st with lps := xv }, ev
     case kAll =>
@@ -493,7 +493,7 @@ theorem rec_loop (m₁ : Mem) (q : Word) :
     case kRules =>
       rw [show UInt64.ofNat Key.kRules.ctorIdx = (58 : Word) from rfl] at hmem
       ikey_res
-      obtain ⟨o, c, mL, hl, rfl⟩ := list_arm b m m' 2 q 53 9 3 i v e' rfl hiv hmem
+      obtain ⟨o, c, mL, hl, rfl⟩ := list_arm b m m' 2 q 58 9 3 i v e' rfl hiv hmem
       obtain ⟨l1, l2, l3, l4, l5, -, -, l8⟩ :=
         rules_link b h64 hsize v m xv ev (o, c, e') mL hx hI.2.1 hl
       simp only at l1 l2 l3
@@ -650,7 +650,7 @@ theorem ct_loop (m₁ : Mem) (q : Word) :
     case kLevelParams =>
       rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl] at hmem
       ikey_res
-      obtain ⟨he, rfl, hx⟩ := lps_arm b h64 hsize m m' 1 q _ 31 1 0 v xv ev e' rfl hx hmem
+      obtain ⟨he, rfl, hx⟩ := lps_arm b h64 hsize m m' 1 q _ 36 1 0 v xv ev e' rfl hx hmem
       subst he
       rput 1, 10, v.toUInt64, { st with lps := xv }, ev
     case kCidx =>
@@ -671,7 +671,7 @@ theorem ct_loop (m₁ : Mem) (q : Word) :
     case kInduct =>
       rw [show UInt64.ofNat Key.kInduct.ctorIdx = (25 : Word) from rfl] at hmem
       ikey_num
-      obtain ⟨he, x, rfl, hx⟩ := opt_arm b h64 hsize m m' 1 q 22 8 0 i v e' rfl hne hie hvle hmem
+      obtain ⟨he, x, rfl, hx⟩ := opt_arm b h64 hsize m m' 1 q 25 8 0 i v e' rfl hne hie hvle hmem
       subst he
       rw [fldPutW_R _ _ _ _ _ (by decide), fldPutW_R _ _ _ _ _ (by decide),
         show (8 : Word) + 1 = 9 from rfl]
@@ -829,7 +829,7 @@ theorem ty_loop (m₁ : Mem) (q : Word) :
     case kLevelParams =>
       rw [show UInt64.ofNat Key.kLevelParams.ctorIdx = (36 : Word) from rfl] at hmem
       ikey_res
-      obtain ⟨he, rfl, hx⟩ := lps_arm b h64 hsize m m' 0 q _ 31 1 0 v xv ev e' rfl hx hmem
+      obtain ⟨he, rfl, hx⟩ := lps_arm b h64 hsize m m' 0 q _ 36 1 0 v xv ev e' rfl hx hmem
       subst he
       rput 1, 13, v.toUInt64, { st with lps := xv }, ev
     case kAll =>

@@ -595,8 +595,8 @@ theorem appV : VLoop b (fun i w seen (st : Nat × Nat) => scanAppExprLoop b i w 
 theorem lamV : VLoop b
     (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
       scanLamExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
-    binderR (ORes b 29) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 29⟩
+    binderR (ORes b 34) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 34⟩
   · vloop_stop scanLamExprLoop
   · vloop_ws scanLamExprLoop
   · vloop_res scanLamExprLoop
@@ -621,8 +621,8 @@ theorem forallV : VLoop b
 theorem letV : VLoop b
     (fun i w seen (st : Nat × Nat × Bool × Nat × Nat) =>
       scanLetExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2)
-    letR (ORes b 30) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 30⟩
+    letR (ORes b 35) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 35⟩
   · vloop_stop scanLetExprLoop
   · vloop_ws scanLetExprLoop
   · vloop_res scanLetExprLoop
@@ -633,8 +633,8 @@ theorem letV : VLoop b
 
 theorem projV : VLoop b
     (fun i w seen (st : Nat × Nat × Nat) => scanProjExprLoop b i w seen st.1 st.2.1 st.2.2)
-    projR (ORes b 48) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 48⟩
+    projR (ORes b 53) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 53⟩
   · vloop_stop scanProjExprLoop
   · vloop_ws scanProjExprLoop
   · vloop_res scanProjExprLoop

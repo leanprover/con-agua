@@ -251,7 +251,7 @@ theorem keyEnd_ne_zero_lt (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
 theorem keyEnd_ne_zero_ge (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
     j ≤ keyEnd b j := (keyEnd_ne_zero b j hne).1
 
-/-- `Key.ctorIdx`, as a word, picks out `.kRegular` (`51`, `scan_hints`' only recognised key). -/
+/-- `Key.ctorIdx`, as a word, picks out `.kRegular` (`56`, `scan_hints`' only recognised key). -/
 theorem key_ctorIdx_word_eq_regular_iff (k : Key) : UInt64.ofNat k.ctorIdx = 56 ↔ k = Key.kRegular := by
   cases k <;> decide
 
@@ -512,10 +512,10 @@ theorem scanHints_eq_hintsN (i : USize) :
           rw [hke_eq] at hkeyAt
           by_cases h7 : keyOfMember b p (keyEnd b (p + 1)) = Key.kRegular
           · have h7' : L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 51 := by
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 56 := by
               rw [← hkeyAt, h7]; rfl
             rw [ite_eq_right (show ¬ L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 51
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 56
               from fun hx => hx h7')]
             simp only [h7]
             have hv_eq := valueAt_eq_valueAtN b h64 hsize p (keyEnd b (p + 1))
@@ -586,11 +586,11 @@ theorem scanHints_eq_hintsN (i : USize) :
                   rw [ite_eq_right h10b, ite_eq_right h10']
                   rfl
           · have h7' : ¬ L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 51 := by
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 56 := by
               rw [← hkeyAt]
               exact fun hx => h7 ((key_ctorIdx_word_eq_regular_iff _).mp hx)
             rw [ite_eq_left (show L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 51
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 56
               from h7')]
             cases hkc : keyOfMember b p (keyEnd b (p + 1)) <;> simp_all
       · have h5' : (byteAt b p != 34) = true := by simpa using h5
