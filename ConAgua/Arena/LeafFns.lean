@@ -191,7 +191,7 @@ def leafFns : List FnName :=
    "reduce_proj_head", "reduce_stored_ok", "replace_apps", "replace_apps_go", "replace_apps_node",
    "replace_fvars", "replace_fvars_go", "replace_fvars_node", "reserved_contains", "reserved_from",
    "reserved_rec_bool", "reserved_rec_name", "residual_pw", "rf_bank_enter", "rf_bank_leave",
-   "rf_clear", "rf_find", "rf_put", "rom_and_pin", "rom_basis_decls", "rom_ci", "rom_cv",
+   "rf_clear", "rf_find", "rf_put", "rom_and_pin", "rom_basis_decls", "rom_ci", "rom_cv", "rom_quot_lifted",
    "rom_ex_leaf_c", "rom_ex_one_c", "rom_ex_ref_c", "rom_ex_two_c", "rom_expr_c", "rom_expr_pin",
    "rom_exprs_to_c", "rom_level_c", "rom_levels_c", "rom_lit", "rom_lvls_go_c", "rom_name_c",
    "rom_pin_sets", "rom_put_c", "rom_u64_c", "rr_clear", "rr_find", "rr_put", "rset_clear",
