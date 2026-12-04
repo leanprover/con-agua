@@ -70,8 +70,8 @@ def matchDlitLoop : Stmt := lblk (i, o, n, k, c) {
 @[no_expose] def strCode : FunDecl := lfn (c, d, k) locals (z, m) {
   if len(IN.u8) < c { return 0 };
   z := call has_escape(c, d);
-  if z != 0 { if k == 54 { return 2 }; return 5 };
-  if k == 54 {
+  if z != 0 { if k == 59 { return 2 }; return 5 };
+  if k == 59 {
     if d - c == 4 {
       m := call match_dlit(c, 0, 4);
       if m != 0 { return 1 }
@@ -97,8 +97,8 @@ def matchDlitLoop : Stmt := lblk (i, o, n, k, c) {
 classified (`DeclIface`'s table). -/
 def strCodeN (b : Array UInt8) (c d k : Word) : Word :=
   if UInt64.ofNat b.size < c then 0
-  else if UInt64.ofNat (hasEscapeN b c.toNat d.toNat) ≠ 0 then (if k = 54 then 2 else 5)
-  else if k = 54 then (if d - c = 4 ∧ matchLitN b c.toNat DLITS 0 4 0 = true then 1 else 0)
+  else if UInt64.ofNat (hasEscapeN b c.toNat d.toNat) ≠ 0 then (if k = 59 then 2 else 5)
+  else if k = 59 then (if d - c = 4 ∧ matchLitN b c.toNat DLITS 0 4 0 = true then 1 else 0)
   else if d - c = 4 ∧ matchLitN b c.toNat DLITS 4 4 0 = true then 1
   else if d - c = 4 ∧ matchLitN b c.toNat DLITS 8 4 0 = true then 2
   else if d - c = 4 ∧ matchLitN b c.toNat DLITS 12 4 0 = true then 3
@@ -117,7 +117,7 @@ written with escapes, as con-leche's `scanHints` reads it), `0` neither. -/
   if x != 0 { return 2 };
   e := call scan_string(v);
   if e == 0 || 18446744073709551614 <= e { return 0 };
-  x := call esc_eq(v + 1, e - 1, 370, 6);
+  x := call esc_eq(v + 1, e - 1, 420, 6);
   if x != 0 { return 1 };
   return 2
 }
@@ -127,7 +127,7 @@ def hintsWordN (b : Array UInt8) (v : Word) : Word :=
   if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 45 7 0 then 1
   else if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 52 7 0 then 2
   else if L.Scan.Str.scanStringN b v = 0 ∨ 18446744073709551614 ≤ L.Scan.Str.scanStringN b v then 0
-  else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 370 6 ≠ 0 then 1
+  else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 420 6 ≠ 0 then 1
   else 2
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
@@ -168,29 +168,29 @@ def hkvN (b : Array UInt8) (v : Word) : Word × Word :=
 of the value (`0`: failure) and the fields after. -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop
 @[no_expose] def dMember : FunDecl := lfn (ks, k, v, nm, lp, ty, vl, hk, hn, fl) locals (e, x, ok, y) {
-  if k == 34 || k == 61 || k == 65 {  -- `name`, `type`, `value`
+  if k == 39 || k == 66 || k == 70 {  -- `name`, `type`, `value`
     e := call slot_nat(ks, v);
     x := call read_nat(v, e);
-    if k == 34 { return (e, x, lp, ty, vl, hk, hn, fl) };
-    if k == 61 { return (e, nm, lp, x, vl, hk, hn, fl) };
+    if k == 39 { return (e, x, lp, ty, vl, hk, hn, fl) };
+    if k == 66 { return (e, nm, lp, x, vl, hk, hn, fl) };
     return (e, nm, lp, ty, x, hk, hn, fl)
   };
-  if k == 31 || k == 1 {  -- `levelParams`, `all`
+  if k == 36 || k == 1 {  -- `levelParams`, `all`
     (e, x) := call scan_nat_list(v);
-    if k == 31 { return (e, nm, v, ty, vl, hk, hn, fl) };
+    if k == 36 { return (e, nm, v, ty, vl, hk, hn, fl) };
     return (e, nm, lp, ty, vl, hk, hn, fl)
   };
-  if k == 26 {  -- `isUnsafe`
+  if k == 31 {  -- `isUnsafe`
     (ok, x, e) := call scan_bool(v);
     if ok == 0 { e := 0 };
     return (e, nm, lp, ty, vl, hk, hn, x)
   };
-  if k == 15 {  -- `hints`
+  if k == 18 {  -- `hints`
     e := call scan_hints(v);
     (x, y) := call hints_val(v);
     return (e, nm, lp, ty, vl, x, y, fl)
   };
-  if k == 54 || k == 28 {  -- `safety`, `kind`
+  if k == 59 || k == 33 {  -- `safety`, `kind`
     e := call scan_string(v);
     x := call str_code(v + 1, e - 1, k);
     return (e, nm, lp, ty, vl, hk, hn, x)
@@ -225,13 +225,13 @@ def boolValN (b : Array UInt8) (v : Word) : Word := ((encBool (scanBoolN b v.toN
 
 /-- The end of a member's value (`0`: failure). -/
 def dendN (b : Array UInt8) (ks k v : Word) : Word :=
-  if k = 34 ∨ k = 61 ∨ k = 65 then slotNatN b ks v
-  else if k = 31 ∨ k = 1 then (natListEntryN b v).1
-  else if k = 26 then
+  if k = 39 ∨ k = 66 ∨ k = 70 then slotNatN b ks v
+  else if k = 36 ∨ k = 1 then (natListEntryN b v).1
+  else if k = 31 then
     (if (encBool (scanBoolN b v.toNat) v).headD 0 = 0 then 0
      else (encBool (scanBoolN b v.toNat) v).tail.tail.headD 0)
-  else if k = 15 then hintsN b v
-  else if k = 54 ∨ k = 28 then L.Scan.Str.scanStringN b v
+  else if k = 18 then hintsN b v
+  else if k = 59 ∨ k = 33 then L.Scan.Str.scanStringN b v
   else 0
 
 /-- A number field after the member: key `kf` stores the number at `v`. -/
@@ -239,16 +239,16 @@ def dnumN (b : Array UInt8) (kf ks k v old : Word) : Word :=
   if k = kf then rdNatN b v (slotNatN b ks v) else old
 
 /-- `levelParams` after the member. -/
-def dlpsN (k v old : Word) : Word := if k = 31 then v else old
+def dlpsN (k v old : Word) : Word := if k = 36 then v else old
 
 /-- `hints` after the member. -/
-def dhkN (b : Array UInt8) (k v old : Word) : Word := if k = 15 then (hkvN b v).1 else old
-def dhnN (b : Array UInt8) (k v old : Word) : Word := if k = 15 then (hkvN b v).2 else old
+def dhkN (b : Array UInt8) (k v old : Word) : Word := if k = 18 then (hkvN b v).1 else old
+def dhnN (b : Array UInt8) (k v old : Word) : Word := if k = 18 then (hkvN b v).2 else old
 
 /-- The flag after the member. -/
 def dflagN (b : Array UInt8) (k v old : Word) : Word :=
-  if k = 26 then boolValN b v
-  else if k = 54 ∨ k = 28 then strCodeN b (v + 1) (L.Scan.Str.scanStringN b v - 1) k
+  if k = 31 then boolValN b v
+  else if k = 59 ∨ k = 33 then strCodeN b (v + 1) (L.Scan.Str.scanStringN b v - 1) k
   else old
 
 /-- One member of a declaration record with key `k` and value at `v` (`ks` the key's quote):
@@ -307,8 +307,8 @@ grind_pattern [lang_grind] dobjN_key => dobjN b i w f, nextMemberN b i w
 @[no_expose] def declCodeF : FunDecl := lfn (k) {
   if k == 4 { return 20 };
   if k == 12 { return 21 };
-  if k == 60 { return 22 };
-  if k == 45 { return 23 };
+  if k == 65 { return 22 };
+  if k == 50 { return 23 };
   return 24
 }
 
@@ -317,12 +317,12 @@ fields so far: the end of the value (`0`: failure) and the fields after. -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop
 @[no_expose] def declVal : FunDecl :=
     lfn (ks, k, v, pl, nm, lp, ty, vl, hk, hn, fl) locals (e) {
-  if k == 4 || k == 12 || k == 60 || k == 45 || k == 49 {
+  if k == 4 || k == 12 || k == 65 || k == 50 || k == 54 {
     (e, nm, lp, ty, vl, hk, hn, fl) := call rec_decl_obj(v);
     pl := call decl_code(k);
     return (e, pl, nm, lp, ty, vl, hk, hn, fl)
   };
-  if k == 23 {  -- `inductive`: validated by Stage B's `scan_ind_decl`; its value's position in `nm`
+  if k == 26 {  -- `inductive`: validated by Stage B's `scan_ind_decl`; its value's position in `nm`
     e := call scan_ind_decl(v);
     return (e, 25, v, lp, ty, vl, hk, hn, fl)
   };
@@ -351,22 +351,22 @@ def recDeclLine : FunDecl := lfn (i) locals (w, pl, nm, lp, ty, vl, hk, hn, fl, 
 
 /-- The `pl` of a declaration key. -/
 def declCode (k : Word) : Word :=
-  if k = 4 then 20 else if k = 12 then 21 else if k = 60 then 22 else if k = 45 then 23 else 24
+  if k = 4 then 20 else if k = 12 then 21 else if k = 65 then 22 else if k = 50 then 23 else 24
 
 /-- The end of a declaration line's member (`0`: failure). -/
 def dendDN (b : Array UInt8) (k v : Word) : Word :=
-  if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 then (dobjEntryN b v).pl else if k = 23 then L.Scan.Records.indDN b v else 0
+  if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 then (dobjEntryN b v).pl else if k = 26 then L.Scan.Records.indDN b v else 0
 
 /-- The `pl` after the member. -/
-def dplN (k old : Word) : Word := if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 then declCode k else if k = 23 then 25 else old
+def dplN (k old : Word) : Word := if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 then declCode k else if k = 26 then 25 else old
 
 /-- A field after the member: `x`, the record's, at a declaration key. -/
-def dpickN (k x old : Word) : Word := if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 then x else old
+def dpickN (k x old : Word) : Word := if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 then x else old
 
 /-- The name field after the member: the record's at a declaration key, the value's position `v`
 at `inductive` (`apply_ind` reads the block there). -/
 def dnameN (k x v old : Word) : Word :=
-  if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 then x else if k = 23 then v else old
+  if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 then x else if k = 26 then v else old
 
 /-- `decl_val(ks, k, v, …)`: the end and the fields after the member. -/
 def dlvN (b : Array UInt8) (k v : Word) (f : DFld) : Word × DFld :=

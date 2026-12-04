@@ -62,49 +62,49 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if pl == 5 && idx == 0 { return ks + 1 };
       return 0
     };
-    if k == 21 || k == 19 || k == 18 {  -- `in`, `il`, `ie`
+    if k == 24 || k == 22 || k == 21 {  -- `in`, `il`, `ie`
       if idx != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
-      if k == 21 { idx := 1 } else if k == 19 { idx := 2 } else { idx := 3 }
-    } else if k == 7 || k == 55 || k == 59 || k == 46 {  -- `bvar`, `sort`, `succ`, `param`
+      if k == 24 { idx := 1 } else if k == 22 { idx := 2 } else { idx := 3 }
+    } else if k == 7 || k == 60 || k == 64 || k == 51 {  -- `bvar`, `sort`, `succ`, `param`
       if pl != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
-      if k == 7 || k == 55 { pl := 3 } else { pl := 2 }
-    } else if k == 32 || k == 20 {  -- `max`, `imax`
+      if k == 7 || k == 60 { pl := 3 } else { pl := 2 }
+    } else if k == 37 || k == 23 {  -- `max`, `imax`
       if pl != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if x != 2 { return 0 };
       if e <= ks { return 0 };
       pl := 2
-    } else if k == 56 || k == 38 {  -- `str`, `num`
+    } else if k == 61 || k == 43 {  -- `str`, `num`
       if pl != 0 { return 0 };
-      if k == 56 {
+      if k == 61 {
         e := call scan_str_name(v);
         if 18446744073709551614 <= e { return e }
       } else { e := call scan_num_name(v) };
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 1
-    } else if k == 2 || k == 29 || k == 14 || k == 30 || k == 9 || k == 48 {
+    } else if k == 2 || k == 34 || k == 14 || k == 35 || k == 9 || k == 53 {
       -- `app`, `lam`, `forallE`, `letE`, `const`, `proj`
       if pl != 0 { return 0 };
       if k == 2 { e := call scan_app(v) }
-      else if k == 29 || k == 14 {
+      else if k == 34 || k == 14 {
         e := call scan_binder(v);
         if 18446744073709551614 <= e { return e }
       }
-      else if k == 30 { e := call scan_let(v) }
+      else if k == 35 { e := call scan_let(v) }
       else if k == 9 { e := call scan_const(v) }
       else { e := call scan_proj(v) };
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 3
-    } else if k == 35 || k == 57 {  -- `natVal`, `strVal`
+    } else if k == 40 || k == 62 {  -- `natVal`, `strVal`
       if pl != 0 { return 0 };
-      if k == 35 {
+      if k == 40 {
         e := call scan_quoted_nat(v);
         if 18446744073709551614 <= e { return e }
       } else {
@@ -114,7 +114,7 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 3
-    } else if k == 4 || k == 12 || k == 60 || k == 45 || k == 49 || k == 23 {
+    } else if k == 4 || k == 12 || k == 65 || k == 50 || k == 54 || k == 26 {
       -- `axiom`, `def`, `thm`, `opaque`, `quot`, `inductive`
       if pl != 0 { return 0 };
       if k == 4 { e := call scan_axiom(v) }
@@ -122,9 +122,9 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
         e := call scan_def(v);
         if 18446744073709551614 <= e { return e }
       }
-      else if k == 60 { e := call scan_thm(v) }
-      else if k == 45 { e := call scan_opaque(v) }
-      else if k == 49 {
+      else if k == 65 { e := call scan_thm(v) }
+      else if k == 50 { e := call scan_opaque(v) }
+      else if k == 54 {
         e := call scan_quot(v);
         if 18446744073709551614 <= e { return e }
       }
@@ -132,7 +132,7 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       pl := 4
-    } else if k == 33 {  -- `meta`
+    } else if k == 38 {  -- `meta`
       if pl != 0 { return 0 };
       if !(v < len(IN.u8) && IN.u8[v] == 123) { return 0 };
       e := call skip_value(v);
@@ -157,43 +157,43 @@ def scanLineLoop : FunDecl := lfn (i) locals (w, idx, pl, tag, ks, k, v, e, ok, 
 }
 
 /-- Its code. -/
-def idxCode (k : Word) : Word := if k = 21 then 1 else if k = 19 then 2 else 3
+def idxCode (k : Word) : Word := if k = 24 then 1 else if k = 22 then 2 else 3
 /-- The payload a key gives, `0` if it is not a payload key. -/
 def lineKind (k : Word) : Word :=
-  if k = 7 ∨ k = 55 then 3 else if k = 59 ∨ k = 46 ∨ k = 32 ∨ k = 20 then 2
-  else if k = 56 ∨ k = 38 then 1
-  else if k = 2 ∨ k = 29 ∨ k = 14 ∨ k = 30 ∨ k = 9 ∨ k = 48 ∨ k = 35 ∨ k = 57 then 3
-  else if k = 4 ∨ k = 12 ∨ k = 60 ∨ k = 45 ∨ k = 49 ∨ k = 23 then 4
-  else if k = 33 then 5 else 0
+  if k = 7 ∨ k = 60 then 3 else if k = 64 ∨ k = 51 ∨ k = 37 ∨ k = 23 then 2
+  else if k = 61 ∨ k = 43 then 1
+  else if k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 ∨ k = 40 ∨ k = 62 then 3
+  else if k = 4 ∨ k = 12 ∨ k = 65 ∨ k = 50 ∨ k = 54 ∨ k = 26 then 4
+  else if k = 38 then 5 else 0
 /-- A payload key whose value holds a string (`str` names, `strVal`, `def`, `quot`, and the
 spellings written as strings: `lam`/`forallE`'s `binderInfo`, `natVal`): its scanner fails with the
 code of a string that is no `String` (`L.Scan.IsBad`). -/
-def lineStr (k : Word) : Prop := k = 56 ∨ k = 57 ∨ k = 12 ∨ k = 49 ∨ k = 29 ∨ k = 14 ∨ k = 35
+def lineStr (k : Word) : Prop := k = 61 ∨ k = 62 ∨ k = 12 ∨ k = 54 ∨ k = 34 ∨ k = 14 ∨ k = 40
 
 instance (k : Word) : Decidable (lineStr k) := inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The value scanner of a payload key: the end of the value, or `0` (or a bad string's code). -/
 def lineVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 7 ∨ k = 55 ∨ k = 59 ∨ k = 46 then slotNatN b ks v
-  else if k = 32 ∨ k = 20 then
+  if k = 7 ∨ k = 60 ∨ k = 64 ∨ k = 51 then slotNatN b ks v
+  else if k = 37 ∨ k = 23 then
     (if (natListEntryN b v).1 = 0 then 0
      else if (natListEntryN b v).2 = 2 then (natListEntryN b v).1 else 0)
-  else if k = 56 then strNameN b v
-  else if k = 38 then numNameN b v
+  else if k = 61 then strNameN b v
+  else if k = 43 then numNameN b v
   else if k = 2 then appN b v
-  else if k = 29 ∨ k = 14 then binderN b v
-  else if k = 30 then letEN b v
+  else if k = 34 ∨ k = 14 then binderN b v
+  else if k = 35 then letEN b v
   else if k = 9 then constEN b v
-  else if k = 48 then projN b v
-  else if k = 35 then quotedNatN b v
-  else if k = 57 then L.Scan.Str.scanStringN b v
+  else if k = 53 then projN b v
+  else if k = 40 then quotedNatN b v
+  else if k = 62 then L.Scan.Str.scanStringN b v
   else if k = 4 then axiomDN b v
   else if k = 12 then defDN b v
-  else if k = 60 then thmDN b v
-  else if k = 45 then opaqueDN b v
-  else if k = 49 then quotDN b v
-  else if k = 23 then indDN b v
-  else if k = 33 then
+  else if k = 65 then thmDN b v
+  else if k = 50 then opaqueDN b v
+  else if k = 54 then quotDN b v
+  else if k = 26 then indDN b v
+  else if k = 38 then
     (if v < UInt64.ofNat b.size ∧ byteW b v = 123 then
       L.Scan.Skip.skipValueN b v else 0)
   else 0
@@ -208,7 +208,7 @@ def lineN (b : Array UInt8) (i w idx pl : Word) : Word :=
     else if (pl = 1 ∧ idx = 1) ∨ (pl = 2 ∧ idx = 2) ∨ (pl = 3 ∧ idx = 3) ∨ (pl = 4 ∧ idx = 0) ∨
         (pl = 5 ∧ idx = 0) then (nextMemberN b i w).pos + 1
     else 0
-  else if ((nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 18) then
+  else if ((nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨ (nextMemberN b i w).key = 21) then
     if idx ≠ 0 then 0
     else if _h : (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
       lineN b (slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val) 0
@@ -246,7 +246,7 @@ theorem lineN_close (h : (nextMemberN b i w).tag = 1) :
       else 0 := by
   rw [lineN, ite_eq_right (by simp [h]), ite_eq_left h]
 theorem lineN_idx (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1)
-    (hk : ((nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 18)) :
+    (hk : ((nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨ (nextMemberN b i w).key = 21)) :
     lineN b i w idx pl =
       if idx ≠ 0 then 0
       else if (nextMemberN b i w).pos < slotNatN b (nextMemberN b i w).pos (nextMemberN b i w).val then
@@ -256,7 +256,7 @@ theorem lineN_idx (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w)
   rw [lineN, ite_eq_right h0, ite_eq_right h1, ite_eq_left hk]
   simp only [dite_eq_ite]
 theorem lineN_pay (h0 : (nextMemberN b i w).tag ≠ 0) (h1 : (nextMemberN b i w).tag ≠ 1)
-    (hk : ¬ ((nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨ (nextMemberN b i w).key = 18)) :
+    (hk : ¬ ((nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨ (nextMemberN b i w).key = 21)) :
     lineN b i w idx pl =
       if lineKind (nextMemberN b i w).key = 0 then 0
       else if pl ≠ 0 then 0
@@ -289,7 +289,7 @@ arms: 46 s, most of it `simp`/`grind` on the long path conditions). The arms are
 nor an error: `(e, idx, pl)`, `e = 0` if the line fails there, `e` a bad string's code if it
 fails with one (a string key, `lineStr`). -/
 def lineStepN (b : Array UInt8) (k ks v idx pl : Word) : Word × Word × Word :=
-  if k = 21 ∨ k = 19 ∨ k = 18 then
+  if k = 24 ∨ k = 22 ∨ k = 21 then
     if idx = 0 ∧ ks < slotNatN b ks v then (slotNatN b ks v, idxCode k, pl) else (0, idx, pl)
   else if lineKind k ≠ 0 ∧ pl = 0 ∧ lineStr k ∧ IsBad (lineVal b k ks v) then (lineVal b k ks v, idx, pl)
   else if lineKind k ≠ 0 ∧ pl = 0 ∧ ks < lineVal b k ks v then (lineVal b k ks v, idx, lineKind k)
@@ -310,8 +310,8 @@ theorem lineN_step (b : Array UInt8) (i w idx pl : Word) (h0 : (nextMemberN b i 
           idx pl).2.1
         (lineStepN b (nextMemberN b i w).key (nextMemberN b i w).pos (nextMemberN b i w).val
           idx pl).2.2 := by
-  by_cases hk : (nextMemberN b i w).key = 21 ∨ (nextMemberN b i w).key = 19 ∨
-      (nextMemberN b i w).key = 18
+  by_cases hk : (nextMemberN b i w).key = 24 ∨ (nextMemberN b i w).key = 22 ∨
+      (nextMemberN b i w).key = 21
   · rw [lineN_idx b i w idx pl h0 h1 hk]
     have hns : ¬ lineStr (nextMemberN b i w).key := by
       unfold lineStr; rcases hk with h | h | h <;> rw [h] <;> decide
@@ -491,12 +491,12 @@ matches them modulo the key's value in the context, instead of unfolding the 20 
 @[local lang_grind =] theorem lineKind_23 : lineKind 23 = 4 := by decide
 @[local lang_grind =] theorem lineKind_33 : lineKind 33 = 5 := by decide
 
-theorem lineStepN_idx (b : Array UInt8) (k ks v idx pl : Word) (hk : k = 21 ∨ k = 19 ∨ k = 18) :
+theorem lineStepN_idx (b : Array UInt8) (k ks v idx pl : Word) (hk : k = 24 ∨ k = 22 ∨ k = 21) :
     lineStepN b k ks v idx pl =
       if idx = 0 ∧ ks < slotNatN b ks v then (slotNatN b ks v, idxCode k, pl) else (0, idx, pl) := by
   simp only [lineStepN, hk, ↓reduceIte]
-theorem lineStepN_pay (b : Array UInt8) (k ks v idx pl : Word) (h1 : k ≠ 21) (h2 : k ≠ 19)
-    (h3 : k ≠ 18) :
+theorem lineStepN_pay (b : Array UInt8) (k ks v idx pl : Word) (h1 : k ≠ 24) (h2 : k ≠ 22)
+    (h3 : k ≠ 21) :
     lineStepN b k ks v idx pl =
       if lineKind k ≠ 0 ∧ pl = 0 ∧ lineStr k ∧ IsBad (lineVal b k ks v) then (lineVal b k ks v, idx, pl)
       else if lineKind k ≠ 0 ∧ pl = 0 ∧ ks < lineVal b k ks v then (lineVal b k ks v, idx, lineKind k)

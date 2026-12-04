@@ -526,7 +526,7 @@ theorem strRec_link (i : USize) (w : Bool) (seen : UInt32) (pre : Nat) (s : Stri
       generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       split at h
       · -- `pre`
-        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 47 from rfl, ite_true]
+        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 52 from rfl, ite_true]
         split at h; cases h
         split at h; cases h; rename_i hne
         split at h
@@ -536,7 +536,7 @@ theorem strRec_link (i : USize) (w : Bool) (seen : UInt32) (pre : Nat) (s : Stri
           exact strRec_link (numEnd b v) false _ _ s r e _ vs ve h hR hs
         · cases h
       · -- `str`
-        simp only [show UInt64.ofNat Key.kStr.ctorIdx = 56 from rfl,
+        simp only [show UInt64.ofNat Key.kStr.ctorIdx = 61 from rfl,
           show (56 : Word) ≠ 47 by decide, ite_false]
         split at h; cases h
         split at h; cases h; rename_i x e' hx
@@ -615,7 +615,7 @@ theorem numRec_link (i : USize) (w : Bool) (seen : UInt32) (n pre : Nat) (r : Na
       generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       split at h
       · -- `i`
-        simp only [show UInt64.ofNat Key.kI.ctorIdx = 16 from rfl]
+        simp only [show UInt64.ofNat Key.kI.ctorIdx = 19 from rfl]
         split at h; cases h
         split at h; cases h; rename_i hne
         split at h
@@ -626,7 +626,7 @@ theorem numRec_link (i : USize) (w : Bool) (seen : UInt32) (n pre : Nat) (r : Na
           exact numRec_link (numEnd b v) false _ _ pre r e pw _ h hp hR
         · cases h
       · -- `pre`
-        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 47 from rfl]
+        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 52 from rfl]
         split at h; cases h
         split at h; cases h; rename_i hne
         split at h

@@ -708,7 +708,7 @@ reported `pl = 25`, so its one member is `inductive`, key `23`), applied. -/
 @[no_expose, l_impl ConRon.Arena.Frontend.processLineCoreD]
 def applyIndLine : FunDecl := lfn (j) locals (tag, ks, w, k, v, u) {
   (tag, ks, w, k, v) := call next_member(j, 1);
-  if tag == 0 || tag == 1 || k != 23 { abort };
+  if tag == 0 || tag == 1 || k != 26 { abort };
   u := call apply_ind(v);
   return 0
 }

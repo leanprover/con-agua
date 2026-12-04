@@ -48,12 +48,12 @@ def strNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 3) != 3 { return 0 };
       return ks + 1
     };
-    if k == 47 {  -- `pre`
+    if k == 52 {  -- `pre`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 56 {  -- `str`
+    } else if k == 61 {  -- `str`
       if (seen & 2) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
@@ -82,10 +82,10 @@ def scanStrName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"pre":p,"str":s}`. -/
 def strNameBit (k : Word) : Word :=
-  if k = 47 then 1 else if k = 56 then 2 else 0
+  if k = 52 then 1 else if k = 61 then 2 else 0
 /-- The value scanners of `{"pre":p,"str":s}`. -/
 def strNameVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 47 then slotNatN b ks v else if k = 56 then L.Scan.Str.scanStringN b v else 0
+  if k = 52 then slotNatN b ks v else if k = 61 then L.Scan.Str.scanStringN b v else 0
 /-- `scan_str_name(i)`. -/
 def strNameN (b : Array UInt8) (i : Word) : Word := objEntryN strNameBit (strNameVal b) 3 2 b i
 
@@ -100,12 +100,12 @@ def numNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 3) != 3 { return 0 };
       return ks + 1
     };
-    if k == 16 {  -- `i`
+    if k == 19 {  -- `i`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 47 {  -- `pre`
+    } else if k == 52 {  -- `pre`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -132,10 +132,10 @@ def scanNumName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"i":n,"pre":p}`. -/
 def numNameBit (k : Word) : Word :=
-  if k = 16 then 1 else if k = 47 then 2 else 0
+  if k = 19 then 1 else if k = 52 then 2 else 0
 /-- The value scanners of `{"i":n,"pre":p}`. -/
 def numNameVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 16 then slotNatN b ks v else if k = 47 then slotNatN b ks v else 0
+  if k = 19 then slotNatN b ks v else if k = 52 then slotNatN b ks v else 0
 /-- `scan_num_name(i)`. -/
 def numNameN (b : Array UInt8) (i : Word) : Word := objEntryN numNameBit (numNameVal b) 3 0 b i
 
@@ -212,12 +212,12 @@ def binderLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -246,10 +246,10 @@ def scanBinder : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `lam` or `forallE` binder (con-leche's two loops have the same keys; Rust's `scan_binder_expr_loop`). -/
 def binderBit (k : Word) : Word :=
-  if k = 5 then 1 else if k = 6 then 2 else if k = 34 then 4 else if k = 61 then 8 else 0
+  if k = 5 then 1 else if k = 6 then 2 else if k = 39 then 4 else if k = 66 then 8 else 0
 /-- The value scanners of a `lam` or `forallE` binder (con-leche's two loops have the same keys; Rust's `scan_binder_expr_loop`). -/
 def binderVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 5 then binderInfoN b v else if k = 6 then slotNatN b ks v else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
+  if k = 5 then binderInfoN b v else if k = 6 then slotNatN b ks v else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
 /-- `scan_binder(i)`. -/
 def binderN (b : Array UInt8) (i : Word) : Word := objEntryN binderBit (binderVal b) 15 1 b i
 
@@ -269,23 +269,23 @@ def letELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 37 {  -- `nondep`
+    } else if k == 42 {  -- `nondep`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 65 {  -- `value`
+    } else if k == 70 {  -- `value`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -312,10 +312,10 @@ def scanLetE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `letE`. -/
 def letEBit (k : Word) : Word :=
-  if k = 6 then 1 else if k = 34 then 2 else if k = 37 then 4 else if k = 61 then 8 else if k = 65 then 16 else 0
+  if k = 6 then 1 else if k = 39 then 2 else if k = 42 then 4 else if k = 66 then 8 else if k = 70 then 16 else 0
 /-- The value scanners of a `letE`. -/
 def letEVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 6 then slotNatN b ks v else if k = 34 then slotNatN b ks v else if k = 37 then boolEndN b v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
+  if k = 6 then slotNatN b ks v else if k = 39 then slotNatN b ks v else if k = 42 then boolEndN b v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
 /-- `scan_let(i)`. -/
 def letEN (b : Array UInt8) (i : Word) : Word := objEntryN letEBit (letEVal b) 27 0 b i
 
@@ -330,12 +330,12 @@ def constELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 3) != 3 { return 0 };
       return ks + 1
     };
-    if k == 34 {  -- `name`
+    if k == 39 {  -- `name`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 64 {  -- `us`
+    } else if k == 69 {  -- `us`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
@@ -363,10 +363,10 @@ def scanConstE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"name":N,"us":[…]}`. -/
 def constEBit (k : Word) : Word :=
-  if k = 34 then 1 else if k = 64 then 2 else 0
+  if k = 39 then 1 else if k = 69 then 2 else 0
 /-- The value scanners of `{"name":N,"us":[…]}`. -/
 def constEVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 34 then slotNatN b ks v else if k = 64 then (natListEntryN b v).1 else 0
+  if k = 39 then slotNatN b ks v else if k = 69 then (natListEntryN b v).1 else 0
 /-- `scan_const(i)`. -/
 def constEN (b : Array UInt8) (i : Word) : Word := objEntryN constEBit (constEVal b) 3 0 b i
 
@@ -381,17 +381,17 @@ def projLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 7) != 7 { return 0 };
       return ks + 1
     };
-    if k == 17 {  -- `idx`
+    if k == 20 {  -- `idx`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 58 {  -- `struct`
+    } else if k == 63 {  -- `struct`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 62 {  -- `typeName`
+    } else if k == 67 {  -- `typeName`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -418,10 +418,10 @@ def scanProj : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"idx":i,"struct":S,"typeName":T}`. -/
 def projBit (k : Word) : Word :=
-  if k = 17 then 1 else if k = 58 then 2 else if k = 62 then 4 else 0
+  if k = 20 then 1 else if k = 63 then 2 else if k = 67 then 4 else 0
 /-- The value scanners of `{"idx":i,"struct":S,"typeName":T}`. -/
 def projVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 17 then slotNatN b ks v else if k = 58 then slotNatN b ks v else if k = 62 then slotNatN b ks v else 0
+  if k = 20 then slotNatN b ks v else if k = 63 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_proj(i)`. -/
 def projN (b : Array UInt8) (i : Word) : Word := objEntryN projBit (projVal b) 7 0 b i
 
@@ -441,12 +441,12 @@ def ruleLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 36 {  -- `nfields`
+    } else if k == 41 {  -- `nfields`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 52 {  -- `rhs`
+    } else if k == 57 {  -- `rhs`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -473,10 +473,10 @@ def scanRule : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a recursor rule. -/
 def ruleBit (k : Word) : Word :=
-  if k = 10 then 1 else if k = 36 then 2 else if k = 52 then 4 else 0
+  if k = 10 then 1 else if k = 41 then 2 else if k = 57 then 4 else 0
 /-- The value scanners of a recursor rule. -/
 def ruleVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 10 then slotNatN b ks v else if k = 36 then slotNatN b ks v else if k = 52 then slotNatN b ks v else 0
+  if k = 10 then slotNatN b ks v else if k = 41 then slotNatN b ks v else if k = 57 then slotNatN b ks v else 0
 /-- `scan_rule(i)`. -/
 def ruleN (b : Array UInt8) (i : Word) : Word := objEntryN ruleBit (ruleVal b) 7 0 b i
 
@@ -540,56 +540,56 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 26 {  -- `isUnsafe`
+    } else if k == 31 {  -- `isUnsafe`
       if (seen & 2) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 27 {  -- `k`
+    } else if k == 32 {  -- `k`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 8) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 16
-    } else if k == 40 {  -- `numIndices`
+    } else if k == 45 {  -- `numIndices`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 32
-    } else if k == 41 {  -- `numMinors`
+    } else if k == 46 {  -- `numMinors`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 64
-    } else if k == 42 {  -- `numMotives`
+    } else if k == 47 {  -- `numMotives`
       if (seen & 128) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 128
-    } else if k == 44 {  -- `numParams`
+    } else if k == 49 {  -- `numParams`
       if (seen & 256) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 256
-    } else if k == 53 {  -- `rules`
+    } else if k == 58 {  -- `rules`
       if (seen & 512) != 0 { return 0 };
       e := call scan_rules(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 512
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 1024) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -616,10 +616,10 @@ def scanIndRec : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a recursor of an inductive declaration. -/
 def indRecBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 26 then 2 else if k = 27 then 4 else if k = 31 then 8 else if k = 34 then 16 else if k = 40 then 32 else if k = 41 then 64 else if k = 42 then 128 else if k = 44 then 256 else if k = 53 then 512 else if k = 61 then 1024 else 0
+  if k = 1 then 1 else if k = 31 then 2 else if k = 32 then 4 else if k = 36 then 8 else if k = 39 then 16 else if k = 45 then 32 else if k = 46 then 64 else if k = 47 then 128 else if k = 49 then 256 else if k = 58 then 512 else if k = 66 then 1024 else 0
 /-- The value scanners of a recursor of an inductive declaration. -/
 def indRecVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 26 then boolEndN b v else if k = 27 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 41 then slotNatN b ks v else if k = 42 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 53 then rulesN b v else if k = 61 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 31 then boolEndN b v else if k = 32 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 45 then slotNatN b ks v else if k = 46 then slotNatN b ks v else if k = 47 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 58 then rulesN b v else if k = 66 then slotNatN b ks v else 0
 /-- `scan_ind_rec(i)`. -/
 def indRecN (b : Array UInt8) (i : Word) : Word := objEntryN indRecBit (indRecVal b) 2047 0 b i
 
@@ -674,7 +674,7 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
     if tag == 0 { return 0 };
     if tag == 1 {
       if w != 0 && seen != 0 { return 0 };
-      if (seen & 2047) != 2047 { return 0 };
+      if (seen & 2039) != 2039 { return 0 };
       return ks + 1
     };
     if k == 1 {  -- `all`
@@ -689,51 +689,81 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 24 {  -- `isRec`
+    } else if k == 15 {  -- `hasEta`
+      if (seen & 16384) != 0 { return 0 };
+      (ok, x, e) := call scan_bool(v);
+      if ok == 0 { return 0 };
+      if e <= ks { return 0 };
+      seen := seen | 16384
+    } else if k == 16 {  -- `hasLargeElim`
+      if (seen & 32768) != 0 { return 0 };
+      (ok, x, e) := call scan_bool(v);
+      if ok == 0 { return 0 };
+      if e <= ks { return 0 };
+      seen := seen | 32768
+    } else if k == 17 {  -- `hasProjections`
+      if (seen & 8192) != 0 { return 0 };
+      (ok, x, e) := call scan_bool(v);
+      if ok == 0 { return 0 };
+      if e <= ks { return 0 };
+      seen := seen | 8192
+    } else if k == 27 {  -- `isImpredicative`
+      if (seen & 2048) != 0 { return 0 };
+      (ok, x, e) := call scan_bool(v);
+      if ok == 0 { return 0 };
+      if e <= ks { return 0 };
+      seen := seen | 2048
+    } else if k == 28 {  -- `isK`
+      if (seen & 4096) != 0 { return 0 };
+      (ok, x, e) := call scan_bool(v);
+      if ok == 0 { return 0 };
+      if e <= ks { return 0 };
+      seen := seen | 4096
+    } else if k == 29 {  -- `isRec`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 25 {  -- `isReflexive`
+    } else if k == 30 {  -- `isReflexive`
       if (seen & 8) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 26 {  -- `isUnsafe`
+    } else if k == 31 {  -- `isUnsafe`
       if (seen & 16) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 16
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 32) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 32
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 64
-    } else if k == 40 {  -- `numIndices`
+    } else if k == 45 {  -- `numIndices`
       if (seen & 128) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 128
-    } else if k == 43 {  -- `numNested`
+    } else if k == 48 {  -- `numNested`
       if (seen & 256) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 256
-    } else if k == 44 {  -- `numParams`
+    } else if k == 49 {  -- `numParams`
       if (seen & 512) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 512
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 1024) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -747,9 +777,7 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1959-1964 ConLeche.Frontend.scanIndType -/
--- con-leche: CHANGED since f619b393 — `ConLeche.Frontend.scanIndType` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1778-1957 ConLeche.Frontend.scanIndTypeLoop
--- con-leche: CHANGED since f619b393 — `ConLeche.Frontend.scanIndTypeLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndTypeLoop]
 def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -762,12 +790,12 @@ def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a type of an inductive declaration. -/
 def indTypeBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 11 then 2 else if k = 24 then 4 else if k = 25 then 8 else if k = 26 then 16 else if k = 31 then 32 else if k = 34 then 64 else if k = 40 then 128 else if k = 43 then 256 else if k = 44 then 512 else if k = 61 then 1024 else 0
+  if k = 1 then 1 else if k = 11 then 2 else if k = 15 then 16384 else if k = 16 then 32768 else if k = 17 then 8192 else if k = 27 then 2048 else if k = 28 then 4096 else if k = 29 then 4 else if k = 30 then 8 else if k = 31 then 16 else if k = 36 then 32 else if k = 39 then 64 else if k = 45 then 128 else if k = 48 then 256 else if k = 49 then 512 else if k = 66 then 1024 else 0
 /-- The value scanners of a type of an inductive declaration. -/
 def indTypeVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 11 then (natListEntryN b v).1 else if k = 24 then boolEndN b v else if k = 25 then boolEndN b v else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 43 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 11 then (natListEntryN b v).1 else if k = 15 then boolEndN b v else if k = 16 then boolEndN b v else if k = 17 then boolEndN b v else if k = 27 then boolEndN b v else if k = 28 then boolEndN b v else if k = 29 then boolEndN b v else if k = 30 then boolEndN b v else if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 45 then slotNatN b ks v else if k = 48 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
 /-- `scan_ind_type(i)`. -/
-def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2047 0 b i
+def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2039 0 b i
 
 /-! ## `scan_ind_types`: the `[…]` of types -/
 
@@ -828,39 +856,39 @@ def indCtorLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 22 {  -- `induct`
+    } else if k == 25 {  -- `induct`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 26 {  -- `isUnsafe`
+    } else if k == 31 {  -- `isUnsafe`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 8) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 16
-    } else if k == 39 {  -- `numFields`
+    } else if k == 44 {  -- `numFields`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 32
-    } else if k == 44 {  -- `numParams`
+    } else if k == 49 {  -- `numParams`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 64
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 128) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -887,10 +915,10 @@ def scanIndCtor : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a constructor of an inductive declaration. -/
 def indCtorBit (k : Word) : Word :=
-  if k = 8 then 1 else if k = 22 then 2 else if k = 26 then 4 else if k = 31 then 8 else if k = 34 then 16 else if k = 39 then 32 else if k = 44 then 64 else if k = 61 then 128 else 0
+  if k = 8 then 1 else if k = 25 then 2 else if k = 31 then 4 else if k = 36 then 8 else if k = 39 then 16 else if k = 44 then 32 else if k = 49 then 64 else if k = 66 then 128 else 0
 /-- The value scanners of a constructor of an inductive declaration. -/
 def indCtorVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 8 then slotNatN b ks v else if k = 22 then slotNatN b ks v else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 39 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
+  if k = 8 then slotNatN b ks v else if k = 25 then slotNatN b ks v else if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
 /-- `scan_ind_ctor(i)`. -/
 def indCtorN (b : Array UInt8) (i : Word) : Word := objEntryN indCtorBit (indCtorVal b) 252 0 b i
 
@@ -948,24 +976,24 @@ def axiomDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 15) != 15 { return 0 };
       return ks + 1
     };
-    if k == 26 {  -- `isUnsafe`
+    if k == 31 {  -- `isUnsafe`
       if (seen & 1) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -992,10 +1020,10 @@ def scanAxiomD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of an `axiom` declaration. -/
 def axiomDBit (k : Word) : Word :=
-  if k = 26 then 1 else if k = 31 then 2 else if k = 34 then 4 else if k = 61 then 8 else 0
+  if k = 31 then 1 else if k = 36 then 2 else if k = 39 then 4 else if k = 66 then 8 else 0
 /-- The value scanners of an `axiom` declaration. -/
 def axiomDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
+  if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
 /-- `scan_axiom(i)`. -/
 def axiomDN (b : Array UInt8) (i : Word) : Word := objEntryN axiomDBit (axiomDVal b) 15 0 b i
 
@@ -1016,37 +1044,37 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 15 {  -- `hints`
+    } else if k == 18 {  -- `hints`
       if (seen & 2) != 0 { return 0 };
       e := call scan_hints(v);
       if e == 0 { return 0 };
       if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 4) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 54 {  -- `safety`
+    } else if k == 59 {  -- `safety`
       if (seen & 16) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
       if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 16
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 32
-    } else if k == 65 {  -- `value`
+    } else if k == 70 {  -- `value`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1073,10 +1101,10 @@ def scanDefD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `def` declaration. -/
 def defDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 15 then 2 else if k = 31 then 4 else if k = 34 then 8 else if k = 54 then 16 else if k = 61 then 32 else if k = 65 then 64 else 0
+  if k = 1 then 1 else if k = 18 then 2 else if k = 36 then 4 else if k = 39 then 8 else if k = 59 then 16 else if k = 66 then 32 else if k = 70 then 64 else 0
 /-- The value scanners of a `def` declaration. -/
 def defDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 15 then hintsN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 54 then L.Scan.Str.scanStringN b v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 18 then hintsN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 59 then L.Scan.Str.scanStringN b v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
 /-- `scan_def(i)`. -/
 def defDN (b : Array UInt8) (i : Word) : Word := objEntryN defDBit (defDVal b) 124 18 b i
 
@@ -1097,23 +1125,23 @@ def thmDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 65 {  -- `value`
+    } else if k == 70 {  -- `value`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1140,10 +1168,10 @@ def scanThmD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `thm` declaration. -/
 def thmDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 31 then 2 else if k = 34 then 4 else if k = 61 then 8 else if k = 65 then 16 else 0
+  if k = 1 then 1 else if k = 36 then 2 else if k = 39 then 4 else if k = 66 then 8 else if k = 70 then 16 else 0
 /-- The value scanners of a `thm` declaration. -/
 def thmDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
 /-- `scan_thm(i)`. -/
 def thmDN (b : Array UInt8) (i : Word) : Word := objEntryN thmDBit (thmDVal b) 30 0 b i
 
@@ -1164,29 +1192,29 @@ def opaqueDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 26 {  -- `isUnsafe`
+    } else if k == 31 {  -- `isUnsafe`
       if (seen & 2) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 4) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 16
-    } else if k == 65 {  -- `value`
+    } else if k == 70 {  -- `value`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1213,10 +1241,10 @@ def scanOpaqueD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of an `opaque` declaration. -/
 def opaqueDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 26 then 2 else if k = 31 then 4 else if k = 34 then 8 else if k = 61 then 16 else if k = 65 then 32 else 0
+  if k = 1 then 1 else if k = 31 then 2 else if k = 36 then 4 else if k = 39 then 8 else if k = 66 then 16 else if k = 70 then 32 else 0
 /-- The value scanners of an `opaque` declaration. -/
 def opaqueDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 26 then boolEndN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else if k = 65 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
 /-- `scan_opaque(i)`. -/
 def opaqueDN (b : Array UInt8) (i : Word) : Word := objEntryN opaqueDBit (opaqueDVal b) 62 0 b i
 
@@ -1231,25 +1259,25 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 15) != 15 { return 0 };
       return ks + 1
     };
-    if k == 28 {  -- `kind`
+    if k == 33 {  -- `kind`
       if (seen & 1) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
       if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 31 {  -- `levelParams`
+    } else if k == 36 {  -- `levelParams`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 34 {  -- `name`
+    } else if k == 39 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 61 {  -- `type`
+    } else if k == 66 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1276,10 +1304,10 @@ def scanQuotD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `quot` declaration. -/
 def quotDBit (k : Word) : Word :=
-  if k = 28 then 1 else if k = 31 then 2 else if k = 34 then 4 else if k = 61 then 8 else 0
+  if k = 33 then 1 else if k = 36 then 2 else if k = 39 then 4 else if k = 66 then 8 else 0
 /-- The value scanners of a `quot` declaration. -/
 def quotDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 28 then L.Scan.Str.scanStringN b v else if k = 31 then (natListEntryN b v).1 else if k = 34 then slotNatN b ks v else if k = 61 then slotNatN b ks v else 0
+  if k = 33 then L.Scan.Str.scanStringN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
 /-- `scan_quot(i)`. -/
 def quotDN (b : Array UInt8) (i : Word) : Word := objEntryN quotDBit (quotDVal b) 15 1 b i
 
@@ -1306,19 +1334,19 @@ def indDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 26 {  -- `isUnsafe`
+    } else if k == 31 {  -- `isUnsafe`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 50 {  -- `recs`
+    } else if k == 55 {  -- `recs`
       if (seen & 8) != 0 { return 0 };
       e := call scan_ind_recs(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 63 {  -- `types`
+    } else if k == 68 {  -- `types`
       if (seen & 16) != 0 { return 0 };
       e := call scan_ind_types(v);
       if e == 0 { return 0 };
@@ -1346,10 +1374,10 @@ def scanIndD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of an `inductive` declaration. -/
 def indDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 11 then 2 else if k = 26 then 4 else if k = 50 then 8 else if k = 63 then 16 else 0
+  if k = 1 then 1 else if k = 11 then 2 else if k = 31 then 4 else if k = 55 then 8 else if k = 68 then 16 else 0
 /-- The value scanners of an `inductive` declaration. -/
 def indDVal (b : Array UInt8) (k _ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 11 then indCtorsN b v else if k = 26 then boolEndN b v else if k = 50 then indRecsN b v else if k = 63 then indTypesN b v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 11 then indCtorsN b v else if k = 31 then boolEndN b v else if k = 55 then indRecsN b v else if k = 68 then indTypesN b v else 0
 /-- `scan_ind_decl(i)`. -/
 def indDN (b : Array UInt8) (i : Word) : Word := objEntryN indDBit (indDVal b) 26 0 b i
 

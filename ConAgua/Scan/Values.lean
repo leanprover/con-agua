@@ -84,19 +84,19 @@ string's end, else `0`. -/
     return 0
   };
   if k == 0 {
-    m := call esc_eq(i + 1, e - 1, 329, 7);
+    m := call esc_eq(i + 1, e - 1, 379, 7);
     if m != 0 { return e };
-    m := call esc_eq(i + 1, e - 1, 336, 8);
+    m := call esc_eq(i + 1, e - 1, 386, 8);
     if m != 0 { return e };
-    m := call esc_eq(i + 1, e - 1, 344, 14);
+    m := call esc_eq(i + 1, e - 1, 394, 14);
     if m != 0 { return e };
-    m := call esc_eq(i + 1, e - 1, 358, 12);
+    m := call esc_eq(i + 1, e - 1, 408, 12);
     if m != 0 { return e };
     return 0
   };
-  m := call esc_eq(i + 1, e - 1, 370, 6);
+  m := call esc_eq(i + 1, e - 1, 420, 6);
   if m != 0 { return e };
-  m := call esc_eq(i + 1, e - 1, 232, 6);
+  m := call esc_eq(i + 1, e - 1, 282, 6);
   if m != 0 { return e };
   return 0
 }
@@ -114,11 +114,11 @@ def spellSlowN (b : Array UInt8) (i k : Word) : Word :=
     then L.Scan.Str.scanStringN b i
     else 0
   else if k = 0 then
-    if escW b i (L.Scan.Str.scanStringN b i) 329 7 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 336 8 ≠ 0 ∨
-        escW b i (L.Scan.Str.scanStringN b i) 344 14 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 358 12 ≠ 0
+    if escW b i (L.Scan.Str.scanStringN b i) 379 7 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 386 8 ≠ 0 ∨
+        escW b i (L.Scan.Str.scanStringN b i) 394 14 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 408 12 ≠ 0
     then L.Scan.Str.scanStringN b i
     else 0
-  else if escW b i (L.Scan.Str.scanStringN b i) 370 6 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 232 6 ≠ 0
+  else if escW b i (L.Scan.Str.scanStringN b i) 420 6 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 282 6 ≠ 0
   then L.Scan.Str.scanStringN b i
   else 0
 
@@ -239,7 +239,7 @@ a function of its own here so that each verification condition stays short. -/
   ke := call key_end(p + 1);
   if ke == 0 { return 0 };
   k := call key_of_member(p, ke);
-  if k != 51 { return 0 };  -- `regular`
+  if k != 56 { return 0 };  -- `regular`
   v := call value_at(p, ke);
   if v == p { return 0 };
   e := call hints_num(v);
@@ -553,7 +553,7 @@ end natListLoop
 `scan_string`), as the one hypothesis the scanner's specs take for them and their callees. -/
 structure EscOK (p : Prog) (b : Array UInt8) : Prop where
   eq : ∀ (n : Nat) (s₀ : St) (j e o l : Word), s₀.mem.arr8 IN = b → j.toNat ≤ e.toNat →
-    e.toNat ≤ b.size → o.toNat + l.toNat ≤ 376 →
+    e.toNat ≤ b.size → o.toNat + l.toNat ≤ 426 →
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "esc_eq" [j, e, o, l]
     ⦃fun r s' => s' = s₀ ∧
       r = [UInt64.ofNat (L.Scan.Esc.escEqN b j.toNat e.toNat o.toNat l.toNat)]; ⊤⦄
