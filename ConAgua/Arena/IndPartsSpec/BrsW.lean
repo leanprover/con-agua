@@ -794,10 +794,10 @@ def finJP (nP : Nat) (cvTs : List IConstantVal) (nIdxs : List Nat) (lps : List N
     | [] => none
     | elim :: relps => if relps == lps && !lps.contains elim then some elim else none
   match large? with
-  | some elim => pure (.ok ⟨members, recsL, nP, elim, s, true, isProp⟩)
+  | some elim => pure (.ok ⟨members, recsL, nP, elim, s, true, isProp, none⟩)
   | none => do
     let anon ← internNNode .anonymous
-    pure (.ok ⟨members, recsL, nP, anon, s, false, isProp⟩)
+    pure (.ok ⟨members, recsL, nP, anon, s, false, isProp, none⟩)
 
 def tailJP {X : Type} (nP : Nat) (nIdxs : List Nat) (ty : EIdx) (jp : LIdx → AM X) : AM X := do
   let x ← stripPis (nP + nIdxs.headD 0) ty
@@ -836,8 +836,8 @@ def readAtTwin (nPd : Nat) (cvTs : List IConstantVal) (cvT0 : IConstantVal)
           "constructor declares other universe parameters than the block's inductive types"))
     else tailJP nPd nIdxs cvT0.type (finJP nPd cvTs nIdxs cvT0.levelParams cs rs cvR0)
 
-theorem readBlock_eq' (nPd : Nat) (block : List IConstantInfo) :
-    ConRon.Arena.readBlock nPd block = (match ConRon.Arena.blockSplit block with
+theorem readBlockShape_eq' (nPd : Nat) (block : List IConstantInfo) :
+    ConRon.Arena.readBlockShape nPd block = (match ConRon.Arena.blockSplit block with
       | none => pure (.error (.invalid
           "inductive block: its records are not the inductive types, then the constructors, then the recursors"))
       | some (cvTs, cs, rs) =>
@@ -846,7 +846,7 @@ theorem readBlock_eq' (nPd : Nat) (block : List IConstantInfo) :
         | [], _ => pure (.error (.invalid "inductive block declares no inductive type"))
         | _ :: _, [] => pure (.error (.invalid
             "inductive block carries no recursor records; the input must carry the recursors of every inductive block"))) := by
-  unfold ConRon.Arena.readBlock
+  unfold ConRon.Arena.readBlockShape
   rfl
 
 theorem tailJP_eq {X : Type} (nP : Nat) (nIdxs : List Nat) (ty : EIdx) (jp : LIdx → AM X) :
@@ -864,17 +864,17 @@ theorem tailJP_eq {X : Type} (nP : Nat) (nIdxs : List Nat) (ty : EIdx) (jp : LId
 /-- **The packed `BlockShape` record, decoded.** -/
 theorem partsPack {vis : Word} {fe : IFEnv} {a : AState}
     {m m' : Mem} {q mo ml ro rl nP elim s lg ip : Word} {ms : List MemberShape} {recs : List RecShape}
-    (h : posRecW m [mo, ml, ro, rl, nP, elim, s, lg, ip] = some (q, m')) (hS : StageR vis fe m a)
+    (h : posRecW m [mo, ml, ro, rl, nP, elim, s, lg, ip, 0, 0, 0] = some (q, m')) (hS : StageR vis fe m a)
     (hmsB : PSlR decMSB ms mo ml m) (hrs : PSlR decRS recs ro rl m) (he : H elim) (hs : H s) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
-      DecB (fun m => decBS m q.toNat) m' ⟨ms, recs, nP.toNat, decI elim, decI s, lg != 0, ip != 0⟩ ∧
+      DecB (fun m => decBS m q.toNat) m' ⟨ms, recs, nP.toNat, decI elim, decI s, lg != 0, ip != 0, none⟩ ∧
       ShapeSl m' q := by
   have hms : PSlR decMS ms mo ml m := ⟨decPL_decMSB hmsB.dec, hmsB.bound⟩
   obtain ⟨hS', hg, htq, hget⟩ := partsFreshGet h hS (by simp)
   refine ⟨hS', hg, ?_, ?_⟩
   rotate_left
-  · have gm : ∀ j (hj : j < 9), iwN m' (q.toNat + j) =
-        some ([mo, ml, ro, rl, nP, elim, s, lg, ip][j]'(by simpa using hj)).toNat := fun j hj => by
+  · have gm : ∀ j (hj : j < 12), iwN m' (q.toNat + j) =
+        some ([mo, ml, ro, rl, nP, elim, s, lg, ip, 0, 0, 0][j]'(by simpa using hj)).toNat := fun j hj => by
       have := hget j (by simpa using hj)
       rw [← iwN_truncM (show q.toNat + j < iwTop m' by simp at htq; omega)]
       simp only [iwN, nat?, this]; rfl
@@ -889,22 +889,24 @@ theorem partsPack {vis : Word} {fe : IFEnv} {a : AState}
       show decAt (truncM m') _ q.toNat = some ms
       simp only [decAt, iwN, nat?, g0, g1, Option.map_some, Option.bind_some, bind]
       exact (hmsB.grow decMSB_mono hg).1
-  have g : ∀ j (hj : j < 9), iwA (truncM m') (q.toNat + j) = some ([mo, ml, ro, rl, nP, elim, s, lg, ip][j]'(by simpa using hj)) :=
+  have g : ∀ j (hj : j < 12), iwA (truncM m') (q.toNat + j) =
+      some ([mo, ml, ro, rl, nP, elim, s, lg, ip, 0, 0, 0][j]'(by simpa using hj)) :=
     fun j hj => hget j (by simpa using hj)
   have g0 := g 0 (by omega); have g1 := g 1 (by omega); have g2 := g 2 (by omega); have g3 := g 3 (by omega)
   have g4 := g 4 (by omega); have g5 := g 5 (by omega); have g6 := g 6 (by omega); have g7 := g 7 (by omega)
-  have g8 := g 8 (by omega)
-  simp only [Nat.add_zero, List.getElem_cons_zero, List.getElem_cons_succ] at g0 g1 g2 g3 g4 g5 g6 g7 g8
+  have g8 := g 8 (by omega); have g9 := g 9 (by omega); have g10 := g 10 (by omega); have g11 := g 11 (by omega)
+  simp only [Nat.add_zero, List.getElem_cons_zero, List.getElem_cons_succ] at g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11
   have hm2 := (hms.grow decMS_mono hg).1
   have hr2 := (hrs.grow decRS_mono hg).1
   show decBS (truncM m') q.toNat = _
-  simp only [decBS, decAt, iwN, iwH, iwB, nat?, hd?, bool?, g0, g1, g2, g3, g4, g5, g6, g7, g8, Nat.add_assoc,
-    Option.map_some, Option.bind_some, bind, pure]
+  simp only [decBS, decBF, decAt, iwN, iwH, iwB, nat?, hd?, bool?, g0, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10,
+    g11, Nat.add_assoc, Option.map_some, Option.bind_some, bind, pure]
   have he' : elim.toNat < 2 ^ 32 := he
   have hs' : s.toNat < 2 ^ 32 := hs
   simp only [show decPL (truncM m') (decMS (truncM m')) mo.toNat ml.toNat = some ms from hm2,
     show decPL (truncM m') (decRS (truncM m')) ro.toNat rl.toNat = some recs from hr2, he', hs', ite_true,
     Option.bind_some]
+  rfl
 
 /-- **`block_shape_seal`'s model refines the twin's last `match large?`.** -/
 theorem bsealW_sim {vis : Word} {fe : IFEnv} {m : Mem}
@@ -914,10 +916,10 @@ theorem bsealW_sim {vis : Word} {fe : IFEnv} {m : Mem}
     (hip : (ip != 0) = isProp) (hlg : LargeR lg [lgw, elimw]) :
     Sim (bsealW m mo ml ro2 rl2 nPd s ip lgw elimw)
       (match lg with
-        | some elim => pure (.ok ⟨ms, recs, nPd.toNat, elim, sv, true, isProp⟩)
+        | some elim => pure (.ok ⟨ms, recs, nPd.toNat, elim, sv, true, isProp, none⟩)
         | none => do
           let anon ← internNNode .anonymous
-          pure (.ok ⟨ms, recs, nPd.toNat, anon, sv, false, isProp⟩)) a
+          pure (.ok ⟨ms, recs, nPd.toNat, anon, sv, false, isProp, none⟩)) a
       (fun r x m' a' => ShapeR x r m' ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
   intro r m' e
   unfold bsealW at e
@@ -927,7 +929,7 @@ theorem bsealW_sim {vis : Word} {fe : IFEnv} {m : Mem}
     simp only [List.headD_cons] at h1
     simp only [List.tail_cons, List.headD_cons] at he hee
     rw [ite_eq_left (by rw [h1]; decide)] at e
-    rcases h2 : posRecW m [mo, ml, ro2, rl2, nPd, elimw, s, 1, ip] with _ | ⟨q, m2⟩ <;> rw [h2] at e
+    rcases h2 : posRecW m [mo, ml, ro2, rl2, nPd, elimw, s, 1, ip, 0, 0, 0] with _ | ⟨q, m2⟩ <;> rw [h2] at e
     · cases e
     rw [bsealW.k_block_shape_pack.arm1] at e
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj e)
@@ -941,12 +943,12 @@ theorem bsealW_sim {vis : Word} {fe : IFEnv} {m : Mem}
     · cases e
     rw [bsealW.k_intern_nanon.arm1] at e
     obtain ⟨an, a3, hrun3, hS3, hg3, hal, hae⟩ := naF_ok (fun _ => none) vis fe m m3 a r3 h3 hS
-    rcases h2 : posRecW m3 [mo, ml, ro2, rl2, nPd, r3.headD 0, s, 0, ip] with _ | ⟨q, m2⟩ <;> rw [h2] at e
+    rcases h2 : posRecW m3 [mo, ml, ro2, rl2, nPd, r3.headD 0, s, 0, ip, 0, 0, 0] with _ | ⟨q, m2⟩ <;> rw [h2] at e
     · cases e
     rw [bsealW.k_block_shape_pack.arm1] at e
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj e)
     obtain ⟨hS2, hg2, hd2, hsl2⟩ := partsPack h2 hS3 (hms.grow decMSB_mono hg3) (hrs.grow decRS_mono hg3) hal hs
-    refine ⟨.ok ⟨ms, recs, nPd.toNat, an, sv, false, isProp⟩, a3,
+    refine ⟨.ok ⟨ms, recs, nPd.toNat, an, sv, false, isProp, none⟩, a3,
       by simp only [StateT.run_bind, hrun3]; rfl, ⟨rfl, ?_, hsl2⟩, hS2, hg3.trans hg2⟩
     rw [← hae, ← hsv, ← hip]; exact hd2
 
@@ -985,10 +987,10 @@ def finRest (nP : Nat) (cvTs : List IConstantVal) (nIdxs : List Nat) (lps : List
     | [] => none
     | elim :: relps => if relps == lps && !lps.contains elim then some elim else none
   match large? with
-  | some elim => pure (.ok ⟨members, recsL, nP, elim, s, true, isProp⟩)
+  | some elim => pure (.ok ⟨members, recsL, nP, elim, s, true, isProp, none⟩)
   | none => do
     let anon ← internNNode .anonymous
-    pure (.ok ⟨members, recsL, nP, anon, s, false, isProp⟩)
+    pure (.ok ⟨members, recsL, nP, anon, s, false, isProp, none⟩)
 
 theorem finJP_eq (nP : Nat) (cvTs : List IConstantVal) (nIdxs : List Nat) (lps : List NIdx)
     (cs : List (IConstantVal × Nat × Nat)) (rs : List (IConstantVal × Nat × Nat × Bool × List IRecRule))
@@ -1366,20 +1368,20 @@ theorem partsW0 {α : Type} {f : Mem → Nat → Option α} {xs : List α} {o l 
   · intro e; subst e; simpa using this
   · intro e; subst e; exact UInt64.toNat_inj.mp (by simpa using this.symm)
 
-/-- **`read_block`'s model refines `readBlock`.** -/
-theorem rbW_sim {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} (c : CallM) (n : Nat) {m : Mem}
+/-- **`read_block_shape`'s model refines `readBlockShape`.** -/
+theorem rbsW_sim {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} (c : CallM) (n : Nat) {m : Mem}
     {a : AState} {nPd off l : Word} {blk : List IConstantInfo} (hS : StageR vis fe m a)
     (hblk : DecB (fun m => decEBlk dn m off.toNat l.toNat) m blk)
     (hc : LvlHyp c n dn vis fe m (TshT nPd.toNat blk a)) :
-    Sim (readBlockW c n m nPd off l) (ConRon.Arena.readBlock nPd.toNat blk) a
+    Sim (rbsW c n m nPd off l) (ConRon.Arena.readBlockShape nPd.toNat blk) a
       (fun r x m' a' => RbR x r m' ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
   have rc := rcode_reader
-  rw [readBlock_eq']
+  rw [readBlockShape_eq']
   intro r m' e
-  unfold readBlockW at e
+  unfold rbsW at e
   rcases h1 : bsW (n + 4) m off l with _ | ⟨r1, m1⟩ <;> rw [h1] at e
   · cases e
-  simp only [readBlockW.k_block_split] at e
+  simp only [rbsW.k_block_split] at e
   obtain ⟨hS1, hg1, hR1⟩ := bsW_ok (n + 4) m m1 a off l blk r1 h1 hS hblk
   revert r m' e
   cases hsp : ConRon.Arena.blockSplit blk with
@@ -1425,7 +1427,7 @@ theorem rbW_sim {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} (
       (rdW (m1.arr64 IW) (q + 2)) (rdW (m1.arr64 IW) (q + 3)) (rdW (m1.arr64 IW) (q + 4))
       (rdW (m1.arr64 IW) (q + 5)) with _ | ⟨r2, m2⟩ <;> rw [h2] at e
   · cases e
-  simp only [readBlockW.k_read_block_at] at e
+  simp only [rbsW.k_read_block_at] at e
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj e)
   obtain ⟨x, a2, hrun2, hR2, hS2, hg2⟩ := rbaW_sim c n hS1 hts hcs hrs
     (hc.mono (bsW_afr _ _ _ _ _ _ h1) (fun sv a1 h => ⟨cvT0, cvTs', cs, r0, rs', hsp, h⟩)) r2 m2 h2
