@@ -450,14 +450,63 @@ def prepareMajorWhnfL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
   return (t, e, c, us, q)
 }
 
-/-- con-leche: `Core.lean:795-874`/`Cached/CoreC.lean:979-1000` `prepareMajor`/`prepareMajorI` — at
+/-! ## `rules_never_zero(vis, ro, rc)`, `major_is_proof(mode, vis, d, ro, rc, m)`,
+`prepare_major_proof(mode, vis, d, rec, isK, ro, rc, t, e, c, us, q)` (con-leche task #658) -/
+
+/-- con-leche: `CoreDefs.lean:106-118` `rulesNeverZero` — **a recursor's majors are never
+proofs**: the family stored at the `induct` of its first rule's constructor (`ctor_family`) records
+a sort that is never zero (`neverZero`, word `CI.indCaps + Caps.neverZero`). `0` claims nothing. -/
+-- con-ron: ConRon/Arena/Core.lean:471-483 ConRon.Arena.rulesNeverZero
+@[no_expose, l_impl ConRon.Arena.rulesNeverZero]
+def rulesNeverZeroL : FunDecl := lfn (vis, ro, rc) locals (f, q, ok, p) {
+  if rc == 0 { return 0 };
+  (f, q) := call env_find(EREC⦃ro⦄, vis);
+  if f == 0 { return 0 };
+  if EREC⦃q⦄ != 4 { return 0 };
+  (ok, p) := call ctor_family(vis, EREC⦃q + ⟪CI.ctorInduct⟫⦄);
+  if ok == 0 { return 0 };
+  return u64(EREC⦃p + ⟪CI.indCaps + Caps.neverZero⟫⦄ != 0)
+}
+
+/-- con-leche: `Core.lean:430-443`/`Cached/CoreC.lean:717-726` `majorIsProof`/`majorIsProofI` — **is
+a recursor's major premise `m` a proof?** (official's `is_prop(infer_type(major))`, lean4#15371):
+the rules' family first (`rules_never_zero`), then the head-symbol readers, then `is_prop_type` of
+the major's io-inferred type (`is_prop_type` infers the type of its argument, so it is given the
+major's type: the test is whether the major is a proof, not whether it is a proposition). -/
+-- con-ron: ConRon/Arena/Core.lean:1912-1922 ConRon.Arena.majorIsProof
+@[no_expose, l_impl ConRon.Arena.majorIsProof]
+def majorIsProofL : FunDecl := lfn (mode, vis, d, ro, rc, m) locals (x, ty, r) {
+  x := call rules_never_zero(vis, ro, rc);
+  if x != 0 { return 0 };
+  x := call not_proof_fast(vis, m);
+  if x != 0 { return 0 };
+  x := call is_proof_fast(vis, m);
+  if x != 0 { return 1 };
+  ty := call infer_io(mode, vis, d, m);
+  r := call is_prop_type(mode, vis, d, ty);
+  return r
+}
+
+/-- con-leche: `Core.lean:801-892`/`Cached/CoreC.lean:981-1004` `prepareMajor`/`prepareMajorI` — the
+non-K path past a rescue that gave no constructor (or `Nat.succ x`): a major that is a proof
+(`major_is_proof` on the view's term `e`) is left as found, the view `(t, e, c, us, q)` unchanged
+and the redex stuck; any other goes to `prepare_major_whnf`. -/
+-- con-ron: ConRon/Arena/Core.lean:2423-2432 ConRon.Arena.prepareMajorProof
+@[no_expose, l_impl ConRon.Arena.prepareMajorProof]
+def prepareMajorProofL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, t, e, c, us, q)
+    locals (ok, t2, e2, c2, us2, q2) {
+  ok := call major_is_proof(mode, vis, d, ro, rc, e);
+  if ok != 0 { return (t, e, c, us, q) };
+  (t2, e2, c2, us2, q2) := call prepare_major_whnf(mode, vis, d, rec, isK, ro, rc, e);
+  return (t2, e2, c2, us2, q2)
+}
+
+/-- con-leche: `Core.lean:801-892`/`Cached/CoreC.lean:981-1004` `prepareMajor`/`prepareMajorI` — at
 a K-flagged recursor (the record's `isK`) the K rescue on the raw major, final; elsewhere the
 structure rescues on the major as found first (a `String` literal skips that attempt), and only if
-they give no constructor, or `Nat.succ x` (`is_nat_succ_app`), `prepare_major_whnf`. The answer is
-the view (`decMV`). -/
+they give no constructor, or `Nat.succ x` (`is_nat_succ_app`), `prepare_major_proof` (a proof
+major stays as found, any other is head-normalized). The answer is the view (`decMV`). -/
 -- con-ron: ConRon/Arena/Core.lean:2434-2457 ConRon.Arena.prepareMajor
--- con-ron: CHANGED since a2c19727 — below `ConRon.Arena.prepareMajor`, `ConRon.Arena.prepareMajorProof` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since a2c19727 — `ConRon.Arena.prepareMajor` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.prepareMajor]
 def prepareMajorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     locals (ok, t, e, c, us, q) {
@@ -472,7 +521,7 @@ def prepareMajorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     ok := call is_nat_succ_app(e);
     if ok == 0 { return (t, e, c, us, q) }
   };
-  (t, e, c, us, q) := call prepare_major_whnf(mode, vis, d, rec, isK, ro, rc, e);
+  (t, e, c, us, q) := call prepare_major_proof(mode, vis, d, rec, isK, ro, rc, t, e, c, us, q);
   return (t, e, c, us, q)
 }
 

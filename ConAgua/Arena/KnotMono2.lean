@@ -25,21 +25,6 @@ theorem L.Arena.KM.ConRon.Arena.defeqBinders (mode : ConLeche.CheckMode) (r : Co
   | zero => rw [_root_.ConRon.Arena.defeqBinders]; smono_auto <;> first | omega | simp_all
   | succ _ ih => rw [_root_.ConRon.Arena.defeqBinders]; smono_auto <;> first | omega | simp_all
 smono_derive ConRon.Arena.quickDefEq
-smono_derive ConRon.Arena.numArgs
-smono_derive ConRon.Arena.lamProj?
-smono_derive ConRon.Arena.unwrapIdDefs
-smono_derive ConRon.Arena.peelPisW
-smono_derive ConRon.Arena.readLevel
-smono_derive ConRon.Arena.residualPW
-smono_derive ConRon.Arena.substPWAt
-smono_derive ConRon.Arena.binderDom
-smono_derive ConRon.Arena.headTypePW
-smono_derive ConRon.Arena.typeSortPWGo
-smono_derive ConRon.Arena.typeSortPW
-smono_derive ConRon.Arena.headProofPW
-smono_derive ConRon.Arena.proofPW
-smono_derive ConRon.Arena.notProofFast
-smono_derive ConRon.Arena.isProofFast
 smono_derive ConRon.Arena.propIrrel
 smono_derive ConRon.Arena.isNatZero
 smono_derive ConRon.Arena.natPred?
@@ -66,7 +51,6 @@ smono_derive ConRon.Arena.structEtaExpand
 smono_derive ConRon.Arena.ioNeutral
 smono_derive ConRon.Arena.structEtaCertPartial
 smono_derive ConRon.Arena.structEtaCert
-smono_derive ConRon.Arena.isPropType
 smono_derive ConRon.Arena.unitLikeFields
 smono_derive ConRon.Arena.unitLikeShapeAt
 smono_derive ConRon.Arena.unitLikeShape
