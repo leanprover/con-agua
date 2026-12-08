@@ -260,4 +260,5 @@ static const char *const reasons[] = {
   "the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none",
   "an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim",
   "the inductive block's type records disagree on whether they carry feature flags",
+  "module …: its ….olean is not laid out as Lean writes it: the imports its root names are not the file's first array, where con-leche reads them",
 };

@@ -260,3 +260,4 @@ R_INDUCTIVE_TYPE_IS_DECLARED_WITH	reject	inductive type is declared with project
 R_THE_RECURSOR_CARRIES_REDUCTION	reject	the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none
 R_AN_INDUCTIVE_TYPE_RECORD	reject	an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim
 R_THE_INDUCTIVE_BLOCKS_TYPE	reject	the inductive block's type records disagree on whether they carry feature flags
+R_MODULE_ITS_OLEAN	decline	module …: its ….olean is not laid out as Lean writes it: the imports its root names are not the file's first array, where con-leche reads them
