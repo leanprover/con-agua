@@ -1050,6 +1050,16 @@ theorem prepareMajorWhnf_found {mode : ConLeche.CheckMode} {r : CoreFnsA} {fe : 
   obtain ⟨_, _, -, h⟩ := AM.run_bind_ok' h
   exact majorToCtor_found h
 
+theorem prepareMajorProof_found {mode : ConLeche.CheckMode} {r : CoreFnsA} {fe : IFEnv} {d : Nat}
+    {rec : NIdx} {isK : Bool} {rules : List IRecRule} {vE : MajorView} {a a' : AState} {v : MajorView}
+    (hf : ViewFound fe vE)
+    (h : (prepareMajorProof mode r fe d rec isK rules vE).run a = .ok (v, a')) : ViewFound fe v := by
+  unfold prepareMajorProof at h
+  obtain ⟨_, _, -, h⟩ := AM.run_bind_ok' h
+  split at h
+  · rw [AM.run_pure_ok h]; exact hf
+  · exact prepareMajorWhnf_found h
+
 theorem prepareMajor_found {mode : ConLeche.CheckMode} {r : CoreFnsA} {fe : IFEnv} {d : Nat}
     {rec : NIdx} {isK : Bool} {rules : List IRecRule} {major : EIdx} {a a' : AState} {v : MajorView}
     (h : (prepareMajor mode r fe d rec isK rules major).run a = .ok (v, a')) : ViewFound fe v := by
@@ -1059,16 +1069,16 @@ theorem prepareMajor_found {mode : ConLeche.CheckMode} {r : CoreFnsA} {fe : IFEn
   · have tail : ∀ (vE : MajorView) (a2 : AState), ViewFound fe vE →
         (if vE.isCtor = true then (do
             let b ← isNatSuccApp vE.expr
-            if b = true then prepareMajorWhnf mode r fe d rec isK rules vE.expr else pure vE)
-          else prepareMajorWhnf mode r fe d rec isK rules vE.expr).run a2 = .ok (v, a') →
+            if b = true then prepareMajorProof mode r fe d rec isK rules vE else pure vE)
+          else prepareMajorProof mode r fe d rec isK rules vE).run a2 = .ok (v, a') →
         ViewFound fe v := by
       intro vE a2 hf h
       split at h
       · obtain ⟨b, _, -, h⟩ := AM.run_bind_ok' h
         split at h
-        · exact prepareMajorWhnf_found h
+        · exact prepareMajorProof_found hf h
         · rw [AM.run_pure_ok h]; exact hf
-      · exact prepareMajorWhnf_found h
+      · exact prepareMajorProof_found hf h
     obtain ⟨s, a1, -, h⟩ := AM.run_bind_ok' h
     simp only at h
     split at h

@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.DefEqBody
+import ConAgua.Arena.MajorIsProofRef
 import ConAgua.Arena.InferFieldSortNat
 import ConAgua.Arena.PropReadRefine4
 import ConAgua.Arena.InferProj2
@@ -164,13 +165,22 @@ theorem KnotAllProg.projC : ProjCallees p :=
   ⟨findProj_refines p hq.projp, erecKept_of hq.hcl, projFound p hq.projp⟩
 
 include hq in
+/-- `DefeqCallees`: the walks from `CoreWalks.lean`, the rest from `KnotCallees`. -/
+theorem KnotAllProg.defeq : DefeqCallees p :=
+  ⟨hasFvar_core hq.walks.abs hq.walks.hf,
+    notProofFast_core hq.prop coreDen_of (constLpsDen_of coreDen_of) (findProj_refines p hq.projp) (erecKept_of hq.hcl) (projFound p hq.projp),
+    isProofFast_core hq.prop coreDen_of (constLpsDen_of coreDen_of) (findProj_refines p hq.projp) (erecKept_of hq.hcl) (projFound p hq.projp),
+    abs1_core hq.walks.abs hq.walks.ae, absRange_core hq.walks.ar hq.walks.are⟩
+
+include hq in
 /-- Lane `whnf`'s `IotaCallees`: the walks, `find_proj`, `lit_to_ctor_if_nat` proved;
-`rec_fire_levels` (`recFireLevelsOK_of`). -/
+`rec_fire_levels` (`recFireLevelsOK_of`); `major_is_proof` (`majorIsProof_refines'`). -/
 theorem KnotAllProg.iotaC : IotaCallees p :=
   ⟨hq.walks.iotaInst1OK, findProj_refines p hq.projp,
     recFireLevelsOK_of p hq.ls,
     wscoped_core hq.ws, hq.walks.lbbOK, leafGuard_core hq.lg,
-    fun n s₀ a₀ dn vis fe MM eb h hS hh => litToCtorIfNat_refines p hq.delta n s₀ a₀ dn vis fe MM eb h hS hh⟩
+    fun n s₀ a₀ dn vis fe MM eb h hS hh => litToCtorIfNat_refines p hq.delta n s₀ a₀ dn vis fe MM eb h hS hh,
+    majorIsProof_refines' p hq.m2c.toIotaProg' hq.body.stuck (KnotAllProg.defeq hq) coreDen_of hq.lvc⟩
 
 include hq in
 /-- `proof_irrel` (lane `whnf`'s `proofIrrel_refines'` over `CoreDen`). -/
@@ -220,14 +230,6 @@ include hq in
 unified model). -/
 theorem KnotAllProg.whnfStep (n : Nat) (hk : KnotUpTo p n) : WhnfSlot p (n + 1) :=
   whnf_refines p hq.delta hq.instLP (natOpResultOK_of_agree hq.delta.natAgree) n hk
-
-include hq in
-/-- `DefeqCallees`: the walks from `CoreWalks.lean`, the rest from `KnotCallees`. -/
-theorem KnotAllProg.defeq : DefeqCallees p :=
-  ⟨hasFvar_core hq.walks.abs hq.walks.hf,
-    notProofFast_core hq.prop coreDen_of (constLpsDen_of coreDen_of) (findProj_refines p hq.projp) (erecKept_of hq.hcl) (projFound p hq.projp),
-    isProofFast_core hq.prop coreDen_of (constLpsDen_of coreDen_of) (findProj_refines p hq.projp) (erecKept_of hq.hcl) (projFound p hq.projp),
-    abs1_core hq.walks.abs hq.walks.ae, absRange_core hq.walks.ar hq.walks.are⟩
 
 include hq in
 theorem KnotAllProg.lazy : LazyCallees p :=

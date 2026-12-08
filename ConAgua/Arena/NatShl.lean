@@ -52,7 +52,7 @@ def shlCore : Stmt := lblk (oa, la, ob, lb, top, n, w, b, c, pt, pb) {
 
 /-- The amount (one limb at most) splits into `w = b >> 6` zero limbs and `b & 63` bits;
 `shlCore`, `nat_trim`. The passes are leaves (`NatLeaf.lean`).
-con-ron: ConRon/Arena/Core.lean:1152-1185 ConRon.Arena.natBinOpResult -/
+con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natShl : FunDecl := lfn (oa, la, ob, lb) locals (top, n, w, b, c, pt, pb) {
   top := CTL.u64[0];

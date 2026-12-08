@@ -255,7 +255,7 @@ def karaT : Word := 48
   return n
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:1152-1185 ConRon.Arena.natBinOpResult -/
+/-- con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natMul : FunDecl := natMulG karaT
 

@@ -97,8 +97,10 @@ theorem sut_ref (p : Prog) (hq : StuckProg p) (n : Nat) (hk : KnotUpTo p n) (F :
 /-! ## `is_prop_type`, `unit_like_shape(_at)`, the unit-like recursion -/
 
 /-- **`is_prop_type` refines `isPropType`, both outcomes**: the errors are the `infer_io` and
-`whnf` slots' and the level comparison's out-of-fuel decline. -/
-theorem ipt_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (hk : KnotUpTo p n)
+`whnf` slots' and the level comparison's out-of-fuel decline. Of the callees it needs only the
+store's readback (`CoreDen`) and the level cache (`major_is_proof`'s proof has no `StuckCallees`). -/
+theorem ipt_ref' (p : Prog) (hq : StuckProg p) (hden₀ : CoreDen) (hlvc : LvlCacheProg p) (n : Nat)
+    (hk : KnotUpTo p n)
     (F : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (M : ModeMaps) (eb mode d T : Word) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
     (hs : SlotPre s₀ a₀ dn vis fe M eb mode) (hT : HW T) :
@@ -144,7 +146,7 @@ theorem ipt_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (h
   refine RefE.bind_right (pinZeroLevel_run hP) ?_
   rw [show (53 : Word).toNat = 53 from rfl] at hr4
   have hz : HW (r₄.headD 0) := by rw [hr4]; exact hP.lv_lt.2.1
-  have hden := hc.den dn m₂ _ vis fe M₂ eb hS₂
+  have hden := hden₀ dn m₂ _ vis fe M₂ eb hS₂
   obtain ⟨lu, hdu⟩ := hden.sort _ _ hv
   have hdz := hden.zero
   rw [hP.zeroLevel, ← hr4] at hdz
@@ -152,8 +154,8 @@ theorem ipt_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (h
   rcases n with _ | _ | n₂
   · rw [callW_zero, liftE_none]; exact RefE.of_cls0 (by simp)
   · exact RefE.onlySim (Q := fun _ _ => False) (fun _ => rfl)
-      (fun _ _ c3 => lvlEqC_one p hc.lvc _ _ _ _ _ c3) fun _ _ h => h.elim
-  refine RefE.bind_callW (fun _ => rfl) (lvlEqC_refines p hc.lvc n₂ ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb
+      (fun _ _ c3 => lvlEqC_one p hlvc _ _ _ _ _ c3) fun _ _ h => h.elim
+  refine RefE.bind_callW (fun _ => rfl) (lvlEqC_refines p hlvc n₂ ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb
     hS₂ _ _ hu hz lu .zero hdu hdz) fun rz m₅ _ e₅ => RefE.after_core (w := id) e₅ fun M₅ hS₅ _ => ?_
   dsimp only [iptE.k_lvl_eq_c]
   by_cases hzz : rz.headD 0 = 0
@@ -170,6 +172,16 @@ theorem ipt_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (h
       UInt64.toNat_one]
     omega
   exact RefE.ret rfl (CorePost.ret hS₅ rfl hres)
+
+/-- `ipt_ref'` under `StuckCallees`. -/
+theorem ipt_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (hk : KnotUpTo p n)
+    (F : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (M : ModeMaps) (eb mode d T : Word) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
+    (hs : SlotPre s₀ a₀ dn vis fe M eb mode) (hT : HW T) :
+    RefE (KnotUpToE p n) (iptE p (n + 1) s₀.mem mode vis d T)
+      (isPropType (coreKnot (decMode mode) (decEager mode) fe id F) d.toNat (decE T)) a₀
+      (CorePost decBool dn s₀.mem vis fe M eb ResH) :=
+  ipt_ref' p hq hc.den hc.lvc n hk F s₀ a₀ dn vis fe M eb mode d T hF hn hs hT
 
 /-- `unit_like_shape(_at)`'s answer `(f, tele, n)`: `some (tele, n)` for a flag `f ≠ 0`. -/
 def decShape (r : List Word) : Option (EIdx × Nat) :=

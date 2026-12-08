@@ -530,5 +530,7 @@ abbrev R_THE_RECURSOR_CARRIES_REDUCTION : L.Word := 1025
 abbrev R_AN_INDUCTIVE_TYPE_RECORD : L.Word := 1029
 /-- reject: the inductive block's type records disagree on whether they carry feature flags -/
 abbrev R_THE_INDUCTIVE_BLOCKS_TYPE : L.Word := 1033
+/-- decline: module …: its ….olean is not laid out as Lean writes it: the imports its root names are not the file's first array, where con-leche reads them -/
+abbrev R_MODULE_ITS_OLEAN : L.Word := 1038
 
 end L.Arena

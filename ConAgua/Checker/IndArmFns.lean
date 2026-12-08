@@ -130,7 +130,8 @@ def armPosFns : List FnName :=
     "block_caps_head", "block_shape_declared", "block_shape_with_sort", "check_block_agree",
     "check_block_agree_one", "lvl_eq_fueled", "check_block_doms_at", "check_block_teles",
     "check_block_tele", "check_sum_tele",
-   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
+   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `tailCallees`, closed under calls but for the leaf `struct_used_later`. -/
 def armHbFns : List FnName :=
@@ -279,7 +280,8 @@ def armHbFns : List FnName :=
     "nest_kinds_flat_mid", "nest_kinds_flat_inner", "nest_field_kind_flat", "cons_block_ctors", "block_shape_ctor_groups",
     "cons_sum_ctors", "ctor_info_rec", "check_block_idx_sorts", "check_struct_field_sorts_i",
     "check_field_sort_bound", "lvl_eq_true", "lv_leq_top",
-   "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
+   "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `tailRcCallees`, `grcRcCallees`, `block_shape_member_ctors` and `check_block_tail_stream`, closed under calls but for the leaf `struct_used_later`. -/
 def armRcFns : List FnName :=
@@ -422,7 +424,8 @@ def armRcFns : List FnName :=
     "nest_kinds_flat", "nest_kinds_flat_mid", "nest_kinds_flat_inner", "nest_field_kind_flat",
     "cons_block_ctors", "block_shape_ctor_groups", "cons_sum_ctors", "ctor_info_rec", "check_block_idx_sorts",
     "check_struct_field_sorts_i", "check_field_sort_bound", "lvl_eq_true", "lv_leq_top",
-   "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_rules", "cons_block_recs_bare_temp", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all"]
+   "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_rules", "cons_block_recs_bare_temp", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `blockTaCallees`, closed under calls. -/
 def armTaFns : List FnName :=
@@ -572,7 +575,8 @@ def armTaFns : List FnName :=
     "check_block_teles", "check_block_tele", "check_sum_tele", "block_is_rec", "block_is_rec_go",
     "block_is_rec_member", "pi_doms_mention_any", "mentions_any_const", "ma_clear",
     "mentions_any_go", "ma_put", "ma_find", "mentions_any_node",
-   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "nest_frame_sorts", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
+   "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "nest_frame_sorts", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `cidFrameCallees`, closed under calls. -/
 def armCidFns : List FnName :=
@@ -824,7 +828,8 @@ def armMaFns : List FnName :=
     "block_caps_ctor_names", "block_caps_one", "block_caps_head", "block_shape_declared",
     "block_shape_with_sort", "check_block_agree", "check_block_agree_one", "check_block_doms_at",
     "check_block_teles", "check_block_tele", "check_sum_tele",
-   "block_flags_agree", "block_flags_check", "block_is_rec", "block_is_rec_go", "block_is_rec_member", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "pi_doms_mention_any", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all"]
+   "block_flags_agree", "block_flags_check", "block_is_rec", "block_is_rec_go", "block_is_rec_member", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "pi_doms_mention_any", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `check_block`, closed under calls. -/
 def armMcFns : List FnName :=
@@ -1029,7 +1034,8 @@ def armMcFns : List FnName :=
     "check_block_teles", "check_block_tele", "check_sum_tele", "block_shape_with_members",
     "block_is_rec", "block_is_rec_go", "block_is_rec_member", "pi_doms_mention_any",
     "reduce_members", "reduce_member", "declined_at_definition", "check_block_names",
-   "block_flags_agree", "block_flags_check", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all"]
+   "block_flags_agree", "block_flags_check", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- The `AbsKeep` callees of the arm whose closure leaves the walk memos alone (`armAbsEasy`) and `cons_block_recs_temp`, closed under calls. -/
 def armAbsFns : List FnName :=
@@ -1185,6 +1191,7 @@ def armOwnFns : List FnName :=
     "target_pi_doms_with", "instantiate1_fast", "class_gen_rule_find_slot",
     "class_gen_rule_find_slot_go", "param_levels", "intern_ls_iw", "iw_pool", "pool_room",
     "param_levels_go", "sl_get",
-   "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta"]
+   "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 end L.Checker

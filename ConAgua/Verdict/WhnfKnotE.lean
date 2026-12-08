@@ -7,6 +7,7 @@ import ConAgua.Verdict.WhnfIotaE
 import ConAgua.Verdict.WhnfSlotE
 import ConAgua.Verdict.WhnfPirrE
 import ConAgua.Arena.WhnfM2CRefine5
+import ConAgua.Arena.MajorIsProofRef
 public import ConAgua.Arena.DefEqKnot
 public import ConAgua.Arena.WhnfIotaRecRefine2
 
@@ -21,7 +22,7 @@ callee outside the family the slot bodies reach, by its refinement (`defeqList_r
 (`WhnfSlotE`), `whnf`/`_loop`/`_step` (`WhnfSlotE`), the `reduce_nat` family (`WhnfNatE`), the `proj`
 arm (`stepProj_ref`, `Arena/WhnfCoreProj`), the `app` arm and `whnf_app` (`capp_ref`,
 `Arena/WhnfCoreStep`), the ι family (`WhnfIotaE`, `WhnfIotaRecE`, `WhnfPrepE`), `major_to_ctor` (`WhnfM2CE`), `proof_irrel`
-(`WhnfPirrE`).
+(`WhnfPirrE`), `major_is_proof` (`majorIsProofE_of`, `Arena/MajorIsProofRef`).
 -/
 
 open ConRon.Arena
@@ -42,6 +43,7 @@ theorem KnotAllProg.prepareMajorE : PrepareMajorE p :=
     (majorToCtorE_of p hq.m2c (KnotAllProg.iotaC hq) (KnotAllProg.proofIrrel hq)
       (ErecPKept.of_closed hq.hcl) (KnotAllProg.projC hq) hq.prop (KnotAllProg.instLP hq) hnv
       (proofIrrelE_of p hq.m2c.toIotaProg4 (LvlDen.of_den coreDen_of) hnv))
+    (majorIsProofE_of p hq.m2c.toIotaProg' hq.body.stuck (KnotAllProg.defeq hq) coreDen_of hq.lvc hnv)
 
 include hq hnv in
 theorem KnotAllProg.iotaRecFireE : IotaRecFireE p :=
