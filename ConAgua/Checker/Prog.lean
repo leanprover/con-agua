@@ -168,7 +168,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2021 functions, 0 of them stubs.
+2024 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -1612,6 +1612,7 @@ def checkerProg : Prog := [
   ("ma_clear", L.Arena.memoClearG L.Ind.maSch),
   ("ma_find", L.Arena.memoFindG L.Ind.maSch),
   ("ma_put", L.Arena.memoPutG L.Ind.maSch),
+  ("major_is_proof", L.Arena.majorIsProofL),
   ("major_to_ctor", L.Arena.majorToCtorL),
   ("major_to_ctor_rescue", L.Arena.majorToCtorRescueL),
   ("majors_flags_check", L.Ind.majorsFlagsCheckL),
@@ -1913,6 +1914,7 @@ def checkerProg : Prog := [
   ("prep_front", L.Checker.prepFrontL),
   ("prep_rest", L.Checker.prepRestL),
   ("prepare_major", L.Arena.prepareMajorL),
+  ("prepare_major_proof", L.Arena.prepareMajorProofL),
   ("prepare_major_whnf", L.Arena.prepareMajorWhnfL),
   ("prepare_prelude", L.Checker.preparePreludeL),
   ("presize_tables", L.Checker.presizeTablesL),
@@ -2086,6 +2088,7 @@ def checkerProg : Prog := [
   ("rules_at_lps_go", L.Ind.rulesAtLpsGo),
   ("rules_eq", L.Ind.rulesEq),
   ("rules_link_ok", L.Ind.rulesLinkOk),
+  ("rules_never_zero", L.Arena.rulesNeverZeroL),
   ("rules_read", L.Ind.rulesReadL),
   ("rules_refire", L.Ind.rulesRefire),
   ("same_const_heads", L.Arena.sameConstHeadsL),

@@ -457,7 +457,8 @@ def kdFns : List FnName := [
   "whnf_telescope", "whnf_top", "whnf_walk_fuel", "wk_clear", "wk_find", "wk_put", "ws_clear",
   "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n",
   "zero_push",
-   "block_flag_recs", "block_flags_agree", "block_flags_all", "block_flags_check", "block_flags_of", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "read_block_shape", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rom_quot_lifted", "rule_out_all"]
+   "block_flag_recs", "block_flags_agree", "block_flags_all", "block_flags_check", "block_flags_of", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "read_block_shape", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rom_quot_lifted", "rule_out_all",
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `kdFns` as a tree of name codes. -/
 names_tree kdTree : kdFns

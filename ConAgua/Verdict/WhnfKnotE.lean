@@ -7,6 +7,7 @@ import ConAgua.Verdict.WhnfIotaE
 import ConAgua.Verdict.WhnfSlotE
 import ConAgua.Verdict.WhnfPirrE
 import ConAgua.Arena.WhnfM2CRefine5
+import ConAgua.Arena.MajorIsProofRef
 public import ConAgua.Arena.DefEqKnot
 public import ConAgua.Arena.WhnfIotaRecRefine2
 

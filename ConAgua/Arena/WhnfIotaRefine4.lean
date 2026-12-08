@@ -643,22 +643,22 @@ theorem pmw_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : 
 
 /-- **`prepare_major_proof` refines `prepareMajorProof`, both outcomes** (con-leche task #658): the
 errors are `major_is_proof`'s and `prepare_major_whnf`'s; a proof major leaves the view as found. -/
-theorem pp_ref (N : Nat) (hk : KnotUpTo p (N + 1)) (F : Nat) (hnF : N + 1 ≤ F)
+theorem pmp_ref (N : Nat) (hk : KnotUpTo p (N + 1)) (F : Nat) (hnF : N + 1 ≤ F)
     (hn62 : N + 1 ≤ 2 ^ 62) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (eb mode d rec isK ro rc t e c us q : Word) (rules : List IRecRule) (hm4 : mode < 4)
     (hebm : eb = (mode >>> 1) &&& 1) (he : HW e) (m₀ m : Mem) (a : AState) (M : ModeMaps)
     (hS : CoreS dn m a vis fe M eb) (he0 : erecP m = erecP m₀) (hok : MVOk m₀ [t, e, c, us, q])
     (hrules : decRules (erecP m) ro.toNat rc.toNat = some rules) :
-    RefE (PmG p (N + 1)) (ppE p (N + 1) m mode vis d rec isK ro rc t e c us q)
+    RefE (PmG p (N + 1)) (pmpE p (N + 1) m mode vis d rec isK ro rc t e c us q)
       (prepareMajorProof (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI rec)
         (isK != 0) rules (decMV m₀ [t, e, c, us, q])) a (CorePost (decMV m₀) dn m vis fe M eb (MVOk m₀)) := by
-  simp only [ppE]
+  simp only [pmpE]
   unfold prepareMajorProof
   rw [decMV_view_expr]
   cases N with
   | zero =>
     obtain ⟨e', he', hc0⟩ := callE_zero p "major_is_proof" [mode, vis, d, ro, rc, e] m
-    rw [he', ppE.k_major_is_proof.eq_1]; exact RefE.of_cls0 hc0
+    rw [he', pmpE.k_major_is_proof.eq_1]; exact RefE.of_cls0 hc0
   | succ N =>
   refine RefE.bind_callE (s₀ := ⟨m, Locals.init []⟩) (fun _ => rfl)
     (hc.majorIsProof N (hk.mono (by omega)) F (by omega) (by omega) _ _ dn vis fe M eb mode d ro rc e rules
@@ -667,7 +667,7 @@ theorem pp_ref (N : Nat) (hk : KnotUpTo p (N + 1)) (F : Nat) (hnF : N + 1 ≤ F)
       (by omega) _ _ dn vis fe M eb mode d ro rc e rules hS hm4 hebm he hrules)
     fun r1 m1 c1 h1 => RefE.after_core (w := id) h1 fun M1 hS1 _ => ?_
   have e1 : erecP m1 = erecP m := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c1)
-  dsimp only [ppE.k_major_is_proof]
+  dsimp only [pmpE.k_major_is_proof]
   by_cases g : r1.headD 0 ≠ 0
   · rw [ite_eq_left g, L.Arena.decBool_true_of g]
     simp only [↓reduceIte]
@@ -679,7 +679,7 @@ theorem pp_ref (N : Nat) (hk : KnotUpTo p (N + 1)) (F : Nat) (hnF : N + 1 ≤ F)
     (pmw_ref p hp hc hw hmtc hE N (hk.mono (by omega)) F (by omega) (by omega) dn vis fe eb mode d rec
       isK ro rc e rules hm4 hebm he m₀ m1 _ M1 hS1 (e1.trans he0) (by rw [e1]; exact hrules))
     fun v y a1 _ hQ => ?_
-  dsimp only [ppE.k_prepare_major_whnf]
+  dsimp only [pmpE.k_prepare_major_whnf]
   have h5 := list5_eta v.1 hQ.valid.1
   exact RefE.ret rfl ⟨hQ.after, by rw [h5]; exact hQ.res, by rw [h5]; exact hQ.valid⟩
 
@@ -697,7 +697,7 @@ theorem pmJ2_ref (N : Nat) (hk : KnotUpTo p (N + 1)) (F : Nat) (hnF : N + 1 ≤ 
   dsimp only [pmE.j2]
   rw [← bind_pure (prepareMajorProof _ _ _ _ _ _ _ _), ← hKf]
   refine RefE.bindE (fun _ => rfl) id
-    (pp_ref p hp hc hw hmtc hE N hk F hnF hn62 dn vis fe eb mode d rec isK ro rc t e c us q rules hm4 hebm he
+    (pmp_ref p hp hc hw hmtc hE N hk F hnF hn62 dn vis fe eb mode d rec isK ro rc t e c us q rules hm4 hebm he
       m₀ m a M hS he0 hok hrules) fun v y a1 _ hQ => ?_
   dsimp only [pmE.k_major_to_ctor]
   have h5 := list5_eta v.1 hQ.valid.1
