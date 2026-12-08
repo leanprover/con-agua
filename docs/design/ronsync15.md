@@ -96,7 +96,22 @@ CLI is `[--jobs=N] FILE` and `--compare` (`main.c`), not con-ron's option set.
 
 ## 5. Checks (final tree)
 
-<!-- filled in at landing -->
+* `scripts/gates.sh --all`: 17/17 OK (build 543 s; warnings: 91 changed modules, 0 warnings).
+  No `sorry` and no `axiom` in the sync's diff. `provenance.py check --strict`: 1695 citations,
+  all exact at con-ron 27711c4d, con-leche 0cc8c865; no marker left (2 after the bump).
+  `bump-con-ron.sh --check` OK (§0's pin). `asm_file.py --check`: current (`pins.bin` unchanged);
+  `check-asm` OK.
+* `diff-e2e --refs` (con-leche 0cc8c865's tests; con-ron 27711c4d built in `_tmp/ref/con-ron-2771`,
+  `con-ron-lean-twin`): 830/830 agree (469 accepted, 361 not), REFDIFF 0,
+  UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0 (the 7 `nat_size_limit_*` skipped, D49). #658's fixtures:
+  `acc_major_reduce`, `proof_major_stuck`, `whnf_core_loop`, `whnf_delta_loop` all reject (exit 1)
+  as con-leche expects; master's binary accepts `acc_major_reduce` (exit 0) and runs past 25 s on
+  the other three. `tests/corners`: 9 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60, as before).
+* Cost (`instructions:u`, `Init` export `init435.ndjson`, `--jobs=1`, one run each, both accept):
+  master 3ae9fec67 203 781 076 378, this branch 204 068 917 207 (+0.14 %). con-ron measured
+  +0.33 %, con-leche +0.48 % for the same gate.
+* Census: 1575/1591 targets proven (was 1572/1588: the three new ones, proven), 0 sorry, e2e cone
+  100.0 %; the one `todo` and the 14 bad links are as before.
 
 ## 6. Open points
 
