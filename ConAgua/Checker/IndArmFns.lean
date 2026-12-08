@@ -131,7 +131,7 @@ def armPosFns : List FnName :=
     "check_block_agree_one", "lvl_eq_fueled", "check_block_doms_at", "check_block_teles",
     "check_block_tele", "check_sum_tele",
    "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta",
-    "has_loose_b_var_b_fast", "has_loose_b_var_b_go", "has_loose_b_var_b_ins", "has_loose_bvar_in", "has_loose_bvar_in_go", "hb_clear", "hb_find", "hb_put", "major_is_proof", "prepare_major_proof", "rules_never_zero"]
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `tailCallees`, closed under calls but for the leaf `struct_used_later`. -/
 def armHbFns : List FnName :=
@@ -281,7 +281,7 @@ def armHbFns : List FnName :=
     "cons_sum_ctors", "ctor_info_rec", "check_block_idx_sorts", "check_struct_field_sorts_i",
     "check_field_sort_bound", "lvl_eq_true", "lv_leq_top",
    "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta",
-    "has_loose_b_var_b_fast", "has_loose_b_var_b_go", "has_loose_b_var_b_ins", "has_loose_bvar_in", "has_loose_bvar_in_go", "hb_clear", "hb_find", "hb_put", "major_is_proof", "prepare_major_proof", "rules_never_zero"]
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `tailRcCallees`, `grcRcCallees`, `block_shape_member_ctors` and `check_block_tail_stream`, closed under calls but for the leaf `struct_used_later`. -/
 def armRcFns : List FnName :=
@@ -425,7 +425,7 @@ def armRcFns : List FnName :=
     "cons_block_ctors", "block_shape_ctor_groups", "cons_sum_ctors", "ctor_info_rec", "check_block_idx_sorts",
     "check_struct_field_sorts_i", "check_field_sort_bound", "lvl_eq_true", "lv_leq_top",
    "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_rules", "cons_block_recs_bare_temp", "iota_rec_spine", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rule_out_all",
-    "has_loose_b_var_b_fast", "has_loose_b_var_b_go", "has_loose_b_var_b_ins", "has_loose_bvar_in", "has_loose_bvar_in_go", "hb_clear", "hb_find", "hb_put", "major_is_proof", "prepare_major_proof", "rules_never_zero"]
+    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
 
 /-- `blockTaCallees`, closed under calls. -/
 def armTaFns : List FnName :=
