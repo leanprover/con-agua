@@ -252,7 +252,7 @@ def nvFns : List L.FnName :=
    "rom_names_to", "rom_pin_sets", "rom_pins_to", "rom_put", "rom_put_c", "rom_quot_lifted",
    "rom_sets_to", "rom_tpairs_to", "rom_tpins_to", "rom_u64", "rom_u64_c", "rr_clear", "rr_find",
    "rr_put", "rset_clear", "rset_find", "rset_put", "rule_body_at", "rule_eq_a", "rule_eq_b",
-   "rule_eq_but_rhs", "rule_out_all", "rule_reads", "rules_at_lps_go", "rules_eq", "rules_link_ok",
+   "rule_eq_but_rhs", "rule_out_all", "rule_reads", "rules_at_lps_go", "rules_eq", "rules_link_ok", "rules_never_zero",
    "rules_read", "rules_refire", "same_const_heads", "same_cv_up_to_levels", "scan_axiom",
    "scan_binder_info", "scan_bool", "scan_def", "scan_hints", "scan_ind_ctor", "scan_ind_ctors",
    "scan_ind_decl", "scan_ind_rec", "scan_ind_recs", "scan_ind_type", "scan_ind_types",
