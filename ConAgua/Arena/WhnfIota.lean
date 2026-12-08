@@ -898,6 +898,9 @@ structure IotaProg (p : Prog) : Prop where
   majorToCtor : p.lookup "major_to_ctor" = some majorToCtorL
   prepareMajorWhnf : p.lookup "prepare_major_whnf" = some prepareMajorWhnfL
   prepareMajor : p.lookup "prepare_major" = some prepareMajorL
+  prepareMajorProof : p.lookup "prepare_major_proof" = some prepareMajorProofL
+  majorIsProof : p.lookup "major_is_proof" = some majorIsProofL
+  rulesNeverZero : p.lookup "rules_never_zero" = some rulesNeverZeroL
   piResidual : p.lookup "pi_residual" = some piResidualL
   defeqList : p.lookup "defeq_list" = some defeqListL
   iotaIndexOk : p.lookup "iota_index_ok" = some iotaIndexOkL
@@ -997,6 +1000,19 @@ def LitToCtorIfNatOK (p : Prog) : Prop :=
     CoreSpec p n "lit_to_ctor_if_nat" [vis, h] (litToCtorIfNat fe (decE h)) decH s₀ a₀ dn vis fe MM
       eb
 
+/-- con-leche: `Core.lean:430-443`/`Cached/CoreC.lean:717-726` `majorIsProof` (task #658): is the
+major premise a proof, at the rules of the slice `(ro, rc)`. Proved in `MajorIsProofRef.lean`
+(`majorIsProof_refines`); `KnotAllProg.iotaC` supplies it. -/
+def MajorIsProofOK (p : Prog) : Prop :=
+  ∀ (n : Nat), KnotUpTo p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
+  ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (MM : ModeMaps) (eb mode d ro rc x : Word) (rules : List IRecRule),
+    CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW x →
+    decRules (erecP s₀.mem) ro.toNat rc.toNat = some rules →
+    CoreSpec p (n + 1) "major_is_proof" [mode, vis, d, ro, rc, x]
+      (majorIsProof (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat rules (decE x)) decBool
+      s₀ a₀ dn vis fe MM eb
+
 /-- **This file's stub callees.** -/
 structure IotaCallees (p : Prog) : Prop where
   inst1 : IotaInst1OK p
@@ -1006,6 +1022,7 @@ structure IotaCallees (p : Prog) : Prop where
   looseBVarsBoundedFast : LooseBVarsBoundedFastOK p
   leafGuard : LeafGuardOK p
   litToCtorIfNat : LitToCtorIfNatOK p
+  majorIsProof : MajorIsProofOK p
 
 /-! ## The statements (`CoreSpec` shape; proved in `WhnfIotaRefine*.lean`)
 
