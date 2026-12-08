@@ -271,7 +271,7 @@ whose low `lb` limbs end as the remainder. -/
   return (top, x, w, q)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:1152-1185 ConRon.Arena.natBinOpResult -/
+/-- con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natDivmod : FunDecl := lfn (oa, la, ob, lb) locals (top, x, o, c) {
   if lb == 0 || la < lb {
