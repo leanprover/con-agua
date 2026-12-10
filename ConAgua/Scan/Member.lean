@@ -78,7 +78,7 @@ def nextMemberLoop : Stmt := lblk (i, w, c, ke, v, k) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2799-2946 ConLeche.Frontend.scanLineLoop -/
 @[no_expose] def nextMember : FunDecl := lfn (i, w) locals (c, ke, v, k) {
   ⟪nextMemberLoop⟫;
   return (0, 0, 0, 0, 0)

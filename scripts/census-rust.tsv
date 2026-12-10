@@ -560,7 +560,6 @@ ConLeche/Frontend/Prepare	frontOf	30
 ConLeche/Frontend/Prepare	prepareD	16
 ConLeche/Frontend/Scan/Records	ErrTag.describe	158
 ConLeche/Frontend/Scan/Records	ScanErr.render	10
-ConLeche/Frontend/Scan/Records	keyTable	15
 ConLeche/Frontend/Scan/Scanner	BinderInfoRec.ofString?	17
 ConLeche/Frontend/Scan/Scanner	HintsRec.ofString?	11
 ConLeche/Frontend/Scan/Scanner	LinePayload.isAbsent	6
@@ -576,6 +575,7 @@ ConLeche/Frontend/Scan/Scanner	isWs	3
 ConLeche/Frontend/Scan/Scanner	keyAt	527
 ConLeche/Frontend/Scan/Scanner	keyEnd	17
 ConLeche/Frontend/Scan/Scanner	keyOfMember	11
+ConLeche/Frontend/Scan/Scanner	keyTable	15
 ConLeche/Frontend/Scan/Scanner	matchLit	11
 ConLeche/Frontend/Scan/Scanner	newlineFrom	10
 ConLeche/Frontend/Scan/Scanner	numEnd	11

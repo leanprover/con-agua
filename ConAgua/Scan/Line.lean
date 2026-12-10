@@ -147,8 +147,8 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2689-2836 ConLeche.Frontend.scanLineLoop -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2685-2687 ConLeche.Frontend.LinePayload.isAbsent
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2799-2946 ConLeche.Frontend.scanLineLoop -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2795-2797 ConLeche.Frontend.LinePayload.isAbsent
 @[no_expose, l_impl ConLeche.Frontend.scanLineLoop ConLeche.Frontend.LinePayload.isAbsent]
 def scanLineLoop : FunDecl := lfn (i) locals (w, idx, pl, tag, ks, k, v, e, ok, x) {
   w := 1;
@@ -524,7 +524,7 @@ def lineLoopN (b : Array UInt8) (i : Word) : Word := lineN b i 1 0 0
 
 /-! ## `scan_line` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2838-2859 ConLeche.Frontend.scanLineFwd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2948-2969 ConLeche.Frontend.scanLineFwd -/
 @[no_expose, l_impl ConLeche.Frontend.scanLineFwd]
 def scanLine : FunDecl := lfn (i) locals (s, j, q) {
   s := call skip_ws(i);
@@ -567,7 +567,7 @@ def validateLoop : Stmt := lblk (i, ln, ok, j) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2838-2859 ConLeche.Frontend.scanLineFwd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2948-2969 ConLeche.Frontend.scanLineFwd -/
 @[no_expose] def validate : FunDecl := lfn () locals (i, ln, ok, j) {
   ⟪validateLoop⟫;
   return 0

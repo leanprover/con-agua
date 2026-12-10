@@ -45,8 +45,8 @@ open L.Scan.Str (byteE hex4N hexValN byteIn hexVal hex4)
 
 /-! ## The L code -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:614-625 ConLeche.Frontend.escChar
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:755-804 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:724-735 ConLeche.Frontend.escChar
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar]
 def escNext : FunDecl := lfn (j, e) locals (c, d, ok, v) {
   c := call byte_in(j, e);
@@ -79,9 +79,9 @@ def escEqLoop : Stmt := lblk (j, e, o, n, k, c, d) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:740-746 ConLeche.Frontend.BinderInfoRec.ofString?
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:814-818 ConLeche.Frontend.HintsRec.ofString?
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:755-804 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:850-856 ConLeche.Frontend.BinderInfoRec.ofString?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:924-928 ConLeche.Frontend.HintsRec.ofString?
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.BinderInfoRec.ofString?
   ConLeche.Frontend.HintsRec.ofString?]
 def escEq : FunDecl := lfn (j, e, o, n) locals (k, c, d) {
@@ -101,8 +101,8 @@ def escDigitsLoop : Stmt := lblk (j, e, k, c, d) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:718-723 ConLeche.Frontend.decimalValue?
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:755-804 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:828-833 ConLeche.Frontend.decimalValue?
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.decimalValue?]
 def escDigits : FunDecl := lfn (j, e) locals (k, c, d) {
   ⟪escDigitsLoop⟫;
@@ -119,8 +119,8 @@ def keySlowLoop : Stmt := lblk (i, ke, t, off, l, m) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:764-774 ConLeche.Frontend.keyOfMember -/
--- con-leche: ConLeche/Frontend/Scan/Records.lean:370-374 ConLeche.Frontend.Key.ofString
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:874-884 ConLeche.Frontend.keyOfMember -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:243-247 ConLeche.Frontend.Key.ofString
 @[no_expose, l_impl ConLeche.Frontend.keyOfMember ConLeche.Frontend.Key.ofString]
 def keySlow : FunDecl := lfn (i, ke) locals (t, off, l, m) {
   ⟪keySlowLoop⟫;
