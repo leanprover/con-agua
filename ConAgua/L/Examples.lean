@@ -153,7 +153,7 @@ def strCloseLoop : Stmt := lblk (j, c) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:125-146 ConLeche.Frontend.strClose -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:114-135 ConLeche.Frontend.strClose -/
 @[no_expose, l_impl ConLeche.Frontend.strClose]
 def strClose : FunDecl := lfn (j) locals (c) {
   ⟪strCloseLoop⟫;

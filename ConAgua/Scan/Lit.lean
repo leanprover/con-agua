@@ -49,7 +49,7 @@ def matchLitLoop : Stmt := lblk (i, o, n, k, c) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:155-165 ConLeche.Frontend.matchLit -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:256-266 ConLeche.Frontend.matchLit -/
 @[no_expose, l_impl ConLeche.Frontend.matchLit]
 def matchLit : FunDecl := lfn (i, o, n) locals (k, c) { ⟪matchLitLoop⟫; return 1 }
 
@@ -141,7 +141,7 @@ end matchLit
 
 /-! ## `scan_bool` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:536-540 ConLeche.Frontend.scanBool -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:637-641 ConLeche.Frontend.scanBool -/
 @[no_expose, l_impl ConLeche.Frontend.scanBool]
 def scanBool : FunDecl := lfn (i) locals (m) {
   m := call match_lit(i, 0, 4);

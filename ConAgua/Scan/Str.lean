@@ -69,7 +69,7 @@ def utf8ValidLoop : Stmt := lblk (k, n, cp, l) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:696-716 ConLeche.Frontend.scanString -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:806-826 ConLeche.Frontend.scanString -/
 @[no_expose] def utf8Valid : FunDecl := lfn (k, n) locals (cp, l) {
   ⟪utf8ValidLoop⟫;
   return 1
@@ -224,7 +224,7 @@ def hexValN (c : Word) : Word × Word :=
   else if 65 ≤ c ∧ c ≤ 70 then (1, c - 55)
   else (0, 0)
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:606-612 ConLeche.Frontend.hexVal -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:716-722 ConLeche.Frontend.hexVal -/
 @[no_expose, l_impl ConLeche.Frontend.hexVal]
 def hexVal : FunDecl := lfn (c) {
   if 48 <= c && c <= 57 { return (1, c - 48) };
@@ -242,7 +242,7 @@ def hex4N (b : Array UInt8) (e j : Word) : Word × Word :=
   if a.1 = 0 ∨ x.1 = 0 ∨ y.1 = 0 ∨ z.1 = 0 then (0, 0)
   else (1, ((a.2 * 16 + x.2) * 16 + y.2) * 16 + z.2)
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:627-633 ConLeche.Frontend.hex4 -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:737-743 ConLeche.Frontend.hex4 -/
 @[no_expose, l_impl ConLeche.Frontend.hex4]
 def hex4 : FunDecl := lfn (j, e) locals (c, ok, a, x, y, z) {
   c := call byte_in(j, e);
@@ -292,7 +292,7 @@ own function to keep the loop body short): `j + 6` for a scalar value, `j + 12` 
 surrogate followed by a `\u` escape of a low one; `badSurW` for a low surrogate or a high one
 without its pair (con-leche's `badSurrogate`), `0` (no progress: con-leche's `badEscape`) for a
 high one followed by `\u` without four hexadecimal digits. -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:755-804 ConLeche.Frontend.unescapeGo
 @[no_expose] def uNext : FunDecl := lfn (j, e, v) locals (c, d, ok, w) {
   if v < 0xD800 || 0xE000 <= v { return j + 6 };
   if 0xDC00 <= v { return 18446744073709551614 };
@@ -306,9 +306,9 @@ high one followed by `\u` without four hexadecimal digits. -/
   return 18446744073709551614
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:645-694 ConLeche.Frontend.unescapeGo -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:614-625 ConLeche.Frontend.escChar
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:635-643 ConLeche.Frontend.runEnd
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:755-804 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:724-735 ConLeche.Frontend.escChar
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:745-753 ConLeche.Frontend.runEnd
 @[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.escChar ConLeche.Frontend.runEnd]
 def unescape : FunDecl := lfn (j, e) locals (r, c, d, ok, v) {
   r := j;
@@ -484,7 +484,7 @@ end
 
 /-! ## `scan_string` -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:696-716 ConLeche.Frontend.scanString -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:806-826 ConLeche.Frontend.scanString -/
 @[no_expose, l_impl ConLeche.Frontend.scanString]
 def scanString : FunDecl := lfn (i) locals (e, h, ok) {
   if i < len(IN.u8) && IN.u8[i] == 34 {

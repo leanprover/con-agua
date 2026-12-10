@@ -15,7 +15,7 @@ import all ConAgua.Front.Fields
 The facts about the models of `ConAgua.Front.NatDec`, by hand: the chunk loop reads the decimal
 value of its digits (`chunkN_val`), the multiply-add pass multiplies (`madW_val`), the chunk loop
 keeps the slice normalised and denoting the digits read so far (`decW_val`); and con-leche's
-`readNatAt` at a digit run is that decimal value (`readNatAt_decN`). `natChunksW_val`: on digits
+`readNatAt` at a digit run is that decimal value (`natValR_decN`, the long run by `readNatDC_decN`). `natChunksW_val`: on digits
 `[c, d)`, `nat_dec_chunks(c, d)` appends the normalised limbs of their value (the long literals:
 `NatDecBigVal.lean`).
 -/
@@ -371,47 +371,25 @@ theorem uget_getD (i : USize) (h : i < b.usize) :
   rw [dite_eq_left (show i.toNat < b.data.size from this)]
   rfl
 
-/-- `skipDigits` ends a digit run, and `readNat` reads its decimal value. -/
-theorem skipDigits_readNat (i : USize) : ∀ acc : Nat,
+/-- `skipDigits` ends a digit run. -/
+theorem skipDigits_digits (i : USize) :
     i.toNat ≤ (skipDigits b i).toNat ∧
-    Digits b.data i.toNat ((skipDigits b i).toNat - i.toNat) ∧
-    readNat b i acc = acc * 10 ^ ((skipDigits b i).toNat - i.toNat) +
-      decN b.data i.toNat ((skipDigits b i).toNat - i.toNat) := by
+    Digits b.data i.toNat ((skipDigits b i).toNat - i.toNat) := by
   fun_induction skipDigits b i with
   | case1 i h hd ih =>
-    intro acc
     have hs := usizeStep b i h
     have hdg : 48 ≤ (b.data.getD i.toNat 0).toNat ∧ (b.data.getD i.toNat 0).toNat ≤ 57 := by
       simp only [isDigit, Bool.and_eq_true, decide_eq_true_eq] at hd
       rw [← uget_getD b i h]; exact ⟨hd.1, hd.2⟩
-    obtain ⟨h1, h2, h3⟩ := ih (acc * 10 + ((b.data.getD i.toNat 0).toNat - 48))
-    rw [hs] at h1 h2 h3
-    have hr : readNat b i acc = readNat b (i + 1) (acc * 10 + ((b.data.getD i.toNat 0).toNat - 48)) := by
-      conv => lhs; unfold readNat
-      simp only [h, dite_eq_left, hd, ite_true]
-      rw [uget_getD b i h]
-    generalize hE : (skipDigits b (i + 1)).toNat = E at h1 h2 h3
-    refine ⟨by omega, fun j hj => ?_, ?_⟩
-    · rcases j with _ | j
-      · simpa using hdg
-      · have := h2 j (by omega); rwa [show i.toNat + 1 + j = i.toNat + (j + 1) by omega] at this
-    · rw [hr, h3]
-      have hk : E - i.toNat = 1 + (E - (i.toNat + 1)) := by omega
-      rw [hk, decN_append, decN_one, show i.toNat + 1 = i.toNat + 1 from rfl, Nat.pow_add]
-      generalize E - (i.toNat + 1) = K
-      generalize (b.data.getD i.toNat 0).toNat - 48 = g
-      generalize decN b.data (i.toNat + 1) K = D
-      simp only [Nat.pow_one, Nat.add_mul, Nat.mul_assoc, Nat.add_assoc]
-  | case2 i h hd =>
-    intro acc
-    refine ⟨Nat.le_refl _, fun j hj => by omega, ?_⟩
-    conv => lhs; unfold readNat
-    simp [hd, decN]
-  | case3 i h =>
-    intro acc
-    refine ⟨Nat.le_refl _, fun j hj => by omega, ?_⟩
-    conv => lhs; unfold readNat
-    rw [dite_eq_right h]; simp [decN]
+    obtain ⟨h1, h2⟩ := ih
+    rw [hs] at h1 h2
+    generalize hE : (skipDigits b (i + 1)).toNat = E at h1 h2
+    refine ⟨by omega, fun j hj => ?_⟩
+    rcases j with _ | j
+    · simpa using hdg
+    · have := h2 j (by omega); rwa [show i.toNat + 1 + j = i.toNat + (j + 1) by omega] at this
+  | case2 i h hd => exact ⟨Nat.le_refl _, fun j hj => by omega⟩
+  | case3 i h => exact ⟨Nat.le_refl _, fun j hj => by omega⟩
 
 theorem digit_u8 (x : UInt8) : 48 ≤ x.toNat → x.toNat ≤ 57 → (x - 48).toUInt64.toNat = x.toNat - 48 := by
   revert x; decide
@@ -464,6 +442,28 @@ theorem readNat64_decN (e : USize) (he : e.toNat ≤ b.size) (i : USize) (acc : 
     rw [this]; simp [decN]
 
 include h64 hsize in
+/-- `readNatDC` over `n` digits at `i` reads their decimal value. -/
+theorem readNatDC_decN (i : USize) (n : Nat) (hin : i.toNat + n ≤ b.size)
+    (hd : Digits b.data i.toNat n) : readNatDC b i n = decN b.data i.toNat n := by
+  fun_induction readNatDC b i n with
+  | case1 i n hle =>
+    have he : (i + n.toUSize).toNat = i.toNat + n := by
+      rw [USize.toNat_add, Nat.toUSize_eq, USize.toNat_ofNat', h64]; omega
+    have hlt := decN_lt b.data i.toNat n hd
+    have : 10 ^ n ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) hle
+    have hr := readNat64_decN b h64 hsize (i + n.toUSize) (by omega) i 0 (by omega)
+      (by rw [he, Nat.add_sub_cancel_left]; exact hd) (by rw [he]; simp; omega)
+    rw [hr, he, Nat.add_sub_cancel_left]; simp
+  | case2 i n hle ih1 ih2 =>
+    have hj : (i + (n - n / 2).toUSize).toNat = i.toNat + (n - n / 2) := by
+      rw [USize.toNat_add, Nat.toUSize_eq, USize.toNat_ofNat', h64]; omega
+    have hk : n = (n - n / 2) + n / 2 := by omega
+    rw [ih1 (by omega) (digits_mono _ _ _ _ hd (by omega)),
+      ih2 (by rw [hj]; omega) (by rw [hj]; exact digits_shift _ _ _ _ (hk ▸ hd)), hj]
+    conv => rhs; rw [hk]
+    rw [decN_append]
+
+include h64 hsize in
 /-- **A `natVal` the scanner accepted**: its digits `[c, d)` are in the buffer and denote `n`. -/
 @[refines_part ConLeche.Frontend.readNatAt "decimal digits into the limb pool"]
 theorem natValR_decN (c d : Word) (n : Nat) (h : ConAgua.Front.FieldsLink.NatValR b c d n) :
@@ -471,9 +471,8 @@ theorem natValR_decN (c d : Word) (n : Nat) (h : ConAgua.Front.FieldsLink.NatVal
       n = decN b.data c.toNat (d.toNat - c.toNat) := by
   obtain ⟨v, e, rfl, rfl, hve, hsk, hrd⟩ := h
   have hlt := USize.lt_iff_toNat_lt.mp hve
-  obtain ⟨_, hdg, hrn⟩ := skipDigits_readNat b v 0
-  rw [hsk] at hdg hrn
-  simp only [Nat.zero_mul, Nat.zero_add] at hrn
+  obtain ⟨_, hdg⟩ := skipDigits_digits b v
+  rw [hsk] at hdg
   have he : e.toNat ≤ b.size := by
     have h1 := skipDigits_toNat_eq b h64 (by omega) v
     rw [hsk] at h1
@@ -505,7 +504,8 @@ theorem natValR_decN (c d : Word) (n : Nat) (h : ConAgua.Front.FieldsLink.NatVal
       exact absurd hd0.1 (by decide)
     rw [ite_eq_right hnz]
     simp
-  · exact hrn
+  · rw [USize.toNat_sub_of_le _ _ (USize.le_of_lt hve)]
+    exact readNatDC_decN b h64 hsize v _ (by omega) hdg
 
 end link
 

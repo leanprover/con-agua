@@ -2,9 +2,9 @@ module
 
 public import ConAgua.Scan.Lit
 import ConAgua.Census.Attr
-public import ConLeche.Verify.Scan.Kit
+public import ConLeche.Verify.Scan.Proof.Kit
 import ConAgua.Scan.Link
-import ConLeche.Verify.Scan.Scalars
+import ConLeche.Verify.Scan.Proof.Scalars
 import Std.Tactic.BVDecide.Normalize.Prop
 
 @[expose] public section
