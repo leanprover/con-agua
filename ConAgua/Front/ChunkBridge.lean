@@ -2,7 +2,7 @@ module
 
 import ConLeche.Verify.Frontend.Chunks
 public import ConRon.Arena.Frontend.ExportC
-public import ConLeche.Verify.Scan.Kit
+public import ConLeche.Verify.Scan.Proof.Kit
 
 @[expose] public section
 

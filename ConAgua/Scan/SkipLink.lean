@@ -7,8 +7,8 @@ import ConAgua.Scan.Link
 import ConAgua.Scan.LeafLink
 import ConAgua.Scan.LitLink
 import ConAgua.Scan.StrLink
-import ConLeche.Verify.Scan.Kit
-import ConLeche.Verify.Scan.Scalars
+import ConLeche.Verify.Scan.Proof.Kit
+import ConLeche.Verify.Scan.Proof.Scalars
 
 @[expose] public section
 

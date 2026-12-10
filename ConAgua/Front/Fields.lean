@@ -73,7 +73,7 @@ def readNatLoop : Stmt := lblk (v, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:585-593 ConLeche.Frontend.readNatAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:696-703 ConLeche.Frontend.readNatAt -/
 @[no_expose, l_impl ConLeche.Frontend.readNatAt]
 def readNat : FunDecl := lfn (v, e) locals (x, w, h, y) {
   if e == v + 2 && v < len(IN.u8) && IN.u8[v] == 45 { return 0 };  -- `-0`
@@ -316,7 +316,7 @@ def pairLoop : Stmt := lblk (i, cnt, x0, x1, c, e, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:808-810 ConLeche.Frontend.scanNatList -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:918-920 ConLeche.Frontend.scanNatList -/
 @[no_expose, l_impl ConLeche.Frontend.scanNatList]
 def recNatList : FunDecl := lfn (i) locals (cnt, x0, x1, c, e, x) {
   i += 1;

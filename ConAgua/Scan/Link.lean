@@ -3,7 +3,7 @@ module
 public import ConAgua.L.Examples
 public import ConLeche.Frontend.Scan.Scanner
 import ConAgua.Census.Attr
-import ConLeche.Verify.Scan.Scalars
+import ConLeche.Verify.Scan.Proof.Scalars
 @[expose] public section
 
 /-!
