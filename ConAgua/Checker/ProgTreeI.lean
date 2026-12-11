@@ -15,6 +15,9 @@ namespace L.Checker
 
 open L
 
+-- The name tree's elaboration recurses once per name: past ~2100 functions the command's own
+-- floor (100000) is not enough (ronsync17, 2150 functions).
+set_option maxRecDepth 400000 in
 prog_tree checkerProgI_wf : checkerProgI
 
 end L.Checker
