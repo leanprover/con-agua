@@ -69,12 +69,12 @@ theorem lit_opaque : (WORDS.drop 52).take 7 = lit "opaque\"" := by rw [lit_eq_to
 section slow
 open L.Scan.Esc
 
-theorem escLit_default : escLit 379 7 = "default" := by decide
-theorem escLit_implicit : escLit 386 8 = "implicit" := by decide
-theorem escLit_strictImplicit : escLit 394 14 = "strictImplicit" := by decide
-theorem escLit_instImplicit : escLit 408 12 = "instImplicit" := by decide
-theorem escLit_abbrev : escLit 420 6 = "abbrev" := by decide
-theorem escLit_opaque : escLit 282 6 = "opaque" := by decide
+theorem escLit_default : escLit 391 7 = "default" := by decide
+theorem escLit_implicit : escLit 398 8 = "implicit" := by decide
+theorem escLit_strictImplicit : escLit 406 14 = "strictImplicit" := by decide
+theorem escLit_instImplicit : escLit 420 12 = "instImplicit" := by decide
+theorem escLit_abbrev : escLit 432 6 = "abbrev" := by decide
+theorem escLit_opaque : escLit 294 6 = "opaque" := by decide
 
 theorem binderInfo_ofString_isSome (s : String) :
     (BinderInfoRec.ofString? s).isSome = true ↔
@@ -94,10 +94,10 @@ theorem ofNat_ite_ne (c : Prop) [Decidable c] : UInt64.ofNat (if c then 1 else 0
 theorem spell_test (b : Array UInt8) (i e : Word) (s : String)
     (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) :
     (UInt64.ofNat (escDigitsN b (i + 1).toNat (e - 1).toNat) ≠ 0 ↔ (decimalValue? s).isSome) ∧
-    ((L.Scan.Values.escW b i e 379 7 ≠ 0 ∨ L.Scan.Values.escW b i e 386 8 ≠ 0 ∨
-        L.Scan.Values.escW b i e 394 14 ≠ 0 ∨ L.Scan.Values.escW b i e 408 12 ≠ 0) ↔
+    ((L.Scan.Values.escW b i e 391 7 ≠ 0 ∨ L.Scan.Values.escW b i e 398 8 ≠ 0 ∨
+        L.Scan.Values.escW b i e 406 14 ≠ 0 ∨ L.Scan.Values.escW b i e 420 12 ≠ 0) ↔
       (BinderInfoRec.ofString? s).isSome) ∧
-    ((L.Scan.Values.escW b i e 420 6 ≠ 0 ∨ L.Scan.Values.escW b i e 282 6 ≠ 0) ↔
+    ((L.Scan.Values.escW b i e 432 6 ≠ 0 ∨ L.Scan.Values.escW b i e 294 6 ≠ 0) ↔
       (HintsRec.ofString? s).isSome) := by
   rw [binderInfo_ofString_isSome, hints_ofString_isSome]
   simp only [L.Scan.Values.escW, escEqN, escDigitsN, hd, ← escLit_default, ← escLit_implicit,
@@ -126,8 +126,10 @@ theorem spellSlow_T (b : Array UInt8) (i k : Word) (s : String) (e : Word)
   simp only [h0, hb, ite_false]
   refine ⟨?_, ?_, ?_⟩ <;> intro hk <;> subst hk
   · simp only [ite_true]; rw [← t2]; split <;> simp_all
-  · simp only [show (0 : Word) ≠ 2 by decide, ite_false, ite_true]; rw [← t0]; split <;> simp_all
-  · simp only [show (1 : Word) ≠ 2 by decide, show (1 : Word) ≠ 0 by decide, ite_false]
+  · simp only [show (0 : Word) ≠ 2 by decide, show (0 : Word) ≠ 3 by decide, ite_false, ite_true]
+    rw [← t0]; split <;> simp_all
+  · simp only [show (1 : Word) ≠ 2 by decide, show (1 : Word) ≠ 3 by decide,
+      show (1 : Word) ≠ 0 by decide, ite_false]
     rw [← t1]; split <;> simp_all
 
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
@@ -251,8 +253,8 @@ theorem keyEnd_ne_zero_lt (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
 theorem keyEnd_ne_zero_ge (b : ByteArray) (j : USize) (hne : keyEnd b j ≠ 0) :
     j ≤ keyEnd b j := (keyEnd_ne_zero b j hne).1
 
-/-- `Key.ctorIdx`, as a word, picks out `.kRegular` (`56`, `scan_hints`' only recognised key). -/
-theorem key_ctorIdx_word_eq_regular_iff (k : Key) : UInt64.ofNat k.ctorIdx = 56 ↔ k = Key.kRegular := by
+/-- `Key.ctorIdx`, as a word, picks out `.kRegular` (`57`, `scan_hints`' only recognised key). -/
+theorem key_ctorIdx_word_eq_regular_iff (k : Key) : UInt64.ofNat k.ctorIdx = 57 ↔ k = Key.kRegular := by
   cases k <;> decide
 
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
@@ -512,10 +514,10 @@ theorem scanHints_eq_hintsN (i : USize) :
           rw [hke_eq] at hkeyAt
           by_cases h7 : keyOfMember b p (keyEnd b (p + 1)) = Key.kRegular
           · have h7' : L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 56 := by
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 57 := by
               rw [← hkeyAt, h7]; rfl
             rw [ite_eq_right (show ¬ L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 56
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 57
               from fun hx => hx h7')]
             simp only [h7]
             have hv_eq := valueAt_eq_valueAtN b h64 hsize p (keyEnd b (p + 1))
@@ -586,11 +588,11 @@ theorem scanHints_eq_hintsN (i : USize) :
                   rw [ite_eq_right h10b, ite_eq_right h10']
                   rfl
           · have h7' : ¬ L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 56 := by
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) = 57 := by
               rw [← hkeyAt]
               exact fun hx => h7 ((key_ctorIdx_word_eq_regular_iff _).mp hx)
             rw [ite_eq_left (show L.Scan.Values.keyOfMemberN b.data p.toUInt64
-                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 56
+                (UInt64.ofNat (keyEndN b.data (p.toUInt64 + 1).toNat)) ≠ 57
               from h7')]
             cases hkc : keyOfMember b p (keyEnd b (p + 1)) <;> simp_all
       · have h5' : (byteAt b p != 34) = true := by simpa using h5

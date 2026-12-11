@@ -740,9 +740,9 @@ theorem objEntry_link {σ : Type} (F : USize → Bool → UInt32 → σ → Scan
 
 /-- A sub-object at `v`, by the payload key `k` and its con-leche scanner. -/
 theorem obj_link (k : Word) (v : USize) (r : ExprRec) (e : USize)
-    (h : (k = 2 ∧ scanAppExpr b v = .ok r e) ∨ (k = 34 ∧ scanLamExpr b v = .ok r e) ∨
-      (k = 14 ∧ scanForallExpr b v = .ok r e) ∨ (k = 35 ∧ scanLetExpr b v = .ok r e) ∨
-      (k = 9 ∧ scanConstExpr b v = .ok r e) ∨ (k = 53 ∧ scanProjExpr b v = .ok r e)) :
+    (h : (k = 2 ∧ scanAppExpr b v = .ok r e) ∨ (k = 35 ∧ scanLamExpr b v = .ok r e) ∨
+      (k = 15 ∧ scanForallExpr b v = .ok r e) ∨ (k = 36 ∧ scanLetExpr b v = .ok r e) ∨
+      (k = 10 ∧ scanConstExpr b v = .ok r e) ∨ (k = 54 ∧ scanProjExpr b v = .ok r e)) :
     (recObjN b.data v.toUInt64).e = e.toUInt64 ∧ ORes b k r (recObjN b.data v.toUInt64) := by
   rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨rfl, h⟩
   · unfold scanAppExpr at h; split at h

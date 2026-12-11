@@ -55,27 +55,27 @@ def indSizeN (kind : Word) : Word :=
 
 /-- `ind_slot(kind, k)`: `(how, slot, sub)`. -/
 def indSlotN (kind k : Word) : Word × Word × Word :=
-  if k = 39 ∧ kind ≤ 2 then (1, 0, 0)
-  else if k = 66 ∧ kind ≤ 2 then (1, 2, 0)
-  else if k = 36 ∧ kind ≤ 2 then (3, 1, 0)
+  if k = 40 ∧ kind ≤ 2 then (1, 0, 0)
+  else if k = 67 ∧ kind ≤ 2 then (1, 2, 0)
+  else if k = 37 ∧ kind ≤ 2 then (3, 1, 0)
   else if kind = 0 then
-    if k = 1 then (5, 11, 0) else if k = 11 then (5, 3, 0) else if k = 29 then (2, 5, 0)
-    else if k = 30 then (8, 0, 0) else if k = 27 then (8, 1, 0) else if k = 28 then (8, 2, 0)
-    else if k = 17 then (8, 4, 0) else if k = 15 then (8, 8, 0) else if k = 16 then (8, 16, 0)
-    else if k = 31 then (2, 7, 0) else if k = 45 then (1, 8, 0)
-    else if k = 48 then (1, 9, 0) else if k = 49 then (1, 10, 0) else (0, 0, 0)
+    if k = 1 then (5, 11, 0) else if k = 12 then (5, 3, 0) else if k = 30 then (2, 5, 0)
+    else if k = 31 then (8, 0, 0) else if k = 28 then (8, 1, 0) else if k = 29 then (8, 2, 0)
+    else if k = 18 then (8, 4, 0) else if k = 16 then (8, 8, 0) else if k = 17 then (8, 16, 0)
+    else if k = 32 then (2, 7, 0) else if k = 46 then (1, 8, 0)
+    else if k = 49 then (1, 9, 0) else if k = 50 then (1, 10, 0) else (0, 0, 0)
   else if kind = 1 then
-    if k = 8 then (6, 6, 0) else if k = 25 then (6, 8, 0) else if k = 31 then (2, 3, 0)
-    else if k = 44 then (1, 4, 0) else if k = 49 then (1, 5, 0) else (0, 0, 0)
+    if k = 9 then (6, 6, 0) else if k = 26 then (6, 8, 0) else if k = 32 then (2, 3, 0)
+    else if k = 45 then (1, 4, 0) else if k = 50 then (1, 5, 0) else (0, 0, 0)
   else if kind = 2 then
-    if k = 1 then (5, 11, 0) else if k = 31 then (2, 3, 0) else if k = 32 then (2, 4, 0)
-    else if k = 45 then (1, 5, 0) else if k = 46 then (1, 6, 0) else if k = 47 then (1, 7, 0)
-    else if k = 49 then (1, 8, 0) else if k = 58 then (7, 9, 3) else (0, 0, 0)
+    if k = 1 then (5, 11, 0) else if k = 32 then (2, 3, 0) else if k = 33 then (2, 4, 0)
+    else if k = 46 then (1, 5, 0) else if k = 47 then (1, 6, 0) else if k = 48 then (1, 7, 0)
+    else if k = 50 then (1, 8, 0) else if k = 59 then (7, 9, 3) else (0, 0, 0)
   else if kind = 3 then
-    if k = 10 then (1, 0, 0) else if k = 41 then (1, 1, 0) else if k = 57 then (1, 2, 0)
+    if k = 11 then (1, 0, 0) else if k = 42 then (1, 1, 0) else if k = 58 then (1, 2, 0)
     else (0, 0, 0)
-  else if k = 1 then (4, 0, 0) else if k = 31 then (8, 0, 0) else if k = 68 then (7, 0, 0)
-  else if k = 11 then (7, 2, 1) else if k = 55 then (7, 4, 2) else (0, 0, 0)
+  else if k = 1 then (4, 0, 0) else if k = 32 then (8, 0, 0) else if k = 69 then (7, 0, 0)
+  else if k = 12 then (7, 2, 1) else if k = 56 then (7, 4, 2) else (0, 0, 0)
 
 /-- **The memory after `ifl_ids`' loop** from `i`. -/
 def idsLoopM (b : Array UInt8) (m : Mem) (i : Word) : Option Mem :=

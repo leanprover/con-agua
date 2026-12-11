@@ -157,13 +157,13 @@ theorem blk_loop (m₁ : Mem) (p : Word) :
   · iloop_key scanIndDeclLoop
     all_goals obtain ⟨hI, h1, h2, h3⟩ := hR
     case kTypes =>
-      rw [show UInt64.ofNat Key.kTypes.ctorIdx = (68 : Word) from rfl] at hmem
+      rw [show UInt64.ofNat Key.kTypes.ctorIdx = (69 : Word) from rfl] at hmem
       blk_list 68, 0, 1, 0, tys_link, { st with types := xv }, _root_.L.Front.Ind.tyF_stab b
     case kCtors =>
-      rw [show UInt64.ofNat Key.kCtors.ctorIdx = (11 : Word) from rfl] at hmem
+      rw [show UInt64.ofNat Key.kCtors.ctorIdx = (12 : Word) from rfl] at hmem
       blk_list 11, 2, 3, 1, cts_link, { st with ctors := xv }, _root_.L.Front.Ind.ctF_stab b
     case kRecs =>
-      rw [show UInt64.ofNat Key.kRecs.ctorIdx = (55 : Word) from rfl] at hmem
+      rw [show UInt64.ofNat Key.kRecs.ctorIdx = (56 : Word) from rfl] at hmem
       blk_list 55, 4, 5, 2, recs_link, { st with recs := xv }, _root_.L.Front.Ind.recF_stab b
     case kAll =>
       rw [show UInt64.ofNat Key.kAll.ctorIdx = (1 : Word) from rfl] at hmem
@@ -173,7 +173,7 @@ theorem blk_loop (m₁ : Mem) (p : Word) :
       exact ⟨ev, _, st, rfl, hok, hI, seenR_or h1 (by decide) id, seenR_or h2 (by decide) id,
         seenR_or h3 (by decide) id⟩
     case kIsUnsafe =>
-      rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (31 : Word) from rfl] at hmem
+      rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (32 : Word) from rfl] at hmem
       ikey_res
       obtain ⟨he, rfl⟩ := boolp_arm b h64 hsize m m' 4 p _ 31 0 v xv ev e' rfl hx hmem
       subst he

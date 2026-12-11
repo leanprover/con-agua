@@ -50,15 +50,15 @@ open L.Scan.Records (boolEndN)
 /-- A numeric key of a sub-object: `fn`, `type`, `typeName`, `arg`, `body`, `struct`, `value`,
 `idx`, `name`. -/
 def numKey (k : Word) : Prop :=
-  k = 13 ∨ k = 66 ∨ k = 67 ∨ k = 3 ∨ k = 6 ∨ k = 63 ∨ k = 70 ∨ k = 20 ∨ k = 39
+  k = 14 ∨ k = 67 ∨ k = 68 ∨ k = 3 ∨ k = 6 ∨ k = 64 ∨ k = 71 ∨ k = 21 ∨ k = 40
 
 instance (k : Word) : Decidable (numKey k) := by unfold numKey; infer_instance
 
 /-- The model of `obj_val(ks, k, v)`. -/
 def exValN (b : Array UInt8) (k ks v : Word) : Word :=
   if k = 5 then binderInfoN b v
-  else if k = 42 then boolEndN b v
-  else if k = 69 then (natListEntryN b v).1
+  else if k = 43 then boolEndN b v
+  else if k = 70 then (natListEntryN b v).1
   else if numKey k then slotNatN b ks v
   else 0
 
@@ -80,11 +80,11 @@ def Obj.none : Obj := ⟨0, 0, 0, 0, 0⟩
 
 /-- The slots after the member `k` with value at `v`, read as `x`. -/
 def objPut (k v x : Word) (o : Obj) : Obj :=
-  if k = 13 ∨ k = 66 ∨ k = 67 then ⟨o.e, x, o.x1, o.x2, o.x3⟩
-  else if k = 3 ∨ k = 6 ∨ k = 63 then ⟨o.e, o.x0, x, o.x2, o.x3⟩
-  else if k = 69 then ⟨o.e, o.x0, v, o.x2, o.x3⟩
-  else if k = 70 ∨ k = 20 then ⟨o.e, o.x0, o.x1, x, o.x3⟩
-  else if k = 39 then ⟨o.e, o.x0, o.x1, o.x2, x⟩
+  if k = 14 ∨ k = 67 ∨ k = 68 then ⟨o.e, x, o.x1, o.x2, o.x3⟩
+  else if k = 3 ∨ k = 6 ∨ k = 64 then ⟨o.e, o.x0, x, o.x2, o.x3⟩
+  else if k = 70 then ⟨o.e, o.x0, v, o.x2, o.x3⟩
+  else if k = 71 ∨ k = 21 then ⟨o.e, o.x0, o.x1, x, o.x3⟩
+  else if k = 40 then ⟨o.e, o.x0, o.x1, o.x2, x⟩
   else o
 
 /-- The sub-object loop. -/
@@ -138,10 +138,10 @@ grind_pattern [lang_grind] objRecN_key => objRecN b i w o, nextMemberN b i w
 /-- The fields a sub-object's slots give, for the payload key `k`. -/
 def objFld (k : Word) (o : Obj) : Obj :=
   if k = 2 then ⟨o.e, 10, o.x0, o.x1, o.x1⟩
-  else if k = 34 then ⟨o.e, 11, o.x0, o.x1, o.x1⟩
-  else if k = 14 then ⟨o.e, 12, o.x0, o.x1, o.x1⟩
-  else if k = 35 then ⟨o.e, 13, o.x0, o.x2, o.x1⟩
-  else if k = 53 then ⟨o.e, 14, o.x0, o.x2, o.x1⟩
+  else if k = 35 then ⟨o.e, 11, o.x0, o.x1, o.x1⟩
+  else if k = 15 then ⟨o.e, 12, o.x0, o.x1, o.x1⟩
+  else if k = 36 then ⟨o.e, 13, o.x0, o.x2, o.x1⟩
+  else if k = 54 then ⟨o.e, 14, o.x0, o.x2, o.x1⟩
   else ⟨o.e, 15, o.x3, o.x1, o.x1⟩
 
 /-- A `natVal` at `v` is digits between the quotes (con-leche's `scanQuotedNat` reads it in place,
@@ -164,15 +164,15 @@ theorem ite_pl_ne {α : Sort _} (c : Prop) [Decidable c] (A C : α) :
 /-- The model of `expr_val(k, ks, v)`: the value's end, then `pl` (`0` for an index), `a`, `c`,
 `d`. -/
 def exVN (b : Array UInt8) (k ks v : Word) : Obj :=
-  if k = 24 ∨ k = 22 ∨ k = 21 then ⟨slotNatN b ks v, 0, rdNatN b v (slotNatN b ks v), 0, 0⟩
-  else if k = 7 ∨ k = 60 then
+  if k = 25 ∨ k = 23 ∨ k = 22 then ⟨slotNatN b ks v, 0, rdNatN b v (slotNatN b ks v), 0, 0⟩
+  else if k = 7 ∨ k = 61 then
     ⟨slotNatN b ks v, if k = 7 then 8 else 9, rdNatN b v (slotNatN b ks v), 0, 0⟩
-  else if k = 2 ∨ k = 34 ∨ k = 14 ∨ k = 35 ∨ k = 9 ∨ k = 53 then objFld k (recObjN b v)
-  else if k = 40 then
+  else if k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 then objFld k (recObjN b v)
+  else if k = 41 then
     ⟨quotedNatN b v,
       if natFast b v then 16 else 18,
       rdNatN b (v + 1) (quotedNatN b v - 1), v + 1, quotedNatN b v - 1⟩
-  else if k = 62 then ⟨L.Scan.Str.scanStringN b v, 17, 0, v + 1, L.Scan.Str.scanStringN b v - 1⟩
+  else if k = 63 then ⟨L.Scan.Str.scanStringN b v, 17, 0, v + 1, L.Scan.Str.scanStringN b v - 1⟩
   else .none
 
 /-! ## The line -/
