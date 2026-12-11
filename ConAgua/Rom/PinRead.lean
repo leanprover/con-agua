@@ -161,8 +161,10 @@ def romExprsTo : FunDecl := lfn (q, o, k) locals (h, r, ez) {
 
 /-- `rom_pins_to(q, r, k)`: the variant's pins `k ‥ 7`, each at a fresh memo, to `EREC[r + k ‥]`. -/
 -- con-ron: ConRon/Arena/Intern.lean:51-52 ConRon.Arena.internExpr
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.internPinSet`, `ConRon.Arena.internPinSetLits` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Frontend/Readback.lean:259-261 ConRon.Arena.Frontend.internExpr
--- con-ron: ConRon/Arena/NatOpPinSet.lean:97-118 ConRon.Arena.internPinSet
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:138-163 ConRon.Arena.internPinSet
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.internPinSet` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.internPinSet ConRon.Arena.internExpr ConRon.Arena.Frontend.internExpr]
 def romPinsTo : FunDecl := lfn (q, r, k) locals (z) {
   if k == 8 { return q };
@@ -175,7 +177,9 @@ def romPinsTo : FunDecl := lfn (q, r, k) locals (z) {
 
 /-- `rom_lists_to(q, r, j)`: the variant's certificate lists `j ‥ 7`, each at a fresh memo, as
 `EREC` slices whose offset and length go to `EREC[r + 8 + 2j]`, `EREC[r + 9 + 2j]`. -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:97-118 ConRon.Arena.internPinSet
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:138-163 ConRon.Arena.internPinSet
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.internPinSet`, `ConRon.Arena.internPinSetLits` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.internPinSet` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.internPinSet]
 def romListsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
   if j == 8 { return q };
@@ -192,7 +196,7 @@ def romListsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
 
 /-- `rom_tpairs_to(q, o, k)`: `k` type pins, each its name, then its type at a fresh memo, to
 `EREC[o + 2i]`, `EREC[o + 2i + 1]`; the position after. -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:65-73 ConRon.Arena.internTypePins
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:75-83 ConRon.Arena.internTypePins
 @[no_expose, l_impl ConRon.Arena.internTypePins]
 def romTPairsTo : FunDecl := lfn (q, o, k) locals (h, z, ez) {
   if k == 0 { return q };
@@ -208,7 +212,9 @@ def romTPairsTo : FunDecl := lfn (q, o, k) locals (h, z, ez) {
 /-- `rom_tpins_to(q, r, j)`: the variant's type-pin lists `j ‥ 7`, each a fresh `EREC` slice of
 pairs whose offset and length go to `EREC[r + 24 + 2j]`, `EREC[r + 25 + 2j]` (a count of `2^32`
 or more aborts: the slice's size `2 * len` stays in a word). -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:75-95 ConRon.Arena.internPinSetTypePins
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:97-118 ConRon.Arena.internPinSetTypePins
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.internPinSetTypePins` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.internPinSetTypePins`, `ConRon.Arena.internPinSetLitTypePins` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.internPinSetTypePins]
 def romTPinsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
   if j == 8 { return q };
@@ -223,7 +229,7 @@ def romTPinsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
 }
 
 /-- `rom_sets_to(q, o, k)`: `k` variants, the pointers to their records to `EREC[o ‥]`. -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:120-127 ConRon.Arena.internPinSets
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:165-172 ConRon.Arena.internPinSets
 @[no_expose] def romSetsTo : FunDecl := lfn (q, o, k) locals (r, z, ez) {
   if k == 0 { return q };
   r := call erec_alloc(40);
@@ -237,7 +243,7 @@ def romTPinsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
 
 /-- `intern_pin_sets(q)`: the variant count, then the variants; the list of records at
 `CTL[150]` (offset) and `CTL[151]` (count). -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:120-127 ConRon.Arena.internPinSets
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:165-172 ConRon.Arena.internPinSets
 @[no_expose, l_impl ConRon.Arena.internPinSets]
 def internPinSetsL : FunDecl := lfn (q) locals (c, o) {
   c := call rom_u64(q);

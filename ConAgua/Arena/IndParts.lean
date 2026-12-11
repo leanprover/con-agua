@@ -243,7 +243,7 @@ def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
 
 /-- `block_shape_with_members(p, ms.off, ms.len)`: `{ p with members := ms }`, a fresh 12-word
 record (`checkBlock`'s record update after `reduceMembers`). -/
--- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:236-266 ConRon.Arena.checkBlock
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def blockShapeWithMembers : FunDecl := lfn (p, mo, ml) locals (q) {
   q := call iw_alloc(12);
@@ -1038,7 +1038,9 @@ def blockLargeElimAllowed : FunDecl := lfn (p, nested) locals (nz, n, large, k) 
 /-- `check_ind_decl(vis, boff, blen, nP)`: the `.indDecl block nP` arm of `checkDeclKind`
 (`@[l_impl ConRon.Arena.checkDeclKind]`, one arm of it): the declared parameter count
 (`ind_params_ok`), then the one route (`read_block`, `check_block`), or the reader's reason. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkDeclKind` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkDeclKind`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.checkByteOp`, `ConRon.Arena.checkOfListGate` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkIndDecl : FunDecl := lfn (vis, boff, blen, nP) locals (pOk, e, pNew, reads, vis0, vis2) {
   pOk := call ind_params_ok(nP, boff, blen);

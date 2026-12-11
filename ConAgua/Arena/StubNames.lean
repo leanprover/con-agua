@@ -37,8 +37,8 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 /-! ## `reserved_rec_name(n)` -/
 
 /-- `pin_range_has(n, k, hi)`: `n` is one of the pins `k ‥ hi - 1` (`pin_at`, in order). -/
--- con-ron: ConRon/Arena/Core.lean:968-974 ConRon.Arena.natOpNames
--- con-ron: ConRon/Arena/Core.lean:976-982 ConRon.Arena.natDivModNames
+-- con-ron: ConRon/Arena/Core.lean:1294-1300 ConRon.Arena.natOpNames
+-- con-ron: ConRon/Arena/Core.lean:1302-1308 ConRon.Arena.natDivModNames
 @[no_expose] def pinRangeHas : FunDecl := lfn (n, k, hi) locals (w, r) {
   if hi <= k { return 0 };
   w := call pin_at(k);
@@ -50,7 +50,9 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 /-- `lit_guard_has(n)`: `(← litGuardNames).contains n`: the pins `Nat`, `Nat.zero`, `Nat.succ`,
 `String`, `String.ofList`, `List`, `List.nil`, `List.cons`, `Char`, `Char.ofNat` (slots 1, 2, 3,
 5‥10, 12), all read first, as the twin builds its list. -/
--- con-ron: ConRon/Arena/Core.lean:1585-1601 ConRon.Arena.litGuardNames
+-- con-ron: ConRon/Arena/Core.lean:2332-2354 ConRon.Arena.litGuardNames
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litGuardNames` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.litGuardNames`, `ConRon.Arena.pinArray`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.litGuardNames]
 def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
@@ -63,7 +65,9 @@ def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k) {
 
 /-- `nat_op_name(n)`: one of the certified operations' names (`natOpNames`, pins 14‥20, then
 `natDivModNames`, pins 21‥28): only a definition may take one. -/
--- con-ron: ConRon/Arena/Core.lean:984-991 ConRon.Arena.natOpName
+-- con-ron: ConRon/Arena/Core.lean:1327-1340 ConRon.Arena.natOpName
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.natOpName` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.natOpName`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.ofListGateNames` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.natOpName]
 def natOpNameL : FunDecl := lfn (n) locals (r) {
   r := call pin_range_has(n, 14, 21);
@@ -74,7 +78,7 @@ def natOpNameL : FunDecl := lfn (n) locals (r) {
 
 /-- `reserved_rec_bool(n)`: `Bool` and its two constructors (pins 29, 30, 31), each read only when
 the chain reaches it. -/
--- con-ron: ConRon/Arena/Core.lean:1603-1613 ConRon.Arena.reservedRecBool
+-- con-ron: ConRon/Arena/Core.lean:2356-2366 ConRon.Arena.reservedRecBool
 @[no_expose, l_impl ConRon.Arena.reservedRecBool]
 def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
   b := call pin_at(29);
@@ -85,7 +89,9 @@ def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
   return u64(n == b)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:1615-1630 ConRon.Arena.reservedRecName -/
+/-- con-ron: ConRon/Arena/Core.lean:2368-2391 ConRon.Arena.reservedRecName -/
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reservedRecName` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reservedRecName`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.ofListGateNames` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.reservedRecName]
 def reservedRecNameL : FunDecl := lfn (n) locals (r) {
   r := call lit_guard_has(n);

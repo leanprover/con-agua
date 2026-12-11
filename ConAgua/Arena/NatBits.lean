@@ -88,7 +88,7 @@ def bitCore (g : FnName) : Stmt :=
 def andCore : Stmt := .call [6] "and_n" [.var 4, .var 0, .var 2, .var 5]
 
 /-- `and_n` over the shorter length, `nat_trim`. The pass is a leaf (`NatLeaf.lean`).
-con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
+con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natLand : FunDecl := lfn (oa, la, ob, lb) locals (top, n, c, pt, pb) {
   top := CTL.u64[0];
@@ -104,7 +104,7 @@ def natLand : FunDecl := lfn (oa, la, ob, lb) locals (top, n, c, pt, pb) {
 }
 
 /-- `lor`/`xor`: `bitCore g` over the longer length, `nat_trim`.
-con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
+con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult -/
 @[no_expose] def natBitG (g : FnName) : FunDecl := lfn (oa, la, ob, lb) locals (top, n, c, pt, pb) {
   top := CTL.u64[0];
   pt := ⦃top⦄.tier;
@@ -118,11 +118,11 @@ con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
   return n
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
+/-- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natLor : FunDecl := natBitG "or_n"
 
-/-- con-ron: ConRon/Arena/Core.lean:1166-1199 ConRon.Arena.natBinOpResult -/
+/-- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natXor : FunDecl := natBitG "xor_n"
 

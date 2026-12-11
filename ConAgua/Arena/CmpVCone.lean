@@ -82,7 +82,7 @@ theorem _root_.ConRon.Bridge.Modular.XRel.ext {st st' : EStore} {x : Arena.Needs
 
 /-! ## What `entryNeeds` lists -/
 
-/-- con-leche: ConLeche/Cached/Justify.lean:148-161 entryNeeds — the recursors' names, interned:
+/-- con-leche: ConLeche/Cached/Justify.lean:149-162 entryNeeds — the recursors' names, interned:
 each new handle denotes. -/
 theorem recNames_den {s : AState} (hok : StateOK s) :
     ∀ (ms out : List NIdx) {r : List NIdx} {s' : AState}, AllDen s.store ms →
@@ -121,7 +121,7 @@ theorem names_den {st : EStore} {x : Arena.NeedsSt} {xP : ConLeche.Cached.NeedsS
   obtain ⟨L, hL⟩ := denoteNList_of_allDen hns
   exact ⟨_, names_exact hx hL⟩
 
-/-- con-leche: ConLeche/Cached/Justify.lean:148-161 entryNeeds — **every handle `entryNeeds`
+/-- con-leche: ConLeche/Cached/Justify.lean:149-162 entryNeeds — **every handle `entryNeeds`
 lists denotes**. -/
 theorem entryNeeds_den {env : Env} {fe : IFEnv} {s s' : AState} {ci : IConstantInfo}
     {c : ConstantInfo} {mates : Std.HashMap NIdx (List NIdx)} {ns : List NIdx}
@@ -202,7 +202,7 @@ theorem entryNeeds_den {env : Env} {fe : IFEnv} {s s' : AState} {ci : IConstantI
 
 /-! ## The cone walk's culprit -/
 
-/-- con-leche: ConLeche/Cached/Justify.lean:163-183 coneGo — **one name of the cone, compared**:
+/-- con-leche: ConLeche/Cached/Justify.lean:164-184 coneGo — **one name of the cone, compared**:
 a renaming step, and an accepted name's reads denote. -/
 theorem coneEntry_den {env envS : Env} {fe : IFEnv} {J : ISolution}
     {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)} {n : NIdx}
@@ -271,7 +271,7 @@ theorem coneEntry_den {env envS : Env} {fe : IFEnv} {J : ISolution}
       · obtain ⟨-, rfl⟩ := AM.pure_ok k; exact hs1
     · obtain ⟨-, rfl⟩ := AM.pure_ok k; exact hs1
 
-/-- con-leche: ConLeche/Cached/Justify.lean:163-183 coneGo — **the walk's culprit denotes**: from
+/-- con-leche: ConLeche/Cached/Justify.lean:164-184 coneGo — **the walk's culprit denotes**: from
 a work list of denoting handles, the walk is a renaming step and the name it stops at denotes. -/
 theorem coneGo_den {env envS : Env} {fe : IFEnv} {J : ISolution}
     {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)} :

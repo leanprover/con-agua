@@ -78,7 +78,9 @@ def nextMemberLoop : Stmt := lblk (i, w, c, ke, v, k) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2799-2946 ConLeche.Frontend.scanLineLoop -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
+-- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nextMember : FunDecl := lfn (i, w) locals (c, ke, v, k) {
   ⟪nextMemberLoop⟫;
   return (0, 0, 0, 0, 0)

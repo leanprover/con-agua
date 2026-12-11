@@ -37,7 +37,8 @@ open L.Ind (IW)
 name is no built-in axiom's (`builtin_axiom_name`), no certified `Nat` operation's
 (`nat_op_name`) and no compiler-trust operation's (`reduceOpNames`, pin slots `43`, `44`), else
 `0`. The statement offered is the record's own constant value. -/
--- con-ron: ConRon/Arena/Justify.lean:72-82 ConRon.Arena.justifiable
+-- con-ron: ConRon/Arena/Justify.lean:72-83 ConRon.Arena.justifiable
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.justifiable` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.justifiable]
 def justifiableL : FunDecl := lfn (i) locals (k, n, b, a) {
   k := DECL.u64[1 + 8 * i];
@@ -57,7 +58,7 @@ def justifiableL : FunDecl := lfn (i) locals (k, n, b, a) {
 
 /-- `levels_renaming(q, r)`: `levelsRenaming` of the level parameters of the constant values `q`
 and `r`: as many, neither with a repeat (`sl_nodup` of their `IW` copies). -/
--- con-ron: ConRon/Arena/Justify.lean:86-89 ConRon.Arena.levelsRenaming
+-- con-ron: ConRon/Arena/Justify.lean:87-90 ConRon.Arena.levelsRenaming
 @[no_expose, l_impl ConRon.Arena.levelsRenaming]
 def levelsRenamingL : FunDecl := lfn (q, r) locals (o, l, d) {
   if EREC⦃q + ⟪CV.lpsLen⟫⦄ != EREC⦃r + ⟪CV.lpsLen⟫⦄ { return 0 };
@@ -72,7 +73,7 @@ def levelsRenamingL : FunDecl := lfn (q, r) locals (o, l, d) {
 /-- `same_cv_up_to_levels(q, r)`: `sameCvUpToLevels cv cv'` (`q` the input's constant value,
 `r` the solution's): the same level parameters and equal, or a renaming apart and the solution's at
 the input's names (`cv_at_lps` into a fresh `CV.size`-word value) the input's. -/
--- con-ron: ConRon/Arena/Justify.lean:91-101 ConRon.Arena.sameCvUpToLevels
+-- con-ron: ConRon/Arena/Justify.lean:92-102 ConRon.Arena.sameCvUpToLevels
 @[no_expose, l_impl ConRon.Arena.sameCvUpToLevels]
 def sameCvUpToLevelsL : FunDecl := lfn (q, r) locals (e, d, z) {
   e := call er_sl_eq(EREC⦃q + ⟪CV.lpsOff⟫⦄, EREC⦃q + ⟪CV.lpsLen⟫⦄,
@@ -104,7 +105,7 @@ level parameters, the counts, the constructor, the bodies. -/
 
 /-- `tbl_beq_p(a, b)`: `tableBeqP` of two lookups' tables (each a record's address plus one, `0`
 for none). -/
--- con-ron: ConRon/Arena/Justify.lean:103-107 ConRon.Arena.tableBeqP
+-- con-ron: ConRon/Arena/Justify.lean:104-108 ConRon.Arena.tableBeqP
 @[no_expose, l_impl ConRon.Arena.tableBeqP]
 def tblBeqPL : FunDecl := lfn (a, b) locals (e) {
   if a == 0 { return u64(b == 0) };
@@ -115,7 +116,7 @@ def tblBeqPL : FunDecl := lfn (a, b) locals (e) {
 
 /-- `is_stmt_kind(p)`: `IConstantInfo.isStmtKind` of the constant record `p`: an axiom (kind `0`),
 a definition (`1`) or a theorem (`2`). -/
--- con-ron: ConRon/Arena/Justify.lean:109-113 ConRon.Arena.IConstantInfo.isStmtKind
+-- con-ron: ConRon/Arena/Justify.lean:110-114 ConRon.Arena.IConstantInfo.isStmtKind
 @[no_expose, l_impl ConRon.Arena.IConstantInfo.isStmtKind]
 def isStmtKindL : FunDecl := lfn (p) locals () {
   return u64(EREC⦃p⦄ <= 2)
@@ -124,7 +125,7 @@ def isStmtKindL : FunDecl := lfn (p) locals () {
 /-- `copy_b(d, c)`: `copyB ci' ci` (`d` the solution's constant record, `c` the input's): the same
 level parameters and equal (`ci_eq`), or, for a definition, theorem or axiom at a name no pin
 reserves, a renaming apart and the solution's at the input's names (`ci_at_lps`) the input's. -/
--- con-ron: ConRon/Arena/Justify.lean:115-130 ConRon.Arena.copyB
+-- con-ron: ConRon/Arena/Justify.lean:116-131 ConRon.Arena.copyB
 @[no_expose, l_impl ConRon.Arena.copyB]
 def copyBL : FunDecl := lfn (d, c) locals (e, s, a) {
   e := call er_sl_eq(EREC⦃c + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃c + ⟪CI.cv + CV.lpsLen⟫⦄,
@@ -145,7 +146,7 @@ def copyBL : FunDecl := lfn (d, c) locals (e, s, a) {
 copy (`copy_b`), or the input's an axiom and the solution's a definition, theorem or axiom other
 than a compiler-trust operation (pin slots `43`, `44`) whose statement, as a fresh axiom record,
 it copies. -/
--- con-ron: ConRon/Arena/Justify.lean:132-145 ConRon.Arena.refinesB
+-- con-ron: ConRon/Arena/Justify.lean:133-146 ConRon.Arena.refinesB
 @[no_expose, l_impl ConRon.Arena.refinesB]
 def refinesBL : FunDecl := lfn (c, d) locals (e, s, n, t, a, b, x, ez) {
   e := call copy_b(d, c);
@@ -172,7 +173,7 @@ def refinesBL : FunDecl := lfn (c, d) locals (e, s, n, t, a, b, x, ez) {
 
 /-- `rec_names(d, o, l)`: `recNames`: the names `ms.str "rec"` of the `EREC` name slice `(o, l)`
 (`name_rec`), written to `EREC[d‥d + l)`. Returns `0`. -/
--- con-ron: ConRon/Arena/Justify.lean:198-204 ConRon.Arena.recNames
+-- con-ron: ConRon/Arena/Justify.lean:199-205 ConRon.Arena.recNames
 @[no_expose, l_impl ConRon.Arena.recNames]
 def recNamesL : FunDecl := lfn (d, o, l) locals (n, ez, u) {
   if l == 0 { return 0 };
@@ -187,7 +188,7 @@ left on `NACC[0‥CTL[227])`: from an empty walk (`needs_reset`) the constant's 
 (`needs_const`), an inductive's constructors and its block's recursors (`rec_names` into a fresh
 slice), the record mates of its name (`mates_get`), the names of its table in the input's index
 (`find_table`). Returns `0`. -/
--- con-ron: ConRon/Arena/Justify.lean:206-225 ConRon.Arena.entryNeeds
+-- con-ron: ConRon/Arena/Justify.lean:207-226 ConRon.Arena.entryNeeds
 @[no_expose, l_impl ConRon.Arena.entryNeeds]
 def entryNeedsL : FunDecl := lfn (c, vis) locals (z, l, d, n, o, t) {
   z := call needs_reset();
@@ -210,7 +211,7 @@ def entryNeedsL : FunDecl := lfn (c, vis) locals (z, l, d, n, o, t) {
 /-- `cone_entry(w, vis)`: `coneEntry`: `1` with what the name `w` reads on `NACC` (`entry_needs`)
 when the input's constant `w` (at the view `vis`) is the solution's (`refines_b`) with the same
 table (`tbl_beq_p`), `0` when it is not or either index lacks it. -/
--- con-ron: ConRon/Arena/Justify.lean:227-242 ConRon.Arena.coneEntry
+-- con-ron: ConRon/Arena/Justify.lean:228-243 ConRon.Arena.coneEntry
 @[no_expose, l_impl ConRon.Arena.coneEntry]
 def coneEntryL : FunDecl := lfn (w, vis) locals (f, c, g, d, e, a, b, z) {
   (f, c) := call env_find(w, vis);
@@ -248,7 +249,7 @@ a capacity; the Rust's vector grows). -/
 `CWK[0‥CTL[228])`, the next name on top: `(1, n)` for the first name `n` that is not the same
 constant in both indices (or met at fuel `0`), `(0, 0)` when the stack runs empty. A loop, one
 iteration per name taken off the stack (the Rust's `cone_go`). -/
--- con-ron: ConRon/Arena/Justify.lean:244-260 ConRon.Arena.coneGo
+-- con-ron: ConRon/Arena/Justify.lean:245-261 ConRon.Arena.coneGo
 @[no_expose, l_impl ConRon.Arena.coneGo]
 def coneGoL : FunDecl := lfn (f, vis) locals (h, n, fd, j, d, e, z) {
   h := CTL.u64[⟪CTOPC⟫];
@@ -276,7 +277,7 @@ input's view): `0` when the solution justifies it; `1` when the solution has no 
 name, `2` when the solution's has another type (`same_cv_up_to_levels`), `3` when its type's cone
 (`needs_expr`, then `cone_go` from an empty `seen` at the fuel `CTL[225] + 1`) meets a name the
 solution does not declare alike. -/
--- con-ron: ConRon/Arena/Justify.lean:262-278 ConRon.Arena.justifyWhy
+-- con-ron: ConRon/Arena/Justify.lean:263-279 ConRon.Arena.justifyWhy
 @[no_expose, l_impl ConRon.Arena.justifyWhy]
 def justifyWhyL : FunDecl := lfn (vis, q) locals (g, d, e, z, r, n) {
   (g, d) := call sol_find(EREC⦃q⦄);
@@ -300,7 +301,7 @@ into `EREC`: `erec_ci(i, 0)`, as the axiom arm): the statement justified by the 
 (`justify_why`, else `R_NOT_JUSTIFIED_BY`), its type checked (`check_constant_val`, no reserved
 name allowed), the reserved names' check (`basis_names_ok` at kind `1`, its failure
 `basis_names_error`'s reason, as `check_decl`), then the axiom pushed (`env_push`). -/
--- con-ron: ConRon/Arena/Justify.lean:295-306 ConRon.Arena.checkJustified
+-- con-ron: ConRon/Arena/Justify.lean:296-307 ConRon.Arena.checkJustified
 @[no_expose, l_impl ConRon.Arena.checkJustified]
 def checkJustifiedL : FunDecl := lfn (i, vis) locals (p, y, z, ok, e, w) {
   p := call erec_ci(i, 0);
@@ -322,7 +323,7 @@ def checkJustifiedL : FunDecl := lfn (i, vis) locals (p, y, z, ok, e, w) {
 /-- `check_record_sol(i, vis)`: `checkRecord` at a solution (`some j`) on record `i` of `DECL` at
 the view `vis`: a record that offers a statement (`justifiable`) takes the justification route
 (`check_justified`), every other record its own check (`check_decl`). -/
--- con-ron: ConRon/Arena/Justify.lean:308-319 ConRon.Arena.checkRecord
+-- con-ron: ConRon/Arena/Justify.lean:309-320 ConRon.Arena.checkRecord
 @[no_expose, l_impl ConRon.Arena.checkRecord]
 def checkRecordSolL : FunDecl := lfn (i, vis) locals (j, v) {
   j := call justifiable(i);

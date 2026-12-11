@@ -773,7 +773,9 @@ def checkBlockTail : FunDecl := lfn (blockO, blockL, q, tO, tL) locals
 /-- `declined_at_definition()`: the families declined at a definition — the names a literal's
 constructor form applies (`String.ofList`, `List.nil`, `List.cons`, `Char.ofNat`) and `Bool`, off
 the pin table, as an `IW` list. -/
--- con-ron: ConRon/Arena/Inductives/BlockTail.lean:197-201 ConRon.Arena.declinedAtDefinition
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:197-203 ConRon.Arena.declinedAtDefinition
+-- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.declinedAtDefinition`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.declinedAtDefinition` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.declinedAtDefinition]
 def declinedAtDefinition : FunDecl := lfn () locals (a, b, c, d, e, q) {
   a := call pin_at(6);
@@ -790,7 +792,7 @@ def declinedAtDefinition : FunDecl := lfn () locals (a, b, c, d, e, q) {
 does not show one (`former_def_headed`), and the family is not one declined at a definition, the
 declared type checked, reduced (`reduced_former`) and the two compared, a fresh member record with
 `cvT` the reduct; else `ms` itself. -/
--- con-ron: ConRon/Arena/Inductives/BlockTail.lean:203-220 ConRon.Arena.reduceMember
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:205-222 ConRon.Arena.reduceMember
 @[no_expose, l_impl ConRon.Arena.reduceMember]
 def reduceMember : FunDecl := lfn (vis, ms, nP) locals (cvT, dh, dO, dL, hit, u, k, cvR, eq, q) {
   cvT := IW.u64[ms];
@@ -811,7 +813,7 @@ def reduceMember : FunDecl := lfn (vis, ms, nP) locals (cvT, dh, dO, dL, hit, u,
 
 /-- `reduce_members(vis, nP, ms.off, ms.len)`: the members, each at its telescope, a flush before
 each (the cached twin's); recursion as the twin's, each record consed onto the rest's slice. -/
--- con-ron: ConRon/Arena/Inductives/BlockTail.lean:222-232 ConRon.Arena.reduceMembers
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:224-234 ConRon.Arena.reduceMembers
 @[no_expose, l_impl ConRon.Arena.reduceMembers]
 def reduceMembers : FunDecl := lfn (vis, nP, msO, msL) locals (u, m, ro, rl, o, l) {
   if msL == 0 { return (0, 0) };
@@ -824,7 +826,7 @@ def reduceMembers : FunDecl := lfn (vis, nP, msO, msL) locals (u, m, ro, rl, o, 
 
 /-- `check_block_names(p0)`: `checkBlock`'s opening guards — the distinct constructor and member
 names, and no member at a `Bool` constructor's name. -/
--- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:236-266 ConRon.Arena.checkBlock
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def checkBlockNames : FunDecl := lfn (p0) locals (ctO, ctL, cnO, cnL, nmO, nmL, nd1, nd2, bt, bf, h1, h2) {
   (ctO, ctL) := call block_shape_all_ctors(p0);
@@ -848,7 +850,7 @@ off the block's `projMembers` once (`block_tables`; an internal error, an `abort
 for them), the checks after the pass (those tables' among them), and the block's install
 (`block_recs` and the same tables pushed onto the constructors' environment the tail hands back,
 `ifenv_push_delta`). -/
--- con-ron: ConRon/Arena/Inductives/BlockTail.lean:234-264 ConRon.Arena.checkBlock
+-- con-ron: ConRon/Arena/Inductives/BlockTail.lean:236-266 ConRon.Arena.checkBlock
 @[no_expose, l_impl ConRon.Arena.checkBlock]
 def checkBlock : FunDecl := lfn (vis, blockO, blockL, p0) locals
     (u, msO, msL, isRec, p1, q, pmO, pmL, tok, tO, tL, fe2, rO, rL, fe) {
