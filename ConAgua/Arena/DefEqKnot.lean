@@ -1,5 +1,6 @@
 module
 
+import ConAgua.Arena.LitProjRefine
 public import ConAgua.Arena.DefEqBody
 import ConAgua.Arena.MajorIsProofRef
 import ConAgua.Arena.InferFieldSortNat
