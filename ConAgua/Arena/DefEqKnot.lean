@@ -225,7 +225,7 @@ theorem KnotAllProg.constTy : ConstTyAtOK p := constTyAt_refines' p hq.body.iota
 include hq in
 /-- The knot's `whnfCore` slot one level up (lane `whnf`'s `whnfCoreSlot_step`). -/
 theorem KnotAllProg.whnfCoreStep (n : Nat) (hk : KnotUpTo p n) : WhnfCoreSlot p (n + 1) :=
-  whnfCoreSlot_step p hq.core (KnotAllProg.whnfC hq) (KnotAllProg.coreC hq) n hk
+  whnfCoreSlot_step p hq.core (KnotAllProg.coreC hq) n hk
 
 include hq in
 /-- The knot's `whnf` slot one level up (`whnf_refines`, over `inst_lp`; `reduce_nat` through its
