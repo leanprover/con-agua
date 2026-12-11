@@ -472,7 +472,7 @@ theorem proofIrrel_refines (p : Prog) (hp : IotaProg4 p) :
 environment's record pool grows only when a declaration is installed, never during a term check). -/
 def ErecKeptKnot (p : Prog) : Prop :=
   ∀ (n : Nat) (f : FnName) (vs : List Word) (m : Mem) (r : List Word) (m' : Mem),
-    f ∈ ["whnf", "infer_io", "lit_major_to_ctor", "ctor_view", "is_str_lit", "is_nat_succ_app", "major_to_ctor", "major_to_ctor_rescue", "prepare_major", "prepare_major_whnf", "proof_irrel", "defeq_list", "iota_index_ok"] →
+    f ∈ ["whnf", "infer_io", "lit_to_ctor_if_nat", "ctor_view", "is_nat_succ_app", "major_to_ctor", "major_to_ctor_rescue", "prepare_major", "prepare_major_whnf", "proof_irrel", "defeq_list", "iota_index_ok"] →
     callW p n f vs m = some (r, m') → m'.arr64 EREC = m.arr64 EREC
 
 set_option maxRecDepth 8192 in

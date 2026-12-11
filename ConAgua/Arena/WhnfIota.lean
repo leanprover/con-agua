@@ -88,17 +88,6 @@ def isNatSuccAppL : FunDecl := lfn (e) locals (t, i, f, el, ns) {
   return 0
 }
 
-/-- con-leche: `Core.lean:695-699` `Expr.isStrLit` — the tag, then the literal kind. Gone upstream
-(lean4#16917); kept only for `cr_leaf` (`ConstsResolveF.lean`, `constsResolve`), whose port drops it. -/
--- con-ron: ConRon/Arena/Core.lean:2401-2409 ConRon.Arena.isStrLit
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.isStrLit` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.isStrLit]
-def isStrLitL : FunDecl := lfn (h) locals (t, i) {
-  if ⟦h⟧.tag != 8 { return 0 };
-  (t, i) := node LIT⟦h⟧;
-  return u64(LIT⟨t, i⟩.kind == 1)
-}
-
 /-! ## `find_rule(ro, rc, c)`
 
 It reads only the `Rule.size`-word rule records at `(ro, rc)` in `EREC`; it does not touch `AM`. -/

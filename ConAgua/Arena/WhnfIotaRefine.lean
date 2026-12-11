@@ -224,28 +224,7 @@ theorem decBool_false_of {r : List Word} (h : r.headD 0 = 0) : decBool r = false
 theorem decBool_true_of {r : List Word} (h : ¬ r.headD 0 = 0) : decBool r = true := by
   unfold decBool; exact bne_iff_ne.mpr h
 
-/-! ## `is_str_lit(h)` (for `cr_leaf`), literal views -/
-
-/-- Model of `is_str_lit`. -/
-def islW (m : Mem) (h : Word) : Option Word :=
-  if tagW h ≠ 8 then some 0
-  else if tierW h ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0 then none
-  else if tcnt m LIT (tierW h) ≤ idxW h then none
-  else some (if tfld m LIT (tierW h) (idxW h) 0 = 1 then 1 else 0)
-
-theorem isStrLit_spec (p : Prog) (hp : p.lookup "is_str_lit" = some isStrLitL) (k : Nat)
-    (s₀ : St) (h : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p k) "is_str_lit" [h]
-    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ islW s₀.mem h = some (r.headD 0); ⊤⦄ := by
-  rw [invoke_eq _ hp]
-  simp only [callFn, isStrLitL]
-  cases k with
-  | zero => vcgen [exec] <;> grind
-  | succ k =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld, evalE_cnt,
-        tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;> finish [islW, tierW, idxW]
+/-! ## Literal views -/
 
 theorem viewLit_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
     (hv : viewOK m h LIT) :
