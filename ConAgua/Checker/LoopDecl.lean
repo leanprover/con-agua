@@ -213,7 +213,7 @@ def declExtFns : List FnName :=
    "nstr_push",
    -- lane `stubs`: the callees of `intern_ls_iw` and `consts_resolve_ffast`
    "pool_room", "iw_pool", "crf_go", "cr_leaf", "cr_lit_pins", "pin_found", "crm_find", "crm_put",
-   "crm_clear", "is_str_lit",
+   "crm_clear",
    "unresolved_consts_error", "has_str_lit_go", "ue_mentions_go",
    -- ronsync2: the quotient pins at a stream's names, the core's leaves, the definition arm
    "char_of_nat_ty_ok", "char_ty_ok", "check_decl_defn", "check_div_mod_pin_at_fe2",

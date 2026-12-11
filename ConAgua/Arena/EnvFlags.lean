@@ -215,6 +215,37 @@ theorem litsStored_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFE
       obtain ⟨h1, h2⟩ := litsStored_loop hP hE (n + 1) i stop _ _ hi hm
       exact ⟨hL, h1, h2⟩
 
+theorem litsStoredLoop_01 : ∀ (n : Nat) (m m' : Mem) (vis i stop r : Word),
+    litsStoredW.loop1 p n m vis i stop = some (r, m') → r = 0 ∨ r = 1 := by
+  intro n
+  induction n with
+  | zero => intro m m' vis i stop r h; rw [litsStoredW.loop1.eq_1] at h; cases h
+  | succ n ih =>
+    intro m m' vis i stop r h
+    by_cases hs : i < stop
+    · by_cases h10 : 14 ≤ i
+      · rw [litsStoredW.loop1.arm1 _ _ _ _ _ _ hs h10] at h; cases h; simp
+      · rw [litsStoredW.loop1.eq_2, ite_eq_left hs, ite_eq_right h10] at h
+        rcases c : callW p n "env_find" [rdW (m.arr64 CTL) (162 + i), vis] m with _ | ⟨r₁, m₁⟩
+        · rw [c, litsStoredW.k_env_find.none] at h; cases h
+        rw [c] at h
+        by_cases h0 : r₁.headD 0 = 0
+        · rw [litsStoredW.k_env_find.arm1 _ _ _ _ _ _ _ h0] at h; cases h; simp
+        · rw [litsStoredW.k_env_find.arm2 _ _ _ _ _ _ _ h0] at h; exact ih _ _ _ _ _ _ h
+    · rw [litsStoredW.loop1.eq_2, ite_eq_right hs] at h; cases h; simp
+
+/-- `lits_stored` answers `0` or `1`. -/
+theorem litsStored_01 (hp : p.lookup "lits_stored" = some litsStoredL) {n : Nat} {m m' : Mem}
+    {vis i stop : Word} {r : List Word}
+    (h : callW p n "lits_stored" [vis, i, stop] m = some (r, m')) :
+    r.headD 0 = 0 ∨ r.headD 0 = 1 := by
+  obtain ⟨s', -, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (litsStored_specW p hp n _ vis i stop) h
+  rcases n with _ | n
+  · rw [litsStoredW.eq_1] at hW; cases hW
+  rw [litsStoredW.eq_2] at hW
+  exact litsStoredLoop_01 _ _ _ _ _ _ _ hW
+
 /-! ## `env_push`, `env_set_flags` -/
 
 /-- **The memory with the literal flags' words** `CTL[160]`, `CTL[161]` set to `a`, `b`. -/

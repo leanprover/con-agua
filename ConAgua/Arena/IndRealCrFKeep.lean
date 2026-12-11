@@ -15,6 +15,8 @@ import all ConAgua.Arena.Pins
 import all ConAgua.Arena.WhnfIota
 import ConAgua.Arena.IndRealMemoCr
 
+import ConAgua.Arena.EnvFlags
+
 @[expose] public section
 
 /-!
@@ -40,7 +42,7 @@ open L.Arena L.Stubs
 
 /-- The callees of `crf_go` that only read. -/
 theorem crfRO_closed : closedA crfP [] []
-    ["cr_leaf", "is_str_lit", "cr_lit_pins", "pin_found", "env_find", "env_row_get", "base_row_get",
+    ["cr_leaf", "lits_stored", "cr_lit_pins", "pin_found", "env_find", "env_row_get", "base_row_get",
       "pin_at"] = true := by decide +kernel
 
 theorem crfP_brg : crfP.lookup "base_row_get" = some baseRowGetL := (ProgHas.refl crfP).get _
@@ -55,7 +57,7 @@ theorem ite01 (c : Prop) [Decidable c] : (if c then (1 : Word) else 0) = 0 ∨
 
 /-- A read-only callee with a `0`/`1` answer. -/
 theorem cg_ro {n : Nat} {f : FnName} {vs : List Word} {m : Mem}
-    (hf : f ∈ ["cr_leaf", "is_str_lit", "cr_lit_pins", "pin_found", "env_find", "env_row_get",
+    (hf : f ∈ ["cr_leaf", "lits_stored", "cr_lit_pins", "pin_found", "env_find", "env_row_get",
       "base_row_get", "pin_at"])
     (h01 : ∀ r m', callW crfP n f vs m = some (r, m') → r.headD 0 = 0 ∨ r.headD 0 = 1)
     (hc : CrOK m) : CG (callW crfP n f vs m) := fun r m' h =>
@@ -71,8 +73,8 @@ theorem envFind_01 {n : Nat} {m m' : Mem} {w vis : Word} {r : List Word}
   subst hr
   unfold findRes; split <;> (try split) <;> simp
 
-theorem clpW_01 {k : Nat} {m m' : Mem} {vis s : Word} {r : List Word}
-    (h : clpW crfP k m vis s = some (r, m')) : r.headD 0 = 0 ∨ r.headD 0 = 1 := by
+theorem clpW_01 {k : Nat} {m m' : Mem} {vis : Word} {r : List Word}
+    (h : clpW crfP k m vis = some (r, m')) : r.headD 0 = 0 ∨ r.headD 0 = 1 := by
   have bind {o : Option (List Word × Mem)} {K : List Word → Mem → Option (List Word × Mem)}
       (h : ntBW o K = some (r, m')) : ∃ r₀ m₀, K r₀ m₀ = some (r, m') := by
     rcases o with _ | ⟨r₀, m₀⟩
@@ -80,10 +82,9 @@ theorem clpW_01 {k : Nat} {m m' : Mem} {vis s : Word} {r : List Word}
     exact ⟨r₀, m₀, h⟩
   unfold clpW at h
   iterate 3 obtain ⟨_, _, h⟩ := bind h
-  split at h
-  · rw [ite_some01] at h; obtain ⟨rfl, -⟩ := Prod.mk.inj (Option.some.inj h); exact ite01 _
-  iterate 7 obtain ⟨_, _, h⟩ := bind h
   rw [ite_some01] at h; obtain ⟨rfl, -⟩ := Prod.mk.inj (Option.some.inj h); exact ite01 _
+
+theorem crfP_ls : crfP.lookup "lits_stored" = some litsStoredL := (ProgHas.refl crfP).get _
 
 theorem leaf_01 {n : Nat} {m m' : Mem} {vis g x h : Word} {r : List Word}
     (hc : callW crfP n "cr_leaf" [vis, g, x, h] m = some (r, m')) :
@@ -93,20 +94,39 @@ theorem leaf_01 {n : Nat} {m m' : Mem} {vis g x h : Word} {r : List Word}
   have hW := callW_model (M := fun mm => clW crfP k mm vis g x h) (cl_spec crfP L.Ind.crfP_prog k · vis g x h) hc
   simp only [clW] at hW
   split at hW
-  · cases hi : callW crfP k "is_str_lit" [h] m with
-    | none => rw [hi] at hW; cases hW
-    | some q =>
-    rw [hi] at hW
-    cases hl : callW crfP k "cr_lit_pins" [vis, q.1.headD 0] q.2 with
-    | none => simp only [ntBW, hl] at hW; cases hW
-    | some q' =>
-    simp only [ntBW, hl, Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, -⟩ := hW
-    simp only [List.headD_cons]
-    rcases k with _ | k
-    · rw [callW_zero] at hl; cases hl
-    exact clpW_01 (callW_model (M := fun mm => clpW crfP k mm vis (q.1.headD 0))
-      (clp_spec crfP L.Ind.crfP_prog k · vis _) hl)
+  · split at hW
+    · cases hW
+    split at hW
+    · cases hW
+    split at hW
+    · cases hc' : callW crfP k "cr_lit_pins" [vis] m with
+      | none => simp only [ntBW, hc'] at hW; cases hW
+      | some q' =>
+      simp only [ntBW, hc', Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨rfl, -⟩ := hW
+      simp only [List.headD_cons]
+      rcases k with _ | k
+      · rw [callW_zero] at hc'; cases hc'
+      exact clpW_01 (callW_model (M := fun mm => clpW crfP k mm vis)
+        (clp_spec crfP L.Ind.crfP_prog k · vis) hc')
+    · cases h2 : callW crfP k "lits_stored" [vis, 0, 3] m with
+      | none => simp only [ntBW, h2] at hW; cases hW
+      | some q2 =>
+      simp only [ntBW, h2] at hW
+      split at hW
+      · obtain ⟨rfl, -⟩ := Prod.mk.inj (Option.some.inj hW); simp
+      cases h3 : callW crfP k "lits_stored" [vis, 3, 12] q2.2 with
+      | none => simp only [h3] at hW; cases hW
+      | some q3 =>
+      simp only [h3] at hW
+      split at hW
+      · obtain ⟨rfl, -⟩ := Prod.mk.inj (Option.some.inj hW); simpa using litsStored_01 crfP_ls h3
+      cases h4 : callW crfP k "lits_stored" [vis, 12, 14] q3.2 with
+      | none => simp only [h4] at hW; cases hW
+      | some q4 =>
+      simp only [h4, Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨rfl, -⟩ := hW
+      simpa using litsStored_01 crfP_ls h4
   split at hW
   · cases he : callW crfP k "env_find" [x, vis] m with
     | none => rw [he] at hW; cases hW

@@ -5,6 +5,7 @@ import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.DeclNatSpec
+import ConAgua.Arena.Verdict
 import ConRon.Bridge.Grind
 import Std.Tactic.BVDecide.Normalize.BitVec
 public import ConAgua.Arena.DeclNatBase
@@ -84,7 +85,9 @@ l_model clp_spec (p : Prog) (hp : CrfProg p)
 l_model cl_spec (p : Prog) (hp : CrfProg p)
   fns [hp.leaf ↦ clW list]
   specs [callW_spec p n "cr_lit_pins", callW_spec p n "lits_stored", callW_spec p n "env_find"]
-  grind [arena_grind] finish [ntBW] gen 20 bind ntBW pfuel
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  finish [ntBW] gen 20 bind ntBW pfuel
 
 l_model crf_spec (p : Prog) (hp : CrfProg p)
   fns [hp.go ↦ crfW list]
@@ -134,7 +137,7 @@ theorem envFind_callW {n : Nat} {m m' : Mem} {w : Word} {r : List Word}
 pin `i`'s name has a row. -/
 theorem pf_callW {n : Nat} {m m' : Mem} {i : Word} {r : List Word} {a : AState}
     (hS : StageR vis fe m a) (hc : callW p n "pin_found" [vis, i] m = some (r, m'))
-    (h51 : i ≠ 51) :
+    (h51 : i.toNat < 51) :
     m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 51 ∧
       r.headD 0 = (if (fe.find? (decI (pinW m (1 + i.toNat)))).isSome then 1 else 0) := by
   cases n with
@@ -167,7 +170,7 @@ def pinsFound (fe : IFEnv) (m : Mem) (ks : List Word) : Bool :=
 /-- **A `pin_found` call in `cr_lit_pins`' chain**: the memory unchanged, the flag set, and the
 word says whether pin `i`'s name has a row. -/
 theorem pf_bind {n : Nat} {m : Mem} {a : AState} {i : Word} {r : List Word} {m' : Mem}
-    {K : List Word → Mem → Option (List Word × Mem)} (hS : StageR vis fe m a) (h51 : i ≠ 51)
+    {K : List Word → Mem → Option (List Word × Mem)} (hS : StageR vis fe m a) (h51 : i.toNat < 51)
     (h : ntBW (callW p n "pin_found" [vis, i] m) K = some (r, m')) :
     ∃ r₀, K r₀ m = some (r, m') ∧ pinW m 0 ≠ 0 ∧
       r₀.headD 0 = if (fe.find? (decI (pinW m (1 + i.toNat)))).isSome then 1 else 0 := by
