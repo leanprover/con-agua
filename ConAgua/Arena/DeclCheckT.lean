@@ -559,7 +559,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
     {ds : Array IDeclaration} {p : Prog} (hP : CdProg pins dn ds p) (hFD : FrontDecls ds)
     (hLD : DeclsLpsDn dn ds)
     {N : Nat} (hN : N ≤ 2 ^ 62 + 1) {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
-    {i : Word} (hi : i.toNat < ds.size) (hok : ConRon.Bridge.StateOK a)
+    {i : Word} (hi : i.toNat < ds.size) (_hok : ConRon.Bridge.StateOK a)
     (hR : LoopR pins m a vis fe ds) (hS : StageT dn vis fe m a)
     (hF : ∃ env, FoldOK env fe a) (hden : ∃ x, Frontend.denoteDecl a.store (dsAt ds i) = some x)
     (hPD : ∃ pinsP, PinsDenote a.store pins pinsP) (hIM : IndMemos m) :
@@ -717,19 +717,20 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
     | indDecl block nP =>
       rintro ⟨hk, hb1, hb2⟩; exact ⟨hk, L.Ind.decCIsR_ext he12 hb1, hb2⟩
     | _ => exact id
-  have h3 := RefE.ofCallE (strGateAfter_specE p hSP.sga n ⟨m2, Locals.init []⟩ i bo bl vis2)
+  have hA3x := RefE.ofCallE (strGateAfter_specE p hSP.sga n ⟨m2, Locals.init []⟩ i bo bl vis2)
     (fun hG : CdG pins dn ds p => hG.nv)
     (sga_ref (G := CdG pins dn ds p) hSP.ds hSP.pa hSP.bh hSP.sgo hSP.lp
       (hS2.check.pins.full (by rw [pinW_frame hQ.frame kindA_pins]; exact hT0.flag)) hS2.check.env hA2)
-  rcases c3 : callE p n "str_gate_after" [i, bo, bl, vis2] m2 with e3 | ⟨r3, m3⟩
-  · rw [c3] at h3
-    exact fun hG => ErrClaim.bind_left (h3 hG)
-  rw [c3] at h3
-  obtain ⟨u3, a3, hrun3, s3, hs3, -, e3, e3a⟩ := h3
-  simp only at hs3 e3
-  rw [hs3] at e3
-  subst m3 a3
-  refine RefE.bind_right hrun3 ?_
+  rcases cA : callE p n "str_gate_after" [i, bo, bl, vis2] m2 with eA | ⟨rA, mA⟩
+  · rw [cA] at hA3x
+    exact fun hG => ErrClaim.bind_left (hA3x hG)
+  rw [cA] at hA3x
+  obtain ⟨uA, aA, hrunA, sA, hsA, -, eA, eAa⟩ := hA3x
+  simp only at hsA eA
+  rw [hsA] at eA
+  clear hsA
+  subst mA aA
+  refine RefE.bind_right hrunA ?_
   rw [checkDeclE.k_str_gate_after]
   -- `flush_caches`
   refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r3 m3 c3 => ?_
