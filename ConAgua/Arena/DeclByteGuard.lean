@@ -458,6 +458,115 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
     by_cases hw : w = 0 <;> simp [hw]
   · unfold ResH HW; split <;> decide
 
+/-- **`byte_op_guard` refines `byteOpGuard`**: the two names compared, then `byte_array_supported`
+(`ByteArray.size`), it and `BitVec`, `Fin` stored (`ByteArray.getAsNat!`), or
+`byte_op_guard_of_nat`. -/
+@[refines ConRon.Arena.byteOpGuard]
+theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
+    (h : callW p n "byte_op_guard" [vis, c] m = some (r, m')) :
+    CoreRef (byteOpGuard fe (decI c)) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (byteOpGuard_specW p hp.lBOG (n + 1) _ vis c) h
+  change byteOpGuardW p (n + 1) m vis c = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  have hL := hp.toStrLitProg
+  rw [byteOpGuardW.eq_2] at hW
+  rcases h1 : callW p n "pin_at" [64] m with _ | ⟨r₁, m₁⟩
+  · rw [h1] at hW; cases hW
+  rw [h1, bW_some] at hW
+  obtain ⟨s₁, rfl, hm1, -, hr1, hsz⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 64) h1
+  simp only at hm1; rw [hm1] at hW
+  rcases h2 : callW p n "pin_at" [65] m with _ | ⟨r₂, m₂⟩
+  · rw [h2] at hW; cases hW
+  rw [h2, bW_some] at hW
+  obtain ⟨s₂, rfl, hm2, -, hr2, hgt⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 65) h2
+  simp only at hm2; rw [hm2] at hW
+  have hbv := pinAt_runLit hS.pins 61 (by decide) (by decide)
+  have hfi := pinAt_runLit hS.pins 62 (by decide) (by decide)
+  have hrun : (byteOpGuard fe (decI c)).run a =
+      (if (decI c : NIdx) == decI (r₁.headD 0) then byteArraySupported fe
+       else if (decI c : NIdx) == decI (r₂.headD 0) then
+         (byteArraySupported fe >>= fun b => pure (b && (fe.find? (decI (pinW m (21 + 61)))).isSome &&
+           (fe.find? (decI (pinW m (21 + 62)))).isSome))
+       else byteOpGuardOfNatT fe (decI (pinW m (21 + 61))) (decI (pinW m (21 + 62)))).run a := by
+    simp only [byteOpGuard, pinByteArraySize, pinByteArrayGetAsNat, pinBitVec, pinFin,
+      PIN_BYTE_ARRAY_SIZE, PIN_BYTE_ARRAY_GET_AS_NAT, PIN_BIT_VEC, PIN_FIN, StateT.run_bind,
+      show ((64 : Word).toNat) = 64 from rfl, show ((65 : Word).toNat) = 65 from rfl] at hsz hgt ⊢
+    rw [hsz, except_ok_bind, hgt, except_ok_bind, hbv, except_ok_bind, hfi, except_ok_bind]
+    rfl
+  refine coreRef_congr hrun ?_
+  rw [decI_beq _ _ hc hr1, decI_beq _ _ hc hr2]
+  by_cases e1 : c = r₁.headD 0
+  · rw [ite_eq_left e1] at hW
+    simp only [e1, decide_true, ↓reduceIte]
+    exact call_last hW fun _ _ h3 => byteArraySupported_call hp hS h3
+  rw [ite_eq_right e1] at hW
+  simp only [e1, decide_false, Bool.false_eq_true, ↓reduceIte]
+  by_cases e2 : c = r₂.headD 0
+  case neg =>
+    rw [ite_eq_right e2] at hW
+    simp only [e2, decide_false, Bool.false_eq_true, ↓reduceIte]
+    exact call_last hW fun _ _ h3 => byteOpGuardOfNat_call hp hS hbv hfi h3
+  rw [ite_eq_left e2] at hW
+  simp only [e2, decide_true, ↓reduceIte]
+  rcases h3 : callW p n "byte_array_supported" [vis] m with _ | ⟨r₃, m₃⟩
+  · rw [h3] at hW; cases hW
+  rw [h3, bW_some] at hW
+  have hP : m₃.arr64 PINS = m.arr64 PINS := (callW_byteFrame hp.cl (by decide) h3).byte_pins
+  refine coreRef_bind (byteArraySupported_call hp hS h3) fun M₃ hS₃ => ?_
+  have hbv3 := pinAt_same hS.pins hS₃.pins hP (by decide) hbv
+  have hfi3 := pinAt_same hS.pins hS₃.pins hP (by decide) hfi
+  by_cases h0 : r₃.headD 0 = 0
+  · rw [ite_eq_left h0, Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    have hb : decBool r₃ = false := by unfold decBool; rw [h0]; rfl
+    exact coreRef_ret hS₃ (by rw [hb]; rfl) (by unfold ResH HW; decide)
+  rw [ite_eq_right h0] at hW
+  have hb : decBool r₃ = true := by unfold decBool; simpa using h0
+  rw [hb]
+  -- `BitVec`
+  rcases h5 : callW p n "pin_at" [61] m₃ with _ | ⟨r₅, m₅⟩
+  · rw [h5] at hW; cases hW
+  rw [h5, bW_some] at hW
+  rcases h6 : callW p n "env_find" [r₅.headD 0, vis] m₅ with _ | ⟨r₆, m₆⟩
+  · rw [h6] at hW; cases hW
+  rw [h6, bW_some] at hW
+  obtain ⟨e5, e6, hr5, hb6⟩ := pinFind hL hS₃ h5 h6
+  subst m₅ m₆
+  rw [show ((61 : Word).toNat) = 61 from rfl, hbv3, Except.ok.injEq, Prod.mk.injEq] at hr5
+  rw [← hr5.1] at hb6
+  by_cases h6' : r₆.headD 0 = 0
+  · rw [ite_eq_left h6', Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    have : (fe.find? (decI (pinW m (21 + 61)))).isSome = false := by rw [← hb6, h6']; rfl
+    exact coreRef_ret hS₃ (by rw [this]; rfl) (by unfold ResH HW; decide)
+  rw [ite_eq_right h6'] at hW
+  have hbv' : (fe.find? (decI (pinW m (21 + 61)))).isSome = true := by rw [← hb6]; simpa using h6'
+  -- `Fin`
+  rcases h7 : callW p n "pin_at" [62] m₃ with _ | ⟨r₇, m₇⟩
+  · rw [h7] at hW; cases hW
+  rw [h7, bW_some] at hW
+  rcases h8 : callW p n "env_find" [r₇.headD 0, vis] m₇ with _ | ⟨r₈, m₈⟩
+  · rw [h8] at hW; cases hW
+  rw [h8, bW_some, Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨rfl, rfl⟩ := hW
+  obtain ⟨e7, e8, hr7, hb8⟩ := pinFind hL hS₃ h7 h8
+  subst m₇ m₈
+  rw [show ((62 : Word).toNat) = 62 from rfl, hfi3, Except.ok.injEq, Prod.mk.injEq] at hr7
+  rw [← hr7.1] at hb8
+  refine coreRef_ret hS₃ ?_ ?_
+  · rw [hbv', ← hb8]
+    unfold decBool
+    simp only [List.headD_cons]
+    generalize r₈.headD 0 = w
+    by_cases hw : w = 0 <;> simp [hw]
+  · unfold ResH HW; split <;> decide
+
 end calls
 
 end L.Arena
