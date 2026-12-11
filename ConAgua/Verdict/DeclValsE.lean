@@ -235,8 +235,10 @@ structure CcvSims (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
 theorem ccvSims_of {p : Prog} (hp : StrLitProg p) (hcl : LitShapeClosed p)
     (hno : p.lookup "nat_op_name" = some L.Stubs.natOpNameL)
     (hpr : p.lookup "pin_range_has" = some L.Stubs.pinRangeHas)
+    (hbo : p.lookup "byte_op_has" = some L.Stubs.byteOpHas)
+    (hol : p.lookup "of_list_gate_has" = some L.Stubs.ofListGateHas)
     (dn : NIdx → Option ConLeche.Name) : CcvSims p dn where
-  natOp n _ _ _ _ _ hS hw := L.Stubs.natOpName_sim hno hpr hp.pinAt n hS hw
+  natOp n _ _ _ _ _ hS hw := L.Stubs.natOpName_sim hno hpr hbo hol hp.pinAt n hS hw
   lit n vis fe m a c ci hT hci hlps := by
     intro r m' h
     obtain ⟨M, hC⟩ := hT.core
