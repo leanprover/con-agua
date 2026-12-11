@@ -473,7 +473,7 @@ theorem CoreS.setMemo {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASt
   · exact hS.pins.congr (hf.arr PINS (fun h => by simp at h; simp only [PINS] at h; rw [← har] at h; rw [← h] at n2; exact absurd n2 (by decide))
       (by decide))
   · exact hS.env.frame (fun b hb => not_mem_envArrs (by have := aA 129 149 (Or.inr (by omega)) b hb; omega))
-      (fun x hx => not_mem_envCtl (by have := aC 129 172 (Or.inr (by omega)) x hx; omega)) hf
+      (fun x hx => not_mem_envCtl (by have := aC 129 176 (Or.inr (by omega)) x hx; omega)) hf
   · intro h l e; exact hS.readL h l (by simpa [hL] using e)
   · intro h l e; exact hS.readLs h l (by simpa [hLs] using e)
   · exact hf.size EREC ▸ hS.erec

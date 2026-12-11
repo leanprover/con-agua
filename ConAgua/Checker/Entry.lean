@@ -133,21 +133,21 @@ not scan). -/
 }
 
 /-- `seed_reread()`: with a seed (`CTLF` nonempty; none in place), its phase words `CTL[128]`,
-`CTL[162‥173]`, `CTL[224]` (the stream index's counter, the frozen literal names, the solution's flag)
+`CTL[162‥177]`, `CTL[224]` (the stream index's counter, the frozen literal names, the solution's flag)
 copied into `CTL`: the compared run's second phase continues on the first phase's worker region with
 its own header's seed. -/
 -- con-ron: none — the compared run's one worker region (con-ron's workers keep two driver states)
 @[no_expose] def seedRereadL : FunDecl := lfn () locals () {
   if len(CTLF.u64) != 0 {
     CTL.u64[128] := CTLF.u64[128];
-    copy!(CTL.u64, 162, CTLF.u64, 162, 12);
+    copy!(CTL.u64, 162, CTLF.u64, 162, 16);
     CTL.u64[224] := CTLF.u64[224]
   };
   return 0
 }
 
 /-- `check_b()`: on the worker region's first call the seed (`CTL`) from the buffer; on every call
-the phase's words of the seed (`CTL[128]`, `CTL[162‥173]`, `CTL[224]`: the stream index's counter,
+the phase's words of the seed (`CTL[128]`, `CTL[162‥177]`, `CTL[224]`: the stream index's counter,
 the frozen literal names, the solution's flag; the compared run's second phase continues on the
 first phase's region with its own header's seed) re-read from the buffer (none in place: `CTLF`
 empty), and the core caches flushed (the worker's empty caches: in place, the index build's level-equality

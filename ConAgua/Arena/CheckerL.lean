@@ -20,9 +20,9 @@ so that the assembled program (`Checker/Prog.lean`) does not wait for them.
   `FIRSTS[k]` is the next counter (`IStreamIndex.firsts`), its constants go to the stream
   index's rows (`insertConsts`: a row is written only where none is, the counter always moves),
   its tables to the table rows at position `k` (`insertTables`). The next counter is `CTL[128]`.
-  It runs with the scratch tier off, so every record lands in `EREC`'s tier 0. The ten literal
-  names go to `CTL[162‥171]` first (`str_lit_names`); past the last record the index is frozen
-  (`index_freeze`): the literal flags' thresholds into `CTL[172]`, `CTL[173]`.
+  It runs with the scratch tier off, so every record lands in `EREC`'s tier 0. The fourteen
+  literal names go to `CTL[162‥175]` first (`str_lit_names`); past the last record the index is
+  frozen (`index_freeze`): the literal flags' thresholds into `CTL[176]`, `CTL[177]`.
 * `record_job(k)`: `recordJob`: the scratch bracket, the view of position `k` (`CTL[134]` its
   first counter, `CTL[135]` the position, the literal flags `CTL[160]`, `CTL[161]` by `from_le`
   against the thresholds), a fresh own layer (the stamp `CTL[133]` bumped,
@@ -90,12 +90,12 @@ def idxAddL : FunDecl := lfn (k) locals (o, n, z) {
 /-- `lit_from(i, stop)`: `litFrom` over the stream index's rows of the literal names
 `CTL[162 + i‥162 + stop)`: from which counter a view holds them all, as `optW` (`0` none, `k + 1`
 some `k`): one past the largest counter of their rows, none if one has no row (or the range is
-past the ten names). -/
+past the fourteen names). -/
 -- con-ron: ConRon/Arena/Env.lean:253-267 ConRon.Arena.litFrom
 @[no_expose, l_impl ConRon.Arena.litFrom]
 def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
   if stop <= i { return 1 };
-  if 10 <= i { return 0 };
+  if 14 <= i { return 0 };
   (c, p) := call base_row_get(CTL.u64[162 + i]);
   if c == 0 { return 0 };
   k := call lit_from(i + 1, stop);
@@ -104,11 +104,12 @@ def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
   return c + 1
 }
 
-/-- `str_lit_names()`: the ten literal names off the pin table into `CTL[162‥171]`
-(`strLitNames`' order: `Nat`, `Nat.zero`, `Nat.succ`, then `String`, `String.ofList`, `List`,
-`List.nil`, `List.cons`, `Char`, `Char.ofNat`). Written before the stream index is built: the
-builder's environment already holds the literal names (the twin's `mkIFEnvLits`, and its proofs'
-`driverFE`), and the pins do not change during the build, so the freeze reads the same names. -/
+/-- `str_lit_names()`: the fourteen literal names off the pin table into `CTL[162‥175]`
+(`strLitNames`' order: `Nat`, `Nat.zero`, `Nat.succ`, then `ByteArray`, `ByteArray.mk`, `Array`,
+`Array.mk`, `UInt8`, `UInt8.ofNat`, `List`, `List.nil`, `List.cons`, then `String`,
+`String.ofByteArray`). Written before the stream index is built: the builder's environment already
+holds the literal names (the twin's `mkIFEnvLits`, and its proofs' `driverFE`), and the pins do
+not change during the build, so the freeze reads the same names. -/
 -- con-ron: ConRon/Arena/Core.lean:125-145 ConRon.Arena.strLitNames
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.strLitNames` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.strLitNames`, `ConRon.Arena.pinArray`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
@@ -121,34 +122,42 @@ def strLitNamesL : FunDecl := lfn () locals (a) {
   CTL.u64[163] := a;
   a := call pin_at(3);
   CTL.u64[164] := a;
-  a := call pin_at(5);
+  a := call pin_at(54);
   CTL.u64[165] := a;
-  a := call pin_at(6);
+  a := call pin_at(56);
   CTL.u64[166] := a;
-  a := call pin_at(7);
+  a := call pin_at(57);
   CTL.u64[167] := a;
-  a := call pin_at(8);
+  a := call pin_at(58);
   CTL.u64[168] := a;
-  a := call pin_at(9);
+  a := call pin_at(59);
   CTL.u64[169] := a;
-  a := call pin_at(10);
+  a := call pin_at(60);
   CTL.u64[170] := a;
-  a := call pin_at(12);
+  a := call pin_at(7);
   CTL.u64[171] := a;
+  a := call pin_at(8);
+  CTL.u64[172] := a;
+  a := call pin_at(9);
+  CTL.u64[173] := a;
+  a := call pin_at(5);
+  CTL.u64[174] := a;
+  a := call pin_at(52);
+  CTL.u64[175] := a;
   return 0
 }
 
 /-- `index_freeze()`: `IStreamIndex.freeze`: the two literal flags' thresholds over the literal
-names `CTL[162‥171]` (written by `str_lit_names` before the build) into `CTL[172]` (the first
-three), `CTL[173]` (all ten). -/
+names `CTL[162‥175]` (written by `str_lit_names` before the build) into `CTL[176]` (the first
+three), `CTL[177]` (all fourteen). -/
 -- con-ron: ConRon/Arena/StreamIndex.lean:74-81 ConRon.Arena.IStreamIndex.freeze
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.IStreamIndex.freeze`, `ConRon.Arena.STR_LIT_COUNT` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.IStreamIndex.freeze]
 def indexFreezeL : FunDecl := lfn () locals (nf, sf) {
   nf := call lit_from(0, 3);
-  sf := call lit_from(0, 10);
-  CTL.u64[172] := nf;
-  CTL.u64[173] := sf;
+  sf := call lit_from(0, 14);
+  CTL.u64[176] := nf;
+  CTL.u64[177] := sf;
   return 0
 }
 
@@ -197,9 +206,9 @@ def recordJobL : FunDecl := lfn (k) locals (z, st, ok, v, c) {
   c := FIRSTS.u64[k];
   CTL.u64[134] := c;
   CTL.u64[135] := k;
-  z := call from_le(CTL.u64[172], c);
+  z := call from_le(CTL.u64[176], c);
   CTL.u64[160] := z;
-  z := call from_le(CTL.u64[173], c);
+  z := call from_le(CTL.u64[177], c);
   CTL.u64[161] := z;
   ok := call and_pin_ok(k);
   if ok == 0 { fail L.Arena.R_AND_MUST_BE };

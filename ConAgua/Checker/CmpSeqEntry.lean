@@ -14,7 +14,7 @@ import ConAgua.Arena.NNumStore
 
 After mode `6` (`check_c3(0)`: the challenge's index state `sI`, the header only) the region holds
 the challenge's view: its stream index rows `EIX*`/`TIX*`, `FIRSTS`, `DECL`, `DLP`, the index's
-words `CTL[128]`, `CTL[162‥173]` and the flag `CTL[224] = 1`; the solution's rows `SIX*`/`STX*`
+words `CTL[128]`, `CTL[162‥177]` and the flag `CTL[224] = 1`; the solution's rows `SIX*`/`STX*`
 and its stashed `SDECL`, `SFIRSTS`, `SDLP`, `SCTL` (`cmp_sstash`). Both phases' jobs run there,
 in place, on the one store:
 
@@ -23,7 +23,7 @@ in place, on the one store:
   `2 · count` words per name kind, as header S's view of the threaded run shows them); the
   challenge's records, firsts and declaration pool (each the larger of the two extents) and its
   index words go to the `C*` stash arrays, the solution's are copied in (`SDECL`, `SFIRSTS`, `SDLP`;
-  `CTL[128]` := the solution's counter `CTL[225]`, `CTL[162‥173]` := `SCTL`'s, the flag
+  `CTL[128]` := the solution's counter `CTL[225]`, `CTL[162‥177]` := `SCTL`'s, the flag
   `CTL[224] := 0`); the extents to `CCTL`; then the solution's jobs `PLO‥PHI - 1` as `check_b`.
 * mode `9`, `check_bc()`: the **switch back**: the rows exchanged again and the challenge's view
   restored from the stash at the extents mode `8` used; then the challenge's jobs as `check_b`, on
@@ -95,8 +95,8 @@ the extents in `CCTL[0‥8]`. -/
   return 0
 }
 
-/-- `cq_ctl_s()`: the challenge's index words kept in `CCTL[16‥29]`, the solution's in `CTL`
-(the counter `CTL[225]`, `SCTL[162‥173]`, the flag `0`). -/
+/-- `cq_ctl_s()`: the challenge's index words kept in `CCTL[16‥33]`, the solution's in `CTL`
+(the counter `CTL[225]`, `SCTL[162‥177]`, the flag `0`). -/
 -- con-ron: none — the compared run's phase boundary (con-ron keeps two driver states)
 @[no_expose] def cqCtlSL : FunDecl := lfn () locals () {
   CCTL.u64[16] := CTL.u64[128];
@@ -113,7 +113,11 @@ the extents in `CCTL[0‥8]`. -/
   CCTL.u64[26] := CTL.u64[171]; CTL.u64[171] := SCTL.u64[171];
   CCTL.u64[27] := CTL.u64[172]; CTL.u64[172] := SCTL.u64[172];
   CCTL.u64[28] := CTL.u64[173]; CTL.u64[173] := SCTL.u64[173];
-  CCTL.u64[29] := CTL.u64[224];
+  CCTL.u64[29] := CTL.u64[174]; CTL.u64[174] := SCTL.u64[174];
+  CCTL.u64[30] := CTL.u64[175]; CTL.u64[175] := SCTL.u64[175];
+  CCTL.u64[31] := CTL.u64[176]; CTL.u64[176] := SCTL.u64[176];
+  CCTL.u64[32] := CTL.u64[177]; CTL.u64[177] := SCTL.u64[177];
+  CCTL.u64[33] := CTL.u64[224];
   CTL.u64[224] := 0;
   return 0
 }
@@ -146,7 +150,7 @@ restored from the stash, at the extents `cq_bank_s` used. -/
   return 0
 }
 
-/-- `cq_ctl_c()`: the challenge's index words restored from `CCTL[16‥29]`. -/
+/-- `cq_ctl_c()`: the challenge's index words restored from `CCTL[16‥33]`. -/
 -- con-ron: none — the compared run's phase boundary (con-ron keeps two driver states)
 @[no_expose] def cqCtlCL : FunDecl := lfn () locals () {
   CTL.u64[128] := CCTL.u64[16];
@@ -162,7 +166,11 @@ restored from the stash, at the extents `cq_bank_s` used. -/
   CTL.u64[171] := CCTL.u64[26];
   CTL.u64[172] := CCTL.u64[27];
   CTL.u64[173] := CCTL.u64[28];
-  CTL.u64[224] := CCTL.u64[29];
+  CTL.u64[174] := CCTL.u64[29];
+  CTL.u64[175] := CCTL.u64[30];
+  CTL.u64[176] := CCTL.u64[31];
+  CTL.u64[177] := CCTL.u64[32];
+  CTL.u64[224] := CCTL.u64[33];
   return 0
 }
 

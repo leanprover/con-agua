@@ -150,7 +150,7 @@ theorem cmp_csViewS {bC bS pb : ByteArray} {PS : PhaseS bC bS} {m₇ m : Mem}
   · rw [show (viewS m9).arr64 ↑CTL = viewSCtl m9 from viewS_ctl m9, hrd, hrd']
     have := viewSCtl_128 m9 (by omega)
     simpa using this
-  · have hx' : 162 ≤ x.toNat ∧ x.toNat ≤ 173 := by
+  · have hx' : 162 ≤ x.toNat ∧ x.toNat ≤ 177 := by
       simp only [frozenCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     rw [show (viewS m9).arr64 ↑CTL = viewSCtl m9 from viewS_ctl m9, hrd, viewSCtl_at m9 _ (by omega),

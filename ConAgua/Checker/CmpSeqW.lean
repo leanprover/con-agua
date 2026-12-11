@@ -175,7 +175,7 @@ import all ConAgua.Arena.NatSized
 jobs' loop, the bracket, the `And` pin: `cqJobFns`) stores only where `cdA`/`cdC` allow
 (`checkerProg_jobsW`, as `checkerProg_cdW`). So a run of the solution's jobs in place leaves the
 stream index's rows (`EIX*`, `TIX*`, `FIRSTS`), the solution's rows (`SIX*`, `STX*`, `MAT*`), the
-pin table and the `CTL` words `128`, `162‥173`, `224‥226` alone (`cq_jobs_keep`): what the
+pin table and the `CTL` words `128`, `162‥177`, `224‥226` alone (`cq_jobs_keep`): what the
 challenge's view reads of the frozen image after the solution's phase.
 -/
 
@@ -215,7 +215,7 @@ theorem cq_not_cdA {b : TieredArray} (h : IdxArr b = true ∨ b = PINS ∨ SolAr
 
 /-- The `CTL` words a job never stores to: the index's counter, the frozen index's words, the
 solution's words. -/
-theorem cq_not_cdC {x : Word} (h : x.toNat = 128 ∨ (162 ≤ x.toNat ∧ x.toNat ≤ 173) ∨
+theorem cq_not_cdC {x : Word} (h : x.toNat = 128 ∨ (162 ≤ x.toNat ∧ x.toNat ≤ 177) ∨
     (224 ≤ x.toNat ∧ x.toNat ≤ 226)) : x ∉ cdC := fun hm => by
   simp only [cdC, List.mem_map, List.mem_filter, List.mem_range] at hm
   obtain ⟨y, ⟨hy0, h1⟩, e⟩ := hm
@@ -337,12 +337,12 @@ theorem cq_recordJobE_frame0 {p : Prog} (hcl : closedA p cqA cqC cqF0 = true) {n
   generalize (((m2.set64 CTL 133 (rdW (m2.arr64 CTL) 133 + 1)).set64 CTL 134
     (rdW ((m2.set64 CTL 133 (rdW (m2.arr64 CTL) 133 + 1)).arr64 FIRSTS) k)).set64 CTL 135 k) = m3 at h f3
   generalize rdW ((m2.set64 CTL 133 (rdW (m2.arr64 CTL) 133 + 1)).arr64 FIRSTS) k = c at h
-  rcases c4 : callE p n "from_le" [rdW (m3.arr64 CTL) 172, c] m3 with e | ⟨r4, m4⟩
+  rcases c4 : callE p n "from_le" [rdW (m3.arr64 CTL) 176, c] m3 with e | ⟨r4, m4⟩
   · rw [c4] at h; simp [recordJobE.k_from_le] at h
   rw [c4] at h; simp only [recordJobE.k_from_le] at h
   have f4 := (f3.trans (cq_callE_frame hcl (mem _ (by simp)) c4)).trans (cq_setCtl_frame (x := 160) (by decide) m4 (r4.headD 0))
   generalize m4.set64 CTL 160 (r4.headD 0) = m4' at h f4
-  rcases c5 : callE p n "from_le" [rdW (m4'.arr64 CTL) 173, c] m4' with e | ⟨r5, m5⟩
+  rcases c5 : callE p n "from_le" [rdW (m4'.arr64 CTL) 177, c] m4' with e | ⟨r5, m5⟩
   · rw [c5] at h; simp [recordJobE.k_from_le_2] at h
   rw [c5] at h; simp only [recordJobE.k_from_le_2] at h
   have f5 := (f4.trans (cq_callE_frame hcl (mem _ (by simp)) c5)).trans (cq_setCtl_frame (x := 161) (by decide) m5 (r5.headD 0))

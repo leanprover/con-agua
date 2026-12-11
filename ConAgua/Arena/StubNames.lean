@@ -13,9 +13,10 @@ L code for callees of the inductive stage that were `abortStub`s in `checkerProg
 
 * `fvar_b(f, e)`: the twin's `fvarB fuel e`, which `ab_fvb(e, f)` (`Abs1.lean`) already is; an
   adapter for the argument order of the inductive stage's calls.
-* `reserved_rec_name(n)`: `reservedRecName`: the ten literal-guard pins, the seven `Nat` operations, the eight `Nat` div/mod operations,
-  `Bool` and its constructors, each read off the pin table and compared as handles, in the twin's
-  order.
+* `reserved_rec_name(n)`: `reservedRecName`: the fourteen literal-guard pins, the seven `Nat`
+  operations, the eight `Nat` div/mod operations, the three byte operations, the two of-list
+  gate names, `Bool` and its constructors, each read off the pin table and compared as handles,
+  in the twin's order.
 * `name_rec(n)`, `name_rec_i(n, i)`: `internNNode (.str n "rec")`, `internNNode (.str n
   s!"rec_{i}")`: the string written at the pool top, one character per word (as
   `proj_table_name`), then `intern_nstr`.
@@ -48,23 +49,46 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 }
 
 /-- `lit_guard_has(n)`: `(← litGuardNames).contains n`: the pins `Nat`, `Nat.zero`, `Nat.succ`,
-`String`, `String.ofList`, `List`, `List.nil`, `List.cons`, `Char`, `Char.ofNat` (slots 1, 2, 3,
-5‥10, 12), all read first, as the twin builds its list. -/
+`String`, `String.ofByteArray`, `List`, `List.nil`, `List.cons`, `ByteArray`, `ByteArray.mk`,
+`Array`, `Array.mk`, `UInt8`, `UInt8.ofNat` (slots 1, 2, 3, 5, 52, 7, 8, 9, 54, 56‥60), all read
+first, as the twin builds its list. -/
 -- con-ron: ConRon/Arena/Core.lean:2332-2354 ConRon.Arena.litGuardNames
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litGuardNames` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.litGuardNames`, `ConRon.Arena.pinArray`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.litGuardNames]
-def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k) {
+def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o, q, u) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
-  f := call pin_at(6); g := call pin_at(7); h := call pin_at(8); i := call pin_at(9);
-  j := call pin_at(10); k := call pin_at(12);
+  f := call pin_at(52); g := call pin_at(7); h := call pin_at(8); i := call pin_at(9);
+  j := call pin_at(54); k := call pin_at(56); l := call pin_at(57); o := call pin_at(58);
+  q := call pin_at(59); u := call pin_at(60);
   if n == a || n == b || n == c || n == d || n == f || n == g || n == h || n == i ||
-    n == j || n == k { return 1 };
+    n == j || n == k || n == l || n == o || n == q || n == u { return 1 };
+  return 0
+}
+
+/-- `byte_op_has(n)`: `(← byteOpNames).contains n`: the pins `ByteArray.size`,
+`ByteArray.getAsNat!`, `UInt8.ofNat` (slots 64, 65, 60), all read first. -/
+-- con-ron: ConRon/Arena/Core.lean:1318-1325 ConRon.Arena.byteOpNames
+@[no_expose, l_impl ConRon.Arena.byteOpNames]
+def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
+  a := call pin_at(64); b := call pin_at(65); c := call pin_at(60);
+  if n == a || n == b || n == c { return 1 };
+  return 0
+}
+
+/-- `of_list_gate_has(n)`: `(← ofListGateNames).contains n`: the pins `String.ofList`,
+`Char.ofNat` (slots 6, 12), both read first. -/
+-- con-ron: ConRon/Arena/Core.lean:1047-1053 ConRon.Arena.ofListGateNames
+@[no_expose, l_impl ConRon.Arena.ofListGateNames]
+def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
+  a := call pin_at(6); b := call pin_at(12);
+  if n == a || n == b { return 1 };
   return 0
 }
 
 /-- `nat_op_name(n)`: one of the certified operations' names (`natOpNames`, pins 14‥20, then
-`natDivModNames`, pins 21‥28): only a definition may take one. -/
+`natDivModNames`, pins 21‥28, then `byteOpNames`, then `ofListGateNames`): only a definition may
+take one. -/
 -- con-ron: ConRon/Arena/Core.lean:1327-1340 ConRon.Arena.natOpName
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.natOpName` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.natOpName`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.ofListGateNames` changed; re-check the L code and its proofs, then delete this line
@@ -73,6 +97,10 @@ def natOpNameL : FunDecl := lfn (n) locals (r) {
   r := call pin_range_has(n, 14, 21);
   if r != 0 { return 1 };
   r := call pin_range_has(n, 21, 29);
+  if r != 0 { return 1 };
+  r := call byte_op_has(n);
+  if r != 0 { return 1 };
+  r := call of_list_gate_has(n);
   return r
 }
 
@@ -99,6 +127,10 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
   r := call pin_range_has(n, 14, 21);
   if r != 0 { return 1 };
   r := call pin_range_has(n, 21, 29);
+  if r != 0 { return 1 };
+  r := call byte_op_has(n);
+  if r != 0 { return 1 };
+  r := call of_list_gate_has(n);
   if r != 0 { return 1 };
   r := call reserved_rec_bool(n);
   return r

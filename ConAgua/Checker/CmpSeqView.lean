@@ -29,7 +29,8 @@ def csA : List TieredArray := [TIXA, TIXS, TIXN, EIXA, EIXS, EIXN, FIRSTS, L.Fro
 
 /-- The `CTL` words header S's view replaces: the index's counter, the frozen index's words, the
 solution's flag. -/
-def csC : List Word := [128, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 224]
+def csC : List Word :=
+  [128, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 224]
 
 theorem csA_arr {b : TieredArray} (h : b ∈ csA) : b.hi = false ∧ (b.arr = 67 ∨ b.arr = 68 ∨ (129 ≤ b.arr ∧ b.arr ≤ 137)) := by
   simp only [csA, List.mem_cons, List.not_mem_nil, or_false] at h
@@ -70,9 +71,9 @@ theorem csAV_sub_csAX {b : TieredArray} (h : b ∈ csAV) : b ∈ csAX := by
 
 theorem csA_sub_csAV {b : TieredArray} (h : b ∈ csA) : b ∈ csAV := List.mem_append_left _ h
 
-theorem csC_val {x : Word} (h : x ∈ csC) : x.toNat = 128 ∨ (162 ≤ x.toNat ∧ x.toNat ≤ 173) ∨ x.toNat = 224 := by
+theorem csC_val {x : Word} (h : x ∈ csC) : x.toNat = 128 ∨ (162 ≤ x.toNat ∧ x.toNat ≤ 177) ∨ x.toNat = 224 := by
   simp only [csC, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
 theorem not_mem_csA {b : TieredArray} (h : b.hi = true ∨ (b.arr ≠ 67 ∧ b.arr ≠ 68 ∧ (b.arr < 129 ∨ 137 < b.arr))) : b ∉ csA :=
   fun hm => by
