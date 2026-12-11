@@ -67,8 +67,6 @@ def matchDlitLoop : Stmt := lblk (i, o, n, k, c) {
 @[no_expose] def matchDlit : FunDecl := lfn (i, o, n) locals (k, c) { ⟪matchDlitLoop⟫; return 1 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def strCode : FunDecl := lfn (c, d, k) locals (z, m) {
   if len(IN.u8) < c { return 0 };
   z := call has_escape(c, d);
@@ -133,8 +131,6 @@ def hintsWordN (b : Array UInt8) (v : Word) : Word :=
   else 2
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def hintsVal : FunDecl := lfn (v) locals (p, ke, x, e) {
   if len(IN.u8) <= v { return (0, 0) };
   if IN.u8[v] == 34 {
@@ -171,8 +167,6 @@ def hkvN (b : Array UInt8) (v : Word) : Word × Word :=
 /-- One member, by key `k` (value at `v`, key quote at `ks`), with the fields so far: the end
 of the value (`0`: failure) and the fields after. -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def dMember : FunDecl := lfn (ks, k, v, nm, lp, ty, vl, hk, hn, fl) locals (e, x, ok, y) {
   if k == 40 || k == 67 || k == 71 {  -- `name`, `type`, `value`
     e := call slot_nat(ks, v);
@@ -217,8 +211,6 @@ def dobjLoop : Stmt := lblk (i, w, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, v, e)
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def recDeclObj : FunDecl :=
     lfn (i) locals (w, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, v, e) {
   i += 1;
@@ -312,8 +304,6 @@ grind_pattern [lang_grind] dobjN_key => dobjN b i w f, nextMemberN b i w
 /-! ## `rec_decl_line` -/
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def declCodeF : FunDecl := lfn (k) {
   if k == 4 { return 20 };
   if k == 13 { return 21 };
@@ -325,8 +315,6 @@ grind_pattern [lang_grind] dobjN_key => dobjN b i w f, nextMemberN b i w
 /-- One member of a declaration line, by key `k` (value at `v`, key quote at `ks`), with the
 fields so far: the end of the value (`0`: failure) and the fields after. -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def declVal : FunDecl :=
     lfn (ks, k, v, pl, nm, lp, ty, vl, hk, hn, fl) locals (e) {
   if k == 4 || k == 13 || k == 66 || k == 51 || k == 55 {
@@ -354,8 +342,6 @@ def dlineLoop : Stmt := lblk (i, w, pl, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, 
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Frontend.scanLineLoop]
 def recDeclLine : FunDecl := lfn (i) locals (w, pl, nm, lp, ty, vl, hk, hn, fl, tag, ks, k, v, e) {
   w := 1;

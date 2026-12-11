@@ -331,8 +331,7 @@ theorem pack_word (x y : UInt8) (hx : L.Scan.Esc.HexN x.toNat) (hy : L.Scan.Esc.
   obtain ⟨e2, h2⟩ := hexD_hdv y hy
   rw [e1, e2]
   apply UInt64.toNat_inj.mp
-  simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt64.toNat_ofNat, UInt8.toNat_toUInt64,
-    UInt8.toNat_ofNat]
+  simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt64.toNat_ofNat, UInt8.toNat_toUInt64]
   simp [Nat.shiftLeft_eq]
   omega
 
@@ -470,7 +469,7 @@ theorem packW_loop (m m₀ : Mem) (hok : PoolOK m) (hg₀ : Grows m m₀) (l : W
         simp only [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
         rw [ite_eq_right (by omega)]
       · simp only [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds, vpool_size]
-        rw [if_pos trivial, ite_eq_left (by omega)]; rfl
+        rw [ite_eq_left trivial, ite_eq_left (by omega)]; rfl
     · intro k hk1 hk2
       rw [hv]
       simp only [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]

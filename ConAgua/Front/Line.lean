@@ -160,7 +160,7 @@ def scanLookupsFns : Prog :=
    ("skip_after_member", L.Scan.Skip.skipAfterMember),
    ("key_of_member", L.Scan.Values.keyOfMember), ("spell_slow", L.Scan.Values.spellSlow),
    ("esc_next", L.Scan.Esc.escNext), ("esc_eq", L.Scan.Esc.escEq),
-   ("esc_digits", L.Scan.Esc.escDigits), ("key_slow", L.Scan.Esc.keySlow),
+   ("esc_digits", L.Scan.Esc.escDigits), ("esc_hex", L.Scan.Esc.escHex), ("key_slow", L.Scan.Esc.keySlow),
    ("scan_quoted_nat", L.Scan.Values.scanQuotedNat),
    ("scan_line_loop", L.Scan.Line.scanLineLoop), ("scan_line", L.Scan.Line.scanLine),
    ("validate", L.Scan.Line.validate), ("read_nat", L.Front.Fields.readNat),
@@ -188,6 +188,7 @@ theorem ScanLookups.slow {p : Prog} (h : ScanLookups p) : ProgHas p L.Scan.SlowO
   refine ProgHas.cons (h.get "esc_next") ?_
   refine ProgHas.cons (h.get "esc_eq") ?_
   refine ProgHas.cons (h.get "esc_digits") ?_
+  refine ProgHas.cons (h.get "esc_hex") ?_
   refine ProgHas.cons (h.get "key_slow") ?_
   refine ProgHas.cons (h.get "skip_ws") ?_
   refine ProgHas.cons (h.get "skip_digits") ?_

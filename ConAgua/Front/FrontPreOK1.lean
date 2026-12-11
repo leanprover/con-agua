@@ -230,6 +230,12 @@ theorem lsLoopM_dk (b : Array UInt8) (top : Word) : ∀ (m : Mem) (i cnt : Word)
     | (rename_i ih; exact (DK.tset64 _ _ _ _).trans (ih _ h))
     | (rename_i ih; exact ih _ h)
 
+theorem packW_dk (o l : Word) : ∀ (m : Mem) (i : Word), DK m (packW m o l i) := by
+  intro m i
+  fun_induction packW m o l i with
+  | case1 m i _ ih => exact (DK.tset64 _ _ _ _).trans ih
+  | case2 m i _ => exact ⟨rfl, rfl⟩
+
 theorem nodeW_dk {b : Array UInt8} {m m₁ : Mem} {pl a c d w : Word}
     (h : nodeW b m pl a c d = some (w, m₁)) : DK m m₁ := by
   unfold nodeW at h
@@ -278,6 +284,13 @@ theorem nodeW_dk {b : Array UInt8} {m m₁ : Mem} {pl a c d w : Word}
     split at h; cases h
     split at h; cases h
     exact (strPutEscW_dk hP).trans (DK.ofFrame (consInternM_frame litStrCS_wf h : MemFrame [litSch.ra, tier1 litSch.ra, litSch.sa, tier1 litSch.sa] [litSch.ca, litSch.ca + 1] _ _))
+  · unfold litBytesW at h
+    split at h; cases h
+    rcases hP : L.Front.Unescape.strPutEscW b m c d with _ | ⟨l, m₂⟩ <;> simp only [hP, litBytesW.k_str_put_esc, reduceCtorEq] at h
+    split at h; cases h
+    split at h; cases h
+    exact (strPutEscW_dk hP).trans (((packW_dk _ _ _ _).trans (DK.set64 _ CTL (by decide) (by decide) _ _)).trans
+      (DK.ofFrame (consInternM_frame litBytesCS_wf h : MemFrame [litSch.ra, tier1 litSch.ra, litSch.sa, tier1 litSch.sa] [litSch.ca, litSch.ca + 1] _ _)))
 
 /-- **An expression line leaves `DECL`, `DLP` alone.** -/
 theorem applyExprW_dk (b : Array UInt8) (m m' : Mem) (pl idx a c d : Word)
