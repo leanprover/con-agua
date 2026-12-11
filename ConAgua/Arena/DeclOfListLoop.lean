@@ -623,6 +623,179 @@ theorem olpgC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hcl : LeafClosed 
 
 end guards
 
+/-! ## `check_tele_certs` -/
+
+theorem denoteEList_len {st : ConRon.Arena.EStore} :
+    ∀ {l : List EIdx} {L : List ConLeche.Expr}, Frontend.denoteEList st l = some L → L.length = l.length
+  | [], L, h => by simp only [Frontend.denoteEList, Option.some.injEq] at h; subst h; rfl
+  | x :: xs, L, h => by
+    obtain ⟨y, ys, -, hys, rfl⟩ := ConRon.Bridge.denoteEList_cons h
+    simp [denoteEList_len hys]
+
+section tele
+variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
+  {p : Prog}
+
+/-- **`check_tele_certs` refines `checkTeleCerts` under `StageC`, both outcomes** (con-ron's
+`checkTeleCerts_bridge`), by induction on the statements: the guard (`LitCertGuardC`), the proof
+applied to its binders (`teleApplied_ref`), its type and the comparison by the knot's `StageT`
+sims at the binders' depth; the statements scoped (`teleScopedB`), the proofs closed by their
+guard. -/
+theorem tc_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+    (hcl : LeafClosed p) (hkp : CrKeep p) (henv : ConLeche.EnvWF env) :
+    ∀ (ss : List (List EIdx × EIdx)) (xs : List (List ConLeche.Expr × ConLeche.Expr))
+      (proofs : List EIdx) (ps : List ConLeche.Expr) (so sl po pl : Word) (k : Nat), k ≤ 2 ^ 62 →
+      ∀ (m : Mem) (a : AState), StageC dn vis fe env m a → L.Stubs.CrOK m →
+      StmtL m so.toNat sl.toNat ss → decHL m po.toNat pl.toNat = some proofs →
+      po.toNat + pl.toNat ≤ iwTop m → ConRon.Bridge.StmtsDenote a.store ss xs →
+      Frontend.denoteEList a.store proofs = some ps →
+      (∀ q ∈ xs, ConLeche.teleScopedB 0 q.1 = true ∧ q.2.wscopedB q.1.length = true) →
+      RefE (CoreStubsE p) (checkTeleCertsE p k m vis so sl po pl)
+        (checkTeleCerts V fe ss proofs) a
+        (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
+  intro ss
+  induction ss with
+  | nil =>
+    intro xs proofs ps so sl po pl k hk m a hC hCr hs hd hb hsd hpr hwq
+    have hsl : sl = 0 := UInt64.toNat_inj.mp (by have := hs.2.1; simpa using this)
+    cases k with
+    | zero => rw [checkTeleCertsE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    cases proofs with
+    | nil =>
+      have hpl : pl = 0 := UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+      rw [checkTeleCertsE.arm1 p k m vis so sl po pl ⟨hsl, hpl⟩]
+      exact RefE.ret rfl ⟨hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B], hCr⟩
+    | cons pf pfs =>
+      have hpl : pl ≠ 0 := fun e => by
+        have := decHL_length m hd; rw [e] at this; simp at this
+      rw [checkTeleCertsE.arm2 p k m vis so sl po pl (fun h => hpl h.2) (Or.inl hsl)]
+      exact RefE.ret rfl ⟨hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B], hCr⟩
+  | cons st ss ih =>
+    rcases st with ⟨tys, concl⟩
+    intro xs proofs ps so sl po pl k hk m a hC hCr hs hd hb hsd hpr hwq
+    have hS := hC.stage
+    cases xs with
+    | nil => exact hsd.elim
+    | cons xq xrest =>
+    obtain ⟨Tys, C⟩ := xq
+    obtain ⟨hsd1, hsd2, hsd3⟩ := hsd
+    obtain ⟨hwt, hwc⟩ := hwq (Tys, C) (by simp)
+    obtain ⟨hsl0, q, hq0, hstm, hrest⟩ := StmtL.cons hS.iw hs
+    cases k with
+    | zero => rw [checkTeleCertsE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    have hk' : k ≤ 2 ^ 62 := by omega
+    cases proofs with
+    | nil =>
+      have hpl : pl = 0 := UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+      rw [checkTeleCertsE.arm2 p k m vis so sl po pl (fun h => hsl0 h.1) (Or.inr hpl)]
+      exact RefE.ret rfl ⟨hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B], hCr⟩
+    | cons pf pfs =>
+    obtain ⟨px, pxs, hpx, hpxs, rfl⟩ := ConRon.Bridge.denoteEList_cons hpr
+    obtain ⟨hpl0, hpwlt, hpf, hdrest⟩ := decHL_cons_iw hS.iw.iwSize hd
+    subst hpf
+    obtain ⟨ho, hl, e0, rq1, rq2, rq3, hq3, hbd, hdh, he, hst2⟩ := StmtAt.rd hS.iw hstm
+    simp only at hdh hst2
+    subst hst2
+    rw [checkTeleCertsE.arm3 p k m vis so sl po pl (fun h => hsl0 h.1)
+      (by rintro (h | h); exact hsl0 h; exact hpl0 h)]
+    have hsz := hS.iw.iwSize
+    have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    have hlenT : hl.toNat = tys.length := (decHL_length m hdh).symm
+    have hlen : hl.toNat = Tys.length := by rw [hlenT]; exact (denoteEList_len hsd1).symm
+    have hplp : 0 < pl.toNat :=
+      Nat.pos_of_ne_zero (fun e' => hpl0 (UInt64.toNat_inj.mp (by simpa using e')))
+    have hpo1 : (po + 1).toNat = po.toNat + 1 := by
+      rw [UInt64.toNat_add]; simp; omega
+    have hpl1 : (pl - 1).toNat = pl.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    have hpo : po.toNat < iwTop m := by omega
+    have hq0' : q.toNat < iwTop m := by omega
+    have hq1 : (q + 1).toNat < iwTop m := by rw [L.toNat_add_one_of_lt (by omega)]; omega
+    have hq2 : (q + 2).toNat < iwTop m := by rw [word_add_two (by omega)]; omega
+    rw [hq0, rq1, rq2, rq3]
+    simp only [checkTeleCerts]
+    -- the guard
+    refine RefE.bindLift (fun _ => checkTeleCertsE.k_lit_cert_guard.none ..) fun r1 m1 h1' => ?_
+    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
+      hlg h1' hC hdh hbd he hpwlt hsd1 hsd2 hpx hCr
+    have hCr1 := hkp.call (im_mem _ rfl) h1' hCr
+    obtain ⟨-, hgv⟩ := ConRon.Bridge.litCertGuard_run hC.check hsd1 hsd2 hpx hrun1
+    have hrun1' : (litCertGuard fe tys (decE e0) (decI (rdW (m.arr64 IW) po))).run a =
+        .ok (x1, a1) := hrun1
+    refine ⟨_, _, hrun1', ?_⟩
+    rw [checkTeleCertsE.k_lit_cert_guard.eq_2]
+    refine RefE.retIf (decW0B_false hd1) (fun hb => by rw [← hd1.1] at hb; simpa using hb)
+      (fun _ => ⟨hC1, c1, hg1, by simp [decW0B], hCr1⟩) fun z1 hx1 => ?_
+    have hg' : ConLeche.teleCertGuard env Tys C px = true := by rw [← hgv, hx1]
+    have hg'' := hg'
+    simp only [ConLeche.teleCertGuard, Bool.and_eq_true, Bool.not_eq_true'] at hg''
+    have hPf : px.hasFvar = false := hg''.1.1.1.1.2
+    -- the proof applied to its binders
+    rw [rdW_iw_grow hg1 hpo, rdW_iw_grow hg1 hq0', rq1, rdW_iw_grow hg1 hq1, rq2]
+    refine RefE.bindLift (fun _ => checkTeleCertsE.k_tele_applied.none ..) fun r2 m2 h2' => ?_
+    rw [checkTeleCertsE.k_tele_applied.arm1]
+    obtain ⟨x2, a2, hrun2, hS2, hg2, hl2, rfl⟩ :=
+      teleApplied_ref (vis := vis) (fe := fe) hX tys (rdW (m.arr64 IW) po) 0 ho hl k m1 a1 r2 m2
+        ⟨hC1.stage, hpwlt, by rw [decHL_grow hg1 hbd]; exact hdh, Nat.le_trans hbd hg1.iw,
+          by simp; omega⟩ h2'
+    have hCr2 := hkp.call (im_mem _ rfl) h2' hCr1
+    obtain ⟨hi2, hap⟩ := ConRon.Bridge.teleApplied_run tys Tys _ px 0 hC1.check.state
+      (ConRon.Bridge.denote_ext hpx c1.ext) (ConRon.Bridge.denoteEList_ext c1.ext _ _ hsd1) hrun2
+    have c2 := ConRon.Bridge.CoreStep.of_istep hC1.check hi2
+    have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2') c2
+    have c02 := c1.trans c2
+    have hG2 : IWGrow m m2 := hg1.trans hg2
+    have hwsA : ConLeche.Expr.WScoped Tys.length (ConLeche.teleApplied px 0 Tys) :=
+      ConLeche.Expr.WScoped.of_wscopedB (ConLeche.teleApplied_wscopedB Tys px 0
+        (ConLeche.wscopedB_of_not_hasFvar hPf) hwt (by omega))
+    have hwsC : ConLeche.Expr.WScoped Tys.length C := ConLeche.Expr.WScoped.of_wscopedB hwc
+    refine ⟨_, _, hrun2, ?_⟩
+    -- the type
+    rw [rdW_iw_grow hG2 hq1, rq2, ← hlenT]
+    refine RefE.bindCall (fun _ => checkTeleCertsE.k_infer_type_core.eq_1 ..)
+      (fun hcE _ h5 => hcE.inferTypeCore k hk' hC2.stageT hl (r2.headD 0) hl2 _ h5)
+      (fun b h5 => hq.inferTypeCore_sim k hk' hC2.stageT hl (r2.headD 0) hl2 b.1 b.2 h5)
+      fun r5 m5 x5 a5 h5 hrun5 ⟨hT5, hg5, hl5, hx5⟩ => ?_
+    rw [checkTeleCertsE.k_infer_type_core.arm1]
+    subst hx5
+    rw [hlen] at hrun5
+    obtain ⟨hck5, hx5', hp5, tpx, htp5, hwstp, -⟩ := infer_check henv hC2.check hap hwsA hrun5
+    have c5 : CoreStep env fe a2 a5 := ⟨hck5, hx5', hp5⟩
+    have hC5 := L.Ind.StageC.of_T hT5 hck5
+    have c05 := c02.trans c5
+    have hG5 : IWGrow m m5 := hG2.trans hg5
+    have hCr5 := hkp.call (im_mem _ rfl) (callW_of_callE h5) hCr2
+    -- the comparison
+    rw [rdW_iw_grow hG5 hq1, rq2, rdW_iw_grow hG5 hq2, rq3]
+    refine RefE.bindCall (fun _ => checkTeleCertsE.k_is_def_eq_core.eq_1 ..)
+      (fun hcE _ h7 => hcE.isDefEqCore k hk' hC5.stageT hl (r5.headD 0) e0 hl5 he _ h7)
+      (fun b h7 => hq.isDefEqCore_sim k hk' hC5.stageT hl (r5.headD 0) e0 hl5 he b.1 b.2 h7)
+      fun r7 m7 x7 a7 h7 hrun7 ⟨hT7, hg7, hd7⟩ => ?_
+    have hCr7 := hkp.call (im_mem _ rfl) (callW_of_callE h7) hCr5
+    rw [hlen] at hrun7
+    obtain ⟨hck7, hx7', hp7, -⟩ := defeq_check henv hC5.check htp5
+      (ConRon.Bridge.denote_ext hsd2 c05.ext) hwstp hwsC hrun7
+    have c7 : CoreStep env fe a5 a7 := ⟨hck7, hx7', hp7⟩
+    have hC7 := L.Ind.StageC.of_T hT7 hck7
+    have c07 := c05.trans c7
+    have hG7 : IWGrow m m7 := hG5.trans hg7
+    rw [checkTeleCertsE.k_is_def_eq_core.eq_2]
+    refine RefE.retIf (fun z7 => hd7 ▸ L.Arena.decBool_false_of z7)
+      (fun hb => by simpa [← hd7, decBool] using hb)
+      (fun _ => ⟨hC7, c07, hG7, by simp [decW0B], hCr7⟩) fun z7 _ => ?_
+    have hdr1 : decHL m7 (po + 1).toNat (pl - 1).toNat = some pfs := by
+      rw [decHL_grow hG7 (by rw [hpo1, hpl1]; omega)]; exact hdrest
+    refine (ih xrest pfs pxs (so + 1) (sl - 1) (po + 1) (pl - 1) k (by omega) m7 a7 hC7 hCr7
+      (hrest.grow hG7) hdr1 (by rw [hpo1, hpl1]; have := hG7.iw; omega)
+      (ConRon.Bridge.StmtsDenote.mono c07.ext _ _ hsd3)
+      (ConRon.Bridge.denoteEList_ext c07.ext _ _ hpxs)
+      (fun q hq => hwq q (List.mem_cons_of_mem _ hq))).mono ?_
+    exact fun _ _ _ hR => ⟨hR.stage, c07.trans hR.core, hG7.trans hR.grow, hR.res, hR.cr⟩
+
+end tele
+
 section loop
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
   {p : Prog}
