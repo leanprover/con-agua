@@ -222,6 +222,186 @@ theorem ofListBytesEq_ref (hX : OfListStmtsProg p) (v : Word) :
     fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
   exact Sim.ret ⟨hS7, hg7, hl5, hl7, rfl, rfl⟩
 
+/-- The last `ntBW` step of a model whose twin is the callee alone (`op = op >>= pure`). -/
+theorem Sim.ntLast {α γ : Type} {body : List Word → Mem → Option (γ × Mem)}
+    {mo : Option (List Word × Mem)} {op : AM α} {a : AState} {Q : List Word → α → Mem → AState → Prop}
+    {R : γ → α → Mem → AState → Prop} (h1 : Sim mo op a Q)
+    (h2 : ∀ r x m₁ a₁, Q r x m₁ a₁ → Sim (body r m₁) (pure x) a₁ R) : Sim (ntBW mo body) op a R := by
+  have := Sim.ntB (g := pure) h1 h2
+  rwa [bind_pure] at this
+
+/-! ## The context record -/
+
+/-- The context's nine terms in the record's order. -/
+def olCtxWords (c : OfListCtxA) : List EIdx :=
+  [c.charTy, c.listChar, c.listU8, c.c, c.n, c.l, c.t, c.validT, c.heq]
+
+/-- **The context record** at `cx`: nine handle words decoding to the twin's `OfListCtxA`. -/
+def OfListCtxR (m : Mem) (cx : Word) (c : OfListCtxA) : Prop :=
+  ∃ ws : List Word, WordsAt m cx.toNat ws ∧ (∀ w ∈ ws, H w) ∧ ws.map decI = olCtxWords c
+
+/-- The result word of `of_list_ctx`. -/
+def decOlCtx (m : Mem) (r : List Word) (c : OfListCtxA) : Prop := OfListCtxR m (r.headD 0) c
+
+theorem OfListCtxR.grow {m m' : Mem} {cx : Word} {c : OfListCtxA} (h : OfListCtxR m cx c)
+    (hg : IWGrow m m') : OfListCtxR m' cx c := by
+  obtain ⟨ws, hw, hH, hmap⟩ := h
+  exact ⟨ws, hw.grow hg, hH, hmap⟩
+
+/-- **Field `j` of the context record**, read at a word `x` pointing at it. -/
+theorem OfListCtxR.rd {m : Mem} {cx : Word} {c : OfListCtxA} (h : OfListCtxR m cx c) (j : Nat)
+    (hj : j < 9) (x : Word) (hx : x.toNat = cx.toNat + j) :
+    H (rdW (m.arr64 IW) x) ∧ decI (rdW (m.arr64 IW) x) = (olCtxWords c)[j]'(by simp [olCtxWords]; omega) := by
+  obtain ⟨ws, hw, hH, hmap⟩ := h
+  have hlen : ws.length = 9 := by simpa [olCtxWords] using congrArg List.length hmap
+  rw [hw.rd (j := j) (by omega) hx]
+  refine ⟨hH _ (List.getElem_mem _), ?_⟩
+  have := List.getElem_of_eq hmap (i := j) (by simp; omega)
+  rw [List.getElem_map] at this
+  exact this
+
+theorem OfListCtxR.bound {m : Mem} {cx : Word} {c : OfListCtxA} (h : OfListCtxR m cx c) :
+    cx.toNat + 9 ≤ iwTop m := by
+  obtain ⟨ws, hw, -, hmap⟩ := h
+  have hlen : ws.length = 9 := by simpa [olCtxWords] using congrArg List.length hmap
+  have := hw.1; omega
+
+/-- The twin's `ofListCtx` past `valid t`: `h' := fvar 3 : valid t`, `heq`. -/
+def ofListCtxTail (ofl l t validT : EIdx) : AM EIdx := do
+  let h1 ← internE (.fvar 3 validT)
+  let ol ← internE (.app ofl l)
+  let rhs ← ofBA t h1
+  let heq ← eqStr ol rhs
+  pure heq
+
+theorem ofListCtx_split (ofl : EIdx) : ofListCtx ofl = (do
+    let chn ← pinChar
+    let charTy ← constE chn
+    let c ← internE (.fvar 0 charTy)
+    let n ← charCode c
+    let listChar ← listCharTy
+    let l ← internE (.fvar 1 listChar)
+    let listU8 ← listU8Ty
+    let t ← internE (.fvar 2 listU8)
+    let validT ← utf8Valid t
+    let heq ← ofListCtxTail ofl l t validT
+    pure (⟨charTy, listChar, listU8, c, n, l, t, validT, heq⟩ : OfListCtxA)) := by
+  simp only [ofListCtx, ofListCtxTail, bind_assoc, bind_pure]
+
+/-- **`of_list_ctx_rest(q, ofl)` refines `ofListCtxTail`** at the record's words `l`, `t`,
+`valid t` (`IW[q + 5‥q + 8)`): the equation written to `IW[q + 8]`. -/
+theorem ofListCtxRest_ref (hX : OfListStmtsProg p) (q ofl l t v : Word) :
+    CallRef p "of_list_ctx_rest" [q, ofl]
+      (fun m s => StageR vis fe m s ∧ iwA m (q.toNat + 5) = some l ∧ iwA m (q.toNat + 6) = some t ∧
+        iwA m (q.toNat + 7) = some v ∧ H l ∧ H v ∧ q.toNat + 9 ≤ iwTop m)
+      (ofListCtxTail (decE ofl) (decI l) (decI t) (decI v))
+      (fun m m' a' _ x => ∃ mX w, m' = mX.set64 IW (q + 8) w ∧ StageR vis fe mX a' ∧
+        IWGrow m mX ∧ H w ∧ decI w = x) := by
+  refine CallRef.of_sim (M := fun j mm => ofListCtxRestW p (j + 1) mm q ofl)
+    (fun j s₀ => ofListCtxRest_specW p hX.lOfListCtxRest (j + 1) s₀ q ofl)
+    fun j m s ⟨hS, h5, h6, h7, hl, hv, hb⟩ => ?_
+  rw [ofListCtxRestW.arm1]; unfold ofListCtxTail
+  have hM := hX.toMasterProg
+  have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+  have e5 : (q + 5).toNat = q.toNat + 5 := L.toNat_add_of_lt _ _ (by
+    rw [show (5 : Word).toNat = 5 from rfl]; omega)
+  have e6 : (q + 6).toNat = q.toNat + 6 := L.toNat_add_of_lt _ _ (by
+    rw [show (6 : Word).toNat = 6 from rfl]; omega)
+  have e7 : (q + 7).toNat = q.toNat + 7 := L.toNat_add_of_lt _ _ (by
+    rw [show (7 : Word).toNat = 7 from rfl]; omega)
+  rw [rdW_iw_of h7 e7]
+  refine Sim.ntB ((internFVar_ref hM 3 v hv).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  rw [rdW_iw_grow (x := q + 5) hg1 (by omega), rdW_iw_of h5 e5]
+  refine Sim.ntB ((mkApp_ref hM ofl l).simG hS1 hg1) fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  rw [rdW_iw_grow (x := q + 6) hg2 (by omega), rdW_iw_of h6 e6]
+  refine Sim.ntB ((ofBA_ref hX t (r1.headD 0)).simG ⟨hS2, hl1⟩ hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntLast ((eqStr_ref hX (r2.headD 0) (r3.headD 0)).simG hS3 hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  exact Sim.ret ⟨m4, r4.headD 0, rfl, hS4, hg4, hl4, rfl⟩
+
+/-- **`of_list_ctx(ofl)` refines `ofListCtx`**: the 9-word context record (`decOlCtx`). -/
+@[refines ConRon.Arena.ofListCtx]
+theorem ofListCtx_ref (hX : OfListStmtsProg p) (ofl : Word) :
+    CallRef p "of_list_ctx" [ofl] (StageR vis fe) (ofListCtx (decE ofl)) (KeepPost vis fe decOlCtx) := by
+  refine CallRef.of_sim (M := fun j mm => ofListCtxW p (j + 1) mm ofl)
+    (fun j s₀ => ofListCtx_specW p hX.lOfListCtx (j + 1) s₀ ofl) fun j m s hS => ?_
+  rw [ofListCtxW.arm1, ofListCtx_split]
+  have hM := hX.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 10 pinChar rfl).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r1.headD 0)).simG ⟨hS1, hl1⟩ hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((internFVar_ref hM 0 (r2.headD 0) hl2).simG hS2 hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((charCode_ref hX.toByteBaseProg (r3.headD 0)).simG hS3 hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((listCharTy_ref hX).simG hS4 hg4) fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((internFVar_ref hM 1 (r5.headD 0) hl5).simG hS5 hg5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((listU8Ty_ref hX.toStrStmtsProg).simG hS6 hg6)
+    fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  refine Sim.ntB ((internFVar_ref hM 2 (r7.headD 0) hl7).simG hS7 hg7)
+    fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Valid_ref hX.toStrStmtsProg (r8.headD 0)).simG hS8 hg8)
+    fun r9 _ m9 a9 ⟨hS9, hg9, hl9, rfl⟩ => ?_
+  -- the record
+  refine (iwAlloc_fref p hX.lIwAlloc 9).simB hS9.iw fun r10 m10 h10 => ?_
+  obtain ⟨hq10, -, hk10, -, ht10⟩ := h10
+  have hq : (r10.headD 0).toNat = iwTop m9 := by rw [hq10]; rfl
+  have ht10' : iwTop m10 = iwTop m9 + 9 := ht10
+  have hlt : iwTop m10 < 2 ^ 64 := UInt64.toNat_lt _
+  let ws8 := [r2.headD 0, r5.headD 0, r7.headD 0, r3.headD 0, r4.headD 0, r6.headD 0, r8.headD 0,
+    r9.headD 0]
+  have e10 : (((((((m10.set64 IW (r10.headD 0) (r2.headD 0)).set64 IW (r10.headD 0 + 1)
+      (r5.headD 0)).set64 IW (r10.headD 0 + 2) (r7.headD 0)).set64 IW (r10.headD 0 + 3)
+      (r3.headD 0)).set64 IW (r10.headD 0 + 4) (r4.headD 0)).set64 IW (r10.headD 0 + 5)
+      (r6.headD 0)).set64 IW (r10.headD 0 + 6) (r8.headD 0)).set64 IW (r10.headD 0 + 7)
+      (r9.headD 0) = wrIW m10 (r10.headD 0) ws8 := by
+    simp only [ws8, wrIW, UInt64.add_assoc, UInt64.reduceAdd]
+  rw [e10]
+  obtain ⟨hSw, hGw, htw, hgetw⟩ := wrIW_above (ws := ws8) (q := r10.headD 0) (hk10.2 _ _ _ hS9)
+    hk10.1 (by omega) (by simp only [ws8, List.length_cons, List.length_nil]; omega)
+  have hWw : WordsAt (wrIW m10 (r10.headD 0) ws8) (r10.headD 0).toNat ws8 := by
+    refine ⟨by rw [htw]; simp only [ws8, List.length_cons, List.length_nil]; omega, fun j hj => ?_⟩
+    simp only [iwA, aread_apply]
+    rw [hgetw, ite_eq_left (by omega)]
+    simp
+  have hw : ∀ j (hj : j < 8), iwA (wrIW m10 (r10.headD 0) ws8) ((r10.headD 0).toNat + j) =
+      some (ws8[j]'(by simp [ws8]; omega)) := fun j hj => by
+    rw [hWw.2 j (by simp [ws8]; omega)]; simp
+  -- the equation
+  refine Sim.ntB ((ofListCtxRest_ref hX (r10.headD 0) ofl (r6.headD 0) (r8.headD 0) (r9.headD 0)).sim
+    ⟨hSw, hw 5 (by decide), hw 6 (by decide), hw 7 (by decide), hl6, hl9,
+      by rw [htw]; omega⟩) fun r11 _ m11 a11 ⟨mX, w, hmX, hSX, hgX, hwH, hwd⟩ => ?_
+  subst hmX hwd
+  have hGX := hGw.trans hgX
+  have e8 : (r10.headD 0 + 8).toNat = (r10.headD 0).toNat + 8 := L.toNat_add_of_lt _ _ (by
+    rw [show (8 : Word).toNat = 8 from rfl]; omega)
+  obtain ⟨hSf, hGf, htf, hgetf⟩ := wrIW_above (ws := [w]) (q := r10.headD 0 + 8) hSX hGX
+    (by rw [e8]; omega) (by rw [e8]; have := hgX.iw; simp only [List.length_singleton]; omega)
+  have ef : wrIW mX (r10.headD 0 + 8) [w] = mX.set64 IW (r10.headD 0 + 8) w := rfl
+  rw [ef] at hSf hGf htf hgetf
+  refine Sim.ret ⟨hSf, hg9.trans hGf, ws8 ++ [w], ⟨?_, fun j hj => ?_⟩, ?_, rfl⟩
+  · rw [htf]; have := hgX.iw; simp only [ws8, List.length_append, List.length_cons,
+      List.length_nil, List.headD_cons]; omega
+  · simp only [ws8, List.length_append, List.length_cons, List.length_nil] at hj
+    simp only [iwA, aread_apply, List.headD_cons]
+    rw [hgetf, e8]
+    by_cases h8 : j = 8
+    · subst h8; simp [ws8]
+    · rw [ite_eq_right (by simp only [List.length_singleton]; omega)]
+      have := (hWw.grow hgX).2 j (by simp [ws8]; omega)
+      simp only [iwA, aread_apply] at this
+      rw [this]
+      simp only [ws8]
+      rcases j with _ | _ | _ | _ | _ | _ | _ | _ | j <;> first | rfl | omega
+  · intro x hx
+    simp only [ws8, List.mem_append, List.mem_cons, List.not_mem_nil] at hx
+    rcases hx with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | h) | rfl | h <;>
+      first | assumption | exact absurd h (by simp)
+
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
 @[refines ConRon.Arena.charOfNatCertStmts]
