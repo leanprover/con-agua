@@ -311,15 +311,18 @@ theorem CoreR.flush {m : Mem} {c : Caches} (h : CoreR m c) (hok : FlushOK m) :
 
 /-! ## The pin table: array 128 (`PINS`)
 
-The twin's `Pins` (`CoreState.lean:137`): 51 name handles, the 16 reserved names, and three
-interned values. In L one word array, filled once by the driver:
+The twin's `Pins` (`CoreState.lean:161`): 66 name handles, the 16 reserved names, three
+interned values and the maximum `Nat` size. In L one word array, filled once by the driver:
 
 | word | contents |
 |---:|---|
-| 0 | the ready flag (`≠ 0`: filled; the twin's `pinsReady`, `names.size = 51`) |
+| 0 | the ready flag (`≠ 0`: filled; the twin's `pinsReady`, `names.size = 66`) |
 | 1‥51 | `names[0‥50]` (slot `PIN_*` at word `1 + PIN_*`) |
 | 52, 53, 54 | `emptyLevels`, `zeroLevel`, `sortOne` |
 | 55‥70 | `reserved` (16 names) |
+| 71 | `names[51]` (`quotMkName`) |
+| 72 | `maxNatSize` |
+| 73‥86 | `names[52‥65]` (the byte array and string literals' names: slot `PIN_*` at word `21 + PIN_*`) |
 
 A reader checks the flag and aborts on `0`, where the twin raises `.internal` (an unfilled table
 is empty in the twin, so every read fails there too). So the relation claims nothing while the
@@ -331,13 +334,16 @@ def pinW (m : Mem) (i : Nat) : Word := (m.arr64 PINS)[i]?.getD 0
 
 /-- The filled table: what the flag promises. -/
 structure PinsFull (m : Mem) (p : Pins) : Prop where
-  size : 73 ≤ (m.arr64 PINS).size
-  names_size : p.names.size = 52
+  size : 87 ≤ (m.arr64 PINS).size
+  names_size : p.names.size = 66
   names_lt : ∀ i, i < 51 → (pinW m (1 + i)).toNat < 2 ^ 32
   names : ∀ i (h : i < 51), p.names[i]'(by omega) = decI (pinW m (1 + i))
   /-- Slot `51` (`quotMkName`) is word `71`, past the reserved names. -/
   quotMk_lt : (pinW m 71).toNat < 2 ^ 32
   quotMk : p.names[51]'(by omega) = decI (pinW m 71)
+  /-- Slots `52‥65` (the literals' names) are words `73‥86`, past the maximum `Nat` size. -/
+  lits_lt : ∀ i, i < 14 → (pinW m (73 + i)).toNat < 2 ^ 32
+  lits : ∀ i (h : i < 14), p.names[52 + i]'(by omega) = decI (pinW m (73 + i))
   lv_lt : (pinW m 52).toNat < 2 ^ 32 ∧ (pinW m 53).toNat < 2 ^ 32 ∧ (pinW m 54).toNat < 2 ^ 32
   emptyLevels : p.emptyLevels = decI (pinW m 52)
   zeroLevel : p.zeroLevel = decI (pinW m 53)
@@ -358,6 +364,7 @@ theorem PinsFull.congr {m m' : Mem} {p : Pins} (he : m'.arr64 PINS = m.arr64 PIN
   exact { size := he ▸ h.size, names_size := h.names_size,
             names_lt := fun i hi => hw _ ▸ h.names_lt i hi, names := fun i hi => hw _ ▸ h.names i hi,
             quotMk_lt := hw _ ▸ h.quotMk_lt, quotMk := hw _ ▸ h.quotMk,
+            lits_lt := fun i hi => hw _ ▸ h.lits_lt i hi, lits := fun i hi => hw _ ▸ h.lits i hi,
             lv_lt := by simpa only [hw] using h.lv_lt, emptyLevels := hw _ ▸ h.emptyLevels,
             zeroLevel := hw _ ▸ h.zeroLevel, sortOne := hw _ ▸ h.sortOne,
             reserved_lt := fun i hi => hw _ ▸ h.reserved_lt i hi,

@@ -60,8 +60,10 @@ structure RecProg (p : Prog) : Prop where
 
 /-- **The model of `pin_at(i)`**: the flag, the slot bound, the slot. -/
 def pinAtW (m : Mem) (i : Word) : Option (List Word × Mem) :=
-  if pinW m 0 = 0 then none else if 52 ≤ i then none
-  else if i = 51 then some ([rdW (m.arr64 PINS) 71], m) else some ([rdW (m.arr64 PINS) (1 + i)], m)
+  if pinW m 0 = 0 then none else if 66 ≤ i then none
+  else if i = 51 then some ([rdW (m.arr64 PINS) 71], m)
+  else if 52 ≤ i then some ([rdW (m.arr64 PINS) (21 + i)], m)
+  else some ([rdW (m.arr64 PINS) (1 + i)], m)
 
 theorem pinAt_specW (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St)
     (i : Word) :
