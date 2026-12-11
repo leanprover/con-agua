@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.KnotSlot
+public import ConAgua.Arena.LitProjRefine
 import ConAgua.Arena.IndView
 import ConAgua.Arena.IndMaster
 public import ConAgua.Arena.Infer
@@ -479,11 +480,19 @@ def inferLitT (fe : IFEnv) (l : ConLeche.Literal) : AM EIdx :=
           constE nn
       else fail (.invalid "Nat literal without the Nat basis declarations")
   | .strVal _ => do
-      if fe.strLit then do
+      let ok ← if fe.strLit then strTableOk fe else pure false
+      if ok then do
         let sn ← pinString
         constE sn
       else fail (.notImplemented
         "string literals before the String support declarations")
+  | .byteArrayVal _ => do
+      let ok ← if fe.byteLitStoredBy then byteTableOk fe else pure false
+      if ok then do
+        let bn ← pinByteArray
+        constE bn
+      else fail (.notImplemented
+        "byte array literals before the ByteArray support declarations, or with a ByteArray that is not the structure ByteArray.mk (data : Array UInt8)")
 
 /-- The twin's `natSizeRefused` at the run's maximum. -/
 theorem natSizeRefused_run (n : Nat) (a : AState) :
@@ -510,12 +519,16 @@ structure InferLitCallees (p : Prog) : Prop where
   constE : ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
     (fe : IFEnv) (M : ModeMaps) (eb nm : Word), CoreS dn s₀.mem a₀ vis fe M eb → HW nm →
     CoreSpec p n "const_e" [nm] (constE (decI nm)) decH s₀ a₀ dn vis fe M eb
+  strTable : StrTableOkOK p
+  byteTable : ByteTableOkOK p
+  byteStored : ByteLitStoredOK p
 
 /-- **`infer_lit`'s unified model**: the support tests, the pin and `const_e` (outside the verdict
 closure) lifted. -/
 l_model ilE_spec (p : Prog) (hf : p.lookup "infer_lit" = some inferLitL)
   fns [hf ↦ ilE list]
-  specs [callW_spec p n "nat_size_refused", callW_spec p n "pin_at", callW_spec p n "const_e"]
+  specs [callW_spec p n "nat_size_refused", callW_spec p n "pin_at", callW_spec p n "const_e",
+    callW_spec p n "str_table_ok", callW_spec p n "byte_lit_stored", callW_spec p n "byte_table_ok"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] finish [tierW, idxW] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -529,7 +542,7 @@ theorem view_lit_f (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.t
 /-- One `.lit` clause after its passed support test (from `m₁`, `a₁`): the pin `k` and its
 constant, both outcomes (`pin_at` and `const_e` lifted). -/
 theorem il_arm (p : Prog) (hp : InferLeafProg p) (hc : InferLitCallees p) (n : Nat) (k : Nat)
-    (hk : k < 51) {m₁ : Mem} {a₁ : AState} {dn : NIdx → Option ConLeche.Name} {vis : Word}
+    (hk : k < 66) {m₁ : Mem} {a₁ : AState} {dn : NIdx → Option ConLeche.Name} {vis : Word}
     {fe : IFEnv} {M : ModeMaps} {eb : Word} (hS : CoreS dn m₁ a₁ vis fe M eb) :
     RefE (closedNV p L.Checker.nvFns = true) (ilE.k_pin_at p n (liftE (callW p n "pin_at" [k.toUInt64] m₁)))
       (pinAt k >>= constE) a₁ (CorePost decH dn m₁ vis fe M eb ResH) := by
@@ -566,6 +579,7 @@ theorem il_ref (p : Prog) (hp : InferLeafProg p) (hc : InferLitCallees p) (n : N
   · rw [ite_eq_left h3]
     cases l with
     | strVal str => simp [RecRel, StrRec, h3] at hrel
+    | byteArrayVal b => simp [RecRel, ByteRec, h3] at hrel
     | natVal N =>
     simp only [inferLitT]
     refine RefE.guardIf (by rfl) (fun h0 => by rw [hS.env.natLit] at *; simp_all)
@@ -590,14 +604,65 @@ theorem il_ref (p : Prog) (hp : InferLeafProg p) (hc : InferLitCallees p) (n : N
     · rw [hres] at h; split at h <;> simp_all <;> omega
     · rw [hres]; simp only [decide_eq_true_eq] at h; rw [hsz, hmx] at h; simp [h]
   · rw [ite_eq_right h3]
-    cases l with
-    | natVal N => simp [RecRel, NatRec, h3] at hrel
-    | strVal str =>
-    simp only [inferLitT]
-    refine RefE.guardIf (by rfl) (fun h0 => by rw [hS.env.strLit] at *; simp_all)
-      (fun hb => by rw [hS.env.strLit] at *; simp_all)
-      fun _ _ => ?_
-    exact il_arm p hp hc n 5 (by decide) hS
+    by_cases h4 : tfld s₀.mem LIT (tierW e) (idxW e) 0 = 1
+    · rw [ite_eq_left h4]
+      cases l with
+      | natVal N => simp [RecRel, NatRec, h4] at hrel
+      | byteArrayVal b => simp [RecRel, ByteRec, h4] at hrel
+      | strVal str =>
+      simp only [inferLitT]
+      have hsl := hS.env.strLit
+      by_cases h5 : rdW (s₀.mem.arr64 CTL) 161 ≠ 0
+      · simp only [ne_eq, h5, not_false_eq_true, ↓reduceIte]
+        have hfs : fe.strLit = true := by rw [hsl]; simpa using h5
+        simp only [hfs, ↓reduceIte]
+        refine RefE.bindLift (fun _ => rfl) fun r₂ m₂ c2 => ?_
+        obtain ⟨s₂, hs₂, -, hm₂, hrun⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+          (hc.strTable n _ a₀ dn vis fe M eb hS) c2
+        have hm : m₂ = s₀.mem := hs₂.symm.trans hm₂
+        subst hm
+        refine ⟨_, _, hrun, ?_⟩
+        dsimp only [ilE.k_str_table_ok, ilE.j1]
+        exact RefE.guardIf (by rfl) (fun g => by unfold decBool; rw [g]; rfl)
+          (fun g => by unfold decBool at g; exact bne_eq_false_iff_eq.mp g) fun _ _ => il_arm p hp hc n 5 (by decide) hS
+      · simp only [h5, ↓reduceIte]
+        have hfs : fe.strLit = false := by rw [hsl]; simpa using h5
+        simp only [hfs, Bool.false_eq_true, ↓reduceIte, pure_bind]
+        dsimp only [ilE.j1]
+        exact RefE.guardIf (b := false) (T := do let sn ← pinString; constE sn) (by rfl) (fun _ => rfl)
+          (fun _ => rfl) fun h _ => absurd rfl h
+    · rw [ite_eq_right h4]
+      cases l with
+      | natVal N => simp [RecRel, NatRec, h3] at hrel
+      | strVal str => simp [RecRel, StrRec, h4] at hrel
+      | byteArrayVal b =>
+      simp only [inferLitT]
+      refine RefE.onlySim (fun _ => ilE.k_byte_lit_stored.none ..)
+        (fun _ _ c2 => triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+          (hc.byteStored n _ vis fe hS.env) c2) fun r₂ m₂ ⟨s₂, hs₂, _, hm₂, hst⟩ => ?_
+      have hm : m₂ = s₀.mem := hs₂.symm.trans hm₂
+      subst hm
+      dsimp only [ilE.k_byte_lit_stored]
+      by_cases g : r₂.headD 0 ≠ 0
+      · simp only [ne_eq, g, not_false_eq_true, ↓reduceIte]
+        have hbs : fe.byteLitStoredBy = true := by rw [hst]; unfold decBool; exact bne_iff_ne.mpr g
+        simp only [hbs, ↓reduceIte]
+        refine RefE.bindLift (fun _ => rfl) fun r₃ m₃ c3 => ?_
+        obtain ⟨s₃, hs₃, -, hm₃, hrun⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+          (hc.byteTable n _ a₀ dn vis fe M eb hS) c3
+        have hm : m₃ = s₀.mem := hs₃.symm.trans hm₃
+        subst hm
+        refine ⟨_, _, hrun, ?_⟩
+        dsimp only [ilE.k_byte_table_ok, ilE.j2]
+        exact RefE.guardIf (by rfl) (fun g => by unfold decBool; rw [g]; rfl)
+          (fun g => by unfold decBool at g; exact bne_eq_false_iff_eq.mp g) fun _ _ => il_arm p hp hc n 54 (by decide) hS
+      · simp only [g, ↓reduceIte]
+        have hbs : fe.byteLitStoredBy = false := by
+          rw [hst]; unfold decBool; rw [show r₂.headD 0 = 0 by simpa using g]; rfl
+        simp only [hbs, Bool.false_eq_true, ↓reduceIte, pure_bind]
+        dsimp only [ilE.j2]
+        exact RefE.guardIf (b := false) (T := do let bn ← pinByteArray; constE bn) (by rfl) (fun _ => rfl)
+          (fun _ => by simpa using g) fun h _ => absurd (by simpa using g) h
 
 /-- **`infer_lit(vis, e)` refines the `.lit` clauses** (`il_ref`'s ok half). -/
 @[refines_part ConRon.Arena.inferBody "lit (inferLitT)"]

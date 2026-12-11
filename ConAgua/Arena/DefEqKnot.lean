@@ -247,7 +247,8 @@ theorem KnotAllProg.stuck : StuckCallees p :=
 include hq in
 /-- The literal callee `const_e` (lane `whnf`'s proof). -/
 theorem KnotAllProg.lit : InferLitCallees p :=
-  ⟨fun n s₀ a₀ dn vis fe M eb nm hS hnm => constE_refines p hq.delta n s₀ a₀ dn vis fe M eb nm hS hnm⟩
+  ⟨fun n s₀ a₀ dn vis fe M eb nm hS hnm => constE_refines p hq.delta n s₀ a₀ dn vis fe M eb nm hS hnm,
+    strTableOk_ok p hq.litProj, byteTableOk_ok p hq.litProj, byteLitStored_ok p hq.litProj⟩
 
 include hq in
 /-- **`infer_proj`'s callees** (`proj_guard_rows`: `pgrOK_of`). -/

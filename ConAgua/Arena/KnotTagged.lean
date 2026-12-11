@@ -208,7 +208,7 @@ theorem prepareMajor_refines :
     CoreSpec p (n + 1) "prepare_major" [mode, vis, d, rec, isK, ro, rc, major]
       (prepareMajor (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI rec)
         (isK != 0) rules (decE major)) (decMV s₀.mem) s₀ a₀ dn vis fe MM eb (MVOk s₀.mem) :=
-  prepareMajor_refines' p hq.m2c.toIotaProg4 (KnotAllProg.iotaC hq) (KnotAllProg.whnfC hq)
+  prepareMajor_refines' p hq.m2c.toIotaProg4 (KnotAllProg.iotaC hq)
     (majorToCtor_refines hq) (ErecKeptRec.of_closed hq.hcl)
 
 include hq in

@@ -854,7 +854,7 @@ theorem callW_pinFind (hp : WhnfDeltaProg' p) (k : Word) (hk : k.toNat < 51) (n 
         envFound m (r₂.headD 0) (r₂.tail.headD 0) ∧
       (r₂.headD 0 ≠ 0 → ∃ ci, decCI (erecP m) (r₂.tail.headD 0).toNat = some ci) := by
   obtain ⟨M, eb, hC⟩ := hC
-  obtain ⟨hm1, -, -, hr₁⟩ := callW_pinAt p hp.pinAt n m k r₁ m₁ h1 (fun e => by subst e; simp at hk)
+  obtain ⟨hm1, -, -, hr₁⟩ := callW_pinAt p hp.pinAt n m k r₁ m₁ h1 hk
   subst m₁
   have hnt : HW (r₁.headD 0) := by
     rw [hr₁]; exact hC.pins.names_lt _ (by omega)
