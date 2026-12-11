@@ -606,7 +606,4 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     · simp only [decOptR, ← h0, ← h1]; rfl
     · unfold ResW; rw [← h0, ← h1]; exact ⟨by unfold HW; decide, h4.resOk⟩
 
-theorem strOfListExpand_ok (p : Prog) (hp : LitProjProg p) : StrOfListExpandOK p := by
-  sorry
-
 end L.Arena

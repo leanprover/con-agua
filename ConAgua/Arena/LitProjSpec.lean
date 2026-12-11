@@ -9,7 +9,7 @@ public import ConAgua.Arena.LitProj
 # The specs of `LitProj.lean`'s functions (lane `ronsync17`, helper `ronsync17-core`)
 
 What the core's refinements take of `lit_proj`, `str_table_ok`, `byte_table_ok`,
-`byte_lit_stored` and `str_of_list_expand`; proved in `LitProjRefine.lean`.
+`byte_lit_stored` and `str_of_list_expand`; proved in `LitProjRefine.lean` and `LitProjOfList.lean`.
 -/
 
 open ConRon.Arena
