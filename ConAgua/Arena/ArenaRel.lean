@@ -112,9 +112,10 @@ theorem litLocal : RLocal litSch RecRel litH [POOL, POOL1, PT0] [0] := by
     (ptop0_congr hpₜ)
   simp only [litSch] at hra
   refine ⟨fun t i k h => ?_, fun t i => by simp only [litH, hra]⟩
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel, NatRec, tfld_arr_eq (R := LIT) (hra 0) (hra 1), hpv, hpq, hrs] at h ⊢; exact h
   · simp only [RecRel, StrRec, tfld_arr_eq (R := LIT) (hra 0) (hra 1), hpv, hpq, hrs] at h ⊢; exact h
+  · simp only [RecRel, ByteRec, tfld_arr_eq (R := LIT) (hra 0) (hra 1), hpv, hpq, hrs] at h ⊢; exact h
 
 theorem appLocal : RLocal appSch ARecRel ahash [] [] := by
   intro m m' hra _ _; simp only [appSch] at hra
@@ -1231,5 +1232,55 @@ theorem internLitStr_refinesA (p : Prog) (hph : p.lookup "lit_hash" = some litHa
   obtain ⟨hok, hX, hres⟩ := internStr_correct s.mem a₀ hR.lit o l hq _ hk hq0 _ _ hI
   exact ⟨hloc, hok, hR.lift_lit _ _ _ _ hX (consInternM_frame litStrCS_wf hI)
     (AM.st_proto litLens _ _ _ _ _ _ _ a₀ (internE_lit_run _ a₀) hok), hres⟩
+
+/-- `intern_lit_bytes` refines `internE (.lit (.byteArrayVal _))` under `ArenaR`. -/
+@[refines_part ConRon.Arena.internE "lit"]
+theorem internLitBytes_refinesA (p : Prog) (hph : p.lookup "lit_hash" = some litHash)
+    (hpe : p.lookup "limbs_eq" = some limbsEq)
+    (hpm : p.lookup "lit_match_bytes" = some litMatchBytes)
+    (hpf : p.lookup "lit_find_bytes" = some litFindBytes)
+    (hpp : p.lookup "lit_push_bytes" = some litPushBytes)
+    (hp : p.lookup "intern_lit_bytes" = some internLitBytes)
+    (a₀ : AState) (n : Nat) (s₀ : St) (o l : Word) (hR : ArenaR s₀.mem a₀) (hq : SliceOK s₀.mem o l)
+    (b : ByteArray) (hk : sliceL (vpool s₀.mem) o.toNat l.toNat = bytesWords b)
+    (hq0 : s₀.mem.flag = 0 → o.toNat < 2 ^ 40) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "intern_lit_bytes" [o, l]
+    ⦃fun r s' => LocEq s' s₀ ∧
+      AM.ok (internE (.lit (.byteArrayVal b))) a₀ ∧
+      ArenaR s'.mem (AM.st (internE (.lit (.byteArrayVal b))) a₀) ∧
+      AM.res (internE (.lit (.byteArrayVal b))) a₀ = decE (r.headD 0); ⊤⦄ := by
+  have hps := hR.lit.1.cap
+  have htop := hR.lit.1.top
+  have hq1 := hq.le
+  have hspec := internLitBytes_spec p hph hpe hpm hpf hpp hp n s₀ o l (by omega)
+    (by omega)
+  apply M.triple_of_run
+  intro s r s' hs hrun
+  obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun hspec
+  subst hs
+  obtain ⟨hok, hX, hres⟩ := internBytes_correct s.mem a₀ hR.lit o l hq _ hk hq0 _ _ hI
+  exact ⟨hloc, hok, hR.lift_lit _ _ _ _ hX (consInternM_frame litBytesCS_wf hI)
+    (AM.st_proto litLens _ _ _ _ _ _ _ a₀ (internE_lit_run _ a₀) hok), hres⟩
+
+/-- **`intern_lit_bytes` on a string node's own slice** (`proj String 0` of a string literal, no
+copy) refines `internE (.lit (.byteArrayVal s.toUTF8))` under `ArenaR`, in the mode. -/
+@[refines_part ConRon.Arena.internE "lit"]
+theorem internLitBytes_of_str_refinesA (p : Prog) (hph : p.lookup "lit_hash" = some litHash)
+    (hpe : p.lookup "limbs_eq" = some limbsEq)
+    (hpm : p.lookup "lit_match_bytes" = some litMatchBytes)
+    (hpf : p.lookup "lit_find_bytes" = some litFindBytes)
+    (hpp : p.lookup "lit_push_bytes" = some litPushBytes)
+    (hp : p.lookup "intern_lit_bytes" = some internLitBytes)
+    (a₀ : AState) (n : Nat) (s₀ : St) (hR : ArenaR s₀.mem a₀) (hm : ModeOK s₀.mem)
+    {t i : Word} {s : String} (hs : StrRec s₀.mem t i s) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "intern_lit_bytes" [tfld s₀.mem LIT t i 1, tfld s₀.mem LIT t i 2]
+    ⦃fun r s' => LocEq s' s₀ ∧
+      AM.ok (internE (.lit (.byteArrayVal s.toUTF8))) a₀ ∧
+      ArenaR s'.mem (AM.st (internE (.lit (.byteArrayVal s.toUTF8))) a₀) ∧
+      AM.res (internE (.lit (.byteArrayVal s.toUTF8))) a₀ = decE (r.headD 0); ⊤⦄ :=
+  internLitBytes_refinesA p hph hpe hpm hpf hpp hp a₀ n s₀ _ _ hR hs.2.1.1 s.toUTF8 hs.bytes
+    (hs.2.1.flag0 hm)
 
 end L.Arena
