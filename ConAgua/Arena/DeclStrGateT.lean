@@ -109,11 +109,97 @@ l_model declStoresString_specW (p : Prog)
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
 
-#print declStoresStringW
-#check @declStoresStringW.arm1
-#check @declStoresStringW.k_pin_at.arm1
-#check @declStoresStringW.k_pin_at.arm2
-#check @declStoresStringW.k_pin_at.arm3
-#check @declStoresStringW.k_pin_at.eq_1
+section gate
+variable {p : Prog}
+
+/-- One-constant declarations' answer: the name word against `String`'s. -/
+theorem dss_one {nw sw : Word} {cv : IConstantVal} (hw : NameW nw cv) (hs : H sw) :
+    [if nw = sw then (1 : Word) else 0] = [if (cv.name == (decI sw : NIdx)) then 1 else 0] := by
+  rw [← hw.2, decI_beq _ _ hw.1 hs]
+  by_cases h : nw = sw <;> simp [h]
+
+/-- **`decl_stores_string(i, bo, bl)` refines `declStoresString d`**, a read, for the
+declaration's words (`BnoArgs`, `basis_names_ok`'s): the pinned `String` (`pin_at(5)`), then an
+inductive block's names (`bhnW_ok`), a quotient record's `false`, a one-constant record's name. -/
+@[refines ConRon.Arena.declStoresString]
+theorem dss_sim (hp : p.lookup "decl_stores_string" = some declStoresStringL)
+    (hpa : p.lookup "pin_at" = some pinAtL) (hbh : p.lookup "block_has_name" = some blockHasNameL)
+    {n : Nat} {m : Mem} {a : AState} {d : IDeclaration} {i bo bl : Word} (hP : PinsR m a.pins)
+    (hA : BnoArgs d (rdW (m.arr64 DECL) (1 + 8 * i)) (rdW (m.arr64 DECL) (2 + 8 * i) &&& 4294967295)
+      bo bl m) :
+    Sim (callW p n "decl_stores_string" [i, bo, bl] m) (declStoresString d) a
+      (fun r b m' a' => m' = m ∧ a' = a ∧ r = [if b then 1 else 0]) := by
+  intro r m' h
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (declStoresString_specW p hp n _ i bo bl) h
+  generalize s'.mem = m' at hW ⊢
+  cases n with
+  | zero => simp [declStoresStringW] at hW
+  | succ n =>
+  rw [declStoresStringW.arm1] at hW
+  rcases c1 : callW p n "pin_at" [5] m with _ | ⟨r1, m1⟩
+  · rw [c1, declStoresStringW.k_pin_at.eq_1] at hW; cases hW
+  rw [c1] at hW
+  obtain ⟨s1, hs1, hm1, -, hl1, hrun1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinAt_refines p hpa n _ a hP 5) c1
+  have e1 : m1 = m := by rw [← hs1, hm1]
+  subst e1
+  have hps : pinString.run a = .ok (decI (r1.headD 0), a) := hrun1
+  have run : ∀ b, (match d with
+      | .indDecl block _ => (pure (blockHasName block (decI (r1.headD 0))) : AM Bool)
+      | .quotDecl _ _ => pure false
+      | .axiomDecl cv => pure (cv.name == decI (r1.headD 0))
+      | .defnDecl cv _ _ => pure (cv.name == decI (r1.headD 0))
+      | .thmDecl cv _ => pure (cv.name == decI (r1.headD 0))
+      | .opaqueDecl cv _ => pure (cv.name == decI (r1.headD 0))).run a = .ok (b, a) →
+      (declStoresString d).run a = .ok (b, a) := by
+    intro b hb
+    unfold declStoresString
+    rw [StateT.run_bind, hps]
+    exact hb
+  cases d with
+  | indDecl block nP =>
+    obtain ⟨hk, hB⟩ := hA
+    rw [declStoresStringW.k_pin_at.arm1 _ _ _ _ _ _ _ hk] at hW
+    rcases c2 : callW p n "block_has_name" [bo, bl, r1.headD 0] m1 with _ | ⟨r2, m2⟩
+    · rw [c2] at hW; simp [declStoresStringW.k_block_has_name] at hW
+    rw [c2] at hW
+    obtain ⟨s2, rfl, -, hW2⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩)
+      (blockHasName_specW p hbh n _ bo bl (r1.headD 0)) c2
+    obtain ⟨hm2, hr2⟩ := bhnW_ok hl1 n m1 bo bl block _ _ hB hW2
+    simp only [declStoresStringW.k_block_has_name, hm2, hr2, Option.some.injEq,
+      Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    exact ⟨_, a, run _ rfl, rfl, rfl, by simp⟩
+  | quotDecl k cv =>
+    rw [declStoresStringW.k_pin_at.arm2 _ _ _ _ _ _ _ (by rw [hA]; decide) hA] at hW
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
+    exact ⟨false, a, run _ rfl, rfl, rfl, rfl⟩
+  | axiomDecl cv =>
+    obtain ⟨hk, hw⟩ := hA
+    rw [declStoresStringW.k_pin_at.arm3 _ _ _ _ _ _ _ (by rw [hk]; decide) (by rw [hk]; decide)]
+      at hW
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
+    exact ⟨_, a, run _ rfl, rfl, rfl, dss_one hw hl1⟩
+  | defnDecl cv v hh =>
+    obtain ⟨hk, hw⟩ := hA
+    rw [declStoresStringW.k_pin_at.arm3 _ _ _ _ _ _ _ (by rw [hk]; decide) (by rw [hk]; decide)]
+      at hW
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
+    exact ⟨_, a, run _ rfl, rfl, rfl, dss_one hw hl1⟩
+  | thmDecl cv v =>
+    obtain ⟨hk, hw⟩ := hA
+    rw [declStoresStringW.k_pin_at.arm3 _ _ _ _ _ _ _ (by rw [hk]; decide) (by rw [hk]; decide)]
+      at hW
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
+    exact ⟨_, a, run _ rfl, rfl, rfl, dss_one hw hl1⟩
+  | opaqueDecl cv v =>
+    obtain ⟨hk, hw⟩ := hA
+    rw [declStoresStringW.k_pin_at.arm3 _ _ _ _ _ _ _ (by rw [hk]; decide) (by rw [hk]; decide)]
+      at hW
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
+    exact ⟨_, a, run _ rfl, rfl, rfl, dss_one hw hl1⟩
+
+end gate
 
 end L.Ind
