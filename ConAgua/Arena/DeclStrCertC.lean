@@ -593,4 +593,165 @@ theorem strPinGuardC (hX : StrCertProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
 
 end pinGuard
 
+/-! ## One variant's attempt -/
+
+section certs
+variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
+  {p : Prog}
+
+/-- **`check_str_certs` refines `checkStrCerts` under `StageC`, both outcomes** (con-ron's
+`checkStrCerts_bridge_aux`), by induction on the statement records: the guards (`litCertGuardC`),
+the applied proof (`strCertApplied_ref`), its type and the comparison with the conclusion at
+depth 4 by the knot's `StageT` sims (`cm_ref`'s steps). -/
+theorem cs_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) (henv : ConLeche.EnvWF env) :
+    ∀ (ss : List (Nat × List EIdx × EIdx)) (xs : List (Nat × List ConLeche.Expr × ConLeche.Expr))
+      (proofs : List EIdx) (ps : List ConLeche.Expr) (so sl po pl : Word) (k : Nat),
+      k ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState), StageC dn vis fe env m a → L.Stubs.CrOK m →
+      PtrsL Stmt4At m so.toNat sl.toNat ss → decHL m po.toNat pl.toNat = some proofs →
+      po.toNat + pl.toNat ≤ iwTop m → ConRon.Bridge.Core.denoteStmts a.store ss = some xs →
+      Frontend.denoteEList a.store proofs = some ps →
+      (∀ st ∈ xs, (∀ hyp ∈ st.2.1, hyp.wscopedB 2 = true) ∧ st.2.2.wscopedB 4 = true) →
+      RefE (CoreStubsE p) (checkStrCertsE p k m vis so sl po pl) (checkStrCerts V fe ss proofs) a
+        (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
+  intro ss
+  induction ss with
+  | nil =>
+    intro xs proofs ps so sl po pl k hk m a hC hCr hs hd hb hsd hpr hwq
+    have hsl : sl = 0 := UInt64.toNat_inj.mp (by have := hs.2.1; simpa using this)
+    cases k with
+    | zero => rw [checkStrCertsE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    cases proofs with
+    | nil =>
+      have hpl : pl = 0 :=
+        UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+      rw [checkStrCertsE.arm1 p k m vis so sl po pl ⟨hsl, hpl⟩]
+      exact RefE.ret rfl ⟨hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B], hCr⟩
+    | cons pf pfs =>
+      have hpl : pl ≠ 0 := fun e => by
+        have := decHL_length m hd; rw [e] at this; simp at this
+      rw [checkStrCertsE.arm2 p k m vis so sl po pl (fun h => hpl h.2) (Or.inl hsl)]
+      exact RefE.ret rfl ⟨hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B], hCr⟩
+  | cons st ss ih =>
+    rcases st with ⟨vars, hyps, concl⟩
+    intro xs proofs ps so sl po pl k hk m a hC hCr hs hd hb hsd hpr hwq
+    have hS := hC.stage
+    obtain ⟨hsl0, q, hq0, -, hstm, hrest, hso1, hsl1⟩ := PtrsL.cons hs
+    simp only [ConRon.Bridge.Core.denoteStmts, ConRon.Bridge.Core.denoteStmt,
+      opt2_eq_some_iff] at hsd
+    obtain ⟨x, xrest, ⟨HS, C, hHS, hC', rfl⟩, hxr, rfl⟩ := hsd
+    obtain ⟨hwh, hwc⟩ := hwq (ConRon.Bridge.Core.stmtE vars HS C) (by simp)
+    simp only [ConRon.Bridge.Core.stmtE] at hwh hwc
+    cases k with
+    | zero => rw [checkStrCertsE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    have hk' : k ≤ 2 ^ 62 := by omega
+    cases proofs with
+    | nil =>
+      have hpl : pl = 0 :=
+        UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+      rw [checkStrCertsE.arm2 p k m vis so sl po pl (fun h => hsl0 h.1) (Or.inr hpl)]
+      exact RefE.ret rfl ⟨hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B], hCr⟩
+    | cons pf pfs =>
+    obtain ⟨px, pxs, hpx, hpxs, rfl⟩ := ConRon.Bridge.denoteEList_cons hpr
+    obtain ⟨hpl0, hpwlt, rfl, hdrest⟩ := decHL_cons_iw hS.iw.iwSize hd
+    obtain ⟨v, ho, hl, c, hW, hv, hbh, hdh, hc, rfl⟩ := hstm
+    rw [checkStrCertsE.arm3 p k m vis so sl po pl (fun h => hsl0 h.1)
+      (by rintro (h | h); exact hsl0 h; exact hpl0 h)]
+    have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    have hW4 := hW.1
+    simp only [List.length_cons, List.length_nil] at hW4
+    have e1 : (q + 1).toNat = q.toNat + 1 := L.toNat_add_of_lt _ _ (by simp; omega)
+    have e2 : (q + 2).toNat = q.toNat + 2 := L.toNat_add_of_lt _ _ (by simp; omega)
+    have e3 : (q + 3).toNat = q.toNat + 3 := L.toNat_add_of_lt _ _ (by simp; omega)
+    have rq0 : rdW (m.arr64 IW) q = v := hW.rd (j := 0) (by simp) (by simp)
+    have rq1 : rdW (m.arr64 IW) (q + 1) = ho := hW.rd (j := 1) (by simp) e1
+    have rq2 : rdW (m.arr64 IW) (q + 2) = hl := hW.rd (j := 2) (by simp) e2
+    have rq3 : rdW (m.arr64 IW) (q + 3) = c := hW.rd (j := 3) (by simp) e3
+    have hlpos : 0 < pl.toNat :=
+      Nat.pos_of_ne_zero (fun e' => hpl0 (UInt64.toNat_inj.mp (by simpa using e')))
+    have hpo1 : (po + 1).toNat = po.toNat + 1 := by
+      rw [UInt64.toNat_add]; simp; omega
+    have hpl1 : (pl - 1).toNat = pl.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    have hpo : po.toNat < iwTop m := by omega
+    rw [hq0, rq1, rq2, rq3]
+    simp only [checkStrCerts]
+    -- the guards
+    refine RefE.bindLift (fun _ => checkStrCertsE.k_lit_cert_guard.none ..) fun r1 m1 h1' => ?_
+    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1, hxv1⟩ :=
+      litCertGuardC hX hkp hcrf h1' hC hc hpwlt hdh hbh hHS hC' hpx hCr
+    have hCr1 := hkp.call (im_mem _ rfl) h1' hCr
+    have hrun1' : (litCertGuard fe hyps (decE c) (decI (rdW (m.arr64 IW) po))).run a =
+        .ok (x1, a1) := hrun1
+    refine ⟨_, _, hrun1', ?_⟩
+    rw [checkStrCertsE.k_lit_cert_guard.eq_2]
+    refine RefE.retIf (decW0B_false hd1) (fun hb => by rw [← hd1.1] at hb; simpa using hb)
+      (fun _ => ⟨hC1, c1, hg1, by simp [decW0B], hCr1⟩) fun z1 hx1 => ?_
+    have hg' : ConLeche.strCertGuard env HS C px = true := by rw [← hxv1, hx1]
+    -- the applied proof
+    rw [rdW_iw_grow hg1 hpo, rdW_iw_grow hg1 (by omega : q.toNat < iwTop m), rq0,
+      rdW_iw_grow hg1 (by omega : (q + 1).toNat < iwTop m), rq1,
+      rdW_iw_grow hg1 (by omega : (q + 2).toNat < iwTop m), rq2]
+    refine RefE.bindLift (fun _ => checkStrCertsE.k_str_cert_applied.none ..) fun r2 m2 h2' => ?_
+    rw [checkStrCertsE.k_str_cert_applied.arm1]
+    have hdh1 : decHL m1 ho.toNat hl.toNat = some hyps := by rw [decHL_grow hg1 hbh]; exact hdh
+    obtain ⟨x2, a2, hrun2, hS2, hg2, hl2, rfl⟩ :=
+      (strCertApplied_ref (vis := vis) (fe := fe) hX.toStrStmtsProg (rdW (m.arr64 IW) po) v ho hl
+        hyps) k m1 a1 r2 m2 ⟨hC1.stage, hpwlt, hdh1, Nat.le_trans hbh hg1.iw⟩ h2'
+    have hCr2 := hkp.call (im_mem _ rfl) h2' hCr1
+    rw [hv] at hrun2
+    obtain ⟨hck2, hx2, hp2, hap⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a1) rfl hrun2
+      (ConRon.Bridge.strCertApplied_spec a1 _ vars hyps px HS hC1.check
+        (ConRon.Bridge.denote_ext hpx c1.ext) (ConRon.Bridge.denoteEList_ext c1.ext _ _ hHS))
+    have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2, hp2⟩
+    have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2') c2
+    have c02 := c1.trans c2
+    have hG2 : IWGrow m m2 := hg1.trans hg2
+    have hwsA : ConLeche.Expr.WScoped 4 (ConLeche.strCertApplied px vars HS) :=
+      ConLeche.Cached.strCertApplied_wscoped hwh hg'
+    refine ⟨_, _, hrun2, ?_⟩
+    -- the type
+    refine RefE.bindCall (fun _ => checkStrCertsE.k_infer_type_core.eq_1 ..)
+      (fun hcE _ h5 => hcE.inferTypeCore k hk' hC2.stageT 4 (r2.headD 0) hl2 _ h5)
+      (fun b h5 => hq.inferTypeCore_sim k hk' hC2.stageT 4 (r2.headD 0) hl2 b.1 b.2 h5)
+      fun r5 m5 x5 a5 h5 hrun5 ⟨hT5, hg5, hl5, hx5⟩ => ?_
+    rw [checkStrCertsE.k_infer_type_core.arm1]
+    subst hx5
+    obtain ⟨hck5, hx5', hp5, tpx, htp5, hwstp, -⟩ := infer_check henv hC2.check hap hwsA hrun5
+    have c5 : CoreStep env fe a2 a5 := ⟨hck5, hx5', hp5⟩
+    have hC5 := L.Ind.StageC.of_T hT5 hck5
+    have c05 := c02.trans c5
+    have hG5 : IWGrow m m5 := hG2.trans hg5
+    have hCr5 := hkp.call (im_mem _ rfl) (callW_of_callE h5) hCr2
+    -- the comparison with the conclusion
+    rw [rdW_iw_grow hG5 (by omega : (q + 3).toNat < iwTop m), rq3]
+    refine RefE.bindCall (fun _ => checkStrCertsE.k_is_def_eq_core.eq_1 ..)
+      (fun hcE _ h7 => hcE.isDefEqCore k hk' hC5.stageT 4 (r5.headD 0) c hl5 hc _ h7)
+      (fun b h7 => hq.isDefEqCore_sim k hk' hC5.stageT 4 (r5.headD 0) c hl5 hc b.1 b.2 h7)
+      fun r7 m7 x7 a7 h7 hrun7 ⟨hT7, hg7, hd7⟩ => ?_
+    have hCr7 := hkp.call (im_mem _ rfl) (callW_of_callE h7) hCr5
+    obtain ⟨hck7, hx7', hp7, -⟩ := defeq_check henv hC5.check htp5
+      (ConRon.Bridge.denote_ext hC' c05.ext) hwstp (ConLeche.Expr.WScoped.of_wscopedB hwc) hrun7
+    have c7 : CoreStep env fe a5 a7 := ⟨hck7, hx7', hp7⟩
+    have hC7 := L.Ind.StageC.of_T hT7 hck7
+    have c07 := c05.trans c7
+    have hG7 : IWGrow m m7 := hG5.trans hg7
+    rw [checkStrCertsE.k_is_def_eq_core.eq_2]
+    refine RefE.retIf (fun z7 => hd7 ▸ L.Arena.decBool_false_of z7)
+      (fun hb => by simpa [← hd7, decBool] using hb)
+      (fun _ => ⟨hC7, c07, hG7, by simp [decW0B], hCr7⟩) fun z7 _ => ?_
+    have hdr1 : decHL m7 (po + 1).toNat (pl - 1).toNat = some pfs := by
+      rw [decHL_grow hG7 (by rw [hpo1, hpl1]; omega)]; exact hdrest
+    refine (ih xrest pfs pxs (so + 1) (sl - 1) (po + 1) (pl - 1) k hk' m7 a7 hC7 hCr7
+      (PtrsL.grow (fun _ _ _ _ h hg => h.grow hg) hrest hG7) hdr1
+      (by rw [hpo1, hpl1]; have := hG7.iw; omega)
+      (ConRon.Bridge.Core.denoteStmts_ext c07.ext _ _ hxr)
+      (ConRon.Bridge.denoteEList_ext c07.ext _ _ hpxs)
+      (fun q hq => hwq q (List.mem_cons_of_mem _ hq))).mono ?_
+    exact fun _ _ _ hR => ⟨hR.stage, c07.trans hR.core, hG7.trans hR.grow, hR.res, hR.cr⟩
+
+end certs
+
 end L.Ind
