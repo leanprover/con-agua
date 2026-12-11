@@ -52,7 +52,6 @@ def stringTyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, s1) {
 
 /-- `char_ty_ok(found, p)`: `string_ty_ok`'s body (the twins are the same). -/
 -- con-ron: ConRon/Arena/Core.lean:971-974 ConRon.Arena.charTyOk
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.charTyOk` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.charTyOk]
 def charTyOkL : FunDecl := stringTyOkL
 
