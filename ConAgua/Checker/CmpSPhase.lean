@@ -12,7 +12,7 @@ The compared run freezes one store image after the challenge's index build (`m9`
 two headers. Header S's view (`mS`) is `m9` with the stream index's arrays (`EIX*`/`TIX*`) the
 solution's rows (`SIX*`/`STX*`), `FIRSTS` and `DECL` the solution's (as the solution's index build
 left them, `m`), `CTL[128]` the solution's next counter (`CTL[225]`), the frozen index's words
-`CTL[162‥173]` the solution's, and the flag `CTL[224] = 0`.
+`CTL[162‥177]` the solution's, and the flag `CTL[224] = 0`.
 
 * `JobM.csSwap`: the jobs' memory half across a frame of the index's arrays and words, at a new
   index, records and no solution.

@@ -48,32 +48,34 @@ structure IndexR (m : Mem) (I : IStreamIndex) : Prop where
 def optW (w : Word) : Option Nat := if w = 0 then none else some (w.toNat - 1)
 
 /-- **The frozen stream index** (`IStreamIndex.freeze`, at the end of `build_index`): the literal
-names are the words `CTL[162‥171]` (`EnvR`'s `lits`), the flags' thresholds `natFrom`/`strFrom`
-the words `CTL[172]`, `CTL[173]` (`optW`). -/
+names are the words `CTL[162‥175]` (`EnvR`'s `lits`), the flags' thresholds `natFrom`/`strFrom`
+the words `CTL[176]`, `CTL[177]` (`optW`). -/
 structure FrozenR (m : Mem) (I : IStreamIndex) : Prop where
   lits : I.base.lits.map (·.word.toUInt64) = litWords m
-  natFrom : I.natFrom = optW (rdW (m.arr64 CTL) 172)
-  strFrom : I.strFrom = optW (rdW (m.arr64 CTL) 173)
+  natFrom : I.natFrom = optW (rdW (m.arr64 CTL) 176)
+  strFrom : I.strFrom = optW (rdW (m.arr64 CTL) 177)
 
 /-- The `CTL` words `FrozenR` reads. -/
-def frozenCtl : List Word := [162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173]
+def frozenCtl : List Word :=
+  [162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177]
 
-theorem litW_mem_frozenCtl : ∀ i < 10, (162 + UInt64.ofNat i : Word) ∈ frozenCtl := by decide
+theorem litW_mem_frozenCtl : ∀ i < 14, (162 + UInt64.ofNat i : Word) ∈ frozenCtl := by decide
 
 theorem FrozenR.congr {m m' : Mem} {I : IStreamIndex}
     (hc : ∀ x ∈ frozenCtl, rdW (m'.arr64 CTL) x = rdW (m.arr64 CTL) x) (h : FrozenR m I) :
     FrozenR m' I :=
   ⟨by rw [litWords_congr (fun i hi => hc _ (litW_mem_frozenCtl i hi))]; exact h.lits,
-   by rw [hc 172 (by decide)]; exact h.natFrom, by rw [hc 173 (by decide)]; exact h.strFrom⟩
+   by rw [hc 176 (by decide)]; exact h.natFrom, by rw [hc 177 (by decide)]; exact h.strFrom⟩
 
 theorem FrozenR.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {I : IStreamIndex}
     (hC : ∀ x ∈ C, x ∉ frozenCtl) (hf : MemFrame A C m m') (h : FrozenR m I) : FrozenR m' I :=
   h.congr fun x hx => hf.ctl x (fun hm => hC x hm hx)
 
-theorem not_mem_frozenCtl {x : Word} (h : x.toNat < 162 ∨ 174 ≤ x.toNat) : x ∉ frozenCtl :=
+theorem not_mem_frozenCtl {x : Word} (h : x.toNat < 162 ∨ 178 ≤ x.toNat) : x ∉ frozenCtl :=
   fun hm => by
     simp only [frozenCtl, List.mem_cons, List.not_mem_nil, or_false] at hm
-    rcases hm with e | e | e | e | e | e | e | e | e | e | e | e <;> subst e <;> simp at h
+    rcases hm with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> subst e <;>
+      simp at h
 
 /-- The own layer is empty. -/
 def OwnEmpty (m : Mem) : Prop := ∀ w, (ownRaw m w).1 = 0 ∧ ownTbl m w = 0

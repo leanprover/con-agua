@@ -17,7 +17,7 @@ import ConAgua.Arena.IWFrame
 # `check_b`'s seed re-read (lane compare2)
 
 `seed_reread()` (`Checker/Entry.lean`): with a seed (`CTLF` nonempty) its phase words `rrWs`
-(`CTL[128]`, `CTL[162‥173]`, `CTL[224]`) copied into `CTL`; in place (`CTLF` empty) nothing.
+(`CTL[128]`, `CTL[162‥177]`, `CTL[224]`) copied into `CTL`; in place (`CTLF` empty) nothing.
 
 * `rereadMem x`: the memory after it; `seedReread_spec`.
 * `rereadMem_ne`: it changes `CTL` alone; `rereadMem_empty`: in place it is the identity;
@@ -32,8 +32,8 @@ open scoped Lean.Order
 
 set_option experimental.vcgen true
 
-/-- The seed words `seed_reread` copies: `128`, `162‥173`, `224`. -/
-def rrWs : List Nat := 128 :: List.range' 162 12 ++ [224]
+/-- The seed words `seed_reread` copies: `128`, `162‥177`, `224`. -/
+def rrWs : List Nat := 128 :: List.range' 162 16 ++ [224]
 
 /-- `CTL`'s words `rrWs` are the seed's. -/
 def CtlSeed (c f : Array Word) : Prop := ∀ k ∈ rrWs, c.getD k 0 = f.getD k 0
@@ -41,7 +41,7 @@ def CtlSeed (c f : Array Word) : Prop := ∀ k ∈ rrWs, c.getD k 0 = f.getD k 0
 /-- **The memory after `seed_reread()`.** -/
 def rereadMem (x : Mem) : Mem :=
   if x.len64 CTLF = 0 then x else
-    (((x.set64 CTL 128 (rdW (x.arr64 CTLF) 128)).copy64 CTL 162 CTLF 162 12).set64 CTL 224
+    (((x.set64 CTL 128 (rdW (x.arr64 CTLF) 128)).copy64 CTL 162 CTLF 162 16).set64 CTL 224
       (rdW (x.arr64 CTLF) 224))
 
 theorem rereadMem_empty {x : Mem} (h : x.len64 CTLF = 0) : rereadMem x = x := by
@@ -90,14 +90,14 @@ theorem rereadMem_noop (x : Mem)
     simp [rdW, Array.getD_eq_getD_getElem?]
   have hr224 : rdW (x.arr64 CTLF) 224 = (x.arr64 CTLF).getD 224 0 := by
     simp [rdW, Array.getD_eq_getD_getElem?]
-  rw [getD_set64_same, getD_copy64 (by decide) 12 _ 162 162 (by simp) (by simp)]
+  rw [getD_set64_same, getD_copy64 (by decide) 16 _ 162 162 (by simp) (by simp)]
   simp only [L.Mem.size64_set64, size_copy64, getD_set64_same, Mem.arr64_set64_ne _ _ _ _ _ hc.symm,
     show UInt64.toNat 224 = 224 from rfl, show UInt64.toNat 162 = 162 from rfl,
     show UInt64.toNat 128 = 128 from rfl]
   by_cases h1 : k = 224 ∧ k < (x.arr64 CTL).size
   · rw [ite_eq_left h1, h1.1, hr224]; exact (h 224 (by simp [rrWs])).symm
   rw [ite_eq_right h1]
-  by_cases h2 : 162 ≤ k ∧ k < 162 + 12 ∧ k < (x.arr64 CTL).size
+  by_cases h2 : 162 ≤ k ∧ k < 162 + 16 ∧ k < (x.arr64 CTL).size
   · rw [ite_eq_left h2, show 162 + (k - 162) = k by omega]
     exact (h k (List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_range'_1.mpr ⟨h2.1, by omega⟩)))).symm
   rw [ite_eq_right h2]
@@ -120,14 +120,14 @@ theorem rereadMem_arr (x : Mem)
 theorem rereadMem_rr (x : Mem) (h0 : x.len64 CTLF ≠ 0) (h1 : 224 < (x.arr64 CTL).size) :
     ∀ k ∈ rrWs, ((rereadMem x).arr64 CTL).getD k 0 = (x.arr64 CTLF).getD k 0 := by
   intro k hk
-  have hk' := (by decide : ∀ k ∈ rrWs, k = 128 ∨ (162 ≤ k ∧ k < 174) ∨ k = 224) k hk
+  have hk' := (by decide : ∀ k ∈ rrWs, k = 128 ∨ (162 ≤ k ∧ k < 178) ∨ k = 224) k hk
   have hc : (CTL : TieredArray) ≠ CTLF := by decide
   have hr128 : rdW (x.arr64 CTLF) 128 = (x.arr64 CTLF).getD 128 0 := by
     simp [rdW, Array.getD_eq_getD_getElem?]
   have hr224 : rdW (x.arr64 CTLF) 224 = (x.arr64 CTLF).getD 224 0 := by
     simp [rdW, Array.getD_eq_getD_getElem?]
   simp only [rereadMem, ite_eq_right h0]
-  rw [getD_set64_same, getD_copy64 (by decide) 12 _ 162 162 (by simp) (by simp)]
+  rw [getD_set64_same, getD_copy64 (by decide) 16 _ 162 162 (by simp) (by simp)]
   simp only [L.Mem.size64_set64, getD_set64_same, Mem.arr64_set64_ne _ _ _ _ _ hc.symm,
     show UInt64.toNat 224 = 224 from rfl, show UInt64.toNat 162 = 162 from rfl,
     show UInt64.toNat 128 = 128 from rfl, size_copy64]
@@ -176,7 +176,7 @@ theorem seedReread_spec (p : Prog) (hp : p.lookup "seed_reread" = some seedRerea
     case vc1 | vc4 => simp only [LocEq]
     case vc3 | vc6 => rfl
     case vc2 =>
-      have e1 : ∀ v, ((s₀.mem.set64 CTL 128 v).copy64 CTL 162 CTLF 162 (UInt64.toNat 12)).arr64 CTLF =
+      have e1 : ∀ v, ((s₀.mem.set64 CTL 128 v).copy64 CTL 162 CTLF 162 (UInt64.toNat 16)).arr64 CTLF =
           s₀.mem.arr64 CTLF := fun v => by
         rw [arr64_copy64_ne _ _ _ _ _ _ (by decide), Mem.arr64_set64_ne _ _ _ _ _ (by decide)]
       have hne : s₀.mem.len64 CTLF ≠ 0 := by

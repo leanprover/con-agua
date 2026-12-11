@@ -43,31 +43,31 @@ abbrev crSch : MemoSch := ⟨CRM, 158⟩
   return f
 }
 
-/-- `cr_lit_pins(vis, s)`: the literal's pins resolve (`s ≠ 0`: a `String` literal's ten,
-else a `Nat` literal's three). -/
+/-- `cr_lit_pins(vis)`: a `Nat` literal's three pins resolve (`Nat`, `Nat.zero`, `Nat.succ`). -/
 -- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.constsResolve` changed; re-check the L code and its proofs, then delete this line
-@[no_expose] def crLitPins : FunDecl := lfn (vis, s) locals (a, b, c, d, f, g, h, i, j, k) {
+@[no_expose] def crLitPins : FunDecl := lfn (vis) locals (a, b, c) {
   a := call pin_found(vis, 1); b := call pin_found(vis, 2); c := call pin_found(vis, 3);
-  if s == 0 {
-    if a != 0 && b != 0 && c != 0 { return 1 };
-    return 0
-  };
-  d := call pin_found(vis, 5); f := call pin_found(vis, 6); g := call pin_found(vis, 7);
-  h := call pin_found(vis, 8); i := call pin_found(vis, 9); j := call pin_found(vis, 10);
-  k := call pin_found(vis, 12);
-  if a != 0 && b != 0 && c != 0 && d != 0 && f != 0 && g != 0 && h != 0 && i != 0 &&
-    j != 0 && k != 0 { return 1 };
+  if a != 0 && b != 0 && c != 0 { return 1 };
   return 0
 }
 
-/-- `cr_leaf(vis, g, x, h)`: `constsResolve` at a leaf of tag `g` (`x` the view's first field). -/
+/-- `cr_leaf(vis, g, x, h)`: `constsResolve` at a leaf of tag `g` (`x` the view's first field). A
+literal by its kind (the record's word `0`): a `Nat` literal's three pins resolve; a byte array
+literal's names are stored (`byteLitStoredBy`: the literal names `0‥12`, `lits_stored`); a string
+literal's are (`strLitStoredBy`: and `12‥14`). -/
 -- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.constsResolve` changed; re-check the L code and its proofs, then delete this line
-@[no_expose] def crLeaf : FunDecl := lfn (vis, g, x, h) locals (s, f, q, r) {
+@[no_expose] def crLeaf : FunDecl := lfn (vis, g, x, h) locals (t, i, k, f, q, r) {
   if g == 8 {
-    s := call is_str_lit(h);
-    r := call cr_lit_pins(vis, s);
+    (t, i) := node LIT⟦h⟧;
+    k := LIT⟨t, i⟩.kind;
+    if k == 0 { r := call cr_lit_pins(vis); return r };
+    r := call lits_stored(vis, 0, 3);
+    if r == 0 { return 0 };
+    r := call lits_stored(vis, 3, 12);
+    if r == 0 || k == 2 { return r };
+    r := call lits_stored(vis, 12, 14);
     return r
   };
   if g == 3 { (f, q) := call env_find(x, vis); return f };

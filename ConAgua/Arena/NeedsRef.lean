@@ -44,7 +44,7 @@ theorem ndA_stage : ∀ b ∈ ndA, b.hi = false ∧ 137 ≤ b.arr ∧ (b.arr < 1
     (b.arr < 146 ∨ 149 ≤ b.arr) := by decide
 
 theorem ndC_stage : ∀ x ∈ ndC, 131 ≤ x.toNat ∧ x.toNat ≠ 133 ∧ x.toNat ≠ 134 ∧ x.toNat ≠ 135 ∧
-    (x.toNat < 160 ∨ 172 ≤ x.toNat) := by
+    (x.toNat < 160 ∨ 176 ≤ x.toNat) := by
   intro x hx; simp only [ndC, NTOPC, List.mem_cons, List.mem_nil_iff, or_false] at hx
   rcases hx with rfl | rfl | rfl <;> simp
 
