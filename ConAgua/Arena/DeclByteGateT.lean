@@ -4,6 +4,7 @@ public import ConAgua.Arena.DeclByteTower
 public import ConAgua.Arena.DeclNatGateT
 import ConAgua.Arena.StageC
 import ConRon.Bridge.Checker.ByteOp
+import ConAgua.Arena.IndSumSpec.ConsSumCtors
 import ConAgua.Arena.ExprMk
 import ConAgua.Arena.InferLeaves
 import ConAgua.Arena.DefEqMid
@@ -46,6 +47,7 @@ open scoped Lean.Order
 namespace L.Arena
 
 open L.Ind
+open ConRon.Bridge (CheckOK StepOK)
 
 /-! ## `byte_op_stored_ok` and the reads at the pushed view under `CoreS` -/
 
@@ -541,6 +543,119 @@ theorem cboEqs_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClose
     intro _
     simp only [Bool.false_eq_true, ↓reduceIte]
     exact decline3_claim (hC7.stage.check.pins.full hC7.flag) (decI n) _ _ _ hcls
+
+/-- **`check_byte_op` refines `checkByteOp` under `StageC`, both outcomes** (con-ron's
+`checkByteOp_bridge`): the own row read, the push, the reads at the pushed view under `StageT`
+there (`checkByteOpAtFe2_core`, `TwinOK.of_parts`), the pop (`pushPop_stage`: the twin's popped
+index, which answers as `fe`), then the tower (`byteOpTowerOk_call`) and the recurrences
+(`cboEqs_ref`) at `vis`; the declines are the twin's `notImplemented`. -/
+@[refines ConRon.Arena.checkByteOp]
+theorem cbo_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) {vis pw n : Word}
+    {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name} {ci : IConstantInfo} (k : Nat)
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : H n) (hC : StageC dn vis fe env m a)
+    (henv : ConLeche.EnvWF env) (hci : decCI (erecP m) pw.toNat = some ci)
+    (hname : ci.name = decI n) (hok2 : StepOK env2 (fe.push ci) a)
+    (hnm : denoteN a.store.ns (decI n) = some nm) :
+    RefE (CoreStubsE p) (cboE p k m vis pw n) (checkByteOp V fe ci (decI n)) a
+      (fun v fe' a' => SnpPost dn vis fe env m v.2 v.1 fe' a a') := by
+  cases k with
+  | zero => rw [cboE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ k =>
+  have hk' : k ≤ 2 ^ 62 := by omega
+  rw [cboE.eq_2]
+  have hM := hN.toMasterProg
+  have hsv := ConRon.Bridge.IFEnv.sameView_popTemp fe ci
+  simp only [checkByteOp]
+  -- the own row the push displaces
+  refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r1 m1 h1 => ?_
+  obtain ⟨s1, hs1, hm1, -, hr1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (envRowGet_spec p hM.lEnvRowGet k _ n) h1
+  have hm1' : m1 = m := by rw [← hs1, hm1]
+  subst hm1'
+  rw [cboE.k_env_row_get.arm1, hr1]
+  simp only [List.headD_cons, List.tail_cons]
+  -- the push
+  refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r2 m2 h2 => ?_
+  rw [cboE.k_env_push.arm1]
+  obtain ⟨hS2, hg2⟩ := envPush_stage hN.ef h2 hC.stage hci
+  have hf2 := callW_leafFrame hcl (leaf_mem _ (by decide)) h2
+  have hT2 : StageT dn (r2.headD 0) (fe.push ci) m2 a :=
+    ⟨hS2, TwinOK.of_parts hC.check hok2.ienv (hC.mem.leaf hf2), by rw [pinW_leaf hf2]; exact hC.flag⟩
+  -- the reads at the pushed view
+  refine RefE.bindSim (fun _ => rfl) (StageT.sim_byte hN.cl (by decide) hT2
+    fun _ _ _ hS h => checkByteOpAtFe2_core hN hS hn h)
+    fun r3 x3 m3 a3 hc3 hrun3 ⟨hT3, hg3, hfr3, hx3, hrw3⟩ => ?_
+  rw [cboE.k_check_byte_op_at_fe2.arm1]
+  -- the pop
+  refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r4 m4 h4 => ?_
+  rw [cboE.k_env_pop_temp.arm1]
+  obtain ⟨hS4, hg4, hr4⟩ := pushPop_stage hN.ef hN.pop hC.stage hci hname hn h2 hT3.stage
+    (hg2.trans hg3) hfr3.byte_ownC h4
+  have hf4 := callW_leafFrame hcl (leaf_mem _ (by decide)) h4
+  -- the flags set back
+  refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r45 m45 h45 => ?_
+  obtain ⟨hS45, hg45, -⟩ := setFlags_stage hN.ef hS4 hC.stage.check.env.natLit
+    hC.stage.check.env.strLit h45
+  have hf45 := callW_leafFrame hcl (leaf_mem _ (by decide)) h45
+  have hP3 : PinsFull m3 a3.pins := hT3.stage.check.pins.full hT3.flag
+  rw [hname] at hS45 hsv
+  cases x3 with
+  | none =>
+    have hf0 : r3.headD 0 = 0 := by
+      unfold decOE at hx3; split at hx3
+      · assumption
+      · cases hx3
+    rw [cboE.k_env_set_flags.arm1 (hc1 := hf0)]
+    obtain ⟨e, he, hcls⟩ := byteOpEnvFailE_err (p := p) (n := k) (m := m45) (c := n) _ rfl
+    rw [he]
+    exact fun _ => ErrClaim.bind_left (decline3_claim hP3 (decI n) _ _ _ hcls)
+  | some v =>
+    have hf0 : r3.headD 0 ≠ 0 := by
+      intro h0; unfold decOE at hx3; rw [ite_eq_left h0] at hx3; cases hx3
+    have hv3 : decE (r3.tail.headD 0) = v := by
+      unfold decOE at hx3; rw [ite_eq_right hf0] at hx3; exact Option.some.inj hx3
+    rw [cboE.k_env_set_flags.arm2 (hc1 := hf0)]
+    dsimp only
+    obtain ⟨hck1, hx1, hp1, -, cv', v', hint', hfindP, hv1⟩ :=
+      ConRon.Bridge.checkByteOpAtFe2_bridge hC.check hok2 hnm hrun3
+    have hck4 : CheckOK false env
+        (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) a3 :=
+      hck1.congr_find hsv.find hsv.tbls hsv.base (hsv.flags hC.check.ienv.flags)
+    have hC45 : StageC dn vis
+        (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) env m45 a3 :=
+      ⟨hr4 ▸ hS45, hck4, (hT3.twin.mem.leaf hf4).leaf hf45,
+        by rw [pinW_leaf hf45, pinW_leaf hf4]; exact hT3.flag⟩
+    have hnm3 := ConRon.Bridge.denoteN_ext hnm hx1
+    unfold cboE.j1
+    rw [hr4]
+    -- the tower
+    refine RefE.bindSim (fun _ => rfl) (StageT.sim_byte hN.cl (by decide) hC45.stageT
+      fun _ _ _ hS h => byteOpTowerOk_call hN.toByteTowerProg hS hn h)
+      fun r5 x5 m5 a5 _ hrun5 ⟨hT5, hg5, _, hx5, _⟩ => ?_
+    obtain ⟨hckT, hxT, hpT, -⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a3) rfl hrun5
+      (ConRon.Bridge.Core.byteOpTowerOk_spec a3 (decI n) nm hck4 hnm3)
+    have hC5 := L.Ind.StageC.of_T hT5 hckT
+    by_cases t0 : r5.headD 0 = 0
+    · rw [cboE.k_byte_op_tower_ok.arm1 (hc1 := t0)]
+      have hb : x5 = false := by rw [← hx5]; unfold decBool; rw [t0]; rfl
+      subst hb
+      simp only [Bool.not_false, ↓reduceIte]
+      obtain ⟨e, he, hcls⟩ := byteOpEnvFailE_err (p := p) (n := k) (m := m5) (c := n) _ rfl
+      rw [he]
+      exact fun _ => ErrClaim.bind_left
+        (decline3_claim (hT5.stage.check.pins.full hT5.flag) (decI n) _ _ _ hcls)
+    rw [cboE.k_byte_op_tower_ok.arm2 (hc1 := t0)]
+    have hb : x5 = true := by rw [← hx5]; unfold decBool; simpa using t0
+    subst hb
+    simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    unfold cboE.j2
+    subst hv3
+    -- the recurrences
+    refine RefE.bindE (fun _ => rfl) id (cboEqs_ref hN hq hcl k hk' hn hrw3.2 hC5 henv hok2.envWF
+      hfindP (ConRon.Bridge.denoteN_ext hnm3 hxT) (ConRon.Bridge.denote_ext hv1 hxT))
+      fun ⟨z, m6⟩ u a6 _ hQ6 => ?_
+    exact RefE.ret rfl ⟨hQ6.stage, ((((hg2.trans hg3).trans hg4).trans hg45).trans hg5).trans hQ6.grow,
+      (hx1.trans hxT).trans hQ6.ext, rfl, hsv, by rw [hQ6.pins, hpT, hp1]⟩
 
 end gate
 
