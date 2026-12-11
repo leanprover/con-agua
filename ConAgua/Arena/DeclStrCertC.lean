@@ -754,4 +754,118 @@ theorem cs_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) 
 
 end certs
 
+/-- `RefE.retIf` against the twin's `if !b then pure y else T`. -/
+theorem RefE.retIfNot {α β : Type} {G : Prop} {a : AState} {R : α → β → AState → Prop}
+    {c : Prop} [Decidable c] {b : Bool} {v : α} {y : β} {rest : Except Err α} {T : AM β}
+    (hcb : c → b = false) (hbc : b = false → c) (hv : c → R v y a)
+    (h : ¬ c → b = true → RefE G rest T a R) :
+    RefE G (if c then .ok v else rest) (if (!b) = true then pure y else T) a R := by
+  by_cases hc : c
+  · rw [ite_eq_left hc, hcb hc]
+    simp only [Bool.not_false, ite_true]
+    exact RefE.ret rfl (hv hc)
+  · have hb : b = true := by cases hb : b; exact absurd (hbc hb) hc; rfl
+    rw [ite_eq_right hc, hb]
+    simp only [Bool.not_true, Bool.false_eq_true, ite_false]
+    exact h hc hb
+
+section certsAt
+variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
+  {p : Prog}
+
+/-- **`check_str_certs_at` refines `checkStrCertsAt` under `StageC`, both outcomes** (con-ron's
+`checkStrCertsAt_bridge`, which takes the variant's guard `true` for the pins' scope): the type
+pins (`ctp_ref`), the stored `List.utf8Encode` (`utf8EncodeStored_ref`) against the variant's pin
+at depth 0, the proofs copied (`er_to_iw`) and checked (`cs_ref`). -/
+theorem csa_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) (henv : ConLeche.EnvWF env) {stmts : List (Nat × List EIdx × EIdx)}
+    {so sl ps : Word} {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet} {k : Nat}
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a)
+    (hCr : L.Stubs.CrOK m) (hst : PtrsL Stmt4At m so.toNat sl.toNat stmts)
+    (hsd : ConRon.Bridge.Core.denoteStmts a.store stmts = some ConLeche.strCertStmts)
+    (hP : PinSetR m ps ip) (hps : PinSetDenote a.store ip psP)
+    (hpg : ConLeche.strPinGuard env psP = true) :
+    RefE (CoreStubsE p) (checkStrCertsAtE p k m vis so sl ps) (checkStrCertsAt V fe stmts ip) a
+      (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
+  cases k with
+  | zero => rw [checkStrCertsAtE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ k =>
+  have hk' : k ≤ 2 ^ 62 := by omega
+  obtain ⟨htc, hpc⟩ := ConRon.Bridge.strPinGuard_closed hpg
+  rw [checkStrCertsAtE.arm1]
+  simp only [erRd_foldN]
+  simp only [checkStrCertsAt]
+  -- the type pins
+  refine RefE.bindE (fun _ => checkStrCertsAtE.k_check_type_pins.eq_1 ..) id
+    (ctp_ref hX.toDmProg8 hq hcl hkp henv ip.stringTypePins _ _ _ k hk' m a hC hCr
+      (PinSetR.strTypePins hP hC.stage.iw) hps.stringTypePins htc)
+    fun ⟨r1, m1⟩ x1 a1 _ hR1 => ?_
+  rw [checkStrCertsAtE.k_check_type_pins.eq_2]
+  refine RefE.retIfNot (fun z1 => decW0B_false hR1.res (by simpa using z1))
+    (fun hb => by rw [← hR1.res.1] at hb; simpa using hb)
+    (fun _ => ⟨hR1.stage, hR1.core, hR1.grow, by simp [decW0B], hR1.cr⟩) fun z1 _ => ?_
+  have hC1 := hR1.stage
+  -- the stored `List.utf8Encode`
+  refine RefE.bindLift (fun _ => checkStrCertsAtE.k_utf8_encode_stored.none ..)
+    fun r2 m2 h2 => ?_
+  rw [checkStrCertsAtE.k_utf8_encode_stored.arm1]
+  simp only [erRd_foldN]
+  obtain ⟨x2, a2, hrun2, hS2, hg2, hl2, rfl⟩ :=
+    (utf8EncodeStored_ref (vis := vis) (fe := fe) hX) k m1 a1 r2 m2 hC1.stage h2
+  have hCr2 := hkp.call (im_mem _ rfl) h2 hR1.cr
+  obtain ⟨hck2, hx2, hp2, hue⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a1) rfl hrun2
+    (ConRon.Bridge.Core.utf8EncodeStored_spec a1 hC1.check)
+  have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2, hp2⟩
+  have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2) c2
+  have c02 := hR1.core.trans c2
+  have hG2 : IWGrow m m2 := hR1.grow.trans hg2
+  refine ⟨_, _, hrun2, ?_⟩
+  -- against the variant's pin
+  have hP2 := PinSetR.grow hP hG2
+  have hps2 := (ConRon.Bridge.PinsDenote.mono c02.ext [ip] [psP] ⟨hps, trivial⟩).1
+  rw [PinSetR.strPin hP2 hC2.stage.iw]
+  rw [show isDefEqCore V fe checkFuel 0 (decI (r2.headD 0)) ip.stringPin =
+    isDefEqCore V fe checkFuel 0 (decI (r2.headD 0)) (decI ip.stringPin.word.toUInt64) by
+      rw [decI_word]]
+  refine RefE.bindCall (fun _ => checkStrCertsAtE.k_is_def_eq_core.eq_1 ..)
+    (fun hcE _ h3 => hcE.isDefEqCore k hk' hC2.stageT 0 (r2.headD 0) ip.stringPin.word.toUInt64
+      hl2 (L.Arena.idx_word_lt32 _) _ h3)
+    (fun b h3 => hq.isDefEqCore_sim k hk' hC2.stageT 0 (r2.headD 0) ip.stringPin.word.toUInt64
+      hl2 (L.Arena.idx_word_lt32 _) b.1 b.2 h3)
+    fun r3 m3 x3 a3 h3 hrun3 ⟨hT3, hg3, hd3⟩ => ?_
+  have hCr3 := hkp.call (im_mem _ rfl) (callW_of_callE h3) hCr2
+  obtain ⟨hck3, hx3, hp3, -⟩ := defeq_check henv hC2.check hue
+    (by rw [decI_word]; exact hps2.stringPin)
+    (ConLeche.Expr.WScoped.of_not_hasFvar (ConLeche.Cached.utf8EncodeStored_hasFvar henv))
+    (ConLeche.Expr.WScoped.of_not_hasFvar hpc) hrun3
+  have c3 : CoreStep env fe a2 a3 := ⟨hck3, hx3, hp3⟩
+  have hC3 := L.Ind.StageC.of_T hT3 hck3
+  have c03 := c02.trans c3
+  have hG3 : IWGrow m m3 := hG2.trans hg3
+  rw [checkStrCertsAtE.k_is_def_eq_core.eq_2]
+  refine RefE.retIfNot (fun z3 => hd3 ▸ L.Arena.decBool_false_of z3)
+    (fun hb => by simpa [← hd3, decBool] using hb)
+    (fun _ => ⟨hC3, c03, hG3, by simp [decW0B], hCr3⟩) fun z3 _ => ?_
+  -- the proofs, copied and checked
+  have hP3 := PinSetR.grow hP hG3
+  refine RefE.onlySim (fun _ => checkStrCertsAtE.k_er_to_iw.none ..) (fun _ _ h => h)
+    fun r4 m4 h4 => ?_
+  rw [checkStrCertsAtE.k_er_to_iw.arm1]
+  obtain ⟨hS4, hg4, hd4, ht4, -⟩ := erToIwW_stage h4 hC3.stage
+    (sliceR_hslice (PinSetR.strProofs hP3 hC3.stage.iw) hC3.stage.iw)
+  have hfr4 := erToIwW_iwFr h4
+  have hC4 := StageC.of_core hC3 hS4 (hfr4.mono (fun b hb => by
+    simp only [List.mem_singleton] at hb; subst hb; exact iw_mem_leafA) (fun x hx => by
+    simp only [List.mem_singleton] at hx; subst hx; exact c200_mem_leafC)) (CoreStep.refl hC3.check)
+  have hCr4 := CrOK.frame hCr3 hfr4 (by decide) (by decide)
+  have hG4 : IWGrow m m4 := hG3.trans hg4
+  refine (cs_ref hX hq hcl hkp hcrf henv stmts _ ip.stringProofs _ so sl (r4.headD 0)
+    (r4.tail.headD 0) k hk' m4 a3 hC4 hCr4 (PtrsL.grow (fun _ _ _ _ h hg => h.grow hg) hst hG4)
+    hd4 (by omega) (ConRon.Bridge.Core.denoteStmts_ext c03.ext _ _ hsd)
+    (ConRon.Bridge.denoteEList_ext c03.ext _ _ hps.stringProofs)
+    ConLeche.strCertStmts_wscopedB).mono ?_
+  exact fun _ _ _ hR => ⟨hR.stage, c03.trans hR.core, hG4.trans hR.grow, hR.res, hR.cr⟩
+
+end certsAt
+
 end L.Ind
