@@ -332,7 +332,7 @@ structure StrPinPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFE
   cr : L.Stubs.CrOK m'
 
 /-- **`check_str_cert_pin(po, pl, vis)` refines `checkStrCertPin` under `StageC`, both outcomes**,
-over the ROM's variant records (the `IW` slice `(po, pl)`): the statement `DeclStrCertT.lean`
+over the ROM's variant records (the `IW` slice `(po, pl)`): the statement `DeclStrCertC.lean`
 proves (`cscp_ref`). -/
 def CscpSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
   ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (pins : List INatOpPinSet) (pinsP : List ConLeche.NatOpPinSet)

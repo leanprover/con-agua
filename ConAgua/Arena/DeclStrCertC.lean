@@ -868,4 +868,196 @@ theorem csa_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
 
 end certsAt
 
+/-! ## The variant loop and the gate -/
+
+section loop
+variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
+  {p : Prog}
+
+/-- **`check_str_cert_loop` refines `checkStrCertLoop` under `StageC`, both outcomes** (con-ron's
+`checkStrCertLoop_bridge`): the variant's guards (`strPinGuardC`), on `true` its attempt
+(`csa_ref`); every other outcome moves on to the next variant; no variant left is the twin's
+`fail`. -/
+theorem csl_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) (henv : ConLeche.EnvWF env) {stmts : List (Nat × List EIdx × EIdx)}
+    {so sl : Word} :
+    ∀ (ips : List INatOpPinSet) (psPs : List ConLeche.NatOpPinSet) (po pl : Word) (k : Nat),
+      k ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState), StageC dn vis fe env m a → L.Stubs.CrOK m →
+      PinsIW m po.toNat pl.toNat ips → PinsDenote a.store ips psPs →
+      PtrsL Stmt4At m so.toNat sl.toNat stmts →
+      ConRon.Bridge.Core.denoteStmts a.store stmts = some ConLeche.strCertStmts →
+      RefE (CoreStubsE p) (checkStrCertLoopE p k m vis so sl po pl)
+        (checkStrCertLoop V fe stmts ips) a
+        (fun w _ a' => StrPinPost dn vis fe env m a w.2 a') := by
+  intro ips
+  induction ips with
+  | nil =>
+    intro psPs po pl k hk m a hC _ hI hpd _ _
+    have hpl : pl = 0 := UInt64.toNat_inj.mp (by have := hI.2.1; simpa using this)
+    cases k with
+    | zero => rw [checkStrCertLoopE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+      rw [checkStrCertLoopE.abort1 p k m vis so sl po pl hpl]
+      exact fun _ => ErrClaim.fail _ (.notImplemented _) rfl
+  | cons ip rest ih =>
+    intro psPs po pl k hk m a hC hCr hI hpd hst hsd
+    cases psPs with
+    | nil => exact hpd.elim
+    | cons psP restP =>
+    obtain ⟨hq0, hrestP⟩ := hpd
+    cases k with
+    | zero => rw [checkStrCertLoopE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    have hk' : k ≤ 2 ^ 62 := by omega
+    have hS := hC.stage
+    obtain ⟨hb, hl, hj⟩ := hI
+    have hpl0 : pl ≠ 0 := fun e => by rw [e] at hl; simp at hl
+    rw [checkStrCertLoopE.arm1 p k m vis so sl po pl hpl0]
+    have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    obtain ⟨ps, hps, hP⟩ := hj 0 (by simp)
+    replace hP : PinSetR m ps ip := by simpa using hP
+    have hpsw : rdW (m.arr64 IW) po = ps := rdW_iw_of (by simpa using hps) rfl
+    have hlpos : 0 < pl.toNat :=
+      Nat.pos_of_ne_zero (fun e' => hpl0 (UInt64.toNat_inj.mp (by simpa using e')))
+    have hpo1 : (po + 1).toNat = po.toNat + 1 := by
+      rw [UInt64.toNat_add]; simp; omega
+    have hpl1 : (pl - 1).toNat = pl.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    have hrestI : ∀ m2, IWGrow m m2 → PinsIW m2 (po + 1).toNat (pl - 1).toNat rest := by
+      intro m2 hg
+      have h0 : PinsIW m (po + 1).toNat (pl - 1).toNat rest := by
+        rw [hpo1, hpl1]
+        refine ⟨by simp at hl; omega, by simp at hl; omega, fun j hj' => ?_⟩
+        obtain ⟨ps2, hp2, hP2⟩ := hj (j + 1) (by simpa using hj')
+        exact ⟨ps2, by simpa [Nat.add_assoc, Nat.add_comm 1 j] using hp2, by simpa using hP2⟩
+      exact h0.grow hg
+    rw [hpsw]
+    -- the next variant, from a state a declined variant left
+    have next : ∀ (m2 : Mem) (a2 : AState), StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 →
+        IWGrow m m2 → CoreStep env fe a a2 →
+        RefE (CoreStubsE p) (checkStrCertLoopE.j1 p k vis so sl po pl m2)
+          (checkStrCertLoop V fe stmts rest) a2
+          (fun w _ a' => StrPinPost dn vis fe env m a w.2 a') := by
+      intro m2 a2 hC2 hCr2 hG2 c02
+      rw [checkStrCertLoopE.j1.arm1]
+      exact (ih restP (po + 1) (pl - 1) k hk' m2 a2 hC2 hCr2 (hrestI m2 hG2)
+        (ConRon.Bridge.PinsDenote.mono c02.ext _ _ hrestP)
+        (PtrsL.grow (fun _ _ _ _ h hg => h.grow hg) hst hG2)
+        (ConRon.Bridge.Core.denoteStmts_ext c02.ext _ _ hsd)).mono
+        fun _ _ _ hR => ⟨hR.stage, hG2.trans hR.grow, c02.trans hR.step, hR.cr⟩
+    -- the variant's guards
+    refine RefE.onlySim (fun _ => checkStrCertLoopE.k_str_pin_guard.none ..) (fun _ _ h => h)
+      fun r1 m1 h1 => ?_
+    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1, hx1v⟩ :=
+      strPinGuardC hX hcl hkp hcrf h1 hC hCr hst hsd hP hq0
+    have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
+    refine RefE.bind_right hrun1 ?_
+    by_cases z1 : r1.headD 0 = 0
+    · rw [checkStrCertLoopE.k_str_pin_guard.arm2 _ _ _ _ _ _ _ _ _ _ z1, decW0B_false hd1 z1]
+      exact RefE.ite_neg (by simp) (next m1 a1 hC1 hCr1 hg1 c1)
+    rw [checkStrCertLoopE.k_str_pin_guard.arm1 _ _ _ _ _ _ _ _ _ _ z1]
+    have hx1 := decW0B_true hd1 z1
+    rw [hx1]
+    refine RefE.ite_pos rfl ?_
+    -- the attempt
+    have h3R := csa_ref hX hq hcl hkp hcrf henv hk' hC1 hCr1
+      (PtrsL.grow (fun _ _ _ _ h hg => h.grow hg) hst hg1)
+      (ConRon.Bridge.Core.denoteStmts_ext c1.ext _ _ hsd) (PinSetR.grow hP hg1)
+      (ConRon.Bridge.PinsDenote.mono c1.ext [ip] [psP] ⟨hq0, trivial⟩).1 (by rw [← hx1v, hx1])
+    refine RefE.bindE (fun _ => checkStrCertLoopE.k_check_str_certs_at.none ..) id h3R
+      fun ⟨r3, m3⟩ x3 a3 _ hR3 => ?_
+    by_cases z3 : r3 ≠ 0
+    · rw [checkStrCertLoopE.k_check_str_certs_at.arm1 _ _ _ _ _ _ _ _ _ z3,
+        decW0B_true hR3.res (by simpa using z3)]
+      exact RefE.ite_pos rfl (RefE.ret rfl ⟨hR3.stage, hg1.trans hR3.grow, c1.trans hR3.core,
+        hR3.cr⟩)
+    have z3' : r3 = 0 := by simpa using z3
+    rw [checkStrCertLoopE.k_check_str_certs_at.arm2 _ _ _ _ _ _ _ _ _ z3',
+      decW0B_false hR3.res (by simpa using z3')]
+    exact RefE.ite_neg (by simp) (next m3 a3 hR3.stage hR3.cr (hg1.trans hR3.grow)
+      (c1.trans hR3.core))
+
+end loop
+
+/-- **The UTF-8 certificates' gate's program facts** beyond the knot's, the leaves' and the
+memo's: the lookups (`StrCertProg`), the byte array literal's support (`ByteGuardProg`), the
+verdict closure's (`nv`, for the gate's model). -/
+structure CscpProg (p : Prog) : Prop extends StrCertProg p where
+  bg : ByteGuardProg p
+  nv : closedNV p _root_.L.Checker.nvFns = true
+
+section gate
+variable {dn : NIdx → Option ConLeche.Name} {p : Prog}
+
+/-- **`check_str_cert_pin`'s model refines `checkStrCertPin` under `StageC`, both outcomes**
+(con-ron's `checkStrCertPin_bridge`): the certificates' environment (`strCertEnvGuardC`; its
+`false` the twin's `notImplemented` decline), the statements (`strCertStmts_ref`), the variant
+loop (`csl_ref`). -/
+theorem cscpE_ref (hX : CscpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) {n : Nat} (hn : n ≤ 2 ^ 62) {pins : List INatOpPinSet}
+    {pinsP : List ConLeche.NatOpPinSet} {m : Mem} {a : AState} {vis po pl : Word} {fe : IFEnv}
+    {env : ConLeche.Env} (hC : StageC dn vis fe env m a) (henv : ConLeche.EnvWF env)
+    (hCr : L.Stubs.CrOK m) (hI : PinsIW m po.toNat pl.toNat pins)
+    (hPD : PinsDenote a.store pins pinsP) :
+    RefE (CoreStubsE p) (checkStrCertPinE p n m po pl vis) (checkStrCertPin V pins fe) a
+      (fun v _ a' => StrPinPost dn vis fe env m a v.2 a') := by
+  have hS := hX.toStrCertProg
+  cases n with
+  | zero => rw [checkStrCertPinE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ n =>
+  have hn' : n ≤ 2 ^ 62 := by omega
+  rw [checkStrCertPinE.arm1]
+  simp only [checkStrCertPin]
+  -- the certificates' environment
+  refine RefE.bindLift (fun _ => checkStrCertPinE.k_str_cert_env_guard.none ..)
+    fun r1 m1 h1 => ?_
+  obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1, -⟩ := strCertEnvGuardC hS hX.bg hcl h1 hC
+  have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
+  refine ⟨_, _, hrun1, ?_⟩
+  by_cases z1 : r1.headD 0 = 0
+  · rw [checkStrCertPinE.k_str_cert_env_guard.abort1 _ _ _ _ _ _ _ z1, decW0B_false hd1 z1]
+    simp only [Bool.not_false, ite_true]
+    exact fun _ => ErrClaim.fail _ (.notImplemented _) rfl
+  rw [checkStrCertPinE.k_str_cert_env_guard.arm1 _ _ _ _ _ _ _ z1, decW0B_true hd1 z1]
+  simp only [Bool.not_true, Bool.false_eq_true, ite_false]
+  -- the statements
+  refine RefE.bindLift (fun _ => checkStrCertPinE.k_str_cert_stmts.none ..) fun r2 m2 h2 => ?_
+  obtain ⟨x2, a2, hrun2, hS2, hg2, hd2⟩ :=
+    (strCertStmts_ref (vis := vis) (fe := fe) hS.toStrStmtsProg) n m1 a1 r2 m2 hC1.stage h2
+  have hCr2 := hkp.call (im_mem _ rfl) h2 hCr1
+  obtain ⟨hck2, hx2, hp2, hsd⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a1) rfl hrun2
+    (ConRon.Bridge.Core.strCertStmts_spec a1 hC1.check)
+  have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2, hp2⟩
+  have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2) c2
+  have c02 := c1.trans c2
+  have hG2 : IWGrow m m2 := hg1.trans hg2
+  refine ⟨_, _, hrun2, ?_⟩
+  rw [checkStrCertPinE.k_str_cert_stmts.arm1]
+  -- the variant loop
+  have hL := csl_ref hS hq hcl hkp hcrf henv pins pinsP po pl n hn' m2 a2 hC2 hCr2 (hI.grow hG2)
+    (ConRon.Bridge.PinsDenote.mono c02.ext _ _ hPD) hd2 hsd
+  rcases e : checkStrCertLoopE p n m2 vis (r2.headD 0) (r2.tail.headD 0) po pl with err | ⟨w, m3⟩
+  · rw [checkStrCertPinE.k_check_str_cert_loop.eq_1]
+    rw [e] at hL
+    exact hL
+  · rw [checkStrCertPinE.k_check_str_cert_loop.arm1]
+    rw [e] at hL
+    obtain ⟨y, a3, hr, hR⟩ := hL
+    exact ⟨y, a3, hr, hR.stage, hG2.trans hR.grow, c02.trans hR.step, hR.cr⟩
+
+/-- **`cscp_ref : CscpSpec p dn`**: the call `check_str_cert_pin` through its model
+(`checkStrCertPin_specE`, `cscpE_ref`), the contract `str_gate_before`'s refinement (`sgb_ref`)
+rests on. -/
+theorem cscp_ref (hX : CscpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) : CscpSpec p dn := by
+  intro n hn pins pinsP m a vis po pl fe env hC henv hCr hI hPD
+  have hS := hX.toStrCertProg
+  exact (RefE.ofCallE (s₀ := ⟨m, Locals.init []⟩)
+    (checkStrCertPin_specE p hS.lIwAlloc hS.lErCopy hS.lErToIw hS.lCheckStrCertPin
+      hS.lCheckStrCertLoop hS.lCheckStrCertsAt hS.lCheckTypePins hS.lCheckStrCerts n _ po pl vis)
+    (fun _ => hX.nv) (cscpE_ref hX hq hcl hkp hcrf hn hC henv hCr hI hPD)).mono
+    fun _ _ _ ⟨_, hs', _, hR⟩ => hs' ▸ hR
+
+end gate
+
 end L.Ind
