@@ -286,7 +286,7 @@ theorem ofListCtx_split (ofl : EIdx) : ofListCtx ofl = (do
     let validT ← utf8Valid t
     let heq ← ofListCtxTail ofl l t validT
     pure (⟨charTy, listChar, listU8, c, n, l, t, validT, heq⟩ : OfListCtxA)) := by
-  simp only [ofListCtx, ofListCtxTail, bind_assoc, bind_pure]
+  simp only [ofListCtx, ofListCtxTail, bind_assoc]
 
 /-- **`of_list_ctx_rest(q, ofl)` refines `ofListCtxTail`** at the record's words `l`, `t`,
 `valid t` (`IW[q + 5‥q + 8)`): the equation written to `IW[q + 8]`. -/
@@ -401,6 +401,71 @@ theorem ofListCtx_ref (hX : OfListStmtsProg p) (ofl : Word) :
     simp only [ws8, List.mem_append, List.mem_cons, List.not_mem_nil] at hx
     rcases hx with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | h) | rfl | h <;>
       first | assumption | exact absurd h (by simp)
+
+/-! ## One range's statement -/
+
+private theorem rdW_setIW_ne (m : Mem) (d v x : Word) (h : x.toNat ≠ d.toNat) :
+    rdW ((m.set64 IW d v).arr64 IW) x = rdW (m.arr64 IW) x := by
+  simp only [rdW]
+  rw [Mem.arr64_set64_same, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+  simp [Ne.symm h]
+
+private theorem toNat_add3 (x : Word) (c : Word) (y : Word) (h : x.toNat + c.toNat + y.toNat < 2 ^ 64) :
+    (x + c + y).toNat = x.toNat + c.toNat + y.toNat := by
+  rw [UInt64.toNat_add, UInt64.toNat_add]; omega
+
+/-- **`of_list_step_tys`' copy loop**: the hypotheses `IW[ho + i‥ho + hl)` (below `m0`'s top)
+copied to `IW[q + 5 + i‥q + 5 + hl)` (above it), nothing else of `IW` changed. -/
+theorem stepTysLoop {m0 : Mem} {a : AState} {ho hl q : Word} (hq : iwTop m0 ≤ q.toNat)
+    (hb : ho.toNat + hl.toNat ≤ iwTop m0) (hfit : q.toNat + 5 + hl.toNat < 2 ^ 64) :
+    ∀ (k : Nat) (M M' : Mem) (i : Word), i.toNat ≤ hl.toNat → StageR vis fe M a → IWGrow m0 M →
+      q.toNat + 5 + hl.toNat ≤ iwTop M → ofListStepTysW.loop1 p k M ho hl q i = some M' →
+      StageR vis fe M' a ∧ IWGrow m0 M' ∧ iwTop M' = iwTop M ∧
+      (∀ x, (x < q.toNat + 5 + i.toNat ∨ q.toNat + 5 + hl.toNat ≤ x) →
+        (M'.arr64 IW)[x]? = (M.arr64 IW)[x]?) ∧
+      (∀ j, i.toNat ≤ j → j < hl.toNat →
+        (M'.arr64 IW)[q.toNat + 5 + j]? = (m0.arr64 IW)[ho.toNat + j]?) := by
+  intro k
+  induction k with
+  | zero => intro M M' i _ _ _ _ h; rw [ofListStepTysW.loop1.eq_1] at h; cases h
+  | succ k ih =>
+    intro M M' i hi hS hG hT h
+    by_cases hlt : i < hl
+    · rw [ofListStepTysW.loop1.arm1 _ _ _ _ _ _ _ hlt] at h
+      have hilt : i.toNat < hl.toNat := UInt64.lt_iff_toNat_lt.mp hlt
+      have ex : (q + 5 + i).toNat = q.toNat + 5 + i.toNat := toNat_add3 _ _ _ (by
+        rw [show (5 : Word).toNat = 5 from rfl]; omega)
+      have eh : (ho + i).toNat = ho.toNat + i.toNat := L.toNat_add_of_lt _ _ (by
+        have := UInt64.toNat_lt (iwTop m0 |>.toUInt64); have : iwTop m0 ≤ q.toNat := hq; omega)
+      have ei1 : (i + 1).toNat = i.toNat + 1 := L.toNat_add_of_lt _ _ (by
+        rw [show (1 : Word).toNat = 1 from rfl]; omega)
+      obtain ⟨hS1, hG1, ht1, hget1⟩ := wrIW_above (ws := [rdW (M.arr64 IW) (ho + i)])
+        (q := q + 5 + i) hS hG (by rw [ex]; omega)
+        (by rw [ex]; simp only [List.length_singleton]; omega)
+      have ew : wrIW M (q + 5 + i) [rdW (M.arr64 IW) (ho + i)] =
+          M.set64 IW (q + 5 + i) (rdW (M.arr64 IW) (ho + i)) := rfl
+      rw [ew] at hS1 hG1 ht1 hget1
+      obtain ⟨hS', hG', ht', hout, hin⟩ := ih _ M' (i + 1) (by rw [ei1]; omega) hS1 hG1
+        (by rw [ht1]; exact hT) h
+      refine ⟨hS', hG', by rw [ht', ht1], fun x hx => ?_, fun j hj1 hj2 => ?_⟩
+      · rw [hout x (by rw [ei1]; omega), hget1 x, ite_eq_right (by
+          rw [ex]; simp only [List.length_singleton]; omega)]
+      · by_cases hji : j = i.toNat
+        · subst hji
+          rw [hout _ (by rw [ei1]; omega), hget1, ite_eq_left (by
+            rw [ex]; simp only [List.length_singleton]; omega)]
+          have hsz : ho.toNat + i.toNat < (M.arr64 IW).size := by
+            have := hS.iw.iw; have := hG.iw
+            omega
+          rw [ex, Nat.sub_self, ← hG.iwGet _ (by omega)]
+          simp [rdW, eh, Array.getElem?_eq_getElem hsz]
+        · exact hin j (by rw [ei1]; omega) hj2
+    · have hi' : i.toNat = hl.toNat := by
+        have : ¬ i.toNat < hl.toNat := fun h' => hlt (UInt64.lt_iff_toNat_lt.mpr h')
+        omega
+      rw [ofListStepTysW.loop1.arm2 _ _ _ _ _ _ _ hlt] at h
+      cases h
+      exact ⟨hS, hG, rfl, fun _ _ => rfl, fun j h1 h2 => by omega⟩
 
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
