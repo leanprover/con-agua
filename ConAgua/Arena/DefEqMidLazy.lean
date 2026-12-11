@@ -535,8 +535,8 @@ theorem lds_ref (p : Prog) (hp : LazyProg p) (hc : LazyCallees p) (n : Nat)
       exact dq_tail hp hc (fun _ => rfl) (fun _ => rfl) (k + 1) hk F hF hn ⟨m₂', Locals.init []⟩ _ dn
         vis fe M₂' eb mode d a _ ⟨hS₂', hs.mode4, hs.eb_mode⟩ ha eo.resOk.2 hd
     rw [ite_eq_right ho, decOptR_none (by simpa using ho)]
-    refine RefE.bind_coreE (w := id) (fun _ => rfl) (fun hG => hG.knot.mono (by omega))
-      (tupa_ref p hp.mid k (hk.mono (by omega)) F _ _ dn vis fe M₂' eb mode d b (by omega)
+    refine RefE.bind_coreE (w := id) (fun _ => rfl) (fun hG => hG.knot.mono (Nat.le_succ k))
+      (tupa_ref p hp.mid k (hk.mono (by omega)) F ⟨m₂', Locals.init []⟩ _ dn vis fe M₂' eb mode d b (by omega)
         (by omega) ⟨hS₂', hs.mode4, hs.eb_mode⟩ hb)
       (fun rt m₃ _ hP M₃ hS₃ _ => ?_)
     simp only [ldsE.k_try_unfold_proj_app]
@@ -559,8 +559,8 @@ theorem lds_ref (p : Prog) (hp : LazyProg p) (hc : LazyCallees p) (n : Nat)
       exact dq_tail hp hc (fun _ => rfl) (fun _ => rfl) (k + 1) hk F hF hn ⟨m₂', Locals.init []⟩ _ dn
         vis fe M₂' eb mode d _ b ⟨hS₂', hs.mode4, hs.eb_mode⟩ eo.resOk.2 hb hd
     rw [ite_eq_right ho, decOptR_none (by simpa using ho)]
-    refine RefE.bind_coreE (w := id) (fun _ => rfl) (fun hG => hG.knot.mono (by omega))
-      (tupa_ref p hp.mid k (hk.mono (by omega)) F _ _ dn vis fe M₂' eb mode d a (by omega)
+    refine RefE.bind_coreE (w := id) (fun _ => rfl) (fun hG => hG.knot.mono (Nat.le_succ k))
+      (tupa_ref p hp.mid k (hk.mono (by omega)) F ⟨m₂', Locals.init []⟩ _ dn vis fe M₂' eb mode d a (by omega)
         (by omega) ⟨hS₂', hs.mode4, hs.eb_mode⟩ ha)
       (fun rt m₃ _ hP M₃ hS₃ _ => ?_)
     simp only [ldsE.k_try_unfold_proj_app_2]
