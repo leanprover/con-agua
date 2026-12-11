@@ -40,7 +40,7 @@ include h64 hsize
 code `0`. -/
 theorem strCode_safe (v : USize) (e : USize)
     (h : ConLeche.Frontend.scanString b v = .ok "safe" e) :
-    strCodeN b.data (v.toUInt64 + 1) (e.toUInt64 - 1) 59 ≠ 0 := by
+    strCodeN b.data (v.toUInt64 + 1) (e.toUInt64 - 1) 60 ≠ 0 := by
   have hS := scanString_strOK b h64 hsize v _ e h
   unfold ConLeche.Frontend.scanString at h
   split at h; cases h; rename_i hq
@@ -183,7 +183,7 @@ theorem def_loop' : DObjLoop b (fun i w seen (st : HintsRec × List Nat × Nat �
       dkey_res
       have hend := scanString_link b h64 hsize v
       rw [hx] at hend
-      have hq := (strCode_link b h64 hsize v x e' hx 59).1 rfl
+      have hq := (strCode_link b h64 hsize v x e' hx 60).1 rfl
       refine ⟨e', _, (st.1, st.2.1, st.2.2.1, x, st.2.2.2.2.1, st.2.2.2.2.2),
         by simp [dstepN, dendN, ← hend, resW], hie, hok, ?_⟩
       simp (config := {decide := true}) only [dstepN, dnumN, dlpsN, dflagN, dhkN, dhnN, ↓reduceIte,
