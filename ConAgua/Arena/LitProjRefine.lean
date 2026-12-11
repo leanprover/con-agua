@@ -330,7 +330,7 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := 
 def ByteLitDataOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (M : ModeMaps) (eb h : Word) (b : ByteArray), CoreS dn s₀.mem a₀ vis fe M eb → HW h →
-    a₀.store.view (decE h) = some (.lit (.byteArrayVal b)) →
+    a₀.store.viewLit (decE h) = some (.byteArrayVal b) →
     CoreSpec p n "byte_lit_data" [h] (byteLitData b) decH s₀ a₀ dn vis fe M eb
 
 theorem byteLitData_ok (p : Prog) (hp : LitProjProg p) : ByteLitDataOK p := by
@@ -369,7 +369,7 @@ theorem litProj_run_lit (fe : IFEnv) (sn : NIdx) (i : Nat) (c : EIdx) (a : AStat
       | .byteArrayVal b => litProjByteT fe sn i b
       | .natVal _ => pure none).run a := by
   simp only [litProj?, h, beq_self_eq_true, ↓reduceIte, StateT.run_bind, viewLit, StateT.run_get,
-    except_ok_bind, hl, pure_bind]
+    hl, pure_bind]
   cases l <;> rfl
 
 /-- **`lit_proj(vis, sn, i, c)` refines `litProj?`**: a string literal's byte array literal interned
@@ -403,7 +403,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
       (litProj_run_notlit _ _ _ _ _ (fun h => g8 ((decE_tag_lit (e := c) (hh := hc)).mp h)))
   simp only [g8, ne_eq, not_true_eq_false, ↓reduceIte] at hW
   by_cases v1 : tierW c ≠ 0 ∧ rdW (s.mem.arr64 CTL) 1 = 0
-  · simp only [v1, ↓reduceIte] at hW; cases hW
+  · simp only [v1] at hW; cases hW
   simp only [v1, ↓reduceIte] at hW
   by_cases v2 : tcnt s.mem LIT (tierW c) ≤ idxW c
   · simp only [v2, ↓reduceIte] at hW; cases hW
@@ -488,7 +488,94 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     · simp only [decOptR, ← h0, ← h1]; rfl
     · unfold ResW; rw [← h0, ← h1]; exact ⟨by unfold HW; decide, h3.resOk⟩
   | byteArrayVal b =>
-    sorry
+    have hrec : ByteRec s.mem (tierW c) (idxW c) b := hrel
+    simp only [hrec.1, show (2 : Word) ≠ 1 by decide, ↓reduceIte] at hW
+    rcases c1 : callW p n "pin_at" [54] s.mem with _ | ⟨r₁, m₁⟩
+    · rw [c1] at hW; cases hW
+    rw [c1] at hW
+    obtain ⟨e₁, -, H1⟩ := callW_pinAtLit p hp.pinAt n s.mem 54 r₁ m₁ c1
+    subst e₁
+    simp only [litProjW.k_pin_at_2] at hW
+    have hpw : HW (r₁.headD 0) := by rw [H1]; exact hS.pins.lits_lt 2 (by decide)
+    have hpin : pinByteArray.run a₀ = .ok (decI (r₁.headD 0), a₀) := by
+      rw [H1]; exact pinAt_runLit hS.pins 54 (by decide) (by decide)
+    have hi : (i.toNat == 0) = decide (i = 0) := by
+      by_cases h2 : i = 0
+      · subst h2; rfl
+      · have : i.toNat ≠ 0 := fun e => h2 (UInt64.toNat_inj.mp (by simpa using e))
+        simp [this, h2]
+    have hcond : ((decI sn : NIdx) == decI (r₁.headD 0) && i.toNat == 0) =
+        decide (sn = r₁.headD 0 ∧ i = 0) := by
+      rw [decI_beq _ _ hsn hpw, hi]
+      by_cases h1 : sn = r₁.headD 0 <;> by_cases h2 : i = 0 <;> simp [h1, h2]
+    have hpre0 : (litProj? fe (decI sn) i.toNat (decE c)).run a₀ =
+        (if ((decI sn : NIdx) == decI (r₁.headD 0) && i.toNat == 0) && fe.byteLitStoredBy then do
+            if (← byteTableOk fe) then
+              let x ← byteLitData b
+              pure (some x)
+            else pure none
+          else pure none : AM (Option EIdx)).run a₀ := by
+      rw [hrunL]
+      simp only [litProjByteT, StateT.run_bind, hpin, except_ok_bind]
+    by_cases gc : sn = r₁.headD 0 ∧ i = 0
+    case neg =>
+      simp only [eq_false gc, ↓reduceIte, litProjW.j1, Option.some.injEq, Prod.mk.injEq] at hW
+      refine hnone ⟨hW.1.symm, hW.2.1.symm, hW.2.2.symm⟩ (hpre0.trans ?_)
+      simp only [hcond, decide_eq_false gc, Bool.false_and, Bool.false_eq_true, ↓reduceIte]; rfl
+    simp only [eq_true gc, ↓reduceIte] at hW
+    rcases c2 : callW p n "byte_lit_stored" [vis] s.mem with _ | ⟨r₂, m₂⟩
+    · rw [c2] at hW; cases hW
+    rw [c2] at hW
+    obtain ⟨s₂, hs₂, -, hm₂, hst⟩ := triple_of_callW (s₀ := ⟨s.mem, Locals.init []⟩)
+      (byteLitStored_ok p hp n _ vis fe hS.env) c2
+    have e₂ : m₂ = s.mem := hs₂.symm.trans hm₂
+    subst e₂
+    simp only [litProjW.k_byte_lit_stored] at hW
+    by_cases g2 : r₂.headD 0 ≠ 0
+    case neg =>
+      simp only [eq_false g2, ↓reduceIte, litProjW.j1, Option.some.injEq, Prod.mk.injEq] at hW
+      refine hnone ⟨hW.1.symm, hW.2.1.symm, hW.2.2.symm⟩ (hpre0.trans ?_)
+      have : fe.byteLitStoredBy = false := by rw [hst]; unfold decBool; simpa using g2
+      simp only [this, Bool.and_false, Bool.false_eq_true, ↓reduceIte]; rfl
+    simp only [eq_true g2, ↓reduceIte] at hW
+    have hbs : fe.byteLitStoredBy = true := by rw [hst]; unfold decBool; exact bne_iff_ne.mpr g2
+    rcases c3 : callW p n "byte_table_ok" [vis] s.mem with _ | ⟨r₃, m₃⟩
+    · rw [c3] at hW; cases hW
+    rw [c3] at hW
+    obtain ⟨s₃, hs₃, -, hm₃, htb⟩ := triple_of_callW (s₀ := ⟨s.mem, Locals.init []⟩)
+      (byteTableOk_ok p hp n _ a₀ dn vis fe M eb hS) c3
+    have e₃ : m₃ = s.mem := hs₃.symm.trans hm₃
+    subst e₃
+    simp only [litProjW.k_byte_table_ok] at hW
+    have hpre : (litProj? fe (decI sn) i.toNat (decE c)).run a₀ =
+        (do if decBool r₃ then
+              let x ← byteLitData b
+              pure (some x)
+            else pure none : AM (Option EIdx)).run a₀ := by
+      rw [hpre0]
+      simp only [hcond, decide_eq_true gc, hbs, Bool.and_self, ↓reduceIte, StateT.run_bind, htb,
+        except_ok_bind]
+    by_cases g3 : r₃.headD 0 ≠ 0
+    case neg =>
+      simp only [eq_false g3, ↓reduceIte, litProjW.j1, Option.some.injEq, Prod.mk.injEq] at hW
+      refine hnone ⟨hW.1.symm, hW.2.1.symm, hW.2.2.symm⟩ (hpre.trans ?_)
+      have : decBool r₃ = false := by unfold decBool; simpa using g3
+      simp only [this, Bool.false_eq_true, ↓reduceIte]; rfl
+    simp only [eq_true g3, ↓reduceIte] at hW
+    rcases c4 : callW p n "byte_lit_data" [c] s.mem with _ | ⟨r₄, m₄⟩
+    · rw [c4] at hW; cases hW
+    rw [c4] at hW
+    simp only [litProjW.k_intern_lit_bytes, Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨h0, h1, hm⟩ := hW
+    have h4 := CoreSpec.of_callW (byteLitData_ok p hp n ⟨s.mem, Locals.init []⟩ a₀ dn vis fe M eb c b
+      hS hc hl) c4
+    have hrun4 := AM.run_of_ok _ _ h4.run
+    rw [h4.res] at hrun4
+    have hb : decBool r₃ = true := by unfold decBool; exact bne_iff_ne.mpr g3
+    refine CoreRef.of_run (v := some (decE (r₄.headD 0))) (hpre.trans ?_) (hm ▸ h4.after) ?_ ?_
+    · simp only [hb, ↓reduceIte, StateT.run_bind, hrun4, except_ok_bind]; rfl
+    · simp only [decOptR, ← h0, ← h1]; rfl
+    · unfold ResW; rw [← h0, ← h1]; exact ⟨by unfold HW; decide, h4.resOk⟩
 
 theorem strOfListExpand_ok (p : Prog) (hp : LitProjProg p) : StrOfListExpandOK p := by
   sorry
