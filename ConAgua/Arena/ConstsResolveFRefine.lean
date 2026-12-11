@@ -22,7 +22,7 @@ import all ConAgua.Arena.ConstsResolveF
 * **Models from the calls.** Every function's word model is written over `callW` of its callees
   (`DeclNatBase.lean`'s style), so each `vcgen` spec only matches the text; the callees' meaning
   enters in the relational lemmas (`pin_at`: `pinAt_model`; `env_find`: `envFindW_found`; `e_view`:
-  `eViewW_ok`; `is_str_lit`: `islW`, `viewLit_ok`).
+  `eViewW_ok`; a literal's kind word: `lit_view_kind`).
 * **The memo.** The twin threads its memo (`Std.HashMap EIdx Bool`) through the walk; the L table
   `CRM` (`crSch`) is related to it by the memo library's `MemoRV` at key `(h, 0)` (`bmKey`) and the
   value relation `CrV` (the word is `0` or `1`, and decodes to the Bool). The twin's walk changes
@@ -53,7 +53,7 @@ structure CrfProg (p : Prog) : Prop where
   put : p.lookup "crm_put" = some (memoPutG crSch)
   clear : p.lookup "crm_clear" = some (memoClearG crSch)
   view : p.lookup "e_view" = some eView
-  isl : p.lookup "is_str_lit" = some isStrLitL
+  ls : p.lookup "lits_stored" = some litsStoredL
   ef : p.lookup "env_find" = some envFindL
   erg : p.lookup "env_row_get" = some envRowGetL
   brg : p.lookup "base_row_get" = some baseRowGetL
@@ -83,7 +83,7 @@ l_model clp_spec (p : Prog) (hp : CrfProg p)
 
 l_model cl_spec (p : Prog) (hp : CrfProg p)
   fns [hp.leaf ↦ clW list]
-  specs [callW_spec p n "is_str_lit", callW_spec p n "cr_lit_pins", callW_spec p n "env_find"]
+  specs [callW_spec p n "cr_lit_pins", callW_spec p n "lits_stored", callW_spec p n "env_find"]
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW pfuel
 
 l_model crf_spec (p : Prog) (hp : CrfProg p)
