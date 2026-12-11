@@ -407,7 +407,7 @@ theorem TwinMem.leaf {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASta
     h.memos.frame hf leafA_memo leafC_memo leafA_walk leafC_walk leafA_lp leafC_lp leafA_hb leafC_hb,
     h.dnN⟩
 
-theorem pinW_leaf {m m' : Mem} (hf : MemFrame leafA leafC m m') (i : Nat) : pinW m' i = pinW m i := by
+theorem pinW_leafAt {m m' : Mem} (hf : MemFrame leafA leafC m m') (i : Nat) : pinW m' i = pinW m i := by
   simp only [pinW, hf.arr PINS leafA_pins (by decide)]
 
 /-- **`byte_op_env_fail` never returns**; its errors are the decline's class or class `0`. -/
@@ -580,7 +580,7 @@ theorem cbo_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p
   obtain ⟨hS2, hg2⟩ := envPush_stage hN.ef h2 hC.stage hci
   have hf2 := callW_leafFrame hcl (leaf_mem _ (by decide)) h2
   have hT2 : StageT dn (r2.headD 0) (fe.push ci) m2 a :=
-    ⟨hS2, TwinOK.of_parts hC.check hok2.ienv (hC.mem.leaf hf2), by rw [pinW_leaf hf2]; exact hC.flag⟩
+    ⟨hS2, TwinOK.of_parts hC.check hok2.ienv (hC.mem.leaf hf2), by rw [pinW_leafAt hf2]; exact hC.flag⟩
   -- the reads at the pushed view
   refine RefE.bindSim (fun _ => rfl) (StageT.sim_byte hN.cl (by decide) hT2
     fun _ _ _ hS h => checkByteOpAtFe2_core hN hS hn h)
@@ -624,7 +624,7 @@ theorem cbo_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p
     have hC45 : StageC dn vis
         (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) env m45 a3 :=
       ⟨hr4 ▸ hS45, hck4, (hT3.twin.mem.leaf hf4).leaf hf45,
-        by rw [pinW_leaf hf45, pinW_leaf hf4]; exact hT3.flag⟩
+        by rw [pinW_leafAt hf45, pinW_leafAt hf4]; exact hT3.flag⟩
     have hnm3 := ConRon.Bridge.denoteN_ext hnm hx1
     unfold cboE.j1
     rw [hr4]

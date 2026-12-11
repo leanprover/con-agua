@@ -35,9 +35,9 @@ their ok refinements (`checkerProg_cdProgPB`'s) and the verdict context. -/
 theorem armsE_of (hax : AxArmProg p) (hdf : DefnProgT p) (hth : ThmArmProg p)
     (hop : OpqArmProg p) (hqa : QuotArmProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
     (hap : ApdF p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hC : CcvSims p dn)
-    (hQs : QuotSims p dn) (hdn : DnInj dn) (hG : VerdictCtxU p) : ArmsE pins dn ds p where
+    (hOL : ColgSpec p dn) (hQs : QuotSims p dn) (hdn : DnInj dn) (hG : VerdictCtxU p) : ArmsE pins dn ds p where
   axiom_ := checkDeclAxiom_errT pins dn ds hax hq hcl hap hkp hcrf hC hQs hdn hG
-  defn := checkDeclDefn_errT pins dn ds hdf hq hcl hap hkp hcrf hC hG
+  defn := checkDeclDefn_errT pins dn ds hdf hq hcl hap hkp hcrf hC hOL hG
   thm := checkDeclThm_errT pins dn ds hth hq hcl hap hkp hcrf hC hG
   opaque_ := checkDeclOpaque_errT pins dn ds hop hq hcl hap hkp hcrf hC hG
   quot := checkDeclQuot_errT pins dn ds hqa hQs hG.nv

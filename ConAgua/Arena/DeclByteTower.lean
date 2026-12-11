@@ -355,7 +355,7 @@ theorem byteFieldOk_call (hS : CoreS dn m a vis fe M eb) {t np kind nw : Word} (
   | succ n =>
   obtain ⟨s1, rfl, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (findProj_spec p hp.proj n _ vis t 0) h1
-  obtain ⟨hm1, -, hfp, hfs⟩ := findProj_word p hp.proj n ⟨m, Locals.init []⟩ vis t 0 hS.env hS.erec hW1
+  obtain ⟨hm1, -, hfp, hfs⟩ := findProj_word p hp.proj n ⟨m, Locals.init []⟩ vis t 0 hS.env hW1
   simp only at hm1
   rw [hm1] at hW
   unfold byteFieldOk
