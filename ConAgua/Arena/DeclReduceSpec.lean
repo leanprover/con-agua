@@ -64,7 +64,7 @@ theorem selW_ok {α : Type} {vis : Word} {fe : IFEnv}
     (hT : ∀ w, (w = i ∨ w = j) →
       L.Rom.RomRef p f [w] (StageR vis fe) (T w.toNat) (KeepPost vis fe dec))
     (hdec : ∀ m r x, dec m r x → dec m [r.headD 0] x)
-    (h : selW p n m c k f i j = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) (hk51 : k ≠ 51) :
+    (h : selW p n m c k f i j = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) (hk51 : k < 51) :
     ∃ x a', (do let y ← pinAt k.toNat; if (decI c : NIdx) == y then T i.toNat else T j.toNat).run a =
       .ok (x, a') ∧ KeepPost vis fe dec m m' a' r x := by
   cases n with

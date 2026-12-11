@@ -31,7 +31,7 @@ array of node records, a parallel array of derived words, and a cons table
 `Std.HashMap record handle`, in two tiers (persistent and scratch). This file is the L
 representation of the `lit` constructor's tables, restricted to what `intern_lit` needs:
 
-* **Records.** Word array `REC` (one per tier: `REC⟨t⟩`), four words per node: kind (`0` = `natVal`, `1` = `strVal`),
+* **Records.** Word array `REC` (one per tier: `REC⟨t⟩`), four words per node: kind (`0` = `natVal`, `1` = `strVal`, `2` = `byteArrayVal`),
   limb-pool offset, length, and the hash of the limbs (the derived word of the L table; the
   arena's own derived word, `derOfLit`, goes through Lean's opaque `mixHash` and is not
   represented). The two tiers are interleaved: node `i` of tier `t` is at
@@ -444,9 +444,9 @@ end match_
 
 /-! ## The `lit` table as a cons schema (`ConsLib.lean`)
 
-Both literal kinds cons into one table (`REC`, `SLOT`, `CTL[2 + t]`): two schemas on the same
-arrays, `litCS` (`natVal`, kind word `0`, `lit_match`) and `litStrCS` (`strVal`, kind `1`,
-`lit_match_str`). The key is the slice `(o, l)`; the record stores the kind, the slice and its
+The three literal kinds cons into one table (`REC`, `SLOT`, `CTL[2 + t]`): three schemas on the
+same arrays, `litCS` (`natVal`, kind word `0`, `lit_match`), `litStrCS` (`strVal`, kind `1`,
+`lit_match_str`) and `litBytesCS` (`byteArrayVal`, kind `2`, `lit_match_bytes`). The key is the slice `(o, l)`; the record stores the kind, the slice and its
 hash; the match is a call; the key's hash is `lit_hash`'s (it reads the pool: `litKeyOK`). -/
 
 /-- The handle word of node `0` of the persistent / scratch `lit` tier. -/
@@ -634,6 +634,66 @@ def litProgStr : Prog :=
   [("lit_hash", litHash), ("limbs_eq", limbsEq), ("lit_match_str", litMatchStr),
    ("lit_find_str", litFindStr), ("lit_push_str", litPushStr), ("intern_lit_str", internLitStr)]
 
+/-! ## The `byteArrayVal` arm: `lit_match_bytes`, `lit_find_bytes`, `lit_push_bytes`, `intern_lit_bytes`
+
+A byte array literal (lean4#16917) has the string arm's representation: a pool slice holding its
+bytes, one byte per word, so a string literal's UTF-8 slice is also a byte array literal's (the
+projection `String` field `0` of a string literal interns the byte array literal on the string
+node's own slice, no copy). Only the kind word differs: `2`. -/
+
+/-- The model of `lit_match_bytes`: node `i` of tier `t` has kind `2`, hash `h`, length `l` and
+the words of the slice `(o, l)`. -/
+def matchWBytes (r p : Array Word) (_t i o l h : Word) : Bool :=
+  rdW r (i * 4) == 2 && rdW r (i * 4 + 3) == h &&
+    rdW r (i * 4 + 2) == l && eqW p (rdW r (i * 4 + 1)) o l 0
+
+/-- con-ron: none — the open-addressing table's own key hash/compare (the twin's `Std.HashMap`) -/
+@[no_expose] def litMatchBytes : FunDecl := lfn (t, i, o, l, h) locals (k, e) {
+  k := i * 4;
+  if REC⟨t⟩[k] != 2 { return 0 };
+  if REC⟨t⟩[k + 3] != h { return 0 };
+  if REC⟨t⟩[k + 2] != l { return 0 };
+  e := call limbs_eq(REC⟨t⟩[k + 1], o, l);
+  return e
+}
+
+section matchBytes
+variable (p : Prog) (hpe : p.lookup "limbs_eq" = some limbsEq)
+  (hp : p.lookup "lit_match_bytes" = some litMatchBytes)
+
+include hpe hp in
+theorem litMatchBytes_spec (n : Nat) (s₀ : St) (t i o l h : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "lit_match_bytes" [t, i, o, l, h]
+    ⦃fun r s' => s' = s₀ ∧
+      r = [if matchWBytes (s₀.mem.arr64 (tierA REC t)) (tpool s₀.mem) t i o l h then 1 else 0]; ⊤⦄ := by
+  rw [invoke_eq _ hp]
+  simp only [callFn, litMatchBytes]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, limbsEq_spec p hpe n] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, matchWBytes]
+
+end matchBytes
+
+def litBytesCS : ConsSch := litCSk 2 "lit_match_bytes" "lit_find_bytes" "lit_push_bytes" matchWBytes
+
+/-- con-ron: ConRon/Arena/Store.lean:94-95 ConRon.Arena.Tbl.find? -/
+@[no_expose] def litFindBytes : FunDecl := consFindG litBytesCS
+
+/-- con-ron: ConRon/Arena/Store.lean:97-102 ConRon.Arena.Tbl.push -/
+@[no_expose] def litPushBytes : FunDecl := consPushG litBytesCS
+
+/-- The model of `intern_lit_bytes`: the handle and the memory after, or `none` where the L code
+aborts. The same table and handle words as the other two kinds. -/
+def internWBytes (m : Mem) (o l : Word) : Option (Word × Mem) := consInternM litBytesCS m [o, l]
+
+/-- con-ron: ConRon/Arena/Monad.lean:259-277 ConRon.Arena.internE
+con-ron: ConRon/Arena/Monad.lean:231-257 ConRon.Arena.internNodeE -/
+@[no_expose, l_impl ConRon.Arena.internE ConRon.Arena.internNodeE]
+def internLitBytes : FunDecl := consInternG litBytesCS
+
 /-! ## The specs: the library's, from the table's obligations -/
 
 theorem ite_bneC (b : Bool) : ((if b = true then (1 : Word) else 0) != 0) = b := by
@@ -723,6 +783,31 @@ theorem litStrOK (hph : p.lookup "lit_hash" = some litHash)
   push_np := by decide
   arrs := by decide
 
+theorem litBytesOK (hph : p.lookup "lit_hash" = some litHash)
+    (hpe : p.lookup "limbs_eq" = some limbsEq)
+    (hpm : p.lookup "lit_match_bytes" = some litMatchBytes) : ConsOK p litBytesCS where
+  match_ := by
+    intro n s₀
+    simp only [litBytesCS, litCSk]
+    vcgen [step, evalArgs, evalE, setLocs, litMatchBytes_spec p hpe hpm n]
+    all_goals simp_all [St.setLocs_cons, St.setLocs_nil, Keep1, Cond.pval, Expr.pval, Cmp.eval,
+      BinOp.eval, argsOf, List.range_succ, St.setLoc_loc, L.St.setLoc_mem]
+    all_goals first
+      | (intro z hz; simp [St.setLoc_loc, hz])
+      | exact ite_bneC _
+  ihashG := fun h => by simp [litBytesCS, litCSk] at h
+  qpure := fun h => by simp [litBytesCS, litCSk] at h
+  mloc := fun _ => by simp [litBytesCS, litCSk]
+  hrec := fun s => by simp [litBytesCS, litCSk, rhsOf, L.Notation.blk, Expr.pval, BinOp.eval, rd64_rdWC, litH]
+  ihash := litCSk_ihash p _ _ _ _ _ hph
+  pre := rfl
+  colA := by simp [litBytesCS, litCSk]
+  recs := litCSk_recs _ _ _ _ _
+  room := litCSk_room _ _ _ _ _
+  skips := by intro e he; simp [litBytesCS, litCSk] at he
+  push_np := by decide
+  arrs := by decide
+
 theorem pushOK_eqC (m : Mem) (t : Word) : pushOK m t = pushOKC litCS m t := by
   rw [pushOK, pushOKC, L.decide_lt_eq_not_decide_le (cnt m t) (m.len64 (tierA REC t) >>> 2)]; rfl
 
@@ -751,6 +836,18 @@ theorem internLitStr_spec (hpm : p.lookup "lit_match_str" = some litMatchStr)
     ⦃fun r s' => LocEq s' s₀ ∧ internWStr s₀.mem o l = some (r.headD 0, s'.mem); ⊤⦄ :=
   consInternG_spec p litStrCS (litStrOK p hph hpe hpm) hpf hpp "intern_lit_str" hp n s₀ [o, l] rfl
     ⟨hs, hb⟩
+
+include hph hpe in
+theorem internLitBytes_spec (hpm : p.lookup "lit_match_bytes" = some litMatchBytes)
+    (hpf : p.lookup "lit_find_bytes" = some litFindBytes)
+    (hpp : p.lookup "lit_push_bytes" = some litPushBytes)
+    (hp : p.lookup "intern_lit_bytes" = some internLitBytes) (n : Nat) (s₀ : St) (o l : Word)
+    (hs : pcap s₀.mem < 2 ^ 64) (hb : o.toNat + l.toNat ≤ pcap s₀.mem) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "intern_lit_bytes" [o, l]
+    ⦃fun r s' => LocEq s' s₀ ∧ internWBytes s₀.mem o l = some (r.headD 0, s'.mem); ⊤⦄ :=
+  consInternG_spec p litBytesCS (litBytesOK p hph hpe hpm) hpf hpp "intern_lit_bytes" hp n s₀ [o, l]
+    rfl ⟨hs, hb⟩
 
 end kinds
 

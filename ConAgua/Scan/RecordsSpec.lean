@@ -152,22 +152,22 @@ def ArmsOK (p : Prog) (b : Array UInt8) (bit : Word → Word) (val : Word → Wo
 
 /-- The key dispatch of `strNameLoop`. -/
 def strNameDisp : Stmt := dispOf [
-  (52, armSlot 1),
-  (61, armStr "scan_string" 2)]
+  (53, armSlot 1),
+  (62, armStr "scan_string" 2)]
 
 theorem strNameLoop_eq : strNameLoop = objLoop 3 strNameDisp := rfl
 
 /-- The key dispatch of `numNameLoop`. -/
 def numNameDisp : Stmt := dispOf [
-  (19, armSlot 1),
-  (52, armSlot 2)]
+  (20, armSlot 1),
+  (53, armSlot 2)]
 
 theorem numNameLoop_eq : numNameLoop = objLoop 3 numNameDisp := rfl
 
 /-- The key dispatch of `appLoop`. -/
 def appDisp : Stmt := dispOf [
   (3, armSlot 1),
-  (13, armSlot 2)]
+  (14, armSlot 2)]
 
 theorem appLoop_eq : appLoop = objLoop 3 appDisp := rfl
 
@@ -175,152 +175,152 @@ theorem appLoop_eq : appLoop = objLoop 3 appDisp := rfl
 def binderDisp : Stmt := dispOf [
   (5, armStr "scan_binder_info" 1),
   (6, armSlot 2),
-  (39, armSlot 4),
-  (66, armSlot 8)]
+  (40, armSlot 4),
+  (67, armSlot 8)]
 
 theorem binderLoop_eq : binderLoop = objLoop 15 binderDisp := rfl
 
 /-- The key dispatch of `letELoop`. -/
 def letEDisp : Stmt := dispOf [
   (6, armSlot 1),
-  (39, armSlot 2),
-  (42, armBool 4),
-  (66, armSlot 8),
-  (70, armSlot 16)]
+  (40, armSlot 2),
+  (43, armBool 4),
+  (67, armSlot 8),
+  (71, armSlot 16)]
 
 theorem letELoop_eq : letELoop = objLoop 27 letEDisp := rfl
 
 /-- The key dispatch of `constELoop`. -/
 def constEDisp : Stmt := dispOf [
-  (39, armSlot 1),
-  (69, armList 2)]
+  (40, armSlot 1),
+  (70, armList 2)]
 
 theorem constELoop_eq : constELoop = objLoop 3 constEDisp := rfl
 
 /-- The key dispatch of `projLoop`. -/
 def projDisp : Stmt := dispOf [
-  (20, armSlot 1),
-  (63, armSlot 2),
-  (67, armSlot 4)]
+  (21, armSlot 1),
+  (64, armSlot 2),
+  (68, armSlot 4)]
 
 theorem projLoop_eq : projLoop = objLoop 7 projDisp := rfl
 
 /-- The key dispatch of `ruleLoop`. -/
 def ruleDisp : Stmt := dispOf [
-  (10, armSlot 1),
-  (41, armSlot 2),
-  (57, armSlot 4)]
+  (11, armSlot 1),
+  (42, armSlot 2),
+  (58, armSlot 4)]
 
 theorem ruleLoop_eq : ruleLoop = objLoop 7 ruleDisp := rfl
 
 /-- The key dispatch of `indRecLoop`. -/
 def indRecDisp : Stmt := dispOf [
   (1, armList 1),
-  (31, armBool 2),
-  (32, armBool 4),
-  (36, armList 8),
-  (39, armSlot 16),
-  (45, armSlot 32),
-  (46, armSlot 64),
-  (47, armSlot 128),
-  (49, armSlot 256),
-  (58, armOne "scan_rules" 512),
-  (66, armSlot 1024)]
+  (32, armBool 2),
+  (33, armBool 4),
+  (37, armList 8),
+  (40, armSlot 16),
+  (46, armSlot 32),
+  (47, armSlot 64),
+  (48, armSlot 128),
+  (50, armSlot 256),
+  (59, armOne "scan_rules" 512),
+  (67, armSlot 1024)]
 
 theorem indRecLoop_eq : indRecLoop = objLoop 2047 indRecDisp := rfl
 
 /-- The key dispatch of `indTypeLoop`. -/
 def indTypeDisp : Stmt := dispOf [
   (1, armList 1),
-  (11, armList 2),
-  (15, armBool 16384),
-  (16, armBool 32768),
-  (17, armBool 8192),
-  (27, armBool 2048),
-  (28, armBool 4096),
-  (29, armBool 4),
-  (30, armBool 8),
-  (31, armBool 16),
-  (36, armList 32),
-  (39, armSlot 64),
-  (45, armSlot 128),
-  (48, armSlot 256),
-  (49, armSlot 512),
-  (66, armSlot 1024)]
+  (12, armList 2),
+  (16, armBool 16384),
+  (17, armBool 32768),
+  (18, armBool 8192),
+  (28, armBool 2048),
+  (29, armBool 4096),
+  (30, armBool 4),
+  (31, armBool 8),
+  (32, armBool 16),
+  (37, armList 32),
+  (40, armSlot 64),
+  (46, armSlot 128),
+  (49, armSlot 256),
+  (50, armSlot 512),
+  (67, armSlot 1024)]
 
 theorem indTypeLoop_eq : indTypeLoop = objLoop 2039 indTypeDisp := rfl
 
 /-- The key dispatch of `indCtorLoop`. -/
 def indCtorDisp : Stmt := dispOf [
-  (8, armSlot 1),
-  (25, armSlot 2),
-  (31, armBool 4),
-  (36, armList 8),
-  (39, armSlot 16),
-  (44, armSlot 32),
-  (49, armSlot 64),
-  (66, armSlot 128)]
+  (9, armSlot 1),
+  (26, armSlot 2),
+  (32, armBool 4),
+  (37, armList 8),
+  (40, armSlot 16),
+  (45, armSlot 32),
+  (50, armSlot 64),
+  (67, armSlot 128)]
 
 theorem indCtorLoop_eq : indCtorLoop = objLoop 252 indCtorDisp := rfl
 
 /-- The key dispatch of `axiomDLoop`. -/
 def axiomDDisp : Stmt := dispOf [
-  (31, armBool 1),
-  (36, armList 2),
-  (39, armSlot 4),
-  (66, armSlot 8)]
+  (32, armBool 1),
+  (37, armList 2),
+  (40, armSlot 4),
+  (67, armSlot 8)]
 
 theorem axiomDLoop_eq : axiomDLoop = objLoop 15 axiomDDisp := rfl
 
 /-- The key dispatch of `defDLoop`. -/
 def defDDisp : Stmt := dispOf [
   (1, armList 1),
-  (18, armStr "scan_hints" 2),
-  (36, armList 4),
-  (39, armSlot 8),
-  (59, armStr "scan_string" 16),
-  (66, armSlot 32),
-  (70, armSlot 64)]
+  (19, armStr "scan_hints" 2),
+  (37, armList 4),
+  (40, armSlot 8),
+  (60, armStr "scan_string" 16),
+  (67, armSlot 32),
+  (71, armSlot 64)]
 
 theorem defDLoop_eq : defDLoop = objLoop 124 defDDisp := rfl
 
 /-- The key dispatch of `thmDLoop`. -/
 def thmDDisp : Stmt := dispOf [
   (1, armList 1),
-  (36, armList 2),
-  (39, armSlot 4),
-  (66, armSlot 8),
-  (70, armSlot 16)]
+  (37, armList 2),
+  (40, armSlot 4),
+  (67, armSlot 8),
+  (71, armSlot 16)]
 
 theorem thmDLoop_eq : thmDLoop = objLoop 30 thmDDisp := rfl
 
 /-- The key dispatch of `opaqueDLoop`. -/
 def opaqueDDisp : Stmt := dispOf [
   (1, armList 1),
-  (31, armBool 2),
-  (36, armList 4),
-  (39, armSlot 8),
-  (66, armSlot 16),
-  (70, armSlot 32)]
+  (32, armBool 2),
+  (37, armList 4),
+  (40, armSlot 8),
+  (67, armSlot 16),
+  (71, armSlot 32)]
 
 theorem opaqueDLoop_eq : opaqueDLoop = objLoop 62 opaqueDDisp := rfl
 
 /-- The key dispatch of `quotDLoop`. -/
 def quotDDisp : Stmt := dispOf [
-  (33, armStr "scan_string" 1),
-  (36, armList 2),
-  (39, armSlot 4),
-  (66, armSlot 8)]
+  (34, armStr "scan_string" 1),
+  (37, armList 2),
+  (40, armSlot 4),
+  (67, armSlot 8)]
 
 theorem quotDLoop_eq : quotDLoop = objLoop 15 quotDDisp := rfl
 
 /-- The key dispatch of `indDLoop`. -/
 def indDDisp : Stmt := dispOf [
   (1, armList 1),
-  (11, armOne "scan_ind_ctors" 2),
-  (31, armBool 4),
-  (55, armOne "scan_ind_recs" 8),
-  (68, armOne "scan_ind_types" 16)]
+  (12, armOne "scan_ind_ctors" 2),
+  (32, armBool 4),
+  (56, armOne "scan_ind_recs" 8),
+  (69, armOne "scan_ind_types" 16)]
 
 theorem indDLoop_eq : indDLoop = objLoop 26 indDDisp := rfl
 

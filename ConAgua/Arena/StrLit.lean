@@ -20,8 +20,8 @@ Twin: con-ron's `proof/ConRon/Arena/Core.lean` ("String literals"). L names and 
 | `lit_shape_ok(p)` | `litShapeOk` | the `…TyOk` test of the name's pin, `1` elsewhere |
 | `str_utf8_char(k, n)` | none | `utf8_char` (`Scan/Utf8.lean`) on the pool's byte words: one code point of `s.toList` |
 | `str_cons_spine(cons, ofNat, nilE, k, n)` | `strLitConsSpine` | the bytes `[k, n)` of the pool; recursion over the characters as the twin's |
-| `str_ctor_pre()` | none | the literal-independent prefix of `strLitToConstructor` |
-| `str_lit_ctor(h)` | `strLitToConstructor` | the literal's record gives the byte slice |
+| `str_ctor_pre()` | none | the literal-independent prefix of `strLitOfList` |
+| `str_lit_ctor(h)` | `strLitOfList` | the literal's record gives the byte slice |
 
 A character's `Nat` literal is interned by `rom_lit` (`RomExpr.lean`: its one limb at the pool
 top). Every view is the twin's: a tag test, then `e_view`.
@@ -320,7 +320,7 @@ def strConsSpineL : FunDecl := lfn (cons, ofNat, nilE, k, n) locals (c, l, rest,
 
 /-- `str_ctor_pre()`: `(cons, ofNat, nilE)`, the three nodes every string literal's constructor
 form uses (`List.cons.{0} Char`, `Char.ofNat`, `List.nil.{0} Char`), interned in the twin's order. -/
--- con-ron: none — the literal-independent prefix of `strLitToConstructor` (no twin function)
+-- con-ron: none — the literal-independent prefix of `strLitOfList` (no twin function)
 @[no_expose] def strCtorPreL : FunDecl :=
   lfn () locals (zl, zs, chN, chC, lnN, ln, nilE, lcN, lc, cons, coN, ofNat) {
   zl := call pin_word(53);
@@ -341,9 +341,9 @@ form uses (`List.cons.{0} Char`, `Char.ofNat`, `List.nil.{0} Char`), interned in
 /-- `str_lit_ctor(h)`: the constructor form `String.ofList (List.cons.{0} Char (Char.ofNat c₁) …
 (List.nil.{0} Char))` of the string literal `h`: the prefix, then the literal's record (read
 after the prefix, so at the memory the spine reads) gives the bytes' pool slice. -/
--- con-ron: ConRon/Arena/Core.lean:707-726 ConRon.Arena.strLitToConstructor
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.strLitToConstructor` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.strLitToConstructor]
+-- con-ron: ConRon/Arena/Core.lean:707-726 ConRon.Arena.strLitOfList
+-- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.strLitOfList` is gone upstream; re-check the L code and its proofs, then delete this line
+@[no_expose, l_impl ConRon.Arena.strLitOfList]
 def strLitCtorL : FunDecl :=
   lfn (h) locals (cons, ofNat, nilE, t, i, o, cnt, spine, slN, sl, r) {
   (cons, ofNat, nilE) := call str_ctor_pre();
