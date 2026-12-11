@@ -16,6 +16,7 @@ import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
 import ConAgua.Arena.IndT.Lift
 import ConAgua.Arena.BasisBlockC
 import ConAgua.Arena.DeclDivGateT1
+import ConAgua.Arena.DeclStrCertC
 import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.StageC
@@ -41,7 +42,7 @@ helper `ronsync17-oflist2`)
 (`of_list_pin_guard_go`, `of_list_pin_guard`), the attempt (`check_of_list_certs_at`,
 `check_tele_certs`, `tele_applied`), mirroring the `Nat.div` family's (`DeclDivGateT2.lean`,
 `Verdict/DivModPinE.lean`) and con-ron's `Bridge/Checker/OfList.lean`. The certificates' guard
-`lit_cert_guard` is the UTF-8 certificates' (`LitCertGuardC`, proved with their gate).
+`lit_cert_guard` is the UTF-8 certificates' (`litCertGuardC`, `DeclStrCertC.lean`).
 -/
 
 set_option experimental.vcgen true
@@ -69,21 +70,6 @@ structure OfListLoopProg (p : Prog) : Prop extends StrCertProg p where
   lOfListPinGuardGo : p.lookup "of_list_pin_guard_go" = some ofListPinGuardGoL
   lOfListPinGuard : p.lookup "of_list_pin_guard" = some ofListPinGuardL
   lCheckOfListLoop : p.lookup "check_of_list_loop" = some checkOfListLoopL
-
-/-- **The contract of `lit_cert_guard`** (the UTF-8 certificates' guard, `litCertGuardC`): under
-`StageC`, at the hypotheses of the `IW` slice `(o, l)`, the conclusion and the proof denoted,
-`lit_cert_guard(vis, o, l, concl, proof)` is the twin's `litCertGuard`, a core step. -/
-def LitCertGuardC (p : Prog) : Prop :=
-  ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
-    {o l concl proof : Word} {hyps : List EIdx} {hs : List ConLeche.Expr} {C P : ConLeche.Expr}
-    {k : Nat} {m m' : Mem} {a : AState} {r : List Word},
-    callW p k "lit_cert_guard" [vis, o, l, concl, proof] m = some (r, m') →
-    StageC dn vis fe env m a → decHL m o.toNat l.toNat = some hyps → o.toNat + l.toNat ≤ iwTop m →
-    H concl → H proof → Frontend.denoteEList a.store hyps = some hs →
-    denoteE a.store (decE concl) = some C → denoteE a.store (decE proof) = some P →
-    L.Stubs.CrOK m →
-    ∃ x a', (litCertGuard fe hyps (decE concl) (decE proof)).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x
 
 /-! ## The models -/
 
@@ -459,8 +445,8 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
   {p : Prog}
 
 /-- **`of_list_pin_guard_go` under `StageC`** (con-ron's `ofListPinGuardGo_run`): per statement
-and proof the certificate's guard (`LitCertGuardC`), zipped. -/
-theorem pgoC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hkp : CrKeep p) :
+and proof the certificate's guard (`litCertGuardC`), zipped. -/
+theorem pgoC (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hkp : CrKeep p) :
     ∀ (ss : List (List EIdx × EIdx)) (xs : List (List ConLeche.Expr × ConLeche.Expr))
       (sps : List EIdx) (Ps : List ConLeche.Expr) (so sl po pl : Word) (k : Nat) (m m' : Mem)
       (a : AState) (r : List Word),
@@ -515,8 +501,8 @@ theorem pgoC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hkp : CrKeep p) :
     subst hst2
     simp only [ofListPinGuardGoW, hsl0, hpl0, or_self, ↓reduceIte, hq0, rq1, rq2, rq3] at hw
     obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
-    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
-      hlg h1 hC hdh hbd he hpwlt hsd1 hsd2 hP hCr
+    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1, -⟩ :=
+      litCertGuardC hX.toStrCertProg hkp hcrf h1 hC he hpwlt hdh hbd hsd1 hsd2 hP hCr
     have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
     have hrun1' : (litCertGuard fe tys (decE e0) (decI (rdW (m.arr64 IW) po))).run a =
         .ok (x1, a1) := hrun1
@@ -549,7 +535,7 @@ theorem pgoC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hkp : CrKeep p) :
 
 /-- **`of_list_pin_guard` under `StageC`** (con-ron's `ofListPinGuard_run`): the certificates'
 guards (`pgoC`), the type pins' (`tpsgC`), for `String.ofList` its pin's (`ggC`). -/
-theorem olpgC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hcl : LeafClosed p) (hkp : CrKeep p)
+theorem olpgC (hX : OfListLoopProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
     (hcrf : L.Ind.CrfF p) {ss : List (List EIdx × EIdx)}
     {xs : List (List ConLeche.Expr × ConLeche.Expr)} {sps : List EIdx} {Ps : List ConLeche.Expr}
     {iso so sl ps po pl : Word} {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet}
@@ -572,7 +558,7 @@ theorem olpgC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hcl : LeafClosed 
   -- the certificates' guards
   obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
   obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
-    pgoC hX hlg hkp ss xs sps Ps so sl po pl k m m1 a r1 h1 hC hCr hs hd hb hsd hpr
+    pgoC hX hcrf hkp ss xs sps Ps so sl po pl k m m1 a r1 h1 hC hCr hs hd hb hsd hpr
   have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
   simp only [ofListPinGuard, StateT.run_bind, hrun1, L.Arena.except_ok_bind]
   by_cases z1 : r1.headD 0 = 0
@@ -640,11 +626,11 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
   {p : Prog}
 
 /-- **`check_tele_certs` refines `checkTeleCerts` under `StageC`, both outcomes** (con-ron's
-`checkTeleCerts_bridge`), by induction on the statements: the guard (`LitCertGuardC`), the proof
+`checkTeleCerts_bridge`), by induction on the statements: the guard (`litCertGuardC`), the proof
 applied to its binders (`teleApplied_ref`), its type and the comparison by the knot's `StageT`
 sims at the binders' depth; the statements scoped (`teleScopedB`), the proofs closed by their
 guard. -/
-theorem tc_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+theorem tc_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (henv : ConLeche.EnvWF env) :
     ∀ (ss : List (List EIdx × EIdx)) (xs : List (List ConLeche.Expr × ConLeche.Expr))
       (proofs : List EIdx) (ps : List ConLeche.Expr) (so sl po pl : Word) (k : Nat), k ≤ 2 ^ 62 →
@@ -721,8 +707,8 @@ theorem tc_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStagePr
     simp only [checkTeleCerts]
     -- the guard
     refine RefE.bindLift (fun _ => checkTeleCertsE.k_lit_cert_guard.none ..) fun r1 m1 h1' => ?_
-    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
-      hlg h1' hC hdh hbd he hpwlt hsd1 hsd2 hpx hCr
+    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1, -⟩ :=
+      litCertGuardC hX.toStrCertProg hkp hcrf h1' hC he hpwlt hdh hbd hsd1 hsd2 hpx hCr
     have hCr1 := hkp.call (im_mem _ rfl) h1' hCr
     obtain ⟨-, hgv⟩ := ConRon.Bridge.litCertGuard_run hC.check hsd1 hsd2 hpx hrun1
     have hrun1' : (litCertGuard fe tys (decE e0) (decI (rdW (m.arr64 IW) po))).run a =
@@ -801,7 +787,7 @@ theorem tc_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStagePr
 (con-ron's `checkOfListCertsAt_bridge`): the type pins (`ctp_ref`), for `String.ofList` the stored
 `List.utf8Encode` against the pin (`utf8EncodeStored_ref`, `is_def_eq_core` at depth 0), the
 certificates (`tc_ref`); every closedness fact from the variant's guard (`ofListPinGuard_closed`). -/
-theorem coa_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+theorem coa_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (henv : ConLeche.EnvWF env) {iso so sl ps po pl : Word}
     {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet} {nm : ConLeche.Name} {vE : ConLeche.Expr}
     {ss : List (List EIdx × EIdx)} {sps : List EIdx} (hvf : vE.hasFvar = false) {k : Nat}
@@ -829,7 +815,7 @@ theorem coa_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageP
       RefE (CoreStubsE p) (checkTeleCertsE p k m2 vis so sl po pl) (checkTeleCerts V fe ss sps) a2
         (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
     intro m2 a2 hC2 hCr2 hg2 c2
-    refine (tc_ref hX hlg hq hcl hkp henv ss _ sps _ so sl po pl k hk' m2 a2 hC2 hCr2
+    refine (tc_ref hX hcrf hq hcl hkp henv ss _ sps _ so sl po pl k hk' m2 a2 hC2 hCr2
       (hs.grow hg2) (by rw [decHL_grow hg2 hb]; exact hd) (Nat.le_trans hb hg2.iw)
       (ConRon.Bridge.StmtsDenote.mono c2.ext _ _ hsd) (ConRon.Bridge.denoteEList_ext c2.ext _ _ hsp)
       hws).mono ?_
@@ -917,7 +903,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 (con-ron's `checkOfListLoop_bridge`), by induction on the variants: per variant its proofs
 substituted (`ofListProofsAt_ref`), the guard (`olpgC`), on `true` the attempt (`coa_ref`); a
 declined variant moves on; no variant left is the twin's `fail`. -/
-theorem loopE_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+theorem loopE_ref (hX : OfListLoopProg p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hsA : SubstCAll p vis fe)
     (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : H c) (hv : H v) {nm : ConLeche.Name}
     {vE : ConLeche.Expr} (hvf : vE.hasFvar = false) (ss : List (List EIdx × EIdx))
@@ -1018,7 +1004,7 @@ theorem loopE_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStag
     have hq2 := (ConRon.Bridge.PinsDenote.mono c2.ext [ip] [psP] ⟨hq0, trivial⟩).1
     have hsd2 := ConRon.Bridge.StmtsDenote.mono c2.ext _ _ hsd
     refine RefE.bindLift (fun _ => checkOfListLoopE.k_of_list_pin_guard.none ..) fun r3 m3 h3 => ?_
-    obtain ⟨x3, a3, hrun3, hC3, c3, hg3, hd3⟩ := olpgC hX hlg hcl hkp hcrf h3 hC2 hCr2
+    obtain ⟨x3, a3, hrun3, hC3, c3, hg3, hd3⟩ := olpgC hX hcl hkp hcrf h3 hC2 hCr2
       (hs.grow hg2) hd2.1 hd2.2 hsd2 hsp hP2 hq2 hiso
     have hCr3 := hkp.call (im_mem _ rfl) h3 hCr2
     obtain ⟨-, hx3⟩ := ConRon.Bridge.ofListPinGuard_run hC2.check hq2 hiso hsd2 hsp hrun3
@@ -1035,7 +1021,7 @@ theorem loopE_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStag
     refine RefE.ite_pos rfl ?_
     have hpg : ConLeche.ofListPinGuard env nm vE psP = true := by rw [← hx3, hx3t]
     -- the attempt
-    have h4R := coa_ref hX hlg hq hcl hkp henv (iso := iso) (so := so) (sl := sl) hvf hk' hC3 hCr3
+    have h4R := coa_ref hX hcrf hq hcl hkp henv (iso := iso) (so := so) (sl := sl) hvf hk' hC3 hCr3
       (hs.grow hG3) (by rw [decHL_grow hg3 hd2.2]; exact hd2.1) (Nat.le_trans hd2.2 hg3.iw)
       (PinSetR.grow hP2 hg3)
       (ConRon.Bridge.PinsDenote.mono c3.ext [ip] [psP] ⟨hq2, trivial⟩).1 hiso
@@ -1057,7 +1043,7 @@ theorem loopE_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStag
 /-- **`check_of_list_loop` refines `checkOfListLoop` under `StageC`, both outcomes**, read through
 its call (`loopE_ref` on its unified model; the errors' claims under `VerdictCtx`). -/
 @[refines ConRon.Arena.checkOfListLoop]
-theorem colLoop_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+theorem colLoop_ref (hX : OfListLoopProg p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hsA : SubstCAll p vis fe)
     (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : H c) (hv : H v) {nm : ConLeche.Name}
     {vE : ConLeche.Expr} (hvf : vE.hasFvar = false) (ss : List (List EIdx × EIdx)) :
@@ -1078,7 +1064,7 @@ theorem colLoop_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotSt
       so sl vo vl) (fun hG => hG.nv)
       (R := fun w _ a' => PinPost dn vis fe env m a w.2 a') ?_)
     (fun w y a' h => by obtain ⟨s', hs', -, hR⟩ := h; rw [← hs']; exact hR)
-  exact RefE.weakenG (fun hG => hG.core) (loopE_ref hX hlg hq hcl hkp hcrf hsA henv c v iso so sl
+  exact RefE.weakenG (fun hG => hG.core) (loopE_ref hX hq hcl hkp hcrf hsA henv c v iso so sl
     hc hv hvf ss hiso ips psPs vo vl k hk m a hC hCr hI hpd hn hvd hs hsd)
 
 end loop

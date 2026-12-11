@@ -9,6 +9,7 @@ import ConAgua.Arena.DeclByteTower
 import ConAgua.Arena.StrLitTy
 import ConAgua.Arena.LitProjRefine
 import ConAgua.Arena.DeclDivGateT1
+import ConAgua.Arena.DeclStrCertC
 import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.StageC
@@ -32,7 +33,8 @@ import all ConAgua.Arena.DeclArmsStr
 rests on), mirroring con-ron's `checkOfListGateAt_bridge`: the environment (`of_list_env_ok`,
 `char_of_nat_env_guard`), the stored value, for `String.ofList` its bytes (`of_list_bytes_eq`, one
 `is_def_eq_core` at depth 1), the statements (`of_list_cert_stmts_at`) and the variant loop
-(`colLoop_ref`). The UTF-8 certificates' environment guard is their gate's (`StrCertEnvGuardC`).
+(`colLoop_ref`). The UTF-8 certificates' environment guard and certificate guard are their gate's
+(`strCertEnvGuardC`, `litCertGuardC`, `DeclStrCertC.lean`).
 -/
 
 set_option experimental.vcgen true
@@ -112,64 +114,21 @@ theorem charOfNatEnvGuard_ref (hX : OfListEnvProg p) :
   simp only [Option.some.injEq, Prod.mk.injEq] at hw
   obtain ⟨rfl, rfl⟩ := hw
   -- the four names
-  cases k with
-  | zero => rw [callW_zero] at h3; cases h3
-  | succ k =>
-  have hw3 := callW_model (M := fun mm => charOfNatEnvNamesW p (k + 1) mm (r2.headD 0))
-    (charOfNatEnvNames_specW p hX.lCharOfNatEnvNames (k + 1) · (r2.headD 0)) h3
-  rw [charOfNatEnvNamesW.arm1] at hw3
-  have hP := hS2.check.pins
-  obtain ⟨r6, m6, h6, hw3⟩ := ntBW_some hw3
-  obtain ⟨e6, hl6, hp6⟩ := pinAtCallS hX.lPinAt hP h6
-  subst m6
-  obtain ⟨r7, m7, h7, hw3⟩ := ntBW_some hw3
-  obtain ⟨e7, hl7, hp7⟩ := pinAtCallS hX.lPinAt hP h7
-  subst m7
-  obtain ⟨r8, m8, h8, hw3⟩ := ntBW_some hw3
-  obtain ⟨e8, hl8, hp8⟩ := pinAtCallS hX.lPinAt hP h8
-  subst m8
-  obtain ⟨r9, m9, h9, hw3⟩ := ntBW_some hw3
-  obtain ⟨e9, hl9, hp9⟩ := pinAtCallS hX.lPinAt hP h9
-  subst m9
-  simp only [Option.some.injEq, Prod.mk.injEq] at hw3
-  obtain ⟨-, e3⟩ := hw3
-  have hR := recPost_alloc (ws := [r6.headD 0, r7.headD 0, r8.headD 0, r9.headD 0]) rfl hS1.iw h2'
-  have e : m3 = wrIW m2 (r2.headD 0) [r6.headD 0, r7.headD 0, r8.headD 0, r9.headD 0] := by
-    rw [← e3]; simp only [wrIW, UInt64.add_assoc, UInt64.reduceAdd]
-  subst e
+  obtain ⟨ws, hrun3, hH, hlen, rfl⟩ := charOfNatEnvNames_call hX.toStrCertProg hS2.check.pins h3
+  have hR := recPost_alloc (ws := ws) (by rw [hlen]; rfl) hS1.iw h2'
   have hS3 := hR.2.1.2 _ _ _ hS1
   have hg3 := hR.2.1.1
   have hA := WordsAt.of_post hR
-  have hH := allH_cons hl6 (allH_cons hl7 (allH_cons hl8 (allH_cons hl9 allH_nil)))
-  have hdec := hA.dec (κ := .name) hH 0 4 (by simp)
-  simp only [Nat.add_zero, List.drop_zero, List.take_succ_cons, List.take_zero, List.map_cons,
-    List.map_nil] at hdec
-  obtain ⟨rfl, hr4⟩ := namesStored_call hX.toStrCertProg hS3.check.env hS3.iw.iwSize _ (r2.headD 0) 4 (k + 1) r4 m4
-    (by rw [show (4 : Word).toNat = 4 from rfl]; exact hdec) h4
-  have q6 : (pinAt 20).run a1 = .ok (decI (r6.headD 0), a1) := hp6
-  have q7 : (pinAt 0).run a1 = .ok (decI (r7.headD 0), a1) := hp7
-  have q8 : (pinAt 29).run a1 = .ok (decI (r8.headD 0), a1) := hp8
-  have q9 : (pinAt 30).run a1 = .ok (decI (r9.headD 0), a1) := hp9
-  refine ⟨namesStored fe [decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0),
-    decI (r9.headD 0)], a1, ?_, hS3, hg1.trans hg3, ?_⟩
+  have hdec := hA.dec (κ := .name) hH 0 4 (by omega)
+  rw [List.drop_zero, List.take_of_length_le (by omega)] at hdec
+  obtain ⟨rfl, hr4⟩ := namesStored_call hX.toStrCertProg hS3.check.env hS3.iw.iwSize _ (r2.headD 0) 4
+    k r4 m4 (by rw [show (4 : Word).toNat = 4 from rfl]; simpa using hdec) h4
+  refine ⟨namesStored fe (ws.map decI), a1, ?_, hS3, hg1.trans hg3, ?_⟩
   · simp only [StateT.run_bind, hrun1, L.Arena.except_ok_bind, hx1, Bool.not_true,
-      Bool.false_eq_true, ↓reduceIte, charOfNatEnvNames, natBleName_eq, pinEq, PIN_EQ, boolName,
-      pinBool, PIN_BOOL, boolTrueName, pinBoolTrue, PIN_BOOL_TRUE, q6, q7, q8, q9,
-      StateT.run_pure]
+      Bool.false_eq_true, ↓reduceIte, hrun3, StateT.run_pure]
     rfl
   · simp only [decW0B, List.headD_cons, hr4]
     split <;> rename_i h <;> simp only [h] <;> decide
-
-/-- **The contract of `str_cert_env_guard`** (the UTF-8 certificates' environment guard,
-`strCertEnvGuardC`): under `StageC`, `str_cert_env_guard(vis)` is the twin's `strCertEnvGuard`, a
-core step. -/
-def StrCertEnvGuardC (p : Prog) : Prop :=
-  ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env} {k : Nat}
-    {m m' : Mem} {a : AState} {r : List Word},
-    callW p k "str_cert_env_guard" [vis] m = some (r, m') → StageC dn vis fe env m a →
-    L.Stubs.CrOK m →
-    ∃ x a', (strCertEnvGuard fe).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-      CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x
 
 /-- A `[b]` result decodes as `b`'s word does. -/
 theorem decW0B_single {m : Mem} {r : List Word} {x : Bool} (h : decW0B m r x) :
@@ -178,13 +137,13 @@ theorem decW0B_single {m : Mem} {r : List Word} {x : Bool} (h : decW0B m r x) :
 /-- **`of_list_env_ok(vis, isOfList, ok2)` refines `ofListEnvOk` under `StageC`** (con-ron's
 `ofListEnvOk_run`): `Char`'s type and its tower by their core refinements lifted
 (`StageT.sim_ol`), `String`'s table (`strTableOk_okR`, a read), the UTF-8 certificates'
-environment (`StrCertEnvGuardC`), `Char.ofNat`'s (`charOfNatEnvGuard_ref`, a leaf). -/
+environment (`strCertEnvGuardC`), `Char.ofNat`'s (`charOfNatEnvGuard_ref`, a leaf). -/
 @[refines ConRon.Arena.ofListEnvOk]
-theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hsg : StrCertEnvGuardC p)
-    (hcl : LeafClosed p) (hkp : CrKeep p) {dn : NIdx → Option ConLeche.Name} {env : ConLeche.Env}
+theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hB : ByteGuardProg p)
+    (hcl : LeafClosed p) {dn : NIdx → Option ConLeche.Name} {env : ConLeche.Env}
     {iso ok2 : Word} {k : Nat} {m m' : Mem} {a : AState} {r : List Word}
     (hcall : callW p k "of_list_env_ok" [vis, iso, ok2] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hCr : L.Stubs.CrOK m) :
+    (hC : StageC dn vis fe env m a) :
     ∃ x a', (ofListEnvOk fe (iso != 0) (ok2 != 0)).run a = .ok (x, a') ∧
       StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   cases k with
@@ -220,7 +179,6 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hsg : StrCert
       (ConRon.Bridge.optCI_of_ienv hC.check.state hC.check.ienv dch))
   have c3 : CoreStep env fe a a3 := ⟨hck3, he3, hpi3⟩
   have hC3 := StageC.of_T hT3 hck3
-  have hCr3 := hkp.call (im_mem _ rfl) h3 hCr
   unfold ofListEnvOk
   simp only [StateT.run_bind, q1, L.Arena.except_ok_bind, hrun3]
   by_cases z3 : r3.headD 0 = 0
@@ -239,7 +197,6 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hsg : StrCert
     (ConRon.Bridge.Core.charTowerOk_spec a3 hck3)
   have c4 : CoreStep env fe a a4 := c3.trans ⟨hck4, he4, hpi4⟩
   have hC4 := StageC.of_T hT4 hck4
-  have hCr4 := hkp.call (im_mem _ rfl) h4 hCr3
   have hg4' : IWGrow m m4 := hg3.trans hg4
   simp only [StateT.run_bind, hrun4, L.Arena.except_ok_bind]
   by_cases z4 : r4.headD 0 = 0
@@ -293,8 +250,7 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hsg : StrCert
   obtain ⟨r6, m6, h6, hw7⟩ := ntBW_some hw6
   simp only [Option.some.injEq, Prod.mk.injEq] at hw7
   obtain ⟨rfl, rfl⟩ := hw7
-  have hCr5 := hkp.call (im_mem _ rfl) h5 hCr4
-  obtain ⟨x6, a6, hrun6, hC6, c6, hg6, hd6⟩ := hsg h6 hC4 hCr5
+  obtain ⟨x6, a6, hrun6, hC6, c6, hg6, hd6, -⟩ := strCertEnvGuardC hX.toStrCertProg hB hcl h6 hC4
   exact ⟨x6, a6, hrun6, hC6, c4.trans c6, hg4'.trans hg6, decW0B_single hd6⟩
 
 end env
@@ -326,8 +282,7 @@ decline), the stored value (`g = 0`: the twin's internal error, class `0`), for 
 bytes (`ofListBytesEq_ref`, one `is_def_eq_core` at depth 1), the statements
 (`ofListCertStmtsAt_ref`) and the variant loop (`colLoop_ref`). -/
 @[refines ConRon.Arena.checkOfListGateAt]
-theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hsg : StrCertEnvGuardC p)
-    (hlg : LitCertGuardC p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hB : ByteGuardProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
     (hcrf : L.Ind.CrfF p) (hsA : ∀ vis fe, SubstCAll p vis fe) {dn : NIdx → Option ConLeche.Name} :
     ColgAtSpec p dn := by
   intro k hk pins pinsP vo vl vis n iso ok2 g v fe env env2 nm m a hn hvw hC henv hPI hPD hCr hnm
@@ -345,7 +300,7 @@ theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hsg : StrCertEnvGuardC p)
   -- the environment
   refine RefE.bindLift (fun _ => colgAtE.k_of_list_env_ok.none ..) fun r1 m1 h1 => ?_
   obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
-    ofListEnvOkC hX.toOfListEnvProg hX.ol hsg hcl hkp h1 hC hCr
+    ofListEnvOkC hX.toOfListEnvProg hX.ol hB hcl h1 hC
   have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
   refine ⟨x1, a1, hrun1, ?_⟩
   rw [colgAtE.k_of_list_env_ok.eq_2]
@@ -389,7 +344,7 @@ theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hsg : StrCertEnvGuardC p)
     rw [colgAtE.k_of_list_cert_stmts_at.arm1]
     refine RefE.lastE (fun _ => colgAtE.k_check_of_list_loop.none ..)
       (f := fun rm => (0, rm.2)) (fun _ => colgAtE.k_check_of_list_loop.arm1 ..) id
-      (colLoop_ref hX.loop hlg hq hcl hkp hcrf (hsA vis fe) henv n v iso (r3.headD 0)
+      (colLoop_ref hX.loop hq hcl hkp hcrf (hsA vis fe) henv n v iso (r3.headD 0)
         (r3.tail.headD 0) hn hv hvf ss pins pinsP vo vl k hk' m3 a3 hC3 hCr3 (hPI.grow hg03)
         (ConRon.Bridge.PinsDenote.mono c03.ext _ _ hPD) (ConRon.Bridge.denoteN_ext hnm c03.ext)
         (ConRon.Bridge.denote_ext hdv c03.ext) hiso hd3 hsd) fun _ _ _ _ hR => ?_
