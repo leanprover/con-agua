@@ -158,13 +158,13 @@ theorem blk_loop (m₁ : Mem) (p : Word) :
     all_goals obtain ⟨hI, h1, h2, h3⟩ := hR
     case kTypes =>
       rw [show UInt64.ofNat Key.kTypes.ctorIdx = (69 : Word) from rfl] at hmem
-      blk_list 68, 0, 1, 0, tys_link, { st with types := xv }, _root_.L.Front.Ind.tyF_stab b
+      blk_list 69, 0, 1, 0, tys_link, { st with types := xv }, _root_.L.Front.Ind.tyF_stab b
     case kCtors =>
       rw [show UInt64.ofNat Key.kCtors.ctorIdx = (12 : Word) from rfl] at hmem
-      blk_list 11, 2, 3, 1, cts_link, { st with ctors := xv }, _root_.L.Front.Ind.ctF_stab b
+      blk_list 12, 2, 3, 1, cts_link, { st with ctors := xv }, _root_.L.Front.Ind.ctF_stab b
     case kRecs =>
       rw [show UInt64.ofNat Key.kRecs.ctorIdx = (56 : Word) from rfl] at hmem
-      blk_list 55, 4, 5, 2, recs_link, { st with recs := xv }, _root_.L.Front.Ind.recF_stab b
+      blk_list 56, 4, 5, 2, recs_link, { st with recs := xv }, _root_.L.Front.Ind.recF_stab b
     case kAll =>
       rw [show UInt64.ofNat Key.kAll.ctorIdx = (1 : Word) from rfl] at hmem
       ikey_res

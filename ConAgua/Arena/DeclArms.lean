@@ -1,9 +1,11 @@
 module
 
 public import ConAgua.Arena.DeclArmsNat
+public import ConAgua.Arena.DeclArmsStr
 public import ConAgua.Arena.BasisL
 public import ConAgua.Arena.IndProg
 meta import ConAgua.Arena.DeclArmsNat
+meta import ConAgua.Arena.DeclArmsStr
 meta import ConAgua.Arena.BasisL
 meta import ConAgua.Arena.IndProg
 
@@ -645,7 +647,8 @@ def declArmsFns : Prog :=
 /-- All the arms modules, with the ROM stubs and the master functions lane `induct`'s program
 lacks. -/
 def declArmsAll : Prog :=
-  declArmsFns ++ basisFns ++ declArmsNatFns ++ declArmsCanonFns ++ romStubs ++ armsMasterFns
+  declArmsFns ++ basisFns ++ declArmsNatFns ++ declArmsByteFns ++ declArmsStrFns ++ declArmsCanonFns ++
+    romStubs ++ armsMasterFns
 
 /-- The lane-`induct` stubs these modules provide for real: `declStepProg` drops them from lane
 `induct`'s program (`stubFns` is lane `induct`'s file). -/
