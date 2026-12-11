@@ -98,6 +98,8 @@ structure KnotAllProg (p : Prog) : Prop where
   prop : PropReadProg p
   proj : InferProjProg p
   str : StrLitProg p
+  /-- `lit_proj` and its callees (`LitProjRefine.lean`). -/
+  litProj : LitProjProg p
   projp : ProjProg p
   /-- `caps_never_zero`, `rec_fire_levels` and their callees (`capsNeverZeroOK_of`,
   `recFireLevelsOK_of`). -/
@@ -205,10 +207,9 @@ theorem KnotAllProg.coreC : CoreCallees p :=
 include hq in
 /-- `reduce_proj_core` (lane `whnf`'s `reduceProjCore_refines'`). -/
 theorem KnotAllProg.reduceProjCore : ReduceProjCoreH p :=
-  fun n hk F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs hsn hc' =>
-    reduceProjCore_refines' p hq.core (strLitCtor_core p hq.str)
-      (KnotAllProg.projC hq) hq.core.lsn (erecKept_of hq.hcl) n hk F hF hn s₀ a₀ dn vis fe MM eb
-      mode d sn i c hs hsn hc'
+  fun n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc' =>
+    reduceProjCore_refines' p hq.core (litProj_ok p hq.litProj) (KnotAllProg.projC hq)
+      (erecKept_of hq.hcl) n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc'
 
 include hq in
 /-- `unfold_definition` (lane `whnf`'s `unfoldDefinition_refines'`, over `inst_lp`). -/
@@ -246,7 +247,8 @@ theorem KnotAllProg.stuck : StuckCallees p :=
 include hq in
 /-- The literal callee `const_e` (lane `whnf`'s proof). -/
 theorem KnotAllProg.lit : InferLitCallees p :=
-  ⟨fun n s₀ a₀ dn vis fe M eb nm hS hnm => constE_refines p hq.delta n s₀ a₀ dn vis fe M eb nm hS hnm⟩
+  ⟨fun n s₀ a₀ dn vis fe M eb nm hS hnm => constE_refines p hq.delta n s₀ a₀ dn vis fe M eb nm hS hnm,
+    strTableOk_ok p hq.litProj, byteTableOk_ok p hq.litProj, byteLitStored_ok p hq.litProj⟩
 
 include hq in
 /-- **`infer_proj`'s callees** (`proj_guard_rows`: `pgrOK_of`). -/

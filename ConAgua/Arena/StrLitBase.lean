@@ -146,8 +146,13 @@ structure StrLitProg (p : Prog) : Prop extends WhnfDeltaProg' p where
   listTyOk : p.lookup "list_ty_ok" = some listTyOkL
   listNilTyOk : p.lookup "list_nil_ty_ok" = some listNilTyOkL
   listConsTyOk : p.lookup "list_cons_ty_ok" = some listConsTyOkL
-  charOfNatTyOk : p.lookup "char_of_nat_ty_ok" = some charOfNatTyOkL
-  stringOfListTyOk : p.lookup "string_of_list_ty_ok" = some stringOfListTyOkL
+  stringOfByteArrayTyOk : p.lookup "string_of_byte_array_ty_ok" = some stringOfByteArrayTyOkL
+  byteArrayTyOk : p.lookup "byte_array_ty_ok" = some byteArrayTyOkL
+  uint8TyOk : p.lookup "uint8_ty_ok" = some uint8TyOkL
+  arrayTyOk : p.lookup "array_ty_ok" = some arrayTyOkL
+  arrayMkTyOk : p.lookup "array_mk_ty_ok" = some arrayMkTyOkL
+  byteArrayMkTyOk : p.lookup "byte_array_mk_ty_ok" = some byteArrayMkTyOkL
+  uint8OfNatTyOk : p.lookup "uint8_of_nat_ty_ok" = some uint8OfNatTyOkL
   litShapeOk : p.lookup "lit_shape_ok" = some litShapeOkL
   natIndAtCv : p.lookup "nat_ind_at_cv" = some natIndAtCvL
   natZeroAtCv : p.lookup "nat_zero_at_cv" = some natZeroAtCvL

@@ -381,9 +381,9 @@ theorem consK2_s : consK2 p n ty (some (g, m)) =
 end arms
 end model
 
-theorem listTy_spec (p : Prog) (hp : p.lookup "list_ty_ok" = some listTyOkL) (n : Nat) (s₀ : St)
+theorem listTy_spec (p : Prog) (f : FnName) (hp : p.lookup f = some listTyOkL) (n : Nat) (s₀ : St)
     (found q : Word) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "list_ty_ok" [found, q]
+    ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) f [found, q]
     ⦃fun r s' => LocEq s' s₀ ∧ listK0 p n s₀.mem found q = some (r.headD 0, s'.mem); ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, listTyOkL]
@@ -786,19 +786,18 @@ theorem listPre_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   refine paramSort_run p hp hS hw (hden _ hlp) h2
     (fun M₂ a₂ hpl hso hpd₂ hS₂ => hk cv _ s m₂ M₂ a₂ hty hhw hpl hso hpd₂ hS₂ hW)
 
-/-- **`list_ty_ok` refines `listTyOk`.** -/
-@[refines ConRon.Arena.listTyOk]
-theorem listTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+/-- **`list_ty_ok` (at any name bound to its body) refines `listTyOk`.** -/
+theorem lTy_call (f : FnName) (hf : p.lookup f = some listTyOkL) (hS : CoreS dn m a vis fe M eb) {found q : Word}
     (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
     (hlps : ∀ ci, envFound m found q = some ci →
       ∃ ks, ci.toConstantVal.levelParams.mapM (denoteN a.store.ns) = some ks)
-    (h : callW p n "list_ty_ok" [found, q] m = some (r, m')) :
+    (h : callW p n f [found, q] m = some (r, m')) :
     CoreRef (listTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
   cases n with
   | zero => rw [callW_zero] at h; cases h
   | succ n =>
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (listTy_spec p hp.listTyOk n _ found q) h
+    (listTy_spec p f hf n _ found q) h
   refine listPre_call (K2 := listK2 p n)
     (k := fun cv pl sort => do
       if cv.type.tag == ETag.forallE then
@@ -813,6 +812,29 @@ theorem listTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   obtain ⟨hrun₂, hm, hres⟩ := faEqW_ok hp.eView hS₂.arena.base hhw hso hso hW
   rw [hm]
   exact cref_run hrun₂ (coreAfter_refl hS₂) rfl hres
+
+/-- **`list_ty_ok` refines `listTyOk`.** -/
+@[refines ConRon.Arena.listTyOk]
+theorem listTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (hlps : ∀ ci, envFound m found q = some ci →
+      ∃ ks, ci.toConstantVal.levelParams.mapM (denoteN a.store.ns) = some ks)
+    (h : callW p n "list_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (listTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' :=
+  lTy_call p hp "list_ty_ok" hp.listTyOk hS hdec hlps h
+
+theorem arrayTyOk_eq : arrayTyOk = listTyOk := by
+  funext x; cases x <;> rfl
+
+/-- **`array_ty_ok` refines `arrayTyOk`.** -/
+@[refines ConRon.Arena.arrayTyOk]
+theorem arrayTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (hlps : ∀ ci, envFound m found q = some ci →
+      ∃ ks, ci.toConstantVal.levelParams.mapM (denoteN a.store.ns) = some ks)
+    (h : callW p n "array_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (arrayTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  rw [arrayTyOk_eq]; exact lTy_call p hp "array_ty_ok" hp.arrayTyOk hS hdec hlps h
 
 /-- **`list_nil_ty_ok` refines `listNilTyOk`.** -/
 @[refines ConRon.Arena.listNilTyOk]

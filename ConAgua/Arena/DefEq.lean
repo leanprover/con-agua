@@ -35,7 +35,7 @@ is `(kind, height)`, `kind` `0` opaque, `1` abbrev, `2` regular (`decHint`'s lay
 
 **Lean's `do` lifts every `(← …)` of a statement in front of it**: `(← isBoolTrue b) && (… ||
 !(← hasFvarFast a))` runs both callees before the test, and so does L (`defeq_body`,
-`defeq_offset`, `prop_irrel`, `stuck_str`, `lazy_delta_step`'s two unfolds).
+`defeq_offset`, `prop_irrel`, `lazy_delta_step`'s two unfolds).
 
 **Callees not written yet** (stubs, `DefeqCallees` in `Knot.lean`): `has_fvar(e)`
 (`hasFvarFast coreWalkFuel`), `not_proof_fast(vis, a)`, `is_proof_fast(vis, a)` (`PropRead.lean`,
@@ -595,6 +595,11 @@ def lazyDeltaStepL : FunDecl := lfn (mode, vis, d, a, b) locals (ua, ub, f, e2, 
   ub := call unfoldable_head(vis, b);
   if ua == 0 && ub == 0 { return (3, 0, 0) };
   if ub == 0 {
+    (f, e2) := call str_of_list_expand(vis, b, a);
+    if f != 0 {
+      (k, x, y) := call delta_quick(mode, vis, d, a, e2);
+      return (k, x, y)
+    };
     (f, e2) := call try_unfold_proj_app(mode, vis, d, b);
     if f != 0 {
       (k, x, y) := call delta_quick(mode, vis, d, a, e2);
@@ -604,6 +609,11 @@ def lazyDeltaStepL : FunDecl := lfn (mode, vis, d, a, b) locals (ua, ub, f, e2, 
     return (k, x, y)
   };
   if ua == 0 {
+    (f, e2) := call str_of_list_expand(vis, a, b);
+    if f != 0 {
+      (k, x, y) := call delta_quick(mode, vis, d, e2, b);
+      return (k, x, y)
+    };
     (f, e2) := call try_unfold_proj_app(mode, vis, d, a);
     if f != 0 {
       (k, x, y) := call delta_quick(mode, vis, d, e2, b);
@@ -680,9 +690,9 @@ sides; split off for the proofs). -/
 @[no_expose, l_impl ConRon.Arena.lazyDeltaProjReduction]
 def ldprExitL : FunDecl := lfn (mode, vis, d, sn, i, a, b, k) locals (fx, px, fy, py, r) {
   if k == 1 { return 1 };
-  (fx, px) := call reduce_proj_core(mode, vis, d, sn, i, a);
+  (fx, px) := call reduce_proj_core(mode, vis, sn, i, a);
   if fx != 0 {
-    (fy, py) := call reduce_proj_core(mode, vis, d, sn, i, b);
+    (fy, py) := call reduce_proj_core(mode, vis, sn, i, b);
     if fy != 0 {
       r := call defeq(mode, vis, d, px, py);
       return r
@@ -1377,31 +1387,6 @@ def stuckIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (r) {
 
 /-! ## The stuck comparison, the body -/
 
-/-- `defeqStuck`'s two string-literal arms: the literal `lt` against an application with head
-`fo`; `side` `0` when the literal is on the left (`a`). The head's record words are read before
-the first call. -/
--- con-ron: ConRon/Arena/Core.lean:5123-5162 ConRon.Arena.defeqStuck
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.defeqStuck` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.defeqStuck]
-def stuckStrL : FunDecl :=
-    lfn (mode, vis, d, a, b, side, lt, fo) locals (t, i, co, uo, el, sl, c, r) {
-  (t, i) := node LIT⟦lt⟧;
-  if LIT⟨t, i⟩.kind == 1 && ⟦fo⟧.tag == 3 {
-    (t, i) := node CONST⟦fo⟧;
-    co := CONST⟨t, i⟩.n;
-    uo := CONST⟨t, i⟩.us;
-    el := call pin_word(52);
-    sl := call pin_at(6);
-    if co == sl && uo == el && CTL.u64[161] != 0 {
-      c := call str_lit_ctor(lt);
-      if side == 0 { r := call defeq(mode, vis, d, c, b) } else { r := call defeq(mode, vis, d, a, c) };
-      return r
-    }
-  };
-  r := call stuck_irrel(mode, vis, d, a, b);
-  return r
-}
-
 /-- `defeqStuck`'s application arm, its congruence (split off for the proofs): `1` when the heads
 and the spines agree pairwise; the top put back. -/
 -- con-ron: ConRon/Arena/Core.lean:5123-5162 ConRon.Arena.defeqStuck
@@ -1483,17 +1468,7 @@ def defeqStuckL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (ga, a1, a2, a3, gb, b1, b2, b3, r) {
   (ga, a1, a2, a3) := call e_view(a);
   (gb, b1, b2, b3) := call e_view(b);
-  if ga == 8 {
-    if gb == 4 {
-      r := call stuck_str(mode, vis, d, a, b, 0, a, b1);
-      return r
-    }
-  };
   if ga == 4 {
-    if gb == 8 {
-      r := call stuck_str(mode, vis, d, a, b, 1, b, a1);
-      return r
-    };
     if gb == 4 {
       r := call stuck_app(mode, vis, d, a, b);
       return r

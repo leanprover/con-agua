@@ -687,7 +687,7 @@ theorem ErecKeptInst.of_closed {p : Prog} (hcl : closedA p coreErecA coreErecC c
 /-- The callees the ι pieces read the record pool after (`ErecKeptRec`). -/
 def iotaKeptFns : List FnName :=
   ["rec_fire_levels", "lvls_eq_c", "rec_fire_args", "const_ty_at", "iota_certs_full",
-   "iota_case3_at", "whnf", "infer_io", "lit_major_to_ctor", "ctor_view", "is_str_lit", "is_nat_succ_app",
+   "iota_case3_at", "whnf", "infer_io", "lit_to_ctor_if_nat", "ctor_view", "is_nat_succ_app",
    "major_to_ctor", "major_to_ctor_rescue", "prepare_major", "prepare_major_whnf", "prepare_major_proof", "major_is_proof", "proof_irrel", "defeq_list", "iota_index_ok", "inst_lp",
    "inst_spine", "get_app_args", "get_app_fn", "rule_body_at", "lam_body", "mk_app_n", "mk_app_n_from",
    "erec_push", "stack_cover", "eidx_copy_upto", "intern_bvar", "env_find", "find_rule", "ls_node",
