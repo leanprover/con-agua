@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Arena.DeclBasisNames
-public import ConAgua.Arena.LitProjSpec
+public import ConAgua.Arena.LitProjRefine
 public import ConAgua.Arena.DeclStep
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
@@ -9,6 +9,7 @@ import ConAgua.L.ModelGen
 import ConAgua.Arena.DeclAndPinIndCopy2
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.RefWalk
+import ConAgua.Arena.DefEqMidPeel
 import ConAgua.Arena.StageC
 public import ConAgua.Arena.CrOKFrame
 public import ConAgua.Arena.DeclDivModSpec.RomPinSets
@@ -244,12 +245,12 @@ theorem and01 {t c : Word} (ht : t.toNat ≤ 1) :
     · exact .inr (UInt64.toNat_inj.mp (by simp [h]))
   rcases h01 with rfl | rfl <;> by_cases hc : c = 0 <;> simp [hc]
 
-/-- **`str_gate_ok(vis)` refines `strGateOk fe`**, a read: `String`'s table (`StrTableOkOK`), then
+/-- **`str_gate_ok(vis)` refines `strGateOk fe`**, a read: `String`'s table (`LitProjProg`), then
 the layer's string-literal flag `CTL[161]` (`EnvR.strLit`). -/
 @[refines ConRon.Arena.strGateOk]
-theorem sgo_sim (hp : p.lookup "str_gate_ok" = some strGateOkL) (hst : StrTableOkOK p)
-    {dn : NIdx → Option ConLeche.Name} {n : Nat} {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
-    {M : ModeMaps} {eb : Word} (hC : CoreS dn m a vis fe M eb) :
+theorem sgo_sim (hp : p.lookup "str_gate_ok" = some strGateOkL) (hlp : LitProjProg p)
+    {n : Nat} {m : Mem} {a : AState} {vis : Word} {fe : IFEnv} (hP : PinsFull m a.pins)
+    (hE : EnvR m vis fe) :
     Sim (callW p n "str_gate_ok" [vis] m) (strGateOk fe) a
       (fun r b m' a' => m' = m ∧ a' = a ∧ (r.headD 0 ≠ 0 ↔ b = true)) := by
   intro r m' h
@@ -264,13 +265,13 @@ theorem sgo_sim (hp : p.lookup "str_gate_ok" = some strGateOkL) (hst : StrTableO
   · rw [c1] at hW; simp [strGateOkW.k_str_table_ok] at hW
   rw [c1] at hW
   obtain ⟨s1, hs1, -, hm1, hrun1, hb1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (hst n _ a dn vis fe M eb hC) c1
+    (strTableOk_okR p hlp n _ a vis fe hP hE) c1
   have e1 : m1 = m := by rw [← hs1, hm1]
   subst e1
   simp only [strGateOkW.k_str_table_ok, Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨rfl, rfl⟩ := hW
   refine ⟨_, a, by simp only [strGateOk, StateT.run_bind, hrun1]; rfl, rfl, rfl, ?_⟩
-  rw [List.headD_cons, and01 hb1, hC.env.strLit]
+  rw [List.headD_cons, and01 hb1, hE.strLit]
   rfl
 
 /-- **`str_gate_after(i, bo, bl, vis2)` refines `strGateAfter fe2 d`, both outcomes**, for the
@@ -280,10 +281,9 @@ declaration's words (`BnoArgs`): `decl_stores_string` (`dss_sim`), at `String`'s
 theorem sga_ref
     (hds : p.lookup "decl_stores_string" = some declStoresStringL)
     (hpa : p.lookup "pin_at" = some pinAtL) (hbh : p.lookup "block_has_name" = some blockHasNameL)
-    (hgo : p.lookup "str_gate_ok" = some strGateOkL) (hst : StrTableOkOK p) {G : Prop}
-    {dn : NIdx → Option ConLeche.Name} {n : Nat} {m : Mem} {a : AState} {d : IDeclaration}
-    {i bo bl vis2 : Word} {fe2 : IFEnv} {M : ModeMaps} {eb : Word}
-    (hC : CoreS dn m a vis2 fe2 M eb)
+    (hgo : p.lookup "str_gate_ok" = some strGateOkL) (hlp : LitProjProg p) {G : Prop}
+    {n : Nat} {m : Mem} {a : AState} {d : IDeclaration}
+    {i bo bl vis2 : Word} {fe2 : IFEnv} (hP : PinsFull m a.pins) (hE : EnvR m vis2 fe2)
     (hA : BnoArgs d (rdW (m.arr64 DECL) (1 + 8 * i)) (rdW (m.arr64 DECL) (2 + 8 * i) &&& 4294967295)
       bo bl m) :
     RefE G (strGateAfterE p n m i bo bl vis2) (strGateAfter fe2 d) a
@@ -293,7 +293,7 @@ theorem sga_ref
   | succ n =>
   simp only [strGateAfterE]
   unfold strGateAfter
-  refine RefE.bindSim (fun _ => rfl) (dss_sim hds hpa hbh ⟨fun _ => hC.pins⟩ hA)
+  refine RefE.bindSim (fun _ => rfl) (dss_sim hds hpa hbh ⟨fun _ => hP⟩ hA)
     fun r1 b m1 a1 _ _ ⟨e1, e2, hr1⟩ => ?_
   subst e1 e2 hr1
   cases b with
@@ -304,7 +304,7 @@ theorem sga_ref
   | true =>
     rw [strGateAfterE.k_decl_stores_string.arm1 _ _ _ _ _ (by decide)]
     simp only [ite_true]
-    refine RefE.bindSim (fun _ => rfl) (sgo_sim hgo hst hC)
+    refine RefE.bindSim (fun _ => rfl) (sgo_sim hgo hlp hP hE)
       fun r2 g m2 a2 _ _ ⟨e1, e2, hg⟩ => ?_
     subst e1 e2
     simp only [strGateAfterE.k_str_gate_ok, strGateAfterE.j1]
@@ -391,6 +391,22 @@ theorem sgb_ref (hD : DmProg10 p) (hcl : LeafClosed p) (hkp : CrKeep p)
     rw [c3] at h3
     obtain ⟨y, a3, hy, hR⟩ := h3
     exact RefE.ret hy ⟨hR.stage, hg2.trans hR.grow, hR.step, hR.cr⟩
+
+/-- **The program facts the two `String` gates' refinements take**: their lookups and their
+callees', the variant records' reader (`DmProg10`), the leaves' write set, `consts_resolve_ffast`'s
+memo kept, `String`'s table (`LitProjProg`), the certificates' gate (`CscpSpec`). -/
+structure StrGateProg (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
+  sgb : p.lookup "str_gate_before" = some strGateBeforeL
+  sga : p.lookup "str_gate_after" = some strGateAfterL
+  ds : p.lookup "decl_stores_string" = some declStoresStringL
+  bh : p.lookup "block_has_name" = some blockHasNameL
+  sgo : p.lookup "str_gate_ok" = some strGateOkL
+  pa : p.lookup "pin_at" = some pinAtL
+  dm : DmProg10 p
+  leaf : LeafClosed p
+  crk : CrKeep p
+  lp : LitProjProg p
+  cscp : CscpSpec p dn
 
 end gates
 
