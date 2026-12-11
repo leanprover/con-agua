@@ -38,9 +38,9 @@ def ldprExitT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : N
   | .cont _ _ => pure false
   | .eq => pure true
   | .diff | .unknown => do
-    match ← reduceProjCore mode r fe depth sn i a with
+    match ← reduceProjCore mode fe sn i a with
     | some x =>
-      match ← reduceProjCore mode r fe depth sn i b with
+      match ← reduceProjCore mode fe sn i b with
       | some y => r.defeq depth x y
       | none => r.defeq depth a b
     | none => r.defeq depth a b
@@ -49,12 +49,10 @@ def ldprExitT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : N
 
 /-- **`reduce_proj_core`'s error spec** (whnf family; the error half of `ReduceProjCoreH`). -/
 def ReduceProjCoreE (p : Prog) : Prop :=
-  ∀ (n : Nat), KnotUpTo p n → KnotUpToE p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
-  ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d sn i c : Word), SlotPre s₀ a₀ dn vis fe MM eb mode → HW sn → HW c →
-    CoreSpecE p (n + 1) "reduce_proj_core" [mode, vis, d, sn, i, c]
-      (reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI sn) i.toNat
-        (decE c)) s₀ a₀
+  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (MM : ModeMaps) (eb mode sn i c : Word), SlotPre s₀ a₀ dn vis fe MM eb mode → HW sn → HW c →
+    CoreSpecE p (n + 1) "reduce_proj_core" [mode, vis, sn, i, c]
+      (reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE c)) s₀ a₀
 
 /-- **What `ldpr_exit`'s errors claim from**: the `defeq` slot's and `reduce_proj_core`'s. -/
 structure ExitG (p : Prog) (n : Nat) : Prop where
@@ -120,11 +118,9 @@ theorem ex_ref (p : Prog) (hc : StuckCallees p) (n : Nat)
   have hbody : ∀ st, (st = DeltaStepA.diff ∨ st = DeltaStepA.unknown) →
       ldprExitT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI sn) i.toNat
         (decE a) (decE b) st =
-      (do match ← reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-            (decI sn) i.toNat (decE a) with
+      (do match ← reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE a) with
           | some x =>
-            match ← reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-                (decI sn) i.toNat (decE b) with
+            match ← reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE b) with
             | some y => (coreKnot (decMode mode) (decEager mode) fe id F).defeq d.toNat x y
             | none => (coreKnot (decMode mode) (decEager mode) fe id F).defeq d.toNat (decE a) (decE b)
           | none => (coreKnot (decMode mode) (decEager mode) fe id F).defeq d.toNat (decE a) (decE b)) := by
@@ -133,19 +129,15 @@ theorem ex_ref (p : Prog) (hc : StuckCallees p) (n : Nat)
   cases n with
   | zero => exact RefE.callE_zero (fun _ => rfl)
   | succ n' =>
-  refine RefE.bind_callE (fun _ => rfl) (hc.reduceProjCore n' (hk.mono (by omega)) F (by omega) (by omega)
-      s₀ a₀ dn vis fe M eb mode d sn i a hs hsn ha)
-    (fun hG => hG.rpc n' (hk.mono (by omega)) (hG.knot.mono (by omega)) F (by omega) (by omega) s₀ a₀ dn vis
-      fe M eb mode d sn i a hs hsn ha)
+  refine RefE.bind_callE (fun _ => rfl) (hc.reduceProjCore n' s₀ a₀ dn vis fe M eb mode sn i a hs hsn ha)
+    (fun hG => hG.rpc n' s₀ a₀ dn vis fe M eb mode sn i a hs hsn ha)
     fun r₁ m₁ _ h₁ => RefE.after_core (w := id) h₁ fun M₁ hS₁ _ => ?_
   dsimp only [exE.k_reduce_proj_core]
   by_cases f1 : r₁.headD 0 ≠ 0
   · rw [ite_eq_left f1, L.Arena.decOptR_some f1]
     have hs₁ : SlotPre ⟨m₁, Locals.init []⟩ _ dn vis fe M₁ eb mode := ⟨hS₁, hs.mode4, hs.eb_mode⟩
-    refine RefE.bind_callE (fun _ => rfl) (hc.reduceProjCore n' (hk.mono (by omega)) F (by omega)
-        (by omega) _ _ dn vis fe M₁ eb mode d sn i b hs₁ hsn hb)
-      (fun hG => hG.rpc n' (hk.mono (by omega)) (hG.knot.mono (by omega)) F (by omega) (by omega) _ _ dn
-        vis fe M₁ eb mode d sn i b hs₁ hsn hb)
+    refine RefE.bind_callE (fun _ => rfl) (hc.reduceProjCore n' _ _ dn vis fe M₁ eb mode sn i b hs₁ hsn hb)
+      (fun hG => hG.rpc n' _ _ dn vis fe M₁ eb mode sn i b hs₁ hsn hb)
       fun r₂ m₂ _ h₂ => RefE.after_core (w := id) h₂ fun M₂ hS₂ _ => ?_
     dsimp only [exE.k_reduce_proj_core_2]
     by_cases f2 : r₂.headD 0 ≠ 0

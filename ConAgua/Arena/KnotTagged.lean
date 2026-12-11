@@ -72,33 +72,18 @@ theorem whnfCoreStepProj_refines (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n
       (whnfCoreStepProj (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe (cheap != 0) d.toNat
         (decE e) (decI sn) i.toNat (decE pe)) decStep s₀ a₀ dn vis fe MM eb ResW :=
   whnfCoreStepProj_refines' p hq.core
-    (KnotAllProg.whnfC hq).strLitCtor (KnotAllProg.projC hq) hq.core.lsn (erecKept_of hq.hcl) n hk
+    (litProj_ok p hq.litProj) (KnotAllProg.projC hq) hq.core.lsn (erecKept_of hq.hcl) n hk
     F hF hn s₀ a₀ dn vis fe MM eb mode cheap d e sn i pe hs he hsn hpe
 
 include hq in
 /-- **`reduce_proj_core` refines `reduceProjCore`.** -/
 @[refines ConRon.Arena.reduceProjCore]
-theorem reduceProjCore_refines (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F)
-    (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
-    (fe : IFEnv) (MM : ModeMaps) (eb mode d sn i c : Word)
+theorem reduceProjCore_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
+    (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb mode sn i c : Word)
     (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hsn : HW sn) (hc' : HW c) :
-    CoreSpec p (n + 1) "reduce_proj_core" [mode, vis, d, sn, i, c]
-      (reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI sn) i.toNat
-        (decE c)) decOptR s₀ a₀ dn vis fe MM eb ResW :=
-  KnotAllProg.reduceProjCore hq n hk F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs hsn hc'
-
-include hq in
-/-- **`proj_lit_to_ctor` refines `projLitToCtor`.** -/
-@[refines ConRon.Arena.projLitToCtor]
-theorem projLitToCtor_refines (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F)
-    (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
-    (fe : IFEnv) (MM : ModeMaps) (eb mode d h : Word) (hs : SlotPre s₀ a₀ dn vis fe MM eb mode)
-    (hh : HW h) :
-    CoreSpec p (n + 1) "proj_lit_to_ctor" [mode, vis, d, h]
-      (projLitToCtor (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE h)) decH s₀ a₀ dn vis fe
-      MM eb :=
-  projLitToCtor_refines' p hq.core
-    (KnotAllProg.whnfC hq).strLitCtor n hk F hF hn s₀ a₀ dn vis fe MM eb mode d h hs hh
+    CoreSpec p (n + 1) "reduce_proj_core" [mode, vis, sn, i, c]
+      (reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE c)) decOptR s₀ a₀ dn vis fe MM eb ResW :=
+  KnotAllProg.reduceProjCore hq n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc'
 
 include hq in
 /-- **`whnf_app` refines `whnfApp`**: `vargs` the slice `(vo, vn)` at the top of the stack, the
@@ -207,18 +192,6 @@ theorem fabScopeOk_refines : FabScopeOkOK p :=
   fabScopeOk_refines' p hq.body.iota (KnotAllProg.iotaC hq)
 
 include hq in
-@[refines ConRon.Arena.litMajorToCtor]
-theorem litMajorToCtor_refines :
-    ∀ (n : Nat), KnotUpTo p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
-    ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d h : Word), CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 →
-    eb = (mode >>> 1) &&& 1 → HW h →
-    CoreSpec p (n + 1) "lit_major_to_ctor" [mode, vis, d, h]
-      (litMajorToCtor (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE h)) decH s₀ a₀ dn vis fe MM
-      eb :=
-  litMajorToCtor_refines' p hq.body.iota (KnotAllProg.iotaC hq) (KnotAllProg.whnfC hq)
-
-include hq in
 @[refines ConRon.Arena.majorToCtor]
 theorem majorToCtor_refines : MajorToCtorOK p :=
   majorToCtor_refines' p hq.m2c (KnotAllProg.iotaC hq) (KnotAllProg.proofIrrel hq)
@@ -235,7 +208,7 @@ theorem prepareMajor_refines :
     CoreSpec p (n + 1) "prepare_major" [mode, vis, d, rec, isK, ro, rc, major]
       (prepareMajor (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI rec)
         (isK != 0) rules (decE major)) (decMV s₀.mem) s₀ a₀ dn vis fe MM eb (MVOk s₀.mem) :=
-  prepareMajor_refines' p hq.m2c.toIotaProg4 (KnotAllProg.iotaC hq) (KnotAllProg.whnfC hq)
+  prepareMajor_refines' p hq.m2c.toIotaProg4 (KnotAllProg.iotaC hq)
     (majorToCtor_refines hq) (ErecKeptRec.of_closed hq.hcl)
 
 include hq in

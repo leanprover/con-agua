@@ -224,28 +224,7 @@ theorem decBool_false_of {r : List Word} (h : r.headD 0 = 0) : decBool r = false
 theorem decBool_true_of {r : List Word} (h : ¬ r.headD 0 = 0) : decBool r = true := by
   unfold decBool; exact bne_iff_ne.mpr h
 
-/-! ## `is_str_lit(h)` -/
-
-/-- Model of `is_str_lit`. -/
-def islW (m : Mem) (h : Word) : Option Word :=
-  if tagW h ≠ 8 then some 0
-  else if tierW h ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0 then none
-  else if tcnt m LIT (tierW h) ≤ idxW h then none
-  else some (if tfld m LIT (tierW h) (idxW h) 0 = 1 then 1 else 0)
-
-theorem isStrLit_spec (p : Prog) (hp : p.lookup "is_str_lit" = some isStrLitL) (k : Nat)
-    (s₀ : St) (h : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p k) "is_str_lit" [h]
-    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ islW s₀.mem h = some (r.headD 0); ⊤⦄ := by
-  rw [invoke_eq _ hp]
-  simp only [callFn, isStrLitL]
-  cases k with
-  | zero => vcgen [exec] <;> grind
-  | succ k =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld, evalE_cnt,
-        tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;> finish [islW, tierW, idxW]
+/-! ## Literal views -/
 
 theorem viewLit_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
     (hv : viewOK m h LIT) :
@@ -256,51 +235,6 @@ theorem viewLit_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.t
   rw [proj_tier m a hR h hh (fun t i => t.getLit i) hv.1]
   simp only [ETables.getLit, Tbl.node?, decE_idx h (narrow_of_cnt m h hR.lit.2 rfl hv.2)]
   rw [hk]; rfl
-
-theorem isStrLit_run_not (a : AState) (e : EIdx) (h : e.tag ≠ ETag.lit) :
-    (isStrLit e).run a = .ok (false, a) := by
-  simp [isStrLit, h]; rfl
-
-theorem isStrLit_run_lit (a : AState) (e : EIdx) (h : e.tag = ETag.lit) (l : ConLeche.Literal)
-    (hl : a.store.viewLit e = some l) :
-    (isStrLit e).run a = .ok (match l with | .strVal _ => true | _ => false, a) := by
-  cases l <;> simp [isStrLit, h, viewLit, hl, StateT.run_bind, StateT.run_get] <;> rfl
-
-/-- **`is_str_lit` refines `isStrLit`.** -/
-@[refines ConRon.Arena.isStrLit]
-theorem isStrLit_refines (p : Prog) (hp : p.lookup "is_str_lit" = some isStrLitL) :
-    IsStrLitOK p := by
-  intro n s₀ a₀ dn vis fe MM eb h hS hh
-  apply L.M.triple_of_run
-  intro s r s' hs0 hrun
-  obtain ⟨hloc, hmem, hW⟩ := L.M.of_run (P := fun s => s = s₀) hs0 hrun (isStrLit_spec p hp n s₀ h)
-  refine ⟨hloc, ?_⟩
-  have hR := hS.arena.base
-  unfold islW at hW
-  by_cases h8 : tagW h = 8
-  · simp only [h8, ne_eq, not_true_eq_false, ↓reduceIte] at hW
-    by_cases hv1 : tierW h ≠ 0 ∧ rdW (s₀.mem.arr64 CTL) 1 = 0
-    · simp [hv1] at hW
-    simp only [hv1, ↓reduceIte] at hW
-    by_cases hv2 : tcnt s₀.mem LIT (tierW h) ≤ idxW h
-    · simp [hv2] at hW
-    simp only [hv2, ↓reduceIte, Option.some.injEq] at hW
-    obtain ⟨l, hl, hrel⟩ := viewLit_ok s₀.mem a₀ hR h hh ⟨hv1, UInt64.not_le.mp hv2⟩
-    refine CoreRef.of_pure hS (isStrLit_run_lit a₀ _ ((decE_tag_lit h hh).mpr h8) l hl) hmem ?_ ?_
-    · cases l with
-      | natVal N =>
-        have := hrel.1
-        show false = _
-        simp only [decBool]; rw [← hW, this]; simp
-      | strVal s =>
-        have := hrel.1
-        show true = _
-        simp only [decBool]; rw [← hW, this]; simp
-    · unfold ResH HW; rw [← hW]; split <;> decide
-  · simp only [ne_eq, h8, not_false_eq_true, ↓reduceIte, Option.some.injEq] at hW
-    refine CoreRef.of_pure hS (isStrLit_run_not a₀ _ (fun e => h8 ((decE_tag_lit h hh).mp e))) hmem ?_ ?_
-    · simp only [decBool]; rw [← hW]; rfl
-    · unfold ResH HW; rw [← hW]; decide
 
 /-! ## The program hypotheses
 

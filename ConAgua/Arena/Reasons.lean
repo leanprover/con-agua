@@ -532,5 +532,37 @@ abbrev R_AN_INDUCTIVE_TYPE_RECORD : L.Word := 1029
 abbrev R_THE_INDUCTIVE_BLOCKS_TYPE : L.Word := 1033
 /-- decline: module …: its ….olean is not laid out as Lean writes it: the imports its root names are not the file's first array, where con-leche reads them -/
 abbrev R_MODULE_ITS_OLEAN : L.Word := 1038
+/-- decline: byte array literals before the ByteArray support declarations, or with a ByteArray that is not the structure ByteArray.mk (data : Array UInt8) -/
+abbrev R_BYTE_ARRAY_LITERALS : L.Word := 1042
+/-- decline: nonstandard String.ofList (its bytes are not List.utf8Encode's) -/
+abbrev R_NONSTANDARD_STRING_OFLIST : L.Word := 1046
+/-- decline: nonstandard byte array operation (ByteArray.getAsNat!) -/
+abbrev R_NONSTANDARD_BYTE_ARRAY : L.Word := 1050
+/-- decline: nonstandard byte array operation (ByteArray.size) -/
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION : L.Word := 1054
+/-- decline: nonstandard byte array operation (UInt8.ofNat) -/
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_UINT8 : L.Word := 1058
+/-- decline: nonstandard byte array operation environment (ByteArray.getAsNat!) -/
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT : L.Word := 1062
+/-- decline: nonstandard byte array operation environment (ByteArray.size) -/
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_BYTEARRAY : L.Word := 1066
+/-- decline: nonstandard byte array operation environment (UInt8.ofNat) -/
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_UINT8 : L.Word := 1070
+/-- decline: unsupported Char.ofNat environment (its certificates' constants) -/
+abbrev R_UNSUPPORTED_CHAR_OFNAT : L.Word := 1074
+/-- decline: unsupported Char.ofNat: no pin variant's certificates checked -/
+abbrev R_UNSUPPORTED_CHAR_OFNAT_NO : L.Word := 1078
+/-- decline: unsupported String environment (the UTF-8 certificates' constants) -/
+abbrev R_UNSUPPORTED_STRING_ENVIRONMENT : L.Word := 1082
+/-- decline: unsupported String.ofList environment (its certificates' constants) -/
+abbrev R_UNSUPPORTED_STRING_OFLIST : L.Word := 1086
+/-- decline: unsupported String.ofList: no pin variant's certificates checked -/
+abbrev R_UNSUPPORTED_STRING_OFLIST_NO : L.Word := 1090
+/-- decline: unsupported String: no pin variant's UTF-8 certificates checked -/
+abbrev R_UNSUPPORTED_STRING_NO : L.Word := 1094
+/-- decline: unsupported String: not the structure String.ofByteArray (toByteArray : ByteArray) (isValidUTF8 : toByteArray.IsValidUTF8) -/
+abbrev R_UNSUPPORTED_STRING_NOT : L.Word := 1098
+/-- reject: module …: a string in its .olean is not UTF-8 -/
+abbrev R_MODULE_A_STRING : L.Word := 1101
 
 end L.Arena

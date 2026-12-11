@@ -58,7 +58,7 @@ theorem rdW_off {b : Array Word} {q c : Word} {i : Nat} {w : Word} (hb : b[i]? =
 /-! ## Calls of the leaf readers, as facts about their runs -/
 
 theorem pinAt_word_spec (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St)
-    (i : Word) (hi : i ≠ 51) :
+    (i : Word) (hi : i.toNat < 51) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 51 ∧
       r.headD 0 = pinW s₀.mem (1 + i.toNat); ⊤⦄ := by
@@ -85,11 +85,33 @@ theorem pinWord_word_spec (p : Prog) (hp : p.lookup "pin_word" = some pinWordL) 
 
 theorem callW_pinAt (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (m : Mem)
     (i : Word) (r : List Word) (m' : Mem) (h : callW p n "pin_at" [i] m = some (r, m'))
-    (hi : i ≠ 51 := by decide) :
+    (hi : i.toNat < 51 := by decide) :
     m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 51 ∧ r.headD 0 = pinW m (1 + i.toNat) := by
   obtain ⟨s', hs', hmem, -, h0, h1, h2⟩ :=
     triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (pinAt_word_spec p hp n _ i hi) h
   exact ⟨hs'.symm.trans hmem, h0, h1, h2⟩
+
+/-- `pin_at` at a literal's slot (`52 ≤ i < 66`) reads word `21 + i`. -/
+theorem pinAt_lit_spec (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St)
+    (i : Word) (hi : 52 ≤ i.toNat) (hi' : i.toNat < 66) :
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
+    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧
+      r.headD 0 = pinW s₀.mem (21 + i.toNat); ⊤⦄ := by
+  rw [invoke_eq _ hp]
+  simp only [callFn, pinAtL]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind, arena_grind] =>
+      vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64] <;> finish [pinW_eq]
+
+theorem callW_pinAtLit (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (m : Mem)
+    (i : Word) (r : List Word) (m' : Mem) (h : callW p n "pin_at" [i] m = some (r, m'))
+    (hi : 52 ≤ i.toNat := by decide) (hi' : i.toNat < 66 := by decide) :
+    m' = m ∧ pinW m 0 ≠ 0 ∧ r.headD 0 = pinW m (21 + i.toNat) := by
+  obtain ⟨s', hs', hmem, -, h0, h2⟩ :=
+    triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (pinAt_lit_spec p hp n _ i hi hi') h
+  exact ⟨hs'.symm.trans hmem, h0, h2⟩
 
 theorem callW_pinWord (p : Prog) (hp : p.lookup "pin_word" = some pinWordL) (n : Nat) (m : Mem)
     (k : Word) (r : List Word) (m' : Mem) (h : callW p n "pin_word" [k] m = some (r, m')) :
@@ -832,7 +854,7 @@ theorem callW_pinFind (hp : WhnfDeltaProg' p) (k : Word) (hk : k.toNat < 51) (n 
         envFound m (r₂.headD 0) (r₂.tail.headD 0) ∧
       (r₂.headD 0 ≠ 0 → ∃ ci, decCI (erecP m) (r₂.tail.headD 0).toNat = some ci) := by
   obtain ⟨M, eb, hC⟩ := hC
-  obtain ⟨hm1, -, -, hr₁⟩ := callW_pinAt p hp.pinAt n m k r₁ m₁ h1 (fun e => by subst e; simp at hk)
+  obtain ⟨hm1, -, -, hr₁⟩ := callW_pinAt p hp.pinAt n m k r₁ m₁ h1 hk
   subst m₁
   have hnt : HW (r₁.headD 0) := by
     rw [hr₁]; exact hC.pins.names_lt _ (by omega)

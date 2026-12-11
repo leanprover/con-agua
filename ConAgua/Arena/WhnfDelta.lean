@@ -311,18 +311,15 @@ a behaviour-preserving split, whnf-delta2.) -/
   return xh
 }
 
-/-- `reduce_nat_succ(mode, vis, d, c, b)`: the `Nat.succ` arm of `reduce_nat`, once the head constant
-`c` (at the empty levels) of `c b` is known: `c` must be `Nat.succ` and the literal's constants stored, then
-`b` is head-normalised and, if a literal `n`, answered by the literal `n + 1`. (A behaviour-preserving
-split of `reduce_nat`, whnf-delta2.) -/
+/-- `reduce_nat_succ(mode, vis, d, b)`: the `Nat.succ` arm of `reduce_nat`, once the head constant
+of `Nat.succ b` is known to be `Nat.succ` (at the empty levels) and the literal's constants stored:
+`b` is head-normalised and, if a literal `n`, answered by the literal `n + 1`. (A
+behaviour-preserving split of `reduce_nat`, whnf-delta2.) -/
 -- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceNat` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceNat`, `ConRon.Arena.byteArrayGetAsNatName`, `ConRon.Arena.byteArraySizeName`, `ConRon.Arena.reduceNatByteGet`, `ConRon.Arena.reduceNatByteSize` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def reduceNatSuccL : FunDecl :=
-  lfn (mode, vis, d, c, b) locals (ns, wb, fl1, o1, cnt1, xh) {
-  ns := call pin_at(3);
-  if c != ns { return (0, 0) };
-  if CTL.u64[160] == 0 { return (0, 0) };
+  lfn (mode, vis, d, b) locals (wb, fl1, o1, cnt1, xh) {
   wb := call whnf(mode, vis, d, b);
   (fl1, o1, cnt1) := call raw_nat_lit(wb);
   if fl1 == 0 { return (0, 0) };
@@ -359,12 +356,14 @@ sentinel handle (`NatSized.lean`) and fails here with the twin's message. -/
 }
 
 /-- `reduce_nat_k(mode, vis, d, f, b)`: `reduce_nat`'s arm for an application `f b` whose head `f` is a
-constant: at the empty levels, `reduce_nat_succ`. (A split of `reduce_nat`, whnf-delta2.) -/
+constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-literal flag
+`CTL[160]` is set (the twin's `c == ns && fe.natLit`), else `reduce_nat_byte_size` at
+`ByteArray.size`. (A split of `reduce_nat`, whnf-delta2.) -/
 -- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceNat`, `ConRon.Arena.byteArrayGetAsNatName`, `ConRon.Arena.byteArraySizeName`, `ConRon.Arena.reduceNatByteGet`, `ConRon.Arena.reduceNatByteSize` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceNat` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def reduceNatKL : FunDecl :=
-  lfn (mode, vis, d, f, b) locals (t2, i2, c, us, el, rf, rh) {
+  lfn (mode, vis, d, f, b) locals (t2, i2, c, us, el, ns, sz, rf, rh) {
   t2 := ⟦f⟧.tier;
   i2 := ⟦f⟧.idx;
   if CONST⟨t2⟩.count <= i2 { abort };
@@ -372,8 +371,69 @@ constant: at the empty levels, `reduce_nat_succ`. (A split of `reduce_nat`, whnf
   us := CONST⟨t2, i2⟩.us;
   el := call pin_word(52);
   if us != el { return (0, 0) };
-  (rf, rh) := call reduce_nat_succ(mode, vis, d, c, b);
-  return (rf, rh)
+  ns := call pin_at(3);
+  if c == ns && CTL.u64[160] != 0 {
+    (rf, rh) := call reduce_nat_succ(mode, vis, d, b);
+    return (rf, rh)
+  };
+  sz := call pin_at(64);
+  if c == sz {
+    (rf, rh) := call reduce_nat_byte_size(mode, vis, d, b);
+    return (rf, rh)
+  };
+  return (0, 0)
+}
+
+/-- `reduce_nat_byte_size(mode, vis, d, b)`: `ByteArray.size` on `b` (official
+`reduce_byte_array_size`): `b` head-normalised; at a byte array literal, its length (the record's
+slice length) as a `Nat` literal, where its support is stored (`byte_lit_stored`, read after the
+literal test). -/
+-- con-ron: ConRon/Arena/Core.lean:2081-2096 ConRon.Arena.reduceNatByteSize
+-- con-ron: ConRon/Arena/Core.lean:2044-2053 ConRon.Arena.rawByteLit?
+@[no_expose, l_impl ConRon.Arena.reduceNatByteSize ConRon.Arena.rawByteLit?]
+def reduceNatByteSizeL : FunDecl :=
+  lfn (mode, vis, d, b) locals (w, t, i, l, ok, r) {
+  w := call whnf(mode, vis, d, b);
+  if ⟦w⟧.tag != 8 { return (0, 0) };
+  (t, i) := node LIT⟦w⟧;
+  if LIT⟨t, i⟩.kind != 2 { return (0, 0) };
+  l := LIT⟨t, i⟩.l;
+  ok := call byte_lit_stored(vis);
+  if ok == 0 { return (0, 0) };
+  r := call rom_lit(l);
+  return (1, r)
+}
+
+/-- `reduce_nat_byte_get(mode, vis, d, a, b)`: `ByteArray.getAsNat!` on `a` and `b` (official
+`reduce_byte_array_get_as_nat`): `a` head-normalised to a byte array literal first, `b` only then,
+to a `Nat` literal `i`; the guard after both literal tests; the byte at `i` (`0` out of bounds:
+`byteGetAsNat`) as a `Nat` literal. The index's limbs are normalised, so a literal of two limbs or
+more is at least `2 ^ 64`, past every slice; one of no limbs is `0`. -/
+-- con-ron: ConRon/Arena/Core.lean:2098-2116 ConRon.Arena.reduceNatByteGet
+-- con-ron: ConRon/Arena/Core.lean:2055-2059 ConRon.Arena.byteGetAsNat
+-- con-ron: ConRon/Arena/Core.lean:2044-2053 ConRon.Arena.rawByteLit?
+@[no_expose, l_impl ConRon.Arena.reduceNatByteGet ConRon.Arena.byteGetAsNat ConRon.Arena.rawByteLit?]
+def reduceNatByteGetL : FunDecl :=
+  lfn (mode, vis, d, a, b) locals (wa, t, i, o, l, wb, fl, o2, c2, ok, ix, v, r) {
+  wa := call whnf(mode, vis, d, a);
+  if ⟦wa⟧.tag != 8 { return (0, 0) };
+  (t, i) := node LIT⟦wa⟧;
+  if LIT⟨t, i⟩.kind != 2 { return (0, 0) };
+  o := LIT⟨t, i⟩.o;
+  l := LIT⟨t, i⟩.l;
+  wb := call whnf(mode, vis, d, b);
+  (fl, o2, c2) := call raw_nat_lit(wb);
+  if fl == 0 { return (0, 0) };
+  ok := call byte_lit_stored(vis);
+  if ok == 0 { return (0, 0) };
+  v := 0;
+  if c2 <= 1 {
+    ix := 0;
+    if c2 == 1 { ix := POOL⦃o2⦄ };
+    if ix < l { v := POOL⦃o + ix⦄ }
+  };
+  r := call rom_lit(v);
+  return (1, r)
 }
 
 /-- `reduce_nat_ap(mode, vis, d, f, b)`: `reduce_nat`'s arm for an application `f b` whose head `f`
@@ -383,7 +443,7 @@ operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whn
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceNat` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceNat`, `ConRon.Arena.byteArrayGetAsNatName`, `ConRon.Arena.byteArraySizeName`, `ConRon.Arena.reduceNatByteGet`, `ConRon.Arena.reduceNatByteSize` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def reduceNatApL : FunDecl :=
-  lfn (mode, vis, d, f, b) locals (t2, i2, g, a, t3, i3, c, us, el, op, rf, rh) {
+  lfn (mode, vis, d, f, b) locals (t2, i2, g, a, t3, i3, c, us, el, op, gt, rf, rh) {
   t2 := ⟦f⟧.tier;
   i2 := ⟦f⟧.aidx;
   if APP⟨t2⟩.count <= i2 { abort };
@@ -396,7 +456,14 @@ operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whn
   el := call pin_word(52);
   if us != el { return (0, 0) };
   op := call nat_bin_op_of_name(c);
-  if op == 0 { return (0, 0) };
+  if op == 0 {
+    gt := call pin_at(65);
+    if c == gt {
+      (rf, rh) := call reduce_nat_byte_get(mode, vis, d, a, b);
+      return (rf, rh)
+    };
+    return (0, 0)
+  };
   (rf, rh) := call reduce_nat_op(mode, vis, d, op, a, b);
   return (rf, rh)
 }
@@ -524,6 +591,8 @@ structure WhnfDeltaProg (p : Prog) : Prop where
   reduceNatAp : p.lookup "reduce_nat_ap" = some reduceNatApL
   reduceNatSucc : p.lookup "reduce_nat_succ" = some reduceNatSuccL
   reduceNatOp : p.lookup "reduce_nat_op" = some reduceNatOpL
+  reduceNatByteSize : p.lookup "reduce_nat_byte_size" = some reduceNatByteSizeL
+  reduceNatByteGet : p.lookup "reduce_nat_byte_get" = some reduceNatByteGetL
   natBinOpOfName : p.lookup "nat_bin_op_of_name" = some natBinOpOfNameL
   rawNatLit : p.lookup "raw_nat_lit" = some rawNatLitL
   natLitSupported : p.lookup "nat_lit_supported" = some natLitSupportedL
