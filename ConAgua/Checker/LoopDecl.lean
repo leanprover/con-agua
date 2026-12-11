@@ -169,6 +169,9 @@ import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
 import all ConAgua.Rom.CIConst
 import all ConAgua.Arena.BasisL
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 
 @[expose] public section
 
@@ -216,7 +219,7 @@ def declExtFns : List FnName :=
    "crm_clear",
    "unresolved_consts_error", "has_str_lit_go", "ue_mentions_go",
    -- ronsync2: the quotient pins at a stream's names, the core's leaves, the definition arm
-   "char_of_nat_ty_ok", "char_ty_ok", "check_decl_defn", "check_div_mod_pin_at_fe2",
+   "char_ty_ok", "check_decl_defn", "check_div_mod_pin_at_fe2",
    "check_quot_record", "check_reduce_pin_pre", "check_structural_nat_pin",
    "check_structural_nat_pin_at_fe2", "ci_at_lps", "cv_at_lps", "env_pop_temp", "eq_stored",
    "er_copy_er", "fire_levels_at", "has_loose_b_var_b_fast", "has_loose_b_var_b_go",
@@ -227,9 +230,30 @@ def declExtFns : List FnName :=
    "quot_pin", "quot_preds_ok", "rom_ex_leaf_c", "rom_ex_one_c", "rom_ex_ref_c", "rom_ex_two_c",
    "rom_expr_c", "rom_exprs_to_c", "rom_level_c", "rom_levels_c", "rom_lvls_go_c", "rom_name_c",
    "rom_put_c", "rom_u64_c", "rules_at_lps_go", "sl_get", "spn_to_er", "spn_to_iw", "str_cv",
-   "str_param_sort", "string_of_list_ty_ok", "string_ty_ok", "strip_pis", "struct_used_later",
+   "str_param_sort", "string_ty_ok", "strip_pis", "struct_used_later",
    "value_guards",
-   "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "rom_quot_lifted"]
+   "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "rom_quot_lifted",
+   -- ronsync17: the byte-op and String.ofList/Char.ofNat gates, certify_eqs, the new type gates
+   "app_of_const", "array_mk_ty_ok", "array_ty_ok", "bit_vec_fin_ok", "ble_true",
+   "byte_array_mk_ty_ok", "byte_array_of_list", "byte_array_supported",
+   "byte_array_supported_rest", "byte_array_ty_ok", "byte_eq_ctx", "byte_eq_ctx_rest",
+   "byte_eqs_get", "byte_eqs_of_nat", "byte_eqs_size", "byte_field_ok", "byte_list_cons",
+   "byte_list_nil", "byte_lit_supported", "byte_nat", "byte_op_env_fail", "byte_op_equations",
+   "byte_op_guard", "byte_op_guard_of_nat", "byte_op_has", "byte_op_stored_ok",
+   "byte_op_tower_ok", "byte_op_ty", "byte_tower_ok", "bytes_onto", "cert_utf8_valid",
+   "certify_eqs", "char_code", "char_of_nat_cert_stmts", "char_of_nat_env_guard",
+   "char_of_nat_env_names", "char_tower_ok", "check_byte_op", "check_byte_op_at_fe2",
+   "check_byte_op_eqs", "check_of_list_certs_at", "check_of_list_gate", "check_of_list_gate_at",
+   "check_of_list_gate_at_fe2", "check_of_list_loop", "check_tele_certs", "defn_lp_free",
+   "defn_value", "eq_str", "field_body_ok", "is_valid_utf8_ty_ok", "list_u8_ty",
+   "lit_cert_guard", "lit_k", "names_stored", "of_ba", "of_list_bytes_eq", "of_list_cert_stmts",
+   "of_list_cert_stmts_at", "of_list_ctx", "of_list_ctx_rest", "of_list_env_ok",
+   "of_list_gate_has", "of_list_pin_guard", "of_list_pin_guard_go", "of_list_proofs_at",
+   "of_list_proofs_of", "of_list_step", "of_list_step_tys", "of_list_steps", "of_list_steps_go",
+   "of_list_type_pins_of", "range_rec", "str_cert_env_guard", "str_cert_env_names",
+   "string_of_byte_array_ty_ok", "struct_type_valued", "tele_applied", "uint8_of_nat_ty_ok",
+   "uint8_ty_ok", "utf8_byte", "utf8_encode_stored", "utf8_geq", "utf8_leq", "utf8_range_bytes",
+   "utf8_range_hyps", "utf8_ranges", "utf8_u"]
 
 /-- The call-closed superset: the texts' lists, their open callees' callees and the core. -/
 def declLoopFns : List FnName :=
