@@ -285,7 +285,7 @@ def ColgAtSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
         v'.hasFvar = false) →
     (ok2 != 0) = (if nm = ConLeche.stringOfListName then ConLeche.stringOfListOk (env2.find? nm)
       else ConLeche.charOfNatOk (env2.find? nm)) →
-    RefE (CoreStubsE p) (callE p k "check_of_list_gate_at" [vo, vl, vis, n, iso, ok2, g, v] m)
+    RefE (VerdictCtx p) (callE p k "check_of_list_gate_at" [vo, vl, vis, n, iso, ok2, g, v] m)
       (checkOfListGateAt V pins fe (decI n) (iso != 0) (ok2 != 0) (decOE [g, v])) a
       (fun w _ a' => ColgAtPost dn vis fe env m w.2 a a')
 
@@ -423,7 +423,7 @@ theorem colg_ref {p : Prog} (hP : ColgProg p) (hcl : LeafClosed p) (hkp : CrKeep
   rw [hdo] at hval ⊢
   rw [hr6]
   -- the gate past the reads
-  refine RefE.bindE (fun _ => colgE.k_check_of_list_gate_at.none ..) (fun hG => hG.core)
+  refine RefE.bindE (fun _ => colgE.k_check_of_list_gate_at.none ..) (fun hG => hG.toVerdictCtx)
     (hAt k hk' hn hw5 hC7 henv (hI0.grow hg07)
       (ConRon.Bridge.PinsDenote.mono c5.ext _ _ hPD) hCr7 (ConRon.Bridge.denoteN_ext hnm c5.ext)
       hiso hgs.symm hval hok2eq)

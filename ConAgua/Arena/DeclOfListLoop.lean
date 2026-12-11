@@ -92,7 +92,7 @@ theorem colLoop_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotSt
       ((iso != 0) = true ↔ nm = ConLeche.stringOfListName) →
       StmtL m so.toNat sl.toNat ss →
       ConRon.Bridge.StmtsDenote a.store ss (ConLeche.ofListCertStmtsAt nm vE) →
-      RefE (CoreStubsE p) (callE p k "check_of_list_loop" [vis, c, v, iso, so, sl, vo, vl] m)
+      RefE (VerdictCtx p) (callE p k "check_of_list_loop" [vis, c, v, iso, so, sl, vo, vl] m)
         (checkOfListLoop V fe (decI c) (decE v) (iso != 0) ss ips) a
         (fun w _ a' => PinPost dn vis fe env m a w.2 a') := by
   sorry

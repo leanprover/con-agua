@@ -299,4 +299,143 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hsg : StrCert
 
 end env
 
+/-! ## The gate past the reads -/
+
+/-- **The model of `check_of_list_gate_at`, both outcomes**: the leaves through their `Option`
+models, `is_def_eq_core` and the variant loop through `callE`. -/
+l_model checkOfListGateAt_specE (p : Prog)
+    (hf : p.lookup "check_of_list_gate_at" = some checkOfListGateAtL)
+  fns [hf ↦ colgAtE]
+  specs [callW_spec p n "of_list_env_ok", callW_spec p n "of_list_bytes_eq",
+    callW_spec p n "of_list_cert_stmts_at"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-- The gate's program facts. -/
+structure ColgAtProg (p : Prog) : Prop extends OfListEnvProg p where
+  stmts : OfListStmtsProg p
+  loop : OfListLoopProg p
+  lAt : p.lookup "check_of_list_gate_at" = some checkOfListGateAtL
+  ol : OlFe2Closed p
+
+/-- **`check_of_list_gate_at` refines `checkOfListGateAt` under `StageC`, both outcomes**
+(con-ron's `checkOfListGateAt_bridge`): the environment (`ofListEnvOkC`; `false` the twin's
+decline), the stored value (`g = 0`: the twin's internal error, class `0`), for `String.ofList` its
+bytes (`ofListBytesEq_ref`, one `is_def_eq_core` at depth 1), the statements
+(`ofListCertStmtsAt_ref`) and the variant loop (`colLoop_ref`). -/
+@[refines ConRon.Arena.checkOfListGateAt]
+theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hsg : StrCertEnvGuardC p)
+    (hlg : LitCertGuardC p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) (hsA : ∀ vis fe, SubstCAll p vis fe) {dn : NIdx → Option ConLeche.Name} :
+    ColgAtSpec p dn := by
+  intro k hk pins pinsP vo vl vis n iso ok2 g v fe env env2 nm m a hn hvw hC henv hPI hPD hCr hnm
+    hiso hgs hval hok2
+  refine RefE.mono (L.Ind.RefE.ofCallE
+    (checkOfListGateAt_specE p hX.lAt k ⟨m, Locals.init []⟩ vo vl vis n iso ok2 g v)
+    (fun hG => hG.nv) (R := fun w _ a' => ColgAtPost dn vis fe env m w.2 a a') ?_)
+    (fun w _ a' h => by obtain ⟨s', hs', -, hR⟩ := h; rw [← hs']; exact hR)
+  cases k with
+  | zero => rw [colgAtE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ k =>
+  have hk' : k ≤ 2 ^ 62 := by omega
+  rw [colgAtE.arm1]
+  unfold checkOfListGateAt
+  -- the environment
+  refine RefE.bindLift (fun _ => colgAtE.k_of_list_env_ok.none ..) fun r1 m1 h1 => ?_
+  obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
+    ofListEnvOkC hX.toOfListEnvProg hX.ol hsg hcl hkp h1 hC hCr
+  have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
+  refine ⟨x1, a1, hrun1, ?_⟩
+  rw [colgAtE.k_of_list_env_ok.eq_2]
+  refine RefE.split (d := (!x1) = true) (fun z => by rw [← hd1.1, z]; rfl)
+    (fun z => by rw [← hd1.1] at z; simpa using z) (fun _ _ => ?_) (fun z1 _ => ?_)
+  · refine RefE.split (d := (iso != 0) = true) (fun z => by simpa using z) (fun z => by simpa using z)
+      (fun _ _ => fun _ => ErrClaim.fail _ (.notImplemented _) rfl)
+      (fun _ _ => fun _ => ErrClaim.fail _ (.notImplemented _) rfl)
+  -- the stored value
+  by_cases hg0 : g = 0
+  · rw [ite_eq_left hg0]; exact RefE.of_cls0 rfl
+  rw [ite_eq_right hg0]
+  have hdo : L.Arena.decOE [g, v] = some (decE v) := by simp [L.Arena.decOE, hg0]
+  obtain ⟨cv', vE, hint', hfind, hdv, hvf⟩ := hval _ hdo
+  have hv : H v := hvw hg0
+  rw [hdo]
+  dsimp only
+  have hdv1 := ConRon.Bridge.denote_ext hdv c1.ext
+  have hnm1 := ConRon.Bridge.denoteN_ext hnm c1.ext
+  -- the statements and the loop, from past the bytes
+  have tail : ∀ {m2 : Mem} {a2 : AState}, StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 →
+      IWGrow m m2 → CoreStep env fe a a2 →
+      RefE (VerdictCtx p) (colgAtE.j1 p k vo vl vis n iso v m2)
+        (do
+          let stmts ← ofListCertStmtsAt (decI n) (decE v)
+          checkOfListLoop V fe (decI n) (decE v) (iso != 0) stmts pins) a2
+        (fun w _ a' => ColgAtPost dn vis fe env m w.2 a a') := by
+    intro m2 a2 hC2 hCr2 hg2 c2
+    rw [colgAtE.j1.eq_1]
+    refine RefE.bindLift (fun _ => colgAtE.k_of_list_cert_stmts_at.none ..) fun r3 m3 h3 => ?_
+    obtain ⟨ss, a3, hrun3, hS3, hg3, hd3⟩ :=
+      ofListCertStmtsAt_ref hX.stmts n v k m2 a2 r3 m3 ⟨hC2.stage, hn, hv⟩ h3
+    obtain ⟨c3, hsd⟩ := ConRon.Bridge.ofListCertStmtsAt_run hC2.check
+      (ConRon.Bridge.denoteN_ext hnm c2.ext) (ConRon.Bridge.denote_ext hdv c2.ext) hrun3
+    have hC3 := StageC.of_core hC2 hS3 (callW_leafFrame hcl (leaf_mem _ (by decide)) h3) c3
+    have hCr3 := hkp.call (im_mem _ rfl) h3 hCr2
+    simp only [decStmtL, L.getD_zero, L.getD_one] at hd3
+    have c03 := c2.trans c3
+    have hg03 : IWGrow m m3 := hg2.trans hg3
+    refine ⟨ss, a3, hrun3, ?_⟩
+    rw [colgAtE.k_of_list_cert_stmts_at.arm1]
+    refine RefE.lastE (fun _ => colgAtE.k_check_of_list_loop.none ..)
+      (f := fun rm => (0, rm.2)) (fun _ => colgAtE.k_check_of_list_loop.arm1 ..) id
+      (colLoop_ref hX.loop hlg hq hcl hkp hcrf (hsA vis fe) henv n v iso (r3.headD 0)
+        (r3.tail.headD 0) hn hv hvf ss pins pinsP vo vl k hk' m3 a3 hC3 hCr3 (hPI.grow hg03)
+        (ConRon.Bridge.PinsDenote.mono c03.ext _ _ hPD) (ConRon.Bridge.denoteN_ext hnm c03.ext)
+        (ConRon.Bridge.denote_ext hdv c03.ext) hiso hd3 hsd) fun _ _ _ _ hR => ?_
+    exact ⟨hR.stage, hg03.trans hR.grow, c03.ext.trans hR.ext, by rw [hR.pins, c03.pins]⟩
+  by_cases hi : iso = 0
+  · -- `Char.ofNat`: no bytes
+    rw [ite_eq_right (by simpa using hi)]
+    have ei : (iso != 0) = false := by simp [hi]
+    simp only [ei, Bool.false_eq_true, ↓reduceIte]
+    refine RefE.bind_right rfl ?_
+    simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    have ht := tail hC1 hCr1 hg1 c1
+    rw [ei] at ht
+    exact ht
+  -- `String.ofList`'s bytes
+  rw [ite_eq_left (by simpa using hi)]
+  have ei : (iso != 0) = true := by simpa using hi
+  simp only [ei, ↓reduceIte]
+  refine RefE.bindLift (fun _ => colgAtE.k_of_list_bytes_eq.none ..) fun r2 m2 h2 => ?_
+  obtain ⟨⟨lhs, rhs⟩, a2, hrun2, hS2, hg2, hl2, hr2, hd2l, hd2r⟩ :=
+    ofListBytesEq_ref hX.stmts v k m1 a1 r2 m2 ⟨hC1.stage, hv⟩ h2
+  obtain ⟨c2, hdl, hdr⟩ := ConRon.Bridge.ofListBytesEq_run hC1.check hdv1 hrun2
+  have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2) c2
+  have hCr2 := hkp.call (im_mem _ rfl) h2 hCr1
+  have c02 := c1.trans c2
+  refine ⟨(lhs, rhs), a2, hrun2, ?_⟩
+  rw [colgAtE.k_of_list_bytes_eq.arm1]
+  dsimp only at hd2l hd2r
+  subst hd2l hd2r
+  obtain ⟨hw1, hw2⟩ := ConRon.Bridge.ofListBytesEq_wscoped hvf
+  refine RefE.bindCall (fun _ => colgAtE.k_is_def_eq_core.eq_1 ..)
+    (fun hcE _ h3 => hcE.core.isDefEqCore k hk' hC2.stageT 1 (r2.headD 0) (r2.tail.headD 0) hl2 hr2
+      _ h3)
+    (fun b h3 => hq.isDefEqCore_sim k hk' hC2.stageT 1 (r2.headD 0) (r2.tail.headD 0) hl2 hr2 b.1
+      b.2 h3)
+    fun r3 m3 x3 a3 h3 hrun3 ⟨hT3, hg3, hd3⟩ => ?_
+  have hCr3 := hkp.call (im_mem _ rfl) (callW_of_callE h3) hCr2
+  obtain ⟨hck3, hx3, hp3, -⟩ := defeq_check henv hC2.check hdl hdr hw1 hw2 hrun3
+  have c3 : CoreStep env fe a2 a3 := ⟨hck3, hx3, hp3⟩
+  have hC3 := L.Ind.StageC.of_T hT3 hck3
+  rw [colgAtE.k_is_def_eq_core.eq_2]
+  refine RefE.split (d := (!x3) = true) (fun z => by rw [← hd3, decBool_false_of z]; rfl)
+    (fun z => by rw [← hd3] at z; simpa [decBool] using z)
+    (fun _ _ => fun _ => ErrClaim.fail _ (.notImplemented _) rfl) (fun _ _ => ?_)
+  have ht := tail hC3 hCr3 ((hg1.trans hg2).trans hg3) (c02.trans c3)
+  rw [ei] at ht
+  exact ht
+
 end L.Ind
