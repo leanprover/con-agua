@@ -25,6 +25,7 @@ import ConAgua.L.WordOff
 import ConAgua.Census.Attr
 public import ConRon.Bridge.Checker.OfList
 import ConRon.Bridge.Checker.Base
+import ConRon.Bridge.Checker.StrCertStmts
 import all ConAgua.Arena.DeclArmsStr
 
 @[expose] public section
@@ -793,6 +794,116 @@ theorem tc_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStagePr
       (ConRon.Bridge.denoteEList_ext c07.ext _ _ hpxs)
       (fun q hq => hwq q (List.mem_cons_of_mem _ hq))).mono ?_
     exact fun _ _ _ hR => ⟨hR.stage, c07.trans hR.core, hG7.trans hR.grow, hR.res, hR.cr⟩
+
+/-- **`check_of_list_certs_at` refines `checkOfListCertsAt` under `StageC`, both outcomes**
+(con-ron's `checkOfListCertsAt_bridge`): the type pins (`ctp_ref`), for `String.ofList` the stored
+`List.utf8Encode` against the pin (`utf8EncodeStored_ref`, `is_def_eq_core` at depth 0), the
+certificates (`tc_ref`); every closedness fact from the variant's guard (`ofListPinGuard_closed`). -/
+theorem coa_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+    (hcl : LeafClosed p) (hkp : CrKeep p) (henv : ConLeche.EnvWF env) {iso so sl ps po pl : Word}
+    {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet} {nm : ConLeche.Name} {vE : ConLeche.Expr}
+    {ss : List (List EIdx × EIdx)} {sps : List EIdx} (hvf : vE.hasFvar = false) {k : Nat}
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a)
+    (hCr : L.Stubs.CrOK m) (hs : StmtL m so.toNat sl.toNat ss)
+    (hd : decHL m po.toNat pl.toNat = some sps) (hb : po.toNat + pl.toNat ≤ iwTop m)
+    (hP : PinSetR m ps ip) (hps : PinSetDenote a.store ip psP)
+    (hiso : (iso != 0) = true ↔ nm = ConLeche.stringOfListName)
+    (hsd : ConRon.Bridge.StmtsDenote a.store ss (ConLeche.ofListCertStmtsAt nm vE))
+    (hsp : Frontend.denoteEList a.store sps = some (ConLeche.ofListProofsAt psP nm vE))
+    (hpg : ConLeche.ofListPinGuard env nm vE psP = true) :
+    RefE (CoreStubsE p) (checkOfListCertsAtE p k m vis iso so sl ps po pl)
+      (checkOfListCertsAt V fe (iso != 0) ss ip sps) a
+      (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
+  cases k with
+  | zero => rw [checkOfListCertsAtE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ k =>
+  have hk' : k ≤ 2 ^ 62 := by omega
+  rw [checkOfListCertsAtE.arm1]
+  obtain ⟨hcl', hpcl⟩ := ConRon.Bridge.ofListPinGuard_closed hpg
+  have hws := ConLeche.ofListCertStmtsAt_wscopedB (c := nm) hvf
+  -- the certificates, from a state past the type pins (and the pin)
+  have certs : ∀ (m2 : Mem) (a2 : AState), StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 →
+      IWGrow m m2 → CoreStep env fe a a2 →
+      RefE (CoreStubsE p) (checkTeleCertsE p k m2 vis so sl po pl) (checkTeleCerts V fe ss sps) a2
+        (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
+    intro m2 a2 hC2 hCr2 hg2 c2
+    refine (tc_ref hX hlg hq hcl hkp henv ss _ sps _ so sl po pl k hk' m2 a2 hC2 hCr2
+      (hs.grow hg2) (by rw [decHL_grow hg2 hb]; exact hd) (Nat.le_trans hb hg2.iw)
+      (ConRon.Bridge.StmtsDenote.mono c2.ext _ _ hsd) (ConRon.Bridge.denoteEList_ext c2.ext _ _ hsp)
+      hws).mono ?_
+    exact fun _ _ _ hR => ⟨hR.stage, c2.trans hR.core, hg2.trans hR.grow, hR.res, hR.cr⟩
+  simp only [checkOfListCertsAt]
+  -- the type pins
+  refine RefE.onlySim (fun _ => checkOfListCertsAtE.k_of_list_type_pins_of.none ..)
+    (fun _ _ h => h) fun r1 m1 h1 => ?_
+  obtain ⟨e1, hd1⟩ := ofListTypePinsOf_call hX hP hC.stage.iw h1
+  rw [checkOfListCertsAtE.k_of_list_type_pins_of.arm1, e1]
+  rw [e1] at h1
+  have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
+  refine RefE.bindE (fun _ => checkOfListCertsAtE.k_check_type_pins.none ..) id
+    (ctp_ref hX.toDmProg8 hq hcl hkp henv _ _ _ _ k hk' m a hC hCr1 hd1
+      (ConRon.Bridge.ofListTypePinsOf_denote hps hiso) hcl')
+    fun ⟨r2, m2⟩ x2 a2 _ hR2 => ?_
+  rw [checkOfListCertsAtE.k_check_type_pins.eq_2]
+  by_cases z2 : r2 = 0
+  · rw [ite_eq_left z2, decW0B_false hR2.res (by simpa using z2)]
+    exact RefE.ret rfl ⟨hR2.stage, hR2.core, hR2.grow, by simp [decW0B], hR2.cr⟩
+  rw [ite_eq_right z2, decW0B_true hR2.res (by simpa using z2)]
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  by_cases hi : iso = 0
+  · have hb0 : (iso != 0) = false := by simp [hi]
+    rw [ite_eq_right (by simpa using hi), hb0]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    rw [checkOfListCertsAtE.j1.arm1]
+    exact certs m2 a2 hR2.stage hR2.cr hR2.grow hR2.core
+  have hb1 : (iso != 0) = true := by simpa using hi
+  have hnm : nm = ConLeche.stringOfListName := hiso.mp hb1
+  rw [ite_eq_left hi, hb1]
+  simp only [↓reduceIte]
+  -- the stored `List.utf8Encode`
+  refine RefE.bindLift (fun _ => checkOfListCertsAtE.k_utf8_encode_stored.none ..)
+    fun r3 m3 h3 => ?_
+  rw [checkOfListCertsAtE.k_utf8_encode_stored.arm1]
+  obtain ⟨x3, a3, hrun3, hS3, hg3, hl3, rfl⟩ :=
+    utf8EncodeStored_ref (vis := vis) (fe := fe) hX.toStrCertProg k m2 a2 r3 m3 hR2.stage.stage h3
+  have hCr3 := hkp.call (im_mem _ rfl) h3 hR2.cr
+  obtain ⟨hck3, hx3, hp3, hue3⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a2) rfl hrun3
+    (ConRon.Bridge.Core.utf8EncodeStored_spec a2 hR2.stage.check)
+  have c3 : CoreStep env fe a2 a3 := ⟨hck3, hx3, hp3⟩
+  have hC3 := StageC.of_core hR2.stage hS3 (callW_leafFrame hcl (leaf_mem _ (by decide)) h3) c3
+  have hG3 : IWGrow m m3 := hR2.grow.trans hg3
+  have c03 := hR2.core.trans c3
+  refine ⟨_, _, hrun3, ?_⟩
+  -- against the pin
+  have hP3 := PinSetR.grow hP hG3
+  simp only [erRd_foldN]
+  rw [PinSetR.rdL hP3 hC3.stage.iw (x := 41) (by decide), PinSetR.ofListPin hP3]
+  have hps3 := (ConRon.Bridge.PinsDenote.mono c03.ext [ip] [psP] ⟨hps, trivial⟩).1
+  refine RefE.bindCall (fun _ => checkOfListCertsAtE.k_is_def_eq_core.eq_1 ..)
+    (Q := fun b a₁ x => StageT dn vis fe b.2 a₁ ∧ IWGrow m3 b.2 ∧ decBool b.1 = x)
+    (fun hcE _ h4 => by
+      have := hcE.isDefEqCore k hk' hC3.stageT 0 (r3.headD 0) _ hl3 (L.Arena.idx_word_lt32 _) _ h4
+      rwa [decI_word] at this)
+    (fun b h4 => by
+      have := hq.isDefEqCore_sim k hk' hC3.stageT 0 (r3.headD 0) _ hl3
+        (L.Arena.idx_word_lt32 _) b.1 b.2 h4
+      rwa [decI_word] at this)
+    fun r4 m4 x4 a4 h4 hrun4 ⟨hT4, hg4, hd4⟩ => ?_
+  have hCr4 := hkp.call (im_mem _ rfl) (callW_of_callE h4) hCr3
+  obtain ⟨hck4, hx4', hp4, -⟩ := defeq_check henv hC3.check hue3 hps3.ofListPin (ConRon.Bridge.utf8EncodeStored_wscoped henv)
+    (ConLeche.Expr.WScoped.of_not_hasFvar (hpcl hnm)) hrun4
+  have c4 : CoreStep env fe a3 a4 := ⟨hck4, hx4', hp4⟩
+  have hC4 := L.Ind.StageC.of_T hT4 hck4
+  have hG4 : IWGrow m m4 := hG3.trans hg4
+  rw [checkOfListCertsAtE.k_is_def_eq_core.eq_2]
+  by_cases z4 : r4.headD 0 = 0
+  · rw [ite_eq_left z4, ← hd4]
+    simp only [decBool, z4, bne_self_eq_false, Bool.not_false, ↓reduceIte]
+    exact RefE.ret rfl ⟨hC4, c03.trans c4, hG4, by simp [decW0B], hCr4⟩
+  rw [ite_eq_right z4, ← hd4]
+  simp only [decBool, bne_iff_ne.mpr z4, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  rw [checkOfListCertsAtE.j1.arm1]
+  exact certs m4 a4 hC4 hCr4 hG4 (c03.trans c4)
 
 end tele
 
