@@ -3,6 +3,8 @@ module
 public import ConAgua.Arena.DeclStrCertT
 public import ConAgua.Verdict.DivModPinE
 public import ConAgua.Arena.IndRealCrF
+public import ConAgua.Arena.DeclDivModSpec.DivModTypePins
+import ConAgua.Arena.ErecVocab
 import ConAgua.Arena.DeclDivGateT1
 import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
@@ -142,13 +144,134 @@ l_model checkOfListLoop_specE (p : Prog) (hl : p.lookup "check_of_list_loop" = s
   grind [arena_grind] extra [ld64_rdW_specE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-#print teleAppliedW
-#print ofListProofsOfW
-#print ofListProofsAtW
-#print ofListPinGuardW
-#print checkTeleCertsE
-#print checkOfListCertsAtE
-#print checkOfListLoopE
+/-! ## The variant's slices -/
+
+/-- `EREC⦃r + x⦄` inside a variant's 54-word record is the tier-0 word. -/
+theorem PinSetR.rdL {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip) (hI : IWOK m)
+    {x : Word} (hx : x.toNat < 54) : erRd m (r + x) = rdW (m.arr64 EREC) (r + x) := by
+  have hb := h.1; have ht := erTop_lt m
+  exact erRd_lo hI (by rw [UInt64.toNat_add]; omega)
+
+/-- **The variant's certificate proofs of `c`** (`ofListProofsOf`): the `EREC` slice at words
+`44`, `45` (`String.ofList`) or `46`, `47` (`Char.ofNat`). -/
+theorem PinSetR.ofListProofs {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip)
+    (b : Bool) : L.Rom.SliceR m (rdW (m.arr64 EREC) (r + if b then 44 else 46))
+      (rdW (m.arr64 EREC) (r + if b then 45 else 47)) (ofListProofsOf ip b) := by
+  obtain ⟨-, -, -, -, -, hc, -⟩ := h
+  cases b with
+  | true =>
+    have := hc 1 (by decide)
+    unfold L.Rom.HdrR at this
+    have e1 : r + 24 + 8 + 2 * UInt64.ofNat (5 + 1) = r + 44 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    have e2 : r + 24 + 9 + 2 * UInt64.ofNat (5 + 1) = r + 45 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    rw [e1, e2] at this
+    exact this
+  | false =>
+    have := hc 2 (by decide)
+    unfold L.Rom.HdrR at this
+    have e1 : r + 24 + 8 + 2 * UInt64.ofNat (5 + 2) = r + 46 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    have e2 : r + 24 + 9 + 2 * UInt64.ofNat (5 + 2) = r + 47 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    rw [e1, e2] at this
+    exact this
+
+/-- **The variant's type pins of `c`** (`ofListTypePinsOf`): words `50`, `51` or `52`, `53`. -/
+theorem PinSetR.ofListTypePins {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip)
+    (b : Bool) : L.Rom.TPinsR m (rdW (m.arr64 EREC) (r + if b then 50 else 52))
+      (rdW (m.arr64 EREC) (r + if b then 51 else 53)) (ofListTypePinsOf ip b) := by
+  obtain ⟨-, -, -, -, -, -, ht⟩ := h
+  cases b with
+  | true =>
+    have := ht 1 (by decide)
+    unfold L.Rom.THdrR at this
+    have e1 : r + 14 + 24 + 2 * UInt64.ofNat (5 + 1) = r + 50 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    have e2 : r + 14 + 25 + 2 * UInt64.ofNat (5 + 1) = r + 51 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    rw [e1, e2] at this
+    exact this
+  | false =>
+    have := ht 2 (by decide)
+    unfold L.Rom.THdrR at this
+    have e1 : r + 14 + 24 + 2 * UInt64.ofNat (5 + 2) = r + 52 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    have e2 : r + 14 + 25 + 2 * UInt64.ofNat (5 + 2) = r + 53 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc]; rfl
+    rw [e1, e2] at this
+    exact this
+
+/-- **`String.ofList`'s pin of the variant**: word `41`. -/
+theorem PinSetR.ofListPin {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip) :
+    rdW (m.arr64 EREC) (r + 41) = ip.ofListPin.word.toUInt64 := by
+  obtain ⟨-, -, -, -, hp, -, -⟩ := h
+  have := hp.2.2 1 (by simp [L.Rom.litPinsOf])
+  have e : r + 40 + UInt64.ofNat 1 = r + 41 := by rw [UInt64.add_assoc]; rfl
+  rw [e] at this
+  exact this
+
+section slices
+variable {p : Prog}
+
+/-- **`of_list_proofs_of(ps, isOfList)` reads `ofListProofsOf`**: the variant's `EREC` slice, the
+memory unchanged. -/
+theorem ofListProofsOf_call (hX : OfListLoopProg p) {k : Nat} {m m' : Mem} {r : List Word}
+    {ps iso : Word} {ip : INatOpPinSet} (hP : PinSetR m ps ip) (hI : IWOK m)
+    (h : callW p k "of_list_proofs_of" [ps, iso] m = some (r, m')) :
+    m' = m ∧ L.Rom.SliceR m (r.headD 0) (r.tail.headD 0) (ofListProofsOf ip (iso != 0)) := by
+  cases k with
+  | zero => rw [callW_zero] at h; cases h
+  | succ k =>
+  have hw := callW_model (M := fun mm => ofListProofsOfW mm ps iso)
+    (ofListProofsOf_specW p hX.lOfListProofsOf (k + 1) · ps iso) h
+  simp only [ofListProofsOfW, erRd_foldN] at hw
+  by_cases hi : iso = 0
+  · rw [ite_eq_right (by simpa using hi), Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    refine ⟨rfl, ?_⟩
+    simp only [List.headD_cons, List.tail_cons, PinSetR.rdL hP hI (x := 46) (by decide),
+      PinSetR.rdL hP hI (x := 47) (by decide)]
+    have := PinSetR.ofListProofs hP false
+    simpa [hi] using this
+  · rw [ite_eq_left hi, Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    refine ⟨rfl, ?_⟩
+    simp only [List.headD_cons, List.tail_cons, PinSetR.rdL hP hI (x := 44) (by decide),
+      PinSetR.rdL hP hI (x := 45) (by decide)]
+    have hb : (iso != 0) = true := by simpa using hi
+    rw [hb]; exact PinSetR.ofListProofs hP true
+
+/-- **`of_list_type_pins_of(ps, isOfList)` reads `ofListTypePinsOf`.** -/
+theorem ofListTypePinsOf_call (hX : OfListLoopProg p) {k : Nat} {m m' : Mem} {r : List Word}
+    {ps iso : Word} {ip : INatOpPinSet} (hP : PinSetR m ps ip) (hI : IWOK m)
+    (h : callW p k "of_list_type_pins_of" [ps, iso] m = some (r, m')) :
+    m' = m ∧ decTP m r (ofListTypePinsOf ip (iso != 0)) := by
+  cases k with
+  | zero => rw [callW_zero] at h; cases h
+  | succ k =>
+  have hw := callW_model (M := fun mm => ofListTypePinsOfW mm ps iso)
+    (ofListTypePinsOf_specW p hX.lOfListTypePinsOf (k + 1) · ps iso) h
+  simp only [ofListTypePinsOfW, erRd_foldN] at hw
+  unfold decTP
+  by_cases hi : iso = 0
+  · rw [ite_eq_right (by simpa using hi), Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    refine ⟨rfl, ?_⟩
+    simp only [List.headD_cons, List.tail_cons, PinSetR.rdL hP hI (x := 52) (by decide),
+      PinSetR.rdL hP hI (x := 53) (by decide)]
+    have := PinSetR.ofListTypePins hP false
+    simpa [hi] using this
+  · rw [ite_eq_left hi, Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    refine ⟨rfl, ?_⟩
+    simp only [List.headD_cons, List.tail_cons, PinSetR.rdL hP hI (x := 50) (by decide),
+      PinSetR.rdL hP hI (x := 51) (by decide)]
+    have hb : (iso != 0) = true := by simpa using hi
+    rw [hb]; exact PinSetR.ofListTypePins hP true
+
+end slices
 
 section loop
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
