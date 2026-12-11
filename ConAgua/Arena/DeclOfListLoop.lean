@@ -13,6 +13,8 @@ import ConAgua.Arena.DeclDivModSpec.Cons
 import ConAgua.Arena.DeclDivModSpec.CertTwoEqs
 import ConAgua.Arena.DeclDivModSpec.DmCgW
 import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
+import ConAgua.Arena.IndT.Lift
+import ConAgua.Arena.BasisBlockC
 import ConAgua.Arena.DeclDivGateT1
 import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
@@ -911,10 +913,149 @@ section loop
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
   {p : Prog}
 
-/-- **`check_of_list_loop` refines `checkOfListLoop` under `StageC`, both outcomes** (con-ron's
-`checkOfListLoop_bridge`): per variant its proofs substituted (`of_list_proofs_at`), the guard
-(`of_list_pin_guard`), on `true` the attempt (`check_of_list_certs_at`); a declined variant moves
-on; no variant left is the twin's `fail`. -/
+/-- **The variant loop's model refines `checkOfListLoop` under `StageC`, both outcomes**
+(con-ron's `checkOfListLoop_bridge`), by induction on the variants: per variant its proofs
+substituted (`ofListProofsAt_ref`), the guard (`olpgC`), on `true` the attempt (`coa_ref`); a
+declined variant moves on; no variant left is the twin's `fail`. -/
+theorem loopE_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
+    (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hsA : SubstCAll p vis fe)
+    (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : H c) (hv : H v) {nm : ConLeche.Name}
+    {vE : ConLeche.Expr} (hvf : vE.hasFvar = false) (ss : List (List EIdx × EIdx))
+    (hiso : (iso != 0) = true ↔ nm = ConLeche.stringOfListName) :
+    ∀ (ips : List INatOpPinSet) (psPs : List ConLeche.NatOpPinSet) (vo vl : Word) (k : Nat),
+      k ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState),
+      StageC dn vis fe env m a → L.Stubs.CrOK m → PinsIW m vo.toNat vl.toNat ips →
+      PinsDenote a.store ips psPs → denoteN a.store.ns (decI c) = some nm →
+      denoteE a.store (decE v) = some vE → StmtL m so.toNat sl.toNat ss →
+      ConRon.Bridge.StmtsDenote a.store ss (ConLeche.ofListCertStmtsAt nm vE) →
+      RefE (CoreStubsE p) (checkOfListLoopE p k m vis c v iso so sl vo vl)
+        (checkOfListLoop V fe (decI c) (decE v) (iso != 0) ss ips) a
+        (fun w _ a' => PinPost dn vis fe env m a w.2 a') := by
+  intro ips
+  induction ips with
+  | nil =>
+    intro psPs vo vl k hk m a hC _ hI _ _ _ _ _
+    have hvl : vl = 0 := UInt64.toNat_inj.mp (by have := hI.2.1; simpa using this)
+    cases k with
+    | zero => rw [checkOfListLoopE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    simp only [checkOfListLoop]
+    by_cases hi : iso = 0
+    · rw [checkOfListLoopE.abort2 p k m vis c v iso so sl vo vl hvl hi,
+        ite_eq_right (by simp [hi])]
+      exact fun _ => ErrClaim.fail _ (.notImplemented _) rfl
+    · rw [checkOfListLoopE.abort1 p k m vis c v iso so sl vo vl hvl hi,
+        ite_eq_left (by simpa using hi)]
+      exact fun _ => ErrClaim.fail _ (.notImplemented _) rfl
+  | cons ip rest ih =>
+    intro psPs vo vl k hk m a hC hCr hI hpd hn hvd hs hsd
+    cases psPs with
+    | nil => exact hpd.elim
+    | cons psP restP =>
+    obtain ⟨hq0, hrestP⟩ := hpd
+    cases k with
+    | zero => rw [checkOfListLoopE.eq_1]; exact RefE.of_cls0 (by simp)
+    | succ k =>
+    have hk' : k ≤ 2 ^ 62 := by omega
+    have hS := hC.stage
+    obtain ⟨hb, hl, hj⟩ := hI
+    have hvl0 : vl ≠ 0 := fun e => by rw [e] at hl; simp at hl
+    rw [checkOfListLoopE.arm1 p k m vis c v iso so sl vo vl hvl0]
+    obtain ⟨ps, hps, hP⟩ := hj 0 (by simp)
+    replace hP : PinSetR m ps ip := by simpa using hP
+    have hpsw : rdW (m.arr64 IW) vo = ps := rdW_iw_of (by simpa using hps) rfl
+    have hlpos : 0 < vl.toNat :=
+      Nat.pos_of_ne_zero (fun e' => hvl0 (UInt64.toNat_inj.mp (by simpa using e')))
+    have hvo1 : (vo + 1).toNat = vo.toNat + 1 := by
+      have := hS.iw.iw; have := hS.iw.iwSize
+      rw [UInt64.toNat_add]; simp; omega
+    have hvl1 : (vl - 1).toNat = vl.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    have hrestI : ∀ m2, IWGrow m m2 → PinsIW m2 (vo + 1).toNat (vl - 1).toNat rest := by
+      intro m2 hg
+      have h0 : PinsIW m (vo + 1).toNat (vl - 1).toNat rest := by
+        rw [hvo1, hvl1]
+        refine ⟨by simp at hl; omega, by simp at hl; omega, fun j hj' => ?_⟩
+        obtain ⟨ps2, hp2, hP2⟩ := hj (j + 1) (by simpa using hj')
+        exact ⟨ps2, by simpa [Nat.add_assoc, Nat.add_comm 1 j] using hp2, by simpa using hP2⟩
+      exact h0.grow hg
+    rw [hpsw]
+    -- the next variant, from a state a declined variant left
+    have next : ∀ (m2 : Mem) (a2 : AState),
+        StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 → IWGrow m m2 → CoreStep env fe a a2 →
+        RefE (CoreStubsE p) (checkOfListLoopE.j1 p k vis c v iso so sl vo vl m2)
+          (checkOfListLoop V fe (decI c) (decE v) (iso != 0) ss rest) a2
+          (fun w _ a' => PinPost dn vis fe env m a w.2 a') := by
+      intro m2 a2 hC2 hCr2 hG2 c02
+      rw [checkOfListLoopE.j1.arm1]
+      exact (ih restP (vo + 1) (vl - 1) k hk' m2 a2 hC2 hCr2 (hrestI m2 hG2)
+        (ConRon.Bridge.PinsDenote.mono c02.ext _ _ hrestP) (ConRon.Bridge.denoteN_ext hn c02.ext)
+        (ConRon.Bridge.denote_ext hvd c02.ext) (hs.grow hG2)
+        (ConRon.Bridge.StmtsDenote.mono c02.ext _ _ hsd)).mono
+        fun _ _ _ hR => ⟨hR.stage, hG2.trans hR.grow, c02.ext.trans hR.ext, by rw [hR.pins, c02.pins]⟩
+    simp only [checkOfListLoop]
+    -- the variant's proofs
+    refine RefE.onlySim (fun _ => checkOfListLoopE.k_of_list_proofs_of.none ..) (fun _ _ h => h)
+      fun r1 m1 h1 => ?_
+    obtain ⟨e1, hsl1⟩ := ofListProofsOf_call hX hP hS.iw h1
+    rw [checkOfListLoopE.k_of_list_proofs_of.arm1, e1]
+    have hCr1 : L.Stubs.CrOK m := e1 ▸ hkp.call (im_mem _ rfl) h1 hCr
+    -- substituted
+    refine RefE.bindLift (fun _ => checkOfListLoopE.k_of_list_proofs_at.none ..) fun r2 m2 h2 => ?_
+    rw [checkOfListLoopE.k_of_list_proofs_at.arm1]
+    obtain ⟨x2, a2, hrun2, hS2, hg2, hd2⟩ :=
+      ofListProofsAt_ref hX hsA hc hv _ _ _ k m a r2 m2 ⟨hS, hsl1⟩ h2
+    have hCr2 := hkp.call (im_mem _ rfl) h2 hCr1
+    obtain ⟨hi2, hsp⟩ := ConRon.Bridge.ofListProofsAt_run _ _ hC.check.state hC.check.pins hn hvd
+      (ConRon.Bridge.ofListProofsOf_denote hq0 hiso) hrun2
+    have c2 := ConRon.Bridge.CoreStep.of_istep hC.check hi2
+    have hC2 := StageC.of_core hC hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2) c2
+    refine ⟨_, _, hrun2, ?_⟩
+    unfold decRL at hd2
+    simp only [L.getD_zero, show (0 + 1 : Nat) = 1 from rfl, L.getD_one] at hd2
+    -- the guard
+    have hP2 := PinSetR.grow hP hg2
+    have hq2 := (ConRon.Bridge.PinsDenote.mono c2.ext [ip] [psP] ⟨hq0, trivial⟩).1
+    have hsd2 := ConRon.Bridge.StmtsDenote.mono c2.ext _ _ hsd
+    refine RefE.bindLift (fun _ => checkOfListLoopE.k_of_list_pin_guard.none ..) fun r3 m3 h3 => ?_
+    obtain ⟨x3, a3, hrun3, hC3, c3, hg3, hd3⟩ := olpgC hX hlg hcl hkp hcrf h3 hC2 hCr2
+      (hs.grow hg2) hd2.1 hd2.2 hsd2 hsp hP2 hq2 hiso
+    have hCr3 := hkp.call (im_mem _ rfl) h3 hCr2
+    obtain ⟨-, hx3⟩ := ConRon.Bridge.ofListPinGuard_run hC2.check hq2 hiso hsd2 hsp hrun3
+    have c03 := c2.trans c3
+    have hG3 : IWGrow m m3 := hg2.trans hg3
+    refine ⟨_, _, hrun3, ?_⟩
+    by_cases z3 : r3.headD 0 = 0
+    · rw [checkOfListLoopE.k_of_list_pin_guard.arm2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ z3,
+        decW0B_false hd3 z3]
+      exact RefE.ite_neg (by simp) (next m3 a3 hC3 hCr3 hG3 c03)
+    rw [checkOfListLoopE.k_of_list_pin_guard.arm1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ z3]
+    have hx3t := decW0B_true hd3 z3
+    rw [hx3t]
+    refine RefE.ite_pos rfl ?_
+    have hpg : ConLeche.ofListPinGuard env nm vE psP = true := by rw [← hx3, hx3t]
+    -- the attempt
+    have h4R := coa_ref hX hlg hq hcl hkp henv (iso := iso) (so := so) (sl := sl) hvf hk' hC3 hCr3
+      (hs.grow hG3) (by rw [decHL_grow hg3 hd2.2]; exact hd2.1) (Nat.le_trans hd2.2 hg3.iw)
+      (PinSetR.grow hP2 hg3)
+      (ConRon.Bridge.PinsDenote.mono c3.ext [ip] [psP] ⟨hq2, trivial⟩).1 hiso
+      (ConRon.Bridge.StmtsDenote.mono c3.ext _ _ hsd2)
+      (ConRon.Bridge.denoteEList_ext c3.ext _ _ hsp) hpg
+    refine RefE.bindE (fun _ => checkOfListLoopE.k_check_of_list_certs_at.none ..) id h4R
+      fun ⟨r4, m4⟩ x4 a4 _ hR4 => ?_
+    by_cases z4 : r4 ≠ 0
+    · rw [checkOfListLoopE.k_check_of_list_certs_at.arm1 _ _ _ _ _ _ _ _ _ _ _ _ z4,
+        decW0B_true hR4.res (by simpa using z4)]
+      exact RefE.ite_pos rfl (RefE.ret rfl ⟨hR4.stage, hG3.trans hR4.grow,
+        (c03.trans hR4.core).ext, by rw [(c03.trans hR4.core).pins]⟩)
+    have z4' : r4 = 0 := by simpa using z4
+    rw [checkOfListLoopE.k_check_of_list_certs_at.arm2 _ _ _ _ _ _ _ _ _ _ _ _ z4',
+      decW0B_false hR4.res (by simpa using z4')]
+    exact RefE.ite_neg (by simp) (next m4 a4 hR4.stage hR4.cr (hG3.trans hR4.grow)
+      (c03.trans hR4.core))
+
+/-- **`check_of_list_loop` refines `checkOfListLoop` under `StageC`, both outcomes**, read through
+its call (`loopE_ref` on its unified model; the errors' claims under `VerdictCtx`). -/
 @[refines ConRon.Arena.checkOfListLoop]
 theorem colLoop_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hsA : SubstCAll p vis fe)
@@ -928,10 +1069,17 @@ theorem colLoop_ref (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hq : KnotSt
       ((iso != 0) = true ↔ nm = ConLeche.stringOfListName) →
       StmtL m so.toNat sl.toNat ss →
       ConRon.Bridge.StmtsDenote a.store ss (ConLeche.ofListCertStmtsAt nm vE) →
-      RefE (CoreStubsE p) (callE p k "check_of_list_loop" [vis, c, v, iso, so, sl, vo, vl] m)
+      RefE (VerdictCtx p) (callE p k "check_of_list_loop" [vis, c, v, iso, so, sl, vo, vl] m)
         (checkOfListLoop V fe (decI c) (decE v) (iso != 0) ss ips) a
         (fun w _ a' => PinPost dn vis fe env m a w.2 a') := by
-  sorry
+  intro ips psPs vo vl k hk m a hC hCr hI hpd hn hvd hiso hs hsd
+  refine RefE.mono (L.Ind.RefE.ofCallE (checkOfListLoop_specE p hX.lCheckOfListLoop
+      hX.lCheckOfListCertsAt hX.lCheckTypePins hX.lCheckTeleCerts k ⟨m, Locals.init []⟩ vis c v iso
+      so sl vo vl) (fun hG => hG.nv)
+      (R := fun w _ a' => PinPost dn vis fe env m a w.2 a') ?_)
+    (fun w y a' h => by obtain ⟨s', hs', -, hR⟩ := h; rw [← hs']; exact hR)
+  exact RefE.weakenG (fun hG => hG.core) (loopE_ref hX hlg hq hcl hkp hcrf hsA henv c v iso so sl
+    hc hv hvf ss hiso ips psPs vo vl k hk m a hC hCr hI hpd hn hvd hs hsd)
 
 end loop
 
