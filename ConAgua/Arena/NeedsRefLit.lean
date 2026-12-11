@@ -31,14 +31,16 @@ namespace L.Arena
 
 open L.Ind L.Stubs
 
-/-- One `pin_at(k)`, then `needs_name` of its result, in a model's continuation chain. -/
-macro "pnstep " hW:ident ", " k1:ident ", " k2:ident " => " c:ident ", " d:ident : tactic =>
+/-- One call in a model's continuation chain: its run, then the continuation's arm `K`. -/
+macro "pstep " hW:ident ", " K:term " => " r:ident ", " c:ident : tactic =>
   `(tactic| (replace $hW:ident := opt_some $hW:ident rfl
-             obtain ⟨⟨_, _⟩, $c:ident, $hW:ident⟩ := $hW:ident
-             rw [$k1:ident] at $hW:ident
-             replace $hW:ident := opt_some $hW:ident rfl
-             obtain ⟨⟨_, _⟩, $d:ident, $hW:ident⟩ := $hW:ident
-             rw [$k2:ident] at $hW:ident))
+             obtain ⟨⟨$r:ident, _⟩, $c:ident, $hW:ident⟩ := $hW:ident
+             rw [$K:term] at $hW:ident))
+
+/-- A filled pin table across a frame that keeps `PINS`. -/
+theorem PinsFull.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {ps : Pins}
+    (hf : MemFrame A C m m') (hA : (PINS : TieredArray) ∉ A) (h : PinsFull m ps) : PinsFull m' ps :=
+  PinsFull.congr (hf.arr _ hA (by decide)) h
 
 /-- The model of `byte_op_reads`. -/
 l_model byteOpReads_specW (p : Prog) (hf : p.lookup "byte_op_reads" = some byteOpReadsL)
@@ -75,64 +77,203 @@ theorem pinName {n : Nat} {m m₁ m₂ : Mem} {k : Word} {r₁ r₂ : List Word}
 @[refines ConRon.Arena.strFootprint]
 theorem strFootprint_ref {n : Nat} {m m' : Mem} {r : List Word} {x : NeedsSt}
     (hc : callW p n "str_footprint" [] m = some (r, m')) (hS : StageR vis fe m a) (hx : NdR m x)
-    (hF : PinsFull m a.pins) (L : NeedsLitProg p) (xs : List NIdx) :
-    ∃ ys, (strFootprint xs).run a = .ok (xs ++ ys, a) ∧ NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧
+    (hF : PinsFull m a.pins) (L : NeedsLitProg p) :
+    ∃ ys, (∀ xs, (strFootprint xs).run a = .ok (xs ++ ys, a)) ∧ NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧
       MemFrame ndA ndC m m' ∧ StageR vis fe m' a := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (strFootprint_specW p L.sf n _) hc
   rcases n with _ | n
   · rw [strFootprintW.eq_1] at hW; cases hW
   rw [strFootprintW.arm1] at hW
-  pnstep hW, strFootprintW.k_pin_at.arm1, strFootprintW.k_needs_name.arm1 => c1, d1
+  pstep hW, strFootprintW.k_pin_at.arm1 => r1, c1
+  pstep hW, strFootprintW.k_needs_name.arm1 => q1, d1
   obtain ⟨e1, hx1, f1, hS1⟩ := pinName P c1 d1 hS hx
-  pnstep hW, strFootprintW.k_pin_at_2.arm1, strFootprintW.k_needs_name_2.arm1 => c2, d2
+  replace e1 : (pinAt PIN_NAT).run a = _ := e1
+  pstep hW, strFootprintW.k_pin_at_2.arm1 => r2, c2
+  pstep hW, strFootprintW.k_needs_name_2.arm1 => q2, d2
   obtain ⟨e2, hx2, f2, hS2⟩ := pinName P c2 d2 hS1 hx1
-  pnstep hW, strFootprintW.k_pin_at_3.arm1, strFootprintW.k_needs_name_3.arm1 => c3, d3
+  replace e2 : (pinAt PIN_NAT_ZERO).run a = _ := e2
+  pstep hW, strFootprintW.k_pin_at_3.arm1 => r3, c3
+  pstep hW, strFootprintW.k_needs_name_3.arm1 => q3, d3
   obtain ⟨e3, hx3, f3, hS3⟩ := pinName P c3 d3 hS2 hx2
-  pnstep hW, strFootprintW.k_pin_at_4.arm1, strFootprintW.k_needs_name_4.arm1 => c4, d4
+  replace e3 : (pinAt PIN_NAT_SUCC).run a = _ := e3
+  pstep hW, strFootprintW.k_pin_at_4.arm1 => r4, c4
+  pstep hW, strFootprintW.k_needs_name_4.arm1 => q4, d4
   obtain ⟨e4, hx4, f4, hS4⟩ := pinName P c4 d4 hS3 hx3
-  pnstep hW, strFootprintW.k_pin_at_5.arm1, strFootprintW.k_needs_name_5.arm1 => c5, d5
+  replace e4 : (pinAt PIN_BYTE_ARRAY).run a = _ := e4
+  pstep hW, strFootprintW.k_pin_at_5.arm1 => r5, c5
+  pstep hW, strFootprintW.k_needs_name_5.arm1 => q5, d5
   obtain ⟨e5, hx5, f5, hS5⟩ := pinName P c5 d5 hS4 hx4
-  pnstep hW, strFootprintW.k_pin_at_6.arm1, strFootprintW.k_needs_name_6.arm1 => c6, d6
+  replace e5 : (pinAt PIN_BYTE_ARRAY_MK).run a = _ := e5
+  pstep hW, strFootprintW.k_pin_at_6.arm1 => r6, c6
+  pstep hW, strFootprintW.k_needs_name_6.arm1 => q6, d6
   obtain ⟨e6, hx6, f6, hS6⟩ := pinName P c6 d6 hS5 hx5
-  pnstep hW, strFootprintW.k_pin_at_7.arm1, strFootprintW.k_needs_name_7.arm1 => c7, d7
+  replace e6 : (pinAt PIN_ARRAY).run a = _ := e6
+  pstep hW, strFootprintW.k_pin_at_7.arm1 => r7, c7
+  pstep hW, strFootprintW.k_needs_name_7.arm1 => q7, d7
   obtain ⟨e7, hx7, f7, hS7⟩ := pinName P c7 d7 hS6 hx6
-  pnstep hW, strFootprintW.k_pin_at_8.arm1, strFootprintW.k_needs_name_8.arm1 => c8, d8
+  replace e7 : (pinAt PIN_ARRAY_MK).run a = _ := e7
+  pstep hW, strFootprintW.k_pin_at_8.arm1 => r8, c8
+  pstep hW, strFootprintW.k_needs_name_8.arm1 => q8, d8
   obtain ⟨e8, hx8, f8, hS8⟩ := pinName P c8 d8 hS7 hx7
-  pnstep hW, strFootprintW.k_pin_at_9.arm1, strFootprintW.k_needs_name_9.arm1 => c9, d9
+  replace e8 : (pinAt PIN_UINT8).run a = _ := e8
+  pstep hW, strFootprintW.k_pin_at_9.arm1 => r9, c9
+  pstep hW, strFootprintW.k_needs_name_9.arm1 => q9, d9
   obtain ⟨e9, hx9, f9, hS9⟩ := pinName P c9 d9 hS8 hx8
-  pnstep hW, strFootprintW.k_pin_at_10.arm1, strFootprintW.k_needs_name_10.arm1 => c10, d10
+  replace e9 : (pinAt PIN_UINT8_OF_NAT).run a = _ := e9
+  pstep hW, strFootprintW.k_pin_at_10.arm1 => r10, c10
+  pstep hW, strFootprintW.k_needs_name_10.arm1 => q10, d10
   obtain ⟨e10, hx10, f10, hS10⟩ := pinName P c10 d10 hS9 hx9
-  pnstep hW, strFootprintW.k_pin_at_11.arm1, strFootprintW.k_needs_name_11.arm1 => c11, d11
+  replace e10 : (pinAt PIN_LIST).run a = _ := e10
+  pstep hW, strFootprintW.k_pin_at_11.arm1 => r11, c11
+  pstep hW, strFootprintW.k_needs_name_11.arm1 => q11, d11
   obtain ⟨e11, hx11, f11, hS11⟩ := pinName P c11 d11 hS10 hx10
-  pnstep hW, strFootprintW.k_pin_at_12.arm1, strFootprintW.k_needs_name_12.arm1 => c12, d12
+  replace e11 : (pinAt PIN_LIST_NIL).run a = _ := e11
+  pstep hW, strFootprintW.k_pin_at_12.arm1 => r12, c12
+  pstep hW, strFootprintW.k_needs_name_12.arm1 => q12, d12
   obtain ⟨e12, hx12, f12, hS12⟩ := pinName P c12 d12 hS11 hx11
-  pnstep hW, strFootprintW.k_pin_at_13.arm1, strFootprintW.k_needs_name_13.arm1 => c13, d13
+  replace e12 : (pinAt PIN_LIST_CONS).run a = _ := e12
+  pstep hW, strFootprintW.k_pin_at_13.arm1 => r13, c13
+  pstep hW, strFootprintW.k_needs_name_13.arm1 => q13, d13
   obtain ⟨e13, hx13, f13, hS13⟩ := pinName P c13 d13 hS12 hx12
-  pnstep hW, strFootprintW.k_pin_at_14.arm1, strFootprintW.k_needs_name_14.arm1 => c14, d14
+  replace e13 : (pinAt PIN_STRING_OF_BYTE_ARRAY).run a = _ := e13
+  pstep hW, strFootprintW.k_pin_at_14.arm1 => r14, c14
+  pstep hW, strFootprintW.k_needs_name_14.arm1 => q14, d14
   obtain ⟨e14, hx14, f14, hS14⟩ := pinName P c14 d14 hS13 hx13
+  replace e14 : (pinAt PIN_BYTE_ARRAY_IS_VALID_UTF8).run a = _ := e14
   obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
   rw [← e]
-  replace e1 : (pinAt PIN_NAT).run a = _ := e1
-  replace e2 : (pinAt PIN_NAT_ZERO).run a = _ := e2
-  replace e3 : (pinAt PIN_NAT_SUCC).run a = _ := e3
-  replace e4 : (pinAt PIN_BYTE_ARRAY).run a = _ := e4
-  replace e5 : (pinAt PIN_BYTE_ARRAY_MK).run a = _ := e5
-  replace e6 : (pinAt PIN_ARRAY).run a = _ := e6
-  replace e7 : (pinAt PIN_ARRAY_MK).run a = _ := e7
-  replace e8 : (pinAt PIN_UINT8).run a = _ := e8
-  replace e9 : (pinAt PIN_UINT8_OF_NAT).run a = _ := e9
-  replace e10 : (pinAt PIN_LIST).run a = _ := e10
-  replace e11 : (pinAt PIN_LIST_NIL).run a = _ := e11
-  replace e12 : (pinAt PIN_LIST_CONS).run a = _ := e12
-  replace e13 : (pinAt PIN_STRING_OF_BYTE_ARRAY).run a = _ := e13
-  replace e14 : (pinAt PIN_BYTE_ARRAY_IS_VALID_UTF8).run a = _ := e14
-  refine ⟨_, ?_, by simpa [NeedsSt.name] using hx14, f1.trans (f2.trans (f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans (f13.trans f14)))))))))))), hS14⟩
-  simp only [strFootprint, strLitNames, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
-    pinByteArrayMk, pinArray, pinArrayMk, pinUInt8, pinUInt8OfNat, pinList, pinListNil, pinListCons,
-    pinString, pinStringOfByteArray, pinByteArrayIsValidUtf8, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14,
+  refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0), decI (r14.headD 0)], fun xs => ?_, by simpa [NeedsSt.name] using hx14,
+    f1.trans (f2.trans (f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans (f13.trans f14)))))))))))), hS14⟩
+  simp only [strFootprint, strLitNames, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
+    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
+    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
+    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14,
     pinAt_run hF PIN_STRING (by decide), except_ok_bind, StateT.run_pure, pure_bind]
   simp [nidxAppend, BYTE_LIT_COUNT]; rfl
+
+/-- **`of_list_footprint(c)` refines `ofListFootprint`**: `Char`'s, the `Nat` basis', `Bool`'s names, at
+`String.ofList` also `String`'s footprint and the UTF-8 names, pushed. -/
+@[refines ConRon.Arena.ofListFootprint]
+theorem ofListFootprint_ref {n : Nat} {m m' : Mem} {c : Word} {r : List Word} {x : NeedsSt}
+    (hc : callW p n "of_list_footprint" [c] m = some (r, m')) (hS : StageR vis fe m a) (hx : NdR m x)
+    (hF : PinsFull m a.pins) (L : NeedsLitProg p) (hcw : HW c) :
+    ∃ ys, (∀ xs, (ofListFootprint (decI c) xs).run a = .ok (xs ++ ys, a)) ∧
+      NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧ MemFrame ndA ndC m m' ∧ StageR vis fe m' a := by
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (ofListFootprint_specW p L.olf n _ c) hc
+  rcases n with _ | n
+  · rw [ofListFootprintW.eq_1] at hW; cases hW
+  rw [ofListFootprintW.arm1] at hW
+  pstep hW, ofListFootprintW.k_pin_at.arm1 => r1, c1
+  pstep hW, ofListFootprintW.k_needs_name.arm1 => q1, d1
+  obtain ⟨e1, hx1, f1, hS1⟩ := pinName P c1 d1 hS hx
+  replace e1 : (pinAt PIN_CHAR).run a = _ := e1
+  pstep hW, ofListFootprintW.k_pin_at_2.arm1 => r2, c2
+  pstep hW, ofListFootprintW.k_needs_name_2.arm1 => q2, d2
+  obtain ⟨e2, hx2, f2, hS2⟩ := pinName P c2 d2 hS1 hx1
+  replace e2 : (pinAt PIN_UINT32).run a = _ := e2
+  pstep hW, ofListFootprintW.k_pin_at_3.arm1 => r3, c3
+  pstep hW, ofListFootprintW.k_needs_name_3.arm1 => q3, d3
+  obtain ⟨e3, hx3, f3, hS3⟩ := pinName P c3 d3 hS2 hx2
+  replace e3 : (pinAt PIN_BIT_VEC).run a = _ := e3
+  pstep hW, ofListFootprintW.k_pin_at_4.arm1 => r4, c4
+  pstep hW, ofListFootprintW.k_needs_name_4.arm1 => q4, d4
+  obtain ⟨e4, hx4, f4, hS4⟩ := pinName P c4 d4 hS3 hx3
+  replace e4 : (pinAt PIN_FIN).run a = _ := e4
+  pstep hW, ofListFootprintW.k_pin_at_5.arm1 => r5, c5
+  pstep hW, ofListFootprintW.k_needs_name_5.arm1 => q5, d5
+  obtain ⟨e5, hx5, f5, hS5⟩ := pinName P c5 d5 hS4 hx4
+  replace e5 : (pinAt PIN_NAT).run a = _ := e5
+  pstep hW, ofListFootprintW.k_pin_at_6.arm1 => r6, c6
+  pstep hW, ofListFootprintW.k_needs_name_6.arm1 => q6, d6
+  obtain ⟨e6, hx6, f6, hS6⟩ := pinName P c6 d6 hS5 hx5
+  replace e6 : (pinAt PIN_NAT_ZERO).run a = _ := e6
+  pstep hW, ofListFootprintW.k_pin_at_7.arm1 => r7, c7
+  pstep hW, ofListFootprintW.k_needs_name_7.arm1 => q7, d7
+  obtain ⟨e7, hx7, f7, hS7⟩ := pinName P c7 d7 hS6 hx6
+  replace e7 : (pinAt PIN_NAT_SUCC).run a = _ := e7
+  pstep hW, ofListFootprintW.k_pin_at_8.arm1 => r8, c8
+  pstep hW, ofListFootprintW.k_needs_name_8.arm1 => q8, d8
+  obtain ⟨e8, hx8, f8, hS8⟩ := pinName P c8 d8 hS7 hx7
+  replace e8 : (pinAt PIN_NAT_BLE).run a = _ := e8
+  pstep hW, ofListFootprintW.k_pin_at_9.arm1 => r9, c9
+  pstep hW, ofListFootprintW.k_needs_name_9.arm1 => q9, d9
+  obtain ⟨e9, hx9, f9, hS9⟩ := pinName P c9 d9 hS8 hx8
+  replace e9 : (pinAt PIN_EQ).run a = _ := e9
+  pstep hW, ofListFootprintW.k_pin_at_10.arm1 => r10, c10
+  pstep hW, ofListFootprintW.k_needs_name_10.arm1 => q10, d10
+  obtain ⟨e10, hx10, f10, hS10⟩ := pinName P c10 d10 hS9 hx9
+  replace e10 : (pinAt PIN_BOOL).run a = _ := e10
+  pstep hW, ofListFootprintW.k_pin_at_11.arm1 => r11, c11
+  pstep hW, ofListFootprintW.k_needs_name_11.arm1 => q11, d11
+  obtain ⟨e11, hx11, f11, hS11⟩ := pinName P c11 d11 hS10 hx10
+  replace e11 : (pinAt PIN_BOOL_TRUE).run a = _ := e11
+  have f11' : MemFrame ndA ndC m _ := f1.trans (f2.trans (f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans f11)))))))))
+  replace hW := opt_some hW rfl
+  obtain ⟨⟨r12, _⟩, c12, hW⟩ := hW
+  obtain ⟨rfl, w12, e12⟩ := pinCall P c12 hS11
+  replace e12 : (pinAt PIN_STRING_OF_LIST).run a = _ := e12
+  have hb : ((decI c : NIdx) == decI (r12.headD 0)) = decide (c = r12.headD 0) := decI_beq _ _ hcw w12
+  by_cases hcn : c = r12.headD 0
+  · rw [ofListFootprintW.k_pin_at_12.arm2 _ _ _ _ _ hcn] at hW
+    pstep hW, ofListFootprintW.k_pin_at_13.arm1 => r13, c13
+    pstep hW, ofListFootprintW.k_needs_name_12.arm1 => q13, d13
+    obtain ⟨e13, hx13, f13, hS13⟩ := pinName P c13 d13 hS11 hx11
+    replace e13 : (pinAt PIN_STRING).run a = _ := e13
+    pstep hW, ofListFootprintW.k_str_footprint.arm1 => rz, cz
+    obtain ⟨zs, ez, hxz, fz, hSz⟩ := strFootprint_ref P cz hS13 hx13
+      (hF.frame (f11'.trans f13) (by decide)) L
+    have hS13 := hSz
+    pstep hW, ofListFootprintW.k_pin_at_14.arm1 => r14, c14
+    pstep hW, ofListFootprintW.k_needs_name_13.arm1 => q14, d14
+    obtain ⟨e14, hx14, f14, hS14⟩ := pinName P c14 d14 hS13 hxz
+    replace e14 : (pinAt PIN_NAT_ADD).run a = _ := e14
+    pstep hW, ofListFootprintW.k_pin_at_15.arm1 => r15, c15
+    pstep hW, ofListFootprintW.k_needs_name_14.arm1 => q15, d15
+    obtain ⟨e15, hx15, f15, hS15⟩ := pinName P c15 d15 hS14 hx14
+    replace e15 : (pinAt PIN_NAT_DIV).run a = _ := e15
+    pstep hW, ofListFootprintW.k_pin_at_16.arm1 => r16, c16
+    pstep hW, ofListFootprintW.k_needs_name_15.arm1 => q16, d16
+    obtain ⟨e16, hx16, f16, hS16⟩ := pinName P c16 d16 hS15 hx15
+    replace e16 : (pinAt PIN_NAT_MOD).run a = _ := e16
+    pstep hW, ofListFootprintW.k_pin_at_17.arm1 => r17, c17
+    pstep hW, ofListFootprintW.k_needs_name_16.arm1 => q17, d17
+    obtain ⟨e17, hx17, f17, hS17⟩ := pinName P c17 d17 hS16 hx16
+    replace e17 : (pinAt PIN_LIST_UTF8_ENCODE).run a = _ := e17
+    obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
+    rw [← e]
+    refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r13.headD 0)] ++ zs ++ [decI (r14.headD 0), decI (r15.headD 0), decI (r16.headD 0), decI (r17.headD 0)], fun xs => ?_,
+      by simpa [NeedsSt.name] using hx17, f11'.trans (f13.trans (fz.trans (f14.trans (f15.trans (f16.trans f17))))), hS17⟩
+    simp only [ofListFootprint, litGuardNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
+    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
+    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
+    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17,
+      pinAt_run hF PIN_LIST (by decide), pinAt_run hF PIN_LIST_NIL (by decide),
+      pinAt_run hF PIN_LIST_CONS (by decide), pinAt_runLit hF PIN_STRING_OF_BYTE_ARRAY (by decide) (by decide),
+      pinAt_runLit hF PIN_BYTE_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_BYTE_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_UINT8 (by decide) (by decide), pinAt_runLit hF PIN_UINT8_OF_NAT (by decide) (by decide),
+      except_ok_bind, StateT.run_pure, pure_bind, hb, hcn, decide_true, ↓reduceIte, ez]
+    simp [nidxAppend, NAT_LIT_COUNT, e13, e14, e15, e16, e17, ez, except_ok_bind] <;> rfl
+  · rw [ofListFootprintW.k_pin_at_12.arm1 _ _ _ _ _ hcn] at hW
+    obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
+    rw [← e]
+    refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0)], fun xs => ?_, by simpa [NeedsSt.name] using hx11, f11', hS11⟩
+    simp only [ofListFootprint, litGuardNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
+    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
+    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
+    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12,
+      pinAt_run hF PIN_STRING (by decide), pinAt_run hF PIN_LIST (by decide), pinAt_run hF PIN_LIST_NIL (by decide),
+      pinAt_run hF PIN_LIST_CONS (by decide), pinAt_runLit hF PIN_STRING_OF_BYTE_ARRAY (by decide) (by decide),
+      pinAt_runLit hF PIN_BYTE_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_BYTE_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_UINT8 (by decide) (by decide), pinAt_runLit hF PIN_UINT8_OF_NAT (by decide) (by decide),
+      except_ok_bind, StateT.run_pure, pure_bind, hb, hcn, decide_false, Bool.false_eq_true, ↓reduceIte]
+    simp [nidxAppend, NAT_LIT_COUNT] <;> rfl
 
 end steps
 

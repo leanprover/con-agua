@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.NeedsRef2
+public import ConAgua.Arena.NeedsRefLit
 public import ConAgua.Arena.DeclNatDeps
 import ConAgua.Arena.CoreErec
 import ConAgua.Arena.StubNamesRefine
@@ -210,10 +211,6 @@ abbrev dmsL (m : Mem) : List NIdx :=
 theorem ndPinW_frame {A : List TieredArray} {C : List Word} {m m' : Mem} (hf : MemFrame A C m m')
     (hA : (PINS : TieredArray) ∉ A) (i : Nat) : pinW m' i = pinW m i := by
   simp only [pinW]; rw [hf.arr _ hA (by decide)]
-
-theorem PinsFull.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {ps : Pins}
-    (hf : MemFrame A C m m') (hA : (PINS : TieredArray) ∉ A) (h : PinsFull m ps) : PinsFull m' ps :=
-  PinsFull.congr (hf.arr _ hA (by decide)) h
 
 
 /-- The twin's `pinFootprintNat` on a filled table. -/
