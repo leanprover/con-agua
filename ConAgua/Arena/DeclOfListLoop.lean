@@ -5,6 +5,10 @@ public import ConAgua.Verdict.DivModPinE
 public import ConAgua.Arena.IndRealCrF
 public import ConAgua.Arena.DeclDivModSpec.DivModTypePins
 import ConAgua.Arena.ErecVocab
+import ConAgua.Arena.DeclNatGate
+import ConAgua.Arena.IndInstallSpec.DomsW
+import ConAgua.Arena.IndPosSpec.DpGoW
+import ConAgua.Arena.DeclByteEqs
 import ConAgua.Arena.DeclDivGateT1
 import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
@@ -272,6 +276,134 @@ theorem ofListTypePinsOf_call (hX : OfListLoopProg p) {k : Nat} {m m' : Mem} {r 
     rw [hb]; exact PinSetR.ofListTypePins hP true
 
 end slices
+
+/-! ## `tele_applied` -/
+
+section tele
+variable {vis : Word} {fe : IFEnv} {p : Prog}
+
+/-- **`tele_applied(e, i, o, l)` refines `teleApplied`** for the binder types `tys` of the `IW`
+slice `(o, l)`. -/
+@[refines ConRon.Arena.teleApplied]
+theorem teleApplied_ref (hX : OfListLoopProg p) :
+    ∀ (tys : List EIdx) (e i o l : Word), CallRef p "tele_applied" [e, i, o, l]
+      (fun m s => StageR vis fe m s ∧ H e ∧ decHL m o.toNat l.toNat = some tys ∧
+        o.toNat + l.toNat ≤ iwTop m ∧ i.toNat + l.toNat < 2 ^ 64)
+      (teleApplied (decE e) i.toNat tys) (KeepPost vis fe decW0E) := by
+  have hM := hX.toMasterProg
+  intro tys
+  induction tys with
+  | nil =>
+    intro e i o l
+    refine CallRef.of_sim (M := fun j mm => teleAppliedW p (j + 1) mm e i o l)
+      (fun j s₀ => teleApplied_specW p hX.lTeleApplied (j + 1) s₀ e i o l)
+      fun j m s ⟨hS, he, hd, _, _⟩ => ?_
+    have hl : l = 0 := UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+    simp only [teleAppliedW, hl, ↓reduceIte]
+    exact Sim.ret ⟨hS, .refl m, he, rfl⟩
+  | cons ty tys ih =>
+    intro e i o l
+    refine CallRef.of_sim (M := fun j mm => teleAppliedW p (j + 1) mm e i o l)
+      (fun j s₀ => teleApplied_specW p hX.lTeleApplied (j + 1) s₀ e i o l)
+      fun j m s ⟨hS, he, hd, hb, hi⟩ => ?_
+    obtain ⟨hl0, hwlt, rfl, hrest⟩ := decHL_cons_iw hS.iw.iwSize hd
+    simp only [teleAppliedW, hl0, ↓reduceIte]
+    have hlpos : 0 < l.toNat := Nat.pos_of_ne_zero fun e => hl0 (UInt64.toNat_inj.mp (by simpa using e))
+    have ho1 : (o + 1).toNat = o.toNat + 1 := by
+      have := decHL_bnd m o l hd hS.iw.iwSize
+      rw [UInt64.toNat_add]; simp; omega
+    have hl1 : (l - 1).toNat = l.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    have hi1 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
+    simp only [teleApplied]
+    refine Sim.ntB ((internFVar_ref hM i (rdW (m.arr64 IW) o) hwlt).simG hS (.refl m))
+      fun r1 _ m1 a1 ⟨hS1, hg1, hl1', rfl⟩ => ?_
+    refine Sim.ntB ((mkApp_ref hM e (r1.headD 0)).simG hS1 hg1)
+      fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+    rw [← hi1]
+    refine Sim.ntRet ((ih (r2.headD 0) (i + 1) (o + 1) (l - 1)).simG
+      ⟨hS2, hl2, by rw [decHL_grow hg2 (by rw [ho1, hl1]; omega)]; exact hrest,
+        by rw [ho1, hl1]; have := hg2.iw; omega, by rw [hi1, hl1]; omega⟩ hg2)
+      fun _ _ _ _ _ h => h
+
+end tele
+
+/-! ## `of_list_proofs_at` -/
+
+section proofsAt
+variable {vis : Word} {fe : IFEnv} {p : Prog}
+
+/-- `of_list_proofs_at`'s loop from proof `i` on: the substituted proofs `ys` of the rest written
+at `IW[q + i ‥ q + l)`, after the `outs` already there. -/
+theorem ofListProofsAt_loop (hsA : SubstCAll p vis fe) {c v o l q : Word} (hc : H c) (hv : H v)
+    {ps : List EIdx} {m0 : Mem} (hq : iwTop m0 = q.toNat) (hsl0 : L.Rom.SliceR m0 o l ps) :
+    ∀ (rest : List EIdx) (n : Nat) (i : Word) (m mf : Mem) (a : AState) (outs : List EIdx),
+      i.toNat + rest.length = l.toNat → ps.drop i.toNat = rest →
+      StageR vis fe m a → IWGrow m0 m → q.toNat + l.toNat ≤ iwTop m →
+      decHL m q.toNat i.toNat = some outs →
+      ofListProofsAtW.loop1 p n m c v o l q i = some mf →
+      ∃ ys a', (ofListProofsAt (decI c) (decE v) rest).run a = .ok (ys, a') ∧
+        StageR vis fe mf a' ∧ IWGrow m0 mf ∧ q.toNat + l.toNat ≤ iwTop mf ∧
+        decHL mf q.toNat l.toNat = some (outs ++ ys) := by
+  intro rest
+  induction rest with
+  | nil =>
+    intro n i m mf a outs hil _ hS hg hb hd hw
+    cases n with
+    | zero => simp [ofListProofsAtW.loop1] at hw
+    | succ n =>
+    have hil' : i = l := UInt64.toNat_inj.mp (by simpa using hil)
+    subst hil'
+    rw [ofListProofsAtW.loop1.arm2 _ _ _ _ _ _ _ _ _ (by simp), Option.some.injEq] at hw
+    subst hw
+    exact ⟨[], a, rfl, hS, hg, hb, by simpa using hd⟩
+  | cons x rest ih =>
+    intro n i m mf a outs hil hdr hS hg hb hd hw
+    have hsl := L.Ind.SliceR.grow hsl0 hg
+    cases n with
+    | zero => simp [ofListProofsAtW.loop1] at hw
+    | succ n =>
+    have hlt : i < l := by rw [UInt64.lt_iff_toNat_lt]; simp at hil; omega
+    rw [ofListProofsAtW.loop1.arm1 _ _ _ _ _ _ _ _ _ hlt] at hw
+    obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
+    have hlen : ps.length = l.toNat := hsl.2.1.symm
+    have hix : i.toNat < ps.length := by simp at hil; omega
+    have hx : ps[i.toNat] = x := by
+      have := congrArg List.head? hdr
+      simp only [List.head?_drop, List.head?_cons, List.getElem?_eq_getElem hix] at this
+      exact Option.some.inj this
+    have hrd : erRd m (o + i) = x.word.toUInt64 := by
+      have e := hsl.2.2 i.toNat hix
+      rw [UInt64.ofNat_toNat, hx] at e
+      rw [erRd_lo hS.iw (by rw [UInt64.toNat_add]; have := hsl.1; omega), e]
+    rw [erRd_foldN, hrd] at h1
+    obtain ⟨y, a1, hrun1, hS1, hg1, hl1, rfl⟩ :=
+      hsA c v _ hc hv (L.Arena.idx_word_lt32 x) n m a r1 m1 hS h1
+    rw [show decE x.word.toUInt64 = x from decI_word x] at hrun1
+    have hqi : (q + i).toNat = q.toNat + i.toNat := by
+      rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by have : iwTop m < 2 ^ 64 := UInt64.toNat_lt _; omega)
+    obtain ⟨hSw, hGw, htw, -⟩ := wrIW_above (ws := [r1.headD 0]) (q := q + i) hS1 (hg.trans hg1)
+      (by rw [hqi, ← hq]; omega) (by simp only [List.length_singleton]; have := hg1.iw; omega)
+    have ew : wrIW m1 (q + i) [r1.headD 0] = m1.set64 IW (q + i) (r1.headD 0) := rfl
+    rw [ew] at hSw hGw htw
+    have hi1 : (i + 1).toNat = i.toNat + 1 := by
+      have := UInt64.toNat_lt l
+      rw [UInt64.toNat_add]; simp at hil ⊢; omega
+    have hd1 : decHL (m1.set64 IW (q + i) (r1.headD 0)) q.toNat (i + 1).toNat =
+        some (outs ++ [decI (r1.headD 0)]) := by
+      rw [hi1]
+      refine decHL_write m1 q i (r1.headD 0) outs hl1 hS1.iw.iwSize
+        (by have := hS1.iw.iw; have := hg1.iw; omega) ?_
+      rw [decHL_grow hg1 (by omega)]; exact hd
+    obtain ⟨ys, a2, hrun2, hS2, hg2, hb2, hd2⟩ := ih n (i + 1) _ mf a1 _
+      (by rw [hi1]; simp at hil; omega)
+      (by rw [hi1, ← List.drop_drop, hdr]; rfl)
+      hSw hGw (by rw [htw]; have := hg1.iw; omega) hd1 hw
+    refine ⟨decI (r1.headD 0) :: ys, a2, ?_, hS2, hg2, hb2, by simpa using hd2⟩
+    simp only [ofListProofsAt, StateT.run_bind, hrun1, L.Arena.except_ok_bind, hrun2]
+    rfl
+
+end proofsAt
 
 section loop
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
