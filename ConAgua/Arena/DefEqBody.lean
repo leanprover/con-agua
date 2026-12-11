@@ -186,7 +186,7 @@ theorem dlz_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : ASta
   rcases c10 : callE p (k + 1) "defeq_tail" [mode, vis, d, r₉.tail.headD 0, r₉.tail.tail.headD 0] m₉
     with e | ⟨r₁₀, m₁₀⟩
   · exact fun hG => RefE.run_err (dtE_spec p hq.stuck.defeqTail hq.stuck.projPair hq.stuck.ldpr
-      hq.stuck.defeqStuck hq.stuck.stuckStr hq.stuck.stuckApp hq.stuck.stuckAppCong hq.stuck.stuckRest
+      hq.stuck.defeqStuck hq.stuck.stuckApp hq.stuck.stuckAppCong hq.stuck.stuckRest
       hq.stuck.stuckIrrel hq.stuck.toCertProg hq.stuck.etaCert
       hq.stuck.etaCertBody hq.stuck.etaCertTy (k + 1) ⟨m₉, Locals.init []⟩ mode vis d _ _) hG.nv
       ⟨⟨fun j hj F hF hn s₀ a₀ dn vis fe M eb mode d a b hs ha hb hd =>

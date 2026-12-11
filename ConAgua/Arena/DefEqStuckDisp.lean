@@ -8,7 +8,6 @@ import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
-public import ConAgua.Arena.DefEqStuckStr
 public import ConAgua.Arena.IndView
 import all ConAgua.Arena.DefEq
 import ConAgua.L.WordOff
@@ -19,8 +18,8 @@ import ConAgua.L.WordOff
 # `defeq_stuck` refines `defeqStuck` (lane `defeq`, helper `defeq-top`)
 
 The dispatcher: both views (`e_view`), then the arms by the tags in the twin's match order
-(`stuck_str`, the free variables, the constants, `stuck_app`, `eta_cert` on either side, else
-`stuck_irrel`). The twin's match, one run lemma per arm (`ds_*`), the fallthrough by cases on
+(the free variables, the constants, `stuck_app`, `eta_cert` on either side, else `stuck_irrel`;
+lean4#16917 dropped the string-literal arms). The twin's match, one run lemma per arm (`ds_*`), the fallthrough by cases on
 both views (`ds_irrel`).
 -/
 
@@ -50,18 +49,6 @@ def lamArmT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat
 section dsRuns
 variable (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx)
   (st : AState)
-
-theorem ds_strL (l : ConLeche.Literal) (fo x : EIdx) (hva : st.store.view a = some (.lit l))
-    (hvb : st.store.view b = some (.app fo x)) :
-    (defeqStuck mode r fe depth a b).run st = (stuckStrT mode r fe depth a b false l fo).run st := by
-  simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
-  cases l <;> rfl
-
-theorem ds_strR (l : ConLeche.Literal) (fo x : EIdx) (hva : st.store.view a = some (.app fo x))
-    (hvb : st.store.view b = some (.lit l)) :
-    (defeqStuck mode r fe depth a b).run st = (stuckStrT mode r fe depth a b true l fo).run st := by
-  simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
-  cases l <;> rfl
 
 theorem ds_fvar (i j : Nat) (t u : EIdx) (hva : st.store.view a = some (.fvar i t))
     (hvb : st.store.view b = some (.fvar j u)) :
@@ -98,12 +85,11 @@ theorem ds_lamR (t bd : EIdx) (va : ENodeView) (hva : st.store.view a = some va)
 
 theorem ds_irrel (va vb : ENodeView) (hva : st.store.view a = some va)
     (hvb : st.store.view b = some vb)
-    (h1 : ¬ (tagV va = 8 ∧ tagV vb = 4)) (h2 : ¬ (tagV va = 4 ∧ tagV vb = 8))
     (h3 : ¬ (tagV va = 1 ∧ tagV vb = 1)) (h4 : ¬ (tagV va = 3 ∧ tagV vb = 3))
     (h5 : ¬ (tagV va = 4 ∧ tagV vb = 4)) (h6 : tagV va ≠ 5) (h7 : tagV vb ≠ 5) :
     (defeqStuck mode r fe depth a b).run st = (stuckIrrel mode r fe depth a b).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
-  cases va <;> cases vb <;> first | rfl | (simp [tagV] at h1 h2 h3 h4 h5 h6 h7)
+  cases va <;> cases vb <;> first | rfl | (simp [tagV] at h3 h4 h5 h6 h7)
 
 end dsRuns
 
@@ -154,8 +140,7 @@ theorem ite_ite_neg {α : Type} {c d : Prop} [Decidable c] [Decidable d] {x y : 
   · rw [ite_eq_left hc, ite_eq_right (fun hd => h ⟨hc, hd⟩)]
   · rw [ite_eq_right hc]
 
-/-- **`stuck_rest` refines `defeqStuck`, both outcomes**, past its string-literal and application
-arms: the errors are `eta_cert`'s, `stuck_irrel`'s and the level comparison's decline (out of
+/-- **`stuck_rest` refines `defeqStuck`, both outcomes**, past its application arm: the errors are `eta_cert`'s, `stuck_irrel`'s and the level comparison's decline (out of
 level fuel, as the twin's `liftFueled`). -/
 theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCallees p)
     (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : AState)
@@ -164,7 +149,7 @@ theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
     (hs : SlotPre s₀ a₀ dn vis fe M eb mode) (ha : HW a) (hb : HW b)
     (hva : a₀.store.view (decE a) = some va) (hvb : a₀.store.view (decE b) = some vb)
     (hwa : ViewW ga a1 a2 va) (hwb : ViewW gb b1 b2 vb)
-    (h1 : ¬ (ga = 8 ∧ gb = 4)) (h2 : ¬ (ga = 4 ∧ gb = 8)) (h3 : ¬ (ga = 4 ∧ gb = 4)) :
+    (h3 : ¬ (ga = 4 ∧ gb = 4)) :
     RefE (StuckG p n) (drE p (n + 1) s₀.mem mode vis d a b ga a1 a2 gb b1 b2)
       (defeqStuck (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) a₀
       (CorePost decBool dn s₀.mem vis fe M eb ResH) := by
@@ -259,28 +244,25 @@ theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
     exact hlam t bd b1 b2 a _ hw1 hd1 hw2 hd2 ha
       (ds_lamR _ _ fe _ _ _ a₀ t bd va hva hvb (by rw [← hta]; exact hl))
   rw [ite_eq_right hl']
-  refine RefE.of_run_eq (ds_irrel _ _ fe _ _ _ a₀ va vb hva hvb (by rw [← hta, ← htb]; exact h1)
-    (by rw [← hta, ← htb]; exact h2) (by rw [← hta, ← htb]; exact hf)
+  refine RefE.of_run_eq (ds_irrel _ _ fe _ _ _ a₀ va vb hva hvb (by rw [← hta, ← htb]; exact hf)
     (by rw [← hta, ← htb]; exact hcn) (by rw [← hta, ← htb]; exact h3) (by rw [← hta]; exact hl)
     (by rw [← htb]; exact hl')) ?_
   exact hirr a₀ s₀.mem M hS
 
-theorem tagV_lit {v : ENodeView} (h : tagV v = 8) : ∃ l, v = .lit l := by
-  cases v <;> simp [tagV] at h ⊢
 theorem tagV_app {v : ENodeView} (h : tagV v = 4) : ∃ f x, v = .app f x := by
   cases v <;> simp [tagV] at h ⊢
 
 /-- **`defeq_stuck`'s model, both outcomes** (generated; `e_view` lifted, the arms by their unified
 models). -/
 l_model dsE_spec (p : Prog) (hf : p.lookup "defeq_stuck" = some defeqStuckL)
-    (hstr : p.lookup "stuck_str" = some stuckStrL) (hsa : p.lookup "stuck_app" = some stuckAppL)
+    (hsa : p.lookup "stuck_app" = some stuckAppL)
     (hac : p.lookup "stuck_app_cong" = some stuckAppCongL) (hdr : p.lookup "stuck_rest" = some stuckRestL)
     (hi : p.lookup "stuck_irrel" = some stuckIrrelL)
     (hcp : CertProg p)
     (he : p.lookup "eta_cert" = some etaCertL)
     (heb : p.lookup "eta_cert_body" = some etaCertBodyL) (het : p.lookup "eta_cert_ty" = some etaCertTyL)
   fns [hf ↦ dsE list]
-  specs [callW_spec p n "e_view", strE_spec p hstr hi hcp n,
+  specs [callW_spec p n "e_view",
     saE_spec p hsa hac hi hcp n, drE_spec p hdr hi hcp he heb het n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
@@ -318,51 +300,19 @@ theorem ds_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
   dsimp only [dsE.k_e_view_2]
   have hta := viewR_tag hvra
   have htb := viewR_tag hvrb
-  by_cases c1 : ra.headD 0 = 8 ∧ rb.headD 0 = 4
-  · rw [ite_eq_left c1.1, ite_eq_left c1.2]
-    obtain ⟨l, rfl⟩ := tagV_lit (hta ▸ c1.1)
-    obtain ⟨fo, x, rfl⟩ := tagV_app (htb ▸ c1.2)
-    obtain ⟨-, hfw, hfo, -, -⟩ := hvrb
-    rw [L.getD_one] at hfw hfo
-    refine RefE.of_run_eq (ds_strL _ _ fe _ _ _ a₀ l fo x hva hvb) ?_
-    have H := str_ref p hq hi hc k (hk.mono (by omega)) F s₀ a₀ dn vis fe M eb mode d
-      a b 0 a (rb.tail.headD 0) l (by omega) (by omega) hs ha hb ha hfw (hhda ▸ c1.1) hva
-    rw [hfo, show ((0 : Word) != 0) = false from rfl] at H
-    exact RefE.tail_relist1 (fun _ => rfl) (fun _ => rfl) (fun hG => hG.mono (by omega)) H
-  rw [ite_ite_neg c1]
-  simp only [dsE.j1]
-  by_cases c2 : ra.headD 0 = 4 ∧ rb.headD 0 = 8
-  · rw [ite_eq_left c2.1, ite_eq_left c2.2]
-    obtain ⟨fo, x, rfl⟩ := tagV_app (hta ▸ c2.1)
-    obtain ⟨l, rfl⟩ := tagV_lit (htb ▸ c2.2)
-    obtain ⟨-, hfw, hfo, -, -⟩ := hvra
-    rw [L.getD_one] at hfw hfo
-    refine RefE.of_run_eq (ds_strR _ _ fe _ _ _ a₀ l fo x hva hvb) ?_
-    have H := str_ref p hq hi hc k (hk.mono (by omega)) F s₀ a₀ dn vis fe M eb mode d
-      a b 1 b (ra.tail.headD 0) l (by omega) (by omega) hs ha hb hb hfw (hhdb ▸ c2.2) hvb
-    rw [hfo, show ((1 : Word) != 0) = true from rfl] at H
-    exact RefE.tail_relist1 (fun _ => rfl) (fun _ => rfl) (fun hG => hG.mono (by omega)) H
   by_cases c3 : ra.headD 0 = 4 ∧ rb.headD 0 = 4
-  · rw [ite_eq_left c3.1, ite_eq_right (fun h => c2 ⟨c3.1, h⟩), ite_eq_left c3.2]
+  · rw [ite_eq_left c3.1, ite_eq_left c3.2]
     obtain ⟨f, x, rfl⟩ := tagV_app (hta ▸ c3.1)
     obtain ⟨g, y, rfl⟩ := tagV_app (htb ▸ c3.2)
     refine RefE.of_run_eq (ds_app _ _ fe _ _ _ a₀ f x g y hva hvb) ?_
     exact RefE.tail_relist1 (fun _ => rfl) (fun _ => rfl) (fun hG => hG.mono (by omega))
       (sa_ref p hq hi hc k (hk.mono (by omega)) F s₀ a₀ dn vis fe M eb mode d a b
         (by omega) (by omega) hs ha hb)
-  generalize hJ : dsE.j2 p (k + 1) mode vis d a b (ra.headD 0) (ra.tail.headD 0) (ra.tail.tail.headD 0)
-    (rb.headD 0) (rb.tail.headD 0) (rb.tail.tail.headD 0) s₀.mem = J2
-  have e3 : ∀ x y : Except Err (List Word × Mem), (if ra.headD 0 = 4 then
-      (if rb.headD 0 = 8 then x else if rb.headD 0 = 4 then y else J2) else J2) = J2 := by
-    intro x y
-    by_cases g : ra.headD 0 = 4
-    · rw [ite_eq_left g, ite_eq_right (fun h => c2 ⟨g, h⟩), ite_eq_right (fun h => c3 ⟨g, h⟩)]
-    · rw [ite_eq_right g]
-  rw [e3, ← hJ]
-  simp only [dsE.j2]
+  rw [ite_ite_neg c3]
+  simp only [dsE.j1]
   exact RefE.tail_relist1 (fun _ => rfl) (fun _ => rfl) (fun hG => hG.mono (by omega))
     (dr_ref p hq hi hc k (hk.mono (by omega)) F s₀ a₀ dn vis fe M eb mode d a b _ _ _
-      _ _ _ va vb (by omega) (by omega) hs ha hb hva hvb (viewW_of hvra) (viewW_of hvrb) c1 c2 c3)
+      _ _ _ va vb (by omega) (by omega) hs ha hb hva hvb (viewW_of hvra) (viewW_of hvrb) c3)
 
 /-- **`defeq_stuck` refines `defeqStuck`** at the knot (`ds_ref`'s ok half). -/
 @[refines ConRon.Arena.defeqStuck]
@@ -374,7 +324,7 @@ theorem defeqStuck_refines (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc 
     CoreSpec p (n + 1) "defeq_stuck" [mode, vis, d, a, b]
       (defeqStuck (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b))
       decBool s₀ a₀ dn vis fe M eb :=
-  RefE.coreSpec (dsE_spec p hq.defeqStuck hq.stuckStr hq.stuckApp hq.stuckAppCong hq.stuckRest
+  RefE.coreSpec (dsE_spec p hq.defeqStuck hq.stuckApp hq.stuckAppCong hq.stuckRest
     hq.stuckIrrel hq.toCertProg
     hq.etaCert hq.etaCertBody hq.etaCertTy (n + 1) s₀ mode vis d a b)
     (ds_ref p hq hi hc n hk F s₀ a₀ dn vis fe M eb mode d a b hF hn hs ha hb)

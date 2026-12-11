@@ -1079,14 +1079,8 @@ theorem prepareMajor_found {mode : ConLeche.CheckMode} {r : CoreFnsA} {fe : IFEn
         · exact prepareMajorProof_found hf h
         · rw [AM.run_pure_ok h]; exact hf
       · exact prepareMajorProof_found hf h
-    obtain ⟨s, a1, -, h⟩ := AM.run_bind_ok' h
-    simp only at h
-    split at h
-    · obtain ⟨vE, a2, h2, h⟩ := AM.run_bind_ok' h
-      rw [AM.run_pure_ok h2] at h
-      exact tail _ _ (ViewFound.stuck _ _) h
-    · obtain ⟨vE, a2, h2, h⟩ := AM.run_bind_ok' h
-      exact tail _ _ (majorToCtor_found h2) h
+    obtain ⟨vE, a2, h2, h⟩ := AM.run_bind_ok' h
+    exact tail _ _ (majorToCtor_found h2) h
 
 /-- **What `iota_rec_major`'s errors assume** at L fuel `n`: the knot's slots', the verdict
 closure, `prepare_major`'s and `iota_rec_fire`'s claims. -/

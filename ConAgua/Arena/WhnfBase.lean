@@ -918,6 +918,5 @@ over this bundle, so they were dropped: helper `whnf4-knot`.) -/
 structure WhnfCallees (p : Prog) : Prop where
   instList : InstListOK p
   instLP : InstLPOK p
-  strLitCtor : StrLitCtorOK p
 
 end L.Arena

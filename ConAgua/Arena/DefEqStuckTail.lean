@@ -55,7 +55,7 @@ l_model dtE_spec (p : Prog) (hf : p.lookup "defeq_tail" = some defeqTailL)
     (hpp : p.lookup "defeq_proj_pair" = some defeqProjPairL)
     (hl : p.lookup "lazy_delta_proj_reduction" = some lazyDeltaProjReductionL)
     (hds : p.lookup "defeq_stuck" = some defeqStuckL)
-    (hstr : p.lookup "stuck_str" = some stuckStrL) (hsa : p.lookup "stuck_app" = some stuckAppL)
+    (hsa : p.lookup "stuck_app" = some stuckAppL)
     (hac : p.lookup "stuck_app_cong" = some stuckAppCongL) (hdr : p.lookup "stuck_rest" = some stuckRestL)
     (hi : p.lookup "stuck_irrel" = some stuckIrrelL)
     (hcp : CertProg p)
@@ -63,7 +63,7 @@ l_model dtE_spec (p : Prog) (hf : p.lookup "defeq_tail" = some defeqTailL)
     (heb : p.lookup "eta_cert_body" = some etaCertBodyL) (het : p.lookup "eta_cert_ty" = some etaCertTyL)
   fns [hf ↦ dtE list]
   specs [callW_spec p n "head_is_proj", ppE_spec p hpp hl n,
-    dsE_spec p hds hstr hsa hac hdr hi hcp he heb het n]
+    dsE_spec p hds hsa hac hdr hi hcp he heb het n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -176,7 +176,7 @@ theorem defeqTail_refines (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc :
     CoreSpec p (n + 1) "defeq_tail" [mode, vis, d, a1, b1]
       (defeqTailT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a1) (decE b1))
       decBool s₀ a₀ dn vis fe M eb :=
-  RefE.coreSpec (dtE_spec p hq.defeqTail hq.projPair hq.ldpr hq.defeqStuck hq.stuckStr hq.stuckApp
+  RefE.coreSpec (dtE_spec p hq.defeqTail hq.projPair hq.ldpr hq.defeqStuck hq.stuckApp
     hq.stuckAppCong hq.stuckRest hq.stuckIrrel hq.toCertProg hq.etaCert hq.etaCertBody hq.etaCertTy (n + 1) s₀ mode vis d a1 b1)
     (dt_ref p hq hi hc n hk F s₀ a₀ dn vis fe M eb mode d a1 b1 hF hn hs ha hb hd)
 

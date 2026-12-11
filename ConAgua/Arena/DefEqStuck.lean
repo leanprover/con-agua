@@ -46,7 +46,6 @@ structure StuckProg (p : Prog) : Prop extends CertProg p where
   etaCtorShape : p.lookup "eta_ctor_shape" = some etaCtorShapeL
   ers : p.lookup "er_slice_eq" = some erSliceEqL
   stuckIrrel : p.lookup "stuck_irrel" = some stuckIrrelL
-  stuckStr : p.lookup "stuck_str" = some stuckStrL
   stuckAppCong : p.lookup "stuck_app_cong" = some stuckAppCongL
   stuckApp : p.lookup "stuck_app" = some stuckAppL
   stuckRest : p.lookup "stuck_rest" = some stuckRestL
@@ -156,7 +155,6 @@ structure StuckCallees (p : Prog) : Prop where
   lvlsEqC : LvlsEqCH p
   /-- Stored levels read back (`StoreDen.lean`). -/
   den : CoreDen
-  strLitCtor : StrLitCtorOK p
   lazyDeltaStep : LazyDeltaStepH p
   reduceProjCore : ReduceProjCoreH p
   /-- The unit-like certificate's walks and level test (`unit_like_shape_at`, `is_prop_type`). -/

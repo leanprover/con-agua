@@ -58,8 +58,8 @@ structure DefEqLeafProg (p : Prog) : Prop where
 
 /-! ## Shared lemmas -/
 
-/-- `pin_at(i)` reads `PINS[1 + i]` (`PINS[71]` for `i = 51`, `PINS[21 + i]` for `52 ≤ i`) and
-changes nothing. -/
+/-- `pin_at(i)` reads `PINS[1 + i]` (`PINS[71]` for `i = 51`, `PINS[21 + i]` for the literals'
+slots `52‥65`) and changes nothing. -/
 theorem pinAt_rd (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ i < 66 ∧
@@ -299,7 +299,7 @@ theorem pv_eq_zero_iff (p : Array Word) (o l : Nat) (hn : Norm p o l) : pv p o l
   · intro h; subst h; rfl
 
 /-- **A `lit` node past the view checks**: kind word `0` is a `natVal` whose value is `0` iff the
-length word is; another kind word is another literal. -/
+length word is; another kind word is not a `natVal`. -/
 theorem defeq_view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     (tfld m LIT (tierW h) (idxW h) 0 = 0 →
@@ -322,10 +322,10 @@ theorem defeq_view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (
     · intro e; rw [e]; rfl
   · simp only [RecRel_strVal, StrRec] at hkr
     exact ⟨fun hc => absurd (hkr.1.symm.trans hc) (by decide),
-      fun _ => ⟨_, hview _ rfl, fun N h => by cases h⟩⟩
+      fun _ => ⟨_, hview _ rfl, fun _ e => by cases e⟩⟩
   · simp only [RecRel_byteArrayVal, ByteRec] at hkr
     exact ⟨fun hc => absurd (hkr.1.symm.trans hc) (by decide),
-      fun _ => ⟨_, hview _ rfl, fun N h => by cases h⟩⟩
+      fun _ => ⟨_, hview _ rfl, fun _ e => by cases e⟩⟩
 
 /-! ## `is_nat_zero` -/
 
@@ -361,13 +361,14 @@ theorem isNatZero_run (m : Mem) (a : AState) (hR : ArenaR m a) (hP : PinsFull m 
         simp only [hl, ↓reduceIte]
         show Except.ok (N == 0, a) = _
         simp [this]
-    · obtain ⟨l, hv, hl⟩ := hstr hk
+    · obtain ⟨l, hv, hne⟩ := hstr hk
       simp only [hk, ne_eq, not_false_eq_true, ↓reduceIte, Option.some.injEq] at hW
       subst hW
       simp only [view_run _ _ _ hv, except_ok_bind]
       cases l with
-      | natVal N => exact absurd rfl (hl N)
-      | _ => rfl
+      | natVal N => exact absurd rfl (hne N)
+      | strVal _ => rfl
+      | byteArrayVal _ => rfl
   have ht8 : ((decE e).tag == ETag.lit) = false := by rw [decE_tag_lit_beq e he]; simp [h8]
   rcases (Classical.em (tagW e = 3)).symm with h3 | h3
   · simp only [h8, ↓reduceIte] at hW

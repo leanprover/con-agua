@@ -52,23 +52,27 @@ l_model rawNatLit_spec (p : Prog) (hp : WhnfDeltaProg p)
 
 
 /-- **A `lit` node past the view checks**: the kind word `0` says `natVal`, with the record's
-slice; any other kind says `strVal`. -/
+slice; any other kind says another literal. -/
 theorem view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     (tfld m LIT (tierW h) (idxW h) 0 = 0 →
       ∃ N, a.store.view (decE h) = some (.lit (.natVal N)) ∧ NatRec m (tierW h) (idxW h) N) ∧
     (tfld m LIT (tierW h) (idxW h) 0 ≠ 0 →
-      ∃ s, a.store.view (decE h) = some (.lit (.strVal s))) := by
+      ∃ l, a.store.view (decE h) = some (.lit l) ∧ ∀ N, l ≠ .natVal N) := by
   obtain ⟨k, hk, hkr⟩ := node_of m a h litCS RecRel (·.lits) _ hR.lit.2 hv.2
   have hview : ∀ l, k = ⟨l⟩ → a.store.view (decE h) = some (.lit l) := by
     intro l hl
     rw [view_tier m a hR h hh hv.1, get_lit _ h hh hg, Tbl.node?, hk, hl]
     rfl
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel_natVal] at hkr
     exact ⟨fun _ => ⟨N, hview _ rfl, hkr⟩, fun hne => absurd hkr.1 hne⟩
   · simp only [RecRel_strVal, StrRec] at hkr
-    exact ⟨fun h0 => absurd (hkr.1.symm.trans h0) (by decide), fun _ => ⟨s, hview _ rfl⟩⟩
+    exact ⟨fun h0 => absurd (hkr.1.symm.trans h0) (by decide),
+      fun _ => ⟨_, hview _ rfl, fun _ e => by cases e⟩⟩
+  · simp only [RecRel_byteArrayVal, ByteRec] at hkr
+    exact ⟨fun h0 => absurd (hkr.1.symm.trans h0) (by decide),
+      fun _ => ⟨_, hview _ rfl, fun _ e => by cases e⟩⟩
 
 /-- The result of a `raw_nat_lit` word triple, as the twin's option. -/
 def rawDec (m : Mem) (r : List Word) : Option Nat :=
@@ -96,6 +100,7 @@ theorem rawNatLit_run_other {a : AState} {h : EIdx} {v : ENodeView} (hv : a.stor
     cases l with
     | natVal N => exact absurd rfl (hl N)
     | strVal s => rfl
+    | byteArrayVal b => rfl
   | const c us => exact absurd rfl (hc c us)
   | _ => rfl
 
@@ -306,9 +311,9 @@ theorem callW_rawNatLit (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AS
     · rw [ite_eq_right hk] at hW
       simp only [Option.some.injEq, Prod.mk.injEq] at hW
       obtain ⟨hf, ho, hcn, hm⟩ := hW
-      obtain ⟨s, hview⟩ := hk1 hk
-      exact ⟨hm.symm, RawOut.none (rawNatLit_run_other hview (fun N => nofun) (fun c us => nofun))
-        hf.symm⟩
+      obtain ⟨l, hview, hl⟩ := hk1 hk
+      exact ⟨hm.symm, RawOut.none (rawNatLit_run_other hview (fun N e => hl N (by cases e; rfl))
+        (fun c us => nofun)) hf.symm⟩
   rw [ite_eq_right g8] at hW
   by_cases g9 : tagW h ≠ 9
   · rw [ite_eq_left g9] at hW; cases hW
@@ -628,11 +633,14 @@ theorem litToCtor_run_notlit (fe : IFEnv) (a : AState) (h : Word) (hh : HW h) (h
   rfl
 
 theorem litToCtor_run_str (fe : IFEnv) (a : AState) (h : Word) (hh : HW h) (hg : tagW h = 8)
-    (s : String) (hv : a.store.view (decE h) = some (.lit (.strVal s))) :
+    (l : ConLeche.Literal) (hv : a.store.view (decE h) = some (.lit l)) (hl : ∀ N, l ≠ .natVal N) :
     (litToCtorIfNat fe (decE h)).run a = .ok (decE h, a) := by
   have ht : ((decE h).tag == ETag.lit) = true := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [litToCtorIfNat, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind]
-  rfl
+  simp only [litToCtorIfNat, ht, ↓reduceIte, StateT.run_bind, view_run _ _ _ hv, except_ok_bind]
+  cases l with
+  | natVal N => exact absurd rfl (hl N)
+  | strVal _ => rfl
+  | byteArrayVal _ => rfl
 
 theorem litToCtor_run_unsup (fe : IFEnv) (a : AState) (h : Word) (hh : HW h)
     (hg : tagW h = 8) (N : Nat) (hv : a.store.view (decE h) = some (.lit (.natVal N)))
@@ -688,8 +696,8 @@ theorem litToCtorIfNat_refines (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a�
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨hr, hm⟩ := hW
     rw [← hm]
-    obtain ⟨s, hv⟩ := hk1 hk
-    exact (CRef.pure hC _ (litToCtor_run_str fe a₀ h hh hg8 s hv) (by simp only [decH, ← hr]) (by
+    obtain ⟨l, hv, hl⟩ := hk1 hk
+    exact (CRef.pure hC _ (litToCtor_run_str fe a₀ h hh hg8 l hv hl) (by simp only [decH, ← hr]) (by
       unfold ResH; rw [← hr]; exact hh)).core
   rw [ite_eq_right hk] at hW
   have hk' : tfld s₀.mem LIT (tierW h) (idxW h) 0 = 0 := by simpa using hk
