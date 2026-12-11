@@ -151,7 +151,8 @@ theorem projTableOk_word {p : Prog} (hp : LitProjProg p) (n : Nat) (s₀ : St) {
     (hc : HW ctor) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "proj_table_ok" [vis, t, i, ctor, np, nf]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧
-      decBool r = projTableOk fe (decI t) i.toNat (decI ctor) np.toNat nf.toNat; ⊤⦄ := by
+      decBool r = projTableOk fe (decI t) i.toNat (decI ctor) np.toNat nf.toNat ∧
+      (r.headD 0).toNat ≤ 1; ⊤⦄ := by
   refine triple_post (projTableOk_specW p hp.projTableOk n s₀ vis t i ctor np nf)
     fun r s ⟨hL, hm⟩ => ⟨hL, ?_⟩
   cases n with
@@ -178,7 +179,7 @@ theorem projTableOk_word {p : Prog} (hp : LitProjProg p) (n : Nat) (s₀ : St) {
   · rw [ite_eq_left f] at hm
     simp only [Option.some.injEq, Prod.mk.injEq] at hm
     obtain ⟨hr, hm⟩ := hm
-    refine ⟨hm.symm, ?_⟩
+    refine ⟨hm.symm, ?_, by rw [← hr]; decide⟩
     have hde : decEntry (erecP s₀.mem) (r₁.headD 0) (r₁.tail.headD 0) i.toNat = none := by
       unfold decEntry; rw [ite_eq_left f]
     rw [hde, decBool, ← hr]; rfl
@@ -202,7 +203,7 @@ theorem projTableOk_word {p : Prog} (hp : LitProjProg p) (n : Nat) (s₀ : St) {
   by_cases c4 : erRd s₀.mem (r₁.tail.headD 0 + ProjTbl.lpsLen) = 0 <;>
   simp only [c1, c2, c3, c4, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte] at hm
   all_goals obtain ⟨hr, hmm⟩ := Prod.mk.inj (Option.some.inj hm)
-  all_goals refine ⟨hmm.symm, ?_⟩
+  all_goals refine ⟨hmm.symm, ?_, by rw [← hr]; decide⟩
   all_goals unfold decBool
   all_goals rw [← hr]
   all_goals grind
@@ -234,9 +235,9 @@ theorem strTableOk_ok (p : Prog) (hp : LitProjProg p) : StrTableOkOK p := by
   simp only [strTableOkW.k_proj_table_ok, Option.some.injEq, Prod.mk.injEq] at hm
   obtain ⟨hr, hm⟩ := hm
   have hcw : HW (r₂.headD 0) := by rw [hr₂]; exact hS.pins.lits_lt 0 (by decide)
-  obtain ⟨s₃, hs₃, -, hm₃, hres⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+  obtain ⟨s₃, hs₃, -, hm₃, hres, hbd⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
     (projTableOk_word hp n _ vis _ 1 _ 0 2 hS.env hS.erec hcw) c3
-  refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_⟩
+  refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_, by rw [← hr]; exact hbd⟩
   have e1 : (pinAt 5).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_run hS.pins 5 (by decide)
   have e2 : (pinAt 52).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
     rw [hr₂]; exact pinAt_runLit hS.pins 52 (by decide) (by decide)
@@ -274,9 +275,9 @@ theorem byteTableOk_ok (p : Prog) (hp : LitProjProg p) : ByteTableOkOK p := by
   simp only [byteTableOkW.k_proj_table_ok, Option.some.injEq, Prod.mk.injEq] at hm
   obtain ⟨hr, hm⟩ := hm
   have hcw : HW (r₂.headD 0) := by rw [hr₂]; exact hS.pins.lits_lt 4 (by decide)
-  obtain ⟨s₃, hs₃, -, hm₃, hres⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+  obtain ⟨s₃, hs₃, -, hm₃, hres, hbd⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
     (projTableOk_word hp n _ vis _ 0 _ 0 1 hS.env hS.erec hcw) c3
-  refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_⟩
+  refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_, by rw [← hr]; exact hbd⟩
   have e1 : (pinAt 54).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_runLit hS.pins 54 (by decide) (by decide)
   have e2 : (pinAt 56).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
     rw [hr₂]; exact pinAt_runLit hS.pins 56 (by decide) (by decide)
@@ -468,7 +469,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     rcases c2 : callW p n "str_table_ok" [vis] s.mem with _ | ⟨r₂, m₂⟩
     · rw [c2] at hW; cases hW
     rw [c2] at hW
-    obtain ⟨s₂, hs₂, -, hm₂, hst⟩ := triple_of_callW (s₀ := ⟨s.mem, Locals.init []⟩)
+    obtain ⟨s₂, hs₂, -, hm₂, hst, -⟩ := triple_of_callW (s₀ := ⟨s.mem, Locals.init []⟩)
       (strTableOk_ok p hp n _ a₀ dn vis fe M eb hS) c2
     have e₂ : m₂ = s.mem := hs₂.symm.trans hm₂
     subst e₂
@@ -560,7 +561,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     rcases c3 : callW p n "byte_table_ok" [vis] s.mem with _ | ⟨r₃, m₃⟩
     · rw [c3] at hW; cases hW
     rw [c3] at hW
-    obtain ⟨s₃, hs₃, -, hm₃, htb⟩ := triple_of_callW (s₀ := ⟨s.mem, Locals.init []⟩)
+    obtain ⟨s₃, hs₃, -, hm₃, htb, -⟩ := triple_of_callW (s₀ := ⟨s.mem, Locals.init []⟩)
       (byteTableOk_ok p hp n _ a₀ dn vis fe M eb hS) c3
     have e₃ : m₃ = s.mem := hs₃.symm.trans hm₃
     subst e₃

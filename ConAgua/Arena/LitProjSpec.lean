@@ -23,14 +23,16 @@ def StrTableOkOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (M : ModeMaps) (eb : Word), CoreS dn s₀.mem a₀ vis fe M eb →
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "str_table_ok" [vis]
-    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (strTableOk fe).run a₀ = .ok (decBool r, a₀); ⊤⦄
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (strTableOk fe).run a₀ = .ok (decBool r, a₀) ∧
+      (r.headD 0).toNat ≤ 1; ⊤⦄
 
 /-- `byte_table_ok(vis)` refines `byteTableOk fe`: a read. -/
 def ByteTableOkOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (M : ModeMaps) (eb : Word), CoreS dn s₀.mem a₀ vis fe M eb →
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "byte_table_ok" [vis]
-    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (byteTableOk fe).run a₀ = .ok (decBool r, a₀); ⊤⦄
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (byteTableOk fe).run a₀ = .ok (decBool r, a₀) ∧
+      (r.headD 0).toNat ≤ 1; ⊤⦄
 
 /-- `byte_lit_stored(vis)` is `fe.byteLitStoredBy`: a read. -/
 def ByteLitStoredOK (p : Prog) : Prop :=
