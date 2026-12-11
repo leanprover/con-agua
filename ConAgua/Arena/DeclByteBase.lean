@@ -4,6 +4,7 @@ public import ConAgua.Arena.DeclNatBase
 public import ConAgua.Arena.StrLs1
 public import ConAgua.Arena.LitProj
 public import ConAgua.Arena.DeclArmsByte
+public import ConAgua.Arena.RomExpr
 import ConAgua.Arena.IndRealNames
 import ConAgua.Arena.DerRel
 import ConAgua.Arena.NatArms
@@ -56,6 +57,11 @@ structure ByteBaseProg (p : Prog) : Prop extends MasterProg p where
   lLsFind : p.lookup "ls_find" = some lsFind
   lLsPush : p.lookup "ls_push" = some lsPush
   lInternLs : p.lookup "intern_ls" = some internLs
+  lLitMatch : p.lookup "lit_match" = some litMatch
+  lLitFind : p.lookup "lit_find" = some litFind
+  lLitPush : p.lookup "lit_push" = some litPush
+  lInternLit : p.lookup "intern_lit" = some internLit
+  lRomLit : p.lookup "rom_lit" = some L.Rom.romLit
   lConstEZero : p.lookup "const_e_zero" = some constEZeroL
   lByteArrayOfList : p.lookup "byte_array_of_list" = some byteArrayOfListL
   lByteListCons : p.lookup "byte_list_cons" = some byteListConsL
@@ -145,6 +151,54 @@ theorem constEZero_ref (hB : ByteBaseProg p) (nm : Word) :
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
   exact Sim.ntRet ((internConst_ref hB.toMasterProg nm (r2.headD 0) hn hl2).sim hS2)
     fun _ _ _ _ _ ⟨hS3, hg3, hl3, hx3⟩ => ⟨hS3, (hg1.trans hg2).trans hg3, hl3, hx3⟩
+
+/-! ## `rom_lit` -/
+
+/-- **`rom_lit(c)` refines the `Nat` literal `c`'s interning at the stage relation**: its limb
+pushed at the pool top (none for `0`), then `intern_lit` over that slice. -/
+theorem romLit_ref (hB : ByteBaseProg p) (c : Word) :
+    CallRef p "rom_lit" [c] (StageR vis fe) (internE (.lit (.natVal c.toNat)))
+      (KeepPost vis fe decW0E) := by
+  intro n m a r m' hS h
+  have hpool : PoolOK m := hS.check.arena.base.lit.1
+  obtain ⟨s', rfl, -, hI⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (L.Rom.romLit_spec p hB.lLitHash hB.lLimbsEq hB.lLitMatch hB.lLitFind hB.lLitPush hB.lInternLit
+      hB.lRomLit n _ c ⟨hpool.cap, hpool.top41⟩) h
+  rw [L.Rom.romLitW_eq] at hI
+  by_cases hlen : m.len64 (tierA POOL (m.top >>> 40)) ≤ (m.top &&& 1099511627775)
+  · rw [ite_eq_left hlen] at hI; cases hI
+  rw [ite_eq_right hlen] at hI
+  by_cases hc : c = 0
+  · rw [ite_eq_left hc] at hI
+    have hsl0 : SliceOK m m.top 0 := ⟨by simp, by omega⟩
+    obtain ⟨ok, hA', res, hf⟩ := L.Front.internLit_D m a hS.check.arena _ _ m.top 0 hsl0
+      (by simp [Norm]) (ModeOK.slice0 hS.check.mode hsl0) hI
+    have hrun := AM.run_of_ok _ _ ok
+    rw [res] at hrun
+    have hv : pv (vpool m) m.top.toNat (0 : Word).toNat = c.toNat := by subst hc; simp [pv]
+    rw [hv] at hrun hA'
+    obtain ⟨hS', hg'⟩ := StageR.of_walkM hS hA' hf (by simp [tier1, litSch, REC, SLOT])
+      (by simp [litSch]) ((keeps_internE _).run hrun)
+      (hS.check.mode.frame hf (by simp [litSch]) (by simp [litSch]))
+    exact ⟨_, _, hrun, hS', hg', consInternM_lt litCS_wf hS.check.arena.base.lit.2 hI, rfl⟩
+  · rw [ite_eq_right hc] at hI
+    obtain ⟨hg, hq, hpwv⟩ := L.Rom.litWordMem_facts m c hpool hlen
+    have hA₀ : ArenaD (L.Rom.litWordMem m c) a := ArenaD.grow m _ hg a hS.check.arena
+    have hmo₀ : ModeOK (L.Rom.litWordMem m c) := hS.check.mode.grows hg
+    obtain ⟨ok, hA', res, hf⟩ := L.Front.internLit_D _ a hA₀ _ _ m.top 1 hq
+      (by intro _; simp [hpwv, hc]) (ModeOK.slice0 hmo₀ hq) hI
+    have hrun := AM.run_of_ok _ _ ok
+    rw [res] at hrun
+    have hv : pv (vpool (L.Rom.litWordMem m c)) m.top.toNat (1 : Word).toNat = c.toNat := by
+      simp [pv, wt, hpwv]
+    rw [hv] at hrun hA'
+    have hfr : MemFrame [POOL, POOL1, litSch.ra, tier1 litSch.ra, litSch.sa, tier1 litSch.sa]
+        [0, litSch.ca, litSch.ca + 1] m s'.mem :=
+      ((grows_frame m _ hg).mono (by simp) (by simp)).trans (hf.mono (by simp) (by simp))
+    obtain ⟨hS', hg'⟩ := StageR.of_walkM hS hA' hfr (by simp [tier1, POOL, POOL1, litSch, REC, SLOT])
+      (by simp [litSch]) ((keeps_internE _).run hrun)
+      (hmo₀.frame hf (by simp [litSch]) (by simp [litSch]))
+    exact ⟨_, _, hrun, hS', hg', consInternM_lt litCS_wf hA₀.1.lit.2 hI, rfl⟩
 
 /-! ## The constructor forms -/
 
