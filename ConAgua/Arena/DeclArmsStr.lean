@@ -25,11 +25,11 @@ of the string literal (task #657), and the certificates of the old string-litera
   `utf8RangeBytes` writes its seven bytes as the 13 words of the five ranges' byte lists.
 * `OfListCtxA` is a 9-word `IW` record in the twin's field order: `charTy, listChar, listU8, c, n,
   l, t, validT, heq`.
-* A pin variant's new fields are read through the pin set's readers (`ps_string_pin`,
-  `ps_of_list_pin`: a word; `ps_string_proofs`, `ps_of_list_proofs`, `ps_char_of_nat_proofs`: an
-  `EREC` slice, copied into `IW` by `er_to_iw` as `div_mod_cert_proofs`; `ps_string_type_pins`,
-  `ps_of_list_type_pins`, `ps_char_of_nat_type_pins`: an `EREC` slice of pairs, as
-  `div_mod_type_pins`).
+* A pin variant's new fields are read off its 54-word `EREC` record (`Rom/PinRead.lean`): the
+  pins `stringPin`, `ofListPin` at words `40`, `41`; the proof lists `stringProofs`,
+  `ofListProofs`, `charOfNatProofs` as slices `(off, len)` at `42‥47`, copied into `IW` by
+  `er_to_iw` as `div_mod_cert_proofs`'s; the type-pin lists `stringTypePins`, `ofListTypePins`,
+  `charOfNatTypePins` at `48‥53`, `EREC` slices of pairs as `div_mod_type_pins`'.
 * Every variant loop's step is a boolean decision, as the twin's; the decline messages are the
   twin's fixed parts.
 -/
@@ -117,6 +117,8 @@ unrolled: `leq 127`, `geq 128`, `leq 2047`, `geq 2048`, `leq 55295`, `geq 57344`
 -- con-ron: ConRon/Arena/DeclCheck.lean:788-802 ConRon.Arena.utf8RangeHypsGo
 -- con-ron: ConRon/Arena/DeclCheck.lean:781-786 ConRon.Arena.utf8Bounds
 @[no_expose, l_impl ConRon.Arena.utf8RangeHyps]
+-- Shape note: the twin's recursion over the constant `utf8Bounds` unrolled; same terms, same
+-- interning order.
 def utf8RangeHypsL : FunDecl := lfn (n) locals (h0, g1, h1, g2, h2, g3, h3, g4, h4, q) {
   h0 := call utf8_leq(n, 127);
   g1 := call utf8_geq(n, 128);
@@ -361,6 +363,22 @@ def defnLpFreeL : FunDecl := lfn (found, p) locals () {
   return u64(EREC⦃p + ⟪CI.cv + CV.lpsLen⟫⦄ == 0)
 }
 
+/-- `is_valid_utf8_ty_ok(found, p)`: the stored `ByteArray.IsValidUTF8` has no level parameters
+and the type `ByteArray → Prop`, interned first (as the twin), then compared. -/
+-- con-ron: ConRon/Arena/Core.lean:847-856 ConRon.Arena.isValidUTF8TyOk
+@[no_expose, l_impl ConRon.Arena.isValidUTF8TyOk]
+def isValidUTF8TyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, ba, bc, z, pr, t) {
+  ba := call pin_at(54);
+  bc := call const_e(ba);
+  z := call pin_word(53);
+  pr := call intern_sort(z);
+  t := call mk_forall(bc, pr);
+  if found == 0 { return 0 };
+  (lo, ll, ty) := call str_cv(p);
+  if ll == 0 && ty == t { return 1 };
+  return 0
+}
+
 /-- `str_cert_env_guard(vis)`: the certificates' environment: the byte array literal's support,
 the statements' `Nat` operations, `Eq`, `Bool`, `Bool.true` stored, `List.utf8Encode` a level-free
 definition, `ByteArray.IsValidUTF8 : ByteArray → Prop`. -/
@@ -410,14 +428,14 @@ def utf8EncodeStoredL : FunDecl := lfn (vis) locals (ue, f, v, z, s) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:1017-1030 ConRon.Arena.checkStrCertsAt
 @[no_expose, l_impl ConRon.Arena.checkStrCertsAt]
 def checkStrCertsAtL : FunDecl := lfn (vis, so, sl, ps) locals (o, l, b, ue, pn, po, pl) {
-  (o, l) := call ps_string_type_pins(ps);
+  o := EREC⦃ps + 48⦄; l := EREC⦃ps + 49⦄;
   b := call check_type_pins(vis, o, l);
   if b == 0 { return 0 };
   ue := call utf8_encode_stored(vis);
-  pn := call ps_string_pin(ps);
+  pn := EREC⦃ps + 40⦄;
   b := call is_def_eq_core(vis, 0, ue, pn);
   if b == 0 { return 0 };
-  (o, l) := call ps_string_proofs(ps);
+  o := EREC⦃ps + 42⦄; l := EREC⦃ps + 43⦄;
   (po, pl) := call er_to_iw(o, l);
   b := call check_str_certs(vis, so, sl, po, pl);
   return b
@@ -441,14 +459,14 @@ pins', its pin's. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:1045-1055 ConRon.Arena.strPinGuard
 @[no_expose, l_impl ConRon.Arena.strPinGuard]
 def strPinGuardL : FunDecl := lfn (vis, so, sl, ps) locals (o, l, po, pl, b, pn) {
-  (o, l) := call ps_string_proofs(ps);
+  o := EREC⦃ps + 42⦄; l := EREC⦃ps + 43⦄;
   (po, pl) := call er_to_iw(o, l);
   b := call str_pin_guard_go(vis, so, sl, po, pl);
   if b == 0 { return 0 };
-  (o, l) := call ps_string_type_pins(ps);
+  o := EREC⦃ps + 48⦄; l := EREC⦃ps + 49⦄;
   b := call type_pins_guard(vis, o, l);
   if b == 0 { return 0 };
-  pn := call ps_string_pin(ps);
+  pn := EREC⦃ps + 40⦄;
   b := call ground_guards(vis, pn);
   return b
 }
@@ -667,8 +685,8 @@ def ofListCertStmtsAtL : FunDecl := lfn (c, v) locals (sl, o, l) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:1216-1220 ConRon.Arena.ofListProofsOf
 @[no_expose, l_impl ConRon.Arena.ofListProofsOf]
 def ofListProofsOfL : FunDecl := lfn (ps, isOfList) locals (o, l) {
-  if isOfList != 0 { (o, l) := call ps_of_list_proofs(ps); return (o, l) };
-  (o, l) := call ps_char_of_nat_proofs(ps);
+  if isOfList != 0 { o := EREC⦃ps + 44⦄; l := EREC⦃ps + 45⦄; return (o, l) };
+  o := EREC⦃ps + 46⦄; l := EREC⦃ps + 47⦄;
   return (o, l)
 }
 
@@ -676,8 +694,8 @@ def ofListProofsOfL : FunDecl := lfn (ps, isOfList) locals (o, l) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:1222-1225 ConRon.Arena.ofListTypePinsOf
 @[no_expose, l_impl ConRon.Arena.ofListTypePinsOf]
 def ofListTypePinsOfL : FunDecl := lfn (ps, isOfList) locals (o, l) {
-  if isOfList != 0 { (o, l) := call ps_of_list_type_pins(ps); return (o, l) };
-  (o, l) := call ps_char_of_nat_type_pins(ps);
+  if isOfList != 0 { o := EREC⦃ps + 50⦄; l := EREC⦃ps + 51⦄; return (o, l) };
+  o := EREC⦃ps + 52⦄; l := EREC⦃ps + 53⦄;
   return (o, l)
 }
 
@@ -738,7 +756,7 @@ def checkOfListCertsAtL : FunDecl := lfn (vis, isOfList, so, sl, ps, po, pl) loc
   if b == 0 { return 0 };
   if isOfList != 0 {
     ue := call utf8_encode_stored(vis);
-    pn := call ps_of_list_pin(ps);
+    pn := EREC⦃ps + 41⦄;
     b := call is_def_eq_core(vis, 0, ue, pn);
     if b == 0 { return 0 }
   };
@@ -770,7 +788,7 @@ def ofListPinGuardL : FunDecl := lfn (vis, isOfList, so, sl, ps, po, pl) locals 
   b := call type_pins_guard(vis, o, l);
   if b == 0 { return 0 };
   if isOfList != 0 {
-    pn := call ps_of_list_pin(ps);
+    pn := EREC⦃ps + 41⦄;
     b := call ground_guards(vis, pn);
     return b
   };
@@ -898,6 +916,8 @@ other name passes. Returns the view. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:1411-1434 ConRon.Arena.checkOfListGate
 @[no_expose, l_impl ConRon.Arena.checkOfListGate]
 def checkOfListGateL : FunDecl :=
+    -- Shape note: the twin takes `pins` as an argument; L reads the ROM's variants only once `c`
+    -- is one of the two names (no `IW` copy at every other definition).
     lfn (vis, p, c) locals (b, vo, vl, sl, isOfList, rc, rq, fn, fs, w, ok2, g, v, v2, z) {
   b := call of_list_gate_has(c);
   if b == 0 { return vis };
@@ -927,7 +947,7 @@ def declArmsStrFns : Prog :=
    ("str_cert_applied", strCertAppliedL), ("lit_cert_guard", litCertGuardL),
    ("check_str_certs", checkStrCertsL), ("names_stored", namesStoredL),
    ("char_of_nat_env_names", charOfNatEnvNamesL), ("str_cert_env_names", strCertEnvNamesL),
-   ("defn_lp_free", defnLpFreeL), ("str_cert_env_guard", strCertEnvGuardL),
+   ("defn_lp_free", defnLpFreeL), ("is_valid_utf8_ty_ok", isValidUTF8TyOkL), ("str_cert_env_guard", strCertEnvGuardL),
    ("defn_value", defnValueL), ("utf8_encode_stored", utf8EncodeStoredL),
    ("check_str_certs_at", checkStrCertsAtL), ("str_pin_guard_go", strPinGuardGoL),
    ("str_pin_guard", strPinGuardL), ("check_str_cert_loop", checkStrCertLoopL),

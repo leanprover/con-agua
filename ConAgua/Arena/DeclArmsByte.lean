@@ -326,6 +326,8 @@ eight (`ByteArray`, `ByteArray.mk`, `Array`, `Array.mk`, `UInt8`, `List`, `List.
 `Nat.mod`. -/
 -- con-ron: ConRon/Arena/Core.lean:1890-1918 ConRon.Arena.byteOpReads
 @[no_expose, l_impl ConRon.Arena.byteOpReads]
+-- Shape note: the twin returns the list for `pinFootprintLits` to append; L pushes each name
+-- (`needs_name`), as the other footprint functions do.
 def byteOpReadsL : FunDecl := lfn (c) locals (sz, gt, n, u) {
   sz := call pin_at(64);
   gt := call pin_at(65);
