@@ -130,7 +130,7 @@ and the inductive arm's memo frames). -/
 
 /-- `has_str_lit_go(f, h)`: does `h` contain a string literal? The twin's fuel `f` (abort at `0`,
 the twin's `.internal`; the children at `f - 1`), the node viewed first and the leaves decided off
-the view (a literal of kind `≠ 0` is a string), short-circuiting. The twin's visited set is
+the view (a literal of kind `1` is a string), short-circuiting. The twin's visited set is
 dropped: a node it has visited and finished answered `false` (a `true` ends the walk), which is
 what a second walk of it answers too. -/
 -- con-ron: ConRon/Arena/CheckerBase.lean:190-223 ConRon.Arena.hasStrLitGo
@@ -141,7 +141,7 @@ def hasStrLitGoL : FunDecl := lfn (f, h) locals (g, x, y, z, t, i, r) {
   if g == 8 {
     t := ⟦h⟧.tier;
     i := ⟦h⟧.idx;
-    return u64(LIT⟨t, i⟩.kind != 0)
+    return u64(LIT⟨t, i⟩.kind == 1)
   };
   if g == 0 || g == 2 || g == 3 { return 0 };
   if g == 1 { r := call has_str_lit_go(f - 1, y); return r };

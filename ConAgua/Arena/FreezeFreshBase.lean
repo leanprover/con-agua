@@ -258,13 +258,18 @@ end pooltab
 
 theorem RecRel_ptr0 {m m' : Mem} (hr : ∀ t, m'.arr64 (tierA REC t) = m.arr64 (tierA REC t))
     (hp : PoolTr0 m m') (t i : Word) (k : LitNode) (h : RecRel m t i k) : RecRel m' t i k := by
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel, NatRec_raw, hr] at h ⊢
     obtain ⟨h0, hsl, hnm, hpv, hh⟩ := h
     have hle := hsl.le
     exact ⟨h0, hp.rslice hsl, L.Arena.Norm.of_agree _ _ _ _ _ hp.v hle hnm,
       by rw [Agree.pv _ _ _ _ _ hp.v hle, hpv], by rw [Agree.hashN _ _ _ _ _ hp.t hle, hh]⟩
   · simp only [RecRel, StrRec_raw, hr] at h ⊢
+    obtain ⟨h0, hsl, hw, hh⟩ := h
+    have hle := hsl.le
+    exact ⟨h0, hp.rslice hsl, by rw [Agree.sliceL _ _ _ _ _ hp.v hle, hw],
+      by rw [Agree.hashN _ _ _ _ _ hp.t hle, hh]⟩
+  · simp only [RecRel, ByteRec_raw, hr] at h ⊢
     obtain ⟨h0, hsl, hw, hh⟩ := h
     have hle := hsl.le
     exact ⟨h0, hp.rslice hsl, by rw [Agree.sliceL _ _ _ _ _ hp.v hle, hw],

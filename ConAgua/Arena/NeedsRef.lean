@@ -418,7 +418,8 @@ theorem litNeeds_step {n : Nat} {m m' : Mem} {h : Word} {r : List Word} {x : Nee
       PIN_ARRAY_MK, PIN_UINT8, PIN_UINT8_OF_NAT, PIN_LIST, PIN_LIST_NIL, PIN_LIST_CONS, PIN_STRING,
       PIN_STRING_OF_BYTE_ARRAY] at *
     simp only [UInt64.reduceToNat] at e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14
-    simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, except_ok_bind]; rfl
+    simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, except_ok_bind, pure_bind]
+    rfl
   replace hW := opt_some hW rfl; obtain ⟨⟨q1, n1⟩, d1, hW⟩ := hW; rw [litNeedsW.k_needs_name.arm1] at hW
   obtain ⟨hx1, f1⟩ := needsName_step P d1 hx w1
   replace hW := opt_some hW rfl; obtain ⟨⟨q2, n2⟩, d2, hW⟩ := hW; rw [litNeedsW.k_needs_name_2.arm1] at hW
@@ -432,7 +433,7 @@ theorem litNeeds_step {n : Nat} {m m' : Mem} {h : Word} {r : List Word} {x : Nee
     fun _ _ => tfld_nd hf3 _ _ _
   rw [← tfld_nd hf3] at hk0 hk
   by_cases h0 : tfld n3 LIT (tierW h) (idxW h) 0 = 0
-  · rw [litNeedsW.k_needs_name_3.arm1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h0] at hW
+  · rw [litNeedsW.k_needs_name_3.arm1 (hc1 := h0)] at hW
     obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
     rw [← e]
     obtain ⟨N, hN, -⟩ := hk0 h0
@@ -440,41 +441,39 @@ theorem litNeeds_step {n : Nat} {m m' : Mem} {h : Word} {r : List Word} {x : Nee
     refine ⟨x.acc ++ [decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0)], ?_, ?_, hf3⟩
     · simp only [litNeeds, StateT.run_bind, hG, except_ok_bind]; rfl
     · simpa [NeedsSt.name, nidxAppend] using hx3
-  rw [litNeedsW.k_needs_name_3.arm2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h0] at hW
+  rw [litNeedsW.k_needs_name_3.arm2 (hc1 := h0)] at hW
   replace hW := opt_some hW rfl; obtain ⟨⟨q4, n4⟩, d4, hW⟩ := hW; rw [litNeedsW.k_needs_name_4.arm1] at hW
-    obtain ⟨hx4, f4⟩ := needsName_step P d4 hx3 w4
+  obtain ⟨hx4, f4⟩ := needsName_step P d4 hx3 w4
   replace hW := opt_some hW rfl; obtain ⟨⟨q5, n5⟩, d5, hW⟩ := hW; rw [litNeedsW.k_needs_name_5.arm1] at hW
-    obtain ⟨hx5, f5⟩ := needsName_step P d5 hx4 w5
+  obtain ⟨hx5, f5⟩ := needsName_step P d5 hx4 w5
   replace hW := opt_some hW rfl; obtain ⟨⟨q6, n6⟩, d6, hW⟩ := hW; rw [litNeedsW.k_needs_name_6.arm1] at hW
-    obtain ⟨hx6, f6⟩ := needsName_step P d6 hx5 w6
+  obtain ⟨hx6, f6⟩ := needsName_step P d6 hx5 w6
   replace hW := opt_some hW rfl; obtain ⟨⟨q7, n7⟩, d7, hW⟩ := hW; rw [litNeedsW.k_needs_name_7.arm1] at hW
-    obtain ⟨hx7, f7⟩ := needsName_step P d7 hx6 w7
+  obtain ⟨hx7, f7⟩ := needsName_step P d7 hx6 w7
   replace hW := opt_some hW rfl; obtain ⟨⟨q8, n8⟩, d8, hW⟩ := hW; rw [litNeedsW.k_needs_name_8.arm1] at hW
-    obtain ⟨hx8, f8⟩ := needsName_step P d8 hx7 w8
+  obtain ⟨hx8, f8⟩ := needsName_step P d8 hx7 w8
   replace hW := opt_some hW rfl; obtain ⟨⟨q9, n9⟩, d9, hW⟩ := hW; rw [litNeedsW.k_needs_name_9.arm1] at hW
-    obtain ⟨hx9, f9⟩ := needsName_step P d9 hx8 w9
+  obtain ⟨hx9, f9⟩ := needsName_step P d9 hx8 w9
   replace hW := opt_some hW rfl; obtain ⟨⟨q10, n10⟩, d10, hW⟩ := hW; rw [litNeedsW.k_needs_name_10.arm1] at hW
-    obtain ⟨hx10, f10⟩ := needsName_step P d10 hx9 w10
+  obtain ⟨hx10, f10⟩ := needsName_step P d10 hx9 w10
   replace hW := opt_some hW rfl; obtain ⟨⟨q11, n11⟩, d11, hW⟩ := hW; rw [litNeedsW.k_needs_name_11.arm1] at hW
-    obtain ⟨hx11, f11⟩ := needsName_step P d11 hx10 w11
+  obtain ⟨hx11, f11⟩ := needsName_step P d11 hx10 w11
   replace hW := opt_some hW rfl; obtain ⟨⟨q12, n12⟩, d12, hW⟩ := hW
-    obtain ⟨hx12, f12⟩ := needsName_step P d12 hx11 w12
+  obtain ⟨hx12, f12⟩ := needsName_step P d12 hx11 w12
   have hf12 := hf3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans
     (f11.trans f12))))))))
-  by_cases h2 : tfld n12 LIT (tierW h) (idxW h) 0 = 2
-  · rw [litNeedsW.k_needs_name_12.arm1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h2] at hW
+  by_cases h2 : tfld n3 LIT (tierW h) (idxW h) 0 = 2
+  · rw [litNeedsW.k_needs_name_12.arm1 (hc1 := h2)] at hW
     obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
     rw [← e]
-    have h2' : tfld n3 LIT (tierW h) (idxW h) 0 = 2 := by
-      rwa [tfld_nd (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans
-        (f11.trans f12))))))))] at h2
+    have h2' : tfld n3 LIT (tierW h) (idxW h) 0 = 2 := h2
     obtain ⟨b, hb, -⟩ := (lit_view_kind m a hR h hh (viewOK_lit hne hg) hg).2.2.1 (by
       rwa [← tfld_nd hf3])
     rw [hv] at hb; cases hb
     refine ⟨x.acc ++ ([decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0), decI (r14.headD 0)].take 12), ?_, ?_, hf12⟩
     · simp only [litNeeds, StateT.run_bind, hG, except_ok_bind, BYTE_LIT_COUNT]; rfl
     · simpa [NeedsSt.name, nidxAppend] using hx12
-  rw [litNeedsW.k_needs_name_12.arm2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h2] at hW
+  rw [litNeedsW.k_needs_name_12.arm2 (hc1 := h2)] at hW
   replace hW := opt_some hW rfl; obtain ⟨⟨q13, n13⟩, d13, hW⟩ := hW; rw [litNeedsW.k_needs_name_13.arm1] at hW
   obtain ⟨hx13, f13⟩ := needsName_step P d13 hx12 w13
   replace hW := opt_some hW rfl; obtain ⟨⟨q14, n14⟩, d14, hW⟩ := hW
@@ -483,9 +482,7 @@ theorem litNeeds_step {n : Nat} {m m' : Mem} {h : Word} {r : List Word} {x : Nee
   obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
   rw [← e]
   have h1 : tfld n3 LIT (tierW h) (idxW h) 0 = 1 := by
-    have h2' : tfld n3 LIT (tierW h) (idxW h) 0 ≠ 2 := by
-      rwa [tfld_nd (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans
-        (f11.trans f12))))))))] at h2
+    have h2' : tfld n3 LIT (tierW h) (idxW h) 0 ≠ 2 := h2
     rcases hk with e0 | e1 | e2
     · exact absurd e0 h0
     · exact e1
