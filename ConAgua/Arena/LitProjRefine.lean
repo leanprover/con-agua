@@ -293,9 +293,10 @@ theorem byteTableOk_ok (p : Prog) (hp : LitProjProg p) : ByteTableOkOK p := by
 /-- **`byte_lit_stored(vis)` is `fe.byteLitStoredBy`**: `natLitStoredBy`, then the nine names of
 the byte array literal (`litsStored 3 12`). -/
 @[refines ConRon.Arena.IFEnv.byteLitStoredBy]
-theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := by
+theorem byteLitStored_ok' {p : Prog} (hf : EnvFlagsProg p)
+    (hb : p.lookup "byte_lit_stored" = some byteLitStoredL) : ByteLitStoredOK p := by
   intro n s₀ vis fe hE
-  refine triple_post (byteLitStored_specW p hp.byteLitStored n s₀ vis) fun r s ⟨hL, hm⟩ => ?_
+  refine triple_post (byteLitStored_specW p hb n s₀ vis) fun r s ⟨hL, hm⟩ => ?_
   cases n with
   | zero => rw [byteLitStoredW.eq_1] at hm; cases hm
   | succ n =>
@@ -304,7 +305,7 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := 
   · rw [c1, byteLitStoredW.k_lits_stored.none] at hm; cases hm
   rw [c1] at hm
   obtain ⟨s₁, hs₁, -, hm₁, h₁⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
-    (litsStored_refines hp.flags n ⟨s₀.mem, Locals.init []⟩ vis 0 3 hE (by decide)) c1
+    (litsStored_refines hf n ⟨s₀.mem, Locals.init []⟩ vis 0 3 hE (by decide)) c1
   have e₁ : m₁ = s₀.mem := hs₁.symm.trans hm₁
   subst e₁
   by_cases z : r₁.headD 0 = 0
@@ -322,7 +323,7 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := 
   simp only [Option.some.injEq, Prod.mk.injEq] at hm
   obtain ⟨hr, hm⟩ := hm
   obtain ⟨s₂, hs₂, -, hm₂, h₂⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
-    (litsStored_refines hp.flags n ⟨s₀.mem, Locals.init []⟩ vis 3 12 hE (by decide)) c2
+    (litsStored_refines hf n ⟨s₀.mem, Locals.init []⟩ vis 3 12 hE (by decide)) c2
   refine ⟨hL, hm.symm.trans (hs₂.symm.trans hm₂), ?_⟩
   have hn : fe.natLitStoredBy = true := by
     show fe.litsStored (UInt64.toNat 0) (UInt64.toNat 3) = true; rw [← h₁]; simpa using z
@@ -330,6 +331,10 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := 
   rw [hn, Bool.true_and, ← h₂, decBool, hr]
 
 /-! ## `lit_proj` -/
+
+
+theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p :=
+  byteLitStored_ok' hp.flags hp.byteLitStored
 
 /-- A `lit` node past the view checks: `view` and `viewLit` agree on its literal. -/
 theorem lit_views (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
