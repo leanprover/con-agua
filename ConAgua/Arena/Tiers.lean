@@ -27,7 +27,8 @@ each owning a disjoint range of arrays and `CTL` words, each with **one** group 
 | `StateDR` (front, `Front/StateDR.lean`) | the parse state | 64‥66; 67‥95 reserved | 64‥95 reserved | lane `front2` |
 | `CoreR` | `a.caches` | 96‥106; 107‥127 reserved | 96‥113, 116‥119; others reserved | 11 of 14 tables, both mode-memo sets (lane `whnf`) |
 | `PinsR` | `a.pins` | 128 (`PINS`) | – | filled (lane `pinsenv`) |
-| `EnvR` | a view `vis` of `fe : IFEnv` (an argument) | 129‥136, 140‥143, tier 1 of 129‥131 | 128 (129: the record top), 133, 160‥171 (the literal flags and names) | filled (lane `pinsenv`; tables: lane `consync`) |
+| `EnvR` | a view `vis` of `fe : IFEnv` (an argument) | 129‥136, 140‥143, tier 1 of 129‥131 | 128 (129: the record top), 133, 160‥175 (the literal flags and names) | filled (lane `pinsenv`; tables: lane `consync`) |
+| `IndexR` (`IndexRel.lean`) | the frozen stream index | – | 176, 177 (the literal flags' thresholds) | filled |
 | `PendR` (`Checker.lean`) | `pend` (an argument) | 137 | 130 | lane `pinsenv` |
 | argument relations (`PMemo`, `pend`, saved `ModeMemos`, walk-local memos) | arguments | 144‥191 | 136‥191 | not yet |
 
@@ -566,11 +567,11 @@ def OwnBelow (m : Mem) : Prop :=
     (rdN (m.arr64 (tierA (otxArr (rowTag w)) (tierW w))) (rowIx w)).toNat ≤ (stampW m).toNat
 
 /-- The literal names of the frozen stream index in L (`IFBase.lits`, `strLitNames`' order):
-the ten handle words `CTL[162‥171]`, written by the freeze at the end of `build_index`. -/
+the fourteen handle words `CTL[162‥175]`, written by the freeze at the end of `build_index`. -/
 def litWords (m : Mem) : List Word :=
-  (List.range 10).map fun i => rdW (m.arr64 CTL) (162 + UInt64.ofNat i)
+  (List.range 14).map fun i => rdW (m.arr64 CTL) (162 + UInt64.ofNat i)
 
-theorem litWords_congr {m m' : Mem} (h : ∀ i < 10, rdW (m'.arr64 CTL) (162 + UInt64.ofNat i) =
+theorem litWords_congr {m m' : Mem} (h : ∀ i < 14, rdW (m'.arr64 CTL) (162 + UInt64.ofNat i) =
     rdW (m.arr64 CTL) (162 + UInt64.ofNat i)) : litWords m' = litWords m := by
   unfold litWords; apply List.map_congr_left; intro i hi; exact h i (List.mem_range.mp hi)
 
@@ -615,7 +616,7 @@ structure EnvR (m : Mem) (vis : Word) (fe : IFEnv) : Prop where
   natLit : fe.natLit = (rdW (m.arr64 CTL) 160 != 0)
   /-- The string-literal flag (`IFEnv.strLit`) is `CTL[161]`. -/
   strLit : fe.strLit = (rdW (m.arr64 CTL) 161 != 0)
-  /-- The frozen index's literal names (`IFBase.lits`) are the words `CTL[162‥171]`. -/
+  /-- The frozen index's literal names (`IFBase.lits`) are the words `CTL[162‥175]`. -/
   lits : fe.base.lits.map (·.word.toUInt64) = litWords m
 
 /-- The arrays and globals `EnvR` reads. -/
@@ -624,7 +625,9 @@ def envArrs : List TieredArray :=
    tier1 OIXS, tier1 OIXN, OTXA, OTXS, OTXN, tier1 OTXA, tier1 OTXS, tier1 OTXN]
 
 /-- The control words `EnvR` reads. -/
-def envCtl : List Word := [129, 130, 133, 134, 135, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171]
+def envCtl : List Word :=
+  [129, 130, 133, 134, 135, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
+    175]
 
 /-- The own layer's row arrays of every tag and tier are `EnvR`'s. -/
 theorem tierA_oix_mem (g : Nat) (t : UInt64) : tierA (oixArr g) t ∈ envArrs := by
@@ -641,12 +644,12 @@ theorem eix_mem (g : Nat) : (eixArr g : TieredArray) ∈ envArrs := by
 theorem tix_mem (g : Nat) : (tixArr g : TieredArray) ∈ envArrs := by
   unfold tixArr; split <;> (try split) <;> decide
 
-theorem litW_mem_envCtl : ∀ i < 10, (162 + UInt64.ofNat i : Word) ∈ envCtl := by decide
+theorem litW_mem_envCtl : ∀ i < 14, (162 + UInt64.ofNat i : Word) ∈ envCtl := by decide
 
-theorem litW_ne : ∀ i < 10, (162 + UInt64.ofNat i : Word) ≠ 129 ∧ (162 + UInt64.ofNat i : Word) ≠ 130 := by
+theorem litW_ne : ∀ i < 14, (162 + UInt64.ofNat i : Word) ≠ 129 ∧ (162 + UInt64.ofNat i : Word) ≠ 130 := by
   decide
 
-theorem litW_ne' : ∀ i < 10, (162 + UInt64.ofNat i : Word) ≠ 160 ∧ (162 + UInt64.ofNat i : Word) ≠ 161 := by
+theorem litW_ne' : ∀ i < 14, (162 + UInt64.ofNat i : Word) ≠ 160 ∧ (162 + UInt64.ofNat i : Word) ≠ 161 := by
   decide
 
 theorem IFEnv.setFlags_self (fe : IFEnv) : fe.setFlags fe.natLit fe.strLit = fe := by
@@ -717,10 +720,11 @@ theorem not_mem_envArrs {b : TieredArray}
     b ∉ envArrs := fun hm => by have := envArrs_arr hm; omega
 
 theorem not_mem_envCtl {x : Word}
-    (h : x.toNat < 129 ∨ (136 ≤ x.toNat ∧ x.toNat < 160) ∨ 172 ≤ x.toNat ∨ x.toNat = 131 ∨
+    (h : x.toNat < 129 ∨ (136 ≤ x.toNat ∧ x.toNat < 160) ∨ 176 ≤ x.toNat ∨ x.toNat = 131 ∨
       x.toNat = 132) : x ∉ envCtl := fun hm => by
   simp only [envCtl, List.mem_cons, List.not_mem_nil, or_false] at hm
-  rcases hm with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;> subst e <;>
+  rcases hm with e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e | e <;>
+    subst e <;>
     simp at h
 
 /-- **`EnvR` across a growth of the record pool** (allocations and writes above the tops):
@@ -866,12 +870,12 @@ theorem CheckR.of_walk {m m' : Mem} {a a' : AState} {vis : Word}
 /-- **Every tier but the arena's above a writer**: tier-0 arrays from 137 but the own layer's
 (140‥142, 146‥148), and `CTL` words from 131 up but the stamp and the base view (133‥135)
 (the argument relations: pending checks, `PMemo`, the level heap) keep `CheckR`; not the literal
-flags and names `160‥171`. -/
+flags and names `160‥175`. -/
 theorem CheckR.frame_hi {A : List TieredArray} {C : List Word}
     {m m' : Mem} {a : AState} {vis : Word} {fe : IFEnv}
     (hA : ∀ b ∈ A, b.hi = false ∧ 137 ≤ b.arr ∧ (b.arr < 140 ∨ 144 ≤ b.arr) ∧ (b.arr < 146 ∨ 149 ≤ b.arr))
     (hC : ∀ x ∈ C, 131 ≤ x.toNat ∧ x.toNat ≠ 133 ∧ x.toNat ≠ 134 ∧ x.toNat ≠ 135 ∧
-      (x.toNat < 160 ∨ 172 ≤ x.toNat))
+      (x.toNat < 160 ∨ 176 ≤ x.toNat))
     (hf : MemFrame A C m m') (h : CheckR m a vis fe) :
     CheckR m' a vis fe := by
   have hA' : ∀ lo hi, hi ≤ 137 → AvoidA lo hi A := fun lo hi hh b hb => .inr (by

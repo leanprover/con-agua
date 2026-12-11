@@ -324,14 +324,14 @@ theorem thr_next {r : Mem} (B : Array Word) (j : Word) (hI : r.glob INIT ≠ 0)
 
 /-- **The seed words through a call's steps**: the INIT block keeps `CTLF`, the re-read sets
 `CTL`'s words `rrWs` to the seed's, the flush keeps `CTL` from `128` on (`flushMem_frame`), the
-jobs keep `128`, `162‥173`, `224` (`cq_not_cdC`). -/
+jobs keep `128`, `162‥177`, `224` (`cq_not_cdC`). -/
 theorem ctl_chain {M0 Mi Mr Mf Mj : Mem} (hi : Mi.arr64 CTLF = M0.arr64 CTLF) (hr : Mr = rereadMem Mi)
     (hb : Mi.len64 CTLF ≠ 0 → 224 < (Mi.arr64 CTL).size) (hf : Mf = flushMem Mr)
     (hj : MemFrame cdA cdC Mf Mj) :
     M0.len64 CTLF ≠ 0 → CtlSeed (Mj.arr64 CTL) (M0.arr64 CTLF) := by
   intro h0 k hk
   have hl : Mi.len64 CTLF ≠ 0 := by simpa only [Mem.len64, hi] using h0
-  have hk' := (by decide : ∀ k ∈ rrWs, k = 128 ∨ (162 ≤ k ∧ k < 174) ∨ k = 224) k hk
+  have hk' := (by decide : ∀ k ∈ rrWs, k = 128 ∨ (162 ≤ k ∧ k < 178) ∨ k = 224) k hk
   have hk64 : k.toUInt64.toNat = k := by rcases hk' with rfl | h | rfl <;> simp <;> omega
   have hg : ∀ a : Array Word, a.getD k 0 = rdW a k.toUInt64 := fun a => by
     simp only [rdW, hk64, Array.getD_eq_getD_getElem?]

@@ -251,7 +251,7 @@ end views
 /-! ## Header S's view: the solution's phase -/
 
 /-- The solution's seed in `CTL`: word `128` := `CTL[225]` (the solution's index counter),
-`162‥173` := `SCTL`'s, `224` := `0` (no solution). -/
+`162‥177` := `SCTL`'s, `224` := `0` (no solution). -/
 def viewSCtl (m : Mem) : Array Word :=
   (hsSeedW.foldl (fun c k => c.setIfInBounds k ((m.arr64 L.Checker.SCTL).getD k 0))
     ((m.arr64 CTL).setIfInBounds 128 ((m.arr64 CTL).getD 225 0))).setIfInBounds 224 0
@@ -282,7 +282,7 @@ theorem viewS_arr (m : Mem) (a : TieredArray) (h : a ∉ vsChg) : (viewS m).arr6
     ite_false]
 
 /-- The `CTL` words the seed's patches change. -/
-def vsPatched (k : Nat) : Bool := k == 128 || (162 ≤ k && k ≤ 173) || k == 224
+def vsPatched (k : Nat) : Bool := k == 128 || (162 ≤ k && k ≤ 177) || k == 224
 
 /-- An extent that reads nothing `viewS` changes. -/
 def _root_.L.Expr.vsOk : Expr → Bool
@@ -297,7 +297,7 @@ theorem getD_setIB_ne (c : Array Word) (j k : Nat) (v : Word) (h : j ≠ k) :
 
 theorem viewSCtl_getD (m : Mem) (k : Nat) (hk : vsPatched k = false) :
     (viewSCtl m).getD k 0 = (m.arr64 CTL).getD k 0 := by
-  have h1 : k ≠ 128 ∧ k ≠ 224 ∧ ¬(162 ≤ k ∧ k ≤ 173) := by
+  have h1 : k ≠ 128 ∧ k ≠ 224 ∧ ¬(162 ≤ k ∧ k ≤ 177) := by
     simp only [vsPatched, Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq, Bool.and_eq_false_iff,
       decide_eq_false_iff_not] at hk
     omega
@@ -749,11 +749,11 @@ theorem seedFold_at (so : Word) (hso : so.toNat + 256 < 2 ^ 64) : ∀ (ks : List
 theorem seedMem_at (M : Mem) (so : Word) (hso : so.toNat + 256 ≤ (M.arr64 OUT).size)
     (hlt : (M.arr64 OUT).size < 2 ^ 64) (t : Nat) (ht : t < 256) :
     ((seedMem M so).arr64 OUT).getD (so.toNat + t) 0 =
-      if t = 224 then 0 else if 162 ≤ t ∧ t ≤ 173 then rd64 M L.Checker.SCTL t.toUInt64
+      if t = 224 then 0 else if 162 ≤ t ∧ t ≤ 177 then rd64 M L.Checker.SCTL t.toUInt64
       else if t = 128 then rd64 M CTL (Nat.toUInt64 225) else (M.arr64 OUT).getD (so.toNat + t) 0 := by
   have hW : ∀ k ∈ hsSeedW, k < 256 := by decide
   have hWn : hsSeedW.Nodup := by decide
-  have hWm : t ∈ hsSeedW ↔ 162 ≤ t ∧ t ≤ 173 := by
+  have hWm : t ∈ hsSeedW ↔ 162 ≤ t ∧ t ≤ 177 := by
     simp only [hsSeedW, List.mem_map, List.mem_range]; constructor
     · rintro ⟨a, ha, rfl⟩; omega
     · intro h; exact ⟨t - 162, by omega, by omega⟩
@@ -764,7 +764,7 @@ theorem seedMem_at (M : Mem) (so : Word) (hso : so.toNat + 256 ≤ (M.arr64 OUT)
   by_cases h224 : t = 224
   · subst h224; simp; omega
   · rw [ite_eq_right (by omega), ite_eq_right h224]
-    by_cases hs : 162 ≤ t ∧ t ≤ 173
+    by_cases hs : 162 ≤ t ∧ t ≤ 177
     · rw [ite_eq_left ⟨hWm.mpr hs, by omega⟩, ite_eq_left hs]
     · rw [ite_eq_right (fun h => hs (hWm.mp h.1)), ite_eq_right hs]
       by_cases h128 : t = 128
@@ -920,7 +920,7 @@ theorem bufImg_of {B A : Array Word} {j o n : Nat} (he : bufEntry B j = (o, n)) 
 
 /-- `viewSCtl`'s words, piecewise. -/
 theorem viewSCtl_at (m : Mem) (t : Nat) (ht : t < (m.arr64 CTL).size) :
-    (viewSCtl m).getD t 0 = if t = 224 then 0 else if 162 ≤ t ∧ t ≤ 173 then (m.arr64 L.Checker.SCTL).getD t 0
+    (viewSCtl m).getD t 0 = if t = 224 then 0 else if 162 ≤ t ∧ t ≤ 177 then (m.arr64 L.Checker.SCTL).getD t 0
       else if t = 128 then (m.arr64 CTL).getD 225 0 else (m.arr64 CTL).getD t 0 := by
   have hfs : ∀ (ks : List Nat) (c : Array Word),
       (ks.foldl (fun c k => c.setIfInBounds k ((m.arr64 L.Checker.SCTL).getD k 0)) c).size = c.size := by
@@ -943,7 +943,7 @@ theorem viewSCtl_at (m : Mem) (t : Nat) (ht : t < (m.arr64 CTL).size) :
         split <;> rfl
       · rw [getD_setIB_ne _ _ _ _ (Ne.symm hj)]
         simp only [List.mem_cons, hj, false_or]
-  have hW : t ∈ hsSeedW ↔ 162 ≤ t ∧ t ≤ 173 := by
+  have hW : t ∈ hsSeedW ↔ 162 ≤ t ∧ t ≤ 177 := by
     simp only [hsSeedW, List.mem_map, List.mem_range]
     constructor
     · rintro ⟨a, ha, rfl⟩; omega
@@ -955,7 +955,7 @@ theorem viewSCtl_at (m : Mem) (t : Nat) (ht : t < (m.arr64 CTL).size) :
       (by rw [hfs, Array.size_setIfInBounds]; exact ht)]
     rfl
   · rw [getD_setIB_ne _ _ _ _ (Ne.symm h224), hf _ _ (by rw [Array.size_setIfInBounds]; exact ht), ite_eq_right h224]
-    by_cases hs : 162 ≤ t ∧ t ≤ 173
+    by_cases hs : 162 ≤ t ∧ t ≤ 177
     · rw [ite_eq_left (hW.mpr hs), ite_eq_left hs]
     · rw [ite_eq_right (fun h => hs (hW.mp h)), ite_eq_right hs]
       by_cases h128 : t = 128
@@ -1116,7 +1116,7 @@ theorem cmpView_S (hok : parCompactOK m9 1 hdrWW = true) (hlt : (m9.arr64 OUT).s
           by_cases h1 : t = 224
           · rw [ite_eq_left h1, ite_eq_left h1]
           · rw [ite_eq_right h1, ite_eq_right h1]
-            by_cases h2 : 162 ≤ t ∧ t ≤ 173
+            by_cases h2 : 162 ≤ t ∧ t ≤ 177
             · rw [ite_eq_left h2, ite_eq_left h2, rd64, hFr.arr _ (by decide), toNat_c _ (by omega)]
             · rw [ite_eq_right h2, ite_eq_right h2]
               by_cases h3 : t = 128

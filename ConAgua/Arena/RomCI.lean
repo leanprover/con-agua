@@ -552,12 +552,16 @@ def itemsPinSet (ps : ConLeche.NatOpPinSet) : List Item :=
     [.ex ps.xorPin], [.ex ps.shiftLeftPin], [.ex ps.shiftRightPin],
     ps.divProofs.map .ex, ps.modProofs.map .ex, ps.gcdProofs.map .ex, ps.landProofs.map .ex,
     ps.lorProofs.map .ex, ps.xorProofs.map .ex, ps.shiftLeftProofs.map .ex, ps.shiftRightProofs.map .ex,
+    [.ex ps.stringPin], [.ex ps.ofListPin], ps.stringProofs.map .ex, ps.ofListProofs.map .ex,
+    ps.charOfNatProofs.map .ex,
     itemsTypePins ps.divTypePins, itemsTypePins ps.modTypePins, itemsTypePins ps.gcdTypePins,
     itemsTypePins ps.landTypePins, itemsTypePins ps.lorTypePins, itemsTypePins ps.xorTypePins,
-    itemsTypePins ps.shiftLeftTypePins, itemsTypePins ps.shiftRightTypePins, []]
+    itemsTypePins ps.shiftLeftTypePins, itemsTypePins ps.shiftRightTypePins,
+    itemsTypePins ps.stringTypePins, itemsTypePins ps.ofListTypePins,
+    itemsTypePins ps.charOfNatTypePins, []]
 
 theorem simZ_pinSet (ps : ConLeche.NatOpPinSet) : SimZ (internPinSet ps) (itemsPinSet ps) PinsReadyP := by
-  unfold internPinSet internPinSetTypePins itemsPinSet
+  unfold internPinSet internPinSetLits internPinSetTypePins internPinSetLitTypePins itemsPinSet
   simp only [seqZ]
   repeat (first
     | exact simZ_pure _ _

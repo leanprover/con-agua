@@ -130,11 +130,11 @@ def envFindL : FunDecl := lfn (w, vis) locals (c, q) {
 }
 
 /-- `lit_name_at(w, i)`: is the name handle `w` one of the frozen index's literal names
-`CTL[162 + i‥171]` (`litNameAt` over `IFBase.lits`, `litWords`). -/
+`CTL[162 + i‥175]` (`litNameAt` over `IFBase.lits`, `litWords`). -/
 -- con-ron: ConRon/Arena/Env.lean:275-281 ConRon.Arena.litNameAt
 @[no_expose, l_impl ConRon.Arena.litNameAt]
 def litNameAtL : FunDecl := lfn (w, i) locals () {
-  while i < 10 {
+  while i < 14 {
     if CTL.u64[162 + i] == w { return 1 };
     i := i + 1
   };
@@ -142,17 +142,19 @@ def litNameAtL : FunDecl := lfn (w, i) locals () {
 }
 
 /-- `lits_stored(vis, i, stop)`: are the literal names `CTL[162 + i‥162 + stop)` all in the view
-`vis` (`IFEnv.litsStored`: `0‥3` is `natLitStoredBy`, `3‥10` the rest of `strLitStoredBy`); a
-range past the ten names answers `0`. -/
+`vis` (`IFEnv.litsStored`: `0‥3` is `natLitStoredBy`, `3‥12` the rest of `byteLitStoredBy`,
+`12‥14` the rest of `strLitStoredBy`); a range past the fourteen names answers `0`. -/
+-- con-ron: ConRon/Arena/Env.lean:346-351 ConRon.Arena.IFEnv.byteLitStoredBy
 -- con-ron: ConRon/Arena/Env.lean:328-339 ConRon.Arena.IFEnv.litsStored
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.IFEnv.strLitStoredBy`, `ConRon.Arena.BYTE_LIT_COUNT`, `ConRon.Arena.STR_LIT_COUNT` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Env.lean:341-344 ConRon.Arena.IFEnv.natLitStoredBy
 -- con-ron: ConRon/Arena/Env.lean:353-357 ConRon.Arena.IFEnv.strLitStoredBy
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.IFEnv.strLitStoredBy` changed; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
+@[no_expose, l_impl ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy
+  ConRon.Arena.IFEnv.byteLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
 def litsStoredL : FunDecl := lfn (vis, i, stop) locals (f, q) {
   for i < stop {
-    if 10 <= i { return 0 };
+    if 14 <= i { return 0 };
     (f, q) := call env_find(CTL.u64[162 + i], vis);
     if f == 0 { return 0 }
   };
@@ -162,7 +164,8 @@ def litsStoredL : FunDecl := lfn (vis, i, stop) locals (f, q) {
 /-- `env_push(vis, q)`: push the record at `q` (its name is word `q + CI.cv + CV.name`) into the own
 layer at counter `vis`; returns the new view `vis + 1`. While string literals are not expandable
 (`CTL[161] = 0`) a push of a literal name (`lit_name_at`) recomputes the two flags at the new view
-(`natLitStoredBy`, then `strLitStoredBy` as the `Nat` flag and the other seven names). -/
+(`natLitStoredBy`, then `strLitStoredBy`: the `Nat` flag, the byte array literal's other nine
+names, then `String` and `String.ofByteArray`). -/
 -- con-ron: ConRon/Arena/Env.lean:366-378 ConRon.Arena.IFEnv.push
 @[no_expose, l_impl ConRon.Arena.IFEnv.push]
 def envPushL : FunDecl := lfn (vis, q) locals (w, z, a, b) {
@@ -174,7 +177,10 @@ def envPushL : FunDecl := lfn (vis, q) locals (w, z, a, b) {
     if z != 0 {
       a := call lits_stored(vis + 1, 0, 3);
       b := 0;
-      if a != 0 { b := call lits_stored(vis + 1, 3, 10) };
+      if a != 0 {
+        b := call lits_stored(vis + 1, 3, 12);
+        if b != 0 { b := call lits_stored(vis + 1, 12, 14) }
+      };
       CTL.u64[160] := a;
       CTL.u64[161] := b
     }

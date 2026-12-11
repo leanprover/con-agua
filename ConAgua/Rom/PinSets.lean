@@ -50,6 +50,21 @@ def tpinsOf (ip : INatOpPinSet) : List (List (NIdx × EIdx)) :=
 
 theorem tpinsOf_length (ip : INatOpPinSet) : (tpinsOf ip).length = 8 := rfl
 
+/-- The literal certificates' pins (`String`'s, `String.ofList`'s). -/
+def litPinsOf (ip : INatOpPinSet) : List EIdx := [ip.stringPin, ip.ofListPin]
+
+/-- The literal certificates' lists. -/
+def litCertsOf (ip : INatOpPinSet) : List (List EIdx) :=
+  [ip.stringProofs, ip.ofListProofs, ip.charOfNatProofs]
+
+theorem litCertsOf_length (ip : INatOpPinSet) : (litCertsOf ip).length = 3 := rfl
+
+/-- The literal certificates' type-pin lists. -/
+def litTpinsOf (ip : INatOpPinSet) : List (List (NIdx × EIdx)) :=
+  [ip.stringTypePins, ip.ofListTypePins, ip.charOfNatTypePins]
+
+theorem litTpinsOf_length (ip : INatOpPinSet) : (litTpinsOf ip).length = 3 := rfl
+
 /-- **An `EREC` slice holds the handles `hs`**: `l` words at `o`, below the pool's top. -/
 def SliceR (mem : Mem) (o l : Word) (hs : List EIdx) : Prop :=
   o.toNat + l.toNat ≤ erTop mem ∧ l.toNat = hs.length ∧
@@ -75,13 +90,23 @@ def THdrR (mem : Mem) (r : Word) (j : Nat) (ps : List (NIdx × EIdx)) : Prop :=
   TPinsR mem (rdW (mem.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j))
     (rdW (mem.arr64 EREC) (r + 25 + 2 * UInt64.ofNat j)) ps
 
-/-- **The variant `ip` in the 40-word record at `r`** (pins at `r + 0 ‥ 7`; certificate list `j`'s
+/-- **The literal certificates' fields of the record at `r`**: the two pins at `r + 40`, `r + 41`;
+certificate list `j`'s slice at `r + 42 + 2j`, `r + 43 + 2j` (list `5 + j` of base `r + 24`); type-pin
+list `j`'s at `r + 48 + 2j`, `r + 49 + 2j` (type-pin list `5 + j` of base `r + 14`). -/
+def PinSetLitR (mem : Mem) (r : Word) (ip : INatOpPinSet) : Prop :=
+  SliceR mem (r + 40) 2 (litPinsOf ip) ∧
+  (∀ j (hj : j < 3), HdrR mem (r + 24) (5 + j) ((litCertsOf ip)[j]'(by rw [litCertsOf_length]; exact hj))) ∧
+  ∀ j (hj : j < 3), THdrR mem (r + 14) (5 + j) ((litTpinsOf ip)[j]'(by rw [litTpinsOf_length]; exact hj))
+
+/-- **The variant `ip` in the 54-word record at `r`** (pins at `r + 0 ‥ 7`; certificate list `j`'s
 slice `(off, len)` at `r + 8 + 2j`, `r + 9 + 2j`; type-pin list `j`'s at `r + 24 + 2j`,
-`r + 25 + 2j`); handle words are `x.word.toUInt64`. Everything is below the pool's top. -/
+`r + 25 + 2j`; the literal certificates' fields at `r + 40 ‥ 53`, `PinSetLitR`); handle words are
+`x.word.toUInt64`. Everything is below the pool's top. -/
 def PinSetR (mem : Mem) (r : Word) (ip : INatOpPinSet) : Prop :=
-  r.toNat + 40 ≤ erTop mem ∧ SliceR mem r 8 (pinsOf ip) ∧
+  r.toNat + 54 ≤ erTop mem ∧ SliceR mem r 8 (pinsOf ip) ∧
   (∀ j (hj : j < 8), HdrR mem r j ((certsOf ip)[j]'(by rw [certsOf_length]; exact hj))) ∧
-  ∀ j (hj : j < 8), THdrR mem r j ((tpinsOf ip)[j]'(by rw [tpinsOf_length]; exact hj))
+  (∀ j (hj : j < 8), THdrR mem r j ((tpinsOf ip)[j]'(by rw [tpinsOf_length]; exact hj))) ∧
+  PinSetLitR mem r ip
 
 /-- **The interned variant list**: `CTL[151]` records, their pointers at `EREC[CTL[150] ‥]`. -/
 def PinSetsR (mem : Mem) (ips : List INatOpPinSet) : Prop :=
@@ -419,23 +444,34 @@ theorem TPinsR.keep {m m' : Mem} {o l : Word} {ps : List (NIdx × EIdx)} (h : TP
   rw [hk.get (by rw [h0]; omega), hk.get (by rw [h1]; omega)]
   exact hv i hi'
 
+theorem HdrR.keep {m m' : Mem} {r : Word} {j : Nat} {hs : List EIdx} (h : HdrR m r j hs)
+    (hj : j < 8) (hb : r.toNat + 24 ≤ erTop m) (hk : PinEKeep m m') : HdrR m' r j hs := by
+  have ht := erTop_lt m
+  have := hdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
+  rw [L.toNat_ofNat_of_lt (by omega)] at this
+  unfold HdrR at h ⊢
+  rw [hk.get (by rw [this.1]; omega), hk.get (by rw [this.2]; omega)]
+  exact h.keep hk
+
+theorem THdrR.keep {m m' : Mem} {r : Word} {j : Nat} {ps : List (NIdx × EIdx)} (h : THdrR m r j ps)
+    (hj : j < 8) (hb : r.toNat + 40 ≤ erTop m) (hk : PinEKeep m m') : THdrR m' r j ps := by
+  have ht := erTop_lt m
+  have := thdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
+  rw [L.toNat_ofNat_of_lt (by omega)] at this
+  unfold THdrR at h ⊢
+  rw [hk.get (by rw [this.1]; omega), hk.get (by rw [this.2]; omega)]
+  exact h.keep hk
+
 theorem PinSetR.keep {m m' : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip)
     (hk : PinEKeep m m') : PinSetR m' r ip := by
-  obtain ⟨hb, hp, hc, htp⟩ := h
+  obtain ⟨hb, hp, hc, htp, hlp, hlc, hlt⟩ := h
   have ht := erTop_lt m
-  refine ⟨Nat.le_trans hb hk.1, hp.keep hk, fun j hj => ?_, fun j hj => ?_⟩
-  · have := hdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
-    rw [L.toNat_ofNat_of_lt (by omega)] at this
-    have h1 := hc j hj
-    unfold HdrR at h1 ⊢
-    rw [hk.get (by rw [this.1]; omega), hk.get (by rw [this.2]; omega)]
-    exact h1.keep hk
-  · have := thdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
-    rw [L.toNat_ofNat_of_lt (by omega)] at this
-    have h1 := htp j hj
-    unfold THdrR at h1 ⊢
-    rw [hk.get (by rw [this.1]; omega), hk.get (by rw [this.2]; omega)]
-    exact h1.keep hk
+  have h24 : (r + 24).toNat = r.toNat + 24 := L.toNat_add_of_lt _ _ (by simp; omega)
+  have h14 : (r + 14).toNat = r.toNat + 14 := L.toNat_add_of_lt _ _ (by simp; omega)
+  exact ⟨Nat.le_trans hb hk.1, hp.keep hk, fun j hj => (hc j hj).keep hj (by omega) hk,
+    fun j hj => (htp j hj).keep hj (by omega) hk, hlp.keep hk,
+    fun j hj => (hlc j hj).keep (by omega) (by omega) hk,
+    fun j hj => (hlt j hj).keep (by omega) (by omega) hk⟩
 
 /-! ## The twin's runs -/
 
@@ -495,23 +531,38 @@ def tpinsE (ps : ConLeche.NatOpPinSet) : List (List (ConLeche.Name × ConLeche.E
   [ps.divTypePins, ps.modTypePins, ps.gcdTypePins, ps.landTypePins, ps.lorTypePins, ps.xorTypePins,
    ps.shiftLeftTypePins, ps.shiftRightTypePins]
 
-/-- The record of eight pin handles, eight certificate lists and eight type-pin lists. -/
-def mkIP (tc : String) : List EIdx → List (List EIdx) → List (List (NIdx × EIdx)) → INatOpPinSet
-  | [h0, h1, h2, h3, h4, h5, h6, h7], [c0, c1, c2, c3, c4, c5, c6, c7],
-    [t0, t1, t2, t3, t4, t5, t6, t7] =>
-    ⟨tc, h0, h1, h2, h3, h4, h5, h6, h7, c0, c1, c2, c3, c4, c5, c6, c7, t0, t1, t2, t3, t4, t5, t6, t7⟩
-  | _, _, _ => ⟨tc, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0, [], [], [], [], [], [],
-      [], [], [], [], [], [], [], [], [], []⟩
+/-- The literal certificates' pins, lists and type-pin lists of a variant. -/
+def litPinsE (ps : ConLeche.NatOpPinSet) : List ConLeche.Expr := [ps.stringPin, ps.ofListPin]
+def litCertsE (ps : ConLeche.NatOpPinSet) : List (List ConLeche.Expr) :=
+  [ps.stringProofs, ps.ofListProofs, ps.charOfNatProofs]
+def litTpinsE (ps : ConLeche.NatOpPinSet) : List (List (ConLeche.Name × ConLeche.Expr)) :=
+  [ps.stringTypePins, ps.ofListTypePins, ps.charOfNatTypePins]
 
-/-- **`internPinSet` is the pins, then the lists, then the type pins.** -/
+/-- The record of eight pin handles, eight certificate lists, eight type-pin lists and the literal
+certificates' two pins, three lists and three type-pin lists. -/
+def mkIP (tc : String) : List EIdx → List (List EIdx) → List EIdx → List (List EIdx) →
+    List (List (NIdx × EIdx)) → List (List (NIdx × EIdx)) → INatOpPinSet
+  | [h0, h1, h2, h3, h4, h5, h6, h7], [c0, c1, c2, c3, c4, c5, c6, c7], [p0, p1], [d0, d1, d2],
+    [t0, t1, t2, t3, t4, t5, t6, t7], [u0, u1, u2] =>
+    ⟨tc, h0, h1, h2, h3, h4, h5, h6, h7, p0, p1, c0, c1, c2, c3, c4, c5, c6, c7, d0, d1, d2,
+      t0, t1, t2, t3, t4, t5, t6, t7, u0, u1, u2⟩
+  | _, _, _, _, _, _ => ⟨tc, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0, decI 0,
+      decI 0, [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], [], []⟩
+
+/-- **`internPinSet` is the pins, the lists, the literal pins and lists, the type pins, the literal
+type pins.** -/
 theorem internPinSet_eq (ps : ConLeche.NatOpPinSet) :
     internPinSet ps = (do
       let hs ← (pinsE ps).mapM ConRon.Arena.internExpr
       let hss ← (certsE ps).mapM ConRon.Arena.internExprList
+      let lp ← (litPinsE ps).mapM ConRon.Arena.internExpr
+      let lc ← (litCertsE ps).mapM ConRon.Arena.internExprList
       let tss ← (tpinsE ps).mapM internTypePins
-      pure (mkIP ps.toolchain hs hss tss)) := by
-  simp only [internPinSet, internPinSetTypePins, pinsE, certsE, tpinsE, List.mapM_cons, List.mapM_nil,
-    bind_assoc, pure_bind, mkIP]
+      let lt ← (litTpinsE ps).mapM internTypePins
+      pure (mkIP ps.toolchain hs hss lp lc tss lt)) := by
+  simp only [internPinSet, internPinSetLits, internPinSetTypePins, internPinSetLitTypePins, pinsE,
+    certsE, tpinsE, litPinsE, litCertsE, litTpinsE, List.mapM_cons, List.mapM_nil, bind_assoc,
+    pure_bind, mkIP]
 
 theorem run_internTypePins_cons {x : ConLeche.Name} {e : ConLeche.Expr}
     {tps : List (ConLeche.Name × ConLeche.Expr)} {n : NIdx} {t : EIdx} {r : List (NIdx × EIdx)}
@@ -526,31 +577,56 @@ theorem len8 {α : Type} (l : List α) (h : l.length = 8) :
   match l, h with
   | [x0, x1, x2, x3, x4, x5, x6, x7], _ => exact ⟨x0, x1, x2, x3, x4, x5, x6, x7, rfl⟩
 
-/-- A variant decoded: eight pins, eight certificate lists and eight type-pin lists, interned as
-the twin's `internPinSet` of the variant made of them (any toolchain string). -/
+theorem len3 {α : Type} (l : List α) (h : l.length = 3) : ∃ x0 x1 x2, l = [x0, x1, x2] := by
+  match l, h with
+  | [x0, x1, x2], _ => exact ⟨x0, x1, x2, rfl⟩
+
+theorem len2 {α : Type} (l : List α) (h : l.length = 2) : ∃ x0 x1, l = [x0, x1] := by
+  match l, h with
+  | [x0, x1], _ => exact ⟨x0, x1, rfl⟩
+
+/-- A variant decoded, in the twin's order: eight pins, eight certificate lists, two literal pins,
+three literal lists, eight type-pin lists, three literal type-pin lists, interned as the twin's
+`internPinSet` of the variant made of them (any toolchain string). -/
 theorem run_internPinSet {es : List ConLeche.Expr} {ess : List (List ConLeche.Expr)}
-    {tss : List (List (ConLeche.Name × ConLeche.Expr))} {hs : List EIdx}
-    {hss : List (List EIdx)} {hts : List (List (NIdx × EIdx))} {a a₁ a₂ a₃ : AState}
-    (he : es.length = 8) (hes : ess.length = 8) (hts8 : tss.length = 8)
-    (hh : hs.length = 8) (hhs : hss.length = 8) (hht : hts.length = 8)
+    {les : List ConLeche.Expr} {less : List (List ConLeche.Expr)}
+    {tss : List (List (ConLeche.Name × ConLeche.Expr))} {ltss : List (List (ConLeche.Name × ConLeche.Expr))}
+    {hs : List EIdx} {hss : List (List EIdx)} {lhs : List EIdx} {lhss : List (List EIdx)}
+    {hts : List (List (NIdx × EIdx))} {lhts : List (List (NIdx × EIdx))}
+    {a a₁ a₂ a₃ a₄ a₅ a₆ : AState}
+    (he : es.length = 8) (hes : ess.length = 8) (hle : les.length = 2) (hles : less.length = 3)
+    (hts8 : tss.length = 8) (hlts : ltss.length = 3)
+    (hh : hs.length = 8) (hhs : hss.length = 8) (hlh : lhs.length = 2) (hlhs : lhss.length = 3)
+    (hht : hts.length = 8) (hlht : lhts.length = 3)
     (h₁ : (es.mapM ConRon.Arena.internExpr).run a = .ok (hs, a₁))
     (h₂ : (ess.mapM ConRon.Arena.internExprList).run a₁ = .ok (hss, a₂))
-    (h₃ : (tss.mapM internTypePins).run a₂ = .ok (hts, a₃)) :
-    ∃ (ps : ConLeche.NatOpPinSet) (ip : INatOpPinSet), (internPinSet ps).run a = .ok (ip, a₃) ∧
-      pinsOf ip = hs ∧ certsOf ip = hss ∧ tpinsOf ip = hts := by
+    (h₃ : (les.mapM ConRon.Arena.internExpr).run a₂ = .ok (lhs, a₃))
+    (h₄ : (less.mapM ConRon.Arena.internExprList).run a₃ = .ok (lhss, a₄))
+    (h₅ : (tss.mapM internTypePins).run a₄ = .ok (hts, a₅))
+    (h₆ : (ltss.mapM internTypePins).run a₅ = .ok (lhts, a₆)) :
+    ∃ (ps : ConLeche.NatOpPinSet) (ip : INatOpPinSet), (internPinSet ps).run a = .ok (ip, a₆) ∧
+      pinsOf ip = hs ∧ certsOf ip = hss ∧ tpinsOf ip = hts ∧ litPinsOf ip = lhs ∧
+      litCertsOf ip = lhss ∧ litTpinsOf ip = lhts := by
   obtain ⟨e0, e1, e2, e3, e4, e5, e6, e7, rfl⟩ := len8 es he
   obtain ⟨s0, s1, s2, s3, s4, s5, s6, s7, rfl⟩ := len8 ess hes
+  obtain ⟨f0, f1, rfl⟩ := len2 les hle
+  obtain ⟨g0, g1, g2, rfl⟩ := len3 less hles
   obtain ⟨u0, u1, u2, u3, u4, u5, u6, u7, rfl⟩ := len8 tss hts8
+  obtain ⟨v0, v1, v2, rfl⟩ := len3 ltss hlts
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, rfl⟩ := len8 hs hh
   obtain ⟨c0, c1, c2, c3, c4, c5, c6, c7, rfl⟩ := len8 hss hhs
+  obtain ⟨p0, p1, rfl⟩ := len2 lhs hlh
+  obtain ⟨d0, d1, d2, rfl⟩ := len3 lhss hlhs
   obtain ⟨t0, t1, t2, t3, t4, t5, t6, t7, rfl⟩ := len8 hts hht
-  refine ⟨⟨"", e0, e1, e2, e3, e4, e5, e6, e7, s0, s1, s2, s3, s4, s5, s6, s7,
-      u0, u1, u2, u3, u4, u5, u6, u7⟩,
-    mkIP "" [h0, h1, h2, h3, h4, h5, h6, h7] [c0, c1, c2, c3, c4, c5, c6, c7]
-      [t0, t1, t2, t3, t4, t5, t6, t7], ?_, rfl, rfl, rfl⟩
+  obtain ⟨w0, w1, w2, rfl⟩ := len3 lhts hlht
+  refine ⟨⟨"", e0, e1, e2, e3, e4, e5, e6, e7, f0, f1, s0, s1, s2, s3, s4, s5, s6, s7, g0, g1, g2,
+      u0, u1, u2, u3, u4, u5, u6, u7, v0, v1, v2⟩,
+    mkIP "" [h0, h1, h2, h3, h4, h5, h6, h7] [c0, c1, c2, c3, c4, c5, c6, c7] [p0, p1] [d0, d1, d2]
+      [t0, t1, t2, t3, t4, t5, t6, t7] [w0, w1, w2], ?_, rfl, rfl, rfl, rfl, rfl, rfl⟩
   rw [internPinSet_eq]
-  simp only [pinsE, certsE, tpinsE]
-  rw [run_bind_of _ _ _ _ _ h₁, run_bind_of _ _ _ _ _ h₂, run_bind_of _ _ _ _ _ h₃]
+  simp only [pinsE, certsE, tpinsE, litPinsE, litCertsE, litTpinsE]
+  rw [run_bind_of _ _ _ _ _ h₁, run_bind_of _ _ _ _ _ h₂, run_bind_of _ _ _ _ _ h₃,
+    run_bind_of _ _ _ _ _ h₄, run_bind_of _ _ _ _ _ h₅, run_bind_of _ _ _ _ _ h₆]
   rfl
 
 theorem run_internPinSets_cons {ps : ConLeche.NatOpPinSet} {pins : List ConLeche.NatOpPinSet}
@@ -562,49 +638,101 @@ theorem run_internPinSets_cons {ps : ConLeche.NatOpPinSet} {pins : List ConLeche
 
 /-! ## Records kept -/
 
-/-- The record at `r`, its certificate slices and its type-pin slices are at or above `b`. -/
+/-- Certificate list `j`'s slice offset at base `r` is at or above `b`. -/
+def HdrLow (b : Nat) (mem : Mem) (r : Word) (j : Nat) : Prop :=
+  b ≤ (rdW (mem.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j)).toNat
+
+/-- Type-pin list `j`'s slice offset at base `r` is at or above `b`. -/
+def THdrLow (b : Nat) (mem : Mem) (r : Word) (j : Nat) : Prop :=
+  b ≤ (rdW (mem.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j)).toNat
+
+/-- The record at `r`, its certificate slices and its type-pin slices (the literal certificates'
+included) are at or above `b`. -/
 def LowB (b : Nat) (mem : Mem) (r : Word) : Prop :=
-  b ≤ r.toNat ∧ (∀ j, j < 8 → b ≤ (rdW (mem.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j)).toNat) ∧
-    ∀ j, j < 8 → b ≤ (rdW (mem.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j)).toNat
+  b ≤ r.toNat ∧ (∀ j, j < 8 → HdrLow b mem r j) ∧ (∀ j, j < 8 → THdrLow b mem r j) ∧
+    (∀ j, j < 3 → HdrLow b mem (r + 24) (5 + j)) ∧ ∀ j, j < 3 → THdrLow b mem (r + 14) (5 + j)
+
+theorem LowB.mono {b b' : Nat} {mem : Mem} {r : Word} (h : LowB b mem r) (hb : b' ≤ b) :
+    LowB b' mem r := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  unfold HdrLow at h1 h3
+  unfold THdrLow at h2 h4
+  exact ⟨by omega, fun j hj => by have := h1 j hj; unfold HdrLow; omega,
+    fun j hj => by have := h2 j hj; unfold THdrLow; omega,
+    fun j hj => by have := h3 j hj; unfold HdrLow; omega,
+    fun j hj => by have := h4 j hj; unfold THdrLow; omega⟩
+
+/-- **A certificate header is kept by writes that miss its two words and lie below its slice.** -/
+theorem HdrR.frameAt {m m' : Mem} {r : Word} {j : Nat} {hs : List EIdx} {lo hi : Nat}
+    (h : HdrR m r j hs) (hj : j < 8) (htop : r.toNat + 24 ≤ erTop m)
+    (hd : r.toNat + 10 + 2 * j ≤ lo ∨ hi ≤ r.toNat + 8 + 2 * j)
+    (hsl : hi ≤ (rdW (m.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j)).toNat) (hw : EW lo hi m m') :
+    HdrR m' r j hs ∧
+      rdW (m'.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j) = rdW (m.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j) := by
+  have htl := erTop_lt m
+  have := hdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
+  rw [L.toNat_ofNat_of_lt (by omega)] at this
+  have k8 := hw.get (r + 8 + 2 * UInt64.ofNat j) (by omega) (by omega)
+  have k9 := hw.get (r + 9 + 2 * UInt64.ofNat j) (by omega) (by omega)
+  refine ⟨?_, k8⟩
+  unfold HdrR at h ⊢
+  rw [k8, k9]
+  exact h.frame hw (.inr hsl)
+
+/-- **A type-pin header is kept by writes that miss its two words and lie below its slice.** -/
+theorem THdrR.frameAt {m m' : Mem} {r : Word} {j : Nat} {ps : List (NIdx × EIdx)} {lo hi : Nat}
+    (h : THdrR m r j ps) (hj : j < 8) (htop : r.toNat + 40 ≤ erTop m)
+    (hd : r.toNat + 26 + 2 * j ≤ lo ∨ hi ≤ r.toNat + 24 + 2 * j)
+    (hsl : hi ≤ (rdW (m.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j)).toNat) (hw : EW lo hi m m') :
+    THdrR m' r j ps ∧
+      rdW (m'.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j) = rdW (m.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j) := by
+  have htl := erTop_lt m
+  have := thdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
+  rw [L.toNat_ofNat_of_lt (by omega)] at this
+  have k8 := hw.get (r + 24 + 2 * UInt64.ofNat j) (by omega) (by omega)
+  have k9 := hw.get (r + 25 + 2 * UInt64.ofNat j) (by omega) (by omega)
+  refine ⟨?_, k8⟩
+  unfold THdrR at h ⊢
+  rw [k8, k9]
+  exact h.frame hw (.inr hsl)
+
+/-- **A certificate header is kept by writes below it.** -/
+theorem HdrR.frameW {m m' : Mem} {r : Word} {j : Nat} {hs : List EIdx} {b lo hi : Nat}
+    (h : HdrR m r j hs) (hj : j < 8) (htop : r.toNat + 24 ≤ erTop m) (hr : b ≤ r.toNat)
+    (hl : HdrLow b m r j) (hw : EW lo hi m m') (hb : hi ≤ b) :
+    HdrR m' r j hs ∧ HdrLow b m' r j := by
+  unfold HdrLow at hl ⊢
+  obtain ⟨h1, h2⟩ := h.frameAt hj htop (.inr (by omega)) (by omega) hw
+  exact ⟨h1, by rw [h2]; exact hl⟩
+
+/-- **A type-pin header is kept by writes below it.** -/
+theorem THdrR.frameW {m m' : Mem} {r : Word} {j : Nat} {ps : List (NIdx × EIdx)} {b lo hi : Nat}
+    (h : THdrR m r j ps) (hj : j < 8) (htop : r.toNat + 40 ≤ erTop m) (hr : b ≤ r.toNat)
+    (hl : THdrLow b m r j) (hw : EW lo hi m m') (hb : hi ≤ b) :
+    THdrR m' r j ps ∧ THdrLow b m' r j := by
+  unfold THdrLow at hl ⊢
+  obtain ⟨h1, h2⟩ := h.frameAt hj htop (.inr (by omega)) (by omega) hw
+  exact ⟨h1, by rw [h2]; exact hl⟩
 
 /-- **A record is kept by writes below it.** -/
 theorem PinSetR.frame {m m' : Mem} {r : Word} {ip : INatOpPinSet} {b lo hi : Nat} (h : PinSetR m r ip)
     (hl : LowB b m r) (hw : EW lo hi m m') (hb : hi ≤ b) : PinSetR m' r ip ∧ LowB b m' r := by
-  obtain ⟨ht, hp, hc, htp⟩ := h
+  obtain ⟨ht, hp, hc, htp, hlp, hlc, hlt⟩ := h
+  obtain ⟨hl0, hl1, hl2, hl3, hl4⟩ := hl
   have htl := erTop_lt m
-  have hix : ∀ j, j < 8 → (r + 8 + 2 * UInt64.ofNat j).toNat = r.toNat + 8 + 2 * j ∧
-      (r + 9 + 2 * UInt64.ofNat j).toNat = r.toNat + 9 + 2 * j := by
-    intro j hj
-    have := hdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
-    rw [L.toNat_ofNat_of_lt (by omega)] at this; exact this
-  have tix : ∀ j, j < 8 → (r + 24 + 2 * UInt64.ofNat j).toNat = r.toNat + 24 + 2 * j ∧
-      (r + 25 + 2 * UInt64.ofNat j).toNat = r.toNat + 25 + 2 * j := by
-    intro j hj
-    have := thdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
-    rw [L.toNat_ofNat_of_lt (by omega)] at this; exact this
-  have tk : ∀ j, j < 8 → rdW (m'.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j) =
-        rdW (m.arr64 EREC) (r + 24 + 2 * UInt64.ofNat j) ∧
-      rdW (m'.arr64 EREC) (r + 25 + 2 * UInt64.ofNat j) = rdW (m.arr64 EREC) (r + 25 + 2 * UInt64.ofNat j) := by
-    intro j hj
-    have := tix j hj; have := hl.1
-    exact ⟨hw.get _ (by omega) (by omega), hw.get _ (by omega) (by omega)⟩
-  have hk : ∀ j, j < 8 → rdW (m'.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j) =
-        rdW (m.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j) ∧
-      rdW (m'.arr64 EREC) (r + 9 + 2 * UInt64.ofNat j) = rdW (m.arr64 EREC) (r + 9 + 2 * UInt64.ofNat j) := by
-    intro j hj
-    have := hix j hj; have := hl.1
-    exact ⟨hw.get _ (by omega) (by omega), hw.get _ (by omega) (by omega)⟩
-  refine ⟨⟨Nat.le_trans ht hw.top, hp.frame hw (by have := hl.1; omega), fun j hj => ?_, fun j hj => ?_⟩,
-    hl.1, fun j hj => by rw [(hk j hj).1]; exact hl.2.1 j hj,
-    fun j hj => by rw [(tk j hj).1]; exact hl.2.2 j hj⟩
-  · have h1 := hc j hj
-    simp only [HdrR] at h1 ⊢
-    rw [(hk j hj).1, (hk j hj).2]
-    exact h1.frame hw (by have := hl.2.1 j hj; omega)
-  · have h1 := htp j hj
-    simp only [THdrR] at h1 ⊢
-    rw [(tk j hj).1, (tk j hj).2]
-    exact h1.frame hw (by have := hl.2.2 j hj; omega)
+  have h24 : (r + 24).toNat = r.toNat + 24 := L.toNat_add_of_lt _ _ (by simp; omega)
+  have h14 : (r + 14).toNat = r.toNat + 14 := L.toNat_add_of_lt _ _ (by simp; omega)
+  have h40 : (r + 40).toNat = r.toNat + 40 := L.toNat_add_of_lt _ _ (by simp; omega)
+  exact ⟨⟨Nat.le_trans ht hw.top, hp.frame hw (by omega),
+      fun j hj => ((hc j hj).frameW hj (by omega) hl0 (hl1 j hj) hw hb).1,
+      fun j hj => ((htp j hj).frameW hj (by omega) hl0 (hl2 j hj) hw hb).1,
+      hlp.frame hw (by omega),
+      fun j hj => ((hlc j hj).frameW (by omega) (by omega) (by omega) (hl3 j hj) hw hb).1,
+      fun j hj => ((hlt j hj).frameW (by omega) (by omega) (by omega) (hl4 j hj) hw hb).1⟩,
+    hl0, fun j hj => ((hc j hj).frameW hj (by omega) hl0 (hl1 j hj) hw hb).2,
+    fun j hj => ((htp j hj).frameW hj (by omega) hl0 (hl2 j hj) hw hb).2,
+    fun j hj => ((hlc j hj).frameW (by omega) (by omega) (by omega) (hl3 j hj) hw hb).2,
+    fun j hj => ((hlt j hj).frameW (by omega) (by omega) (by omega) (hl4 j hj) hw hb).2⟩
 
 /-! ## `rom_exprs_to` -/
 
@@ -1080,64 +1208,141 @@ theorem setsTo_dec : ∀ (n : Nat) (mem : Mem) (a : AState) (q o k q' : Word) (m
   have hkm : (k - 1).toNat = k.toNat - 1 := by
     rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simpa using hk1)]; simp
   have ho1 : (o + 1).toNat = o.toNat + 1 := L.toNat_add_of_lt _ _ (by simp; omega)
-  rcases hA : erAllocW mem 40 with _ | ⟨r, m₁⟩ <;> rw [hA] at hW
+  rcases hA : erAllocW mem 54 with _ | ⟨r, m₁⟩ <;> rw [hA] at hW
   · rw [romSetsToW.k_erec_alloc.none] at hW; cases hW
   rw [romSetsToW.k_erec_alloc.arm1] at hW
   obtain ⟨hr₀, ht₁, hroom, hf₁, hew₁⟩ := erAlloc_ok hA inv.ctl inv.flag
   have hs₁ : (m₁.arr64 EREC).size = (mem.arr64 EREC).size := hf₁.size EREC
-  have h24 : (40 : Word).toNat = 40 := rfl
+  have h24 : (54 : Word).toNat = 54 := rfl
   have inv₁ : SInv m₁ a := inv.frameE (hf₁.mono (by simp) (by simp)) (by omega)
+  have htl₀ := erTop_lt m₁
+  have r34 : (r + 34).toNat = r.toNat + 34 := L.toNat_add_of_lt _ _ (by simp; omega)
+  have r24 : (r + 24).toNat = r.toNat + 24 := L.toNat_add_of_lt _ _ (by simp; omega)
+  have r14 : (r + 14).toNat = r.toNat + 14 := L.toNat_add_of_lt _ _ (by simp; omega)
+  -- the eight pins
   rcases hP : romPinsToW rom n m₁ q r 0 with _ | ⟨q₁, m₂⟩ <;> rw [hP] at hW
   · rw [romSetsToW.k_rom_pins_to.none] at hW; cases hW
   rw [romSetsToW.k_rom_pins_to.arm1] at hW
   obtain ⟨es, hs, a₁, hrunP, hlenE, inv₂, hslP, ewP, frP⟩ :=
     pinsTo_dec rom hr n m₁ a q r 0 q₁ m₂ inv₁ (by decide) (by omega) hP
+  -- the eight lists
   rcases hL : romListsToW rom n m₂ q₁ r 0 with _ | ⟨q₂, m₃₀⟩ <;> rw [hL] at hW
   · rw [romSetsToW.k_rom_lists_to.none] at hW; cases hW
   rw [romSetsToW.k_rom_lists_to.arm1] at hW
   obtain ⟨ess, hss, a₂, hrunL, hl1, hl2, inv₃₀, hallL, ewL, frL⟩ :=
     listsTo_dec rom hr n m₂ a₁ q₁ r 0 q₂ m₃₀ inv₂ (by decide) (by have := ewP.top; omega) hL
-  rcases hT : romTPinsToW rom n m₃₀ q₂ r 0 with _ | ⟨q₃, m₃⟩ <;> rw [hT] at hW
+  -- the literal pins: pins `6‥7` of base `r + 34`
+  rcases hP2 : romPinsToW rom n m₃₀ q₂ (r + 34) 6 with _ | ⟨q₂', m₄⟩ <;> rw [hP2] at hW
+  · rw [romSetsToW.k_rom_pins_to_2.none] at hW; cases hW
+  rw [romSetsToW.k_rom_pins_to_2.arm1] at hW
+  obtain ⟨les, lhs, a₂', hrunP2, hlenE2, inv₄, hslP2, ewP2, frP2⟩ :=
+    pinsTo_dec rom hr n m₃₀ a₂ q₂ (r + 34) 6 q₂' m₄ inv₃₀ (by decide)
+      (by have := ewP.top; have := ewL.top; omega) hP2
+  -- the literal lists: lists `5‥7` of base `r + 24`
+  rcases hL2 : romListsToW rom n m₄ q₂' (r + 24) 5 with _ | ⟨q₂'', m₅⟩ <;> rw [hL2] at hW
+  · rw [romSetsToW.k_rom_lists_to_2.none] at hW; cases hW
+  rw [romSetsToW.k_rom_lists_to_2.arm1] at hW
+  obtain ⟨less, lhss, a₂'', hrunL2, hll1, hll2, inv₅, hallL2, ewL2, frL2⟩ :=
+    listsTo_dec rom hr n m₄ a₂' q₂' (r + 24) 5 q₂'' m₅ inv₄ (by decide)
+      (by have := ewP.top; have := ewL.top; have := ewP2.top; omega) hL2
+  -- the eight type-pin lists
+  rcases hT : romTPinsToW rom n m₅ q₂'' r 0 with _ | ⟨q₃₀, m₆⟩ <;> rw [hT] at hW
   · rw [romSetsToW.k_rom_tpins_to.none] at hW; cases hW
-  obtain ⟨tss, hts, a₃, hrunT, ht1, ht2, inv₃, hallT, ewT, frT⟩ :=
-    tpinsTo_dec rom hr n m₃₀ a₂ q₂ r 0 q₃ m₃ inv₃₀ (by decide)
-      (by have := ewP.top; have := ewL.top; omega) hT
+  rw [romSetsToW.k_rom_tpins_to.arm1] at hW
+  obtain ⟨tss, hts, a₃₀, hrunT, ht1, ht2, inv₆, hallT, ewT, frT⟩ :=
+    tpinsTo_dec rom hr n m₅ a₂'' q₂'' r 0 q₃₀ m₆ inv₅ (by decide)
+      (by have := ewP.top; have := ewL.top; have := ewP2.top; have := ewL2.top; omega) hT
+  -- the literal type-pin lists: lists `5‥7` of base `r + 14`
+  rcases hT2 : romTPinsToW rom n m₆ q₃₀ (r + 14) 5 with _ | ⟨q₃, m₃⟩ <;> rw [hT2] at hW
+  · rw [romSetsToW.k_rom_tpins_to_2.none] at hW; cases hW
+  obtain ⟨ltss, lhts, a₃, hrunT2, hlt1, hlt2, inv₃, hallT2, ewT2, frT2⟩ :=
+    tpinsTo_dec rom hr n m₆ a₃₀ q₃₀ (r + 14) 5 q₃ m₃ inv₆ (by decide)
+      (by have := ewP.top; have := ewL.top; have := ewP2.top; have := ewL2.top; have := ewT.top; omega) hT2
   simp only [UInt64.add_zero, show (8 : Word) - 0 = 8 from rfl, show (0 : Word).toNat = 0 from rfl,
     Nat.add_zero, Nat.mul_zero, Nat.sub_zero, Nat.zero_add] at hslP ewP hlenE hl1 hl2 ewL hallL
   simp only [show (0 : Word).toNat = 0 from rfl, Nat.mul_zero, Nat.add_zero, Nat.sub_zero,
     Nat.zero_add] at ht1 ht2 ewT hallT
+  simp only [show (6 : Word).toNat = 6 from rfl, show (8 : Word) - 6 = 2 from rfl, r34] at hslP2 ewP2 hlenE2
+  simp only [show (5 : Word).toNat = 5 from rfl, r24, r14] at hll1 hll2 ewL2 hallL2 hlt1 hlt2 ewT2 hallT2
+  rw [show r + 34 + 6 = r + 40 by rw [UInt64.add_assoc]; rfl] at hslP2
   have hh8 : hs.length = 8 := hslP.2.1.symm
-  obtain ⟨ps, ip, hrunV, hpins, hcerts, htpins⟩ :=
-    run_internPinSet hlenE hl1 ht1 hh8 hl2 ht2 hrunP hrunL hrunT
+  have hh2 : lhs.length = 2 := hslP2.2.1.symm
+  obtain ⟨ps, ip, hrunV, hpins, hcerts, htpins, hlpins, hlcerts, hltpins⟩ :=
+    run_internPinSet hlenE hl1 hlenE2 hll1 ht1 hlt1 hh8 hl2 hh2 hll2 ht2 hlt2 hrunP hrunL hrunP2
+      hrunL2 hrunT hrunT2
   have htop₂ := ewP.top
   have htop₃₀ := ewL.top
-  have htop₃ := ewT.top
+  have htop₄ := ewP2.top
+  have htop₅ := ewL2.top
+  have htop₆ := ewT.top
+  have htop₃ := ewT2.top
   have hrec : PinSetR m₃ r ip ∧ LowB (erTop mem) m₃ r := by
     have htl₁ := erTop_lt m₁
-    have hkL : ∀ j, j < 8 → rdW (m₃.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j) =
-          rdW (m₃₀.arr64 EREC) (r + 8 + 2 * UInt64.ofNat j) ∧
-        rdW (m₃.arr64 EREC) (r + 9 + 2 * UInt64.ofNat j) = rdW (m₃₀.arr64 EREC) (r + 9 + 2 * UInt64.ofNat j) := by
+    have hrm : r.toNat = erTop mem := hr₀
+    have ht54 : erTop m₁ = r.toNat + 54 := by rw [ht₁]; rfl
+    -- the eight lists' headers, through the four later steps
+    have hL8 : ∀ j (hj : j < 8), HdrR m₃ r j ((certsOf ip)[j]'(by rw [certsOf_length]; exact hj)) ∧
+        HdrLow (erTop mem) m₃ r j := by
       intro j hj
-      have := hdrIdx (r := r) (j := UInt64.ofNat j) (by omega) (by rw [L.toNat_ofNat_of_lt (by omega)]; exact hj)
-      rw [L.toNat_ofNat_of_lt (by omega)] at this
-      exact ⟨ewT.get _ (by omega) (by omega), ewT.get _ (by omega) (by omega)⟩
-    refine ⟨⟨by omega, by rw [hpins]; exact (hslP.frame ewL (by simp)).frame ewT (by first | (simp; done) | (simp; omega)),
-      fun j hj => ?_, fun j hj => ?_⟩, by omega, fun j hj => ?_, fun j hj => ?_⟩
-    · have := (hallL j (by rw [← hcerts, certsOf_length]; exact hj))
-      simp only [hcerts]
-      simp only [HdrR] at this ⊢
-      rw [(hkL j hj).1, (hkL j hj).2]
-      exact this.1.frame ewT (by have := this.2; omega)
-    · have := (hallT j (by rw [← htpins, tpinsOf_length]; exact hj)).1
-      simp only [htpins]
-      exact this
-    · rw [(hkL j hj).1]; have := (hallL j (by omega)).2; omega
-    · have := (hallT j (by omega)).2
-      omega
+      obtain ⟨h0, hlo⟩ := hallL j (by rw [hl2]; exact hj)
+      have e : hss[j]'(by rw [hl2]; exact hj) = (certsOf ip)[j]'(by rw [certsOf_length]; exact hj) := by
+        simp only [hcerts]
+      rw [e] at h0
+      obtain ⟨k1, e1⟩ := h0.frameAt hj (by omega) (.inl (by omega)) (by omega) ewP2
+      obtain ⟨k2, e2⟩ := k1.frameAt hj (by omega) (.inl (by omega)) (by rw [e1]; omega) ewL2
+      obtain ⟨k3, e3⟩ := k2.frameAt hj (by omega) (.inl (by omega)) (by rw [e2, e1]; omega) ewT
+      obtain ⟨k4, e4⟩ := k3.frameAt hj (by omega) (.inl (by omega)) (by rw [e3, e2, e1]; omega) ewT2
+      exact ⟨k4, by unfold HdrLow; rw [e4, e3, e2, e1]; omega⟩
+    -- the eight type-pin lists' headers, through the last step
+    have hT8 : ∀ j (hj : j < 8), THdrR m₃ r j ((tpinsOf ip)[j]'(by rw [tpinsOf_length]; exact hj)) ∧
+        THdrLow (erTop mem) m₃ r j := by
+      intro j hj
+      obtain ⟨h0, hlo⟩ := hallT j (by rw [ht2]; exact hj)
+      have e : hts[j]'(by rw [ht2]; exact hj) = (tpinsOf ip)[j]'(by rw [tpinsOf_length]; exact hj) := by
+        simp only [htpins]
+      rw [e] at h0
+      obtain ⟨k4, e4⟩ := h0.frameAt hj (by omega) (.inl (by omega)) (by omega) ewT2
+      exact ⟨k4, by unfold THdrLow; rw [e4]; omega⟩
+    -- the literal lists' headers, through the two later steps
+    have hL3 : ∀ j (hj : j < 3),
+        HdrR m₃ (r + 24) (5 + j) ((litCertsOf ip)[j]'(by rw [litCertsOf_length]; exact hj)) ∧
+        HdrLow (erTop mem) m₃ (r + 24) (5 + j) := by
+      intro j hj
+      obtain ⟨h0, hlo⟩ := hallL2 j (by rw [hll2]; exact hj)
+      have e : lhss[j]'(by rw [hll2]; exact hj) =
+          (litCertsOf ip)[j]'(by rw [litCertsOf_length]; exact hj) := by
+        simp only [hlcerts]
+      rw [e] at h0
+      obtain ⟨k3, e3⟩ := h0.frameAt (by omega) (by omega) (.inr (by omega)) (by omega) ewT
+      obtain ⟨k4, e4⟩ := k3.frameAt (by omega) (by omega) (.inl (by omega)) (by rw [e3]; omega) ewT2
+      exact ⟨k4, by unfold HdrLow; rw [e4, e3]; omega⟩
+    -- the literal type-pin lists' headers
+    have hT3 : ∀ j (hj : j < 3),
+        THdrR m₃ (r + 14) (5 + j) ((litTpinsOf ip)[j]'(by rw [litTpinsOf_length]; exact hj)) ∧
+        THdrLow (erTop mem) m₃ (r + 14) (5 + j) := by
+      intro j hj
+      obtain ⟨h0, hlo⟩ := hallT2 j (by rw [hlt2]; exact hj)
+      have e : lhts[j]'(by rw [hlt2]; exact hj) =
+          (litTpinsOf ip)[j]'(by rw [litTpinsOf_length]; exact hj) := by
+        simp only [hltpins]
+      rw [e] at h0
+      exact ⟨h0, by unfold THdrLow; omega⟩
+    refine ⟨⟨by omega, ?_, fun j hj => (hL8 j hj).1, fun j hj => (hT8 j hj).1, ⟨?_,
+        fun j hj => (hL3 j hj).1, fun j hj => (hT3 j hj).1⟩⟩,
+      by omega, fun j hj => (hL8 j hj).2, fun j hj => (hT8 j hj).2, fun j hj => (hL3 j hj).2,
+      fun j hj => (hT3 j hj).2⟩
+    · rw [hpins]
+      exact ((((hslP.frame ewL (by simp <;> omega)).frame ewP2 (by simp <;> omega)).frame ewL2
+        (by simp <;> omega)).frame ewT (by simp <;> omega)).frame ewT2 (by simp <;> omega)
+    · rw [hlpins]
+      have h40 : (r + 40).toNat = r.toNat + 40 := L.toNat_add_of_lt _ _ (by simp <;> omega)
+      exact ((hslP2.frame ewL2 (by simp [h40] <;> omega)).frame ewT (by simp [h40] <;> omega)).frame ewT2
+        (by simp [h40] <;> omega)
   rw [sets4K_some (ho := by have := inv₃.top; have := inv₃.cap; omega) (hs := by have := inv₃.top; omega),
     inv₃.lo (x := o) (by omega)] at hW
   generalize hm₄ : m₃.set64 EREC o r = m₄ at hW
-  have hs₃ : (m₃.arr64 EREC).size = (mem.arr64 EREC).size := by rw [ewT.size, ewL.size, ewP.size, hs₁]
+  have hs₃ : (m₃.arr64 EREC).size = (mem.arr64 EREC).size := by
+    rw [ewT2.size, ewT.size, ewL2.size, ewP2.size, ewL.size, ewP.size, hs₁]
   have hc₄ : m₄.arr64 CTL = m₃.arr64 CTL := by rw [← hm₄, Mem.arr64_set64_ne _ _ _ _ _ (by decide)]
   have ht₄ : erTop m₄ = erTop m₃ := by simp only [erTop, hc₄]
   have hsz₄ : (m₄.arr64 EREC).size = (m₃.arr64 EREC).size := by rw [← hm₄, Mem.size_arr64_set64]
@@ -1160,12 +1365,14 @@ theorem setsTo_dec : ∀ (n : Nat) (mem : Mem) (a : AState) (q o k q' : Word) (m
       have := hall' i (by simpa using hi)
       rw [show o + 1 + UInt64.ofNat i = o + UInt64.ofNat (i + 1) by
         rw [UInt64.ofNat_add, UInt64.ofNat_one]; ac_rfl] at this
-      exact ⟨this.1, by have := this.2.1; omega, fun j hj => by have := this.2.2.1 j hj; omega,
-        fun j hj => by have := this.2.2.2 j hj; omega⟩
-  · exact (((((hew₁ o.toNat (o.toNat + k.toNat)).trans ewP (by omega)).trans ewL (by omega)).trans
-      ewT (by omega)).trans ew₄ (by omega)).trans ew' (by omega)
+      exact ⟨this.1, this.2.mono (by omega)⟩
+  · have w1 := (((hew₁ o.toNat (o.toNat + k.toNat)).trans ewP (by omega)).trans ewL (by omega)).trans
+      ewP2 (by omega)
+    have w2 := ((w1.trans ewL2 (by omega)).trans ewT (by omega)).trans ewT2 (by omega)
+    exact (w2.trans ew₄ (by omega)).trans ew' (by omega)
   · have f₄ : MemFrame PinsA PinsC m₃ m₄ := by rw [← hm₄]; exact frame_pins_set _ _ _
-    exact (((((hf₁.mono (by simp) (by simp [PinsC])).trans frP).trans frL).trans frT).trans f₄).trans fr'
+    exact ((((((((hf₁.mono (by simp) (by simp [PinsC])).trans frP).trans frL).trans frP2).trans frL2).trans
+      frT).trans frT2).trans f₄).trans fr'
 
 end dec
 

@@ -24,7 +24,7 @@ import ConRon.Bridge.Inductives.Positivity
 `formerResSort`/`formerDefHeaded` (`frsW_ok`, `fdhW_ok`: only the flag, the twin's state kept);
 `reduced_former` (`IndPos2.lean`) refining `reducedFormer .verified`, both outcomes (`rf_ref`:
 `whnf_telescope` by `wt_ref`, `intern_sort`, `close_telescope`, `cv_new`; the twin's `CoreStep`
-by con-ron's `reducedFormer_specF`); `declined_at_definition` (`dadW_ok`: the five pins as a fresh
+by con-ron's `reducedFormer_specF`); `declined_at_definition` (`dadW_ok`: the seven pins as a fresh
 `IW` slice, the twin's list).
 -/
 
@@ -256,12 +256,12 @@ theorem dadW_ok {p : Prog} (hp : p.lookup "pin_at" = some pinAtL)
     {r : List Word} (h : dadW p n m = some (r, m')) :
     ∃ ws : List Word, (ConRon.Arena.declinedAtDefinition).run a = .ok (ws.map decI, a) ∧
       SlR m' (r.headD 0) (r.tail.headD 0) ws ∧ (∀ w ∈ ws, H w) ∧ IWGrow m m' ∧
-      MemFrame [IW] [200] m m' ∧ (r.headD 0).toNat + 5 = iwTop m' ∧ iwTop m' ≤ (m.arr64 IW).size := by
+      MemFrame [IW] [200] m m' ∧ (r.headD 0).toNat + 7 = iwTop m' ∧ iwTop m' ≤ (m.arr64 IW).size := by
   rcases n with _ | n
   · simp [dadW] at h
   simp only [dadW, dadW.k_pin_at, dadW.k_pin_at_2, dadW.k_pin_at_3, dadW.k_pin_at_4,
-    dadW.k_pin_at_5, dadW.k_iw_alloc] at h
-  rcases c1 : callW p n "pin_at" [6] m with _ | ⟨r1, m1⟩ <;> rw [c1] at h
+    dadW.k_pin_at_5, dadW.k_pin_at_6, dadW.k_pin_at_7, dadW.k_iw_alloc] at h
+  rcases c1 : callW p n "pin_at" [52] m with _ | ⟨r1, m1⟩ <;> rw [c1] at h
   · cases h
   obtain ⟨hm1, hw1, hr1⟩ := pinAt_callW hp hP c1
   subst m1
@@ -276,60 +276,70 @@ theorem dadW_ok {p : Prog} (hp : p.lookup "pin_at" = some pinAtL)
   obtain ⟨hm3, hw3, hr3⟩ := pinAt_callW hp hP c3
   subst m3
   dsimp only at h
-  rcases c4 : callW p n "pin_at" [12] m with _ | ⟨r4, m4⟩ <;> rw [c4] at h
+  rcases c4 : callW p n "pin_at" [29] m with _ | ⟨r4, m4⟩ <;> rw [c4] at h
   · cases h
   obtain ⟨hm4, hw4, hr4⟩ := pinAt_callW hp hP c4
   subst m4
   dsimp only at h
-  rcases c5 : callW p n "pin_at" [29] m with _ | ⟨r5, m5⟩ <;> rw [c5] at h
+  rcases c5 : callW p n "pin_at" [56] m with _ | ⟨r5, m5⟩ <;> rw [c5] at h
   · cases h
   obtain ⟨hm5, hw5, hr5⟩ := pinAt_callW hp hP c5
   subst m5
   dsimp only at h
-  rcases c6 : callW p n "iw_alloc" [5] m with _ | ⟨r6, m6⟩ <;> rw [c6] at h
+  rcases c6 : callW p n "pin_at" [58] m with _ | ⟨r6, m6⟩ <;> rw [c6] at h
   · cases h
-  obtain ⟨s6, hs6, -, hm6, hq6, hroom⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (iwAlloc_spec p ha n _ 5 hsz) c6
-  simp only at hs6 hm6 hq6 hroom
-  subst hs6
-  rw [hm6] at h
+  obtain ⟨hm6, hw6, hr6⟩ := pinAt_callW hp hP c6
+  subst m6
   dsimp only at h
-  rw [hq6] at h
+  rcases c7 : callW p n "pin_at" [60] m with _ | ⟨r7, m7⟩ <;> rw [c7] at h
+  · cases h
+  obtain ⟨hm7, hw7, hr7⟩ := pinAt_callW hp hP c7
+  subst m7
+  dsimp only at h
+  rcases c8 : callW p n "iw_alloc" [7] m with _ | ⟨r8, m8⟩ <;> rw [c8] at h
+  · cases h
+  obtain ⟨s8, hs8, -, hm8, hq8, hroom⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (iwAlloc_spec p ha n _ 7 hsz) c8
+  simp only at hs8 hm8 hq8 hroom
+  subst hs8
+  rw [hm8] at h
+  dsimp only at h
+  rw [hq8] at h
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have hq0 : 200 < (m.arr64 CTL).size := hc
-  generalize hws : [r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0, r5.headD 0] = ws
-  have hwr : ∀ q : Word, ((((((allocMem m 5).set64 IW q (r1.headD 0)).set64 IW (q + 1) (r2.headD 0)).set64 IW
-      (q + 2) (r3.headD 0)).set64 IW (q + 3) (r4.headD 0)).set64 IW (q + 4) (r5.headD 0)) =
-      wrIW (allocMem m 5) q ws := by
+  generalize hws : [r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0, r5.headD 0, r6.headD 0, r7.headD 0] = ws
+  have hwr : ∀ q : Word, (((((((allocMem m 7).set64 IW q (r1.headD 0)).set64 IW (q + 1) (r2.headD 0)).set64 IW (q + 2) (r3.headD 0)).set64 IW (q + 3) (r4.headD 0)).set64 IW (q + 4) (r5.headD 0)).set64 IW (q + 5) (r6.headD 0)).set64 IW (q + 6) (r7.headD 0) =
+      wrIW (allocMem m 7) q ws := by
     intro q
     subst hws; simp [wrIW, UInt64.add_assoc]
   rw [hwr]
-  have h5 : UInt64.toNat (5 : Word) = 5 := rfl
-  rw [h5] at hroom
-  obtain ⟨hget, hg, hf, htop⟩ := recMem_post m ws 5 (by subst hws; rfl) hc (by subst hws; exact hroom) hsz
+  have h7 : UInt64.toNat (7 : Word) = 7 := rfl
+  rw [h7] at hroom
+  obtain ⟨hget, hg, hf, htop⟩ := recMem_post m ws 7 (by subst hws; rfl) hc (by subst hws; exact hroom) hsz
   generalize hq : rdW (m.arr64 CTL) 200 = q at hget hg hf htop hroom ⊢
-  have hrd : ∀ j < 5, rdW ((wrIW (allocMem m 5) q ws).arr64 IW) (q + UInt64.ofNat j) = ws[j]?.getD 0 := by
+  have hrd : ∀ j < 7, rdW ((wrIW (allocMem m 7) q ws).arr64 IW) (q + UInt64.ofNat j) = ws[j]?.getD 0 := by
     intro j hj
     unfold rdW
     rw [show (q + UInt64.ofNat j).toNat = q.toNat + j by
       rw [UInt64.toNat_add, UInt64.toNat_ofNat_of_lt' (by unfold UInt64.size; omega)]
       have := hroom; omega, hget j (by subst hws; simpa using hj)]
   refine ⟨ws, ?_, ?_, ?_, hg, hf, ?_, ?_⟩
-  · unfold ConRon.Arena.declinedAtDefinition ConRon.Arena.pinStringOfList ConRon.Arena.pinListNil
-      ConRon.Arena.pinListCons ConRon.Arena.pinCharOfNat ConRon.Arena.pinBool
-    have e1 : (pinAt PIN_STRING_OF_LIST).run a = .ok (decI (r1.headD 0), a) := hr1
+  · unfold ConRon.Arena.declinedAtDefinition ConRon.Arena.pinStringOfByteArray ConRon.Arena.pinListNil ConRon.Arena.pinListCons ConRon.Arena.pinBool ConRon.Arena.pinByteArrayMk ConRon.Arena.pinArrayMk ConRon.Arena.pinUInt8OfNat
+    have e1 : (pinAt PIN_STRING_OF_BYTE_ARRAY).run a = .ok (decI (r1.headD 0), a) := hr1
     have e2 : (pinAt PIN_LIST_NIL).run a = .ok (decI (r2.headD 0), a) := hr2
     have e3 : (pinAt PIN_LIST_CONS).run a = .ok (decI (r3.headD 0), a) := hr3
-    have e4 : (pinAt PIN_CHAR_OF_NAT).run a = .ok (decI (r4.headD 0), a) := hr4
-    have e5 : (pinAt PIN_BOOL).run a = .ok (decI (r5.headD 0), a) := hr5
+    have e4 : (pinAt PIN_BOOL).run a = .ok (decI (r4.headD 0), a) := hr4
+    have e5 : (pinAt PIN_BYTE_ARRAY_MK).run a = .ok (decI (r5.headD 0), a) := hr5
+    have e6 : (pinAt PIN_ARRAY_MK).run a = .ok (decI (r6.headD 0), a) := hr6
+    have e7 : (pinAt PIN_UINT8_OF_NAT).run a = .ok (decI (r7.headD 0), a) := hr7
     rw [← hws]
-    simp only [StateT.run_bind, e1, e2, e3, e4, e5, except_ok_bind]
+    simp only [StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, except_ok_bind]
     rfl
   · rw [← hws] at hrd ⊢
     simp only [List.headD_cons, List.tail_cons]
-    generalize wrIW (allocMem m 5) q [r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0, r5.headD 0] = A at hrd ⊢
-    have k0 : rdW (A.arr64 IW) q = r1.headD 0 := by simpa using hrd 0 (by decide)
+    generalize wrIW (allocMem m 7) q [r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0, r5.headD 0, r6.headD 0, r7.headD 0] = A at hrd ⊢
+    have k0 : rdW (A.arr64 IW) (q) = r1.headD 0 := by simpa using hrd 0 (by decide)
     have k1 : rdW (A.arr64 IW) (q + 1) = r2.headD 0 := by simpa using hrd 1 (by decide)
     have k2 : rdW (A.arr64 IW) (q + 1 + 1) = r3.headD 0 := by
       rw [UInt64.add_assoc]; simpa using hrd 2 (by decide)
@@ -337,15 +347,18 @@ theorem dadW_ok {p : Prog} (hp : p.lookup "pin_at" = some pinAtL)
       rw [UInt64.add_assoc, UInt64.add_assoc]; simpa using hrd 3 (by decide)
     have k4 : rdW (A.arr64 IW) (q + 1 + 1 + 1 + 1) = r5.headD 0 := by
       rw [UInt64.add_assoc, UInt64.add_assoc, UInt64.add_assoc]; simpa using hrd 4 (by decide)
-    rw [← k0, ← k1, ← k2, ← k3, ← k4]
-    exact SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide)
-      (SlR.cons (by decide) SlR.nil))))
+    have k5 : rdW (A.arr64 IW) (q + 1 + 1 + 1 + 1 + 1) = r6.headD 0 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc, UInt64.add_assoc, UInt64.add_assoc]; simpa using hrd 5 (by decide)
+    have k6 : rdW (A.arr64 IW) (q + 1 + 1 + 1 + 1 + 1 + 1) = r7.headD 0 := by
+      rw [UInt64.add_assoc, UInt64.add_assoc, UInt64.add_assoc, UInt64.add_assoc, UInt64.add_assoc]; simpa using hrd 6 (by decide)
+    rw [← k0, ← k1, ← k2, ← k3, ← k4, ← k5, ← k6]
+    exact (SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide) (SlR.cons (by decide) SlR.nil)))))))
   · rw [← hws]; simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro w (rfl | rfl | rfl | rfl | rfl) <;> assumption
+    rintro w (rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> assumption
   · simp only [iwTop, htop, List.headD_cons]
-    rw [UInt64.toNat_add, h5]; omega
+    rw [UInt64.toNat_add, h7]; omega
   · simp only [iwTop, htop]
-    rw [UInt64.toNat_add, h5]; omega
+    rw [UInt64.toNat_add, h7]; omega
 
 end L.Ind
 

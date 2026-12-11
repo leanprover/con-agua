@@ -22,7 +22,7 @@ over the same images:
   length as header C's);
 * `CTLF`, `FIRSTS`, `DECL`, `DLP`: four more images after header C's buffer: the seed (`CTL[0‥256)`
   with the solution's words patched: `128` := the solution's index counter `CTL[225]`,
-  `162‥173` := `SCTL`'s, `224` := `0`), and the solution's stashed `SFIRSTS`, `SDECL`, `SDLP`
+  `162‥177` := `SCTL`'s, `224` := `0`), and the solution's stashed `SFIRSTS`, `SDECL`, `SDLP`
   (`cmp_sstash`) at header C's extents (`CTL[cmpKD]`, `CTL[cmpKP]`, the larger of the two phases'),
   so every entry has the same length under both headers;
 * word `1` the whole buffer's length, `2` the solution's records `SDECL[0]`, `3` `CTL[225]`, `5`
@@ -90,7 +90,7 @@ The solution's image function for header entry `i` (an image of `fzsImgs`). -/
   | none => { nparams := 3, nlocals := 3, body := .abort (.const 0) }
 
 /-- The seed's words the solution's phase takes from its own time (`SCTL`). -/
-def hsSeedW : List Nat := (List.range 12).map (162 + ·)
+def hsSeedW : List Nat := (List.range 16).map (162 + ·)
 
 /-- con-ron: none — the compared run's phase boundary (con-ron keeps two driver states)
 

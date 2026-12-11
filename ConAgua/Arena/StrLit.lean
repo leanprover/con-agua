@@ -16,7 +16,9 @@ Twin: con-ron's `proof/ConRon/Arena/Core.lean` ("String literals"). L names and 
 | `string_ty_ok`, `char_ty_ok` | `stringTyOk`, `charTyOk` | one body (the twins are the same) |
 | `str_param_sort(pn)` | none | `internLNode (.param p)`, `.succ`, `internE (.sort ·)`: the prefix of the three `List` tests |
 | `str_ls1(u)` | `internLsNode [u]` | the one-element list at the pool top |
-| `list_ty_ok`, `list_nil_ty_ok`, `list_cons_ty_ok`, `char_of_nat_ty_ok`, `string_of_list_ty_ok` | the `…TyOk` tests | `(found, q)` is `find?`'s result, as `nat_ind_ok` |
+| `list_ty_ok`, `list_nil_ty_ok`, `list_cons_ty_ok` | the `…TyOk` tests | `(found, q)` is `find?`'s result, as `nat_ind_ok` |
+| `string_of_byte_array_ty_ok`, `byte_array_mk_ty_ok`, `array_mk_ty_ok`, `uint8_of_nat_ty_ok` | the byte array literal's `…TyOk` tests | the expected type interned, then compared |
+| `byte_array_ty_ok`, `uint8_ty_ok`, `array_ty_ok` | `byteArrayTyOk`, `uint8TyOk`, `arrayTyOk` | `string_ty_ok`'s, `list_ty_ok`'s body |
 | `lit_shape_ok(p)` | `litShapeOk` | the `…TyOk` test of the name's pin, `1` elsewhere |
 | `str_utf8_char(k, n)` | none | `utf8_char` (`Scan/Utf8.lean`) on the pool's byte words: one code point of `s.toList` |
 | `str_cons_spine(cons, ofNat, nilE, k, n)` | `strLitConsSpine` | the bytes `[k, n)` of the pool; recursion over the characters as the twin's |
@@ -147,45 +149,102 @@ def listConsTyOkL : FunDecl :=
   return 0
 }
 
-/-- `char_of_nat_ty_ok(found, p)`: no level parameters, type `Nat → Char`. -/
--- con-ron: ConRon/Arena/Core.lean:839-854 ConRon.Arena.charOfNatTyOk
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.charOfNatTyOk` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.charOfNatTyOk]
-def charOfNatTyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, nt, nc, ch, cc, g, d, b, z) {
+/-- `string_of_byte_array_ty_ok(found, p)`: no level parameters, type
+`(b : ByteArray) → ByteArray.IsValidUTF8 b → String`, interned first (as the twin), then compared. -/
+-- con-ron: ConRon/Arena/Core.lean:858-872 ConRon.Arena.stringOfByteArrayTyOk
+@[no_expose, l_impl ConRon.Arena.stringOfByteArrayTyOk]
+def stringOfByteArrayTyOkL : FunDecl :=
+  lfn (found, p) locals (lo, ll, ty, ba, bc, vn, vc, b0, va, sn, sc, inn, t) {
+  ba := call pin_at(54);
+  bc := call const_e(ba);
+  vn := call pin_at(55);
+  vc := call const_e(vn);
+  b0 := call intern_bvar(0);
+  va := call mk_app(vc, b0);
+  sn := call pin_at(5);
+  sc := call const_e(sn);
+  inn := call mk_forall(va, sc);
+  t := call mk_forall(bc, inn);
   if found == 0 { return 0 };
   (lo, ll, ty) := call str_cv(p);
-  if ll != 0 { return 0 };
-  nt := call pin_at(1);
-  nc := call const_e(nt);
-  ch := call pin_at(10);
-  cc := call const_e(ch);
-  if ⟦ty⟧.tag != 6 { return 0 };
-  (g, d, b, z) := call e_view(ty);
-  if d == nc && b == cc { return 1 };
+  if ll == 0 && ty == t { return 1 };
   return 0
 }
 
-/-- `string_of_list_ty_ok(found, p)`: no level parameters, type `List.{0} Char → String`. -/
--- con-ron: ConRon/Arena/Core.lean:856-877 ConRon.Arena.stringOfListTyOk
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.stringOfListTyOk` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.stringOfListTyOk]
-def stringOfListTyOkL : FunDecl :=
-  lfn (found, p) locals (lo, ll, ty, zl, zs, li, lc, ch, cc, dom, st, sc, g, d, b, z) {
+/-- `byte_array_ty_ok`, `uint8_ty_ok`: `string_ty_ok`'s body (the twins are `stringTyOk`). -/
+-- con-ron: ConRon/Arena/Core.lean:1133-1136 ConRon.Arena.byteArrayTyOk
+@[no_expose, l_impl ConRon.Arena.byteArrayTyOk]
+def byteArrayTyOkL : FunDecl := stringTyOkL
+
+/-- con-ron: ConRon/Arena/Core.lean:1138-1141 ConRon.Arena.uint8TyOk -/
+@[no_expose, l_impl ConRon.Arena.uint8TyOk]
+def uint8TyOkL : FunDecl := stringTyOkL
+
+/-- `array_ty_ok`: `list_ty_ok`'s body (the twin is `listTyOk`). -/
+-- con-ron: ConRon/Arena/Core.lean:1143-1146 ConRon.Arena.arrayTyOk
+@[no_expose, l_impl ConRon.Arena.arrayTyOk]
+def arrayTyOkL : FunDecl := listTyOkL
+
+/-- `array_mk_ty_ok(found, p)`: one level parameter `u`, type
+`(α : Sort (u+1)) → List.{u} α → Array.{u} α` (in de Bruijn indices), interned, then compared. -/
+-- con-ron: ConRon/Arena/Core.lean:1148-1175 ConRon.Arena.arrayMkTyOk
+@[no_expose, l_impl ConRon.Arena.arrayMkTyOk]
+def arrayMkTyOkL : FunDecl :=
+  lfn (found, p) locals (lo, ll, ty, pl, so, ps, li, lc, ai, ac, b0, b1, d, c, inn, t) {
   if found == 0 { return 0 };
   (lo, ll, ty) := call str_cv(p);
-  if ll != 0 { return 0 };
+  if ll != 1 { return 0 };
+  (pl, so) := call str_param_sort(EREC⦃lo⦄);
+  ps := call str_ls1(pl);
+  li := call pin_at(7);
+  lc := call intern_const(li, ps);
+  ai := call pin_at(57);
+  ac := call intern_const(ai, ps);
+  b0 := call intern_bvar(0);
+  b1 := call intern_bvar(1);
+  d := call mk_app(lc, b0);
+  c := call mk_app(ac, b1);
+  inn := call mk_forall(d, c);
+  t := call mk_forall(so, inn);
+  if ty == t { return 1 };
+  return 0
+}
+
+/-- `byte_array_mk_ty_ok(found, p)`: no level parameters, type `Array.{0} UInt8 → ByteArray`,
+interned first, then compared. -/
+-- con-ron: ConRon/Arena/Core.lean:1177-1189 ConRon.Arena.byteArrayMkTyOk
+@[no_expose, l_impl ConRon.Arena.byteArrayMkTyOk]
+def byteArrayMkTyOkL : FunDecl :=
+  lfn (found, p) locals (lo, ll, ty, an, zl, zs, ac, un, uc, dm, bn, bc, t) {
+  an := call pin_at(57);
   zl := call pin_word(53);
   zs := call str_ls1(zl);
-  li := call pin_at(7);
-  lc := call intern_const(li, zs);
-  ch := call pin_at(10);
-  cc := call const_e(ch);
-  dom := call mk_app(lc, cc);
-  st := call pin_at(5);
-  sc := call const_e(st);
-  if ⟦ty⟧.tag != 6 { return 0 };
-  (g, d, b, z) := call e_view(ty);
-  if d == dom && b == sc { return 1 };
+  ac := call intern_const(an, zs);
+  un := call pin_at(59);
+  uc := call const_e(un);
+  dm := call mk_app(ac, uc);
+  bn := call pin_at(54);
+  bc := call const_e(bn);
+  t := call mk_forall(dm, bc);
+  if found == 0 { return 0 };
+  (lo, ll, ty) := call str_cv(p);
+  if ll == 0 && ty == t { return 1 };
+  return 0
+}
+
+/-- `uint8_of_nat_ty_ok(found, p)`: no level parameters, type `Nat → UInt8`, interned first, then
+compared. -/
+-- con-ron: ConRon/Arena/Core.lean:1191-1197 ConRon.Arena.uint8OfNatTyOk
+@[no_expose, l_impl ConRon.Arena.uint8OfNatTyOk]
+def uint8OfNatTyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, nt, un, nc, uc, t) {
+  nt := call pin_at(1);
+  un := call pin_at(59);
+  nc := call const_e(nt);
+  uc := call const_e(un);
+  t := call mk_forall(nc, uc);
+  if found == 0 { return 0 };
+  (lo, ll, ty) := call str_cv(p);
+  if ll == 0 && ty == t { return 1 };
   return 0
 }
 
@@ -247,18 +306,26 @@ def litShapeOkL : FunDecl := lfn (p) locals (n, x, r) {
   if n == x { r := call nat_succ_at_cv(p + ⟪CI.cv⟫); return r };
   x := call pin_at(5);
   if n == x { r := call string_ty_ok(1, p); return r };
-  x := call pin_at(6);
-  if n == x { r := call string_of_list_ty_ok(1, p); return r };
+  x := call pin_at(52);
+  if n == x { r := call string_of_byte_array_ty_ok(1, p); return r };
   x := call pin_at(7);
   if n == x { r := call list_ty_ok(1, p); return r };
   x := call pin_at(8);
   if n == x { r := call list_nil_ty_ok(1, p); return r };
   x := call pin_at(9);
   if n == x { r := call list_cons_ty_ok(1, p); return r };
-  x := call pin_at(10);
-  if n == x { r := call char_ty_ok(1, p); return r };
-  x := call pin_at(12);
-  if n == x { r := call char_of_nat_ty_ok(1, p); return r };
+  x := call pin_at(54);
+  if n == x { r := call byte_array_ty_ok(1, p); return r };
+  x := call pin_at(56);
+  if n == x { r := call byte_array_mk_ty_ok(1, p); return r };
+  x := call pin_at(57);
+  if n == x { r := call array_ty_ok(1, p); return r };
+  x := call pin_at(58);
+  if n == x { r := call array_mk_ty_ok(1, p); return r };
+  x := call pin_at(59);
+  if n == x { r := call uint8_ty_ok(1, p); return r };
+  x := call pin_at(60);
+  if n == x { r := call uint8_of_nat_ty_ok(1, p); return r };
   return 1
 }
 

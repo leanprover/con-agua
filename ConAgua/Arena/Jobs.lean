@@ -226,7 +226,7 @@ structure JobM (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name) (
   flag : pinW m 0 ≠ 0
   memos : IndMemos m
   fsize : I.firsts.size = ds.size
-  /-- The index is frozen: its literal names and thresholds in `CTL[162‥173]`. -/
+  /-- The index is frozen: its literal names and thresholds in `CTL[162‥177]`. -/
   frozen : FrozenR m I
   /-- The run's solution (`CTL[224]`, the solution's rows, the walks' memos). -/
   jsol : JSol J m
@@ -457,8 +457,8 @@ theorem JobM.stage {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Nam
     {ds : Array IDeclaration} {J : Option ISolution} {I : IStreamIndex} {m : Mem} {a : AState} {k x y : Word}
     (h : JobM pins dn ds J I m a) (hk : k.toNat < ds.size)
     (hst : ¬ 4294967294 ≤ rdW ((m.set64 CTL 200 0).arr64 CTL) 133)
-    (hx : (x != 0) = fromLe (optW (rdW (m.arr64 CTL) 172)) (rdW (m.arr64 FIRSTS) k).toNat)
-    (hy : (y != 0) = fromLe (optW (rdW (m.arr64 CTL) 173)) (rdW (m.arr64 FIRSTS) k).toNat) :
+    (hx : (x != 0) = fromLe (optW (rdW (m.arr64 CTL) 176)) (rdW (m.arr64 FIRSTS) k).toNat)
+    (hy : (y != 0) = fromLe (optW (rdW (m.arr64 CTL) 177)) (rdW (m.arr64 FIRSTS) k).toNat) :
     JobS pins dn ds J I k.toNat (flagsSet (jobMem (m.set64 CTL 200 0) k) x y) a ∧
       rdW ((flagsSet (jobMem (m.set64 CTL 200 0) k) x y).arr64 CTL) 130 = 0 := by
   have hsz : 200 < (m.arr64 CTL).size := h.iw.ctl
@@ -581,7 +581,7 @@ def apA : List TieredArray := leafA.filter apP
 
 /-- The `CTL` words `and_pin_ok` may write. -/
 def apQ (x : Word) : Bool :=
-  (decide (x.toNat < 162) || decide (173 < x.toNat)) && x != 128 && x != 150 && x != 151 && x.toNat != 52 && x.toNat != 158 &&
+  (decide (x.toNat < 162) || decide (177 < x.toNat)) && x != 128 && x != 150 && x != 151 && x.toNat != 52 && x.toNat != 158 &&
     (decide (x.toNat < 202) || decide (228 < x.toNat))
 
 def apC : List Word := leafC.filter apQ
@@ -594,10 +594,10 @@ the solution's rows. -/
 def cdA : List TieredArray := checkerWordArrays.filter fun b => !IdxArr b && b != PINS && !SolArr b
 
 /-- The `CTL` words `check_decl` (and `check_record_sol`) may write: all but the index's counter,
-the frozen index's literal names and thresholds (`CTL[162‥173]`) and the solution's words
+the frozen index's literal names and thresholds (`CTL[162‥177]`) and the solution's words
 (`solCtl`: `CTL[224‥226]`) and the compared run's extent words `CTL[229‥231]`. -/
 def cdC : List Word :=
-  ((List.range 1024).filter fun x => (decide (x < 162) || decide (173 < x)) && x != 128 &&
+  ((List.range 1024).filter fun x => (decide (x < 162) || decide (177 < x)) && x != 128 &&
     x != 224 && x != 225 && x != 226 && x != 229 && x != 230 && x != 231).map UInt64.ofNat
 
 theorem apA_mem {b : TieredArray} (h : b ∈ apA) : b ∈ leafA ∧ apP b = true := List.mem_filter.mp h
@@ -1021,7 +1021,7 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
     rw [← hm2]; unfold jobMem
     rw [rdW_set_ctl _ 135 _ x (Ne.symm h3), rdW_set_ctl _ 134 _ x (Ne.symm h2),
       rdW_set_ctl _ 133 _ x (Ne.symm h1), rdW_set_ctl _ 200 _ x (Ne.symm h4)]
-  rcases c3a : callE p n "from_le" [rdW ((jobMem m2 k).arr64 CTL) 172, rdW ((enterMem m).arr64 FIRSTS) k]
+  rcases c3a : callE p n "from_le" [rdW ((jobMem m2 k).arr64 CTL) 176, rdW ((enterMem m).arr64 FIRSTS) k]
       (jobMem m2 k) with e | ⟨rx, mx⟩
   · exact fun hG => hnv (_root_.L.Checker.nv_mem (by decide)) hG c3a
   obtain ⟨sx, hsx, -, hmx, hrx⟩ := triple_of_callW (s₀ := ⟨jobMem m2 k, Locals.init []⟩)
@@ -1030,7 +1030,7 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
   subst emx
   rw [recordJobE.k_from_le.arm1]
   rcases c3b : callE p n "from_le"
-      [rdW (((jobMem m2 k).set64 CTL 160 (rx.headD 0)).arr64 CTL) 173, rdW ((enterMem m).arr64 FIRSTS) k]
+      [rdW (((jobMem m2 k).set64 CTL 160 (rx.headD 0)).arr64 CTL) 177, rdW ((enterMem m).arr64 FIRSTS) k]
       ((jobMem m2 k).set64 CTL 160 (rx.headD 0)) with e | ⟨ry, my⟩
   · exact fun hG => hnv (_root_.L.Checker.nv_mem (by decide)) hG c3b
   obtain ⟨sy, hsy, -, hmy, hry⟩ := triple_of_callW (s₀ := ⟨(jobMem m2 k).set64 CTL 160 (rx.headD 0), Locals.init []⟩)
@@ -1041,8 +1041,8 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
   rw [recordJobE.k_from_le_2.arm1]
   rw [show ((jobMem m2 k).set64 CTL 160 (rx.headD 0)).set64 CTL 161 (ry.headD 0) =
     flagsSet (jobMem m2 k) (rx.headD 0) (ry.headD 0) from rfl]
-  rw [hjc 172 (by decide) (by decide) (by decide) (by decide)] at hrx
-  rw [rdW_set_ctl _ 160 _ 173 (by decide), hjc 173 (by decide) (by decide) (by decide) (by decide)] at hry
+  rw [hjc 176 (by decide) (by decide) (by decide) (by decide)] at hrx
+  rw [rdW_set_ctl _ 160 _ 177 (by decide), hjc 177 (by decide) (by decide) (by decide) (by decide)] at hry
   obtain ⟨hS3, htop3⟩ := hJ1.stage hk (by rw [hm2]; exact g1) hrx hry
   rw [hm2] at hS3 htop3
   -- the record pool so far: unchanged

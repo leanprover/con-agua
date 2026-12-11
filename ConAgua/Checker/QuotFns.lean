@@ -191,7 +191,7 @@ def quotPa (a : TieredArray) : Bool :=
 /-- The `CTL` words of `quotC`, as a test. -/
 def quotPc (w : Word) : Bool :=
   decide (w.toNat < 256 ∧ (w.toNat = 129 ∨ w.toNat = 130 ∨ (w.toNat ≠ 133 ∧ w.toNat ≠ 134 ∧ w.toNat ≠ 135 ∧
-    (w.toNat < 160 ∨ 172 ≤ w.toNat))))
+    (w.toNat < 160 ∨ 176 ≤ w.toNat))))
 
 theorem quotPa_mem (a : TieredArray) (h : quotPa a = true) : a ∈ quotA := by
   simp only [quotPa, Bool.and_eq_true, decide_eq_true_eq, List.contains_iff_mem] at h
