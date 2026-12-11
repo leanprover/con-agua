@@ -715,17 +715,51 @@ theorem ofListStep_ref (hX : OfListStmtsProg p) (ofl cx ho hl bo bl : Word) (c :
     by have := hg11.iw; omega, Nat.le_trans hb12 hg13.iw, by rw [decHL_grow hg13 hb12]; exact hd12,
     hl11, rfl⟩
 
+/-- **A range record above `t`**: `RangeAt` with the record and both slices at or above `t`. -/
+def RangeAbove (t : Nat) (m : Mem) (q : Word) (x : List EIdx × List EIdx) : Prop :=
+  ∃ ho hl bo bl : Word, WordsAt m q.toNat [ho, hl, bo, bl] ∧ t ≤ q.toNat ∧ t ≤ ho.toNat ∧
+    t ≤ bo.toNat ∧ ho.toNat + hl.toNat ≤ iwTop m ∧ bo.toNat + bl.toNat ≤ iwTop m ∧
+    decHL m ho.toNat hl.toNat = some x.1 ∧ decHL m bo.toNat bl.toNat = some x.2
+
+theorem decHL_agreeAbove {κ : IdxKind} {t : Nat} {m m' : Mem} {o l : Nat} {xs : List (Idx κ)}
+    (hd : decHL m o l = some xs) (ho : t ≤ o) (hb : o + l ≤ iwTop m)
+    (hag : ∀ i, t ≤ i → i < iwTop m → iwA m' i = iwA m i) : decHL m' o l = some xs := by
+  have hlen := decHL_length m hd
+  rw [← hlen]
+  apply decHL_of_get
+  intro j hj
+  rw [← decHL_getI hd j (by omega)]
+  simp only [iwH, hd?]
+  rw [hag (o + j) (by omega) (by omega)]
+
+theorem RangeAbove.agree {t : Nat} {m m' : Mem} {q : Word} {x : List EIdx × List EIdx}
+    (h : RangeAbove t m q x) (ht : iwTop m ≤ iwTop m')
+    (hag : ∀ i, t ≤ i → i < iwTop m → iwA m' i = iwA m i) : RangeAbove t m' q x := by
+  obtain ⟨ho, hl, bo, bl, ⟨hw1, hw2⟩, hq, hho, hbo, h1, h2, d1, d2⟩ := h
+  refine ⟨ho, hl, bo, bl, ⟨by omega, fun j hj => ?_⟩, hq, hho, hbo, by omega, by omega,
+    decHL_agreeAbove d1 hho h1 hag, decHL_agreeAbove d2 hbo h2 hag⟩
+  rw [hag _ (by omega) (by simp at hj hw1; omega)]; exact hw2 j hj
+
+theorem PtrsL.agreeAbove {t : Nat} {m m' : Mem} {o l : Nat} {xs : List (List EIdx × List EIdx)}
+    (h : PtrsL (RangeAbove t) m o l xs) (hto : t ≤ o) (ht : iwTop m ≤ iwTop m')
+    (hag : ∀ i, t ≤ i → i < iwTop m → iwA m' i = iwA m i) : PtrsL (RangeAbove t) m' o l xs := by
+  obtain ⟨h1, h2, h3⟩ := h
+  refine ⟨by omega, h2, fun j hj => ?_⟩
+  obtain ⟨q, hq, hp⟩ := h3 j hj
+  exact ⟨q, by rw [hag _ (by omega) (by omega)]; exact hq, hp.agree ht hag⟩
+
 /-- **`of_list_steps_go(ofl, cx, ro, rl, dst)` refines `ofListStepsGo ofl cx out`** over the
-ranges `rs` (the slice `(ro, rl)` of range records below `m0`'s top, hypotheses of at most two):
+ranges `rs` (the slice `(ro, rl)` of range records at or above `t`, hypotheses of at most two):
 the statements `ys` appended to `out`, their records' pointers written into `IW[dst‥dst + rl)`
-(allocated above `m0`'s top), the rest of `IW` below the top kept. -/
+(above `m0`'s top, below `t`), the rest of `IW` below the top kept. -/
 @[refines ConRon.Arena.ofListStepsGo]
-theorem ofListStepsGo_ref (hX : OfListStmtsProg p) (ofl cx : Word) (c : OfListCtxA) (m0 : Mem) :
+theorem ofListStepsGo_ref (hX : OfListStmtsProg p) (ofl cx : Word) (c : OfListCtxA) (m0 : Mem)
+    (t : Nat) :
     ∀ (rs : List (List EIdx × List EIdx)) (out : List (List EIdx × EIdx)) (ro rl dst : Word),
       CallRef p "of_list_steps_go" [ofl, cx, ro, rl, dst]
         (fun m s => StageR vis fe m s ∧ IWGrow m0 m ∧ OfListCtxR m0 cx c ∧
-          PtrsL RangeAt m0 ro.toNat rl.toNat rs ∧ (∀ x ∈ rs, x.1.length ≤ 2) ∧
-          iwTop m0 ≤ dst.toNat ∧ dst.toNat + rl.toNat ≤ iwTop m)
+          PtrsL (RangeAbove t) m ro.toNat rl.toNat rs ∧ t ≤ ro.toNat ∧ (∀ x ∈ rs, x.1.length ≤ 2) ∧
+          iwTop m0 ≤ dst.toNat ∧ dst.toNat + rl.toNat ≤ t)
         (ofListStepsGo (decE ofl) c out rs)
         (fun m m' a' _ x => StageR vis fe m' a' ∧ IWGrow m0 m' ∧
           (∀ i, i < iwTop m → (i < dst.toNat ∨ dst.toNat + rl.toNat ≤ i) → iwA m' i = iwA m i) ∧
@@ -736,73 +770,73 @@ theorem ofListStepsGo_ref (hX : OfListStmtsProg p) (ofl cx : Word) (c : OfListCt
     intro out ro rl dst
     refine CallRef.of_sim (M := fun j mm => ofListStepsGoW p (j + 1) mm ofl cx ro rl dst)
       (fun j s₀ => ofListStepsGo_specW p hX.lOfListStepsGo (j + 1) s₀ ofl cx ro rl dst)
-      fun j m s ⟨hS, hg0, _, hR, _, _, hb⟩ => ?_
+      fun j m s ⟨hS, hg0, _, hR, _, _, _, hb⟩ => ?_
     have hrl : rl = 0 := UInt64.toNat_inj.mp (by have := hR.2.1; simpa using this)
     rw [ofListStepsGoW.arm1 _ _ _ _ _ _ _ _ hrl]
     refine Sim.ret ⟨hS, hg0, fun _ _ _ => rfl, Nat.le_refl _, [], by simp, ?_⟩
     rw [hrl] at hb ⊢
-    exact ⟨by simpa using hb, rfl, fun j hj => by simp at hj⟩
+    have := hR.1
+    exact ⟨by simp at hb this ⊢; omega, rfl, fun j hj => by simp at hj⟩
   | cons rg rs ih =>
     intro out ro rl dst
     obtain ⟨hs, bs⟩ := rg
     refine CallRef.of_sim (M := fun j mm => ofListStepsGoW p (j + 1) mm ofl cx ro rl dst)
       (fun j s₀ => ofListStepsGo_specW p hX.lOfListStepsGo (j + 1) s₀ ofl cx ro rl dst)
-      fun j m s ⟨hS, hg0, hC0, hR, hlen2, hd0, hb⟩ => ?_
+      fun j m s ⟨hS, hg0, hC0, hR, hto, hlen2, hd0, hb⟩ => ?_
+    have hRb := hR.1
     obtain ⟨hrl0, q, hq, -, hRA, hRrest, hro1, hrl1⟩ := hR.cons
     rw [ofListStepsGoW.arm2 _ _ _ _ _ _ _ _ hrl0]
-    obtain ⟨ho, hln, bo, bl, hw, hb1, hb2, hd1, hd2⟩ := hRA
-    have hw' := hw.grow hg0
+    obtain ⟨ho, hln, bo, bl, hw, hqt, hot, hbt, hb1, hb2, hdh, hdb⟩ := hRA
     have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
-    have hq4 : q.toNat + 4 ≤ iwTop m := by have := hw'.1; simpa using this
-    have r0 : rdW (m.arr64 IW) ro = q := by
-      rw [rdW_iw_grow hg0 (by have := hR.1; have := hR.2.1; simp at this; omega)]; exact hq
-    rw [r0, hw'.rd (j := 0) (by simp) rfl, hw'.rd (j := 1) (by simp) (L.toNat_add_one_of_lt (by omega)),
-      hw'.rd (j := 2) (by simp) (word_add_two (by omega)),
-      hw'.rd (j := 3) (by simp) (by rw [L.toNat_add_of_lt _ _ (by simp; omega)]; simp)]
+    have hq4 : q.toNat + 4 ≤ iwTop m := by have := hw.1; simpa using this
+    rw [hq, hw.rd (j := 0) (by simp) rfl, hw.rd (j := 1) (by simp) (L.toNat_add_one_of_lt (by omega)),
+      hw.rd (j := 2) (by simp) (word_add_two (by omega)),
+      hw.rd (j := 3) (by simp) (by rw [L.toNat_add_of_lt _ _ (by simp; omega)]; simp)]
     simp only [List.getElem_cons_succ, List.getElem_cons_zero, ofListStepsGo]
-    have hdh : decHL m ho.toNat hln.toNat = some hs := by rw [decHL_grow hg0 hb1]; exact hd1
-    have hdb : decHL m bo.toNat bl.toNat = some bs := by rw [decHL_grow hg0 hb2]; exact hd2
     have hl2 : hln.toNat ≤ 2 := by
       rw [← decHL_length m hdh]; exact hlen2 _ (List.mem_cons_self ..)
+    have hrlp : 0 < rl.toNat :=
+      Nat.pos_of_ne_zero fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
     -- the step
     refine Sim.ntB ((ofListStep_ref hX ofl cx ho hln bo bl c hs bs).sim ⟨hS, hC0.grow hg0, hdh,
-      Nat.le_trans hb1 hg0.iw, hl2, hdb, Nat.le_trans hb2 hg0.iw⟩)
-      fun r1 st m1 a1 ⟨hS1, hg1, hst1⟩ => ?_
+      hb1, hl2, hdb, hb2⟩) fun r1 st m1 a1 ⟨hS1, hg1, hst1⟩ => ?_
     -- the pointer into the slot `dst`
     have hdst : dst.toNat < iwTop m := by
-      have : rl.toNat ≠ 0 := fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
-      omega
+      have := hS.iw.iw; have := hR.1; omega
     obtain ⟨hSw, hGw, htw, hgetw⟩ := wrIW_above (ws := [r1.headD 0]) (q := dst) hS1
       (hg0.trans hg1) hd0 (by have := hg1.iw; simp; omega)
     have ew : wrIW m1 dst [r1.headD 0] = m1.set64 IW dst (r1.headD 0) := rfl
     rw [ew] at hSw hGw htw hgetw
     have hd11 : (dst + 1).toNat = dst.toNat + 1 := L.toNat_add_one_of_lt (by omega)
+    have hagw : ∀ i, t ≤ i → i < iwTop m → iwA (m1.set64 IW dst (r1.headD 0)) i = iwA m i := by
+      intro i hi hit
+      simp only [iwA, aread_apply]
+      rw [hgetw i, ite_eq_right (by simp only [List.length_singleton]; omega), hg1.iwGet i hit]
     -- the rest
     refine Sim.ntRet ((ih (out ++ [st]) (ro + 1) (rl - 1) (dst + 1)).sim
-      ⟨hSw, hGw, hC0, by rw [hro1, hrl1]; rw [hro1, hrl1] at hRrest; exact hRrest,
-        fun x hx => hlen2 x (List.mem_cons_of_mem _ hx), by rw [hd11]; omega,
-        by rw [hd11, hrl1, htw]; have := hg1.iw; omega⟩)
+      ⟨hSw, hGw, hC0, by
+        rw [hro1, hrl1]; rw [hro1, hrl1] at hRrest
+        exact hRrest.agreeAbove (by omega) (by rw [htw]; exact hg1.iw) hagw,
+        by rw [hro1]; omega, fun x hx => hlen2 x (List.mem_cons_of_mem _ hx),
+        by rw [hd11]; omega, by rw [hd11, hrl1]; omega⟩)
       fun _ x m5 a5 _ ⟨hS5, hg5, hf5, ht5, ys, hx, hys⟩ => ?_
     refine ⟨hS5, hg5, fun i hi hio => ?_, by rw [htw] at ht5; have := hg1.iw; omega,
       st :: ys, by simp [hx], ?_⟩
     · rw [hf5 i (by rw [htw]; have := hg1.iw; omega) (by rw [hd11, hrl1]; omega)]
-      have hrlp : 0 < rl.toNat :=
-        Nat.pos_of_ne_zero fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
       have hne : ¬ (dst.toNat ≤ i ∧ i < dst.toNat + [r1.headD 0].length) := by
         simp only [List.length_singleton]; rcases hio with h | h <;> omega
       simp only [iwA, aread_apply]
       rw [hgetw i, ite_eq_right hne, hg1.iwGet i hi]
-    · have hrl' : rl.toNat = (rl - 1).toNat + 1 := by
-        have : rl.toNat ≠ 0 := fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
-        rw [hrl1]; omega
+    · have hrl' : rl.toNat = (rl - 1).toNat + 1 := by rw [hrl1]; omega
       rw [hrl']
       refine PtrsL.cons_intro (q := r1.headD 0) ?_ ?_ (by rw [← hd11]; exact hys)
       · rw [hf5 dst.toNat (by rw [htw]; have := hg1.iw; omega) (by omega)]
         simp only [iwA, aread_apply]
         rw [hgetw]; simp
       · have hm1 := hg1.iw
-        refine ((hst1.agree (m' := m1.set64 IW dst (r1.headD 0)) (by rw [htw]; exact Nat.le_refl _) fun i hi hit => ?_).agree
-          (m' := m5) (by rw [htw] at ht5; exact ht5) fun i hi hit => ?_).toAt
+        refine ((hst1.agree (m' := m1.set64 IW dst (r1.headD 0)) (by rw [htw]; exact Nat.le_refl _)
+          fun i hi hit => ?_).agree (m' := m5) (by rw [htw] at ht5; exact ht5)
+          fun i hi hit => ?_).toAt
         · simp only [iwA, aread_apply]
           rw [hgetw i, ite_eq_right (by simp only [List.length_singleton]; omega)]
         · exact hf5 i hit (by rw [hd11, hrl1]; omega)
