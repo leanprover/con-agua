@@ -159,7 +159,7 @@ theorem KnotAllProg.instLP : InstLPOK p := instLP_refines p hq.ilw
 include hq in
 /-- Lane `whnf`'s `WhnfCallees` (four leaves, all proved). -/
 theorem KnotAllProg.whnfC : WhnfCallees p :=
-  ⟨hq.walks.instListOK, hq.instLP, strLitCtor_core p hq.str⟩
+  ⟨hq.walks.instListOK, hq.instLP⟩
 
 include hq in
 /-- `find_proj` and its record-pool facts. -/
@@ -202,7 +202,7 @@ include hq in
 /-- Lane `whnf`'s `CoreCallees`. -/
 theorem KnotAllProg.coreC : CoreCallees p :=
   { toProjCallees := KnotAllProg.projC hq, inst1 := hq.walks.inst1OK, iota := KnotAllProg.iota hq,
-    instRange := hq.walks.instRangeOK }
+    instRange := hq.walks.instRangeOK, litProj := litProj_ok p hq.litProj }
 
 include hq in
 /-- `reduce_proj_core` (lane `whnf`'s `reduceProjCore_refines'`). -/
@@ -241,7 +241,7 @@ theorem KnotAllProg.lazy : LazyCallees p :=
 include hq in
 theorem KnotAllProg.stuck : StuckCallees p :=
   ⟨KnotAllProg.defeq hq, KnotAllProg.proofIrrel hq, hq.walks.inst1OK, defeqLstOK_of p hq.lst,
-    lvlsEqCH_of p hq.lvc, coreDen_of, strLitCtor_core p hq.str,
+    lvlsEqCH_of p hq.lvc, coreDen_of,
     lazyDeltaStepH_of p hq.body.lazy (KnotAllProg.lazy hq), KnotAllProg.reduceProjCore hq,
     hq.instLP, hq.walks.instListOK, hq.lvc, KnotAllProg.coreC hq⟩
 

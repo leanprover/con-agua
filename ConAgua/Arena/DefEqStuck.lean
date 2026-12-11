@@ -155,7 +155,6 @@ structure StuckCallees (p : Prog) : Prop where
   lvlsEqC : LvlsEqCH p
   /-- Stored levels read back (`StoreDen.lean`). -/
   den : CoreDen
-  strLitCtor : StrLitCtorOK p
   lazyDeltaStep : LazyDeltaStepH p
   reduceProjCore : ReduceProjCoreH p
   /-- The unit-like certificate's walks and level test (`unit_like_shape_at`, `is_prop_type`). -/

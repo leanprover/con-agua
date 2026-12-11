@@ -3,7 +3,7 @@ module
 public import ConAgua.Arena.WhnfSpine
 public import ConAgua.Arena.Env
 public import ConAgua.Arena.ErecRd
-public import ConAgua.Arena.LitProj
+public import ConAgua.Arena.LitProjSpec
 
 @[expose] public section
 
@@ -555,6 +555,8 @@ structure CoreCallees (p : Prog) : Prop extends ProjCallees p where
   iota : ∀ n, KnotUpTo p n → IotaRecAtOK p (n + 1)
   /-- `beta_peel`'s substitution from the spine range (`whnf_app`'s λ arm). -/
   instRange : InstRangeOK p
+  /-- `reduce_proj_core`'s literal projection (`lit_proj`). -/
+  litProj : LitProjOK p
 
 /-! ## The specs
 
