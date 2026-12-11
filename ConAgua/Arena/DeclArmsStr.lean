@@ -196,7 +196,7 @@ def bytesOntoL : FunDecl := lfn (o, l, t) locals (r, c) {
   return c
 }
 
-/-- `utf8_valid(bs)`: `ByteArray.IsValidUTF8 (ByteArray.mk (Array.mk.{0} UInt8 bs))`. -/
+/-- `cert_utf8_valid(bs)`: `ByteArray.IsValidUTF8 (ByteArray.mk (Array.mk.{0} UInt8 bs))`. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:846-852 ConRon.Arena.utf8Valid
 @[no_expose, l_impl ConRon.Arena.utf8Valid]
 def utf8ValidL : FunDecl := lfn (bs) locals (vn, ba, r) {
@@ -236,7 +236,7 @@ def strCertStepsL : FunDecl := lfn (l, vl, ro, rl, dst) locals (r, bl, vb, stp, 
   if rl == 0 { return 0 };
   r := IW.u64[ro];
   bl := call bytes_onto(IW.u64[r + 2], IW.u64[r + 3], l);
-  vb := call utf8_valid(bl);
+  vb := call cert_utf8_valid(bl);
   stp := call mk_forall(vl, vb);
   q := call stmt4(2, IW.u64[r], IW.u64[r + 1], stp);
   IW.u64[dst] := q;
@@ -254,8 +254,8 @@ def strCertStmtsL : FunDecl := lfn () locals (n, lty, l, nilE, vnil, vl, ro, rl,
   lty := call list_u8_ty();
   l := call intern_fvar(1, lty);
   nilE := call byte_list_nil();
-  vnil := call utf8_valid(nilE);
-  vl := call utf8_valid(l);
+  vnil := call cert_utf8_valid(nilE);
+  vl := call cert_utf8_valid(l);
   (ro, rl) := call utf8_ranges(n);
   s := call iw_alloc(1 + rl);
   q := call stmt4(0, 0, 0, vnil);
@@ -550,7 +550,7 @@ def ofListCtxL : FunDecl :=
   l := call intern_fvar(1, listChar);
   listU8 := call list_u8_ty();
   t := call intern_fvar(2, listU8);
-  validT := call utf8_valid(t);
+  validT := call cert_utf8_valid(t);
   q := call iw_alloc(9);
   IW.u64[q] := charTy; IW.u64[q + 1] := listChar; IW.u64[q + 2] := listU8; IW.u64[q + 3] := c;
   IW.u64[q + 4] := n; IW.u64[q + 5] := l; IW.u64[q + 6] := t; IW.u64[q + 7] := validT;
@@ -582,7 +582,7 @@ h`; the 3-word statement record. -/
 def ofListStepL : FunDecl :=
     lfn (ofl, cx, ho, hl, bo, bl) locals (bt, vbt, h, rhs, lcn, lcc, f1, f2, cl, lhs, concl, o, l, s) {
   bt := call bytes_onto(bo, bl, IW.u64[cx + 6]);
-  vbt := call utf8_valid(bt);
+  vbt := call cert_utf8_valid(bt);
   h := call intern_fvar(5 + hl, vbt);
   rhs := call of_ba(bt, h);
   lcn := call pin_at(9);
@@ -628,7 +628,7 @@ def ofListCertStmtsL : FunDecl :=
     lfn (ofl) locals (cx, nilE, vnil, h0, rhs, lnn, lnc, nilC, lhs, c0, s, o, l, q, k) {
   cx := call of_list_ctx(ofl);
   nilE := call byte_list_nil();
-  vnil := call utf8_valid(nilE);
+  vnil := call cert_utf8_valid(nilE);
   h0 := call intern_fvar(0, vnil);
   rhs := call of_ba(nilE, h0);
   lnn := call pin_at(8);
@@ -942,7 +942,7 @@ def declArmsStrFns : Prog :=
   [("ble_true", bleTrueL), ("lit_k", litKL), ("utf8_geq", utf8GeqL), ("utf8_leq", utf8LeqL),
    ("utf8_u", utf8UL), ("utf8_byte", utf8ByteL), ("utf8_range_hyps", utf8RangeHypsL),
    ("utf8_range_bytes", utf8RangeBytesL), ("range_rec", rangeRec), ("utf8_ranges", utf8RangesL),
-   ("bytes_onto", bytesOntoL), ("utf8_valid", utf8ValidL), ("list_u8_ty", listU8TyL),
+   ("bytes_onto", bytesOntoL), ("cert_utf8_valid", utf8ValidL), ("list_u8_ty", listU8TyL),
    ("stmt4", stmt4), ("str_cert_steps", strCertStepsL), ("str_cert_stmts", strCertStmtsL),
    ("str_cert_applied", strCertAppliedL), ("lit_cert_guard", litCertGuardL),
    ("check_str_certs", checkStrCertsL), ("names_stored", namesStoredL),
