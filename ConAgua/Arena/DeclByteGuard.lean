@@ -53,6 +53,41 @@ l_model byteArraySupportedRest_specW (p : Prog)
     callW_spec p n "list_ty_ok", callW_spec p n "list_nil_ty_ok", callW_spec p n "list_cons_ty_ok"]
   grind [arena_grind] bind ntBW
 
+/-- **`byte_array_supported` is its model** (generated). -/
+l_model byteArraySupported_specW (p : Prog)
+  (hp : p.lookup "byte_array_supported" = some byteArraySupportedL)
+  fns [hp ↦ byteArraySupportedW list]
+  specs [callW_spec p n "nat_lit_supported", callW_spec p n "pin_at", callW_spec p n "env_find",
+    callW_spec p n "byte_array_ty_ok", callW_spec p n "byte_array_mk_ty_ok",
+    callW_spec p n "array_ty_ok", callW_spec p n "array_mk_ty_ok",
+    callW_spec p n "byte_array_supported_rest"]
+  grind [arena_grind] bind ntBW
+
+/-- **`byte_lit_supported` is its model** (generated). -/
+l_model byteLitSupported_specW (p : Prog)
+  (hp : p.lookup "byte_lit_supported" = some byteLitSupportedL)
+  fns [hp ↦ byteLitSupportedW list]
+  specs [callW_spec p n "byte_array_supported", callW_spec p n "pin_at", callW_spec p n "env_find",
+    callW_spec p n "uint8_of_nat_ty_ok"]
+  grind [arena_grind] bind ntBW
+
+/-- **`byte_op_guard_of_nat` is its model** (generated). -/
+l_model byteOpGuardOfNat_specW (p : Prog)
+  (hp : p.lookup "byte_op_guard_of_nat" = some byteOpGuardOfNat)
+  fns [hp ↦ byteOpGuardOfNatW list]
+  specs [callW_spec p n "nat_lit_supported", callW_spec p n "pin_at", callW_spec p n "env_find",
+    callW_spec p n "uint8_ty_ok"]
+  grind [arena_grind] bind ntBW
+
+/-- **`byte_op_guard` is its model** (generated). -/
+l_model byteOpGuard_specW (p : Prog)
+  (hp : p.lookup "byte_op_guard" = some byteOpGuardL)
+  fns [hp ↦ byteOpGuardW list]
+  specs [callW_spec p n "byte_array_supported", callW_spec p n "pin_at", callW_spec p n "env_find",
+    callW_spec p n "byte_op_guard_of_nat"]
+  grind [arena_grind] bind ntBW
+
+
 section steps
 variable {p : Prog} (hp : StrLitProg p) {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem}
   {a : AState} {vis : Word} {fe : IFEnv} {M : ModeMaps} {eb : Word} {r : List Word}
@@ -140,6 +175,20 @@ theorem gate_last {G : FnName} {T : Option IConstantInfo → AM Bool} (hS : Core
   have h := gate_find hp (g := pure) hS i hW hG fun _ _ _ _ hS₃ hr hW₃ => ret_step hS₃ hr hW₃
   simpa only [bind_pure] using h
 
+omit hp in
+/-- **A call whose answer is the result** (`r := call f(…); return r`). -/
+theorem call_last {T : AM Bool} {f : FnName} {args : List Word}
+    (hW : ntBW (callW p n f args m) (fun ρ μ => some ([ρ.headD 0], μ)) = some (r, m'))
+    (hC : ∀ r₁ m₁, callW p n f args m = some (r₁, m₁) →
+      CoreRef T a decBool dn m vis fe M eb r₁ m₁) :
+    CoreRef T a decBool dn m vis fe M eb r m' := by
+  rcases h1 : callW p n f args m with _ | ⟨r₁, m₁⟩
+  · rw [h1] at hW; cases hW
+  rw [h1, bW_some, Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨rfl, rfl⟩ := hW
+  obtain ⟨h1', h2, h3, h4⟩ := hC r₁ m₁ h1
+  exact ⟨h1', h2, by rw [h3]; rfl, h4⟩
+
 end steps
 
 section calls
@@ -168,6 +217,60 @@ theorem byteArraySupportedRest_call (hS : CoreS dn m a vis fe M eb)
   refine gate_find hL hS₆ 8 hW₇ (fun _ _ _ _ hd hl h3 => listNilTyOk_call p hL hS₆ hd hl h3)
     fun r₉ m₉ a₉ M₉ hS₉ _ hW₉ => and_step hS₉ hW₉ fun hW₁₀ => ?_
   exact gate_last hL hS₉ 9 hW₁₀ fun _ _ _ _ hd hl h3 => listConsTyOk_call p hL hS₉ hd hl h3
+
+/-- **`byte_array_supported` refines `byteArraySupported`**: the `Nat` literal's support, the four
+array tests, then `byte_array_supported_rest`. -/
+@[refines ConRon.Arena.byteArraySupported]
+theorem byteArraySupported_call (hS : CoreS dn m a vis fe M eb)
+    (h : callW p n "byte_array_supported" [vis] m = some (r, m')) :
+    CoreRef (byteArraySupported fe) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (byteArraySupported_specW p hp.lBAS (n + 1) _ vis) h
+  change byteArraySupportedW p (n + 1) m vis = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  have hL := hp.toStrLitProg
+  rw [byteArraySupportedW.eq_2] at hW
+  unfold byteArraySupported pinByteArray pinByteArrayMk pinArray pinArrayMk
+  rcases h1 : callW p n "nat_lit_supported" [vis] m with _ | ⟨r₁, m₁⟩
+  · rw [h1] at hW; cases hW
+  rw [h1, bW_some] at hW
+  obtain ⟨s₁, rfl, -, hR₁⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (L.Arena.natLitSupported_refines p hL.toWhnfDeltaProg' n _ a dn vis fe M eb hS) h1
+  refine coreRef_bind hR₁ fun M₁ hS₁ => and_step hS₁ hW fun hW₂ => ?_
+  refine gate_find hL hS₁ 54 hW₂ (fun _ _ _ _ hd _ h3 => byteArrayTyOk_call p hL hS₁ hd h3)
+    fun _ _ _ _ hS₄ _ hW₄ => and_step hS₄ hW₄ fun hW₅ => ?_
+  refine gate_find hL hS₄ 56 hW₅ (fun _ _ _ _ hd _ h3 => byteArrayMkTyOk_call p hL hS₄ hd h3)
+    fun _ _ _ _ hS₇ _ hW₇ => and_step hS₇ hW₇ fun hW₈ => ?_
+  refine gate_find hL hS₇ 57 hW₈ (fun _ _ _ _ hd hl h3 => arrayTyOk_call p hL hS₇ hd hl h3)
+    fun _ _ _ _ hS₁₀ _ hW₁₀ => and_step hS₁₀ hW₁₀ fun hW₁₁ => ?_
+  refine gate_find hL hS₁₀ 58 hW₁₁ (fun _ _ _ _ hd hl h3 => arrayMkTyOk_call p hL hS₁₀ hd hl h3)
+    fun _ _ _ _ hS₁₃ _ hW₁₃ => and_step hS₁₃ hW₁₃ fun hW₁₄ => ?_
+  exact call_last hW₁₄ fun _ _ h14 => byteArraySupportedRest_call hp hS₁₃ h14
+
+/-- **`byte_lit_supported` refines `byteLitSupported`**: `byte_array_supported`, then `UInt8.ofNat`
+at its pinned type. -/
+@[refines ConRon.Arena.byteLitSupported]
+theorem byteLitSupported_call (hS : CoreS dn m a vis fe M eb)
+    (h : callW p n "byte_lit_supported" [vis] m = some (r, m')) :
+    CoreRef (byteLitSupported fe) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (byteLitSupported_specW p hp.lBLS (n + 1) _ vis) h
+  change byteLitSupportedW p (n + 1) m vis = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  have hL := hp.toStrLitProg
+  rw [byteLitSupportedW.eq_2] at hW
+  unfold byteLitSupported pinUInt8OfNat
+  rcases h1 : callW p n "byte_array_supported" [vis] m with _ | ⟨r₁, m₁⟩
+  · rw [h1] at hW; cases hW
+  rw [h1, bW_some] at hW
+  refine coreRef_bind (byteArraySupported_call hp hS h1) fun M₁ hS₁ => and_step hS₁ hW fun hW₂ => ?_
+  exact gate_last hL hS₁ 60 hW₂ fun _ _ _ _ hd _ h3 => uint8OfNatTyOk_call p hL hS₁ hd h3
 
 end calls
 
