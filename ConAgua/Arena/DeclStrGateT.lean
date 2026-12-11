@@ -2,14 +2,12 @@ module
 
 public import ConAgua.Arena.DeclBasisNames
 public import ConAgua.Arena.LitProjRefine
-public import ConAgua.Arena.DeclStep
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.DeclAndPinIndCopy2
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.RefWalk
-import ConAgua.Arena.DefEqMidPeel
 import ConAgua.Arena.StageC
 public import ConAgua.Arena.CrOKFrame
 public import ConAgua.Arena.DeclDivModSpec.RomPinSets

@@ -5,9 +5,6 @@ public import ConAgua.Arena.DeclNatGateT
 import ConAgua.Arena.StageC
 import ConRon.Bridge.Checker.ByteOp
 import ConAgua.Arena.IndSumSpec.ConsSumCtors
-import ConAgua.Arena.ExprMk
-import ConAgua.Arena.InferLeaves
-import ConAgua.Arena.DefEqMid
 import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree

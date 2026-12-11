@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Arena.IndexRel
 public import ConAgua.Arena.CheckerL
-public import ConAgua.Arena.EnvFlags
 import all ConAgua.Arena.CheckerL
 import ConAgua.Arena.WhnfDeltaRefine
 import ConAgua.Census.Attr

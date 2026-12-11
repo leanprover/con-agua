@@ -2,8 +2,6 @@ module
 
 public import ConAgua.Arena.ConstsResolveFRefine
 import ConAgua.Arena.FVarRangeRefine
-import ConAgua.Arena.InferLeaves
-import ConAgua.Arena.WhnfIotaRefine
 import ConAgua.L.WordOff
 import ConAgua.Arena.IndRealFvt
 import ConAgua.Arena.LitView

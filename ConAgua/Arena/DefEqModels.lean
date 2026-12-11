@@ -3,7 +3,6 @@ module
 public import ConAgua.Arena.DefEqRecEtaModels
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.Verdict
-import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import all ConAgua.Arena.DefEq

@@ -6,7 +6,6 @@ import ConAgua.Arena.MajorIsProofRef
 import ConAgua.Arena.InferFieldSortNat
 import ConAgua.Arena.PropReadRefine4
 import ConAgua.Arena.InferProj2
-import ConAgua.Arena.StrLitCtor
 import ConAgua.Arena.WhnfIotaRecRefine3
 import ConAgua.Arena.WalkCore
 public import ConAgua.Arena.InstLPEntry
@@ -18,11 +17,9 @@ import ConAgua.Arena.WhnfProjRefine2
 public import ConAgua.Arena.InferBodyDisp
 public import ConAgua.Arena.InferProj
 public import ConAgua.Arena.PropReadRefine3
-public import ConAgua.Arena.StrLitBase
 public import ConAgua.Arena.WalkLeaves
 public import ConAgua.Arena.WalkScope
 public import ConAgua.Arena.WhnfIotaRecRefine
-public import ConAgua.Arena.WhnfProjRefine
 
 @[expose] public section
 

@@ -6,10 +6,8 @@ import all ConAgua.Arena.DeclStep
 import ConAgua.Arena.DeclStepSpec
 public import ConAgua.Arena.DeclStrGateT
 import ConAgua.Arena.RefWalk
-import ConAgua.Arena.DefEqMidPeel
 public import ConAgua.Arena.DeclDefnT
 public import ConAgua.Arena.LoopT
-public import ConAgua.Arena.DeclBasisNames
 public import ConAgua.Arena.DeclKindTwin
 import ConAgua.Arena.DeclKindEnvOne
 import ConAgua.Arena.IndKindEnvProof

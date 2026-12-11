@@ -6,7 +6,6 @@ import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreProj
 import ConAgua.Arena.WhnfDeltaRefine2
 import ConAgua.Arena.LitProjRefine
-import ConAgua.Arena.NatCmpFacts
 import Std.Tactic.BVDecide.Normalize.BitVec
 public import ConAgua.Arena.KnotE
 public import ConAgua.Arena.RefECore

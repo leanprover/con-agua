@@ -5,14 +5,11 @@ public import ConAgua.Arena.StrLitTy
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.L.GrindAttr
-import ConAgua.Arena.DefEqMid
 import ConAgua.Arena.InferBodyLet
 import ConAgua.Arena.StrLitCv
 public import ConAgua.Arena.DeclNatBase
 import ConAgua.Arena.StrLitCtor
 import ConAgua.Arena.StrLitList
-import ConAgua.Arena.ExprMk
-import ConAgua.Arena.InferLeaves
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.StrLit

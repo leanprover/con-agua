@@ -4,9 +4,7 @@ public import ConAgua.Arena.DeclByteSpec
 public import ConAgua.Arena.StrLitChar
 public import ConAgua.Arena.StrLitList
 public import ConAgua.Arena.IndTwin
-import ConAgua.Arena.WhnfDeltaRefine
 import ConAgua.Arena.DefEqMid
-import ConAgua.Arena.InferLeaves
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen

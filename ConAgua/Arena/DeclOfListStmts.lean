@@ -1,16 +1,11 @@
 module
 
 public import ConAgua.Arena.DeclStrStmts
-public import ConAgua.Arena.DeclDivModSpec.PureRun
 import ConAgua.Arena.DeclByteEqs
-import ConAgua.Arena.DeclDivModSpec.Cons
 import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
-import ConAgua.Arena.DeclDivModSpec.CertTwoEqs
-import ConAgua.Arena.IndCopy2
 import ConAgua.Arena.IndInstallSpec.DomsW
 import ConAgua.Arena.IndPartsSpec.MemberNames
 import ConAgua.Arena.LitProjOfList
-import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen

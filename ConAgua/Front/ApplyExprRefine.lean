@@ -2,7 +2,6 @@ module
 
 import ConAgua.Front.NatDecBigVal
 import ConAgua.Front.UnescapeLink
-import ConAgua.Arena.NatAdd
 public import ConAgua.Scan.EscLink
 import ConAgua.Scan.Utf8Link
 public import ConAgua.Front.StateDR
