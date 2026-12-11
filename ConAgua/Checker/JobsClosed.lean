@@ -167,6 +167,9 @@ import all ConAgua.Scan.Values
 import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
 import all ConAgua.Arena.NatSized
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 
 @[expose] public section
 
@@ -245,7 +248,7 @@ def cdFns : List FnName :=
     "cert_ctx_pins", "cert_div_mod", "cert_div_mod_eqs", "cert_div_mod_guards", "cert_eq",
     "cert_gcd", "cert_guard", "cert_halves", "cert_land", "cert_lor", "cert_lor_rhs",
     "cert_rec_rhs", "cert_shift_left", "cert_shift_right", "cert_two_eqs", "cert_xor",
-    "cert_xor_rhs", "certify_nat_eqs", "char_of_nat_ty_ok", "char_ty_ok", "check_abs_ctor_sorts",
+    "cert_xor_rhs", "char_ty_ok", "check_abs_ctor_sorts",
     "check_abs_ctor_sorts_all", "check_abs_ctor_sorts_one", "check_block",
     "check_block_agree", "check_block_agree_one", "check_block_classes",
     "check_block_classes_count", "check_block_classes_keys", "check_block_classes_one_per_member",
@@ -348,14 +351,14 @@ def cdFns : List FnName :=
     "intern_zero", "io_clear", "io_find", "io_neutral", "io_put", "iota_case3_at",
     "iota_certs_full", "iota_certs_full_aux", "iota_certs_full_check", "iota_certs_full_flush",
     "iota_certs_full_forall", "iota_certs_full_parts", "iota_index_ok", "iota_rec_at", "iota_rec_cmp", "iota_rec_fam", "iota_rec_fire", "iota_rec_fire2", "eidx_copy_upto", "iota_rec_major", "iota_rec_vck", "is_def_eq_core",
-    "is_eager_reduce", "is_nat_zero", "is_proof_fast", "is_str_lit", "iw_alloc", "iw_copy",
+    "is_eager_reduce", "is_nat_zero", "is_proof_fast", "iw_alloc", "iw_copy",
     "iw_pool", "iw_to_spn", "keys_ok", "keys_push", "keys_push_iw", "lam_find", "lam_proj", "lam_push", "lazy_delta_proj_reduction",
     "lazy_delta_reduction", "lazy_delta_step", "lazy_fold_ok", "lazy_iter", "lazy_nat", "ldpr_exit",
     "lds_both", "lds_left", "lds_right", "lds_same", "lds_unfold2", "leaf_guard", "leaf_mem",
     "letE_find", "letE_push", "lf_clear", "lf_find", "lf_put", "lh_contains", "lh_mk", "lh_push",
     "lift_app", "lift_entry", "lift_forall", "lift_go", "lift_lam", "lift_let", "lift_proj",
     "limbs_eq", "list_cons_ty_ok", "list_nil_ty_ok", "list_ty_ok", "lit_eq", "lit_find",
-    "lit_guard_has", "lit_hash", "lit_major_to_ctor", "lit_match", "lit_push", "lit_shape_ok",
+    "lit_guard_has", "lit_hash", "lit_match", "lit_push", "lit_shape_ok",
     "lit_to_ctor_if_nat", "loose_bvars_bounded_fast", "lp_app", "lp_forall", "lp_fvar", "lp_go",
     "lp_lam", "lp_let", "lp_let_tail", "lp_lookup", "lp_proj", "lp_rb_let", "lp_substl", "lq_clear",
     "lq_find", "lq_put", "ls_find", "ls_match", "ls_node", "ls_push", "lsb_clear", "lsb_find",
@@ -407,7 +410,7 @@ def cdFns : List FnName :=
     "pi_residual", "pi_result", "pi_result_f", "pi_sort_tele_len", "pin_agrees", "pin_at",
     "pin_copies_ok", "pin_copy_ok", "pin_found", "pin_link_go", "pin_link_ok", "pin_list_ok",
     "pin_range_has", "pin_word", "pool_copy", "pool_room", "prepare_major", "proj_cert",
-    "proj_find", "proj_guard_fast", "proj_guard_row", "proj_guard_rows", "proj_guard_rows_at", "proj_guard_rows_go", "proj_guard_sort", "proj_lit_to_ctor",
+    "proj_find", "proj_guard_fast", "proj_guard_row", "proj_guard_rows", "proj_guard_rows_at", "proj_guard_rows_go", "proj_guard_sort", 
     "proj_push", "proj_type_at", "proof_irrel", "proof_irrel_half", "proof_pw", "prop_irrel",
     "ptr_list_names", "ptr_names_copy", "quick_defeq", "quick_sort",
     "quot_at", "quot_pin", "quot_pin_hit", "quot_preds_ok", "ra_clear", "ra_find", "ra_put",
@@ -438,12 +441,12 @@ def cdFns : List FnName :=
     "stream_nested_dom", "stream_nested_ok", "stream_nested_pins", "stream_rec_check",
     "stream_rec_compare", "stream_recs_check", "stream_rules_check", "rule_binds",
     "stream_rules_shape",
-    "string_of_list_ty_ok", "string_ty_ok", "strip_lams", "strip_pis", "struct_ctor_resid_ok",
+    "string_ty_ok", "strip_lams", "strip_pis", "struct_ctor_resid_ok",
     "struct_elim_level", "struct_eta_cert", "struct_eta_cert_go", "struct_eta_cert_tail",
     "struct_eta_cert_with", "struct_eta_cert_wtb", "struct_proj_arg_p", "struct_proj_bodies",
     "struct_proj_bodies_go", "struct_proj_ps", "struct_ps_at", "struct_ps_at_go",
     "struct_unit_cert", "eta_ctor_partial_fam", "eta_ctor_partial", "struct_eta_full_at", "struct_eta_full", "struct_eta_expand", "struct_eta_cert_partial", "is_prop_type", "unit_like_fields", "unit_like_shape_at", "unit_like_shape", "unit_like_struct", "unit_like_loop", "struct_unit_tail", "struct_used_later", "stuck_app",
-    "stuck_app_cong", "stuck_irrel", "stuck_rest", "stuck_str", "subst_const0",
+    "stuck_app_cong", "stuck_irrel", "stuck_rest", "subst_const0",
     "subst_const0_list", "subst_const0_pairs", "subst_const_all", "subst_pw_at", "succ_find",
     "succ_push", "ta_clear", "ta_find", "ta_put", "target_abs",
     "target_abs_const", "target_abs_go", "target_abs_node", "target_canon_params",
@@ -471,7 +474,38 @@ def cdFns : List FnName :=
     "pin_footprint_nat", "pin_footprint_reduce", "rec_names", "refines_b", "same_cv_up_to_levels",
     "sol_find", "sol_find_table", "sol_row_get", "sol_tbl_get", "tbl_beq_p", "tbl_eq",
    "block_flag_recs", "block_flags_agree", "block_flags_all", "block_flags_check", "block_flags_of", "block_shape_bounded_prop", "block_shape_derived_flags", "block_shape_flags_at", "block_shape_no_prop", "block_shape_no_rules", "block_shape_proj_allowed", "block_shape_proj_members", "check_block_bound", "check_block_flags", "cons_block_recs_bare_temp", "iota_rec_spine", "large_elim_flag_ok", "majors_flags_check", "member_flags_check", "members_flags_check", "nest_frame_sorts", "proj_members_from", "quot_form_ok", "quot_lifted", "quot_pin_hit_at", "quot_pin_of", "quot_stored_lifted", "read_block_shape", "rec_eta_cert", "rec_eta_partial", "rec_eta_tele", "rec_major_eta", "rom_quot_lifted", "rule_out_all",
-    "major_is_proof", "prepare_major_proof", "rules_never_zero"]
+    "major_is_proof", "prepare_major_proof", "rules_never_zero",
+   -- ronsync17: byte array literals, the literal gates and certificates
+   "app_of_const", "array_mk_ty_ok", "array_ty_ok", "arrow_consts", "bit_vec_fin_ok",
+   "ble_true", "block_has_name", "byte_array_mk_ty_ok", "byte_array_of_list",
+   "byte_array_supported", "byte_array_supported_rest", "byte_array_ty_ok", "byte_eq_ctx",
+   "byte_eq_ctx_rest", "byte_eqs_get", "byte_eqs_of_nat", "byte_eqs_size", "byte_field_ok",
+   "byte_list_cons", "byte_list_nil", "byte_lit_cons_spine", "byte_lit_data",
+   "byte_lit_stored", "byte_lit_supported", "byte_nat", "byte_op_env_fail",
+   "byte_op_equations", "byte_op_guard", "byte_op_guard_of_nat", "byte_op_has",
+   "byte_op_reads", "byte_op_stored_ok", "byte_op_tower_ok", "byte_op_ty", "byte_table_ok",
+   "byte_tower_ok", "bytes_onto", "cert_utf8_valid", "certify_eqs", "char_code",
+   "char_of_nat_cert_stmts", "char_of_nat_env_guard", "char_of_nat_env_names",
+   "char_of_nat_ok", "char_tower_ok", "check_byte_op", "check_byte_op_at_fe2",
+   "check_byte_op_eqs", "check_of_list_certs_at", "check_of_list_gate",
+   "check_of_list_gate_at", "check_of_list_gate_at_fe2", "check_of_list_loop",
+   "check_str_cert_loop", "check_str_cert_pin", "check_str_certs", "check_str_certs_at",
+   "check_tele_certs", "const_e_zero", "decl_stores_string", "defn_lp_free",
+   "defn_lp_free_ty_is", "defn_value", "eq_str", "field_body_ok", "intern_lit_bytes",
+   "is_valid_utf8_ty_ok", "list_char_ty", "list_u8_ty", "lit_cert_guard", "lit_find_bytes",
+   "lit_k", "lit_match_bytes", "lit_proj", "lit_push_bytes", "names_stored", "of_ba",
+   "of_list_bytes_eq", "of_list_cert_stmts", "of_list_cert_stmts_at", "of_list_ctx",
+   "of_list_ctx_rest", "of_list_env_ok", "of_list_footprint", "of_list_gate_has", "of_list_on",
+   "of_list_pin_guard", "of_list_pin_guard_go", "of_list_proofs_at", "of_list_proofs_of",
+   "of_list_step", "of_list_step_tys", "of_list_steps", "of_list_steps_go",
+   "of_list_type_pins_of", "pin_footprint_lits", "proj_table_ok", "range_rec",
+   "reduce_nat_byte_get", "reduce_nat_byte_size", "stmt4", "str_cert_applied",
+   "str_cert_env_guard", "str_cert_env_names", "str_cert_steps", "str_cert_stmts",
+   "str_footprint", "str_gate_after", "str_gate_before", "str_gate_ok", "str_of_list_expand",
+   "str_pin_guard", "str_pin_guard_go", "str_table_ok", "string_of_byte_array_ty_ok",
+   "string_of_list_ok", "struct_type_valued", "tele_applied", "uint8_of_nat_ty_ok",
+   "uint8_ty_ok", "utf8_byte", "utf8_encode_stored", "utf8_geq", "utf8_leq",
+   "utf8_range_bytes", "utf8_range_hyps", "utf8_ranges", "utf8_u"]
 
 names_tree apTree : apFns
 names_tree cdTree : cdFns

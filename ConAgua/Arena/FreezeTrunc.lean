@@ -495,7 +495,7 @@ theorem ModeOK.trunc {m : Mem} (h : ModeOK m) : ModeOK (truncFrozen m) := by
   unfold ModeOK at *; simp only [Mem.flag, Mem.top, truncFrozen_ctl]; exact h
 
 theorem pinW_trunc (m : Mem) : pinW (truncFrozen m) 0 = pinW m 0 := by
-  simp only [pinW, truncFrozen_pins, getD_extract _ (show 0 < 73 by decide)]
+  simp only [pinW, truncFrozen_pins, getD_extract _ (show 0 < 87 by decide)]
 
 theorem TwinMem.trunc {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState}
     (h : TwinMem dn m a) : TwinMem dn (truncFrozen m) a := by
