@@ -128,7 +128,8 @@ sets itself once the name matches. The gates' `utf8Valid` is the L function `cer
 
 * `scripts/gates.sh --all`: all steps OK (`links` after `overview-links.sh --update`: three
   anchors repointed to moved code, `buildStage_checker`'s anchor, stale on master, now on the
-  theorem; `shake` after helper `ronsync17-shake`). `provenance.py check --strict`: 1834
+  theorem; `shake` after helper `ronsync17-shake`: 112 unused imports deleted, 12 the build needs
+  allowlisted with their reasons). `provenance.py check --strict`: 1834
   citations, all exact at con-ron f8771bc9, con-leche 1b8e4fc3; no marker left (167 after the
   bump). `bump-con-ron.sh --check` ok.
 * `scripts/lake build ConAgua`: green, no `sorry` in the sync's diff, no new axiom (the axiom
@@ -138,7 +139,8 @@ sets itself once the name matches. The gates' `utf8Valid` is the L function `cer
   REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0 (8 skipped, as before: the 7 `nat_size_limit_*`
   and `corner_rule_selfref_reduce`). The new fixtures (`byte_lits`, the malformed-hex ones,
   `byte_*`, `uint8_ofnat_nonstandard`, `str_lits`, `str_lit_bad_utf8`, `proj_lits`,
-  `oflist_*`, `charofnat_nonstandard`, …) included.
+  `oflist_*`, `charofnat_nonstandard`, …) included. `tests/corners`: 9 agree, 1 INCOMPLETE
+  (`natval_escaped_digits`, D60, as before).
 * Cost (`instructions:u`, `Init` export `init435.ndjson`, `--jobs=1`, one run each, both
   accept): master 8e5f09a14 204 068 920 263, this branch 204 279 930 024 (+0.10 %). con-ron
   measured +0.24 % for the same change.
