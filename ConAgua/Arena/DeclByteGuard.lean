@@ -68,6 +68,36 @@ theorem MemFrame.byte_pins {m m' : Mem} (hf : MemFrame byteA byteC m m') :
     m'.arr64 PINS = m.arr64 PINS :=
   hf.arr PINS byteA_pins (by decide)
 
+theorem byteA_not {b : TieredArray} (h : b ∉ coreStageA) : b ∉ byteA :=
+  fun h' => h (List.mem_filter.mp h').1
+theorem byteC_not {x : Word} (h : x ∉ coreStageC) : x ∉ byteC :=
+  fun h' => h (List.mem_filter.mp h').1
+
+/-- A frame of `byteFns` keeps `IWOK` and grows the pools. -/
+theorem MemFrame.byte_iw {m m' : Mem} (hf : MemFrame byteA byteC m m') (hI : IWOK m) :
+    IWOK m' ∧ IWGrow m m' :=
+  iwKeep hf ⟨byteA_not coreStageA_iw, byteA_not coreStageA_erec, byteA_not coreStageA_erec1⟩
+    ⟨byteC_not coreStageC_129, byteC_not coreStageC_130, byteC_not coreStageC_200⟩ hI
+
+/-- **A call of `byteFns` refining its twin under `CoreS` is a `Sim` under `StageT`**: `StageT`
+after, the pools grown, the frame (as `StageT.sim_core` for the core's entry points). -/
+theorem StageT.sim_byte {α : Type} [Inhabited α] {p : Prog} (hcl : ByteClosed p) {f : FnName}
+    (hf : f ∈ byteFns) {n : Nat} {args : List Word} {T : AM α} {dec : List Word → α}
+    {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
+    (hS : StageT dn vis fe m a)
+    (hspec : ∀ (M : ModeMaps) (r : List Word) (m' : Mem), CoreS dn m a vis fe M 0 →
+      callW p n f args m = some (r, m') → CoreRef T a dec dn m vis fe M 0 r m') :
+    Sim (callW p n f args m) T a (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
+      MemFrame byteA byteC m m' ∧ dec r = x ∧ ResH r) := by
+  intro r m' e
+  obtain ⟨M, hC⟩ := hS.core
+  obtain ⟨hok, ⟨M', hC', -, -⟩, hres, hrh⟩ := hspec M r m' hC e
+  have hfr := callW_byteFrame hcl hf e
+  obtain ⟨hI, hG⟩ := hfr.byte_iw hS.stage.iw
+  obtain ⟨hCR, hT⟩ := hC'.checkR
+  exact ⟨_, _, L.Arena.AM.run_of_ok _ _ hok, ⟨⟨hCR, hI⟩, hT, by
+    simp only [pinW, hfr.byte_pins]; exact hS.flag⟩, hG, hfr, hres.symm, hrh⟩
+
 /-- **A pin read answers the same at two states whose pin tables agree.** -/
 theorem pinAt_same {m m' : Mem} {a a' : AState} (h : PinsFull m a.pins) (h' : PinsFull m' a'.pins)
     (hP : m'.arr64 PINS = m.arr64 PINS) {i : Nat} (hi : i < 51 ∨ (52 ≤ i ∧ i < 66)) {x : NIdx}
