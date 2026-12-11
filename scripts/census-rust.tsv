@@ -187,7 +187,7 @@ ConLeche/Frontend/CheckerIO	parMapWorkersIO	88
 ConLeche/Frontend/CheckerIO	parWorker	26
 ConLeche/Frontend/ExportC	IndTypeRec.flags	12
 ConLeche/Frontend/ExportC	IndTypeRec.flagsPartial	8
-ConLeche/Frontend/ExportC	ScanErr.toError	8
+ConLeche/Frontend/ExportC	ScanErr.toError	9
 ConLeche/Frontend/ExportC	allMismatchF	144
 ConLeche/Frontend/ExportC	blockFlagsErr	59
 ConLeche/Frontend/ExportC	declOfF	39
@@ -313,7 +313,7 @@ ConLeche/Frontend/Olean/Group	groupParts	14
 ConLeche/Frontend/Olean/Group	groupRecord	54
 ConLeche/Frontend/Olean/Group	mergedOfList	21
 ConLeche/Frontend/Olean/Header	compProblem	8
-ConLeche/Frontend/Olean/Header	hdrAdv	7
+ConLeche/Frontend/Olean/Header	hdrAdv	9
 ConLeche/Frontend/Olean/Header	hdrWalk	26
 ConLeche/Frontend/Olean/Header	importsAtStart	18
 ConLeche/Frontend/Olean/Header	importsDiag	14
@@ -434,6 +434,7 @@ ConLeche/Frontend/Olean/Records	rootConstants	24
 ConLeche/Frontend/Olean/Region	Part.moduleDataAddr	3
 ConLeche/Frontend/Olean/Region	Part.ofBytes	28
 ConLeche/Frontend/Olean/Region	Part.seg	6
+ConLeche/Frontend/Olean/Region	Region.bigAt	18
 ConLeche/Frontend/Olean/Region	Region.bool	7
 ConLeche/Frontend/Olean/Region	Region.bytesAt	12
 ConLeche/Frontend/Olean/Region	Region.bytesP	6
@@ -450,7 +451,7 @@ ConLeche/Frontend/Olean/Region	Region.loc	12
 ConLeche/Frontend/Olean/Region	Region.locGo	18
 ConLeche/Frontend/Olean/Region	Region.lossy	9
 ConLeche/Frontend/Olean/Region	Region.mpzAt	16
-ConLeche/Frontend/Olean/Region	Region.natP	23
+ConLeche/Frontend/Olean/Region	Region.natP	35
 ConLeche/Frontend/Olean/Region	Region.nobjs	3
 ConLeche/Frontend/Olean/Region	Region.objArray	17
 ConLeche/Frontend/Olean/Region	Region.objArrayGo	12
@@ -471,8 +472,9 @@ ConLeche/Frontend/Olean/Region	dataStart	3
 ConLeche/Frontend/Olean/Region	dateBefore	25
 ConLeche/Frontend/Olean/Region	decNat?	17
 ConLeche/Frontend/Olean/Region	flagsLayout	3
-ConLeche/Frontend/Olean/Region	formatOfVersion	7
-ConLeche/Frontend/Olean/Region	headerOk	49
+ConLeche/Frontend/Olean/Region	formatOfVersion	9
+ConLeche/Frontend/Olean/Region	framed	3
+ConLeche/Frontend/Olean/Region	headerOk	54
 ConLeche/Frontend/Olean/Region	headerVersion	15
 ConLeche/Frontend/Olean/Region	isScalar	3
 ConLeche/Frontend/Olean/Region	limbs	10

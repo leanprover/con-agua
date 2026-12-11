@@ -57,6 +57,7 @@ def runLoop : Stmt := lblk (i, ok, nx, ln, f) {
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:624-637 ConRon.Arena.Frontend.parseBytes -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:559-569 ConRon.Arena.Frontend.scanErrToError
+-- con-ron: CHANGED since f8771bc9 — `ConRon.Arena.Frontend.scanErrToError` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:583-612 ConRon.Arena.Frontend.feedChunk
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:571-581 ConRon.Arena.Frontend.applyFinalLine
 @[no_expose, l_impl ConRon.Arena.Frontend.parseBytes ConRon.Arena.Frontend.feedChunk
