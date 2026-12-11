@@ -53,8 +53,6 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 `Array`, `Array.mk`, `UInt8`, `UInt8.ofNat` (slots 1, 2, 3, 5, 52, 7, 8, 9, 54, 56‥60), all read
 first, as the twin builds its list. -/
 -- con-ron: ConRon/Arena/Core.lean:2332-2354 ConRon.Arena.litGuardNames
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litGuardNames` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.litGuardNames`, `ConRon.Arena.pinArray`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.litGuardNames]
 def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o, q, u) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
@@ -90,8 +88,6 @@ def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
 `natDivModNames`, pins 21‥28, then `byteOpNames`, then `ofListGateNames`): only a definition may
 take one. -/
 -- con-ron: ConRon/Arena/Core.lean:1327-1340 ConRon.Arena.natOpName
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.natOpName` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.natOpName`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.ofListGateNames` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.natOpName]
 def natOpNameL : FunDecl := lfn (n) locals (r) {
   r := call pin_range_has(n, 14, 21);
@@ -118,8 +114,6 @@ def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:2368-2391 ConRon.Arena.reservedRecName -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reservedRecName` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reservedRecName`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.ofListGateNames` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.reservedRecName]
 def reservedRecNameL : FunDecl := lfn (n) locals (r) {
   r := call lit_guard_has(n);

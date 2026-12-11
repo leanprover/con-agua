@@ -280,7 +280,8 @@ theorem checkerProg_strLitPB : StrLitProg (Prog.subPB bs checkerProg) :=
 
 theorem checkerProg_ccvSimsPB (dn : NIdx → Option ConLeche.Name) :
     CcvSims (Prog.subPB bs checkerProg) dn :=
-  ccvSims_of (checkerProg_strLitPB bs) (checkerProg_litShapeClosedPB bs) (by chk_lk) (by chk_lk) dn
+  ccvSims_of (checkerProg_strLitPB bs) (checkerProg_litShapeClosedPB bs) (by chk_lk) (by chk_lk)
+    (by chk_lk) (by chk_lk) dn
 
 theorem checkerProg_quotSimsPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
     {dn : NIdx → Option ConLeche.Name} (hq : QuotDn dn) :

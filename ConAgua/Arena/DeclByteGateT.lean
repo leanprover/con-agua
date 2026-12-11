@@ -358,48 +358,6 @@ theorem MemFrame.byte_ownC {m m' : Mem} (hf : MemFrame byteA byteC m m') : ownC 
   have := oix_arr g t
   omega
 
-/-- **`TwinOK` from con-ron's invariants at an index answering some environment** (`IFEnvOK`): the
-store's well-formedness, the caches and the pins of a `CheckOK` (at any index), the index's own
-`IFEnvOK`, the memory's half. -/
-theorem TwinOK.of_parts {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe fe2 : IFEnv}
-    {env env2 : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a)
-    (hi : ConRon.Bridge.IFEnvOK env2 fe2 a) (hm : TwinMem dn m a) : TwinOK dn m a fe2 := by
-  have hwf := hok.state.wf
-  obtain ⟨rk, hw⟩ := hwf
-  have hLs : LsStoreWF a.store.lss := hw.lss
-  have hL : LStoreWF a.store.ls := hLs.ls
-  have hc := hok.caches
-  have hp := hok.pins
-  refine ⟨hc.readL, hc.readLs, hw.nsWF, hm.erec, hm.spn, hm.memos, hm.bstk, ?_⟩
-  refine ⟨fun x u hv => ?_, fun x c us hv => ?_, hp.zeroLevel, ⟨_, hp.emptyLevels⟩, hc.readN,
-    fun c ci hf => ?_, fun c tbl hf => ?_, fun u hu => denoteL_of_viewW hL hu,
-    fun us hus => ?_, hm.dnN, fun c cv mI rP isK rules hf r hr lvls pins hfi u hu => ?_,
-    fun c cv mI rP isK rules hf r hr lvls hfi u hu => ?_⟩
-  · exact denoteL_of_viewW hL (hw.lchildOK x _ hv u (by simp [ENodeView.lchildren])).1
-  · have hs := (hw.lschildOK x _ hv us (by simp [ENodeView.lschildren])).1
-    obtain ⟨vs, hvs⟩ := Option.isSome_iff_exists.mp hs
-    obtain ⟨xs, hxs⟩ := denoteLs_of_viewW hLs hvs
-    exact ⟨xs, by simp only [denoteLs, hvs]; exact hxs⟩
-  · obtain ⟨-, d, -, hd, -⟩ := hi.hit c ci hf
-    obtain ⟨y, hy⟩ := denoteCI_cv hd
-    exact denoteCV_lps hy
-  · obtain ⟨-, pt, -, hpt, -⟩ := hi.tblHit c tbl hf
-    obtain ⟨ks, hks⟩ := denoteProjTable_lps hpt
-    exact ⟨ks, denoteNList_mapM hks⟩
-  · obtain ⟨vs, hvs⟩ := Option.isSome_iff_exists.mp hus
-    obtain ⟨xs, hxs⟩ := denoteLs_of_viewW hLs hvs
-    exact ⟨xs, by simp only [denoteLs, hvs]; exact hxs⟩
-  · obtain ⟨-, d, -, hd, -⟩ := hi.hit c _ hf
-    simp only [ConRon.Arena.Frontend.denoteCI] at hd
-    cases h2 : ConRon.Arena.Frontend.denoteRules a.store rules with
-    | none => rw [h2] at hd; split at hd <;> simp_all
-    | some ys => exact denoteRules_mem h2 r hr lvls pins hfi u hu
-  · obtain ⟨-, d, -, hd, -⟩ := hi.hit c _ hf
-    simp only [ConRon.Arena.Frontend.denoteCI] at hd
-    cases h2 : ConRon.Arena.Frontend.denoteRules a.store rules with
-    | none => rw [h2] at hd; split at hd <;> simp_all
-    | some ys => exact denoteRules_memL h2 r hr lvls hfi u hu
-
 /-- **The memory's half of `TwinOK` across a leaf** (the twin unchanged). -/
 theorem TwinMem.leaf {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState}
     (h : TwinMem dn m a) (hf : MemFrame leafA leafC m m') : TwinMem dn m' a :=

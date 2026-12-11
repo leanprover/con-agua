@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.NeedsRef2
+public import ConAgua.Arena.NeedsRefLit
 public import ConAgua.Arena.DeclNatDeps
 import ConAgua.Arena.CoreErec
 import ConAgua.Arena.StubNamesRefine
@@ -44,6 +45,8 @@ refinement), and `nat_op_deps`' write set (decided on the concrete program). -/
 structure NeedsFpProg (p : Prog) : Prop extends NeedsProg p where
   nat : NatGateProg p
   closedDeps : closedA p [IW] [200] ndDepFns = true
+  /-- The literal summands' lookups (`pin_footprint_lits`). -/
+  lits : NeedsLitProg p
 
 theorem ndFrame_w {m m' : Mem} (hf : MemFrame ndA ndC m m') : MemFrame ndAW ndCW m m' :=
   hf.mono (by simp [ndA, ndAW]) (by simp [ndC, ndCW])
@@ -210,10 +213,6 @@ abbrev dmsL (m : Mem) : List NIdx :=
 theorem ndPinW_frame {A : List TieredArray} {C : List Word} {m m' : Mem} (hf : MemFrame A C m m')
     (hA : (PINS : TieredArray) ∉ A) (i : Nat) : pinW m' i = pinW m i := by
   simp only [pinW]; rw [hf.arr _ hA (by decide)]
-
-theorem PinsFull.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {ps : Pins}
-    (hf : MemFrame A C m m') (hA : (PINS : TieredArray) ∉ A) (h : PinsFull m ps) : PinsFull m' ps :=
-  PinsFull.congr (hf.arr _ hA (by decide)) h
 
 
 /-- The twin's `pinFootprintNat` on a filled table. -/
@@ -427,6 +426,15 @@ theorem pinFootprintNat_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x
     simpa [hp14, List.append_assoc] using hy
 
 
+omit P in
+/-- `pin_range_has(x, 14, 29)` returns only on a filled pin table (its first `pin_at`). -/
+private theorem prhW_flag {n : Nat} {m m' : Mem} {x r : Word} (h : prhW n m x 14 29 = some (r, m')) :
+    pinW m 0 ≠ 0 := by
+  intro h0
+  cases n with
+  | zero => rw [prhW.eq_1] at h; cases h
+  | succ n => rw [prhW.arm2 n m x 14 29 (by decide), pinAtW_none h0, prhW.k_pin_at.none] at h; cases h
+
 /-- **`pin_footprint(n)` refines `pinFootprint`**: the twin's footprint list pushed. -/
 @[refines ConRon.Arena.pinFootprint]
 theorem pinFootprint_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : NeedsSt}
@@ -434,11 +442,93 @@ theorem pinFootprint_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : 
     (hx : NdR m x) (hw : HW w) :
     ∃ fp, (pinFootprint (decI w)).run a = .ok (fp, a) ∧ NdR m' ⟨x.seen, x.acc ++ fp⟩ ∧
       StageR vis fe m' a ∧ IWGrow m m' ∧ MemFrame ndAW ndCW m m' := by
-  -- TODO(ronsync17-gates): re-prove over `pin_range_has(w, 14, 29)` and the literal summands
-  -- (`pin_footprint_lits`: `byte_op_has`/`byte_op_reads`, `str_footprint`, `of_list_gate_has`/
-  -- `of_list_footprint`); the old proof's first half carries over with `prh_spec`/`prhW_iff` in
-  -- place of `non_spec`/`nonW_iff`.
-  sorry
+  have Q := P.toNeedsProg
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinFootprint_specW p Q.pf n _ w) hc
+  rcases n with _ | n
+  · rw [pinFootprintW.eq_1] at hW; cases hW
+  rw [pinFootprintW.arm1] at hW
+  replace hW := opt_some hW (pinFootprintW.k_pin_range_has.none ..)
+  obtain ⟨⟨r1, m1⟩, c1, hW⟩ := hW
+  obtain ⟨s1, rfl, -, hn⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (prh_spec p Q.pin_range_has Q.pin_at n _ w 14 29) c1
+  have hF : PinsFull m a.pins := hS.check.pins.full (prhW_flag hn)
+  obtain ⟨e1, -, hi⟩ := prhW_iff n _ _ w 14 29 _ (by decide) hn
+  dsimp only at e1 hi
+  simp only [UInt64.reduceToNat] at hi
+  rw [← e1] at hW
+  have hops := natOps_contains hF hw
+  have hdms := natDms_contains hF hw
+  have hnames : (pinFootprint (decI w)).run a = (if
+      ([(decI (pinW m 15) : NIdx), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18),
+        decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)].contains (decI w) ||
+       (dmsL m).contains (decI w)) = true then do
+        let xs ← pinFootprintNat (decI w) (dmsL m)
+        let xs ← pinFootprintReduce (decI w) xs
+        pinFootprintLits (decI w) xs
+      else do
+        let xs ← pinFootprintReduce (decI w) []
+        pinFootprintLits (decI w) xs).run a := by
+    simp only [pinFootprint, StateT.run_bind, natOpNames_run hF, natDivModNames_run hF,
+      except_ok_bind]
+  by_cases h0 : r1.headD 0 ≠ 0
+  · rw [pinFootprintW.k_pin_range_has.arm1 _ _ _ _ _ h0] at hW
+    replace hW := opt_some hW (pinFootprintW.k_pin_footprint_nat.none ..)
+    obtain ⟨⟨r2, m2⟩, c2, hW⟩ := hW
+    rw [pinFootprintW.k_pin_footprint_nat.arm1, pinFootprintW.j1.arm1] at hW
+    obtain ⟨xs, ex, hx2, hS2, hg2, hf2⟩ := pinFootprintNat_ref P c2 hS hx hF hw
+    replace hW := opt_some hW (pinFootprintW.k_pin_footprint_reduce.none ..)
+    obtain ⟨⟨r3, m3⟩, c3, hW⟩ := hW
+    rw [pinFootprintW.k_pin_footprint_reduce.arm1] at hW
+    have hF2 : PinsFull m2 a.pins := hF.frame hf2 (by decide)
+    obtain ⟨ys, ey, hy, f3⟩ := pinFootprintReduce_ref Q c3 hS2 hx2 hF2 hw xs
+    have hS3 := (hS2.ndFrame f3).1
+    replace hW := opt_some hW (pinFootprintW.k_pin_footprint_lits.none ..)
+    obtain ⟨⟨r4, m4⟩, c4, hW⟩ := hW
+    rw [pinFootprintW.k_pin_footprint_lits.arm1] at hW
+    obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
+    rw [← e]
+    obtain ⟨zs, ez, hz, f4, hS4⟩ := pinFootprintLits_ref Q c4 hS3 hy (hF2.frame f3 (by decide)) P.lits
+      hw (xs ++ ys)
+    obtain ⟨i, h1, h2, h3⟩ := hi.mp h0
+    have hc : ([(decI (pinW m 15) : NIdx), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18),
+        decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)].contains (decI w) ||
+       (dmsL m).contains (decI w)) = true := by
+      rcases Nat.lt_or_ge i 21 with hl | hl
+      · rw [hops.mpr ⟨i, h1, hl, h3⟩]; rfl
+      · rw [hdms.mpr ⟨i, hl, h2, h3⟩]; simp
+    refine ⟨xs ++ ys ++ zs, ?_, by simpa [List.append_assoc] using hz, hS4,
+      hg2.trans (hS2.ndFrame (f3.trans f4)).2, hf2.trans (ndFrame_w (f3.trans f4))⟩
+    rw [hnames]; simp only [hc, ite_true]
+    rw [StateT.run_bind, ex, except_ok_bind, StateT.run_bind, ey, except_ok_bind]
+    exact ez
+  · have h0' : r1.headD 0 = 0 := Classical.not_not.mp h0
+    rw [pinFootprintW.k_pin_range_has.arm2 _ _ _ _ _ h0', pinFootprintW.j1.arm1] at hW
+    replace hW := opt_some hW (pinFootprintW.k_pin_footprint_reduce.none ..)
+    obtain ⟨⟨r3, m3⟩, c3, hW⟩ := hW
+    rw [pinFootprintW.k_pin_footprint_reduce.arm1] at hW
+    obtain ⟨ys, ey, hy, f3⟩ := pinFootprintReduce_ref Q c3 hS hx hF hw []
+    have hS3 := (hS.ndFrame f3).1
+    replace hW := opt_some hW (pinFootprintW.k_pin_footprint_lits.none ..)
+    obtain ⟨⟨r4, m4⟩, c4, hW⟩ := hW
+    rw [pinFootprintW.k_pin_footprint_lits.arm1] at hW
+    obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
+    rw [← e]
+    obtain ⟨zs, ez, hz, f4, hS4⟩ := pinFootprintLits_ref Q c4 hS3 (by simpa using hy)
+      (hF.frame f3 (by decide)) P.lits hw ([] ++ ys)
+    have hc : ([(decI (pinW m 15) : NIdx), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18),
+        decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)].contains (decI w) ||
+       (dmsL m).contains (decI w)) = false := by
+      have n1 : ¬ ∃ i, 14 ≤ i ∧ i < 29 ∧ pinW m (1 + i) = w := fun h => h0 (hi.mpr h)
+      have a1 : ¬ _ := mt hops.mp (fun ⟨i, h1, h2, h3⟩ => n1 ⟨i, h1, by omega, h3⟩)
+      have a2 : ¬ _ := mt hdms.mp (fun ⟨i, h1, h2, h3⟩ => n1 ⟨i, by omega, h2, h3⟩)
+      simp only [Bool.not_eq_true] at a1 a2
+      rw [a1, a2]; rfl
+    refine ⟨ys ++ zs, ?_, by simpa [List.append_assoc] using hz, hS4,
+      (hS.ndFrame (f3.trans f4)).2, ndFrame_w (f3.trans f4)⟩
+    rw [hnames]; simp only [hc, Bool.false_eq_true, ite_false]
+    rw [StateT.run_bind, ey, except_ok_bind]
+    simpa using ez
 
 
 omit P in

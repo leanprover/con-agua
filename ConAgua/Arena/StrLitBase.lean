@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.StrLit
+public import ConAgua.Arena.CoreErec
 public import ConAgua.Arena.StrLs1
 import ConAgua.Arena.DefEqStuckEta
 public import ConAgua.Arena.DefEqLeaves2
@@ -183,6 +184,14 @@ structure StrLitProg (p : Prog) : Prop extends WhnfDeltaProg' p where
   internLs : p.lookup "intern_ls" = some internLs
   eView : p.lookup "e_view" = some L.Ind.eView
   romLit : p.lookup "rom_lit" = some L.Rom.romLit
+  /-- `mk_forall`'s lookups: the byte array literal's type gates build `∀` types. -/
+  forallFind : p.lookup "forall_find" = some forallFind
+  forallPush : p.lookup "forall_push" = some forallPush
+  internForall : p.lookup "intern_forall" = some internForallL
+  mkForall : p.lookup "mk_forall" = some mkForall
+  /-- The core's write set (`CoreErec.lean`): three of the type gates intern the expected type
+  before they read the found record, which these leaves keep. -/
+  coreErec : closedA p coreErecA coreErecC coreFns = true
 
 /-! ## The level leaves -/
 

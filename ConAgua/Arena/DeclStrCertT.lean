@@ -28,15 +28,13 @@ import all ConAgua.Arena.DeclArmsStr
 @[expose] public section
 
 /-!
-# The UTF-8 certificates' gate under `StageC` (lane `ronsync17`, helper `ronsync17-str2`)
+# The UTF-8 certificates' gate: the models and the environment readers (lane `ronsync17`, helper `ronsync17-str2`)
 
-`check_str_cert_pin` and what it reaches beyond the statements (`DeclStrStmts.lean`): the
-certificates' environment (`str_cert_env_guard`), the guards (`lit_cert_guard`,
-`str_pin_guard_go`, `str_pin_guard`), one variant's attempt (`check_str_certs`,
-`check_str_certs_at`), the variant loop (`check_str_cert_loop`) and the gate, mirroring the
-`Nat.div` family's (`DeclDivGateT1.lean`, `DeclDivGateT2.lean`, `Verdict/DivModPinE.lean`) and
-con-ron's `Bridge/Checker/StrCert.lean`. The result is `cscp_ref : CscpSpec p dn`, the contract
-`str_gate_before`'s refinement (`sgb_ref`) rests on.
+The models of `check_str_cert_pin` and what it reaches beyond the statements
+(`DeclStrStmts.lean`), the gate's lookups (`StrCertProg`) and the environment readers
+(`names_stored`, `str_cert_env_names`, `defn_lp_free`, `defn_value`, `utf8_encode_stored`,
+`is_valid_utf8_ty_ok`). The refinements under `StageC`, up to `cscp_ref : CscpSpec p dn`, are
+`DeclStrCertC.lean`'s.
 -/
 
 set_option experimental.vcgen true

@@ -153,8 +153,9 @@ theorem bEnv_litsStored (b : IFBase) (P : Pins) (i stop : Nat) (hi : i < stop) :
 
 /-- The builder's environment's flags are its lookups' (none: it sees nothing). -/
 theorem bEnv_flags (b : IFBase) (P : Pins) : ConRon.Bridge.FlagsOK (bEnv b P 0 0) :=
-  ⟨by rw [IFEnv.natLitStoredBy, bEnv_litsStored _ _ _ _ (by decide)]; rfl,
-   by rw [IFEnv.strLitStoredBy, IFEnv.natLitStoredBy, bEnv_litsStored _ _ _ _ (by decide)]; rfl⟩
+  ⟨by unfold IFEnv.natLitStoredBy; rw [bEnv_litsStored _ _ _ _ (by decide)]; rfl,
+   by unfold IFEnv.strLitStoredBy IFEnv.byteLitStoredBy IFEnv.natLitStoredBy
+      rw [bEnv_litsStored _ _ _ _ (by decide)]; rfl⟩
 
 theorem emptyEnv_find (P : Pins) (n : NIdx) : (ConRon.Bridge.driverFE P).find? n = none := by
   simp [ConRon.Bridge.driverFE, IFEnv.ofParts, IFEnv.find?, IFEnv.lookup, IFBase.find?]
@@ -256,8 +257,10 @@ theorem EnvR.relits {m m' : Mem} {vis : Word} {fe : IFEnv} {L : List NIdx}
   have he : ∀ b ∈ envArrs, m'.arr64 b = m.arr64 b := fun b hb =>
     hf.arr b (by simp) (fun e => by subst e; revert hb; decide)
   have hc : ∀ x : Word, x.toNat < 162 → rdW (m'.arr64 CTL) x = rdW (m.arr64 CTL) x := fun x hx' =>
-    hf.ctl x (fun hx => by simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
-      exact absurd hx' (by decide))
+    hf.ctl x (fun hx => by
+      simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
+        exact absurd hx' (by decide))
   have hP : erecP m' = erecP m := by
     funext i
     simp only [erecP, erTop, erecTop1, he EREC (by decide), he (tier1 EREC) (by decide),
@@ -293,9 +296,9 @@ theorem _root_.L.Ind.StageR.of_lits {vis vis' : Word} {fe fe' : IFEnv} {a : ASta
       tier1 EREC ∉ ([] : List TieredArray) := by simp
   have hC3 : (129 : Word) ∉ litCtl ∧ (130 : Word) ∉ litCtl ∧ (200 : Word) ∉ litCtl := by decide
   refine ⟨⟨⟨⟨ArenaR.frame (fun b hb => by simp at hb) (fun x hx => not_mem_arenaCtl x (by
-      simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide)) hf hS.check.arena.base,
+      simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide)) hf hS.check.arena.base,
       DerR.frameM _ _ m _ hf (fun b hb => by simp at hb) a hS.check.arena.der⟩,
-    hS.check.core.frame (fun b hb => by simp at hb) (fun x hx => by simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide) hf,
+    hS.check.core.frame (fun b hb => by simp at hb) (fun x hx => by simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide) hf,
     hS.check.pins.frame (fun b hb => by simp at hb) hf, hE,
     hS.check.mode.frame hf (by decide) (by decide)⟩, IWOK.of_keep hf hA3 hC3 hS.iw⟩,
     IWGrow.of_keep hf hA3 hC3⟩
