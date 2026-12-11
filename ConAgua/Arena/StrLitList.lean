@@ -823,6 +823,7 @@ theorem listTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
     CoreRef (listTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' :=
   lTy_call p hp "list_ty_ok" hp.listTyOk hS hdec hlps h
 
+omit hp in
 theorem arrayTyOk_eq : arrayTyOk = listTyOk := by
   funext x; cases x <;> rfl
 

@@ -333,7 +333,7 @@ include hp
 /-- **One arm of the name chain**: the pin read, the name compared, `T` at a match, else `E`. -/
 theorem lsoArm {T E : NIdx → AM Bool} (hS : CoreS dn m a vis fe M eb) {ci : IConstantInfo}
     {nw : Word} (hnw : HW nw) (hname : ci.name = decI nw) {i : Word} {rp : List Word} {mp : Mem}
-    (hc : callW p n "pin_at" [i] m = some (rp, mp)) (k : Nat) (hk : i.toNat = k) (hi51 : i ≠ 51)
+    (hc : callW p n "pin_at" [i] m = some (rp, mp)) (k : Nat) (hk : i.toNat = k) (hi51 : i.toNat < 51)
     (hT : mp = m → nw = rp.headD 0 → CoreRef (T (decI (rp.headD 0))) a decBool dn m vis fe M eb r m')
     (hE : mp = m → nw ≠ rp.headD 0 → CoreRef (E (decI (rp.headD 0))) a decBool dn m vis fe M eb r m') :
     CoreRef (pinAt k >>= fun x => if (ci.name == x) = true then T x else E x) a decBool dn m vis fe M eb
