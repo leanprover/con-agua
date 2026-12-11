@@ -607,7 +607,7 @@ theorem strPutEsc_link (h64 : System.Platform.numBits = 64) (b : ByteArray)
   have hctl₁ : 0 < (m₁.arr64 CTL).size := by rw [hf.ctl]; exact hpool.ctl
   have htop' := Mem.top_set64 m₁ (m.top + l₁) hctl₁
   refine ⟨hg, SliceOK.fresh hg htop', ?_⟩
-  rw [vpool_set64_ne _ _ _ _ (by decide), hsl, strWords]
+  rw [vpool_set64_ne _ _ _ _ (by decide), hsl, strWords, bytesWords, String.toUTF8_eq_toByteArray]
 
 /-- **`str_put_esc(c, d)` on a string con-leche reads**: the pool grows by the string's UTF-8
 bytes, one per word, at the old top; `ArenaR` and `DerR` are kept. -/

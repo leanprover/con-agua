@@ -104,7 +104,6 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
 }
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def lsPut : FunDecl := lfn (v) locals (i, top, cnt, c, e, x, h, pt, pb) {
   top := CTL.u64[0];
   pt := ⦃top⦄.tier;
@@ -402,7 +401,6 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 /-! ## The nodes -/
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nodeBin : FunDecl := lfn (k, a, c) locals (f, x, h) {
   f := call expr_get(a);
   x := call expr_get(c);
@@ -417,7 +415,6 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 }
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nodeLet : FunDecl := lfn (a, c, d) locals (t, v, x, h) {
   t := call expr_get(a);
   v := call expr_get(c);
@@ -427,7 +424,6 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 }
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nodeProj : FunDecl := lfn (a, c, d) locals (n, e, h) {
   if c == 18446744073709551615 { abort R_LONG_NUMBER };
   n := call name_get(a);
@@ -437,7 +433,6 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 }
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nodeConst : FunDecl := lfn (a, c) locals (n, o, l, g, h) {
   n := call name_get(a);
   (o, l) := call ls_put(c);
@@ -448,7 +443,6 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 }
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nodeLit : FunDecl := lfn (c, d) locals (o, l, h) {
   (o, l) := call nat_dec(c, d);
   if len(POOL⟨⦃o⦄.tier⟩) < o - ⦃o⦄.base { abort };
@@ -464,7 +458,6 @@ body `[c, d)` into the pool at the old top, then `intern_lit_str` hash-conses th
 of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def nodeLitStr : FunDecl := lfn (c, d) locals (o, l, h) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);
@@ -584,7 +577,6 @@ theorem hexPack_spec (p : Prog) (hp : p.lookup "hex_pack" = some hexPack) (n : N
 /-! ## `expr_node`, `apply_expr` -/
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def exprNode : FunDecl := lfn (pl, a, c, d) locals (u, h) {
   if pl == 8 {
     if a == 18446744073709551615 { abort R_LONG_NUMBER };
@@ -610,7 +602,6 @@ theorem hexPack_spec (p : Prog) (hp : p.lookup "hex_pack" = some hexPack) (n : N
 }
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.Frontend.parseExprEntryD` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.parseExprEntryD]
 def applyExpr : FunDecl := lfn (pl, idx, a, c, d) locals (z, h) {
   z := call expr_fresh(idx);
