@@ -405,6 +405,12 @@ theorem ofListCtx_ref (hX : OfListStmtsProg p) (ofl : Word) :
 
 /-! ## One range's statement -/
 
+private theorem rdW_setIW_ne (m : Mem) (d v x : Word) (h : x.toNat ≠ d.toNat) :
+    rdW ((m.set64 IW d v).arr64 IW) x = rdW (m.arr64 IW) x := by
+  simp only [rdW]
+  rw [Mem.arr64_set64_same, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
+  simp [Ne.symm h]
+
 private theorem toNat_add3 (x : Word) (c : Word) (y : Word) (h : x.toNat + c.toNat + y.toNat < 2 ^ 64) :
     (x + c + y).toNat = x.toNat + c.toNat + y.toNat := by
   rw [UInt64.toNat_add, UInt64.toNat_add]; omega
@@ -523,7 +529,7 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
     rw [show (7 : Word).toNat = 7 from rfl]; omega)
   have ec8 : (cx + 8).toNat = cx.toNat + 8 := L.toNat_add_of_lt _ _ (by
     rw [show (8 : Word).toNat = 8 from rfl]; omega)
-  simp (disch := omega) only [rdW_set64_IW_ne] at hw
+  simp (disch := omega) only [rdW_setIW_ne] at hw
   rw [wr5_eq] at hw
   -- the header
   obtain ⟨hS0, hG0, ht0, hget0⟩ := wrIW_above (ws := [rdW (μ.arr64 IW) cx,
