@@ -43,7 +43,7 @@ theorem whnfCoreStep_refines (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤
     CoreSpec p (n + 1) "whnf_core_step" [mode, cheap, vis, d, h, e]
       (whnfCoreStep (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe (cheap != 0) d.toNat
         (decE h) (decE e)) decStep s₀ a₀ dn vis fe MM eb ResW :=
-  whnfCoreStep_refines' p hq.core (KnotAllProg.whnfC hq) (KnotAllProg.coreC hq) n hk F
+  whnfCoreStep_refines' p hq.core (KnotAllProg.coreC hq) n hk F
     hF hn s₀ a₀ dn vis fe MM eb mode cheap d h e hs hh he
 
 include hq in

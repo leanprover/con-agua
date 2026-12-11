@@ -617,7 +617,7 @@ theorem il_ref (p : Prog) (hp : InferLeafProg p) (hc : InferLitCallees p) (n : N
         have hfs : fe.strLit = true := by rw [hsl]; simpa using h5
         simp only [hfs, ↓reduceIte]
         refine RefE.bindLift (fun _ => rfl) fun r₂ m₂ c2 => ?_
-        obtain ⟨s₂, hs₂, -, hm₂, hrun⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+        obtain ⟨s₂, hs₂, -, hm₂, hrun, -⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
           (hc.strTable n _ a₀ dn vis fe M eb hS) c2
         have hm : m₂ = s₀.mem := hs₂.symm.trans hm₂
         subst hm
@@ -648,7 +648,7 @@ theorem il_ref (p : Prog) (hp : InferLeafProg p) (hc : InferLitCallees p) (n : N
         have hbs : fe.byteLitStoredBy = true := by rw [hst]; unfold decBool; exact bne_iff_ne.mpr g
         simp only [hbs, ↓reduceIte]
         refine RefE.bindLift (fun _ => rfl) fun r₃ m₃ c3 => ?_
-        obtain ⟨s₃, hs₃, -, hm₃, hrun⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+        obtain ⟨s₃, hs₃, -, hm₃, hrun, -⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
           (hc.byteTable n _ a₀ dn vis fe M eb hS) c3
         have hm : m₃ = s₀.mem := hs₃.symm.trans hm₃
         subst hm

@@ -12,6 +12,9 @@ import ConAgua.L.ModelGen
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.WhnfCoreApp
 public import ConAgua.Arena.WhnfDelta
+public import ConAgua.Arena.RomExpr
+public import ConAgua.Arena.EnvFlags
+public import ConAgua.Arena.LitProj
 import all ConAgua.Arena.Pins
 import all ConAgua.Arena.WhnfDelta
 import all ConAgua.Arena.ConsLib
@@ -222,6 +225,11 @@ structure WhnfDeltaProg' (p : Prog) : Prop extends WhnfDeltaProg p where
   litMatch' : p.lookup "lit_match" = some litMatch
   litFind' : p.lookup "lit_find" = some litFind
   litPush' : p.lookup "lit_push" = some litPush
+  /-- `reduce_nat`'s byte arms: the `Nat` literal of a word (`rom_lit`), the byte array literal's
+  support (`byte_lit_stored`, over the literal flags' readers). -/
+  romLit' : p.lookup "rom_lit" = some L.Rom.romLit
+  byteLitStored' : p.lookup "byte_lit_stored" = some byteLitStoredL
+  flags' : EnvFlagsProg p
   /-- `p` agrees with `natArmProg'` on the `Nat` functions (`natFns`): their write set
   (`natClosed`) and `nat_op_result`'s refinement (`CoreNatOp.lean`) carry over. -/
   natAgree : ∀ f ∈ natFns, p.lookup f = natArmProg'.lookup f
