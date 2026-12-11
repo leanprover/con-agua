@@ -13,7 +13,8 @@ import all ConAgua.Arena.DeclArmsByte
 @[expose] public section
 
 /-!
-# What a record reads, in L: the literal summands of a pinned constant's footprint (lane `ronsync17`)
+# What a record reads,
+  in L: the literal summands of a pinned constant's footprint (lane `ronsync17`)
 
 `str_footprint`, `of_list_footprint`, `byte_op_reads`, `pin_footprint_lits` against the twin's
 `strFootprint`, `ofListFootprint`, `byteOpReads`, `pinFootprintLits`. The twin returns lists that
@@ -47,7 +48,8 @@ l_model byteOpReads_specW (p : Prog) (hf : p.lookup "byte_op_reads" = some byteO
   fns [hf ↦ byteOpReadsW list]
   specs [callW_spec p n "pin_at", callW_spec p n "needs_name"]
   grind [arena_grind] fold [tierW, idxW, erRd]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE,
+    evalE_idxGE, evalE_tagE]
 
 /-- The lookups of the literal summands. -/
 structure NeedsLitProg (p : Prog) : Prop where
@@ -168,21 +170,27 @@ theorem strFootprint_ref {n : Nat} {m m' : Mem} {r : List Word} {x : NeedsSt}
   replace e14 : (pinAt PIN_BYTE_ARRAY_IS_VALID_UTF8).run a = _ := e14
   obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
   rw [← e]
-  refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0), decI (r14.headD 0)], fun xs => ?_, by simpa [NeedsSt.name] using hx14,
-    f1.trans (f2.trans (f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans (f13.trans f14)))))))))))), hS14⟩
-  simp only [strFootprint, strLitNames, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+  refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0),
+      decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0),
+      decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0),
+      decI (r14.headD 0)], fun xs => ?_, by simpa [NeedsSt.name] using hx14,
+    f1.trans (f2.trans (f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans (f13.trans f14)))))))))))),
+      hS14⟩
+  simp only [strFootprint, strLitNames, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
+      pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
     pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
-    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
-    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
-    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14,
+    pinByteArrayIsValidUtf8, 
+    StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14,
     pinAt_run hF PIN_STRING (by decide), except_ok_bind, StateT.run_pure, pure_bind]
   simp [nidxAppend, BYTE_LIT_COUNT]; rfl
 
-/-- **`of_list_footprint(c)` refines `ofListFootprint`**: `Char`'s, the `Nat` basis', `Bool`'s names, at
+/-- **`of_list_footprint(c)` refines `ofListFootprint`**: `Char`'s, the `Nat` basis', `Bool`'s names,
+  at
 `String.ofList` also `String`'s footprint and the UTF-8 names, pushed. -/
 @[refines ConRon.Arena.ofListFootprint]
 theorem ofListFootprint_ref {n : Nat} {m m' : Mem} {c : Word} {r : List Word} {x : NeedsSt}
-    (hc : callW p n "of_list_footprint" [c] m = some (r, m')) (hS : StageR vis fe m a) (hx : NdR m x)
+    (hc : callW p n "of_list_footprint" [c] m = some (r,
+      m')) (hS : StageR vis fe m a) (hx : NdR m x)
     (hF : PinsFull m a.pins) (L : NeedsLitProg p) (hcw : HW c) :
     ∃ ys, (∀ xs, (ofListFootprint (decI c) xs).run a = .ok (xs ++ ys, a)) ∧
       NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧ MemFrame ndA ndC m m' ∧ StageR vis fe m' a := by
@@ -269,35 +277,59 @@ theorem ofListFootprint_ref {n : Nat} {m m' : Mem} {c : Word} {r : List Word} {x
     replace e17 : (pinAt PIN_LIST_UTF8_ENCODE).run a = _ := e17
     obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
     rw [← e]
-    refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r13.headD 0)] ++ zs ++ [decI (r14.headD 0), decI (r15.headD 0), decI (r16.headD 0), decI (r17.headD 0)], fun xs => ?_,
-      by simpa [NeedsSt.name] using hx17, f11'.trans (f13.trans (fz.trans (f14.trans (f15.trans (f16.trans f17))))), hS17⟩
-    simp only [ofListFootprint, litGuardNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0),
+        decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0),
+        decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0),
+        decI (r13.headD 0)] ++ zs ++ [decI (r14.headD 0), decI (r15.headD 0), decI (r16.headD 0),
+        decI (r17.headD 0)], fun xs => ?_,
+      by simpa [NeedsSt.name] using hx17,
+        f11'.trans (f13.trans (fz.trans (f14.trans (f15.trans (f16.trans f17))))), hS17⟩
+    simp only [ofListFootprint, litGuardNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
+        pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
     pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
-    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
-    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
-    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17,
+    pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
+    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd,
+      natDivName,
+    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7,
+      e8, e9, e10, e11, e12, e13, 
       pinAt_run hF PIN_LIST (by decide), pinAt_run hF PIN_LIST_NIL (by decide),
-      pinAt_run hF PIN_LIST_CONS (by decide), pinAt_runLit hF PIN_STRING_OF_BYTE_ARRAY (by decide) (by decide),
-      pinAt_runLit hF PIN_BYTE_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_BYTE_ARRAY_MK (by decide) (by decide),
-      pinAt_runLit hF PIN_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_ARRAY_MK (by decide) (by decide),
-      pinAt_runLit hF PIN_UINT8 (by decide) (by decide), pinAt_runLit hF PIN_UINT8_OF_NAT (by decide) (by decide),
-      except_ok_bind, StateT.run_pure, pure_bind, hb, hcn, decide_true, ↓reduceIte, ez]
+      pinAt_run hF PIN_LIST_CONS (by decide),
+        pinAt_runLit hF PIN_STRING_OF_BYTE_ARRAY (by decide) (by decide),
+      pinAt_runLit hF PIN_BYTE_ARRAY (by decide) (by decide),
+        pinAt_runLit hF PIN_BYTE_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_ARRAY (by decide) (by decide),
+        pinAt_runLit hF PIN_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_UINT8 (by decide) (by decide),
+        pinAt_runLit hF PIN_UINT8_OF_NAT (by decide) (by decide),
+      except_ok_bind, StateT.run_pure, pure_bind, hcn]
     simp [nidxAppend, NAT_LIT_COUNT, e13, e14, e15, e16, e17, ez, except_ok_bind] <;> rfl
   · rw [ofListFootprintW.k_pin_at_12.arm1 _ _ _ _ _ hcn] at hW
     obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
     rw [← e]
-    refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0)], fun xs => ?_, by simpa [NeedsSt.name] using hx11, f11', hS11⟩
-    simp only [ofListFootprint, litGuardNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0),
+        decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0),
+        decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0)], fun xs => ?_,
+        by simpa [NeedsSt.name] using hx11, f11', hS11⟩
+    simp only [ofListFootprint, litGuardNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
+        pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
     pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
-    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
-    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
-    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12,
-      pinAt_run hF PIN_STRING (by decide), pinAt_run hF PIN_LIST (by decide), pinAt_run hF PIN_LIST_NIL (by decide),
-      pinAt_run hF PIN_LIST_CONS (by decide), pinAt_runLit hF PIN_STRING_OF_BYTE_ARRAY (by decide) (by decide),
-      pinAt_runLit hF PIN_BYTE_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_BYTE_ARRAY_MK (by decide) (by decide),
-      pinAt_runLit hF PIN_ARRAY (by decide) (by decide), pinAt_runLit hF PIN_ARRAY_MK (by decide) (by decide),
-      pinAt_runLit hF PIN_UINT8 (by decide) (by decide), pinAt_runLit hF PIN_UINT8_OF_NAT (by decide) (by decide),
-      except_ok_bind, StateT.run_pure, pure_bind, hb, hcn, decide_false, Bool.false_eq_true, ↓reduceIte]
+    pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
+    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd,
+      natDivName,
+    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, StateT.run_bind, e1, e2, e3, e4, e5, e6, e7,
+      e8, e9, e10, e11, e12,
+      pinAt_run hF PIN_STRING (by decide), pinAt_run hF PIN_LIST (by decide),
+        pinAt_run hF PIN_LIST_NIL (by decide),
+      pinAt_run hF PIN_LIST_CONS (by decide),
+        pinAt_runLit hF PIN_STRING_OF_BYTE_ARRAY (by decide) (by decide),
+      pinAt_runLit hF PIN_BYTE_ARRAY (by decide) (by decide),
+        pinAt_runLit hF PIN_BYTE_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_ARRAY (by decide) (by decide),
+        pinAt_runLit hF PIN_ARRAY_MK (by decide) (by decide),
+      pinAt_runLit hF PIN_UINT8 (by decide) (by decide),
+        pinAt_runLit hF PIN_UINT8_OF_NAT (by decide) (by decide),
+      except_ok_bind, StateT.run_pure, pure_bind, hb, hcn, decide_false, Bool.false_eq_true,
+        ↓reduceIte]
     simp [nidxAppend, NAT_LIT_COUNT] <;> rfl
 
 /-- **`byte_op_reads(c)` refines `byteOpReads`**: the names `byte_op_guard` reads, pushed. -/
@@ -382,25 +414,35 @@ theorem byteOpReads_ref {n : Nat} {m m' : Mem} {c : Word} {r : List Word} {x : N
       rw [byteOpReadsW.j1.arm1] at hW
       obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
       rw [← e]
-      refine ⟨[decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0), decI (r14.headD 0), decI (r15.headD 0)], ?_, by simpa [NeedsSt.name] using hx15,
-        f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans (f13.trans (f14.trans f15))))))))))), hS15⟩
-      simp only [byteOpReads, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
-    pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
-    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
-    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
-    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, except_ok_bind,
-        StateT.run_pure, pure_bind, hb1, hb2, hA', ↓reduceIte, decide_eq_true hG, Bool.or_true] <;> rfl
+      refine ⟨[decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0),
+          decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0),
+          decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0), decI (r14.headD 0),
+          decI (r15.headD 0)], ?_, by simpa [NeedsSt.name] using hx15,
+        f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans (f13.trans (f14.trans f15))))))))))),
+          hS15⟩
+      simp only [byteOpReads, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
+          pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    pinList, pinListNil, pinListCons, 
+    pinBitVec, pinFin, 
+    natModName, pinNatMod, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4,
+      e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, except_ok_bind,
+        StateT.run_pure, pure_bind, hb1, hb2, ↓reduceIte, decide_eq_true hG, Bool.or_true] <;> rfl
     · rw [byteOpReadsW.k_needs_name_11.arm2 _ _ _ _ _ _ hG, byteOpReadsW.j1.arm1] at hW
       obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
       rw [← e]
-      refine ⟨[decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0)], ?_, by simpa [NeedsSt.name] using hx13,
-        f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans f13))))))))), hS13⟩
-      simp only [byteOpReads, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
-    pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
-    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
-    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
-    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, except_ok_bind,
-        StateT.run_pure, pure_bind, hb1, hb2, hA', ↓reduceIte, decide_eq_false hG, Bool.false_eq_true,
+      refine ⟨[decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0),
+          decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0),
+          decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0)], ?_,
+          by simpa [NeedsSt.name] using hx13,
+        f3.trans (f4.trans (f5.trans (f6.trans (f7.trans (f8.trans (f9.trans (f10.trans (f11.trans (f12.trans f13))))))))),
+          hS13⟩
+      simp only [byteOpReads, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
+          pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    pinList, pinListNil, pinListCons, 
+    pinBitVec, pinFin, 
+    natModName, pinNatMod, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4,
+      e5, e6, e7, e8, e9, e10, e11, e12, e13, except_ok_bind,
+        StateT.run_pure, pure_bind, hb1, hb2, ↓reduceIte, decide_eq_false hG, Bool.false_eq_true,
         decide_eq_true (hA.resolve_right hG), Bool.true_or]
         <;> rfl
   · rw [byteOpReadsW.k_needs_name_3.arm2 _ _ _ _ _ _ _ hA] at hW
@@ -423,13 +465,16 @@ theorem byteOpReads_ref {n : Nat} {m m' : Mem} {c : Word} {r : List Word} {x : N
     replace e19 : (pinAt PIN_NAT_MOD).run a = _ := e19
     obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
     rw [← e]
-    refine ⟨[decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r16.headD 0), decI (r17.headD 0), decI (r18.headD 0), decI (r19.headD 0)], ?_, by simpa [NeedsSt.name] using hx19,
+    refine ⟨[decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r16.headD 0),
+        decI (r17.headD 0), decI (r18.headD 0), decI (r19.headD 0)], ?_,
+        by simpa [NeedsSt.name] using hx19,
       f3.trans (f4.trans (f5.trans (f16.trans (f17.trans (f18.trans f19))))), hS19⟩
-    simp only [byteOpReads, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
-    pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString, pinStringOfByteArray,
-    pinByteArrayIsValidUtf8, pinChar, pinUInt32, pinBitVec, pinFin, natBleName, pinNatBle, pinEq,
-    boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
-    pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4, e5, e16, e17, e18, e19, except_ok_bind,
+    simp only [byteOpReads, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray,
+        pinByteArrayMk, pinArray, pinArrayMk, pinUInt8,
+    pinList, pinListNil, pinListCons, 
+    pinBitVec, pinFin, 
+    natModName, pinNatMod, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4,
+      e5, e16, e17, e18, e19, except_ok_bind,
       StateT.run_pure, pure_bind, hb1, hb2, hA', ↓reduceIte, Bool.false_eq_true] <;> rfl
 
 /-- `pin_footprint_lits`' last summand: `of_list_gate_has`, then `of_list_footprint`. -/
@@ -524,14 +569,14 @@ theorem pinFootprintLits_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {
     obtain ⟨ys, ey, hy, fy, hSy⟩ := pflJ1 P hW hSz hz (hF.frame fz (by decide)) L hw
     refine ⟨zs ++ ys, ?_, by simpa [List.append_assoc] using hy, fz.trans fy, hSy⟩
     simp only [hc.mpr (hbi.mp h0), ↓reduceIte, StateT.run_bind, ez, except_ok_bind,
-      StateT.run_pure, pure_bind, nidxAppend, List.drop_zero, Nat.sub_zero, List.take_length]
+      pure_bind, nidxAppend, List.drop_zero, Nat.sub_zero, List.take_length]
     rw [ey, List.append_assoc]
   · rw [pinFootprintLitsW.k_byte_op_has.arm2 _ _ _ _ _ (Classical.not_not.mp h0)] at hW
     obtain ⟨ys, ey, hy, fy, hSy⟩ := pflJ1 P hW hS hx hF L hw
     have hn : ((boWords s1.mem).map (fun w => (decI w : NIdx))).contains (decI w) = false := by
       simpa using mt hc.mp (mt hbi.mpr h0)
     refine ⟨ys, ?_, hy, fy, hSy⟩
-    simp only [hn, Bool.false_eq_true, ↓reduceIte, StateT.run_bind, StateT.run_pure, pure_bind]
+    simp only [hn, Bool.false_eq_true, ↓reduceIte, pure_bind]
     exact ey xs
 
 end steps
