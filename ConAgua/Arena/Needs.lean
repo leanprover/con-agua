@@ -304,13 +304,13 @@ def pinFootprintLitsL : FunDecl := lfn (n) locals (r, sn, u) {
 }
 
 /-- `pin_footprint(n)`: the names a pinned constant's fast path reads, pushed: a certified `Nat`
-operation's (`natOpNames`, pins 14‥20, `natDivModNames`, pins 21‥28), then a compiler-trust
+operation's (`natOpNames`, pins 14‥20, and `natDivModNames`, pins 21‥28: one `pin_range_has` over
+the two), then a compiler-trust
 operation's, then the literal summands (`pin_footprint_lits`). -/
 -- con-ron: ConRon/Arena/Needs.lean:203-215 ConRon.Arena.pinFootprint
 @[no_expose, l_impl ConRon.Arena.pinFootprint]
 def pinFootprintL : FunDecl := lfn (n) locals (r, u) {
-  r := call pin_range_has(n, 14, 21);
-  if r == 0 { r := call pin_range_has(n, 21, 29) };
+  r := call pin_range_has(n, 14, 29);
   if r != 0 { u := call pin_footprint_nat(n) };
   u := call pin_footprint_reduce(n);
   u := call pin_footprint_lits(n);

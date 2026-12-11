@@ -227,9 +227,33 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
       refine ⟨e.symm, none, ?_, by simp, fun _ h => nomatch h⟩
       rw [ite_eq_left_of_eq_true _ _ (eq_true (hcond.mp e5))]; rfl
     rw [justifiableW.k_pin_at_2.arm2 _ _ _ _ _ e5] at hW
+    rw [ite_eq_right_of_eq_false _ _ (eq_false (mt hcond.mpr e5))]
+    -- `pin_at(5)`: an axiom named `String` offers nothing
+    cases c6 : callW p n "pin_at" [5] s1.mem with
+    | none => rw [c6, justifiableW.k_pin_at_3.none] at hW; cases hW
+    | some x6 =>
+    obtain ⟨r6, m6⟩ := x6
+    rw [c6] at hW
+    obtain ⟨s6, hs6, -, hW6⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
+      (pinAt_specW p P.cone.nd.pin_at n _ 5) c6
+    obtain ⟨hm6, hr6, -, -⟩ := pinAtW_ok hW6 hT.stage.check.pins
+    have hm6' : m6 = s1.mem := hs6 ▸ hm6
+    subst hm6'
+    rw [hr6] at hW
+    simp only [List.headD_cons] at hW
+    have hp6 : (pinW s1.mem 6).toNat < 2 ^ 32 := hF1.names_lt 5 (by decide)
+    have e6 : pinW s1.mem (1 + (5 : Word).toNat) = pinW s1.mem 6 := rfl
+    rw [e6] at hW
+    simp only [pinString, PIN_STRING, StateT.run_bind, pinAt_run hF1 5 (by decide), except_ok_bind]
+    by_cases e7 : nw = pinW s1.mem 6
+    · rw [justifiableW.k_pin_at_3.arm1 _ _ _ _ _ e7] at hW
+      obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
+      refine ⟨e.symm, none, ?_, by simp, fun _ h => nomatch h⟩
+      rw [e7]; simp
+    rw [justifiableW.k_pin_at_3.arm2 _ _ _ _ _ e7] at hW
     obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
     refine ⟨e.symm, some cv, ?_, by simp, fun _ h => by cases h; rfl⟩
-    rw [ite_eq_right_of_eq_false _ _ (eq_false (mt hcond.mpr e5))]; rfl
+    rw [ite_eq_right_of_eq_false _ _ (eq_false (by simpa [decI_inj_iff hnwl hp6] using e7))]; rfl
   · rw [justifiableW.arm1 _ _ _ _ hk] at hW
     obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
     refine ⟨e.symm, none, ?_, by simp, fun _ h => nomatch h⟩

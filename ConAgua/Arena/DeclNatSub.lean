@@ -53,7 +53,7 @@ theorem viewR_shape {rv : List Word} {v : ENodeView} (h : ViewR rv v) :
   case proj sn i e =>
     right; right; left
     obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
-    refine ⟨h0, _, _, ?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
+    refine ⟨h0, sn, e, ?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
   all_goals
     right; right; right
     refine ⟨?_, ?_, ?_, fun _ _ => by simp, fun _ _ => by simp, fun _ _ _ => by simp⟩ <;> simp_all
