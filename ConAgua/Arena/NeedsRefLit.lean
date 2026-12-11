@@ -56,6 +56,31 @@ structure NeedsLitProg (p : Prog) : Prop where
   bor : p.lookup "byte_op_reads" = some byteOpReadsL
   pfl : p.lookup "pin_footprint_lits" = some pinFootprintLitsL
 
+/-- The twin's `pinFootprintLits` from `String`'s summand on. -/
+def pflTail1 (n : NIdx) (xs : List NIdx) : AM (List NIdx) := do
+  let sn ← pinString
+  let xs ← if n == sn then strFootprint xs else pure xs
+  let gs ← ofListGateNames
+  if gs.contains n then ofListFootprint n xs else pure xs
+
+/-- The twin's `pinFootprintLits` from the old rule's summand on. -/
+def pflTail2 (n : NIdx) (xs : List NIdx) : AM (List NIdx) := do
+  let gs ← ofListGateNames
+  if gs.contains n then ofListFootprint n xs else pure xs
+
+theorem pflTail1_eq (n : NIdx) (xs : List NIdx) : pflTail1 n xs = (do
+    let sn ← pinString
+    let xs ← if n == sn then strFootprint xs else pure xs
+    pflTail2 n xs) := rfl
+
+theorem pinFootprintLits_eq (n : NIdx) (xs : List NIdx) : pinFootprintLits n xs = (do
+    let bs ← byteOpNames
+    let xs ← if bs.contains n then do
+        let rs ← byteOpReads n
+        pure (nidxAppend xs rs 0 rs.length)
+      else pure xs
+    pflTail1 n xs) := rfl
+
 section steps
 variable {p : Prog} (P : NeedsProg p) {vis : Word} {fe : IFEnv} {a : AState}
 include P
@@ -406,6 +431,108 @@ theorem byteOpReads_ref {n : Nat} {m m' : Mem} {c : Word} {r : List Word} {x : N
     boolName, pinBool, boolTrueName, pinBoolTrue, pinStringOfList, natAddName, pinNatAdd, natDivName,
     pinNatDiv, natModName, pinNatMod, pinListUtf8Encode, pinByteArraySize, pinByteArrayGetAsNat, StateT.run_bind, es, eg, e3, e4, e5, e16, e17, e18, e19, except_ok_bind,
       StateT.run_pure, pure_bind, hb1, hb2, hA', ↓reduceIte, Bool.false_eq_true] <;> rfl
+
+/-- `pin_footprint_lits`' last summand: `of_list_gate_has`, then `of_list_footprint`. -/
+theorem pflJ2 {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : NeedsSt}
+    (hW : pinFootprintLitsW.j2 p n w m = some (r, m')) (hS : StageR vis fe m a) (hx : NdR m x)
+    (hF : PinsFull m a.pins) (L : NeedsLitProg p) (hw : HW w) :
+    ∃ ys, (∀ xs, (pflTail2 (decI w) xs).run a = .ok (xs ++ ys, a)) ∧ NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧
+      MemFrame ndA ndC m m' ∧ StageR vis fe m' a := by
+  rw [pinFootprintLitsW.j2.arm1] at hW
+  replace hW := opt_some hW rfl
+  obtain ⟨⟨rg, _⟩, cg, hW⟩ := hW
+  obtain ⟨s1, rfl, -, hg⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (olg_spec p P.of_list_gate_has P.pin_at n _ w) cg
+  obtain ⟨hmg, -, hgi⟩ := olgW_iff hg
+  dsimp only at hmg
+  subst hmg
+  have hc := contains_map_decI_iff (k := .name) (olWords_lt hF) hw
+  by_cases h0 : rg.headD 0 ≠ 0
+  · rw [pinFootprintLitsW.k_of_list_gate_has.arm1 _ _ _ _ _ h0] at hW
+    pstep hW, pinFootprintLitsW.k_of_list_footprint.arm1 => ro, co
+    rw [pinFootprintLitsW.j3.arm1] at hW
+    obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
+    rw [← e]
+    obtain ⟨ys, ey, hy, fy, hSy⟩ := ofListFootprint_ref P co hS hx hF L hw
+    refine ⟨ys, fun xs => ?_, hy, fy, hSy⟩
+    simp only [pflTail2, StateT.run_bind, ofListGateNames_run hF, except_ok_bind,
+      hc.mpr (hgi.mp h0), ↓reduceIte, ey]
+  · rw [pinFootprintLitsW.k_of_list_gate_has.arm2 _ _ _ _ _ (Classical.not_not.mp h0),
+      pinFootprintLitsW.j3.arm1] at hW
+    obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hW)
+    rw [← e]
+    refine ⟨[], fun xs => ?_, by simpa using hx, MemFrame.refl ndA ndC _, hS⟩
+    have hn : ((olWords s1.mem).map (fun w => (decI w : NIdx))).contains (decI w) = false := by
+      simpa using mt hc.mp (mt hgi.mpr h0)
+    simp only [pflTail2, StateT.run_bind, ofListGateNames_run hF, except_ok_bind, hn,
+      Bool.false_eq_true, ↓reduceIte, List.append_nil]; rfl
+
+/-- `pin_footprint_lits` from `String`'s summand on: pin 5, `str_footprint`, then `pflJ2`. -/
+theorem pflJ1 {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : NeedsSt}
+    (hW : pinFootprintLitsW.j1 p n w m = some (r, m')) (hS : StageR vis fe m a) (hx : NdR m x)
+    (hF : PinsFull m a.pins) (L : NeedsLitProg p) (hw : HW w) :
+    ∃ ys, (∀ xs, (pflTail1 (decI w) xs).run a = .ok (xs ++ ys, a)) ∧ NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧
+      MemFrame ndA ndC m m' ∧ StageR vis fe m' a := by
+  rw [pinFootprintLitsW.j1.arm1] at hW
+  replace hW := opt_some hW rfl
+  obtain ⟨⟨rs, _⟩, cs, hW⟩ := hW
+  obtain ⟨rfl, ws, es⟩ := pinCall P cs hS
+  replace es : (pinAt PIN_STRING).run a = _ := es
+  have hb : ((decI w : NIdx) == decI (rs.headD 0)) = decide (w = rs.headD 0) := decI_beq _ _ hw ws
+  by_cases h0 : w = rs.headD 0
+  · rw [pinFootprintLitsW.k_pin_at.arm1 _ _ _ _ _ h0] at hW
+    pstep hW, pinFootprintLitsW.k_str_footprint.arm1 => rz, cz
+    obtain ⟨zs, ez, hz, fz, hSz⟩ := strFootprint_ref P cz hS hx hF L
+    obtain ⟨ys, ey, hy, fy, hSy⟩ := pflJ2 P hW hSz hz (hF.frame fz (by decide)) L hw
+    refine ⟨zs ++ ys, fun xs => ?_, by simpa [List.append_assoc] using hy, fz.trans fy, hSy⟩
+    simp only [pflTail1_eq, pinString, StateT.run_bind, es, except_ok_bind, hb, decide_eq_true h0,
+      ↓reduceIte, ez]
+    rw [ey, List.append_assoc]
+  · rw [pinFootprintLitsW.k_pin_at.arm2 _ _ _ _ _ h0] at hW
+    obtain ⟨ys, ey, hy, fy, hSy⟩ := pflJ2 P hW hS hx hF L hw
+    refine ⟨ys, fun xs => ?_, hy, fy, hSy⟩
+    simp only [pflTail1_eq, pinString, StateT.run_bind, es, except_ok_bind, hb, decide_eq_false h0,
+      Bool.false_eq_true, ↓reduceIte, pure_bind]
+    exact ey xs
+
+/-- **`pin_footprint_lits(w)` refines `pinFootprintLits`**: the byte array operations' reads,
+`String`'s footprint, the old rule's names' footprints, pushed. -/
+@[refines ConRon.Arena.pinFootprintLits]
+theorem pinFootprintLits_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : NeedsSt}
+    (hc : callW p n "pin_footprint_lits" [w] m = some (r, m')) (hS : StageR vis fe m a)
+    (hx : NdR m x) (hF : PinsFull m a.pins) (L : NeedsLitProg p) (hw : HW w) (xs : List NIdx) :
+    ∃ ys, (pinFootprintLits (decI w) xs).run a = .ok (xs ++ ys, a) ∧ NdR m' ⟨x.seen, x.acc ++ ys⟩ ∧
+      MemFrame ndA ndC m m' ∧ StageR vis fe m' a := by
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinFootprintLits_specW p L.pfl n _ w) hc
+  rcases n with _ | n
+  · rw [pinFootprintLitsW.eq_1] at hW; cases hW
+  rw [pinFootprintLitsW.arm1] at hW
+  replace hW := opt_some hW rfl
+  obtain ⟨⟨rb, _⟩, cb, hW⟩ := hW
+  obtain ⟨s1, rfl, -, hb⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (boh_spec p P.byte_op_has P.pin_at n _ w) cb
+  obtain ⟨hmb, -, hbi⟩ := bohW_iff hb
+  dsimp only at hmb
+  subst hmb
+  have hc := contains_map_decI_iff (k := .name) (boWords_lt hF) hw
+  rw [pinFootprintLits_eq, StateT.run_bind, byteOpNames_run hF, except_ok_bind]
+  by_cases h0 : rb.headD 0 ≠ 0
+  · rw [pinFootprintLitsW.k_byte_op_has.arm1 _ _ _ _ _ h0] at hW
+    pstep hW, pinFootprintLitsW.k_byte_op_reads.arm1 => rr, cr
+    obtain ⟨zs, ez, hz, fz, hSz⟩ := byteOpReads_ref P cr hS hx L hw
+    obtain ⟨ys, ey, hy, fy, hSy⟩ := pflJ1 P hW hSz hz (hF.frame fz (by decide)) L hw
+    refine ⟨zs ++ ys, ?_, by simpa [List.append_assoc] using hy, fz.trans fy, hSy⟩
+    simp only [hc.mpr (hbi.mp h0), ↓reduceIte, StateT.run_bind, ez, except_ok_bind,
+      StateT.run_pure, pure_bind, nidxAppend, List.drop_zero, Nat.sub_zero, List.take_length]
+    rw [ey, List.append_assoc]
+  · rw [pinFootprintLitsW.k_byte_op_has.arm2 _ _ _ _ _ (Classical.not_not.mp h0)] at hW
+    obtain ⟨ys, ey, hy, fy, hSy⟩ := pflJ1 P hW hS hx hF L hw
+    have hn : ((boWords s1.mem).map (fun w => (decI w : NIdx))).contains (decI w) = false := by
+      simpa using mt hc.mp (mt hbi.mpr h0)
+    refine ⟨ys, ?_, hy, fy, hSy⟩
+    simp only [hn, Bool.false_eq_true, ↓reduceIte, StateT.run_bind, StateT.run_pure, pure_bind]
+    exact ey xs
 
 end steps
 
