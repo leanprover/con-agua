@@ -330,13 +330,31 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := 
 def ByteLitDataOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (M : ModeMaps) (eb h : Word) (b : ByteArray), CoreS dn s₀.mem a₀ vis fe M eb → HW h →
-    a₀.store.viewLit (decE h) = some (.byteArrayVal b) →
+    a₀.store.view (decE h) = some (.lit (.byteArrayVal b)) →
     CoreSpec p n "byte_lit_data" [h] (byteLitData b) decH s₀ a₀ dn vis fe M eb
 
 theorem byteLitData_ok (p : Prog) (hp : LitProjProg p) : ByteLitDataOK p := by
   sorry
 
 /-! ## `lit_proj` -/
+
+/-- A `lit` node past the view checks: `view` and `viewLit` agree on its literal. -/
+theorem lit_views (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+    (hv : viewOK m h LIT) (hg : tagW h = 8) :
+    ∃ l, a.store.viewLit (decE h) = some l ∧ a.store.view (decE h) = some (.lit l) ∧
+      RecRel m (tierW h) (idxW h) ⟨l⟩ := by
+  obtain ⟨l, hl, hrel⟩ := viewLit_ok m a hR h hh hv
+  obtain ⟨k, hk, hkr⟩ := node_of m a h litCS RecRel (·.lits) _ hR.lit.2 hv.2
+  have hview : a.store.view (decE h) = some (.lit k.l) := by
+    rw [view_tier m a hR h hh hv.1, get_lit _ h hh hg, Tbl.node?, hk]; rfl
+  have hl' : a.store.viewLit (decE h) = some k.l := by
+    simp only [EStore.viewLit, EStore.persGetLit]
+    rw [proj_tier m a hR h hh (fun t i => t.getLit i) hv.1]
+    simp only [ETables.getLit, Tbl.node?, decE_idx h (narrow_of_cnt m h hR.lit.2 rfl hv.2)]
+    rw [hk]; rfl
+  rw [hl] at hl'
+  cases hl'
+  exact ⟨_, hl, hview, hrel⟩
 
 /-- `litProj?`'s string-literal arm. -/
 def litProjStrT (fe : IFEnv) (sn : NIdx) (i : Nat) (s : String) : AM (Option EIdx) := do
@@ -408,7 +426,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
   by_cases v2 : tcnt s.mem LIT (tierW c) ≤ idxW c
   · simp only [v2, ↓reduceIte] at hW; cases hW
   simp only [v2, ↓reduceIte] at hW
-  obtain ⟨l, hl, hrel⟩ := viewLit_ok s.mem a₀ hR c hc ⟨v1, UInt64.not_le.mp v2⟩
+  obtain ⟨l, hl, hlv, hrel⟩ := lit_views s.mem a₀ hR c hc ⟨v1, UInt64.not_le.mp v2⟩ g8
   have hrunL := litProj_run_lit fe (decI sn) i.toNat (decE c) a₀
     ((decE_tag_lit (e := c) (hh := hc)).mpr g8) l hl
   cases l with
@@ -568,7 +586,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     simp only [litProjW.k_intern_lit_bytes, Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨h0, h1, hm⟩ := hW
     have h4 := CoreSpec.of_callW (byteLitData_ok p hp n ⟨s.mem, Locals.init []⟩ a₀ dn vis fe M eb c b
-      hS hc hl) c4
+      hS hc hlv) c4
     have hrun4 := AM.run_of_ok _ _ h4.run
     rw [h4.res] at hrun4
     have hb : decBool r₃ = true := by unfold decBool; exact bne_iff_ne.mpr g3
