@@ -341,8 +341,7 @@ form uses (`List.cons.{0} Char`, `Char.ofNat`, `List.nil.{0} Char`), interned in
 /-- `str_lit_ctor(h)`: the constructor form `String.ofList (List.cons.{0} Char (Char.ofNat c₁) …
 (List.nil.{0} Char))` of the string literal `h`: the prefix, then the literal's record (read
 after the prefix, so at the memory the spine reads) gives the bytes' pool slice. -/
--- con-ron: ConRon/Arena/Core.lean:707-726 ConRon.Arena.strLitOfList
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.strLitOfList` is gone upstream; re-check the L code and its proofs, then delete this line
+-- con-ron: ConRon/Arena/Core.lean:947-969 ConRon.Arena.strLitOfList
 @[no_expose, l_impl ConRon.Arena.strLitOfList]
 def strLitCtorL : FunDecl :=
   lfn (h) locals (cons, ofNat, nilE, t, i, o, cnt, spine, slN, sl, r) {

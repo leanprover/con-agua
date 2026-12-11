@@ -50,7 +50,7 @@ open scoped Lean.Order
 
 namespace L.Arena
 
-/-! ## `ctor_view(vis, e)`, `is_nat_succ_app(e)`, `is_str_lit(h)` -/
+/-! ## `ctor_view(vis, e)`, `is_nat_succ_app(e)` -/
 
 /-- con-leche: `CoreDefs.lean:58-65`/`Cached/CoreC.lean:233-240` `isCtorApp`/`ctorViewC` — the
 major's view (`decMV`, five words `[t, e, c, us, q]`): `t = 1` where the spine's head is a stored
@@ -848,7 +848,6 @@ def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn) locals (pf, pr,
 structure IotaProg (p : Prog) : Prop where
   ctorView : p.lookup "ctor_view" = some ctorViewL
   isNatSuccApp : p.lookup "is_nat_succ_app" = some isNatSuccAppL
-  isStrLit : p.lookup "is_str_lit" = some isStrLitL
   findRule : p.lookup "find_rule" = some findRuleL
   iotaNoCert : p.lookup "iota_no_cert" = some iotaNoCertL
   recFireLevelCount : p.lookup "rec_fire_level_count" = some recFireLevelCountL
@@ -865,7 +864,6 @@ structure IotaProg (p : Prog) : Prop where
   etaFabArgs : p.lookup "eta_fab_args" = some etaFabArgsL
   andRescueSlots : p.lookup "and_rescue_slots" = some andRescueSlotsL
   fabScopeOk : p.lookup "fab_scope_ok" = some fabScopeOkL
-  litMajorToCtor : p.lookup "lit_major_to_ctor" = some litMajorToCtorL
   majorToCtorRescue : p.lookup "major_to_ctor_rescue" = some majorToCtorRescueL
   majorToCtor : p.lookup "major_to_ctor" = some majorToCtorL
   prepareMajorWhnf : p.lookup "prepare_major_whnf" = some prepareMajorWhnfL
@@ -1007,12 +1005,6 @@ needs the resulting memory (`SpineR`), so they are stated directly rather than t
 section specs
 variable (p : Prog) (hp : IotaProg p) (hw : WhnfCallees p) (hc : IotaCallees p)
 
-/-- con-leche: `Core.lean:695-699` `isStrLit`. -/
-def IsStrLitOK (p : Prog) : Prop :=
-  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb h : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW h →
-    CoreSpec p n "is_str_lit" [h] (isStrLit (decE h)) decBool s₀ a₀ dn vis fe MM eb
-
 /-- con-leche: `CoreDefs.lean:1105-1119`/`FEnv.lean:179-181` `andRescueSlots`. -/
 def AndRescueSlotsOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
@@ -1058,7 +1050,7 @@ def ConstTyAtOK (p : Prog) : Prop :=
 
 end specs
 
-/-! ## Leaf proofs: `find_rule`, `is_str_lit`, `defeq_list`, `pi_residual`
+/-! ## Leaf proofs: `find_rule`, `defeq_list`, `pi_residual`
 
 Pure/read-only, over `EREC` alone (no `CoreS` needed): `find_rule`. -/
 

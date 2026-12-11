@@ -70,9 +70,11 @@ def inferConstL : FunDecl := lfn (vis, n, us) locals (f, p, lo, l, r) {
   return r
 }
 
-/-- The two `.lit` clauses of both bodies: `Nat` (`pinNat`) or `String` (`pinString`), each
-behind its basis guard; a `Nat` numeral above the run's maximum size (`nat_size_refused` of its
-limb count, read with the view, before the basis guard) rejects. -/
+/-- The three `.lit` clauses of both bodies: `Nat` (`pinNat`), `String` (`pinString`) or `ByteArray`
+(`pinByteArray`), each behind its guard; a `Nat` numeral above the run's maximum size
+(`nat_size_refused` of its limb count, read with the view, before the basis guard) rejects. A string
+literal asks the flag `CTL[161]`, then `str_table_ok`; a byte array literal `byte_lit_stored`,
+then `byte_table_ok` (lean4#16917). -/
 -- con-ron: ConRon/Arena/Core.lean:4572-4648 ConRon.Arena.inferBody
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.inferBody`, `ConRon.Arena.byteTableOk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.strTableOk` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.inferBodyIO`, `ConRon.Arena.byteTableOk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.strTableOk` changed; re-check the L code and its proofs, then delete this line
@@ -80,7 +82,7 @@ limb count, read with the view, before the basis guard) rejects. -/
 -- con-ron: ConRon/Arena/Core.lean:4650-4736 ConRon.Arena.inferBodyIO
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.inferBodyIO` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.inferBody ConRon.Arena.inferBodyIO]
-def inferLitL : FunDecl := lfn (vis, e) locals (t, i, s, c, r) {
+def inferLitL : FunDecl := lfn (vis, e) locals (t, i, s, c, ok, r) {
   (t, i) := node LIT⟦e⟧;
   if LIT⟨t, i⟩.kind == 0 {
     c := LIT⟨t, i⟩.l;
@@ -91,8 +93,18 @@ def inferLitL : FunDecl := lfn (vis, e) locals (t, i, s, c, r) {
     r := call const_e(c);
     return r
   };
-  if CTL.u64[161] == 0 { fail R_STRING_LITERALS_BEFORE };
-  c := call pin_at(5);
+  if LIT⟨t, i⟩.kind == 1 {
+    ok := 0;
+    if CTL.u64[161] != 0 { ok := call str_table_ok(vis) };
+    if ok == 0 { fail R_STRING_LITERALS_BEFORE };
+    c := call pin_at(5);
+    r := call const_e(c);
+    return r
+  };
+  ok := call byte_lit_stored(vis);
+  if ok != 0 { ok := call byte_table_ok(vis) };
+  if ok == 0 { fail R_BYTE_ARRAY_LITERALS };
+  c := call pin_at(54);
   r := call const_e(c);
   return r
 }
