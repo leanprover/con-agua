@@ -264,7 +264,8 @@ theorem buildR_of_out {b pb : ByteArray} {sz : TieredArray → Nat} (hsz : ∀ s
   have hlo : ∀ x : Word, x.toNat < 160 → rdW (m'.arr64 CTL) x = rdW (m.arr64 CTL) x := fun x hx' =>
     hf.ctl x (fun hx => by
       simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> exact absurd hx' (by decide))
+      rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
+        exact absurd hx' (by decide))
   have ha : ∀ t : TieredArray, t ≠ CTL → m'.arr64 t = m.arr64 t := fun t ht => hf.arr t (by simp) ht
   refine ⟨(L.Ind.StageR.of_lits hS0 hf hE').1,
     hT.frame hf (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
@@ -272,7 +273,8 @@ theorem buildR_of_out {b pb : ByteArray} {sz : TieredArray → Nat} (hsz : ∀ s
     by rw [ha _ (by decide), ha _ (by decide)]; exact h7.decls, ?_, hdrv, hoff, ?_, ?_,
     (since_indMemos hS hctl).frame hf (fun b hb => by simp at hb) (fun x hx => by
       simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide), ?_, ?_⟩
+      rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
+        decide), ?_, ?_⟩
   · intro i hi b' nP e
     exact ho.front i hi b' nP e
   · intro x hx

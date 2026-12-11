@@ -72,7 +72,8 @@ program; `nat_op_deps` writes the work pool besides, `ndFns` does not hold it). 
 def ndFns : List FnName :=
   ["needs_reset", "needs_name", "needs_names", "needs_names_iw", "lit_needs", "needs_go",
    "needs_expr", "needs_exprs", "needs_rule", "needs_rules", "pin_footprint_reduce",
-   "pin_at", "e_view", "nd_find", "nd_put", "nd_clear", "nat_op_name", "pin_range_has"]
+   "pin_at", "e_view", "nd_find", "nd_put", "nd_clear", "nat_op_name", "pin_range_has",
+   "byte_op_has", "of_list_gate_has"]
 
 /-- **What the refinements need of a program.** -/
 structure NeedsProg (p : Prog) : Prop where

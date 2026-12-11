@@ -372,7 +372,7 @@ theorem _root_.L.Arena.JobM.csBack {J : ISolution} {IS IC : IStreamIndex} {dsS d
   refine hS.csSwapX (hf.mono (fun _ h => csAV_sub_csAX h) (fun _ h => h)) hI hD
     (hC.frozen.congr fun x hx' => hV.ctl x (by
       simp only [frozenCtl, csC, List.mem_cons, List.not_mem_nil, or_false] at hx' ⊢
-      rcases hx' with h | h | h | h | h | h | h | h | h | h | h | h <;> simp [h]))
+      rcases hx' with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> simp [h]))
     hC.fsize ⟨⟨h224, hsol⟩, fun J' e => ?_⟩
   cases e
   exact ⟨hK.walk.frame hf (by decide) (by decide) (by decide) (by decide), (hC.jsol.walk J rfl).2⟩

@@ -205,6 +205,9 @@ theorem wmKeep_checker (bs : List UInt8) {f : FnName} (ha : f ∈ armMaFns) (hc 
     fun _ _ _ _ _ h hM => mcMR.ofClosed (closedW_subPB bs checkerProg_armMc) hc h hM,
     fun _ _ _ _ _ h hM => taMR.ofClosed (closedW_subPB bs checkerProg_armTa) ht h hM⟩
 
+-- the arm closures' tree memberships (`decide +kernel`, as the theorems below) nest past the
+-- default depth since the literal gates grew the trees
+set_option maxRecDepth 20000 in
 /-- **`class_seeds`' contract at the substituted checker program** (`seedsRefS_of`). -/
 theorem seedsRefS_checker (bs : List UInt8) (dn : ConRon.Arena.NIdx → Option ConLeche.Name) :
     SeedsRefS (VerdictCtxU (Prog.subPB bs checkerProg)) (Prog.subPB bs checkerProg) dn := by

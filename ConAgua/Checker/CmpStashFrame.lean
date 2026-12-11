@@ -346,7 +346,8 @@ theorem csStash_sstash {m M : Mem} (hO : OutEq m M) (hok : SStashOK M)
         (by omega), arr64_copy64_ne _ _ _ _ _ _ (by decide), arr64_copy64_ne _ _ _ _ _ _ (by decide), eP]
   · have hx' : x.toNat < 256 := by
       simp only [frozenCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        decide
     have h := congrArg some (cq_copy64_lo (d := SCTL) (s := CTL) (k := x.toNat) (by decide)
       (((M.copy64 SDECL 0 L.Front.DECL 0 (sstN1 M).toNat).copy64 SFIRSTS 0 FIRSTS 0 (sstN2 M).toNat).copy64
         SDLP 0 L.Front.DLP 0 (sstN3 M).toNat) (n := 256) (by decide) (by simpa using h4s)

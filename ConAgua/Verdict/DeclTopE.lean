@@ -43,10 +43,10 @@ theorem armsE_of (hax : AxArmProg p) (hdf : DefnProgT p) (hth : ThmArmProg p)
   quot := checkDeclQuot_errT pins dn ds hqa hQs hG.nv
 
 /-- **What the jobs' error claims assume** (`JobG`: `check_decl`'s arms' and the inductive arm's
-claims, the callees outside the verdict closure claiming nothing). -/
-theorem jobG_of (hA : ArmsE pins dn ds p) (hia : IndArmSpecE p dn)
-    (hnv : closedNV p L.Checker.nvFns = true) : JobG pins dn ds p :=
-  ⟨⟨hA, hia⟩, hnv⟩
+claims, the callees outside the verdict closure claiming nothing, the core stubs' claims). -/
+theorem jobG_of (hA : ArmsE pins dn ds p) (hia : IndArmSpecE p dn) (hG : VerdictCtx p) :
+    JobG pins dn ds p :=
+  ⟨⟨hA, hia, hG.nv, hG.core⟩, hG.nv⟩
 
 end top
 

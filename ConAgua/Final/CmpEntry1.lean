@@ -152,7 +152,8 @@ theorem cmp_csViewS {bC bS pb : ByteArray} {PS : PhaseS bC bS} {m₇ m : Mem}
     simpa using this
   · have hx' : 162 ≤ x.toNat ∧ x.toNat ≤ 177 := by
       simp only [frozenCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        decide
     rw [show (viewS m9).arr64 ↑CTL = viewSCtl m9 from viewS_ctl m9, hrd, viewSCtl_at m9 _ (by omega),
       ite_eq_right (by omega), ite_eq_left hx', ← hrd']
     exact hcs.frz x hx
