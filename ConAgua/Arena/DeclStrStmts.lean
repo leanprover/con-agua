@@ -482,6 +482,100 @@ theorem utf8RangeHyps_ref (hX : StrStmtsProg p) (n : Word) :
   | 3, _ => simpa using hA.dec hH 5 2 (by simp)
   | 4, _ => simpa using hA.dec hH 7 2 (by simp)
 
+/-- **`utf8_range_bytes(n)` refines `utf8RangeBytes`**: the seven bytes in the twin's order, written
+as the five ranges' byte lists (`FlatAt [1, 2, 3, 3, 4]`). -/
+@[refines ConRon.Arena.utf8RangeBytes]
+theorem utf8RangeBytes_ref (hX : StrStmtsProg p) (n : Word) :
+    CallRef p "utf8_range_bytes" [n] (fun m s => StageR vis fe m s ∧ H n)
+      (utf8RangeBytes (decE n)) (KeepPost vis fe (decFlat [1, 2, 3, 3, 4])) := by
+  refine CallRef.of_sim (M := fun j mm => utf8RangeBytesW p (j + 1) mm n)
+    (fun j s₀ => utf8RangeBytes_specW p hX.lUtf8RangeBytes (j + 1) s₀ n) fun j m s ⟨hS, hn⟩ => ?_
+  rw [utf8RangeBytesW.arm1]; unfold utf8RangeBytes
+  refine Sim.ntB ((utf8U_ref hX n).simG ⟨hS, hn⟩ (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Byte_ref hX n 1 64 128).simG ⟨hS1, hn⟩ hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Byte_ref hX n 64 64 128).simG ⟨hS2, hn⟩ hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Byte_ref hX n 4096 64 128).simG ⟨hS3, hn⟩ hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Byte_ref hX n 64 32 192).simG ⟨hS4, hn⟩ hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Byte_ref hX n 4096 16 224).simG ⟨hS5, hn⟩ hg5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Byte_ref hX n 262144 8 240).simG ⟨hS6, hn⟩ hg6)
+    fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  refine (iwAlloc_fref p hX.lIwAlloc 13).simB hS7.iw fun r8 m8 h8 => ?_
+  have hR := recPost_alloc (ws := [r1.headD 0, r5.headD 0, r2.headD 0, r6.headD 0, r3.headD 0,
+    r2.headD 0, r6.headD 0, r3.headD 0, r2.headD 0, r7.headD 0, r4.headD 0, r3.headD 0,
+    r2.headD 0]) rfl hS7.iw h8
+  have echain : ((((((((((((m8.set64 IW (r8.headD 0) (r1.headD 0)).set64 IW (r8.headD 0 + 1)
+      (r5.headD 0)).set64 IW (r8.headD 0 + 2) (r2.headD 0)).set64 IW (r8.headD 0 + 3)
+      (r6.headD 0)).set64 IW (r8.headD 0 + 4) (r3.headD 0)).set64 IW (r8.headD 0 + 5)
+      (r2.headD 0)).set64 IW (r8.headD 0 + 6) (r6.headD 0)).set64 IW (r8.headD 0 + 7)
+      (r3.headD 0)).set64 IW (r8.headD 0 + 8) (r2.headD 0)).set64 IW (r8.headD 0 + 9)
+      (r7.headD 0)).set64 IW (r8.headD 0 + 10) (r4.headD 0)).set64 IW (r8.headD 0 + 11)
+      (r3.headD 0)).set64 IW (r8.headD 0 + 12) (r2.headD 0) =
+      wrIW m8 (r8.headD 0) [r1.headD 0, r5.headD 0, r2.headD 0, r6.headD 0, r3.headD 0,
+        r2.headD 0, r6.headD 0, r3.headD 0, r2.headD 0, r7.headD 0, r4.headD 0, r3.headD 0,
+        r2.headD 0] := by
+    simp only [wrIW, UInt64.add_assoc, UInt64.reduceAdd]
+  rw [echain]
+  have hA := WordsAt.of_post hR
+  have hH := allH_cons hl1 (allH_cons hl5 (allH_cons hl2 (allH_cons hl6 (allH_cons hl3
+    (allH_cons hl2 (allH_cons hl6 (allH_cons hl3 (allH_cons hl2 (allH_cons hl7 (allH_cons hl4
+    (allH_cons hl3 (allH_cons hl2 allH_nil))))))))))))
+  refine Sim.ret ⟨hR.2.1.2 _ _ _ hS7, hg7.trans hR.2.1.1, ?_⟩
+  refine ⟨hA.1, rfl, fun i hi _ => ?_⟩
+  match i, hi with
+  | 0, _ => simpa using hA.dec hH 0 1 (by simp)
+  | 1, _ => simpa using hA.dec hH 1 2 (by simp)
+  | 2, _ => simpa using hA.dec hH 3 3 (by simp)
+  | 3, _ => simpa using hA.dec hH 6 3 (by simp)
+  | 4, _ => simpa using hA.dec hH 9 4 (by simp)
+
+/-! ## The ranges -/
+
+/-- **`range_rec(ho, hl, bo, bl)` writes the record `[ho, hl, bo, bl]`.** -/
+theorem rangeRec_fref (hX : StrStmtsProg p) (ho hl bo bl : Word) :
+    FRef p "range_rec" [ho, hl, bo, bl] (fun m => IWOK m)
+      (fun m m' r => RecPost m m' r [ho, hl, bo, bl]) := by
+  refine FRef.of_succ fun k m r m' hI hc => ?_
+  obtain ⟨s', rfl, -, hw⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (rangeRec_specW p hX.lRangeRec (k + 1) _ ho hl bo bl) hc
+  change rangeRecW p (k + 1) m ho hl bo bl = some (r, s'.mem) at hw
+  rw [rangeRecW.arm1] at hw
+  obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
+  have h1' := iwAlloc_fref p hX.lIwAlloc 4 k m r1 m1 hI h1
+  simp only [Option.some.injEq, Prod.mk.injEq] at hw
+  obtain ⟨rfl, hm⟩ := hw
+  rw [← hm]
+  have e : (((m1.set64 IW (r1.headD 0) ho).set64 IW (r1.headD 0 + 1) hl).set64 IW (r1.headD 0 + 2)
+      bo).set64 IW (r1.headD 0 + 3) bl = wrIW m1 (r1.headD 0) [ho, hl, bo, bl] := by
+    simp only [wrIW, UInt64.add_assoc, UInt64.reduceAdd]
+  rw [e]
+  exact recPost_alloc rfl hI h1'
+
+/-- **`stmt4(vars, ho, hl, concl)` writes the record `[vars, ho, hl, concl]`.** -/
+theorem stmt4_fref (hX : StrStmtsProg p) (v ho hl c : Word) :
+    FRef p "stmt4" [v, ho, hl, c] (fun m => IWOK m)
+      (fun m m' r => RecPost m m' r [v, ho, hl, c]) := by
+  refine FRef.of_succ fun k m r m' hI hc => ?_
+  obtain ⟨s', rfl, -, hw⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (stmt4_specW p hX.lStmt4 (k + 1) _ v ho hl c) hc
+  change stmt4W p (k + 1) m v ho hl c = some (r, s'.mem) at hw
+  rw [stmt4W.arm1] at hw
+  obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
+  have h1' := iwAlloc_fref p hX.lIwAlloc 4 k m r1 m1 hI h1
+  simp only [Option.some.injEq, Prod.mk.injEq] at hw
+  obtain ⟨rfl, hm⟩ := hw
+  rw [← hm]
+  have e : (((m1.set64 IW (r1.headD 0) v).set64 IW (r1.headD 0 + 1) ho).set64 IW (r1.headD 0 + 2)
+      hl).set64 IW (r1.headD 0 + 3) c = wrIW m1 (r1.headD 0) [v, ho, hl, c] := by
+    simp only [wrIW, UInt64.add_assoc, UInt64.reduceAdd]
+  rw [e]
+  exact recPost_alloc rfl hI h1'
+
 end pieces
 
 end L.Ind
