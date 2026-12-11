@@ -13,7 +13,7 @@ import Std.WP.Triple.SpecLemmas
 @[expose] public section
 
 /-!
-# The scanner's slow paths: `esc_eq`, `esc_digits`, `key_slow`
+# The scanner's slow paths: `esc_eq`, `esc_digits`, `esc_hex`, `key_slow`
 
 When a key, a `binderInfo`/`hints` spelling or a quoted natural number holds an escape,
 con-leche decodes the string (`unescapeGo`) and looks the text up (`ConAgua.Scan.EscSpec`). The L
@@ -27,10 +27,12 @@ on the fly.
 * `esc_eq(j, e, o, n)`: `1` if the body `[j, e)` decodes to the slice `(o, n)` of `ESCW`, else
   `0`.
 * `esc_digits(j, e)`: `1` if the body decodes to a non-empty string of decimal digits, else `0`.
+* `esc_hex(j, e)`: `1` if the body decodes to pairs of lowercase hexadecimal digits (a
+  `byteArrayVal` literal, `hexValue?`), else `0`.
 * `key_slow(i, ke)`: the key code of the key whose quotes are at `i` and `ke` (`0`: unknown), by
-  `esc_eq` against each of con-leche's 70 spellings (`escKeyLen`, in `keyTable`'s order).
+  `esc_eq` against each of con-leche's 71 spellings (`escKeyLen`, in `keyTable`'s order).
 
-The models (`escNextN`, `escEqW`, `escDigW`, `keySlowW`) compute with words, as the L code does;
+The models (`escNextN`, `escEqW`, `escDigW`, `escHexW`, `keySlowW`) compute with words, as the L code does;
 `ConAgua.Scan.EscLink` proves them equal to con-leche's slow paths.
 -/
 
@@ -109,8 +111,31 @@ def escDigits : FunDecl := lfn (j, e) locals (k, c, d) {
   return k
 }
 
+def escHexLoop : Stmt := lblk (j, e, k, c, d) {
+  while j < e {
+    (c, d) := call esc_next(j, e);
+    if c == 256 { return 0 };
+    if d <= j { return 0 };
+    if c < 48 || (57 < c && c < 97) || 102 < c { return 0 };
+    j := d;
+    k := 1 - k
+  }
+}
+
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:760-809 ConLeche.Frontend.unescapeGo -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:855-859 ConLeche.Frontend.hexDigitValue?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:861-869 ConLeche.Frontend.hexPairs?
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:871-874 ConLeche.Frontend.hexValue?
+@[no_expose, l_impl ConLeche.Frontend.unescapeGo ConLeche.Frontend.hexDigitValue?
+  ConLeche.Frontend.hexPairs? ConLeche.Frontend.hexValue?]
+def escHex : FunDecl := lfn (j, e) locals (k, c, d) {
+  ⟪escHexLoop⟫;
+  if k == 0 { return 1 };
+  return 0
+}
+
 def keySlowLoop : Stmt := lblk (i, ke, t, off, l, m) {
-  while t < 70 {
+  while t < 71 {
     l := escKeyLen.c8[t];
     m := call esc_eq(i + 1, ke, off, l);
     if m != 0 { return t + 1 };
@@ -120,7 +145,6 @@ def keySlowLoop : Stmt := lblk (i, ke, t, off, l, m) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:910-920 ConLeche.Frontend.keyOfMember -/
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.Key.ofString`, `ConLeche.Frontend.keyTable` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:244-248 ConLeche.Frontend.Key.ofString
 @[no_expose, l_impl ConLeche.Frontend.keyOfMember ConLeche.Frontend.Key.ofString]
 def keySlow : FunDecl := lfn (i, ke) locals (t, off, l, m) {
@@ -195,17 +219,47 @@ grind_pattern [lang_grind] escDigW_dig => escDigW b e j k, escNextN b e j, escDi
 
 end digW
 
+section hexW
+variable (b : Array UInt8) (e j k : Word)
+
+theorem escHexW_end (h : ¬ j < e) : escHexW b e j k = if k = 0 then 1 else 0 := by
+  rw [escHexW, ite_eq_right h]
+theorem escHexW_bad (h : j < e) (h1 : (escNextN b e j).1 = 256) : escHexW b e j k = 0 := by
+  rw [escHexW, ite_eq_left h, ite_eq_left h1]
+theorem escHexW_stuck (h : j < e) (h1 : (escNextN b e j).1 ≠ 256) (h2 : (escNextN b e j).2 ≤ j) :
+    escHexW b e j k = 0 := by
+  rw [escHexW, ite_eq_left h, ite_eq_right h1, ite_eq_left h2]
+theorem escHexW_nohex (h : j < e) (h1 : (escNextN b e j).1 ≠ 256) (h2 : ¬ (escNextN b e j).2 ≤ j)
+    (h3 : (escNextN b e j).1 < 48 ∨ (57 < (escNextN b e j).1 ∧ (escNextN b e j).1 < 97) ∨
+      102 < (escNextN b e j).1) : escHexW b e j k = 0 := by
+  rw [escHexW, ite_eq_left h, ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
+theorem escHexW_hex (j' k' : Word) (hj' : j' = (escNextN b e j).2) (hk' : k' = 1 - k) (h : j < e)
+    (h1 : (escNextN b e j).1 ≠ 256) (h2 : ¬ (escNextN b e j).2 ≤ j)
+    (h3 : ¬ ((escNextN b e j).1 < 48 ∨ (57 < (escNextN b e j).1 ∧ (escNextN b e j).1 < 97) ∨
+      102 < (escNextN b e j).1)) :
+    escHexW b e j k = escHexW b e j' k' := by
+  subst hj' hk'
+  rw [escHexW, ite_eq_left h, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
+
+grind_pattern [lang_grind] escHexW_end => escHexW b e j k
+grind_pattern [lang_grind] escHexW_bad => escHexW b e j k, escNextN b e j
+grind_pattern [lang_grind] escHexW_stuck => escHexW b e j k, escNextN b e j
+grind_pattern [lang_grind] escHexW_nohex => escHexW b e j k, escNextN b e j
+grind_pattern [lang_grind] escHexW_hex => escHexW b e j k, escNextN b e j, escHexW b e j' k'
+
+end hexW
+
 section keyW
 variable (b : Array UInt8) (i ke t off : Word)
 
-theorem keySlowW_end (h : ¬ t < 70) : keySlowW b i ke t off = 0 := by
+theorem keySlowW_end (h : ¬ t < 71) : keySlowW b i ke t off = 0 := by
   rw [keySlowW, ite_eq_right h]
-theorem keySlowW_hit (h : t < 70) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 ≠ 0) :
+theorem keySlowW_hit (h : t < 71) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 ≠ 0) :
     keySlowW b i ke t off = t + 1 := by
   unfold rdc at h1
   rw [keySlowW, ite_eq_left h, ite_eq_left h1]
 theorem keySlowW_miss (t' off' : Word) (ht' : t' = t + 1) (ho' : off' = off + rdc escKeyLen t)
-    (h : t < 70) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 = 0) :
+    (h : t < 71) (h1 : escEqW b ke off (rdc escKeyLen t) (i + 1) 0 = 0) :
     keySlowW b i ke t off = keySlowW b i ke t' off' := by
   subst ht' ho'
   unfold rdc at h1 ⊢
@@ -228,6 +282,7 @@ variable (p : Prog) (b : Array UInt8) (hb : b.size < 2 ^ 63)
     (hpn : p.lookup "esc_next" = some escNext)
     (hpq : p.lookup "esc_eq" = some escEq)
     (hpd : p.lookup "esc_digits" = some escDigits)
+    (hpx : p.lookup "esc_hex" = some escHex)
     (hpk : p.lookup "key_slow" = some keySlow)
 
 include hpb hph hp4 hpn in
@@ -284,7 +339,7 @@ include hb hpb hph hp4 hpn hpq in
 /-- **`esc_eq(j, e, o, n)`**: whether the body `[j, e)` decodes to the slice `(o, n)` of `ESCW`. -/
 @[refines_part ConLeche.Frontend.unescapeGo "comparison with an ASCII literal"]
 theorem escEq_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
-    (j e o l : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hol : o.toNat + l.toNat ≤ 426) :
+    (j e o l : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hol : o.toNat + l.toNat ≤ 438) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "esc_eq" [j, e, o, l]
     ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (escEqN b j.toNat e.toNat o.toNat l.toNat)]; ⊤⦄ := by
@@ -331,6 +386,47 @@ theorem escDigits_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St
     ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (escDigitsN b j.toNat e.toNat)]; ⊤⦄ := by
   rw [← escDigW_eq h64 b hb j e hje he]
   exact escDigW_spec p b hpb hph hp4 hpn hpd n s₀ hm j e
+
+include hpb hph hp4 hpn in
+theorem escHexLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
+    ⦃fun s => s = s₀⦄
+    exec p n escHexLoop
+    ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
+      r.retOr [if s'.loc 2 = 0 then 1 else 0] = [escHexW b (s₀.loc 1) (s₀.loc 0) (s₀.loc 2)]; ⊤⦄ := by
+  induction n generalizing s₀ with
+  | zero => vcgen [exec] <;> grind
+  | succ n ih =>
+    rw [exec, step_while (w := escHexLoop) rfl]
+    sym only [lang_grind, Cond.pval, Expr.pval, Cmp.eval] =>
+      vcgen [step, evalE, L.evalC_spec, evalArgs, setLoc, setLocs, ih,
+        escNext_spec p b hpb hph hp4 hpn n] <;> finish [St.setLoc]
+
+include hpb hph hp4 hpn hpx in
+/-- `esc_hex` computes its model. -/
+theorem escHexW_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "esc_hex" [j, e]
+    ⦃fun r s' => s' = s₀ ∧ r = [escHexW b e j 0]; ⊤⦄ := by
+  rw [invoke_eq _ hpx]
+  simp only [callFn, escHex]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs,
+        fun s₀ hm => Triple.step_exec (escHexLoop_spec p b hpb hph hp4 hpn (n + 1) s₀ hm)] <;> finish
+
+include hb hpb hph hp4 hpn hpx in
+/-- **`esc_hex(j, e)`**: whether the body `[j, e)` decodes to pairs of lowercase hexadecimal
+digits (con-leche's `hexValue?` of the decoded string). -/
+@[refines_part ConLeche.Frontend.hexValue? "validity"]
+theorem escHex_spec (h64 : System.Platform.numBits = 64) (n : Nat) (s₀ : St)
+    (hm : s₀.mem.arr8 IN = b) (j e : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "esc_hex" [j, e]
+    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (escHexN b j.toNat e.toNat)]; ⊤⦄ := by
+  rw [← escHexW_eq h64 b hb j e hje he]
+  exact escHexW_spec p b hpb hph hp4 hpn hpx n s₀ hm j e
 
 include hpb hph hp4 hpn hpq in
 theorem keySlowLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :
@@ -380,7 +476,7 @@ end specs
 
 /-- The program, as `#eval`-able code. -/
 def escProg : Prog := [("byte_in", byteIn), ("hex_val", hexVal), ("hex4", hex4),
-  ("esc_next", escNext), ("esc_eq", escEq), ("esc_digits", escDigits), ("key_slow", keySlow)]
+  ("esc_next", escNext), ("esc_eq", escEq), ("esc_digits", escDigits), ("esc_hex", escHex), ("key_slow", keySlow)]
 
 /-- `f(1, e)` on the quoted string `s` (its body is `[1, e)`), with the L program. -/
 def runEsc (f : String) (s : String) (extra : List Word := []) : Option Word :=
@@ -396,30 +492,41 @@ def runKey (s : String) : Option Word × Nat :=
     | .ok ([r], _) => some r
     | _ => none), keySlowN bs 0 (bs.size - 1))
 
--- keys with escapes: `all` (1), `natVal` (40), `value` (70), an unknown key, a non-ASCII one, a
+-- keys with escapes: `all` (1), `byteArrayVal` (8), `natVal` (41), `value` (71), an unknown key, a non-ASCII one, a
 -- surrogate pair, a bad escape
 #guard runKey "\"a\\u006cl\"" == (some 1, 1)
-#guard runKey "\"\\u006eatVal\"" == (some 40, 40)
-#guard runKey "\"valu\\u0065\"" == (some 70, 70)
+#guard runKey "\"byteArra\\u0079Val\"" == (some 8, 8)
+#guard runKey "\"\\u006eatVal\"" == (some 41, 41)
+#guard runKey "\"valu\\u0065\"" == (some 71, 71)
 #guard runKey "\"valu\\u0065s\"" == (some 0, 0)
 #guard runKey "\"\\u00e9\"" == (some 0, 0)
 #guard runKey "\"\\ud83d\\ude00\"" == (some 0, 0)
 #guard runKey "\"a\\ll\"" == (some 0, 0)
--- `implicit` (at `escKeyOff 70 + 7` of `ESCW`) with escapes; a prefix, a longer text
-#guard runEsc "esc_eq" "\"impl\\u0069cit\"" [UInt64.ofNat (escKeyOff 70 + 7), 8] == some 1
-#guard runEsc "esc_eq" "\"impl\\u0069ci\"" [UInt64.ofNat (escKeyOff 70 + 7), 8] == some 0
-#guard runEsc "esc_eq" "\"impl\\u0069citx\"" [UInt64.ofNat (escKeyOff 70 + 7), 8] == some 0
+-- `implicit` (at `escKeyOff 71 + 7` of `ESCW`) with escapes; a prefix, a longer text
+#guard runEsc "esc_eq" "\"impl\\u0069cit\"" [UInt64.ofNat (escKeyOff 71 + 7), 8] == some 1
+#guard runEsc "esc_eq" "\"impl\\u0069ci\"" [UInt64.ofNat (escKeyOff 71 + 7), 8] == some 0
+#guard runEsc "esc_eq" "\"impl\\u0069citx\"" [UInt64.ofNat (escKeyOff 71 + 7), 8] == some 0
 #guard runEsc "esc_eq" "\"\\/\"" [0, 0] == some 0
 -- digit strings with escapes; empty, a letter, a non-ASCII character
 #guard runEsc "esc_digits" "\"1\\u0032\"" == some 1
 #guard runEsc "esc_digits" "\"\"" == some 0
 #guard runEsc "esc_digits" "\"\\u0031x\"" == some 0
 #guard runEsc "esc_digits" "\"1\\u0660\"" == some 0
+-- hex pairs with escapes; empty (no bytes), odd, an uppercase digit, a non-ASCII character
+#guard runEsc "esc_hex" "\"0\\u0066a9\"" == some 1
+#guard runEsc "esc_hex" "\"\"" == some 1
+#guard runEsc "esc_hex" "\"0ff\"" == some 0
+#guard runEsc "esc_hex" "\"0F\"" == some 0
+#guard runEsc "esc_hex" "\"0\\u0660\"" == some 0
+#guard ((["\"0\\u0066a9\"", "\"\"", "\"0ff\"", "\"0F\"", "\"0\\u0660\""].map fun s =>
+  let bs := s.toUTF8.data; escHexN bs 1 (bs.size - 1)) == [1, 1, 0, 0, 0])
 
 /-- info: 'L.Scan.Esc.escEq_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms escEq_spec
 /-- info: 'L.Scan.Esc.escDigits_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms escDigits_spec
+/-- info: 'L.Scan.Esc.escHex_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms escHex_spec
 /-- info: 'L.Scan.Esc.keySlow_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms keySlow_spec
 
