@@ -164,7 +164,7 @@ theorem dlft_call (hS : CoreS dn m a vis fe M eb) {found q t : Word}
     rw [hle, hty, decE_eq, decI_beq _ _ hw ht]
     by_cases c1 : erRd m (q + (CI.cv + CV.lpsLen)) = 0 <;>
     by_cases c2 : erRd m (q + (CI.cv + CV.type)) = t <;>
-    simp only [c1, c2, ne_eq, not_true_eq_false, not_false_eq_true, ↓reduceIte,
+    simp only [c1, c2, not_true_eq_false, not_false_eq_true, ↓reduceIte,
       Option.some.injEq, Prod.mk.injEq] at hW <;>
     obtain ⟨hr, hm⟩ := hW <;>
     exact hres _ (by unfold decBool; rw [← hr]; simp [c1, c2]) (by rw [← hr]; simp) hm.symm
@@ -325,6 +325,109 @@ theorem sol_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb) {found q : 
   have c5 := dlft_call p hp hS₄ (fun h0 => by rw [he]; exact hdec h0) c4.resOk h5
   rw [envFound_erec he] at c5
   exact cref_head decBool_head c5 hr
+
+theorem env_call (hS : CoreS dn m a vis fe M eb) {w : Word} (hw : HW w)
+    (h : callW p n "env_find" [w, vis] m = some (r, m')) :
+    m' = m ∧ fe.find? (decI w) = envFound m (r.headD 0) (r.tail.headD 0) ∧
+      (r.headD 0 ≠ 0 → ∃ ci, decCI (erecP m) (r.tail.headD 0).toNat = some ci) := by
+  obtain ⟨s', rfl, hm, -, h1, h2⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (envFind_refines p hp.envrow hp.baserow hp.envfind n _ vis w hS.env hw) h
+  exact ⟨hm, h1, h2⟩
+
+/-- **`of_list_on` refines `ofListOn`** under `CoreS`: the cited `&&` chain. -/
+@[refines ConRon.Arena.ofListOn]
+theorem ol_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb)
+    (h : callW p n "of_list_on" [vis] m = some (r, m')) :
+    CoreRef (ofListOn fe) a decBool dn m vis fe M eb r m' := by
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (ofListOn_spec p hp.ol n _ vis) h
+  cases n with
+  | zero => simp [olW] at hW
+  | succ n =>
+  have hfalse : ∀ {m₁ : Mem} {a₁ : AState} {M₁ : ModeMaps}, CoreS dn m₁ a₁ vis fe M₁ eb →
+      some ((0 : Word), m₁) = some (r.headD 0, s'.mem) →
+      CoreRef (pure false : AM Bool) a₁ decBool dn m₁ vis fe M₁ eb r s'.mem := by
+    intro m₁ a₁ M₁ hS₁ e
+    simp only [Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨hr, rfl⟩ := e
+    exact coreRef_ret hS₁ (by unfold decBool; rw [← hr]; rfl) (by unfold ResH HW; rw [← hr]; decide)
+  simp only [olW] at hW
+  rcases h1 : callW p n "str_table_ok" [vis] m with _ | ⟨r₁, m₁⟩ <;>
+    simp only [h1, olW.k_str_table_ok, reduceCtorEq] at hW
+  obtain ⟨s₁, rfl, -, hm1, hrun1, hb1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (strTableOk_okR p hp.lp n _ a vis fe hS.pins hS.env) h1
+  simp only at hm1
+  have c1 : CoreRef (strTableOk fe) a decBool dn m vis fe M eb r₁ s₁.mem :=
+    cref_run hrun1 (by rw [hm1]; exact coreAfter_refl hS) rfl
+      (by unfold ResH HW; omega)
+  unfold ofListOn
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  rw [hm1] at hW hS₁ ⊢
+  by_cases t1 : r₁.headD 0 = 0
+  · simp only [t1, ↓reduceIte] at hW
+    have : decBool r₁ = false := by unfold decBool; rw [t1]; rfl
+    rw [this]; exact hfalse hS₁ hW
+  simp only [t1, ↓reduceIte] at hW
+  have : decBool r₁ = true := by simp only [decBool, bne_iff_ne, ne_eq, t1, not_false_eq_true]
+  rw [this]
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pinStringOfList]
+  rcases h2 : callW p n "pin_at" [6] m with _ | ⟨r₂, m₂⟩ <;>
+    simp only [h2, olW.k_pin_at, reduceCtorEq] at hW
+  have c2 := pinAt_call p hp.lp.data.str hS₁ (k := 6) rfl h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  rcases h3 : callW p n "env_find" [r₂.headD 0, vis] m₂ with _ | ⟨r₃, m₃⟩ <;>
+    simp only [h3, olW.k_env_find, reduceCtorEq] at hW
+  obtain ⟨hm3, hf3, hd3⟩ := env_call p hp hS₂ c2.resOk h3
+  rw [hm3] at hW
+  rcases h4 : callW p n "string_of_list_ok" [r₃.headD 0, r₃.tail.headD 0] m₂ with _ | ⟨r₄, m₄⟩ <;>
+    simp only [h4, olW.k_string_of_list_ok, reduceCtorEq] at hW
+  have c4 := sol_call p hp hk hS₂ hd3 h4
+  rw [← hf3] at c4
+  refine coreRef_bind c4 fun M₄ hS₄ => ?_
+  by_cases t4 : r₄.headD 0 = 0
+  · simp only [t4, ↓reduceIte] at hW
+    have : decBool r₄ = false := by unfold decBool; rw [t4]; rfl
+    rw [this]; exact hfalse hS₄ hW
+  simp only [t4, ↓reduceIte] at hW
+  have : decBool r₄ = true := by simp only [decBool, bne_iff_ne, ne_eq, t4, not_false_eq_true]
+  rw [this]
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pinCharOfNat]
+  rcases h5 : callW p n "pin_at" [12] m₄ with _ | ⟨r₅, m₅⟩ <;>
+    simp only [h5, olW.k_pin_at_2, reduceCtorEq] at hW
+  have c5 := pinAt_call p hp.lp.data.str hS₄ (k := 12) rfl h5
+  refine coreRef_bind c5 fun M₅ hS₅ => ?_
+  rcases h6 : callW p n "env_find" [r₅.headD 0, vis] m₅ with _ | ⟨r₆, m₆⟩ <;>
+    simp only [h6, olW.k_env_find_2, reduceCtorEq] at hW
+  obtain ⟨hm6, hf6, hd6⟩ := env_call p hp hS₅ c5.resOk h6
+  rw [hm6] at hW
+  rcases h7 : callW p n "char_of_nat_ok" [r₆.headD 0, r₆.tail.headD 0] m₅ with _ | ⟨r₇, m₇⟩ <;>
+    simp only [h7, olW.k_char_of_nat_ok, reduceCtorEq] at hW
+  have c7 := con_call p hp hk hS₅ hd6 h7
+  rw [← hf6] at c7
+  refine coreRef_bind c7 fun M₇ hS₇ => ?_
+  by_cases t7 : r₇.headD 0 = 0
+  · simp only [t7, ↓reduceIte] at hW
+    have : decBool r₇ = false := by unfold decBool; rw [t7]; rfl
+    rw [this]; exact hfalse hS₇ hW
+  simp only [t7, ↓reduceIte] at hW
+  have : decBool r₇ = true := by simp only [decBool, bne_iff_ne, ne_eq, t7, not_false_eq_true]
+  rw [this]
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pinChar]
+  rcases h8 : callW p n "pin_at" [10] m₇ with _ | ⟨r₈, m₈⟩ <;>
+    simp only [h8, olW.k_pin_at_3, reduceCtorEq] at hW
+  have c8 := pinAt_call p hp.lp.data.str hS₇ (k := 10) rfl h8
+  refine coreRef_bind c8 fun M₈ hS₈ => ?_
+  rcases h9 : callW p n "env_find" [r₈.headD 0, vis] m₈ with _ | ⟨r₉, m₉⟩ <;>
+    simp only [h9, olW.k_env_find_3, reduceCtorEq] at hW
+  obtain ⟨hm9, hf9, hd9⟩ := env_call p hp hS₈ c8.resOk h9
+  rw [hm9] at hW
+  rcases h10 : callW p n "char_ty_ok" [r₉.headD 0, r₉.tail.headD 0] m₈ with _ | ⟨r₁₀, m₁₀⟩ <;>
+    simp only [h10, olW.k_char_ty_ok, reduceCtorEq] at hW
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨hr, rfl⟩ := hW
+  have c10 := charTyOk_call p hp.lp.data.str hS₈ hd9 h10
+  rw [← hf9] at c10
+  exact cref_head decBool_head c10 hr
 
 end calls
 
