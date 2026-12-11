@@ -4,6 +4,7 @@ public import ConAgua.Arena.DeclStrStmts
 public import ConAgua.Arena.DeclDivModSpec.PureRun
 import ConAgua.Arena.DeclByteEqs
 import ConAgua.Arena.DeclDivModSpec.Cons
+import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
 import ConAgua.Arena.DeclDivModSpec.CertTwoEqs
 import ConAgua.Arena.IndCopy2
 import ConAgua.Arena.IndInstallSpec.DomsW
@@ -494,7 +495,7 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
       StageR vis fe m' a ∧ IWGrow m m' ∧
       decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat =
         some ([c.charTy, c.listChar, c.listU8, c.validT, c.heq] ++ hyps ++ [decI vbt]) ∧
-      (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m' := by
+      (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m' ∧ iwTop m ≤ (r.headD 0).toNat := by
   intro n m a r m' hS hC hd hb hl2 hv h
   cases n with
   | zero => rw [callW_zero] at h; cases h
@@ -555,7 +556,7 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
   rw [ef] at hSf hGf htf hgetf
   simp only [List.headD_cons, List.tail_cons]
   have hlen := decHL_length m hd
-  refine ⟨hSf, hGf, ?_, by rw [h6, htf, ht', ht0]; omega⟩
+  refine ⟨hSf, hGf, ?_, by rw [h6, htf, ht', ht0]; omega, by omega⟩
   rw [h6]
   have hfin : ∀ x, x < (r1.headD 0).toNat + 5 + hl.toNat →
       ((M'.set64 IW (r1.headD 0 + 5 + hl) vbt).arr64 IW)[x]? = (M'.arr64 IW)[x]? := fun x hx => by
@@ -615,6 +616,37 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
   rw [show 6 + hl.toNat = 5 + hyps.length + 1 by omega]
   exact this
 
+/-- **A statement record above `t`**: `StmtAt` with the record and its hypotheses' slice at or
+above `t` (a builder's fresh records, untouched by writes below `t`). -/
+def StmtAbove (t : Nat) (m : Mem) (q : Word) (st : List EIdx × EIdx) : Prop :=
+  ∃ ho hl e : Word, Rec3At m q ho hl e ∧ t ≤ q.toNat ∧ t ≤ ho.toNat ∧
+    ho.toNat + hl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some st.1 ∧ H e ∧ st.2 = decE e
+
+theorem StmtAbove.toAt {t : Nat} {m : Mem} {q : Word} {st : List EIdx × EIdx}
+    (h : StmtAbove t m q st) : StmtAt m q st := by
+  obtain ⟨ho, hl, e, h3, -, -, hb, hd, he, hs⟩ := h
+  exact ⟨ho, hl, e, h3, hb, hd, he, hs⟩
+
+/-- `StmtAbove` across a memory that agrees with `m` at and above `t`, below `m`'s top. -/
+theorem StmtAbove.agree {t : Nat} {m m' : Mem} {q : Word} {st : List EIdx × EIdx}
+    (h : StmtAbove t m q st) (ht : iwTop m ≤ iwTop m')
+    (hag : ∀ i, t ≤ i → i < iwTop m → iwA m' i = iwA m i) : StmtAbove t m' q st := by
+  obtain ⟨ho, hl, e, ⟨h3, h0, h1, h2⟩, hq, hho, hb, hd, he, hs⟩ := h
+  refine ⟨ho, hl, e, ⟨by omega, by rw [hag _ (by omega) (by omega)]; exact h0,
+    by rw [hag _ (by omega) (by omega)]; exact h1, by rw [hag _ (by omega) (by omega)]; exact h2⟩,
+    hq, hho, by omega, ?_, he, hs⟩
+  have hlen := decHL_length m hd
+  rw [← hlen]
+  apply decHL_of_get
+  intro j hj
+  rw [← decHL_getI hd j (by omega)]
+  simp only [iwH, hd?]
+  rw [hag (ho.toNat + j) (by omega) (by omega)]
+
+theorem StmtAbove.grow {t : Nat} {m m' : Mem} {q : Word} {st : List EIdx × EIdx}
+    (h : StmtAbove t m q st) (hg : IWGrow m m') : StmtAbove t m' q st :=
+  h.agree hg.iw fun i _ hi => by simp only [iwA, aread_apply]; exact hg.iwGet i hi
+
 /-- **`of_list_step(ofl, cx, ho, hl, bo, bl)` refines `ofListStep`**: one range's statement
 record (`decStmt`), its hypotheses `IW[ho‥ho + hl)`, its bytes `IW[bo‥bo + bl)`. -/
 @[refines ConRon.Arena.ofListStep]
@@ -624,7 +656,8 @@ theorem ofListStep_ref (hX : OfListStmtsProg p) (ofl cx ho hl bo bl : Word) (c :
       (fun m s => StageR vis fe m s ∧ OfListCtxR m cx c ∧ decHL m ho.toNat hl.toNat = some hyps ∧
         ho.toNat + hl.toNat ≤ iwTop m ∧ hl.toNat ≤ 2 ∧ decHL m bo.toNat bl.toNat = some bs ∧
         bo.toNat + bl.toNat ≤ iwTop m)
-      (ofListStep (decE ofl) c hyps bs) (KeepPost vis fe decStmt) := by
+      (ofListStep (decE ofl) c hyps bs)
+      (fun m m' a' r x => StageR vis fe m' a' ∧ IWGrow m m' ∧ StmtAbove (iwTop m) m' (r.headD 0) x) := by
   refine CallRef.of_sim (M := fun j mm => ofListStepW p (j + 1) mm ofl cx ho hl bo bl)
     (fun j s₀ => ofListStep_specW p hX.lOfListStep (j + 1) s₀ ofl cx ho hl bo bl)
     fun j m s ⟨hS, hC, hd, hb, hl2, hdb, hbb⟩ => ?_
@@ -666,7 +699,7 @@ theorem ofListStep_ref (hX : OfListStmtsProg p) (ofl cx ho hl bo bl : Word) (c :
   -- the binder types, then the record
   intro rf mf e
   obtain ⟨r12, m12, h12, e⟩ := ntBW_some e
-  obtain ⟨hS12, hg12, hd12, hb12⟩ := ofListStepTys_fref hX cx ho hl (r2.headD 0) c hyps j m11 a11
+  obtain ⟨hS12, hg12, hd12, hb12, ha12⟩ := ofListStepTys_fref hX cx ho hl (r2.headD 0) c hyps j m11 a11
     r12 m12 hS11 (hC.grow hg11) (by rw [decHL_grow hg11 hb]; exact hd) (Nat.le_trans hb hg11.iw)
     hl2 hl2' h12
   obtain ⟨r13, m13, h13, e⟩ := ntBW_some e
@@ -674,8 +707,105 @@ theorem ofListStep_ref (hX : OfListStmtsProg p) (ofl cx ho hl bo bl : Word) (c :
     m12 r13 m13 hS12.iw h13
   simp only [Option.some.injEq, Prod.mk.injEq] at e
   obtain ⟨rfl, rfl⟩ := e
-  exact ⟨_, a11, rfl, hR13.2.1.stage hS12, hg11.trans (hg12.trans hR13.2.1.1),
-    stmtAt_of_rec3 hR13 hS12.iw hb12 hd12 hl11⟩
+  have hgm := hg11.trans hg12
+  have hq13 : (r13.headD 0).toNat = iwTop m12 := by rw [hR13.1]; rfl
+  have hg13 := hR13.2.1.1
+  exact ⟨_, a11, rfl, hR13.2.1.stage hS12, hgm.trans hg13, r12.headD 0, r12.tail.headD 0,
+    r11.headD 0, rec3At_of_post hR13 hS12.iw, by simp only [List.headD_cons]; have := hgm.iw; omega,
+    by have := hg11.iw; omega, Nat.le_trans hb12 hg13.iw, by rw [decHL_grow hg13 hb12]; exact hd12,
+    hl11, rfl⟩
+
+/-- **`of_list_steps_go(ofl, cx, ro, rl, dst)` refines `ofListStepsGo ofl cx out`** over the
+ranges `rs` (the slice `(ro, rl)` of range records below `m0`'s top, hypotheses of at most two):
+the statements `ys` appended to `out`, their records' pointers written into `IW[dst‥dst + rl)`
+(allocated above `m0`'s top), the rest of `IW` below the top kept. -/
+@[refines ConRon.Arena.ofListStepsGo]
+theorem ofListStepsGo_ref (hX : OfListStmtsProg p) (ofl cx : Word) (c : OfListCtxA) (m0 : Mem) :
+    ∀ (rs : List (List EIdx × List EIdx)) (out : List (List EIdx × EIdx)) (ro rl dst : Word),
+      CallRef p "of_list_steps_go" [ofl, cx, ro, rl, dst]
+        (fun m s => StageR vis fe m s ∧ IWGrow m0 m ∧ OfListCtxR m0 cx c ∧
+          PtrsL RangeAt m0 ro.toNat rl.toNat rs ∧ (∀ x ∈ rs, x.1.length ≤ 2) ∧
+          iwTop m0 ≤ dst.toNat ∧ dst.toNat + rl.toNat ≤ iwTop m)
+        (ofListStepsGo (decE ofl) c out rs)
+        (fun m m' a' _ x => StageR vis fe m' a' ∧ IWGrow m0 m' ∧
+          (∀ i, i < iwTop m → (i < dst.toNat ∨ dst.toNat + rl.toNat ≤ i) → iwA m' i = iwA m i) ∧
+          iwTop m ≤ iwTop m' ∧ ∃ ys, x = out ++ ys ∧ PtrsL StmtAt m' dst.toNat rl.toNat ys) := by
+  intro rs
+  induction rs with
+  | nil =>
+    intro out ro rl dst
+    refine CallRef.of_sim (M := fun j mm => ofListStepsGoW p (j + 1) mm ofl cx ro rl dst)
+      (fun j s₀ => ofListStepsGo_specW p hX.lOfListStepsGo (j + 1) s₀ ofl cx ro rl dst)
+      fun j m s ⟨hS, hg0, _, hR, _, _, hb⟩ => ?_
+    have hrl : rl = 0 := UInt64.toNat_inj.mp (by have := hR.2.1; simpa using this)
+    rw [ofListStepsGoW.arm1 _ _ _ _ _ _ _ _ hrl]
+    refine Sim.ret ⟨hS, hg0, fun _ _ _ => rfl, Nat.le_refl _, [], by simp, ?_⟩
+    rw [hrl] at hb ⊢
+    exact ⟨by simpa using hb, rfl, fun j hj => by simp at hj⟩
+  | cons rg rs ih =>
+    intro out ro rl dst
+    obtain ⟨hs, bs⟩ := rg
+    refine CallRef.of_sim (M := fun j mm => ofListStepsGoW p (j + 1) mm ofl cx ro rl dst)
+      (fun j s₀ => ofListStepsGo_specW p hX.lOfListStepsGo (j + 1) s₀ ofl cx ro rl dst)
+      fun j m s ⟨hS, hg0, hC0, hR, hlen2, hd0, hb⟩ => ?_
+    obtain ⟨hrl0, q, hq, -, hRA, hRrest, hro1, hrl1⟩ := hR.cons
+    rw [ofListStepsGoW.arm2 _ _ _ _ _ _ _ _ hrl0]
+    obtain ⟨ho, hln, bo, bl, hw, hb1, hb2, hd1, hd2⟩ := hRA
+    have hw' := hw.grow hg0
+    have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    have hq4 : q.toNat + 4 ≤ iwTop m := by have := hw'.1; simpa using this
+    have r0 : rdW (m.arr64 IW) ro = q := by
+      rw [rdW_iw_grow hg0 (by have := hR.1; have := hR.2.1; simp at this; omega)]; exact hq
+    rw [r0, hw'.rd (j := 0) (by simp) rfl, hw'.rd (j := 1) (by simp) (L.toNat_add_one_of_lt (by omega)),
+      hw'.rd (j := 2) (by simp) (word_add_two (by omega)),
+      hw'.rd (j := 3) (by simp) (by rw [L.toNat_add_of_lt _ _ (by simp; omega)]; simp)]
+    simp only [List.getElem_cons_succ, List.getElem_cons_zero, ofListStepsGo]
+    have hdh : decHL m ho.toNat hln.toNat = some hs := by rw [decHL_grow hg0 hb1]; exact hd1
+    have hdb : decHL m bo.toNat bl.toNat = some bs := by rw [decHL_grow hg0 hb2]; exact hd2
+    have hl2 : hln.toNat ≤ 2 := by
+      rw [← decHL_length m hdh]; exact hlen2 _ (List.mem_cons_self ..)
+    -- the step
+    refine Sim.ntB ((ofListStep_ref hX ofl cx ho hln bo bl c hs bs).sim ⟨hS, hC0.grow hg0, hdh,
+      Nat.le_trans hb1 hg0.iw, hl2, hdb, Nat.le_trans hb2 hg0.iw⟩)
+      fun r1 st m1 a1 ⟨hS1, hg1, hst1⟩ => ?_
+    -- the pointer into the slot `dst`
+    have hdst : dst.toNat < iwTop m := by
+      have : rl.toNat ≠ 0 := fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
+      omega
+    obtain ⟨hSw, hGw, htw, hgetw⟩ := wrIW_above (ws := [r1.headD 0]) (q := dst) hS1
+      (hg0.trans hg1) hd0 (by have := hg1.iw; simp; omega)
+    have ew : wrIW m1 dst [r1.headD 0] = m1.set64 IW dst (r1.headD 0) := rfl
+    rw [ew] at hSw hGw htw hgetw
+    have hd11 : (dst + 1).toNat = dst.toNat + 1 := L.toNat_add_one_of_lt (by omega)
+    -- the rest
+    refine Sim.ntRet ((ih (out ++ [st]) (ro + 1) (rl - 1) (dst + 1)).sim
+      ⟨hSw, hGw, hC0, by rw [hro1, hrl1]; rw [hro1, hrl1] at hRrest; exact hRrest,
+        fun x hx => hlen2 x (List.mem_cons_of_mem _ hx), by rw [hd11]; omega,
+        by rw [hd11, hrl1, htw]; have := hg1.iw; omega⟩)
+      fun _ x m5 a5 _ ⟨hS5, hg5, hf5, ht5, ys, hx, hys⟩ => ?_
+    refine ⟨hS5, hg5, fun i hi hio => ?_, by rw [htw] at ht5; have := hg1.iw; omega,
+      st :: ys, by simp [hx], ?_⟩
+    · rw [hf5 i (by rw [htw]; have := hg1.iw; omega) (by rw [hd11, hrl1]; omega)]
+      have hrlp : 0 < rl.toNat :=
+        Nat.pos_of_ne_zero fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
+      have hne : ¬ (dst.toNat ≤ i ∧ i < dst.toNat + [r1.headD 0].length) := by
+        simp only [List.length_singleton]; rcases hio with h | h <;> omega
+      simp only [iwA, aread_apply]
+      rw [hgetw i, ite_eq_right hne, hg1.iwGet i hi]
+    · have hrl' : rl.toNat = (rl - 1).toNat + 1 := by
+        have : rl.toNat ≠ 0 := fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
+        rw [hrl1]; omega
+      rw [hrl']
+      refine PtrsL.cons_intro (q := r1.headD 0) ?_ ?_ (by rw [← hd11]; exact hys)
+      · rw [hf5 dst.toNat (by rw [htw]; have := hg1.iw; omega) (by omega)]
+        simp only [iwA, aread_apply]
+        rw [hgetw]; simp
+      · have hm1 := hg1.iw
+        refine ((hst1.agree (m' := m1.set64 IW dst (r1.headD 0)) (by rw [htw]; exact Nat.le_refl _) fun i hi hit => ?_).agree
+          (m' := m5) (by rw [htw] at ht5; exact ht5) fun i hi hit => ?_).toAt
+        · simp only [iwA, aread_apply]
+          rw [hgetw i, ite_eq_right (by simp only [List.length_singleton]; omega)]
+        · exact hf5 i hit (by rw [hd11, hrl1]; omega)
 
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
