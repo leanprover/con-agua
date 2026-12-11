@@ -467,7 +467,7 @@ theorem simZ_exprList (es : List ConLeche.Expr) (P : AState → Prop) :
 /-! ## The pin reads -/
 
 /-- The pin table is filled (what every pin read needs). -/
-def PinsReadyP (a : AState) : Prop := a.pins.names.size = 52 ∧ a.pins.maxNatSize = maxNatSizeDefault
+def PinsReadyP (a : AState) : Prop := a.pins.names.size = 66 ∧ a.pins.maxNatSize = maxNatSizeDefault
 
 /-- `internReservedPins` leaves the default maximum `Nat` size in the pins. -/
 theorem internReservedPins_maxNatSize {a a' : AState} {u : Unit}
@@ -493,7 +493,7 @@ theorem SimN.bind {α β : Type} {x : AM α} {f : α → AM β} {P : AState → 
 theorem SimN.pure {α : Type} (v : α) (P : AState → Prop) : SimN (Pure.pure v : AM α) P :=
   fun _a _ => ⟨v, rfl⟩
 
-theorem simN_pinAt (i : Nat) (hi : i < 52) : SimN (pinAt i) PinsReadyP := by
+theorem simN_pinAt (i : Nat) (hi : i < 66) : SimN (pinAt i) PinsReadyP := by
   intro a hP
   have : i < a.pins.names.size := by have := hP.1; omega
   exact ⟨a.pins.names[i], by simp [pinAt, StateT.run, bind, StateT.bind, get, getThe, MonadStateOf.get,
@@ -501,7 +501,7 @@ theorem simN_pinAt (i : Nat) (hi : i < 52) : SimN (pinAt i) PinsReadyP := by
 
 theorem simN_pinReserved : SimN pinReserved PinsReadyP := by
   intro a hP
-  have : pinsReady a = true := by simp [pinsReady, pinCount, show a.pins.names.size = 52 from hP.1]
+  have : pinsReady a = true := by simp [pinsReady, pinCount, show a.pins.names.size = 66 from hP.1]
   exact ⟨a.pins.reserved, by simp [pinReserved, StateT.run, bind, StateT.bind, get, getThe,
     MonadStateOf.get, StateT.get, Except.bind, pure, StateT.pure, Except.pure, this]⟩
 

@@ -17,7 +17,7 @@ import ConAgua.Arena.RomItems
 /-!
 # `internReservedPins` in L: the pin table filled from the ROM
 
-The twin's `internReservedPins` (`proof/ConRon/Arena/Pins.lean`) interns the 51 pinned
+The twin's `internReservedPins` (`proof/ConRon/Arena/Pins.lean`) interns the 66 pinned
 names (`pinNames`) and the 16 reserved basis names (`reservedBasisNameValues`), then the empty
 universe-argument list, the level `0`, the level `1` and the expression `Sort 1`, and installs
 them as the state's `Pins`. In L the two name lists are ROM bytes (`encNames`, one after the
@@ -26,7 +26,8 @@ other at the offset `off` the program is built with) and the table is the word a
 
 * `rom_names_to(q, k, d)`: intern `k` names from ROM position `q`, the `j`-th handle to
   `PINS[d + j]`; returns the position after them (the twin's `internNameList`).
-* `intern_reserved_pins()`: the two lists to `PINS[1‥51]` and `PINS[55‥70]`, then `intern_ls(0,
+* `intern_reserved_pins()`: the two lists to `PINS[1‥51]`, `PINS[71]`, `PINS[73‥86]` (the first)
+  and `PINS[55‥70]` (the second), then `intern_ls(0,
   0)`, `intern_zero`, `intern_succ`, `intern_sort` to `PINS[52‥54]`, the default maximum `Nat`
   size (`maxNatSizeDefault`, 134 217 728 bytes) to `PINS[72]`, and the flag `PINS[0] := 1` last. It refines `internReservedPins` from any state whose pin flag is `0`: afterwards
   `PinsR` holds with the flag set (`PinsFull`), so every pin reader works.
@@ -220,11 +221,11 @@ end namesToRef
 /-- `intern_reserved_pins()` for the ROM offset `off` of `encNames pinNames ++ encNames
 reservedBasisNameValues`. -/
 -- con-ron: ConRon/Arena/Pins.lean:282-296 ConRon.Arena.internReservedPins
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.internReservedPins`, `ConRon.Arena.pinNames` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def internReservedPinsAt (off : Word) : FunDecl := lfn () locals (q, us, z, o, s1) {
-  if len(PINS.u64) < 73 { abort };
+  if len(PINS.u64) < 87 { abort };
   q := call rom_names_to(⟪off⟫, 51, 1);
   q := call rom_names_to(q, 1, 71);
+  q := call rom_names_to(q, 14, 73);
   q := call rom_names_to(q, 16, 55);
   us := call intern_ls(0, 0);
   if us >= 4294967296 { abort };
@@ -244,7 +245,6 @@ reservedBasisNameValues`. -/
 
 /-- `intern_reserved_pins()` as the program has it: the ROM starts with the two name lists. -/
 -- con-ron: ConRon/Arena/Pins.lean:282-296 ConRon.Arena.internReservedPins
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.internReservedPins`, `ConRon.Arena.pinNames` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.internReservedPins]
 def internReservedPinsL : FunDecl := internReservedPinsAt 0
 
@@ -357,7 +357,7 @@ theorem ArenaD.with_pins {m : Mem} {a : AState} (P : Pins) (h : ArenaD m a) :
   obtain ⟨hR, hD⟩ := h
   exact ⟨{ hR with }, { hD with }⟩
 
-theorem pinNames_length : pinNames.length = 52 := by simp [pinNames]
+theorem pinNames_length : pinNames.length = 66 := by simp [pinNames]
 
 theorem reserved_length : reservedBasisNameValues.length = 16 := by simp [reservedBasisNameValues]
 
@@ -422,19 +422,26 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
   split at hW
   case isTrue => simp at hW
   rename_i hlen
-  have hP : 73 ≤ (m.arr64 PINS).size := Nat.le_of_not_lt fun hc => hlen (by
+  have hP : 87 ≤ (m.arr64 PINS).size := Nat.le_of_not_lt fun hc => hlen (by
     simp only [Mem.len64]; rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_ofNat_of_lt' (Nat.lt_of_lt_of_le hc (by decide))]; simp; omega)
-  have hsplit : pinNames = pinNames.take 51 ++ pinNames.drop 51 := (List.take_append_drop 51 pinNames).symm
+  have hsplit : pinNames = pinNames.take 51 ++ (pinNames.drop 51).take 1 ++ pinNames.drop 52 := by
+    rw [show pinNames.drop 52 = (pinNames.drop 51).drop 1 by rw [List.drop_drop], List.append_assoc,
+      List.take_append_drop, List.take_append_drop]
   have hlA : (pinNames.take 51).length = 51 := by simp [pinNames_length]
-  have hlB : (pinNames.drop 51).length = 1 := by simp [pinNames_length]
+  have hlB : ((pinNames.drop 51).take 1).length = 1 := by simp [pinNames_length]
+  have hlC : (pinNames.drop 52).length = 14 := by simp [pinNames_length]
   have hfA : (pinNames.take 51).all nameFits = true := by
     rw [List.all_eq_true] at hf1 ⊢; exact fun x hx => hf1 x (List.mem_of_mem_take hx)
-  have hfB : (pinNames.drop 51).all nameFits = true := by
+  have hfB : ((pinNames.drop 51).take 1).all nameFits = true := by
+    rw [List.all_eq_true] at hf1 ⊢
+    exact fun x hx => hf1 x (List.mem_of_mem_drop (List.mem_of_mem_take hx))
+  have hfC : (pinNames.drop 52).all nameFits = true := by
     rw [List.all_eq_true] at hf1 ⊢; exact fun x hx => hf1 x (List.mem_of_mem_drop hx)
   have hd' : rom.drop off.toNat = encNames (pinNames.take 51) ++
-      (encNames (pinNames.drop 51) ++ (encNames reservedBasisNameValues ++ rest)) := by
+      (encNames ((pinNames.drop 51).take 1) ++ (encNames (pinNames.drop 52) ++
+        (encNames reservedBasisNameValues ++ rest))) := by
     rw [hd]; conv => lhs; rw [hsplit]
-    rw [encNames_append, List.append_assoc]
+    rw [encNames_append, encNames_append, List.append_assoc, List.append_assoc]
   cases h1 : romNamesToW rom n m off 51 1 with
   | none => rw [h1] at hW; simp [irpW.k_rom_names_to] at hW
   | some t =>
@@ -443,9 +450,11 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
   simp only [irpW.k_rom_names_to] at hW
   obtain ⟨ok1, hR1, hq, hf1', hl1, hj1, hk1⟩ := romNamesToW_ok rom hr _ hfA n m a off _ 51 1 q m₁ hA hmo
     hd' (by simp [hlA]) (by simp [hlA]) (by simp [hlA]; omega) h1
-  have hd1 : rom.drop q.toNat = encNames (pinNames.drop 51) ++ (encNames reservedBasisNameValues ++ rest) :=
-    drop_shift rom off (encNames (pinNames.take 51)) (encNames (pinNames.drop 51))
-      (encNames reservedBasisNameValues ++ rest) (by rw [hd', List.append_assoc]) q hq
+  have hd1 : rom.drop q.toNat = encNames ((pinNames.drop 51).take 1) ++
+      (encNames (pinNames.drop 52) ++ (encNames reservedBasisNameValues ++ rest)) :=
+    drop_shift rom off (encNames (pinNames.take 51)) (encNames ((pinNames.drop 51).take 1))
+      (encNames (pinNames.drop 52) ++ (encNames reservedBasisNameValues ++ rest))
+      (by rw [hd', List.append_assoc]) q hq
   have hmo1 := (romNamesToW_topK rom _ _ _ _ _ _ _ h1).mode hA.base.lit.1 hmo
   cases h1b : romNamesToW rom n m₁ q 1 71 with
   | none => rw [h1b] at hW; simp [irpW.k_rom_names_to_2] at hW
@@ -456,23 +465,41 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
   obtain ⟨ok1b, hR1b, hq1, hf1b', hl1b, hj1b, hk1b⟩ := romNamesToW_ok rom hr _ hfB n m₁ _ q _ 1 71 q₁ m₁b hR1
     hmo1 hd1 (by simp [hlB]) (by simp [hlB])
     (by simp [hlB]; rw [hf1'.size]; omega) h1b
-  have hd2 : rom.drop q₁.toNat = encNames reservedBasisNameValues ++ rest :=
-    drop_shift rom q (encNames (pinNames.drop 51)) (encNames reservedBasisNameValues) rest
-      (by rw [hd1, List.append_assoc]) q₁ hq1
-  obtain ⟨okP, stP, resP⟩ := internNameList_append _ _ a ok1 ok1b
-  rw [← hsplit] at okP stP resP
-  rw [← stP] at hR1b
+  have hd2 : rom.drop q₁.toNat = encNames (pinNames.drop 52) ++
+      (encNames reservedBasisNameValues ++ rest) :=
+    drop_shift rom q (encNames ((pinNames.drop 51).take 1)) (encNames (pinNames.drop 52))
+      (encNames reservedBasisNameValues ++ rest) (by rw [hd1, List.append_assoc]) q₁ hq1
+  obtain ⟨okAB, stAB, resAB⟩ := internNameList_append _ _ a ok1 ok1b
+  rw [← stAB] at hR1b
   have hmo1b := ((romNamesToW_topK rom _ _ _ _ _ _ _ h1).trans
     (romNamesToW_topK rom _ _ _ _ _ _ _ h1b)).mode hA.base.lit.1 hmo
-  cases h2 : romNamesToW rom n m₁b q₁ 16 55 with
-  | none => rw [h2] at hW; simp [irpW.k_rom_names_to_3] at hW
+  cases h1c : romNamesToW rom n m₁b q₁ 14 73 with
+  | none => rw [h1c] at hW; simp [irpW.k_rom_names_to_3] at hW
+  | some t =>
+  obtain ⟨q₁c, m₁c⟩ := t
+  rw [h1c] at hW
+  simp only [irpW.k_rom_names_to_3] at hW
+  obtain ⟨ok1c, hR1c, hq1c, hf1c', hl1c, hj1c, hk1c⟩ := romNamesToW_ok rom hr _ hfC n m₁b _ q₁ _ 14 73
+    q₁c m₁c hR1b hmo1b hd2 (by simp [hlC]) (by simp [hlC])
+    (by simp [hlC]; rw [hf1b'.size, hf1'.size]; omega) h1c
+  have hd3 : rom.drop q₁c.toNat = encNames reservedBasisNameValues ++ rest :=
+    drop_shift rom q₁ (encNames (pinNames.drop 52)) (encNames reservedBasisNameValues) rest
+      (by rw [hd2, List.append_assoc]) q₁c hq1c
+  obtain ⟨okP, stP, resP⟩ := internNameList_append _ _ a okAB ok1c
+  rw [← hsplit] at okP stP resP
+  rw [← stP] at hR1c
+  have hmo1c := (((romNamesToW_topK rom _ _ _ _ _ _ _ h1).trans
+    (romNamesToW_topK rom _ _ _ _ _ _ _ h1b)).trans
+    (romNamesToW_topK rom _ _ _ _ _ _ _ h1c)).mode hA.base.lit.1 hmo
+  cases h2 : romNamesToW rom n m₁c q₁c 16 55 with
+  | none => rw [h2] at hW; simp [irpW.k_rom_names_to_4] at hW
   | some t =>
   obtain ⟨q₂, m₂⟩ := t
   rw [h2] at hW
-  simp only [irpW.k_rom_names_to_3] at hW
-  obtain ⟨ok2, hR2, -, hf2', hl2, hj2, hk2⟩ := romNamesToW_ok rom hr reservedBasisNameValues hf2 n m₁b _ q₁
-    rest 16 55 q₂ m₂ hR1b hmo1b hd2 (by simp [reserved_length]) (by simp [reserved_length])
-    (by simp [reserved_length]; rw [hf1b'.size, hf1'.size]; omega) h2
+  simp only [irpW.k_rom_names_to_4] at hW
+  obtain ⟨ok2, hR2, -, hf2', hl2, hj2, hk2⟩ := romNamesToW_ok rom hr reservedBasisNameValues hf2 n m₁c _ q₁c
+    rest 16 55 q₂ m₂ hR1c hmo1c hd3 (by simp [reserved_length]) (by simp [reserved_length])
+    (by simp [reserved_length]; rw [hf1c'.size, hf1b'.size, hf1'.size]; omega) h2
   cases h3 : lsinternW m₂ 0 0 with
   | none => rw [h3] at hW; simp [irpW.k_intern_ls] at hW
   | some t =>
@@ -530,10 +557,10 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
       ((frame_store hf5 (by simp [tier1, succSch, SREC, SSLOT, SHP]) (by simp [succSch])).trans
       (frame_store hf6 (by simp [tier1, sortSch, SOREC, SOSLOT, SOLP]) (by simp [sortSch])))
   have hsz : (m₆.arr64 PINS).size = (m.arr64 PINS).size := by
-    rw [hfS.size, hf2'.size, hf1b'.size, hf1'.size]
-  have hsz72 : 73 ≤ (m.arr64 PINS).size := by
-    have : ¬ (UInt64.ofNat (m.arr64 PINS).size) < 73 := by simpa [Mem.len64] using hlen
-    rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_ofNat', show (73 : UInt64).toNat = 73 from rfl] at this
+    rw [hfS.size, hf2'.size, hf1c'.size, hf1b'.size, hf1'.size]
+  have hsz72 : 87 ≤ (m.arr64 PINS).size := by
+    have : ¬ (UInt64.ofNat (m.arr64 PINS).size) < 87 := by simpa [Mem.len64] using hlen
+    rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_ofNat', show (87 : UInt64).toNat = 87 from rfl] at this
     have := Nat.mod_le (m.arr64 PINS).size (2 ^ 64)
     omega
   have hpw := fun i => pinW_fill m₆ us z s1 i (by omega)
@@ -543,10 +570,11 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
     exact ArenaD.with_pins _ (L.Arena.ArenaD.frameHi (irpFill_frame m₆ us z s1) (by simp [PINS]) (by simp) hR6)
   · rw [stX]
     simp only [reserved_length, show (55 : UInt64).toNat = 55 from rfl] at hk2
+    simp only [hlC, show (73 : UInt64).toNat = 73 from rfl] at hk1c hj1c hl1c
     simp only [hlB, show (71 : UInt64).toNat = 71 from rfl] at hk1b hj1b hl1b
     simp only [hlA, show (1 : UInt64).toNat = 1 from rfl] at hl1 hj1
     have hlo : ∀ i, 1 ≤ i → i < 52 → pinW (irpFill m₆ us z s1) i = pinW m₁ i := fun i h1 h2 => by
-      rw [hpw, h26, hk2 i (.inl (by omega)), hk1b i (.inl (by omega))]
+      rw [hpw, h26, hk2 i (.inl (by omega)), hk1c i (.inl (by omega)), hk1b i (.inl (by omega))]
       have e0 : i ≠ 0 := by omega
       have e7 : i ≠ 72 := by omega
       have e4 : i ≠ 54 := by omega
@@ -554,7 +582,15 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
       have e2 : i ≠ 52 := by omega
       rw [ite_eq_right e0, ite_eq_right e7, ite_eq_right e4, ite_eq_right e3, ite_eq_right e2]
     have h71 : pinW (irpFill m₆ us z s1) 71 = pinW m₁b 71 := by
-      rw [hpw, h26, hk2 71 (.inr (by omega))]; simp
+      rw [hpw, h26, hk2 71 (.inr (by omega)), hk1c 71 (.inl (by omega))]; simp
+    have hlit : ∀ j, j < 14 → pinW (irpFill m₆ us z s1) (73 + j) = pinW m₁c (73 + j) := fun j hj => by
+      rw [hpw, h26, hk2 _ (.inr (by omega))]
+      have e0 : 73 + j ≠ 0 := by omega
+      have e7 : 73 + j ≠ 72 := by omega
+      have e4 : 73 + j ≠ 54 := by omega
+      have e3 : 73 + j ≠ 53 := by omega
+      have e2 : 73 + j ≠ 52 := by omega
+      rw [ite_eq_right e0, ite_eq_right e7, ite_eq_right e4, ite_eq_right e3, ite_eq_right e2]
     have hhi : ∀ i, 55 ≤ i → i ≠ 72 → pinW (irpFill m₆ us z s1) i = pinW m₂ i := fun i h1 h7 => by
       rw [hpw, h26]
       have e0 : i ≠ 0 := by omega
@@ -567,18 +603,24 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
     have h53 : pinW (irpFill m₆ us z s1) 53 = z := by rw [hpw]; simp
     have h54 : pinW (irpFill m₆ us z s1) 54 = s1 := by rw [hpw]; simp
     simp only [reserved_length, show (55 : UInt64).toNat = 55 from rfl] at hl2 hj2
+    have hlAB : (AM.res (internNameList (pinNames.take 51 ++ (pinNames.drop 51).take 1)) a).length = 52 := by
+      rw [resAB, List.length_append, hl1, hl1b]
     have hget : ∀ i (h : i < 52), (AM.res (internNameList pinNames) a)[i]? =
         some (decI (if i < 51 then pinW m₁ (1 + i) else pinW m₁b 71)) := fun i h => by
-      rw [resP]
+      rw [resP, List.getElem?_append_left (by omega), resAB]
       by_cases hi : i < 51
       · rw [List.getElem?_append_left (by omega), ite_eq_left hi]
         simpa [Nat.add_comm] using (hj1 i hi).1
       · rw [List.getElem?_append_right (by omega), ite_eq_right hi, hl1, show i - 51 = 0 by omega]
         simpa using (hj1b 0 (by omega)).1
-    have hlenP : (AM.res (internNameList pinNames) a).length = 52 := by
-      rw [resP, List.length_append, hl1, hl1b]
+    have hgetC : ∀ j (h : j < 14), (AM.res (internNameList pinNames) a)[52 + j]? =
+        some (decI (pinW m₁c (73 + j))) := fun j h => by
+      rw [resP, List.getElem?_append_right (by omega), hlAB, show 52 + j - 52 = j by omega]
+      exact (hj1c j h).1
+    have hlenP : (AM.res (internNameList pinNames) a).length = 66 := by
+      rw [resP, List.length_append, hlAB, hl1c]
     refine { size := ?_, names_size := ?_, names_lt := ?_, names := ?_, quotMk_lt := ?_, quotMk := ?_,
-             lv_lt := ?_, emptyLevels := ?_, zeroLevel := ?_, sortOne := ?_, reserved_lt := ?_,
+             lits_lt := ?_, lits := ?_, lv_lt := ?_, emptyLevels := ?_, zeroLevel := ?_, sortOne := ?_, reserved_lt := ?_,
              reserved := ?_, maxNatSize := by rw [h72]; rfl }
     · rw [(irpFill_frame m₆ us z s1).size, hsz]; exact hsz72
     · simp [hlenP]
@@ -596,6 +638,14 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
     · rw [h71]
       have := hget 51 (by omega)
       rw [ite_eq_right (by omega)] at this
+      simp only [List.getElem_toArray]
+      rw [List.getElem?_eq_getElem (by omega)] at this
+      exact Option.some.inj this
+    · intro j hj
+      rw [hlit j hj]; exact (hj1c j hj).2
+    · intro j hj
+      rw [hlit j hj]
+      have := hgetC j hj
       simp only [List.getElem_toArray]
       rw [List.getElem?_eq_getElem (by omega)] at this
       exact Option.some.inj this
@@ -618,10 +668,10 @@ theorem irpW_ok (off : Word) (rest : List UInt8)
         rw [List.getElem?_eq_getElem h1] at this
         exact Option.some.inj this
   · rw [hpw]; simp
-  · refine hf1'.trans (hf1b'.trans (hf2'.trans ((frame_pinA hfS).trans ?_)))
+  · refine hf1'.trans (hf1b'.trans (hf1c'.trans (hf2'.trans ((frame_pinA hfS).trans ?_))))
     exact (irpFill_frame m₆ us z s1).mono (by simp [PinA]) (by simp)
-  · exact (((((((romNamesToW_topK rom _ _ _ _ _ _ _ h1).trans (romNamesToW_topK rom _ _ _ _ _ _ _ h1b)).trans
-      (romNamesToW_topK rom _ _ _ _ _ _ _ h2)).trans
+  · exact ((((((((romNamesToW_topK rom _ _ _ _ _ _ _ h1).trans (romNamesToW_topK rom _ _ _ _ _ _ _ h1b)).trans
+      (romNamesToW_topK rom _ _ _ _ _ _ _ h1c)).trans (romNamesToW_topK rom _ _ _ _ _ _ _ h2)).trans
       (cons_topK lsCS_wf (by decide) (by decide) h3)).trans (cons_topK zeroCS_wf (by decide) (by decide) h4)).trans
       (cons_topK succCS_wf (by decide) (by decide) h5)).trans ((cons_topK sortCS_wf (by decide) (by decide) h6).trans
       (memFrame_top (irpFill_frame m₆ us z s1) (by simp)))).mode hA.base.lit.1 hmo

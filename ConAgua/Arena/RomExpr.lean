@@ -29,8 +29,8 @@ in `seen`) is all the proof needs; the ROM's contents are never evaluated.
 
 Tags: `0` bvar (index), `1` sort (level), `2` const (name, levels), `3` a `natVal` literal below
 `2^64` (its value), `4` fvar (index, type), `5` app, `6` lam, `7` forallE, `8` letE, `9` back
-reference, `10` proj (name, index, structure). A string literal (`11`) has no reader: no datum of the
-checker contains one.
+reference, `10` proj (name, index, structure). A string or byte array literal (`11`) has no
+reader: no datum of the checker contains one.
 -/
 
 open ConRon.Arena
@@ -56,6 +56,7 @@ def encExprM (seen : List ConLeche.Expr) : ConLeche.Expr → List UInt8 × List 
   | .const n us => (2 :: (encName n ++ encLevels us), seen)
   | .lit (.natVal n) => (3 :: u64B n, seen)
   | .lit (.strVal _) => ([11], seen)
+  | .lit (.byteArrayVal _) => ([11], seen)
   | e@(.fvar i ty) =>
     if e ∈ seen then (9 :: u64B (seen.idxOf e), seen) else
       let r := encExprM seen ty
