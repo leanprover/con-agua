@@ -12,7 +12,7 @@ public import ConAgua.Arena.Keeps
 `EMono op`: every successful run of `op` extends the store (`Ext`), so a denotation read before
 the run reads the same after it (`denoteCV_ext`). Closed under `pure`, `fail`, `bind`, `if` and
 `match`; leaves: the pin readers, `view` and the interners (`EStore.intern_ext`, …).
-`emono_litShapeOk`: the ten gates of `litShapeOk` and their dispatcher.
+`emono_litShapeOk`: the fourteen gates of `litShapeOk` and their dispatcher.
 -/
 
 open ConRon.Arena
@@ -105,8 +105,10 @@ macro "emono_auto" : tactic => `(tactic| (
     | exact emono_pinZeroLevel | exact emono_pinEmptyLevels | exact emono_internLNode _
     | exact emono_internLsNode _ | exact emono_internE _ | exact emono_constE _
     | (unfold pinNat) | (unfold pinNatZero) | (unfold pinNatSucc) | (unfold pinString)
-    | (unfold pinStringOfList) | (unfold pinList) | (unfold pinListNil) | (unfold pinListCons)
-    | (unfold pinChar) | (unfold pinCharOfNat) | (unfold sortOne) | (unfold zeroLevel)
+    | (unfold pinList) | (unfold pinListNil) | (unfold pinListCons) | (unfold pinChar)
+    | (unfold pinByteArray) | (unfold pinByteArrayIsValidUtf8) | (unfold pinArray)
+    | (unfold pinUInt8) | (unfold sortOne) | (unfold zeroLevel) | (unfold constEZero)
+    | (unfold arrowConsts)
     | with_reducible apply EMono.bind | apply EMono.ite | intro _ | split | (dsimp only))))
 
 theorem emono_natIndOk (o : Option IConstantInfo) : EMono (natIndOk o) := by
@@ -116,31 +118,37 @@ theorem emono_natZeroOk (o : Option IConstantInfo) : EMono (natZeroOk o) := by
 theorem emono_natSuccOk (o : Option IConstantInfo) : EMono (natSuccOk o) := by
   unfold natSuccOk; emono_auto
 theorem emono_stringTyOk (o : Option IConstantInfo) : EMono (stringTyOk o) := by
-  unfold stringTyOk; emono_auto
-theorem emono_charTyOk (o : Option IConstantInfo) : EMono (charTyOk o) := by
-  unfold charTyOk; emono_auto
+  rcases o with _ | c <;> simp only [stringTyOk] <;> emono_auto
 theorem emono_listTyOk (o : Option IConstantInfo) : EMono (listTyOk o) := by
-  unfold listTyOk; emono_auto
+  rcases o with _ | c <;> simp only [listTyOk] <;> emono_auto
 theorem emono_listNilTyOk (o : Option IConstantInfo) : EMono (listNilTyOk o) := by
   unfold listNilTyOk; emono_auto
 theorem emono_listConsTyOk (o : Option IConstantInfo) : EMono (listConsTyOk o) := by
   unfold listConsTyOk; emono_auto
-theorem emono_charOfNatTyOk (o : Option IConstantInfo) : EMono (charOfNatTyOk o) := by
-  unfold charOfNatTyOk; emono_auto
-theorem emono_stringOfListTyOk (o : Option IConstantInfo) : EMono (stringOfListTyOk o) := by
-  unfold stringOfListTyOk; emono_auto
+theorem emono_stringOfByteArrayTyOk (o : Option IConstantInfo) :
+    EMono (stringOfByteArrayTyOk o) := by
+  unfold stringOfByteArrayTyOk; emono_auto
+theorem emono_byteArrayMkTyOk (o : Option IConstantInfo) : EMono (byteArrayMkTyOk o) := by
+  unfold byteArrayMkTyOk; emono_auto
+theorem emono_arrayMkTyOk (o : Option IConstantInfo) : EMono (arrayMkTyOk o) := by
+  rcases o with _ | c <;> simp only [arrayMkTyOk] <;> emono_auto
+theorem emono_uint8OfNatTyOk (o : Option IConstantInfo) : EMono (uint8OfNatTyOk o) := by
+  unfold uint8OfNatTyOk; emono_auto
 
 /-- **`litShapeOk` extends the store.** -/
 theorem emono_litShapeOk (c : IConstantInfo) : EMono (litShapeOk c) := by
   unfold litShapeOk
   repeat' (first
     | exact EMono.pure _ | exact emono_natIndOk _ | exact emono_natZeroOk _ | exact emono_natSuccOk _
-    | exact emono_stringTyOk _ | exact emono_charTyOk _ | exact emono_listTyOk _
-    | exact emono_listNilTyOk _ | exact emono_listConsTyOk _ | exact emono_charOfNatTyOk _
-    | exact emono_stringOfListTyOk _ | exact emono_pinAt _
+    | exact emono_stringTyOk _ | exact emono_stringOfByteArrayTyOk _ | exact emono_listTyOk _
+    | exact emono_listNilTyOk _ | exact emono_listConsTyOk _ | exact emono_stringTyOk _
+    | exact emono_byteArrayMkTyOk _ | exact emono_listTyOk _ | exact emono_arrayMkTyOk _
+    | exact emono_uint8OfNatTyOk _ | exact emono_pinAt _
+    | (unfold byteArrayTyOk) | (unfold arrayTyOk) | (unfold uint8TyOk)
     | (unfold pinNat) | (unfold pinNatZero) | (unfold pinNatSucc) | (unfold pinString)
-    | (unfold pinStringOfList) | (unfold pinList) | (unfold pinListNil) | (unfold pinListCons)
-    | (unfold pinChar) | (unfold pinCharOfNat)
+    | (unfold pinStringOfByteArray) | (unfold pinList) | (unfold pinListNil)
+    | (unfold pinListCons) | (unfold pinByteArray) | (unfold pinByteArrayMk) | (unfold pinArray)
+    | (unfold pinArrayMk) | (unfold pinUInt8) | (unfold pinUInt8OfNat)
     | with_reducible apply EMono.bind | apply EMono.ite | intro _ | split | (dsimp only))
 
 theorem EMono.run {α : Type} {op : AM α} (h : EMono op) {a : AState} {r : α} {a' : AState}
