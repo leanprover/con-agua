@@ -7,6 +7,7 @@ import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.DeclAndPinIndCopy2
+import ConAgua.Checker.NoVerdictTree
 import all ConAgua.Arena.DeclStep
 
 @[expose] public section
@@ -201,5 +202,35 @@ theorem dss_sim (hp : p.lookup "decl_stores_string" = some declStoresStringL)
     exact ⟨_, a, run _ rfl, rfl, rfl, dss_one hw hl1⟩
 
 end gate
+
+/-! ## The gates -/
+
+/-- **The model of `str_gate_ok(vis)`**. -/
+l_model strGateOk_specW (p : Prog) (hp : p.lookup "str_gate_ok" = some strGateOkL)
+  fns [hp ↦ strGateOkW list]
+  specs [callW_spec p n "str_table_ok"]
+  grind [arena_grind] extra [ld64_rdW_specE]
+
+/-- **The model of `str_gate_after`, both outcomes**: the reads lifted. -/
+l_model strGateAfter_specE (p : Prog) (hp : p.lookup "str_gate_after" = some strGateAfterL)
+  fns [hp ↦ strGateAfterE]
+  specs [callW_spec p n "decl_stores_string", callW_spec p n "str_gate_ok"]
+  grind [arena_grind] extra [ld64_rdW_specE] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-- **The model of `str_gate_before`, both outcomes**: the reads lifted, the certificates' gate
+through its run. -/
+l_model strGateBefore_specE (p : Prog) (hp : p.lookup "str_gate_before" = some strGateBeforeL)
+  fns [hp ↦ strGateBeforeE]
+  specs [callW_spec p n "decl_stores_string", callW_spec p n "rom_pin_sets"]
+  grind [arena_grind] extra [ld64_rdW_specE] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+#print strGateOkW
+#print strGateAfterE
+#print strGateBeforeE
+#check @strGateAfterE.k_str_gate_ok.arm1
+#check @strGateAfterE.k_decl_stores_string.arm1
+#check @strGateBeforeE.k_decl_stores_string.arm1
 
 end L.Ind
