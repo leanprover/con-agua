@@ -226,11 +226,13 @@ l_model strGateBefore_specE (p : Prog) (hp : p.lookup "str_gate_before" = some s
   grind [arena_grind] extra [ld64_rdW_specE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-#print strGateOkW
-#print strGateAfterE
-#print strGateBeforeE
-#check @strGateAfterE.k_str_gate_ok.arm1
-#check @strGateAfterE.k_decl_stores_string.arm1
-#check @strGateBeforeE.k_decl_stores_string.arm1
+#print strGateOkW.k_str_table_ok
+#print strGateAfterE.k_decl_stores_string
+#print strGateAfterE.k_str_gate_ok
+#print strGateAfterE.j1
+#print strGateBeforeE.k_decl_stores_string
+#print strGateBeforeE.k_rom_pin_sets
+#print strGateBeforeE.j1
+#print strGateBeforeE.k_check_str_cert_pin
 
 end L.Ind
