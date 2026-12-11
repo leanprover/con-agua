@@ -473,8 +473,6 @@ quotient package's record (`check_quot_record`, slot `4`); else the constant che
 recognised axioms: the standard two, `Lean.trustCompiler`, the `ofReduce*` pair; `propext`/`choice`
 of another shape and every other axiom decline; `sorryAx` is skipped. -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkDeclKind` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkDeclKind`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.checkByteOp`, `ConRon.Arena.checkOfListGate` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclAxiom : FunDecl := lfn (i, vis) locals (p, n, s, e, z, w, a, b) {
   p := call erec_ci(i, 0);
@@ -548,12 +546,12 @@ def checkStructuralNatPinL : FunDecl :=
 }
 
 /-- `check_decl_defn(i, vis)`: the `.defnDecl` arm: the constant check (a certified operation's
-name allowed), the definition check, then for a `natOpNames` member the structural-`Nat` gate,
-for a `natDivModNames` member the pin gate over the ROM's variants (`rom_pin_sets()`), and the
-push. -/
+name allowed), the definition check, then the four gates in the twin's order: for a `natOpNames`
+member the structural-`Nat` gate, for a `byteOpNames` member the byte array operation's
+(`check_byte_op`), for a `natDivModNames` member the pin gate over the ROM's variants
+(`rom_pin_sets()`), the old string-literal rule's (`check_of_list_gate`, which passes any other
+name); and the push. -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkDeclKind`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.checkByteOp`, `ConRon.Arena.checkOfListGate` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkDeclKind` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclDefn : FunDecl := lfn (i, vis) locals (p, n, z, v, no, nl, c, po, pl, w) {
   p := call erec_ci(i, 1);
@@ -564,20 +562,21 @@ def checkDeclDefn : FunDecl := lfn (i, vis) locals (p, n, z, v, no, nl, c, po, p
   (no, nl) := call nat_op_names();
   c := call sl_contains(no, nl, n);
   if c != 0 { v := call check_structural_nat_pin(v, p, n) };
+  c := call byte_op_has(n);
+  if c != 0 { v := call check_byte_op(v, p, n) };
   (no, nl) := call nat_div_mod_names();
   c := call sl_contains(no, nl, n);
   if c != 0 {
     (po, pl) := call rom_pin_sets();
     v := call check_div_mod_pin(po, pl, v, p, n)
   };
+  v := call check_of_list_gate(v, p, n);
   w := call env_push(v, p);
   return w
 }
 
 /-- `check_decl_thm(i, vis)`: the `.thmDecl` arm. -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkDeclKind`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.checkByteOp`, `ConRon.Arena.checkOfListGate` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkDeclKind` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclThm : FunDecl := lfn (i, vis) locals (p, z, w) {
   p := call erec_ci(i, 2);
@@ -591,8 +590,6 @@ def checkDeclThm : FunDecl := lfn (i, vis) locals (p, z, w) {
 `Lean.reduceNat`/`Lean.reduceBool` (`reduceOpNames`, pin slots `43`, `44`) the pin gate, and the
 push. -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkDeclKind`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.checkByteOp`, `ConRon.Arena.checkOfListGate` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkDeclKind` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
   p := call erec_ci(i, 0);
@@ -613,8 +610,6 @@ def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
 /-- `check_decl_quot(i, vis)`: the `.quotDecl` arm: `check_quot_record` at the record's slot
 (`DECL` word 7: `1` type, `2` ctor, `3` lift, else ind). -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkDeclKind`, `ConRon.Arena.byteOpNames`, `ConRon.Arena.checkByteOp`, `ConRon.Arena.checkOfListGate` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkDeclKind` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclQuot : FunDecl := lfn (i, vis) locals (kw, k, p, w) {
   kw := DECL.u64[7 + 8 * i];
