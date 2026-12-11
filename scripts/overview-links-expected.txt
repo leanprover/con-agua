@@ -11,7 +11,7 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "823dfc9b337048c778d6d42bc69531080c8a039d"
+    20  rev = "f8771bc976cf9c9e0ff91bf7ab21872e4fcfe0a1"
     21  subDir = "proof"
 
 == main.c#L1-L44
@@ -771,9 +771,9 @@
    248    | .ok v => ∃ y a', T.run a = .ok (y, a') ∧ R v y a'
    249    | .error e => G → ErrClaim T a e
 
-== ConAgua/Checker/NoVerdictClosed.lean#L242-L243
-   242  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
-   243    closedNV_of_all nvTree.eq checkerProg_nvChk
+== ConAgua/Checker/NoVerdictClosed.lean#L245-L246
+   245  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
+   246    closedNV_of_all nvTree.eq checkerProg_nvChk
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
@@ -1678,7 +1678,7 @@
    109  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
    110  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
    111  `lvlEq_refines`). -/
-   112  -- con-ron: ConRon/Arena/Core.lean:168-185 ConRon.Arena.lvlEq?
+   112  -- con-ron: ConRon/Arena/Core.lean:175-192 ConRon.Arena.lvlEq?
    113  @[no_expose, l_impl ConRon.Arena.lvlEq?]
    114  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
    115    CTL.u64[192] := 0;
@@ -1758,31 +1758,31 @@
     64    grind [arena_grind] fold [tierW, idxW] finish [tierW, idxW] gen 20 heartbeats 1000000
     65  ```
 
-== ConAgua/Arena/ArenaRel.lean#L285-L308
-   285  /-- **The arena relation**: every represented table and the pool (the store tier, over
-   286  `a.store`), and the memo tier as one nested group over `a.memos`, on the one layout above. Kept
-   287  opaque to `grind` (DESIGN.md, "Does the relation scale?"): proofs name its fields. -/
-   288  structure ArenaR (m : Mem) (a : AState) : Prop where
-   289    lit : LitR m a
-   290    app : AppR m a
-   291    sort : SortR m a
-   292    const : ConstR m a
-   293    letE : LetR m a
-   294    bvar : BVarR m a
-   295    fvar : FVarR m a
-   296    lam : LamR m a
-   297    forallE : ForallR m a
-   298    proj : ProjR m a
-   299    zero : ZeroR m a
-   300    succ : SuccR m a
-   301    max : MaxR m a
-   302    imax : ImaxR m a
-   303    param : ParamR m a
-   304    ls : LsR m a
-   305    nanon : NAnonR m a
-   306    nstr : NStrR m a
-   307    nnum : NNumR m a
-   308    memos : MemosR m a.memos
+== ConAgua/Arena/ArenaRel.lean#L286-L309
+   286  /-- **The arena relation**: every represented table and the pool (the store tier, over
+   287  `a.store`), and the memo tier as one nested group over `a.memos`, on the one layout above. Kept
+   288  opaque to `grind` (DESIGN.md, "Does the relation scale?"): proofs name its fields. -/
+   289  structure ArenaR (m : Mem) (a : AState) : Prop where
+   290    lit : LitR m a
+   291    app : AppR m a
+   292    sort : SortR m a
+   293    const : ConstR m a
+   294    letE : LetR m a
+   295    bvar : BVarR m a
+   296    fvar : FVarR m a
+   297    lam : LamR m a
+   298    forallE : ForallR m a
+   299    proj : ProjR m a
+   300    zero : ZeroR m a
+   301    succ : SuccR m a
+   302    max : MaxR m a
+   303    imax : ImaxR m a
+   304    param : ParamR m a
+   305    ls : LsR m a
+   306    nanon : NAnonR m a
+   307    nstr : NStrR m a
+   308    nnum : NNumR m a
+   309    memos : MemosR m a.memos
 
 == ConAgua/Arena/ConsLibRel.lean#L11-L31
     11  /-!
@@ -1868,14 +1868,14 @@
     52    ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (s₀ : St), Pre s₀.mem → ⦃fun s => s = s₀⦄ invoke p (exec p n) f []
     53      ⦃fun r s' => LocEq s' s₀ ∧ Post r s'.mem; ⊤⦄
 
-== ConAgua/Checker/BuildStage.lean#L347-L353
-   347    r7 : R7 (ConAgua.Final.loadMem b pb sz) m₇ pb ds ipins sE
-   348    build : BuildR (dnOf sE.store) ds m sF I
-   349    frozen : FrozenR m I
-   350    fsize : I.firsts.size = ds.size
-   351    grow : BKeep m₇ m
-   352    frame : MemFrame biA biC m₇ m
-   353    bytes : m.bytes = m₇.bytes
+== ConAgua/Checker/BuildStage.lean#L372-L378
+   372  theorem buildStage_checker (b pb : ByteArray) (sz : TieredArray → Nat) (hpb : pb.size < 2 ^ 63)
+   373      (hsz : ∀ s, sz s < 2 ^ 64) :
+   374      ∀ n, n ≤ 2 ^ 62 → ∀ (s₀ : St) (cnt : Word),
+   375        ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "build_index" [cnt]
+   376        ⦃fun _ s' => LocEq s' s₀ ∧ (Q7 b (checkerRels b pb sz) s₀.mem →
+   377          (∀ h : 0 < (s₀.mem.arr64 L.Front.DECL).size, cnt = (s₀.mem.arr64 L.Front.DECL)[0]) →
+   378          FoldA b pb sz s'.mem ∧ s'.mem.arr64 L.Front.DECL = s₀.mem.arr64 L.Front.DECL); ⊤⦄ := by
 
 == ConAgua/Checker/Pipeline.lean#L74-L77
     74  /-- What every stage may assume of the inputs: a 64-bit platform, both buffers below `2^63`
@@ -2307,7 +2307,7 @@
 
 == ConAgua/Checker/Entry.lean#L149-L171
    149  /-- `check_b()`: on the worker region's first call the seed (`CTL`) from the buffer; on every call
-   150  the phase's words of the seed (`CTL[128]`, `CTL[162‥173]`, `CTL[224]`: the stream index's counter,
+   150  the phase's words of the seed (`CTL[128]`, `CTL[162‥177]`, `CTL[224]`: the stream index's counter,
    151  the frozen literal names, the solution's flag; the compared run's second phase continues on the
    152  first phase's region with its own header's seed) re-read from the buffer (none in place: `CTLF`
    153  empty), and the core caches flushed (the worker's empty caches: in place, the index build's level-equality
