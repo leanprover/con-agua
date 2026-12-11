@@ -8,6 +8,12 @@ import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.DeclAndPinIndCopy2
 import ConAgua.Checker.NoVerdictTree
+import ConAgua.Arena.RefWalk
+import ConAgua.Arena.StageC
+public import ConAgua.Arena.CrOKFrame
+public import ConAgua.Arena.DeclDivModSpec.RomPinSets
+public import ConAgua.Verdict.VCtx
+public import ConRon.Bridge.Checker.Hyp
 import all ConAgua.Arena.DeclStep
 
 @[expose] public section
@@ -226,13 +232,166 @@ l_model strGateBefore_specE (p : Prog) (hp : p.lookup "str_gate_before" = some s
   grind [arena_grind] extra [ld64_rdW_specE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-#print strGateOkW.k_str_table_ok
-#print strGateAfterE.k_decl_stores_string
-#print strGateAfterE.k_str_gate_ok
-#print strGateAfterE.j1
-#print strGateBeforeE.k_decl_stores_string
-#print strGateBeforeE.k_rom_pin_sets
-#print strGateBeforeE.j1
-#print strGateBeforeE.k_check_str_cert_pin
+section gates
+variable {p : Prog}
+
+/-- A `0`/`1` word masked by a flag word's test. -/
+theorem and01 {t c : Word} (ht : t.toNat ≤ 1) :
+    (t &&& (if c ≠ 0 then 1 else 0)) ≠ 0 ↔ ((t != 0) && (c != 0)) = true := by
+  have h01 : t = 0 ∨ t = 1 := by
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp ht with h | h
+    · exact .inl (UInt64.toNat_inj.mp (by simp [h]))
+    · exact .inr (UInt64.toNat_inj.mp (by simp [h]))
+  rcases h01 with rfl | rfl <;> by_cases hc : c = 0 <;> simp [hc]
+
+/-- **`str_gate_ok(vis)` refines `strGateOk fe`**, a read: `String`'s table (`StrTableOkOK`), then
+the layer's string-literal flag `CTL[161]` (`EnvR.strLit`). -/
+@[refines ConRon.Arena.strGateOk]
+theorem sgo_sim (hp : p.lookup "str_gate_ok" = some strGateOkL) (hst : StrTableOkOK p)
+    {dn : NIdx → Option ConLeche.Name} {n : Nat} {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
+    {M : ModeMaps} {eb : Word} (hC : CoreS dn m a vis fe M eb) :
+    Sim (callW p n "str_gate_ok" [vis] m) (strGateOk fe) a
+      (fun r b m' a' => m' = m ∧ a' = a ∧ (r.headD 0 ≠ 0 ↔ b = true)) := by
+  intro r m' h
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (strGateOk_specW p hp n _ vis) h
+  generalize s'.mem = m' at hW ⊢
+  cases n with
+  | zero => simp [strGateOkW] at hW
+  | succ n =>
+  simp only [strGateOkW] at hW
+  rcases c1 : callW p n "str_table_ok" [vis] m with _ | ⟨r1, m1⟩
+  · rw [c1] at hW; simp [strGateOkW.k_str_table_ok] at hW
+  rw [c1] at hW
+  obtain ⟨s1, hs1, -, hm1, hrun1, hb1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (hst n _ a dn vis fe M eb hC) c1
+  have e1 : m1 = m := by rw [← hs1, hm1]
+  subst e1
+  simp only [strGateOkW.k_str_table_ok, Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨rfl, rfl⟩ := hW
+  refine ⟨_, a, by simp only [strGateOk, StateT.run_bind, hrun1]; rfl, rfl, rfl, ?_⟩
+  rw [List.headD_cons, and01 hb1, hC.env.strLit]
+  rfl
+
+/-- **`str_gate_after(i, bo, bl, vis2)` refines `strGateAfter fe2 d`, both outcomes**, for the
+declaration's words (`BnoArgs`): `decl_stores_string` (`dss_sim`), at `String`'s declaration
+`str_gate_ok` (`sgo_sim`) and its failure the twin's `strTableError`; a read. -/
+@[refines ConRon.Arena.strGateAfter]
+theorem sga_ref
+    (hds : p.lookup "decl_stores_string" = some declStoresStringL)
+    (hpa : p.lookup "pin_at" = some pinAtL) (hbh : p.lookup "block_has_name" = some blockHasNameL)
+    (hgo : p.lookup "str_gate_ok" = some strGateOkL) (hst : StrTableOkOK p) {G : Prop}
+    {dn : NIdx → Option ConLeche.Name} {n : Nat} {m : Mem} {a : AState} {d : IDeclaration}
+    {i bo bl vis2 : Word} {fe2 : IFEnv} {M : ModeMaps} {eb : Word}
+    (hC : CoreS dn m a vis2 fe2 M eb)
+    (hA : BnoArgs d (rdW (m.arr64 DECL) (1 + 8 * i)) (rdW (m.arr64 DECL) (2 + 8 * i) &&& 4294967295)
+      bo bl m) :
+    RefE G (strGateAfterE p n m i bo bl vis2) (strGateAfter fe2 d) a
+      (fun v _ a' => v.2 = m ∧ a' = a) := by
+  cases n with
+  | zero => simp only [strGateAfterE]; exact RefE.of_cls0 (by simp)
+  | succ n =>
+  simp only [strGateAfterE]
+  unfold strGateAfter
+  refine RefE.bindSim (fun _ => rfl) (dss_sim hds hpa hbh ⟨fun _ => hC.pins⟩ hA)
+    fun r1 b m1 a1 _ _ ⟨e1, e2, hr1⟩ => ?_
+  subst e1 e2 hr1
+  cases b with
+  | false =>
+    simp only [strGateAfterE.k_decl_stores_string, Bool.false_eq_true, ite_false, List.headD_cons,
+      ne_eq, not_true_eq_false, strGateAfterE.j1]
+    exact RefE.ret rfl ⟨rfl, rfl⟩
+  | true =>
+    rw [strGateAfterE.k_decl_stores_string.arm1 _ _ _ _ _ (by decide)]
+    simp only [ite_true]
+    refine RefE.bindSim (fun _ => rfl) (sgo_sim hgo hst hC)
+      fun r2 g m2 a2 _ _ ⟨e1, e2, hg⟩ => ?_
+    subst e1 e2
+    simp only [strGateAfterE.k_str_gate_ok, strGateAfterE.j1]
+    cases g with
+    | false =>
+      have h0 : r2.headD 0 = 0 := Classical.byContradiction fun h => by simpa using hg.mp h
+      simp only [h0, ite_true, Bool.false_eq_true, ite_false]
+      exact fun _ => ErrClaim.fail_abort _ _ (by decide)
+    | true =>
+      have h0 : r2.headD 0 ≠ 0 := hg.mpr rfl
+      simp only [h0, ite_false, ite_true]
+      exact RefE.ret rfl ⟨rfl, rfl⟩
+
+/-! ## The gate before the declaration -/
+
+local notation "V" => ConLeche.CheckMode.verified
+
+/-- What the UTF-8 certificates' gate gives besides the twin's run (from `m`, `a`): `StageC` after
+it, the growth, the twin's core step, `consts_resolve_ffast`'s memo. -/
+structure StrPinPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (env : ConLeche.Env) (m : Mem) (a : AState) (m' : Mem) (a' : AState) : Prop where
+  stage : StageC dn vis fe env m' a'
+  grow : IWGrow m m'
+  step : ConRon.Bridge.CoreStep env fe a a'
+  cr : L.Stubs.CrOK m'
+
+/-- **`check_str_cert_pin(po, pl, vis)` refines `checkStrCertPin` under `StageC`, both outcomes**,
+over the ROM's variant records (the `IW` slice `(po, pl)`): the statement `DeclStrCertT.lean`
+proves (`cscp_ref`). -/
+def CscpSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
+  ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (pins : List INatOpPinSet) (pinsP : List ConLeche.NatOpPinSet)
+    (m : Mem) (a : AState) (vis po pl : Word) (fe : IFEnv) (env : ConLeche.Env),
+    StageC dn vis fe env m a → ConLeche.EnvWF env → L.Stubs.CrOK m →
+    PinsIW m po.toNat pl.toNat pins → ConRon.Bridge.PinsDenote a.store pins pinsP →
+    RefE (CoreStubsE p) (callE p n "check_str_cert_pin" [po, pl, vis] m) (checkStrCertPin V pins fe) a
+      (fun v _ a' => StrPinPost dn vis fe env m a v.2 a')
+
+/-- **`str_gate_before(i, bo, bl, vis)` refines `strGateBefore` under `StageC`, both outcomes**
+(con-ron's `strGateBefore_bridge`): `decl_stores_string` (`dss_sim`), at `String`'s declaration the
+ROM's variant records (`rom_pin_sets`, a leaf) and the certificates' gate (`CscpSpec`). -/
+@[refines ConRon.Arena.strGateBefore]
+theorem sgb_ref (hD : DmProg10 p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hds : p.lookup "decl_stores_string" = some declStoresStringL)
+    (hbh : p.lookup "block_has_name" = some blockHasNameL) {dn : NIdx → Option ConLeche.Name}
+    (hcs : CscpSpec p dn) {n : Nat} (hn : n ≤ 2 ^ 62 + 1) {pins : List INatOpPinSet}
+    {pinsP : List ConLeche.NatOpPinSet} {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
+    {env : ConLeche.Env} {d : IDeclaration} {i bo bl : Word} (hC : StageC dn vis fe env m a)
+    (henv : ConLeche.EnvWF env) (hCr : L.Stubs.CrOK m) (hPS : L.Rom.PinSetsR m pins)
+    (hPD : ConRon.Bridge.PinsDenote a.store pins pinsP)
+    (hA : BnoArgs d (rdW (m.arr64 DECL) (1 + 8 * i)) (rdW (m.arr64 DECL) (2 + 8 * i) &&& 4294967295)
+      bo bl m) :
+    RefE (CoreStubsE p) (strGateBeforeE p n m i bo bl vis) (strGateBefore V pins fe d) a
+      (fun v _ a' => StrPinPost dn vis fe env m a v.2 a') := by
+  cases n with
+  | zero => simp only [strGateBeforeE]; exact RefE.of_cls0 (by simp)
+  | succ n =>
+  simp only [strGateBeforeE]
+  unfold strGateBefore
+  refine RefE.bindSim (fun _ => rfl)
+    (dss_sim hds hD.toDmProg9.toDmProg8.toDmProg7.toDmProg6.toDmProg5.toMasterProg.lPinAt hbh
+      hC.stage.check.pins hA)
+    fun r1 b m1 a1 _ _ ⟨e1, e2, hr1⟩ => ?_
+  subst e1 e2 hr1
+  cases b with
+  | false =>
+    simp only [strGateBeforeE.k_decl_stores_string, Bool.false_eq_true, ite_false, List.headD_cons,
+      ne_eq, not_true_eq_false, strGateBeforeE.j1]
+    exact RefE.ret rfl ⟨hC, IWGrow.refl _, ConRon.Bridge.CoreStep.refl hC.check, hCr⟩
+  | true =>
+    rw [strGateBeforeE.k_decl_stores_string.arm1 _ _ _ _ _ (by decide)]
+    simp only [ite_true]
+    refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r2 m2 c2 => ?_
+    obtain ⟨hS2, hg2, -, hI2⟩ := romPinSets_ref hD hC.stage hPS c2
+    have hf2 := callW_leafFrame hcl (leaf_mem _ (by decide)) c2
+    have hC2 : StageC dn vis fe env m2 a1 :=
+      hC.of_leaf hS2 hf2 (ConRon.Bridge.Frontend.IStepS.refl hC.check.state)
+    have hCr2 := hkp.call (im_mem _ (by decide +kernel)) c2 hCr
+    simp only [strGateBeforeE.k_rom_pin_sets]
+    have h3 := hcs n (by omega) pins pinsP m2 a1 vis (r2.headD 0) (r2.tail.headD 0) fe env hC2 henv
+      hCr2 hI2 hPD
+    rcases c3 : callE p n "check_str_cert_pin" [r2.headD 0, r2.tail.headD 0, vis] m2 with
+      e | ⟨r3, m3⟩
+    · rw [c3] at h3; exact h3
+    rw [c3] at h3
+    obtain ⟨y, a3, hy, hR⟩ := h3
+    exact RefE.ret hy ⟨hR.stage, hg2.trans hR.grow, hR.step, hR.cr⟩
+
+end gates
 
 end L.Ind
