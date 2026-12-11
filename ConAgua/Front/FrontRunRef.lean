@@ -82,9 +82,9 @@ theorem finishFrom_fail (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (
       simp [hs, hq, applyLine, hp, StateT.run_bind, hv]
       rfl
 
-/-- **A line holding a string that is no `String` ends the twin's parse with a reject**: con-leche's
-scan fails with the tag `badUtf8` or `badSurrogate` (`errW` not `0`), which `scanErrToError` makes
-`.invalid` (through `feedChunk`: the line has a newline after it; a last line without one is read
+/-- **A line holding a string that is no `String` or a byte array literal that is no hexadecimal
+pairs ends the twin's parse with a reject**: con-leche's scan fails with the tag `badUtf8`,
+`badSurrogate` or `badByteArrayVal` (`errW` not `0`), which `scanErrToError` makes `.invalid` (through `feedChunk`: the line has a newline after it; a last line without one is read
 from a copy by the streaming driver, whose scan's error tag con-leche's lemmas do not determine,
 docs/deviations.md, D62). -/
 theorem finishFrom_scanBad (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
@@ -252,7 +252,10 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
     by_cases hc1 : c = 18446744073709551615
     · rw [frontRunE.k_front_line.abort1 _ _ _ _ _ _ h0 h2 hc1]
       exact fun _ _ => hT
-    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1]
+    by_cases hc2 : c = 18446744073709551614
+    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1 hc2]
+      exact fun _ _ => hT
+    · rw [frontRunE.k_front_line.abort3 _ _ _ _ _ _ h0 h2 hc1 hc2]
       exact fun _ _ => hT
   rw [hf] at hS
   obtain ⟨r, q, st', hsc, hq, hpl, hok', hres, hInv⟩ :=

@@ -31,7 +31,7 @@ Each returns the position after the value, or `0` for failure; the value itself 
   and never fails, so the validator does not read it.
 * `scan_quoted_nat(i)` (`:1116`): `"digits"`.
 * a `byteArrayVal` literal is `spell_slow(i, 3)` (con-leche's `scanQuotedHex`: the string decoded,
-  then `hexValue?`).
+  then `hexValue?`; a text that is no hexadecimal pairs answers the code `badHexW`).
 * `scan_binder_info(i)` (`:1132`) and the string arms of `scan_hints(i)` (`:1219`) compare with
   `match_word(i, o, n)`, `match_lit` (`ConAgua.Scan.Lit`) over the constant `WORDS`.
 * `scan_nat_list(i)` (`:1162,1208`): `[n, …]`; returns `(end, count)`, since `max`/`imax` need
@@ -73,7 +73,8 @@ def slotNatN (b : Array UInt8) (ks v : Word) : Word :=
 `String` answers its code, `L.Scan.IsBad`, as con-leche passes `scanString`'s failure on) and its
 text checked (`k = 0`: a binder info, `1`: a hint spelled as a string, `2`: decimal digits, `3`:
 pairs of lowercase hexadecimal digits, con-leche's `scanQuotedHex`, which always decodes). The
-string's end, else `0`. -/
+string's end, else `0`; at `k = 3` a text that is no hexadecimal pairs answers `badHexW` (con-leche's
+`badByteArrayVal`, a reject since con-leche task #667). -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:886-892 ConLeche.Frontend.BinderInfoRec.ofString?
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:960-964 ConLeche.Frontend.HintsRec.ofString?
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:833-838 ConLeche.Frontend.decimalValue?
@@ -81,7 +82,7 @@ string's end, else `0`. -/
 @[no_expose, l_impl ConLeche.Frontend.scanQuotedHex] def spellSlow : FunDecl := lfn (i, k) locals (e, m) {
   e := call scan_string(i);
   if e == 0 { return 0 };
-  if 18446744073709551614 <= e { return e };
+  if 18446744073709551613 <= e { return e };
   if k == 2 {
     m := call esc_digits(i + 1, e - 1);
     if m != 0 { return e };
@@ -90,7 +91,7 @@ string's end, else `0`. -/
   if k == 3 {
     m := call esc_hex(i + 1, e - 1);
     if m != 0 { return e };
-    return 0
+    return 18446744073709551613
   };
   if k == 0 {
     m := call esc_eq(i + 1, e - 1, 391, 7);
@@ -117,7 +118,7 @@ def escW (b : Array UInt8) (i e : Word) (o l : Nat) : Word :=
 /-- `spell_slow(i, k)`. -/
 def spellSlowN (b : Array UInt8) (i k : Word) : Word :=
   if L.Scan.Str.scanStringN b i = 0 then 0
-  else if 18446744073709551614 ≤ L.Scan.Str.scanStringN b i then L.Scan.Str.scanStringN b i
+  else if 18446744073709551613 ≤ L.Scan.Str.scanStringN b i then L.Scan.Str.scanStringN b i
   else if k = 2 then
     if UInt64.ofNat (L.Scan.Esc.escDigitsN b (i + 1).toNat (L.Scan.Str.scanStringN b i - 1).toNat) ≠ 0
     then L.Scan.Str.scanStringN b i
@@ -125,7 +126,7 @@ def spellSlowN (b : Array UInt8) (i k : Word) : Word :=
   else if k = 3 then
     if UInt64.ofNat (L.Scan.Esc.escHexN b (i + 1).toNat (L.Scan.Str.scanStringN b i - 1).toNat) ≠ 0
     then L.Scan.Str.scanStringN b i
-    else 0
+    else L.Scan.badHexW
   else if k = 0 then
     if escW b i (L.Scan.Str.scanStringN b i) 391 7 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 398 8 ≠ 0 ∨
         escW b i (L.Scan.Str.scanStringN b i) 406 14 ≠ 0 ∨ escW b i (L.Scan.Str.scanStringN b i) 420 12 ≠ 0
@@ -597,7 +598,7 @@ theorem unescN_cases (b : Array UInt8) (j e r : Word) :
 /-- A string `scanStringN` accepts is its quotes and a body: its end is at least two past `i`,
 and inside the array. -/
 theorem scanStringN_bounds (b : Array UInt8) (hb : b.size < 2 ^ 63) (i : Word)
-    (h0 : L.Scan.Str.scanStringN b i ≠ 0) (h1 : ¬ 18446744073709551614 ≤ L.Scan.Str.scanStringN b i) :
+    (h0 : L.Scan.Str.scanStringN b i ≠ 0) (h1 : ¬ 18446744073709551613 ≤ L.Scan.Str.scanStringN b i) :
     i.toNat + 2 ≤ (L.Scan.Str.scanStringN b i).toNat ∧ (L.Scan.Str.scanStringN b i).toNat ≤ b.size := by
   unfold L.Scan.Str.scanStringN at h0 h1 ⊢
   by_cases hi : i < UInt64.ofNat b.size ∧ byteW b i = 34
@@ -617,7 +618,7 @@ theorem scanStringN_bounds (b : Array UInt8) (hb : b.size < 2 ^ 63) (i : Word)
     have hfin : i.toNat + 2 ≤ ((UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) + 1).toNat ∧
         ((UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) + 1).toNat ≤ b.size := by
       rw [hend, hi1]; omega
-    have hbad : ¬ (18446744073709551614 : Word) ≤ L.Scan.badUtf8W → False := fun h => h (by decide)
+    have hbad : ¬ (18446744073709551613 : Word) ≤ L.Scan.badUtf8W → False := fun h => h (by decide)
     have hU := unescN_cases b (i + 1) (UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) (i + 1)
     revert h0 h1 hU
     generalize L.Scan.Str.unescN b (i + 1) (UInt64.ofNat (L.Examples.strCloseN b (i + 1).toNat)) (i + 1) = U
@@ -632,7 +633,10 @@ theorem scanStringN_bounds (b : Array UInt8) (hb : b.size < 2 ^ 63) (i : Word)
         rcases hU with h | h | h
         · exact absurd h h0
         · exact absurd h hc2
-        · exact absurd h h1
+        · exact absurd (show (18446744073709551613 : Word) ≤ U by
+            have := UInt64.le_iff_toNat_le.mp h
+            rw [UInt64.le_iff_toNat_le]
+            simp only [L.Scan.badSurW, UInt64.reduceToNat] at this ⊢; omega) h1
       · exact hfin
     · rename_i hc1
       rw [ite_eq_right hc1] at h0 h1
@@ -691,7 +695,7 @@ theorem keyOfMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i ke
         L.Scan.Key.keyAt_spec p hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa b n, hes.key n] <;> finish [St.setLoc]
 
 include hpss hes in
-attribute [local lang_grind] spellSlowN escW in
+attribute [local lang_grind] spellSlowN escW L.Scan.badHexW in
 theorem spellSlow_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i k : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "spell_slow" [i, k]

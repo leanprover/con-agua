@@ -587,7 +587,7 @@ theorem nb_off (q : USize) (hq : q < b.usize) (k : Nat) (hk : k ≤ 16) :
     ¬ L.Scan.IsBad (q.toUInt64 + (OfNat.ofNat k : UInt64)) := by
   have hqn : q.toNat < b.size := by
     rw [USize.lt_iff_toNat_lt, usize_toNat_eq b h64 (by omega)] at hq; exact hq
-  unfold L.Scan.IsBad L.Scan.badSurW
+  unfold L.Scan.IsBad L.Scan.badHexW
   rw [UInt64.le_iff_toNat_le, UInt64.toNat_add, USize.toNat_toUInt64]
   simp only [UInt64.toNat_ofNat]
   have : k % 2 ^ 64 = k := Nat.mod_eq_of_lt (by omega)

@@ -58,7 +58,7 @@ def skipValue : FunDecl := lfn (i) locals (c, e, m) {
   c := IN.u8[i];
   if c == 34 {
     e := call scan_string(i);
-    if 18446744073709551614 <= e { return 0 };
+    if 18446744073709551613 <= e { return 0 };
     return e
   };
   if c == 91 { e := call skip_array_rest(i + 1); return e };
@@ -142,7 +142,7 @@ def skipMembers : FunDecl := lfn (i) locals (e, j, k) {
   if IN.u8[i] != 34 { return 0 };
   e := call scan_string(i);
   if e == 0 { return 0 };
-  if 18446744073709551614 <= e { return 0 };
+  if 18446744073709551613 <= e { return 0 };
   j := call skip_ws(e);
   if j < len(IN.u8) && IN.u8[j] == 58 {
     k := call skip_ws(j + 1);
@@ -336,7 +336,7 @@ variable
     (hsam : p.lookup "skip_after_member" = some skipAfterMember)
 include hb hpc hpv hpb hph hp4 hpx hpu hps hpe hpt hpw hpd hpn hpl hsv hsa hse hsae hso hsm hsam
 
-attribute [local lang_grind] ByteIs IsBad badSurW
+attribute [local lang_grind] ByteIs IsBad badSurW badHexW
 
 /-- The seven specs together, by induction on the fuel: a call at fuel `n + 1` runs its callees at
 fuel `n`. -/

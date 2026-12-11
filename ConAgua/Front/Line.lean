@@ -24,8 +24,8 @@ header only as the first line, every other record never there; a misplaced
 line aborts, the twin's `.internal` failure): a name or level line by `apply_rec` (`apply_nstr`,
 `apply_nnum`, `apply_level`, `ConAgua.Front.Apply`), an expression line by `apply_expr`, a
 declaration or inductive line by `apply_dline` (below). It returns `(0, 0)` for a line that does
-not scan, `(2, c)` for one that holds a string that is no `String` (`c` the code, `badUtf8W` or
-`badSurW`) and has a newline after it, `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
+not scan, `(2, c)` for one that holds a string that is no `String` or a byte array literal that is
+no hexadecimal pairs (`c` the code, `badUtf8W`, `badSurW` or `badHexW`) and has a newline after it, `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
 `meta` header changes nothing. A number of more than 18 digits aborts
 (`docs/deviations.md`, D2), as does a full pool or table.
 
@@ -55,7 +55,7 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
   if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
   (j, pl, idx, a, c, d) := call line_rec(s + 1);
   if j == 0 { return (0, 0) };
-  if 18446744073709551614 <= j {
+  if 18446744073709551613 <= j {
     -- a last line with no newline is read twice by the twin's chunked parse (`chunkFinish`):
     -- no claim there (docs/deviations.md, D62)
     q := call newline_from(i);

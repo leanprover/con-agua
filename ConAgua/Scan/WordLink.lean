@@ -106,10 +106,12 @@ def okW {α : Type} : ScanRes α → Word
   | .err _ => 0
 
 /-- A failure's tag as the validator's word: the two codes of a string that is no `String`
-(`L.Scan.badUtf8W`, `L.Scan.badSurW`), `0` for every other tag. -/
+(`L.Scan.badUtf8W`, `L.Scan.badSurW`) and that of a byte array literal that is no hexadecimal
+pairs (`L.Scan.badHexW`): the tags `scanErrToError` makes a reject; `0` for every other tag. -/
 def errW : ErrTag → Word
   | .badUtf8 => L.Scan.badUtf8W
   | .badSurrogate => L.Scan.badSurW
+  | .badByteArrayVal => L.Scan.badHexW
   | _ => 0
 
 /-- A scanner's result as the word of a validator that reports a string that is no `String`:

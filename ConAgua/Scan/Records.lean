@@ -57,7 +57,7 @@ def strNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 2) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
-      if 18446744073709551614 <= e { return e };
+      if 18446744073709551613 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 2
     } else {
@@ -204,7 +204,7 @@ def binderLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 1) != 0 { return 0 };
       e := call scan_binder_info(v);
       if e == 0 { return 0 };
-      if 18446744073709551614 <= e { return e };
+      if 18446744073709551613 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 1
     } else if k == 6 {  -- `body`
@@ -1048,7 +1048,7 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 2) != 0 { return 0 };
       e := call scan_hints(v);
       if e == 0 { return 0 };
-      if 18446744073709551614 <= e { return e };
+      if 18446744073709551613 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 2
     } else if k == 37 {  -- `levelParams`
@@ -1066,7 +1066,7 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 16) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
-      if 18446744073709551614 <= e { return e };
+      if 18446744073709551613 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 16
     } else if k == 67 {  -- `type`
@@ -1263,7 +1263,7 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 1) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
-      if 18446744073709551614 <= e { return e };
+      if 18446744073709551613 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 1
     } else if k == 37 {  -- `levelParams`

@@ -277,4 +277,5 @@ static const char *const reasons[] = {
   "unsupported String: no pin variant's UTF-8 certificates checked",
   "unsupported String: not the structure String.ofByteArray (toByteArray : ByteArray) (isValidUTF8 : toByteArray.IsValidUTF8)",
   "module …: a string in its .olean is not UTF-8",
+  "malformed byteArrayVal literal",
 };
