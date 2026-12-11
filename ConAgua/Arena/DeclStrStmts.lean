@@ -7,6 +7,7 @@ import ConAgua.Arena.DeclByteEqs
 import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
 import ConAgua.Arena.DeclDivModSpec.Cons
 import ConAgua.Arena.IndCopy2
+import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.IndInstallSpec.DomsW
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
@@ -654,6 +655,10 @@ def decPtrs {α : Type} (P : Mem → Word → α → Prop) (m : Mem) (r : List W
     Prop :=
   PtrsL P m (r.headD 0).toNat (r.tail.headD 0).toNat xs
 
+/-- The ranges' slice and its count `5`. -/
+def decRanges (m : Mem) (r : List Word) (xs : List (List EIdx × List EIdx)) : Prop :=
+  decPtrs RangeAt m r xs ∧ r.tail.headD 0 = 5
+
 /-- **One range record and its slot**: `range_rec` (`rangeRec_fref`), then its pointer written
 into slot `x` of the slots' window `[o, o + 5)` (`m2`'s top `o`, the slots allocated). -/
 theorem rangeSlot_step (hX : StrStmtsProg p) {m2 m : Mem} {s : AState} {o x : Word} {i : Nat}
@@ -722,11 +727,11 @@ theorem rangeSlot_final {mH mB mf : Mem} {q1 q2 : Word} {hs bs : List (List EIdx
   exact rangeAt_of hw b1 b2 d1 d2
 
 /-- **`utf8_ranges(n)` refines `utf8Ranges`**: the hypotheses' and the bytes' records, then the
-five range records `[ho, hl, bo, bl]` into a fresh slice of five pointers (`decPtrs RangeAt`). -/
+five range records `[ho, hl, bo, bl]` into a fresh slice of five pointers (`decRanges`). -/
 @[refines ConRon.Arena.utf8Ranges]
 theorem utf8Ranges_ref (hX : StrStmtsProg p) (n : Word) :
     CallRef p "utf8_ranges" [n] (fun m s => StageR vis fe m s ∧ H n)
-      (utf8Ranges (decE n)) (KeepPost vis fe (decPtrs RangeAt)) := by
+      (utf8Ranges (decE n)) (KeepPost vis fe decRanges) := by
   refine CallRef.of_sim (M := fun j mm => utf8RangesW p (j + 1) mm n)
     (fun j s₀ => utf8Ranges_specW p hX.lUtf8Ranges (j + 1) s₀ n) fun j m s ⟨hS, hn⟩ => ?_
   rw [utf8RangesW.arm1]; unfold utf8Ranges
@@ -761,7 +766,7 @@ theorem utf8Ranges_ref (hX : StrStmtsProg p) (n : Word) :
     (x := r3.headD 0 + 3) (by omega) (hx 3 (by decide)) c7
   obtain ⟨S8, G8, K8, T8, W8, B8, L8, P8⟩ := rangeSlot_step hX S7 G7 hot T7 (i := 4)
     (x := r3.headD 0 + 4) (by omega) (hx 4 (by decide)) c8
-  refine ⟨S8, hg1.trans (hg2.trans G8), ?_⟩
+  refine ⟨S8, hg1.trans (hg2.trans G8), ?_, rfl⟩
   have hlh : hs.length = 5 := hF1.2.1
   have hlb : bs.length = 5 := hF2.2.1
   have gH := hg2.trans G8
@@ -804,6 +809,330 @@ theorem utf8Ranges_ref (hX : StrStmtsProg p) (n : Word) :
   | 4, _ =>
     exact ⟨r8.headD 0, by rw [hx 4 (by decide)] at L8; exact L8,
       rangeSlot_final hF1 gH hF2 gB (j := 4) (by decide) W8 rfl rfl rfl rfl⟩
+
+/-! ## The statements -/
+
+/-- **`bytes_onto(o, l, t)` refines `bytesOnto`** for the bytes `bs` of the `IW` slice `(o, l)`:
+the innermost cell first, as the twin's recursion. -/
+@[refines ConRon.Arena.bytesOnto]
+theorem bytesOnto_ref (hX : StrStmtsProg p) (t : Word) (ht : H t) :
+    ∀ (bs : List EIdx) (o l : Word), CallRef p "bytes_onto" [o, l, t]
+      (fun m s => StageR vis fe m s ∧ decHL m o.toNat l.toNat = some bs ∧
+        o.toNat + l.toNat ≤ iwTop m)
+      (bytesOnto bs (decE t)) (KeepPost vis fe decW0E) := by
+  intro bs
+  induction bs with
+  | nil =>
+    intro o l
+    refine CallRef.of_sim (M := fun j mm => bytesOntoW p (j + 1) mm o l t)
+      (fun j s₀ => bytesOnto_specW p hX.lBytesOnto (j + 1) s₀ o l t) fun j m s ⟨hS, hd, _⟩ => ?_
+    have hl : l = 0 := UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+    rw [bytesOntoW.arm1 _ _ _ _ _ _ hl]
+    exact Sim.ret ⟨hS, .refl m, ht, rfl⟩
+  | cons b bs ih =>
+    intro o l
+    refine CallRef.of_sim (M := fun j mm => bytesOntoW p (j + 1) mm o l t)
+      (fun j s₀ => bytesOnto_specW p hX.lBytesOnto (j + 1) s₀ o l t) fun j m s ⟨hS, hd, hb⟩ => ?_
+    obtain ⟨hl0, hwlt, rfl, hrest⟩ := decHL_cons_iw hS.iw.iwSize hd
+    rw [bytesOntoW.arm2 _ _ _ _ _ _ hl0]
+    have hlpos : 0 < l.toNat := Nat.pos_of_ne_zero fun e => hl0 (UInt64.toNat_inj.mp (by simpa using e))
+    have ho1 : (o + 1).toNat = o.toNat + 1 := by
+      have := decHL_bnd m o l hd hS.iw.iwSize
+      rw [UInt64.toNat_add]; simp; omega
+    have hl1 : (l - 1).toNat = l.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    simp only [bytesOnto]
+    refine Sim.ntB ((ih (o + 1) (l - 1)).simG ⟨hS, hrest, by rw [ho1, hl1]; omega⟩ (.refl m))
+      fun r1 _ m1 a1 ⟨hS1, hg1, hl1', rfl⟩ => ?_
+    rw [rdW_iw_grow hg1 (by omega)]
+    exact Sim.ntRet ((byteListCons_ref hX.toByteBaseProg (rdW (m.arr64 IW) o) (r1.headD 0)).simG
+      hS1 hg1) fun _ _ _ _ _ h => h
+
+/-- **A certificate statement record** `[vars, ho, hl, concl]` at `q`: the variables' count, the
+hypotheses' `IW` slice, the conclusion. -/
+def Stmt4At (m : Mem) (q : Word) (st : Nat × List EIdx × EIdx) : Prop :=
+  ∃ v ho hl c : Word, WordsAt m q.toNat [v, ho, hl, c] ∧ v.toNat = st.1 ∧
+    ho.toNat + hl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some st.2.1 ∧ H c ∧
+    decE c = st.2.2
+
+theorem Stmt4At.grow {m m' : Mem} {q : Word} {st : Nat × List EIdx × EIdx} (h : Stmt4At m q st)
+    (hg : IWGrow m m') : Stmt4At m' q st := by
+  obtain ⟨v, ho, hl, c, hw, h1, h2, h3, h4, h5⟩ := h
+  exact ⟨v, ho, hl, c, hw.grow hg, h1, Nat.le_trans h2 hg.iw, by rw [decHL_grow hg h2]; exact h3,
+    h4, h5⟩
+
+/-- The head and the rest of a slice of pointers. -/
+theorem PtrsL.cons {α : Type} {P : Mem → Word → α → Prop} {m : Mem} {o l : Word}
+    {x : α} {xs : List α} (h : PtrsL P m o.toNat l.toNat (x :: xs)) :
+    l ≠ 0 ∧ ∃ q : Word, rdW (m.arr64 IW) o = q ∧ iwA m o.toNat = some q ∧ P m q x ∧
+      PtrsL P m (o + 1).toNat (l - 1).toNat xs ∧ (o + 1).toNat = o.toNat + 1 ∧
+      (l - 1).toNat = l.toNat - 1 := by
+  obtain ⟨hb, hl, hj⟩ := h
+  have hl0 : l ≠ 0 := fun e => by rw [e] at hl; simp at hl
+  have hlen : l.toNat = xs.length + 1 := by simpa using hl
+  have ho : (o + 1).toNat = o.toNat + 1 := by
+    have h1 : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    rw [UInt64.toNat_add]; simp; omega
+  have hl1 : (l - 1).toNat = l.toNat - 1 := by
+    rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+  obtain ⟨q, hq, hs⟩ := hj 0 (by simp)
+  refine ⟨hl0, q, rdW_iw_of (by simpa using hq) rfl, by simpa using hq, by simpa using hs, ?_, ho,
+    hl1⟩
+  rw [ho, hl1]
+  refine ⟨by omega, by omega, fun j hj' => ?_⟩
+  obtain ⟨q2, hq2, hs2⟩ := hj (j + 1) (by simpa using hj')
+  exact ⟨q2, by simpa [Nat.add_assoc, Nat.add_comm 1 j] using hq2, by simpa using hs2⟩
+
+/-- A slice of pointers from its head and its rest. -/
+theorem PtrsL.cons_intro {α : Type} {P : Mem → Word → α → Prop} {m : Mem} {o l : Nat} {q : Word}
+    {x : α} {xs : List α} (hq : iwA m o = some q) (hP : P m q x)
+    (h : PtrsL P m (o + 1) l xs) : PtrsL P m o (l + 1) (x :: xs) := by
+  obtain ⟨hb, hl, hj⟩ := h
+  refine ⟨by omega, by simp [hl], fun j hj' => ?_⟩
+  cases j with
+  | zero => exact ⟨q, by simpa using hq, by simpa using hP⟩
+  | succ j =>
+    obtain ⟨q2, hq2, hs2⟩ := hj j (by simpa using hj')
+    exact ⟨q2, by simpa [Nat.add_assoc, Nat.add_comm 1 j] using hq2, by simpa using hs2⟩
+
+/-- **`str_cert_steps(l, vl, ro, rl, dst)` refines `strCertSteps l vl out`** over the ranges
+`rs` (the slice `(ro, rl)` of range records below `m0`'s top): the statements `ys` appended to
+`out`, their records' pointers written into `IW[dst ‥ dst + rl)` (allocated above `m0`'s top),
+the rest of `IW` below the top kept. -/
+@[refines ConRon.Arena.strCertSteps]
+theorem strCertSteps_ref (hX : StrStmtsProg p) (l vl : Word) (hl : H l) (m0 : Mem) :
+    ∀ (rs : List (List EIdx × List EIdx)) (out : List (Nat × List EIdx × EIdx)) (ro rl dst : Word),
+      CallRef p "str_cert_steps" [l, vl, ro, rl, dst]
+        (fun m s => StageR vis fe m s ∧ IWGrow m0 m ∧ PtrsL RangeAt m0 ro.toNat rl.toNat rs ∧
+          iwTop m0 ≤ dst.toNat ∧ dst.toNat + rl.toNat ≤ iwTop m)
+        (strCertSteps (decE l) (decE vl) out rs)
+        (fun m m' a' _ x => StageR vis fe m' a' ∧ IWGrow m0 m' ∧
+          (∀ i, i < iwTop m → (i < dst.toNat ∨ dst.toNat + rl.toNat ≤ i) → iwA m' i = iwA m i) ∧
+          iwTop m ≤ iwTop m' ∧ ∃ ys, x = out ++ ys ∧ PtrsL Stmt4At m' dst.toNat rl.toNat ys) := by
+  intro rs
+  induction rs with
+  | nil =>
+    intro out ro rl dst
+    refine CallRef.of_sim (M := fun j mm => strCertStepsW p (j + 1) mm l vl ro rl dst)
+      (fun j s₀ => strCertSteps_specW p hX.lStrCertSteps (j + 1) s₀ l vl ro rl dst)
+      fun j m s ⟨hS, hg0, hR, _, hb⟩ => ?_
+    have hrl : rl = 0 := UInt64.toNat_inj.mp (by have := hR.2.1; simpa using this)
+    rw [strCertStepsW.arm1 _ _ _ _ _ _ _ _ hrl]
+    refine Sim.ret ⟨hS, hg0, fun _ _ _ => rfl, Nat.le_refl _, [], by simp, ?_⟩
+    rw [hrl] at hb ⊢
+    exact ⟨by simpa using hb, rfl, fun j hj => by simp at hj⟩
+  | cons rg rs ih =>
+    intro out ro rl dst
+    obtain ⟨hs, bs⟩ := rg
+    refine CallRef.of_sim (M := fun j mm => strCertStepsW p (j + 1) mm l vl ro rl dst)
+      (fun j s₀ => strCertSteps_specW p hX.lStrCertSteps (j + 1) s₀ l vl ro rl dst)
+      fun j m s ⟨hS, hg0, hR, hd0, hb⟩ => ?_
+    obtain ⟨hrl0, q, hq, -, hRA, hRrest, hro1, hrl1⟩ := hR.cons
+    rw [strCertStepsW.arm2 _ _ _ _ _ _ _ _ hrl0]
+    obtain ⟨ho, hln, bo, bl, hw, hb1, hb2, hd1, hd2⟩ := hRA
+    have hw' := hw.grow hg0
+    have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    have hq4 : q.toNat + 4 ≤ iwTop m := by have := hw'.1; simpa using this
+    have r0 : rdW (m.arr64 IW) ro = q := by
+      rw [rdW_iw_grow hg0 (by have := hR.1; have := hR.2.1; simp at this; omega)]; exact hq
+    rw [r0, hw'.rd (j := 2) (by simp) (word_add_two (by omega)),
+      hw'.rd (j := 3) (by simp) (by rw [L.toNat_add_of_lt _ _ (by simp; omega)]; simp)]
+    simp only [List.getElem_cons_succ, List.getElem_cons_zero, strCertSteps]
+    have hdb : decHL m bo.toNat bl.toNat = some bs := by rw [decHL_grow hg0 hb2]; exact hd2
+    -- the bytes onto `l`, their validity, the step
+    refine Sim.ntB ((bytesOnto_ref hX l hl bs bo bl).simG ⟨hS, hdb, Nat.le_trans hb2 hg0.iw⟩
+      (.refl m)) fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+    refine Sim.ntB ((utf8Valid_ref hX (r1.headD 0)).simG hS1 hg1)
+      fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+    refine Sim.ntB ((mkForall_ref hX.toMasterProg vl (r2.headD 0)).simG hS2 hg2)
+      fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+    -- the statement's record
+    rw [rdW_iw_grow hg3 (by omega), hw'.rd (j := 0) (by simp) rfl,
+      rdW_iw_grow hg3 (by rw [L.toNat_add_one_of_lt (by omega)]; omega),
+      hw'.rd (j := 1) (by simp) (L.toNat_add_one_of_lt (by omega))]
+    simp only [List.getElem_cons_succ, List.getElem_cons_zero]
+    refine (stmt4_fref hX 2 ho hln (r3.headD 0)).simB hS3.iw fun r4 m4 hR4 => ?_
+    have hS4 := hR4.2.1.2 _ _ _ hS3
+    have hg4 := hR4.2.1.1
+    have hq4' : (r4.headD 0).toNat = iwTop m3 := by rw [hR4.1]; rfl
+    have hW4 := WordsAt.of_post hR4
+    -- the pointer into the slot `dst`
+    have hdst : dst.toNat < iwTop m := by
+      have : rl.toNat ≠ 0 := fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
+      omega
+    obtain ⟨hSw, hGw, htw, hgetw⟩ := wrIW_above (ws := [r4.headD 0]) (q := dst) hS4
+      (hg0.trans (hg3.trans hg4)) hd0 (by have := hg3.iw; have := hg4.iw; simp; omega)
+    have ew : wrIW m4 dst [r4.headD 0] = m4.set64 IW dst (r4.headD 0) := rfl
+    rw [ew] at hSw hGw htw hgetw
+    have hd11 : (dst + 1).toNat = dst.toNat + 1 := L.toNat_add_one_of_lt (by omega)
+    -- the rest
+    refine Sim.ntRet ((ih (out ++ [(2, hs, decI (r3.headD 0))]) (ro + 1) (rl - 1) (dst + 1)).sim
+      ⟨hSw, hGw, by rw [hro1, hrl1]; rw [hro1, hrl1] at hRrest; exact hRrest, by rw [hd11]; omega,
+        by rw [hd11, hrl1, htw]; have := hg3.iw; have := hg4.iw; omega⟩)
+      fun _ x m5 a5 _ ⟨hS5, hg5, hf5, ht5, ys, hx, hys⟩ => ?_
+    refine ⟨hS5, hg5, fun i hi hio => ?_, by rw [htw] at ht5; have := hg3.iw; have := hg4.iw; omega,
+      (2, hs, decI (r3.headD 0)) :: ys, by simp [hx], ?_⟩
+    · rw [hf5 i (by rw [htw]; have := hg3.iw; have := hg4.iw; omega)
+        (by rw [hd11, hrl1]; omega)]
+      have hrlp : 0 < rl.toNat :=
+        Nat.pos_of_ne_zero fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
+      have hne : ¬ (dst.toNat ≤ i ∧ i < dst.toNat + [r4.headD 0].length) := by
+        simp only [List.length_singleton]; rcases hio with h | h <;> omega
+      simp only [iwA, aread_apply]
+      rw [hgetw i, ite_eq_right hne, hg4.iwGet i (by have := hg3.iw; omega), hg3.iwGet i hi]
+    · have hrl' : rl.toNat = (rl - 1).toNat + 1 := by
+        have : rl.toNat ≠ 0 := fun e => hrl0 (UInt64.toNat_inj.mp (by simpa using e))
+        rw [hrl1]; omega
+      rw [hrl']
+      refine PtrsL.cons_intro (q := r4.headD 0) ?_ ?_ (by rw [← hd11]; exact hys)
+      · rw [hf5 dst.toNat (by rw [htw]; have := hg3.iw; have := hg4.iw; omega) (by omega)]
+        simp only [iwA, aread_apply]
+        rw [hgetw]; simp
+      · refine ⟨2, ho, hln, r3.headD 0, ?_, rfl, ?_, ?_, hl3, rfl⟩
+        · refine ⟨by have := hW4.1; rw [htw] at ht5; omega, fun k hk => ?_⟩
+          rw [hf5 ((r4.headD 0).toNat + k) (by rw [htw]; have := hW4.1; simp at this hk ⊢; omega)
+            (Or.inr (by rw [hd11, hrl1]; rw [hq4']; have := hg3.iw; have := hg4.iw; omega))]
+          simp only [iwA, aread_apply]
+          rw [hgetw, ite_eq_right (by simp only [List.length_singleton]; rw [hq4']; have := hg3.iw; omega)]
+          simpa [iwA] using hW4.2 k hk
+        · rw [htw] at ht5; have := hg3.iw; have := hg4.iw; have := hg0.iw; omega
+        · rw [decHL_grow hg5 hb1]; exact hd1
+
+/-- **`str_cert_stmts()` refines `strCertStmts`**: the empty list's statement into the first slot
+of a fresh slice, then the five range statements (`strCertSteps_ref`) into the rest
+(`decPtrs Stmt4At`). -/
+@[refines ConRon.Arena.strCertStmts]
+theorem strCertStmts_ref (hX : StrStmtsProg p) :
+    CallRef p "str_cert_stmts" [] (StageR vis fe) strCertStmts
+      (KeepPost vis fe (decPtrs Stmt4At)) := by
+  refine CallRef.of_sim (M := fun j mm => strCertStmtsW p (j + 1) mm)
+    (fun j s₀ => strCertStmts_specW p hX.lStrCertStmts (j + 1) s₀) fun j m s hS => ?_
+  rw [strCertStmtsW.arm1]; unfold strCertStmts
+  have hM := hX.toMasterProg
+  refine Sim.ntB ((natVar_ref hX.toDmProg2 0).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((listU8Ty_ref hX).simG hS1 hg1) fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((internFVar_ref hM 1 (r2.headD 0) hl2).simG hS2 hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((byteListNil_ref hX.toByteBaseProg).simG hS3 hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Valid_ref hX (r4.headD 0)).simG hS4 hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Valid_ref hX (r3.headD 0)).simG hS5 hg5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Ranges_ref hX (r1.headD 0)).simG ⟨hS6, hl1⟩ hg6)
+    fun r7 rs m7 a7 ⟨hS7, hg7, hR7, h5⟩ => ?_
+  unfold decPtrs at hR7
+  rw [h5] at hR7 ⊢
+  -- the slice
+  refine (iwAlloc_fref p hX.lIwAlloc (1 + 5)).simB hS7.iw fun r8 m8 h8 => ?_
+  obtain ⟨hq8, -, hk8, -, ht8⟩ := h8
+  have hS8 := hk8.2 _ _ _ hS7
+  have hsl : (r8.headD 0).toNat = iwTop m7 := by rw [hq8]; rfl
+  have hlt : iwTop m8 < 2 ^ 64 := UInt64.toNat_lt _
+  have ht8' : iwTop m8 = iwTop m7 + 6 := ht8
+  -- the empty list's statement
+  refine (stmt4_fref hX 0 0 0 (r5.headD 0)).simB hS8.iw fun r9 m9 hR9 => ?_
+  have hS9 := hR9.2.1.2 _ _ _ hS8
+  have hg9 := hR9.2.1.1
+  have hq9 : (r9.headD 0).toNat = iwTop m8 := by rw [hR9.1]; rfl
+  have hW9 := WordsAt.of_post hR9
+  obtain ⟨hSw, hGw, htw, hgetw⟩ := wrIW_above (ws := [r9.headD 0]) (q := r8.headD 0) hS9
+    (hk8.1.trans hg9) (by omega) (by have := hg9.iw; simp only [List.length_singleton]; omega)
+  have ew : wrIW m9 (r8.headD 0) [r9.headD 0] = m9.set64 IW (r8.headD 0) (r9.headD 0) := rfl
+  rw [ew] at hSw hGw htw hgetw
+  have hd1 : (r8.headD 0 + 1).toNat = (r8.headD 0).toNat + 1 := L.toNat_add_one_of_lt (by omega)
+  -- the range statements
+  refine Sim.ntRet ((strCertSteps_ref hX (r3.headD 0) (r6.headD 0) hl3 m7 rs
+    [(0, [], decI (r5.headD 0))] (r7.headD 0) 5 (r8.headD 0 + 1)).sim
+    ⟨hSw, hGw, hR7, by rw [hd1]; omega, by rw [hd1, htw]; have := hg9.iw; have : (5 : Word).toNat = 5 := rfl; omega⟩)
+    fun _ x m10 a10 _ ⟨hS10, hg10, hf10, ht10, ys, hx, hys⟩ => ?_
+  refine ⟨hS10, hg7.trans hg10, ?_⟩
+  rw [hx]
+  simp only [decPtrs, List.headD_cons, List.tail_cons, List.singleton_append]
+  have h6 : (1 + 5 : Word).toNat = 5 + 1 := rfl
+  rw [h6]
+  refine PtrsL.cons_intro (q := r9.headD 0) ?_ ?_ (by rw [← hd1]; exact hys)
+  · rw [hf10 _ (by rw [htw]; have := hg9.iw; omega) (by omega)]
+    simp only [iwA, aread_apply]
+    rw [hgetw]; simp
+  · refine ⟨0, 0, 0, r5.headD 0, ⟨by have := hW9.1; simp only [List.length_cons, List.length_nil] at this ⊢; rw [htw] at ht10; omega,
+      fun k hk => ?_⟩, rfl, Nat.zero_le _, by simp [decHL, hslice?], hl5, rfl⟩
+    have hk4 : k < 4 := by simpa using hk
+    rw [hf10 ((r9.headD 0).toNat + k) (by
+      rw [htw]; have := hW9.1; simp only [List.length_cons, List.length_nil] at this; omega)
+      (Or.inr (by rw [hd1, hq9]; have : (5 : Word).toNat = 5 := rfl; omega))]
+    simp only [iwA, aread_apply]
+    rw [hgetw, ite_eq_right (by simp only [List.length_singleton]; rw [hq9]; omega)]
+    simpa [iwA] using hW9.2 k hk
+
+/-- **`str_cert_applied(proof, vars, ho, hl)` refines `strCertApplied`** for the hypotheses of the
+`IW` slice `(ho, hl)`: the proof applied to `fvar 0 : Nat`, `fvar 1 : List UInt8` and one `fvar`
+per hypothesis (one or two); a statement of no variables is its proof. -/
+@[refines ConRon.Arena.strCertApplied]
+theorem strCertApplied_ref (hX : StrStmtsProg p) (proof vars ho hl : Word) (hyps : List EIdx) :
+    CallRef p "str_cert_applied" [proof, vars, ho, hl]
+      (fun m s => StageR vis fe m s ∧ H proof ∧ decHL m ho.toNat hl.toNat = some hyps ∧
+        ho.toNat + hl.toNat ≤ iwTop m)
+      (strCertApplied (decE proof) vars.toNat hyps) (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun j mm => strCertAppliedW p (j + 1) mm proof vars ho hl)
+    (fun j s₀ => strCertApplied_specW p hX.lStrCertApplied (j + 1) s₀ proof vars ho hl)
+    fun j m s ⟨hS, hp, hd, hb⟩ => ?_
+  have hM := hX.toMasterProg
+  by_cases hv : vars = 0
+  · rw [strCertAppliedW.arm1 _ _ _ _ _ _ _ hv]
+    subst hv
+    exact Sim.ret ⟨hS, .refl m, hp, rfl⟩
+  rw [strCertAppliedW.arm2 _ _ _ _ _ _ _ hv]
+  have hv' : (vars.toNat == 0) = false := by
+    simp only [beq_eq_false_iff_ne, ne_eq]
+    exact fun e => hv (UInt64.toNat_inj.mp (by rw [e]; rfl))
+  unfold strCertApplied
+  simp only [hv', Bool.false_eq_true, ↓reduceIte]
+  refine Sim.ntB ((natVar_ref hX.toDmProg2 0).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((listU8Ty_ref hX).simG hS1 hg1) fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((internFVar_ref hM 1 (r2.headD 0) hl2).simG hS2 hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM proof (r1.headD 0)).simG hS3 hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM (r4.headD 0) (r3.headD 0)).simG hS4 hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  have hlen := decHL_length m hd
+  rcases hyps with _ | ⟨h1, _ | ⟨h2, _ | ⟨h3, rest⟩⟩⟩
+  · have hl0 : hl = 0 := UInt64.toNat_inj.mp (by simp at hlen ⊢; omega)
+    subst hl0
+    simp only [show (0 : Word) ≠ 1 by decide, show (0 : Word) ≠ 2 by decide, ↓reduceIte]
+    exact Sim.ret ⟨hS5, hg5, hl5, rfl⟩
+  · have hl1 : hl = 1 := UInt64.toNat_inj.mp (by simp at hlen ⊢; omega)
+    obtain ⟨-, hw1, rfl, -⟩ := decHL_cons_iw hS.iw.iwSize hd
+    subst hl1
+    simp only [↓reduceIte]
+    rw [rdW_iw_grow hg5 (by simp at hb; omega)]
+    refine Sim.ntB ((internFVar_ref hM 2 (rdW (m.arr64 IW) ho) hw1).simG hS5 hg5)
+      fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+    exact Sim.ntRet ((mkApp_ref hM (r5.headD 0) (r6.headD 0)).simG hS6 hg6) fun _ _ _ _ _ h => h
+  · have hl2' : hl = 2 := UInt64.toNat_inj.mp (by simp at hlen ⊢; omega)
+    obtain ⟨-, hw1, rfl, hd'⟩ := decHL_cons_iw hS.iw.iwSize hd
+    obtain ⟨-, hw2, rfl, -⟩ := decHL_cons_iw hS.iw.iwSize hd'
+    subst hl2'
+    simp only [show (2 : Word) ≠ 1 by decide, ↓reduceIte]
+    have ho1 : (ho + 1).toNat = ho.toNat + 1 := L.toNat_add_one_of_lt (by
+      have : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+      simp at hb; omega)
+    rw [rdW_iw_grow hg5 (by simp at hb; omega)]
+    refine Sim.ntB ((internFVar_ref hM 2 (rdW (m.arr64 IW) ho) hw1).simG hS5 hg5)
+      fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+    refine Sim.ntB ((mkApp_ref hM (r5.headD 0) (r6.headD 0)).simG hS6 hg6)
+      fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+    rw [rdW_iw_grow hg7 (by rw [ho1]; simp at hb; omega)]
+    refine Sim.ntB ((internFVar_ref hM 3 (rdW (m.arr64 IW) (ho + 1)) hw2).simG hS7 hg7)
+      fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
+    exact Sim.ntRet ((mkApp_ref hM (r7.headD 0) (r8.headD 0)).simG hS8 hg8) fun _ _ _ _ _ h => h
+  · have h1' : hl ≠ 1 := fun e => by subst e; simp at hlen
+    have h2' : hl ≠ 2 := fun e => by subst e; simp at hlen
+    simp only [h1', h2', ↓reduceIte]
+    exact Sim.ret ⟨hS5, hg5, hl5, rfl⟩
 
 end pieces
 
