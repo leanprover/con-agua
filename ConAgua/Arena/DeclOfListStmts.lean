@@ -615,6 +615,68 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
   rw [show 6 + hl.toNat = 5 + hyps.length + 1 by omega]
   exact this
 
+/-- **`of_list_step(ofl, cx, ho, hl, bo, bl)` refines `ofListStep`**: one range's statement
+record (`decStmt`), its hypotheses `IW[ho‥ho + hl)`, its bytes `IW[bo‥bo + bl)`. -/
+@[refines ConRon.Arena.ofListStep]
+theorem ofListStep_ref (hX : OfListStmtsProg p) (ofl cx ho hl bo bl : Word) (c : OfListCtxA)
+    (hyps bs : List EIdx) :
+    CallRef p "of_list_step" [ofl, cx, ho, hl, bo, bl]
+      (fun m s => StageR vis fe m s ∧ OfListCtxR m cx c ∧ decHL m ho.toNat hl.toNat = some hyps ∧
+        ho.toNat + hl.toNat ≤ iwTop m ∧ hl.toNat ≤ 2 ∧ decHL m bo.toNat bl.toNat = some bs ∧
+        bo.toNat + bl.toNat ≤ iwTop m)
+      (ofListStep (decE ofl) c hyps bs) (KeepPost vis fe decStmt) := by
+  refine CallRef.of_sim (M := fun j mm => ofListStepW p (j + 1) mm ofl cx ho hl bo bl)
+    (fun j s₀ => ofListStep_specW p hX.lOfListStep (j + 1) s₀ ofl cx ho hl bo bl)
+    fun j m s ⟨hS, hC, hd, hb, hl2, hdb, hbb⟩ => ?_
+  rw [ofListStepW.arm1]; unfold ofListStep
+  have hM := hX.toMasterProg
+  have hcb := hC.bound
+  have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+  have ec : ∀ k : Word, k.toNat < 9 → (cx + k).toNat = cx.toNat + k.toNat := fun k hk =>
+    L.toNat_add_of_lt _ _ (by omega)
+  obtain ⟨ht, dt⟩ := hC.rd 6 (by decide) (cx + 6) (ec 6 (by decide))
+  refine Sim.ntB (((bytesOnto_ref hX.toStrStmtsProg _ ht bs bo bl).simG ⟨hS, hdb, hbb⟩
+    (.refl m)).congr (by rw [decE_eq, dt]; rfl)) fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Valid_ref hX.toStrStmtsProg (r1.headD 0)).simG hS1 hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2', rfl⟩ => ?_
+  have hlen := decHL_length m hd
+  have e5 : (5 + hl).toNat = 5 + hyps.length := by
+    rw [L.toNat_add_of_lt _ _ (by rw [show (5 : Word).toNat = 5 from rfl]; omega), hlen]; rfl
+  refine Sim.ntB (((internFVar_ref hM (5 + hl) (r2.headD 0) hl2').simG hS2 hg2).congr
+    (by rw [e5]; rfl)) fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((ofBA_ref hX (r1.headD 0) (r3.headD 0)).simG ⟨hS3, hl3⟩ hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 9 pinListCons rfl).simG hS4 hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((constEZero_ref hX.toByteBaseProg (r5.headD 0)).simG ⟨hS5, hl5⟩ hg5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  obtain ⟨-, d0⟩ := (hC.grow hg6).rd 0 (by decide) cx (by simp)
+  refine Sim.ntB (((mkApp_ref hM (r6.headD 0) (rdW (m6.arr64 IW) cx)).simG hS6 hg6).congr
+    (by rw [decE_eq (rdW _ cx), d0]; rfl)) fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  obtain ⟨-, d3⟩ := (hC.grow hg7).rd 3 (by decide) (cx + 3) (ec 3 (by decide))
+  refine Sim.ntB (((mkApp_ref hM (r7.headD 0) (rdW (m7.arr64 IW) (cx + 3))).simG hS7 hg7).congr
+    (by rw [decE_eq (rdW _ (cx + 3)), d3]; rfl)) fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
+  obtain ⟨-, d5⟩ := (hC.grow hg8).rd 5 (by decide) (cx + 5) (ec 5 (by decide))
+  refine Sim.ntB (((mkApp_ref hM (r8.headD 0) (rdW (m8.arr64 IW) (cx + 5))).simG hS8 hg8).congr
+    (by rw [decE_eq (rdW _ (cx + 5)), d5]; rfl)) fun r9 _ m9 a9 ⟨hS9, hg9, hl9, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM ofl (r9.headD 0)).simG hS9 hg9)
+    fun r10 _ m10 a10 ⟨hS10, hg10, hl10, rfl⟩ => ?_
+  refine Sim.ntB ((eqStr_ref hX (r10.headD 0) (r4.headD 0)).simG hS10 hg10)
+    fun r11 _ m11 a11 ⟨hS11, hg11, hl11, rfl⟩ => ?_
+  -- the binder types, then the record
+  intro rf mf e
+  obtain ⟨r12, m12, h12, e⟩ := ntBW_some e
+  obtain ⟨hS12, hg12, hd12, hb12⟩ := ofListStepTys_fref hX cx ho hl (r2.headD 0) c hyps j m11 a11
+    r12 m12 hS11 (hC.grow hg11) (by rw [decHL_grow hg11 hb]; exact hd) (Nat.le_trans hb hg11.iw)
+    hl2 hl2' h12
+  obtain ⟨r13, m13, h13, e⟩ := ntBW_some e
+  have hR13 := rec3_fref p hX.lIwAlloc hX.lRec3 (r12.headD 0) (r12.tail.headD 0) (r11.headD 0) j
+    m12 r13 m13 hS12.iw h13
+  simp only [Option.some.injEq, Prod.mk.injEq] at e
+  obtain ⟨rfl, rfl⟩ := e
+  exact ⟨_, a11, rfl, hR13.2.1.stage hS12, hg11.trans (hg12.trans hR13.2.1.1),
+    stmtAt_of_rec3 hR13 hS12.iw hb12 hd12 hl11⟩
+
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
 @[refines ConRon.Arena.charOfNatCertStmts]
