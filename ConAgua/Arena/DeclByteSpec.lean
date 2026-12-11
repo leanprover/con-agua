@@ -5,6 +5,8 @@ import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import Std.WP.Triple.SpecLemmas
+import ConAgua.Arena.Verdict
+import ConAgua.Arena.DeclNatGate
 import all ConAgua.Arena.DeclArmsByte
 import all ConAgua.Arena.LitProj
 
@@ -14,7 +16,8 @@ import all ConAgua.Arena.LitProj
 # The byte array operations' guards under `StageR` (lane `ronsync17`, helper `ronsync17-byte`)
 
 `arrow_consts` (core's, `LitProj.lean`) and `byte_op_ty`, the pinned types, as builders at the
-stage relation.
+stage relation; `defn_lp_free_ty_is` (core's, a pure read of `env_find`'s record) and
+`byte_op_stored_ok`, the operation stored at its pinned type.
 -/
 
 set_option experimental.vcgen true
@@ -94,5 +97,102 @@ theorem byteOpTy_ref (hN : ByteSpecProg p) (c : Word) :
       fun _ _ _ _ _ ⟨h1, h2, h3, h4⟩ => ⟨h1, g4.trans (hg5.trans h2), h3, h4⟩
 
 end spec
+
+/-- The lookups of `byte_op_stored_ok`'s proof. -/
+structure ByteStoredProg (p : Prog) : Prop extends ByteSpecProg p where
+  lDefnLpFreeTyIs : p.lookup "defn_lp_free_ty_is" = some defnLpFreeTyIsL
+  lByteOpStoredOk : p.lookup "byte_op_stored_ok" = some byteOpStoredOkL
+
+/-- **`defn_lp_free_ty_is` is its model `defnLpFreeTyIsW`** (generated). -/
+l_model defnLpFreeTyIs_specW (p : Prog) (hp : p.lookup "defn_lp_free_ty_is" = some defnLpFreeTyIsL)
+  fns [hp ↦ defnLpFreeTyIsW ro]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  simp []
+
+/-- **`defn_lp_free_ty_is` on `env_find`'s result is `defnLpFreeTyIs` of the found constant.** -/
+theorem defnLpFreeTyIs_call {p : Prog} (hp : p.lookup "defn_lp_free_ty_is" = some defnLpFreeTyIsL)
+    {k : Nat} {m m' : Mem} {rf r : List Word} {t : Word} {ci : Option IConstantInfo}
+    (hfd : decFd m rf ci) (ht : H t)
+    (h : callW p k "defn_lp_free_ty_is" [rf.headD 0, rf.tail.headD 0, t] m = some (r, m')) :
+    m' = m ∧ decW0B m r (defnLpFreeTyIs ci (decI t)) := by
+  obtain ⟨s', rfl, -, hm, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (defnLpFreeTyIs_specW p hp k _ _ _ _) h
+  refine ⟨hm, ?_⟩
+  simp only [defnLpFreeTyIsW, erRd_foldN] at hW
+  unfold decW0B
+  generalize r.headD 0 = w at hW ⊢
+  cases ci with
+  | none =>
+    have hz : rf.headD 0 = 0 := hfd
+    simp only [hz, ↓reduceIte, Option.some.injEq] at hW
+    subst hW
+    simp [defnLpFreeTyIs]
+  | some ci =>
+  obtain ⟨hf1, hci⟩ := hfd
+  simp only [hf1] at hW
+  simp only [show (1 : Word) ≠ 0 by decide, ↓reduceIte] at hW
+  generalize rf.tail.headD 0 = q at hci hW
+  rcases decCI_defn_cases hci with ⟨cv, v, hint, rfl, hk, hcv⟩ | ⟨w, hw, hne, hnd⟩
+  · have hk1 : erRd m q = 1 := (erRd_of_erecP hk).1
+    obtain ⟨wt, hiff, hwt, hlt, hty, -⟩ := natCvWords hcv
+    simp only [hk1, ne_eq, not_true_eq_false, ↓reduceIte, hwt] at hW
+    by_cases hl : erRd m (q + (CI.cv + CV.lpsLen)) = 0
+    · simp only [hl, not_true_eq_false, ↓reduceIte, Option.some.injEq] at hW
+      subst hW
+      have hE : cv.levelParams.isEmpty = true := hiff.mp hl
+      simp only [defnLpFreeTyIs, hE, Bool.true_and, hty, decI_beq wt t hlt ht]
+      by_cases hwt' : wt = t <;> simp [hwt']
+    · simp only [hl, not_false_eq_true, ↓reduceIte, Option.some.injEq] at hW
+      subst hW
+      have hE : cv.levelParams.isEmpty = false := by
+        cases h' : cv.levelParams.isEmpty
+        · rfl
+        · exact absurd (hiff.mpr h') hl
+      simp [defnLpFreeTyIs, hE]
+  · have hk1 : erRd m q ≠ 1 := by rw [(erRd_of_erecP hw).1]; exact hne
+    simp only [hk1, ne_eq, not_false_eq_true, ↓reduceIte, Option.some.injEq] at hW
+    subst hW
+    have hf : defnLpFreeTyIs (some ci) (decI t) = false := by
+      cases ci with
+      | defnInfo cv v hint => exact absurd rfl (hnd cv v hint)
+      | _ => rfl
+    simp [hf]
+
+/-- **`byte_op_stored_ok` is its model `byteOpStoredOkW`** (generated). -/
+l_model byteOpStoredOk_specW (p : Prog) (hp : p.lookup "byte_op_stored_ok" = some byteOpStoredOkL)
+  fns [hp ↦ byteOpStoredOkW list]
+  specs [callW_spec p n "byte_op_ty", callW_spec p n "env_find", callW_spec p n "defn_lp_free_ty_is"]
+  grind [arena_grind] bind ntBW
+
+/-- **`byte_op_stored_ok` refines `byteOpStoredOk`**: the pinned type (`byteOpTy_ref`), the
+lookup, then `defn_lp_free_ty_is` on its result (`defnLpFreeTyIs_call`). -/
+@[refines ConRon.Arena.byteOpStoredOk]
+theorem byteOpStoredOk_ref {vis : Word} {fe : IFEnv} {p : Prog} (hN : ByteStoredProg p) (c : Word) :
+    CallRef p "byte_op_stored_ok" [vis, c] (fun m a => StageR vis fe m a ∧ H c)
+      (byteOpStoredOk fe (decI c)) (KeepPost vis fe decW0B) := by
+  refine CallRef.of_sim (M := fun k mm => byteOpStoredOkW p (k + 1) mm vis c)
+    (fun k s₀ => byteOpStoredOk_specW p hN.lByteOpStoredOk (k + 1) s₀ vis c)
+    fun k m a ⟨hS, hc⟩ => ?_
+  rw [byteOpStoredOkW.arm1]; unfold byteOpStoredOk
+  refine Sim.ntB ((byteOpTy_ref hN.toByteSpecProg c).sim ⟨hS, hc⟩)
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, hx1⟩ => ?_
+  intro r m' e
+  cases h2 : callW p k "env_find" [c, vis] m1 with
+  | none => rw [h2] at e; cases e
+  | some q2 =>
+  obtain ⟨r2, m2⟩ := q2
+  rw [h2, bW_some] at e
+  obtain ⟨rfl, hfd⟩ := envFind_call hN.toMasterProg c hc hS1.check.env h2
+  cases h3 : callW p k "defn_lp_free_ty_is" [r2.headD 0, r2.tail.headD 0, r1.headD 0] m2 with
+  | none => rw [h3] at e; cases e
+  | some q3 =>
+  obtain ⟨r3, m3⟩ := q3
+  rw [h3, bW_some, Option.some.injEq, Prod.mk.injEq] at e
+  obtain ⟨rfl, rfl⟩ := e
+  obtain ⟨rfl, hd⟩ := defnLpFreeTyIs_call hN.lDefnLpFreeTyIs hfd hl1 h3
+  refine ⟨_, a1, rfl, hS1, hg1, ?_⟩
+  rw [← hx1]; simpa [decW0B] using hd
+
 
 end L.Ind
