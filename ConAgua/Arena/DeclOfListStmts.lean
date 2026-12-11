@@ -15,6 +15,7 @@ import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Census.Attr
+import ConRon.Bridge.Pers
 import all ConAgua.Arena.DeclArmsStr
 
 @[expose] public section
@@ -840,6 +841,81 @@ theorem ofListStepsGo_ref (hX : OfListStmtsProg p) (ofl cx : Word) (c : OfListCt
         · simp only [iwA, aread_apply]
           rw [hgetw i, ite_eq_right (by simp only [List.length_singleton]; omega)]
         · exact hf5 i hit (by rw [hd11, hrl1]; omega)
+
+/-- A `Sim` that also records the twin's run. -/
+theorem Sim.withRun {β α : Type} {mo : Option (β × Mem)} {op : AM α} {a : AState}
+    {Q : β → α → Mem → AState → Prop} (h : Sim mo op a Q) :
+    Sim mo op a (fun r x m a' => op.run a = .ok (x, a') ∧ Q r x m a') := by
+  intro r m' e
+  obtain ⟨x, a', h1, h2⟩ := h r m' e
+  exact ⟨x, a', h1, h1, h2⟩
+
+/-- The ranges' hypotheses have at most two members. -/
+theorem utf8Ranges_len {n : EIdx} {a a' : AState} {rs : List (List EIdx × List EIdx)}
+    (h : (utf8Ranges n).run a = .ok (rs, a')) : ∀ x ∈ rs, x.1.length ≤ 2 := by
+  have h' : (utf8Ranges n) a = .ok (rs, a') := h
+  unfold utf8Ranges at h'
+  obtain ⟨hs, a1, g1, r1⟩ := ConRon.Bridge.AM.bind_ok h'
+  obtain ⟨bs, a2, -, r2⟩ := ConRon.Bridge.AM.bind_ok r1
+  obtain ⟨rfl, -⟩ := ConRon.Bridge.AM.pure_ok r2
+  rw [utf8RangeHyps_eq] at g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨_, _, -, g1⟩ := ConRon.Bridge.AM.bind_ok g1
+  obtain ⟨rfl, -⟩ := ConRon.Bridge.AM.pure_ok g1
+  intro x hx
+  have := (List.of_mem_zip hx).1
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at this
+  rcases this with h | h | h | h | h <;> rw [h] <;> simp
+
+/-- **`utf8_ranges(n)` with its records' places** (`utf8Ranges_ref` and where the records lie):
+the range records, their slices and the pointers' slice are fresh, at or above the call's top.
+TODO (ronsync17-oflist2): the places are not in `utf8Ranges_ref`'s post (`DeclStrStmts.lean`);
+they follow from its proof (every record a fresh `iw_alloc`), which should carry them. -/
+theorem utf8Ranges_above (hX : StrStmtsProg p) (n : Word) :
+    CallRef p "utf8_ranges" [n] (fun m s => StageR vis fe m s ∧ H n) (utf8Ranges (decE n))
+      (fun m m' a' r x => StageR vis fe m' a' ∧ IWGrow m m' ∧
+        PtrsL (RangeAbove (iwTop m)) m' (r.headD 0).toNat (r.tail.headD 0).toNat x ∧
+        iwTop m ≤ (r.headD 0).toNat ∧ r.tail.headD 0 = 5) := by
+  sorry
+
+/-- **`of_list_steps(ofl, cx, dst)` refines `ofListSteps ofl cx out`**: the five range
+statements' pointers into `IW[dst‥dst + 5)` (above `m0`'s top, below the call's), the count `5`. -/
+@[refines ConRon.Arena.ofListSteps]
+theorem ofListSteps_ref (hX : OfListStmtsProg p) (ofl cx dst : Word) (c : OfListCtxA) (m0 : Mem)
+    (out : List (List EIdx × EIdx)) :
+    CallRef p "of_list_steps" [ofl, cx, dst]
+      (fun m s => StageR vis fe m s ∧ IWGrow m0 m ∧ OfListCtxR m0 cx c ∧ iwTop m0 ≤ dst.toNat ∧
+        dst.toNat + 5 ≤ iwTop m)
+      (ofListSteps (decE ofl) c out)
+      (fun m m' a' r x => StageR vis fe m' a' ∧ IWGrow m0 m' ∧
+        (∀ i, i < iwTop m → (i < dst.toNat ∨ dst.toNat + 5 ≤ i) → iwA m' i = iwA m i) ∧
+        iwTop m ≤ iwTop m' ∧ r.headD 0 = 5 ∧ ∃ ys, x = out ++ ys ∧ PtrsL StmtAt m' dst.toNat 5 ys) := by
+  refine CallRef.of_sim (M := fun j mm => ofListStepsW p (j + 1) mm ofl cx dst)
+    (fun j s₀ => ofListSteps_specW p hX.lOfListSteps (j + 1) s₀ ofl cx dst)
+    fun j m s ⟨hS, hg0, hC0, hd0, hb⟩ => ?_
+  rw [ofListStepsW.arm1]; unfold ofListSteps
+  have hcb := (hC0.grow hg0).bound
+  obtain ⟨hn, dn⟩ := (hC0.grow hg0).rd 4 (by decide) (cx + 4) (L.toNat_add_of_lt _ _ (by
+    have : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+    rw [show (4 : Word).toNat = 4 from rfl]; omega))
+  refine Sim.ntB ((Sim.withRun ((utf8Ranges_above hX.toStrStmtsProg _).sim ⟨hS, hn⟩)).congr
+    (by rw [decE_eq, dn]; rfl)) fun r1 rs m1 a1 ⟨hrun1, hS1, hg1, hR1, hro1, h5⟩ => ?_
+  have hlen := utf8Ranges_len (by rw [decE_eq, dn] at hrun1; exact hrun1)
+  have h5' : (r1.tail.headD 0).toNat = 5 := by rw [h5]; rfl
+  refine Sim.ntRet ((ofListStepsGo_ref hX ofl cx c m0 (iwTop m) rs out (r1.headD 0)
+    (r1.tail.headD 0) dst).sim ⟨hS1, hg0.trans hg1, hC0, hR1, hro1, hlen, hd0, by omega⟩)
+    fun _ x m2 a2 _ ⟨hS2, hg2, hf2, ht2, ys, hx, hys⟩ => ?_
+  simp only [List.headD_cons]
+  refine ⟨hS2, hg2, fun i hi hio => ?_, Nat.le_trans hg1.iw ht2, h5, ys, hx, by rw [← h5']; exact hys⟩
+  rw [hf2 i (Nat.lt_of_lt_of_le hi hg1.iw) (by rw [h5']; exact hio)]
+  simp only [iwA, aread_apply]; exact hg1.iwGet i hi
 
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
