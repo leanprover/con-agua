@@ -774,8 +774,6 @@ def checkBlockTail : FunDecl := lfn (blockO, blockL, q, tO, tL) locals
 meaning applies (`String.ofByteArray`, `List.nil`, `List.cons`, `ByteArray.mk`, `Array.mk`,
 `UInt8.ofNat`) and `Bool`, off the pin table, as an `IW` list, in the twin's order. -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:197-203 ConRon.Arena.declinedAtDefinition
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.declinedAtDefinition`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.declinedAtDefinition` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.declinedAtDefinition]
 def declinedAtDefinition : FunDecl := lfn () locals (a, b, c, d, e, f, g, q) {
   a := call pin_at(52);

@@ -146,10 +146,8 @@ def litNameAtL : FunDecl := lfn (w, i) locals () {
 `12‥14` the rest of `strLitStoredBy`); a range past the fourteen names answers `0`. -/
 -- con-ron: ConRon/Arena/Env.lean:346-351 ConRon.Arena.IFEnv.byteLitStoredBy
 -- con-ron: ConRon/Arena/Env.lean:328-339 ConRon.Arena.IFEnv.litsStored
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.IFEnv.strLitStoredBy`, `ConRon.Arena.BYTE_LIT_COUNT`, `ConRon.Arena.STR_LIT_COUNT` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Env.lean:341-344 ConRon.Arena.IFEnv.natLitStoredBy
 -- con-ron: ConRon/Arena/Env.lean:353-357 ConRon.Arena.IFEnv.strLitStoredBy
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.IFEnv.strLitStoredBy` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy
   ConRon.Arena.IFEnv.byteLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
 def litsStoredL : FunDecl := lfn (vis, i, stop) locals (f, q) {

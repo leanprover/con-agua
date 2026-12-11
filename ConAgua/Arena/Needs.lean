@@ -92,8 +92,6 @@ pins `1, 2, 3, 54, 56‥60, 7, 8, 9, 5, 52`, all read first as the twin builds i
 the first three (`NAT_LIT_COUNT`), a byte array literal's the first twelve (`BYTE_LIT_COUNT`), a
 string's all fourteen. The literal's kind is read off its node (`e_view` has checked it). -/
 -- con-ron: ConRon/Arena/Needs.lean:39-49 ConRon.Arena.litNeeds
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.litNeeds`, `ConRon.Arena.BYTE_LIT_COUNT` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litNeeds` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.litNeeds]
 def litNeedsL : FunDecl :=
   lfn (h) locals (a, b, c, d, f, g, k, i, j, q, v, w, y, z, t, x, u, kd) {

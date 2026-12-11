@@ -292,8 +292,6 @@ literal's name must have; any other name passes. The three `Nat` names are read 
 guards ask for (`nat_ind_at_cv`, `nat_zero_at_cv`, `nat_succ_at_cv` at the record's constant value
 `p + CI.cv`). The cited `if`-chain, each name pinned only when the chain reaches it. -/
 -- con-ron: ConRon/Arena/Core.lean:1199-1223 ConRon.Arena.litShapeOk
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litShapeOk` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.litShapeOk`, `ConRon.Arena.arrayMkTyOk`, `ConRon.Arena.arrayTyOk`, `ConRon.Arena.byteArrayMkTyOk`, `ConRon.Arena.byteArrayTyOk`, `ConRon.Arena.pinArray`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8`, `ConRon.Arena.pinUInt8OfNat`, `ConRon.Arena.stringOfByteArrayTyOk`, `ConRon.Arena.uint8OfNatTyOk`, `ConRon.Arena.uint8TyOk` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.litShapeOk]
 def litShapeOkL : FunDecl := lfn (p) locals (n, x, r) {
   n := EREC⦃p + ⟪CI.cv + CV.name⟫⦄;

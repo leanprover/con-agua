@@ -98,6 +98,8 @@ structure NeedsProg (p : Prog) : Prop where
   nd_clear : p.lookup "nd_clear" = some (memoClearG ndSch)
   nat_op_name : p.lookup "nat_op_name" = some natOpNameL
   pin_range_has : p.lookup "pin_range_has" = some pinRangeHas
+  byte_op_has : p.lookup "byte_op_has" = some byteOpHas
+  of_list_gate_has : p.lookup "of_list_gate_has" = some ofListGateHas
   /-- The walk writes only its own arrays and control words (decided on the concrete program). -/
   closed : closedA p ndA ndC ndFns = true
 
@@ -413,7 +415,7 @@ theorem litNeeds_step {n : Nat} {m m' : Mem} {h : Word} {r : List Word} {x : Nee
   have hG : strLitNames.run a = .ok ([decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r4.headD 0), decI (r5.headD 0), decI (r6.headD 0), decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0), decI (r10.headD 0), decI (r11.headD 0), decI (r12.headD 0), decI (r13.headD 0), decI (r14.headD 0)], a) := by
     simp only [strLitNames, natLitNames, pinNat, pinNatZero, pinNatSucc, pinByteArray, pinByteArrayMk,
       pinArray, pinArrayMk, pinUInt8, pinUInt8OfNat, pinList, pinListNil, pinListCons, pinString,
-      pinStringOfByteArray, StateT.run_bind, StateT.run_pure, pure_bind]
+      pinStringOfByteArray, StateT.run_bind, StateT.run_pure]
     simp only [PIN_NAT, PIN_NAT_ZERO, PIN_NAT_SUCC, PIN_BYTE_ARRAY, PIN_BYTE_ARRAY_MK, PIN_ARRAY,
       PIN_ARRAY_MK, PIN_UINT8, PIN_UINT8_OF_NAT, PIN_LIST, PIN_LIST_NIL, PIN_LIST_CONS, PIN_STRING,
       PIN_STRING_OF_BYTE_ARRAY] at *

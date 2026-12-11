@@ -217,7 +217,7 @@ theorem quotPc_mem (w : Word) (h : quotPc w = true) : w ∈ quotC := by
     have e : w.toNat.toUInt64 = w := UInt64.ofNat_toNat
     rw [e]; simp only [envCtl, List.mem_cons, List.not_mem_nil, or_false]
     intro hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> revert h1 e1 e2 <;> decide
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> revert h1 e1 e2 <;> decide
 
 /-- Every function of the checker passes the quotient functions' per-function check. -/
 prog_all checkerProg_quotChk : checkerProg (wsChk CTL quotPa quotPc quotTree)

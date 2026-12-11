@@ -588,7 +588,7 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   rw [h3] at hW; simp only [refinesBW.k_pin_at] at hW
   simp only [pinAtW, hT1.flag, ↓reduceIte] at hW3
   have e43 : rdW (m1.arr64 PINS) (1 + 43) = pinW m1 44 := rfl
-  rw [ite_eq_right (by decide), ite_eq_right (by decide)] at hW3
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW3
   simp only [Option.some.injEq, Prod.mk.injEq] at hW3
   obtain ⟨rfl, e3⟩ := hW3
   cases h4 : callW p n "pin_at" [44] s3.mem with
@@ -599,7 +599,7 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   rw [h4] at hW; simp only [refinesBW.k_pin_at_2] at hW
   rw [← e3] at hW4
   simp only [pinAtW, hT1.flag, ↓reduceIte] at hW4
-  rw [ite_eq_right (by decide), ite_eq_right (by decide)] at hW4
+  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW4
   simp only [Option.some.injEq, Prod.mk.injEq] at hW4
   obtain ⟨rfl, e4⟩ := hW4
   have e44 : rdW (m1.arr64 PINS) (1 + 44) = pinW m1 45 := rfl

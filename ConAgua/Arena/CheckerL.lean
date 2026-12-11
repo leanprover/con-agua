@@ -111,8 +111,6 @@ def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
 holds the literal names (the twin's `mkIFEnvLits`, and its proofs' `driverFE`), and the pins do
 not change during the build, so the freeze reads the same names. -/
 -- con-ron: ConRon/Arena/Core.lean:125-145 ConRon.Arena.strLitNames
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.strLitNames` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.strLitNames`, `ConRon.Arena.pinArray`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArray`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Core.lean:116-123 ConRon.Arena.natLitNames
 @[no_expose, l_impl ConRon.Arena.strLitNames ConRon.Arena.natLitNames]
 def strLitNamesL : FunDecl := lfn () locals (a) {
@@ -151,7 +149,6 @@ def strLitNamesL : FunDecl := lfn () locals (a) {
 names `CTL[162‥175]` (written by `str_lit_names` before the build) into `CTL[176]` (the first
 three), `CTL[177]` (all fourteen). -/
 -- con-ron: ConRon/Arena/StreamIndex.lean:74-81 ConRon.Arena.IStreamIndex.freeze
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.IStreamIndex.freeze`, `ConRon.Arena.STR_LIT_COUNT` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.IStreamIndex.freeze]
 def indexFreezeL : FunDecl := lfn () locals (nf, sf) {
   nf := call lit_from(0, 3);
