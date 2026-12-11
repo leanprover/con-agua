@@ -281,4 +281,14 @@ def strOfListExpandL : FunDecl := lfn (vis, a, b) locals (t, i, f, el, sl, ok, x
   return (0, 0)
 }
 
+/-- The functions of this file, bound to their names (the checker program's assembly reads them). -/
+def litProjFns : Prog :=
+  [("byte_lit_stored", byteLitStoredL), ("proj_table_ok", projTableOkL), ("str_table_ok", strTableOkL),
+   ("byte_table_ok", byteTableOkL), ("const_e_zero", constEZeroL),
+   ("byte_lit_cons_spine", byteLitConsSpineL), ("byte_lit_data", byteLitDataL), ("lit_proj", litProjL),
+   ("defn_lp_free_ty_is", defnLpFreeTyIsL), ("arrow_consts", arrowConstsL),
+   ("list_char_ty", listCharTyL), ("char_of_nat_ok", charOfNatOkL),
+   ("string_of_list_ok", stringOfListOkL), ("of_list_on", ofListOnL),
+   ("str_of_list_expand", strOfListExpandL)]
+
 end L.Arena
