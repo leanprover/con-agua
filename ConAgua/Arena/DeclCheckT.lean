@@ -550,7 +550,9 @@ theorem IndMemos.flush {m : Mem} (h : IndMemos m) : IndMemos (flushMem m) :=
 
 /-- **`check_decl` refines `checkDecl` under `StageT`, both outcomes**, for the front's record
 kinds (con-ron's `Arena.checkDecl_bridge`'s decomposition): an inductive block copied into `EREC`
-(`ind_block_to_erec`, `indBlockToErec_ok`), the declaration's own checks (`cdk_ref`), the flush
+(`ind_block_to_erec`, `indBlockToErec_ok`), at `String`'s declaration its UTF-8 certificates
+(`sgb_ref` under `StageC`, `FoldOK.ofCore` after it), the declaration's own checks (`cdk_ref`),
+`String`'s table at the returned view (`sga_ref`, a read), the flush
 (`flush_stage`; `TwinOK` at the returned environment by `TwinOK.of_kind`, the environment's growth
 `oneKind_envGrowDen`/`indKindEnv`), then the reserved names' check (`bno_sim`) and its failure's
 reason (`bne_sim`). -/
