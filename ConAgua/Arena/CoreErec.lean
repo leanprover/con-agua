@@ -40,7 +40,7 @@ def coreErecC : List Word :=
 def coreRoots : List FnName :=
   ["whnf", "whnf_core", "infer", "infer_io", "defeq", "iota_rec_at", "major_to_ctor", "major_to_ctor_rescue", "ctor_view", "prepare_major_whnf", "is_nat_succ_app",
    "prepare_major", "inst_lp", "inst_spine", "rec_fire_levels", "iota_case3_at", "lvls_eq_c",
-   "rec_fire_args", "const_ty_at", "iota_certs_full", "lit_major_to_ctor", "is_str_lit", "proof_irrel", "defeq_list", "iota_index_ok", "find_proj"]
+   "rec_fire_args", "const_ty_at", "iota_certs_full", "proof_irrel", "defeq_list", "iota_index_ok", "find_proj"]
 
 /-- The call closure of `coreRoots` in the checker's program. -/
 def coreFns : List FnName := [

@@ -524,8 +524,7 @@ def pmTailT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (d : Nat) (r
 theorem prepareMajor_nk (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (d : Nat)
     (rec : NIdx) (rules : List IRecRule) (major : EIdx) :
     prepareMajor mode r fe d rec false rules major = (do
-      let s ← isStrLit major
-      let vE ← if s then pure (.stuck major) else majorToCtor mode r fe d rec false rules major
+      let vE ← majorToCtor mode r fe d rec false rules major
       pmTailT mode r fe d rec rules vE) := by
   simp only [prepareMajor, Bool.false_eq_true, ↓reduceIte, pmTailT]
 
@@ -590,8 +589,8 @@ theorem decMV_view_expr (m : Mem) (t e c us q : Word) : (decMV m [t, e, c, us, q
   decMV_expr m _
 
 /-- **`prepare_major_whnf` refines `prepareMajorWhnf`, both outcomes**: the errors are the `whnf`
-slot's, `lit_major_to_ctor`'s and `major_to_ctor`'s; the view's record read in `m₀` (the record
-pool kept since). -/
+slot's and `major_to_ctor`'s (`lit_to_ctor_if_nat` has none); the view's record read in `m₀` (the
+record pool kept since). -/
 theorem pmw_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (eb mode d rec isK ro rc me : Word) (rules : List IRecRule) (hm4 : mode < 4)
@@ -616,15 +615,10 @@ theorem pmw_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : 
     fun r5 m5 c5 h5 => RefE.after_core (w := id) h5 fun M5 hS5 _ => ?_
   dsimp only [pmwE.k_whnf]
   have e5 : erecP m5 = erecP m := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c5)
-  refine RefE.bind_callE (s₀ := ⟨m5, Locals.init []⟩) (fun _ => rfl)
-    (litMajorToCtor_refines' p hp.toIotaProg' hc hw N (hk.mono (Nat.le_succ N)) F (by omega)
-      (by omega) _ _ dn vis fe M5 eb mode d _ hS5 hm4 hebm h5.resOk)
-    (fun hG => RefE.coreSpecE (lmtcE_spec p hp.litMajorToCtor (N + 1) _ mode vis d _) hG.nv
-      (hG.knot.mono (Nat.le_succ N)) (lmtc_ref p hc hw N (hk.mono (Nat.le_succ N)) F (by omega)
-        (by omega) _ _ dn vis fe M5 eb mode d _ hS5 hm4 hebm h5.resOk))
-    fun r6 m6 c6 h6 => RefE.after_core (w := id) h6 fun M6 hS6 _ => ?_
-  have e6 : erecP m6 = erecP m5 := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c6)
-  dsimp only [pmwE.k_lit_major_to_ctor]
+  refine RefE.bind_callW (fun _ => rfl) (hc.litToCtorIfNat (N + 1) ⟨m5, Locals.init []⟩ _ dn vis fe M5
+    eb _ hS5 h5.resOk) fun r6 m6 c6 h6 => RefE.after_core (w := id) h6 fun M6 hS6 _ => ?_
+  have e6 : erecP m6 = erecP m5 := hE.erecP_eq (by simp [iotaKeptFns]) c6
+  dsimp only [pmwE.k_lit_to_ctor_if_nat]
   rw [← bind_pure (majorToCtor _ _ _ _ _ _ _ _)]
   have hr6 : decRules (erecP m6) ro.toNat rc.toNat = some rules := by rw [e6, e5]; exact hrules
   refine RefE.bind_callE (s₀ := ⟨m6, Locals.init []⟩) (fun _ => rfl)
@@ -741,7 +735,7 @@ theorem pmJ1_ref (N : Nat) (hk : KnotUpTo p (N + 1)) (F : Nat) (hnF : N + 1 ≤ 
       hebm he m₀ m a M hS he0 hok hrules
 
 /-- **`prepare_major` refines `prepareMajor`, both outcomes**: the errors are `major_to_ctor`'s,
-`lit_major_to_ctor`'s and the `whnf` slot's. -/
+`major_is_proof`'s and the `whnf` slot's. -/
 theorem pm_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (MM : ModeMaps) (eb mode d rec isK ro rc major : Word) (rules : List IRecRule)
@@ -756,8 +750,9 @@ theorem pm_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n
     by_cases hkr : isK ≠ 0
     · obtain ⟨e, he, hc⟩ := callE_zero p "major_to_ctor" [mode, vis, d, rec, isK, ro, rc, major] s₀.mem
       rw [pmE.arm1 _ _ _ _ _ _ _ _ _ _ _ hkr, he, pmE.k_major_to_ctor.eq_1]; exact RefE.of_cls0 hc
-    · rw [pmE.arm2 _ _ _ _ _ _ _ _ _ _ _ (Classical.not_not.mp hkr), callW_zero, liftE_none,
-        pmE.k_is_str_lit.eq_1]; exact RefE.of_cls0 (by simp)
+    · obtain ⟨e, he, hc⟩ := callE_zero p "major_to_ctor" [mode, vis, d, rec, isK, ro, rc, major] s₀.mem
+      rw [pmE.arm2 _ _ _ _ _ _ _ _ _ _ _ (Classical.not_not.mp hkr), he, pmE.k_major_to_ctor_2.eq_1]
+      exact RefE.of_cls0 hc
   | succ N =>
   by_cases hkr : isK ≠ 0
   · rw [pmE.arm1 _ _ _ _ _ _ _ _ _ _ _ hkr]
@@ -778,36 +773,24 @@ theorem pm_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n
     rw [pmE.arm2 _ _ _ _ _ _ _ _ _ _ _ hK0]
     have hKf : (isK != 0) = false := by rw [hK0]; rfl
     rw [hKf, prepareMajor_nk]
-    refine RefE.bind_callW (fun _ => rfl) (isStrLit_refines p hp.isStrLit (N + 1) s₀ a₀
-      dn vis fe MM eb major hS hmaj) fun r2 m2 c2 h2 => RefE.after_core (w := id) h2 fun M2 hS2 _ => ?_
-    dsimp only [pmE.k_is_str_lit]
-    have e2 : erecP m2 = erecP s₀.mem := hE.erecP_eq (by simp [iotaKeptFns]) c2
-    have hrules2 : decRules (erecP m2) ro.toNat rc.toNat = some rules := by rw [e2]; exact hr
-    by_cases hs2 : r2.headD 0 ≠ 0
-    · rw [ite_eq_left hs2, L.Arena.decBool_true_of (by simpa using hs2)]
-      simp only [↓reduceIte, pure_bind]
-      rw [show (MajorView.stuck (decE major)) = decMV s₀.mem [0, major, 0, 0, 0] from (decMV_stuck _ _ _ _ _).symm]
-      exact pmJ1_ref p hp hc hw hmtc hE N hk F hnF hn62 dn vis fe eb mode d rec isK ro rc 0 major 0 0 0 rules
-        hm4 hK0 hebm hmaj s₀.mem m2 _ M2 hS2 e2 ⟨rfl, hmaj, by simp, by simp, fun h => absurd rfl h⟩ hrules2
-    · rw [ite_eq_right hs2, L.Arena.decBool_false_of (by simpa using hs2)]
-      simp only [Bool.false_eq_true, ↓reduceIte]
-      rw [← hKf]
-      refine RefE.bind_callE (s₀ := ⟨m2, Locals.init []⟩) (fun _ => rfl)
-        (hmtc N (hk.mono (Nat.le_succ N)) F (by omega) _ _ dn vis fe M2 eb mode d rec isK ro rc major rules
-          (by omega) hS2 hm4 hebm hmaj hrules2)
-        (fun hG => hG.m2c N (hk.mono (Nat.le_succ N)) (hG.knot.mono (Nat.le_succ N)) F (by omega) _ _
-          dn vis fe M2 eb mode d rec isK ro rc major rules (by omega) hS2 hm4 hebm hmaj hrules2)
-        fun r3 m3 c3 h3 => RefE.after_core (w := id) h3 fun M3 hS3 _ => ?_
-      have e3 : erecP m3 = erecP m2 := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c3)
-      dsimp only [pmE.k_major_to_ctor_2]
-      have h5 := list5_eta r3 h3.resOk.1
-      rw [decMV_congr e2 r3, show decMV s₀.mem r3 = decMV s₀.mem [r3.headD 0, r3.tail.headD 0,
-        r3.tail.tail.headD 0, r3.tail.tail.tail.headD 0, r3.tail.tail.tail.tail.headD 0] by rw [h5]]
-      have hok3 := MVOk_congr e2 h3.resOk
-      rw [← h5] at hok3
-      have he3 : HW (r3.tail.headD 0) := by unfold HW; simpa using hok3.2.1
-      exact pmJ1_ref p hp hc hw hmtc hE N hk F hnF hn62 dn vis fe eb mode d rec isK ro rc _ _ _ _ _ rules
-        hm4 hK0 hebm he3 s₀.mem m3 _ M3 hS3 (e3.trans e2) hok3 (by rw [e3]; exact hrules2)
+    have hrules2 := hr
+    rw [← hKf]
+    refine RefE.bind_callE (s₀ := ⟨s₀.mem, Locals.init []⟩) (fun _ => rfl)
+      (hmtc N (hk.mono (Nat.le_succ N)) F (by omega) _ _ dn vis fe MM eb mode d rec isK ro rc major rules
+        (by omega) hS hm4 hebm hmaj hrules2)
+      (fun hG => hG.m2c N (hk.mono (Nat.le_succ N)) (hG.knot.mono (Nat.le_succ N)) F (by omega) _ _
+        dn vis fe MM eb mode d rec isK ro rc major rules (by omega) hS hm4 hebm hmaj hrules2)
+      fun r3 m3 c3 h3 => RefE.after_core (w := id) h3 fun M3 hS3 _ => ?_
+    have e3 : erecP m3 = erecP s₀.mem := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c3)
+    dsimp only [pmE.k_major_to_ctor_2]
+    have h5 := list5_eta r3 h3.resOk.1
+    rw [show decMV s₀.mem r3 = decMV s₀.mem [r3.headD 0, r3.tail.headD 0,
+      r3.tail.tail.headD 0, r3.tail.tail.tail.headD 0, r3.tail.tail.tail.tail.headD 0] by rw [h5]]
+    have hok3 := h3.resOk
+    rw [← h5] at hok3
+    have he3 : HW (r3.tail.headD 0) := by unfold HW; simpa using hok3.2.1
+    exact pmJ1_ref p hp hc hw hmtc hE N hk F hnF hn62 dn vis fe eb mode d rec isK ro rc _ _ _ _ _ rules
+      hm4 hK0 hebm he3 s₀.mem m3 _ M3 hS3 e3 hok3 (by rw [e3]; exact hrules2)
 
 /-- **`prepare_major` refines `prepareMajor`** (`pm_ref`'s ok half). -/
 theorem prepareMajor_refines' :
