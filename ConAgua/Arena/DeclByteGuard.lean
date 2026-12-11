@@ -246,7 +246,7 @@ theorem and_step {K : Option (List Word × Mem)} {R : AM Bool} {r₃ : List Word
 
 omit hp in
 /-- **The last test's answer is the result** (`ok := call …; return ok`). -/
-theorem ret_step {r₃ : List Word} (hS : CoreS dn m a vis fe M eb) (hr : ResH r₃)
+theorem ret_answer {r₃ : List Word} (hS : CoreS dn m a vis fe M eb) (hr : ResH r₃)
     (hW : some ([r₃.headD 0], m) = some (r, m')) :
     CoreRef (pure (decBool r₃)) a decBool dn m vis fe M eb r m' := by
   rw [Option.some.injEq, Prod.mk.injEq] at hW
@@ -266,7 +266,7 @@ theorem gate_last {G : FnName} {T : Option IConstantInfo → AM Bool} (hS : Core
       callW p n G [f, q] m = some (r₃, m₃) →
       CoreRef (T (envFound m f q)) a decBool dn m vis fe M eb r₃ m₃) :
     CoreRef (pinAt i.toNat >>= fun x => T (fe.find? x)) a decBool dn m vis fe M eb r m' := by
-  have h := gate_find hp (g := pure) hS i hW hG fun _ _ _ _ _ hS₃ hr hW₃ => ret_step hS₃ hr hW₃
+  have h := gate_find hp (g := pure) hS i hW hG fun _ _ _ _ _ hS₃ hr hW₃ => ret_answer hS₃ hr hW₃
   simpa only [bind_pure] using h
 
 /-- **A pin read and its lookup** (`pin_at(i)`, `env_find`): no memory written, the pin's twin read,
