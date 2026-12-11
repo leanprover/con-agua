@@ -262,7 +262,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
     intro fe6 m6 a6 hC6 hsv6 hstep6 hci6 hg6 hPS6 hCr6
     have hok6 : FoldOK env fe6 a6 := (hok4.ofCore hstep6).sameView hsv6
     rw [checkDeclDefnE.j3.arm1]
-    refine RefE.bindE (fun _ => checkDeclDefnE.k_check_of_list_gate.none ..) (fun hG => hG.core)
+    refine RefE.bindE (fun _ => checkDeclDefnE.k_check_of_list_gate.none ..) id
       (hOL n hn' hwnl hC6 hok6.envWF hci6 hcin (pushOK fe6 a6 hok6 hstep6.ext)
         (ConRon.Bridge.denoteN_ext hnm4 hstep6.ext) hPS6
         (ConRon.Bridge.PinsDenote.mono hstep6.ext _ _ hPD4) hCr6)

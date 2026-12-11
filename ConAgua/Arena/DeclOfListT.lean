@@ -6,10 +6,22 @@ public import ConAgua.Arena.ConstsResolveFRefine2
 public import ConAgua.Arena.DeclByteGateT
 import ConAgua.Arena.StubNamesRefine
 import ConAgua.Arena.StageC
+import ConAgua.Arena.DeclByteGuard
+import ConAgua.Arena.DeclNatPushPop
+import ConAgua.Arena.IndSumSpec.ConsSumCtors
+public import ConAgua.Arena.DeclDivModSpec.RomPinSets
+public import ConAgua.Arena.DeclDivModSpec.DecCIDefnValue
+public import ConAgua.Arena.CrOKFrame
+import ConAgua.Arena.Frame
+import ConAgua.Arena.BasisBlockC
+import ConAgua.Arena.DeclKindEnvOne
+import ConRon.Bridge.Checker.OfList
+import ConRon.Bridge.Checker.Names
 import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.DeclNatGateSpec
 import ConAgua.Arena.ErecVocab
 import ConAgua.Arena.RefWalk
+import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -40,7 +52,7 @@ namespace L.Arena
 
 open L.Ind
 open L.Rom (PinSetsR)
-open ConRon.Bridge (StepOK PinsDenote)
+open ConRon.Bridge (StepOK PinsDenote CheckOK)
 
 local notation "V" => ConLeche.CheckMode.verified
 
@@ -78,7 +90,7 @@ def ColgSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
     ConLeche.EnvWF env → decCI (erecP m) pw.toNat = some ci → ci.name = decI n →
     StepOK env2 (fe.push ci) a → denoteN a.store.ns (decI n) = some nm → PinSetsR m pins →
     PinsDenote a.store pins pinsP → L.Stubs.CrOK m →
-    RefE (CoreStubsE p) (callE p k "check_of_list_gate" [vis, pw, n] m)
+    RefE (VerdictCtxU p) (callE p k "check_of_list_gate" [vis, pw, n] m)
       (checkOfListGate V pins fe ci (decI n)) a
       (fun v fe' a' => SnpPost dn vis fe env m v.2 (v.1.headD 0) fe' a a')
 
@@ -253,5 +265,222 @@ theorem checkOfListGateAtFe2_core {p : Prog} (hp : ColFe2Prog p) {n : Nat}
     have hb : (iso != 0) = true := by simpa using hi
     simp only [hb, ↓reduceIte]
     exact tail hT hW
+
+/-! ## The gate -/
+
+/-- **The model of `check_of_list_gate`, both outcomes**: the leaves through their `Option` models,
+the gate past the reads through `callE`. -/
+l_model checkOfListGate_specE (p : Prog) (hf : p.lookup "check_of_list_gate" = some checkOfListGateL)
+  fns [hf ↦ colgE]
+  specs [callW_spec p n "of_list_gate_has", callW_spec p n "rom_pin_sets", callW_spec p n "pin_at",
+    callW_spec p n "env_row_get", callW_spec p n "env_push",
+    callW_spec p n "check_of_list_gate_at_fe2", callW_spec p n "env_pop_temp",
+    callW_spec p n "env_set_flags"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-- The reads' closure (`check_of_list_gate_at_fe2` and its callees beyond `byteFns`), within the
+byte gate's write set. -/
+def olFe2Fns : List FnName :=
+  byteFns ++ ["char_of_nat_ok", "check_of_list_gate_at_fe2", "const_e_zero", "defn_value",
+    "list_char_ty", "string_of_list_ok"]
+
+/-- **The program hypothesis**: the reads' closure writes only `byteA`, `byteC`. -/
+def OlFe2Closed (p : Prog) : Prop := closedA p byteA byteC olFe2Fns = true
+
+/-- **A call of `olFe2Fns` refining its twin under `CoreS` is a `Sim` under `StageT`** (as
+`StageT.sim_byte`). -/
+theorem StageT.sim_ol {α : Type} [Inhabited α] {p : Prog} (hcl : OlFe2Closed p) {f : FnName}
+    (hf : f ∈ olFe2Fns) {n : Nat} {args : List Word} {T : AM α} {dec : List Word → α}
+    {ok : List Word → Prop} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem}
+    {a : AState} (hS : StageT dn vis fe m a)
+    (hspec : ∀ (M : ModeMaps) (r : List Word) (m' : Mem), CoreS dn m a vis fe M 0 →
+      callW p n f args m = some (r, m') → CoreRef T a dec dn m vis fe M 0 r m' ok) :
+    Sim (callW p n f args m) T a (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
+      MemFrame byteA byteC m m' ∧ dec r = x ∧ ok r) := by
+  intro r m' e
+  obtain ⟨M, hC⟩ := hS.core
+  obtain ⟨hok, ⟨M', hC', -, -⟩, hres, hrh⟩ := hspec M r m' hC e
+  have hfr : MemFrame byteA byteC m m' := (run_memFrame hcl hf (run_of_callW e)).1
+  obtain ⟨hI, hG⟩ := hfr.byte_iw hS.stage.iw
+  obtain ⟨hCR, hT⟩ := hC'.checkR
+  exact ⟨_, _, L.Arena.AM.run_of_ok _ _ hok, ⟨⟨hCR, hI⟩, hT, by
+    simp only [pinW, hfr.byte_pins]; exact hS.flag⟩, hG, hfr, hres.symm, hrh⟩
+
+/-- What the gate past the reads gives besides the twin's run: `StageC` at its index, the growth,
+`Ext`, the pins. -/
+structure ColgAtPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (env : ConLeche.Env) (m m' : Mem) (a a' : AState) : Prop where
+  stage : StageC dn vis fe env m' a'
+  grow : IWGrow m m'
+  ext : Ext a.store a'.store
+  pins : a'.pins = a.pins
+
+/-- **The contract of `check_of_list_gate_at`** (the gate past the reads at the pushed view): at
+the popped index `fe` under `StageC`, the ROM's variant records `(vo, vl)`, the reads' results
+`ok2`, `(g, v)` with the twin facts `checkOfListGateAtFe2_bridge` gives about them,
+`check_of_list_gate_at(vo, vl, vis, n, iso, ok2, g, v)` refines `checkOfListGateAt`, both
+outcomes. -/
+def ColgAtSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
+  ∀ (k : Nat), k ≤ 2 ^ 62 → ∀ {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
+    {vo vl vis n iso ok2 g v : Word} {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name}
+    {m : Mem} {a : AState}, H n → HW v → StageC dn vis fe env m a → ConLeche.EnvWF env →
+    PinsIW m vo.toNat vl.toNat pins → PinsDenote a.store pins pinsP → L.Stubs.CrOK m →
+    denoteN a.store.ns (decI n) = some nm →
+    ((iso != 0) = true ↔ nm = ConLeche.stringOfListName) →
+    ConLeche.ofListGateNames.contains nm = true →
+    (∀ val, decOE [g, v] = some val → ∃ cv' v' hint',
+      env2.find? nm = some (.defnInfo cv' v' hint') ∧ denoteE a.store val = some v' ∧
+        v'.hasFvar = false) →
+    (ok2 != 0) = (if nm = ConLeche.stringOfListName then ConLeche.stringOfListOk (env2.find? nm)
+      else ConLeche.charOfNatOk (env2.find? nm)) →
+    RefE (CoreStubsE p) (callE p k "check_of_list_gate_at" [vo, vl, vis, n, iso, ok2, g, v] m)
+      (checkOfListGateAt V pins fe (decI n) (iso != 0) (ok2 != 0) (decOE [g, v])) a
+      (fun w _ a' => ColgAtPost dn vis fe env m w.2 a a')
+
+/-- The gate's program facts. -/
+structure ColgProg (p : Prog) : Prop where
+  dm : L.Ind.DmProg10 p
+  fe2 : ColFe2Prog p
+  colg : p.lookup "check_of_list_gate" = some checkOfListGateL
+  olg : p.lookup "of_list_gate_has" = some L.Stubs.ofListGateHas
+  ef : EnvFlagsProg p
+  pop : p.lookup "env_pop_temp" = some envPopTempL
+  cl : OlFe2Closed p
+
+/-- **`check_of_list_gate(vis, pw, n)` refines `checkOfListGate` under `StageC`, both outcomes**
+(con-ron's `checkOfListGate_bridge`): the name test (`ofListGateHas_sim`; any other name passes),
+the ROM's variant records, `String.ofList`'s pin, the own row the push displaces, the push, the
+reads at the pushed view under `StageT` there (`checkOfListGateAtFe2_core`, `TwinOK.of_parts`), the
+pop (`pushPop_stage`: the popped index answers as `fe`), the flags set back, then the gate past
+the reads (`ColgAtSpec`) at `vis`. -/
+@[refines ConRon.Arena.checkOfListGate]
+theorem colg_ref {p : Prog} (hP : ColgProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    {dn : NIdx → Option ConLeche.Name} (hAt : ColgAtSpec p dn) : ColgSpec p dn := by
+  intro k hk pins pinsP vis pw n fe env env2 nm ci m a hn hC henv hci hname hok2 hnm hPS hPD hCr
+  have hM := hP.fe2.master
+  have hsv := ConRon.Bridge.IFEnv.sameView_popTemp fe ci
+  refine RefE.mono (L.Ind.RefE.ofCallE (checkOfListGate_specE p hP.colg k ⟨m, Locals.init []⟩ vis pw n)
+    (fun hG => hG.nv) (R := fun v fe' a' => SnpPost dn vis fe env m v.2 v.1 fe' a a') ?_)
+    (fun w fe' a' h => by obtain ⟨s', hs', -, hR⟩ := h; rw [← hs']; exact hR)
+  cases k with
+  | zero => rw [colgE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ k =>
+  have hk' : k ≤ 2 ^ 62 := by omega
+  rw [colgE.arm1]
+  unfold checkOfListGate
+  -- the name test
+  refine RefE.bindSim (fun _ => colgE.k_of_list_gate_has.none ..)
+    (ofListGateHas_sim hP.olg hM.lPinAt k hC.stage hn) fun r1 gs m1 a1 _ hrun1 ⟨e1, e1', hb1⟩ => ?_
+  subst e1 e1'
+  obtain ⟨-, hgs⟩ := ConRon.Bridge.ofListGateNames_contains hC.check.state hC.check.pins hnm hrun1
+  by_cases hb : r1.headD 0 = 0
+  · have hno : gs.contains (decI n) = false := by
+      cases h : gs.contains (decI n)
+      · rfl
+      · exact absurd (hb1.mpr h) (fun h' => h' hb)
+    rw [colgE.k_of_list_gate_has.arm1 _ _ _ _ _ _ _ hb, hno]
+    simp only [Bool.not_false, ↓reduceIte]
+    exact RefE.ret rfl ⟨hC, IWGrow.refl _, Ext.refl _, rfl, sameView_refl fe, rfl⟩
+  have hyes : gs.contains (decI n) = true := hb1.mp hb
+  rw [colgE.k_of_list_gate_has.arm2 _ _ _ _ _ _ _ hb, hyes]
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  rw [hyes] at hgs
+  -- the ROM's variant records
+  refine RefE.onlySim (fun _ => colgE.k_rom_pin_sets.none ..)
+    (Q := fun r m' => callW p k "rom_pin_sets" [] m1 = some (r, m')) (fun _ _ h => h)
+    fun r0 m0 h0 => ?_
+  rw [colgE.k_rom_pin_sets.arm1]
+  obtain ⟨hS0, hg0, -, hI0⟩ := romPinSets_ref hP.dm hC.stage hPS h0
+  have hf0 := callW_leafFrame hcl (leaf_mem _ (by decide)) h0
+  have hC0 := StageC.of_frame hC hS0 hC.check hf0 (Ext.refl _)
+  have hci0 := ArrExt.decCI (L.Ind.IWGrow.ext hg0) hci
+  have hCr0 := hkp.call (im_mem _ rfl) h0 hCr
+  -- `String.ofList`'s pin
+  refine RefE.bindSim (fun _ => colgE.k_pin_at.none ..)
+    (pinAt_ref p hM.lPinAt 6 k m0 a1 · · hC0.stage ·) fun r2 sl m2 a2 h2 hrun2 ⟨hS2, hg2, hlt2, hd2⟩ => ?_
+  obtain ⟨rfl, dsl⟩ := ConRon.Bridge.pinAt_run (x := ConLeche.stringOfListName) hC.check.pins rfl hrun2
+  rw [colgE.k_pin_at.arm1]
+  have hf2 := callW_leafFrame hcl (leaf_mem _ (by decide)) h2
+  have hC2 := StageC.of_frame hC0 hS2 hC.check hf2 (Ext.refl _)
+  have hCr2 := hkp.call (im_mem _ rfl) h2 hCr0
+  obtain ⟨-, rfl⟩ := hd2
+  have hiso : ((decI n : NIdx) == decI (r2.headD 0)) = true ↔ nm = ConLeche.stringOfListName :=
+    ConRon.Bridge.beq_handle_iff hC.check.state.wf hnm dsl
+  have hisoW : ((if n = r2.headD 0 then (1 : Word) else 0) != 0) = ((decI n : NIdx) == decI (r2.headD 0)) := by
+    rw [decI_beq _ _ hn hlt2]
+    by_cases e : n = r2.headD 0
+    · rw [ite_eq_left e]; simp [e]
+    · rw [ite_eq_right e]; simpa using e
+  generalize hio : (if n = r2.headD 0 then (1 : Word) else 0) = iso at hisoW ⊢
+  rw [← hisoW]
+  rw [← hisoW] at hiso
+  have hci2 := ArrExt.decCI (L.Ind.IWGrow.ext hg2) hci0
+  -- the own row the push displaces
+  refine RefE.onlySim (fun _ => colgE.k_env_row_get.none ..) (fun _ _ h => h) fun r3 m3 h3 => ?_
+  obtain ⟨s3, hs3, hm3, -, hr3⟩ := triple_of_callW (s₀ := ⟨m2, Locals.init []⟩)
+    (envRowGet_spec p hM.lEnvRowGet k _ n) h3
+  have hm3' : m3 = m2 := by rw [← hs3, hm3]
+  subst hm3'
+  rw [colgE.k_env_row_get.arm1, hr3]
+  simp only [List.headD_cons, List.tail_cons]
+  -- the push
+  refine RefE.onlySim (fun _ => colgE.k_env_push.none ..) (fun _ _ h => h) fun r4 m4 h4 => ?_
+  rw [colgE.k_env_push.arm1]
+  obtain ⟨hS4, hg4⟩ := envPush_stage hP.ef h4 hC2.stage hci2
+  have hf4 := callW_leafFrame hcl (leaf_mem _ (by decide)) h4
+  have hT4 : StageT dn (r4.headD 0) (fe.push ci) m4 a2 :=
+    ⟨hS4, TwinOK.of_parts hC2.check hok2.ienv (hC2.mem.leaf hf4),
+      by rw [pinW_leafAt hf4]; exact hC2.flag⟩
+  have hCr4 := hkp.call (im_mem _ rfl) h4 hCr2
+  -- the reads at the pushed view
+  refine RefE.bindSim (fun _ => colgE.k_check_of_list_gate_at_fe2.none ..)
+    (StageT.sim_ol hP.cl (by decide) hT4 fun _ _ _ hS h => checkOfListGateAtFe2_core hP.fe2 hS hn h)
+    fun r5 x5 m5 a5 h5 hrun5 ⟨hT5, hg5, hfr5, hx5, hw5⟩ => ?_
+  rw [colgE.k_check_of_list_gate_at_fe2.arm1]
+  have hCr5 := hkp.call (im_mem _ rfl) h5 hCr4
+  rcases x5 with ⟨ok2b, val2⟩
+  obtain ⟨c5, hok2eq, hval⟩ := ConRon.Bridge.checkOfListGateAtFe2_bridge hC2.check hok2 hnm hiso hrun5
+  -- the pop
+  refine RefE.onlySim (fun _ => colgE.k_env_pop_temp.none ..) (fun _ _ h => h) fun r6 m6 h6 => ?_
+  rw [colgE.k_env_pop_temp.arm1]
+  obtain ⟨hS6, hg6, hr6⟩ := pushPop_stage hP.ef hP.pop hC2.stage hci2 hname hn h4 hT5.stage
+    (hg4.trans hg5) hfr5.byte_ownC h6
+  have hf6 := callW_leafFrame hcl (leaf_mem _ (by decide)) h6
+  have hCr6 := hkp.call (im_mem _ rfl) h6 hCr5
+  -- the flags set back
+  refine RefE.onlySim (fun _ => colgE.k_env_set_flags.none ..) (fun _ _ h => h) fun r7 m7 h7 => ?_
+  rw [colgE.k_env_set_flags.arm1]
+  obtain ⟨hS7, hg7, -⟩ := setFlags_stage hP.ef hS6 hC2.stage.check.env.natLit
+    hC2.stage.check.env.strLit h7
+  have hf7 := callW_leafFrame hcl (leaf_mem _ (by decide)) h7
+  have hCr7 := hkp.call (im_mem _ rfl) h7 hCr6
+  rw [hname] at hS7 hsv
+  have hck7 : CheckOK false env
+      (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) a5 :=
+    c5.ok.congr_find hsv.find hsv.tbls hsv.base (hsv.flags hC2.check.ienv.flags)
+  have hC7 : StageC dn vis
+      (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) env m7 a5 :=
+    ⟨hr6 ▸ hS7, hck7, (hT5.twin.mem.leaf hf6).leaf hf7,
+      by rw [pinW_leafAt hf7, pinW_leafAt hf6]; exact hT5.flag⟩
+  have hg07 : IWGrow m0 m7 := (((hg2.trans hg4).trans hg5).trans hg6).trans hg7
+  -- the reads' words, as the twin's
+  simp only [decOL, decBool, Prod.mk.injEq] at hx5
+  obtain ⟨rfl, rfl⟩ := hx5
+  have hdo : decOE r5.tail = decOE [r5.tail.headD 0, r5.tail.tail.headD 0] := by
+    simp only [decOE, List.headD_cons, List.tail_cons]; rfl
+  rw [hdo] at hval ⊢
+  rw [hr6]
+  -- the gate past the reads
+  refine RefE.bindE (fun _ => colgE.k_check_of_list_gate_at.none ..) (fun hG => hG.core)
+    (hAt k hk' hn hw5 hC7 henv (hI0.grow hg07)
+      (ConRon.Bridge.PinsDenote.mono c5.ext _ _ hPD) hCr7 (ConRon.Bridge.denoteN_ext hnm c5.ext)
+      hiso hgs.symm hval hok2eq)
+    fun ⟨r8, m8⟩ u a8 _ hQ8 => ?_
+  rw [colgE.k_check_of_list_gate_at.arm1]
+  exact RefE.ret rfl ⟨hQ8.stage, ((hg0.trans hg07).trans hQ8.grow), c5.ext.trans hQ8.ext, rfl, hsv,
+    by rw [hQ8.pins, c5.pins]⟩
 
 end L.Arena
