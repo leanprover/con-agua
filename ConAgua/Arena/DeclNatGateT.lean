@@ -139,7 +139,7 @@ theorem cert_ref (hq : KnotStageProg p) (d o l : Word) (ps : List (EIdx × EIdx)
     have hrest1 : EqL m1 (o + 1).toNat (l - 1).toNat es := by
       rw [ho1, hl1]; exact hrest.grow hg1
     have hb1 : (o + 1).toNat + (l - 1).toNat < 2 ^ 64 := by omega
-    exact (ih d (o + 1) (l - 1) k hk' m1 a1 hS1 hrest1 hb1).mono
+    exact (ih (o + 1) (l - 1) k hk' m1 a1 hS1 hrest1 hb1).mono
       fun _ _ _ hR => ⟨hR.stage, hg1.trans hR.grow, hR.res⟩
 
 /-- **`certify_eqs` under `StageT`** from the call's run (`cert_ref`'s ok half). -/
