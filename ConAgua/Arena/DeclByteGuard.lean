@@ -83,12 +83,12 @@ theorem MemFrame.byte_iw {m m' : Mem} (hf : MemFrame byteA byteC m m') (hI : IWO
 after, the pools grown, the frame (as `StageT.sim_core` for the core's entry points). -/
 theorem StageT.sim_byte {α : Type} [Inhabited α] {p : Prog} (hcl : ByteClosed p) {f : FnName}
     (hf : f ∈ byteFns) {n : Nat} {args : List Word} {T : AM α} {dec : List Word → α}
-    {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a)
+    {ok : List Word → Prop} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem}
+    {a : AState} (hS : StageT dn vis fe m a)
     (hspec : ∀ (M : ModeMaps) (r : List Word) (m' : Mem), CoreS dn m a vis fe M 0 →
-      callW p n f args m = some (r, m') → CoreRef T a dec dn m vis fe M 0 r m') :
+      callW p n f args m = some (r, m') → CoreRef T a dec dn m vis fe M 0 r m' ok) :
     Sim (callW p n f args m) T a (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧
-      MemFrame byteA byteC m m' ∧ dec r = x ∧ ResH r) := by
+      MemFrame byteA byteC m m' ∧ dec r = x ∧ ok r) := by
   intro r m' e
   obtain ⟨M, hC⟩ := hS.core
   obtain ⟨hok, ⟨M', hC', -, -⟩, hres, hrh⟩ := hspec M r m' hC e
