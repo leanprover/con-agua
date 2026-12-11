@@ -305,20 +305,18 @@ theorem denoteCI_cv {st : EStore} {ci : IConstantInfo} {d : ConLeche.ConstantInf
     · rename_i y _ hy _; exact ⟨y, hy⟩
     · cases hd
 
-/-- **`TwinOK` from con-ron's check invariant** (`CheckOK`: the store's well-formedness, the
-caches, the pins, the environment index) and the memory's half. Every point of a step where
-con-ron's bridge lemmas give `CheckOK` (they carry it across the twin's operations) has `TwinOK`
-once the memory's half is kept. -/
-theorem TwinOK.of_check {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe : IFEnv}
-    {env : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a) (hm : TwinMem dn m a) :
-    TwinOK dn m a fe := by
+/-- **`TwinOK` from con-ron's invariants at an index answering some environment** (`IFEnvOK`): the
+store's well-formedness, the caches and the pins of a `CheckOK` (at any index), the index's own
+`IFEnvOK`, the memory's half. -/
+theorem TwinOK.of_parts {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe fe2 : IFEnv}
+    {env env2 : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hi : ConRon.Bridge.IFEnvOK env2 fe2 a) (hm : TwinMem dn m a) : TwinOK dn m a fe2 := by
   have hwf := hok.state.wf
   obtain ⟨rk, hw⟩ := hwf
   have hLs : LsStoreWF a.store.lss := hw.lss
   have hL : LStoreWF a.store.ls := hLs.ls
   have hc := hok.caches
   have hp := hok.pins
-  have hi := hok.ienv
   refine ⟨hc.readL, hc.readLs, hw.nsWF, hm.erec, hm.spn, hm.memos, hm.bstk, ?_⟩
   refine ⟨fun x u hv => ?_, fun x c us hv => ?_, hp.zeroLevel, ⟨_, hp.emptyLevels⟩, hc.readN,
     fun c ci hf => ?_, fun c tbl hf => ?_, fun u hu => denoteL_of_viewW hL hu,
@@ -349,6 +347,14 @@ theorem TwinOK.of_check {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : ASta
     | none => rw [h2] at hd; split at hd <;> simp_all
     | some ys => exact denoteRules_memL h2 r hr lvls hfi u hu
 
+/-- **`TwinOK` from con-ron's check invariant** (`CheckOK`: the store's well-formedness, the
+caches, the pins, the environment index) and the memory's half. Every point of a step where
+con-ron's bridge lemmas give `CheckOK` (they carry it across the twin's operations) has `TwinOK`
+once the memory's half is kept. -/
+theorem TwinOK.of_check {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe : IFEnv}
+    {env : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a) (hm : TwinMem dn m a) :
+    TwinOK dn m a fe :=
+  TwinOK.of_parts hok hok.ienv hm
 
 /-- **`TwinOK` across a twin step that grows the store**: the new store well formed, the old one
 extended (`Ext`), the caches and the pins unchanged; the memory's sizes and core memos given. -/

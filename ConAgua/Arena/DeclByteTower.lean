@@ -7,6 +7,7 @@ import ConAgua.Arena.WhnfProjRefine2
 import ConAgua.Arena.FormerNZRef
 import ConAgua.Arena.ProjGuardRef
 import ConAgua.Arena.IndPartsSpec.RecTW
+import ConAgua.Arena.IotaRelRef
 import ConAgua.Arena.DeclNatLit
 import ConAgua.Arena.PropReadRefine4
 import ConAgua.Arena.CoreLevels
@@ -112,14 +113,6 @@ l_model byteOpTowerOk_specW (p : Prog) (hp : p.lookup "byte_op_tower_ok" = some 
   specs [callW_spec p n "pin_at", callW_spec p n "byte_tower_ok"]
   grind [arena_grind] bind ntBW
 
-private theorem viewApp_runB {a : AState} {h : EIdx} :
-    (viewApp h).run a = .ok (a.store.viewApp h, a) := by
-  simp [viewApp, StateT.run_get]; rfl
-
-private theorem viewConst_runB {a : AState} {h : EIdx} :
-    (viewConst h).run a = .ok (a.store.viewConst h, a) := by
-  simp [viewConst, StateT.run_get]; rfl
-
 theorem decFB_zero (n : Word) : decFB 0 n = .appOf (decI n) := rfl
 theorem decFB_one (n : Word) : decFB 1 n = .isConst (decI n) := rfl
 
@@ -178,7 +171,7 @@ theorem appOfConst_call (hS : CoreS dn m a vis fe M eb) {nw e : Word} (hn : HW n
         | some (h, us) => do
           let el ← emptyLevels
           pure (us == el && h == decI nw)) else pure false) ?_ ?_
-  · simp only [StateT.run_bind, viewApp_runB, hva, except_ok_bind]; rfl
+  · simp only [StateT.run_bind, viewApp_run', hva, except_ok_bind]; rfl
   rw [decE_tag_const_beq f hf]
   by_cases t3 : tagW f = 3
   case neg =>
@@ -206,7 +199,7 @@ theorem appOfConst_call (hS : CoreS dn m a vis fe M eb) {nw e : Word} (hn : HW n
   refine coreRef_congr (T' := (pure ((decI (tfld m CONST (tierW f) (idxW f) 1) : LsIdx) ==
       decI (pinW m 52) && (decI (tfld m CONST (tierW f) (idxW f) 0) : NIdx) == decI nw) : AM Bool))
     ?_ ?_
-  · simp only [StateT.run_bind, viewConst_runB, hvc, except_ok_bind, emptyLevels,
+  · simp only [StateT.run_bind, viewConst_run', hvc, except_ok_bind, emptyLevels,
       pinEmptyLevels_run hS.pins]
   refine coreRef_ret hS ?_ ?_
   · rw [decI_beq _ _ hu0 hS.pins.lv_lt.1, decI_beq _ _ hn0 hn, hr1]
