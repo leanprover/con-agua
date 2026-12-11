@@ -384,7 +384,7 @@ theorem ctor_call (hS : CoreS dn m a vis fe M eb) {h : Word} (hh : HW h) {s : St
     vmono_ctorPreT.run (AM.run_of_ok _ _ c1.run) hv
   have g8' : tagW h = 8 := by simpa using g8
   have hvOK : viewOK m₁ h LIT := ⟨gs, by simpa using gb⟩
-  obtain ⟨htop, -, hstr⟩ := lit_rec m₁ _ hS₁.arena.base h hh hvOK g8' _ hv₁
+  obtain ⟨htop, -, hstr, -⟩ := lit_rec m₁ _ hS₁.arena.base h hh hvOK g8' _ hv₁
   obtain ⟨-, hsl⟩ := hstr s rfl
   have hpool := hS₁.arena.base.lit.1
   have hsize := hpool.cap

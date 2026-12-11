@@ -1,6 +1,5 @@
 module
 
-import ConAgua.Arena.DefEqStuckStr
 import ConAgua.Arena.DefEqStuckShape
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.RefWalk
@@ -28,6 +27,25 @@ open scoped Lean.Order
 set_option experimental.vcgen true
 
 namespace L.Arena
+
+/-- A `stuck_irrel` tail, both outcomes (`si_ref`, its answer re-listed). -/
+theorem si_tail {p : Prog} (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCallees p)
+    {K : Except Err (List Word × Mem) → Except Err (List Word × Mem)}
+    (hK1 : ∀ e, K (.error e) = .error e)
+    (hK2 : ∀ v : List Word × Mem, K (.ok v) = .ok ([v.1.headD 0], v.2))
+    (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (m : Mem) (a₀ : AState)
+    (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps) (eb mode d a b : Word)
+    (hS : CoreS dn m a₀ vis fe M eb) (hmode : mode < 4) (heb : eb = (mode >>> 1) &&& 1)
+    (ha : HW a) (hb : HW b) :
+    RefE (StuckG p n) (K (siE p n m mode vis d a b))
+      (stuckIrrel (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) a₀
+      (CorePost decBool dn m vis fe M eb ResH) := by
+  cases n with
+  | zero => rw [show siE p 0 m mode vis d a b = .error .outOfFuel from rfl, hK1]; exact RefE.of_cls0 rfl
+  | succ k =>
+  exact RefE.tail_relist1 hK1 hK2 (fun hG => hG.mono (by omega))
+    (si_ref p hq hi hc k (hk.mono (by omega)) F ⟨m, Locals.init []⟩ a₀ dn vis fe M eb mode d a b
+      (by omega) (by omega) ⟨hS, hmode, heb⟩ ha hb)
 
 /-! ## The twin -/
 

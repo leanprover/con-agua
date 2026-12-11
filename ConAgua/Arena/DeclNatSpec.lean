@@ -51,7 +51,7 @@ structure NatGateProg (p : Prog) : Prop extends MasterProg p where
 /-- `pin_at(i)` as a pure read, for a slot other than `51` (whose word is `PINS[71]`): the memory
 is unchanged, and the word is slot `1 + i`. -/
 theorem pinAt_pure (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word)
-    (h51 : i ≠ 51 := by decide) :
+    (h51 : i.toNat < 51 := by decide) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
     ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 51 ∧
       r = [pinW s₀.mem (1 + i.toNat)] ∧ s'.mem = s₀.mem; ⊤⦄ := by
@@ -60,16 +60,17 @@ theorem pinAt_pure (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    have h51' : i.toNat ≠ 51 := fun e => h51 (UInt64.toNat_inj.mp (by simpa using e))
     sym only [lang_grind, arena_grind] =>
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64] <;>
       finish [pinW_eq, rdW_eq]
 
-/-- `pin_at(i)` as a pure read at any slot (the vcgen form: slot `51`'s word is `PINS[71]`). -/
+/-- `pin_at(i)` as a pure read at any slot (the vcgen form: slot `51`'s word is `PINS[71]`, the
+literals' slots `52‥65` words `73‥86`). -/
 theorem pinAt_any (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 52 ∧
-      r = [pinW s₀.mem (if i = 51 then 71 else 1 + i.toNat)] ∧ s'.mem = s₀.mem; ⊤⦄ := by
+    ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 66 ∧
+      r = [pinW s₀.mem (if i = 51 then 71 else if 52 ≤ i.toNat then 21 + i.toNat else 1 + i.toNat)] ∧
+      s'.mem = s₀.mem; ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
   cases n with
@@ -79,11 +80,10 @@ theorem pinAt_any (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64] <;>
       finish [pinW_eq, rdW_eq]
 
-/-- A returning `pin_at(i)`, `i ≠ 51`: memory unchanged, flag set, `i < 51`, the word of slot
-`j = 1 + i`. -/
+/-- A returning `pin_at(i)`, `i < 51`: memory unchanged, flag set, the word of slot `j = 1 + i`. -/
 theorem pinAt_model {p : Prog} (hp : p.lookup "pin_at" = some pinAtL) {n : Nat} {m m' : Mem}
     {i : Word} {r : List Word} (h : callW p n "pin_at" [i] m = some (r, m')) {j : Nat}
-    (hj : 1 + i.toNat = j) (h51 : i ≠ 51 := by decide) :
+    (hj : 1 + i.toNat = j) (h51 : i.toNat < 51 := by decide) :
     m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 51 ∧ r.headD 0 = pinW m j := by
   obtain ⟨s', rfl, -, h0, hi, rfl, hm⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (pinAt_pure p hp n _ i h51) h

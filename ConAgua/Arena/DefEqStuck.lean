@@ -46,7 +46,6 @@ structure StuckProg (p : Prog) : Prop extends CertProg p where
   etaCtorShape : p.lookup "eta_ctor_shape" = some etaCtorShapeL
   ers : p.lookup "er_slice_eq" = some erSliceEqL
   stuckIrrel : p.lookup "stuck_irrel" = some stuckIrrelL
-  stuckStr : p.lookup "stuck_str" = some stuckStrL
   stuckAppCong : p.lookup "stuck_app_cong" = some stuckAppCongL
   stuckApp : p.lookup "stuck_app" = some stuckAppL
   stuckRest : p.lookup "stuck_rest" = some stuckRestL

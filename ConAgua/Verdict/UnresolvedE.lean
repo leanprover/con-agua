@@ -571,7 +571,7 @@ theorem hslW_pure (a : AState) : ∀ (n : Nat) (m : Mem) (f h r : Word), ArenaR 
       · obtain ⟨N, hN, -⟩ := hk.1 hk0
         rw [hv] at hN; cases hN
         simp [hslN, hk0]
-      · obtain ⟨s, hs⟩ := hk.2 hk0
+      · obtain ⟨l', hs, -⟩ := hk.2 hk0
         rw [hv] at hs; cases hs
         simp [hslN, hk0]
     | fvar _ ty =>
