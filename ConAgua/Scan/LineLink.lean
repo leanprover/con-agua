@@ -211,6 +211,21 @@ theorem scanQuotedNat_agree (v : USize) :
           rw [USize.toNat_toUInt64]; exact ConAgua.Scan.RecordsLink.scanString_ok_lt b h64 hsize v hs)
       · cases h
 
+/-- `spell_slow(v, 3)` (`ValuesLink`), as the line reads a `byteArrayVal`: its position, or a bad
+string's code. -/
+theorem scanQuotedHex_agree (v : USize) :
+    ResAgree (scanQuotedHex b v) (L.Scan.Values.spellSlowN b.data v.toUInt64 3) := by
+  refine ResAgree.of_resW_ok (scanQuotedHex_eq_spellSlowN b h64 hsize v) fun x e h => ?_
+  unfold scanQuotedHex at h
+  split at h
+  · cases h
+  · rename_i s e' hs
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      exact L.Scan.not_isBad_of_lt (by
+        rw [USize.toNat_toUInt64]; exact ConAgua.Scan.RecordsLink.scanString_ok_lt b h64 hsize v hs)
+    · cases h
+
 end steps
 
 section line
@@ -374,6 +389,13 @@ theorem lineLoop_link (i : USize) (w : Bool) (idxKind : UInt8) (idx : Nat) (pl :
                   apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
                   exact fun hie => lineLoop_link _ false _ _ _)
              | (have hA := scanQuotedNat_agree b h64 hsize v
+                split
+                · rename_i heq; rw [heq] at hA
+                  exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA
+                · rename_i heq; rw [heq] at hA
+                  apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
+                  exact fun hie => lineLoop_link _ false _ _ _)
+             | (have hA := scanQuotedHex_agree b h64 hsize v
                 split
                 · rename_i heq; rw [heq] at hA
                   exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA

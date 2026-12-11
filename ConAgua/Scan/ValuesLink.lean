@@ -132,6 +132,18 @@ theorem spellSlow_T (b : Array UInt8) (i k : Word) (s : String) (e : Word)
       show (1 : Word) ≠ 0 by decide, ite_false]
     rw [← t1]; split <;> simp_all
 
+/-- `spellSlowN`'s answer on a decoded text at kind `3`: con-leche's `hexValue?`. -/
+theorem spellSlow_T3 (b : Array UInt8) (i : Word) (s : String) (e : Word)
+    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) (h0 : e ≠ 0) (hb : ¬ 18446744073709551614 ≤ e)
+    (hse : L.Scan.Str.scanStringN b i = e) :
+    L.Scan.Values.spellSlowN b i 3 ≠ 0 ↔ (hexValue? s).isSome := by
+  have t3 : UInt64.ofNat (escHexN b (i + 1).toNat (e - 1).toNat) ≠ 0 ↔ (hexValue? s).isSome := by
+    simp only [escHexN, hd, ofNat_ite_ne]
+  unfold L.Scan.Values.spellSlowN
+  rw [hse]
+  simp only [h0, hb, ite_false, show (3 : Word) ≠ 2 by decide, ite_true]
+  rw [← t3]; split <;> simp_all
+
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
 include h64 hsize
 
@@ -340,6 +352,19 @@ theorem scanQuotedNat_eq_quotedNatN (i : USize) :
   · have h1b : (byteAt b i != 34) = true := by simpa using h1
     rw [ite_eq_left h1b, ite_eq_right (fun hx => h1 (hcond.mpr hx))]
     rfl
+
+include h64 hsize in
+/-- con-leche's `scanQuotedHex` (task 656) is `spell_slow(i, 3)`: the string decoded, then
+`hexValue?`; a string that is no `String` answers its code. -/
+@[refines_part ConLeche.Frontend.scanQuotedHex "validity"]
+theorem scanQuotedHex_eq_spellSlowN (i : USize) :
+    resW (scanQuotedHex b i) = L.Scan.Values.spellSlowN b.data i.toUInt64 3 :=
+  spellSlow_link b h64 hsize i 3 hexValue? _
+    (fun s e hd h0 hb hse => spellSlow_T3 _ _ s e hd h0 hb hse) (spellSlowN_cases _ _ _)
+    (fun er h => by simp [scanQuotedHex, h, resW])
+    (fun s e h => by
+      simp only [scanQuotedHex, h]
+      split <;> simp_all [resW, errW])
 
 /-! ## `scan_binder_info` -/
 
