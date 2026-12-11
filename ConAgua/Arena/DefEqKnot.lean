@@ -235,7 +235,8 @@ theorem KnotAllProg.whnfStep (n : Nat) (hk : KnotUpTo p n) : WhnfSlot p (n + 1) 
 include hq in
 theorem KnotAllProg.lazy : LazyCallees p :=
   ⟨hq.walks.instListOK, hq.walks.inst1OK, (KnotAllProg.defeq hq).hasFvar, natPredW_of p hq.natPred, KnotAllProg.unfold hq,
-    reduceNat_of p hq.delta (natOpResultOK_of_agree hq.delta.natAgree), StoreDenotes.of_den coreDen_of⟩
+    reduceNat_of p hq.delta (natOpResultOK_of_agree hq.delta.natAgree), StoreDenotes.of_den coreDen_of,
+    strOfListExpand_ok p hq.litProj⟩
 
 include hq in
 theorem KnotAllProg.stuck : StuckCallees p :=

@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.DefEqMidSpine
+public import ConAgua.Arena.LitProjRefine
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -51,6 +52,8 @@ structure LazyCallees (p : Prog) : Prop where
   unfold : UnfoldDefOK p
   reduceNat : ∀ n, n ≤ 2 ^ 62 → ReduceNatSpec p n
   store : StoreDenotes
+  /-- The old string-literal rule's expansion (`LitProjRefine.lean`). -/
+  strOfList : StrOfListExpandOK p
 
 /-- The lookups of this file. -/
 structure LazyProg (p : Prog) : Prop where
@@ -463,10 +466,16 @@ theorem lazyDeltaStep_eq (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv)
       match ua, ub with
       | false, false => pure .unknown
       | true, false =>
+        match ← strOfListExpand fe b a with
+        | some b₂ => deltaQuick mode r depth a b₂
+        | none =>
         match ← tryUnfoldProjApp r depth b with
         | some b₂ => deltaQuick mode r depth a b₂
         | none => ldsOneT mode r fe depth true a b
       | false, true =>
+        match ← strOfListExpand fe a b with
+        | some a₂ => deltaQuick mode r depth a₂ b
+        | none =>
         match ← tryUnfoldProjApp r depth a with
         | some a₂ => deltaQuick mode r depth a₂ b
         | none => ldsOneT mode r fe depth false a b
@@ -483,7 +492,7 @@ l_model ldsE_spec (p : Prog) (hf : p.lookup "lazy_delta_step" = some lazyDeltaSt
     (h1 : p.lookup "defeq_spine" = some defeqSpineL) (h2 : p.lookup "defeq_spine2" = some defeqSpine2L)
     (hc : p.lookup "spine_cmp" = some spineCmpL) (hr : p.lookup "defeq_list_rev" = some defeqListRevL)
   fns [hf ↦ ldsE list]
-  specs [callW_spec p n "unfoldable_head", tupaE_spec p ht n, dqE_spec p hq n, llE_spec p hl hq n,
+  specs [callW_spec p n "unfoldable_head", callW_spec p n "str_of_list_expand", tupaE_spec p ht n, dqE_spec p hq n, llE_spec p hl hq n,
     lrE_spec p hr' hq n, boE_spec p hbo hl hr' hs hu hq h1 h2 hc hr n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
@@ -518,9 +527,17 @@ theorem lds_ref (p : Prog) (hp : LazyProg p) (hc : LazyCallees p) (n : Nat)
   by_cases hb0 : rb.headD 0 = 0
   · have ha0 : ra.headD 0 ≠ 0 := fun h => h00 ⟨h, hb0⟩
     rw [ite_eq_left hb0, L.Arena.decBool_true_of ha0, L.Arena.decBool_false_of hb0]
+    refine RefE.bind_callW (fun _ => rfl) (hc.strOfList (k + 1) ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb
+      b a hS₂ hb ha) fun ro m₂' _ eo => RefE.after_core (w := id) eo fun M₂' hS₂' _ => ?_
+    dsimp only [ldsE.k_str_of_list_expand]
+    by_cases ho : ro.headD 0 ≠ 0
+    · rw [ite_eq_left ho, decOptR_some ho]
+      exact dq_tail hp hc (fun _ => rfl) (fun _ => rfl) (k + 1) hk F hF hn ⟨m₂', Locals.init []⟩ _ dn
+        vis fe M₂' eb mode d a _ ⟨hS₂', hs.mode4, hs.eb_mode⟩ ha eo.resOk.2 hd
+    rw [ite_eq_right ho, decOptR_none (by simpa using ho)]
     refine RefE.bind_coreE (w := id) (fun _ => rfl) (fun hG => hG.knot.mono (by omega))
-      (tupa_ref p hp.mid k (hk.mono (by omega)) F _ _ dn vis fe M₂ eb mode d b (by omega)
-        (by omega) hs₂ hb)
+      (tupa_ref p hp.mid k (hk.mono (by omega)) F _ _ dn vis fe M₂' eb mode d b (by omega)
+        (by omega) ⟨hS₂', hs.mode4, hs.eb_mode⟩ hb)
       (fun rt m₃ _ hP M₃ hS₃ _ => ?_)
     simp only [ldsE.k_try_unfold_proj_app]
     by_cases ht : rt.headD 0 ≠ 0
@@ -534,9 +551,17 @@ theorem lds_ref (p : Prog) (hp : LazyProg p) (hc : LazyCallees p) (n : Nat)
   rw [ite_eq_right hb0]
   by_cases ha0 : ra.headD 0 = 0
   · rw [ite_eq_left ha0, L.Arena.decBool_false_of ha0, L.Arena.decBool_true_of hb0]
+    refine RefE.bind_callW (fun _ => rfl) (hc.strOfList (k + 1) ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb
+      a b hS₂ ha hb) fun ro m₂' _ eo => RefE.after_core (w := id) eo fun M₂' hS₂' _ => ?_
+    dsimp only [ldsE.k_str_of_list_expand_2]
+    by_cases ho : ro.headD 0 ≠ 0
+    · rw [ite_eq_left ho, decOptR_some ho]
+      exact dq_tail hp hc (fun _ => rfl) (fun _ => rfl) (k + 1) hk F hF hn ⟨m₂', Locals.init []⟩ _ dn
+        vis fe M₂' eb mode d _ b ⟨hS₂', hs.mode4, hs.eb_mode⟩ eo.resOk.2 hb hd
+    rw [ite_eq_right ho, decOptR_none (by simpa using ho)]
     refine RefE.bind_coreE (w := id) (fun _ => rfl) (fun hG => hG.knot.mono (by omega))
-      (tupa_ref p hp.mid k (hk.mono (by omega)) F _ _ dn vis fe M₂ eb mode d a (by omega)
-        (by omega) hs₂ ha)
+      (tupa_ref p hp.mid k (hk.mono (by omega)) F _ _ dn vis fe M₂' eb mode d a (by omega)
+        (by omega) ⟨hS₂', hs.mode4, hs.eb_mode⟩ ha)
       (fun rt m₃ _ hP M₃ hS₃ _ => ?_)
     simp only [ldsE.k_try_unfold_proj_app_2]
     by_cases ht : rt.headD 0 ≠ 0

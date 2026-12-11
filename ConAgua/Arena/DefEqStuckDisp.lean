@@ -249,8 +249,6 @@ theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
     (by rw [← htb]; exact hl')) ?_
   exact hirr a₀ s₀.mem M hS
 
-theorem tagV_lit {v : ENodeView} (h : tagV v = 8) : ∃ l, v = .lit l := by
-  cases v <;> simp [tagV] at h ⊢
 theorem tagV_app {v : ENodeView} (h : tagV v = 4) : ∃ f x, v = .app f x := by
   cases v <;> simp [tagV] at h ⊢
 
@@ -300,7 +298,21 @@ theorem ds_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
   have hhdb := eViewW_head s₀.mem b (hrb ▸ hne)
   rw [← hrb] at hvrb hhdb
   dsimp only [dsE.k_e_view_2]
-  sorry
+  have hta := viewR_tag hvra
+  have htb := viewR_tag hvrb
+  by_cases c3 : ra.headD 0 = 4 ∧ rb.headD 0 = 4
+  · rw [ite_eq_left c3.1, ite_eq_left c3.2]
+    obtain ⟨f, x, rfl⟩ := tagV_app (hta ▸ c3.1)
+    obtain ⟨g, y, rfl⟩ := tagV_app (htb ▸ c3.2)
+    refine RefE.of_run_eq (ds_app _ _ fe _ _ _ a₀ f x g y hva hvb) ?_
+    exact RefE.tail_relist1 (fun _ => rfl) (fun _ => rfl) (fun hG => hG.mono (by omega))
+      (sa_ref p hq hi hc k (hk.mono (by omega)) F s₀ a₀ dn vis fe M eb mode d a b
+        (by omega) (by omega) hs ha hb)
+  rw [ite_ite_neg c3]
+  simp only [dsE.j1]
+  exact RefE.tail_relist1 (fun _ => rfl) (fun _ => rfl) (fun hG => hG.mono (by omega))
+    (dr_ref p hq hi hc k (hk.mono (by omega)) F s₀ a₀ dn vis fe M eb mode d a b _ _ _
+      _ _ _ va vb (by omega) (by omega) hs ha hb hva hvb (viewW_of hvra) (viewW_of hvrb) c3)
 
 /-- **`defeq_stuck` refines `defeqStuck`** at the knot (`ds_ref`'s ok half). -/
 @[refines ConRon.Arena.defeqStuck]
