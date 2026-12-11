@@ -164,4 +164,94 @@ theorem defnValue_call {p : Prog} (hM : MasterProg p) (hp : p.lookup "defn_value
     rw [← hwd]; rfl
   · simp only [List.tail_cons, List.headD_cons, e5]; exact hwl
 
+/-- The reads' result `[ok2, g, v]`: `ok2`, and `(g, v)` the stored value. -/
+def decOL (r : List Word) : Bool × Option EIdx := (decBool r, decOE r.tail)
+
+/-- **Core's `string_of_list_ok`/`char_of_nat_ok` refinements under `CoreS`** (lane `ronsync17`,
+helper `ronsync17-core`: `sol_call`, `con_call`, `LitProjOfList.lean`), as the gate reads them. -/
+structure OfListOkCalls (p : Prog) : Prop where
+  sol : ∀ {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState} {vis : Word}
+    {fe : IFEnv} {M : ModeMaps} {eb : Word} {r : List Word} {found q : Word},
+    CoreS dn m a vis fe M eb → (found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci) →
+    callW p n "string_of_list_ok" [found, q] m = some (r, m') →
+    CoreRef (stringOfListOk (envFound m found q)) a decBool dn m vis fe M eb r m'
+  con : ∀ {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState} {vis : Word}
+    {fe : IFEnv} {M : ModeMaps} {eb : Word} {r : List Word} {found q : Word},
+    CoreS dn m a vis fe M eb → (found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci) →
+    callW p n "char_of_nat_ok" [found, q] m = some (r, m') →
+    CoreRef (charOfNatOk (envFound m found q)) a decBool dn m vis fe M eb r m'
+
+/-- The reads' program facts. -/
+structure ColFe2Prog (p : Prog) : Prop where
+  master : MasterProg p
+  fe2 : p.lookup "check_of_list_gate_at_fe2" = some checkOfListGateAtFe2L
+  dv : p.lookup "defn_value" = some defnValueL
+  ok : OfListOkCalls p
+
+/-- **`check_of_list_gate_at_fe2(vis, c, isOfList)` refines `checkOfListGateAtFe2` under
+`CoreS`**: the definition's own shape (`string_of_list_ok`/`char_of_nat_ok`), then its stored value
+(`defnValue_call`). -/
+@[refines ConRon.Arena.checkOfListGateAtFe2]
+theorem checkOfListGateAtFe2_core {p : Prog} (hp : ColFe2Prog p) {n : Nat}
+    {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState} {vis : Word} {fe : IFEnv}
+    {M : ModeMaps} {eb : Word} {r : List Word} (hS : CoreS dn m a vis fe M eb) {c iso : Word}
+    (hc : HW c) (h : callW p n "check_of_list_gate_at_fe2" [vis, c, iso] m = some (r, m')) :
+    CoreRef (checkOfListGateAtFe2 fe (decI c) (iso != 0)) a decOL dn m vis fe M eb r m'
+      (fun r => HW (r.tail.tail.headD 0)) := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (checkOfListGateAtFe2_specW p hp.fe2 (n + 1) _ vis c iso) h
+  change colFe2W p (n + 1) m vis c iso = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  simp only [colFe2W] at hW
+  rcases h1 : callW p n "env_find" [c, vis] m with _ | ⟨r₁, m₁⟩
+  · rw [h1] at hW; cases hW
+  rw [h1, bW_some] at hW
+  obtain ⟨rfl, hfd⟩ := envFind_call hp.master c hc hS.env h1
+  have hdec : r₁.headD 0 ≠ 0 → ∃ ci, decCI (erecP m₁) (r₁.tail.headD 0).toNat = some ci := by
+    intro h0
+    cases hf : fe.find? (decI c) with
+    | none => rw [hf] at hfd; exact absurd hfd h0
+    | some ci => rw [hf] at hfd; exact ⟨ci, hfd.2⟩
+  have hfound := envFound_of_decFd hfd
+  -- the stored value, then the result
+  have tail : ∀ {T : AM Bool} {r₃ : List Word} {m₃ : Mem},
+      CoreRef T a decBool dn m₁ vis fe M eb r₃ m₃ →
+      colFe2W.j1 p n vis c (r₃.headD 0) m₃ = some (r, m') →
+      CoreRef (T >>= fun ok2 => pure (ok2, defnValue fe (decI c))) a decOL dn m₁ vis fe M eb r m'
+        (fun r => HW (r.tail.tail.headD 0)) := by
+    intro T r₃ m₃ hT hj
+    refine coreRef_bind hT fun M₃ hS₃ => ?_
+    unfold colFe2W.j1 at hj
+    rcases h4 : callW p n "defn_value" [vis, c] m₃ with _ | ⟨r₄, m₄⟩
+    · rw [h4] at hj; cases hj
+    rw [h4, bW_some, Option.some.injEq, Prod.mk.injEq] at hj
+    obtain ⟨rfl, rfl⟩ := hj
+    obtain ⟨rfl, hv, hw⟩ := defnValue_call hp.master hp.dv hc hS₃.env h4
+    refine coreRef_ret hS₃ ?_ (by simpa using hw)
+    simp only [decOL, decBool, decOE, List.headD_cons, List.tail_cons] at hv ⊢
+    rw [← hv]; rfl
+  by_cases hi : iso = 0
+  · rw [ite_eq_right (by simpa using hi)] at hW
+    rcases h3 : callW p n "char_of_nat_ok" [r₁.headD 0, r₁.tail.headD 0] m₁ with _ | ⟨r₃, m₃⟩
+    · rw [h3] at hW; cases hW
+    rw [h3, bW_some] at hW
+    have hT := hp.ok.con hS hdec h3
+    rw [hfound] at hT
+    unfold checkOfListGateAtFe2
+    simp only [hi, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+    exact tail hT hW
+  · rw [ite_eq_left (by simpa using hi)] at hW
+    rcases h3 : callW p n "string_of_list_ok" [r₁.headD 0, r₁.tail.headD 0] m₁ with _ | ⟨r₃, m₃⟩
+    · rw [h3] at hW; cases hW
+    rw [h3, bW_some] at hW
+    have hT := hp.ok.sol hS hdec h3
+    rw [hfound] at hT
+    unfold checkOfListGateAtFe2
+    have hb : (iso != 0) = true := by simpa using hi
+    simp only [hb, ↓reduceIte]
+    exact tail hT hW
+
 end L.Arena
