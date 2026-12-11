@@ -3,6 +3,7 @@ module
 public import ConAgua.Arena.DeclByteTower
 public import ConAgua.Arena.DeclNatGateT
 import ConAgua.Arena.StageC
+import ConRon.Bridge.Checker.ByteOp
 import ConAgua.Arena.ExprMk
 import ConAgua.Arena.InferLeaves
 import ConAgua.Arena.DefEqMid
@@ -67,6 +68,7 @@ structure ByteGateProg (p : Prog) : Prop extends ByteTowerProg p, SnpProg p wher
   lByteOpEnvFail : p.lookup "byte_op_env_fail" = some byteOpEnvFailL
   lCheckByteOpEqs : p.lookup "check_byte_op_eqs" = some checkByteOpEqsL
   lCheckByteOp : p.lookup "check_byte_op" = some checkByteOpL
+  eqsLeaf : "byte_op_equations" ∈ leafFns
 
 section core
 variable {p : Prog} (hp : ByteGateProg p) {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem}
@@ -302,5 +304,244 @@ theorem checkByteOpAtFe2_core (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : H
   · unfold ResW HW; simp only [List.headD_cons, List.tail_cons, e5]; exact ⟨by decide, hwl⟩
 
 end core
+
+/-! ## The gate's models, both outcomes -/
+
+/-- **The model of `byte_op_env_fail`**: the decline. -/
+l_model byteOpEnvFail_specE (p : Prog) (hf : p.lookup "byte_op_env_fail" = some byteOpEnvFailL)
+  fns [hf ↦ byteOpEnvFailE] specs [callW_spec p n "pin_at"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-- **The model of `check_byte_op_eqs`, both outcomes**: the leaves through their `Option` models,
+`certify_eqs` through its model. -/
+l_model checkByteOpEqs_specE (p : Prog) (hf : p.lookup "check_byte_op_eqs" = some checkByteOpEqsL)
+  (hc : p.lookup "certify_eqs" = some certifyEqsL)
+  fns [hf ↦ cboEqsE]
+  specs [callW_spec p n "byte_op_equations", callW_spec p n "subst_const0_pairs",
+    certifyEqs_specE p hc n, callW_spec p n "pin_at"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-- **The model of `check_byte_op`, both outcomes**: the reads at the pushed view and the tower
+through their `Option` models, the declines and the recurrences through theirs. -/
+l_model checkByteOp_specE (p : Prog) (hf : p.lookup "check_byte_op" = some checkByteOpL)
+  (he : p.lookup "byte_op_env_fail" = some byteOpEnvFailL)
+  (hq : p.lookup "check_byte_op_eqs" = some checkByteOpEqsL)
+  (hc : p.lookup "certify_eqs" = some certifyEqsL)
+  fns [hf ↦ cboE]
+  specs [callW_spec p n "env_row_get", callW_spec p n "env_push",
+    callW_spec p n "check_byte_op_at_fe2", callW_spec p n "env_pop_temp",
+    callW_spec p n "env_set_flags", byteOpEnvFail_specE p he n,
+    callW_spec p n "byte_op_tower_ok", checkByteOpEqs_specE p hq hc n]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+/-! ## The gate's frames, the twin's invariants at the pushed view, the declines -/
+
+/-- A frame of `byteFns` keeps the own rows' counters. -/
+theorem MemFrame.byte_ownC {m m' : Mem} (hf : MemFrame byteA byteC m m') : ownC m' = ownC m := by
+  refine ownC_frame hf ?_ (by
+    simp only [byteC, List.mem_filter, decide_eq_true_eq, not_and, Decidable.not_not]
+    intro _; trivial)
+  intro b hb g t e
+  subst e
+  simp only [byteA, List.mem_filter, decide_eq_true_eq] at hb
+  have := oix_arr g t
+  omega
+
+/-- **`TwinOK` from con-ron's invariants at an index answering some environment** (`IFEnvOK`): the
+store's well-formedness, the caches and the pins of a `CheckOK` (at any index), the index's own
+`IFEnvOK`, the memory's half. -/
+theorem TwinOK.of_parts {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe fe2 : IFEnv}
+    {env env2 : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hi : ConRon.Bridge.IFEnvOK env2 fe2 a) (hm : TwinMem dn m a) : TwinOK dn m a fe2 := by
+  have hwf := hok.state.wf
+  obtain ⟨rk, hw⟩ := hwf
+  have hLs : LsStoreWF a.store.lss := hw.lss
+  have hL : LStoreWF a.store.ls := hLs.ls
+  have hc := hok.caches
+  have hp := hok.pins
+  refine ⟨hc.readL, hc.readLs, hw.nsWF, hm.erec, hm.spn, hm.memos, hm.bstk, ?_⟩
+  refine ⟨fun x u hv => ?_, fun x c us hv => ?_, hp.zeroLevel, ⟨_, hp.emptyLevels⟩, hc.readN,
+    fun c ci hf => ?_, fun c tbl hf => ?_, fun u hu => denoteL_of_viewW hL hu,
+    fun us hus => ?_, hm.dnN, fun c cv mI rP isK rules hf r hr lvls pins hfi u hu => ?_,
+    fun c cv mI rP isK rules hf r hr lvls hfi u hu => ?_⟩
+  · exact denoteL_of_viewW hL (hw.lchildOK x _ hv u (by simp [ENodeView.lchildren])).1
+  · have hs := (hw.lschildOK x _ hv us (by simp [ENodeView.lschildren])).1
+    obtain ⟨vs, hvs⟩ := Option.isSome_iff_exists.mp hs
+    obtain ⟨xs, hxs⟩ := denoteLs_of_viewW hLs hvs
+    exact ⟨xs, by simp only [denoteLs, hvs]; exact hxs⟩
+  · obtain ⟨-, d, -, hd, -⟩ := hi.hit c ci hf
+    obtain ⟨y, hy⟩ := denoteCI_cv hd
+    exact denoteCV_lps hy
+  · obtain ⟨-, pt, -, hpt, -⟩ := hi.tblHit c tbl hf
+    obtain ⟨ks, hks⟩ := denoteProjTable_lps hpt
+    exact ⟨ks, denoteNList_mapM hks⟩
+  · obtain ⟨vs, hvs⟩ := Option.isSome_iff_exists.mp hus
+    obtain ⟨xs, hxs⟩ := denoteLs_of_viewW hLs hvs
+    exact ⟨xs, by simp only [denoteLs, hvs]; exact hxs⟩
+  · obtain ⟨-, d, -, hd, -⟩ := hi.hit c _ hf
+    simp only [ConRon.Arena.Frontend.denoteCI] at hd
+    cases h2 : ConRon.Arena.Frontend.denoteRules a.store rules with
+    | none => rw [h2] at hd; split at hd <;> simp_all
+    | some ys => exact denoteRules_mem h2 r hr lvls pins hfi u hu
+  · obtain ⟨-, d, -, hd, -⟩ := hi.hit c _ hf
+    simp only [ConRon.Arena.Frontend.denoteCI] at hd
+    cases h2 : ConRon.Arena.Frontend.denoteRules a.store rules with
+    | none => rw [h2] at hd; split at hd <;> simp_all
+    | some ys => exact denoteRules_memL h2 r hr lvls hfi u hu
+
+/-- **The memory's half of `TwinOK` across a leaf** (the twin unchanged). -/
+theorem TwinMem.leaf {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState}
+    (h : TwinMem dn m a) (hf : MemFrame leafA leafC m m') : TwinMem dn m' a :=
+  ⟨by rw [hf.size]; exact h.erec, by rw [hf.size]; exact h.spn, by rw [hf.size]; exact h.bstk,
+    h.memos.frame hf leafA_memo leafC_memo leafA_walk leafC_walk leafA_lp leafC_lp leafA_hb leafC_hb,
+    h.dnN⟩
+
+theorem pinW_leaf {m m' : Mem} (hf : MemFrame leafA leafC m m') (i : Nat) : pinW m' i = pinW m i := by
+  simp only [pinW, hf.arr PINS leafA_pins (by decide)]
+
+/-- **`byte_op_env_fail` never returns**; its errors are the decline's class or class `0`. -/
+theorem byteOpEnvFailE_err {p : Prog} {n : Nat} {m : Mem} {c : Word} :
+    ∀ x, byteOpEnvFailE p n m c = x → ∃ e, x = .error e ∧ (e.cls = 0 ∨ e.cls = 2) := by
+  intro x hx
+  subst hx
+  rcases n with _ | n
+  · exact ⟨_, rfl, .inl rfl⟩
+  simp only [byteOpEnvFailE, byteOpEnvFailE.k_pin_at]
+  rcases callW p n "pin_at" [64] m with _ | ⟨r₁, m₁⟩
+  · exact ⟨_, rfl, .inl rfl⟩
+  simp only [liftE_some, byteOpEnvFailE.k_pin_at_2]
+  rcases callW p n "pin_at" [65] m₁ with _ | ⟨r₂, m₂⟩
+  · exact ⟨_, rfl, .inl rfl⟩
+  simp only [liftE_some]
+  split
+  · exact ⟨_, rfl, .inr rfl⟩
+  split <;> exact ⟨_, rfl, .inr rfl⟩
+
+/-- **The twin's three-way decline fails at the decline's class** (`byteOpEnvFail`,
+`checkByteOpEqs`' failure arm): the two pins read, then a `notImplemented` failure. -/
+theorem decline3_claim {m : Mem} {a : AState} (hP : PinsFull m a.pins) (c : NIdx)
+    (s₁ s₂ s₃ : String) {e : Err} (he : e.cls = 0 ∨ e.cls = 2) :
+    ErrClaim (do
+      let sz ← pinAt 64
+      let gt ← pinAt 65
+      if c == sz then fail (.notImplemented s₁)
+      else if c == gt then fail (.notImplemented s₂)
+      else fail (.notImplemented s₃) : AM Unit) a e := by
+  intro hk
+  have h2 : e.cls = 2 := he.resolve_left hk
+  simp only [StateT.run_bind, pinAt_runLit hP 64 (by decide) (by decide),
+    pinAt_runLit hP 65 (by decide) (by decide), except_ok_bind]
+  split
+  · exact ⟨_, rfl, h2.symm⟩
+  split <;> exact ⟨_, rfl, h2.symm⟩
+
+/-- **`check_byte_op_eqs`' failure arm never returns**; its errors are the decline's class or
+class `0`. -/
+theorem cboEqsE_decline {p : Prog} {n : Nat} {c : Word} (o : Option (List Word × Mem)) :
+    ∃ e, cboEqsE.k_pin_at p n c (liftE o) = .error e ∧ (e.cls = 0 ∨ e.cls = 2) := by
+  rcases o with _ | ⟨r₁, m₁⟩
+  · exact ⟨_, rfl, .inl rfl⟩
+  simp only [liftE_some, cboEqsE.k_pin_at, cboEqsE.k_pin_at_2]
+  rcases callW p n "pin_at" [65] m₁ with _ | ⟨r₂, m₂⟩
+  · exact ⟨_, rfl, .inl rfl⟩
+  simp only [liftE_some]
+  split
+  · exact ⟨_, rfl, .inr rfl⟩
+  split <;> exact ⟨_, rfl, .inr rfl⟩
+
+section gate
+variable {p : Prog} {dn : NIdx → Option ConLeche.Name}
+
+local notation "V" => ConLeche.CheckMode.verified
+
+/-- What the recurrences' certification gives besides the twin's run (from `m`, `a`): `StageC`
+after, the growth, `Ext` of the twin's store, the pins unchanged. -/
+structure CboEqsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (env : ConLeche.Env) (m m' : Mem) (a a' : AState) : Prop where
+  stage : StageC dn vis fe env m' a'
+  grow : IWGrow m m'
+  ext : Ext a.store a'.store
+  pins : a'.pins = a.pins
+
+/-- **`check_byte_op_eqs` refines `checkByteOpEqs` under `StageC`, both outcomes** (con-ron's
+`checkByteOpEqs_bridge`): the recurrences and their substitution (leaves, con-ron's
+`byteOpEquations_spec`, `substConst0Pairs_run`), the certificate at depth 3 (`cert_ref`); a failed
+certificate is the twin's `notImplemented`. -/
+theorem cboEqs_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
+    {vis n v : Word} {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name}
+    {cv' : ConLeche.ConstantVal} {v' : ConLeche.Expr} {hint' : ConLeche.ReducibilityHint} (k : Nat)
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : H n) (hv : H v) (hC : StageC dn vis fe env m a)
+    (henv : ConLeche.EnvWF env) (henv2 : ConLeche.EnvWF env2)
+    (hfind : env2.find? nm = some (.defnInfo cv' v' hint'))
+    (hnm : denoteN a.store.ns (decI n) = some nm) (hvd : denoteE a.store (decE v) = some v') :
+    RefE (CoreStubsE p) (cboEqsE p k m vis n v) (checkByteOpEqs V fe (decI n) (decE v)) a
+      (fun r _ a' => CboEqsPost dn vis fe env m r.2 a a') := by
+  cases k with
+  | zero => rw [cboEqsE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ k =>
+  have hk' : k ≤ 2 ^ 62 := by omega
+  rw [cboEqsE.eq_2]
+  simp only [checkByteOpEqs]
+  -- the equations
+  refine RefE.bindLift (fun _ => rfl) fun r5 m5 h5 => ?_
+  obtain ⟨x5, a5, hrun5, hS5, hg5, hd5⟩ := byteOpEquations_ref hN.toByteEqProg 0 n k m a r5 m5
+    ⟨hC.stage, by decide, hn⟩ h5
+  have hrun5' : (byteOpEquations 0 (decI n)).run a = .ok (x5, a5) := hrun5
+  refine ⟨_, _, hrun5', ?_⟩
+  dsimp only [cboEqsE.k_byte_op_equations]
+  obtain ⟨hck5, hx5, hp5, hdeq⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hrun5'
+    (ConRon.Bridge.Core.byteOpEquations_spec a 0 (decI n) nm hC.check hnm)
+  have hC5 := StageC.of_frame hC hS5 hck5 (callW_leafFrame hcl hN.eqsLeaf h5) hx5
+  have hE5 := decEqRL_headD hd5
+  -- their substitution
+  refine RefE.bindLift (fun _ => rfl) fun r6 m6 h6 => ?_
+  obtain ⟨x6, a6, hrun6, hS6, hg6, hd6⟩ := pairs_ref hN.toNatSubProg n v hn hv x5 (r5.headD 0)
+    (r5.tail.headD 0) k m5 a5 r6 m6 hS5 hE5 (EqL.lt64 hE5 hS5.iw) h6
+  obtain ⟨hst6, hx6, hc6, hp6, hdps⟩ := ConRon.Bridge.substConst0Pairs_run hck5.state hck5.pins
+    (ConRon.Bridge.denoteN_ext hnm hx5) (ConRon.Bridge.denote_ext hvd hx5) hdeq hrun6
+  have hC6 := StageC.of_frame hC5 hS6 (hck5.mono hst6 hx6 hc6 hp6)
+    (callW_leafFrame hcl (leaf_mem _ (by decide)) h6) hx6
+  have hE6 := decEqRL_headD hd6
+  refine ⟨_, _, (hrun6 : (substConst0Pairs (decI n) (decE v) x5).run a5 = .ok (x6, a6)), ?_⟩
+  dsimp only [cboEqsE.k_subst_const0_pairs]
+  -- the certificate
+  refine RefE.bindE (fun _ => rfl) id
+    (cert_ref hq 3 _ _ x6 k hk' m6 a6 hC6.stageT hE6 (EqL.lt64 hE6 hS6.iw))
+    fun ⟨r7, m7⟩ x7 a7 hrun7 hQ7 => ?_
+  dsimp only at hQ7
+  obtain ⟨hstep7, -⟩ := ConRon.Bridge.certifyEqs_bridge ConRon.Bridge.CoreSpec.of_core
+    hC6.check henv hdps (ConRon.Bridge.byteOpEqs_wscoped henv2 hfind) hrun7
+  have hC7 := L.Ind.StageC.of_T hQ7.stage hstep7.ok
+  have hpost : CboEqsPost dn vis fe env m m7 a a7 :=
+    ⟨hC7, ((hg5.trans hg6).trans hQ7.grow), (hx5.trans hx6).trans hstep7.ext,
+      by rw [hstep7.pins, hp6, hp5]⟩
+  dsimp only [cboEqsE.k_certify_eqs]
+  by_cases h7 : r7 ≠ 0
+  · rw [ite_eq_left h7]
+    have hx : x7 = true := by
+      have := hQ7.res.1; simp only [List.headD_cons] at this; rw [← this]; simpa using h7
+    subst hx
+    exact RefE.ret rfl hpost
+  · rw [ite_eq_right h7]
+    have hx : x7 = false := by
+      have := hQ7.res.1; simp only [List.headD_cons] at this; rw [← this]; simpa using h7
+    subst hx
+    obtain ⟨e, he, hcls⟩ := cboEqsE_decline (p := p) (n := k) (c := n)
+      (callW p k "pin_at" [64] m7)
+    rw [he]
+    intro _
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    exact decline3_claim (hC7.stage.check.pins.full hC7.flag) (decI n) _ _ _ hcls
+
+end gate
 
 end L.Arena
