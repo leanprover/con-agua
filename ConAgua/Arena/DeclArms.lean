@@ -527,10 +527,9 @@ def checkStructuralNatPinAtFe2L : FunDecl := lfn (w, n) locals (g, d, f, r) {
 
 /-- `check_structural_nat_pin(vis, p, n)`: `checkStructuralNatPin`: the record `p` pushed for the
 reads at the extended view and popped (`env_pop_temp`, the literal flags set back: `env_set_flags`), then the recurrences of the stored value
-(`nat_op_equations 0 n`, `n` replaced by the value) certified at `vis`; returns the view. -/
+(`nat_op_equations 0 n`, `n` replaced by the value) certified at `vis` at depth 2 (`certify_eqs`);
+returns the view. -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:55-72 ConRon.Arena.checkStructuralNatPin
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.checkStructuralNatPin`, `ConRon.Arena.certifyEqs` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.checkStructuralNatPin` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructuralNatPin]
 def checkStructuralNatPinL : FunDecl :=
     lfn (vis, p, n) locals (rc, rq, fn, fs, w, v, v2, z, eo, el, so, sl, ok) {
@@ -543,7 +542,7 @@ def checkStructuralNatPinL : FunDecl :=
   z := call env_set_flags(fn, fs);
   (eo, el) := call nat_op_equations(0, n);
   (so, sl) := call subst_const0_pairs(n, v, eo, el);
-  ok := call certify_nat_eqs(v2, so, sl);
+  ok := call certify_eqs(v2, 2, so, sl);
   if ok == 0 { fail R_NONSTANDARD_STRUCTURAL_NAT };
   return v2
 }
