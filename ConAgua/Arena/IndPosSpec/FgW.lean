@@ -488,9 +488,9 @@ theorem pos2PinW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
   rw [ite_eq_right h0] at h
-  by_cases hi : 52 ≤ i
-  · simp [hi] at h
-  rw [ite_eq_right hi] at h
+  by_cases h66 : 66 ≤ i
+  · simp [h66] at h
+  rw [ite_eq_right h66] at h
   have hF := hP.full h0
   by_cases h51 : i = 51
   · rw [ite_eq_left h51] at h
@@ -501,6 +501,21 @@ theorem pos2PinW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
     · exact hF.quotMk_lt
     · exact pinAt_run51 hF
   rw [ite_eq_right h51] at h
+  by_cases hi : 52 ≤ i
+  · rw [ite_eq_left hi] at h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+    have hlo' : 52 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hi
+    have hhi' : i.toNat < 66 := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp h66)
+    have e : rdW (m.arr64 PINS) (21 + i) = pinW m (21 + i.toNat) := by
+      simp only [rdW, pinW]
+      congr 2
+      rw [UInt64.toNat_add]; simp; omega
+    have hl := hF.lits_lt (i.toNat - 52) (by omega)
+    rw [show 73 + (i.toNat - 52) = 21 + i.toNat by omega] at hl
+    refine ⟨rfl, ?_, ?_⟩ <;> simp only [List.headD_cons] <;> rw [e]
+    · exact hl
+    · exact pinAt_runLit hF i.toNat hlo' hhi'
+  rw [ite_eq_right hi] at h
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
   have hi' : i.toNat < 51 := by
     have h52 := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hi)

@@ -128,7 +128,9 @@ theorem envFound_none {m : Mem} {f q : Word} : envFound m f q = none ↔ (f = 0 
   unfold envFound; split <;> simp [*]
 
 /-- **`lits_stored`'s loop is `IFEnv.litsStored`.** -/
-theorem litsStored_loop (hP : EnvFlagsProg p) {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis fe) :
+theorem litsStored_loop (hRG : p.lookup "env_row_get" = some envRowGetL)
+    (hBG : p.lookup "base_row_get" = some baseRowGetL) (hF : p.lookup "env_find" = some envFindL)
+    {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis fe) :
     ∀ (n : Nat) (i stop r : Word) (m' : Mem), i.toNat ≤ 14 →
       litsStoredW.loop1 p n m vis i stop = some (r, m') →
       m' = m ∧ (r != 0) = fe.litsStored i.toNat stop.toNat := by
@@ -159,7 +161,7 @@ theorem litsStored_loop (hP : EnvFlagsProg p) {m : Mem} {vis : Word} {fe : IFEnv
         · rw [c, litsStoredW.k_env_find.none] at h; cases h
         rw [c] at h
         obtain ⟨s', hs'm, hm1, -, hf, hd⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-          (envFind_refines p hP.rowGet hP.baseGet hP.find n ⟨m, Locals.init []⟩ vis _ hE hw32) c
+          (envFind_refines p hRG hBG hF n ⟨m, Locals.init []⟩ vis _ hE hw32) c
         have hm₁ : m₁ = m := by rw [← hs'm]; exact hm1
         subst hm₁
         rw [hdec, hf]
@@ -212,7 +214,7 @@ theorem litsStored_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFE
     | zero => rw [litsStoredW.eq_1] at hm; cases hm
     | succ n =>
       rw [litsStoredW.eq_2] at hm
-      obtain ⟨h1, h2⟩ := litsStored_loop hP hE (n + 1) i stop _ _ hi hm
+      obtain ⟨h1, h2⟩ := litsStored_loop hP.rowGet hP.baseGet hP.find hE (n + 1) i stop _ _ hi hm
       exact ⟨hL, h1, h2⟩
 
 theorem litsStoredLoop_01 : ∀ (n : Nat) (m m' : Mem) (vis i stop r : Word),
@@ -245,6 +247,25 @@ theorem litsStored_01 (hp : p.lookup "lits_stored" = some litsStoredL) {n : Nat}
   · rw [litsStoredW.eq_1] at hW; cases hW
   rw [litsStoredW.eq_2] at hW
   exact litsStoredLoop_01 _ _ _ _ _ _ _ hW
+
+/-- **`lits_stored` as a call**: memory unchanged, the word `0` or `1`, nonzero iff the names are
+stored. -/
+theorem litsStored_call (hRG : p.lookup "env_row_get" = some envRowGetL)
+    (hBG : p.lookup "base_row_get" = some baseRowGetL) (hF : p.lookup "env_find" = some envFindL)
+    (hLS : p.lookup "lits_stored" = some litsStoredL) {n : Nat} {m m' : Mem} {vis i stop : Word}
+    {fe : IFEnv} {r : List Word} (hE : EnvR m vis fe) (hi : i.toNat ≤ 14)
+    (h : callW p n "lits_stored" [vis, i, stop] m = some (r, m')) :
+    m' = m ∧ (r.headD 0 != 0) = fe.litsStored i.toNat stop.toNat ∧
+      (r.headD 0 = 0 ∨ r.headD 0 = 1) := by
+  refine ⟨?_, ?_, litsStored_01 hLS h⟩ <;>
+  obtain ⟨s', hs', -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (litsStored_specW p hLS n _ vis i stop) h <;>
+  rcases n with _ | n <;>
+  (try (rw [litsStoredW.eq_1] at hW; cases hW)) <;>
+  rw [litsStoredW.eq_2] at hW <;>
+  obtain ⟨h1, h2⟩ := litsStored_loop hRG hBG hF hE (n + 1) i stop _ _ hi hW
+  · exact hs'.symm.trans h1
+  · exact h2
 
 /-! ## `env_push`, `env_set_flags` -/
 
