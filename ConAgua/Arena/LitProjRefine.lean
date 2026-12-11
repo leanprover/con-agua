@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.LitProjSpec
+public import ConAgua.Arena.LitProjData
 public import ConAgua.Arena.EnvFlags
 public import ConAgua.Arena.WhnfProjRefine
 import ConAgua.Arena.WhnfProjRefine2
@@ -50,6 +51,7 @@ structure LitProjProg (p : Prog) : Prop where
   litFindBytes : p.lookup "lit_find_bytes" = some litFindBytes
   litPushBytes : p.lookup "lit_push_bytes" = some litPushBytes
   internLitBytes : p.lookup "intern_lit_bytes" = some internLitBytes
+  data : ByteDataProg p
 
 /-! ## `intern_lit_bytes` under `CoreS` -/
 
@@ -327,16 +329,6 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p := 
   show (fe.natLitStoredBy && fe.litsStored (UInt64.toNat 3) (UInt64.toNat 12)) = _
   rw [hn, Bool.true_and, ← h₂, decBool, hr]
 
-/-- `byte_lit_data(h)` refines `byteLitData b` at a byte array literal `h`. -/
-def ByteLitDataOK (p : Prog) : Prop :=
-  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (M : ModeMaps) (eb h : Word) (b : ByteArray), CoreS dn s₀.mem a₀ vis fe M eb → HW h →
-    a₀.store.view (decE h) = some (.lit (.byteArrayVal b)) →
-    CoreSpec p n "byte_lit_data" [h] (byteLitData b) decH s₀ a₀ dn vis fe M eb
-
-theorem byteLitData_ok (p : Prog) (hp : LitProjProg p) : ByteLitDataOK p := by
-  sorry
-
 /-! ## `lit_proj` -/
 
 /-- A `lit` node past the view checks: `view` and `viewLit` agree on its literal. -/
@@ -586,7 +578,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     rw [c4] at hW
     simp only [litProjW.k_intern_lit_bytes, Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨h0, h1, hm⟩ := hW
-    have h4 := CoreSpec.of_callW (byteLitData_ok p hp n ⟨s.mem, Locals.init []⟩ a₀ dn vis fe M eb c b
+    have h4 := CoreSpec.of_callW (byteLitData_ok p hp.data n ⟨s.mem, Locals.init []⟩ a₀ dn vis fe M eb c b
       hS hc hlv) c4
     have hrun4 := AM.run_of_ok _ _ h4.run
     rw [h4.res] at hrun4
