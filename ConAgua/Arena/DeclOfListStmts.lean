@@ -715,12 +715,6 @@ theorem ofListStep_ref (hX : OfListStmtsProg p) (ofl cx ho hl bo bl : Word) (c :
     by have := hg11.iw; omega, Nat.le_trans hb12 hg13.iw, by rw [decHL_grow hg13 hb12]; exact hd12,
     hl11, rfl⟩
 
-/-- **A range record above `t`**: `RangeAt` with the record and both slices at or above `t`. -/
-def RangeAbove (t : Nat) (m : Mem) (q : Word) (x : List EIdx × List EIdx) : Prop :=
-  ∃ ho hl bo bl : Word, WordsAt m q.toNat [ho, hl, bo, bl] ∧ t ≤ q.toNat ∧ t ≤ ho.toNat ∧
-    t ≤ bo.toNat ∧ ho.toNat + hl.toNat ≤ iwTop m ∧ bo.toNat + bl.toNat ≤ iwTop m ∧
-    decHL m ho.toNat hl.toNat = some x.1 ∧ decHL m bo.toNat bl.toNat = some x.2
-
 theorem decHL_agreeAbove {κ : IdxKind} {t : Nat} {m m' : Mem} {o l : Nat} {xs : List (Idx κ)}
     (hd : decHL m o l = some xs) (ho : t ≤ o) (hb : o + l ≤ iwTop m)
     (hag : ∀ i, t ≤ i → i < iwTop m → iwA m' i = iwA m i) : decHL m' o l = some xs := by
@@ -873,17 +867,6 @@ theorem utf8Ranges_len {n : EIdx} {a a' : AState} {rs : List (List EIdx × List 
   simp only [List.mem_cons, List.not_mem_nil, or_false] at this
   rcases this with h | h | h | h | h <;> rw [h] <;> simp
 
-/-- **`utf8_ranges(n)` with its records' places** (`utf8Ranges_ref` and where the records lie):
-the range records, their slices and the pointers' slice are fresh, at or above the call's top.
-TODO (ronsync17-oflist2): the places are not in `utf8Ranges_ref`'s post (`DeclStrStmts.lean`);
-they follow from its proof (every record a fresh `iw_alloc`), which should carry them. -/
-theorem utf8Ranges_above (hX : StrStmtsProg p) (n : Word) :
-    CallRef p "utf8_ranges" [n] (fun m s => StageR vis fe m s ∧ H n) (utf8Ranges (decE n))
-      (fun m m' a' r x => StageR vis fe m' a' ∧ IWGrow m m' ∧
-        PtrsL (RangeAbove (iwTop m)) m' (r.headD 0).toNat (r.tail.headD 0).toNat x ∧
-        iwTop m ≤ (r.headD 0).toNat ∧ r.tail.headD 0 = 5) := by
-  sorry
-
 /-- **`of_list_steps(ofl, cx, dst)` refines `ofListSteps ofl cx out`**: the five range
 statements' pointers into `IW[dst‥dst + 5)` (above `m0`'s top, below the call's), the count `5`. -/
 @[refines ConRon.Arena.ofListSteps]
@@ -904,7 +887,7 @@ theorem ofListSteps_ref (hX : OfListStmtsProg p) (ofl cx dst : Word) (c : OfList
   obtain ⟨hn, dn⟩ := (hC0.grow hg0).rd 4 (by decide) (cx + 4) (L.toNat_add_of_lt _ _ (by
     have : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
     rw [show (4 : Word).toNat = 4 from rfl]; omega))
-  refine Sim.ntB ((Sim.withRun ((utf8Ranges_above hX.toStrStmtsProg _).sim ⟨hS, hn⟩)).congr
+  refine Sim.ntB ((Sim.withRun ((utf8Ranges_ref hX.toStrStmtsProg _).sim ⟨hS, hn⟩)).congr
     (by rw [decE_eq, dn]; rfl)) fun r1 rs m1 a1 ⟨hrun1, hS1, hg1, hR1, hro1, h5⟩ => ?_
   have hlen := utf8Ranges_len (by rw [decE_eq, dn] at hrun1; exact hrun1)
   have h5' : (r1.tail.headD 0).toNat = 5 := by rw [h5]; rfl
