@@ -26,16 +26,16 @@ import ConAgua.Arena.IndSumSpec.ConsSumCtors
 after the definition arm's push: its leaves at the pushed view `w`, its certificate's core calls
 at the pre-insertion view `vis`. It runs here from the real program (`realCall p`) under `StageC`
 (`TwinStep.lean`), mirroring con-ron's `checkDecl_bridge_defn` (`Bridge/Checker/Arms.lean`) and
-`certifyNatEqs_bridge` (`Bridge/Checker/DeclVal.lean`):
+`certifyEqs_bridge` (`Bridge/Checker/DeclVal.lean`):
 
 * the leaves (`nat_op_names`, `sl_contains`, `nat_op_guard`, `nat_op_deps`,
   `nat_op_stored_ok_all`, `env_find`, `nat_op_equations`, `subst_const0_pairs`) by their `StageR`
   refinements, the leaves' write set (`LeafClosed`), and con-ron's run lemmas (`natOpNames_run`,
   `natOpGuard_run`, `natOpDeps_run`, `natOpStoredOkAll_run`, `natOpEquations_run`,
   `substConst0Pairs_run`: `StateOK` after, `Ext`, caches and pins unchanged; `StageC.of_run`);
-* `certify_nat_eqs` (one model and one refinement for both outcomes, `cert_ref`): its
+* `certify_eqs` (one model and one refinement for both outcomes, `cert_ref`): its
   `is_def_eq_core` calls by the knot's `StageT` sim, their failures by `CoreStubsE`; con-ron's
-  `CheckOK` after from `certifyNatEqs_bridge` (`certW_okC`, `StageC.of_T`).
+  `CheckOK` after from `certifyEqs_bridge` (`certW_okC`, `StageC.of_T`).
 -/
 
 set_option experimental.vcgen true
@@ -66,19 +66,19 @@ theorem StageC.of_run {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IF
       fun k x e => hx.lss.ls.ns k x (h.mem.dnN k x e)⟩,
     by simp only [pinW, hf.arr PINS leafA_pins (by decide)]; exact h.flag⟩
 
-/-! ## `certify_nat_eqs` -/
+/-! ## `certify_eqs` -/
 
 section cert
 variable {p : Prog} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 
-/-- **The model of `certify_nat_eqs`, both outcomes**: `is_def_eq_core` (a core stub) through its
+/-- **The model of `certify_eqs`, both outcomes**: `is_def_eq_core` (a core stub) through its
 run. -/
-l_model certifyNatEqs_specE (p : Prog) (hf : p.lookup "certify_nat_eqs" = some certifyNatEqsL)
-  fns [hf ↦ certifyNatEqsE] grind [arena_grind] fold [tierW, idxW]
+l_model certifyEqs_specE (p : Prog) (hf : p.lookup "certify_eqs" = some certifyEqsL)
+  fns [hf ↦ certifyEqsE] grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
   heartbeats 400000 unified
 
-/-- What `certify_nat_eqs` gives besides the twin's answer `x` (from `m`): `StageT` after, the
+/-- What `certify_eqs` gives besides the twin's answer `x` (from `m`): `StageT` after, the
 growth, the result word decoding `x`. -/
 structure CertPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (m : Mem)
     (r : Word) (m' : Mem) (x : Bool) (a' : AState) : Prop where
@@ -86,31 +86,31 @@ structure CertPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
   grow : IWGrow m m'
   res : decW0B m' [r] x
 
-/-- **`certify_nat_eqs` refines `certifyNatEqs` under `StageT`, both outcomes**, by induction on
+/-- **`certify_eqs` refines `certifyEqs` under `StageT`, both outcomes**, by induction on
 the pairs: the program's own `is_def_eq_core` by the knot's `StageT` sim, its failure by
 `CoreStubsE`. -/
-theorem cert_ref (hq : KnotStageProg p) (o l : Word) (ps : List (EIdx × EIdx)) :
+theorem cert_ref (hq : KnotStageProg p) (d o l : Word) (ps : List (EIdx × EIdx)) :
     ∀ (k : Nat), k ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState),
       StageT dn vis fe m a → EqL m o.toNat l.toNat ps → o.toNat + l.toNat < 2 ^ 64 →
-      RefE (CoreStubsE p) (certifyNatEqsE p k m vis o l) (certifyNatEqs V fe ps) a
+      RefE (CoreStubsE p) (certifyEqsE p k m vis d o l) (certifyEqs V fe d.toNat ps) a
         (fun v x a' => CertPost dn vis fe m v.1 v.2 x a') := by
   induction ps generalizing o l with
   | nil =>
     intro k _ m a hS hE _
     have hl0 : l = 0 := UInt64.toNat_inj.mp (by have := hE.2.1; simpa using this)
     cases k with
-    | zero => rw [certifyNatEqsE.eq_1]; exact RefE.of_cls0 (by simp)
+    | zero => rw [certifyEqsE.eq_1]; exact RefE.of_cls0 (by simp)
     | succ k =>
-    rw [certifyNatEqsE.arm1 p k m vis o l hl0]
+    rw [certifyEqsE.arm1 p k m vis d o l hl0]
     exact RefE.ret rfl ⟨hS, IWGrow.refl _, by simp [decW0B]⟩
   | cons e0 es ih =>
     intro k hk m a hS hE hb
     cases k with
-    | zero => rw [certifyNatEqsE.eq_1]; exact RefE.of_cls0 (by simp)
+    | zero => rw [certifyEqsE.eq_1]; exact RefE.of_cls0 (by simp)
     | succ k =>
     have hk' : k ≤ 2 ^ 62 := by omega
     obtain ⟨pp, ea, eb, hl0, hpp, hrec, hea, heb, he, hrest⟩ := hE.cons
-    rw [certifyNatEqsE.arm2 p k m vis o l (fun h => hl0 (by simp [h]))]
+    rw [certifyEqsE.arm2 p k m vis d o l (fun h => hl0 (by simp [h]))]
     have hpp' : rdW (m.arr64 IW) o = pp := by
       simp only [iwA, aread_apply] at hpp; simp [rdW, hpp]
     have hea' : rdW (m.arr64 IW) pp = ea := by
@@ -124,12 +124,12 @@ theorem cert_ref (hq : KnotStageProg p) (o l : Word) (ps : List (EIdx × EIdx)) 
       simp only [iwA, aread_apply] at h3; simp [rdW, hpb, h3]
     rw [hpp', hea', heb']
     subst he
-    simp only [certifyNatEqs]
-    refine RefE.bindCall (fun _ => certifyNatEqsE.k_is_def_eq_core.none ..)
-      (fun hcE _ h1 => hcE.isDefEqCore k hk' hS 2 ea eb hea heb _ h1)
-      (fun b h1 => hq.isDefEqCore_sim k hk' hS 2 ea eb hea heb b.1 b.2 h1)
+    simp only [certifyEqs]
+    refine RefE.bindCall (fun _ => certifyEqsE.k_is_def_eq_core.none ..)
+      (fun hcE _ h1 => hcE.isDefEqCore k hk' hS d ea eb hea heb _ h1)
+      (fun b h1 => hq.isDefEqCore_sim k hk' hS d ea eb hea heb b.1 b.2 h1)
       fun r1 m1 x1 a1 _ _ ⟨hS1, hg1, hx1⟩ => ?_
-    rw [certifyNatEqsE.k_is_def_eq_core.eq_2]
+    rw [certifyEqsE.k_is_def_eq_core.eq_2]
     refine RefE.retIf (fun hz => hx1 ▸ L.Arena.decBool_false_of hz) (fun hb => by simpa [← hx1, decBool] using hb)
       (fun _ => ⟨hS1, hg1, by simp [decW0B]⟩) fun _ _ => ?_
     have ho1 : (o + 1).toNat = o.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
@@ -139,36 +139,36 @@ theorem cert_ref (hq : KnotStageProg p) (o l : Word) (ps : List (EIdx × EIdx)) 
     have hrest1 : EqL m1 (o + 1).toNat (l - 1).toNat es := by
       rw [ho1, hl1]; exact hrest.grow hg1
     have hb1 : (o + 1).toNat + (l - 1).toNat < 2 ^ 64 := by omega
-    exact (ih (o + 1) (l - 1) k hk' m1 a1 hS1 hrest1 hb1).mono
+    exact (ih d (o + 1) (l - 1) k hk' m1 a1 hS1 hrest1 hb1).mono
       fun _ _ _ hR => ⟨hR.stage, hg1.trans hR.grow, hR.res⟩
 
-/-- **`certify_nat_eqs` under `StageT`** from the call's run (`cert_ref`'s ok half). -/
-@[refines ConRon.Arena.certifyNatEqs]
-theorem certW_okT (hN : NatEqProg p) (hq : KnotStageProg p) (o l : Word)
+/-- **`certify_eqs` under `StageT`** from the call's run (`cert_ref`'s ok half). -/
+@[refines ConRon.Arena.certifyEqs]
+theorem certW_okT (hN : NatEqProg p) (hq : KnotStageProg p) (d o l : Word)
     (ps : List (EIdx × EIdx)) :
     ∀ (k : Nat), k ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState) (r : List Word) (m' : Mem),
       StageT dn vis fe m a → EqL m o.toNat l.toNat ps → o.toNat + l.toNat < 2 ^ 64 →
-      callW p k "certify_nat_eqs" [vis, o, l] m = some (r, m') →
-      ∃ x a', (certifyNatEqs V fe ps).run a = .ok (x, a') ∧ StageT dn vis fe m' a' ∧
+      callW p k "certify_eqs" [vis, d, o, l] m = some (r, m') →
+      ∃ x a', (certifyEqs V fe d.toNat ps).run a = .ok (x, a') ∧ StageT dn vis fe m' a' ∧
         IWGrow m m' ∧ decW0B m' r x := by
   intro k hk m a r m' hS hE hb hc
   obtain ⟨s', rfl, -, x, a', hrun, hR⟩ := RefE.run_okW (s₀ := ⟨m, Locals.init []⟩)
-    (certifyNatEqs_specE p hN.lNatCertify k _ vis o l) (cert_ref hq o l ps k hk m a hS hE hb) hc
+    (certifyEqs_specE p hN.lNatCertify k _ vis d o l) (cert_ref hq d o l ps k hk m a hS hE hb) hc
   exact ⟨x, a', hrun, hR.stage, hR.grow, by simpa [decW0B] using hR.res⟩
 
-/-- **`certify_nat_eqs` under `StageC`**: `certW_okT`, and con-ron's `CheckOK` after from
-`certifyNatEqs_bridge` (the pairs' denotations, scoped at depth 2). -/
+/-- **`certify_eqs` under `StageC`**: `certW_okT`, and con-ron's `CheckOK` after from
+`certifyEqs_bridge` (the pairs' denotations, scoped at depth `d`). -/
 theorem certW_okC (hN : NatEqProg p) (hq : KnotStageProg p) {env : ConLeche.Env}
-    (henv : ConLeche.EnvWF env) {o l : Word} {ps : List (EIdx × EIdx)}
+    (henv : ConLeche.EnvWF env) {d o l : Word} {ps : List (EIdx × EIdx)}
     {xs : List (ConLeche.Expr × ConLeche.Expr)} {k : Nat} (hk : k ≤ 2 ^ 62) {m m' : Mem}
     {a : AState} {r : List Word} (hS : StageC dn vis fe env m a) (hE : EqL m o.toNat l.toNat ps)
     (hb : o.toNat + l.toNat < 2 ^ 64) (hden : ConRon.Bridge.EqPairsDenote a.store ps xs)
-    (hws : ∀ q ∈ xs, ConLeche.Expr.WScoped 2 q.1 ∧ ConLeche.Expr.WScoped 2 q.2)
-    (hc : callW p k "certify_nat_eqs" [vis, o, l] m = some (r, m')) :
-    ∃ x a', (certifyNatEqs V fe ps).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
+    (hws : ∀ q ∈ xs, ConLeche.Expr.WScoped d.toNat q.1 ∧ ConLeche.Expr.WScoped d.toNat q.2)
+    (hc : callW p k "certify_eqs" [vis, d, o, l] m = some (r, m')) :
+    ∃ x a', (certifyEqs V fe d.toNat ps).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
       IWGrow m m' ∧ decW0B m' r x ∧ Ext a.store a'.store := by
-  obtain ⟨x, a', hrun, hT, hg, hd⟩ := certW_okT hN hq o l ps k hk m a r m' hS.stageT hE hb hc
-  obtain ⟨hstep, -⟩ := ConRon.Bridge.certifyNatEqs_bridge ConRon.Bridge.CoreSpec.of_core
+  obtain ⟨x, a', hrun, hT, hg, hd⟩ := certW_okT hN hq d o l ps k hk m a r m' hS.stageT hE hb hc
+  obtain ⟨hstep, -⟩ := ConRon.Bridge.certifyEqs_bridge ConRon.Bridge.CoreSpec.of_core
     hS.check henv hden hws hrun
   exact ⟨x, a', hrun, L.Ind.StageC.of_T hT hstep.ok, hg, hd, hstep.ext⟩
 
@@ -188,15 +188,15 @@ l_model snpFe2_specE (p : Prog)
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `check_structural_nat_pin`, both outcomes**: the leaves through their `Option`
-models, the reads at the pushed view and `certify_nat_eqs` through their models. -/
+models, the reads at the pushed view and `certify_eqs` through their models. -/
 l_model snp_specE (p : Prog)
   (hf : p.lookup "check_structural_nat_pin" = some checkStructuralNatPinL)
   (h2 : p.lookup "check_structural_nat_pin_at_fe2" = some checkStructuralNatPinAtFe2L)
-  (hc : p.lookup "certify_nat_eqs" = some certifyNatEqsL)
+  (hc : p.lookup "certify_eqs" = some certifyEqsL)
   fns [hf ↦ snpE]
   specs [callW_spec p n "env_row_get", callW_spec p n "env_push", snpFe2_specE p h2 n,
     callW_spec p n "env_pop_temp", callW_spec p n "env_set_flags", callW_spec p n "nat_op_equations",
-    callW_spec p n "subst_const0_pairs", certifyNatEqs_specE p hc n]
+    callW_spec p n "subst_const0_pairs", certifyEqs_specE p hc n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
   heartbeats 400000 unified
@@ -399,10 +399,10 @@ theorem snp_ref (hN : SnpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) {vi
   dsimp only [snpE.k_subst_const0_pairs]
   -- the certificate
   refine RefE.bindE (fun _ => rfl) id
-    (cert_ref hq _ _ x6 k hk' m6 a6 hC6.stageT hE6 (EqL.lt64 hE6 hS6.iw))
+    (cert_ref hq 2 _ _ x6 k hk' m6 a6 hC6.stageT hE6 (EqL.lt64 hE6 hS6.iw))
     fun ⟨r7, m7⟩ x7 a7 hrun7 hQ7 => ?_
   dsimp only at hQ7
-  obtain ⟨hstep7, -⟩ := ConRon.Bridge.certifyNatEqs_bridge ConRon.Bridge.CoreSpec.of_core
+  obtain ⟨hstep7, -⟩ := ConRon.Bridge.certifyEqs_bridge ConRon.Bridge.CoreSpec.of_core
     hC6.check henv hdps (ConRon.Bridge.natOpEqs_wscoped hok2.envWF hfindP) hrun7
   have hC7 := L.Ind.StageC.of_T hQ7.stage hstep7.ok
   refine RefE.guardIf rfl (fun e7 => by rw [← hQ7.res.1, e7]; rfl)

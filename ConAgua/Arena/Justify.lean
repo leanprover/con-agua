@@ -34,11 +34,10 @@ open L.Ind (IW)
 /-! ## Which records offer a statement -/
 
 /-- `justifiable(i)`: `justifiable` of record `i` of `DECL`: `1` for an axiom (kind `1`) whose
-name is no built-in axiom's (`builtin_axiom_name`), no certified `Nat` operation's
-(`nat_op_name`) and no compiler-trust operation's (`reduceOpNames`, pin slots `43`, `44`), else
-`0`. The statement offered is the record's own constant value. -/
+name is no built-in axiom's (`builtin_axiom_name`), no certified operation's (`nat_op_name`), no
+compiler-trust operation's (`reduceOpNames`, pin slots `43`, `44`) and not `String` (pin slot
+`5`), else `0`. The statement offered is the record's own constant value. -/
 -- con-ron: ConRon/Arena/Justify.lean:72-83 ConRon.Arena.justifiable
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.justifiable` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.justifiable]
 def justifiableL : FunDecl := lfn (i) locals (k, n, b, a) {
   k := DECL.u64[1 + 8 * i];
@@ -51,6 +50,8 @@ def justifiableL : FunDecl := lfn (i) locals (k, n, b, a) {
   a := call pin_at(43);
   b := call pin_at(44);
   if n == a || n == b { return 0 };
+  a := call pin_at(5);
+  if n == a { return 0 };
   return 1
 }
 
