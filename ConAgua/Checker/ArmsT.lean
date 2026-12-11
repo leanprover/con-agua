@@ -14,11 +14,11 @@ public import ConAgua.Checker.CrLeaves
 public import ConAgua.Verdict.KnotAllE
 public import ConAgua.Arena.PinListRef
 public import ConAgua.Checker.KindIn
-public import ConAgua.Checker.ByteClosedC
-public import ConAgua.Arena.DeclOfListAt
-public import ConAgua.Arena.DeclStrCertC
-public import ConAgua.Arena.DeclNatSubAll
 import ConAgua.Checker.LoopProgTac
+import ConAgua.Checker.ByteClosedC
+import ConAgua.Arena.DeclOfListAt
+import ConAgua.Arena.DeclStrCertC
+import ConAgua.Arena.DeclNatSubAll
 meta import ConAgua.Checker.LoopProgTac
 meta import ConAgua.Checker.LitClosed
 meta import ConAgua.Checker.LeafAll
