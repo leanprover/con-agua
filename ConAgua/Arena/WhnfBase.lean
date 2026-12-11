@@ -904,13 +904,13 @@ def InstLPOK (p : Prog) : Prop :=
     CoreSpec p n "inst_lp" [po, pl, us, e]
       (instLPFast coreWalkFuel lps (decI us) (decE e)) decH s₀ a₀ dn vis fe M eb
 
-/-- `str_lit_ctor(h)` refines `strLitToConstructor s` at a string literal `h` (the `lit` store
+/-- `str_lit_ctor(h)` refines `strLitOfList s` at a string literal `h` (the `lit` store
 does not keep a string's characters yet: see DESIGN.md). -/
 def StrLitCtorOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (M : ModeMaps) (eb h : Word) (s : String), CoreS dn s₀.mem a₀ vis fe M eb → HW h →
     a₀.store.view (decE h) = some (.lit (.strVal s)) →
-    CoreSpec p n "str_lit_ctor" [h] (strLitToConstructor s) decH s₀ a₀ dn vis fe M eb
+    CoreSpec p n "str_lit_ctor" [h] (strLitOfList s) decH s₀ a₀ dn vis fe M eb
 
 /-- **The stub callees.** (It held the knot's `infer`/`infer_io`/`defeq` slot steps too; no proof
 used them, and lane `defeq`'s knot proves those steps from facts that themselves come from proofs

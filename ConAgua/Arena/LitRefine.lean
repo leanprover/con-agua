@@ -271,12 +271,41 @@ theorem slice_key_hash (p q : Array Word) (a la b lb : Nat)
   subst hl
   exact hashN_congr p q a b la ((sliceL_eq_iff p q a b la).mp h)
 
-/-- The words of a string: its UTF-8 bytes, one per word. -/
-def strWords (s : String) : List Word := s.toByteArray.data.toList.map UInt8.toUInt64
+/-- The words of a byte array: its bytes, one per word. -/
+def bytesWords (b : ByteArray) : List Word := b.data.toList.map UInt8.toUInt64
+
+theorem bytesWords_inj (b b' : ByteArray) (h : bytesWords b = bytesWords b') : b = b' :=
+  ByteArray.ext (Array.toList_inj.mp
+    ((List.map_inj_right fun _ _ h => UInt8.toUInt64_inj.mp h).mp h))
+
+theorem bytesWords_length (b : ByteArray) : (bytesWords b).length = b.size := by
+  simp only [bytesWords, List.length_map, Array.length_toList]; rfl
+
+theorem bytesWords_getElem (b : ByteArray) (k : Nat) (hk : k < b.size) :
+    (bytesWords b)[k]'(by rw [bytesWords_length]; exact hk) = b[k].toUInt64 := by
+  simp only [bytesWords, List.getElem_map, Array.getElem_toList]
+  rfl
+
+/-- The words of a string: its UTF-8 bytes, one per word (the byte array literal's words of
+`s.toUTF8`, `strWords_eq_bytesWords`). -/
+def strWords (s : String) : List Word := bytesWords s.toUTF8
+
+theorem strWords_eq_bytesWords (s : String) : strWords s = bytesWords s.toUTF8 := rfl
 
 theorem strWords_inj (s s' : String) (h : strWords s = strWords s') : s = s' :=
-  String.toByteArray_inj.mp (ByteArray.ext (Array.toList_inj.mp
-    ((List.map_inj_right fun _ _ h => UInt8.toUInt64_inj.mp h).mp h)))
+  String.toByteArray_inj.mp (bytesWords_inj _ _ h)
+
+/-- **Reading a byte slice**: a slice holding `bytesWords b` has length `b.size`, and its `k`-th
+word is the byte `b[k]`. -/
+theorem sliceL_bytes {p : Array Word} {o l : Nat} {b : ByteArray} (h : sliceL p o l = bytesWords b) :
+    l = b.size ∧ ∀ k (hk : k < b.size), p[o + k]?.getD 0 = b[k].toUInt64 := by
+  have hl : l = b.size := by
+    have := congrArg List.length h; rwa [sliceL_length, bytesWords_length] at this
+  refine ⟨hl, fun k hk => ?_⟩
+  have e := congrArg (fun xs : List Word => xs[k]?) h
+  simp only [sliceL, List.getElem?_ofFn] at e
+  rw [List.getElem?_eq_getElem (by rw [bytesWords_length]; exact hk), bytesWords_getElem b k hk] at e
+  simpa [hl, hk] using e
 
 /-! ## The relation between L memory and the arena's `lit` tables -/
 
@@ -337,16 +366,55 @@ theorem StrRec_raw (m : Mem) (t i : Word) (s : String) :
       (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)).toNat (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)).toNat
   := Iff.rfl
 
+/-- Node `i` of tier `t` holds the byte array `b`: kind `2`, a slice below the pool top holding
+its bytes (one byte per word, the string arm's representation), and the hash. -/
+def ByteRec (m : Mem) (t i : Word) (b : ByteArray) : Prop :=
+  tfld m LIT t i 0 = 2 ∧
+  RSlice m t (tfld m LIT t i 1) (tfld m LIT t i 2) ∧
+  sliceL (vpool m) (tfld m LIT t i 1).toNat
+    (tfld m LIT t i 2).toNat = bytesWords b ∧
+  tfld m LIT t i 3 = hashN (tpool m)
+    (tfld m LIT t i 1).toNat (tfld m LIT t i 2).toNat
+
+/-- `ByteRec` in the raw words (inside the store library). -/
+theorem ByteRec_raw (m : Mem) (t i : Word) (b : ByteArray) :
+    ByteRec m t i b ↔
+    rdW (m.arr64 (tierA REC t)) (i * 4) = 2 ∧
+    RSlice m t (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)) (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)) ∧
+    sliceL (vpool m) (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)).toNat
+      (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)).toNat = bytesWords b ∧
+    rdW (m.arr64 (tierA REC t)) (i * 4 + 3) = hashN (tpool m)
+      (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)).toNat (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)).toNat
+  := Iff.rfl
+
+/-- **A byte array node's length word is the size**. -/
+theorem ByteRec.size {m : Mem} {t i : Word} {b : ByteArray} (h : ByteRec m t i b) :
+    (tfld m LIT t i 2).toNat = b.size := (sliceL_bytes h.2.2.1).1
+
+/-- **A byte array node's `k`-th pool word is the byte `b[k]`** (the virtual pool, which
+`sliceL_tpool` relates to the total view below `2^41`). -/
+theorem ByteRec.byte {m : Mem} {t i : Word} {b : ByteArray} (h : ByteRec m t i b) (k : Nat)
+    (hk : k < b.size) :
+    (vpool m)[(tfld m LIT t i 1).toNat + k]?.getD 0 = b[k].toUInt64 := (sliceL_bytes h.2.2.1).2 k hk
+
+/-- A string node's slice holds the words of the byte array `s.toUTF8`. -/
+theorem StrRec.bytes {m : Mem} {t i : Word} {s : String} (h : StrRec m t i s) :
+    sliceL (vpool m) (tfld m LIT t i 1).toNat (tfld m LIT t i 2).toNat = bytesWords s.toUTF8 :=
+  h.2.2.1
+
 /-- Node `i` of tier `t` holds the literal `k`: a `natVal n` is `NatRec`, a `strVal s` is
-`StrRec`. -/
+`StrRec`, a `byteArrayVal b` is `ByteRec`. -/
 def RecRel (m : Mem) (t i : Word) : LitNode → Prop
   | ⟨.natVal N⟩ => NatRec m t i N
   | ⟨.strVal s⟩ => StrRec m t i s
+  | ⟨.byteArrayVal b⟩ => ByteRec m t i b
 
 @[store_grind =] theorem RecRel_natVal (m : Mem) (t i : Word) (N : Nat) :
     RecRel m t i ⟨.natVal N⟩ = NatRec m t i N := rfl
 @[store_grind =] theorem RecRel_strVal (m : Mem) (t i : Word) (s : String) :
     RecRel m t i ⟨.strVal s⟩ = StrRec m t i s := rfl
+@[store_grind =] theorem RecRel_byteArrayVal (m : Mem) (t i : Word) (b : ByteArray) :
+    RecRel m t i ⟨.byteArrayVal b⟩ = ByteRec m t i b := rfl
 
 /-- **The state relation.** The pool is well formed, and the library's relation holds for the
 two `lit` tables. -/
@@ -373,7 +441,8 @@ theorem litFrame : RFrame litSch RecRel litH := by
   have hq : tpool m' = tpool m := tpool_congr hpr hpr₁
   have hrs := fun t o l => RSlice_congr (m := m) (m' := m') t o l ht (ptop0_congr hprₜ)
   refine ⟨fun a h => ?_, by simp only [litH, h3]⟩
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := a <;> simpa only [RecRel, NatRec_raw, StrRec_raw, h0, h1, h2, h3, hp, hq, hrs, ht] using h
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := a <;>
+    simpa only [RecRel, NatRec_raw, StrRec_raw, ByteRec_raw, h0, h1, h2, h3, hp, hq, hrs, ht] using h
 
 /-! ## The query's obligations -/
 
@@ -390,7 +459,7 @@ theorem litMatchOK :
     MatchOK RecRel (litMt m o l (hashN (tpool m) o.toNat l.toNat)) m
       (litKey (.natVal (pv (vpool m) o.toNat l.toNat))) := by
   intro t i k hr
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · obtain ⟨h0, hsl, hnm, hpv, hh⟩ := (NatRec_raw m t i N).mp (RecRel_natVal m t i N ▸ hr)
     have hle := hsl.le
     have hq1 := hq.le
@@ -406,6 +475,7 @@ theorem litMatchOK :
     have := pv_of_eqW (tpool m) (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)) o l
     grind [litMt, matchW]
   · grind [litMt, matchW, RecRel_strVal, StrRec_raw]
+  · grind [litMt, matchW, RecRel_byteArrayVal, ByteRec_raw]
 
 theorem litHomeOK (h : Word) : HomeOK litH (litMt m o l h) m h := by
   intro t i hm
@@ -471,8 +541,10 @@ theorem litMatchStrOK :
     MatchOK RecRel (litMtStr m o l (hashN (tpool m) o.toNat l.toNat)) m
       (litKey (.strVal s)) := by
   intro t i k hr
-  obtain ⟨⟨N⟩ | ⟨s'⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s'⟩ | ⟨b⟩⟩ := k
   · grind [litMtStr, matchWStr, RecRel_natVal, NatRec_raw]
+  rotate_left
+  · grind [litMtStr, matchWStr, RecRel_byteArrayVal, ByteRec_raw]
   · obtain ⟨h0, hsl, hw, hh⟩ := (StrRec_raw m t i s').mp (RecRel_strVal m t i s' ▸ hr)
     have hle := hsl.le
     have hq1 := hq.le
@@ -554,6 +626,104 @@ theorem litNewOKStr :
 
 end queryStr
 
+/-! ## The `byteArrayVal` arm's query obligations -/
+
+/-- The match of `lit_match_bytes` on node `i` of tier `t`. -/
+def litMtBytes (m : Mem) (o l h t i : Word) : Bool :=
+  matchWBytes (m.arr64 (tierA REC t)) (tpool m) t i o l h
+
+section queryBytes
+variable (m : Mem) (hpool : PoolOK m) (o l : Word) (hq : SliceOK m o l) (b : ByteArray)
+  (hk : sliceL (vpool m) o.toNat l.toNat = bytesWords b)
+
+include hpool hq hk in
+/-- **Matching is equality of literals**, on a node of a represented tier: a `byteArrayVal` query
+matches only a kind-`2` node, and one iff the two slices hold the same bytes. -/
+theorem litMatchBytesOK :
+    MatchOK RecRel (litMtBytes m o l (hashN (tpool m) o.toNat l.toNat)) m
+      (litKey (.byteArrayVal b)) := by
+  intro t i k hr
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b'⟩⟩ := k
+  · grind [litMtBytes, matchWBytes, RecRel_natVal, NatRec_raw]
+  · grind [litMtBytes, matchWBytes, RecRel_strVal, StrRec_raw]
+  · obtain ⟨h0, hsl, hw, hh⟩ := (ByteRec_raw m t i b').mp (RecRel_byteArrayVal m t i b' ▸ hr)
+    have hle := hsl.le
+    have hq1 := hq.le
+    have htop := hpool.top
+    have hpc := pcap_eq m (by have := hpool.cap; omega)
+    have hw' : sliceL (tpool m) (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)).toNat
+        (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)).toNat = bytesWords b' := by
+      rw [sliceL_tpool m _ _ (by omega)]; exact hw
+    have hk' : sliceL (tpool m) o.toNat l.toNat = bytesWords b := by
+      rw [sliceL_tpool m _ _ (by omega)]; exact hk
+    have key := slice_key (tpool m) (rdW (m.arr64 (tierA REC t)) (i * 4 + 1))
+      (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)) o l (by omega) (by omega)
+    simp only [litMtBytes, matchWBytes, litKey]
+    constructor
+    · intro h
+      simp only [Bool.and_eq_true, beq_iff_eq] at h
+      obtain ⟨⟨⟨-, -⟩, h2⟩, h3⟩ := h
+      have := key.mp (by simp only [Bool.and_eq_true, beq_iff_eq]; exact ⟨h2, h3⟩)
+      rw [hw', hk'] at this
+      simp only [LitNode.mk.injEq, ConLeche.Literal.byteArrayVal.injEq]
+      exact bytesWords_inj _ _ this
+    · intro h
+      simp only [LitNode.mk.injEq, ConLeche.Literal.byteArrayVal.injEq] at h
+      subst h
+      have e : sliceL (tpool m) (rdW (m.arr64 (tierA REC t)) (i * 4 + 1)).toNat
+          (rdW (m.arr64 (tierA REC t)) (i * 4 + 2)).toNat = sliceL (tpool m) o.toNat l.toNat := by
+        rw [hw', hk']
+      have := key.mpr e
+      simp only [Bool.and_eq_true] at this
+      simp only [Bool.and_eq_true, beq_iff_eq, this, and_true, h0]
+      refine ⟨trivial, ?_⟩
+      rw [hh]
+      exact slice_key_hash _ _ _ _ _ _ e
+
+theorem litHomeOKBytes (h : Word) : HomeOK litH (litMtBytes m o l h) m h := by
+  intro t i hm
+  simp only [litMtBytes, matchWBytes, Bool.and_eq_true, beq_iff_eq] at hm
+  exact hm.1.1.2
+
+variable (hq0 : m.flag = 0 → o.toNat < 2 ^ 40)
+
+include hq hk hq0 in
+/-- The record `lit_push_bytes` writes holds the byte array. -/
+theorem litNewOKBytes :
+    NewOKR litSch RecRel litH m [2, o, l, hashN (tpool m) o.toNat l.toNat]
+      (litKey (.byteArrayVal b)) (hashN (tpool m) o.toNat l.toNat) := by
+  intro t ht hroom ht0
+  have hpr : (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]).arr64 POOL = m.arr64 POOL := wrRec_arr_ne litSch t (cntW litSch m t) POOL (ne_tierA (by decide) t) _ m 0
+  have hpr₁ : (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]).arr64 POOL1 = m.arr64 POOL1 := wrRec_arr_ne litSch t (cntW litSch m t) POOL1 (tierA_ne_pool _ (by decide) t).2.symm _ m 0
+  have hprₜ : (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]).arr64 PT0 = m.arr64 PT0 := wrRec_arr_ne litSch t (cntW litSch m t) PT0 (ne_tierA (by decide) t) _ m 0
+  have hp : vpool (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]) = vpool m := vpool_congr hpr hpr₁
+  have htop : rdW ((newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]).arr64 CTL) 0 =
+      rdW (m.arr64 CTL) 0 := by
+    rw [newRecM, wrRec_arr_ne litSch t (cntW litSch m t) CTL (ne_tierA (by decide) t)]
+  have hqt : tpool (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]) = tpool m := tpool_congr hpr hpr₁
+  have hrs : RSlice (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat]) t o l :=
+    (RSlice_congr t o l (by simp only [top_rdW]; exact htop) (ptop0_congr hprₜ)).mpr (RSlice.intern hq hq0 ht0)
+  have e : ∀ f, f < 4 → fld litSch (newRecM litSch m t [2, o, l, hashN (tpool m) o.toNat l.toNat])
+      t (cntW litSch m t) f =
+      [2, o, l, hashN (tpool m) o.toNat l.toNat].getD f.toNat 0 := by
+    intro f hf
+    have := hroom.1
+    have := hroom.2
+    rw [fld_newRecM litSch litS_wf] <;> simp only [litSch, Schema.ad] at * <;> grind
+  have e0 := e 0 (by decide)
+  have e1 := e 1 (by decide)
+  have e2 := e 2 (by decide)
+  have e3 := e 3 (by decide)
+  rw [fld_lit0] at e0
+  rw [fld_lit] at e1 e2 e3
+  simp only [litKey, RecRel_byteArrayVal, ByteRec_raw, litH, e0, e1, e2, e3, hp, hqt, ← top_rdW] at htop ⊢
+  simp only [List.getD_cons_zero, List.getD_cons_succ, show (1 : Word).toNat = 0 + 1 from rfl,
+    show (2 : Word).toNat = 1 + 1 from rfl, show (3 : Word).toNat = 2 + 1 from rfl,
+    show (0 : Word).toNat = 0 from rfl]
+  grind [SliceOK]
+
+end queryBytes
+
 /-! ## The bridges from the L models -/
 
 theorem pushOK_room (m : Mem) (t : Word) (h : pushOK m t = true) : PushRoom litSch m t := by
@@ -583,9 +753,21 @@ theorem litStrCS_wf : litStrCS.WF where
   room m t h := (pushOK_room m t ((pushOK_eqC m t).trans h)).2
   vs ks h hk := by simp [pushArgs, litStrCS, litCSk, hk]
 
-/-- The two schemas have one relation. -/
+theorem litBytesCS_wf : litBytesCS.WF where
+  sch := litS_wf
+  P := by decide
+  S := by decide
+  wtag h := by simp [litBytesCS, litCSk] at h
+  col A h := by simp [litBytesCS, litCSk] at h
+  colRoom A h := by simp [litBytesCS, litCSk] at h
+  room m t h := (pushOK_room m t ((pushOK_eqC m t).trans h)).2
+  vs ks h hk := by simp [pushArgs, litBytesCS, litCSk, hk]
+
+/-- The three schemas have one relation. -/
 theorem litR_str {m : Mem} {on : Bool} {P Q : Tbl LitNode EIdx UInt64} :
     ConsR litCS RecRel m on P Q ↔ ConsR litStrCS RecRel m on P Q := ConsR.congr rfl rfl
+theorem litR_bytes {m : Mem} {on : Bool} {P Q : Tbl LitNode EIdx UInt64} :
+    ConsR litCS RecRel m on P Q ↔ ConsR litBytesCS RecRel m on P Q := ConsR.congr rfl rfl
 
 /-! ## `intern_lit` refines `internE (.lit (.natVal _))` -/
 
@@ -642,6 +824,50 @@ theorem internStr_correct (w : Word) (m' : Mem) (hI : internWStr m o l = some (w
 
 end internStr
 
+/-! ## `intern_lit_bytes` refines `internE (.lit (.byteArrayVal _))` -/
+
+section internBytes
+variable (m : Mem) (a : AState) (hR : LitR m a) (o l : Word) (hq : SliceOK m o l) (b : ByteArray)
+  (hk : sliceL (vpool m) o.toNat l.toNat = bytesWords b)
+
+variable (hq0 : m.flag = 0 → o.toNat < 2 ^ 40)
+
+include hR hq hk hq0 in
+/-- **`intern_lit_bytes`'s model refines the arena's `internE` at a `byteArrayVal` literal.** -/
+theorem internBytes_correct (w : Word) (m' : Mem) (hI : internWBytes m o l = some (w, m')) :
+    AM.ok (internE (.lit (.byteArrayVal b))) a ∧
+    LitR m' (AM.st (internE (.lit (.byteArrayVal b))) a) ∧
+    AM.res (internE (.lit (.byteArrayVal b))) a = decE w := by
+  obtain ⟨hpool, hS⟩ := hR
+  have hfr := consInternM_frame litBytesCS_wf hI
+  obtain ⟨hok, hst, hres⟩ := consIntern_correct litBytesCS_wf litFrame (colFree_none _ rfl) litLens a
+    (litR_bytes.mp hS) _ _ _ _ _ (internE_lit_run _ a) false rfl [o, l]
+    (by simp [skipC, litBytesCS, litCSk]) (by simp)
+    ⟨rfl, litMatchBytesOK m hpool o l hq b hk, litHomeOKBytes m o l _, litNewOKBytes m o l hq b hk hq0⟩
+    w m' hI
+  refine ⟨hok, ⟨?_, litR_bytes.mpr hst⟩, hres⟩
+  exact hpool.frame (hfr.arr POOL (by decide) (by decide)) (hfr.arr POOL1 (by decide) (by decide))
+    (hfr.arr PT0 (by decide) (by decide)) (hfr.size CTL)
+    (by simp only [top_rdW]; exact hfr.ctl 0 (by decide))
+
+end internBytes
+
+/-- A record's slice is a tier-0 slice whenever the flag is `0`, under the mode (`RSlice.intern`'s
+side condition for a slice an existing node already holds). -/
+theorem RSlice.flag0 {m : Mem} {t o l : Word} (h : RSlice m t o l) (hm : ModeOK m) :
+    m.flag = 0 → o.toNat < 2 ^ 40 := ModeOK.slice0 hm h.1
+
+/-- **A string literal's slice is its UTF-8 byte array literal** (no copy): `intern_lit_bytes`
+called on the string node's own fields `(o, l)` refines `internE (.lit (.byteArrayVal s.toUTF8))`.
+The tier side condition comes from the mode. -/
+theorem intern_lit_bytes_of_str (m : Mem) (a : AState) (hR : LitR m a) (hm : ModeOK m)
+    {t i : Word} {s : String} (hs : StrRec m t i s) (w : Word) (m' : Mem)
+    (hI : internWBytes m (tfld m LIT t i 1) (tfld m LIT t i 2) = some (w, m')) :
+    AM.ok (internE (.lit (.byteArrayVal s.toUTF8))) a ∧
+    LitR m' (AM.st (internE (.lit (.byteArrayVal s.toUTF8))) a) ∧
+    AM.res (internE (.lit (.byteArrayVal s.toUTF8))) a = decE w :=
+  internBytes_correct m a hR _ _ hs.2.1.1 s.toUTF8 hs.bytes (hs.2.1.flag0 hm) w m' hI
+
 /-! ## Appending to the pool preserves the relation -/
 
 section grow
@@ -662,13 +888,18 @@ theorem RecRel_grow (hpool : PoolOK m) (t i : Word) (k : LitNode) (h : RecRel m 
   have h41 := hpool.top41
   have hta := hg.tagree (by omega)
   have hag := hg.agree
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel, NatRec_raw, hr] at h ⊢
     obtain ⟨h0, hsl, hnm, hpv, hh⟩ := h
     have hle := hsl.le
     exact ⟨h0, hsl.grows hg, L.Arena.Norm.of_agree _ _ _ _ _ hag hle hnm, by rw [Agree.pv _ _ _ _ _ hag hle, hpv],
       by rw [Agree.hashN _ _ _ _ _ hta hle, hh]⟩
   · simp only [RecRel, StrRec_raw, hr] at h ⊢
+    obtain ⟨h0, hsl, hw, hh⟩ := h
+    have hle := hsl.le
+    exact ⟨h0, hsl.grows hg, by rw [Agree.sliceL _ _ _ _ _ hag hle, hw],
+      by rw [Agree.hashN _ _ _ _ _ hta hle, hh]⟩
+  · simp only [RecRel, ByteRec_raw, hr] at h ⊢
     obtain ⟨h0, hsl, hw, hh⟩ := h
     have hle := hsl.le
     exact ⟨h0, hsl.grows hg, by rw [Agree.sliceL _ _ _ _ _ hag hle, hw],

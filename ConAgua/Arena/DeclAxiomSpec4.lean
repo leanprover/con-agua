@@ -178,7 +178,7 @@ theorem famW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
     {r : List Word} {cv : IConstantVal}
     (hW : famW p n m vis q s1 s2 s3 i1 i2 i3 c2 c3 cvid = some (r, m'))
     (hS : StageR vis fe m a) (hq : decCV (erecP m) q.toNat = some cv)
-    (h1 : s1 ≠ 51) (h2 : s2 ≠ 51) (h3 : s3 ≠ 51)
+    (h1 : s1 < 51) (h2 : s2 < 51) (h3 : s3 < 51)
     (hi1 : i1.toNat < 7) (hi2 : i2.toNat < 7) (hi3 : i3.toNat < 7) (hcv : cvid.toNat < 10) :
     ∃ b a', (famT fe cv (pinAt s1.toNat) (pinAt s2.toNat) (pinAt s3.toNat) (romCiT i1.toNat)
         (romCiT i2.toNat) (romCiT i3.toNat) c2 c3 (romCvT cvid.toNat)).run a = .ok (b, a') ∧

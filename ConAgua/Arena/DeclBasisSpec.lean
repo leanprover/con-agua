@@ -41,23 +41,20 @@ open L.Ind
 
 /-- **A pin read is the twin's** (`pinAt`), the memory unchanged. -/
 theorem pinAtW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
-    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (h51 : i ≠ 51 := by decide) :
+    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlt : i < 51 := by decide) :
     m' = m ∧ r = [pinW m (1 + i.toNat)] ∧ (pinW m (1 + i.toNat)).toNat < 2 ^ 32 ∧
       (pinAt i.toNat).run a = .ok (decI (pinW m (1 + i.toNat)), a) := by
+  have hi' : i.toNat < 51 := UInt64.lt_iff_toNat_lt.mp hlt
+  have h66 : ¬ 66 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
+  have h51 : i ≠ 51 := fun e => by subst e; simp at hi'
+  have h52 : ¬ 52 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
-  rw [ite_eq_right h0] at h
-  by_cases hi : 52 ≤ i
-  · simp [hi] at h
-  rw [ite_eq_right hi, ite_eq_right h51] at h
+  rw [ite_eq_right h0, ite_eq_right h66, ite_eq_right h51, ite_eq_right h52] at h
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have hF := hP.full h0
-  have hi' : i.toNat < 51 := by
-    have := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hi)
-    have : i.toNat ≠ 51 := fun e => h51 (UInt64.toNat_inj.mp (by simpa using e))
-    simp at *; omega
   have e : rdW (m.arr64 PINS) (1 + i) = pinW m (1 + i.toNat) := by
     simp only [rdW, pinW]
     congr 2
@@ -73,11 +70,61 @@ theorem pinAtW_ok51 {m m' : Mem} {a : AState} {r : List Word}
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
-  simp only [h0, ite_false, show ¬ (52 : Word) ≤ 51 by decide, ite_true, Option.some.injEq,
+  simp only [h0, ite_false, show ¬ (66 : Word) ≤ 51 by decide, ite_true, Option.some.injEq,
     Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have hF := hP.full h0
   exact ⟨rfl, rfl, hF.quotMk_lt, pinAt_run51 hF⟩
+
+/-- **A literal slot's read is the twin's** (`52 ≤ i < 66`, word `21 + i`), the memory
+unchanged. -/
+theorem pinAtW_okLit {m m' : Mem} {a : AState} {i : Word} {r : List Word}
+    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlo : 52 ≤ i := by decide)
+    (hhi : i < 66 := by decide) :
+    m' = m ∧ r = [pinW m (21 + i.toNat)] ∧ (pinW m (21 + i.toNat)).toNat < 2 ^ 32 ∧
+      (pinAt i.toNat).run a = .ok (decI (pinW m (21 + i.toNat)), a) := by
+  have hlo' : 52 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hlo
+  have hhi' : i.toNat < 66 := UInt64.lt_iff_toNat_lt.mp hhi
+  have h66 : ¬ 66 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
+  have h51 : i ≠ 51 := fun e => by subst e; simp at hlo'
+  unfold pinAtW at h
+  by_cases h0 : pinW m 0 = 0
+  · simp [h0] at h
+  rw [ite_eq_right h0, ite_eq_right h66, ite_eq_right h51, if_pos hlo] at h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  have hF := hP.full h0
+  have e : rdW (m.arr64 PINS) (21 + i) = pinW m (21 + i.toNat) := by
+    simp only [rdW, pinW]
+    congr 2
+    rw [UInt64.toNat_add]; simp; omega
+  rw [e]
+  have hl := hF.lits_lt (i.toNat - 52) (by omega)
+  rw [show 73 + (i.toNat - 52) = 21 + i.toNat by omega] at hl
+  exact ⟨rfl, rfl, hl, pinAt_runLit hF i.toNat hlo' hhi'⟩
+
+/-- **Any pin read is the twin's**, the memory unchanged (the three layouts of `pin_at`). -/
+theorem pinAtW_okAny {m m' : Mem} {a : AState} {i : Word} {r : List Word}
+    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) :
+    m' = m ∧ ∃ w : Word, r = [w] ∧ w.toNat < 2 ^ 32 ∧ (pinAt i.toNat).run a = .ok (decI w, a) := by
+  by_cases h51 : i = 51
+  · subst h51
+    obtain ⟨e1, e2, e3, e4⟩ := pinAtW_ok51 h hP
+    exact ⟨e1, _, e2, e3, e4⟩
+  by_cases hlt : i < 51
+  · obtain ⟨e1, e2, e3, e4⟩ := pinAtW_ok h hP hlt
+    exact ⟨e1, _, e2, e3, e4⟩
+  by_cases hhi : i < 66
+  · obtain ⟨e1, e2, e3, e4⟩ := pinAtW_okLit h hP
+      (UInt64.le_iff_toNat_le.mpr (by
+        have := UInt64.toNat_inj.not.mpr h51; have := UInt64.not_lt.mp hlt
+        have := UInt64.le_iff_toNat_le.mp this; simp at *; omega)) hhi
+    exact ⟨e1, _, e2, e3, e4⟩
+  · unfold pinAtW at h
+    by_cases h0 : pinW m 0 = 0
+    · simp [h0] at h
+    rw [ite_eq_right h0, if_pos (UInt64.not_lt.mp hhi)] at h
+    cases h
 
 /-! ## `of_reduce_op(n)` -/
 
