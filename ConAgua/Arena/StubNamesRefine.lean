@@ -70,7 +70,7 @@ theorem pinAtW_eqLit {m : Mem} {i : Word} (h0 : pinW m 0 ≠ 0) (hlo : 52 ≤ i.
   have h51 : i ≠ 51 := fun e => by subst e; simp at hlo
   have h52 : 52 ≤ i := UInt64.le_iff_toNat_le.mpr (by simpa using hlo)
   unfold pinAtW
-  rw [ite_eq_right h0, ite_eq_right h66, ite_eq_right h51, if_pos h52]
+  rw [ite_eq_right h0, ite_eq_right h66, ite_eq_right h51, ite_eq_left h52]
   have e : rdW (m.arr64 PINS) (21 + i) = pinW m (21 + i.toNat) := by
     simp only [rdW, pinW]
     congr 2
