@@ -7,6 +7,7 @@ import ConAgua.Arena.DeclByteEqs
 import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
 import ConAgua.Arena.DeclDivModSpec.Cons
 import ConAgua.Arena.IndCopy2
+import ConAgua.Arena.IndInstallSpec.DomsW
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -244,6 +245,242 @@ l_model strCertApplied_specW (p : Prog) (hp : p.lookup "str_cert_applied" = some
   specs [callW_spec p n "nat_var", callW_spec p n "list_u8_ty", callW_spec p n "intern_fvar",
     callW_spec p n "mk_app"]
   grind [arena_grind] bind ntBW
+
+/-- **`utf8_byte(n, d, m, k)` refines `utf8Byte`**: the quotient `Nat.div n (lit d)` unless
+`d = 1`, then `Nat.mod`, `Nat.add`, `UInt8.ofNat`. -/
+@[refines ConRon.Arena.utf8Byte]
+theorem utf8Byte_ref (hX : StrStmtsProg p) (n d mw k : Word) :
+    CallRef p "utf8_byte" [n, d, mw, k] (fun m s => StageR vis fe m s ∧ H n)
+      (utf8Byte (decE n) d.toNat mw.toNat k.toNat) (KeepPost vis fe decW0E) := by
+  have hM := hX.toMasterProg
+  -- the rest after the quotient `q`
+  have rest : ∀ (j : Nat) (m0 m1 : Mem) (s1 : AState) (q : Word), StageR vis fe m1 s1 → H q →
+      IWGrow m0 m1 → Sim (utf8ByteW.j1 p j mw k q m1)
+        (do
+          let lm ← litK mw.toNat
+          let mo ← natModName
+          let r ← natAp2 mo (decE q) lm
+          let lk ← litK k.toNat
+          let ad ← natAddName
+          let s ← natAp2 ad r lk
+          utf8U s) s1 (KG vis fe m0 decW0E) := by
+    intro j m0 m1 s1 q hS1 hq hg1
+    unfold utf8ByteW.j1
+    refine Sim.ntB ((litK_ref hX mw).simG hS1 hg1) fun r1 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+    refine Sim.ntB ((pinSlot_ref p hM.lPinAt 22 natModName rfl).simG hS2 hg2)
+      fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+    refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r3.headD 0) q (r1.headD 0)).simG
+      ⟨hS3, hl3, hq, hl2⟩ hg3) fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+    refine Sim.ntB ((litK_ref hX k).simG hS4 hg4) fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+    refine Sim.ntB ((pinSlot_ref p hM.lPinAt 15 natAddName rfl).simG hS5 hg5)
+      fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+    refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r6.headD 0) (r4.headD 0) (r5.headD 0)).simG
+      ⟨hS6, hl6, hl4, hl5⟩ hg6) fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+    exact Sim.ntRet ((utf8U_ref hX (r7.headD 0)).simG ⟨hS7, hl7⟩ hg7) fun _ _ _ _ _ h => h
+  refine CallRef.of_sim (M := fun j mm => utf8ByteW p (j + 1) mm n d mw k)
+    (fun j s₀ => utf8Byte_specW p hX.lUtf8Byte (j + 1) s₀ n d mw k) fun j m s ⟨hS, hn⟩ => ?_
+  by_cases hd : d = 1
+  · rw [utf8ByteW.arm2 _ _ _ _ _ _ _ hd]
+    have hd' : (d.toNat == 1) = true := by subst hd; rfl
+    unfold utf8Byte
+    simp only [hd', ↓reduceIte, pure_bind]
+    exact (rest j m m s n hS hn (.refl m)).mono fun _ _ _ _ ⟨h1, h2, h3⟩ => ⟨h1, h2, h3⟩
+  rw [utf8ByteW.arm1 _ _ _ _ _ _ _ hd]
+  have hd' : (d.toNat == 1) = false := by
+    simp only [beq_eq_false_iff_ne, ne_eq]
+    exact fun e => hd (UInt64.toNat_inj.mp (by rw [e]; rfl))
+  unfold utf8Byte
+  simp only [hd', Bool.false_eq_true, ↓reduceIte]
+  refine Sim.ntB ((litK_ref hX d).simG hS (.refl m)) fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 21 natDivName rfl).simG hS1 hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r2.headD 0) n (r1.headD 0)).simG
+    ⟨hS2, hl2, hn, hl1⟩ hg2) fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  exact rest j m m3 a3 (r3.headD 0) hS3 hl3 hg3
+
+/-- **`cert_utf8_valid(bs)` refines `utf8Valid`**: `ByteArray.IsValidUTF8` of the byte array of
+the list `bs`. -/
+@[refines ConRon.Arena.utf8Valid]
+theorem utf8Valid_ref (hX : StrStmtsProg p) (bs : Word) :
+    CallRef p "cert_utf8_valid" [bs] (StageR vis fe) (utf8Valid (decE bs))
+      (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun j mm => utf8ValidW p (j + 1) mm bs)
+    (fun j s₀ => utf8Valid_specW p hX.lUtf8Valid (j + 1) s₀ bs) fun j m s hS => ?_
+  rw [utf8ValidW.arm1]; unfold utf8Valid
+  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 55 pinByteArrayIsValidUtf8 rfl).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((byteArrayOfList_ref hX.toByteBaseProg bs).simG hS1 hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  exact Sim.ntRet ((natAp1_ref hX.toNatEqProg (r1.headD 0) (r2.headD 0)).simG ⟨hS2, hl1, hl2⟩ hg2)
+    fun _ _ _ _ _ h => h
+
+/-- **`list_u8_ty()` refines `listU8Ty`**: `List.{0} UInt8`. -/
+@[refines ConRon.Arena.listU8Ty]
+theorem listU8Ty_ref (hX : StrStmtsProg p) :
+    CallRef p "list_u8_ty" [] (StageR vis fe) listU8Ty (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun j mm => listU8TyW p (j + 1) mm)
+    (fun j s₀ => listU8Ty_specW p hX.lListU8Ty (j + 1) s₀) fun j m s hS => ?_
+  rw [listU8TyW.arm1]; unfold listU8Ty
+  have hM := hX.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 7 pinList rfl).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((constEZero_ref hX.toByteBaseProg (r1.headD 0)).simG ⟨hS1, hl1⟩ hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).simG hS2 hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r3.headD 0)).simG ⟨hS3, hl3⟩ hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  exact Sim.ntRet ((mkApp_ref hM (r2.headD 0) (r4.headD 0)).simG hS4 hg4) fun _ _ _ _ _ h => h
+
+/-! ## Records in `IW` -/
+
+/-- **The words `ws` at `IW[q ‥ q + ws.length)`**, below the top. -/
+def WordsAt (m : Mem) (q : Nat) (ws : List Word) : Prop :=
+  q + ws.length ≤ iwTop m ∧ ∀ j < ws.length, iwA m (q + j) = ws[j]?
+
+theorem WordsAt.grow {m m' : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws) (hg : IWGrow m m') :
+    WordsAt m' q ws := by
+  refine ⟨Nat.le_trans h.1 hg.iw, fun j hj => ?_⟩
+  have := h.2 j hj
+  simp only [iwA, aread_apply] at this ⊢
+  rw [hg.iwGet _ (by have := h.1; omega)]; exact this
+
+theorem WordsAt.of_post {m m' : Mem} {r ws : List Word} (h : RecPost m m' r ws) :
+    WordsAt m' (r.headD 0).toNat ws := by
+  have hq : (r.headD 0).toNat = iwTop m := by rw [h.1]; rfl
+  refine ⟨by rw [hq, h.2.2.2.1]; exact Nat.le_refl _, fun j hj => ?_⟩
+  rw [hq]
+  simpa [iwA] using h.2.2.2.2 j hj
+
+theorem WordsAt.rd {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws) {j : Nat}
+    (hj : j < ws.length) {x : Word} (hx : x.toNat = q + j) : rdW (m.arr64 IW) x = ws[j] :=
+  rdW_iw_of (by rw [h.2 j hj]; exact List.getElem?_eq_getElem hj) hx
+
+/-- A slice of a record of handle words decodes to its words. -/
+theorem WordsAt.dec {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws) (hH : ∀ w ∈ ws, H w)
+    (i k : Nat) (hk : i + k ≤ ws.length) :
+    (decHL m (q + i) k : Option (List EIdx)) = some (((ws.drop i).take k).map decI) := by
+  have hlen : ((ws.drop i).take k).length = k := by simp; omega
+  have := decHL_words (k := .expr) m ((ws.drop i).take k) (q + i)
+    (fun w hw => hH w (List.mem_of_mem_drop (List.mem_of_mem_take hw)))
+    (fun j hj => by
+      rw [hlen] at hj
+      rw [Nat.add_assoc, h.2 (i + j) (by omega)]
+      simp [List.getElem?_drop, hj])
+  rwa [hlen] at this
+
+/-- `iw_alloc(k)` then the words `ws` written at the old top: a record. -/
+theorem recPost_alloc {m m1 : Mem} {r : List Word} {k : Word} {ws : List Word}
+    (hk : k.toNat = ws.length) (hI : IWOK m)
+    (h : r.headD 0 = rdW (m.arr64 CTL) 200 ∧ m1 = allocMem m k ∧ StKeep m m1 ∧
+      iwTop m + k.toNat ≤ (m.arr64 IW).size ∧ iwTop m1 = iwTop m + k.toNat) :
+    RecPost m (wrIW m1 (r.headD 0) ws) [r.headD 0] ws := by
+  obtain ⟨h1, rfl, -, hroom, -⟩ := h
+  rw [h1]
+  exact recPost_wr m ws k hk hI (by rw [← hk]; exact hroom)
+
+/-- **The lists `xs` laid out flat at `q`**: list `i` is the `IW` slice at `q + (ks.take i).sum`
+of length `ks[i]` (`utf8_range_hyps`', `utf8_range_bytes`' records). -/
+def FlatAt (ks : List Nat) (m : Mem) (q : Nat) (xs : List (List EIdx)) : Prop :=
+  q + ks.sum ≤ iwTop m ∧ xs.length = ks.length ∧ ∀ i (hi : i < ks.length) (hx : i < xs.length),
+    decHL m (q + (ks.take i).sum) ks[i] = some xs[i]
+
+theorem sum_take_get_le : ∀ (ks : List Nat) (i : Nat) (hi : i < ks.length),
+    (ks.take i).sum + ks[i] ≤ ks.sum
+  | _ :: _, 0, _ => by simp
+  | k :: ks, i + 1, hi => by
+    have := sum_take_get_le ks i (by simpa using hi)
+    simp only [List.take_succ_cons, List.sum_cons, List.getElem_cons_succ]
+    omega
+
+theorem FlatAt.grow {ks : List Nat} {m m' : Mem} {q : Nat} {xs : List (List EIdx)}
+    (h : FlatAt ks m q xs) (hg : IWGrow m m') : FlatAt ks m' q xs := by
+  refine ⟨Nat.le_trans h.1 hg.iw, h.2.1, fun i hi hx => ?_⟩
+  have hs := sum_take_get_le ks i hi
+  rw [decHL_grow hg (by have := h.1; omega)]
+  exact h.2.2 i hi hx
+
+/-- The result word of a builder that returns a `FlatAt` record. -/
+def decFlat (ks : List Nat) (m : Mem) (r : List Word) (xs : List (List EIdx)) : Prop :=
+  FlatAt ks m (r.headD 0).toNat xs
+
+/-- The words of a list of `KeepPost` results are handles. -/
+theorem allH_cons {w : Word} {ws : List Word} (h : H w) (hs : ∀ x ∈ ws, H x) :
+    ∀ x ∈ w :: ws, H x := by
+  intro x hx
+  rcases List.mem_cons.mp hx with rfl | hx
+  · exact h
+  · exact hs x hx
+
+theorem allH_nil : ∀ x ∈ ([] : List Word), H x := by simp
+
+/-! ## The ranges' hypotheses and bytes -/
+
+/-- `utf8RangeHypsGo`'s recursion over the constant `utf8Bounds`, unrolled. -/
+theorem utf8RangeHyps_eq (n : EIdx) : utf8RangeHyps n = (do
+    let h0 ← utf8Leq n 127
+    let g1 ← utf8Geq n 128
+    let h1 ← utf8Leq n 2047
+    let g2 ← utf8Geq n 2048
+    let h2 ← utf8Leq n 55295
+    let g3 ← utf8Geq n 57344
+    let h3 ← utf8Leq n 65535
+    let g4 ← utf8Geq n 65536
+    let h4 ← utf8Leq n 1114111
+    pure [[h0], [g1, h1], [g2, h2], [g3, h3], [g4, h4]]) := by
+  simp only [utf8RangeHyps, utf8RangeHypsGo, utf8Bounds, ↓reduceIte, Bool.false_eq_true,
+    pure_bind, bind_assoc, List.nil_append, List.cons_append]
+
+/-- **`utf8_range_hyps(n)` refines `utf8RangeHyps`**: the nine hypotheses in the twin's order, as
+one record (`FlatAt [1, 2, 2, 2, 2]`). -/
+@[refines ConRon.Arena.utf8RangeHyps]
+theorem utf8RangeHyps_ref (hX : StrStmtsProg p) (n : Word) :
+    CallRef p "utf8_range_hyps" [n] (fun m s => StageR vis fe m s ∧ H n)
+      (utf8RangeHyps (decE n)) (KeepPost vis fe (decFlat [1, 2, 2, 2, 2])) := by
+  refine CallRef.of_sim (M := fun j mm => utf8RangeHypsW p (j + 1) mm n)
+    (fun j s₀ => utf8RangeHyps_specW p hX.lUtf8RangeHyps (j + 1) s₀ n) fun j m s ⟨hS, hn⟩ => ?_
+  rw [utf8RangeHypsW.arm1, utf8RangeHyps_eq]
+  refine Sim.ntB ((utf8Leq_ref hX n 127).simG ⟨hS, hn⟩ (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Geq_ref hX n 128).simG ⟨hS1, hn⟩ hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Leq_ref hX n 2047).simG ⟨hS2, hn⟩ hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Geq_ref hX n 2048).simG ⟨hS3, hn⟩ hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Leq_ref hX n 55295).simG ⟨hS4, hn⟩ hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Geq_ref hX n 57344).simG ⟨hS5, hn⟩ hg5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Leq_ref hX n 65535).simG ⟨hS6, hn⟩ hg6)
+    fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Geq_ref hX n 65536).simG ⟨hS7, hn⟩ hg7)
+    fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Leq_ref hX n 1114111).simG ⟨hS8, hn⟩ hg8)
+    fun r9 _ m9 a9 ⟨hS9, hg9, hl9, rfl⟩ => ?_
+  refine (iwAlloc_fref p hX.lIwAlloc 9).simB hS9.iw fun r10 m10 h10 => ?_
+  have hR := recPost_alloc (ws := [r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0, r5.headD 0,
+    r6.headD 0, r7.headD 0, r8.headD 0, r9.headD 0]) rfl hS9.iw h10
+  have echain : ((((((((m10.set64 IW (r10.headD 0) (r1.headD 0)).set64 IW (r10.headD 0 + 1)
+      (r2.headD 0)).set64 IW (r10.headD 0 + 2) (r3.headD 0)).set64 IW (r10.headD 0 + 3)
+      (r4.headD 0)).set64 IW (r10.headD 0 + 4) (r5.headD 0)).set64 IW (r10.headD 0 + 5)
+      (r6.headD 0)).set64 IW (r10.headD 0 + 6) (r7.headD 0)).set64 IW (r10.headD 0 + 7)
+      (r8.headD 0)).set64 IW (r10.headD 0 + 8) (r9.headD 0) =
+      wrIW m10 (r10.headD 0) [r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0, r5.headD 0,
+        r6.headD 0, r7.headD 0, r8.headD 0, r9.headD 0] := by
+    simp only [wrIW, UInt64.add_assoc, UInt64.reduceAdd]
+  rw [echain]
+  have hA := WordsAt.of_post hR
+  have hH := allH_cons hl1 (allH_cons hl2 (allH_cons hl3 (allH_cons hl4 (allH_cons hl5
+    (allH_cons hl6 (allH_cons hl7 (allH_cons hl8 (allH_cons hl9 allH_nil))))))))
+  refine Sim.ret ⟨hR.2.1.2 _ _ _ hS9, hg9.trans hR.2.1.1, ?_⟩
+  refine ⟨hA.1, rfl, fun i hi _ => ?_⟩
+  match i, hi with
+  | 0, _ => simpa using hA.dec hH 0 1 (by simp)
+  | 1, _ => simpa using hA.dec hH 1 2 (by simp)
+  | 2, _ => simpa using hA.dec hH 3 2 (by simp)
+  | 3, _ => simpa using hA.dec hH 5 2 (by simp)
+  | 4, _ => simpa using hA.dec hH 7 2 (by simp)
 
 end pieces
 
