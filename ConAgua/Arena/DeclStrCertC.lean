@@ -28,7 +28,7 @@ The checks of `check_str_cert_pin` beyond the statements and the environment rea
 (`DeclStrStmts.lean`, `DeclStrCertT.lean`), each refining its twin under `StageC`: the
 certificates' environment (`strCertEnvGuardC`, over `byte_lit_supported`: `blsC`), one
 certificate's guards (`litCertGuardC`), a variant's guards (`strPinGuardGoC`, `strPinGuardC`),
-one variant's attempt (`cs_ref`, `csa_ref`), the variant loop (`csl_ref`) and the gate
+one variant's attempt (`cs_ref`, `strCertsAt_ref`), the variant loop (`csl_ref`) and the gate
 (`cscp_ref : CscpSpec p dn`), mirroring the `Nat.div` family's (`DeclDivGateT1.lean`,
 `DeclDivGateT2.lean`, `Verdict/DivModPinE.lean`) and con-ron's `Bridge/Checker/StrCert.lean`.
 -/
@@ -777,9 +777,10 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 `checkStrCertsAt_bridge`, which takes the variant's guard `true` for the pins' scope): the type
 pins (`ctp_ref`), the stored `List.utf8Encode` (`utf8EncodeStored_ref`) against the variant's pin
 at depth 0, the proofs copied (`er_to_iw`) and checked (`cs_ref`). -/
-theorem csa_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
-    (hcrf : L.Ind.CrfF p) (henv : ConLeche.EnvWF env) {stmts : List (Nat × List EIdx × EIdx)}
-    {so sl ps : Word} {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet} {k : Nat}
+theorem strCertsAt_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
+    (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (henv : ConLeche.EnvWF env)
+    {stmts : List (Nat × List EIdx × EIdx)} {so sl ps : Word}
+    {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet} {k : Nat}
     (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a)
     (hCr : L.Stubs.CrOK m) (hst : PtrsL Stmt4At m so.toNat sl.toNat stmts)
     (hsd : ConRon.Bridge.Core.denoteStmts a.store stmts = some ConLeche.strCertStmts)
@@ -876,7 +877,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 
 /-- **`check_str_cert_loop` refines `checkStrCertLoop` under `StageC`, both outcomes** (con-ron's
 `checkStrCertLoop_bridge`): the variant's guards (`strPinGuardC`), on `true` its attempt
-(`csa_ref`); every other outcome moves on to the next variant; no variant left is the twin's
+(`strCertsAt_ref`); every other outcome moves on to the next variant; no variant left is the twin's
 `fail`. -/
 theorem csl_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
     (hcrf : L.Ind.CrfF p) (henv : ConLeche.EnvWF env) {stmts : List (Nat × List EIdx × EIdx)}
@@ -960,7 +961,7 @@ theorem csl_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
     rw [hx1]
     refine RefE.ite_pos rfl ?_
     -- the attempt
-    have h3R := csa_ref hX hq hcl hkp hcrf henv hk' hC1 hCr1
+    have h3R := strCertsAt_ref hX hq hcl hkp hcrf henv hk' hC1 hCr1
       (PtrsL.grow (fun _ _ _ _ h hg => h.grow hg) hst hg1)
       (ConRon.Bridge.Core.denoteStmts_ext c1.ext _ _ hsd) (PinSetR.grow hP hg1)
       (ConRon.Bridge.PinsDenote.mono c1.ext [ip] [psP] ⟨hq0, trivial⟩).1 (by rw [← hx1v, hx1])

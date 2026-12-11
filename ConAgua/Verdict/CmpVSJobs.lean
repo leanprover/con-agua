@@ -47,7 +47,8 @@ theorem jobG_ofDn {dn : NIdx → Option ConLeche.Name} {ds : Array IDeclaration}
       (checkerProg_thmArmPB _ hr hpre) (checkerProg_opqArmPB _ hr hpre) (checkerProg_quotArmPB _)
       (checkerProg_knotStagePB _) (checkerProg_leafClosedPB _) (checkerProg_apdPB _)
       (checkerProg_crKeepPB _) (checkerProg_crfPB _) (checkerProg_ccvSimsPB _ _)
-      (checkerProg_quotSimsPB _ hr hpre hq) hinj hG)
-    (indArmSpecE_checker _ hr hpre (cbRefs_checker _ hr hpre (snoSim_checker _)) _ hinj) hnv
+      (checkerProg_colgPB _ hr hpre _) (checkerProg_quotSimsPB _ hr hpre hq) hinj hG)
+    (indArmSpecE_checker _ hr hpre (cbRefs_checker _ hr hpre (snoSim_checker _)) _ hinj)
+    hG.toVerdictCtx
 
 end L.Checker
