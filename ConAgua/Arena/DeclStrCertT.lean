@@ -479,6 +479,76 @@ theorem utf8EncodeStored_ref (hX : StrCertProg p) :
         exact Sim.ntRet ((internSort_ref hM (r3.headD 0) hl3).simG hS3 hg3) fun _ _ _ _ _ h => h
     exact hsim rf mf e
 
+/-- **`is_valid_utf8_ty_ok(found, q)` refines `isValidUTF8TyOk`** of `env_find`'s answer: the
+expected type `ByteArray → Prop` interned first, then the stored record's level parameters and
+type compared. -/
+@[refines ConRon.Arena.isValidUTF8TyOk]
+theorem isValidUTF8TyOk_ref (hX : StrCertProg p) (found q : Word) (oc : Option IConstantInfo) :
+    CallRef p "is_valid_utf8_ty_ok" [found, q] (fun m a => StageR vis fe m a ∧ decFd m [found, q] oc)
+      (isValidUTF8TyOk oc) (KeepPost vis fe decW0B) := by
+  have hM := hX.toMasterProg
+  refine CallRef.of_sim (M := fun j mm => isValidUTF8TyOkW p (j + 1) mm found q)
+    (fun j s₀ => isValidUTF8TyOk_specW p hX.lIsValidUTF8TyOk (j + 1) s₀ found q)
+    fun j m s ⟨hS, hd⟩ => ?_
+  rw [isValidUTF8TyOkW.arm1]; unfold isValidUTF8TyOk zeroLevel
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 54 pinByteArray rfl).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r1.headD 0)).simG ⟨hS1, hl1⟩ hg1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinWord53_ref p hM.lPinWord).simG hS2 hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((internSort_ref hM (r3.headD 0) hl3).simG hS3 hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((mkForall_ref hM (r2.headD 0) (r4.headD 0)).simG hS4 hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  intro rf mf e
+  cases oc with
+  | none =>
+    have h0 : found = 0 := hd
+    simp only [h0, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl⟩ := e
+    exact ⟨false, a5, rfl, hS5, hg5, by simp [decW0B]⟩
+  | some ci =>
+    obtain ⟨h1, hci⟩ := hd
+    simp only [List.headD_cons, List.tail_cons] at h1 hci
+    simp only [h1, show (1 : Word) ≠ 0 by decide, ↓reduceIte] at e
+    obtain ⟨r6, m6, h6, e⟩ := ntBW_some e
+    obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m5, Locals.init []⟩)
+      (strCv_spec p hX.lStrCv j _ q) h6
+    simp only [strCvW, Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, hm6⟩ := hW
+    rw [← hm6] at e
+    have hci5 := ArrExt.decCI (hg5.ext) hci
+    obtain ⟨-, -, -, hlen, hhw, hty⟩ := decCV_rd_ci (erRdOK m5) (decCI_cv hci5)
+    simp only [erRd_foldN, List.tail_cons, List.headD_cons] at e
+    have hb : lpFreeTyIs (some ci) (decI (r5.headD 0)) =
+        decide (erRd m5 (q + (CI.cv + CV.lpsLen)) = 0 ∧
+          erRd m5 (q + (CI.cv + CV.type)) = r5.headD 0) := by
+      simp only [lpFreeTyIs, hty, decI_beq _ _ hhw hl5]
+      have : ci.toConstantVal.levelParams.isEmpty =
+          decide (erRd m5 (q + (CI.cv + CV.lpsLen)) = 0) := by
+        rcases hl : ci.toConstantVal.levelParams with _ | ⟨x, xs⟩
+        · rw [hl] at hlen
+          simp only [List.isEmpty_nil]
+          exact (decide_eq_true (UInt64.toNat_inj.mp (by rw [← hlen]; rfl))).symm
+        · rw [hl] at hlen
+          simp only [List.isEmpty_cons]
+          refine (decide_eq_false fun h0 => ?_).symm
+          rw [h0] at hlen; simp at hlen
+      rw [this]
+      by_cases c1 : erRd m5 (q + (CI.cv + CV.lpsLen)) = 0 <;>
+        by_cases c2 : erRd m5 (q + (CI.cv + CV.type)) = r5.headD 0 <;> simp [c1, c2]
+    refine ⟨_, a5, rfl, ?_⟩
+    rw [hb]
+    by_cases c : erRd m5 (q + (CI.cv + CV.lpsLen)) = 0 ∧ erRd m5 (q + (CI.cv + CV.type)) = r5.headD 0
+    · simp only [c, and_self, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl⟩ := e
+      exact ⟨hS5, hg5, by simp [decW0B, c]⟩
+    · simp only [c, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at e
+      obtain ⟨rfl, rfl⟩ := e
+      refine ⟨hS5, hg5, ?_⟩
+      rw [decide_eq_false c]; exact ⟨rfl, by decide⟩
+
 end env
 
 end L.Ind
