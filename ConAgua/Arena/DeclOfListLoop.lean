@@ -403,6 +403,35 @@ theorem ofListProofsAt_loop (hsA : SubstCAll p vis fe) {c v o l q : Word} (hc : 
     simp only [ofListProofsAt, StateT.run_bind, hrun1, L.Arena.except_ok_bind, hrun2]
     rfl
 
+/-- **`of_list_proofs_at(c, v, o, l)` refines `ofListProofsAt`** for the proofs `ps` of the
+`EREC` slice `(o, l)`: the substituted proofs, a fresh `IW` slice. -/
+@[refines ConRon.Arena.ofListProofsAt]
+theorem ofListProofsAt_ref (hX : OfListLoopProg p) (hsA : SubstCAll p vis fe) {c v : Word}
+    (hc : H c) (hv : H v) (ps : List EIdx) (o l : Word) :
+    CallRef p "of_list_proofs_at" [c, v, o, l]
+      (fun m s => StageR vis fe m s ∧ L.Rom.SliceR m o l ps)
+      (ofListProofsAt (decI c) (decE v) ps) (KeepPost vis fe (decRL (fun m => decHL m) 0)) := by
+  refine CallRef.of_succ fun k m a r m' ⟨hS, hsl⟩ hcall => ?_
+  have hw := callW_model (M := fun mm => ofListProofsAtW p (k + 1) mm c v o l)
+    (ofListProofsAt_specW p hX.lOfListProofsAt (k + 1) · c v o l) hcall
+  rw [ofListProofsAtW.arm1] at hw
+  obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
+  obtain ⟨hq1, -, hk1, hroom, ht1⟩ := iwAlloc_fref p hX.lIwAlloc l k m r1 m1 hS.iw h1
+  have hq : iwTop m = (r1.headD 0).toNat := by rw [hq1]; rfl
+  cases hl : ofListProofsAtW.loop1 p (k + 1) m1 c v o l (r1.headD 0) 0 with
+  | none => rw [hl] at hw; simp [ofListProofsAtW.k_loop1] at hw
+  | some mf =>
+  rw [hl, ofListProofsAtW.k_loop1.arm1, Option.some.injEq, Prod.mk.injEq] at hw
+  obtain ⟨rfl, rfl⟩ := hw
+  obtain ⟨ys, a', hrun, hS', hg', hb', hd'⟩ := ofListProofsAt_loop hsA hc hv hq hsl ps (k + 1) 0
+    m1 mf a [] (by simpa using hsl.2.1.symm) rfl (hk1.2 _ _ _ hS) hk1.1 (by rw [ht1, hq]; exact Nat.le_refl _)
+    (by simp [decHL, hslice?]) hl
+  refine ⟨ys, a', hrun, hS', hg', ?_⟩
+  unfold decRL
+  simp only [L.getD_zero, show (0 + 1 : Nat) = 1 from rfl, L.getD_one, List.headD_cons,
+    List.tail_cons]
+  exact ⟨by simpa using hd', hb'⟩
+
 end proofsAt
 
 section loop
