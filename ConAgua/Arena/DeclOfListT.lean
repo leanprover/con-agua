@@ -4,6 +4,7 @@ public import ConAgua.Arena.DeclNatGateT
 public import ConAgua.Rom.PinSets
 public import ConAgua.Arena.ConstsResolveFRefine2
 public import ConAgua.Arena.DeclByteGateT
+public import ConAgua.Arena.DeclStrCertT
 import ConAgua.Arena.StubNamesRefine
 import ConAgua.Arena.StageC
 import ConAgua.Arena.DeclByteGuard
@@ -96,14 +97,6 @@ def ColgSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
 
 /-! ## The reads at the pushed view under `CoreS` -/
 
-/-- **`defn_value` is its model** (generated). -/
-l_model defnValue_specW (p : Prog) (hp : p.lookup "defn_value" = some defnValueL)
-  fns [hp ↦ dvW list]
-  specs [callW_spec p n "env_find"]
-  grind [arena_grind] fold [tierW, idxW]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
-  bind ntBW
-
 /-- **`check_of_list_gate_at_fe2` is its model** (generated). -/
 l_model checkOfListGateAtFe2_specW (p : Prog)
   (hp : p.lookup "check_of_list_gate_at_fe2" = some checkOfListGateAtFe2L)
@@ -122,59 +115,6 @@ theorem envFound_of_decFd {m : Mem} {r : List Word} {o : Option IConstantInfo} (
   | some ci =>
     obtain ⟨h1, h2⟩ := h
     unfold envFound; rw [ite_eq_right (by rw [h1]; decide), h2]
-
-/-- **`defn_value(vis, c)` refines `defnValue`**: a read (the memory unchanged), the value word a
-handle. -/
-@[refines ConRon.Arena.defnValue]
-theorem defnValue_call {p : Prog} (hM : MasterProg p) (hp : p.lookup "defn_value" = some defnValueL)
-    {n : Nat} {m m' : Mem} {r : List Word} {vis c : Word} {fe : IFEnv} (hc : H c)
-    (hE : EnvR m vis fe) (h : callW p n "defn_value" [vis, c] m = some (r, m')) :
-    m' = m ∧ decOE r = defnValue fe (decI c) ∧ HW (r.tail.headD 0) := by
-  cases n with
-  | zero => rw [callW_zero] at h; cases h
-  | succ n =>
-  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (defnValue_specW p hp (n + 1) _ vis c) h
-  change dvW p (n + 1) m vis c = some (r, s'.mem) at hW
-  generalize s'.mem = m' at hW ⊢
-  simp only [dvW] at hW
-  rcases h1 : callW p n "env_find" [c, vis] m with _ | ⟨r₁, m₁⟩
-  · rw [h1] at hW; cases hW
-  rw [h1, bW_some] at hW
-  obtain ⟨rfl, hfd⟩ := envFind_call hM c hc hE h1
-  simp only [erRd_foldN] at hW
-  unfold defnValue
-  cases hf : fe.find? (decI c) with
-  | none =>
-    rw [hf] at hfd
-    have hz : r₁.headD 0 = 0 := hfd
-    rw [ite_eq_left hz, Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
-    exact ⟨rfl, rfl, by unfold HW; decide⟩
-  | some ci =>
-  rw [hf] at hfd
-  obtain ⟨hf1, hci⟩ := hfd
-  rw [ite_eq_right (by rw [hf1]; decide)] at hW
-  generalize r₁.tail.headD 0 = q at hci hW
-  rcases decCI_defn_cases hci with ⟨cv, v, hint, rfl, hk, -⟩ | ⟨w1, hw1, hne, hnd⟩
-  rotate_left
-  · have hk1 : ¬ erRd m₁ q = 1 := by rw [(erRd_of_erecP hw1).1]; exact hne
-    simp only [ne_eq, hk1, not_false_eq_true, ↓reduceIte, Option.some.injEq,
-      Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
-    refine ⟨rfl, ?_, by unfold HW; decide⟩
-    cases ci with
-    | defnInfo cv v hint => exact absurd rfl (hnd cv v hint)
-    | _ => rfl
-  have hk1 : erRd m₁ q = 1 := by rw [(erRd_of_erecP hk).1]
-  simp only [ne_eq, hk1, not_true_eq_false, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
-  obtain ⟨rfl, rfl⟩ := hW
-  obtain ⟨wv, -, hk5, hwl, hwd⟩ := decCI_defn_val hci
-  have e5 : erRd m₁ (q + CI.defnValue) = wv := (erRdOK m₁).at _ rfl hk5
-  refine ⟨rfl, ?_, ?_⟩
-  · simp only [decOE, e5, List.headD_cons, List.tail_cons, show (1 : Word) ≠ 0 by decide, ↓reduceIte]
-    rw [← hwd]; rfl
-  · simp only [List.tail_cons, List.headD_cons, e5]; exact hwl
 
 /-- The reads' result `[ok2, g, v]`: `ok2`, and `(g, v)` the stored value. -/
 def decOL (r : List Word) : Bool × Option EIdx := (decBool r, decOE r.tail)
@@ -195,9 +135,8 @@ structure OfListOkCalls (p : Prog) : Prop where
 
 /-- The reads' program facts. -/
 structure ColFe2Prog (p : Prog) : Prop where
-  master : MasterProg p
+  str : L.Ind.StrCertProg p
   fe2 : p.lookup "check_of_list_gate_at_fe2" = some checkOfListGateAtFe2L
-  dv : p.lookup "defn_value" = some defnValueL
   ok : OfListOkCalls p
 
 /-- **`check_of_list_gate_at_fe2(vis, c, isOfList)` refines `checkOfListGateAtFe2` under
@@ -209,7 +148,7 @@ theorem checkOfListGateAtFe2_core {p : Prog} (hp : ColFe2Prog p) {n : Nat}
     {M : ModeMaps} {eb : Word} {r : List Word} (hS : CoreS dn m a vis fe M eb) {c iso : Word}
     (hc : HW c) (h : callW p n "check_of_list_gate_at_fe2" [vis, c, iso] m = some (r, m')) :
     CoreRef (checkOfListGateAtFe2 fe (decI c) (iso != 0)) a decOL dn m vis fe M eb r m'
-      (fun r => HW (r.tail.tail.headD 0)) := by
+      (fun r => r.tail.headD 0 ≠ 0 → HW (r.tail.tail.headD 0)) := by
   cases n with
   | zero => rw [callW_zero] at h; cases h
   | succ n =>
@@ -221,7 +160,7 @@ theorem checkOfListGateAtFe2_core {p : Prog} (hp : ColFe2Prog p) {n : Nat}
   rcases h1 : callW p n "env_find" [c, vis] m with _ | ⟨r₁, m₁⟩
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
-  obtain ⟨rfl, hfd⟩ := envFind_call hp.master c hc hS.env h1
+  obtain ⟨rfl, hfd⟩ := envFind_call hp.str.toMasterProg c hc hS.env h1
   have hdec : r₁.headD 0 ≠ 0 → ∃ ci, decCI (erecP m₁) (r₁.tail.headD 0).toNat = some ci := by
     intro h0
     cases hf : fe.find? (decI c) with
@@ -233,7 +172,7 @@ theorem checkOfListGateAtFe2_core {p : Prog} (hp : ColFe2Prog p) {n : Nat}
       CoreRef T a decBool dn m₁ vis fe M eb r₃ m₃ →
       colFe2W.j1 p n vis c (r₃.headD 0) m₃ = some (r, m') →
       CoreRef (T >>= fun ok2 => pure (ok2, defnValue fe (decI c))) a decOL dn m₁ vis fe M eb r m'
-        (fun r => HW (r.tail.tail.headD 0)) := by
+        (fun r => r.tail.headD 0 ≠ 0 → HW (r.tail.tail.headD 0)) := by
     intro T r₃ m₃ hT hj
     refine coreRef_bind hT fun M₃ hS₃ => ?_
     unfold colFe2W.j1 at hj
@@ -241,10 +180,20 @@ theorem checkOfListGateAtFe2_core {p : Prog} (hp : ColFe2Prog p) {n : Nat}
     · rw [h4] at hj; cases hj
     rw [h4, bW_some, Option.some.injEq, Prod.mk.injEq] at hj
     obtain ⟨rfl, rfl⟩ := hj
-    obtain ⟨rfl, hv, hw⟩ := defnValue_call hp.master hp.dv hc hS₃.env h4
-    refine coreRef_ret hS₃ ?_ (by simpa using hw)
-    simp only [decOL, decBool, decOE, List.headD_cons, List.tail_cons] at hv ⊢
-    rw [← hv]; rfl
+    obtain ⟨rfl, hdv⟩ := L.Ind.defnValue_call hp.str hc hS₃.env h4
+    cases hv : defnValue fe (decI c) with
+    | none =>
+      rw [hv] at hdv
+      have h0 : r₄.headD 0 = 0 := hdv
+      refine coreRef_ret hS₃ ?_ (fun h => absurd h0 (by simpa using h))
+      simp only [decOL, decBool, decOE, List.headD_cons, List.tail_cons, h0, ↓reduceIte]
+    | some v =>
+      rw [hv] at hdv
+      obtain ⟨h1, hw, rfl⟩ := hdv
+      refine coreRef_ret hS₃ ?_ (fun _ => hw)
+      simp only [decOL, decBool, decOE, List.headD_cons, List.tail_cons, h1,
+        show (1 : Word) ≠ 0 by decide, ↓reduceIte]
+      rfl
   by_cases hi : iso = 0
   · rw [ite_eq_right (by simpa using hi)] at hW
     rcases h3 : callW p n "char_of_nat_ok" [r₁.headD 0, r₁.tail.headD 0] m₁ with _ | ⟨r₃, m₃⟩
@@ -326,7 +275,7 @@ outcomes. -/
 def ColgAtSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
   ∀ (k : Nat), k ≤ 2 ^ 62 → ∀ {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
     {vo vl vis n iso ok2 g v : Word} {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name}
-    {m : Mem} {a : AState}, H n → HW v → StageC dn vis fe env m a → ConLeche.EnvWF env →
+    {m : Mem} {a : AState}, H n → (g ≠ 0 → HW v) → StageC dn vis fe env m a → ConLeche.EnvWF env →
     PinsIW m vo.toNat vl.toNat pins → PinsDenote a.store pins pinsP → L.Stubs.CrOK m →
     denoteN a.store.ns (decI n) = some nm →
     ((iso != 0) = true ↔ nm = ConLeche.stringOfListName) →
@@ -360,7 +309,7 @@ the reads (`ColgAtSpec`) at `vis`. -/
 theorem colg_ref {p : Prog} (hP : ColgProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
     {dn : NIdx → Option ConLeche.Name} (hAt : ColgAtSpec p dn) : ColgSpec p dn := by
   intro k hk pins pinsP vis pw n fe env env2 nm ci m a hn hC henv hci hname hok2 hnm hPS hPD hCr
-  have hM := hP.fe2.master
+  have hM := hP.fe2.str.toMasterProg
   have hsv := ConRon.Bridge.IFEnv.sameView_popTemp fe ci
   refine RefE.mono (L.Ind.RefE.ofCallE (checkOfListGate_specE p hP.colg k ⟨m, Locals.init []⟩ vis pw n)
     (fun hG => hG.nv) (R := fun v fe' a' => SnpPost dn vis fe env m v.2 v.1 fe' a a') ?_)
