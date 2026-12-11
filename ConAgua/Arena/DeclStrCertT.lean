@@ -352,6 +352,133 @@ theorem strCertEnvNames_ref (hX : StrCertProg p) :
     rw [show (7 : Word).toNat = 7 from rfl]
     exact ⟨h7, hA1⟩
 
+/-- **`defn_lp_free(found, q)` is the twin's `defnLpFree`** of `env_find`'s answer; a read. -/
+@[refines ConRon.Arena.defnLpFree]
+theorem defnLpFree_call (hX : StrCertProg p) {n : Nat} {m m' : Mem} {found q : Word}
+    {oc : Option IConstantInfo} {r : List Word} (hd : decFd m [found, q] oc)
+    (h : callW p n "defn_lp_free" [found, q] m = some (r, m')) :
+    m' = m ∧ r.headD 0 = if defnLpFree oc then 1 else 0 := by
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (defnLpFree_specW p hX.lDefnLpFree n _ found q) h
+  generalize s'.mem = m' at hW ⊢
+  simp only [defnLpFreeW, erRd_foldN] at hW
+  cases oc with
+  | none =>
+    have h0 : found = 0 := hd
+    simp only [h0, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    simp [defnLpFree]
+  | some ci =>
+    obtain ⟨h1, hci⟩ := hd
+    simp only [List.headD_cons, List.tail_cons] at h1 hci
+    simp only [h1, show (1 : Word) ≠ 0 by decide, ↓reduceIte] at hW
+    rcases decCI_defn_cases hci with ⟨cv, v, hint, rfl, hk, hcv⟩ | ⟨w, hw, hne, hnot⟩
+    · simp only [(erRd_of_erecP hk).1, ne_eq, not_true_eq_false, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨rfl, rfl⟩ := hW
+      obtain ⟨-, -, -, hlen, -⟩ := decCV_rd_ci (erRdOK m) hcv
+      refine ⟨rfl, ?_⟩
+      simp only [defnLpFree, List.headD_cons]
+      by_cases hz : erRd m (q + (CI.cv + CV.lpsLen)) = 0
+      · rw [hz] at hlen
+        simp [hz, List.length_eq_zero_iff.mp (by simpa using hlen)]
+      · have : cv.levelParams ≠ [] := fun e => hz (UInt64.toNat_inj.mp (by rw [← hlen, e]; rfl))
+        simp [hz, List.isEmpty_iff, this]
+    · simp only [(erRd_of_erecP hw).1, ne_eq, hne, not_false_eq_true, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨rfl, rfl⟩ := hW
+      refine ⟨rfl, ?_⟩
+      cases ci with
+      | defnInfo cv v hint => exact absurd rfl (hnot cv v hint)
+      | _ => rfl
+
+/-- `defn_value`'s answer: the hit flag and the value word. -/
+def decDV (r : List Word) : Option EIdx → Prop
+  | none => r.headD 0 = 0
+  | some v => r.headD 0 = 1 ∧ H (r.tail.headD 0) ∧ decI (r.tail.headD 0) = v
+
+/-- **`defn_value(vis, c)` is the twin's `defnValue fe c`**; a read. -/
+@[refines ConRon.Arena.defnValue]
+theorem defnValue_call (hX : StrCertProg p) {n : Nat} {m m' : Mem} {c : Word} (hc : H c)
+    {r : List Word} (hE : EnvR m vis fe) (h : callW p n "defn_value" [vis, c] m = some (r, m')) :
+    m' = m ∧ decDV r (defnValue fe (decI c)) := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  have hw := callW_model (M := fun mm => defnValueW p (n + 1) mm vis c)
+    (defnValue_specW p hX.lDefnValue (n + 1) · vis c) h
+  simp only [defnValueW] at hw
+  cases h1 : callW p n "env_find" [c, vis] m with
+  | none => rw [h1] at hw; simp [defnValueW.k_env_find] at hw
+  | some q1 =>
+  obtain ⟨r1, m1⟩ := q1
+  rw [h1] at hw
+  obtain ⟨e1, hfd⟩ := envFind_call hX.toMasterProg c hc hE h1
+  subst m1
+  simp only [defnValueW.k_env_find, erRd_foldN] at hw
+  unfold defnValue
+  cases hf : fe.find? (decI c) with
+  | none =>
+    rw [hf] at hfd
+    have hz : r1.headD 0 = 0 := hfd
+    simp only [hz, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    exact ⟨rfl, rfl⟩
+  | some ci =>
+    rw [hf] at hfd
+    obtain ⟨h1', hci⟩ := hfd
+    simp only [h1', show (1 : Word) ≠ 0 by decide, ↓reduceIte] at hw
+    rcases decCI_defn_cases hci with ⟨cv, v, hint, rfl, hk, -⟩ | ⟨w, hw', hne, hnot⟩
+    · simp only [(erRd_of_erecP hk).1, ne_eq, not_true_eq_false, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+      obtain ⟨rfl, rfl⟩ := hw
+      obtain ⟨wv, -, hk5, hwl, hwd⟩ := decCI_defn_val hci
+      have e5 : erRd m (r1.tail.headD 0 + CI.defnValue) = wv := (erRdOK m).at _ rfl hk5
+      refine ⟨rfl, rfl, ?_, ?_⟩
+      · show H (erRd m (r1.tail.headD 0 + CI.defnValue)); rw [e5]; exact hwl
+      · show decI (erRd m (r1.tail.headD 0 + CI.defnValue)) = v; rw [e5]; exact hwd
+    · simp only [(erRd_of_erecP hw').1, ne_eq, hne, not_false_eq_true, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+      obtain ⟨rfl, rfl⟩ := hw
+      refine ⟨rfl, ?_⟩
+      cases ci with
+      | defnInfo cv v hint => exact absurd rfl (hnot cv v hint)
+      | _ => rfl
+
+/-- **`utf8_encode_stored(vis)` refines `utf8EncodeStored`**: the stored value of
+`List.utf8Encode`, `Sort 0` where it is not a stored definition. -/
+@[refines ConRon.Arena.utf8EncodeStored]
+theorem utf8EncodeStored_ref (hX : StrCertProg p) :
+    CallRef p "utf8_encode_stored" [vis] (StageR vis fe) (utf8EncodeStored fe)
+      (KeepPost vis fe decW0E) := by
+  have hM := hX.toMasterProg
+  refine CallRef.of_sim (M := fun j mm => utf8EncodeStoredW p (j + 1) mm vis)
+    (fun j s₀ => utf8EncodeStored_specW p hX.lUtf8EncodeStored (j + 1) s₀ vis) fun j m s hS => ?_
+  rw [utf8EncodeStoredW.arm1]; unfold utf8EncodeStored
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 53 pinListUtf8Encode rfl).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  intro rf mf e
+  obtain ⟨r2, m2, h2, e⟩ := ntBW_some e
+  obtain ⟨e2, hdv⟩ := defnValue_call hX hl1 hS1.check.env h2
+  subst m2
+  cases hv : defnValue fe (decI (r1.headD 0)) with
+  | some v =>
+    rw [hv] at hdv
+    obtain ⟨h1, hw, rfl⟩ := hdv
+    simp only [h1, ne_eq, show (1 : Word) ≠ 0 by decide, not_false_eq_true, ↓reduceIte,
+      Option.some.injEq, Prod.mk.injEq] at e
+    obtain ⟨rfl, rfl⟩ := e
+    exact ⟨_, a1, rfl, hS1, hg1, hw, rfl⟩
+  | none =>
+    rw [hv] at hdv
+    simp only [decDV] at hdv
+    simp only [hdv, ne_eq, not_true_eq_false, ↓reduceIte] at e
+    dsimp only
+    unfold zeroLevel
+    have hsim : Sim (ntBW (callW p j "pin_word" [53] m1) fun ρ₃ μ₃ =>
+        ntBW (callW p j "intern_sort" [ρ₃.headD 0] μ₃) fun ρ₄ μ₄ => some ([ρ₄.headD 0], μ₄))
+        (do let z ← pinZeroLevel; internE (.sort z)) a1 (KG vis fe m decW0E) :=
+      Sim.ntB ((pinWord53_ref p hM.lPinWord).simG hS1 hg1) fun r3 _ m3 a3 ⟨hS3, hg3, hl3, hx3⟩ => by
+        subst hx3
+        exact Sim.ntRet ((internSort_ref hM (r3.headD 0) hl3).simG hS3 hg3) fun _ _ _ _ _ h => h
+    exact hsim rf mf e
+
 end env
 
 end L.Ind
