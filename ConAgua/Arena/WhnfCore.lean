@@ -3,6 +3,7 @@ module
 public import ConAgua.Arena.WhnfSpine
 public import ConAgua.Arena.Env
 public import ConAgua.Arena.ErecRd
+public import ConAgua.Arena.LitProj
 
 @[expose] public section
 
@@ -25,8 +26,7 @@ slot, `:3546`), in L:
 | `whnf_app_iota(mode, vis, d, hd, vo, vn)` | `whnfAppIota` (the recursor's lookup, then `iota_rec_at`) |
 | `beta_peel(t, s, ao, an, i)` | `betaPeel t s args i` (the substitution the spine range `(ao + s, i - s)`, read in place) |
 | `whnf_core_step_proj(mode, cheap, vis, d, e, sn, i, pe)` | `whnfCoreStepProj` |
-| `reduce_proj_core(mode, vis, d, sn, i, c)` | `reduceProjCore` |
-| `proj_lit_to_ctor(mode, vis, d, h)` | `projLitToCtor` |
+| `reduce_proj_core(mode, vis, sn, i, c)` | `reduceProjCore` (`lit_proj` first, `LitProj.lean`; no knot call) |
 | `proj_cert(vis, k, ao, an)` | `projCert` (with `teleArityOk` = `peel_pis`) |
 
 Callees from elsewhere: the spine walks (`WhnfSpine.lean`), `whnf` (`WhnfDelta.lean`),
@@ -34,7 +34,7 @@ Callees from elsewhere: the spine walks (`WhnfSpine.lean`), `whnf` (`WhnfDelta.l
 `intern_bvar`; stubs (`CoreCallees` below): `inst1` (`instantiate1Fast` at the exact
 `coreWalkFuel` counter, which lane `exprops`' `inst_entry` does not have), `find_proj`
 (`IFEnv.findProj?`: interns the table name); from
-`WhnfCallees`: `inst_list`, `str_lit_ctor`.
+`WhnfCallees`: `inst_list`.
 
 The `projCertAt` mode test is `mode & 1 == 0` (`verifiedChecks`: the two verified modes).
 -/
@@ -358,26 +358,24 @@ def betaPeelL : FunDecl := lfn (t, s, ao, an, i) locals (tt, x, e2, e3) {
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:3708-3719 ConRon.Arena.whnfCoreStepProj -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.whnfCoreStepProj` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfCoreStepProj]
 def whnfCoreStepProjL : FunDecl := lfn (mode, cheap, vis, d, e, sn, i, pe) locals (c, f, r) {
   if cheap != 0 { c := call whnf_core(mode, 1, vis, d, pe) } else { c := call whnf(mode, vis, d, pe) };
-  (f, r) := call reduce_proj_core(mode, vis, d, sn, i, c);
+  (f, r) := call reduce_proj_core(mode, vis, sn, i, c);
   if f != 0 { return (1, r) };
   return (0, e)
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:3671-3706 ConRon.Arena.reduceProjCore -/
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceProjCore`, `ConRon.Arena.litProj?` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceProjCore` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.reduceProjCore]
 def reduceProjCoreL : FunDecl :=
-    lfn (mode, vis, d, sn, i, c) locals (top, e1, f, q, st, r) {
+    lfn (mode, vis, sn, i, c) locals (top, f, q, st, r) {
+  (f, r) := call lit_proj(vis, sn, i, c);
+  if f != 0 { return (1, r) };
   top := CTL.u64[136];
-  e1 := call proj_lit_to_ctor(mode, vis, d, c);
   (f, q) := call find_proj(vis, sn, i);
   if f == 0 { return (0, 0) };
-  (st, r) := call reduce_proj_head(mode, vis, e1, q, i);
+  (st, r) := call reduce_proj_head(mode, vis, c, q, i);
   CTL.u64[136] := top;
   return (st, r)
 }
@@ -385,8 +383,6 @@ def reduceProjCoreL : FunDecl :=
 /-- `reduceProjCore` from the scrutinee's head on (`q` the table record): the head must be a
 constant.
 con-ron: ConRon/Arena/Core.lean:3671-3706 ConRon.Arena.reduceProjCore -/
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceProjCore`, `ConRon.Arena.litProj?` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceProjCore` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def reduceProjHeadL : FunDecl :=
     lfn (mode, vis, e1, q, i) locals (hh, t, x, k, us, st, r) {
   hh := call get_app_fn(e1);
@@ -402,8 +398,6 @@ con-ron: ConRon/Arena/Core.lean:3671-3706 ConRon.Arena.reduceProjCore -/
 level count, the shape conditions (the rule fires unguarded). The twin's `args.length = numParams +
 numFields` (`Nat`) is tested as `nf <= an && an - nf == np`, which does not wrap; then `np + i < an`.
 con-ron: ConRon/Arena/Core.lean:3671-3706 ConRon.Arena.reduceProjCore -/
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceProjCore`, `ConRon.Arena.litProj?` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceProjCore` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def reduceProjFireL : FunDecl :=
     lfn (mode, vis, e1, q, i, k, us) locals (ao, an, lo, usl, np, nf, st, r) {
   (ao, an) := call get_app_args(e1);
@@ -420,8 +414,6 @@ con-ron: ConRon/Arena/Core.lean:3671-3706 ConRon.Arena.reduceProjCore -/
 /-- `reduceProjCore`'s fire: argument `j` of the slice `(ao, an)` (else `bvar 0`), certified at
 the verified mode.
 con-ron: ConRon/Arena/Core.lean:3671-3706 ConRon.Arena.reduceProjCore -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.reduceProjCore` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.reduceProjCore`, `ConRon.Arena.litProj?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def reduceProjArgL : FunDecl :=
     lfn (mode, vis, k, ao, an, j) locals (b0, arg, ok) {
   b0 := call intern_bvar(0);
@@ -442,19 +434,6 @@ def projCertL : FunDecl := lfn (vis, k, ao, an) locals (f, q, ok, r) {
   if EREC⦃q⦄ != 4 { return 0 };
   (ok, r) := call peel_pis(an, EREC⦃q + ⟪CI.cv + CV.type⟫⦄);
   return u64(ok != 0)
-}
-
-/-- con-ron: ConRon/Arena/Core.lean:2387-2399 ConRon.Arena.projLitToCtor -/
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.projLitToCtor` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.projLitToCtor]
-def projLitToCtorL : FunDecl := lfn (mode, vis, d, h) locals (t, x, c) {
-  if ⟦h⟧.tag != 8 { return h };
-  (t, x) := node LIT⟦h⟧;
-  if LIT⟨t, x⟩.kind != 1 { return h };
-  if CTL.u64[161] == 0 { return h };
-  c := call str_lit_ctor(h);
-  c := call whnf(mode, vis, d, c);
-  return c
 }
 
 /-- What the specs need of a program: these functions and the ones they call by name. -/
@@ -479,7 +458,7 @@ structure WhnfCoreProg (p : Prog) : Prop where
   rpfire : p.lookup "reduce_proj_fire" = some reduceProjFireL
   rparg : p.lookup "reduce_proj_arg" = some reduceProjArgL
   cert : p.lookup "proj_cert" = some projCertL
-  plit : p.lookup "proj_lit_to_ctor" = some projLitToCtorL
+  lproj : p.lookup "lit_proj" = some litProjL
   wcf : p.lookup "wc_find" = some (memoFindG wcSch)
   wcp : p.lookup "wc_put" = some (memoPutG wcSch)
   wkf : p.lookup "wk_find" = some (memoFindG wkSch)

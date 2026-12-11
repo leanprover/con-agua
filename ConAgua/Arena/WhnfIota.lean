@@ -88,16 +88,6 @@ def isNatSuccAppL : FunDecl := lfn (e) locals (t, i, f, el, ns) {
   return 0
 }
 
-/-- con-leche: `Core.lean:695-699` `Expr.isStrLit` — the tag, then the literal kind. -/
--- con-ron: ConRon/Arena/Core.lean:2401-2409 ConRon.Arena.isStrLit
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.isStrLit` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.isStrLit]
-def isStrLitL : FunDecl := lfn (h) locals (t, i) {
-  if ⟦h⟧.tag != 8 { return 0 };
-  (t, i) := node LIT⟦h⟧;
-  return u64(LIT⟨t, i⟩.kind == 1)
-}
-
 /-! ## `find_rule(ro, rc, c)`
 
 It reads only the `Rule.size`-word rule records at `(ro, rc)` in `EREC`; it does not touch `AM`. -/
@@ -382,24 +372,6 @@ def fabScopeOkL : FunDecl := lfn (d, fab, major) locals (ok) {
   return ok
 }
 
-/-! ## `lit_major_to_ctor(mode, vis, d, h)` -/
-
-/-- con-leche: `Core.lean:665-677` `litMajorToCtor` — a `Nat` literal major one layer, a `String`
-literal to its reduced constructor form. -/
--- con-ron: ConRon/Arena/Core.lean:2372-2385 ConRon.Arena.litMajorToCtor
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litMajorToCtor` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.litMajorToCtor]
-def litMajorToCtorL : FunDecl := lfn (mode, vis, d, h) locals (t, i, kind, c, r) {
-  if ⟦h⟧.tag != 8 { r := call lit_to_ctor_if_nat(vis, h); return r };
-  (t, i) := node LIT⟦h⟧;
-  kind := LIT⟨t, i⟩.kind;
-  if kind != 1 { r := call lit_to_ctor_if_nat(vis, h); return r };
-  if CTL.u64[161] == 0 { return h };
-  c := call str_lit_ctor(h);
-  r := call whnf(mode, vis, d, c);
-  return r
-}
-
 /-! ## `major_to_ctor(mode, vis, d, rec, isK, ro, rc, major)`
 
 `rec` (the recursor's own name) is unused by the twin (`_recName`) and so by this code too: it is
@@ -441,14 +413,13 @@ def majorToCtorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
 
 /-- con-leche: `Core.lean:795-874`/`Cached/CoreC.lean:979-1000` `prepareMajor`/`prepareMajorI` —
 the non-K path past a rescue that gave no constructor (or `Nat.succ x`): the major head-normalized,
-its literal converted, the rescue once more (the view). -/
+a `Nat` literal converted one layer (`lit_to_ctor_if_nat`), the rescue once more (the view). -/
 -- con-ron: ConRon/Arena/Core.lean:3133-3143 ConRon.Arena.prepareMajorWhnf
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.prepareMajorWhnf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.prepareMajorWhnf]
 def prepareMajorWhnfL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     locals (major0, major1, t, e, c, us, q) {
   major0 := call whnf(mode, vis, d, major);
-  major1 := call lit_major_to_ctor(mode, vis, d, major0);
+  major1 := call lit_to_ctor_if_nat(vis, major0);
   (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major1);
   return (t, e, c, us, q)
 }
@@ -506,11 +477,10 @@ def prepareMajorProofL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, t, e, c
 
 /-- con-leche: `Core.lean:801-892`/`Cached/CoreC.lean:981-1004` `prepareMajor`/`prepareMajorI` — at
 a K-flagged recursor (the record's `isK`) the K rescue on the raw major, final; elsewhere the
-structure rescues on the major as found first (a `String` literal skips that attempt), and only if
-they give no constructor, or `Nat.succ x` (`is_nat_succ_app`), `prepare_major_proof` (a proof
-major stays as found, any other is head-normalized). The answer is the view (`decMV`). -/
+structure rescues on the major as found first (a `String` or byte array literal too, lean4#16917), and
+only if they give no constructor, or `Nat.succ x` (`is_nat_succ_app`), `prepare_major_proof` (a
+proof major stays as found, any other is head-normalized). The answer is the view (`decMV`). -/
 -- con-ron: ConRon/Arena/Core.lean:3156-3178 ConRon.Arena.prepareMajor
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.prepareMajor` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.prepareMajor]
 def prepareMajorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     locals (ok, t, e, c, us, q) {
@@ -518,9 +488,7 @@ def prepareMajorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major);
     return (t, e, c, us, q)
   };
-  ok := call is_str_lit(major);
-  if ok != 0 { t := 0; e := major; c := 0; us := 0; q := 0 }
-  else { (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major) };
+  (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major);
   if t != 0 {
     ok := call is_nat_succ_app(e);
     if ok == 0 { return (t, e, c, us, q) }
