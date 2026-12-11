@@ -153,6 +153,7 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
           if ← builtinAxiomName cv.name then pure none
           else if ← natOpName cv.name then pure none
           else if (← reduceOpNames).contains cv.name then pure none
+          else if cv.name == (← pinString) then pure none
           else pure (some cv) : AM (Option IConstantVal)).run a := rfl
     rw [hj, ← hname, StateT.run_bind, hb1, except_ok_bind]
     by_cases e1 : r1.headD 0 ≠ 0
@@ -171,7 +172,7 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
     obtain ⟨r2, m2⟩ := x2
     rw [c2] at hW
     obtain ⟨b2, a2, hrun2, hm2, ha2, hb2⟩ := L.Stubs.natOpName_sim P.cone.nd.nat_op_name
-      P.cone.nd.pin_range_has P.cone.nd.pin_at n hT.stage hnwl r2 m2 c2
+      P.cone.nd.pin_range_has P.cone.nd.byte_op_has P.cone.nd.of_list_gate_has P.cone.nd.pin_at n hT.stage hnwl r2 m2 c2
     subst hm2
     rw [ha2] at hrun2
     rw [StateT.run_bind, hrun2, except_ok_bind]
@@ -222,11 +223,11 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
       simp only [List.range', List.map_cons, List.map_nil, List.contains_cons, List.contains_nil,
         Bool.or_false, Bool.or_eq_true, beq_iff_eq, decI_inj_iff hnwl hp44, decI_inj_iff hnwl hp45]
     by_cases e5 : nw = pinW s1.mem 44 ∨ nw = pinW s1.mem 45
-    · rw [justifiableW.k_pin_at_2.arm1 _ _ _ _ _ e5] at hW
+    · rw [justifiableW.k_pin_at_2.arm1 _ _ _ _ _ _ e5] at hW
       obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
       refine ⟨e.symm, none, ?_, by simp, fun _ h => nomatch h⟩
       rw [ite_eq_left_of_eq_true _ _ (eq_true (hcond.mp e5))]; rfl
-    rw [justifiableW.k_pin_at_2.arm2 _ _ _ _ _ e5] at hW
+    rw [justifiableW.k_pin_at_2.arm2 _ _ _ _ _ _ e5] at hW
     rw [ite_eq_right_of_eq_false _ _ (eq_false (mt hcond.mpr e5))]
     -- `pin_at(5)`: an axiom named `String` offers nothing
     cases c6 : callW p n "pin_at" [5] s1.mem with
@@ -240,17 +241,17 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
     have hm6' : m6 = s1.mem := hs6 ▸ hm6
     subst hm6'
     rw [hr6] at hW
-    simp only [List.headD_cons] at hW
+    simp only at hW
     have hp6 : (pinW s1.mem 6).toNat < 2 ^ 32 := hF1.names_lt 5 (by decide)
     have e6 : pinW s1.mem (1 + (5 : Word).toNat) = pinW s1.mem 6 := rfl
     rw [e6] at hW
     simp only [pinString, PIN_STRING, StateT.run_bind, pinAt_run hF1 5 (by decide), except_ok_bind]
     by_cases e7 : nw = pinW s1.mem 6
-    · rw [justifiableW.k_pin_at_3.arm1 _ _ _ _ _ e7] at hW
+    · rw [justifiableW.k_pin_at_3.arm1 _ _ _ _ e7] at hW
       obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
       refine ⟨e.symm, none, ?_, by simp, fun _ h => nomatch h⟩
-      rw [e7]; simp
-    rw [justifiableW.k_pin_at_3.arm2 _ _ _ _ _ e7] at hW
+      rw [e7]; simp; rfl
+    rw [justifiableW.k_pin_at_3.arm2 _ _ _ _ e7] at hW
     obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
     refine ⟨e.symm, some cv, ?_, by simp, fun _ h => by cases h; rfl⟩
     rw [ite_eq_right_of_eq_false _ _ (eq_false (by simpa [decI_inj_iff hnwl hp6] using e7))]; rfl
