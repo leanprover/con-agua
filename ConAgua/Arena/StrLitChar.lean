@@ -51,7 +51,7 @@ include hp
 theorem pin_step {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List Word → β}
     {ok : List Word → Prop} (hS : CoreS dn m a vis fe M eb) {i : Word} {rp : List Word} {mp : Mem}
     (hc : callW p n "pin_at" [i] m = some (rp, mp))
-    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) (hi51 : i ≠ 51 := by decide) :
+    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) (hi51 : i.toNat < 51 := by decide) :
     CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨-, -, hi, hr⟩ := callW_pinAt p hp.pinAt n m i rp mp hc hi51
   refine coreRef_congr ?_ h
