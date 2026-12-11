@@ -612,8 +612,7 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
     simp only [List.length_append, List.length_cons, List.length_nil]
     simpa [Nat.add_assoc] using hlast
   have := decHL_append' (decHL_append' hhd hmid') hlast'
-  simp only [List.length_append, List.length_cons, List.length_nil, List.map_cons,
-    List.map_nil] at this
+  simp only [List.length_append, List.length_cons, List.length_nil] at this
   rw [show 6 + hl.toNat = 5 + hyps.length + 1 by omega]
   exact this
 
@@ -1070,7 +1069,20 @@ definition of `c`, a `StmtL` slice (`decStmtL`). -/
 theorem ofListCertStmtsAt_ref (hX : OfListStmtsProg p) (c v : Word) :
     CallRef p "of_list_cert_stmts_at" [c, v] (fun m s => StageR vis fe m s ∧ H c ∧ H v)
       (ofListCertStmtsAt (decI c) (decE v)) (KeepPost vis fe decStmtL) := by
-  sorry
+  refine CallRef.of_sim (M := fun j mm => ofListCertStmtsAtW p (j + 1) mm c v)
+    (fun j s₀ => ofListCertStmtsAt_specW p hX.lOfListCertStmtsAt (j + 1) s₀ c v)
+    fun j m s ⟨hS, hc, hv⟩ => ?_
+  rw [ofListCertStmtsAtW.arm1]; unfold ofListCertStmtsAt
+  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 6 pinStringOfList rfl).simG hS (.refl m))
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  rw [decI_beq _ _ hc hl1]
+  by_cases he : c = r1.headD 0
+  · rw [ite_eq_left he, ite_eq_left (by simpa using he)]
+    exact Sim.ntRet ((ofListCertStmts_ref hX v).simG hS1 hg1)
+      fun _ _ _ _ _ ⟨h1, h2, h3⟩ => ⟨h1, h2, decStmtL_pair h3⟩
+  · rw [ite_eq_right he, ite_eq_right (by simpa using he)]
+    exact Sim.ntRet ((charOfNatCertStmts_ref hX v).simG hS1 hg1)
+      fun _ _ _ _ _ ⟨h1, h2, h3⟩ => ⟨h1, h2, decStmtL_pair h3⟩
 
 end stmts
 
