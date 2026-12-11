@@ -7,6 +7,7 @@ import ConAgua.Arena.DeclDivModSpec.Cons
 import ConAgua.Arena.DeclDivModSpec.CertTwoEqs
 import ConAgua.Arena.IndCopy2
 import ConAgua.Arena.IndInstallSpec.DomsW
+import ConAgua.Arena.IndPartsSpec.MemberNames
 import ConAgua.Arena.LitProjOfList
 import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.GrindAttr
@@ -404,12 +405,6 @@ theorem ofListCtx_ref (hX : OfListStmtsProg p) (ofl : Word) :
 
 /-! ## One range's statement -/
 
-private theorem rdW_setIW_ne (m : Mem) (d v x : Word) (h : x.toNat ≠ d.toNat) :
-    rdW ((m.set64 IW d v).arr64 IW) x = rdW (m.arr64 IW) x := by
-  simp only [rdW]
-  rw [Mem.arr64_set64_same, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds]
-  simp [Ne.symm h]
-
 private theorem toNat_add3 (x : Word) (c : Word) (y : Word) (h : x.toNat + c.toNat + y.toNat < 2 ^ 64) :
     (x + c + y).toNat = x.toNat + c.toNat + y.toNat := by
   rw [UInt64.toNat_add, UInt64.toNat_add]; omega
@@ -466,6 +461,153 @@ theorem stepTysLoop {m0 : Mem} {a : AState} {ho hl q : Word} (hq : iwTop m0 ≤ 
       rw [ofListStepTysW.loop1.arm2 _ _ _ _ _ _ _ hlt] at h
       cases h
       exact ⟨hS, hG, rfl, fun _ _ => rfl, fun j h1 h2 => by omega⟩
+
+theorem decHL_append' {κ : IdxKind} {m : Mem} {o : Nat} {xs ys : List (Idx κ)}
+    (h1 : decHL m o xs.length = some xs) (h2 : decHL m (o + xs.length) ys.length = some ys) :
+    decHL m o (xs ++ ys).length = some (xs ++ ys) := by
+  apply decHL_of_get
+  intro j hj
+  by_cases hjx : j < xs.length
+  · rw [List.getElem_append_left hjx]; exact decHL_getI h1 j hjx
+  · rw [List.getElem_append_right (by omega)]
+    have := decHL_getI h2 (j - xs.length) (by simp at hj; omega)
+    rwa [show o + xs.length + (j - xs.length) = o + j by omega] at this
+
+private theorem wr5_eq (μ : Mem) (q a b c d e : Word) :
+    ((((μ.set64 IW q a).set64 IW (q + 1) b).set64 IW (q + 2) c).set64 IW (q + 3) d).set64 IW
+      (q + 4) e = wrIW μ q [a, b, c, d, e] := by
+  simp only [wrIW, UInt64.add_assoc, UInt64.reduceAdd]
+
+/-- **`of_list_step_tys(cx, ho, hl, vbt)`**: the binder types `[Char, List Char, List UInt8,
+valid t, heq] ++ hyps ++ [valid bt]` of a range's statement, a fresh `IW` slice. -/
+theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : OfListCtxA)
+    (hyps : List EIdx) :
+    ∀ (n : Nat) (m : Mem) (a : AState) (r : List Word) (m' : Mem), StageR vis fe m a →
+      OfListCtxR m cx c → decHL m ho.toNat hl.toNat = some hyps → ho.toNat + hl.toNat ≤ iwTop m →
+      hl.toNat ≤ 2 → H vbt → callW p n "of_list_step_tys" [cx, ho, hl, vbt] m = some (r, m') →
+      StageR vis fe m' a ∧ IWGrow m m' ∧
+      decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat =
+        some ([c.charTy, c.listChar, c.listU8, c.validT, c.heq] ++ hyps ++ [decI vbt]) ∧
+      (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m' := by
+  intro n m a r m' hS hC hd hb hl2 hv h
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  have hw := callW_model (M := fun mm => ofListStepTysW p (n + 1) mm cx ho hl vbt)
+    (ofListStepTys_specW p hX.lOfListStepTys (n + 1) · cx ho hl vbt) h
+  rw [ofListStepTysW.arm1] at hw
+  obtain ⟨r1, μ, h1, hw⟩ := ntBW_some hw
+  obtain ⟨hq1, -, hk1, hroom, ht1⟩ := iwAlloc_fref p hX.lIwAlloc (6 + hl) n m r1 μ hS.iw h1
+  have hsz := hS.iw.iwSize
+  have hqn : (r1.headD 0).toNat = iwTop m := by rw [hq1]; rfl
+  have h6 : (6 + hl).toNat = 6 + hl.toNat := L.toNat_add_of_lt _ _ (by
+    rw [show (6 : Word).toNat = 6 from rfl]; omega)
+  have ht1' : iwTop μ = iwTop m + 6 + hl.toNat := by rw [ht1, h6]; omega
+  have hlt : iwTop μ < 2 ^ 64 := UInt64.toNat_lt _
+  have hcb := hC.bound
+  have hSμ := hk1.2 _ _ _ hS
+  have hCμ := hC.grow hk1.1
+  have eq1 : (r1.headD 0 + 1).toNat = (r1.headD 0).toNat + 1 := L.toNat_add_of_lt _ _ (by
+    rw [show (1 : Word).toNat = 1 from rfl]; omega)
+  have eq2 : (r1.headD 0 + 2).toNat = (r1.headD 0).toNat + 2 := L.toNat_add_of_lt _ _ (by
+    rw [show (2 : Word).toNat = 2 from rfl]; omega)
+  have eq3 : (r1.headD 0 + 3).toNat = (r1.headD 0).toNat + 3 := L.toNat_add_of_lt _ _ (by
+    rw [show (3 : Word).toNat = 3 from rfl]; omega)
+  have eq4 : (r1.headD 0 + 4).toNat = (r1.headD 0).toNat + 4 := L.toNat_add_of_lt _ _ (by
+    rw [show (4 : Word).toNat = 4 from rfl]; omega)
+  have ec1 : (cx + 1).toNat = cx.toNat + 1 := L.toNat_add_of_lt _ _ (by
+    rw [show (1 : Word).toNat = 1 from rfl]; omega)
+  have ec2 : (cx + 2).toNat = cx.toNat + 2 := L.toNat_add_of_lt _ _ (by
+    rw [show (2 : Word).toNat = 2 from rfl]; omega)
+  have ec7 : (cx + 7).toNat = cx.toNat + 7 := L.toNat_add_of_lt _ _ (by
+    rw [show (7 : Word).toNat = 7 from rfl]; omega)
+  have ec8 : (cx + 8).toNat = cx.toNat + 8 := L.toNat_add_of_lt _ _ (by
+    rw [show (8 : Word).toNat = 8 from rfl]; omega)
+  simp (disch := omega) only [rdW_set64_IW_ne] at hw
+  rw [wr5_eq] at hw
+  -- the header
+  obtain ⟨hS0, hG0, ht0, hget0⟩ := wrIW_above (ws := [rdW (μ.arr64 IW) cx,
+    rdW (μ.arr64 IW) (cx + 1), rdW (μ.arr64 IW) (cx + 2), rdW (μ.arr64 IW) (cx + 7),
+    rdW (μ.arr64 IW) (cx + 8)]) (q := r1.headD 0) hSμ hk1.1 (by omega)
+    (by simp only [List.length_cons, List.length_nil]; omega)
+  unfold ofListStepTysW.k_loop1 at hw
+  split at hw
+  · cases hw
+  rename_i M' hL
+  simp only [Option.some.injEq, Prod.mk.injEq] at hw
+  obtain ⟨rfl, rfl⟩ := hw
+  -- the hypotheses
+  obtain ⟨hS', hG', ht', hout, hin⟩ := stepTysLoop (vis := vis) (fe := fe) (a := a) (p := p)
+    (m0 := m) (ho := ho) (hl := hl) (q := r1.headD 0) (by omega) hb (by omega) (n + 1) _ M' 0
+    (by simp) hS0 hG0 (by rw [ht0]; omega) hL
+  -- the last binder
+  have e5 : (r1.headD 0 + 5 + hl).toNat = (r1.headD 0).toNat + 5 + hl.toNat := toNat_add3 _ _ _ (by
+    rw [show (5 : Word).toNat = 5 from rfl]; omega)
+  obtain ⟨hSf, hGf, htf, hgetf⟩ := wrIW_above (ws := [vbt]) (q := r1.headD 0 + 5 + hl) hS' hG'
+    (by rw [e5]; omega) (by rw [e5, ht', ht0]; simp only [List.length_singleton]; omega)
+  have ef : wrIW M' (r1.headD 0 + 5 + hl) [vbt] = M'.set64 IW (r1.headD 0 + 5 + hl) vbt := rfl
+  rw [ef] at hSf hGf htf hgetf
+  simp only [List.headD_cons, List.tail_cons]
+  have hlen := decHL_length m hd
+  refine ⟨hSf, hGf, ?_, by rw [h6, htf, ht', ht0]; omega⟩
+  rw [h6]
+  have hfin : ∀ x, x < (r1.headD 0).toNat + 5 + hl.toNat →
+      ((M'.set64 IW (r1.headD 0 + 5 + hl) vbt).arr64 IW)[x]? = (M'.arr64 IW)[x]? := fun x hx => by
+    rw [hgetf, ite_eq_right (by rw [e5]; simp only [List.length_singleton]; omega)]
+  -- header
+  have hhd : (decHL (M'.set64 IW (r1.headD 0 + 5 + hl) vbt) (r1.headD 0).toNat
+      [rdW (μ.arr64 IW) cx, rdW (μ.arr64 IW) (cx + 1), rdW (μ.arr64 IW) (cx + 2),
+        rdW (μ.arr64 IW) (cx + 7), rdW (μ.arr64 IW) (cx + 8)].length : Option (List EIdx)) =
+      some ([rdW (μ.arr64 IW) cx, rdW (μ.arr64 IW) (cx + 1), rdW (μ.arr64 IW) (cx + 2),
+        rdW (μ.arr64 IW) (cx + 7), rdW (μ.arr64 IW) (cx + 8)].map decI) := by
+    obtain ⟨w0, d0⟩ := hCμ.rd 0 (by decide) cx (by simp)
+    obtain ⟨w1, d1⟩ := hCμ.rd 1 (by decide) (cx + 1) ec1
+    obtain ⟨w2, d2⟩ := hCμ.rd 2 (by decide) (cx + 2) ec2
+    obtain ⟨w7, d7⟩ := hCμ.rd 7 (by decide) (cx + 7) ec7
+    obtain ⟨w8, d8⟩ := hCμ.rd 8 (by decide) (cx + 8) ec8
+    refine decHL_words _ _ _ (allH_cons w0 (allH_cons w1 (allH_cons w2 (allH_cons w7 (allH_cons w8
+      allH_nil))))) fun j hj => ?_
+    simp only [List.length_cons, List.length_nil] at hj
+    simp only [iwA, aread_apply]
+    rw [hfin _ (by omega), hout _ (Or.inl (by simp; omega)), hget0, ite_eq_left (by
+      simp only [List.length_cons, List.length_nil]; omega)]
+    simp
+  obtain ⟨-, d0⟩ := hCμ.rd 0 (by decide) cx (by simp)
+  obtain ⟨-, d1⟩ := hCμ.rd 1 (by decide) (cx + 1) ec1
+  obtain ⟨-, d2⟩ := hCμ.rd 2 (by decide) (cx + 2) ec2
+  obtain ⟨-, d7⟩ := hCμ.rd 7 (by decide) (cx + 7) ec7
+  obtain ⟨-, d8⟩ := hCμ.rd 8 (by decide) (cx + 8) ec8
+  simp only [List.map_cons, List.map_nil, d0, d1, d2, d7, d8, olCtxWords] at hhd
+  -- the copied hypotheses
+  have hmid : decHL (M'.set64 IW (r1.headD 0 + 5 + hl) vbt) ((r1.headD 0).toNat + 5) hyps.length =
+      some hyps := by
+    apply decHL_of_get
+    intro j hj
+    have := decHL_getI hd j (by omega)
+    rw [← this]
+    simp only [iwH, hd?, iwA, aread_apply]
+    rw [hfin _ (by omega), hin j (by simp) (by omega)]
+  -- the last
+  have hlast : (decHL (M'.set64 IW (r1.headD 0 + 5 + hl) vbt) ((r1.headD 0).toNat + 5 + hyps.length)
+      [vbt].length : Option (List EIdx)) = some ([vbt].map decI) := by
+    refine decHL_words _ _ _ (allH_cons hv allH_nil) fun j hj => ?_
+    simp only [List.length_singleton] at hj
+    simp only [iwA, aread_apply]
+    rw [hgetf, ite_eq_left (by rw [e5]; simp only [List.length_singleton]; omega)]
+    rw [e5]; congr 1; omega
+  have hmid' : (decHL (M'.set64 IW (r1.headD 0 + 5 + hl) vbt) ((r1.headD 0).toNat +
+      [c.charTy, c.listChar, c.listU8, c.validT, c.heq].length) hyps.length :
+      Option (List EIdx)) = some hyps := hmid
+  have hlast' : (decHL (M'.set64 IW (r1.headD 0 + 5 + hl) vbt) ((r1.headD 0).toNat +
+      ([c.charTy, c.listChar, c.listU8, c.validT, c.heq] ++ hyps).length) [(decI vbt : EIdx)].length :
+      Option (List EIdx)) = some [decI vbt] := by
+    simp only [List.length_append, List.length_cons, List.length_nil]
+    simpa [Nat.add_assoc] using hlast
+  have := decHL_append' (decHL_append' hhd hmid') hlast'
+  simp only [List.length_append, List.length_cons, List.length_nil, List.map_cons,
+    List.map_nil] at this
+  rw [show 6 + hl.toNat = 5 + hyps.length + 1 by omega]
+  exact this
 
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
