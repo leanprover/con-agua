@@ -68,7 +68,14 @@ l_model strOfListExpand_spec (p : Prog) (hp : p.lookup "str_of_list_expand" = so
 /-- What `str_of_list_expand`'s refinement needs of a program. -/
 structure OfListProg (p : Prog) : Prop where
   lp : LitProjProg p
-  leaf : InferLeafProg p
+  derb : p.lookup "der_b" = some derB
+  faf : p.lookup "forall_find" = some forallFind
+  fap : p.lookup "forall_push" = some forallPush
+  fai : p.lookup "intern_forall" = some internForallL
+  mkfa : p.lookup "mk_forall" = some mkForall
+  envrow : p.lookup "env_row_get" = some envRowGetL
+  baserow : p.lookup "base_row_get" = some baseRowGetL
+  envfind : p.lookup "env_find" = some envFindL
   dlft : p.lookup "defn_lp_free_ty_is" = some defnLpFreeTyIsL
   arrow : p.lookup "arrow_consts" = some arrowConstsL
   lct : p.lookup "list_char_ty" = some listCharTyL
@@ -76,6 +83,35 @@ structure OfListProg (p : Prog) : Prop where
   sol : p.lookup "string_of_list_ok" = some stringOfListOkL
   ol : p.lookup "of_list_on" = some ofListOnL
   sole : p.lookup "str_of_list_expand" = some strOfListExpandL
+
+/-- The leaves of `of_list_on`'s type constructions; each keeps the record pool (they are core
+functions: `callW_erec_closedT`). -/
+def olLeafFns : List FnName :=
+  ["pin_at", "pin_word", "const_e", "mk_forall", "mk_app", "str_ls1", "intern_const"]
+
+/-- **The leaves keep the record pool**: `of_list_on` reads `String.ofList`'s record before it
+builds the expected type, and the twin reads it at once. -/
+def ErecKeptOL (p : Prog) : Prop :=
+  ∀ (n : Nat) (f : FnName) (vs : List Word) (m : Mem) (r : List Word) (m' : Mem),
+    f ∈ olLeafFns → callW p n f vs m = some (r, m') → erecP m' = erecP m
+
+/-- A result read at its first word only. -/
+theorem cref_head {α : Type} [Inhabited α] {T : AM α} {a : AState} {dec : List Word → α}
+    {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {vis : Word} {fe : IFEnv} {M : ModeMaps}
+    {eb : Word} {r₁ r : List Word} (hd : ∀ x y : List Word, x.headD 0 = y.headD 0 → dec x = dec y)
+    (h : CoreRef T a dec dn m vis fe M eb r₁ m') (he : r₁.headD 0 = r.headD 0) :
+    CoreRef T a dec dn m vis fe M eb r m' :=
+  ⟨h.run, h.after, by rw [h.res]; exact hd _ _ he, by unfold ResH; rw [← he]; exact h.resOk⟩
+
+theorem decH_head : ∀ x y : List Word, x.headD 0 = y.headD 0 → decH x = decH y :=
+  fun _ _ h => by simp only [decH, h]
+
+theorem decBool_head : ∀ x y : List Word, x.headD 0 = y.headD 0 → decBool x = decBool y :=
+  fun _ _ h => by simp only [decBool, h]
+
+theorem envFound_erec {m m' : Mem} (h : erecP m' = erecP m) (f q : Word) :
+    envFound m' f q = envFound m f q := by
+  simp only [envFound, h]
 
 section calls
 variable (p : Prog) (hp : OfListProg p) {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem}
@@ -141,6 +177,154 @@ theorem dlft_call (hS : CoreS dn m a vis fe M eb) {found q t : Word}
       all_goals first | rfl | (exact absurd h1 this)
     rw [hnd]
     exact hres false (by unfold decBool; rw [← hr]; rfl) (.inl hr.symm) hm.symm
+
+theorem forall_call (hS : CoreS dn m a vis fe M eb) {t b : Word}
+    (h : callW p n "mk_forall" [t, b] m = some (r, m')) :
+    CoreRef (internE (.forallE (decE t) (decE b))) a decH dn m vis fe M eb r m' := by
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (mkForall_spec p hp.derb hp.faf hp.fap hp.fai hp.mkfa n _ t b) h
+  exact mkForall_core hS t b r hW
+
+theorem cez_erec (hk : ErecKeptOL p) {w : Word}
+    (h : callW p n "const_e_zero" [w] m = some (r, m')) : erecP m' = erecP m := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (constEZero_specC p hp.lp.data.cez n _ w) h
+  unfold cezW at hW
+  bstep hW, h1 : callW p n "pin_word" [53] m => r₁, m₁
+  bstep hW, h2 : callW p n "str_ls1" [r₁.headD 0] m₁ => r₂, m₂
+  bstep hW, h3 : callW p n "intern_const" [w, r₂.headD 0] m₂ => r₃, m₃
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  rw [← hW.2, hk _ _ _ _ _ _ (by decide) h3, hk _ _ _ _ _ _ (by decide) h2,
+    hk _ _ _ _ _ _ (by decide) h1]
+
+/-- **`arrow_consts` refines `arrowConsts`** under `CoreS`, keeping the record pool. -/
+@[refines ConRon.Arena.arrowConsts]
+theorem arrow_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb) {x y : Word} (hx : HW x)
+    (hy : HW y) (h : callW p n "arrow_consts" [x, y] m = some (r, m')) :
+    CoreRef (arrowConsts (decI x) (decI y)) a decH dn m vis fe M eb r m' ∧ erecP m' = erecP m := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (arrowConsts_spec p hp.arrow n _ x y) h
+  unfold arrowW at hW
+  bstep hW, h1 : callW p n "const_e" [x] m => r₁, m₁
+  bstep hW, h2 : callW p n "const_e" [y] m₁ => r₂, m₂
+  bstep hW, h3 : callW p n "mk_forall" [r₁.headD 0, r₂.headD 0] m₂ => r₃, m₃
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨hr, hm⟩ := hW
+  rw [← hm]
+  refine ⟨?_, by rw [hk _ _ _ _ _ _ (by decide) h3, hk _ _ _ _ _ _ (by decide) h2,
+    hk _ _ _ _ _ _ (by decide) h1]⟩
+  unfold arrowConsts
+  have c1 := constE_call p hp.lp.data.str hS hx h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  have c2 := constE_call p hp.lp.data.str hS₁ hy h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  exact cref_head decH_head (forall_call p hp hS₂ h3) hr
+
+/-- **`list_char_ty` refines `listCharTy`** under `CoreS`, keeping the record pool. -/
+@[refines ConRon.Arena.listCharTy]
+theorem lct_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb)
+    (h : callW p n "list_char_ty" [] m = some (r, m')) :
+    CoreRef listCharTy a decH dn m vis fe M eb r m' ∧ erecP m' = erecP m := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (listCharTy_spec p hp.lct n _) h
+  unfold lctW at hW
+  bstep hW, h1 : callW p n "pin_at" [7] m => r₁, m₁
+  bstep hW, h2 : callW p n "const_e_zero" [r₁.headD 0] m₁ => r₂, m₂
+  bstep hW, h3 : callW p n "pin_at" [10] m₂ => r₃, m₃
+  bstep hW, h4 : callW p n "const_e" [r₃.headD 0] m₃ => r₄, m₄
+  bstep hW, h5 : callW p n "mk_app" [r₂.headD 0, r₄.headD 0] m₄ => r₅, m₅
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨hr, hm⟩ := hW
+  rw [← hm]
+  refine ⟨?_, by rw [hk _ _ _ _ _ _ (by decide) h5, hk _ _ _ _ _ _ (by decide) h4,
+    hk _ _ _ _ _ _ (by decide) h3, cez_erec p hp hk h2, hk _ _ _ _ _ _ (by decide) h1]⟩
+  unfold listCharTy pinList pinChar
+  have c1 := pinAt_call p hp.lp.data.str hS (k := 7) rfl h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  have c2 := cez_call p hp.lp.data hS₁ c1.resOk h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  have c3 := pinAt_call p hp.lp.data.str hS₂ (k := 10) rfl h3
+  refine coreRef_bind c3 fun M₃ hS₃ => ?_
+  have c4 := constE_call p hp.lp.data.str hS₃ c3.resOk h4
+  refine coreRef_bind c4 fun M₄ hS₄ => ?_
+  exact cref_head decH_head (app_call p hp.lp.data.str hS₄ h5) hr
+
+/-- **`char_of_nat_ok` refines `charOfNatOk`** under `CoreS`. -/
+@[refines ConRon.Arena.charOfNatOk]
+theorem con_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (h : callW p n "char_of_nat_ok" [found, q] m = some (r, m')) :
+    CoreRef (charOfNatOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (charOfNatOk_spec p hp.con n _ found q) h
+  unfold conW at hW
+  bstep hW, h1 : callW p n "pin_at" [1] m => r₁, m₁
+  bstep hW, h2 : callW p n "pin_at" [10] m₁ => r₂, m₂
+  bstep hW, h3 : callW p n "arrow_consts" [r₁.headD 0, r₂.headD 0] m₂ => r₃, m₃
+  bstep hW, h4 : callW p n "defn_lp_free_ty_is" [found, q, r₃.headD 0] m₃ => r₄, m₄
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨hr, hm⟩ := hW
+  rw [← hm]
+  unfold charOfNatOk pinNat pinChar
+  have c1 := pinAt_call p hp.lp.data.str hS (k := 1) rfl h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  have c2 := pinAt_call p hp.lp.data.str hS₁ (k := 10) rfl h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  obtain ⟨c3, he3⟩ := arrow_call p hp hk hS₂ c1.resOk c2.resOk h3
+  refine coreRef_bind c3 fun M₃ hS₃ => ?_
+  have he : erecP m₃ = erecP m := by
+    rw [he3, hk _ _ _ _ _ _ (by decide) h2, hk _ _ _ _ _ _ (by decide) h1]
+  have c4 := dlft_call p hp hS₃ (fun h0 => by rw [he]; exact hdec h0) c3.resOk h4
+  rw [envFound_erec he] at c4
+  exact cref_head decBool_head c4 hr
+
+/-- **`string_of_list_ok` refines `stringOfListOk`** under `CoreS`. -/
+@[refines ConRon.Arena.stringOfListOk]
+theorem sol_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (h : callW p n "string_of_list_ok" [found, q] m = some (r, m')) :
+    CoreRef (stringOfListOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (stringOfListOk_spec p hp.sol n _ found q) h
+  unfold solW at hW
+  bstep hW, h1 : callW p n "list_char_ty" [] m => r₁, m₁
+  bstep hW, h2 : callW p n "pin_at" [5] m₁ => r₂, m₂
+  bstep hW, h3 : callW p n "const_e" [r₂.headD 0] m₂ => r₃, m₃
+  bstep hW, h4 : callW p n "mk_forall" [r₁.headD 0, r₃.headD 0] m₃ => r₄, m₄
+  bstep hW, h5 : callW p n "defn_lp_free_ty_is" [found, q, r₄.headD 0] m₄ => r₅, m₅
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨hr, hm⟩ := hW
+  rw [← hm]
+  unfold stringOfListOk pinString
+  obtain ⟨c1, he1⟩ := lct_call p hp hk hS h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  have c2 := pinAt_call p hp.lp.data.str hS₁ (k := 5) rfl h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  have c3 := constE_call p hp.lp.data.str hS₂ c2.resOk h3
+  refine coreRef_bind c3 fun M₃ hS₃ => ?_
+  have c4 := forall_call p hp hS₃ h4
+  refine coreRef_bind c4 fun M₄ hS₄ => ?_
+  have he : erecP m₄ = erecP m := by
+    rw [hk _ _ _ _ _ _ (by decide) h4, hk _ _ _ _ _ _ (by decide) h3,
+      hk _ _ _ _ _ _ (by decide) h2, he1]
+  have c5 := dlft_call p hp hS₄ (fun h0 => by rw [he]; exact hdec h0) c4.resOk h5
+  rw [envFound_erec he] at c5
+  exact cref_head decBool_head c5 hr
 
 end calls
 
