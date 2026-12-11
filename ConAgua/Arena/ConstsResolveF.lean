@@ -36,7 +36,6 @@ abbrev crSch : MemoSch := ⟨CRM, 158⟩
 
 /-- `pin_found(vis, k)`: pin `k`'s name has a row below `vis`. -/
 -- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.constsResolve` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def pinFound : FunDecl := lfn (vis, k) locals (n, f, q) {
   n := call pin_at(k);
   (f, q) := call env_find(n, vis);
@@ -45,7 +44,6 @@ abbrev crSch : MemoSch := ⟨CRM, 158⟩
 
 /-- `cr_lit_pins(vis)`: a `Nat` literal's three pins resolve (`Nat`, `Nat.zero`, `Nat.succ`). -/
 -- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.constsResolve` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def crLitPins : FunDecl := lfn (vis) locals (a, b, c) {
   a := call pin_found(vis, 1); b := call pin_found(vis, 2); c := call pin_found(vis, 3);
   if a != 0 && b != 0 && c != 0 { return 1 };
@@ -57,7 +55,6 @@ literal by its kind (the record's word `0`): a `Nat` literal's three pins resolv
 literal's names are stored (`byteLitStoredBy`: the literal names `0‥12`, `lits_stored`); a string
 literal's are (`strLitStoredBy`: and `12‥14`). -/
 -- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.constsResolve` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def crLeaf : FunDecl := lfn (vis, g, x, h) locals (t, i, k, f, q, r) {
   if g == 8 {
     (t, i) := node LIT⟦h⟧;
