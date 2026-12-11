@@ -127,7 +127,7 @@ def frozen : List (ArrId × Fz) :=
     [(ra, ⟨ra, .bin .mul (fzCtl ca) (fzC w)⟩), (sa, ⟨sa, fzSlotExt sa⟩)]) ++
   fzPCols.map (fun (c, ca) => (c, ⟨c, fzPExt ca⟩)) ++
   fzCols.map (fun (c, ca) => (c, ⟨c, fzCtl ca⟩)) ++
-  [(PINS, ⟨PINS, fzC 73⟩),
+  [(PINS, ⟨PINS, fzC 87⟩),
    (EIXA, ⟨EIXA, .bin .mul (fzC 2) (fzCtl nanonCS.ca.toNat)⟩),
    (EIXS, ⟨EIXS, .bin .mul (fzC 2) (fzCtl nstrCS.ca.toNat)⟩),
    (EIXN, ⟨EIXN, .bin .mul (fzC 2) (fzCtl nnumCS.ca.toNat)⟩),

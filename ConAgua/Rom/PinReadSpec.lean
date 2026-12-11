@@ -573,9 +573,9 @@ variable (rom : List UInt8) (n : Nat) (m m₁ : Mem) (q q' o k r : Word)
 /-- After a variant's type pins: the record's pointer to `EREC[o]` (below the boundary, inside
 `EREC`), then the next variant. -/
 theorem sets4K_some (ho : o.toNat < 2 ^ 40) (hs : o.toNat < (m₁.arr64 EREC).size) :
-    romSetsToW.k_rom_tpins_to rom n o k r (some (q', m₁)) =
+    romSetsToW.k_rom_tpins_to_2 rom n o k r (some (q', m₁)) =
       romSetsToW rom n (erecPutMem m₁ o r) q' (o + 1) (k - 1) :=
-  romSetsToW.k_rom_tpins_to.arm1 rom n o k r q' m₁ (decide_eq_true (erecGuard_lo _ _ ho hs))
+  romSetsToW.k_rom_tpins_to_2.arm1 rom n o k r q' m₁ (decide_eq_true (erecGuard_lo _ _ ho hs))
 end arms
 
 theorem romSetsToW_topK (rom : List UInt8) : ∀ (n : Nat) (m : Mem) (q o k q' : Word) (m' : Mem),
@@ -590,7 +590,7 @@ theorem romSetsToW_topK (rom : List UInt8) : ∀ (n : Nat) (m : Mem) (q o k q' :
       simp only [Option.some.injEq, Prod.mk.injEq] at hW
       obtain ⟨-, rfl⟩ := hW; exact TopK.refl _
     rw [romSetsToW.arm2 (hc1 := hk)] at hW
-    cases hA : erAllocW m 40 with
+    cases hA : erAllocW m 54 with
     | none => rw [hA, romSetsToW.k_erec_alloc.none] at hW; cases hW
     | some x =>
       obtain ⟨r, m₁⟩ := x
@@ -605,17 +605,36 @@ theorem romSetsToW_topK (rom : List UInt8) : ∀ (n : Nat) (m : Mem) (q o k q' :
         | some z =>
           obtain ⟨q₂, m₃⟩ := z
           rw [hQ, romSetsToW.k_rom_lists_to.arm1] at hW
-          cases hT : romTPinsToW rom n m₃ q₂ r 0 with
+          cases hP2 : romPinsToW rom n m₃ q₂ (r + 34) 6 with
+          | none => rw [hP2, romSetsToW.k_rom_pins_to_2.none] at hW; cases hW
+          | some y2 =>
+          obtain ⟨q₂', m₃'⟩ := y2
+          rw [hP2, romSetsToW.k_rom_pins_to_2.arm1] at hW
+          cases hQ2 : romListsToW rom n m₃' q₂' (r + 24) 5 with
+          | none => rw [hQ2, romSetsToW.k_rom_lists_to_2.none] at hW; cases hW
+          | some z2 =>
+          obtain ⟨q₂'', m₃''⟩ := z2
+          rw [hQ2, romSetsToW.k_rom_lists_to_2.arm1] at hW
+          cases hT : romTPinsToW rom n m₃'' q₂'' r 0 with
           | none => rw [hT, romSetsToW.k_rom_tpins_to.none] at hW; cases hW
           | some w =>
             obtain ⟨q₃, m₄⟩ := w
-            rw [hT] at hW
-            unfold romSetsToW.k_rom_tpins_to at hW
+            rw [hT, romSetsToW.k_rom_tpins_to.arm1] at hW
+            cases hT2 : romTPinsToW rom n m₄ q₃ (r + 14) 5 with
+            | none => rw [hT2, romSetsToW.k_rom_tpins_to_2.none] at hW; cases hW
+            | some w2 =>
+            obtain ⟨q₄, m₅⟩ := w2
+            rw [hT2] at hW
+            unfold romSetsToW.k_rom_tpins_to_2 at hW
             split at hW
             · cases hW
-            exact (((((erAllocW_topK hA).trans (romPinsToW_topK rom n _ _ _ _ _ _ hP)).trans
-              (romListsToW_topK rom n _ _ _ _ _ _ hQ)).trans (romTPinsToW_topK rom n _ _ _ _ _ _ hT)).trans
-              (setEREC_topK _ _ _)).trans (ih _ _ _ _ _ _ hW)
+            have k1 := (erAllocW_topK hA).trans (romPinsToW_topK rom n _ _ _ _ _ _ hP)
+            have k2 := (k1.trans (romListsToW_topK rom n _ _ _ _ _ _ hQ)).trans
+              (romPinsToW_topK rom n _ _ _ _ _ _ hP2)
+            have k3 := (k2.trans (romListsToW_topK rom n _ _ _ _ _ _ hQ2)).trans
+              (romTPinsToW_topK rom n _ _ _ _ _ _ hT)
+            exact ((k3.trans (romTPinsToW_topK rom n _ _ _ _ _ _ hT2)).trans (setEREC_topK _ _ _)).trans
+              (ih _ _ _ _ _ _ hW)
 
 theorem romSetsToW_top' (rom : List UInt8) (n : Nat) (m : Mem) (q o k q' : Word) (m' : Mem)
     (hW : romSetsToW rom n m q o k = some (q', m')) (hc : pcap m < 2 ^ 64) (ht : m.top.toNat < 2 ^ 41) :

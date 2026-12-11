@@ -725,7 +725,7 @@ theorem node_lit_bytes (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 
     split at hI
     · cases hI
     obtain ⟨hg₃, hsl₃, hk₃⟩ := hexPack_link m m₂ hA.1.lit.1 hg l hsl s.toUTF8 bs
-      (by rw [hk, strWords]) _ (by simp [ByteArray.emptyWithCapacity, ByteArray.size]; rfl) hhex
+      (by rw [hk, strWords_eq_bytesWords]) _ (by simp [ByteArray.emptyWithCapacity, ByteArray.size]; rfl) hhex
     have hA' := L.Arena.ArenaD.grow m _ hg₃ a hA
     have hmo₃ := L.Arena.ModeOK.grows hmode hg₃
     obtain ⟨h1, h2, h3, hf⟩ := internLitBytes_D _ a hA' w m₁ m.top _ hsl₃ bs hk₃

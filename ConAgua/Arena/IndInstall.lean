@@ -771,21 +771,24 @@ def checkBlockTail : FunDecl := lfn (blockO, blockL, q, tO, tL) locals
 /-! ## The block's check -/
 
 /-- `declined_at_definition()`: the families declined at a definition — the names a literal's
-constructor form applies (`String.ofList`, `List.nil`, `List.cons`, `Char.ofNat`) and `Bool`, off
-the pin table, as an `IW` list. -/
+meaning applies (`String.ofByteArray`, `List.nil`, `List.cons`, `ByteArray.mk`, `Array.mk`,
+`UInt8.ofNat`) and `Bool`, off the pin table, as an `IW` list, in the twin's order. -/
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:197-203 ConRon.Arena.declinedAtDefinition
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.declinedAtDefinition`, `ConRon.Arena.pinArrayMk`, `ConRon.Arena.pinByteArrayMk`, `ConRon.Arena.pinStringOfByteArray`, `ConRon.Arena.pinUInt8OfNat` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.declinedAtDefinition` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.declinedAtDefinition]
-def declinedAtDefinition : FunDecl := lfn () locals (a, b, c, d, e, q) {
-  a := call pin_at(6);
+def declinedAtDefinition : FunDecl := lfn () locals (a, b, c, d, e, f, g, q) {
+  a := call pin_at(52);
   b := call pin_at(8);
   c := call pin_at(9);
-  d := call pin_at(12);
-  e := call pin_at(29);
-  q := call iw_alloc(5);
+  d := call pin_at(29);
+  e := call pin_at(56);
+  f := call pin_at(58);
+  g := call pin_at(60);
+  q := call iw_alloc(7);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d; IW.u64[q + 4] := e;
-  return (q, 5)
+  IW.u64[q + 5] := f; IW.u64[q + 6] := g;
+  return (q, 7)
 }
 
 /-- `reduce_member(vis, ms, nP)`: a member's former at its telescope — where the declared type

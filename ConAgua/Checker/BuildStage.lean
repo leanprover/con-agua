@@ -51,7 +51,7 @@ view's bounds, the inductive memos' words, the literal flags, names and threshol
 def buildZeroCtls : List Nat :=
   [128, 133, 134, 135, 52, 158, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214,
     215, 216, 217, 218, 219, 48, 50, 54, 56, 58, 152, 154, 156, 160, 161, 162, 163, 164, 165, 166,
-    167, 168, 169, 170, 171, 172, 173]
+    167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177]
 
 theorem preLoopA_buildZero : buildZeroArrs.all (fun b => !preLoopA.contains b) = true := by
   decide +kernel
@@ -105,13 +105,13 @@ theorem ind_zero_arr : ∀ i : Fin 8, ((201 + i.val : ArrId) : TieredArray) ∈ 
   decide
 
 theorem litFrom_empty (k : Nat) (hk : 0 < k) :
-    litFrom ({} : IStreamIndex).base.idx (List.replicate 10 (decI 0)) 0 k = none := by
+    litFrom ({} : IStreamIndex).base.idx (List.replicate 14 (decI 0)) 0 k = none := by
   rw [litFrom.eq_1, ite_eq_right_of_eq_false _ _ (by simp; omega)]
   simp
 
-/-- The builder's environment before the literal names are written (`CTL[162‥171]` still
+/-- The builder's environment before the literal names are written (`CTL[162‥175]` still
 `0`): the view `0` of the empty index frozen at those words. -/
-def bEnvZ : IFEnv := (frozenAt ({} : IStreamIndex) (List.replicate 10 (decI 0))).view 0
+def bEnvZ : IFEnv := (frozenAt ({} : IStreamIndex) (List.replicate 14 (decI 0))).view 0
 
 theorem bEnvZ_relits (P : Pins) :
     { bEnvZ with base := { bEnvZ.base with lits := drvLits P } } = bEnv ({} : IStreamIndex).base P 0 0 := by
@@ -158,12 +158,12 @@ theorem since_indexR : IndexR m {} := by
   · rw [since_ctl h (x := 128) (by decide)]; rfl
 
 theorem since_envR : EnvR m 0 bEnvZ := by
-  have hz : ∀ i < 10, rdW (m.arr64 CTL) (162 + UInt64.ofNat i) = 0 := by
+  have hz : ∀ i < 14, rdW (m.arr64 CTL) (162 + UInt64.ofNat i) = 0 := by
     intro i hi; apply since_ctl h; revert hi; revert i; decide
   refine EnvR.ofIndex (k := 0) ((since_indexR h).frozenAt _) ⟨?_, ?_, ?_⟩ (since_ownEmpty h)
     (since_ownBelow h) (by rw [since_stamp h]; decide) (by rw [since_ctl h (x := 134) (by decide)]; rfl)
     (by rw [since_ctl h (x := 135) (by decide)]; rfl) ?_ ?_
-  · show (List.replicate 10 (decI 0 : NIdx)).map (·.word.toUInt64) = litWords m
+  · show (List.replicate 14 (decI 0 : NIdx)).map (·.word.toUInt64) = litWords m
     rw [List.map_replicate, decI_word_self 0 (by decide)]
     apply List.ext_getElem (by simp [litWords])
     intro i h1 h2
@@ -172,9 +172,9 @@ theorem since_envR : EnvR m 0 bEnvZ := by
     simp only [litWords, List.getElem_map, List.getElem_range]
     exact (hz i h1).symm
   · show litFrom _ _ 0 NAT_LIT_COUNT = _
-    rw [litFrom_empty _ (by decide), since_ctl h (x := 172) (by decide)]; rfl
+    rw [litFrom_empty _ (by decide), since_ctl h (x := 176) (by decide)]; rfl
   · show litFrom _ _ 0 STR_LIT_COUNT = _
-    rw [litFrom_empty _ (by decide), since_ctl h (x := 173) (by decide)]; rfl
+    rw [litFrom_empty _ (by decide), since_ctl h (x := 177) (by decide)]; rfl
   · show _ = fromLe (litFrom _ _ 0 NAT_LIT_COUNT) _
     rw [litFrom_empty _ (by decide), since_ctl h (x := 160) (by decide)]; rfl
   · show _ = fromLe (litFrom _ _ 0 STR_LIT_COUNT) _
@@ -332,7 +332,7 @@ write set (`biA`, `biC`). -/
 structure FoldAt (b pb : ByteArray) (sz : TieredArray → Nat) (PA : PhaseA b) (m₇ m : Mem) : Prop where
   r7 : R7 (ConAgua.Final.loadMem b pb sz) m₇ pb PA.ds PA.ipins PA.sE
   build : BuildR (dnOf PA.sE.store) PA.ds m PA.sF PA.I
-  /-- The index is frozen: its literal names and thresholds in `CTL[162‥173]`. -/
+  /-- The index is frozen: its literal names and thresholds in `CTL[162‥177]`. -/
   frozen : FrozenR m PA.I
   fsize : PA.I.firsts.size = PA.ds.size
   grow : BKeep m₇ m

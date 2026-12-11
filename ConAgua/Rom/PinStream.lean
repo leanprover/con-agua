@@ -46,7 +46,9 @@ def encTypePinList : List (ConLeche.Name × ConLeche.Expr) → List UInt8
 def encTypePins (ps : List (ConLeche.Name × ConLeche.Expr)) : List UInt8 :=
   u64B ps.length ++ encTypePinList ps
 
-/-- One variant: the eight pins, the eight certificate lists, the eight type-pin lists. -/
+/-- One variant, in the twin's interning order: the eight pins, the eight certificate lists, the
+literal certificates' two pins and three lists, the eight type-pin lists, the literal certificates'
+three type-pin lists. -/
 def encPinSet (ps : ConLeche.NatOpPinSet) : List UInt8 :=
   (encExprM [] ps.divPin).1 ++ (encExprM [] ps.modPin).1 ++ (encExprM [] ps.gcdPin).1 ++
   (encExprM [] ps.landPin).1 ++ (encExprM [] ps.lorPin).1 ++ (encExprM [] ps.xorPin).1 ++
@@ -54,9 +56,12 @@ def encPinSet (ps : ConLeche.NatOpPinSet) : List UInt8 :=
   encProofs ps.divProofs ++ encProofs ps.modProofs ++ encProofs ps.gcdProofs ++
   encProofs ps.landProofs ++ encProofs ps.lorProofs ++ encProofs ps.xorProofs ++
   encProofs ps.shiftLeftProofs ++ encProofs ps.shiftRightProofs ++
+  (encExprM [] ps.stringPin).1 ++ (encExprM [] ps.ofListPin).1 ++
+  encProofs ps.stringProofs ++ encProofs ps.ofListProofs ++ encProofs ps.charOfNatProofs ++
   encTypePins ps.divTypePins ++ encTypePins ps.modTypePins ++ encTypePins ps.gcdTypePins ++
   encTypePins ps.landTypePins ++ encTypePins ps.lorTypePins ++ encTypePins ps.xorTypePins ++
-  encTypePins ps.shiftLeftTypePins ++ encTypePins ps.shiftRightTypePins
+  encTypePins ps.shiftLeftTypePins ++ encTypePins ps.shiftRightTypePins ++
+  encTypePins ps.stringTypePins ++ encTypePins ps.ofListTypePins ++ encTypePins ps.charOfNatTypePins
 
 /-- The variants: their count, then each. -/
 def encPinSets (pins : List ConLeche.NatOpPinSet) : List UInt8 :=

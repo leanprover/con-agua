@@ -288,7 +288,7 @@ theorem bytesWords_getElem (b : ByteArray) (k : Nat) (hk : k < b.size) :
 
 /-- The words of a string: its UTF-8 bytes, one per word (the byte array literal's words of
 `s.toUTF8`, `strWords_eq_bytesWords`). -/
-def strWords (s : String) : List Word := bytesWords s.toUTF8
+def strWords (s : String) : List Word := s.toByteArray.data.toList.map UInt8.toUInt64
 
 theorem strWords_eq_bytesWords (s : String) : strWords s = bytesWords s.toUTF8 := rfl
 

@@ -84,8 +84,8 @@ macro "vmono_auto" : tactic => `(tactic| (
     | exact vmono_pinZeroLevel | exact vmono_pinEmptyLevels | exact vmono_internLNode _
     | exact vmono_internLsNode _ | exact vmono_internE _ | exact vmono_constE _
     | (unfold pinNat) | (unfold pinNatZero) | (unfold pinNatSucc) | (unfold pinString)
-    | (unfold pinStringOfList) | (unfold pinList) | (unfold pinListNil) | (unfold pinListCons)
-    | (unfold pinChar) | (unfold pinCharOfNat) | (unfold sortOne) | (unfold zeroLevel)
+    | (unfold pinList) | (unfold pinListNil) | (unfold pinListCons)
+    | (unfold pinChar) | (unfold sortOne) | (unfold zeroLevel)
     | with_reducible apply VMono.bind | apply VMono.ite | intro _ | split | (dsimp only))))
 
 theorem vmono_natIndOk (o : Option IConstantInfo) : VMono (natIndOk o) := by
@@ -95,19 +95,14 @@ theorem vmono_natZeroOk (o : Option IConstantInfo) : VMono (natZeroOk o) := by
 theorem vmono_natSuccOk (o : Option IConstantInfo) : VMono (natSuccOk o) := by
   unfold natSuccOk; vmono_auto
 theorem vmono_stringTyOk (o : Option IConstantInfo) : VMono (stringTyOk o) := by
-  unfold stringTyOk; vmono_auto
-theorem vmono_charTyOk (o : Option IConstantInfo) : VMono (charTyOk o) := by
-  unfold charTyOk; vmono_auto
+  rcases o with _ | c <;> simp only [stringTyOk] <;> vmono_auto
+theorem vmono_charTyOk (o : Option IConstantInfo) : VMono (charTyOk o) := vmono_stringTyOk o
 theorem vmono_listTyOk (o : Option IConstantInfo) : VMono (listTyOk o) := by
-  unfold listTyOk; vmono_auto
+  rcases o with _ | c <;> simp only [listTyOk] <;> vmono_auto
 theorem vmono_listNilTyOk (o : Option IConstantInfo) : VMono (listNilTyOk o) := by
   unfold listNilTyOk; vmono_auto
 theorem vmono_listConsTyOk (o : Option IConstantInfo) : VMono (listConsTyOk o) := by
   unfold listConsTyOk; vmono_auto
-theorem vmono_charOfNatTyOk (o : Option IConstantInfo) : VMono (charOfNatTyOk o) := by
-  unfold charOfNatTyOk; vmono_auto
-theorem vmono_stringOfListTyOk (o : Option IConstantInfo) : VMono (stringOfListTyOk o) := by
-  unfold stringOfListTyOk; vmono_auto
 
 theorem vmono_natLitSupported (fe : IFEnv) : VMono (natLitSupported fe) := by
   unfold natLitSupported

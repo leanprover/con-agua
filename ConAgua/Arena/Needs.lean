@@ -87,25 +87,30 @@ def needsNamesIwL : FunDecl := lfn (o, l) locals (i, u) {
 
 /-! ## The walk -/
 
-/-- `lit_needs(h)`: the names the literal `h` reads, pushed: the literal guards' ten names
-(`litGuardNames`, the pins `1, 2, 3, 5‥10, 12`, all read first as the twin builds its list), a
-numeral's the first three. The literal's kind is read off its node (`e_view` has checked it; a
-string's kind is `1`). -/
+/-- `lit_needs(h)`: the names the literal `h` reads, pushed: the literal names (`strLitNames`, the
+pins `1, 2, 3, 54, 56‥60, 7, 8, 9, 5, 52`, all read first as the twin builds its list), a numeral's
+the first three (`NAT_LIT_COUNT`), a byte array literal's the first twelve (`BYTE_LIT_COUNT`), a
+string's all fourteen. The literal's kind is read off its node (`e_view` has checked it). -/
 -- con-ron: ConRon/Arena/Needs.lean:39-49 ConRon.Arena.litNeeds
 -- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.litNeeds`, `ConRon.Arena.BYTE_LIT_COUNT` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.litNeeds` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.litNeeds]
-def litNeedsL : FunDecl := lfn (h) locals (a, b, c, d, f, g, k, i, j, q, t, x, u) {
-  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
-  f := call pin_at(6); g := call pin_at(7); k := call pin_at(8); i := call pin_at(9);
-  j := call pin_at(10); q := call pin_at(12);
+def litNeedsL : FunDecl :=
+  lfn (h) locals (a, b, c, d, f, g, k, i, j, q, v, w, y, z, t, x, u, kd) {
+  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(54);
+  f := call pin_at(56); g := call pin_at(57); k := call pin_at(58); i := call pin_at(59);
+  j := call pin_at(60); q := call pin_at(7); v := call pin_at(8); w := call pin_at(9);
+  y := call pin_at(5); z := call pin_at(52);
   u := call needs_name(a); u := call needs_name(b); u := call needs_name(c);
   t := ⟦h⟧.tier;
   x := ⟦h⟧.idx;
-  if LIT⟨t, x⟩.kind != 1 { return 0 };
+  kd := LIT⟨t, x⟩.kind;
+  if kd == 0 { return 0 };
   u := call needs_name(d); u := call needs_name(f); u := call needs_name(g);
   u := call needs_name(k); u := call needs_name(i); u := call needs_name(j);
-  u := call needs_name(q);
+  u := call needs_name(q); u := call needs_name(v); u := call needs_name(w);
+  if kd == 2 { return 0 };
+  u := call needs_name(y); u := call needs_name(z);
   return 0
 }
 

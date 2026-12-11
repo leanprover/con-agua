@@ -79,7 +79,7 @@ theorem PinSetR.grow {m m' : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m 
 theorem PinSetR.pin {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip) {j : Word}
     (hj : j.toNat < 8) :
     rdW (m.arr64 EREC) (r + j) = ((pinsOf ip).getD j.toNat default).word.toUInt64 := by
-  obtain ⟨-, ⟨-, hl, hv⟩, -, -⟩ := h
+  obtain ⟨-, ⟨-, hl, hv⟩, -, -, -⟩ := h
   have hl8 : (pinsOf ip).length = 8 := rfl
   have := hv j.toNat (by omega)
   rw [UInt64.ofNat_toNat] at this
@@ -91,7 +91,7 @@ theorem PinSetR.hdr {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip
     (hj : j.toNat < 8) :
     SliceR m (rdW (m.arr64 EREC) (r + 8 + 2 * j)) (rdW (m.arr64 EREC) (r + 9 + 2 * j))
       ((certsOf ip).getD j.toNat []) := by
-  obtain ⟨-, -, hh, -⟩ := h
+  obtain ⟨-, -, hh, -, -⟩ := h
   have hl8 : (certsOf ip).length = 8 := rfl
   have := hh j.toNat (by omega)
   unfold HdrR at this
@@ -103,7 +103,7 @@ theorem PinSetR.thdr {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r i
     (hj : j.toNat < 8) :
     L.Rom.TPinsR m (rdW (m.arr64 EREC) (r + 24 + 2 * j)) (rdW (m.arr64 EREC) (r + 25 + 2 * j))
       ((L.Rom.tpinsOf ip).getD j.toNat []) := by
-  obtain ⟨-, -, -, hh⟩ := h
+  obtain ⟨-, -, -, hh, -⟩ := h
   have hl8 : (L.Rom.tpinsOf ip).length = 8 := rfl
   have := hh j.toNat (by omega)
   unfold L.Rom.THdrR at this
