@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.DefEqMidSpine
-public import ConAgua.Arena.LitProjSpec
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen

@@ -1,26 +1,14 @@
 module
 
-public import ConAgua.Arena.DeclNatGateT
-public import ConAgua.Rom.PinSets
-public import ConAgua.Arena.ConstsResolveFRefine2
 public import ConAgua.Arena.DeclByteGateT
 public import ConAgua.Arena.DeclStrCertT
 import ConAgua.Arena.StubNamesRefine
 import ConAgua.Arena.StageC
-import ConAgua.Arena.DeclByteGuard
-import ConAgua.Arena.DeclNatPushPop
 import ConAgua.Arena.IndSumSpec.ConsSumCtors
-public import ConAgua.Arena.DeclDivModSpec.RomPinSets
-public import ConAgua.Arena.DeclDivModSpec.DecCIDefnValue
-public import ConAgua.Arena.CrOKFrame
-import ConAgua.Arena.Frame
 import ConAgua.Arena.BasisBlockC
 import ConAgua.Arena.DeclKindEnvOne
 import ConRon.Bridge.Checker.OfList
 import ConRon.Bridge.Checker.Names
-import ConAgua.Arena.DeclNatGate
-import ConAgua.Arena.DeclNatGateSpec
-import ConAgua.Arena.ErecVocab
 import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.GrindAttr

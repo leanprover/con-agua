@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.WhnfIotaRefine2
-public import ConAgua.Verdict.WhnfModels3E
 import ConAgua.Arena.Abs1Refine
 public import ConAgua.Arena.Rom
 import ConAgua.Arena.GrindAttr

@@ -14,7 +14,6 @@ public import ConAgua.Arena.WhnfCoreApp
 public import ConAgua.Arena.WhnfDelta
 public import ConAgua.Arena.RomExpr
 public import ConAgua.Arena.EnvFlags
-public import ConAgua.Arena.LitProj
 import all ConAgua.Arena.Pins
 import all ConAgua.Arena.WhnfDelta
 import all ConAgua.Arena.ConsLib

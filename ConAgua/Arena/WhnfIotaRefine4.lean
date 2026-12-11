@@ -1,6 +1,5 @@
 module
 
-import ConAgua.Arena.WhnfIotaRefine3
 public import ConAgua.Arena.WhnfIotaRefine2
 public import ConAgua.Arena.CoreLevels
 public import ConAgua.Arena.CoreDen

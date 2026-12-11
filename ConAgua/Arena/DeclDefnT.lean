@@ -2,9 +2,7 @@ module
 
 public import ConAgua.Arena.DeclAxQuotT
 public import ConAgua.Arena.DeclDivGateT
-public import ConAgua.Arena.DeclByteGateT
 public import ConAgua.Arena.DeclOfListT
-public import ConAgua.Arena.StubNames
 import ConAgua.Arena.StubNamesRefine
 import ConAgua.Arena.DeclKindEnvOne
 import all ConAgua.Arena.StubNames

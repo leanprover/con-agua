@@ -2,22 +2,13 @@ module
 
 public import ConAgua.Arena.DeclStrCertT
 public import ConAgua.Verdict.DivModPinE
-public import ConAgua.Arena.IndRealCrF
-public import ConAgua.Arena.DeclDivModSpec.DivModTypePins
-import ConAgua.Arena.ErecVocab
 import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.IndInstallSpec.DomsW
-import ConAgua.Arena.IndPosSpec.DpGoW
-import ConAgua.Arena.DeclByteEqs
-import ConAgua.Arena.DeclDivModSpec.Cons
 import ConAgua.Arena.DeclDivModSpec.CertTwoEqs
-import ConAgua.Arena.DeclDivModSpec.DmCgW
-import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
 import ConAgua.Arena.IndT.Lift
 import ConAgua.Arena.BasisBlockC
 import ConAgua.Arena.DeclDivGateT1
 import ConAgua.Arena.DeclStrCertC
-import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.StageC
 import ConAgua.Checker.NoVerdictTree

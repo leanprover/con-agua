@@ -3,14 +3,9 @@ module
 public import ConAgua.Arena.DeclOfListT
 public import ConAgua.Arena.DeclOfListStmts
 public import ConAgua.Arena.DeclOfListLoop
-public import ConAgua.Arena.DeclNatLit
-import ConAgua.Arena.DeclByteGuard
-import ConAgua.Arena.DeclByteTower
 import ConAgua.Arena.StrLitTy
-import ConAgua.Arena.LitProjRefine
 import ConAgua.Arena.DeclDivGateT1
 import ConAgua.Arena.DeclStrCertC
-import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.StageC
 import ConAgua.Checker.NoVerdictTree

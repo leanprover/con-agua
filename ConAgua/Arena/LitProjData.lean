@@ -1,10 +1,8 @@
 module
 
-public import ConAgua.Arena.LitProjSpec
 public import ConAgua.Arena.StrLitCtor
 import ConAgua.L.ModelGen
 import all ConAgua.Arena.LitProj
-import ConAgua.Arena.DefEqLeaves2
 
 @[expose] public section
 

@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.View
-public import ConAgua.Arena.ViewL
 
 @[expose] public section
 

@@ -2,17 +2,8 @@ module
 
 public import ConAgua.Arena.DeclNatBase
 public import ConAgua.Arena.StrLs1
-public import ConAgua.Arena.LitProj
-public import ConAgua.Arena.DeclArmsByte
 public import ConAgua.Arena.RomExpr
-import ConAgua.Arena.IndRealNames
-import ConAgua.Arena.DerRel
-import ConAgua.Arena.NatArms
 import ConAgua.Arena.InstLPRef
-import ConAgua.Arena.IndLibSpec
-import ConAgua.Arena.ArenaRel
-import ConAgua.Arena.ConsLibRel
-import ConAgua.Arena.LsStore
 import ConAgua.Front.ApplyExprRefine
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr

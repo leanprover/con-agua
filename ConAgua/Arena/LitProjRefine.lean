@@ -1,18 +1,11 @@
 module
 
-public import ConAgua.Arena.LitProjSpec
 public import ConAgua.Arena.LitProjData
-public import ConAgua.Arena.EnvFlags
 public import ConAgua.Arena.WhnfProjRefine
 import ConAgua.Arena.WhnfProjRefine2
 import ConAgua.Arena.RecLayout.TblDec
-import ConAgua.Arena.ErecVocab
-import ConAgua.Arena.WhnfDeltaRefine
-import ConAgua.Arena.DefEqLeaves2
 import ConAgua.Arena.DerRel
-import ConAgua.Arena.ArenaRel
 import ConAgua.Arena.WhnfIotaRefine
-import ConAgua.Arena.WhnfCoreApp
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen

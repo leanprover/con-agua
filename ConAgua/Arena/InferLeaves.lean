@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.KnotSlot
-public import ConAgua.Arena.LitProjSpec
 import ConAgua.Arena.IndView
 import ConAgua.Arena.IndMaster
 public import ConAgua.Arena.Infer

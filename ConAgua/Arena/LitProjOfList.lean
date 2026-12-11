@@ -1,8 +1,6 @@
 module
 
 public import ConAgua.Arena.LitProjRefine
-import ConAgua.Arena.InferLeaves
-import ConAgua.Arena.ErecVocab
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.L.ModelGen
 import all ConAgua.Arena.LitProj

@@ -20,7 +20,6 @@ import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.WhnfCore
 import ConAgua.L.WordOff
 import ConAgua.Arena.IndLibSpec
-public import ConAgua.Arena.LitProjSpec
 
 @[expose] public section
 

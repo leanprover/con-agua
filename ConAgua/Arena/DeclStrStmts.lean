@@ -2,11 +2,8 @@ module
 
 public import ConAgua.Arena.DeclByteBase
 public import ConAgua.Arena.DeclDivModSpec.EqAt1
-public import ConAgua.Arena.DeclArmsStr
 import ConAgua.Arena.DeclByteEqs
 import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
-import ConAgua.Arena.DeclDivModSpec.Cons
-import ConAgua.Arena.IndCopy2
 import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.IndInstallSpec.DomsW
 import ConAgua.Arena.GrindAttr

@@ -15,10 +15,8 @@ import ConAgua.Arena.StoreDenLvl
 import ConRon.Arena.WFProofs
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.KnotSlot
-public import ConAgua.Arena.RomExpr
 public import ConAgua.Arena.WhnfDeltaRefine
 import all ConAgua.Arena.StrLit
-import ConAgua.Front.UnescapeLink
 
 @[expose] public section
 

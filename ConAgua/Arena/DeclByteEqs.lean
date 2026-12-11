@@ -8,7 +8,6 @@ import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.DeclArmsByte
-import ConAgua.L.WordOff
 
 @[expose] public section
 
