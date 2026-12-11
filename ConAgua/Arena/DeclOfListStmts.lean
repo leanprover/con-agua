@@ -917,6 +917,75 @@ theorem ofListSteps_ref (hX : OfListStmtsProg p) (ofl cx dst : Word) (c : OfList
   rw [hf2 i (Nat.lt_of_lt_of_le hi hg1.iw) (by rw [h5']; exact hio)]
   simp only [iwA, aread_apply]; exact hg1.iwGet i hi
 
+/-- **`of_list_cert_stmts(ofl)` refines `ofListCertStmts`**: the empty list's statement into the
+first slot of a fresh 6-slot slice, then the five range statements (`ofListSteps_ref`) into the
+rest (`decStmtL`). -/
+@[refines ConRon.Arena.ofListCertStmts]
+theorem ofListCertStmts_ref (hX : OfListStmtsProg p) (ofl : Word) :
+    CallRef p "of_list_cert_stmts" [ofl] (StageR vis fe) (ofListCertStmts (decE ofl))
+      (KeepPost vis fe decStmtL) := by
+  refine CallRef.of_sim (M := fun j mm => ofListCertStmtsW p (j + 1) mm ofl)
+    (fun j s₀ => ofListCertStmts_specW p hX.lOfListCertStmts (j + 1) s₀ ofl) fun j m s hS => ?_
+  rw [ofListCertStmtsW.arm1]; unfold ofListCertStmts
+  have hM := hX.toMasterProg
+  refine Sim.ntB ((ofListCtx_ref hX ofl).simG hS (.refl m)) fun r1 cxA m1 a1 ⟨hS1, hg1, hC1⟩ => ?_
+  refine Sim.ntB ((byteListNil_ref hX.toByteBaseProg).simG hS1 (.refl m1))
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((utf8Valid_ref hX.toStrStmtsProg (r2.headD 0)).simG hS2 hg2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((internFVar_ref hM 0 (r3.headD 0) hl3).simG hS3 hg3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((ofBA_ref hX (r2.headD 0) (r4.headD 0)).simG ⟨hS4, hl4⟩ hg4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 8 pinListNil rfl).simG hS5 hg5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((constEZero_ref hX.toByteBaseProg (r6.headD 0)).simG ⟨hS6, hl6⟩ hg6)
+    fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  obtain ⟨-, d0⟩ := (hC1.grow hg7).rd 0 (by decide) (r1.headD 0) (by simp)
+  refine Sim.ntB (((mkApp_ref hM (r7.headD 0) (rdW (m7.arr64 IW) (r1.headD 0))).simG hS7 hg7).congr
+    (by rw [decE_eq (rdW _ (r1.headD 0)), d0]; rfl)) fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM ofl (r8.headD 0)).simG hS8 hg8)
+    fun r9 _ m9 a9 ⟨hS9, hg9, hl9, rfl⟩ => ?_
+  refine Sim.ntB ((eqStr_ref hX (r9.headD 0) (r5.headD 0)).simG hS9 hg9)
+    fun r10 _ m10 a10 ⟨hS10, hg10, hl10, rfl⟩ => ?_
+  -- the empty list's statement
+  refine (slNew1_fref p hX.lIwAlloc hX.lSlNew1 (r3.headD 0)).simB hS10.iw fun r11 m11 ⟨hrec11, hr11⟩ => ?_
+  have hS11 := hrec11.2.1.stage hS10
+  refine (rec3_fref p hX.lIwAlloc hX.lRec3 (r11.headD 0) (r11.tail.headD 0) (r10.headD 0)).simB
+    hS11.iw fun r12 m12 hrec12 => ?_
+  have hS12 := hrec12.2.1.stage hS11
+  have hq11 : (r11.headD 0).toNat = iwTop m10 := by rw [hrec11.1]; rfl
+  have hl11 : (r11.tail.headD 0).toNat = 1 := by rw [hr11]; rfl
+  have hst0 := stmtAt_of_rec3 hrec12 hS11.iw (by have := hrec11.2.2.2.1; simp at this; omega)
+    (slNew1_dec hrec11 hl3 hr11) hl10
+  have hg12 : IWGrow m1 m12 := hg10.trans (hrec11.2.1.1.trans hrec12.2.1.1)
+  -- the slots
+  refine (iwAlloc_fref p hX.lIwAlloc 6).simB hS12.iw fun r13 m13 h13 => ?_
+  obtain ⟨hq13, -, hk13, -, ht13⟩ := h13
+  have hs : (r13.headD 0).toNat = iwTop m12 := by rw [hq13]; rfl
+  have ht13' : iwTop m13 = iwTop m12 + 6 := ht13
+  have hlt : iwTop m13 < 2 ^ 64 := UInt64.toNat_lt _
+  obtain ⟨hSw, hGw, htw, hgetw⟩ := wrIW_above (ws := [r12.headD 0]) (q := r13.headD 0)
+    (hk13.2 _ _ _ hS12) hk13.1 (by omega) (by simp only [List.length_singleton]; omega)
+  have ew : wrIW m13 (r13.headD 0) [r12.headD 0] = m13.set64 IW (r13.headD 0) (r12.headD 0) := rfl
+  rw [ew] at hSw hGw htw hgetw
+  have hd1 : (r13.headD 0 + 1).toNat = (r13.headD 0).toNat + 1 := L.toNat_add_one_of_lt (by omega)
+  -- the range statements
+  refine Sim.ntRet ((ofListSteps_ref hX ofl (r1.headD 0) (r13.headD 0 + 1) cxA m12
+    [([decI (r3.headD 0)], decI (r10.headD 0))]).sim
+    ⟨hSw, hGw, hC1.grow hg12, by rw [hd1]; omega, by rw [hd1, htw]; omega⟩)
+    fun r14 x m14 a14 _ ⟨hS14, hg14, hf14, ht14, h5, ys, hx, hys⟩ => ?_
+  refine ⟨hS14, hg1.trans (hg12.trans hg14), ?_⟩
+  rw [hx]
+  simp only [decStmtL, List.getD_cons_zero, List.getD_cons_succ, List.singleton_append, h5]
+  have h6 : (1 + 5 : Word).toNat = 5 + 1 := rfl
+  rw [h6]
+  refine PtrsL.cons_intro (q := r12.headD 0) ?_ (hst0.grow hg14) (by rw [← hd1]; exact hys)
+  rw [hf14 _ (by rw [htw]; omega) (by omega)]
+  simp only [iwA, aread_apply]
+  rw [hgetw]; simp
+
+
 /-- **`char_of_nat_cert_stmts(ofn)` refines `charOfNatCertStmts`**: the two statements' binder
 types in one 5-word record, their `rec3` records in a fresh 2-slot slice (`decStmtL`). -/
 @[refines ConRon.Arena.charOfNatCertStmts]
