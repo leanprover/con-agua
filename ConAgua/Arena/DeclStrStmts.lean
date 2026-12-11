@@ -576,6 +576,235 @@ theorem stmt4_fref (hX : StrStmtsProg p) (v ho hl c : Word) :
   rw [e]
   exact recPost_alloc rfl hI h1'
 
+/-! ## The ranges' slice -/
+
+/-- **`IW` below `m`'s top kept outside the window `[lo, hi)`**, the top not lowered: what the
+range records' slice sees while its slots are filled one by one. -/
+def KeepOut (lo hi : Nat) (m m' : Mem) : Prop :=
+  iwTop m ≤ iwTop m' ∧ ∀ x, x < iwTop m → (x < lo ∨ hi ≤ x) → iwA m' x = iwA m x
+
+theorem KeepOut.of_grow {lo hi : Nat} {m m' : Mem} (hg : IWGrow m m') : KeepOut lo hi m m' :=
+  ⟨hg.iw, fun x hx _ => by simp only [iwA, aread_apply]; rw [hg.iwGet x hx]⟩
+
+theorem KeepOut.trans {lo hi : Nat} {m₁ m₂ m₃ : Mem} (h₁ : KeepOut lo hi m₁ m₂)
+    (h₂ : KeepOut lo hi m₂ m₃) : KeepOut lo hi m₁ m₃ :=
+  ⟨Nat.le_trans h₁.1 h₂.1, fun x hx ho => (h₂.2 x (Nat.lt_of_lt_of_le hx h₁.1) ho).trans (h₁.2 x hx ho)⟩
+
+theorem KeepOut.words {lo hi : Nat} {m m' : Mem} (h : KeepOut lo hi m m') {q : Nat}
+    {ws : List Word} (hw : WordsAt m q ws) (hq : hi ≤ q) : WordsAt m' q ws :=
+  ⟨Nat.le_trans hw.1 h.1, fun j hj => by rw [h.2 _ (by have := hw.1; omega) (by omega)]; exact hw.2 j hj⟩
+
+theorem KeepOut.dec {lo hi : Nat} {m m' : Mem} (h : KeepOut lo hi m m') {o l : Nat}
+    (hb : o + l ≤ lo) (ht : o + l ≤ iwTop m) :
+    (decHL m' o l : Option (List EIdx)) = decHL m o l := by
+  simp only [decHL, hslice?]
+  apply L.Ind.mapM_congr_of
+  intro j hj
+  have hj' : j < l := List.mem_range.mp hj
+  simp only [hd?]
+  rw [h.2 (o + j) (by omega) (by omega)]
+
+/-- A one-word write at `x` in `[lo, hi)`, below the top: `KeepOut`, and the slot holds the word. -/
+theorem keepOut_set {lo hi : Nat} {m : Mem} (hI : IWOK m) {x w : Word} (hx : lo ≤ x.toNat)
+    (hx' : x.toNat < hi) (hxt : x.toNat < iwTop m) :
+    KeepOut lo hi m (m.set64 IW x w) ∧ iwA (m.set64 IW x w) x.toNat = some w ∧
+      ∀ y, y ≠ x.toNat → iwA (m.set64 IW x w) y = iwA m y := by
+  have hsz := hI.iwSize
+  have hiw := hI.iw
+  have hget := wrIW_get [w] m x
+  simp only [wrIW, List.length_cons, List.length_nil, Nat.zero_add] at hget
+  have hctl : (m.set64 IW x w).arr64 CTL = m.arr64 CTL := Mem.arr64_set64_ne _ _ _ _ _ (by decide)
+  have htop : iwTop (m.set64 IW x w) = iwTop m := by simp only [iwTop, hctl]
+  have other : ∀ y, y ≠ x.toNat → iwA (m.set64 IW x w) y = iwA m y := fun y hy => by
+    simp only [iwA, aread_apply]
+    rw [hget y (by omega) hsz, ite_eq_right (by omega)]
+  refine ⟨⟨by rw [htop]; exact Nat.le_refl _, fun y _ hy => other y (by omega)⟩, ?_, other⟩
+  simp only [iwA, aread_apply]
+  rw [hget _ (by omega) hsz, ite_eq_left (by omega)]
+  simp
+
+/-- **A range record** `[ho, hl, bo, bl]` at `q`: the hypotheses' and the bytes' `IW` slices. -/
+def RangeAt (m : Mem) (q : Word) (x : List EIdx × List EIdx) : Prop :=
+  ∃ ho hl bo bl : Word, WordsAt m q.toNat [ho, hl, bo, bl] ∧ ho.toNat + hl.toNat ≤ iwTop m ∧
+    bo.toNat + bl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some x.1 ∧
+    decHL m bo.toNat bl.toNat = some x.2
+
+theorem RangeAt.grow {m m' : Mem} {q : Word} {x : List EIdx × List EIdx} (h : RangeAt m q x)
+    (hg : IWGrow m m') : RangeAt m' q x := by
+  obtain ⟨ho, hl, bo, bl, hw, h1, h2, h3, h4⟩ := h
+  exact ⟨ho, hl, bo, bl, hw.grow hg, Nat.le_trans h1 hg.iw, Nat.le_trans h2 hg.iw,
+    by rw [decHL_grow hg h1]; exact h3, by rw [decHL_grow hg h2]; exact h4⟩
+
+/-- **A slice of pointers** `IW[o ‥ o + l)` to records `P` of the list `xs`. -/
+def PtrsL {α : Type} (P : Mem → Word → α → Prop) (m : Mem) (o l : Nat) (xs : List α) : Prop :=
+  o + l ≤ iwTop m ∧ l = xs.length ∧ ∀ (j : Nat) (hj : j < xs.length), ∃ q : Word,
+    iwA m (o + j) = some q ∧ P m q xs[j]
+
+theorem PtrsL.grow {α : Type} {P : Mem → Word → α → Prop}
+    (hP : ∀ m m' q x, P m q x → IWGrow m m' → P m' q x) {m m' : Mem} {o l : Nat} {xs : List α}
+    (h : PtrsL P m o l xs) (hg : IWGrow m m') : PtrsL P m' o l xs := by
+  obtain ⟨h1, h2, h3⟩ := h
+  refine ⟨Nat.le_trans h1 hg.iw, h2, fun j hj => ?_⟩
+  obtain ⟨q, hq, hp⟩ := h3 j hj
+  refine ⟨q, ?_, hP _ _ _ _ hp hg⟩
+  simp only [iwA, aread_apply] at hq ⊢; rw [hg.iwGet _ (by omega)]; exact hq
+
+/-- The result words `(o, l)` of a slice of pointers. -/
+def decPtrs {α : Type} (P : Mem → Word → α → Prop) (m : Mem) (r : List Word) (xs : List α) :
+    Prop :=
+  PtrsL P m (r.headD 0).toNat (r.tail.headD 0).toNat xs
+
+/-- **One range record and its slot**: `range_rec` (`rangeRec_fref`), then its pointer written
+into slot `x` of the slots' window `[o, o + 5)` (`m2`'s top `o`, the slots allocated). -/
+theorem rangeSlot_step (hX : StrStmtsProg p) {m2 m : Mem} {s : AState} {o x : Word} {i : Nat}
+    (hS : StageR vis fe m s) (hG : IWGrow m2 m) (ho : iwTop m2 = o.toNat)
+    (h5 : o.toNat + 5 ≤ iwTop m) (hi : i < 5) (hx : x.toNat = o.toNat + i) {k : Nat}
+    {a b c d : Word} {r : List Word} {m' : Mem}
+    (hc : callW p k "range_rec" [a, b, c, d] m = some (r, m')) :
+    StageR vis fe (m'.set64 IW x (r.headD 0)) s ∧ IWGrow m2 (m'.set64 IW x (r.headD 0)) ∧
+      KeepOut o.toNat (o.toNat + 5) m (m'.set64 IW x (r.headD 0)) ∧
+      o.toNat + 5 ≤ iwTop (m'.set64 IW x (r.headD 0)) ∧
+      WordsAt (m'.set64 IW x (r.headD 0)) (r.headD 0).toNat [a, b, c, d] ∧
+      o.toNat + 5 ≤ (r.headD 0).toNat ∧
+      iwA (m'.set64 IW x (r.headD 0)) x.toNat = some (r.headD 0) ∧
+      ∀ y, y < iwTop m → y ≠ x.toNat → iwA (m'.set64 IW x (r.headD 0)) y = iwA m y := by
+  have hR := rangeRec_fref hX a b c d k m r m' hS.iw hc
+  have hq : (r.headD 0).toNat = iwTop m := by rw [hR.1]; rfl
+  have hS' := hR.2.1.2 _ _ _ hS
+  have hg' := hR.2.1.1
+  have hW := WordsAt.of_post hR
+  obtain ⟨hSw, hGw, htw, -⟩ := wrIW_above (ws := [r.headD 0]) (q := x) hS' (hG.trans hg')
+    (by omega) (by have := hg'.iw; simp; omega)
+  have ew : wrIW m' x [r.headD 0] = m'.set64 IW x (r.headD 0) := rfl
+  rw [ew] at hSw hGw
+  obtain ⟨hK, hslot, hoth⟩ := keepOut_set hS'.iw (lo := o.toNat) (hi := o.toNat + 5) (x := x) (w := r.headD 0)
+    (by omega) (by omega) (by have := hg'.iw; omega)
+  have hK' : KeepOut o.toNat (o.toNat + 5) m (m'.set64 IW x (r.headD 0)) :=
+    (KeepOut.of_grow hg').trans hK
+  refine ⟨hSw, hGw, hK', by have := hK'.1; omega, hK.words hW (by omega), by omega, hslot,
+    fun y hy hne => ?_⟩
+  rw [hoth y hne]
+  simp only [iwA, aread_apply]; rw [hg'.iwGet y hy]
+
+/-- A range record's facts from its words and its slices. -/
+theorem rangeAt_of {m : Mem} {q ho hl bo bl : Word} {x : List EIdx × List EIdx}
+    (hw : WordsAt m q.toNat [ho, hl, bo, bl]) (h1 : ho.toNat + hl.toNat ≤ iwTop m)
+    (h2 : bo.toNat + bl.toNat ≤ iwTop m) (h3 : decHL m ho.toNat hl.toNat = some x.1)
+    (h4 : decHL m bo.toNat bl.toNat = some x.2) : RangeAt m q x :=
+  ⟨ho, hl, bo, bl, hw, h1, h2, h3, h4⟩
+
+/-- `FlatAt`'s chunk `i`, at offset `off` given as a word. -/
+theorem FlatAt.chunk {ks : List Nat} {m m' : Mem} {q : Word} {xs : List (List EIdx)}
+    (h : FlatAt ks m q.toNat xs) (hg : IWGrow m m') (i : Nat) (hi : i < ks.length)
+    (hx : i < xs.length) (off ln : Word) (hoff : off.toNat = (ks.take i).sum)
+    (hlen : ln.toNat = ks[i]) :
+    (q + off).toNat + ln.toNat ≤ iwTop m' ∧ decHL m' (q + off).toNat ln.toNat = some xs[i] := by
+  have hs := sum_take_get_le ks i hi
+  have hb := h.1
+  have hlt : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+  have e : (q + off).toNat = q.toNat + (ks.take i).sum := by
+    rw [L.toNat_add_of_lt _ _ (by omega), hoff]
+  rw [e, hlen]
+  refine ⟨by have := hg.iw; omega, ?_⟩
+  rw [decHL_grow hg (by omega)]
+  exact h.2.2 i hi hx
+
+/-- **A range record from its words**: chunk `j` of the hypotheses' and of the bytes' records. -/
+theorem rangeSlot_final {mH mB mf : Mem} {q1 q2 : Word} {hs bs : List (List EIdx)}
+    (hH : FlatAt [1, 2, 2, 2, 2] mH q1.toNat hs) (gH : IWGrow mH mf)
+    (hB : FlatAt [1, 2, 3, 3, 4] mB q2.toNat bs) (gB : IWGrow mB mf) {j : Nat} (hj : j < 5)
+    {offH lnH offB lnB rj : Word} (hw : WordsAt mf rj.toNat [q1 + offH, lnH, q2 + offB, lnB])
+    (hoffH : offH.toNat = ([1, 2, 2, 2, 2].take j).sum) (hlnH : lnH.toNat = [1, 2, 2, 2, 2][j])
+    (hoffB : offB.toNat = ([1, 2, 3, 3, 4].take j).sum) (hlnB : lnB.toNat = [1, 2, 3, 3, 4][j]) :
+    RangeAt mf rj (hs[j]'(by rw [hH.2.1]; exact hj), bs[j]'(by rw [hB.2.1]; exact hj)) := by
+  obtain ⟨b1, d1⟩ := hH.chunk gH j hj (by rw [hH.2.1]; exact hj) offH lnH hoffH hlnH
+  obtain ⟨b2, d2⟩ := hB.chunk gB j hj (by rw [hB.2.1]; exact hj) offB lnB hoffB hlnB
+  exact rangeAt_of hw b1 b2 d1 d2
+
+/-- **`utf8_ranges(n)` refines `utf8Ranges`**: the hypotheses' and the bytes' records, then the
+five range records `[ho, hl, bo, bl]` into a fresh slice of five pointers (`decPtrs RangeAt`). -/
+@[refines ConRon.Arena.utf8Ranges]
+theorem utf8Ranges_ref (hX : StrStmtsProg p) (n : Word) :
+    CallRef p "utf8_ranges" [n] (fun m s => StageR vis fe m s ∧ H n)
+      (utf8Ranges (decE n)) (KeepPost vis fe (decPtrs RangeAt)) := by
+  refine CallRef.of_sim (M := fun j mm => utf8RangesW p (j + 1) mm n)
+    (fun j s₀ => utf8Ranges_specW p hX.lUtf8Ranges (j + 1) s₀ n) fun j m s ⟨hS, hn⟩ => ?_
+  rw [utf8RangesW.arm1]; unfold utf8Ranges
+  refine Sim.ntB ((utf8RangeHyps_ref hX n).simG ⟨hS, hn⟩ (.refl m))
+    fun r1 hs m1 a1 ⟨hS1, hg1, hF1⟩ => ?_
+  refine Sim.ntB ((utf8RangeBytes_ref hX n).simG ⟨hS1, hn⟩ (.refl m1))
+    fun r2 bs m2 a2 ⟨hS2, hg2, hF2⟩ => ?_
+  intro rf mf e
+  obtain ⟨r3, m3, c3, e⟩ := ntBW_some e
+  obtain ⟨hq3, -, hk3, -, ht3⟩ := iwAlloc_fref p hX.lIwAlloc 5 j m2 r3 m3 hS2.iw c3
+  obtain ⟨r4, m4, c4, e⟩ := ntBW_some e
+  obtain ⟨r5, m5, c5, e⟩ := ntBW_some e
+  obtain ⟨r6, m6, c6, e⟩ := ntBW_some e
+  obtain ⟨r7, m7, c7, e⟩ := ntBW_some e
+  obtain ⟨r8, m8, c8, e⟩ := ntBW_some e
+  simp only [Option.some.injEq, Prod.mk.injEq] at e
+  obtain ⟨rfl, rfl⟩ := e
+  refine ⟨_, a2, rfl, ?_⟩
+  have hot : iwTop m2 = (r3.headD 0).toNat := by rw [hq3]; rfl
+  have hS3 := hk3.2 _ _ _ hS2
+  have ht3' : iwTop m3 = (r3.headD 0).toNat + 5 := by rw [ht3, hot]; rfl
+  have hlt : iwTop m3 < 2 ^ 64 := UInt64.toNat_lt _
+  have hx : ∀ k : Word, k.toNat < 5 → (r3.headD 0 + k).toNat = (r3.headD 0).toNat + k.toNat :=
+    fun k hk => L.toNat_add_of_lt _ _ (by omega)
+  obtain ⟨S4, G4, K4, T4, W4, B4, L4, P4⟩ := rangeSlot_step hX hS3 hk3.1 hot (by omega) (i := 0)
+    (x := r3.headD 0) (by omega) (by simp) c4
+  obtain ⟨S5, G5, K5, T5, W5, B5, L5, P5⟩ := rangeSlot_step hX S4 G4 hot T4 (i := 1)
+    (x := r3.headD 0 + 1) (by omega) (hx 1 (by decide)) c5
+  obtain ⟨S6, G6, K6, T6, W6, B6, L6, P6⟩ := rangeSlot_step hX S5 G5 hot T5 (i := 2)
+    (x := r3.headD 0 + 2) (by omega) (hx 2 (by decide)) c6
+  obtain ⟨S7, G7, K7, T7, W7, B7, L7, P7⟩ := rangeSlot_step hX S6 G6 hot T6 (i := 3)
+    (x := r3.headD 0 + 3) (by omega) (hx 3 (by decide)) c7
+  obtain ⟨S8, G8, K8, T8, W8, B8, L8, P8⟩ := rangeSlot_step hX S7 G7 hot T7 (i := 4)
+    (x := r3.headD 0 + 4) (by omega) (hx 4 (by decide)) c8
+  refine ⟨S8, hg1.trans (hg2.trans G8), ?_⟩
+  have hlh : hs.length = 5 := hF1.2.1
+  have hlb : bs.length = 5 := hF2.2.1
+  have gH := hg2.trans G8
+  have gB : IWGrow m2 _ := G8
+  simp only [decPtrs, List.headD_cons, List.tail_cons]
+  refine ⟨T8, by simp [hlh, hlb], fun jj hjj => ?_⟩
+  have hjj5 : jj < 5 := by simpa [hlh, hlb] using hjj
+  have ho5 : ∀ k : Word, k.toNat < 5 → (r3.headD 0 + k).toNat < iwTop m3 := fun k hk => by
+    rw [hx k hk]; omega
+  rw [List.getElem_zip]
+  match jj, hjj5 with
+  | 0, _ =>
+    have W4' : WordsAt (m4.set64 IW (r3.headD 0) (r4.headD 0)) (r4.headD 0).toNat [r1.headD 0 + 0, 1, r2.headD 0 + 0, 1] := by
+      simpa using W4
+    refine ⟨r4.headD 0, ?_, rangeSlot_final hF1 gH hF2 gB (j := 0) (by decide)
+      (((((K5.trans K6).trans K7).trans K8).words W4' B4)) rfl rfl rfl rfl⟩
+    rw [Nat.add_zero, P8 _ (by omega) (by rw [hx 4 (by decide)]; simp),
+      P7 _ (by omega) (by rw [hx 3 (by decide)]; simp),
+      P6 _ (by omega) (by rw [hx 2 (by decide)]; simp),
+      P5 _ (by omega) (by rw [hx 1 (by decide)]; simp)]
+    simpa using L4
+  | 1, _ =>
+    refine ⟨r5.headD 0, ?_, rangeSlot_final hF1 gH hF2 gB (j := 1) (by decide)
+      ((((K6.trans K7).trans K8).words W5 B5)) rfl rfl rfl rfl⟩
+    rw [P8 _ (by omega) (by rw [hx 4 (by decide)]; simp),
+      P7 _ (by omega) (by rw [hx 3 (by decide)]; simp),
+      P6 _ (by omega) (by rw [hx 2 (by decide)]; simp)]
+    rw [hx 1 (by decide)] at L5; exact L5
+  | 2, _ =>
+    refine ⟨r6.headD 0, ?_, rangeSlot_final hF1 gH hF2 gB (j := 2) (by decide)
+      (((K7.trans K8).words W6 B6)) rfl rfl rfl rfl⟩
+    rw [P8 _ (by omega) (by rw [hx 4 (by decide)]; simp),
+      P7 _ (by omega) (by rw [hx 3 (by decide)]; simp)]
+    rw [hx 2 (by decide)] at L6; exact L6
+  | 3, _ =>
+    refine ⟨r7.headD 0, ?_, rangeSlot_final hF1 gH hF2 gB (j := 3) (by decide)
+      ((K8.words W7 B7)) rfl rfl rfl rfl⟩
+    rw [P8 _ (by omega) (by rw [hx 4 (by decide)]; simp)]
+    rw [hx 3 (by decide)] at L7; exact L7
+  | 4, _ =>
+    exact ⟨r8.headD 0, by rw [hx 4 (by decide)] at L8; exact L8,
+      rangeSlot_final hF1 gH hF2 gB (j := 4) (by decide) W8 rfl rfl rfl rfl⟩
+
 end pieces
 
 end L.Ind
