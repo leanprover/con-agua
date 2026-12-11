@@ -355,6 +355,17 @@ theorem viewProj_ok (hv : viewOK m h PROJ) :
   simp only [ETables.getProj, Tbl.node?, decE_idx h (narrow_of_cnt m h hR.proj rfl hv.2)]
   rw [hk, hn, hi, he, decE_word, decI_word]; rfl
 
+/-- The `viewConst` projection of a `const` handle past its view checks. -/
+theorem viewConst_w (hv : viewOK m h CONST) :
+    a.store.viewConst (decE h) = some (decI (tfld m CONST (tierW h) (idxW h) 0),
+      decI (tfld m CONST (tierW h) (idxW h) 1)) := by
+  obtain ⟨k, hk, hn, hu⟩ := node_of m a h constCS CeRecRel (·.consts) _ hR.const hv.2
+  simp only [EStore.viewConst, EStore.persGetConst]
+  rw [proj_tier m a hR h hh (fun t i => t.getConst i) hv.1]
+  simp only [ETables.getConst, Tbl.node?, decE_idx h (narrow_of_cnt m h hR.const rfl hv.2)]
+  rw [hk]
+  simp [hn, hu, decI_word]
+
 end projections
 
 end L.Arena

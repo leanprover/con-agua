@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Arena.LitProjRefine
+public import ConAgua.Arena.LitProjOfList
 public import ConAgua.Arena.DefEqBody
 import ConAgua.Arena.MajorIsProofRef
 import ConAgua.Arena.InferFieldSortNat
@@ -101,6 +101,8 @@ structure KnotAllProg (p : Prog) : Prop where
   str : StrLitProg p
   /-- `lit_proj` and its callees (`LitProjRefine.lean`). -/
   litProj : LitProjProg p
+  /-- `str_of_list_expand` and its callees (`LitProjOfList.lean`). -/
+  ofList : OfListProg p
   projp : ProjProg p
   /-- `caps_never_zero`, `rec_fire_levels` and their callees (`capsNeverZeroOK_of`,
   `recFireLevelsOK_of`). -/
@@ -146,6 +148,14 @@ set_option maxRecDepth 8192 in
 /-- `ErecKept` (`find_proj`) from the core's write set (`CoreErec.lean`). -/
 theorem erecKept_of {p : Prog} (hcl : closedA p coreErecA coreErecC coreFns = true) : ErecKept p :=
   fun _ _ _ _ _ _ hf h => callW_erec_closedT hcl (by subst hf; decide) h
+
+set_option maxRecDepth 8192 in
+/-- `ErecKeptOL` (`of_list_on`'s leaves) from the core's write set. -/
+theorem erecKeptOL_of {p : Prog} (hcl : closedA p coreErecA coreErecC coreFns = true) :
+    ErecKeptOL p :=
+  fun _ _ _ _ _ _ hf h => (callW_erec_closedT hcl (by
+    simp only [olLeafFns, List.mem_cons, List.mem_nil_iff, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide) h).2.2.2
 
 /-- `BStkCap` is `CoreS.bstk` (lane `whnf2`'s landing 1). -/
 theorem bstkCap_of : BStkCap := fun _ _ _ _ _ _ _ hS => hS.bstk
@@ -237,7 +247,7 @@ include hq in
 theorem KnotAllProg.lazy : LazyCallees p :=
   ⟨hq.walks.instListOK, hq.walks.inst1OK, (KnotAllProg.defeq hq).hasFvar, natPredW_of p hq.natPred, KnotAllProg.unfold hq,
     reduceNat_of p hq.delta (natOpResultOK_of_agree hq.delta.natAgree), StoreDenotes.of_den coreDen_of,
-    strOfListExpand_ok p hq.litProj⟩
+    strOfListExpand_ok p hq.ofList (erecKeptOL_of hq.hcl)⟩
 
 include hq in
 theorem KnotAllProg.stuck : StuckCallees p :=

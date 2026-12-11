@@ -52,7 +52,7 @@ structure LazyCallees (p : Prog) : Prop where
   unfold : UnfoldDefOK p
   reduceNat : ∀ n, n ≤ 2 ^ 62 → ReduceNatSpec p n
   store : StoreDenotes
-  /-- The old string-literal rule's expansion (`LitProjRefine.lean`). -/
+  /-- The old string-literal rule's expansion (`LitProjOfList.lean`). -/
   strOfList : StrOfListExpandOK p
 
 /-- The lookups of this file. -/
