@@ -358,11 +358,11 @@ theorem WordsAt.rd {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws) {j 
   rdW_iw_of (by rw [h.2 j hj]; exact List.getElem?_eq_getElem hj) hx
 
 /-- A slice of a record of handle words decodes to its words. -/
-theorem WordsAt.dec {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws) (hH : ∀ w ∈ ws, H w)
-    (i k : Nat) (hk : i + k ≤ ws.length) :
-    (decHL m (q + i) k : Option (List EIdx)) = some (((ws.drop i).take k).map decI) := by
+theorem WordsAt.dec {κ : IdxKind} {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws)
+    (hH : ∀ w ∈ ws, H w) (i k : Nat) (hk : i + k ≤ ws.length) :
+    (decHL m (q + i) k : Option (List (Idx κ))) = some (((ws.drop i).take k).map decI) := by
   have hlen : ((ws.drop i).take k).length = k := by simp; omega
-  have := decHL_words (k := .expr) m ((ws.drop i).take k) (q + i)
+  have := decHL_words (k := κ) m ((ws.drop i).take k) (q + i)
     (fun w hw => hH w (List.mem_of_mem_drop (List.mem_of_mem_take hw)))
     (fun j hj => by
       rw [hlen] at hj
