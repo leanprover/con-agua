@@ -46,7 +46,7 @@ expression record and binds its export id. Here the expression id table is `IdTa
   one node from its fields (`ExprIface.lean`'s table), through the derived-range constructors
   `mk_*` (`ConAgua/Arena/ExprMk.lean`) for compound nodes, `intern_*` for leaves;
 * `expr_node(pl, a, c, d)`: the dispatch on the kind `pl` (`natVal` through `nat_dec`, `strVal`
-  through `str_put_esc`);
+  through `str_put_esc`, `byteArrayVal` through `str_put_esc` and `hex_pack`);
 * `apply_expr(pl, idx, a, c, d)`: `expr_fresh(idx)`, `expr_node`, the handle `< 2^32`,
   `expr_put(idx, h)`.
 
@@ -103,7 +103,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
   }
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def lsPut : FunDecl := lfn (v) locals (i, top, cnt, c, e, x, h, pt, pb) {
   top := CTL.u64[0];
   pt := ⦃top⦄.tier;
@@ -400,7 +400,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 
 /-! ## The nodes -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeBin : FunDecl := lfn (k, a, c) locals (f, x, h) {
   f := call expr_get(a);
   x := call expr_get(c);
@@ -414,7 +414,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeLet : FunDecl := lfn (a, c, d) locals (t, v, x, h) {
   t := call expr_get(a);
   v := call expr_get(c);
@@ -423,7 +423,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeProj : FunDecl := lfn (a, c, d) locals (n, e, h) {
   if c == 18446744073709551615 { abort R_LONG_NUMBER };
   n := call name_get(a);
@@ -432,7 +432,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeConst : FunDecl := lfn (a, c) locals (n, o, l, g, h) {
   n := call name_get(a);
   (o, l) := call ls_put(c);
@@ -442,7 +442,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
   return h
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeLit : FunDecl := lfn (c, d) locals (o, l, h) {
   (o, l) := call nat_dec(c, d);
   if len(POOL⟨⦃o⦄.tier⟩) < o - ⦃o⦄.base { abort };
@@ -457,7 +457,7 @@ Shares the pattern of a `str` name line (`apply_str`, `Line.lean`): `str_put_esc
 body `[c, d)` into the pool at the old top, then `intern_lit_str` hash-conses the slice. A `c`
 of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeLitStr : FunDecl := lfn (c, d) locals (o, l, h) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);
@@ -467,9 +467,116 @@ of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
   return h
 }
 
+/-! ## `node_lit_bytes`: a byte array literal's body, decoded into the pool and interned
+
+The body `[c, d)` is unescaped into the pool at the old top as a string literal's is (`str_put_esc`:
+con-leche's `scanString` decodes the string first), then `hex_pack(o, l)` packs the pairs of
+lowercase hexadecimal digits in place (con-leche's `hexPairs?` over the string's UTF-8 bytes; Stage B
+has checked that they are such pairs), sets the top after the `l / 2` bytes, and
+`intern_lit_bytes` hash-conses the slice. -/
+
+def hexPackLoop : Stmt := lblk (o, l, i, x, y, pt, pb) {
+  while i < l && i + 1 < l {
+    x := POOL⦃o + i⦄;
+    y := POOL⦃o + i + 1⦄;
+    if 57 < x { x := x - 87 } else { x := x - 48 };
+    if 57 < y { y := y - 87 } else { y := y - 48 };
+    POOL⟨pt⟩[pb + (i >> 1)] := (x << 4) + y;
+    i := i + 2
+  }
+}
+
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:855-859 ConLeche.Frontend.hexDigitValue?
+con-leche: ConLeche/Frontend/Scan/Scanner.lean:861-869 ConLeche.Frontend.hexPairs? -/
+@[no_expose] def hexPack : FunDecl := lfn (o, l) locals (i, x, y, pt, pb) {
+  pt := ⦃o⦄.tier;
+  pb := ⦃o⦄.idx;
+  ⟪hexPackLoop⟫;
+  CTL.u64[0] := o + (l >> 1);
+  return (o, l >> 1)
+}
+
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
+@[no_expose] def nodeLitBytes : FunDecl := lfn (c, d) locals (o, l, h) {
+  if c == 0 { abort };
+  (o, l) := call str_put_esc(c, d);
+  (o, l) := call hex_pack(o, l);
+  if len(POOL⟨⦃o⦄.tier⟩) < o - ⦃o⦄.base { abort };
+  if len(POOL⟨⦃o⦄.tier⟩) - (o - ⦃o⦄.base) < l { abort };
+  h := call intern_lit_bytes(o, l);
+  return h
+}
+
+/-- A lowercase hexadecimal digit's value (`hex_pack`'s; any other word is not read). -/
+def hexD (x : Word) : Word := if 57 < x then x - 87 else x - 48
+
+/-- **The model of `hex_pack`'s loop** from the digit `i`: the pair `(i, i + 1)` read at the tagged
+addresses `o + i`, `o + i + 1`, its byte written at index `⦃o⦄.idx + i / 2` of `o`'s tier. -/
+def packW (m : Mem) (o l i : Word) : Mem :=
+  if i < l ∧ i + 1 < l then
+    packW (m.set64 (tierA POOL (o >>> 40)) ((o &&& (1099511627775 : Word)) + (i >>> (1 : Word)))
+      ((hexD (prd m (o + i)) <<< (4 : Word)) + hexD (prd m (o + i + 1)))) o l (i + 2)
+  else m
+termination_by l.toNat - i.toNat
+decreasing_by
+  obtain ⟨h0, h1⟩ := ‹i < l ∧ i + 1 < l›
+  rw [UInt64.lt_iff_toNat_lt] at h0 h1
+  have := l.toNat_lt
+  have h2 : (i + 1).toNat = i.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
+  have : (i + 2).toNat = i.toNat + 2 := by rw [UInt64.toNat_add]; simp; omega
+  omega
+
+section
+variable (m m' : Mem) (o l i i' : Word)
+theorem packW_stop (h : ¬ (i < l ∧ i + 1 < l)) : packW m o l i = m := by
+  rw [packW, ite_eq_right h]
+theorem packW_step (k k' : Nat) (h : i < l ∧ i + 1 < l) (hk : k = ((o + i) &&& 1099511627775).toNat)
+    (hks : k < (m.arr64 (tierA POOL ((o + i) >>> 40))).size)
+    (hk' : k' = ((o + i + 1) &&& 1099511627775).toNat)
+    (hks' : k' < (m.arr64 (tierA POOL ((o + i + 1) >>> 40))).size)
+    (hi' : i' = i + 2)
+    (hm' : m' = m.set64 (tierA POOL (o >>> 40)) ((o &&& (1099511627775 : Word)) + (i >>> (1 : Word)))
+      ((hexD (m.arr64 (tierA POOL ((o + i) >>> 40)))[k] <<< (4 : Word)) +
+        hexD (m.arr64 (tierA POOL ((o + i + 1) >>> 40)))[k'])) :
+    packW m o l i = packW m' o l i' := by
+  subst hi' hm' hk hk'
+  rw [prd_ld m (o + i) hks, prd_ld m (o + i + 1) hks', packW, ite_eq_left h]
+end
+grind_pattern [arena_grind] packW_stop => packW m o l i
+grind_pattern [arena_grind] packW_step => packW m o l i, (m.arr64 (tierA POOL ((o + i) >>> 40)))[k],
+  (m.arr64 (tierA POOL ((o + i + 1) >>> 40)))[k'], packW m' o l i'
+
+attribute [local lang_grind] hexD in
+theorem hexPackLoop_spec (p : Prog) (n : Nat) (s₀ : St) :
+    ⦃fun s => s = s₀ ∧ s.loc 5 = s.loc 0 >>> 40 ∧ s.loc 6 = s.loc 0 &&& 1099511627775⦄
+    exec p n hexPackLoop
+    ⦃fun r s' => r = .normal ∧ s'.loc 0 = s₀.loc 0 ∧ s'.loc 1 = s₀.loc 1 ∧
+      s'.mem = packW s₀.mem (s₀.loc 0) (s₀.loc 1) (s₀.loc 2); ⊤⦄ := by
+  induction n generalizing s₀ with
+  | zero => vcgen [exec] <;> grind
+  | succ n ih =>
+    rw [exec, step_while (w := hexPackLoop) rfl]
+    sym only [lang_grind, arena_grind] =>
+      vcgen [step, evalE, evalC, evalArgs, setLoc, ld64, st64, ih] <;> finish [hexD]
+
+theorem hexPack_spec (p : Prog) (hp : p.lookup "hex_pack" = some hexPack) (n : Nat) (s₀ : St)
+    (o l : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "hex_pack" [o, l]
+    ⦃fun r s' => LocEq s' s₀ ∧ r = [o, l >>> 1] ∧
+      s'.mem = (packW s₀.mem o l 0).set64 CTL 0 (o + (l >>> 1)); ⊤⦄ := by
+  rw [invoke_eq _ hp]
+  simp only [callFn, hexPack]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind, arena_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, st64,
+        fun s₀ => Triple.step_exec (hexPackLoop_spec p (n + 1) s₀)] <;> finish
+
 /-! ## `expr_node`, `apply_expr` -/
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def exprNode : FunDecl := lfn (pl, a, c, d) locals (u, h) {
   if pl == 8 {
     if a == 18446744073709551615 { abort R_LONG_NUMBER };
@@ -490,10 +597,11 @@ of `0` aborts (as `apply_str`'s), the sentinel for "no body". -/
   if pl == 15 { h := call node_const(a, c); return h };
   if pl == 16 { h := call node_lit(c, d); return h };
   if pl == 17 { h := call node_lit_str(c, d); return h };
+  if pl == 19 { h := call node_lit_bytes(c, d); return h };
   abort
 }
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-224 ConRon.Arena.Frontend.parseExprEntryD -/
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseExprEntryD]
 def applyExpr : FunDecl := lfn (pl, idx, a, c, d) locals (z, h) {
   z := call expr_fresh(idx);
@@ -523,10 +631,13 @@ def exprProg : Prog := frontProg ++
    ("lit_match", litMatch), ("lit_find", litFind), ("lit_push", litPush), ("intern_lit", internLit),
    ("lit_match_str", litMatchStr), ("lit_find_str", litFindStr), ("lit_push_str", litPushStr),
    ("intern_lit_str", internLitStr),
+   ("lit_match_bytes", litMatchBytes), ("lit_find_bytes", litFindBytes), ("lit_push_bytes", litPushBytes),
+   ("intern_lit_bytes", internLitBytes),
    ("esp_find", memoFindG (spS EID)), ("esp_put", memoPutG (spS EID)),
    ("expr_get", exprGet), ("expr_fresh", exprFresh), ("expr_put", exprPut), ("ls_put", lsPut), ("node_bin", nodeBin),
    ("node_let", nodeLet), ("node_proj", nodeProj), ("node_const", nodeConst),
-   ("node_lit", nodeLit), ("node_lit_str", nodeLitStr), ("expr_node", exprNode),
+   ("node_lit", nodeLit), ("node_lit_str", nodeLitStr), ("hex_pack", hexPack),
+   ("node_lit_bytes", nodeLitBytes), ("expr_node", exprNode),
    ("apply_expr", applyExpr)] ++ natDecProg ++
   [("byte_in", L.Scan.Str.byteIn), ("hex_val", L.Scan.Str.hexVal), ("hex4", L.Scan.Str.hex4),
    ("esc_sur", L.Front.Unescape.escSur),
@@ -629,6 +740,10 @@ structure ExprLookups (p : Prog) : Prop where
   lit_find_str : p.lookup "lit_find_str" = some litFindStr
   lit_push_str : p.lookup "lit_push_str" = some litPushStr
   intern_lit_str : p.lookup "intern_lit_str" = some internLitStr
+  lit_match_bytes : p.lookup "lit_match_bytes" = some litMatchBytes
+  lit_find_bytes : p.lookup "lit_find_bytes" = some litFindBytes
+  lit_push_bytes : p.lookup "lit_push_bytes" = some litPushBytes
+  intern_lit_bytes : p.lookup "intern_lit_bytes" = some internLitBytes
   expr_get : p.lookup "expr_get" = some exprGet
   expr_fresh : p.lookup "expr_fresh" = some exprFresh
   esp_find : p.lookup "esp_find" = some (memoFindG (spS EID))
@@ -641,6 +756,8 @@ structure ExprLookups (p : Prog) : Prop where
   node_const : p.lookup "node_const" = some nodeConst
   node_lit : p.lookup "node_lit" = some nodeLit
   node_lit_str : p.lookup "node_lit_str" = some nodeLitStr
+  hex_pack : p.lookup "hex_pack" = some hexPack
+  node_lit_bytes : p.lookup "node_lit_bytes" = some nodeLitBytes
   expr_node : p.lookup "expr_node" = some exprNode
   apply_expr : p.lookup "apply_expr" = some applyExpr
   dec_chunk : p.lookup "dec_chunk" = some decChunk
@@ -772,6 +889,24 @@ l_model nodeLitStr_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
   keep [hE.no_st8]
   grind [arena_grind] finish [Keep.size]
 
+/-- **`node_lit_bytes`** (generated): `litBytesW`, the body `[c, d)` unescaped into the pool
+(`str_put_esc`), its hexadecimal pairs packed in place (`hex_pack`), the slice interned. -/
+l_model nodeLitBytes_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
+    (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
+    (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
+    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
+    (hpsu : p.lookup "esc_sur" = some L.Front.Unescape.escSur)
+    (hpo : p.lookup "esc_one" = some L.Front.Unescape.escOne)
+    (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
+    (hpe : p.lookup "str_put_esc" = some strPutEsc)
+  fns [hE.node_lit_bytes ↦ litBytesW]
+  specs [strPutEsc_specW p b hpb hph hp4 hpsu hpo hpu hpe n, hexPack_spec p hE.hex_pack n,
+    internLitBytes_spec p hE.front.lit_hash hE.front.limbs_eq hE.lit_match_bytes hE.lit_find_bytes
+      hE.lit_push_bytes hE.intern_lit_bytes n]
+  pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
+  keep [hE.no_st8]
+  grind [arena_grind] finish [Keep.size]
+
 /-- **`node_const`** (generated): `constW`, the name looked up (a guard), the universe list read
 again from the input into the pool (`ls_put`) and interned, then the constant. -/
 l_model nodeConst_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
@@ -799,7 +934,8 @@ l_model exprNode_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.
     internSort_spec p hE.sort_find hE.sort_push hE.intern_sort n,
     nodeBin_spec p hE n, nodeLet_spec p hE n, nodeProj_spec p hE n,
     nodeConst_spec p hE b hb n, nodeLit_spec p hE b n,
-    nodeLitStr_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n]
+    nodeLitStr_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n,
+    nodeLitBytes_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n]
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
   grind [arena_grind] finish [NONE] guards ["level_get"]
 

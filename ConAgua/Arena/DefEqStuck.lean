@@ -46,7 +46,6 @@ structure StuckProg (p : Prog) : Prop extends CertProg p where
   etaCtorShape : p.lookup "eta_ctor_shape" = some etaCtorShapeL
   ers : p.lookup "er_slice_eq" = some erSliceEqL
   stuckIrrel : p.lookup "stuck_irrel" = some stuckIrrelL
-  stuckStr : p.lookup "stuck_str" = some stuckStrL
   stuckAppCong : p.lookup "stuck_app_cong" = some stuckAppCongL
   stuckApp : p.lookup "stuck_app" = some stuckAppL
   stuckRest : p.lookup "stuck_rest" = some stuckRestL
@@ -113,12 +112,10 @@ def LazyDeltaStepH (p : Prog) : Prop :=
 /-- `reduce_proj_core` refines `reduceProjCore` (lane `whnf`'s `reduceProjCore_refines'`; plugged in
 `DefEqKnot.lean`, `KnotCallees.reduceProjCore`). -/
 def ReduceProjCoreH (p : Prog) : Prop :=
-  ∀ (n : Nat), KnotUpTo p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
-  ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d sn i c : Word), SlotPre s₀ a₀ dn vis fe MM eb mode → HW sn → HW c →
-    CoreSpec p (n + 1) "reduce_proj_core" [mode, vis, d, sn, i, c]
-      (reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI sn) i.toNat
-        (decE c)) decOptR s₀ a₀ dn vis fe MM eb ResW
+  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (MM : ModeMaps) (eb mode sn i c : Word), SlotPre s₀ a₀ dn vis fe MM eb mode → HW sn → HW c →
+    CoreSpec p (n + 1) "reduce_proj_core" [mode, vis, sn, i, c]
+      (reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE c)) decOptR s₀ a₀ dn vis fe MM eb ResW
 
 /-- `proof_irrel` refines `proofIrrel` (the shape of lane `whnf`'s `proofIrrel_refines`,
 `WhnfIotaRefine4.lean`). -/
@@ -158,7 +155,6 @@ structure StuckCallees (p : Prog) : Prop where
   lvlsEqC : LvlsEqCH p
   /-- Stored levels read back (`StoreDen.lean`). -/
   den : CoreDen
-  strLitCtor : StrLitCtorOK p
   lazyDeltaStep : LazyDeltaStepH p
   reduceProjCore : ReduceProjCoreH p
   /-- The unit-like certificate's walks and level test (`unit_like_shape_at`, `is_prop_type`). -/

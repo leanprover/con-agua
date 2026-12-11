@@ -136,8 +136,7 @@ theorem pinFind_call (hN : NatGuardProg p) {i : Word} (hi : i.toNat < 51) {k : N
     m1 = m ∧ m2 = m ∧ pinW m 0 ≠ 0 ∧ H (r1.headD 0) ∧ r1.headD 0 = pinW m (1 + i.toNat) ∧
       (pinAt i.toNat).run a = .ok (decI (r1.headD 0), a) ∧
       decFd m rf (fe.find? (decI (r1.headD 0))) := by
-  obtain ⟨hm1, h0, hr1⟩ := pinAt_call hN.lPinAt (j := 1 + i.toNat) rfl h1
-    (fun e => by subst e; simp at hi)
+  obtain ⟨hm1, h0, hr1⟩ := pinAt_call hN.lPinAt (j := 1 + i.toNat) rfl h1 hi
   subst hm1
   have hF := hS.check.pins.full h0
   have hp : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt i.toNat hi

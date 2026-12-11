@@ -32,7 +32,7 @@ def c1Patch (C X : Mem) : Mem :=
   { X with words := fun s => if s ∈ csAV then C.arr64 s else if s = CTL then c1CtlP (X.arr64 CTL) (C.arr64 CTL)
       else X.arr64 s }
 
-theorem rrWs_iff (k : Nat) : k ∈ rrWs ↔ k = 128 ∨ (162 ≤ k ∧ k < 174) ∨ k = 224 := by
+theorem rrWs_iff (k : Nat) : k ∈ rrWs ↔ k = 128 ∨ (162 ≤ k ∧ k < 178) ∨ k = 224 := by
   simp [rrWs]
 
 theorem csC_iff (x : Word) : x ∈ csC ↔ x.toNat ∈ rrWs := by
@@ -45,8 +45,9 @@ theorem csC_iff (x : Word) : x ∈ csC ↔ x.toNat ∈ rrWs := by
     · rw [e, h]; decide
     · rw [e]
       have : x.toNat = 162 ∨ x.toNat = 163 ∨ x.toNat = 164 ∨ x.toNat = 165 ∨ x.toNat = 166 ∨ x.toNat = 167 ∨
-          x.toNat = 168 ∨ x.toNat = 169 ∨ x.toNat = 170 ∨ x.toNat = 171 ∨ x.toNat = 172 ∨ x.toNat = 173 := by omega
-      rcases this with h | h | h | h | h | h | h | h | h | h | h | h <;> rw [h] <;> decide
+          x.toNat = 168 ∨ x.toNat = 169 ∨ x.toNat = 170 ∨ x.toNat = 171 ∨ x.toNat = 172 ∨ x.toNat = 173 ∨
+          x.toNat = 174 ∨ x.toNat = 175 ∨ x.toNat = 176 ∨ x.toNat = 177 := by omega
+      rcases this with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> rw [h] <;> decide
     · rw [e, h]; decide
 
 theorem getD_c1CtlP (c d : Array Word) (k : Nat) :
@@ -68,7 +69,7 @@ theorem rereadMem_off (x : Mem) {k : Nat} (hk : k ∉ rrWs) :
   unfold rereadMem
   split
   · rfl
-  rw [getD_set64_same, getD_copy64 (by decide) 12 _ 162 162 (by simp) (by simp), getD_set64_same]
+  rw [getD_set64_same, getD_copy64 (by decide) 16 _ 162 162 (by simp) (by simp), getD_set64_same]
   simp only [L.Mem.size64_set64, show UInt64.toNat 224 = 224 from rfl, show UInt64.toNat 162 = 162 from rfl,
     show UInt64.toNat 128 = 128 from rfl]
   rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]

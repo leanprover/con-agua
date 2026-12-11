@@ -16,7 +16,7 @@ import all ConAgua.Arena.StrLit
 @[expose] public section
 
 /-!
-# `str_lit_ctor` refines `strLitToConstructor` (helper `defeq2-str`)
+# `str_lit_ctor` refines `strLitOfList` (helper `defeq2-str`)
 
 * `str_ctor_pre()`: the literal-independent prefix (`ctorPreT`), a chain of twelve calls.
 * `str_cons_spine(cons, ofNat, nilE, k, e)`: `strLitConsSpine` over the characters whose UTF-8
@@ -46,7 +46,7 @@ macro "wstep " hW:ident ", " h:ident " : " e:term " => " r:ident ", " m:ident : 
 
 /-! ## The twin, in the L code's pieces -/
 
-/-- The literal-independent prefix of `strLitToConstructor`. -/
+/-- The literal-independent prefix of `strLitOfList`. -/
 def ctorPreT : AM (EIdx × EIdx × EIdx) := do
   let z ← zeroLevel
   let zs ← internLsNode [z]
@@ -62,16 +62,16 @@ def ctorPreT : AM (EIdx × EIdx × EIdx) := do
   let ofNat ← constE coN
   pure (cons, ofNat, nilE)
 
-/-- The rest of `strLitToConstructor`. -/
+/-- The rest of `strLitOfList`. -/
 def ctorRestT (cons ofNat nilE : EIdx) (s : String) : AM EIdx := do
   let spine ← strLitConsSpine cons ofNat nilE s.toList
   let slN ← pinStringOfList
   let sl ← constE slN
   internE (.app sl spine)
 
-theorem strLitToConstructor_eq (s : String) :
-    strLitToConstructor s = ctorPreT >>= fun t => ctorRestT t.1 t.2.1 t.2.2 s := by
-  simp only [strLitToConstructor, ctorPreT, ctorRestT, bind_assoc, pure_bind]
+theorem strLitOfList_eq (s : String) :
+    strLitOfList s = ctorPreT >>= fun t => ctorRestT t.1 t.2.1 t.2.2 s := by
+  simp only [strLitOfList, ctorPreT, ctorRestT, bind_assoc, pure_bind]
 
 theorem vmono_ctorPreT : VMono ctorPreT := by
   unfold ctorPreT zeroLevel pinChar pinListNil pinListCons pinCharOfNat
@@ -348,7 +348,7 @@ include hp
 theorem ctor_call (hS : CoreS dn m a vis fe M eb) {h : Word} (hh : HW h) {s : String}
     (hv : a.store.view (decE h) = some (.lit (.strVal s)))
     (hc : callW p n "str_lit_ctor" [h] m = some (r, m')) :
-    CoreRef (strLitToConstructor s) a decH dn m vis fe M eb r m' := by
+    CoreRef (strLitOfList s) a decH dn m vis fe M eb r m' := by
   cases n with
   | zero => rw [callW_zero] at hc; cases hc
   | succ n =>
@@ -376,7 +376,7 @@ theorem ctor_call (hS : CoreS dn m a vis fe M eb) {h : Word} (hh : HW h) {s : St
   wstep hW, h5 : callW p n "mk_app" [sl.headD 0, sp.headD 0] m₄ => r₅, m₅
   simp only [Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨hr, hm⟩ := hW
-  rw [← hm, strLitToConstructor_eq]
+  rw [← hm, strLitOfList_eq]
   have c1 := pre_call p hp hS h1
   refine coreRef_bind c1 fun M₁ hS₁ => ?_
   -- the literal is still there, and its record gives the bytes
@@ -384,7 +384,7 @@ theorem ctor_call (hS : CoreS dn m a vis fe M eb) {h : Word} (hh : HW h) {s : St
     vmono_ctorPreT.run (AM.run_of_ok _ _ c1.run) hv
   have g8' : tagW h = 8 := by simpa using g8
   have hvOK : viewOK m₁ h LIT := ⟨gs, by simpa using gb⟩
-  obtain ⟨htop, -, hstr⟩ := lit_rec m₁ _ hS₁.arena.base h hh hvOK g8' _ hv₁
+  obtain ⟨htop, -, hstr, -⟩ := lit_rec m₁ _ hS₁.arena.base h hh hvOK g8' _ hv₁
   obtain ⟨-, hsl⟩ := hstr s rfl
   have hpool := hS₁.arena.base.lit.1
   have hsize := hpool.cap
@@ -411,9 +411,9 @@ theorem ctor_call (hS : CoreS dn m a vis fe M eb) {h : Word} (hh : HW h) {s : St
 
 end ctor
 
-/-- **`str_lit_ctor` refines `strLitToConstructor`** at a string literal, from the program's
+/-- **`str_lit_ctor` refines `strLitOfList`** at a string literal, from the program's
 lookups. -/
-@[refines ConRon.Arena.strLitToConstructor]
+@[refines ConRon.Arena.strLitOfList]
 theorem strLitCtor_core (p : Prog) (hp : StrLitProg p) : StrLitCtorOK p := by
   intro n s₀ a₀ dn vis fe M eb h s hS hh hv
   exact CoreSpec.of_call fun r m' hc => ctor_call p hp hS hh hv hc

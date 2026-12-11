@@ -21,8 +21,10 @@ import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
+import all ConAgua.Arena.DeclArmsByte
 import all ConAgua.Arena.DeclArmsCanon
 import all ConAgua.Arena.DeclArmsNat
+import all ConAgua.Arena.DeclArmsStr
 import all ConAgua.Arena.DeclStep
 import all ConAgua.Arena.DefEq
 import all ConAgua.Arena.Env
@@ -68,6 +70,7 @@ import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.LevelZero
 import all ConAgua.Arena.LiftL
+import all ConAgua.Arena.LitProj
 import all ConAgua.Arena.LsStore
 import all ConAgua.Arena.MaxStore
 import all ConAgua.Arena.MemoLib
@@ -176,6 +179,9 @@ namespace L.Checker
 
 open L
 
+-- The name tree's elaboration recurses once per name: past ~2100 functions the command's own
+-- floor (100000) is not enough (ronsync17, 2150 functions).
+set_option maxRecDepth 400000 in
 prog_tree checkerProg_wf : checkerProg
 
 end L.Checker

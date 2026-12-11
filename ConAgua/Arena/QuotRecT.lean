@@ -56,7 +56,7 @@ theorem pinFind_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" = some
     obtain ⟨rfl, rfl, hl, hrun⟩ := pinAtW_ok51 hW hS.check.pins
     obtain ⟨rfl, rfl⟩ := envFind_callB hB hl hS.check.env h2
     exact ⟨rfl, rfl, _, hl, rfl, by simpa using hrun, findRes_isSome hS.check.env hl⟩
-  · obtain ⟨rfl, rfl, hl, hrun⟩ := pinAtW_ok hW hS.check.pins h51
+  · obtain ⟨rfl, w, rfl, hl, hrun⟩ := pinAtW_okAny hW hS.check.pins
     obtain ⟨rfl, rfl⟩ := envFind_callB hB hl hS.check.env h2
     exact ⟨rfl, rfl, _, hl, rfl, by simpa [h51] using hrun, findRes_isSome hS.check.env hl⟩
 

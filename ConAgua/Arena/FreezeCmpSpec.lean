@@ -243,7 +243,7 @@ def seedPut (so : Word) (M : Mem) (k : Nat) : Mem :=
   M.set64 OUT (so + k.toUInt64) (rd64 M L.Checker.SCTL k.toUInt64)
 
 /-- **The seed's patches** (the seed image at `OUT[so‥)`): word `128` := `CTL[225]` (the solution's
-index counter), `162‥173` := `SCTL`'s, `224` := `0`. -/
+index counter), `162‥177` := `SCTL`'s, `224` := `0`. -/
 def seedMem (M : Mem) (so : Word) : Mem :=
   (hsSeedW.foldl (seedPut so) (M.set64 OUT (so + Nat.toUInt64 128) (rd64 M CTL (Nat.toUInt64 225)))).set64
     OUT (so + Nat.toUInt64 224) (Nat.toUInt64 0)

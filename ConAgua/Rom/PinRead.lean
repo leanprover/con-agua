@@ -24,9 +24,12 @@ byte array `PB` (DESIGN.md, "The pin data as an input"):
   and are written out). Under `Prog.subPB bs` (`ConAgua/Rom/Subst.lean`) they are the ROM readers
   at `rom := bs` (`romProgPB_subPB`), so their proofs carry over.
 * `intern_pin_sets(q)`: the variant list (`encPinSets`) at `q`, as the twin's `internPinSets`:
-  per variant a 40-word `EREC` record (the eight pin handles, then the eight certificate lists as
+  per variant a 54-word `EREC` record (the eight pin handles, then the eight certificate lists as
   `EREC` slices `(off, len)`, then the eight type-pin lists as `EREC` slices `(off, len)` of `len`
-  pairs `[name, type]`), the list of records an `EREC` slice whose offset and count are
+  pairs `[name, type]`; then the literal certificates' fields: `String`'s and `String.ofList`'s
+  pins at words `40`, `41`, the three certificate lists' slices at `42‥47`, the three type-pin
+  lists' slices at `48‥53`, read in the twin's order (`internPinSetLits` after the eight lists,
+  `internPinSetLitTypePins` last) by the same readers at shifted bases), the list of records an `EREC` slice whose offset and count are
   `CTL[150]`, `CTL[151]`. Every expression goes through `rom_expr` at a fresh memo (a pin, a type
   pin's type) or one memo per list (a certificate list), as `internExpr`/`internExprList`; a type
   pin's name through `rom_name`, as `internName`.
@@ -162,7 +165,8 @@ def romExprsTo : FunDecl := lfn (q, o, k) locals (h, r, ez) {
 /-- `rom_pins_to(q, r, k)`: the variant's pins `k ‥ 7`, each at a fresh memo, to `EREC[r + k ‥]`. -/
 -- con-ron: ConRon/Arena/Intern.lean:51-52 ConRon.Arena.internExpr
 -- con-ron: ConRon/Arena/Frontend/Readback.lean:259-261 ConRon.Arena.Frontend.internExpr
--- con-ron: ConRon/Arena/NatOpPinSet.lean:97-118 ConRon.Arena.internPinSet
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:138-163 ConRon.Arena.internPinSet
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:120-136 ConRon.Arena.internPinSetLits
 @[no_expose, l_impl ConRon.Arena.internPinSet ConRon.Arena.internExpr ConRon.Arena.Frontend.internExpr]
 def romPinsTo : FunDecl := lfn (q, r, k) locals (z) {
   if k == 8 { return q };
@@ -175,7 +179,8 @@ def romPinsTo : FunDecl := lfn (q, r, k) locals (z) {
 
 /-- `rom_lists_to(q, r, j)`: the variant's certificate lists `j ‥ 7`, each at a fresh memo, as
 `EREC` slices whose offset and length go to `EREC[r + 8 + 2j]`, `EREC[r + 9 + 2j]`. -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:97-118 ConRon.Arena.internPinSet
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:138-163 ConRon.Arena.internPinSet
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:120-136 ConRon.Arena.internPinSetLits
 @[no_expose, l_impl ConRon.Arena.internPinSet]
 def romListsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
   if j == 8 { return q };
@@ -192,7 +197,7 @@ def romListsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
 
 /-- `rom_tpairs_to(q, o, k)`: `k` type pins, each its name, then its type at a fresh memo, to
 `EREC[o + 2i]`, `EREC[o + 2i + 1]`; the position after. -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:65-73 ConRon.Arena.internTypePins
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:75-83 ConRon.Arena.internTypePins
 @[no_expose, l_impl ConRon.Arena.internTypePins]
 def romTPairsTo : FunDecl := lfn (q, o, k) locals (h, z, ez) {
   if k == 0 { return q };
@@ -208,7 +213,8 @@ def romTPairsTo : FunDecl := lfn (q, o, k) locals (h, z, ez) {
 /-- `rom_tpins_to(q, r, j)`: the variant's type-pin lists `j ‥ 7`, each a fresh `EREC` slice of
 pairs whose offset and length go to `EREC[r + 24 + 2j]`, `EREC[r + 25 + 2j]` (a count of `2^32`
 or more aborts: the slice's size `2 * len` stays in a word). -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:75-95 ConRon.Arena.internPinSetTypePins
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:97-118 ConRon.Arena.internPinSetTypePins
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:85-95 ConRon.Arena.internPinSetLitTypePins
 @[no_expose, l_impl ConRon.Arena.internPinSetTypePins]
 def romTPinsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
   if j == 8 { return q };
@@ -222,14 +228,21 @@ def romTPinsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
   return z
 }
 
-/-- `rom_sets_to(q, o, k)`: `k` variants, the pointers to their records to `EREC[o ‥]`. -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:120-127 ConRon.Arena.internPinSets
+/-- `rom_sets_to(q, o, k)`: `k` variants, the pointers to their records to `EREC[o ‥]`. A record's
+literal certificates' fields are read by the pin, list and type-pin readers at shifted bases: the
+two pins as pins `6‥7` of base `r + 34` (words `40`, `41`), the three lists as lists `5‥7` of base
+`r + 24` (headers at `42‥47`), the three type-pin lists as lists `5‥7` of base `r + 14` (headers
+at `48‥53`). -/
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:165-172 ConRon.Arena.internPinSets
 @[no_expose] def romSetsTo : FunDecl := lfn (q, o, k) locals (r, z, ez) {
   if k == 0 { return q };
-  r := call erec_alloc(40);
+  r := call erec_alloc(54);
   q := call rom_pins_to(q, r, 0);
   q := call rom_lists_to(q, r, 0);
+  q := call rom_pins_to(q, r + 34, 6);
+  q := call rom_lists_to(q, r + 24, 5);
   q := call rom_tpins_to(q, r, 0);
+  q := call rom_tpins_to(q, r + 14, 5);
   ez := call erec_put(o, r);
   z := call rom_sets_to(q, o + 1, k - 1);
   return z
@@ -237,7 +250,7 @@ def romTPinsTo : FunDecl := lfn (q, r, j) locals (l, o, z, ez) {
 
 /-- `intern_pin_sets(q)`: the variant count, then the variants; the list of records at
 `CTL[150]` (offset) and `CTL[151]` (count). -/
--- con-ron: ConRon/Arena/NatOpPinSet.lean:120-127 ConRon.Arena.internPinSets
+-- con-ron: ConRon/Arena/NatOpPinSet.lean:165-172 ConRon.Arena.internPinSets
 @[no_expose, l_impl ConRon.Arena.internPinSets]
 def internPinSetsL : FunDecl := lfn (q) locals (c, o) {
   c := call rom_u64(q);

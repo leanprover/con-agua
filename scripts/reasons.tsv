@@ -261,3 +261,19 @@ R_THE_RECURSOR_CARRIES_REDUCTION	reject	the recursor carries reduction rules, bu
 R_AN_INDUCTIVE_TYPE_RECORD	reject	an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim
 R_THE_INDUCTIVE_BLOCKS_TYPE	reject	the inductive block's type records disagree on whether they carry feature flags
 R_MODULE_ITS_OLEAN	decline	module …: its ….olean is not laid out as Lean writes it: the imports its root names are not the file's first array, where con-leche reads them
+R_BYTE_ARRAY_LITERALS	decline	byte array literals before the ByteArray support declarations, or with a ByteArray that is not the structure ByteArray.mk (data : Array UInt8)
+R_NONSTANDARD_STRING_OFLIST	decline	nonstandard String.ofList (its bytes are not List.utf8Encode's)
+R_NONSTANDARD_BYTE_ARRAY	decline	nonstandard byte array operation (ByteArray.getAsNat!)
+R_NONSTANDARD_BYTE_ARRAY_OPERATION	decline	nonstandard byte array operation (ByteArray.size)
+R_NONSTANDARD_BYTE_ARRAY_OPERATION_UINT8	decline	nonstandard byte array operation (UInt8.ofNat)
+R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT	decline	nonstandard byte array operation environment (ByteArray.getAsNat!)
+R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_BYTEARRAY	decline	nonstandard byte array operation environment (ByteArray.size)
+R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_UINT8	decline	nonstandard byte array operation environment (UInt8.ofNat)
+R_UNSUPPORTED_CHAR_OFNAT	decline	unsupported Char.ofNat environment (its certificates' constants)
+R_UNSUPPORTED_CHAR_OFNAT_NO	decline	unsupported Char.ofNat: no pin variant's certificates checked
+R_UNSUPPORTED_STRING_ENVIRONMENT	decline	unsupported String environment (the UTF-8 certificates' constants)
+R_UNSUPPORTED_STRING_OFLIST	decline	unsupported String.ofList environment (its certificates' constants)
+R_UNSUPPORTED_STRING_OFLIST_NO	decline	unsupported String.ofList: no pin variant's certificates checked
+R_UNSUPPORTED_STRING_NO	decline	unsupported String: no pin variant's UTF-8 certificates checked
+R_UNSUPPORTED_STRING_NOT	decline	unsupported String: not the structure String.ofByteArray (toByteArray : ByteArray) (isValidUTF8 : toByteArray.IsValidUTF8)
+R_MODULE_A_STRING	reject	module …: a string in its .olean is not UTF-8

@@ -74,8 +74,7 @@ theorem findProj_spec (p : Prog) (hp : ProjProg p) (n : Nat) (s₀ : St) (vis T 
 /-- **`find_proj` as words**: memory unchanged; the twin's lookup is the decoded answer; when the
 flag is set, the record decodes to a table the environment holds at that structure. -/
 theorem findProj_word (p : Prog) (hp : ProjProg p) (n : Nat) (s₀ : St)
-    {fe : IFEnv} (vis T i : Word) (hE : EnvR s₀.mem vis fe)
-    (_hsz : (s₀.mem.arr64 EREC).size < 2 ^ 63) {r : List Word} {s' : St}
+    {fe : IFEnv} (vis T i : Word) (hE : EnvR s₀.mem vis fe) {r : List Word} {s' : St}
     (hW : findProjK T i (callW p n "find_table" [vis, T] s₀.mem) = some (r.headD 0, r.tail.headD 0, s'.mem)) :
     s'.mem = s₀.mem ∧ r.headD 0 ≤ 1 ∧
       fe.findProj? (decI T) i.toNat = decEntry (erecP s₀.mem) (r.headD 0) (r.tail.headD 0) i.toNat ∧
@@ -138,7 +137,7 @@ theorem findProj_refines (p : Prog) (hp : ProjProg p) : FindProjOK p := by
   refine CoreSpec.of_pure p (n + 1) "find_proj" [vis, T, i] _ _ s₀ a₀ dn vis fe M eb _ hS
     (by unfold AM.ok; exact trivial) rfl ?_
   refine triple_post (findProj_spec p hp n s₀ vis T i) fun r s' ⟨hloc, hW⟩ => ?_
-  obtain ⟨hm, h1, hres, -⟩ := findProj_word p hp n s₀ vis T i hS.env hS.erec hW
+  obtain ⟨hm, h1, hres, -⟩ := findProj_word p hp n s₀ vis T i hS.env hW
   refine ⟨hloc, hm, hres, ?_⟩
   unfold ResH HW
   have := UInt64.le_iff_toNat_le.mp h1
@@ -153,7 +152,7 @@ theorem projFound (p : Prog) (hp : ProjProg p) : ProjFound p := by
   | succ n =>
   obtain ⟨s', hs', -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (findProj_spec p hp n _ vis T i) hc
-  obtain ⟨-, -, -, hf⟩ := findProj_word p hp n ⟨m, Locals.init []⟩ vis T i hS.env hS.erec hW
+  obtain ⟨-, -, -, hf⟩ := findProj_word p hp n ⟨m, Locals.init []⟩ vis T i hS.env hW
   obtain ⟨tbl, htbl, hft⟩ := hf hr
   exact ⟨tbl, htbl, decI T, hft⟩
 

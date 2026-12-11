@@ -15,6 +15,10 @@ public import ConAgua.Verdict.KnotAllE
 public import ConAgua.Arena.PinListRef
 public import ConAgua.Checker.KindIn
 import ConAgua.Checker.LoopProgTac
+import ConAgua.Checker.ByteClosedC
+import ConAgua.Arena.DeclOfListAt
+import ConAgua.Arena.DeclStrCertC
+import ConAgua.Arena.DeclNatSubAll
 meta import ConAgua.Checker.LoopProgTac
 meta import ConAgua.Checker.LitClosed
 meta import ConAgua.Checker.LeafAll
@@ -182,6 +186,9 @@ import all ConAgua.Scan.Values
 import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
 import all ConAgua.Arena.NatSized
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 
 @[expose] public section
 
@@ -280,7 +287,8 @@ theorem checkerProg_strLitPB : StrLitProg (Prog.subPB bs checkerProg) :=
 
 theorem checkerProg_ccvSimsPB (dn : NIdx → Option ConLeche.Name) :
     CcvSims (Prog.subPB bs checkerProg) dn :=
-  ccvSims_of (checkerProg_strLitPB bs) (checkerProg_litShapeClosedPB bs) (by chk_lk) (by chk_lk) dn
+  ccvSims_of (checkerProg_strLitPB bs) (checkerProg_litShapeClosedPB bs) (by chk_lk) (by chk_lk)
+    (by chk_lk) (by chk_lk) dn
 
 theorem checkerProg_quotSimsPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
     {dn : NIdx → Option ConLeche.Name} (hq : QuotDn dn) :
@@ -326,6 +334,69 @@ theorem checkerProg_bnoPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romDat
   prog_bundle [basisRefs_of (checkerProg_basisLProgPB bs hr hpre), checkerProg_romRefsPB bs hr hpre,
     checkerProg_pinListOkRefPB bs hr hpre, checkerProg_leafClosedPB bs]
 
+/-! ## The byte array and `String` gates -/
+
+/-- **The byte array guards' program facts at the checker.** -/
+theorem checkerProg_byteGuardPB : ByteGuardProg (Prog.subPB bs checkerProg) := by
+  prog_bundle [checkerProg_strLitPB bs, closedW_subPB bs checkerProg_byteClosed]
+
+/-- **The byte array towers' program facts at the checker.** -/
+theorem checkerProg_byteTowerPB : ByteTowerProg (Prog.subPB bs checkerProg) := by
+  prog_bundle [checkerProg_byteGuardPB bs, (checkerProg_knotTopPB bs).knot.projp]
+
+/-- **The UTF-8 certificates' lookups at the checker** (with the ROM's variant records). -/
+theorem checkerProg_strCertPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
+    StrCertProg (Prog.subPB bs checkerProg) := by
+  have hR := checkerProg_romRefsPB bs hr hpre
+  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted,
+    checkerProg_byteGuardPB bs]
+
+/-- **The variant records' reader at the checker** (`DmProg10`, with the ROM's readers). -/
+theorem checkerProg_dm10PB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
+    DmProg10 (Prog.subPB bs checkerProg) := by
+  have hR := checkerProg_romRefsPB bs hr hpre
+  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted,
+    checkerProg_strCertPB bs hr hpre]
+
+/-- **The UTF-8 certificates' gate at the checker** (`cscp_ref`). -/
+theorem checkerProg_cscpPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
+    (dn : NIdx → Option ConLeche.Name) : CscpSpec (Prog.subPB bs checkerProg) dn :=
+  cscp_ref ⟨checkerProg_strCertPB bs hr hpre, checkerProg_byteGuardPB bs, checkerProg_nvPB bs⟩
+    (checkerProg_knotStagePB bs) (checkerProg_leafClosedPB bs) (checkerProg_crKeepPB bs)
+    (checkerProg_crfPB bs)
+
+/-- **The two `String` gates' program facts at the checker.** -/
+theorem checkerProg_strGatePB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
+    (dn : NIdx → Option ConLeche.Name) : StrGateProg (Prog.subPB bs checkerProg) dn := by
+  prog_bundle [checkerProg_dm10PB bs hr hpre, checkerProg_leafClosedPB bs,
+    checkerProg_crKeepPB bs, (checkerProg_knotTopPB bs).knot.litProj,
+    checkerProg_cscpPB bs hr hpre dn]
+
+/-- **The `String.ofList`/`Char.ofNat` gate past the reads at the checker** (`colgAt_ref`). -/
+theorem checkerProg_colgAtPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
+    (dn : NIdx → Option ConLeche.Name) : ColgAtSpec (Prog.subPB bs checkerProg) dn := by
+  have hS := checkerProg_strCertPB bs hr hpre
+  have hK := (checkerProg_knotTopPB bs).knot
+  have hX : ColgAtProg (Prog.subPB bs checkerProg) := by
+    prog_bundle [hS, hK.str, hK.litProj, checkerProg_byteTowerPB bs,
+      closedW_subPB bs checkerProg_byteClosed, closedW_subPB bs checkerProg_olFe2Closed]
+  have hN : NatSubAllProg (Prog.subPB bs checkerProg) := by prog_bundle []
+  exact colgAt_ref hX (checkerProg_byteGuardPB bs) (checkerProg_knotStagePB bs)
+    (checkerProg_leafClosedPB bs) (checkerProg_crKeepPB bs) (checkerProg_crfPB bs) (substCAll_of hN)
+
+/-- **The `String.ofList`/`Char.ofNat` gate at the checker** (`colg_ref`). -/
+theorem checkerProg_colgPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
+    (dn : NIdx → Option ConLeche.Name) : ColgSpec (Prog.subPB bs checkerProg) dn := by
+  have hK := (checkerProg_knotTopPB bs).knot
+  have hok : OfListOkCalls (Prog.subPB bs checkerProg) :=
+    ⟨fun hS hd h => sol_call _ hK.ofList (erecKeptOL_of hK.hcl) hS hd h,
+     fun hS hd h => con_call _ hK.ofList (erecKeptOL_of hK.hcl) hS hd h⟩
+  have hP : ColgProg (Prog.subPB bs checkerProg) := by
+    prog_bundle [checkerProg_dm10PB bs hr hpre, checkerProg_strCertPB bs hr hpre, hok,
+      closedW_subPB bs checkerProg_olFe2Closed]
+  exact colg_ref hP (checkerProg_leafClosedPB bs) (checkerProg_crKeepPB bs)
+    (checkerProg_colgAtPB bs hr hpre dn)
+
 /-- **`check_decl`'s program facts at the substituted checker program**: the axiom and quotient
 arms here, the value arms' contracts and the inductive arm's as premises; the decoder `dn`
 injective (`DnInj`), with `Quot`'s universe name under it (`QuotDn`). -/
@@ -344,6 +415,7 @@ theorem checkerProg_cdProgPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop rom
   indLeaves := checkerProg_indLeavesPB bs
   fl := checkerProg_flushPB bs
   bno := checkerProg_bnoPB bs hr hpre
+  str := checkerProg_strGatePB bs hr hpre dn
   arms :=
     { axiom_ := checkDeclAxiom_loopT (checkerProg_axArmPB bs hr hpre) (checkerProg_knotStagePB bs)
         (checkerProg_leafClosedPB bs) (checkerProg_apdPB bs) (checkerProg_crKeepPB bs)

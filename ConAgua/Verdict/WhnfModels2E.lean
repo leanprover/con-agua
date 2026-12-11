@@ -34,8 +34,7 @@ namespace L.Arena
 
 l_model reduceNatSuccE_spec (p : Prog) (hp : WhnfDeltaProg p)
   fns [hp.reduceNatSucc ↦ reduceNatSuccE list]
-  specs [callW_spec p n "pin_at", callW_spec p n "raw_nat_lit",
-    callW_spec p n "nat_succ_lit"]
+  specs [callW_spec p n "raw_nat_lit", callW_spec p n "nat_succ_lit"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -47,16 +46,32 @@ l_model reduceNatOpE_spec (p : Prog) (hp : WhnfDeltaProg p)
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
+l_model reduceNatByteSizeE_spec (p : Prog) (hp : WhnfDeltaProg p)
+  fns [hp.reduceNatByteSize ↦ reduceNatByteSizeE list]
+  specs [callW_spec p n "byte_lit_stored", callW_spec p n "rom_lit"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+l_model reduceNatByteGetE_spec (p : Prog) (hp : WhnfDeltaProg p)
+  fns [hp.reduceNatByteGet ↦ reduceNatByteGetE list]
+  specs [callW_spec p n "raw_nat_lit", callW_spec p n "byte_lit_stored", callW_spec p n "rom_lit"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, ld64_rdW_specT, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
 l_model reduceNatKE_spec (p : Prog) (hp : WhnfDeltaProg p)
   fns [hp.reduceNatK ↦ reduceNatKE list]
-  specs [callW_spec p n "pin_word", reduceNatSuccE_spec p hp n]
+  specs [callW_spec p n "pin_word", callW_spec p n "pin_at", reduceNatSuccE_spec p hp n,
+    reduceNatByteSizeE_spec p hp n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 l_model reduceNatApE_spec (p : Prog) (hp : WhnfDeltaProg p)
   fns [hp.reduceNatAp ↦ reduceNatApE list]
-  specs [callW_spec p n "pin_word", callW_spec p n "nat_bin_op_of_name", reduceNatOpE_spec p hp n]
+  specs [callW_spec p n "pin_word", callW_spec p n "nat_bin_op_of_name", callW_spec p n "pin_at",
+    reduceNatOpE_spec p hp n, reduceNatByteGetE_spec p hp n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -75,26 +90,17 @@ l_model reduceNatE_spec (p : Prog) (hp : WhnfDeltaProg p)
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-l_model projLitToCtorE_spec (p : Prog) (hf : p.lookup "proj_lit_to_ctor" = some projLitToCtorL)
-  fns [hf ↦ projLitToCtorE list]
-  specs [callW_spec p n "str_lit_ctor"]
-  grind [arena_grind] fold [tierW, idxW]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
-  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
-
 l_model reduceProjCoreE_spec (p : Prog) (hf : p.lookup "reduce_proj_core" = some reduceProjCoreL)
-    (hl : p.lookup "proj_lit_to_ctor" = some projLitToCtorL)
   fns [hf ↦ reduceProjCoreE list]
-  specs [projLitToCtorE_spec p hl n, callW_spec p n "find_proj", callW_spec p n "reduce_proj_head"]
+  specs [callW_spec p n "lit_proj", callW_spec p n "find_proj", callW_spec p n "reduce_proj_head"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 l_model coreStepProjE_spec (p : Prog) (hf : p.lookup "whnf_core_step_proj" = some whnfCoreStepProjL)
     (hr : p.lookup "reduce_proj_core" = some reduceProjCoreL)
-    (hl : p.lookup "proj_lit_to_ctor" = some projLitToCtorL)
   fns [hf ↦ coreStepProjE list]
-  specs [reduceProjCoreE_spec p hr hl n]
+  specs [reduceProjCoreE_spec p hr n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]

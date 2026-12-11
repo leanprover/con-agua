@@ -35,36 +35,36 @@ open L.Arena L.Ind
 abbrev crSch : MemoSch := ⟨CRM, 158⟩
 
 /-- `pin_found(vis, k)`: pin `k`'s name has a row below `vis`. -/
--- con-ron: ConRon/Arena/Core.lean:621-667 ConRon.Arena.constsResolve
+-- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
 @[no_expose] def pinFound : FunDecl := lfn (vis, k) locals (n, f, q) {
   n := call pin_at(k);
   (f, q) := call env_find(n, vis);
   return f
 }
 
-/-- `cr_lit_pins(vis, s)`: the literal's pins resolve (`s ≠ 0`: a `String` literal's ten,
-else a `Nat` literal's three). -/
--- con-ron: ConRon/Arena/Core.lean:621-667 ConRon.Arena.constsResolve
-@[no_expose] def crLitPins : FunDecl := lfn (vis, s) locals (a, b, c, d, f, g, h, i, j, k) {
+/-- `cr_lit_pins(vis)`: a `Nat` literal's three pins resolve (`Nat`, `Nat.zero`, `Nat.succ`). -/
+-- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
+@[no_expose] def crLitPins : FunDecl := lfn (vis) locals (a, b, c) {
   a := call pin_found(vis, 1); b := call pin_found(vis, 2); c := call pin_found(vis, 3);
-  if s == 0 {
-    if a != 0 && b != 0 && c != 0 { return 1 };
-    return 0
-  };
-  d := call pin_found(vis, 5); f := call pin_found(vis, 6); g := call pin_found(vis, 7);
-  h := call pin_found(vis, 8); i := call pin_found(vis, 9); j := call pin_found(vis, 10);
-  k := call pin_found(vis, 12);
-  if a != 0 && b != 0 && c != 0 && d != 0 && f != 0 && g != 0 && h != 0 && i != 0 &&
-    j != 0 && k != 0 { return 1 };
+  if a != 0 && b != 0 && c != 0 { return 1 };
   return 0
 }
 
-/-- `cr_leaf(vis, g, x, h)`: `constsResolve` at a leaf of tag `g` (`x` the view's first field). -/
--- con-ron: ConRon/Arena/Core.lean:621-667 ConRon.Arena.constsResolve
-@[no_expose] def crLeaf : FunDecl := lfn (vis, g, x, h) locals (s, f, q, r) {
+/-- `cr_leaf(vis, g, x, h)`: `constsResolve` at a leaf of tag `g` (`x` the view's first field). A
+literal by its kind (the record's word `0`): a `Nat` literal's three pins resolve; a byte array
+literal's names are stored (`byteLitStoredBy`: the literal names `0‥12`, `lits_stored`); a string
+literal's are (`strLitStoredBy`: and `12‥14`). -/
+-- con-ron: ConRon/Arena/Core.lean:628-665 ConRon.Arena.constsResolve
+@[no_expose] def crLeaf : FunDecl := lfn (vis, g, x, h) locals (t, i, k, f, q, r) {
   if g == 8 {
-    s := call is_str_lit(h);
-    r := call cr_lit_pins(vis, s);
+    (t, i) := node LIT⟦h⟧;
+    k := LIT⟨t, i⟩.kind;
+    if k == 0 { r := call cr_lit_pins(vis); return r };
+    r := call lits_stored(vis, 0, 3);
+    if r == 0 { return 0 };
+    r := call lits_stored(vis, 3, 12);
+    if r == 0 || k == 2 { return r };
+    r := call lits_stored(vis, 12, 14);
     return r
   };
   if g == 3 { (f, q) := call env_find(x, vis); return f };
@@ -127,7 +127,7 @@ and the inductive arm's memo frames). -/
 
 /-- `has_str_lit_go(f, h)`: does `h` contain a string literal? The twin's fuel `f` (abort at `0`,
 the twin's `.internal`; the children at `f - 1`), the node viewed first and the leaves decided off
-the view (a literal of kind `≠ 0` is a string), short-circuiting. The twin's visited set is
+the view (a literal of kind `1` is a string), short-circuiting. The twin's visited set is
 dropped: a node it has visited and finished answered `false` (a `true` ends the walk), which is
 what a second walk of it answers too. -/
 -- con-ron: ConRon/Arena/CheckerBase.lean:190-223 ConRon.Arena.hasStrLitGo
@@ -138,7 +138,7 @@ def hasStrLitGoL : FunDecl := lfn (f, h) locals (g, x, y, z, t, i, r) {
   if g == 8 {
     t := ⟦h⟧.tier;
     i := ⟦h⟧.idx;
-    return u64(LIT⟨t, i⟩.kind != 0)
+    return u64(LIT⟨t, i⟩.kind == 1)
   };
   if g == 0 || g == 2 || g == 3 { return 0 };
   if g == 1 { r := call has_str_lit_go(f - 1, y); return r };

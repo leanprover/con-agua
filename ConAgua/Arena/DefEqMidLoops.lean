@@ -4,7 +4,6 @@ import ConAgua.Arena.DefEqMid
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
-import ConAgua.Front.Preserve
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.DefEq
 public import ConAgua.Arena.KnotE

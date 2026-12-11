@@ -18,6 +18,8 @@ open L
 -- The result counts of `checkerProgI`'s functions (`Prog.nrt`), as a literal, with
 -- `checkerNrt_eq : Prog.nrt checkerProgI = checkerNrt` (`nrt_lit`): every call site of the compiled
 -- code looks its callee's count up in it (`asm_lit`).
+-- As the name trees: the literal's elaboration recurses once per function (ronsync17, 2150).
+set_option maxRecDepth 400000 in
 nrt_lit checkerNrt : checkerProgI
 
 end L.Checker

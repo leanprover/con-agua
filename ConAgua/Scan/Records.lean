@@ -48,12 +48,12 @@ def strNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 3) != 3 { return 0 };
       return ks + 1
     };
-    if k == 52 {  -- `pre`
+    if k == 53 {  -- `pre`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 61 {  -- `str`
+    } else if k == 62 {  -- `str`
       if (seen & 2) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
@@ -68,8 +68,8 @@ def strNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1148-1152 ConLeche.Frontend.scanStrName -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1098-1146 ConLeche.Frontend.scanStrNameLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1184-1188 ConLeche.Frontend.scanStrName -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1134-1182 ConLeche.Frontend.scanStrNameLoop
 @[no_expose, l_impl ConLeche.Frontend.scanStrName ConLeche.Frontend.scanStrNameLoop]
 def scanStrName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -82,10 +82,10 @@ def scanStrName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"pre":p,"str":s}`. -/
 def strNameBit (k : Word) : Word :=
-  if k = 52 then 1 else if k = 61 then 2 else 0
+  if k = 53 then 1 else if k = 62 then 2 else 0
 /-- The value scanners of `{"pre":p,"str":s}`. -/
 def strNameVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 52 then slotNatN b ks v else if k = 61 then L.Scan.Str.scanStringN b v else 0
+  if k = 53 then slotNatN b ks v else if k = 62 then L.Scan.Str.scanStringN b v else 0
 /-- `scan_str_name(i)`. -/
 def strNameN (b : Array UInt8) (i : Word) : Word := objEntryN strNameBit (strNameVal b) 3 2 b i
 
@@ -100,12 +100,12 @@ def numNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 3) != 3 { return 0 };
       return ks + 1
     };
-    if k == 19 {  -- `i`
+    if k == 20 {  -- `i`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 52 {  -- `pre`
+    } else if k == 53 {  -- `pre`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -118,8 +118,8 @@ def numNameLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1203-1207 ConLeche.Frontend.scanNumName -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1154-1201 ConLeche.Frontend.scanNumNameLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1239-1243 ConLeche.Frontend.scanNumName -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1190-1237 ConLeche.Frontend.scanNumNameLoop
 @[no_expose, l_impl ConLeche.Frontend.scanNumName ConLeche.Frontend.scanNumNameLoop]
 def scanNumName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -132,10 +132,10 @@ def scanNumName : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"i":n,"pre":p}`. -/
 def numNameBit (k : Word) : Word :=
-  if k = 19 then 1 else if k = 52 then 2 else 0
+  if k = 20 then 1 else if k = 53 then 2 else 0
 /-- The value scanners of `{"i":n,"pre":p}`. -/
 def numNameVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 19 then slotNatN b ks v else if k = 52 then slotNatN b ks v else 0
+  if k = 20 then slotNatN b ks v else if k = 53 then slotNatN b ks v else 0
 /-- `scan_num_name(i)`. -/
 def numNameN (b : Array UInt8) (i : Word) : Word := objEntryN numNameBit (numNameVal b) 3 0 b i
 
@@ -155,7 +155,7 @@ def appLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 13 {  -- `fn`
+    } else if k == 14 {  -- `fn`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -168,8 +168,8 @@ def appLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1258-1262 ConLeche.Frontend.scanAppExpr -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1209-1256 ConLeche.Frontend.scanAppExprLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1294-1298 ConLeche.Frontend.scanAppExpr -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1245-1292 ConLeche.Frontend.scanAppExprLoop
 @[no_expose, l_impl ConLeche.Frontend.scanAppExpr ConLeche.Frontend.scanAppExprLoop]
 def scanApp : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -182,10 +182,10 @@ def scanApp : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"arg":A,"fn":F}`. -/
 def appBit (k : Word) : Word :=
-  if k = 3 then 1 else if k = 13 then 2 else 0
+  if k = 3 then 1 else if k = 14 then 2 else 0
 /-- The value scanners of `{"arg":A,"fn":F}`. -/
 def appVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 3 then slotNatN b ks v else if k = 13 then slotNatN b ks v else 0
+  if k = 3 then slotNatN b ks v else if k = 14 then slotNatN b ks v else 0
 /-- `scan_app(i)`. -/
 def appN (b : Array UInt8) (i : Word) : Word := objEntryN appBit (appVal b) 3 0 b i
 
@@ -212,12 +212,12 @@ def binderLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -230,10 +230,10 @@ def binderLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1332-1336 ConLeche.Frontend.scanLamExpr
-con-leche: ConLeche/Frontend/Scan/Scanner.lean:1406-1410 ConLeche.Frontend.scanForallExpr -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1264-1330 ConLeche.Frontend.scanLamExprLoop
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1338-1404 ConLeche.Frontend.scanForallExprLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1368-1372 ConLeche.Frontend.scanLamExpr
+con-leche: ConLeche/Frontend/Scan/Scanner.lean:1442-1446 ConLeche.Frontend.scanForallExpr -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1300-1366 ConLeche.Frontend.scanLamExprLoop
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1374-1440 ConLeche.Frontend.scanForallExprLoop
 @[no_expose, l_impl ConLeche.Frontend.scanLamExpr ConLeche.Frontend.scanForallExpr ConLeche.Frontend.scanLamExprLoop ConLeche.Frontend.scanForallExprLoop]
 def scanBinder : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -246,10 +246,10 @@ def scanBinder : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `lam` or `forallE` binder (con-leche's two loops have the same keys; Rust's `scan_binder_expr_loop`). -/
 def binderBit (k : Word) : Word :=
-  if k = 5 then 1 else if k = 6 then 2 else if k = 39 then 4 else if k = 66 then 8 else 0
+  if k = 5 then 1 else if k = 6 then 2 else if k = 40 then 4 else if k = 67 then 8 else 0
 /-- The value scanners of a `lam` or `forallE` binder (con-leche's two loops have the same keys; Rust's `scan_binder_expr_loop`). -/
 def binderVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 5 then binderInfoN b v else if k = 6 then slotNatN b ks v else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
+  if k = 5 then binderInfoN b v else if k = 6 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_binder(i)`. -/
 def binderN (b : Array UInt8) (i : Word) : Word := objEntryN binderBit (binderVal b) 15 1 b i
 
@@ -269,23 +269,23 @@ def letELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 42 {  -- `nondep`
+    } else if k == 43 {  -- `nondep`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 70 {  -- `value`
+    } else if k == 71 {  -- `value`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -298,8 +298,8 @@ def letELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1489-1493 ConLeche.Frontend.scanLetExpr -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1412-1487 ConLeche.Frontend.scanLetExprLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1525-1529 ConLeche.Frontend.scanLetExpr -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1448-1523 ConLeche.Frontend.scanLetExprLoop
 @[no_expose, l_impl ConLeche.Frontend.scanLetExpr ConLeche.Frontend.scanLetExprLoop]
 def scanLetE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -312,10 +312,10 @@ def scanLetE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `letE`. -/
 def letEBit (k : Word) : Word :=
-  if k = 6 then 1 else if k = 39 then 2 else if k = 42 then 4 else if k = 66 then 8 else if k = 70 then 16 else 0
+  if k = 6 then 1 else if k = 40 then 2 else if k = 43 then 4 else if k = 67 then 8 else if k = 71 then 16 else 0
 /-- The value scanners of a `letE`. -/
 def letEVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 6 then slotNatN b ks v else if k = 39 then slotNatN b ks v else if k = 42 then boolEndN b v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
+  if k = 6 then slotNatN b ks v else if k = 40 then slotNatN b ks v else if k = 43 then boolEndN b v else if k = 67 then slotNatN b ks v else if k = 71 then slotNatN b ks v else 0
 /-- `scan_let(i)`. -/
 def letEN (b : Array UInt8) (i : Word) : Word := objEntryN letEBit (letEVal b) 27 0 b i
 
@@ -330,12 +330,12 @@ def constELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 3) != 3 { return 0 };
       return ks + 1
     };
-    if k == 39 {  -- `name`
+    if k == 40 {  -- `name`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 69 {  -- `us`
+    } else if k == 70 {  -- `us`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
@@ -349,8 +349,8 @@ def constELoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1545-1549 ConLeche.Frontend.scanConstExpr -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1495-1543 ConLeche.Frontend.scanConstExprLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1581-1585 ConLeche.Frontend.scanConstExpr -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1531-1579 ConLeche.Frontend.scanConstExprLoop
 @[no_expose, l_impl ConLeche.Frontend.scanConstExpr ConLeche.Frontend.scanConstExprLoop]
 def scanConstE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -363,10 +363,10 @@ def scanConstE : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"name":N,"us":[…]}`. -/
 def constEBit (k : Word) : Word :=
-  if k = 39 then 1 else if k = 69 then 2 else 0
+  if k = 40 then 1 else if k = 70 then 2 else 0
 /-- The value scanners of `{"name":N,"us":[…]}`. -/
 def constEVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 39 then slotNatN b ks v else if k = 69 then (natListEntryN b v).1 else 0
+  if k = 40 then slotNatN b ks v else if k = 70 then (natListEntryN b v).1 else 0
 /-- `scan_const(i)`. -/
 def constEN (b : Array UInt8) (i : Word) : Word := objEntryN constEBit (constEVal b) 3 0 b i
 
@@ -381,17 +381,17 @@ def projLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 7) != 7 { return 0 };
       return ks + 1
     };
-    if k == 20 {  -- `idx`
+    if k == 21 {  -- `idx`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 63 {  -- `struct`
+    } else if k == 64 {  -- `struct`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 67 {  -- `typeName`
+    } else if k == 68 {  -- `typeName`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -404,8 +404,8 @@ def projLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1609-1613 ConLeche.Frontend.scanProjExpr -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1551-1607 ConLeche.Frontend.scanProjExprLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1645-1649 ConLeche.Frontend.scanProjExpr -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1587-1643 ConLeche.Frontend.scanProjExprLoop
 @[no_expose, l_impl ConLeche.Frontend.scanProjExpr ConLeche.Frontend.scanProjExprLoop]
 def scanProj : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -418,10 +418,10 @@ def scanProj : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of `{"idx":i,"struct":S,"typeName":T}`. -/
 def projBit (k : Word) : Word :=
-  if k = 20 then 1 else if k = 63 then 2 else if k = 67 then 4 else 0
+  if k = 21 then 1 else if k = 64 then 2 else if k = 68 then 4 else 0
 /-- The value scanners of `{"idx":i,"struct":S,"typeName":T}`. -/
 def projVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 20 then slotNatN b ks v else if k = 63 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
+  if k = 21 then slotNatN b ks v else if k = 64 then slotNatN b ks v else if k = 68 then slotNatN b ks v else 0
 /-- `scan_proj(i)`. -/
 def projN (b : Array UInt8) (i : Word) : Word := objEntryN projBit (projVal b) 7 0 b i
 
@@ -436,17 +436,17 @@ def ruleLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 7) != 7 { return 0 };
       return ks + 1
     };
-    if k == 10 {  -- `ctor`
+    if k == 11 {  -- `ctor`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 41 {  -- `nfields`
+    } else if k == 42 {  -- `nfields`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 57 {  -- `rhs`
+    } else if k == 58 {  -- `rhs`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -459,8 +459,8 @@ def ruleLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1673-1677 ConLeche.Frontend.scanRule -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1615-1671 ConLeche.Frontend.scanRuleLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1709-1713 ConLeche.Frontend.scanRule -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1651-1707 ConLeche.Frontend.scanRuleLoop
 @[no_expose, l_impl ConLeche.Frontend.scanRule ConLeche.Frontend.scanRuleLoop]
 def scanRule : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -473,10 +473,10 @@ def scanRule : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a recursor rule. -/
 def ruleBit (k : Word) : Word :=
-  if k = 10 then 1 else if k = 41 then 2 else if k = 57 then 4 else 0
+  if k = 11 then 1 else if k = 42 then 2 else if k = 58 then 4 else 0
 /-- The value scanners of a recursor rule. -/
 def ruleVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 10 then slotNatN b ks v else if k = 41 then slotNatN b ks v else if k = 57 then slotNatN b ks v else 0
+  if k = 11 then slotNatN b ks v else if k = 42 then slotNatN b ks v else if k = 58 then slotNatN b ks v else 0
 /-- `scan_rule(i)`. -/
 def ruleN (b : Array UInt8) (i : Word) : Word := objEntryN ruleBit (ruleVal b) 7 0 b i
 
@@ -508,8 +508,8 @@ def rulesLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1707-1711 ConLeche.Frontend.scanRules -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1679-1705 ConLeche.Frontend.scanRuleListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1743-1747 ConLeche.Frontend.scanRules -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1715-1741 ConLeche.Frontend.scanRuleListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanRules ConLeche.Frontend.scanRuleListLoop]
 def scanRules : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -540,56 +540,56 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 31 {  -- `isUnsafe`
+    } else if k == 32 {  -- `isUnsafe`
       if (seen & 2) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 32 {  -- `k`
+    } else if k == 33 {  -- `k`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 8) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 16
-    } else if k == 45 {  -- `numIndices`
+    } else if k == 46 {  -- `numIndices`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 32
-    } else if k == 46 {  -- `numMinors`
+    } else if k == 47 {  -- `numMinors`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 64
-    } else if k == 47 {  -- `numMotives`
+    } else if k == 48 {  -- `numMotives`
       if (seen & 128) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 128
-    } else if k == 49 {  -- `numParams`
+    } else if k == 50 {  -- `numParams`
       if (seen & 256) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 256
-    } else if k == 58 {  -- `rules`
+    } else if k == 59 {  -- `rules`
       if (seen & 512) != 0 { return 0 };
       e := call scan_rules(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 512
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 1024) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -602,8 +602,8 @@ def indRecLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1848-1852 ConLeche.Frontend.scanIndRec -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1713-1846 ConLeche.Frontend.scanIndRecLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1884-1888 ConLeche.Frontend.scanIndRec -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1749-1882 ConLeche.Frontend.scanIndRecLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndRec ConLeche.Frontend.scanIndRecLoop]
 def scanIndRec : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -616,10 +616,10 @@ def scanIndRec : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a recursor of an inductive declaration. -/
 def indRecBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 31 then 2 else if k = 32 then 4 else if k = 36 then 8 else if k = 39 then 16 else if k = 45 then 32 else if k = 46 then 64 else if k = 47 then 128 else if k = 49 then 256 else if k = 58 then 512 else if k = 66 then 1024 else 0
+  if k = 1 then 1 else if k = 32 then 2 else if k = 33 then 4 else if k = 37 then 8 else if k = 40 then 16 else if k = 46 then 32 else if k = 47 then 64 else if k = 48 then 128 else if k = 50 then 256 else if k = 59 then 512 else if k = 67 then 1024 else 0
 /-- The value scanners of a recursor of an inductive declaration. -/
 def indRecVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 31 then boolEndN b v else if k = 32 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 45 then slotNatN b ks v else if k = 46 then slotNatN b ks v else if k = 47 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 58 then rulesN b v else if k = 66 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 32 then boolEndN b v else if k = 33 then boolEndN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 46 then slotNatN b ks v else if k = 47 then slotNatN b ks v else if k = 48 then slotNatN b ks v else if k = 50 then slotNatN b ks v else if k = 59 then rulesN b v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_ind_rec(i)`. -/
 def indRecN (b : Array UInt8) (i : Word) : Word := objEntryN indRecBit (indRecVal b) 2047 0 b i
 
@@ -651,8 +651,8 @@ def indRecsLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1882-1886 ConLeche.Frontend.scanIndRecs -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1854-1880 ConLeche.Frontend.scanIndRecListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1918-1922 ConLeche.Frontend.scanIndRecs -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1890-1916 ConLeche.Frontend.scanIndRecListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndRecs ConLeche.Frontend.scanIndRecListLoop]
 def scanIndRecs : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -683,87 +683,87 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 11 {  -- `ctors`
+    } else if k == 12 {  -- `ctors`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 15 {  -- `hasEta`
+    } else if k == 16 {  -- `hasEta`
       if (seen & 16384) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 16384
-    } else if k == 16 {  -- `hasLargeElim`
+    } else if k == 17 {  -- `hasLargeElim`
       if (seen & 32768) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 32768
-    } else if k == 17 {  -- `hasProjections`
+    } else if k == 18 {  -- `hasProjections`
       if (seen & 8192) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8192
-    } else if k == 27 {  -- `isImpredicative`
+    } else if k == 28 {  -- `isImpredicative`
       if (seen & 2048) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2048
-    } else if k == 28 {  -- `isK`
+    } else if k == 29 {  -- `isK`
       if (seen & 4096) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4096
-    } else if k == 29 {  -- `isRec`
+    } else if k == 30 {  -- `isRec`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 30 {  -- `isReflexive`
+    } else if k == 31 {  -- `isReflexive`
       if (seen & 8) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 31 {  -- `isUnsafe`
+    } else if k == 32 {  -- `isUnsafe`
       if (seen & 16) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 16
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 32) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 32
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 64
-    } else if k == 45 {  -- `numIndices`
+    } else if k == 46 {  -- `numIndices`
       if (seen & 128) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 128
-    } else if k == 48 {  -- `numNested`
+    } else if k == 49 {  -- `numNested`
       if (seen & 256) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 256
-    } else if k == 49 {  -- `numParams`
+    } else if k == 50 {  -- `numParams`
       if (seen & 512) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 512
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 1024) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -776,8 +776,8 @@ def indTypeLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2069-2074 ConLeche.Frontend.scanIndType -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1888-2067 ConLeche.Frontend.scanIndTypeLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2105-2110 ConLeche.Frontend.scanIndType -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:1924-2103 ConLeche.Frontend.scanIndTypeLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndType ConLeche.Frontend.scanIndTypeLoop]
 def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -790,10 +790,10 @@ def scanIndType : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a type of an inductive declaration. -/
 def indTypeBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 11 then 2 else if k = 15 then 16384 else if k = 16 then 32768 else if k = 17 then 8192 else if k = 27 then 2048 else if k = 28 then 4096 else if k = 29 then 4 else if k = 30 then 8 else if k = 31 then 16 else if k = 36 then 32 else if k = 39 then 64 else if k = 45 then 128 else if k = 48 then 256 else if k = 49 then 512 else if k = 66 then 1024 else 0
+  if k = 1 then 1 else if k = 12 then 2 else if k = 16 then 16384 else if k = 17 then 32768 else if k = 18 then 8192 else if k = 28 then 2048 else if k = 29 then 4096 else if k = 30 then 4 else if k = 31 then 8 else if k = 32 then 16 else if k = 37 then 32 else if k = 40 then 64 else if k = 46 then 128 else if k = 49 then 256 else if k = 50 then 512 else if k = 67 then 1024 else 0
 /-- The value scanners of a type of an inductive declaration. -/
 def indTypeVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 11 then (natListEntryN b v).1 else if k = 15 then boolEndN b v else if k = 16 then boolEndN b v else if k = 17 then boolEndN b v else if k = 27 then boolEndN b v else if k = 28 then boolEndN b v else if k = 29 then boolEndN b v else if k = 30 then boolEndN b v else if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 45 then slotNatN b ks v else if k = 48 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 12 then (natListEntryN b v).1 else if k = 16 then boolEndN b v else if k = 17 then boolEndN b v else if k = 18 then boolEndN b v else if k = 28 then boolEndN b v else if k = 29 then boolEndN b v else if k = 30 then boolEndN b v else if k = 31 then boolEndN b v else if k = 32 then boolEndN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 46 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 50 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_ind_type(i)`. -/
 def indTypeN (b : Array UInt8) (i : Word) : Word := objEntryN indTypeBit (indTypeVal b) 2039 0 b i
 
@@ -825,8 +825,8 @@ def indTypesLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2104-2108 ConLeche.Frontend.scanIndTypes -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2076-2102 ConLeche.Frontend.scanIndTypeListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2140-2144 ConLeche.Frontend.scanIndTypes -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2112-2138 ConLeche.Frontend.scanIndTypeListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndTypes ConLeche.Frontend.scanIndTypeListLoop]
 def scanIndTypes : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -851,44 +851,44 @@ def indCtorLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 252) != 252 { return 0 };
       return ks + 1
     };
-    if k == 8 {  -- `cidx`
+    if k == 9 {  -- `cidx`
       if (seen & 1) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 1
-    } else if k == 25 {  -- `induct`
+    } else if k == 26 {  -- `induct`
       if (seen & 2) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 2
-    } else if k == 31 {  -- `isUnsafe`
+    } else if k == 32 {  -- `isUnsafe`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 8) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 16
-    } else if k == 44 {  -- `numFields`
+    } else if k == 45 {  -- `numFields`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 32
-    } else if k == 49 {  -- `numParams`
+    } else if k == 50 {  -- `numParams`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 64
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 128) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -901,8 +901,8 @@ def indCtorLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2217-2223 ConLeche.Frontend.scanIndCtor -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2110-2215 ConLeche.Frontend.scanIndCtorLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2253-2259 ConLeche.Frontend.scanIndCtor -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2146-2251 ConLeche.Frontend.scanIndCtorLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndCtor ConLeche.Frontend.scanIndCtorLoop]
 def scanIndCtor : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -915,10 +915,10 @@ def scanIndCtor : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a constructor of an inductive declaration. -/
 def indCtorBit (k : Word) : Word :=
-  if k = 8 then 1 else if k = 25 then 2 else if k = 31 then 4 else if k = 36 then 8 else if k = 39 then 16 else if k = 44 then 32 else if k = 49 then 64 else if k = 66 then 128 else 0
+  if k = 9 then 1 else if k = 26 then 2 else if k = 32 then 4 else if k = 37 then 8 else if k = 40 then 16 else if k = 45 then 32 else if k = 50 then 64 else if k = 67 then 128 else 0
 /-- The value scanners of a constructor of an inductive declaration. -/
 def indCtorVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 8 then slotNatN b ks v else if k = 25 then slotNatN b ks v else if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 44 then slotNatN b ks v else if k = 49 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
+  if k = 9 then slotNatN b ks v else if k = 26 then slotNatN b ks v else if k = 32 then boolEndN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 45 then slotNatN b ks v else if k = 50 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_ind_ctor(i)`. -/
 def indCtorN (b : Array UInt8) (i : Word) : Word := objEntryN indCtorBit (indCtorVal b) 252 0 b i
 
@@ -950,8 +950,8 @@ def indCtorsLoop : Stmt := lblk (i, cnt, w, c, e) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2253-2257 ConLeche.Frontend.scanIndCtors -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2225-2251 ConLeche.Frontend.scanIndCtorListLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2289-2293 ConLeche.Frontend.scanIndCtors -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2261-2287 ConLeche.Frontend.scanIndCtorListLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndCtors ConLeche.Frontend.scanIndCtorListLoop]
 def scanIndCtors : FunDecl := lfn (i) locals (cnt, w, c, e) {
   if i < len(IN.u8) && IN.u8[i] == 91 {
@@ -976,24 +976,24 @@ def axiomDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 15) != 15 { return 0 };
       return ks + 1
     };
-    if k == 31 {  -- `isUnsafe`
+    if k == 32 {  -- `isUnsafe`
       if (seen & 1) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1006,8 +1006,8 @@ def axiomDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2328-2332 ConLeche.Frontend.scanAxiomDecl -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2259-2326 ConLeche.Frontend.scanAxiomDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2364-2368 ConLeche.Frontend.scanAxiomDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2295-2362 ConLeche.Frontend.scanAxiomDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanAxiomDecl ConLeche.Frontend.scanAxiomDeclLoop]
 def scanAxiomD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1020,10 +1020,10 @@ def scanAxiomD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of an `axiom` declaration. -/
 def axiomDBit (k : Word) : Word :=
-  if k = 31 then 1 else if k = 36 then 2 else if k = 39 then 4 else if k = 66 then 8 else 0
+  if k = 32 then 1 else if k = 37 then 2 else if k = 40 then 4 else if k = 67 then 8 else 0
 /-- The value scanners of an `axiom` declaration. -/
 def axiomDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
+  if k = 32 then boolEndN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_axiom(i)`. -/
 def axiomDN (b : Array UInt8) (i : Word) : Word := objEntryN axiomDBit (axiomDVal b) 15 0 b i
 
@@ -1044,37 +1044,37 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 18 {  -- `hints`
+    } else if k == 19 {  -- `hints`
       if (seen & 2) != 0 { return 0 };
       e := call scan_hints(v);
       if e == 0 { return 0 };
       if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 4) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 59 {  -- `safety`
+    } else if k == 60 {  -- `safety`
       if (seen & 16) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
       if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 16
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 32
-    } else if k == 70 {  -- `value`
+    } else if k == 71 {  -- `value`
       if (seen & 64) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1087,8 +1087,8 @@ def defDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2431-2437 ConLeche.Frontend.scanDefDecl -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2334-2429 ConLeche.Frontend.scanDefDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2467-2473 ConLeche.Frontend.scanDefDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2370-2465 ConLeche.Frontend.scanDefDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanDefDecl ConLeche.Frontend.scanDefDeclLoop]
 def scanDefD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1101,10 +1101,10 @@ def scanDefD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `def` declaration. -/
 def defDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 18 then 2 else if k = 36 then 4 else if k = 39 then 8 else if k = 59 then 16 else if k = 66 then 32 else if k = 70 then 64 else 0
+  if k = 1 then 1 else if k = 19 then 2 else if k = 37 then 4 else if k = 40 then 8 else if k = 60 then 16 else if k = 67 then 32 else if k = 71 then 64 else 0
 /-- The value scanners of a `def` declaration. -/
 def defDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 18 then hintsN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 59 then L.Scan.Str.scanStringN b v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 19 then hintsN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 60 then L.Scan.Str.scanStringN b v else if k = 67 then slotNatN b ks v else if k = 71 then slotNatN b ks v else 0
 /-- `scan_def(i)`. -/
 def defDN (b : Array UInt8) (i : Word) : Word := objEntryN defDBit (defDVal b) 124 18 b i
 
@@ -1125,23 +1125,23 @@ def thmDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 70 {  -- `value`
+    } else if k == 71 {  -- `value`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1154,8 +1154,8 @@ def thmDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2516-2520 ConLeche.Frontend.scanThmDecl -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2439-2514 ConLeche.Frontend.scanThmDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2552-2556 ConLeche.Frontend.scanThmDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2475-2550 ConLeche.Frontend.scanThmDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanThmDecl ConLeche.Frontend.scanThmDeclLoop]
 def scanThmD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1168,10 +1168,10 @@ def scanThmD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `thm` declaration. -/
 def thmDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 36 then 2 else if k = 39 then 4 else if k = 66 then 8 else if k = 70 then 16 else 0
+  if k = 1 then 1 else if k = 37 then 2 else if k = 40 then 4 else if k = 67 then 8 else if k = 71 then 16 else 0
 /-- The value scanners of a `thm` declaration. -/
 def thmDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 67 then slotNatN b ks v else if k = 71 then slotNatN b ks v else 0
 /-- `scan_thm(i)`. -/
 def thmDN (b : Array UInt8) (i : Word) : Word := objEntryN thmDBit (thmDVal b) 30 0 b i
 
@@ -1192,29 +1192,29 @@ def opaqueDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 31 {  -- `isUnsafe`
+    } else if k == 32 {  -- `isUnsafe`
       if (seen & 2) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 4) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 8
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 16) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 16
-    } else if k == 70 {  -- `value`
+    } else if k == 71 {  -- `value`
       if (seen & 32) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1227,8 +1227,8 @@ def opaqueDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2609-2613 ConLeche.Frontend.scanOpaqueDecl -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2522-2607 ConLeche.Frontend.scanOpaqueDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2645-2649 ConLeche.Frontend.scanOpaqueDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2558-2643 ConLeche.Frontend.scanOpaqueDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanOpaqueDecl ConLeche.Frontend.scanOpaqueDeclLoop]
 def scanOpaqueD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1241,10 +1241,10 @@ def scanOpaqueD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of an `opaque` declaration. -/
 def opaqueDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 31 then 2 else if k = 36 then 4 else if k = 39 then 8 else if k = 66 then 16 else if k = 70 then 32 else 0
+  if k = 1 then 1 else if k = 32 then 2 else if k = 37 then 4 else if k = 40 then 8 else if k = 67 then 16 else if k = 71 then 32 else 0
 /-- The value scanners of an `opaque` declaration. -/
 def opaqueDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 31 then boolEndN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else if k = 70 then slotNatN b ks v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 32 then boolEndN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 67 then slotNatN b ks v else if k = 71 then slotNatN b ks v else 0
 /-- `scan_opaque(i)`. -/
 def opaqueDN (b : Array UInt8) (i : Word) : Word := objEntryN opaqueDBit (opaqueDVal b) 62 0 b i
 
@@ -1259,25 +1259,25 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if (seen & 15) != 15 { return 0 };
       return ks + 1
     };
-    if k == 33 {  -- `kind`
+    if k == 34 {  -- `kind`
       if (seen & 1) != 0 { return 0 };
       e := call scan_string(v);
       if e == 0 { return 0 };
       if 18446744073709551614 <= e { return e };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 36 {  -- `levelParams`
+    } else if k == 37 {  -- `levelParams`
       if (seen & 2) != 0 { return 0 };
       (e, x) := call scan_nat_list(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 39 {  -- `name`
+    } else if k == 40 {  -- `name`
       if (seen & 4) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
       seen := seen | 4
-    } else if k == 66 {  -- `type`
+    } else if k == 67 {  -- `type`
       if (seen & 8) != 0 { return 0 };
       e := call slot_nat(ks, v);
       if e == 0 { return 0 };
@@ -1290,8 +1290,8 @@ def quotDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2684-2688 ConLeche.Frontend.scanQuotDecl -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2615-2682 ConLeche.Frontend.scanQuotDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2720-2724 ConLeche.Frontend.scanQuotDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2651-2718 ConLeche.Frontend.scanQuotDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanQuotDecl ConLeche.Frontend.scanQuotDeclLoop]
 def scanQuotD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1304,10 +1304,10 @@ def scanQuotD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of a `quot` declaration. -/
 def quotDBit (k : Word) : Word :=
-  if k = 33 then 1 else if k = 36 then 2 else if k = 39 then 4 else if k = 66 then 8 else 0
+  if k = 34 then 1 else if k = 37 then 2 else if k = 40 then 4 else if k = 67 then 8 else 0
 /-- The value scanners of a `quot` declaration. -/
 def quotDVal (b : Array UInt8) (k ks v : Word) : Word :=
-  if k = 33 then L.Scan.Str.scanStringN b v else if k = 36 then (natListEntryN b v).1 else if k = 39 then slotNatN b ks v else if k = 66 then slotNatN b ks v else 0
+  if k = 34 then L.Scan.Str.scanStringN b v else if k = 37 then (natListEntryN b v).1 else if k = 40 then slotNatN b ks v else if k = 67 then slotNatN b ks v else 0
 /-- `scan_quot(i)`. -/
 def quotDN (b : Array UInt8) (i : Word) : Word := objEntryN quotDBit (quotDVal b) 15 1 b i
 
@@ -1328,25 +1328,25 @@ def indDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 1
-    } else if k == 11 {  -- `ctors`
+    } else if k == 12 {  -- `ctors`
       if (seen & 2) != 0 { return 0 };
       e := call scan_ind_ctors(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 2
-    } else if k == 31 {  -- `isUnsafe`
+    } else if k == 32 {  -- `isUnsafe`
       if (seen & 4) != 0 { return 0 };
       (ok, x, e) := call scan_bool(v);
       if ok == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 4
-    } else if k == 55 {  -- `recs`
+    } else if k == 56 {  -- `recs`
       if (seen & 8) != 0 { return 0 };
       e := call scan_ind_recs(v);
       if e == 0 { return 0 };
       if e <= ks { return 0 };
       seen := seen | 8
-    } else if k == 68 {  -- `types`
+    } else if k == 69 {  -- `types`
       if (seen & 16) != 0 { return 0 };
       e := call scan_ind_types(v);
       if e == 0 { return 0 };
@@ -1360,8 +1360,8 @@ def indDLoop : Stmt := lblk (i, w, seen, tag, ks, k, v, e, ok, x) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2769-2773 ConLeche.Frontend.scanIndDecl -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2690-2767 ConLeche.Frontend.scanIndDeclLoop
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2805-2809 ConLeche.Frontend.scanIndDecl -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2726-2803 ConLeche.Frontend.scanIndDeclLoop
 @[no_expose, l_impl ConLeche.Frontend.scanIndDecl ConLeche.Frontend.scanIndDeclLoop]
 def scanIndD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
   if i < len(IN.u8) && IN.u8[i] == 123 {
@@ -1374,10 +1374,10 @@ def scanIndD : FunDecl := lfn (i) locals (w, seen, tag, ks, k, v, e, ok, x) {
 
 /-- The key bits of an `inductive` declaration. -/
 def indDBit (k : Word) : Word :=
-  if k = 1 then 1 else if k = 11 then 2 else if k = 31 then 4 else if k = 55 then 8 else if k = 68 then 16 else 0
+  if k = 1 then 1 else if k = 12 then 2 else if k = 32 then 4 else if k = 56 then 8 else if k = 69 then 16 else 0
 /-- The value scanners of an `inductive` declaration. -/
 def indDVal (b : Array UInt8) (k _ks v : Word) : Word :=
-  if k = 1 then (natListEntryN b v).1 else if k = 11 then indCtorsN b v else if k = 31 then boolEndN b v else if k = 55 then indRecsN b v else if k = 68 then indTypesN b v else 0
+  if k = 1 then (natListEntryN b v).1 else if k = 12 then indCtorsN b v else if k = 32 then boolEndN b v else if k = 56 then indRecsN b v else if k = 69 then indTypesN b v else 0
 /-- `scan_ind_decl(i)`. -/
 def indDN (b : Array UInt8) (i : Word) : Word := objEntryN indDBit (indDVal b) 26 0 b i
 

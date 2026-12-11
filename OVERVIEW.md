@@ -568,7 +568,7 @@ it is proved from a word model that keeps the errors (`l_model … unified`:
 through the twin's `bind` and at a reject or decline site the L guard is the
 twin's failure condition. Functions whose call closure aborts only with class
 `0` (1479 of 1790) claim nothing, by a check of the program text
-([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L242-L243)).
+([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L245-L246)).
 
 ### 4.5 The composition
 
@@ -874,6 +874,10 @@ A slice address carries its tier in bit 40. The scratch tier's slices are
 dropped with the scratch tier; within one declaration the pool only grows
 (deviation D10).
 
+A string literal and a byte array literal have the same form: a slice of one
+byte per word. The projection of a string literal to its bytes (`proj String 0`)
+interns a byte array literal on the string's own slice, so it copies nothing.
+
 The environment's records (con-ron's constant, inductive and recursor infos)
 live in a second pool of the same shape, `EREC`, with tier-tagged addresses:
 tier 0 holds the stream index's and the pins' records, tier 1 a job's own (a
@@ -960,7 +964,7 @@ the condition) and `grind`, not by `finish` on every path.
 
 The relations nest by scope: one per store (`LitR`, `AppR`, …), the arena
 relation over all stores, the pool and the memos
-([`ArenaR`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/ArenaRel.lean#L285-L308)),
+([`ArenaR`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/ArenaRel.lean#L286-L309)),
 the core relation with the caches, the stage relation of the declaration
 checks, the loop relation of the fold. A refinement is stated at the smallest
 relation that suffices and lifted.
@@ -997,7 +1001,7 @@ from memory related to the twin's state before the stage, a returning call ends
 in memory related to the state after the twin's stage. The stages are proved at
 the checker's program and chained into entry 1's run; the last one, the
 stream index's build, is
-[`buildStage_checker`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/BuildStage.lean#L347-L353).
+[`buildStage_checker`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/BuildStage.lean#L372-L378).
 The twin's mutual recursion (whnf, defeq, infer) runs on fuel; the L side
 proves its refinement at every twin fuel at least the L fuel
 ([`InputsOK`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/Pipeline.lean#L74-L77) bounds only the sizes; the fuel is free).

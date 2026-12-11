@@ -188,7 +188,7 @@ names). -/
 
 /-- `mates_insert(bo, bl, j)`: `matesInsert` over the block's members from `j`: each member's
 mates list becomes its old list followed by the block's `bl` names, a fresh tier-0 slice. -/
--- con-ron: ConRon/Arena/Justify.lean:156-163 ConRon.Arena.matesInsert
+-- con-ron: ConRon/Arena/Justify.lean:157-164 ConRon.Arena.matesInsert
 @[no_expose, l_impl ConRon.Arena.matesInsert]
 def matesInsertL : FunDecl := lfn (bo, bl, j) locals (s, b, o, l, d, z) {
   if bl <= j { return 0 };
@@ -205,8 +205,8 @@ def matesInsertL : FunDecl := lfn (bo, bl, j) locals (s, b, o, l, d, z) {
 
 /-- `solution_of(cnt)`: `solutionOf`'s record mates, `recordMatesGo` over the records
 `0‥cnt - 1` (the rows `MAT*` empty on entry), with the scratch tier off (the lists persist). -/
--- con-ron: ConRon/Arena/Justify.lean:165-171 ConRon.Arena.recordMatesGo
--- con-ron: ConRon/Arena/Justify.lean:173-178 ConRon.Arena.solutionOf
+-- con-ron: ConRon/Arena/Justify.lean:166-172 ConRon.Arena.recordMatesGo
+-- con-ron: ConRon/Arena/Justify.lean:174-179 ConRon.Arena.solutionOf
 @[no_expose, l_impl ConRon.Arena.recordMatesGo ConRon.Arena.solutionOf]
 def solutionOfL : FunDecl := lfn (cnt) locals (k, z) {
   if CTL.u64[1] != 0 { abort };

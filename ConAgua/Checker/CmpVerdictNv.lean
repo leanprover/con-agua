@@ -169,6 +169,9 @@ import all ConAgua.Scan.Utf8
 import all ConAgua.Scan.Values
 import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 public import ConAgua.Checker.NoVerdictClosed
 public import ConAgua.Arena.JustifyRef7
 meta import ConAgua.Checker.NoVerdictClosed

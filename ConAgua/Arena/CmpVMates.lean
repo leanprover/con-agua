@@ -111,7 +111,7 @@ theorem cvMatesDen_recordMatesGo {st : EStore} :
         exact ih xs _ hxs hps hm
     · exact nomatch hd
 
-/-- con-leche: ConLeche/Cached/Justify.lean:144-146 solutionOf — **the mates of the solution the
+/-- con-leche: ConLeche/Cached/Justify.lean:145-147 solutionOf — **the mates of the solution the
 twin builds denote, handle by handle**. -/
 theorem cvMatesDen_solutionOf {st : EStore} {I : IStreamIndex} {ds : List IDeclaration}
     {dsU : List Declaration} (hd : denoteDecls st ds = some dsU) (hp : ∀ x ∈ ds, PersDecl x) :

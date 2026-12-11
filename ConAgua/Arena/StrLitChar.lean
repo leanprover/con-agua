@@ -5,9 +5,11 @@ public import ConAgua.Arena.StrLitTy
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.L.GrindAttr
-import ConAgua.Arena.DefEqMid
 import ConAgua.Arena.InferBodyLet
 import ConAgua.Arena.StrLitCv
+public import ConAgua.Arena.DeclNatBase
+import ConAgua.Arena.StrLitCtor
+import ConAgua.Arena.StrLitList
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.StrLit
@@ -15,12 +17,13 @@ import all ConAgua.Arena.StrLit
 @[expose] public section
 
 /-!
-# `char_of_nat_ty_ok`, `string_of_list_ty_ok` under `CoreS` (helper `defeq2-str-sup`)
+# The byte array literal's type gates under `CoreS`
 
-Each test is `str_cv`, the level-parameter count, a run of pin reads and interning that builds the
-expected domain and codomain (the twin's tail `cnTail`/`slTail`), then the `∀` comparison
-`faEqW`/`faEqT` (`StrLitTy.lean`). The tail's refinement chains the leaves with `coreRef_bind`; a
-pin read is a pure step (`pin_step`, `pinWord_step`).
+`string_of_byte_array_ty_ok`, `array_mk_ty_ok`, `byte_array_mk_ty_ok`, `uint8_of_nat_ty_ok`: a run of
+pin reads and interning that builds the expected type, then (at a found record) `str_cv`, the
+level-parameter count and the type compared as handles, as the twin's `lpFreeTyIs`. The steps
+chain the leaves with `coreRef_bind`; a pin read is a pure step (`pin_step`, `pin_stepAny` for the
+literal slots `52‥65`, `pinWord_step`).
 -/
 
 open ConRon.Arena
@@ -30,6 +33,8 @@ open scoped Lean.Order
 set_option experimental.vcgen true
 
 namespace L.Arena
+
+open L.Ind (ntBW)
 
 /-! ## Steps -/
 
@@ -50,7 +55,7 @@ include hp
 theorem pin_step {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List Word → β}
     {ok : List Word → Prop} (hS : CoreS dn m a vis fe M eb) {i : Word} {rp : List Word} {mp : Mem}
     (hc : callW p n "pin_at" [i] m = some (rp, mp))
-    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) (hi51 : i ≠ 51 := by decide) :
+    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) (hi51 : i.toNat < 51 := by decide) :
     CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨-, -, hi, hr⟩ := callW_pinAt p hp.pinAt n m i rp mp hc hi51
   refine coreRef_congr ?_ h
@@ -74,270 +79,363 @@ theorem faEq_step (hS : CoreS dn m a vis fe M eb) {ty X Y w : Word} (hty : HW ty
   exact cref_run hrun (coreAfter_refl hS) (by unfold decBool; rw [hr])
     (by unfold ResH; rw [hr]; exact hw)
 
+/-- **A `pin_at` read of any slot, then the rest** (`pinAt_refines`: the literal slots too). -/
+theorem pin_stepAny {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List Word → β}
+    {ok : List Word → Prop} (hS : CoreS dn m a vis fe M eb) {i : Word} {rp : List Word} {mp : Mem}
+    (hc : callW p n "pin_at" [i] m = some (rp, mp))
+    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) :
+    CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
+  obtain ⟨s', -, -, -, -, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ i) hc
+  refine coreRef_congr ?_ h
+  rw [StateT.run_bind, hrun, except_ok_bind]
+
 end steps
 
-/-! ## `char_of_nat_ty_ok` -/
+/-! ## The models -/
 
-/-- The twin's tail of `charOfNatTyOk`: `Nat`, `Char`, then the `∀` comparison. -/
-def cnTail (ty : EIdx) : AM Bool := do
-  let nt ← pinNat
-  let nc ← constE nt
-  let ch ← pinChar
-  let cc ← constE ch
-  faEqT ty nc cc
+l_model sobTy_specW (p : Prog) (hp : p.lookup "string_of_byte_array_ty_ok" = some stringOfByteArrayTyOkL)
+  fns [hp ↦ sobTyW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "const_e", callW_spec p n "intern_bvar",
+    callW_spec p n "mk_app", callW_spec p n "mk_forall", callW_spec p n "str_cv"]
+  grind [arena_grind] bind ntBW
 
-/-! The model of `char_of_nat_ty_ok` (generated), one continuation per call. -/
+l_model amkTy_specW (p : Prog) (hp : p.lookup "array_mk_ty_ok" = some arrayMkTyOkL)
+  fns [hp ↦ amkTyW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "str_param_sort", callW_spec p n "str_ls1",
+    callW_spec p n "intern_const", callW_spec p n "intern_bvar", callW_spec p n "mk_app",
+    callW_spec p n "mk_forall", callW_spec p n "str_cv"]
+  grind [arena_grind] bind ntBW
 
-/-- **`char_of_nat_ty_ok` is its model `cnW`** (generated). -/
-l_model charOfNatTyOk_spec (p : Prog) (hp : p.lookup "char_of_nat_ty_ok" = some charOfNatTyOkL)
-  fns [hp ↦ cnW]
-  specs [callW_spec p n "str_cv", callW_spec p n "pin_at", callW_spec p n "const_e",
-    callW_spec p n "e_view"]
-  grind [arena_grind] finish [] gen 20
+l_model bamkTy_specW (p : Prog) (hp : p.lookup "byte_array_mk_ty_ok" = some byteArrayMkTyOkL)
+  fns [hp ↦ bamkTyW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "pin_word", callW_spec p n "str_ls1",
+    callW_spec p n "intern_const", callW_spec p n "const_e", callW_spec p n "mk_app",
+    callW_spec p n "mk_forall", callW_spec p n "str_cv"]
+  grind [arena_grind] bind ntBW
 
-/-! ## `string_of_list_ty_ok` -/
+l_model u8nTy_specW (p : Prog) (hp : p.lookup "uint8_of_nat_ty_ok" = some uint8OfNatTyOkL)
+  fns [hp ↦ u8nTyW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "const_e", callW_spec p n "mk_forall",
+    callW_spec p n "str_cv"]
+  grind [arena_grind] bind ntBW
 
-/-- The twin's tail of `stringOfListTyOk`: `List.{0} Char`, `String`, then the `∀` comparison. -/
-def slTail (ty : EIdx) : AM Bool := do
-  let z ← zeroLevel
-  let zs ← internLsNode [z]
-  let li ← pinList
-  let lc ← internE (.const li zs)
-  let ch ← pinChar
-  let cc ← constE ch
-  let dom ← internE (.app lc cc)
-  let st ← pinString
-  let sc ← constE st
-  faEqT ty dom sc
+/-- The common tail of three of the models: the found record's level-parameter count and type
+against the interned `t` (the twin's `lpFreeTyIs`). -/
+def lpTailW (p : Prog) (n : Nat) (m : Mem) (found q t : Word) : Option (List Word × Mem) :=
+  if found = 0 then some ([0], m)
+  else ntBW (callW p n "str_cv" [q] m) fun c m₁ =>
+    if c.tail.headD 0 = 0 ∧ c.tail.tail.headD 0 = t then some ([1], m₁) else some ([0], m₁)
 
-/-! The model of `string_of_list_ty_ok` (generated), one continuation per call. -/
-
-/-- **`string_of_list_ty_ok` is its model `solW`** (generated). -/
-l_model stringOfListTyOk_spec (p : Prog)
-    (hp : p.lookup "string_of_list_ty_ok" = some stringOfListTyOkL)
-  fns [hp ↦ solW]
-  specs [callW_spec p n "str_cv", callW_spec p n "pin_word", callW_spec p n "str_ls1",
-    callW_spec p n "pin_at", callW_spec p n "intern_const", callW_spec p n "const_e",
-    callW_spec p n "mk_app", callW_spec p n "e_view"]
-  grind [arena_grind] finish [] gen 20
-
-
-/-- The generated tail's last block is `faEqW`. -/
-theorem cnW_faEq (p : Prog) (n : Nat) (ty nc : Word) (r : List Word) (m : Mem) :
-    cnW.k_const_e_2 p n ty nc (some (r, m)) = faEqW p n m ty nc (r.headD 0) := by
-  unfold faEqW
-  by_cases g : tagW ty ≠ 6
-  · rw [cnW.k_const_e_2.arm1 p n ty nc r m g, ite_eq_left g]
-  · rw [cnW.k_const_e_2.arm2 p n ty nc r m (by simpa using g), ite_eq_right g]
-    rcases callW p n "e_view" [ty] m with _ | ⟨g, m₁⟩
-    · rfl
-    · simp only [cnW.k_e_view.eq_2]; split <;> rfl
-
-/-- The generated tail's last block is `faEqW`. -/
-theorem solW_faEq (p : Prog) (n : Nat) (ty dom : Word) (r : List Word) (m : Mem) :
-    solW.k_const_e_2 p n ty dom (some (r, m)) = faEqW p n m ty dom (r.headD 0) := by
-  unfold faEqW
-  by_cases g : tagW ty ≠ 6
-  · rw [solW.k_const_e_2.arm1 p n ty dom r m g, ite_eq_left g]
-  · rw [solW.k_const_e_2.arm2 p n ty dom r m (by simpa using g), ite_eq_right g]
-    rcases callW p n "e_view" [ty] m with _ | ⟨g, m₁⟩
-    · rfl
-    · simp only [solW.k_e_view.eq_2]; split <;> rfl
+/-- The leaves the type gates run before they read the found record. -/
+def strTyLeafFns : List FnName :=
+  ["pin_at", "pin_word", "const_e", "mk_forall", "mk_app", "str_ls1", "intern_const", "intern_bvar"]
 
 section calls
 variable (p : Prog) (hp : StrLitProg p) {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem}
   {a : AState} {vis : Word} {fe : IFEnv} {M : ModeMaps} {eb : Word} {r : List Word}
 include hp
 
-theorem cnTail_ref (hS : CoreS dn m a vis fe M eb) {ty w : Word} (hty : HW ty)
-    (h : cnW.k_pin_at p n ty (callW p n "pin_at" [1] m) = some (w, m')) (hr : r.headD 0 = w) :
-    CoreRef (cnTail (decI ty)) a decBool dn m vis fe M eb r m' := by
-  cases h1 : callW p n "pin_at" [1] m with
-  | none => rw [h1] at h; cases h
-  | some q₁ =>
-  obtain ⟨nt, m₁⟩ := q₁
-  rw [h1, cnW.k_pin_at.arm1] at h
-  obtain ⟨hmq, -, -, hnt⟩ := callW_pinAt p hp.pinAt n m 1 nt m₁ h1
-  subst m₁
-  have hnt' : HW (nt.headD 0) := by rw [hnt]; exact hS.pins.names_lt _ (by decide)
-  cases h2 : callW p n "const_e" [nt.headD 0] m with
-  | none => rw [h2] at h; cases h
-  | some q₂ =>
-  obtain ⟨nc, m₂⟩ := q₂
-  rw [h2, cnW.k_const_e.arm1] at h
-  refine pin_step p hp hS h1 (coreRef_bind (constE_call p hp hS hnt' h2) fun M₂ hS₂ => ?_)
-  cases h3 : callW p n "pin_at" [10] m₂ with
-  | none => rw [h3] at h; cases h
-  | some q₃ =>
-  obtain ⟨ch, m₃⟩ := q₃
-  rw [h3, cnW.k_pin_at_2.arm1] at h
-  obtain ⟨hmq, -, -, hch⟩ := callW_pinAt p hp.pinAt n m₂ 10 ch m₃ h3
-  subst m₃
-  have hch' : HW (ch.headD 0) := by rw [hch]; exact hS₂.pins.names_lt _ (by decide)
-  cases h4 : callW p n "const_e" [ch.headD 0] m₂ with
-  | none => rw [h4] at h; cases h
-  | some q₄ =>
-  obtain ⟨cc, m₄⟩ := q₄
-  rw [h4, cnW_faEq] at h
-  have hnc := (constE_call p hp hS hnt' h2).resOk
-  refine pin_step p hp hS₂ h3 (coreRef_bind (constE_call p hp hS₂ hch' h4) fun M₄ hS₄ => ?_)
-  have hcc := (constE_call p hp hS₂ hch' h4).resOk
-  exact faEq_step p hp hS₄ hty hnc hcc h hr
+set_option maxRecDepth 8192 in
+/-- **The type gates' leaves keep the record pool** (they are core functions). -/
+theorem strTyLeaf_erec {f : FnName} (hf : f ∈ strTyLeafFns) {vs : List Word}
+    (h : callW p n f vs m = some (r, m')) : erecP m' = erecP m :=
+  (callW_erec_closedT hp.coreErec (by
+    simp only [strTyLeafFns, List.mem_cons, List.mem_nil_iff, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide) h).2.2.2
 
-/-- The twins' common prefix: the constant's value, no level parameters; then the tail `T`. -/
-def noLpT (T : EIdx → AM Bool) : Option IConstantInfo → AM Bool
-  | some ci => do
-    let cv := ci.toConstantVal
-    if !cv.levelParams.isEmpty then pure false else T cv.type
-  | none => pure false
+/-- **`mk_forall` refines `internE (.forallE …)` under `CoreS`.** -/
+theorem mkForall_call (hS : CoreS dn m a vis fe M eb) {t b : Word}
+    (h : callW p n "mk_forall" [t, b] m = some (r, m')) :
+    CoreRef (internE (.forallE (decE t) (decE b))) a decH dn m vis fe M eb r m' := by
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (mkForall_spec p hp.spine.derb hp.forallFind hp.forallPush hp.internForall hp.mkForall n _ t b) h
+  exact mkForall_core hS t b r hW
 
-/-- **The common prefix of the two tests refines the twins'**, given the tail's refinement. -/
-theorem noLp_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
-    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
-    {K0 : Option (List Word × Mem) → Option (Word × Mem)} {TW : Mem → Word → Option (Word × Mem)}
-    {T : EIdx → AM Bool} (hn : K0 none = none)
-    (hK : ∀ c m₁, K0 (some (c, m₁)) =
-      if c.tail.headD 0 ≠ 0 then some (0, m₁) else TW m₁ (c.tail.tail.headD 0))
-    (hW : (if found = 0 then some (0, m) else K0 (callW p n "str_cv" [q] m)) = some (r.headD 0, m'))
-    (htail : ∀ m₁ a₁ M₁ ty, CoreS dn m₁ a₁ vis fe M₁ eb → HW ty → TW m₁ ty = some (r.headD 0, m') →
-      CoreRef (T (decI ty)) a₁ decBool dn m₁ vis fe M₁ eb r m') :
-    CoreRef (noLpT T (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+/-- A pin read keeps the twin's state. -/
+theorem pinAt_st (hS : CoreS dn m a vis fe M eb) {w : Word} {k : Nat} (hw : w.toNat = k)
+    (h : callW p n "pin_at" [w] m = some (r, m')) : AM.st (pinAt k) a = a := by
+  obtain ⟨s', -, -, -, -, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ w) h
+  subst hw; unfold AM.st; rw [hrun]
+
+/-- **The tail `lpFreeTyIs`** at a memory whose record pool is the one `found`, `q` were read at. -/
+theorem lpTail_call {m₁ : Mem} (hS : CoreS dn m₁ a vis fe M eb) (he : erecP m₁ = erecP m)
+    {found q t : Word} (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci) (ht : HW t)
+    (hW : lpTailW p n m₁ found q t = some (r, m')) :
+    CoreRef (pure (lpFreeTyIs (envFound m found q) (decE t)) : AM Bool) a decBool dn m₁ vis fe M eb
+      r m' := by
+  unfold lpTailW at hW
   by_cases hf0 : found = 0
   · rw [ite_eq_left hf0] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨hr, hm⟩ := hW
-    rw [← hm]
-    simp only [envFound, hf0, ↓reduceIte]
-    exact cref_run (v := false) rfl (coreAfter_refl hS) (by rw [decBool, ← hr]; rfl)
-      (by unfold ResH HW; rw [← hr]; decide)
+    obtain ⟨rfl, rfl⟩ := hW
+    simp only [envFound, hf0, ↓reduceIte, lpFreeTyIs]
+    exact coreRef_ret hS rfl (by unfold ResH HW; decide)
   rw [ite_eq_right hf0] at hW
   obtain ⟨ci, hci⟩ := hdec hf0
-  rw [show envFound m found q = some ci by simp only [envFound, hf0, ↓reduceIte, hci]]
-  rcases h1 : callW p n "str_cv" [q] m with _ | ⟨c, m₁⟩
-  · rw [h1, hn] at hW; cases hW
-  rw [h1, hK] at hW
-  obtain ⟨hm₁, -, hlen, hty, hhw⟩ := cv_call p hp hS hci h1
-  subst m₁
-  dsimp only [noLpT]
-  generalize ci.toConstantVal = cv at hlen hty
-  by_cases hll : c.tail.headD 0 ≠ 0
-  · rw [ite_eq_left hll] at hW
+  have hdf : envFound m found q = some ci := by simp only [envFound, hf0, ↓reduceIte, hci]
+  rw [hdf]
+  rw [← he] at hci
+  bstep hW, h1 : callW p n "str_cv" [q] m₁ => c, m₂
+  obtain ⟨rfl, -, hlen, hty, hhw⟩ := cv_call p hp hS hci h1
+  have hle : ci.toConstantVal.levelParams.isEmpty = decide (c.tail.headD 0 = 0) := by
+    rw [Bool.eq_iff_iff, List.isEmpty_iff, decide_eq_true_iff, ← List.length_eq_zero_iff, hlen]
+    constructor
+    · intro h; exact UInt64.toNat_inj.mp (by simpa using h)
+    · intro h; rw [h]; rfl
+  have hv : lpFreeTyIs (some ci) (decE t) =
+      decide (c.tail.headD 0 = 0 ∧ c.tail.tail.headD 0 = t) := by
+    simp only [lpFreeTyIs, hle, hty, decE_eq, decI_beq _ _ hhw ht, Bool.decide_and]
+  rw [hv]
+  by_cases hc : c.tail.headD 0 = 0 ∧ c.tail.tail.headD 0 = t
+  · rw [ite_eq_left hc] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨hr, rfl⟩ := hW
-    have he : cv.levelParams.isEmpty = false := by
-      rcases hl : cv.levelParams with _ | ⟨x, xs⟩
-      · rw [hl] at hlen; exact absurd (UInt64.toNat_inj.mp (by rw [← hlen]; rfl)) hll
-      · rfl
-    rw [he]
-    exact coreRef_ret hS (by unfold decBool; rw [← hr]; rfl) (by unfold ResH HW; rw [← hr]; decide)
-  rw [ite_eq_right hll] at hW
-  have he : cv.levelParams.isEmpty = true := by
-    rcases hl : cv.levelParams with _ | ⟨x, xs⟩
-    · rfl
-    · rw [hl] at hlen; simp only [List.length_cons] at hlen
-      have : c.tail.headD 0 = 0 := by simpa using hll
-      rw [this] at hlen; simp at hlen
-  simp only [he, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hty]
-  exact htail _ _ _ _ hS hhw hW
+    obtain ⟨rfl, rfl⟩ := hW
+    exact coreRef_ret hS (by rw [decide_eq_true hc]; rfl) (by unfold ResH HW; decide)
+  · rw [ite_eq_right hc] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    exact coreRef_ret hS (by rw [decide_eq_false hc]; rfl) (by unfold ResH HW; decide)
 
-/-- **`char_of_nat_ty_ok` refines `charOfNatTyOk`.** -/
-@[refines ConRon.Arena.charOfNatTyOk]
-theorem charOfNatTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+/-- **`string_of_byte_array_ty_ok` refines `stringOfByteArrayTyOk`.** -/
+@[refines ConRon.Arena.stringOfByteArrayTyOk]
+theorem stringOfByteArrayTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
     (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
-    (h : callW p n "char_of_nat_ty_ok" [found, q] m = some (r, m')) :
-    CoreRef (charOfNatTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+    (h : callW p n "string_of_byte_array_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (stringOfByteArrayTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
   cases n with
   | zero => rw [callW_zero] at h; cases h
   | succ n =>
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (charOfNatTyOk_spec p hp.charOfNatTyOk (n + 1) _ found q) h
-  exact noLp_call (K0 := cnW.k_str_cv p n) (TW := fun m₁ ty => cnW.k_pin_at p n ty (callW p n "pin_at" [1] m₁)) p hp hS hdec rfl (fun _ _ => rfl) hW
-    fun _ _ _ _ hS₁ hhw hW => cnTail_ref p hp hS₁ hhw hW rfl
+    (sobTy_specW p hp.stringOfByteArrayTyOk (n + 1) _ found q) h
+  change sobTyW p (n + 1) m found q = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  simp only [sobTyW] at hW
+  unfold stringOfByteArrayTyOk pinByteArray pinByteArrayIsValidUtf8 pinString
+  bstep hW, h1 : callW p n "pin_at" [54] m => r₁, m₁
+  have c1 := pinAt_call p hp hS rfl h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  bstep hW, h2 : callW p n "const_e" [r₁.headD 0] m₁ => r₂, m₂
+  have c2 := constE_call p hp hS₁ c1.resOk h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  bstep hW, h3 : callW p n "pin_at" [55] m₂ => r₃, m₃
+  have c3 := pinAt_call p hp hS₂ rfl h3
+  refine coreRef_bind c3 fun M₃ hS₃ => ?_
+  bstep hW, h4 : callW p n "const_e" [r₃.headD 0] m₃ => r₄, m₄
+  have c4 := constE_call p hp hS₃ c3.resOk h4
+  refine coreRef_bind c4 fun M₄ hS₄ => ?_
+  bstep hW, h5 : callW p n "intern_bvar" [0] m₄ => r₅, m₅
+  refine coreRef_bind (bvar_call p hp hS₄ h5) fun M₅ hS₅ => ?_
+  bstep hW, h6 : callW p n "mk_app" [r₄.headD 0, r₅.headD 0] m₅ => r₆, m₆
+  refine coreRef_bind (app_call p hp hS₅ h6) fun M₆ hS₆ => ?_
+  bstep hW, h7 : callW p n "pin_at" [5] m₆ => r₇, m₇
+  have c7 := pinAt_call p hp hS₆ rfl h7
+  refine coreRef_bind c7 fun M₇ hS₇ => ?_
+  bstep hW, h8 : callW p n "const_e" [r₇.headD 0] m₇ => r₈, m₈
+  have c8 := constE_call p hp hS₇ c7.resOk h8
+  refine coreRef_bind c8 fun M₈ hS₈ => ?_
+  bstep hW, h9 : callW p n "mk_forall" [r₆.headD 0, r₈.headD 0] m₈ => r₉, m₉
+  refine coreRef_bind (mkForall_call p hp hS₈ h9) fun M₉ hS₉ => ?_
+  bstep hW, h10 : callW p n "mk_forall" [r₂.headD 0, r₉.headD 0] m₉ => r₁₀, m₁₀
+  have c10 := mkForall_call p hp hS₉ h10
+  refine coreRef_bind c10 fun M₁₀ hS₁₀ => ?_
+  have e (f : FnName) (hf : f ∈ strTyLeafFns) {vs : List Word} {x y : Mem} {ρ : List Word}
+      (hc : callW p n f vs x = some (ρ, y)) : erecP y = erecP x := strTyLeaf_erec p hp hf hc
+  have he : erecP m₁₀ = erecP m := by
+    rw [e _ (by decide) h10, e _ (by decide) h9, e _ (by decide) h8, e _ (by decide) h7,
+      e _ (by decide) h6, e _ (by decide) h5, e _ (by decide) h4, e _ (by decide) h3,
+      e _ (by decide) h2, e _ (by decide) h1]
+  exact lpTail_call p hp hS₁₀ he hdec c10.resOk hW
 
-theorem slTail_ref (hS : CoreS dn m a vis fe M eb) {ty w : Word} (hty : HW ty)
-    (h : solW.k_pin_word p n ty (callW p n "pin_word" [53] m) = some (w, m')) (hr : r.headD 0 = w) :
-    CoreRef (slTail (decI ty)) a decBool dn m vis fe M eb r m' := by
-  cases h1 : callW p n "pin_word" [53] m with
-  | none => rw [h1] at h; cases h
-  | some q₁ =>
-  obtain ⟨zl, m₁⟩ := q₁
-  rw [h1, solW.k_pin_word.arm1] at h
-  obtain ⟨hmq, -, hzl⟩ := callW_pinWord p hp.pinWord n m 53 zl m₁ h1
+/-- **`array_mk_ty_ok` refines `arrayMkTyOk`.** -/
+@[refines ConRon.Arena.arrayMkTyOk]
+theorem arrayMkTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (hlps : ∀ ci, envFound m found q = some ci →
+      ∃ ks, ci.toConstantVal.levelParams.mapM (denoteN a.store.ns) = some ks)
+    (h : callW p n "array_mk_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (arrayMkTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (amkTy_specW p hp.arrayMkTyOk (n + 1) _ found q) h
+  change amkTyW p (n + 1) m found q = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  simp only [amkTyW] at hW
+  by_cases hf0 : found = 0
+  · rw [ite_eq_left hf0] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    simp only [envFound, hf0, ↓reduceIte, arrayMkTyOk]
+    exact coreRef_ret hS rfl (by unfold ResH HW; decide)
+  rw [ite_eq_right hf0] at hW
+  obtain ⟨ci, hci⟩ := hdec hf0
+  have hfd : envFound m found q = some ci := by simp only [envFound, hf0, ↓reduceIte, hci]
+  rw [hfd]
+  bstep hW, h1 : callW p n "str_cv" [q] m => c, m₁
+  obtain ⟨hm₁, hsl, hlen, hty, hhw⟩ := cv_call p hp hS hci h1
   subst m₁
-  have hzl' : HW (zl.headD 0) := by rw [hzl]; exact hS.pins.lv_lt.2.1
-  cases h2 : callW p n "str_ls1" [zl.headD 0] m with
-  | none => rw [h2] at h; cases h
-  | some q₂ =>
-  obtain ⟨zs, m₂⟩ := q₂
-  rw [h2, solW.k_str_ls1.arm1] at h
-  have hzs := (ls1_call p hp hS hzl' (zero_den hS hzl) h2).resOk
-  refine pinWord_step p hp hS h1 (coreRef_bind (ls1_call p hp hS hzl' (zero_den hS hzl) h2) fun M₂ hS₂ => ?_)
-  cases h3 : callW p n "pin_at" [7] m₂ with
-  | none => rw [h3] at h; cases h
-  | some q₃ =>
-  obtain ⟨li, m₃⟩ := q₃
-  rw [h3, solW.k_pin_at.arm1] at h
-  obtain ⟨hmq, -, -, hli⟩ := callW_pinAt p hp.pinAt n m₂ 7 li m₃ h3
-  subst m₃
-  have hli' : HW (li.headD 0) := by rw [hli]; exact hS₂.pins.names_lt _ (by decide)
-  cases h4 : callW p n "intern_const" [li.headD 0, zs.headD 0] m₂ with
-  | none => rw [h4] at h; cases h
-  | some q₄ =>
-  obtain ⟨lc, m₄⟩ := q₄
-  rw [h4, solW.k_intern_const.arm1] at h
-  have hzd := ls1_den p hp hS hzl' h2 (zero_den hS hzl)
-  refine pin_step p hp hS₂ h3 (coreRef_bind (const_call p hp hS₂ hli' hzs h4 hzd) fun M₄ hS₄ => ?_)
-  cases h5 : callW p n "pin_at" [10] m₄ with
-  | none => rw [h5] at h; cases h
-  | some q₅ =>
-  obtain ⟨ch, m₅⟩ := q₅
-  rw [h5, solW.k_pin_at_2.arm1] at h
-  obtain ⟨hmq, -, -, hch⟩ := callW_pinAt p hp.pinAt n m₄ 10 ch m₅ h5
-  subst m₅
-  have hch' : HW (ch.headD 0) := by rw [hch]; exact hS₄.pins.names_lt _ (by decide)
-  cases h6 : callW p n "const_e" [ch.headD 0] m₄ with
-  | none => rw [h6] at h; cases h
-  | some q₆ =>
-  obtain ⟨cc, m₆⟩ := q₆
-  rw [h6, solW.k_const_e.arm1] at h
-  refine pin_step p hp hS₄ h5 (coreRef_bind (constE_call p hp hS₄ hch' h6) fun M₆ hS₆ => ?_)
-  cases h7 : callW p n "mk_app" [lc.headD 0, cc.headD 0] m₆ with
-  | none => rw [h7] at h; cases h
-  | some q₇ =>
-  obtain ⟨dom, m₇⟩ := q₇
-  rw [h7, solW.k_mk_app.arm1] at h
-  have hdom := (app_call p hp hS₆ h7).resOk
-  refine coreRef_bind (app_call p hp hS₆ h7) fun M₇ hS₇ => ?_
-  cases h8 : callW p n "pin_at" [5] m₇ with
-  | none => rw [h8] at h; cases h
-  | some q₈ =>
-  obtain ⟨st, m₈⟩ := q₈
-  rw [h8, solW.k_pin_at_3.arm1] at h
-  obtain ⟨hmq, -, -, hst⟩ := callW_pinAt p hp.pinAt n m₇ 5 st m₈ h8
-  subst m₈
-  have hst' : HW (st.headD 0) := by rw [hst]; exact hS₇.pins.names_lt _ (by decide)
-  cases h9 : callW p n "const_e" [st.headD 0] m₇ with
-  | none => rw [h9] at h; cases h
-  | some q₉ =>
-  obtain ⟨sc, m₉⟩ := q₉
-  rw [h9, solW_faEq] at h
-  refine pin_step p hp hS₇ h8 (coreRef_bind (constE_call p hp hS₇ hst' h9) fun M₉ hS₉ => ?_)
-  have hsc := (constE_call p hp hS₇ hst' h9).resOk
-  exact faEq_step p hp hS₉ hty hdom hsc h hr
+  obtain ⟨ks, hks⟩ := hlps ci hfd
+  dsimp only [arrayMkTyOk]
+  generalize ci.toConstantVal = cv at hsl hlen hty hks
+  by_cases hl : c.tail.headD 0 ≠ 1
+  · rw [ite_eq_left hl] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    split
+    · rename_i x hx; exact absurd hx (lp_ne hlen hl x)
+    · exact coreRef_ret hS rfl (by unfold ResH HW; decide)
+  rw [ite_eq_right hl] at hW
+  have hl' : c.tail.headD 0 = 1 := by simpa using hl
+  obtain ⟨hlp, hw⟩ := lp_one hsl hl'
+  rw [hlp]
+  dsimp only
+  rw [hlp] at hks
+  have hden : ∃ x, denoteN a.store.ls.ns (decI (erRd m (c.headD 0))) = some x := by
+    cases hx : denoteN a.store.ns (decI (erRd m (c.headD 0))) with
+    | none => rw [List.mapM_cons, hx] at hks; simp at hks
+    | some x => exact ⟨x, hx⟩
+  rw [L.Ind.erRd_foldN] at hW
+  unfold pinList pinArray
+  bstep hW, h2 : callW p n "str_param_sort" [erRd m (c.headD 0)] m => s, m₂
+  refine paramSort_run p hp hS hw hden h2 fun M₂ a₂ hpl hso hpd₂ hS₂ => ?_
+  bstep hW, h3 : callW p n "str_ls1" [s.headD 0] m₂ => l, m₃
+  have R3 := ls1_call p hp hS₂ hpl hpd₂ h3
+  have hl3 := ls1_den p hp hS₂ hpl h3 hpd₂
+  refine coreRef_bind R3 fun M₃ hS₃ => ?_
+  bstep hW, h4 : callW p n "pin_at" [7] m₃ => i, m₄
+  have c4 := pinAt_call p hp hS₃ rfl h4
+  refine coreRef_bind c4 fun M₄ hS₄ => ?_
+  bstep hW, h5 : callW p n "intern_const" [i.headD 0, l.headD 0] m₄ => y₁, m₅
+  have c5 := const_call p hp hS₄ c4.resOk R3.resOk h5 (by rw [pinAt_st p hp hS₃ (k := PIN_LIST) rfl h4]; exact hl3)
+  refine coreRef_bind c5 fun M₅ hS₅ => ?_
+  bstep hW, h6 : callW p n "pin_at" [57] m₅ => j, m₆
+  have c6 := pinAt_call p hp hS₅ rfl h6
+  refine coreRef_bind c6 fun M₆ hS₆ => ?_
+  bstep hW, h7 : callW p n "intern_const" [j.headD 0, l.headD 0] m₆ => y₂, m₇
+  refine coreRef_bind (const_call p hp hS₆ c6.resOk R3.resOk h7 (by
+    rw [pinAt_st p hp hS₅ (k := PIN_ARRAY) rfl h6]
+    exact lss_den (by rw [pinAt_st p hp hS₃ (k := PIN_LIST) rfl h4]; exact hl3) (keeps_cpl_internConst _ _) c5 rfl))
+    fun M₇ hS₇ => ?_
+  bstep hW, h8 : callW p n "intern_bvar" [0] m₇ => x₀, m₈
+  refine coreRef_bind (bvar_call p hp hS₇ h8) fun M₈ hS₈ => ?_
+  bstep hW, h9 : callW p n "intern_bvar" [1] m₈ => x₁, m₉
+  refine coreRef_bind (bvar_call p hp hS₈ h9) fun M₉ hS₉ => ?_
+  bstep hW, h10 : callW p n "mk_app" [y₁.headD 0, x₀.headD 0] m₉ => d, m₁₀
+  refine coreRef_bind (app_call p hp hS₉ h10) fun M₁₀ hS₁₀ => ?_
+  bstep hW, h11 : callW p n "mk_app" [y₂.headD 0, x₁.headD 0] m₁₀ => e, m₁₁
+  refine coreRef_bind (app_call p hp hS₁₀ h11) fun M₁₁ hS₁₁ => ?_
+  bstep hW, h12 : callW p n "mk_forall" [d.headD 0, e.headD 0] m₁₁ => g, m₁₂
+  refine coreRef_bind (mkForall_call p hp hS₁₁ h12) fun M₁₂ hS₁₂ => ?_
+  bstep hW, h13 : callW p n "mk_forall" [s.tail.headD 0, g.headD 0] m₁₂ => t, m₁₃
+  have c13 := mkForall_call p hp hS₁₂ h13
+  refine coreRef_bind c13 fun M₁₃ hS₁₃ => ?_
+  rw [hty]
+  show CoreRef (pure ((decI (c.tail.tail.headD 0) : EIdx) == decI (t.headD 0))) _ _ _ _ _ _ _ _ _ _ _
+  rw [decI_beq _ _ hhw c13.resOk]
+  by_cases hc : c.tail.tail.headD 0 = t.headD 0
+  · rw [ite_eq_left hc] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    exact coreRef_ret hS₁₃ (by rw [decide_eq_true hc]; rfl) (by unfold ResH HW; decide)
+  · rw [ite_eq_right hc] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨rfl, rfl⟩ := hW
+    exact coreRef_ret hS₁₃ (by rw [decide_eq_false hc]; rfl) (by unfold ResH HW; decide)
 
-/-- **`string_of_list_ty_ok` refines `stringOfListTyOk`.** -/
-@[refines ConRon.Arena.stringOfListTyOk]
-theorem stringOfListTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+/-- **`byte_array_mk_ty_ok` refines `byteArrayMkTyOk`.** -/
+@[refines ConRon.Arena.byteArrayMkTyOk]
+theorem byteArrayMkTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
     (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
-    (h : callW p n "string_of_list_ty_ok" [found, q] m = some (r, m')) :
-    CoreRef (stringOfListTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+    (h : callW p n "byte_array_mk_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (byteArrayMkTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
   cases n with
   | zero => rw [callW_zero] at h; cases h
   | succ n =>
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (stringOfListTyOk_spec p hp.stringOfListTyOk (n + 1) _ found q) h
-  exact noLp_call (K0 := solW.k_str_cv p n) (TW := fun m₁ ty => solW.k_pin_word p n ty (callW p n "pin_word" [53] m₁)) p hp hS hdec rfl (fun _ _ => rfl) hW
-    fun _ _ _ _ hS₁ hhw hW => slTail_ref p hp hS₁ hhw hW rfl
+    (bamkTy_specW p hp.byteArrayMkTyOk (n + 1) _ found q) h
+  change bamkTyW p (n + 1) m found q = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  simp only [bamkTyW] at hW
+  unfold byteArrayMkTyOk pinArray pinUInt8 pinByteArray
+  bstep hW, h1 : callW p n "pin_at" [57] m => r₁, m₁
+  have c1 := pinAt_call p hp hS rfl h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  bstep hW, h2 : callW p n "pin_word" [53] m₁ => r₂, m₂
+  bstep hW, h3 : callW p n "str_ls1" [r₂.headD 0] m₂ => r₃, m₃
+  bstep hW, h4 : callW p n "intern_const" [r₁.headD 0, r₃.headD 0] m₃ => r₄, m₄
+  refine coreRef_bind (dec₁ := decH) (ok₁ := ResH) (r₁ := r₄) (m₁ := m₄) (T₁ := constEZero (decI (r₁.headD 0)))
+    ?_ fun M₄ hS₄ => ?_
+  · unfold constEZero
+    have c2 := pinZero_call p hp hS₁ h2
+    refine coreRef_bind c2 fun M₂ hS₂ => ?_
+    obtain ⟨hm2, -, hr2⟩ := callW_pinWord p hp.pinWord n m₁ 53 r₂ m₂ h2
+    have c3 := ls1_call p hp hS₂ c2.resOk (zero_den hS₂ (by rw [hr2, hm2])) h3
+    refine coreRef_bind c3 fun M₃ hS₃ => ?_
+    have hd3 := ls1_den p hp hS₂ c2.resOk h3 (zero_den hS₂ (by rw [hr2, hm2]))
+    exact const_call p hp hS₃ c1.resOk c3.resOk h4 hd3
+  bstep hW, h5 : callW p n "pin_at" [59] m₄ => r₅, m₅
+  have c5 := pinAt_call p hp hS₄ rfl h5
+  refine coreRef_bind c5 fun M₅ hS₅ => ?_
+  bstep hW, h6 : callW p n "const_e" [r₅.headD 0] m₅ => r₆, m₆
+  have c6 := constE_call p hp hS₅ c5.resOk h6
+  refine coreRef_bind c6 fun M₆ hS₆ => ?_
+  bstep hW, h7 : callW p n "mk_app" [r₄.headD 0, r₆.headD 0] m₆ => r₇, m₇
+  refine coreRef_bind (app_call p hp hS₆ h7) fun M₇ hS₇ => ?_
+  bstep hW, h8 : callW p n "pin_at" [54] m₇ => r₈, m₈
+  have c8 := pinAt_call p hp hS₇ rfl h8
+  refine coreRef_bind c8 fun M₈ hS₈ => ?_
+  bstep hW, h9 : callW p n "const_e" [r₈.headD 0] m₈ => r₉, m₉
+  have c9 := constE_call p hp hS₈ c8.resOk h9
+  refine coreRef_bind c9 fun M₉ hS₉ => ?_
+  bstep hW, h10 : callW p n "mk_forall" [r₇.headD 0, r₉.headD 0] m₉ => r₁₀, m₁₀
+  have c10 := mkForall_call p hp hS₉ h10
+  refine coreRef_bind c10 fun M₁₀ hS₁₀ => ?_
+  have e (f : FnName) (hf : f ∈ strTyLeafFns) {vs : List Word} {x y : Mem} {ρ : List Word}
+      (hc : callW p n f vs x = some (ρ, y)) : erecP y = erecP x := strTyLeaf_erec p hp hf hc
+  have he : erecP m₁₀ = erecP m := by
+    rw [e _ (by decide) h10, e _ (by decide) h9, e _ (by decide) h8, e _ (by decide) h7,
+      e _ (by decide) h6, e _ (by decide) h5, e _ (by decide) h4, e _ (by decide) h3,
+      e _ (by decide) h2, e _ (by decide) h1]
+  exact lpTail_call p hp hS₁₀ he hdec c10.resOk hW
+
+/-- **`uint8_of_nat_ty_ok` refines `uint8OfNatTyOk`.** -/
+@[refines ConRon.Arena.uint8OfNatTyOk]
+theorem uint8OfNatTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (h : callW p n "uint8_of_nat_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (uint8OfNatTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (u8nTy_specW p hp.uint8OfNatTyOk (n + 1) _ found q) h
+  change u8nTyW p (n + 1) m found q = some (r, s'.mem) at hW
+  generalize s'.mem = m' at hW ⊢
+  simp only [u8nTyW] at hW
+  unfold uint8OfNatTyOk pinNat pinUInt8
+  bstep hW, h1 : callW p n "pin_at" [1] m => r₁, m₁
+  have c1 := pinAt_call p hp hS rfl h1
+  refine coreRef_bind c1 fun M₁ hS₁ => ?_
+  bstep hW, h2 : callW p n "pin_at" [59] m₁ => r₂, m₂
+  have c2 := pinAt_call p hp hS₁ rfl h2
+  refine coreRef_bind c2 fun M₂ hS₂ => ?_
+  simp only [arrowConsts, bind_assoc]
+  bstep hW, h3 : callW p n "const_e" [r₁.headD 0] m₂ => r₃, m₃
+  refine coreRef_bind (constE_call p hp hS₂ c1.resOk h3) fun M₃ hS₃ => ?_
+  bstep hW, h4 : callW p n "const_e" [r₂.headD 0] m₃ => r₄, m₄
+  refine coreRef_bind (constE_call p hp hS₃ c2.resOk h4) fun M₄ hS₄ => ?_
+  bstep hW, h5 : callW p n "mk_forall" [r₃.headD 0, r₄.headD 0] m₄ => r₅, m₅
+  have c5 := mkForall_call p hp hS₄ h5
+  refine coreRef_bind c5 fun M₅ hS₅ => ?_
+  have e (f : FnName) (hf : f ∈ strTyLeafFns) {vs : List Word} {x y : Mem} {ρ : List Word}
+      (hc : callW p n f vs x = some (ρ, y)) : erecP y = erecP x := strTyLeaf_erec p hp hf hc
+  have he : erecP m₅ = erecP m := by
+    rw [e _ (by decide) h5, e _ (by decide) h4, e _ (by decide) h3, e _ (by decide) h2,
+      e _ (by decide) h1]
+  exact lpTail_call p hp hS₅ he hdec c5.resOk hW
 
 end calls
 

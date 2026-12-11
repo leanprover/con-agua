@@ -14,7 +14,6 @@ meta import ConAgua.Verdict.WhnfKnotE
 meta import ConAgua.Verdict.DefEqAllE
 meta import ConAgua.Checker.LoopProg
 meta import ConAgua.Checker.NoVerdictClosed
-import ConAgua.Arena.StrLitCtor
 import ConAgua.Checker.CoreErec
 import ConAgua.Checker.IndCore
 import ConAgua.Checker.LoopDeclAgree
@@ -184,6 +183,9 @@ import all ConAgua.Scan.Line
 import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
 import all ConAgua.Arena.NatSized
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 
 @[expose] public section
 
@@ -223,11 +225,10 @@ theorem KnotAllProg.inferCE : InferCalleesE p :=
 include hq hnv in
 /-- **The whnf family's two error claims the `defeq` family takes** (`DefeqWhnfE`). -/
 theorem KnotAllProg.defeqWhnfE : DefeqWhnfE p where
-  reduceProjCore := fun n hk hkE F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs hsn hc =>
-    RefE.coreSpecE (reduceProjCoreE_spec p hq.core.rproj hq.core.plit (n + 1) s₀ mode vis d sn i c) hnv
-      hkE (rp_ref p hq.core (strLitCtor_core p hq.str)
-        (KnotAllProg.projC hq) (erecKept_of hq.hcl) n hk F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs
-        hsn hc)
+  reduceProjCore := fun n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc =>
+    RefE.coreSpecE (reduceProjCoreE_spec p hq.core.rproj (n + 1) s₀ mode vis sn i c) hnv
+      trivial (rp_ref p hq.core (litProj_ok p hq.litProj)
+        (KnotAllProg.projC hq) (erecKept_of hq.hcl) n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc)
   proofIrrel := proofIrrelE_of p hq.m2c.toIotaProg4 (LvlDen.of_den coreDen_of) hnv
   iota := KnotAllProg.iotaRecAtE hq hnv
 

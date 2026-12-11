@@ -97,12 +97,14 @@ theorem buildR6 (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m) 
       (fun b hb => by simp at hb)
       (fun x hx => by
         simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-        rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide)
+        rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
+          decide)
   have ha : ∀ t : TieredArray, t ≠ CTL → m'.arr64 t = m5.arr64 t := fun t ht => hf.arr t (by simp) ht
   have hlo : ∀ x : Word, x.toNat < 160 → rdW (m'.arr64 CTL) x = rdW (m5.arr64 CTL) x := fun x hx' =>
     hf.ctl x (fun hx => by
       simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> exact absurd hx' (by decide))
+      rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
+        exact absurd hx' (by decide))
   have eD : m'.arr64 L.Front.DECL = m4.arr64 L.Front.DECL := by
     rw [ha _ (by decide), hK.frame.arr _ (by decide) (by decide)]
   have eP : m'.arr64 L.Front.DLP = m4.arr64 L.Front.DLP := by

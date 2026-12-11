@@ -23,7 +23,11 @@ for f in fns:
 lines.append(cur.rstrip().rstrip(","))
 p = os.path.join(ROOT, "ConAgua", "Arena", "CoreErec.lean")
 s = open(p).read()
-new = re.sub(r"(def coreFns : List FnName := \[\n).*?(\n\])", lambda m: m.group(1) + "\n".join(lines) + m.group(2), s, flags=re.S)
+# The list's closing bracket may end its last line or stand alone; no match is an error (lane
+# ronsync17: the form changed in ronsync15 and the substitution had silently done nothing since).
+new, k = re.subn(r"(def coreFns : List FnName := \[\n).*?(\n?\])", lambda m: m.group(1) + "\n".join(lines) + m.group(2), s, count=1, flags=re.S)
+if k != 1:
+    sys.exit("core_fns.py: `def coreFns : List FnName := [` not found in " + p)
 new = re.sub(r"(closure of `coreRoots` in `checkerProg`, a literal list, )\d+( functions)", lambda m: m.group(1) + str(len(fns)) + m.group(2), new)
 if "--check" in sys.argv:
     sys.exit(0 if new == s else "coreFns is stale: run scripts/core_fns.py")

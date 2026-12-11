@@ -5,6 +5,7 @@ import ConAgua.Arena.CoreNatOp
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreProj
 import ConAgua.Arena.WhnfDeltaRefine2
+import ConAgua.Arena.LitProjRefine
 import Std.Tactic.BVDecide.Normalize.BitVec
 public import ConAgua.Arena.KnotE
 public import ConAgua.Arena.RefECore
@@ -45,24 +46,27 @@ con-ron's `reduceNat` (`ConRon/Arena/Core.lean`) split at the L code's functions
 arm (`redSuccS`), the application arm (`redAppS`: the operation found once, `natBinOpOfName?`,
 then `WhnfDeltaRefine3`'s `redOpT`). -/
 
-/-- The successor arm of `reduceNat`. -/
-def redSuccS (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (c : NIdx) (b : EIdx) :
-    AM (Option EIdx) := do
-  let ns ← pinNatSucc
-  if c == ns && fe.natLit then do
-    match ← rawNatLit? (← r.whnf depth b) with
-    | some n => litNatSized (n + 1)
-    | none => pure none
-  else pure none
+/-- The successor arm of `reduceNat`, past its name and flag test. -/
+def redSuccS (r : CoreFnsA) (depth : Nat) (b : EIdx) : AM (Option EIdx) := do
+  match ← rawNatLit? (← r.whnf depth b) with
+  | some n => litNatSized (n + 1)
+  | none => pure none
 
-/-- The `.const c us` arm of `reduceNat`'s `match ← view f`. -/
+/-- The `.const c us` arm of `reduceNat`'s `match ← view f`: `Nat.succ` (under the `Nat` flag),
+else `ByteArray.size`. -/
 def redConstS (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (c : NIdx) (us : LsIdx) (b : EIdx) :
     AM (Option EIdx) := do
   let el ← emptyLevels
-  if us != el then pure none else redSuccS r fe depth c b
+  if us != el then pure none else do
+    let ns ← pinNatSucc
+    if c == ns && fe.natLit then redSuccS r depth b
+    else do
+      let sz ← byteArraySizeName
+      if c == sz then reduceNatByteSize r fe depth b else pure none
 
-/-- The `.app g a` arm of `reduceNat`'s `match ← view f`. -/
-def redAppS (r : CoreFnsA) (depth : Nat) (g a b : EIdx) : AM (Option EIdx) := do
+/-- The `.app g a` arm of `reduceNat`'s `match ← view f`: a binary operation, else
+`ByteArray.getAsNat!`. -/
+def redAppS (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (g a b : EIdx) : AM (Option EIdx) := do
   if g.tag == ETag.const then
     match ← view g with
     | .const c us => do
@@ -70,7 +74,9 @@ def redAppS (r : CoreFnsA) (depth : Nat) (g a b : EIdx) : AM (Option EIdx) := do
       if us != el then pure none else
         match ← natBinOpOfName? c with
         | some op => redOpT r depth op a b
-        | none => pure none
+        | none => do
+          let gt ← byteArrayGetAsNatName
+          if c == gt then reduceNatByteGet r fe depth a b else pure none
     | _ => pure none
   else pure none
 
@@ -78,7 +84,7 @@ def redAppS (r : CoreFnsA) (depth : Nat) (g a b : EIdx) : AM (Option EIdx) := do
 def redHeadS (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (f b : EIdx) : AM (Option EIdx) := do
   match ← view f with
   | .const c us => redConstS r fe depth c us b
-  | .app g a => redAppS r depth g a b
+  | .app g a => redAppS r fe depth g a b
   | _ => pure none
 
 /-- A refused `Nat` computation fails with the invalid class. -/
@@ -110,35 +116,16 @@ include hp in
 normalization's. -/
 theorem reduceNatSucc_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
     (hk : KnotUpTo p n) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
-    (fe : IFEnv) (MM : ModeMaps) (eb mode d c b : Word) (hS : SlotPre s₀ a₀ dn vis fe MM eb mode)
-    (hc : HW c) (hb : HW b) :
-    RefE (KnotUpToE p n) (reduceNatSuccE p n s₀.mem mode vis d c b)
-      (redSuccS (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (decE b)) a₀
+    (fe : IFEnv) (MM : ModeMaps) (eb mode d b : Word) (hS : SlotPre s₀ a₀ dn vis fe MM eb mode)
+    (hb : HW b) :
+    RefE (KnotUpToE p n) (reduceNatSuccE p n s₀.mem mode vis d b)
+      (redSuccS (coreKnot (decMode mode) (decEager mode) fe id F) d.toNat (decE b)) a₀
       (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   have hC := hS.rel
   cases n with
   | zero => rw [reduceNatSuccE.eq_1]; exact RefE.of_cls0 (by simp)
   | succ n =>
   rw [reduceNatSuccE.arm1]; unfold redSuccS
-  refine RefE.bind_right (pinNatSucc_run hC.pins) ?_
-  refine RefE.onlySim (fun _ => reduceNatSuccE.k_pin_at.none ..) (fun _ _ h => h) fun r₂ m₂ h2 => ?_
-  obtain ⟨hm₂, -, -, hr₂⟩ := callW_pinAt p hp.pinAt n s₀.mem 3 r₂ m₂ h2
-  subst hm₂
-  have hcw : HW (pinW s₀.mem 4) := hC.pins.names_lt 3 (by decide)
-  have hb₁ : ((decI c : NIdx) == decI (pinW s₀.mem 4) && fe.natLit) =
-      decide (c = r₂.headD 0 ∧ rdW (s₀.mem.arr64 CTL) 160 ≠ 0) := by
-    rw [decI_beq _ _ hc hcw, hr₂, show (3 : Word).toNat = 3 from rfl, hC.env.natLit]
-    grind
-  by_cases hgo : c = r₂.headD 0 ∧ rdW (s₀.mem.arr64 CTL) 160 ≠ 0
-  case neg =>
-    rw [show reduceNatSuccE.k_pin_at p n mode vis d c b (.ok (r₂, s₀.mem)) = .ok ([0, 0], s₀.mem) by
-      by_cases hcn : c ≠ r₂.headD 0
-      · exact reduceNatSuccE.k_pin_at.arm1 _ _ _ _ _ _ _ _ _ hcn
-      · exact reduceNatSuccE.k_pin_at.arm2 _ _ _ _ _ _ _ _ _ (Classical.not_not.mp hcn)
-          (Classical.byContradiction fun h => hgo ⟨Classical.not_not.mp hcn, h⟩)]
-    exact RefE.ite_neg (by rw [hb₁, decide_eq_false hgo]; decide) (RefE.ret rfl (CorePost.ret hC rfl resW_zero))
-  rw [reduceNatSuccE.k_pin_at.arm3 _ _ _ _ _ _ _ _ _ hgo.1 hgo.2]
-  refine RefE.ite_pos (by rw [hb₁, decide_eq_true hgo]) ?_
   have hSP₁ : SlotPre ⟨s₀.mem, Locals.init []⟩ _ dn vis fe MM eb mode := ⟨hC, hS.mode4, hS.eb_mode⟩
   refine RefE.bind_callE (s₀ := ⟨s₀.mem, Locals.init []⟩) (fun _ => reduceNatSuccE.k_whnf.none ..)
     ((hk n (by omega)).whnf F _ _ dn vis fe MM eb mode d b (by omega) (by omega) hSP₁ hb)
@@ -230,9 +217,280 @@ theorem reduceNatOp_ref (hno : NatOpResultOK p) (n F : Nat) (hF : n ≤ F) (hn2 
   exact RefE.ret hrun5 ⟨hP5.after, (by simp only [decOptR, id, List.headD_cons,
     List.tail_cons, decOpt_norm]), resW_norm _ _⟩
 
+/-- The last step of `reduce_nat_byte_get`: `rom_lit`'s literal, relisted. -/
+theorem byteGet_fin {p : Prog} {G : Prop} {N : Nat} {st : AState} {dn : NIdx → Option ConLeche.Name}
+    {m : Mem} {vis : Word} {fe : IFEnv} {MM : ModeMaps} {eb : Word} {r₅ : List Word} {m₅ : Mem}
+    (h5 : CoreRef (internE (.lit (.natVal N))) st decH dn m vis fe MM eb r₅ m₅) :
+    RefE G (reduceNatByteGetE.k_rom_lit p (.ok (r₅, m₅)))
+      (do let x ← internE (.lit (.natVal N)); pure (some x)) st
+      (CorePost decOptR dn m vis fe MM eb ResW) := by
+  have hrun5 := AM.run_of_ok _ _ h5.run
+  rw [h5.res] at hrun5
+  simp only [reduceNatByteGetE.k_rom_lit]
+  refine RefE.ret (by simp only [StateT.run_bind, hrun5]; rfl) ⟨h5.after, ?_, ?_⟩
+  · simp only [decOptR]; rfl
+  · exact ⟨show HW (1 : Word) by unfold HW; decide, h5.resOk⟩
+
+theorem rawByteLit_run_notlit (h : EIdx) (a : AState) (hg : h.tag ≠ ETag.lit) :
+    (rawByteLit? h).run a = .ok (none, a) := by
+  simp only [rawByteLit?, beq_eq_false_iff_ne.mpr hg, Bool.false_eq_true, ↓reduceIte]; rfl
+
+theorem rawByteLit_run_lit (h : EIdx) (a : AState) (hg : h.tag = ETag.lit) (l : ConLeche.Literal)
+    (hl : a.store.viewLit h = some l) :
+    (rawByteLit? h).run a = .ok ((match l with | .byteArrayVal b => some b | _ => none), a) := by
+  simp only [rawByteLit?, hg, beq_self_eq_true, ↓reduceIte, StateT.run_bind, viewLit, StateT.run_get,
+    hl, pure_bind]
+  cases l <;> rfl
+
+/-- `rom_lit(c)` interns the `Nat` literal `c` under `CoreS`. -/
+theorem romLit_coreRef {p : Prog} (hp : WhnfDeltaProg' p) {n : Nat} {dn : NIdx → Option ConLeche.Name}
+    {m m' : Mem} {a : AState} {vis : Word} {fe : IFEnv} {M : ModeMaps} {eb : Word} {r : List Word}
+    (hS : CoreS dn m a vis fe M eb) {c : Word} (h : callW p n "rom_lit" [c] m = some (r, m')) :
+    CoreRef (internE (.lit (.natVal c.toNat))) a decH dn m vis fe M eb r m' := by
+  obtain ⟨s', hs', -, hI⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (L.Rom.romLit_spec p hp.litHash' hp.limbsEq' hp.litMatch' hp.litFind' hp.litPush' hp.internLit
+      hp.romLit' n _ c ⟨hS.arena.base.lit.1.cap, hS.arena.base.lit.1.top41⟩) h
+  rw [hs'] at hI
+  have h := romLitW_core hS c _ hI
+  exact ⟨h.run, h.after, h.res, h.resOk⟩
+
+include hp in
+/-- **`reduce_nat_byte_size` refines `reduceNatByteSize`, both outcomes**: the errors are the
+argument's head normalization's. -/
+theorem reduceNatByteSize_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
+    (hk : KnotUpTo p n) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
+    (fe : IFEnv) (MM : ModeMaps) (eb mode d b : Word) (hS : SlotPre s₀ a₀ dn vis fe MM eb mode)
+    (hb : HW b) :
+    RefE (KnotUpToE p n) (reduceNatByteSizeE p n s₀.mem mode vis d b)
+      (reduceNatByteSize (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE b)) a₀
+      (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
+  have hC := hS.rel
+  cases n with
+  | zero => rw [reduceNatByteSizeE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ n =>
+  rw [reduceNatByteSizeE.arm1]; unfold reduceNatByteSize
+  refine RefE.bind_callE (s₀ := s₀) (fun _ => reduceNatByteSizeE.k_whnf.none ..)
+    ((hk n (by omega)).whnf F _ _ dn vis fe MM eb mode d b (by omega) (by omega) hS hb)
+    (fun hkE => (hkE n (by omega)).whnf F _ _ dn vis fe MM eb mode d b (by omega) (by omega) hS hb)
+    fun r₁ m₁ _ h1 => RefE.after_core (w := id) h1 fun M₁ hS₁ _ => ?_
+  have hw : HW (r₁.headD 0) := h1.resOk
+  simp only [reduceNatByteSizeE.k_whnf]
+  by_cases g8 : tagW (r₁.headD 0) = 8
+  case neg =>
+    simp only [g8, ne_eq, not_false_eq_true, ↓reduceIte]
+    refine RefE.bind_right (rawByteLit_run_notlit _ _
+      (fun h => g8 ((decE_tag_lit (e := r₁.headD 0) (hh := hw)).mp h))) ?_
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  simp only [g8, ne_eq, not_true_eq_false, ↓reduceIte]
+  refine RefE.abort0 (by simp) fun v1 => ?_
+  refine RefE.abort0 (by simp) fun v2 => ?_
+  obtain ⟨l, hl, -, hrel⟩ := lit_views m₁ _ hS₁.arena.base _ hw ⟨v1, UInt64.not_le.mp v2⟩ g8
+  refine RefE.bind_right (rawByteLit_run_lit _ _ ((decE_tag_lit (e := r₁.headD 0) (hh := hw)).mpr g8) l hl) ?_
+  cases l with
+  | natVal N =>
+    have hk0 : tfld m₁ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 0 = 0 := hrel.1
+    simp only [hk0, show (0 : Word) ≠ 2 by decide, not_false_eq_true, ↓reduceIte]
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  | strVal str =>
+    have hk1 : tfld m₁ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 0 = 1 := hrel.1
+    simp only [hk1, show (1 : Word) ≠ 2 by decide, not_false_eq_true, ↓reduceIte]
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  | byteArrayVal ba =>
+  have hrec : ByteRec m₁ (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) ba := hrel
+  simp only [hrec.1, not_true_eq_false, ↓reduceIte]
+  refine RefE.onlySim (fun _ => reduceNatByteSizeE.k_byte_lit_stored.none ..)
+    (fun _ _ c2 => triple_of_callW (s₀ := ⟨m₁, Locals.init []⟩)
+      (byteLitStored_ok' hp.flags' hp.byteLitStored' n _ vis fe hS₁.env) c2)
+    fun r₂ m₂ ⟨s₂, hs₂, _, hm₂, hst⟩ => ?_
+  have e₂ : m₂ = m₁ := hs₂.symm.trans hm₂
+  subst e₂
+  simp only [reduceNatByteSizeE.k_byte_lit_stored]
+  by_cases z : r₂.headD 0 = 0
+  · have : fe.byteLitStoredBy = false := by rw [hst]; unfold decBool; rw [z]; rfl
+    simp only [z, ↓reduceIte, this, Bool.false_eq_true]
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  have : fe.byteLitStoredBy = true := by rw [hst]; unfold decBool; exact bne_iff_ne.mpr z
+  simp only [z, ↓reduceIte, this]
+  refine RefE.onlySim (fun _ => reduceNatByteSizeE.k_rom_lit.none ..)
+    (fun _ _ c3 => romLit_coreRef hp hS₁ c3) fun r₃ m₃ h3 => ?_
+  have hlen : (tfld m₂ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 2).toNat = ba.size := by
+    have := congrArg List.length hrec.2.2.1
+    rw [sliceL_length, bytesWords_length] at this; exact this
+  rw [hlen] at h3
+  have hrun3 := AM.run_of_ok _ _ h3.run
+  rw [h3.res] at hrun3
+  simp only [reduceNatByteSizeE.k_rom_lit]
+  refine RefE.ret (by simp only [StateT.run_bind, hrun3]; rfl) ⟨h3.after, ?_, ?_⟩
+  · simp only [decOptR]
+    rfl
+  · exact ⟨show HW (1 : Word) by unfold HW; decide, h3.resOk⟩
+
+include hp in
+/-- **`reduce_nat_byte_get` refines `reduceNatByteGet`, both outcomes**: the errors are the
+arguments' head normalizations'. -/
+theorem reduceNatByteGet_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
+    (hk : KnotUpTo p n) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
+    (fe : IFEnv) (MM : ModeMaps) (eb mode d a b : Word) (hS : SlotPre s₀ a₀ dn vis fe MM eb mode)
+    (ha : HW a) (hb : HW b) :
+    RefE (KnotUpToE p n) (reduceNatByteGetE p n s₀.mem mode vis d a b)
+      (reduceNatByteGet (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE a) (decE b)) a₀
+      (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
+  have hC := hS.rel
+  cases n with
+  | zero => rw [reduceNatByteGetE.eq_1]; exact RefE.of_cls0 (by simp)
+  | succ n =>
+  rw [reduceNatByteGetE.arm1]; unfold reduceNatByteGet
+  refine RefE.bind_callE (s₀ := s₀) (fun _ => reduceNatByteGetE.k_whnf.none ..)
+    ((hk n (by omega)).whnf F _ _ dn vis fe MM eb mode d a (by omega) (by omega) hS ha)
+    (fun hkE => (hkE n (by omega)).whnf F _ _ dn vis fe MM eb mode d a (by omega) (by omega) hS ha)
+    fun r₁ m₁ _ h1 => RefE.after_core (w := id) h1 fun M₁ hS₁ _ => ?_
+  have hw : HW (r₁.headD 0) := h1.resOk
+  simp only [reduceNatByteGetE.k_whnf]
+  by_cases g8 : tagW (r₁.headD 0) = 8
+  case neg =>
+    simp only [g8, ne_eq, not_false_eq_true, ↓reduceIte]
+    refine RefE.bind_right (rawByteLit_run_notlit _ _
+      (fun h => g8 ((decE_tag_lit (e := r₁.headD 0) (hh := hw)).mp h))) ?_
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  simp only [g8, ne_eq, not_true_eq_false, ↓reduceIte]
+  refine RefE.abort0 (by simp) fun v1 => ?_
+  refine RefE.abort0 (by simp) fun v2 => ?_
+  obtain ⟨l, hl, -, hrel⟩ := lit_views m₁ _ hS₁.arena.base _ hw ⟨v1, UInt64.not_le.mp v2⟩ g8
+  refine RefE.bind_right (rawByteLit_run_lit _ _ ((decE_tag_lit (e := r₁.headD 0) (hh := hw)).mpr g8) l hl) ?_
+  cases l with
+  | natVal N =>
+    have hk0 : tfld m₁ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 0 = 0 := hrel.1
+    simp only [hk0, show (0 : Word) ≠ 2 by decide, not_false_eq_true, ↓reduceIte]
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  | strVal str =>
+    have hk1 : tfld m₁ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 0 = 1 := hrel.1
+    simp only [hk1, show (1 : Word) ≠ 2 by decide, not_false_eq_true, ↓reduceIte]
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resW_zero)
+  | byteArrayVal ba =>
+  have hrec : ByteRec m₁ (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) ba := hrel
+  simp only [hrec.1, not_true_eq_false, ↓reduceIte]
+  generalize hoW : tfld m₁ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 1 = o at hrec ⊢
+  generalize hlW : tfld m₁ LIT (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 2 = lw at hrec ⊢
+  have hsl1 : sliceL (vpool m₁) o.toNat lw.toNat = bytesWords ba := by
+    have := hrec.2.2.1; rw [hoW, hlW] at this; exact this
+  have hq1 : SliceOK m₁ o lw := by have := hrec.2.1.1; rw [hoW, hlW] at this; exact this
+  have hlen : lw.toNat = ba.size := by
+    have := congrArg List.length hsl1; rw [sliceL_length, bytesWords_length] at this; exact this
+  have hSP₁ : SlotPre ⟨m₁, Locals.init []⟩ _ dn vis fe M₁ eb mode := ⟨hS₁, hS.mode4, hS.eb_mode⟩
+  refine RefE.bind_callE (s₀ := ⟨m₁, Locals.init []⟩) (fun _ => reduceNatByteGetE.k_whnf_2.none ..)
+    ((hk n (by omega)).whnf F _ _ dn vis fe M₁ eb mode d b (by omega) (by omega) hSP₁ hb)
+    (fun hkE => (hkE n (by omega)).whnf F _ _ dn vis fe M₁ eb mode d b (by omega) (by omega) hSP₁ hb)
+    fun r₂ m₂ _ h2 => RefE.after_core (w := id) h2 fun M₂ hS₂ hSt₂ => ?_
+  simp only [reduceNatByteGetE.k_whnf_2]
+  refine RefE.onlySim (fun _ => reduceNatByteGetE.k_raw_nat_lit.none ..) (fun _ _ h => h)
+    fun r₃ m₃ h3 => ?_
+  obtain ⟨rfl, hrun3, -, hslice3⟩ := callW_rawNatLit p hp n ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb _
+    hS₂ h2.resOk r₃ m₃ h3
+  refine RefE.bind_right hrun3 ?_
+  simp only [reduceNatByteGetE.k_raw_nat_lit]
+  by_cases hf : r₃.headD 0 = 0
+  · simp only [hf, ↓reduceIte, show rawDec m₃ r₃ = none by unfold rawDec; rw [ite_eq_left hf]]
+    exact RefE.ret rfl (CorePost.ret hS₂ rfl resW_zero)
+  simp only [hf, ↓reduceIte, show rawDec m₃ r₃ = some (pv (vpool m₃) (r₃.tail.headD 0).toNat
+    (r₃.tail.tail.headD 0).toNat) by unfold rawDec; rw [ite_eq_right hf]]
+  obtain ⟨hq3, hn3⟩ := hslice3 hf
+  generalize ho2 : r₃.tail.headD 0 = o2 at hq3 hn3 ⊢
+  generalize hc2 : r₃.tail.tail.headD 0 = c2 at hq3 hn3 ⊢
+  refine RefE.onlySim (fun _ => reduceNatByteGetE.k_byte_lit_stored.none ..)
+    (fun _ _ c4 => triple_of_callW (s₀ := ⟨m₃, Locals.init []⟩)
+      (byteLitStored_ok' hp.flags' hp.byteLitStored' n _ vis fe hS₂.env) c4)
+    fun r₄ m₄ ⟨s₄, hs₄, _, hm₄, hst⟩ => ?_
+  have e₄ : m₄ = m₃ := hs₄.symm.trans hm₄
+  subst e₄
+  simp only [reduceNatByteGetE.k_byte_lit_stored]
+  by_cases z : r₄.headD 0 = 0
+  · have : fe.byteLitStoredBy = false := by rw [hst]; unfold decBool; rw [z]; rfl
+    simp only [z, ↓reduceIte, this, Bool.false_eq_true]
+    exact RefE.ret rfl (CorePost.ret hS₂ rfl resW_zero)
+  have hbs : fe.byteLitStoredBy = true := by rw [hst]; unfold decBool; exact bne_iff_ne.mpr z
+  simp only [z, ↓reduceIte, hbs]
+  -- the byte, read in `m₄` below the old top
+  have hp41 := hS₂.arena.base.lit.1.top41
+  have hq1le := hq1.le
+  have htop12 := hSt₂.pool.top
+  have hbyte : ∀ ix : Word, (hix : ix.toNat < lw.toNat) →
+      rdW (m₄.arr64 (tierA POOL ((o + ix) >>> 40))) (o + ix &&& 1099511627775) =
+        (ba[ix.toNat]'(by omega)).toUInt64 := by
+    intro ix hix
+    have hoi : (o + ix).toNat = o.toNat + ix.toNat := by rw [UInt64.toNat_add]; omega
+    have e1 : rdW (m₄.arr64 (tierA POOL ((o + ix) >>> 40))) (o + ix &&& 1099511627775) = prd m₄ (o + ix) := rfl
+    rw [e1, ← vpool_getD m₄ (o + ix) (by omega), hoi, hSt₂.pool.below _ (by omega)]
+    have hj := congrArg (fun L => L[ix.toNat]?) hsl1
+    simp only [sliceL, List.getElem?_ofFn] at hj
+    simp only [hix, ↓reduceDIte] at hj
+    have hb' := bytesWords_getElem ba ix.toNat (by omega)
+    rw [List.getElem?_eq_getElem (by rw [bytesWords_length]; omega), hb'] at hj
+    simpa using hj
+  -- the last step: `rom_lit` of the byte (or `0`)
+  have hfin : ∀ v : Word, v.toNat = byteGetAsNat ba (pv (vpool m₄) o2.toNat c2.toNat) →
+      RefE (KnotUpToE p (n + 1)) (reduceNatByteGetE.j1 p n v m₄)
+        (do let x ← internE (.lit (.natVal (byteGetAsNat ba (pv (vpool m₄) o2.toNat c2.toNat))))
+            pure (some x)) (AM.st ((coreKnot (decMode mode) (decEager mode) fe id F).whnf d.toNat (decE b))
+              (AM.st ((coreKnot (decMode mode) (decEager mode) fe id F).whnf d.toNat (decE a)) a₀))
+            (CorePost decOptR dn m₄ vis fe M₂ eb ResW) := by
+    intro v hv
+    simp only [reduceNatByteGetE.j1]
+    refine RefE.onlySim (fun _ => reduceNatByteGetE.k_rom_lit.none ..)
+      (fun _ _ c5 => romLit_coreRef hp hS₂ c5) fun r₅ m₅ h5 => ?_
+    rw [hv] at h5
+    exact byteGet_fin h5
+  have hj2 : ∀ ix : Word, ix.toNat = pv (vpool m₄) o2.toNat c2.toNat →
+      RefE (KnotUpToE p (n + 1)) (reduceNatByteGetE.j2 p n o lw ix 0 m₄)
+        (do let x ← internE (.lit (.natVal (byteGetAsNat ba (pv (vpool m₄) o2.toNat c2.toNat))))
+            pure (some x)) (AM.st ((coreKnot (decMode mode) (decEager mode) fe id F).whnf d.toNat (decE b))
+              (AM.st ((coreKnot (decMode mode) (decEager mode) fe id F).whnf d.toNat (decE a)) a₀))
+            (CorePost decOptR dn m₄ vis fe M₂ eb ResW) := by
+    intro ix hix
+    simp only [reduceNatByteGetE.j2]
+    by_cases hlt : ix < lw
+    · rw [ite_eq_left hlt]
+      have hlt' : ix.toNat < lw.toNat := UInt64.lt_iff_toNat_lt.mp hlt
+      refine hfin _ ?_
+      rw [hbyte ix hlt', ← hix]
+      simp only [byteGetAsNat, show ix.toNat < ba.size by omega, ↓reduceDIte]
+      simp
+    · rw [ite_eq_right hlt]
+      refine hfin _ ?_
+      have : ¬ ix.toNat < lw.toNat := fun h => hlt (UInt64.lt_iff_toNat_lt.mpr h)
+      simp only [← hix, byteGetAsNat, show ¬ ix.toNat < ba.size by omega, ↓reduceDIte]; rfl
+  by_cases c1 : c2 ≤ 1
+  · rw [ite_eq_left c1]
+    by_cases c1' : c2 = 1
+    · rw [ite_eq_left c1']
+      refine hj2 _ ?_
+      subst c1'
+      have ho2 : o2.toNat < 2 ^ 41 := by have := hq3.le; simp at this; omega
+      simp only [UInt64.toNat_one, pv, wt, Nat.zero_add, Nat.mul_zero, Nat.pow_zero, Nat.mul_one,
+        Nat.add_zero]
+      rw [vpool_getD m₄ o2 ho2]; rfl
+    · rw [ite_eq_right c1']
+      refine hj2 _ ?_
+      have : c2 = 0 := by
+        apply UInt64.toNat_inj.mp
+        have := UInt64.le_iff_toNat_le.mp c1
+        have : c2.toNat ≠ 1 := fun h => c1' (UInt64.toNat_inj.mp (by simpa using h))
+        simp at *; omega
+      subst this
+      rfl
+  · rw [ite_eq_right c1]
+    refine hfin _ ?_
+    have hc2 : 2 ≤ c2.toNat := by
+      have : ¬ c2.toNat ≤ (1 : Word).toNat := fun h => c1 (UInt64.le_iff_toNat_le.mpr h)
+      simp at this; omega
+    have hge := pv_ge_wt (vpool m₄) o2.toNat c2.toNat (by omega) hn3
+    have hw1 : 2 ^ 64 ≤ wt (c2.toNat - 1) := by
+      unfold wt; exact Nat.pow_le_pow_right (by decide) (by omega)
+    have hsz : ba.size < 2 ^ 64 := by rw [← hlen]; exact lw.toNat_lt
+    simp only [byteGetAsNat, show ¬ pv (vpool m₄) o2.toNat c2.toNat < ba.size by omega, ↓reduceDIte]; rfl
+
 include hp in
 /-- **`reduce_nat_k` refines `redHeadS` at a constant head, both outcomes** (`redConstS`; the
-errors are `reduce_nat_succ`'s). -/
+errors are `reduce_nat_succ`'s and `reduce_nat_byte_size`'s). -/
 theorem reduceNatK_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
     (hk : KnotUpTo p n) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
     (fe : IFEnv) (MM : ModeMaps) (eb mode d f b : Word) (hS : SlotPre s₀ a₀ dn vis fe MM eb mode)
@@ -251,6 +509,7 @@ theorem reduceNatK_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
   obtain ⟨n_, us_, hview, rfl, rfl, hnl, hul⟩ :=
     view_const_words s₀.mem a₀ hC.arena.base f hf ⟨hsc, by simpa using hbd⟩ hg3
   generalize tfld s₀.mem CONST (tierW f) (idxW f) 1 = uw at *
+  generalize tfld s₀.mem CONST (tierW f) (idxW f) 0 = cw at *
   unfold redHeadS redConstS
   refine RefE.bind_right (view_run _ _ _ hview) ?_
   refine RefE.onlySim (fun _ => reduceNatKE.k_pin_word.none ..) (fun _ _ h => h) fun r₁ m₁ h1 => ?_
@@ -263,14 +522,47 @@ theorem reduceNatK_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
     exact RefE.ite_pos (by rw [hb₁, decide_eq_false hne]; rfl) (RefE.ret rfl (CorePost.ret hC rfl resW_zero))
   rw [reduceNatKE.k_pin_word.arm2 _ _ _ _ _ _ _ _ _ _ (by simpa using hne)]
   refine RefE.ite_neg (by rw [hb₁]; simpa using hne) ?_
-  exact RefE.tail_eq (reduceNatKE.k_reduce_nat_succ.none p) (fun v => reduceNatKE.k_reduce_nat_succ.arm1 p v.1 v.2)
-    (fun h => h.mono (by omega)) rfl (CorePost.relist (MemFrame.refl _ _ _))
-    (reduceNatSucc_ref p hp n F (by omega) (by omega) (hk.mono (by omega)) s₀ a₀ dn vis fe MM eb mode d _ b hS
-      hnl hb)
+  refine RefE.bind_right (pinNatSucc_run hC.pins) ?_
+  refine RefE.onlySim (fun _ => reduceNatKE.k_pin_at.none ..) (fun _ _ h => h) fun r₂ m₂ h2 => ?_
+  obtain ⟨hm₂, -, -, hr₂⟩ := callW_pinAt p hp.pinAt n s₀.mem 3 r₂ m₂ h2
+  subst hm₂
+  have hcw : HW (pinW s₀.mem 4) := hC.pins.names_lt 3 (by decide)
+  have hb₂ : ((decI cw : NIdx) == decI (pinW s₀.mem 4) && fe.natLit) =
+      decide (cw = r₂.headD 0 ∧ rdW (s₀.mem.arr64 CTL) 160 ≠ 0) := by
+    rw [decI_beq _ _ hnl hcw, hr₂, show (3 : Word).toNat = 3 from rfl, hC.env.natLit]
+    grind
+  by_cases hgo : cw = r₂.headD 0 ∧ rdW (s₀.mem.arr64 CTL) 160 ≠ 0
+  · rw [reduceNatKE.k_pin_at.arm1 _ _ _ _ _ _ _ _ _ hgo]
+    refine RefE.ite_pos (by rw [hb₂, decide_eq_true hgo]) ?_
+    exact RefE.tail_eq (reduceNatKE.k_reduce_nat_succ.none p)
+      (fun v => reduceNatKE.k_reduce_nat_succ.arm1 p v.1 v.2)
+      (fun h => h.mono (by omega)) rfl (CorePost.relist (MemFrame.refl _ _ _))
+      (reduceNatSucc_ref p hp n F (by omega) (by omega) (hk.mono (by omega)) s₀ a₀ dn vis fe MM eb mode d
+        b hS hb)
+  rw [reduceNatKE.k_pin_at.arm2 _ _ _ _ _ _ _ _ _ hgo]
+  refine RefE.ite_neg (by rw [hb₂, decide_eq_false hgo]; decide) ?_
+  refine RefE.bind_right (pinAt_runLit hC.pins 64 (by decide) (by decide) :
+    byteArraySizeName.run a₀ = _) ?_
+  refine RefE.onlySim (fun _ => reduceNatKE.k_pin_at_2.none ..) (fun _ _ h => h) fun r₃ m₃ h3 => ?_
+  obtain ⟨hm₃, -, hr₃⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 64 r₃ m₃ h3
+  subst hm₃
+  have hsw : HW (pinW s₀.mem (21 + 64)) := hC.pins.lits_lt 12 (by decide)
+  have hb₃ : ((decI cw : NIdx) == decI (pinW s₀.mem (21 + 64))) = decide (cw = r₃.headD 0) := by
+    rw [decI_beq _ _ hnl hsw, hr₃]; rfl
+  by_cases hsz : cw = r₃.headD 0
+  · rw [reduceNatKE.k_pin_at_2.arm1 _ _ _ _ _ _ _ _ _ hsz]
+    refine RefE.ite_pos (by rw [hb₃, decide_eq_true hsz]) ?_
+    exact RefE.tail_eq (reduceNatKE.k_reduce_nat_succ.none p)
+      (fun v => reduceNatKE.k_reduce_nat_succ.arm1 p v.1 v.2)
+      (fun h => h.mono (by omega)) rfl (CorePost.relist (MemFrame.refl _ _ _))
+      (reduceNatByteSize_ref p hp n F (by omega) (by omega) (hk.mono (by omega)) s₀ a₀ dn vis fe MM eb
+        mode d b hS hb)
+  rw [reduceNatKE.k_pin_at_2.arm2 _ _ _ _ _ _ _ _ _ hsz]
+  exact RefE.ite_neg (by rw [hb₃, decide_eq_false hsz]; decide) (RefE.ret rfl (CorePost.ret hC rfl resW_zero))
 
 include hp in
 /-- **`reduce_nat_ap` refines `redHeadS` at an application head, both outcomes** (`redAppS`; the
-errors are `reduce_nat_op`'s). -/
+errors are `reduce_nat_op`'s and `reduce_nat_byte_get`'s). -/
 theorem reduceNatAp_ref (hno : NatOpResultOK p) (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
     (hk : KnotUpTo p n) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
     (fe : IFEnv) (MM : ModeMaps) (eb mode d f b : Word) (hS : SlotPre s₀ a₀ dn vis fe MM eb mode)
@@ -320,14 +612,33 @@ theorem reduceNatAp_ref (hno : NatOpResultOK p) (n F : Nat) (hF : n ≤ F) (hn2 
   cases hop : natBinOpOfSel (pinW s₀.mem) cw with
   | none =>
     rw [hop] at hsel2
-    rw [reduceNatApE.k_nat_bin_op_of_name.arm1 _ _ _ _ _ _ _ _ _ (by rw [hsel2]; rfl)]
-    exact RefE.ret rfl (CorePost.ret hC rfl resW_zero)
+    rw [reduceNatApE.k_nat_bin_op_of_name.arm1 _ _ _ _ _ _ _ _ _ _ (by rw [hsel2]; rfl)]
+    refine RefE.bind_right (pinAt_runLit hC.pins 65 (by decide) (by decide) :
+      byteArrayGetAsNatName.run a₀ = _) ?_
+    refine RefE.onlySim (fun _ => reduceNatApE.k_pin_at.none ..) (fun _ _ h => h) fun r₃ m₃ h3 => ?_
+    obtain ⟨hm₃, -, hr₃⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 65 r₃ m₃ h3
+    subst hm₃
+    have hgw' : HW (pinW s₀.mem (21 + 65)) := hC.pins.lits_lt 13 (by decide)
+    have hb₃ : ((decI cw : NIdx) == decI (pinW s₀.mem (21 + 65))) = decide (cw = r₃.headD 0) := by
+      rw [decI_beq _ _ hnl hgw', hr₃]; rfl
+    by_cases hgt : cw = r₃.headD 0
+    · rw [reduceNatApE.k_pin_at.arm1 _ _ _ _ _ _ _ _ _ _ hgt]
+      refine RefE.ite_pos (by rw [hb₃, decide_eq_true hgt]) ?_
+      exact RefE.tail_eq (reduceNatApE.k_reduce_nat_byte_get.none p)
+        (fun v => reduceNatApE.k_reduce_nat_byte_get.arm1 p v.1 v.2)
+        (fun h => h.mono (by omega)) rfl (CorePost.relist (MemFrame.refl _ _ _))
+        (reduceNatByteGet_ref p hp n F (by omega) (by omega) (hk.mono (by omega))
+          ⟨s₀.mem, Locals.init []⟩ _ dn vis fe MM eb mode d xw b hSP hxw hb)
+    rw [reduceNatApE.k_pin_at.arm2 _ _ _ _ _ _ _ _ _ _ hgt]
+    exact RefE.ite_neg (by rw [hb₃, decide_eq_false hgt]; decide)
+      (RefE.ret rfl (CorePost.ret hC rfl resW_zero))
   | some op =>
     rw [hop] at hsel2
-    rw [reduceNatApE.k_nat_bin_op_of_name.arm2 _ _ _ _ _ _ _ _ _
+    rw [reduceNatApE.k_nat_bin_op_of_name.arm2 _ _ _ _ _ _ _ _ _ _
       (by rw [hsel2]; exact natBinOpW_ne_zero op)]
     simp only [hsel2, natBinOpOptW]
-    exact RefE.tail_eq (reduceNatApE.k_reduce_nat_op.none p) (fun v => reduceNatApE.k_reduce_nat_op.arm1 p v.1 v.2)
+    exact RefE.tail_eq (reduceNatApE.k_reduce_nat_byte_get.none p)
+      (fun v => reduceNatApE.k_reduce_nat_byte_get.arm1 p v.1 v.2)
       (fun h => h.mono (by omega)) rfl (CorePost.relist (MemFrame.refl _ _ _))
       (reduceNatOp_ref p hp hno n F (by omega) (by omega) (hk.mono (by omega))
         ⟨s₀.mem, Locals.init []⟩ _ dn vis fe MM eb mode d op xw b hSP hxw hb)

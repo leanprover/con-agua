@@ -15,7 +15,7 @@ import ConAgua.L.ModelGen
 
 The twin's `IFEnv` carries two literal flags (`natLit`, `strLit`, upstream #579), set where an
 index is made and kept by every push; L keeps them in `CTL[160]`, `CTL[161]` and the frozen index's
-ten literal names in `CTL[162‥171]` (`EnvR`, `Tiers.lean`). A push of a literal name while string
+fourteen literal names in `CTL[162‥175]` (`EnvR`, `Tiers.lean`). A push of a literal name while string
 literals are not expandable recomputes them (`IFEnv.push`, `IFEnv.push_eq`: `pushRows` then the
 recomputation as `setFlags`); a temporary extension's caller sets them back after its pops
 (`env_set_flags`, `IFEnv.setFlags`). Generated models (`l_model`) and their refinements.
@@ -54,11 +54,11 @@ l_model envSetFlags_specW (p : Prog) (hp : p.lookup "env_set_flags" = some envSe
 
 /-! ## The literal names -/
 
-/-- **The frozen index's literal names are the ten words `CTL[162‥171]`.** -/
+/-- **The frozen index's literal names are the fourteen words `CTL[162‥175]`.** -/
 theorem lits_get {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUInt64) = litWords m) :
-    lits.length = 10 ∧ ∀ (i : Nat) (h : i < lits.length),
+    lits.length = 14 ∧ ∀ (i : Nat) (h : i < lits.length),
       lits[i].word.toUInt64 = rdW (m.arr64 CTL) (162 + UInt64.ofNat i) := by
-  have hlen : lits.length = 10 := by
+  have hlen : lits.length = 14 := by
     have := congrArg List.length hl; simpa [litWords] using this
   refine ⟨hlen, fun i h => ?_⟩
   have := congrArg (·[i]?) hl
@@ -71,14 +71,14 @@ theorem lits_dec {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUInt64) 
   rw [← (lits_get hl).2 i h, decI_word]
 
 theorem litW_lt32 {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUInt64) = litWords m)
-    (i : Nat) (h : i < 10) : (rdW (m.arr64 CTL) (162 + UInt64.ofNat i)).toNat < 2 ^ 32 := by
+    (i : Nat) (h : i < 14) : (rdW (m.arr64 CTL) (162 + UInt64.ofNat i)).toNat < 2 ^ 32 := by
   have ⟨hlen, hg⟩ := lits_get hl
   rw [← hg i (by omega)]; exact idx_word_lt32 _
 
 /-- **`lit_name_at`'s loop is `litNameAt`.** -/
 theorem litNameAt_loop {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUInt64) = litWords m)
     {w : Word} (hw : w.toNat < 2 ^ 32) :
-    ∀ (n : Nat) (i r : Word) (m' : Mem), i.toNat ≤ 10 → litNameAtW.loop1 n m w i = some (r, m') →
+    ∀ (n : Nat) (i r : Word) (m' : Mem), i.toNat ≤ 14 → litNameAtW.loop1 n m w i = some (r, m') →
       m' = m ∧ (r != 0) = litNameAt lits (decI w) i.toNat := by
   have ⟨hlen, hg⟩ := lits_get hl
   intro n
@@ -87,8 +87,8 @@ theorem litNameAt_loop {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUI
   | succ n ih =>
     intro i r m' hi h
     rw [litNameAt]
-    by_cases h10 : i < 10
-    · have hi10 : i.toNat < 10 := h10
+    by_cases h10 : i < 14
+    · have hi10 : i.toNat < 14 := h10
       have hlt : i.toNat < lits.length := by omega
       rw [dite_eq_left hlt]
       have hw' := hg i.toNat hlt
@@ -104,7 +104,7 @@ theorem litNameAt_loop {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUI
         obtain ⟨h1, h2⟩ := ih (i + 1) r m' (by omega) h
         refine ⟨h1, ?_⟩
         rw [ite_eq_right (by rw [nidx_beq, decI_word_self w hw, hw']; simpa using Ne.symm he), h2, e1]
-    · have hge : 10 ≤ i.toNat := by rw [UInt64.lt_iff_toNat_lt] at h10; simp at h10; omega
+    · have hge : 14 ≤ i.toNat := by rw [UInt64.lt_iff_toNat_lt] at h10; simp at h10; omega
       rw [litNameAtW.loop1.eq_2, ite_eq_right h10] at h
       cases h
       exact ⟨rfl, by rw [dite_eq_right (by omega)]; rfl⟩
@@ -128,8 +128,10 @@ theorem envFound_none {m : Mem} {f q : Word} : envFound m f q = none ↔ (f = 0 
   unfold envFound; split <;> simp [*]
 
 /-- **`lits_stored`'s loop is `IFEnv.litsStored`.** -/
-theorem litsStored_loop (hP : EnvFlagsProg p) {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis fe) :
-    ∀ (n : Nat) (i stop r : Word) (m' : Mem), i.toNat ≤ 10 →
+theorem litsStored_loop (hRG : p.lookup "env_row_get" = some envRowGetL)
+    (hBG : p.lookup "base_row_get" = some baseRowGetL) (hF : p.lookup "env_find" = some envFindL)
+    {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis fe) :
+    ∀ (n : Nat) (i stop r : Word) (m' : Mem), i.toNat ≤ 14 →
       litsStoredW.loop1 p n m vis i stop = some (r, m') →
       m' = m ∧ (r != 0) = fe.litsStored i.toNat stop.toNat := by
   have ⟨hlen, _⟩ := lits_get hE.lits
@@ -142,12 +144,12 @@ theorem litsStored_loop (hP : EnvFlagsProg p) {m : Mem} {vis : Word} {fe : IFEnv
     by_cases hs : i < stop
     · have hs' : ¬ i.toNat ≥ stop.toNat := by rw [UInt64.lt_iff_toNat_lt] at hs; omega
       rw [ite_eq_right hs']
-      by_cases h10 : 10 ≤ i
+      by_cases h10 : 14 ≤ i
       · rw [litsStoredW.loop1.arm1 _ _ _ _ _ _ hs h10] at h
         cases h
         have : ¬ i.toNat < fe.base.lits.length := by rw [UInt64.le_iff_toNat_le] at h10; simp at h10; omega
         exact ⟨rfl, by rw [dite_eq_right this]; rfl⟩
-      · have hi10 : i.toNat < 10 := by rw [UInt64.le_iff_toNat_le] at h10; simp at h10; omega
+      · have hi10 : i.toNat < 14 := by rw [UInt64.le_iff_toNat_le] at h10; simp at h10; omega
         have hlt : i.toNat < fe.base.lits.length := by omega
         rw [dite_eq_left hlt]
         rw [litsStoredW.loop1.eq_2, ite_eq_left hs, ite_eq_right h10] at h
@@ -159,7 +161,7 @@ theorem litsStored_loop (hP : EnvFlagsProg p) {m : Mem} {vis : Word} {fe : IFEnv
         · rw [c, litsStoredW.k_env_find.none] at h; cases h
         rw [c] at h
         obtain ⟨s', hs'm, hm1, -, hf, hd⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-          (envFind_refines p hP.rowGet hP.baseGet hP.find n ⟨m, Locals.init []⟩ vis _ hE hw32) c
+          (envFind_refines p hRG hBG hF n ⟨m, Locals.init []⟩ vis _ hE hw32) c
         have hm₁ : m₁ = m := by rw [← hs'm]; exact hm1
         subst hm₁
         rw [hdec, hf]
@@ -186,7 +188,7 @@ theorem litsStored_loop (hP : EnvFlagsProg p) {m : Mem} {vis : Word} {fe : IFEnv
 @[refines ConRon.Arena.litNameAt]
 theorem litNameAt_refines (hp : p.lookup "lit_name_at" = some litNameAtL) (n : Nat) (s₀ : St)
     {lits : List NIdx} (hl : lits.map (·.word.toUInt64) = litWords s₀.mem) (w i : Word)
-    (hw : w.toNat < 2 ^ 32) (hi : i.toNat ≤ 10) :
+    (hw : w.toNat < 2 ^ 32) (hi : i.toNat ≤ 14) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "lit_name_at" [w, i]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (r.headD 0 != 0) = litNameAt lits (decI w) i.toNat; ⊤⦄ :=
@@ -199,9 +201,10 @@ theorem litNameAt_refines (hp : p.lookup "lit_name_at" = some litNameAtL) (n : N
       exact ⟨hL, h1, h2⟩
 
 /-- **`lits_stored(vis, i, stop)` refines `IFEnv.litsStored`.** -/
-@[refines ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
+@[refines ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy
+  ConRon.Arena.IFEnv.byteLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
 theorem litsStored_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFEnv} (vis i stop : Word)
-    (hE : EnvR s₀.mem vis fe) (hi : i.toNat ≤ 10) :
+    (hE : EnvR s₀.mem vis fe) (hi : i.toNat ≤ 14) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "lits_stored" [vis, i, stop]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧
@@ -211,8 +214,58 @@ theorem litsStored_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFE
     | zero => rw [litsStoredW.eq_1] at hm; cases hm
     | succ n =>
       rw [litsStoredW.eq_2] at hm
-      obtain ⟨h1, h2⟩ := litsStored_loop hP hE (n + 1) i stop _ _ hi hm
+      obtain ⟨h1, h2⟩ := litsStored_loop hP.rowGet hP.baseGet hP.find hE (n + 1) i stop _ _ hi hm
       exact ⟨hL, h1, h2⟩
+
+theorem litsStoredLoop_01 : ∀ (n : Nat) (m m' : Mem) (vis i stop r : Word),
+    litsStoredW.loop1 p n m vis i stop = some (r, m') → r = 0 ∨ r = 1 := by
+  intro n
+  induction n with
+  | zero => intro m m' vis i stop r h; rw [litsStoredW.loop1.eq_1] at h; cases h
+  | succ n ih =>
+    intro m m' vis i stop r h
+    by_cases hs : i < stop
+    · by_cases h10 : 14 ≤ i
+      · rw [litsStoredW.loop1.arm1 _ _ _ _ _ _ hs h10] at h; cases h; simp
+      · rw [litsStoredW.loop1.eq_2, ite_eq_left hs, ite_eq_right h10] at h
+        rcases c : callW p n "env_find" [rdW (m.arr64 CTL) (162 + i), vis] m with _ | ⟨r₁, m₁⟩
+        · rw [c, litsStoredW.k_env_find.none] at h; cases h
+        rw [c] at h
+        by_cases h0 : r₁.headD 0 = 0
+        · rw [litsStoredW.k_env_find.arm1 _ _ _ _ _ _ _ h0] at h; cases h; simp
+        · rw [litsStoredW.k_env_find.arm2 _ _ _ _ _ _ _ h0] at h; exact ih _ _ _ _ _ _ h
+    · rw [litsStoredW.loop1.eq_2, ite_eq_right hs] at h; cases h; simp
+
+/-- `lits_stored` answers `0` or `1`. -/
+theorem litsStored_01 (hp : p.lookup "lits_stored" = some litsStoredL) {n : Nat} {m m' : Mem}
+    {vis i stop : Word} {r : List Word}
+    (h : callW p n "lits_stored" [vis, i, stop] m = some (r, m')) :
+    r.headD 0 = 0 ∨ r.headD 0 = 1 := by
+  obtain ⟨s', -, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (litsStored_specW p hp n _ vis i stop) h
+  rcases n with _ | n
+  · rw [litsStoredW.eq_1] at hW; cases hW
+  rw [litsStoredW.eq_2] at hW
+  exact litsStoredLoop_01 _ _ _ _ _ _ _ hW
+
+/-- **`lits_stored` as a call**: memory unchanged, the word `0` or `1`, nonzero iff the names are
+stored. -/
+theorem litsStored_call (hRG : p.lookup "env_row_get" = some envRowGetL)
+    (hBG : p.lookup "base_row_get" = some baseRowGetL) (hF : p.lookup "env_find" = some envFindL)
+    (hLS : p.lookup "lits_stored" = some litsStoredL) {n : Nat} {m m' : Mem} {vis i stop : Word}
+    {fe : IFEnv} {r : List Word} (hE : EnvR m vis fe) (hi : i.toNat ≤ 14)
+    (h : callW p n "lits_stored" [vis, i, stop] m = some (r, m')) :
+    m' = m ∧ (r.headD 0 != 0) = fe.litsStored i.toNat stop.toNat ∧
+      (r.headD 0 = 0 ∨ r.headD 0 = 1) := by
+  refine ⟨?_, ?_, litsStored_01 hLS h⟩ <;>
+  obtain ⟨s', hs', -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
+    (litsStored_specW p hLS n _ vis i stop) h <;>
+  rcases n with _ | n <;>
+  (try (rw [litsStoredW.eq_1] at hW; cases hW)) <;>
+  rw [litsStoredW.eq_2] at hW <;>
+  obtain ⟨h1, h2⟩ := litsStored_loop hRG hBG hF hE (n + 1) i stop _ _ hi hW
+  · exact hs'.symm.trans h1
+  · exact h2
 
 /-! ## `env_push`, `env_set_flags` -/
 
@@ -369,7 +422,8 @@ theorem envPush_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFEnv}
     rw [hs₃] at hm₃; subst hm₃
     replace hl3 : (r₃.headD 0 != 0) = (pushRows fe ci).natLitStoredBy := hl3
     -- the final flags `a`, `b`
-    have fin : ∀ b : Word, (b != 0) = ((pushRows fe ci).natLitStoredBy && (pushRows fe ci).litsStored 3 10) →
+    have fin : ∀ b : Word, (b != 0) = ((pushRows fe ci).natLitStoredBy && (pushRows fe ci).litsStored 3 12 &&
+        (pushRows fe ci).litsStored 12 14) →
         envPushW.j2 p vis (r₃.headD 0) b (ownSet s₀.mem w (vis + 1) q) = some (r, s.mem) →
         r = [vis + 1] ∧ EnvR s.mem (vis + 1) (let fe2 := (pushRows fe ci).setFlags (pushRows fe ci).natLitStoredBy fe.strLit
           fe2.setFlags fe2.natLit fe2.strLitStoredBy) ∧
@@ -382,7 +436,8 @@ theorem envPush_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFEnv}
       have ha : (r₃.headD 0 != 0) = (pushRows fe ci).natLitStoredBy := hl3
       refine ⟨hr1.symm, ?_, ?_⟩
       · rw [← hsm]
-        simp only [IFEnv.setFlags_setFlags, IFEnv.strLitStoredBy, IFEnv.natLitStoredBy, IFEnv.litsStored_setFlags]
+        simp only [IFEnv.setFlags_setFlags, IFEnv.strLitStoredBy, IFEnv.byteLitStoredBy, IFEnv.natLitStoredBy,
+          IFEnv.litsStored_setFlags]
         rw [ha, hb] at e
         exact e
       · rw [← hsm]
@@ -396,17 +451,32 @@ theorem envPush_refines (hP : EnvFlagsProg p) (n : Nat) (s₀ : St) {fe : IFEnv}
       have : (pushRows fe ci).natLitStoredBy = false := by rw [← hl3, ha0]; rfl
       simp [this]
     rw [envPushW.k_lits_stored.arm1 _ _ _ _ _ ha0] at hm
-    rcases c4 : callW p n "lits_stored" [vis + 1, 3, 10] (ownSet s₀.mem w (vis + 1) q) with _ | ⟨r₄, m₄⟩
+    have hnat : (pushRows fe ci).natLitStoredBy = true := by rw [← hl3]; simpa using ha0
+    rcases c4 : callW p n "lits_stored" [vis + 1, 3, 12] (ownSet s₀.mem w (vis + 1) q) with _ | ⟨r₄, m₄⟩
     · rw [c4, envPushW.k_lits_stored_2.none] at hm; cases hm
-    rw [c4, envPushW.k_lits_stored_2.arm1] at hm
+    rw [c4] at hm
     obtain ⟨s₄, hs₄, -, hm₄, hl4⟩ := triple_of_callW (s₀ := ⟨_, Locals.init []⟩)
-      (litsStored_refines hP n ⟨ownSet s₀.mem w (vis + 1) q, Locals.init []⟩ (vis + 1) 3 10 hE₁ (by simp)) c4
+      (litsStored_refines hP n ⟨ownSet s₀.mem w (vis + 1) q, Locals.init []⟩ (vis + 1) 3 12 hE₁ (by simp)) c4
     simp only at hm₄
     rw [hs₄] at hm₄; subst hm₄
-    replace hl4 : (r₄.headD 0 != 0) = (pushRows fe ci).litsStored 3 10 := hl4
+    replace hl4 : (r₄.headD 0 != 0) = (pushRows fe ci).litsStored 3 12 := hl4
+    by_cases hb0 : r₄.headD 0 = 0
+    · rw [envPushW.k_lits_stored_2.arm2 _ _ _ _ _ _ hb0] at hm
+      refine fin _ ?_ hm
+      have : (pushRows fe ci).litsStored 3 12 = false := by rw [← hl4, hb0]; rfl
+      rw [hnat, this, hb0]; rfl
+    rw [envPushW.k_lits_stored_2.arm1 _ _ _ _ _ _ hb0] at hm
+    rcases c5 : callW p n "lits_stored" [vis + 1, 12, 14] (ownSet s₀.mem w (vis + 1) q) with _ | ⟨r₅, m₅⟩
+    · rw [c5, envPushW.k_lits_stored_3.none] at hm; cases hm
+    rw [c5, envPushW.k_lits_stored_3.arm1] at hm
+    obtain ⟨s₅, hs₅, -, hm₅, hl5⟩ := triple_of_callW (s₀ := ⟨_, Locals.init []⟩)
+      (litsStored_refines hP n ⟨ownSet s₀.mem w (vis + 1) q, Locals.init []⟩ (vis + 1) 12 14 hE₁ (by simp)) c5
+    simp only at hm₅
+    rw [hs₅] at hm₅; subst hm₅
+    replace hl5 : (r₅.headD 0 != 0) = (pushRows fe ci).litsStored 12 14 := hl5
     refine fin _ ?_ hm
-    have : (pushRows fe ci).natLitStoredBy = true := by rw [← hl3]; simpa using ha0
-    rw [this, hl4]; rfl
+    have : (pushRows fe ci).litsStored 3 12 = true := by rw [← hl4]; simpa using hb0
+    rw [hnat, this, hl5]; rfl
 
 /-- **`env_set_flags(a, b)` refines `IFEnv.setFlags`**: the flag words written, the environment's
 flags `a ≠ 0`, `b ≠ 0`. -/

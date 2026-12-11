@@ -116,7 +116,7 @@ no row). -/
 
 /-- `env_find(w, vis)`: `(1, record)` if name `w` is in the view: the own layer's row below
 `vis`, else the stream index's row below `CTL[134]`; `(0, 0)` otherwise. -/
--- con-ron: ConRon/Arena/Env.lean:317-321 ConRon.Arena.IFEnv.find?
+-- con-ron: ConRon/Arena/Env.lean:322-326 ConRon.Arena.IFEnv.find?
 @[no_expose, l_impl ConRon.Arena.IFEnv.find?]
 def envFindL : FunDecl := lfn (w, vis) locals (c, q) {
   if vis != 0 {
@@ -130,11 +130,11 @@ def envFindL : FunDecl := lfn (w, vis) locals (c, q) {
 }
 
 /-- `lit_name_at(w, i)`: is the name handle `w` one of the frozen index's literal names
-`CTL[162 + i‥171]` (`litNameAt` over `IFBase.lits`, `litWords`). -/
--- con-ron: ConRon/Arena/Env.lean:270-276 ConRon.Arena.litNameAt
+`CTL[162 + i‥175]` (`litNameAt` over `IFBase.lits`, `litWords`). -/
+-- con-ron: ConRon/Arena/Env.lean:275-281 ConRon.Arena.litNameAt
 @[no_expose, l_impl ConRon.Arena.litNameAt]
 def litNameAtL : FunDecl := lfn (w, i) locals () {
-  while i < 10 {
+  while i < 14 {
     if CTL.u64[162 + i] == w { return 1 };
     i := i + 1
   };
@@ -142,15 +142,17 @@ def litNameAtL : FunDecl := lfn (w, i) locals () {
 }
 
 /-- `lits_stored(vis, i, stop)`: are the literal names `CTL[162 + i‥162 + stop)` all in the view
-`vis` (`IFEnv.litsStored`: `0‥3` is `natLitStoredBy`, `3‥10` the rest of `strLitStoredBy`); a
-range past the ten names answers `0`. -/
--- con-ron: ConRon/Arena/Env.lean:323-334 ConRon.Arena.IFEnv.litsStored
--- con-ron: ConRon/Arena/Env.lean:336-339 ConRon.Arena.IFEnv.natLitStoredBy
--- con-ron: ConRon/Arena/Env.lean:341-345 ConRon.Arena.IFEnv.strLitStoredBy
-@[no_expose, l_impl ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
+`vis` (`IFEnv.litsStored`: `0‥3` is `natLitStoredBy`, `3‥12` the rest of `byteLitStoredBy`,
+`12‥14` the rest of `strLitStoredBy`); a range past the fourteen names answers `0`. -/
+-- con-ron: ConRon/Arena/Env.lean:346-351 ConRon.Arena.IFEnv.byteLitStoredBy
+-- con-ron: ConRon/Arena/Env.lean:328-339 ConRon.Arena.IFEnv.litsStored
+-- con-ron: ConRon/Arena/Env.lean:341-344 ConRon.Arena.IFEnv.natLitStoredBy
+-- con-ron: ConRon/Arena/Env.lean:353-357 ConRon.Arena.IFEnv.strLitStoredBy
+@[no_expose, l_impl ConRon.Arena.IFEnv.litsStored ConRon.Arena.IFEnv.natLitStoredBy
+  ConRon.Arena.IFEnv.byteLitStoredBy ConRon.Arena.IFEnv.strLitStoredBy]
 def litsStoredL : FunDecl := lfn (vis, i, stop) locals (f, q) {
   for i < stop {
-    if 10 <= i { return 0 };
+    if 14 <= i { return 0 };
     (f, q) := call env_find(CTL.u64[162 + i], vis);
     if f == 0 { return 0 }
   };
@@ -160,8 +162,9 @@ def litsStoredL : FunDecl := lfn (vis, i, stop) locals (f, q) {
 /-- `env_push(vis, q)`: push the record at `q` (its name is word `q + CI.cv + CV.name`) into the own
 layer at counter `vis`; returns the new view `vis + 1`. While string literals are not expandable
 (`CTL[161] = 0`) a push of a literal name (`lit_name_at`) recomputes the two flags at the new view
-(`natLitStoredBy`, then `strLitStoredBy` as the `Nat` flag and the other seven names). -/
--- con-ron: ConRon/Arena/Env.lean:354-366 ConRon.Arena.IFEnv.push
+(`natLitStoredBy`, then `strLitStoredBy`: the `Nat` flag, the byte array literal's other nine
+names, then `String` and `String.ofByteArray`). -/
+-- con-ron: ConRon/Arena/Env.lean:366-378 ConRon.Arena.IFEnv.push
 @[no_expose, l_impl ConRon.Arena.IFEnv.push]
 def envPushL : FunDecl := lfn (vis, q) locals (w, z, a, b) {
   if 4294967294 <= vis { abort };
@@ -172,7 +175,10 @@ def envPushL : FunDecl := lfn (vis, q) locals (w, z, a, b) {
     if z != 0 {
       a := call lits_stored(vis + 1, 0, 3);
       b := 0;
-      if a != 0 { b := call lits_stored(vis + 1, 3, 10) };
+      if a != 0 {
+        b := call lits_stored(vis + 1, 3, 12);
+        if b != 0 { b := call lits_stored(vis + 1, 12, 14) }
+      };
       CTL.u64[160] := a;
       CTL.u64[161] := b
     }
@@ -182,7 +188,7 @@ def envPushL : FunDecl := lfn (vis, q) locals (w, z, a, b) {
 
 /-- `env_set_flags(a, b)`: the literal flags set to `a`, `b` (`IFEnv.setFlags`): the end of a
 temporary extension, the flags its first push saw put back once the pops restored the rows. -/
--- con-ron: ConRon/Arena/Env.lean:387-391 ConRon.Arena.IFEnv.setFlags
+-- con-ron: ConRon/Arena/Env.lean:399-403 ConRon.Arena.IFEnv.setFlags
 @[no_expose, l_impl ConRon.Arena.IFEnv.setFlags]
 def envSetFlagsL : FunDecl := lfn (a, b) locals () {
   CTL.u64[160] := a;
@@ -192,7 +198,7 @@ def envSetFlagsL : FunDecl := lfn (a, b) locals () {
 
 /-- `env_pop_temp(vis, w, c, q)`: undo a temporary push of name `w`: its own row put back to
 `(c, q)` (`IFEnv.popTemp`'s `prev`), the view lowered. -/
--- con-ron: ConRon/Arena/Env.lean:375-385 ConRon.Arena.IFEnv.popTemp
+-- con-ron: ConRon/Arena/Env.lean:387-397 ConRon.Arena.IFEnv.popTemp
 @[no_expose, l_impl ConRon.Arena.IFEnv.popTemp]
 def envPopTempL : FunDecl := lfn (vis, w, c, q) locals (z) {
   z := call env_row_set(w, c, q);
@@ -255,7 +261,7 @@ record)`, or `(0, 0)`; a scratch name has none. -/
 /-- `raw_table(t)`: the table of structure `t`, ungated (`IFEnv.rawTable?`): the own layer's
 row, else the stream index's row of a record below `CTL[135]`; the record's address plus one,
 `0` for none. -/
--- con-ron: ConRon/Arena/Env.lean:393-398 ConRon.Arena.IFEnv.rawTable?
+-- con-ron: ConRon/Arena/Env.lean:405-410 ConRon.Arena.IFEnv.rawTable?
 @[no_expose, l_impl ConRon.Arena.IFEnv.rawTable?]
 def rawTableL : FunDecl := lfn (t) locals (r, q) {
   r := call tbl_own_get(t);
@@ -268,7 +274,7 @@ def rawTableL : FunDecl := lfn (t) locals (r, q) {
 
 /-- `find_table(vis, t)`: the table of structure `t` if `t` is in the view, else `0`
 (`IFEnv.findTable?`). -/
--- con-ron: ConRon/Arena/Env.lean:400-403 ConRon.Arena.IFEnv.findTable?
+-- con-ron: ConRon/Arena/Env.lean:412-415 ConRon.Arena.IFEnv.findTable?
 @[no_expose, l_impl ConRon.Arena.IFEnv.findTable?]
 def findTableL : FunDecl := lfn (vis, t) locals (f, q, r) {
   (f, q) := call env_find(t, vis);
@@ -279,7 +285,7 @@ def findTableL : FunDecl := lfn (vis, t) locals (f, q, r) {
 
 /-- `env_push_table(q)`: install the table record at `q` (its structure name is word `q + ProjTbl.structName`)
 in the own layer (`IFEnv.pushTable`). -/
--- con-ron: ConRon/Arena/Env.lean:368-373 ConRon.Arena.IFEnv.pushTable
+-- con-ron: ConRon/Arena/Env.lean:380-385 ConRon.Arena.IFEnv.pushTable
 @[no_expose, l_impl ConRon.Arena.IFEnv.pushTable]
 def envPushTableL : FunDecl := lfn (q) locals (w, z) {
   w := EREC⦃q + ⟪ProjTbl.structName⟫⦄;

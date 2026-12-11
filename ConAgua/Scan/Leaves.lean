@@ -218,7 +218,7 @@ def newlineFromLoop : Stmt := lblk (k) {
   }
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2971-2980 ConLeche.Frontend.newlineFrom -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:3016-3025 ConLeche.Frontend.newlineFrom -/
 @[no_expose, l_impl ConLeche.Frontend.newlineFrom]
 def newlineFrom : FunDecl := lfn (k) { ⟪newlineFromLoop⟫; return 0 }
 
@@ -280,7 +280,7 @@ end newlineFrom
 
 /-! ## `key_end` (`scan_fast.rs:149`) -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:268-284 ConLeche.Frontend.keyEnd -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:269-285 ConLeche.Frontend.keyEnd -/
 @[no_expose, l_impl ConLeche.Frontend.keyEnd]
 def keyEnd : FunDecl := lfn (j) locals (c) {
   if len(IN.u8) <= j { return 0 };
@@ -397,7 +397,7 @@ end keyEnd
 
 /-! ## `has_escape` (`scan_fast.rs:818`) -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:705-714 ConLeche.Frontend.hasEscape -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:710-719 ConLeche.Frontend.hasEscape -/
 @[no_expose, l_impl ConLeche.Frontend.hasEscape]
 def hasEscape : FunDecl := lfn (j, e) {
   if len(IN.u8) < e { e := len(IN.u8) };
@@ -504,8 +504,8 @@ No loop: a call to `skip_digits` and a few comparisons. con-leche's `intEnd` (a 
 digit run, `0` alone or not starting with `0`) is written out in both, so that each keeps
 `skip_digits` as its one callee. -/
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:687-694 ConLeche.Frontend.numEnd -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:667-676 ConLeche.Frontend.intEnd
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:692-699 ConLeche.Frontend.numEnd -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:672-681 ConLeche.Frontend.intEnd
 @[no_expose, l_impl ConLeche.Frontend.numEnd ConLeche.Frontend.intEnd]
 def numEnd : FunDecl := lfn (i) locals (e) {
   if i < len(IN.u8) && IN.u8[i] == 45 {
@@ -542,8 +542,8 @@ def numberEndN (b : Array UInt8) (i : Nat) : Nat :=
 
 attribute [local lang_grind] numEndN numberEndN intEndN
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:678-685 ConLeche.Frontend.numberEnd -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:667-676 ConLeche.Frontend.intEnd
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:683-690 ConLeche.Frontend.numberEnd -/
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:672-681 ConLeche.Frontend.intEnd
 @[no_expose, l_impl ConLeche.Frontend.numberEnd ConLeche.Frontend.intEnd]
 def numberEnd : FunDecl := lfn (i) locals (e, j) {
   if i < len(IN.u8) && IN.u8[i] == 45 { j := i + 1 } else { j := i };

@@ -124,11 +124,72 @@ so that the copy reads only what `IndDeclAt`'s cut pool (`trunc`, word `0` clear
   return (o, bl)
 }
 
+/-! ## The two `String` gates around the declaration -/
+
+/-- `block_has_name(o, l, n)`: a record of the `EREC` slice of record pointers `(o, l)` is named
+`n`. -/
+-- con-ron: ConRon/Arena/Core.lean:907-911 ConRon.Arena.blockHasName
+@[no_expose, l_impl ConRon.Arena.blockHasName]
+def blockHasNameL : FunDecl := lfn (o, l, n) locals (r) {
+  if l == 0 { return 0 };
+  if EREC⦃EREC⦃o⦄ + ⟪CI.cv + CV.name⟫⦄ == n { return 1 };
+  r := call block_has_name(o + 1, l - 1, n);
+  return r
+}
+
+/-- `decl_stores_string(i, bo, bl)`: does `DECL` record `i` store a constant named `String`: an
+inductive block's (the `EREC` slice `(bo, bl)`) by its records' names, a quotient record never,
+any other kind by its name. -/
+-- con-ron: ConRon/Arena/Core.lean:913-924 ConRon.Arena.declStoresString
+@[no_expose, l_impl ConRon.Arena.declStoresString]
+def declStoresStringL : FunDecl := lfn (i, bo, bl) locals (k, sn, r) {
+  sn := call pin_at(5);
+  k := DECL.u64[1 + 8 * i];
+  if k == 6 { r := call block_has_name(bo, bl, sn); return r };
+  if k == 5 { return 0 };
+  return u64((DECL.u64[2 + 8 * i] & 4294967295) == sn)
+}
+
+/-- `str_gate_ok(vis)`: `String`'s table (`str_table_ok`) and the layer's string-literal flag. -/
+-- con-ron: ConRon/Arena/Core.lean:898-905 ConRon.Arena.strGateOk
+@[no_expose, l_impl ConRon.Arena.strGateOk]
+def strGateOkL : FunDecl := lfn (vis) locals (t) {
+  t := call str_table_ok(vis);
+  return t & u64(CTL.u64[161] != 0)
+}
+
+/-- `str_gate_before(i, bo, bl, vis)`: at the declaration storing `String`, the UTF-8
+certificates' gate over the ROM's variants, in the view before it. -/
+-- con-ron: ConRon/Arena/CheckDecl.lean:166-171 ConRon.Arena.strGateBefore
+@[no_expose, l_impl ConRon.Arena.strGateBefore]
+def strGateBeforeL : FunDecl := lfn (i, bo, bl, vis) locals (b, po, pl, z) {
+  b := call decl_stores_string(i, bo, bl);
+  if b != 0 {
+    (po, pl) := call rom_pin_sets();
+    z := call check_str_cert_pin(po, pl, vis)
+  };
+  return 0
+}
+
+/-- `str_gate_after(i, bo, bl, vis2)`: at the declaration storing `String`, `str_gate_ok` in the
+view after it; its failure is the decline `strTableError`. -/
+-- con-ron: ConRon/Arena/CheckDecl.lean:173-180 ConRon.Arena.strGateAfter
+-- con-ron: ConRon/Arena/DeclCheck.lean:1436-1440 ConRon.Arena.strTableError
+@[no_expose, l_impl ConRon.Arena.strGateAfter]
+def strGateAfterL : FunDecl := lfn (i, bo, bl, vis2) locals (b) {
+  b := call decl_stores_string(i, bo, bl);
+  if b != 0 {
+    b := call str_gate_ok(vis2);
+    if b == 0 { fail R_UNSUPPORTED_STRING_NOT }
+  };
+  return 0
+}
+
 /-! ## `check_decl_kind`, `check_decl` -/
 
 /-- `check_decl_kind(i, vis, bo, bl)`: `checkDeclKind` on record `i` (an inductive block's records
 already copied into `EREC`: the slice `(bo, bl)`, `check_decl`'s). -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclKindL : FunDecl := lfn (i, vis, bo, bl) locals (k, np, v) {
   k := DECL.u64[1 + 8 * i];
@@ -146,16 +207,20 @@ def checkDeclKindL : FunDecl := lfn (i, vis, bo, bl) locals (k, np, v) {
 }
 
 /-- `check_decl(i, vis)`: `checkDecl` on record `i`: an inductive block's records copied into
-`EREC` (`ind_block_to_erec`), the declaration's own checks (`check_decl_kind`), the caches flushed,
-then the reserved names' check (`basis_names_ok`; its failure `basis_names_error`'s reason). -/
--- con-ron: ConRon/Arena/CheckDecl.lean:160-173 ConRon.Arena.checkDecl
+`EREC` (`ind_block_to_erec`), at the declaration storing `String` its UTF-8 certificates
+(`str_gate_before`), the declaration's own checks (`check_decl_kind`), at the declaration storing
+`String` the structure's table (`str_gate_after`), the caches flushed, then the reserved names'
+check (`basis_names_ok`; its failure `basis_names_error`'s reason). -/
+-- con-ron: ConRon/Arena/CheckDecl.lean:182-199 ConRon.Arena.checkDecl
 @[no_expose, l_impl ConRon.Arena.checkDecl]
 def checkDeclL : FunDecl := lfn (i, vis) locals (k, bo, bl, v, z, ok, e) {
   k := DECL.u64[1 + 8 * i];
   bo := 0;
   bl := 0;
   if k == 6 { (bo, bl) := call ind_block_to_erec(i) };
+  z := call str_gate_before(i, bo, bl, vis);
   v := call check_decl_kind(i, vis, bo, bl);
+  z := call str_gate_after(i, bo, bl, v);
   z := call flush_caches();
   ok := call basis_names_ok(k, DECL.u64[2 + 8 * i] & 4294967295, bo, bl);
   if ok == 0 {
@@ -174,7 +239,10 @@ def checkDeclL : FunDecl := lfn (i, vis) locals (k, bo, bl, v, z, ok, e) {
 def declStepFns : Prog :=
   [("dlp_copy", dlpCopy), ("erec_ci", erecCi),
    ("dind_copy", dindCopy), ("ind_rec_copy", indRecCopy), ("ind_copy_go", indCopyGo),
-   ("ind_block_to_erec", indBlockToErec), ("check_decl_kind", checkDeclKindL),
+   ("ind_block_to_erec", indBlockToErec), ("block_has_name", blockHasNameL),
+   ("decl_stores_string", declStoresStringL), ("str_gate_ok", strGateOkL),
+   ("str_gate_before", strGateBeforeL), ("str_gate_after", strGateAfterL),
+   ("check_decl_kind", checkDeclKindL),
    ("check_decl", checkDeclL)]
 
 /-- The step's program: this module, the arms (`DeclArms*.lean`, with their ROM stubs and the

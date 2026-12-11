@@ -46,10 +46,10 @@ open L.Front.Unescape (strPutEscW strPutEsc_specW escSur escOne utf8Put strPutEs
 
 namespace L.Front
 
-/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:523-529 ConRon.Arena.Frontend.applyLine -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:509-515 ConRon.Arena.Frontend.lineRecPlaced
+/-- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine -/
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:510-516 ConRon.Arena.Frontend.lineRecPlaced
 @[no_expose, l_impl ConRon.Arena.Frontend.applyLine ConRon.Arena.Frontend.lineRecPlaced]
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2948-2969 ConLeche.Frontend.scanLineFwd
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2993-3014 ConLeche.Frontend.scanLineFwd
 def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j, q) {
   s := call skip_ws(i);
   if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
@@ -75,7 +75,7 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
 
 /-- A declaration line: its fields, applied (an inductive block by `apply_ind` at its value's
 position `nm`, `IndApply.lean`; a line that does not read aborts). -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:523-529 ConRon.Arena.Frontend.applyLine
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
 @[no_expose] def applyDLine : FunDecl := lfn (j) locals (pl, nm, lps, ty, vl, hk, hn, fl, z) {
   (pl, nm, lps, ty, vl, hk, hn, fl) := call rec_decl_line(j);
   if pl == 0 { abort };
@@ -88,7 +88,7 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 }
 
 /-- A name or level line with fields `(pl, idx, a, c, d)`, applied. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:523-529 ConRon.Arena.Frontend.applyLine
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
 @[no_expose] def applyRec : FunDecl := lfn (pl, idx, a, c, d) locals (z) {
   if pl == 0 { abort };
   if pl == 7 { return 0 };
@@ -109,7 +109,7 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 /-- A `str` name line: the body `[c, d)`, unescaped into the pool at its top and applied; when
 the name node existed already (the `nstr` counts `CTL[36]`, `CTL[37]` unchanged) the slice is
 dropped again (the top back to `o`), as the twin drops the string it interned. -/
--- con-ron: ConRon/Arena/Frontend/ExportC.lean:523-529 ConRon.Arena.Frontend.applyLine
+-- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
 @[no_expose] def applyStr : FunDecl := lfn (idx, a, c, d) locals (z, o, l, n0, n1) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);
@@ -160,7 +160,7 @@ def scanLookupsFns : Prog :=
    ("skip_after_member", L.Scan.Skip.skipAfterMember),
    ("key_of_member", L.Scan.Values.keyOfMember), ("spell_slow", L.Scan.Values.spellSlow),
    ("esc_next", L.Scan.Esc.escNext), ("esc_eq", L.Scan.Esc.escEq),
-   ("esc_digits", L.Scan.Esc.escDigits), ("key_slow", L.Scan.Esc.keySlow),
+   ("esc_digits", L.Scan.Esc.escDigits), ("esc_hex", L.Scan.Esc.escHex), ("key_slow", L.Scan.Esc.keySlow),
    ("scan_quoted_nat", L.Scan.Values.scanQuotedNat),
    ("scan_line_loop", L.Scan.Line.scanLineLoop), ("scan_line", L.Scan.Line.scanLine),
    ("validate", L.Scan.Line.validate), ("read_nat", L.Front.Fields.readNat),
@@ -188,6 +188,7 @@ theorem ScanLookups.slow {p : Prog} (h : ScanLookups p) : ProgHas p L.Scan.SlowO
   refine ProgHas.cons (h.get "esc_next") ?_
   refine ProgHas.cons (h.get "esc_eq") ?_
   refine ProgHas.cons (h.get "esc_digits") ?_
+  refine ProgHas.cons (h.get "esc_hex") ?_
   refine ProgHas.cons (h.get "key_slow") ?_
   refine ProgHas.cons (h.get "skip_ws") ?_
   refine ProgHas.cons (h.get "skip_digits") ?_

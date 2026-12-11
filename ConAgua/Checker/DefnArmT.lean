@@ -167,6 +167,9 @@ import all ConAgua.Scan.Values
 import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
 import all ConAgua.Arena.NatSized
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 
 @[expose] public section
 
@@ -192,7 +195,13 @@ theorem declLoop_mem (f : FnName) (h : (declLoopTree.find (L.nameCode f)).isSome
 theorem defnCall_stepIn : StepIn checkerProg defnCallFns :=
   checkerProg_stepIn fun f hf => by
     simp only [defnCallFns, List.mem_cons, List.not_mem_nil, or_false] at hf
-    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl <;> exact declLoop_mem _ rfl
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact declLoop_mem _ rfl
+
+/-- `byte_op_equations` is a leaf (`ByteGateProg.eqsLeaf`). -/
+theorem byteOpEquations_leaf : "byte_op_equations" ∈ leafFns := by
+  have := L.namesTree_spec leafTree.eq "byte_op_equations"
+  rw [show (leafTree.find (L.nameCode "byte_op_equations")).isSome = true from rfl] at this
+  exact of_decide_eq_true this.symm
 
 section defn
 variable (bs : List UInt8)
@@ -201,7 +210,7 @@ theorem checkerProg_defnArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop ro
     DefnProgT (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
   prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted, (checkerProg_thmArmPB bs hr hpre).ccv, closedW_subPB bs checkerProg_fe2Closed,
-    StepIn.subPB bs defnCall_stepIn]
+    StepIn.subPB bs defnCall_stepIn, checkerProg_byteTowerPB bs, byteOpEquations_leaf]
 
 /-- **The definition arm's contract at the substituted checker program** (`checkerProg_cdProgPB`'s
 `hdf`). -/
@@ -212,7 +221,8 @@ theorem checkerProg_defnLoopPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop r
       (.defnDecl cv v hh) :=
   checkDeclDefn_loopT (checkerProg_defnArmPB bs hr hpre) (checkerProg_knotStagePB bs)
     (checkerProg_leafClosedPB bs) (checkerProg_apdPB bs) (checkerProg_crKeepPB bs)
-    (checkerProg_crfPB bs) (checkerProg_ccvSimsPB bs dn) (checkerProg_armStepPB bs (by decide))
+    (checkerProg_crfPB bs) (checkerProg_ccvSimsPB bs dn) (checkerProg_colgPB bs hr hpre dn)
+    (checkerProg_armStepPB bs (by decide))
     (checkerProg_indMemoPB bs) (checkerProg_indLeavesPB bs)
 
 end defn

@@ -1,11 +1,11 @@
 module
 
+public import ConAgua.Arena.LitProjOfList
 public import ConAgua.Arena.DefEqBody
 import ConAgua.Arena.MajorIsProofRef
 import ConAgua.Arena.InferFieldSortNat
 import ConAgua.Arena.PropReadRefine4
 import ConAgua.Arena.InferProj2
-import ConAgua.Arena.StrLitCtor
 import ConAgua.Arena.WhnfIotaRecRefine3
 import ConAgua.Arena.WalkCore
 public import ConAgua.Arena.InstLPEntry
@@ -17,11 +17,9 @@ import ConAgua.Arena.WhnfProjRefine2
 public import ConAgua.Arena.InferBodyDisp
 public import ConAgua.Arena.InferProj
 public import ConAgua.Arena.PropReadRefine3
-public import ConAgua.Arena.StrLitBase
 public import ConAgua.Arena.WalkLeaves
 public import ConAgua.Arena.WalkScope
 public import ConAgua.Arena.WhnfIotaRecRefine
-public import ConAgua.Arena.WhnfProjRefine
 
 @[expose] public section
 
@@ -98,6 +96,10 @@ structure KnotAllProg (p : Prog) : Prop where
   prop : PropReadProg p
   proj : InferProjProg p
   str : StrLitProg p
+  /-- `lit_proj` and its callees (`LitProjRefine.lean`). -/
+  litProj : LitProjProg p
+  /-- `str_of_list_expand` and its callees (`LitProjOfList.lean`). -/
+  ofList : OfListProg p
   projp : ProjProg p
   /-- `caps_never_zero`, `rec_fire_levels` and their callees (`capsNeverZeroOK_of`,
   `recFireLevelsOK_of`). -/
@@ -144,6 +146,14 @@ set_option maxRecDepth 8192 in
 theorem erecKept_of {p : Prog} (hcl : closedA p coreErecA coreErecC coreFns = true) : ErecKept p :=
   fun _ _ _ _ _ _ hf h => callW_erec_closedT hcl (by subst hf; decide) h
 
+set_option maxRecDepth 8192 in
+/-- `ErecKeptOL` (`of_list_on`'s leaves) from the core's write set. -/
+theorem erecKeptOL_of {p : Prog} (hcl : closedA p coreErecA coreErecC coreFns = true) :
+    ErecKeptOL p :=
+  fun _ _ _ _ _ _ hf h => (callW_erec_closedT hcl (by
+    simp only [olLeafFns, List.mem_cons, List.mem_nil_iff, or_false] at hf
+    rcases hf with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide) h).2.2.2
+
 /-- `BStkCap` is `CoreS.bstk` (lane `whnf2`'s landing 1). -/
 theorem bstkCap_of : BStkCap := fun _ _ _ _ _ _ _ hS => hS.bstk
 
@@ -157,7 +167,7 @@ theorem KnotAllProg.instLP : InstLPOK p := instLP_refines p hq.ilw
 include hq in
 /-- Lane `whnf`'s `WhnfCallees` (four leaves, all proved). -/
 theorem KnotAllProg.whnfC : WhnfCallees p :=
-  ⟨hq.walks.instListOK, hq.instLP, strLitCtor_core p hq.str⟩
+  ⟨hq.walks.instListOK, hq.instLP⟩
 
 include hq in
 /-- `find_proj` and its record-pool facts. -/
@@ -200,15 +210,14 @@ include hq in
 /-- Lane `whnf`'s `CoreCallees`. -/
 theorem KnotAllProg.coreC : CoreCallees p :=
   { toProjCallees := KnotAllProg.projC hq, inst1 := hq.walks.inst1OK, iota := KnotAllProg.iota hq,
-    instRange := hq.walks.instRangeOK }
+    instRange := hq.walks.instRangeOK, litProj := litProj_ok p hq.litProj }
 
 include hq in
 /-- `reduce_proj_core` (lane `whnf`'s `reduceProjCore_refines'`). -/
 theorem KnotAllProg.reduceProjCore : ReduceProjCoreH p :=
-  fun n hk F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs hsn hc' =>
-    reduceProjCore_refines' p hq.core (strLitCtor_core p hq.str)
-      (KnotAllProg.projC hq) hq.core.lsn (erecKept_of hq.hcl) n hk F hF hn s₀ a₀ dn vis fe MM eb
-      mode d sn i c hs hsn hc'
+  fun n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc' =>
+    reduceProjCore_refines' p hq.core (litProj_ok p hq.litProj) (KnotAllProg.projC hq)
+      (erecKept_of hq.hcl) n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc'
 
 include hq in
 /-- `unfold_definition` (lane `whnf`'s `unfoldDefinition_refines'`, over `inst_lp`). -/
@@ -223,7 +232,7 @@ theorem KnotAllProg.constTy : ConstTyAtOK p := constTyAt_refines' p hq.body.iota
 include hq in
 /-- The knot's `whnfCore` slot one level up (lane `whnf`'s `whnfCoreSlot_step`). -/
 theorem KnotAllProg.whnfCoreStep (n : Nat) (hk : KnotUpTo p n) : WhnfCoreSlot p (n + 1) :=
-  whnfCoreSlot_step p hq.core (KnotAllProg.whnfC hq) (KnotAllProg.coreC hq) n hk
+  whnfCoreSlot_step p hq.core (KnotAllProg.coreC hq) n hk
 
 include hq in
 /-- The knot's `whnf` slot one level up (`whnf_refines`, over `inst_lp`; `reduce_nat` through its
@@ -234,19 +243,21 @@ theorem KnotAllProg.whnfStep (n : Nat) (hk : KnotUpTo p n) : WhnfSlot p (n + 1) 
 include hq in
 theorem KnotAllProg.lazy : LazyCallees p :=
   ⟨hq.walks.instListOK, hq.walks.inst1OK, (KnotAllProg.defeq hq).hasFvar, natPredW_of p hq.natPred, KnotAllProg.unfold hq,
-    reduceNat_of p hq.delta (natOpResultOK_of_agree hq.delta.natAgree), StoreDenotes.of_den coreDen_of⟩
+    reduceNat_of p hq.delta (natOpResultOK_of_agree hq.delta.natAgree), StoreDenotes.of_den coreDen_of,
+    strOfListExpand_ok p hq.ofList (erecKeptOL_of hq.hcl)⟩
 
 include hq in
 theorem KnotAllProg.stuck : StuckCallees p :=
   ⟨KnotAllProg.defeq hq, KnotAllProg.proofIrrel hq, hq.walks.inst1OK, defeqLstOK_of p hq.lst,
-    lvlsEqCH_of p hq.lvc, coreDen_of, strLitCtor_core p hq.str,
+    lvlsEqCH_of p hq.lvc, coreDen_of,
     lazyDeltaStepH_of p hq.body.lazy (KnotAllProg.lazy hq), KnotAllProg.reduceProjCore hq,
     hq.instLP, hq.walks.instListOK, hq.lvc, KnotAllProg.coreC hq⟩
 
 include hq in
 /-- The literal callee `const_e` (lane `whnf`'s proof). -/
 theorem KnotAllProg.lit : InferLitCallees p :=
-  ⟨fun n s₀ a₀ dn vis fe M eb nm hS hnm => constE_refines p hq.delta n s₀ a₀ dn vis fe M eb nm hS hnm⟩
+  ⟨fun n s₀ a₀ dn vis fe M eb nm hS hnm => constE_refines p hq.delta n s₀ a₀ dn vis fe M eb nm hS hnm,
+    strTableOk_ok p hq.litProj, byteTableOk_ok p hq.litProj, byteLitStored_ok p hq.litProj⟩
 
 include hq in
 /-- **`infer_proj`'s callees** (`proj_guard_rows`: `pgrOK_of`). -/

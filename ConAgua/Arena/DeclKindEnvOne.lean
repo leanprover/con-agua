@@ -95,6 +95,31 @@ theorem checkDivModPin_env {mode : ConLeche.CheckMode} {pins : List INatOpPinSet
   obtain ⟨_, _, -, h⟩ := AM.bind_ok h
   exact (AM.pure_ok h).1
 
+theorem checkByteOp_env {mode : ConLeche.CheckMode} {fe y : IFEnv} {ci : IConstantInfo}
+    {n : NIdx} {s s' : AState} (h : checkByteOp mode fe ci n s = .ok (y, s')) :
+    y = ((fe.push ci).popTemp n fe.idx[n]?).setFlags fe.natLit fe.strLit := by
+  unfold checkByteOp at h
+  obtain ⟨_, _, -, h⟩ := AM.bind_ok h
+  dsimp only at h
+  split at h
+  · obtain ⟨_, _, -, h⟩ := AM.bind_ok h; exact (AM.pure_ok h).1
+  · obtain ⟨_, _, -, h⟩ := AM.bind_ok h
+    rcases AM.ite_ok h with ⟨-, h⟩ | ⟨-, h⟩ <;> obtain ⟨_, _, -, h⟩ := AM.bind_ok h <;>
+      exact (AM.pure_ok h).1
+
+theorem checkOfListGate_env {mode : ConLeche.CheckMode} {pins : List INatOpPinSet} {fe y : IFEnv}
+    {ci : IConstantInfo} {n : NIdx} {s s' : AState}
+    (h : checkOfListGate mode pins fe ci n s = .ok (y, s')) :
+    y = fe ∨ y = ((fe.push ci).popTemp n fe.idx[n]?).setFlags fe.natLit fe.strLit := by
+  unfold checkOfListGate at h
+  obtain ⟨_, _, -, h⟩ := AM.bind_ok h
+  rcases AM.ite_ok h with ⟨-, h⟩ | ⟨-, h⟩
+  · exact .inl (AM.pure_ok h).1
+  · obtain ⟨_, _, -, h⟩ := AM.bind_ok h
+    obtain ⟨_, _, -, h⟩ := AM.bind_ok h
+    obtain ⟨_, _, -, h⟩ := AM.bind_ok h
+    exact .inr (AM.pure_ok h).1
+
 theorem checkReducePin_env {mode : ConLeche.CheckMode} {fe y : IFEnv} {ci : IConstantInfo}
     {n : NIdx} {v : EIdx} {s s' : AState} (h : checkReducePin mode fe ci n v s = .ok (y, s')) :
     y = ((fe.push ci).popTemp n fe.idx[n]?).setFlags fe.natLit fe.strLit := by
@@ -295,11 +320,25 @@ theorem defnKind_env {v : EIdx} {h : ConLeche.ReducibilityHint}
     obtain ⟨_, s5, -, k5⟩ := AM.bind_ok k4
     try dsimp only at k5
     rcases AM.ite_ok k5 with ⟨-, k5⟩ | ⟨-, k5⟩ <;> obtain ⟨fe2, s6, h6, k6⟩ := AM.bind_ok k5
-    all_goals have hsv2 : ConRon.Bridge.IFEnv.SameView fe2 fe := by first | (rw [checkDivModPin_env h6]; exact sameView_gate_of (ci := .defnInfo cv v h) hsv1) | (rw [(AM.pure_ok h6).1]; exact hsv1)
+    all_goals have hsv2 : ConRon.Bridge.IFEnv.SameView fe2 fe := by first | (rw [checkByteOp_env h6]; exact sameView_gate_of (ci := .defnInfo cv v h) hsv1) | (rw [(AM.pure_ok h6).1]; exact hsv1)
     all_goals
+      clear h6
       try dsimp only at k6
-      obtain ⟨rfl, -⟩ := AM.pure_ok k6
-      exact EnvGrowDen.push hsv2 hok.gate (ciLvlDen_cv rfl (by intros; simp) hcv)
+      obtain ⟨_, s7, -, k7⟩ := AM.bind_ok k6
+      try dsimp only at k7
+      rcases AM.ite_ok k7 with ⟨-, k7⟩ | ⟨-, k7⟩ <;> obtain ⟨fe3, s8, h8, k8⟩ := AM.bind_ok k7
+      all_goals have hsv3 : ConRon.Bridge.IFEnv.SameView fe3 fe := by first | (rw [checkDivModPin_env h8]; exact sameView_gate_of (ci := .defnInfo cv v h) hsv2) | (rw [(AM.pure_ok h8).1]; exact hsv2)
+      all_goals
+        clear h8
+        try dsimp only at k8
+        obtain ⟨fe4, s9, h9, k9⟩ := AM.bind_ok k8
+        have hsv4 : ConRon.Bridge.IFEnv.SameView fe4 fe := by
+          rcases checkOfListGate_env h9 with e | e <;> rw [e]
+          · exact hsv3
+          · exact sameView_gate_of (ci := .defnInfo cv v h) hsv3
+        try dsimp only at k9
+        obtain ⟨rfl, -⟩ := AM.pure_ok k9
+        exact EnvGrowDen.push hsv4 hok.gate (ciLvlDen_cv rfl (by intros; simp) hcv)
 
 theorem thmKind_env {v : EIdx}
     (hok : FoldOK env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)

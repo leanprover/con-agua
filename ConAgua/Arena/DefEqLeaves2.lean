@@ -210,7 +210,7 @@ theorem CoreS.arenaFrame {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a a'
     (h128 : ∀ b ∈ A, b.arr < 96 ∨ 128 ≤ b.arr) (hpins : (PINS : TieredArray) ∉ A)
     (henv : AvoidA 129 149 A)
     (hC128 : ∀ x ∈ C, x.toNat < 96 ∨ 128 ≤ x.toNat)
-    (hCenv : ∀ x ∈ C, x.toNat < 128 ∨ (136 ≤ x.toNat ∧ x.toNat < 160) ∨ 172 ≤ x.toNat)
+    (hCenv : ∀ x ∈ C, x.toNat < 128 ∨ (136 ≤ x.toNat ∧ x.toNat < 160) ∨ 176 ≤ x.toNat)
     (hmA : (ILMEMO : TieredArray) ∉ A ∧ (ABMEMO : TieredArray) ∉ A := by decide) (hmC : (50 : Word) ∉ C ∧ (48 : Word) ∉ C := by decide)
     (hmWA : (WSM : TieredArray) ∉ A ∧ (FLM : TieredArray) ∉ A ∧ (LSM : TieredArray) ∉ A := by decide)
     (hmWC : (152 : Word) ∉ C ∧ (154 : Word) ∉ C ∧ (156 : Word) ∉ C := by decide)
@@ -439,6 +439,14 @@ theorem natPred_refines (p : Prog) (hp : NatPredProg p) (hlw : LitInternHW) (n :
       simp only [natPred?, htl, ↓reduceIte, StateT.run_bind, view_run _ _ _ (hview _ rfl),
         except_ok_bind]
       rfl
+    | byteArrayVal b =>
+      simp only [RecRel_byteArrayVal, ByteRec] at hkr
+      have h1 : tfld s₀.mem LIT (tierW e) (idxW e) 0 ≠ 0 := by rw [hkr.1]; decide
+      simp only [h1, ne_eq, not_false_eq_true, ↓reduceIte] at hW
+      refine hres 0 0 hW hw0 hw0 ?_
+      simp only [natPred?, htl, ↓reduceIte, StateT.run_bind, view_run _ _ _ (hview _ rfl),
+        except_ok_bind]
+      rfl
     | natVal N =>
       simp only [RecRel_natVal, NatRec] at hkr
       obtain ⟨h0, hsl, hn, hpv, -⟩ := hkr
@@ -600,22 +608,29 @@ theorem lit_rec (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
         (tfld m LIT (tierW h) (idxW h) 2).toNat = N) ∧
     (∀ s, l = .strVal s → tfld m LIT (tierW h) (idxW h) 0 = 1 ∧
       sliceL (vpool m) (tfld m LIT (tierW h) (idxW h) 1).toNat
-        (tfld m LIT (tierW h) (idxW h) 2).toNat = strWords s) := by
+        (tfld m LIT (tierW h) (idxW h) 2).toNat = strWords s) ∧
+    (∀ b, l = .byteArrayVal b → tfld m LIT (tierW h) (idxW h) 0 = 2 ∧
+      sliceL (vpool m) (tfld m LIT (tierW h) (idxW h) 1).toNat
+        (tfld m LIT (tierW h) (idxW h) 2).toNat = bytesWords b) := by
   obtain ⟨k, hk, hkr⟩ := node_of m a h litCS RecRel (·.lits) _ hR.lit.2 hv.2
   have hview : a.store.view (decE h) = some (.lit k.l) := by
     rw [view_tier m a hR h hh hv.1, get_lit _ h hh hg, Tbl.node?, hk]; rfl
   rw [hl] at hview
   have hkl : l = k.l := by simpa using hview
   subst hkl
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel_natVal, NatRec] at hkr
     obtain ⟨h0, hsl, hn, hpv, -⟩ := hkr
-    refine ⟨hsl.1.1, fun N' e => ?_, fun s e => by cases e⟩
+    refine ⟨hsl.1.1, fun N' e => ?_, fun s e => (by cases e), fun b e => (by cases e)⟩
     cases e; exact ⟨h0, hn, hpv⟩
   · simp only [RecRel_strVal, StrRec] at hkr
     obtain ⟨h1, hsl, hs, -⟩ := hkr
-    refine ⟨hsl.1.1, fun N e => (by cases e), fun s' e => ?_⟩
+    refine ⟨hsl.1.1, fun N e => (by cases e), fun s' e => ?_, fun b e => (by cases e)⟩
     cases e; exact ⟨h1, hs⟩
+  · simp only [RecRel_byteArrayVal, ByteRec] at hkr
+    obtain ⟨h2, hsl, hs, -⟩ := hkr
+    refine ⟨hsl.1.1, fun N e => (by cases e), fun s e => (by cases e), fun b' e => ?_⟩
+    cases e; exact ⟨h2, hs⟩
 
 /-- **`lit_eq` decides `l₁ == l₂`** on two `lit` handles (`quickDefEq`'s `.lit l₁, .lit l₂` arm). -/
 @[refines_part ConRon.Arena.quickDefEq "literal comparison"]
@@ -637,16 +652,16 @@ theorem litEq_refines (p : Prog) (hle : p.lookup "lit_eq" = some litEqL)
   by_cases bc : tcnt s₀.mem LIT (tierW b) ≤ idxW b
   · simp [as, ac, bs, bc] at hW
   simp only [as, ac, bs, bc, ↓reduceIte] at hW
-  obtain ⟨sl₁, hn₁, hs₁⟩ := lit_rec s₀.mem a₀ hR a ha ⟨as, by simpa using ac⟩ ha8 l₁ hv₁
-  obtain ⟨sl₂, hn₂, hs₂⟩ := lit_rec s₀.mem a₀ hR b hb ⟨bs, by simpa using bc⟩ hb8 l₂ hv₂
+  obtain ⟨sl₁, hn₁, hs₁, hy₁⟩ := lit_rec s₀.mem a₀ hR a ha ⟨as, by simpa using ac⟩ ha8 l₁ hv₁
+  obtain ⟨sl₂, hn₂, hs₂, hy₂⟩ := lit_rec s₀.mem a₀ hR b hb ⟨bs, by simpa using bc⟩ hb8 l₂ hv₂
   have hps := hR.lit.1.cap
   have htop := hR.lit.1.top
-  generalize tfld s₀.mem LIT (tierW a) (idxW a) 0 = k₁ at hW hn₁ hs₁
-  generalize tfld s₀.mem LIT (tierW b) (idxW b) 0 = k₂ at hW hn₂ hs₂
-  generalize tfld s₀.mem LIT (tierW a) (idxW a) 1 = o₁ at hW hn₁ hs₁ sl₁
-  generalize tfld s₀.mem LIT (tierW b) (idxW b) 1 = o₂ at hW hn₂ hs₂ sl₂
-  generalize tfld s₀.mem LIT (tierW a) (idxW a) 2 = c₁ at hW hn₁ hs₁ sl₁
-  generalize tfld s₀.mem LIT (tierW b) (idxW b) 2 = c₂ at hW hn₂ hs₂ sl₂
+  generalize tfld s₀.mem LIT (tierW a) (idxW a) 0 = k₁ at hW hn₁ hs₁ hy₁
+  generalize tfld s₀.mem LIT (tierW b) (idxW b) 0 = k₂ at hW hn₂ hs₂ hy₂
+  generalize tfld s₀.mem LIT (tierW a) (idxW a) 1 = o₁ at hW hn₁ hs₁ hy₁ sl₁
+  generalize tfld s₀.mem LIT (tierW b) (idxW b) 1 = o₂ at hW hn₂ hs₂ hy₂ sl₂
+  generalize tfld s₀.mem LIT (tierW a) (idxW a) 2 = c₁ at hW hn₁ hs₁ hy₁ sl₁
+  generalize tfld s₀.mem LIT (tierW b) (idxW b) 2 = c₂ at hW hn₂ hs₂ hy₂ sl₂
   have h41 := hR.lit.1.top41
   have hb₁ : o₁.toNat + c₁.toNat < 2 ^ 64 := by omega
   have hb₂ : o₂.toNat + c₂.toNat < 2 ^ 64 := by omega
@@ -690,6 +705,11 @@ theorem litEq_refines (p : Prog) (hle : p.lookup "lit_eq" = some litEqL)
       subst hk₁ hk₂
       simp only [show (0 : Word) ≠ 1 by decide, ne_eq, not_false_eq_true, ↓reduceIte] at hW
       exact h0 hW (by simp)
+    | byteArrayVal b₂ =>
+      obtain ⟨hk₂, -⟩ := hy₂ b₂ rfl
+      subst hk₁ hk₂
+      simp only [show (0 : Word) ≠ 2 by decide, ne_eq, not_false_eq_true, ↓reduceIte] at hW
+      exact h0 hW (by simp)
   | strVal s₁ =>
     obtain ⟨hk₁, hS₁⟩ := hs₁ s₁ rfl
     cases l₂ with
@@ -697,6 +717,11 @@ theorem litEq_refines (p : Prog) (hle : p.lookup "lit_eq" = some litEqL)
       obtain ⟨hk₂, -⟩ := hn₂ N₂ rfl
       subst hk₁ hk₂
       simp only [show (1 : Word) ≠ 0 by decide, ne_eq, not_false_eq_true, ↓reduceIte] at hW
+      exact h0 hW (by simp)
+    | byteArrayVal b₂ =>
+      obtain ⟨hk₂, -⟩ := hy₂ b₂ rfl
+      subst hk₁ hk₂
+      simp only [show (1 : Word) ≠ 2 by decide, ne_eq, not_false_eq_true, ↓reduceIte] at hW
       exact h0 hW (by simp)
     | strVal s₂ =>
       obtain ⟨hk₂, hS₂⟩ := hs₂ s₂ rfl
@@ -719,6 +744,44 @@ theorem litEq_refines (p : Prog) (hle : p.lookup "lit_eq" = some litEqL)
       · simp only [hc, not_false_eq_true, ↓reduceIte] at hW
         refine h0 hW ?_
         simp only [beq_eq_false_iff_ne, ne_eq, ConLeche.Literal.strVal.injEq]
+        intro h; subst h
+        have := hkey.mpr rfl
+        simp only [Bool.and_eq_true, beq_iff_eq] at this
+        exact hc this.1
+  | byteArrayVal b₁ =>
+    obtain ⟨hk₁, hB₁⟩ := hy₁ b₁ rfl
+    cases l₂ with
+    | natVal N₂ =>
+      obtain ⟨hk₂, -⟩ := hn₂ N₂ rfl
+      subst hk₁ hk₂
+      simp only [show (2 : Word) ≠ 0 by decide, ne_eq, not_false_eq_true, ↓reduceIte] at hW
+      exact h0 hW (by simp)
+    | strVal s₂ =>
+      obtain ⟨hk₂, -⟩ := hs₂ s₂ rfl
+      subst hk₁ hk₂
+      simp only [show (2 : Word) ≠ 1 by decide, ne_eq, not_false_eq_true, ↓reduceIte] at hW
+      exact h0 hW (by simp)
+    | byteArrayVal b₂ =>
+      obtain ⟨hk₂, hB₂⟩ := hy₂ b₂ rfl
+      subst hk₁ hk₂
+      simp only [ne_eq, not_true_eq_false, ↓reduceIte] at hW
+      have hkey := slice_key (vpool s₀.mem) o₁ c₁ o₂ c₂ hb₁ hb₂
+      rw [hB₁, hB₂] at hkey
+      by_cases hc : c₁ = c₂
+      · subst hc
+        simp only [not_true_eq_false, ↓reduceIte] at hW
+        rw [eqW_tpool s₀.mem o₁ o₂ c₁ 0 (by omega) (by omega)] at hW
+        refine hres _ hW ?_
+        have : (ConLeche.Literal.byteArrayVal b₁ == .byteArrayVal b₂) = decide (b₁ = b₂) := by
+          rw [Bool.eq_iff_iff]; simp
+        rw [this]
+        apply decide_eq_decide.mpr
+        simp only [beq_self_eq_true, Bool.true_and] at hkey
+        rw [hkey]
+        exact ⟨bytesWords_inj _ _, fun h => by rw [h]⟩
+      · simp only [hc, not_false_eq_true, ↓reduceIte] at hW
+        refine h0 hW ?_
+        simp only [beq_eq_false_iff_ne, ne_eq, ConLeche.Literal.byteArrayVal.injEq]
         intro h; subst h
         have := hkey.mpr rfl
         simp only [Bool.and_eq_true, beq_iff_eq] at this

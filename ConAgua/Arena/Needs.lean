@@ -50,7 +50,7 @@ def needsResetL : FunDecl := lfn () locals (u) {
 }
 
 /-- `needs_name(n)`: one name pushed onto the stack (`abort` when it is full). -/
--- con-ron: ConRon/Arena/Needs.lean:95-98 ConRon.Arena.NeedsSt.name
+-- con-ron: ConRon/Arena/Needs.lean:98-101 ConRon.Arena.NeedsSt.name
 @[no_expose, l_impl ConRon.Arena.NeedsSt.name]
 def needsNameL : FunDecl := lfn (n) locals (t) {
   t := CTL.u64[⟪NTOPC⟫];
@@ -61,7 +61,7 @@ def needsNameL : FunDecl := lfn (n) locals (t) {
 }
 
 /-- `needs_names(o, l)`: the names of the `EREC` slice `(o, l)` pushed in order. -/
--- con-ron: ConRon/Arena/Needs.lean:91-93 ConRon.Arena.NeedsSt.names
+-- con-ron: ConRon/Arena/Needs.lean:94-96 ConRon.Arena.NeedsSt.names
 @[no_expose, l_impl ConRon.Arena.NeedsSt.names]
 def needsNamesL : FunDecl := lfn (o, l) locals (i, u) {
   i := 0;
@@ -87,23 +87,28 @@ def needsNamesIwL : FunDecl := lfn (o, l) locals (i, u) {
 
 /-! ## The walk -/
 
-/-- `lit_needs(h)`: the names the literal `h` reads, pushed: the literal guards' ten names
-(`litGuardNames`, the pins `1, 2, 3, 5‥10, 12`, all read first as the twin builds its list), a
-numeral's the first three. The literal's kind is read off its node (`e_view` has checked it; a
-string's kind is `1`). -/
--- con-ron: ConRon/Arena/Needs.lean:39-46 ConRon.Arena.litNeeds
+/-- `lit_needs(h)`: the names the literal `h` reads, pushed: the literal names (`strLitNames`, the
+pins `1, 2, 3, 54, 56‥60, 7, 8, 9, 5, 52`, all read first as the twin builds its list), a numeral's
+the first three (`NAT_LIT_COUNT`), a byte array literal's the first twelve (`BYTE_LIT_COUNT`), a
+string's all fourteen. The literal's kind is read off its node (`e_view` has checked it). -/
+-- con-ron: ConRon/Arena/Needs.lean:39-49 ConRon.Arena.litNeeds
 @[no_expose, l_impl ConRon.Arena.litNeeds]
-def litNeedsL : FunDecl := lfn (h) locals (a, b, c, d, f, g, k, i, j, q, t, x, u) {
-  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
-  f := call pin_at(6); g := call pin_at(7); k := call pin_at(8); i := call pin_at(9);
-  j := call pin_at(10); q := call pin_at(12);
+def litNeedsL : FunDecl :=
+  lfn (h) locals (a, b, c, d, f, g, k, i, j, q, v, w, y, z, t, x, u, kd) {
+  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(54);
+  f := call pin_at(56); g := call pin_at(57); k := call pin_at(58); i := call pin_at(59);
+  j := call pin_at(60); q := call pin_at(7); v := call pin_at(8); w := call pin_at(9);
+  y := call pin_at(5); z := call pin_at(52);
   u := call needs_name(a); u := call needs_name(b); u := call needs_name(c);
   t := ⟦h⟧.tier;
   x := ⟦h⟧.idx;
-  if LIT⟨t, x⟩.kind != 1 { return 0 };
+  kd := LIT⟨t, x⟩.kind;
+  if kd == 0 { return 0 };
   u := call needs_name(d); u := call needs_name(f); u := call needs_name(g);
   u := call needs_name(k); u := call needs_name(i); u := call needs_name(j);
-  u := call needs_name(q);
+  u := call needs_name(q); u := call needs_name(v); u := call needs_name(w);
+  if kd == 2 { return 0 };
+  u := call needs_name(y); u := call needs_name(z);
   return 0
 }
 
@@ -112,7 +117,7 @@ def litNeedsL : FunDecl := lfn (h) locals (a, b, c, d, f, g, k, i, j, q, t, x, u
 guards' names, a constant its name; a compound node already in the memo nothing more, else its
 children in order (a projection's structure name first) and then the node into the memo (after its
 children, as the twin's `s.insert h true`). -/
--- con-ron: ConRon/Arena/Needs.lean:48-84 ConRon.Arena.needsGo
+-- con-ron: ConRon/Arena/Needs.lean:51-87 ConRon.Arena.needsGo
 @[no_expose, l_impl ConRon.Arena.needsGo]
 def needsGoL : FunDecl := lfn (f, h) locals (g, x, y, z, fd, j, d, u) {
   if f == 0 { abort };
@@ -140,7 +145,7 @@ def needsGoL : FunDecl := lfn (f, h) locals (g, x, y, z, fd, j, d, u) {
 }
 
 /-- `needs_expr(e)`: one more expression's names, at the core's walk fuel. -/
--- con-ron: ConRon/Arena/Needs.lean:86-89 ConRon.Arena.NeedsSt.expr
+-- con-ron: ConRon/Arena/Needs.lean:89-92 ConRon.Arena.NeedsSt.expr
 @[no_expose, l_impl ConRon.Arena.NeedsSt.expr]
 def needsExprL : FunDecl := lfn (e) locals (u) {
   u := call needs_go(⟪CWF⟫, e);
@@ -148,7 +153,7 @@ def needsExprL : FunDecl := lfn (e) locals (u) {
 }
 
 /-- `needs_exprs(o, l)`: the expressions of the `EREC` slice `(o, l)`, in order. -/
--- con-ron: ConRon/Arena/Needs.lean:100-106 ConRon.Arena.NeedsSt.exprs
+-- con-ron: ConRon/Arena/Needs.lean:103-109 ConRon.Arena.NeedsSt.exprs
 @[no_expose, l_impl ConRon.Arena.NeedsSt.exprs]
 def needsExprsL : FunDecl := lfn (o, l) locals (i, u) {
   i := 0;
@@ -163,7 +168,7 @@ def needsExprsL : FunDecl := lfn (o, l) locals (i, u) {
 
 /-- `needs_rule(q)`: what the recursor rule at `EREC` address `q` reads: its right-hand side, its
 constructor, a nested datum's pins (`Rule.fire = 1`). -/
--- con-ron: ConRon/Arena/Needs.lean:108-115 ConRon.Arena.NeedsSt.rule
+-- con-ron: ConRon/Arena/Needs.lean:111-118 ConRon.Arena.NeedsSt.rule
 @[no_expose, l_impl ConRon.Arena.NeedsSt.rule]
 def needsRuleL : FunDecl := lfn (q) locals (u) {
   u := call needs_expr(EREC⦃q + ⟪Rule.rhs⟫⦄);
@@ -175,7 +180,7 @@ def needsRuleL : FunDecl := lfn (q) locals (u) {
 }
 
 /-- `needs_rules(o, l)`: the `l` rules of `Rule.size` words from `EREC` address `o`, in order. -/
--- con-ron: ConRon/Arena/Needs.lean:117-123 ConRon.Arena.NeedsSt.rules
+-- con-ron: ConRon/Arena/Needs.lean:120-126 ConRon.Arena.NeedsSt.rules
 @[no_expose, l_impl ConRon.Arena.NeedsSt.rules]
 def needsRulesL : FunDecl := lfn (o, l) locals (i, u) {
   i := 0;
@@ -189,7 +194,7 @@ def needsRulesL : FunDecl := lfn (o, l) locals (i, u) {
 /-- `pin_footprint_reduce(n)`: a compiler-trust operation's element type pushed
 (`reduceOpNames`, pins 43, 44; `reduceElemName`: `Nat`, pin 1, for `Lean.reduceNat`, else
 `Bool`, pin 29). -/
--- con-ron: ConRon/Arena/Needs.lean:125-129 ConRon.Arena.pinFootprintReduce
+-- con-ron: ConRon/Arena/Needs.lean:167-171 ConRon.Arena.pinFootprintReduce
 @[no_expose, l_impl ConRon.Arena.pinFootprintReduce]
 def pinFootprintReduceL : FunDecl := lfn (n) locals (a, b, r, e, u) {
   a := call pin_at(43);
@@ -206,7 +211,7 @@ def pinFootprintReduceL : FunDecl := lfn (n) locals (a, b, r, e, u) {
 literal guards' first three names, `litGuardNames`' ten pins read as the twin's), and `Bool`, its
 constructors for `Nat.beq` (pin 19), `Nat.ble` (pin 20) and the division (`natDivModNames`,
 `pin_range_has(n, 21, 29)`), pushed. -/
--- con-ron: ConRon/Arena/Needs.lean:131-145 ConRon.Arena.pinFootprintNat
+-- con-ron: ConRon/Arena/Needs.lean:173-187 ConRon.Arena.pinFootprintNat
 @[no_expose, l_impl ConRon.Arena.pinFootprintNat]
 def pinFootprintNatL : FunDecl :=
     lfn (n) locals (o, l, a, b, c, d, f, g, k, i, j, q, be, bl, r, u) {
@@ -227,21 +232,93 @@ def pinFootprintNatL : FunDecl :=
   return 0
 }
 
+/-- `str_footprint()`: what a string literal's meaning reads beyond `String`, pushed: the byte
+array literal's constants (`strLitNames`' first twelve: the pins `1, 2, 3, 54, 56‥60, 7, 8, 9`),
+`String.ofByteArray` (pin 52), `ByteArray.IsValidUTF8` (pin 55). -/
+-- con-ron: ConRon/Arena/Needs.lean:128-136 ConRon.Arena.strFootprint
+@[no_expose, l_impl ConRon.Arena.strFootprint]
+def strFootprintL : FunDecl := lfn () locals (n, u) {
+  n := call pin_at(1); u := call needs_name(n);
+  n := call pin_at(2); u := call needs_name(n);
+  n := call pin_at(3); u := call needs_name(n);
+  n := call pin_at(54); u := call needs_name(n);
+  n := call pin_at(56); u := call needs_name(n);
+  n := call pin_at(57); u := call needs_name(n);
+  n := call pin_at(58); u := call needs_name(n);
+  n := call pin_at(59); u := call needs_name(n);
+  n := call pin_at(60); u := call needs_name(n);
+  n := call pin_at(7); u := call needs_name(n);
+  n := call pin_at(8); u := call needs_name(n);
+  n := call pin_at(9); u := call needs_name(n);
+  n := call pin_at(52); u := call needs_name(n);
+  n := call pin_at(55); u := call needs_name(n);
+  return 0
+}
+
+/-- `of_list_footprint(n)`: what a certificate of the old string-literal rule reads, at
+`String.ofList` or `Char.ofNat`, pushed: `Char`, `UInt32`, `BitVec`, `Fin` (pins 10, 63, 61, 62),
+the `Nat` basis (1, 2, 3), `Nat.ble`, `Eq`, `Bool`, `Bool.true` (20, 0, 29, 30); at
+`String.ofList` (pin 6) also `String` (5), `str_footprint`, `Nat.add`, `Nat.div`, `Nat.mod`,
+`List.utf8Encode` (15, 21, 22, 53). -/
+-- con-ron: ConRon/Arena/Needs.lean:138-165 ConRon.Arena.ofListFootprint
+@[no_expose, l_impl ConRon.Arena.ofListFootprint]
+def ofListFootprintL : FunDecl := lfn (c) locals (n, u) {
+  n := call pin_at(10); u := call needs_name(n);
+  n := call pin_at(63); u := call needs_name(n);
+  n := call pin_at(61); u := call needs_name(n);
+  n := call pin_at(62); u := call needs_name(n);
+  n := call pin_at(1); u := call needs_name(n);
+  n := call pin_at(2); u := call needs_name(n);
+  n := call pin_at(3); u := call needs_name(n);
+  n := call pin_at(20); u := call needs_name(n);
+  n := call pin_at(0); u := call needs_name(n);
+  n := call pin_at(29); u := call needs_name(n);
+  n := call pin_at(30); u := call needs_name(n);
+  n := call pin_at(6);
+  if c != n { return 0 };
+  n := call pin_at(5); u := call needs_name(n);
+  u := call str_footprint();
+  n := call pin_at(15); u := call needs_name(n);
+  n := call pin_at(21); u := call needs_name(n);
+  n := call pin_at(22); u := call needs_name(n);
+  n := call pin_at(53); u := call needs_name(n);
+  return 0
+}
+
+/-- `pin_footprint_lits(n)`: the literal summands, pushed: a byte array operation's reads
+(`byteOpNames`: `byte_op_has`, `byte_op_reads`), `String`'s footprint (pin 5, `str_footprint`),
+the old string-literal rule's names' (`ofListGateNames`: `of_list_gate_has`,
+`of_list_footprint`). -/
+-- con-ron: ConRon/Arena/Needs.lean:189-201 ConRon.Arena.pinFootprintLits
+@[no_expose, l_impl ConRon.Arena.pinFootprintLits]
+def pinFootprintLitsL : FunDecl := lfn (n) locals (r, sn, u) {
+  r := call byte_op_has(n);
+  if r != 0 { u := call byte_op_reads(n) };
+  sn := call pin_at(5);
+  if n == sn { u := call str_footprint() };
+  r := call of_list_gate_has(n);
+  if r != 0 { u := call of_list_footprint(n) };
+  return 0
+}
+
 /-- `pin_footprint(n)`: the names a pinned constant's fast path reads, pushed: a certified `Nat`
-operation's (`natOpNames`, `natDivModNames`: `nat_op_name`), then a compiler-trust operation's. -/
--- con-ron: ConRon/Arena/Needs.lean:147-156 ConRon.Arena.pinFootprint
+operation's (`natOpNames`, pins 14‥20, and `natDivModNames`, pins 21‥28: one `pin_range_has` over
+the two), then a compiler-trust
+operation's, then the literal summands (`pin_footprint_lits`). -/
+-- con-ron: ConRon/Arena/Needs.lean:203-215 ConRon.Arena.pinFootprint
 @[no_expose, l_impl ConRon.Arena.pinFootprint]
 def pinFootprintL : FunDecl := lfn (n) locals (r, u) {
-  r := call nat_op_name(n);
+  r := call pin_range_has(n, 14, 29);
   if r != 0 { u := call pin_footprint_nat(n) };
   u := call pin_footprint_reduce(n);
+  u := call pin_footprint_lits(n);
   return 0
 }
 
 /-- `needs_const(c)`: what the constant record at `EREC` address `c` reads: its type, a
 definition's value (kind `1`), a recursor's rules (kind `5`), a type former's block (kind `3`,
 `caps.all`), and its pin's fast-path names. -/
--- con-ron: ConRon/Arena/Needs.lean:158-169 ConRon.Arena.NeedsSt.const
+-- con-ron: ConRon/Arena/Needs.lean:217-228 ConRon.Arena.NeedsSt.const
 @[no_expose, l_impl ConRon.Arena.NeedsSt.const]
 def needsConstL : FunDecl := lfn (c) locals (k, u) {
   u := call needs_expr(EREC⦃c + ⟪CI.cv + CV.type⟫⦄);
@@ -259,7 +336,7 @@ def needsConstL : FunDecl := lfn (c) locals (k, u) {
 
 /-- `needs_table(t)`: what the table record at `EREC` address `t` reads: its structure, its
 constructor, its bodies. -/
--- con-ron: ConRon/Arena/Needs.lean:171-174 ConRon.Arena.NeedsSt.table
+-- con-ron: ConRon/Arena/Needs.lean:230-233 ConRon.Arena.NeedsSt.table
 @[no_expose, l_impl ConRon.Arena.NeedsSt.table]
 def needsTableL : FunDecl := lfn (t) locals (u) {
   u := call needs_name(EREC⦃t + ⟪ProjTbl.structName⟫⦄);
@@ -276,7 +353,9 @@ def needsProg : Prog :=
    ("needs_names_iw", needsNamesIwL), ("lit_needs", litNeedsL), ("needs_go", needsGoL),
    ("needs_expr", needsExprL), ("needs_exprs", needsExprsL), ("needs_rule", needsRuleL),
    ("needs_rules", needsRulesL), ("pin_footprint_reduce", pinFootprintReduceL),
-   ("pin_footprint_nat", pinFootprintNatL), ("pin_footprint", pinFootprintL),
+   ("pin_footprint_nat", pinFootprintNatL), ("str_footprint", strFootprintL),
+   ("of_list_footprint", ofListFootprintL), ("pin_footprint_lits", pinFootprintLitsL),
+   ("pin_footprint", pinFootprintL),
    ("needs_const", needsConstL), ("needs_table", needsTableL)]
 
 end L.Arena

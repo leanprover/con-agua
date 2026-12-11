@@ -10,7 +10,7 @@ import ConAgua.Scan.Utf8Link
 /-!
 # The slow paths' walk against con-leche's `unescapeGo`
 
-`esc_eq`, `esc_digits` (`ConAgua.Scan.Esc`) walk a string body one decoded character at a time
+`esc_eq`, `esc_digits`, `esc_hex` (`ConAgua.Scan.Esc`) walk a string body one decoded character at a time
 (`esc_next`, model `escNextN`) and stop at the first character that is not ASCII. con-leche decodes
 the whole body (`unescapeGo`: a raw run at once by `String.fromUTF8?`, an escape on its own) and
 then compares. They agree because the text they compare with is ASCII:
@@ -21,8 +21,11 @@ then compares. They agree because the text they compare with is ASCII:
 * `fromUTF8?_high`, `unescapeGo_high`: a raw byte `≥ 0x80` starts a non-ASCII character, or the
   body does not decode.
 * `escNext_ok`, `escNext_bad`: one step of the walk against con-leche, at a body position.
-* `escEqW_eq`, `escDigW_eq`, `keySlowW_eq`: the walks' models are `escEqN`, `escDigitsN`,
-  `keySlowN` (`ConAgua.Scan.EscSpec`).
+* `escEqW_eq`, `escDigW_eq`, `escHexW_eq`, `keySlowW_eq`: the walks' models are `escEqN`,
+  `escDigitsN`, `escHexN`, `keySlowN` (`ConAgua.Scan.EscSpec`).
+* `hexValue?_isSome`: con-leche's `hexValue?` reads the string's UTF-8 bytes; it succeeds iff
+  the string's characters are lowercase hexadecimal digits, an even number of them (a character
+  `≥ 0x80` encodes with a first byte `≥ 0xC2`, no digit), so the walk can read characters.
 -/
 
 namespace L.Scan.Esc
@@ -82,14 +85,32 @@ decreasing_by
   rw [UInt64.lt_iff_toNat_lt] at h1
   omega
 
+/-- `esc_hex`'s loop from `j` (`k`: the parity of the digits seen): `1` if the rest of the body
+`[j, e)` decodes to lowercase hexadecimal digits and the whole has an even number of them, else
+`0`. -/
+def escHexW (b : Array UInt8) (e j k : Word) : Word :=
+  if j < e then
+    if (escNextN b e j).1 = 256 then 0
+    else if (escNextN b e j).2 ≤ j then 0
+    else if (escNextN b e j).1 < 48 ∨ (57 < (escNextN b e j).1 ∧ (escNextN b e j).1 < 97) ∨
+        102 < (escNextN b e j).1 then 0
+    else escHexW b e (escNextN b e j).2 (1 - k)
+  else if k = 0 then 1 else 0
+termination_by e.toNat - j.toNat
+decreasing_by
+  rename_i h1 _ h2 _
+  rw [UInt64.not_le, UInt64.lt_iff_toNat_lt] at h2
+  rw [UInt64.lt_iff_toNat_lt] at h1
+  omega
+
 /-- `key_slow`'s loop from spelling `t` (at offset `off` in `ESCW`): `t' + 1` for the first
 spelling `t' ≥ t` that the key's body `[i + 1, ke)` decodes to, `0` if there is none. -/
 def keySlowW (b : Array UInt8) (i ke t off : Word) : Word :=
-  if t < 70 then
+  if t < 71 then
     if escEqW b ke off (escKeyLen.getD t.toNat 0).toUInt64 (i + 1) 0 ≠ 0 then t + 1
     else keySlowW b i ke (t + 1) (off + (escKeyLen.getD t.toNat 0).toUInt64)
   else 0
-termination_by 70 - t.toNat
+termination_by 71 - t.toNat
 decreasing_by
   rename_i h1 _
   rw [UInt64.lt_iff_toNat_lt] at h1
@@ -460,7 +481,7 @@ theorem escLit_toList (o n : Nat) :
     (escLit o n).toList = ((ESCW.drop o).take n).map fun c => Char.ofNat c.toNat := by
   simp [escLit]
 
-theorem escLit_length (o n : Nat) (h : o + n ≤ 426) : (escLit o n).toList.length = n := by
+theorem escLit_length (o n : Nat) (h : o + n ≤ 438) : (escLit o n).toList.length = n := by
   rw [escLit_toList]; simp [ESCW_length]; omega
 
 theorem escLit_ascii (o n : Nat) : ∀ ch ∈ (escLit o n).toList, ch.toNat < 128 := by
@@ -471,7 +492,7 @@ theorem escLit_ascii (o n : Nat) : ∀ ch ∈ (escLit o n).toList, ch.toNat < 12
   rw [charOfNat_toNat _ (by unfold Nat.isValidChar; rw [UInt8.lt_iff_toNat_lt] at this; simp at this; omega)]
   rw [UInt8.lt_iff_toNat_lt] at this; simpa using this
 
-theorem escLit_succ (o k : Nat) (h : o + k < 426) :
+theorem escLit_succ (o k : Nat) (h : o + k < 438) :
     (escLit o (k + 1)).toList =
       (escLit o k).toList ++ [Char.ofNat (ESCW[o + k]'(by rw [ESCW_length]; omega)).toNat] := by
   rw [escLit_toList, escLit_toList, List.take_add_one]
@@ -495,7 +516,7 @@ theorem eqCode_zero (x : Except ErrTag String) (lit : String) (h : ∀ str, x = 
 
 section eq
 variable (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) (s e : Word)
-    (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (o n : Nat) (hon : o + n ≤ 426)
+    (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (o n : Nat) (hon : o + n ≤ 438)
 include h64 hsize hse he hon
 
 /-- The walk's model from body position `m`, `k` characters matched (the accumulator `acc`):
@@ -592,7 +613,7 @@ end eq
 
 /-- **`esc_eq`'s model is `escEqN`.** -/
 theorem escEqW_eq (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize : b.size < 2 ^ 63)
-    (j e o n : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hon : o.toNat + n.toNat ≤ 426) :
+    (j e o n : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) (hon : o.toNat + n.toNat ≤ 438) :
     escEqW b e o n j 0 = UInt64.ofNat (escEqN b j.toNat e.toNat o.toNat n.toNat) := by
   have h := escEqW_main h64 (ByteArray.mk b) hsize j e hje he o.toNat n.toNat hon 0 (by omega) 0
     (by omega) "" (by simp [escLit])
@@ -726,15 +747,257 @@ theorem escDigW_eq (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize
   | error => rfl
   | ok str => simp only [digCode]; split <;> rfl
 
+/-! ## `esc_hex` -/
+
+/-- A lowercase hexadecimal digit, as a code. -/
+def HexN (n : Nat) : Prop := (48 ≤ n ∧ n ≤ 57) ∨ (97 ≤ n ∧ n ≤ 102)
+
+instance (n : Nat) : Decidable (HexN n) := inferInstanceAs (Decidable (_ ∨ _))
+
+theorem hexDigitValue?_isSome (c : UInt8) : (hexDigitValue? c).isSome = true ↔ HexN c.toNat := by
+  revert c
+  exact u8_all (P := fun c => (hexDigitValue? c).isSome = true ↔ HexN c.toNat) (by decide +kernel)
+
+/-- `hexPairs?` succeeds iff every byte from `i` on is a lowercase hexadecimal digit and there is
+an even number of them. -/
+theorem hexPairs?_isSome (cs : ByteArray) (i : Nat) (r : ByteArray) (hi : i ≤ cs.size) :
+    (hexPairs? cs i r).isSome = true ↔
+      (∀ j (h : j < cs.size), i ≤ j → HexN cs[j].toNat) ∧ (cs.size - i) % 2 = 0 := by
+  fun_induction hexPairs? cs i r with
+  | case1 i r h hi' lo hlo hhi ih =>
+    rw [ih (by omega)]
+    have h1 := (hexDigitValue?_isSome cs[i]).mp (by rw [hhi]; rfl)
+    have h2 := (hexDigitValue?_isSome cs[i+1]).mp (by rw [hlo]; rfl)
+    constructor
+    · rintro ⟨hall, hev⟩
+      refine ⟨fun j hj hij => ?_, by omega⟩
+      by_cases e0 : j = i
+      · subst e0; exact h1
+      by_cases e1 : j = i + 1
+      · subst e1; exact h2
+      exact hall j hj (by omega)
+    · rintro ⟨hall, hev⟩
+      exact ⟨fun j hj hij => hall j hj (by omega), by omega⟩
+  | case2 i r h hxy =>
+    simp only [Option.isSome_none, Bool.false_eq_true, false_iff, not_and]
+    intro hall _
+    have h1 := hall i (by omega) (Nat.le_refl _)
+    have h2 := hall (i + 1) h (by omega)
+    rw [← hexDigitValue?_isSome, Option.isSome_iff_exists] at h1 h2
+    obtain ⟨x, hx⟩ := h1
+    obtain ⟨y, hy⟩ := h2
+    exact hxy x y hx hy
+  | case3 i r h h' =>
+    simp only [Option.isSome_none, Bool.false_eq_true, false_iff, not_and]
+    intro _; omega
+  | case4 i r h h' =>
+    simp only [Option.isSome_some, true_iff]
+    exact ⟨fun j hj hij => by omega, by omega⟩
+
+/-- A character at or above `0x80` encodes with a first byte at or above `0xC2`. -/
+theorem utf8EncodeChar_head_high (ch : Char) (h : 128 ≤ ch.toNat) :
+    ∃ x xs, String.utf8EncodeChar ch = x :: xs ∧ 0xC2 ≤ x.toNat := by
+  have hle : Char.ofNat 128 ≤ ch := by
+    show (Char.ofNat 128).val ≤ ch.val
+    rw [UInt32.le_iff_toNat_le]; exact h
+  have hl := String.utf8EncodeChar_le_utf8EncodeChar_iff.mpr hle
+  have h128 : String.utf8EncodeChar (Char.ofNat 128) = [0xC2, 0x80] := by decide
+  rw [h128] at hl
+  cases hE : String.utf8EncodeChar ch with
+  | nil =>
+    have := String.length_utf8EncodeChar ch; rw [hE] at this
+    have := Char.utf8Size_pos ch; simp at *
+  | cons x xs =>
+    refine ⟨x, xs, rfl, ?_⟩
+    rw [hE] at hl
+    apply Classical.byContradiction; intro hx
+    apply hl
+    apply List.Lex.rel
+    show x < 0xC2
+    rw [UInt8.lt_iff_toNat_lt]; simp; omega
+
+/-- A character's UTF-8 bytes are all lowercase hexadecimal digits iff it is one (then it is one
+byte). -/
+theorem utf8EncodeChar_hex (ch : Char) :
+    ((∀ x ∈ String.utf8EncodeChar ch, HexN x.toNat) ↔ HexN ch.toNat) ∧
+      (HexN ch.toNat → (String.utf8EncodeChar ch).length = 1) := by
+  by_cases h : ch.toNat < 128
+  · have hs : ch.utf8Size = 1 := by
+      unfold Char.utf8Size
+      have : ch.val ≤ 127 := by
+        rw [UInt32.le_iff_toNat_le]; simpa using (show ch.toNat ≤ 127 by omega)
+      simp [this]
+    rw [String.utf8EncodeChar_eq_singleton hs]
+    have hn : (UInt8.ofNat ch.toNat).toNat = ch.toNat := by
+      rw [UInt8.toNat_ofNat']; omega
+    have h2 : ch.val.toUInt8 = UInt8.ofNat ch.toNat := by
+      apply UInt8.toNat_inj.mp; rw [hn, UInt32.toNat_toUInt8]
+      exact Nat.mod_eq_of_lt (by simpa using (show ch.toNat < 256 by omega))
+    simp only [h2, List.mem_singleton, forall_eq, hn, List.length_singleton, implies_true, and_true]
+  · obtain ⟨x, xs, hE, hx⟩ := utf8EncodeChar_head_high ch (by omega)
+    rw [hE]
+    simp only [List.mem_cons, forall_eq_or_imp]
+    refine ⟨⟨fun h1 => ?_, fun h1 => ?_⟩, fun h1 => ?_⟩ <;>
+      (first | (have h1 := h1.1) | skip) <;> unfold HexN at h1 <;> omega
+
+/-- The UTF-8 encoding of a list of characters is all lowercase hexadecimal digits iff the list
+is; then it has one byte per character. -/
+theorem utf8Encode_hex (l : List Char) :
+    ((∀ x ∈ l.utf8Encode.data.toList, HexN x.toNat) ↔ (∀ ch ∈ l, HexN ch.toNat)) ∧
+      ((∀ ch ∈ l, HexN ch.toNat) → l.utf8Encode.size = l.length) := by
+  induction l with
+  | nil => simp [List.utf8Encode]
+  | cons ch l ih =>
+    rw [List.utf8Encode_cons, List.utf8Encode_singleton]
+    have hc := utf8EncodeChar_hex ch
+    have hd : ∀ xs : List UInt8, xs.toByteArray.data.toList = xs := by
+      intro xs; simp
+    simp only [ByteArray.data_append, Array.toList_append, List.mem_append, List.mem_cons, hd,
+      forall_eq_or_imp, ByteArray.size_append, List.length_cons]
+    constructor
+    · constructor
+      · intro h
+        exact ⟨hc.1.mp (fun x hx => h x (.inl hx)), ih.1.mp (fun x hx => h x (.inr hx))⟩
+      · rintro ⟨h1, h2⟩ x hx
+        rcases hx with hx | hx
+        · exact hc.1.mpr h1 x hx
+        · exact ih.1.mpr h2 x hx
+    · rintro ⟨h1, h2⟩
+      have := hc.2 h1
+      rw [ih.2 h2]
+      simp [ByteArray.size, this]
+      omega
+
+/-- **`hexValue?` on characters** (con-ron's `hex_value` reads code points, task #210): a string
+denotes bytes iff its characters are lowercase hexadecimal digits, an even number of them. -/
+theorem hexValue?_isSome (s : String) :
+    (hexValue? s).isSome = true ↔ (∀ ch ∈ s.toList, HexN ch.toNat) ∧ s.toList.length % 2 = 0 := by
+  unfold hexValue?
+  rw [hexPairs?_isSome _ 0 _ (Nat.zero_le _), String.toUTF8_eq_toByteArray]
+  have h := utf8Encode_hex s.toList
+  simp only [String.utf8Encode_toList] at h
+  constructor
+  · rintro ⟨hall, hev⟩
+    have hl : ∀ ch ∈ s.toList, HexN ch.toNat := h.1.mp (fun x hx => by
+      obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
+      exact hall j (by simpa using hj) (Nat.zero_le _))
+    refine ⟨hl, ?_⟩
+    rw [← h.2 hl]; simpa using hev
+  · rintro ⟨hl, hev⟩
+    refine ⟨fun j hj _ => h.1.mpr hl _
+      (Array.mem_toList_iff.mpr (Array.getElem_mem (xs := s.toByteArray.data) hj)), ?_⟩
+    rw [h.2 hl]; simpa using hev
+
+/-- `1` if `x` denotes bytes (`hexValue?`), else `0`. -/
+def hexCode (x : Except ErrTag String) : Word :=
+  match x with
+  | .ok str => if (hexValue? str).isSome then 1 else 0
+  | .error _ => 0
+
+theorem hexCode_zero (x : Except ErrTag String)
+    (h : ∀ str, x = .ok str → ∃ ch ∈ str.toList, ¬ HexN ch.toNat) : hexCode x = 0 := by
+  cases x with
+  | error => rfl
+  | ok str =>
+    obtain ⟨ch, hch, hd⟩ := h str rfl
+    have : ¬ (hexValue? str).isSome = true := fun h' => hd (((hexValue?_isSome str).mp h').1 ch hch)
+    simp [hexCode, this]
+
+section hex
+variable (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) (s e : Word)
+    (hse : s.toNat ≤ e.toNat) (he : e.toNat ≤ b.size)
+include h64 hsize hse he
+
+/-- The walk's model from body position `m`, the accumulator `acc` lowercase hexadecimal digits
+(`k`: the parity of their number). -/
+theorem escHexW_main (m : Nat) (hm : m ≤ e.toNat - s.toNat + 6) (acc : String)
+    (hacc : ∀ ch ∈ acc.toList, HexN ch.toNat) :
+    escHexW b.data e (pw s m) (UInt64.ofNat (acc.toList.length % 2)) =
+      hexCode (ConLeche.Frontend.unescapeGo (b.extract s.toNat e.toNat) (USize.ofNat m) acc) := by
+  induction hd : e.toNat - s.toNat + 6 - m using Nat.strongRecOn generalizing m acc with
+  | _ d ih =>
+  have hBs := body_size b s e he
+  have hu := body_usize h64 b hsize s e hse he
+  have hp0 := pw_toNat s m (by omega)
+  by_cases hme : m < e.toNat - s.toNat
+  · have hj : pw s m < e := by rw [UInt64.lt_iff_toNat_lt, hp0]; omega
+    rw [escHexW, ite_eq_left hj]
+    by_cases h256 : (escNextN b.data e (pw s m)).1 = 256
+    · rw [ite_eq_left h256, hexCode_zero]
+      intro str hG
+      obtain ⟨ch, hch, h128⟩ := escNext_bad h64 b hsize s e hse he m hme h256 acc _ hG
+      exact ⟨ch, hch, by unfold HexN; omega⟩
+    rw [ite_eq_right h256]
+    obtain ⟨j, hj1, hj6, h2, h1, hG⟩ := escNext_ok h64 b hsize s e hse he m hme h256
+    have hadv : ¬ (escNextN b.data e (pw s m)).2 ≤ pw s m := by
+      rw [h2, UInt64.le_iff_toNat_le, hp0, pw_toNat s _ (by omega)]; omega
+    rw [ite_eq_right hadv, hG acc, h2]
+    generalize hc : (escNextN b.data e (pw s m)).1 = c at h1 ⊢
+    have hch : (Char.ofNat c.toNat).toNat = c.toNat :=
+      charOfNat_toNat _ (by unfold Nat.isValidChar; omega)
+    by_cases hnd : c < 48 ∨ (57 < c ∧ c < 97) ∨ 102 < c
+    · rw [ite_eq_left hnd, hexCode_zero]
+      intro str hG'
+      obtain ⟨t, ht⟩ := unescapeGo_prefix _ _ _ _ hG'
+      refine ⟨Char.ofNat c.toNat, by rw [← ht]; simp [String.toList_push], ?_⟩
+      rw [hch]; unfold HexN
+      simp only [UInt64.lt_iff_toNat_lt] at hnd
+      simp at hnd; omega
+    rw [ite_eq_right hnd]
+    have hpar : 1 - UInt64.ofNat (acc.toList.length % 2) =
+        UInt64.ofNat ((acc.push (Char.ofNat c.toNat)).toList.length % 2) := by
+      simp only [String.toList_push, List.length_append, List.length_singleton]
+      rcases Nat.mod_two_eq_zero_or_one acc.toList.length with h | h <;>
+        rw [h] <;> (rw [show (acc.toList.length + 1) % 2 = 1 - acc.toList.length % 2 by omega, h]) <;> rfl
+    rw [hpar]
+    apply ih _ (by omega) (m + j) (by omega) _ ?_ rfl
+    intro ch hc'
+    rw [String.toList_push, List.mem_append] at hc'
+    rcases hc' with h | h
+    · exact hacc ch h
+    · simp only [List.mem_singleton] at h
+      subst h
+      rw [hch]; unfold HexN
+      simp only [UInt64.lt_iff_toNat_lt] at hnd
+      simp at hnd; omega
+  · -- the end of the body
+    have hj : ¬ pw s m < e := by rw [UInt64.lt_iff_toNat_lt, hp0]; omega
+    rw [escHexW, ite_eq_right hj]
+    have h1 : ¬ USize.ofNat m < (b.extract s.toNat e.toNat).usize := fun h => by
+      rw [USize.lt_iff_toNat_lt, usz h64 m (by omega), hu] at h; omega
+    rw [unescapeGo_end _ _ h1]
+    simp only [hexCode]
+    by_cases hev : acc.toList.length % 2 = 0
+    · have : (hexValue? acc).isSome = true := (hexValue?_isSome acc).mpr ⟨hacc, hev⟩
+      simp [hev, this]
+    · have : ¬ (hexValue? acc).isSome = true := fun h => hev ((hexValue?_isSome acc).mp h).2
+      have h1 : acc.toList.length % 2 = 1 := by omega
+      simp [h1, this]
+
+end hex
+
+/-- **`esc_hex`'s model is `escHexN`.** -/
+theorem escHexW_eq (h64 : System.Platform.numBits = 64) (b : Array UInt8) (hsize : b.size < 2 ^ 63)
+    (j e : Word) (hje : j.toNat ≤ e.toNat) (he : e.toNat ≤ b.size) :
+    escHexW b e j 0 = UInt64.ofNat (escHexN b j.toNat e.toNat) := by
+  have h := escHexW_main h64 (ByteArray.mk b) hsize j e hje he 0 (by omega) "" (by simp)
+  simp only [UInt64.ofNat_toNat, pw, Nat.add_zero, String.toList_empty, List.length_nil,
+    Nat.zero_mod, show (UInt64.ofNat 0 : Word) = 0 from rfl] at h
+  rw [h, escHexN, decN]
+  change hexCode (ConLeche.Frontend.unescapeGo _ 0 "") = _
+  cases ConLeche.Frontend.unescapeGo ((ByteArray.mk b).extract j.toNat e.toNat) 0 "" with
+  | error => rfl
+  | ok str => simp only [hexCode]; split <;> rfl
+
 /-! ## `key_slow` -/
 
-theorem escKeyLen_length : escKeyLen.length = 70 := rfl
+theorem escKeyLen_length : escKeyLen.length = 71 := rfl
 
 /-- The spellings lie inside `ESCW`. -/
-theorem escKey_bound : ∀ t, t < 70 → escKeyOff t + (escKeyLen.getD t 0).toNat ≤ 426 := by
+theorem escKey_bound : ∀ t, t < 71 → escKeyOff t + (escKeyLen.getD t 0).toNat ≤ 438 := by
   decide
 
-theorem escKeyOff_succ (t : Nat) (ht : t < 70) :
+theorem escKeyOff_succ (t : Nat) (ht : t < 71) :
     escKeyOff (t + 1) = escKeyOff t + (escKeyLen.getD t 0).toNat := by
   unfold escKeyOff
   rw [List.take_add_one, List.map_append, List.sum_append]
@@ -743,7 +1006,7 @@ theorem escKeyOff_succ (t : Nat) (ht : t < 70) :
 /-- The key with spelling `str`, as its constructor index. -/
 theorem key_ofString_ctorIdx (str : String) :
     (Key.ofString str).ctorIdx =
-      ((((List.range 70).map fun t => (escLit (escKeyOff t) (escKeyLen.getD t 0).toNat, t + 1)).find?
+      ((((List.range 71).map fun t => (escLit (escKeyOff t) (escKeyLen.getD t 0).toNat, t + 1)).find?
         (·.1 == str)).map (·.2)).getD 0 := by
   rw [escw_keyTable, List.find?_map]
   unfold Key.ofString
@@ -760,7 +1023,7 @@ include h64 hsize hik he
 /-- The loop's model from spelling `t`, once the key's body decodes to `str`. -/
 theorem keySlowW_ok (str : String)
     (hd : decN b (i + 1).toNat ke.toNat = .ok str) :
-    ∀ d t, t + d = 70 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) =
+    ∀ d t, t + d = 71 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) =
       UInt64.ofNat (((((List.range' t d).map
         fun t => (escLit (escKeyOff t) (escKeyLen.getD t 0).toNat, t + 1)).find? (·.1 == str)).map (·.2)).getD 0) := by
   intro d
@@ -795,12 +1058,12 @@ theorem keySlowW_ok (str : String)
 
 /-- The loop's model from spelling `t`, when the key's body does not decode. -/
 theorem keySlowW_err (err : ErrTag) (hd : decN b (i + 1).toNat ke.toNat = .error err) :
-    ∀ d t, t + d = 70 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) = 0 := by
+    ∀ d t, t + d = 71 → keySlowW b i ke (UInt64.ofNat t) (UInt64.ofNat (escKeyOff t)) = 0 := by
   intro d
   induction d with
   | zero =>
     intro t ht
-    obtain rfl : t = 70 := by omega
+    obtain rfl : t = 71 := by omega
     rw [keySlowW, ite_eq_right (by decide)]
   | succ d ih =>
     intro t ht
@@ -826,10 +1089,10 @@ theorem keySlowW_eq (hi : i.toNat + 1 < 2 ^ 64) :
   cases hd : decN b (i.toNat + 1) ke.toNat with
   | error err =>
     rw [← hi1] at hd
-    exact keySlowW_err h64 b hsize i ke hik he err hd 70 0 rfl
+    exact keySlowW_err h64 b hsize i ke hik he err hd 71 0 rfl
   | ok str =>
     rw [← hi1] at hd
-    have h := keySlowW_ok h64 b hsize i ke hik he str hd 70 0 rfl
+    have h := keySlowW_ok h64 b hsize i ke hik he str hd 71 0 rfl
     simp only
     rw [key_ofString_ctorIdx, List.range_eq_range']
     exact h

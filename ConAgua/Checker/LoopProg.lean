@@ -182,6 +182,9 @@ import all ConAgua.Scan.Values
 import all ConAgua.Scan.Esc
 import all ConAgua.Scan.Skip
 import all ConAgua.Arena.NatSized
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 public import ConAgua.Arena.DeclArmLoop
 
 @[expose] public section

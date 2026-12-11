@@ -127,6 +127,12 @@ theorem sTy_spec (p : Prog) (f : FnName) (hp : p.lookup f = some stringTyOkL) (n
 theorem charTyOk_eq : charTyOk = stringTyOk := by
   funext x; cases x <;> rfl
 
+theorem byteArrayTyOk_eq : byteArrayTyOk = stringTyOk := by
+  funext x; cases x <;> rfl
+
+theorem uint8TyOk_eq : uint8TyOk = stringTyOk := by
+  funext x; cases x <;> rfl
+
 section calls
 variable (p : Prog) (hp : StrLitProg p) {n : Nat} {dn : NIdx → Option ConLeche.Name} {m m' : Mem}
   {a : AState} {vis : Word} {fe : IFEnv} {M : ModeMaps} {eb : Word} {r : List Word}
@@ -210,6 +216,22 @@ theorem charTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
     (h : callW p n "char_ty_ok" [found, q] m = some (r, m')) :
     CoreRef (charTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
   rw [charTyOk_eq]; exact sTy_call p hp "char_ty_ok" hp.charTyOk hS hdec h
+
+/-- **`byte_array_ty_ok` refines `byteArrayTyOk`.** -/
+@[refines ConRon.Arena.byteArrayTyOk]
+theorem byteArrayTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (h : callW p n "byte_array_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (byteArrayTyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  rw [byteArrayTyOk_eq]; exact sTy_call p hp "byte_array_ty_ok" hp.byteArrayTyOk hS hdec h
+
+/-- **`uint8_ty_ok` refines `uint8TyOk`.** -/
+@[refines ConRon.Arena.uint8TyOk]
+theorem uint8TyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
+    (hdec : found ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
+    (h : callW p n "uint8_ty_ok" [found, q] m = some (r, m')) :
+    CoreRef (uint8TyOk (envFound m found q)) a decBool dn m vis fe M eb r m' := by
+  rw [uint8TyOk_eq]; exact sTy_call p hp "uint8_ty_ok" hp.uint8TyOk hS hdec h
 
 end calls
 

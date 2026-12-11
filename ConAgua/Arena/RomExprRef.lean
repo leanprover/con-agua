@@ -415,13 +415,14 @@ end twin
 
 /-! ## The refinement -/
 
-/-- Every datum of the expression fits its encoding; no string literal. -/
+/-- Every datum of the expression fits its encoding; no string or byte array literal. -/
 def exprFits : ConLeche.Expr → Bool
   | .bvar i => decide (i < 2 ^ 64)
   | .sort u => levelFits u
   | .const n us => nameFits n && us.all levelFits && decide (us.length < 2 ^ 60)
   | .lit (.natVal n) => decide (n < 2 ^ 64)
   | .lit (.strVal _) => false
+  | .lit (.byteArrayVal _) => false
   | .fvar i ty => decide (i < 2 ^ 64) && exprFits ty
   | .app f a | .lam f a | .forallE f a => exprFits f && exprFits a
   | .letE t v b => exprFits t && exprFits v && exprFits b
@@ -801,6 +802,7 @@ theorem romExprW_ok (e : ConLeche.Expr) (he : exprFits e = true) :
     intro n mem a pos rest seen m h q mem' hA hmo hM hd hst hc hW
     cases l with
     | strVal _ => simp [exprFits] at he
+    | byteArrayVal _ => simp [exprFits] at he
     | natVal k =>
     simp only [exprFits, decide_eq_true_eq] at he
     unfold ExprPost

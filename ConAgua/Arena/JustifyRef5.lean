@@ -271,7 +271,7 @@ theorem _root_.L.Ind.StageT.of_fr {dn : NIdx → Option ConLeche.Name} {vis : Wo
 
 theorem hiCtl {x : Word} (h : 214 < x.toNat ∧ x.toNat < 1000) :
     ∀ y ∈ [x], 131 ≤ y.toNat ∧ y.toNat ≠ 133 ∧ y.toNat ≠ 134 ∧ y.toNat ≠ 135 ∧
-      (y.toNat < 160 ∨ 172 ≤ y.toNat) := by
+      (y.toNat < 160 ∨ 176 ≤ y.toNat) := by
   intro y hy; simp only [List.mem_singleton] at hy; subst hy; omega
 
 theorem solCtl_not {x : Word} (h : x.toNat < 224 ∨ 226 < x.toNat) : ∀ y ∈ [x], y ∉ solCtl := by

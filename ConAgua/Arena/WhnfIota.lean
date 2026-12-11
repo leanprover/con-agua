@@ -50,12 +50,12 @@ open scoped Lean.Order
 
 namespace L.Arena
 
-/-! ## `ctor_view(vis, e)`, `is_nat_succ_app(e)`, `is_str_lit(h)` -/
+/-! ## `ctor_view(vis, e)`, `is_nat_succ_app(e)` -/
 
 /-- con-leche: `CoreDefs.lean:58-65`/`Cached/CoreC.lean:233-240` `isCtorApp`/`ctorViewC` — the
 major's view (`decMV`, five words `[t, e, c, us, q]`): `t = 1` where the spine's head is a stored
 constructor `c.{us}` (its record `q`), else `t = 0`. -/
--- con-ron: ConRon/Arena/Core.lean:410-422 ConRon.Arena.ctorView
+-- con-ron: ConRon/Arena/Core.lean:417-429 ConRon.Arena.ctorView
 @[no_expose, l_impl ConRon.Arena.ctorView]
 def ctorViewL : FunDecl := lfn (vis, e) locals (hh, t, i, c, us, flag, q) {
   hh := call get_app_fn(e);
@@ -71,7 +71,7 @@ def ctorViewL : FunDecl := lfn (vis, e) locals (hh, t, i, c, us, flag, q) {
 
 /-- con-leche: `CoreDefs.lean:48-56` `Expr.isNatSuccApp` — `Nat.succ x`, the level-free constant
 `Nat.succ` (pin 3; the empty level list pin word 52) applied to one argument. -/
--- con-ron: ConRon/Arena/Core.lean:367-385 ConRon.Arena.isNatSuccApp
+-- con-ron: ConRon/Arena/Core.lean:374-392 ConRon.Arena.isNatSuccApp
 @[no_expose, l_impl ConRon.Arena.isNatSuccApp]
 def isNatSuccAppL : FunDecl := lfn (e) locals (t, i, f, el, ns) {
   if ⟦e⟧.tag != 4 { return 0 };
@@ -88,15 +88,6 @@ def isNatSuccAppL : FunDecl := lfn (e) locals (t, i, f, el, ns) {
   return 0
 }
 
-/-- con-leche: `Core.lean:695-699` `Expr.isStrLit` — the tag, then the literal kind. -/
--- con-ron: ConRon/Arena/Core.lean:2401-2409 ConRon.Arena.isStrLit
-@[no_expose, l_impl ConRon.Arena.isStrLit]
-def isStrLitL : FunDecl := lfn (h) locals (t, i) {
-  if ⟦h⟧.tag != 8 { return 0 };
-  (t, i) := node LIT⟦h⟧;
-  return u64(LIT⟨t, i⟩.kind == 1)
-}
-
 /-! ## `find_rule(ro, rc, c)`
 
 It reads only the `Rule.size`-word rule records at `(ro, rc)` in `EREC`; it does not touch `AM`. -/
@@ -108,7 +99,7 @@ def findRuleLoop : Stmt := lblk (ro, rc, c, i) {
 
 /-- con-leche: `Core.lean:777-876` (`iotaRec`'s own lookup) `findRule` — the rule whose
 constructor is `c`, as a linear scan of the rule-record slice. -/
--- con-ron: ConRon/Arena/Core.lean:2532-2537 ConRon.Arena.findRule
+-- con-ron: ConRon/Arena/Core.lean:3253-3258 ConRon.Arena.findRule
 @[no_expose, l_impl ConRon.Arena.findRule]
 def findRuleL : FunDecl := lfn (ro, rc, c) locals (i) {
   i := 0;
@@ -126,7 +117,7 @@ and its capabilities at `p + 5` (`eta` `p + 5`, `etaCtor` `p + 6`, `nIdx` `p + 1
 writes no `EREC` word (`CoreErec.lean`). -/
 
 /-- `former_res_sort(ty)`: the sort a stored type ends in, `(1, u)`, or `(0, 0)`. -/
--- con-ron: ConRon/Arena/Core.lean:424-433 ConRon.Arena.formerResSort
+-- con-ron: ConRon/Arena/Core.lean:431-440 ConRon.Arena.formerResSort
 @[no_expose, l_impl ConRon.Arena.formerResSort]
 def formerResSortL : FunDecl := lfn (ty) locals (pr, t, i) {
   pr := call pi_result(ty);
@@ -136,7 +127,7 @@ def formerResSortL : FunDecl := lfn (ty) locals (pr, t, i) {
 }
 
 /-- `former_def_headed(ty)`: a stored former (type `ty`) that does not show its telescope. -/
--- con-ron: ConRon/Arena/Core.lean:435-440 ConRon.Arena.formerDefHeaded
+-- con-ron: ConRon/Arena/Core.lean:442-447 ConRon.Arena.formerDefHeaded
 @[no_expose, l_impl ConRon.Arena.formerDefHeaded]
 def formerDefHeadedL : FunDecl := lfn (ty) locals (f, u) {
   (f, u) := call former_res_sort(ty);
@@ -147,7 +138,7 @@ def formerDefHeadedL : FunDecl := lfn (ty) locals (f, u) {
 leaves one: `(0, 0, 0)` for `never`, `(1, o, c)` for `ifAllZero` with the names the heap words
 `LH[o ‥ o + c)`, pushed above the heap top `CTL[192]` (which stays raised: the caller puts it
 back); `ifAllZero []` where the sort is not read. -/
--- con-ron: ConRon/Arena/Core.lean:442-450 ConRon.Arena.formerZ
+-- con-ron: ConRon/Arena/Core.lean:449-457 ConRon.Arena.formerZ
 @[no_expose, l_impl ConRon.Arena.formerZ]
 def formerZL : FunDecl := lfn (ty) locals (f, u, t0, z) {
   t0 := CTL.u64[192];
@@ -162,7 +153,7 @@ def formerZL : FunDecl := lfn (ty) locals (f, u, t0, z) {
 `us`, is provably nonzero: `Level.substPW ks vs (formerZ cvT)` is `never` (`lv_spw`, the keys the
 family's level parameters, an `EREC` slice, the values `us`' `POOL` slice, the datum on the heap);
 the heap top put back. -/
--- con-ron: ConRon/Arena/Core.lean:452-460 ConRon.Arena.formerNeverZero
+-- con-ron: ConRon/Arena/Core.lean:459-467 ConRon.Arena.formerNeverZero
 @[no_expose, l_impl ConRon.Arena.formerNeverZero]
 def formerNeverZeroL : FunDecl := lfn (p, us) locals (po, pc, t0, w, o, c, vo, vc, x) {
   po := EREC⦃p + ⟪CI.cv + CV.lpsOff⟫⦄;
@@ -178,7 +169,7 @@ def formerNeverZeroL : FunDecl := lfn (p, us) locals (po, pc, t0, w, o, c, vo, v
 
 /-- `ctor_family(vis, T)`: the family stored at a constructor's `induct` `T` (the constructor
 record's word `7`), `(1, p)` with `p` the inductive's record, or `(0, 0)`: one lookup, no walk. -/
--- con-ron: ConRon/Arena/Core.lean:462-469 ConRon.Arena.ctorFamily
+-- con-ron: ConRon/Arena/Core.lean:469-476 ConRon.Arena.ctorFamily
 @[no_expose, l_impl ConRon.Arena.ctorFamily]
 def ctorFamilyL : FunDecl := lfn (vis, T) locals (f, q) {
   (f, q) := call env_find(T, vis);
@@ -191,7 +182,7 @@ def ctorFamilyL : FunDecl := lfn (vis, T) locals (f, q) {
 each reached by `whnf`, then a sort: `(1, u)` or `(0, 0)`. The body is instantiated at a fresh free
 variable at depth `d` (`inst_entry`, the memoized `instantiate1`). The depth capacity: `d + 1` must
 not wrap. -/
--- con-ron: ConRon/Arena/Core.lean:2079-2103 ConRon.Arena.formerSortLoop
+-- con-ron: ConRon/Arena/Core.lean:2840-2864 ConRon.Arena.formerSortLoop
 @[no_expose, l_impl ConRon.Arena.formerSortLoop]
 def formerSortLoopL : FunDecl := lfn (mode, vis, d, n, e) locals (w, t, i, dom, b, fv, b2, f, u) {
   w := call whnf(mode, vis, d, e);
@@ -214,7 +205,7 @@ def formerSortLoopL : FunDecl := lfn (mode, vis, d, n, e) locals (w, t, i, dom, 
 /-- `former_never_zero_at(mode, vis, p, us)`: is the family `p`'s sort never zero at the levels
 `us`, computed where it is asked: read off a type that ends in a sort (`former_never_zero`), else
 walked to by `former_sort_loop` at the use's levels (from depth `0`); no sort reached is `0`. -/
--- con-ron: ConRon/Arena/Core.lean:2105-2122 ConRon.Arena.formerNeverZeroAt
+-- con-ron: ConRon/Arena/Core.lean:2866-2883 ConRon.Arena.formerNeverZeroAt
 @[no_expose, l_impl ConRon.Arena.formerNeverZeroAt]
 def formerNeverZeroAtL : FunDecl := lfn (mode, vis, p, us)
     locals (po, pc, ty, n, f, u, r, ity) {
@@ -235,7 +226,7 @@ def formerNeverZeroAtL : FunDecl := lfn (mode, vis, p, us)
 /-- `iota_case3_at(mode, vis, isK, T, us)`: case 3 of the ι split: the recursor is not K and the
 family stored at the constructor's `induct` `T` may be `Prop` at the comparand levels `us` (a family
 not found, or at another level count, may). The family is not read at a K recursor. -/
--- con-ron: ConRon/Arena/Core.lean:2124-2143 ConRon.Arena.iotaCase3At
+-- con-ron: ConRon/Arena/Core.lean:2885-2904 ConRon.Arena.iotaCase3At
 @[no_expose, l_impl ConRon.Arena.iotaCase3At]
 def iotaCase3AtL : FunDecl := lfn (mode, vis, isK, T, us) locals (ok, p, lp, uso, usl, nz) {
   if isK != 0 { return 0 };
@@ -252,7 +243,7 @@ def iotaCase3AtL : FunDecl := lfn (mode, vis, isK, T, us) locals (ok, p, lp, uso
 recursor, or where the family stored at the constructor's `induct` `T` records a sort that is never
 zero (`neverZero`, the inductive record's word `CI.indCaps + Caps.neverZero`) and has `n` level
 parameters. -/
--- con-ron: ConRon/Arena/Core.lean:2145-2156 ConRon.Arena.iotaNoCert
+-- con-ron: ConRon/Arena/Core.lean:2906-2917 ConRon.Arena.iotaNoCert
 @[no_expose, l_impl ConRon.Arena.iotaNoCert]
 def iotaNoCertL : FunDecl := lfn (vis, isK, T, n) locals (f, q) {
   if isK != 0 { return 1 };
@@ -266,7 +257,7 @@ def iotaNoCertL : FunDecl := lfn (vis, isK, T, n) locals (f, q) {
 /-- `rec_fire_level_count(k, lc, cpc)`: how many comparand levels a rule has (`recFireLevelCount`):
 a plain rule (fire kind `k = 0`) the constructor's level-parameter count `cpc`, a nested or
 levels rule its stored level list's length `lc` (the rule record's word `5`). -/
--- con-ron: ConRon/Arena/Core.lean:2158-2165 ConRon.Arena.recFireLevelCount
+-- con-ron: ConRon/Arena/Core.lean:2919-2926 ConRon.Arena.recFireLevelCount
 @[no_expose, l_impl ConRon.Arena.recFireLevelCount]
 def recFireLevelCountL : FunDecl := lfn (k, lc, cpc) locals () {
   if k == 0 { return cpc };
@@ -275,7 +266,7 @@ def recFireLevelCountL : FunDecl := lfn (k, lc, cpc) locals () {
 
 /-- `family_never_zero_at(mode, vis, p, us)`: is the family `p`'s sort never zero at the levels
 `us`: its recorded fact first (`neverZero`, word `p + 12`), else `former_never_zero_at`. -/
--- con-ron: ConRon/Arena/Core.lean:2167-2173 ConRon.Arena.familyNeverZeroAt
+-- con-ron: ConRon/Arena/Core.lean:2928-2934 ConRon.Arena.familyNeverZeroAt
 @[no_expose, l_impl ConRon.Arena.familyNeverZeroAt]
 def familyNeverZeroAtL : FunDecl := lfn (mode, vis, p, us) locals (r) {
   if EREC⦃p + ⟪CI.indCaps + Caps.neverZero⟫⦄ != 0 { return 1 };
@@ -288,7 +279,7 @@ def familyNeverZeroAtL : FunDecl := lfn (mode, vis, p, us) locals (r) {
 the table's constructor (`ProjTbl.ctor`, through the handle `tq`) of the η family `p` (`eta`) and carrying the family's level
 parameters; `And.intro` (pin 48, read only when the chain reaches it) is left to `And`'s rescue.
 The table (`tq`) or `0`. -/
--- con-ron: ConRon/Arena/Core.lean:2206-2221 ConRon.Arena.etaRescueTable?
+-- con-ron: ConRon/Arena/Core.lean:2967-2982 ConRon.Arena.etaRescueTable?
 @[no_expose, l_impl ConRon.Arena.etaRescueTable?]
 def etaRescueTableL : FunDecl := lfn (tq, ctor, cq, p) locals (r, ai) {
   if tq == 0 { return 0 };
@@ -314,8 +305,8 @@ def etaProjsLoop : Stmt := lblk (T, b, nF, o, j, pr) {
 
 /-- con-leche: `CoreDefs.lean:730-735`/`Cached/CoreC.lean:310-317` `etaProjs`/`projNodesGo` — the
 `.proj T j b` spine, `j = 0, …, nF - 1`, pushed in order. -/
--- con-ron: ConRon/Arena/Core.lean:1572-1577 ConRon.Arena.etaProjs
--- con-ron: ConRon/Arena/Core.lean:1563-1570 ConRon.Arena.projNodesGo
+-- con-ron: ConRon/Arena/Core.lean:2319-2324 ConRon.Arena.etaProjs
+-- con-ron: ConRon/Arena/Core.lean:2310-2317 ConRon.Arena.projNodesGo
 @[no_expose, l_impl ConRon.Arena.etaProjs ConRon.Arena.projNodesGo]
 def etaProjsL : FunDecl := lfn (T, b, nF) locals (o, j, pr) {
   o := CTL.u64[136];
@@ -330,7 +321,7 @@ def etaProjsL : FunDecl := lfn (T, b, nF) locals (o, j, pr) {
 /-- con-leche: `CoreDefs.lean:750-754` `etaFabArgsE` — the major's type's arguments, then the
 major's projections. The second slice is pushed directly after the first (nothing intervenes), so
 the concatenation is the one combined slice. -/
--- con-ron: ConRon/Arena/Core.lean:2175-2181 ConRon.Arena.etaFabArgsE
+-- con-ron: ConRon/Arena/Core.lean:2936-2942 ConRon.Arena.etaFabArgsE
 @[no_expose, l_impl ConRon.Arena.etaFabArgsE]
 def etaFabArgsL : FunDecl := lfn (T, to, tn, major, nF) locals (o2, n2) {
   (o2, n2) := call eta_projs(T, major, nF);
@@ -355,8 +346,8 @@ def andRescueLoop : Stmt := lblk (vis, ctor, nP, an, j, flag, q) {
 /-- con-leche: `CoreDefs.lean:793-806`/`:808-810`/`FEnv.lean:199-201` `andRescueSlotsGo` /
 `andRescueSlots` / `FEnv.andRescueSlotsF` — the pinned `And`'s two projection slots, ready to
 fire. `q` is the table record `find_proj` hands back (`RecLayout/Tbl.lean`). -/
--- con-ron: ConRon/Arena/Core.lean:2183-2195 ConRon.Arena.andRescueSlotsGo
--- con-ron: ConRon/Arena/Core.lean:2197-2204 ConRon.Arena.andRescueSlots
+-- con-ron: ConRon/Arena/Core.lean:2944-2956 ConRon.Arena.andRescueSlotsGo
+-- con-ron: ConRon/Arena/Core.lean:2958-2965 ConRon.Arena.andRescueSlots
 @[no_expose, l_impl ConRon.Arena.andRescueSlotsGo ConRon.Arena.andRescueSlots]
 def andRescueSlotsL : FunDecl := lfn (vis, ctor, nP) locals (an, j, flag, q) {
   an := call pin_at(11);
@@ -370,7 +361,7 @@ def andRescueSlotsL : FunDecl := lfn (vis, ctor, nP) locals (an, j, flag, q) {
 /-- con-leche: `Core.lean:502-663` (the shared scope guard) `fabScopeOk` — well-scoped, closed
 under loose bvars, and every free variable of `fab` is one of `major`'s. All three callees are
 phase-4-walk stubs. -/
--- con-ron: ConRon/Arena/Core.lean:2227-2244 ConRon.Arena.fabScopeOk
+-- con-ron: ConRon/Arena/Core.lean:2988-3005 ConRon.Arena.fabScopeOk
 @[no_expose, l_impl ConRon.Arena.fabScopeOk]
 def fabScopeOkL : FunDecl := lfn (d, fab, major) locals (ok) {
   ok := call wscoped_bfast(d, fab);
@@ -379,23 +370,6 @@ def fabScopeOkL : FunDecl := lfn (d, fab, major) locals (ok) {
   if ok == 0 { return 0 };
   ok := call leaf_guard(fab, major);
   return ok
-}
-
-/-! ## `lit_major_to_ctor(mode, vis, d, h)` -/
-
-/-- con-leche: `Core.lean:665-677` `litMajorToCtor` — a `Nat` literal major one layer, a `String`
-literal to its reduced constructor form. -/
--- con-ron: ConRon/Arena/Core.lean:2372-2385 ConRon.Arena.litMajorToCtor
-@[no_expose, l_impl ConRon.Arena.litMajorToCtor]
-def litMajorToCtorL : FunDecl := lfn (mode, vis, d, h) locals (t, i, kind, c, r) {
-  if ⟦h⟧.tag != 8 { r := call lit_to_ctor_if_nat(vis, h); return r };
-  (t, i) := node LIT⟦h⟧;
-  kind := LIT⟨t, i⟩.kind;
-  if kind != 1 { r := call lit_to_ctor_if_nat(vis, h); return r };
-  if CTL.u64[161] == 0 { return h };
-  c := call str_lit_ctor(h);
-  r := call whnf(mode, vis, d, c);
-  return r
 }
 
 /-! ## `major_to_ctor(mode, vis, d, rec, isK, ro, rc, major)`
@@ -411,7 +385,7 @@ stuck-major rescue: K-flagged (the recursor's `isK`), η-capable (`eta_rescue_ta
 pinned `And`. No certificate on a fabricated
 spine; the K and `And` fabrications keep the type check, and the proof-irrelevance run is a
 certificate family (off at `.trusted`). The answer is the fabricated major, or the major itself. -/
--- con-ron: ConRon/Arena/Core.lean:2246-2354 ConRon.Arena.majorToCtorRescue
+-- con-ron: ConRon/Arena/Core.lean:3007-3115 ConRon.Arena.majorToCtorRescue
 @[no_expose, l_impl ConRon.Arena.majorToCtorRescue]
 def majorToCtorRescueL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major) locals (top, r) {
   top := CTL.u64[136];
@@ -423,7 +397,7 @@ def majorToCtorRescueL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major) 
 /-- con-leche: `Core.lean:601-757`/`Cached/CoreC.lean:850-953` `majorToCtor`/`majorToCtorI` — the
 rescue answering the view (`decMV`): the major's own where it is a constructor application, else
 the rescue's, `.stuck` (no lookup) where it gives the major back. -/
--- con-ron: ConRon/Arena/Core.lean:2356-2370 ConRon.Arena.majorToCtor
+-- con-ron: ConRon/Arena/Core.lean:3117-3131 ConRon.Arena.majorToCtor
 @[no_expose, l_impl ConRon.Arena.majorToCtor]
 def majorToCtorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     locals (t, e, c, us, q, x) {
@@ -439,13 +413,13 @@ def majorToCtorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
 
 /-- con-leche: `Core.lean:795-874`/`Cached/CoreC.lean:979-1000` `prepareMajor`/`prepareMajorI` —
 the non-K path past a rescue that gave no constructor (or `Nat.succ x`): the major head-normalized,
-its literal converted, the rescue once more (the view). -/
--- con-ron: ConRon/Arena/Core.lean:2411-2421 ConRon.Arena.prepareMajorWhnf
+a `Nat` literal converted one layer (`lit_to_ctor_if_nat`), the rescue once more (the view). -/
+-- con-ron: ConRon/Arena/Core.lean:3133-3143 ConRon.Arena.prepareMajorWhnf
 @[no_expose, l_impl ConRon.Arena.prepareMajorWhnf]
 def prepareMajorWhnfL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     locals (major0, major1, t, e, c, us, q) {
   major0 := call whnf(mode, vis, d, major);
-  major1 := call lit_major_to_ctor(mode, vis, d, major0);
+  major1 := call lit_to_ctor_if_nat(vis, major0);
   (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major1);
   return (t, e, c, us, q)
 }
@@ -456,7 +430,7 @@ def prepareMajorWhnfL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
 /-- con-leche: `CoreDefs.lean:106-118` `rulesNeverZero` — **a recursor's majors are never
 proofs**: the family stored at the `induct` of its first rule's constructor (`ctor_family`) records
 a sort that is never zero (`neverZero`, word `CI.indCaps + Caps.neverZero`). `0` claims nothing. -/
--- con-ron: ConRon/Arena/Core.lean:471-483 ConRon.Arena.rulesNeverZero
+-- con-ron: ConRon/Arena/Core.lean:478-490 ConRon.Arena.rulesNeverZero
 @[no_expose, l_impl ConRon.Arena.rulesNeverZero]
 def rulesNeverZeroL : FunDecl := lfn (vis, ro, rc) locals (f, q, ok, p) {
   if rc == 0 { return 0 };
@@ -473,7 +447,7 @@ a recursor's major premise `m` a proof?** (official's `is_prop(infer_type(major)
 the rules' family first (`rules_never_zero`), then the head-symbol readers, then `is_prop_type` of
 the major's io-inferred type (`is_prop_type` infers the type of its argument, so it is given the
 major's type: the test is whether the major is a proof, not whether it is a proposition). -/
--- con-ron: ConRon/Arena/Core.lean:1912-1922 ConRon.Arena.majorIsProof
+-- con-ron: ConRon/Arena/Core.lean:2673-2683 ConRon.Arena.majorIsProof
 @[no_expose, l_impl ConRon.Arena.majorIsProof]
 def majorIsProofL : FunDecl := lfn (mode, vis, d, ro, rc, m) locals (x, ty, r) {
   x := call rules_never_zero(vis, ro, rc);
@@ -491,7 +465,7 @@ def majorIsProofL : FunDecl := lfn (mode, vis, d, ro, rc, m) locals (x, ty, r) {
 non-K path past a rescue that gave no constructor (or `Nat.succ x`): a major that is a proof
 (`major_is_proof` on the view's term `e`) is left as found, the view `(t, e, c, us, q)` unchanged
 and the redex stuck; any other goes to `prepare_major_whnf`. -/
--- con-ron: ConRon/Arena/Core.lean:2423-2432 ConRon.Arena.prepareMajorProof
+-- con-ron: ConRon/Arena/Core.lean:3145-3154 ConRon.Arena.prepareMajorProof
 @[no_expose, l_impl ConRon.Arena.prepareMajorProof]
 def prepareMajorProofL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, t, e, c, us, q)
     locals (ok, t2, e2, c2, us2, q2) {
@@ -503,10 +477,10 @@ def prepareMajorProofL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, t, e, c
 
 /-- con-leche: `Core.lean:801-892`/`Cached/CoreC.lean:981-1004` `prepareMajor`/`prepareMajorI` — at
 a K-flagged recursor (the record's `isK`) the K rescue on the raw major, final; elsewhere the
-structure rescues on the major as found first (a `String` literal skips that attempt), and only if
-they give no constructor, or `Nat.succ x` (`is_nat_succ_app`), `prepare_major_proof` (a proof
-major stays as found, any other is head-normalized). The answer is the view (`decMV`). -/
--- con-ron: ConRon/Arena/Core.lean:2434-2457 ConRon.Arena.prepareMajor
+structure rescues on the major as found first (a `String` or byte array literal too, lean4#16917), and
+only if they give no constructor, or `Nat.succ x` (`is_nat_succ_app`), `prepare_major_proof` (a
+proof major stays as found, any other is head-normalized). The answer is the view (`decMV`). -/
+-- con-ron: ConRon/Arena/Core.lean:3156-3178 ConRon.Arena.prepareMajor
 @[no_expose, l_impl ConRon.Arena.prepareMajor]
 def prepareMajorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     locals (ok, t, e, c, us, q) {
@@ -514,9 +488,7 @@ def prepareMajorL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major)
     (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major);
     return (t, e, c, us, q)
   };
-  ok := call is_str_lit(major);
-  if ok != 0 { t := 0; e := major; c := 0; us := 0; q := 0 }
-  else { (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major) };
+  (t, e, c, us, q) := call major_to_ctor(mode, vis, d, rec, isK, ro, rc, major);
   if t != 0 {
     ok := call is_nat_succ_app(e);
     if ok == 0 { return (t, e, c, us, q) }
@@ -540,7 +512,7 @@ def piResidualLoop : Stmt := lblk (e, ao, an, i, t, x, body, b2) {
 
 /-- con-leche: `CoreDefs.lean:716-721` `piResidual` — peel a ∀-telescope along an argument
 spine `(ao, an)`. -/
--- con-ron: ConRon/Arena/Core.lean:1469-1480 ConRon.Arena.piResidual
+-- con-ron: ConRon/Arena/Core.lean:2216-2227 ConRon.Arena.piResidual
 @[no_expose, l_impl ConRon.Arena.piResidual]
 def piResidualL : FunDecl := lfn (e, ao, an) locals (i, t, x, body, b2) {
   i := 0;
@@ -562,7 +534,7 @@ def defeqListLoop : Stmt := lblk (mode, vis, d, ao, an, bo, bn, i, ok) {
 /-- con-leche: `Core.lean:269-278` `defEqList` — pairwise definitional equality of two spines. As the
 twin, it compares the common prefix pairwise (stopping at the first `false`) and only then the
 lengths: an early length test would skip the twin's `defeq` calls and their cache writes. -/
--- con-ron: ConRon/Arena/Core.lean:1482-1489 ConRon.Arena.defEqList
+-- con-ron: ConRon/Arena/Core.lean:2229-2236 ConRon.Arena.defEqList
 @[no_expose, l_impl ConRon.Arena.defEqList]
 def defeqListL : FunDecl := lfn (mode, vis, d, ao, an, bo, bn) locals (i, ok) {
   i := 0;
@@ -575,7 +547,7 @@ def defeqListL : FunDecl := lfn (mode, vis, d, ao, an, bo, bn) locals (i, ok) {
 /-- con-leche: `Core.lean:280-296` `iotaIndexOk` — the canonical-index comparison of a firing
 ι redex. The stack top is restored after the `get_app_args` slice (the twin's list is a value; the
 refinement specs promise `StackKept`). -/
--- con-ron: ConRon/Arena/Core.lean:1491-1501 ConRon.Arena.iotaIndexOk
+-- con-ron: ConRon/Arena/Core.lean:2238-2248 ConRon.Arena.iotaIndexOk
 @[no_expose, l_impl ConRon.Arena.iotaIndexOk]
 def iotaIndexOkL : FunDecl := lfn (mode, vis, d, mI, rP, cnP, tyCtor, mo, mn, xo, xn)
     locals (flag, res, top, ao2, an2, an3) {
@@ -597,7 +569,7 @@ def iotaIndexOkL : FunDecl := lfn (mode, vis, d, mI, rP, cnP, tyCtor, mo, mn, xo
 (callers test `!= 1`, which the cache decoder `decO` reads the same as `== 2`).
 `lvl_eq_c`'s answer word is `0` none (a decline, `abort`), `1` false, `2` true. The comparison is the
 CACHED `lvl_eq_c` (the twin's `lvlEq?` consults and fills the verdict cache). -/
--- con-ron: ConRon/Arena/Core.lean:1503-1528 ConRon.Arena.proofIrrel
+-- con-ron: ConRon/Arena/Core.lean:2250-2275 ConRon.Arena.proofIrrel
 @[no_expose] def proofIrrelHalfL : FunDecl := lfn (mode, vis, d, x)
     locals (ta, tta, hh, t, i, uT, z, ok) {
   ta := call infer_io(mode, vis, d, x);
@@ -614,7 +586,7 @@ CACHED `lvl_eq_c` (the twin's `lvlEq?` consults and fills the verdict cache). -/
 
 /-- con-leche: `Core.lean:298-320` `proofIrrel` — proof irrelevance: both sides' types' sorts are
 `Prop` (two `proof_irrel_half`s; the second only if the first is a sort, as the twin). -/
--- con-ron: ConRon/Arena/Core.lean:1503-1528 ConRon.Arena.proofIrrel
+-- con-ron: ConRon/Arena/Core.lean:2250-2275 ConRon.Arena.proofIrrel
 @[no_expose, l_impl ConRon.Arena.proofIrrel]
 def proofIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (ra, rb) {
   ra := call proof_irrel_half(mode, vis, d, a);
@@ -648,7 +620,7 @@ def lamBodyL : FunDecl := lfn (k, e) locals (i, t, x) {
 (`lam_body`), level-instantiated, memoized on `rrSch`'s key `(rec, ctor ||| us << 32)`. The probe
 is repeated after `inst_lp` (as `const_val_at` does): the slot found before the call is stale if the
 callee wrote the memo. -/
--- con-ron: ConRon/Arena/Core.lean:245-264 ConRon.Arena.ruleBodyAt
+-- con-ron: ConRon/Arena/Core.lean:252-271 ConRon.Arena.ruleBodyAt
 @[no_expose, l_impl ConRon.Arena.ruleBodyAt]
 def ruleBodyAtL : FunDecl := lfn (rec, ctor, po, pl, rhs, k, us)
     locals (k2, fd, j, dd, b, r, dum) {
@@ -664,7 +636,7 @@ def ruleBodyAtL : FunDecl := lfn (rec, ctor, po, pl, rhs, k, us)
 
 /-- con-leche: none — `constTyAt`'s cache probe, `ctSch`'s key `(n, us)`. The probe is repeated
 after `inst_lp` (as `const_val_at` does). -/
--- con-ron: ConRon/Arena/Core.lean:214-227 ConRon.Arena.constTyAt
+-- con-ron: ConRon/Arena/Core.lean:221-234 ConRon.Arena.constTyAt
 @[no_expose, l_impl ConRon.Arena.constTyAt]
 def constTyAtL : FunDecl := lfn (n, po, pl, ty, us) locals (fd, j, dd, r, dum) {
   (fd, j, dd) := call ct_find(n, us);
@@ -711,7 +683,7 @@ def instSpinePinsLoop : Stmt := lblk (po, pl, us, ao, an, rP, pvo, pvc, so, j, q
 pins, `instSpinePins`) — each pin level-instantiated (`inst_lp`) then spined over the leading
 `rP` arguments of the spine `(ao, an)` (`inst_spine`; the twin's `args.take rP`: all `an` of them
 when `an < rP`, the index still starting at `rP - 1`), pushed in order. -/
--- con-ron: ConRon/Arena/Core.lean:2483-2493 ConRon.Arena.instSpinePins
+-- con-ron: ConRon/Arena/Core.lean:3204-3214 ConRon.Arena.instSpinePins
 @[no_expose, l_impl ConRon.Arena.instSpinePins]
 def instSpinePinsL : FunDecl := lfn (po, pl, us, ao, an, rP, pvo, pvc) locals (so, j, q, s) {
   if rP < an { an := rP };
@@ -727,7 +699,7 @@ def instSpinePinsL : FunDecl := lfn (po, pl, us, ao, an, rP, pvo, pvc) locals (s
 comparands of a firing rule: a `.nested` rule's stored pins, instantiated and spined; a `.plain`
 or `.levels` rule's the recursor's own leading `cnP` arguments, the stored constructor's parameter
 count (`args.take cnP` of the spine `(ao, an)`: all `an` of them when `an < cnP`). -/
--- con-ron: ConRon/Arena/Core.lean:2520-2530 ConRon.Arena.recFireArgs
+-- con-ron: ConRon/Arena/Core.lean:3241-3251 ConRon.Arena.recFireArgs
 @[no_expose, l_impl ConRon.Arena.recFireArgs]
 def recFireArgsL : FunDecl := lfn (fireKind, pvo, pvc, po, pc, us, ao, an, rP, cnP)
     locals (so, sc) {
@@ -743,7 +715,7 @@ def recFireArgsL : FunDecl := lfn (fireKind, pvo, pvc, po, pc, us, ao, an, rP, c
 
 /-- The domain check of `iota_certs_full_forall`: the argument's FULL-grade inferred type is defeq
 to the domain `ty` opened by the accumulator `(aco, acn)`. -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose] def iotaCertsFullCheckL : FunDecl := lfn (mode, vis, d, ty, aco, acn, arg) locals (ty2, ta, ok) {
   ty2 := call inst_list(ty, aco, acn, 0);
   ta := call infer(mode, vis, d, arg);
@@ -754,7 +726,7 @@ to the domain `ty` opened by the accumulator `(aco, acn)`. -/
 /-- The view checks of a handle, by tag (`ViewL.lean`'s `viewOK`): the scratch tier open for a
 scratch handle, the index below the tier's count. Aborts on a dangling handle (the twin's `view`
 fails there); returns `0`. -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose] def exprViewOkL : FunDecl := lfn (h) locals (t, x, g, c) {
   t := ⟦h⟧.tier;
   x := ⟦h⟧.idx;
@@ -776,15 +748,15 @@ fails there); returns `0`. -/
 }
 
 /-- A control word (a one-line reader, so that callers' proofs read it through a call). -/
--- con-ron: ConRon/Arena/Core.lean:1462-1467 ConRon.Arena.iotaCertsFull
+-- con-ron: ConRon/Arena/Core.lean:2209-2214 ConRon.Arena.iotaCertsFull
 @[no_expose] def ctlGetL : FunDecl := lfn (k) locals () { return CTL.u64[k] }
 
 /-- A stack word (a one-line reader, so that callers' proofs read it through a call). -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose] def spnGetL : FunDecl := lfn (k) locals () { return SPN.u64[k] }
 
 /-- The record of a `forallE` handle: its domain and body (the guards of a stored-node read). -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose] def iotaCertsFullPartsL : FunDecl := lfn (h) locals (t, x) {
   (t, x) := node FORALL⟦h⟧;
   return (FORALL⟨t, x⟩.ty, FORALL⟨t, x⟩.b)
@@ -793,7 +765,7 @@ fails there); returns `0`. -/
 /-- The `forallE` arm of `iota_certs_full_aux` (split off: the function was too long for `vcgen`):
 `h` a `forallE`; certify the argument `SPN[ao + i]` against its instantiated domain, push it on the
 accumulator, and continue with the body. -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose] def iotaCertsFullForallL : FunDecl := lfn (mode, vis, d, h, aco, acn, ao, an, i)
     locals (ty, body, arg, ok, dum) {
   (ty, body) := call iota_certs_full_parts(h);
@@ -810,7 +782,7 @@ accumulator, and continue with the body. -/
 /-- The `bvar` arm of `iota_certs_full_aux`: the telescope ran out of syntactic binders with a
 pending substitution; flush the accumulator into `h` and look again (with an empty accumulator at
 the stack top). -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose] def iotaCertsFullFlushL : FunDecl := lfn (mode, vis, d, h, aco, acn, ao, an, i) locals (ty2, dum) {
   dum := call expr_view_ok(h);
   if acn == 0 { return 0 };
@@ -825,7 +797,7 @@ argument's FULL-grade inferred type is defeq to the corresponding (instantiated)
 pending substitutions carried in an accumulator opened in one `instantiateList`. The accumulator
 is the stack slice `(aco, acn)`, pushed directly above the fixed spine `(ao, an)`; nothing
 intervenes between a growth and the next read, so it stays contiguous. -/
--- con-ron: ConRon/Arena/Core.lean:1428-1460 ConRon.Arena.iotaCertsFullAux
+-- con-ron: ConRon/Arena/Core.lean:2175-2207 ConRon.Arena.iotaCertsFullAux
 @[no_expose, l_impl ConRon.Arena.iotaCertsFullAux]
 def iotaCertsFullAuxL : FunDecl := lfn (mode, vis, d, h, aco, acn, ao, an, i) locals (dum) {
   if i < an {
@@ -846,7 +818,7 @@ def iotaCertsFullAuxL : FunDecl := lfn (mode, vis, d, h, aco, acn, ao, an, i) lo
 /-- con-leche: `Kernel/Core.lean:252-267`/`Cached/CoreC.lean:178-181` `iotaCertsFull`/
 `iotaCertsFullI` — the empty-accumulator entry. The stack top is restored after the walk (the
 accumulator is scratch; the refinement specs promise `StackKept`). -/
--- con-ron: ConRon/Arena/Core.lean:1462-1467 ConRon.Arena.iotaCertsFull
+-- con-ron: ConRon/Arena/Core.lean:2209-2214 ConRon.Arena.iotaCertsFull
 @[no_expose, l_impl ConRon.Arena.iotaCertsFull]
 def iotaCertsFullL : FunDecl := lfn (mode, vis, d, h, ao, an) locals (top, res) {
   top := call ctl_get(136);
@@ -861,7 +833,7 @@ def iotaCertsFullL : FunDecl := lfn (mode, vis, d, h, ao, an) locals (top, res) 
 at the stored recursor `c.{us}`, its record `q` found by the caller (which checked the levels), on
 the redex's `mI + 1` arguments, the stack slice `(so, sn)`: the recursor's telescope (`peel_pis`),
 then the rest, split into small functions (`WhnfIotaRec.lean`, from `iota_rec_major` on). -/
--- con-ron: ConRon/Arena/Core.lean:2547-2606 ConRon.Arena.iotaRecAt
+-- con-ron: ConRon/Arena/Core.lean:3268-3327 ConRon.Arena.iotaRecAt
 @[no_expose, l_impl ConRon.Arena.iotaRecAt]
 def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn) locals (pf, pr, r1, r2) {
   (pf, pr) := call peel_pis(sn, EREC⦃q + ⟪CI.cv + CV.type⟫⦄);
@@ -876,7 +848,6 @@ def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn) locals (pf, pr,
 structure IotaProg (p : Prog) : Prop where
   ctorView : p.lookup "ctor_view" = some ctorViewL
   isNatSuccApp : p.lookup "is_nat_succ_app" = some isNatSuccAppL
-  isStrLit : p.lookup "is_str_lit" = some isStrLitL
   findRule : p.lookup "find_rule" = some findRuleL
   iotaNoCert : p.lookup "iota_no_cert" = some iotaNoCertL
   recFireLevelCount : p.lookup "rec_fire_level_count" = some recFireLevelCountL
@@ -893,7 +864,6 @@ structure IotaProg (p : Prog) : Prop where
   etaFabArgs : p.lookup "eta_fab_args" = some etaFabArgsL
   andRescueSlots : p.lookup "and_rescue_slots" = some andRescueSlotsL
   fabScopeOk : p.lookup "fab_scope_ok" = some fabScopeOkL
-  litMajorToCtor : p.lookup "lit_major_to_ctor" = some litMajorToCtorL
   majorToCtorRescue : p.lookup "major_to_ctor_rescue" = some majorToCtorRescueL
   majorToCtor : p.lookup "major_to_ctor" = some majorToCtorL
   prepareMajorWhnf : p.lookup "prepare_major_whnf" = some prepareMajorWhnfL
@@ -1035,12 +1005,6 @@ needs the resulting memory (`SpineR`), so they are stated directly rather than t
 section specs
 variable (p : Prog) (hp : IotaProg p) (hw : WhnfCallees p) (hc : IotaCallees p)
 
-/-- con-leche: `Core.lean:695-699` `isStrLit`. -/
-def IsStrLitOK (p : Prog) : Prop :=
-  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb h : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW h →
-    CoreSpec p n "is_str_lit" [h] (isStrLit (decE h)) decBool s₀ a₀ dn vis fe MM eb
-
 /-- con-leche: `CoreDefs.lean:1105-1119`/`FEnv.lean:179-181` `andRescueSlots`. -/
 def AndRescueSlotsOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
@@ -1086,7 +1050,7 @@ def ConstTyAtOK (p : Prog) : Prop :=
 
 end specs
 
-/-! ## Leaf proofs: `find_rule`, `is_str_lit`, `defeq_list`, `pi_residual`
+/-! ## Leaf proofs: `find_rule`, `defeq_list`, `pi_residual`
 
 Pure/read-only, over `EREC` alone (no `CoreS` needed): `find_rule`. -/
 

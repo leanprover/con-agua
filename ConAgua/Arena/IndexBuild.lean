@@ -49,7 +49,7 @@ l_model buildIndex_specW (p : Prog) (hp : p.lookup "build_index" = some buildInd
 /-! ## The relations -/
 
 /-- The literal names of the driver's environment at the pins `P` (`driverFE`, the twin's
-`mkIFEnvLits`): `build_index` writes them into `CTL[162‥171]` first (`str_lit_names`). -/
+`mkIFEnvLits`): `build_index` writes them into `CTL[162‥175]` first (`str_lit_names`). -/
 def drvLits (P : Pins) : List NIdx := (ConRon.Bridge.driverFE P).base.lits
 
 /-- The environment the stream index's builder runs at: the index's base layer, below `c` and
@@ -103,15 +103,30 @@ def _root_.ConRon.Arena.IFEnv.rebase (fe : IFEnv) (b : IFBase) : IFEnv :=
 /-- The pins' literal names (`pinLits`, as `str_lit_names` reads them) are the driver's
 (`drvLits`) at a filled pin table. -/
 theorem pinLits_drv {m : Mem} {P : Pins} (hF : PinsFull m P) : pinLits m = drvLits P := by
-  unfold pinLits drvLits
-  simp only [ConRon.Bridge.driverFE, IFEnv.ofParts, PIN_NAT, PIN_NAT_ZERO, PIN_NAT_SUCC, PIN_STRING,
-    PIN_STRING_OF_LIST, PIN_LIST, PIN_LIST_NIL, PIN_LIST_CONS, PIN_CHAR, PIN_CHAR_OF_NAT]
-  apply List.map_congr_left
-  intro i hi
-  have hi' : i < 51 := by simp at hi; omega
-  have hs : i < P.names.size := by rw [hF.names_size]; omega
-  simp only [Array.getD, hs, dite_true]
-  exact (hF.names i hi').symm
+  have lo : ∀ i (h : i < 51), P.names.getD i default = decI (pinW m (1 + i)) := fun i h => by
+    have hs : i < P.names.size := by rw [hF.names_size]; omega
+    simp only [Array.getD, hs, dite_true]; exact hF.names i h
+  have hi : ∀ j (h : j < 14), P.names.getD (52 + j) default = decI (pinW m (73 + j)) := fun j h => by
+    have hs : 52 + j < P.names.size := by rw [hF.names_size]; omega
+    simp only [Array.getD, hs, dite_true]; exact hF.lits j h
+  have e0 : P.names.getD 1 default = decI (pinW m 2) := lo 1 (by decide)
+  have e1 : P.names.getD 2 default = decI (pinW m 3) := lo 2 (by decide)
+  have e2 : P.names.getD 3 default = decI (pinW m 4) := lo 3 (by decide)
+  have e3 : P.names.getD 54 default = decI (pinW m 75) := hi 2 (by decide)
+  have e4 : P.names.getD 56 default = decI (pinW m 77) := hi 4 (by decide)
+  have e5 : P.names.getD 57 default = decI (pinW m 78) := hi 5 (by decide)
+  have e6 : P.names.getD 58 default = decI (pinW m 79) := hi 6 (by decide)
+  have e7 : P.names.getD 59 default = decI (pinW m 80) := hi 7 (by decide)
+  have e8 : P.names.getD 60 default = decI (pinW m 81) := hi 8 (by decide)
+  have e9 : P.names.getD 7 default = decI (pinW m 8) := lo 7 (by decide)
+  have e10 : P.names.getD 8 default = decI (pinW m 9) := lo 8 (by decide)
+  have e11 : P.names.getD 9 default = decI (pinW m 10) := lo 9 (by decide)
+  have e12 : P.names.getD 5 default = decI (pinW m 6) := lo 5 (by decide)
+  have e13 : P.names.getD 52 default = decI (pinW m 73) := hi 0 (by decide)
+  simp only [pinLits, drvLits, litPinWords, ConRon.Bridge.driverFE, IFEnv.ofParts, PIN_NAT, PIN_NAT_ZERO,
+    PIN_NAT_SUCC, PIN_BYTE_ARRAY, PIN_BYTE_ARRAY_MK, PIN_ARRAY, PIN_ARRAY_MK, PIN_UINT8, PIN_UINT8_OF_NAT,
+    PIN_LIST, PIN_LIST_NIL, PIN_LIST_CONS, PIN_STRING, PIN_STRING_OF_BYTE_ARRAY, List.map_cons,
+    List.map_nil, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13]
 
 theorem bEnv_rebase (b b' : IFBase) (P : Pins) (c r : Nat) : (bEnv b P c r).rebase b' = bEnv b' P c r := rfl
 
@@ -138,8 +153,9 @@ theorem bEnv_litsStored (b : IFBase) (P : Pins) (i stop : Nat) (hi : i < stop) :
 
 /-- The builder's environment's flags are its lookups' (none: it sees nothing). -/
 theorem bEnv_flags (b : IFBase) (P : Pins) : ConRon.Bridge.FlagsOK (bEnv b P 0 0) :=
-  ⟨by rw [IFEnv.natLitStoredBy, bEnv_litsStored _ _ _ _ (by decide)]; rfl,
-   by rw [IFEnv.strLitStoredBy, IFEnv.natLitStoredBy, bEnv_litsStored _ _ _ _ (by decide)]; rfl⟩
+  ⟨by unfold IFEnv.natLitStoredBy; rw [bEnv_litsStored _ _ _ _ (by decide)]; rfl,
+   by unfold IFEnv.strLitStoredBy IFEnv.byteLitStoredBy IFEnv.natLitStoredBy
+      rw [bEnv_litsStored _ _ _ _ (by decide)]; rfl⟩
 
 theorem emptyEnv_find (P : Pins) (n : NIdx) : (ConRon.Bridge.driverFE P).find? n = none := by
   simp [ConRon.Bridge.driverFE, IFEnv.ofParts, IFEnv.find?, IFEnv.lookup, IFBase.find?]
@@ -233,7 +249,7 @@ theorem EnvR.rebase {m m' : Mem} {vis : Word} {fe : IFEnv} {I : IStreamIndex} {A
   · rw [litWords_congr (fun i hi => hc _ (by
       intro e; have := congrArg UInt64.toNat e; simp at this; omega))]; exact h.lits
 
-/-- **`EnvR` across the literal names' writes** (`str_lit_names`: `CTL[162‥171]`): the
+/-- **`EnvR` across the literal names' writes** (`str_lit_names`: `CTL[162‥175]`): the
 environment with the names `L` the new words. -/
 theorem EnvR.relits {m m' : Mem} {vis : Word} {fe : IFEnv} {L : List NIdx}
     (h : EnvR m vis fe) (hf : MemFrame [] litCtl m m') (hl : L.map (·.word.toUInt64) = litWords m') :
@@ -241,7 +257,10 @@ theorem EnvR.relits {m m' : Mem} {vis : Word} {fe : IFEnv} {L : List NIdx}
   have he : ∀ b ∈ envArrs, m'.arr64 b = m.arr64 b := fun b hb =>
     hf.arr b (by simp) (fun e => by subst e; revert hb; decide)
   have hc : ∀ x : Word, x.toNat < 162 → rdW (m'.arr64 CTL) x = rdW (m.arr64 CTL) x := fun x hx' =>
-    hf.ctl x (fun hx => by simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> exact absurd hx' (by decide))
+    hf.ctl x (fun hx => by
+      simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
+        exact absurd hx' (by decide))
   have hP : erecP m' = erecP m := by
     funext i
     simp only [erecP, erTop, erecTop1, he EREC (by decide), he (tier1 EREC) (by decide),
@@ -277,9 +296,9 @@ theorem _root_.L.Ind.StageR.of_lits {vis vis' : Word} {fe fe' : IFEnv} {a : ASta
       tier1 EREC ∉ ([] : List TieredArray) := by simp
   have hC3 : (129 : Word) ∉ litCtl ∧ (130 : Word) ∉ litCtl ∧ (200 : Word) ∉ litCtl := by decide
   refine ⟨⟨⟨⟨ArenaR.frame (fun b hb => by simp at hb) (fun x hx => not_mem_arenaCtl x (by
-      simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide)) hf hS.check.arena.base,
+      simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide)) hf hS.check.arena.base,
       DerR.frameM _ _ m _ hf (fun b hb => by simp at hb) a hS.check.arena.der⟩,
-    hS.check.core.frame (fun b hb => by simp at hb) (fun x hx => by simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide) hf,
+    hS.check.core.frame (fun b hb => by simp at hb) (fun x hx => by simp only [litCtl, List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide) hf,
     hS.check.pins.frame (fun b hb => by simp at hb) hf, hE,
     hS.check.mode.frame hf (by decide) (by decide)⟩, IWOK.of_keep hf hA3 hC3 hS.iw⟩,
     IWGrow.of_keep hf hA3 hC3⟩
@@ -649,11 +668,11 @@ theorem buildIndexLoop_ref {dn : NIdx → Option ConLeche.Name} {ds : Array IDec
 literal names written first (`str_lit_names`, the twin's builder environment `mkIFEnvLits`; the
 builder's relation `hR` holds once they are), the records added (`buildIndexLoop_ref`), the
 index frozen (`index_freeze`): the twin's frozen index is built, the relation holds at it, and
-`FrozenR` (its literal names and thresholds in `CTL[162‥173]`). -/
+`FrozenR` (its literal names and thresholds in `CTL[162‥177]`). -/
 @[refines ConRon.Arena.buildIndexGo ConRon.Arena.buildIndex ConRon.Arena.IStreamIndex.freeze]
 theorem buildIndex_refines {dn : NIdx → Option ConLeche.Name} {ds : Array IDeclaration}
     (cnt : Word) (hcnt : cnt.toNat = ds.size) (n : Nat) (s₀ : St) (a : AState)
-    (hF : PinsFull s₀.mem a.pins) (hc : 173 < (s₀.mem.arr64 CTL).size)
+    (hF : PinsFull s₀.mem a.pins) (hc : 177 < (s₀.mem.arr64 CTL).size)
     (hR : ∀ m', MemFrame [] litCtl s₀.mem m' → (pinLits s₀.mem).map (·.word.toUInt64) = litWords m' →
       BuildR dn ds m' a {}) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "build_index" [cnt]
@@ -694,7 +713,7 @@ theorem buildIndex_refines {dn : NIdx → Option ConLeche.Name} {ds : Array IDec
   have hF₁ : PinsFull m₁ a₁.pins := hR₁.stage.check.pins.full hR₁.pin
   have hl₁ : (pinLits m₁).map (·.word.toUInt64) = litWords m₁ := by
     rw [pinLits_drv hF₁]; exact hR₁.stage.check.env.lits
-  have hc₁ : 173 < (m₁.arr64 CTL).size := by have := hR₁.stage.iw.ctl; omega
+  have hc₁ : 177 < (m₁.arr64 CTL).size := by have := hR₁.stage.iw.ctl; omega
   obtain ⟨s2, hs2, -, hfz, hFz, hIz, hf2⟩ := triple_of_callW (s₀ := ⟨m₁, Locals.init []⟩)
     (indexFreeze_refines hP.fz n _ hR₁.idx hF₁ hc₁ hl₁ (a := a₁)) h2
   rw [← hs2]
@@ -707,7 +726,7 @@ theorem buildIndex_refines {dn : NIdx → Option ConLeche.Name} {ds : Array IDec
       | .ok (F, s') => Except.ok (Except.ok F, s')
       | .error e => .ok (.error (e, ds.size), a₁)) = _
     rw [show I₁.freeze a₁ = _ from hfz]
-  · refine ⟨⟨CheckR.frame_hi (A := []) (C := [172, 173]) (by simp)
+  · refine ⟨⟨CheckR.frame_hi (A := []) (C := [176, 177]) (by simp)
       (fun x hx => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hx; rcases hx with rfl | rfl <;> decide) hf2 hR₁.stage.check,
       IWOK.frame hf2 (by decide) (by decide) (by decide) (by decide) hR₁.stage.iw⟩,
       (hR₁.twin.frame hf2 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).bEnv0 _,

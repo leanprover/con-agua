@@ -280,9 +280,10 @@ theorem _root_.L.Arena.JobM.cqViewS {J : ISolution} {IS IC : IStreamIndex} {dsS 
       (by rw [hsz]; exact hC.decls.dsize) (by rw [hsz]; exact hC.decls.psize)
       (by rw [hsz, ← hszR]; omega) (by rw [e0, hsz, ← hszR]; omega)
   have hfz : FrozenR (cqCtlSM (cqBankSM m9)) IS := hFS.congr fun x hx => by
-    have hx' : 162 ≤ x.toNat ∧ x.toNat ≤ 173 := by
+    have hx' : 162 ≤ x.toNat ∧ x.toNat ≤ 177 := by
       simp only [frozenCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
-      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+      rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        decide
     rw [hctl.2.1 x hx'.1 hx'.2, hBF.arr SCTL (by decide) (by decide)]; exact hSt.frz x hx
   exact hC.csSwapJ hf hI hD hfz hfs (JSol.none hctl.2.2)
 

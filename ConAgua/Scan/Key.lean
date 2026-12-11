@@ -65,41 +65,41 @@ caller. Group 1: `i`, `d`. -/
 def keyAtG1N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
   if c = 105 then  -- 'i'
       if kl = 2 then
-        if byteW b (i + 2) = 101 then 21  -- "ie"
-        else if byteW b (i + 2) = 110 then 24  -- "in"
-        else if byteW b (i + 2) = 108 then 22  -- "il"
+        if byteW b (i + 2) = 101 then 22  -- "ie"
+        else if byteW b (i + 2) = 110 then 25  -- "in"
+        else if byteW b (i + 2) = 108 then 23  -- "il"
         else 0
       else if kl = 1 then
-        19  -- kI
+        20  -- kI
       else if kl = 3 then
-        if byteW b (i + 2) = 100 ∧ byteW b (i + 3) = 120 then 20  -- "idx"
-        else if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 75 then 28  -- "isK"
+        if byteW b (i + 2) = 100 ∧ byteW b (i + 3) = 120 then 21  -- "idx"
+        else if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 75 then 29  -- "isK"
         else 0
       else if kl = 4 then
-        if byteW b (i + 2) = 109 ∧ byteW b (i + 3) = 97 ∧ byteW b (i + 4) = 120 then 23  -- "imax"
+        if byteW b (i + 2) = 109 ∧ byteW b (i + 3) = 97 ∧ byteW b (i + 4) = 120 then 24  -- "imax"
         else 0
       else if kl = 9 then
-        if byteW b (i + 2) = 110 ∧ byteW b (i + 3) = 100 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 99 ∧ byteW b (i + 6) = 116 ∧ byteW b (i + 7) = 105 ∧ byteW b (i + 8) = 118 ∧ byteW b (i + 9) = 101 then 26  -- "inductive"
+        if byteW b (i + 2) = 110 ∧ byteW b (i + 3) = 100 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 99 ∧ byteW b (i + 6) = 116 ∧ byteW b (i + 7) = 105 ∧ byteW b (i + 8) = 118 ∧ byteW b (i + 9) = 101 then 27  -- "inductive"
         else 0
       else if kl = 5 then
-        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 82 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 99 then 29  -- "isRec"
+        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 82 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 99 then 30  -- "isRec"
         else 0
       else if kl = 11 then
-        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 82 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 102 ∧ byteW b (i + 6) = 108 ∧ byteW b (i + 7) = 101 ∧ byteW b (i + 8) = 120 ∧ byteW b (i + 9) = 105 ∧ byteW b (i + 10) = 118 ∧ byteW b (i + 11) = 101 then 30  -- "isReflexive"
+        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 82 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 102 ∧ byteW b (i + 6) = 108 ∧ byteW b (i + 7) = 101 ∧ byteW b (i + 8) = 120 ∧ byteW b (i + 9) = 105 ∧ byteW b (i + 10) = 118 ∧ byteW b (i + 11) = 101 then 31  -- "isReflexive"
         else 0
       else if kl = 8 then
-        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 85 ∧ byteW b (i + 4) = 110 ∧ byteW b (i + 5) = 115 ∧ byteW b (i + 6) = 97 ∧ byteW b (i + 7) = 102 ∧ byteW b (i + 8) = 101 then 31  -- "isUnsafe"
+        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 85 ∧ byteW b (i + 4) = 110 ∧ byteW b (i + 5) = 115 ∧ byteW b (i + 6) = 97 ∧ byteW b (i + 7) = 102 ∧ byteW b (i + 8) = 101 then 32  -- "isUnsafe"
         else 0
       else if kl = 6 then
-        if byteW b (i + 2) = 110 ∧ byteW b (i + 3) = 100 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 99 ∧ byteW b (i + 6) = 116 then 25  -- "induct"
+        if byteW b (i + 2) = 110 ∧ byteW b (i + 3) = 100 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 99 ∧ byteW b (i + 6) = 116 then 26  -- "induct"
         else 0
       else if kl = 15 then
-        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 73 ∧ byteW b (i + 4) = 109 ∧ byteW b (i + 5) = 112 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 101 ∧ byteW b (i + 8) = 100 ∧ byteW b (i + 9) = 105 ∧ byteW b (i + 10) = 99 ∧ byteW b (i + 11) = 97 ∧ byteW b (i + 12) = 116 ∧ byteW b (i + 13) = 105 ∧ byteW b (i + 14) = 118 ∧ byteW b (i + 15) = 101 then 27  -- "isImpredicative"
+        if byteW b (i + 2) = 115 ∧ byteW b (i + 3) = 73 ∧ byteW b (i + 4) = 109 ∧ byteW b (i + 5) = 112 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 101 ∧ byteW b (i + 8) = 100 ∧ byteW b (i + 9) = 105 ∧ byteW b (i + 10) = 99 ∧ byteW b (i + 11) = 97 ∧ byteW b (i + 12) = 116 ∧ byteW b (i + 13) = 105 ∧ byteW b (i + 14) = 118 ∧ byteW b (i + 15) = 101 then 28  -- "isImpredicative"
         else 0
       else 0
   else if c = 100 then  -- 'd'
       if kl = 3 then
-        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 102 then 12  -- "def"
+        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 102 then 13  -- "def"
         else 0
       else 0
   else 0
@@ -108,46 +108,46 @@ def keyAtG1N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
 def keyAtG2N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
   if c = 110 then  -- 'n'
       if kl = 4 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 101 then 39  -- "name"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 101 then 40  -- "name"
         else 0
       else if kl = 3 then
-        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 then 43  -- "num"
+        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 then 44  -- "num"
         else 0
       else if kl = 6 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 86 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 108 then 40  -- "natVal"
-        else if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 100 ∧ byteW b (i + 5) = 101 ∧ byteW b (i + 6) = 112 then 42  -- "nondep"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 86 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 108 then 41  -- "natVal"
+        else if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 100 ∧ byteW b (i + 5) = 101 ∧ byteW b (i + 6) = 112 then 43  -- "nondep"
         else 0
       else if kl = 7 then
-        if byteW b (i + 2) = 102 ∧ byteW b (i + 3) = 105 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 100 ∧ byteW b (i + 7) = 115 then 41  -- "nfields"
+        if byteW b (i + 2) = 102 ∧ byteW b (i + 3) = 105 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 100 ∧ byteW b (i + 7) = 115 then 42  -- "nfields"
         else 0
       else if kl = 9 then
-        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 80 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 97 ∧ byteW b (i + 8) = 109 ∧ byteW b (i + 9) = 115 then 49  -- "numParams"
-        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 70 ∧ byteW b (i + 5) = 105 ∧ byteW b (i + 6) = 101 ∧ byteW b (i + 7) = 108 ∧ byteW b (i + 8) = 100 ∧ byteW b (i + 9) = 115 then 44  -- "numFields"
-        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 77 ∧ byteW b (i + 5) = 105 ∧ byteW b (i + 6) = 110 ∧ byteW b (i + 7) = 111 ∧ byteW b (i + 8) = 114 ∧ byteW b (i + 9) = 115 then 46  -- "numMinors"
-        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 78 ∧ byteW b (i + 5) = 101 ∧ byteW b (i + 6) = 115 ∧ byteW b (i + 7) = 116 ∧ byteW b (i + 8) = 101 ∧ byteW b (i + 9) = 100 then 48  -- "numNested"
+        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 80 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 97 ∧ byteW b (i + 8) = 109 ∧ byteW b (i + 9) = 115 then 50  -- "numParams"
+        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 70 ∧ byteW b (i + 5) = 105 ∧ byteW b (i + 6) = 101 ∧ byteW b (i + 7) = 108 ∧ byteW b (i + 8) = 100 ∧ byteW b (i + 9) = 115 then 45  -- "numFields"
+        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 77 ∧ byteW b (i + 5) = 105 ∧ byteW b (i + 6) = 110 ∧ byteW b (i + 7) = 111 ∧ byteW b (i + 8) = 114 ∧ byteW b (i + 9) = 115 then 47  -- "numMinors"
+        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 78 ∧ byteW b (i + 5) = 101 ∧ byteW b (i + 6) = 115 ∧ byteW b (i + 7) = 116 ∧ byteW b (i + 8) = 101 ∧ byteW b (i + 9) = 100 then 49  -- "numNested"
         else 0
       else if kl = 10 then
-        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 73 ∧ byteW b (i + 5) = 110 ∧ byteW b (i + 6) = 100 ∧ byteW b (i + 7) = 105 ∧ byteW b (i + 8) = 99 ∧ byteW b (i + 9) = 101 ∧ byteW b (i + 10) = 115 then 45  -- "numIndices"
-        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 77 ∧ byteW b (i + 5) = 111 ∧ byteW b (i + 6) = 116 ∧ byteW b (i + 7) = 105 ∧ byteW b (i + 8) = 118 ∧ byteW b (i + 9) = 101 ∧ byteW b (i + 10) = 115 then 47  -- "numMotives"
+        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 73 ∧ byteW b (i + 5) = 110 ∧ byteW b (i + 6) = 100 ∧ byteW b (i + 7) = 105 ∧ byteW b (i + 8) = 99 ∧ byteW b (i + 9) = 101 ∧ byteW b (i + 10) = 115 then 46  -- "numIndices"
+        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 109 ∧ byteW b (i + 4) = 77 ∧ byteW b (i + 5) = 111 ∧ byteW b (i + 6) = 116 ∧ byteW b (i + 7) = 105 ∧ byteW b (i + 8) = 118 ∧ byteW b (i + 9) = 101 ∧ byteW b (i + 10) = 115 then 48  -- "numMotives"
         else 0
       else 0
   else if c = 104 then  -- 'h'
       if kl = 5 then
-        if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 116 ∧ byteW b (i + 5) = 115 then 18  -- "hints"
+        if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 116 ∧ byteW b (i + 5) = 115 then 19  -- "hints"
         else 0
       else if kl = 6 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 115 ∧ byteW b (i + 4) = 69 ∧ byteW b (i + 5) = 116 ∧ byteW b (i + 6) = 97 then 15  -- "hasEta"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 115 ∧ byteW b (i + 4) = 69 ∧ byteW b (i + 5) = 116 ∧ byteW b (i + 6) = 97 then 16  -- "hasEta"
         else 0
       else if kl = 12 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 115 ∧ byteW b (i + 4) = 76 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 103 ∧ byteW b (i + 8) = 101 ∧ byteW b (i + 9) = 69 ∧ byteW b (i + 10) = 108 ∧ byteW b (i + 11) = 105 ∧ byteW b (i + 12) = 109 then 16  -- "hasLargeElim"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 115 ∧ byteW b (i + 4) = 76 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 103 ∧ byteW b (i + 8) = 101 ∧ byteW b (i + 9) = 69 ∧ byteW b (i + 10) = 108 ∧ byteW b (i + 11) = 105 ∧ byteW b (i + 12) = 109 then 17  -- "hasLargeElim"
         else 0
       else if kl = 14 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 115 ∧ byteW b (i + 4) = 80 ∧ byteW b (i + 5) = 114 ∧ byteW b (i + 6) = 111 ∧ byteW b (i + 7) = 106 ∧ byteW b (i + 8) = 101 ∧ byteW b (i + 9) = 99 ∧ byteW b (i + 10) = 116 ∧ byteW b (i + 11) = 105 ∧ byteW b (i + 12) = 111 ∧ byteW b (i + 13) = 110 ∧ byteW b (i + 14) = 115 then 17  -- "hasProjections"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 115 ∧ byteW b (i + 4) = 80 ∧ byteW b (i + 5) = 114 ∧ byteW b (i + 6) = 111 ∧ byteW b (i + 7) = 106 ∧ byteW b (i + 8) = 101 ∧ byteW b (i + 9) = 99 ∧ byteW b (i + 10) = 116 ∧ byteW b (i + 11) = 105 ∧ byteW b (i + 12) = 111 ∧ byteW b (i + 13) = 110 ∧ byteW b (i + 14) = 115 then 18  -- "hasProjections"
         else 0
       else 0
   else if c = 111 then  -- 'o'
       if kl = 6 then
-        if byteW b (i + 2) = 112 ∧ byteW b (i + 3) = 97 ∧ byteW b (i + 4) = 113 ∧ byteW b (i + 5) = 117 ∧ byteW b (i + 6) = 101 then 50  -- "opaque"
+        if byteW b (i + 2) = 112 ∧ byteW b (i + 3) = 97 ∧ byteW b (i + 4) = 113 ∧ byteW b (i + 5) = 117 ∧ byteW b (i + 6) = 101 then 51  -- "opaque"
         else 0
       else 0
   else 0
@@ -156,35 +156,35 @@ def keyAtG2N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
 def keyAtG3N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
   if c = 115 then  -- 's'
       if kl = 3 then
-        if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 114 then 61  -- "str"
+        if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 114 then 62  -- "str"
         else 0
       else if kl = 4 then
-        if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 116 then 60  -- "sort"
-        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 99 ∧ byteW b (i + 4) = 99 then 64  -- "succ"
+        if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 116 then 61  -- "sort"
+        else if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 99 ∧ byteW b (i + 4) = 99 then 65  -- "succ"
         else 0
       else if kl = 6 then
-        if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 99 ∧ byteW b (i + 6) = 116 then 63  -- "struct"
-        else if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 86 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 108 then 62  -- "strVal"
-        else if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 102 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 116 ∧ byteW b (i + 6) = 121 then 59  -- "safety"
+        if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 99 ∧ byteW b (i + 6) = 116 then 64  -- "struct"
+        else if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 86 ∧ byteW b (i + 5) = 97 ∧ byteW b (i + 6) = 108 then 63  -- "strVal"
+        else if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 102 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 116 ∧ byteW b (i + 6) = 121 then 60  -- "safety"
         else 0
       else 0
   else if c = 116 then  -- 't'
       if kl = 4 then
-        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 112 ∧ byteW b (i + 4) = 101 then 66  -- "type"
+        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 112 ∧ byteW b (i + 4) = 101 then 67  -- "type"
         else 0
       else if kl = 8 then
-        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 112 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 78 ∧ byteW b (i + 6) = 97 ∧ byteW b (i + 7) = 109 ∧ byteW b (i + 8) = 101 then 67  -- "typeName"
+        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 112 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 78 ∧ byteW b (i + 6) = 97 ∧ byteW b (i + 7) = 109 ∧ byteW b (i + 8) = 101 then 68  -- "typeName"
         else 0
       else if kl = 3 then
-        if byteW b (i + 2) = 104 ∧ byteW b (i + 3) = 109 then 65  -- "thm"
+        if byteW b (i + 2) = 104 ∧ byteW b (i + 3) = 109 then 66  -- "thm"
         else 0
       else if kl = 5 then
-        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 112 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 115 then 68  -- "types"
+        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 112 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 115 then 69  -- "types"
         else 0
       else 0
   else if c = 113 then  -- 'q'
       if kl = 4 then
-        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 116 then 54  -- "quot"
+        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 116 then 55  -- "quot"
         else 0
       else 0
   else 0
@@ -193,33 +193,33 @@ def keyAtG3N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
 def keyAtG4N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
   if c = 114 then  -- 'r'
       if kl = 4 then
-        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 99 ∧ byteW b (i + 4) = 115 then 55  -- "recs"
+        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 99 ∧ byteW b (i + 4) = 115 then 56  -- "recs"
         else 0
       else if kl = 5 then
-        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 108 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 115 then 58  -- "rules"
+        if byteW b (i + 2) = 117 ∧ byteW b (i + 3) = 108 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 115 then 59  -- "rules"
         else 0
       else if kl = 3 then
-        if byteW b (i + 2) = 104 ∧ byteW b (i + 3) = 115 then 57  -- "rhs"
+        if byteW b (i + 2) = 104 ∧ byteW b (i + 3) = 115 then 58  -- "rhs"
         else 0
       else if kl = 7 then
-        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 103 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 97 ∧ byteW b (i + 7) = 114 then 56  -- "regular"
+        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 103 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 97 ∧ byteW b (i + 7) = 114 then 57  -- "regular"
         else 0
       else 0
   else if c = 118 then  -- 'v'
       if kl = 5 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 108 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 101 then 70  -- "value"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 108 ∧ byteW b (i + 4) = 117 ∧ byteW b (i + 5) = 101 then 71  -- "value"
         else 0
       else 0
   else if c = 107 then  -- 'k'
       if kl = 4 then
-        if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 100 then 33  -- "kind"
+        if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 100 then 34  -- "kind"
         else 0
       else if kl = 1 then
-        32  -- kK
+        33  -- kK
       else 0
   else if c = 117 then  -- 'u'
       if kl = 2 then
-        if byteW b (i + 2) = 115 then 69  -- "us"
+        if byteW b (i + 2) = 115 then 70  -- "us"
         else 0
       else 0
   else 0
@@ -228,34 +228,34 @@ def keyAtG4N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
 def keyAtG5N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
   if c = 112 then  -- 'p'
       if kl = 3 then
-        if byteW b (i + 2) = 114 ∧ byteW b (i + 3) = 101 then 52  -- "pre"
+        if byteW b (i + 2) = 114 ∧ byteW b (i + 3) = 101 then 53  -- "pre"
         else 0
       else if kl = 5 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 97 ∧ byteW b (i + 5) = 109 then 51  -- "param"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 97 ∧ byteW b (i + 5) = 109 then 52  -- "param"
         else 0
       else if kl = 4 then
-        if byteW b (i + 2) = 114 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 106 then 53  -- "proj"
+        if byteW b (i + 2) = 114 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 106 then 54  -- "proj"
         else 0
       else 0
   else if c = 108 then  -- 'l'
       if kl = 3 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 109 then 34  -- "lam"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 109 then 35  -- "lam"
         else 0
       else if kl = 4 then
-        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 69 then 35  -- "letE"
+        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 69 then 36  -- "letE"
         else 0
       else if kl = 11 then
-        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 118 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 80 ∧ byteW b (i + 7) = 97 ∧ byteW b (i + 8) = 114 ∧ byteW b (i + 9) = 97 ∧ byteW b (i + 10) = 109 ∧ byteW b (i + 11) = 115 then 36  -- "levelParams"
+        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 118 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 80 ∧ byteW b (i + 7) = 97 ∧ byteW b (i + 8) = 114 ∧ byteW b (i + 9) = 97 ∧ byteW b (i + 10) = 109 ∧ byteW b (i + 11) = 115 then 37  -- "levelParams"
         else 0
       else 0
   else if c = 99 then  -- 'c'
       if kl = 5 then
-        if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 115 ∧ byteW b (i + 5) = 116 then 9  -- "const"
-        else if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 114 ∧ byteW b (i + 5) = 115 then 11  -- "ctors"
+        if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 115 ∧ byteW b (i + 5) = 116 then 10  -- "const"
+        else if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 114 ∧ byteW b (i + 5) = 115 then 12  -- "ctors"
         else 0
       else if kl = 4 then
-        if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 114 then 10  -- "ctor"
-        else if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 100 ∧ byteW b (i + 4) = 120 then 8  -- "cidx"
+        if byteW b (i + 2) = 116 ∧ byteW b (i + 3) = 111 ∧ byteW b (i + 4) = 114 then 11  -- "ctor"
+        else if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 100 ∧ byteW b (i + 4) = 120 then 9  -- "cidx"
         else 0
       else 0
   else 0
@@ -280,21 +280,24 @@ def keyAtG6N (b : Array UInt8) (i kl : Word) (c : Word) : Word :=
       else if kl = 10 then
         if byteW b (i + 2) = 105 ∧ byteW b (i + 3) = 110 ∧ byteW b (i + 4) = 100 ∧ byteW b (i + 5) = 101 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 73 ∧ byteW b (i + 8) = 110 ∧ byteW b (i + 9) = 102 ∧ byteW b (i + 10) = 111 then 5  -- "binderInfo"
         else 0
+      else if kl = 12 then
+        if byteW b (i + 2) = 121 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 101 ∧ byteW b (i + 5) = 65 ∧ byteW b (i + 6) = 114 ∧ byteW b (i + 7) = 114 ∧ byteW b (i + 8) = 97 ∧ byteW b (i + 9) = 121 ∧ byteW b (i + 10) = 86 ∧ byteW b (i + 11) = 97 ∧ byteW b (i + 12) = 108 then 8  -- "byteArrayVal"
+        else 0
       else 0
   else if c = 109 then  -- 'm'
       if kl = 3 then
-        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 120 then 37  -- "max"
+        if byteW b (i + 2) = 97 ∧ byteW b (i + 3) = 120 then 38  -- "max"
         else 0
       else if kl = 4 then
-        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 97 then 38  -- "meta"
+        if byteW b (i + 2) = 101 ∧ byteW b (i + 3) = 116 ∧ byteW b (i + 4) = 97 then 39  -- "meta"
         else 0
       else 0
   else if c = 102 then  -- 'f'
       if kl = 2 then
-        if byteW b (i + 2) = 110 then 13  -- "fn"
+        if byteW b (i + 2) = 110 then 14  -- "fn"
         else 0
       else if kl = 7 then
-        if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 97 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 108 ∧ byteW b (i + 7) = 69 then 14  -- "forallE"
+        if byteW b (i + 2) = 111 ∧ byteW b (i + 3) = 114 ∧ byteW b (i + 4) = 97 ∧ byteW b (i + 5) = 108 ∧ byteW b (i + 6) = 108 ∧ byteW b (i + 7) = 69 then 15  -- "forallE"
         else 0
       else 0
   else 0
@@ -311,57 +314,57 @@ def keyAtN (b : Array UInt8) (i kl : Word) : Word :=
   else if c = 97 ∨ c = 98 ∨ c = 109 ∨ c = 102 then keyAtG6N b i kl c
   else 0
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG1 : FunDecl := lfn (i, kl, c) {
   if c == 105 {  -- 'i'
       if kl == 2 {
-        if IN.u8[i + 2] == 101 { return 21 };  -- "ie"
-        if IN.u8[i + 2] == 110 { return 24 };  -- "in"
-        if IN.u8[i + 2] == 108 { return 22 };  -- "il"
+        if IN.u8[i + 2] == 101 { return 22 };  -- "ie"
+        if IN.u8[i + 2] == 110 { return 25 };  -- "in"
+        if IN.u8[i + 2] == 108 { return 23 };  -- "il"
         return 0
       };
       if kl == 1 {
-        return 19  -- kI
+        return 20  -- kI
       };
       if kl == 3 {
-        if IN.u8[i + 2] == 100 && IN.u8[i + 3] == 120 { return 20 };  -- "idx"
-        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 75 { return 28 };  -- "isK"
+        if IN.u8[i + 2] == 100 && IN.u8[i + 3] == 120 { return 21 };  -- "idx"
+        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 75 { return 29 };  -- "isK"
         return 0
       };
       if kl == 4 {
-        if IN.u8[i + 2] == 109 && IN.u8[i + 3] == 97 && IN.u8[i + 4] == 120 { return 23 };  -- "imax"
+        if IN.u8[i + 2] == 109 && IN.u8[i + 3] == 97 && IN.u8[i + 4] == 120 { return 24 };  -- "imax"
         return 0
       };
       if kl == 9 {
-        if IN.u8[i + 2] == 110 && IN.u8[i + 3] == 100 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 99 && IN.u8[i + 6] == 116 && IN.u8[i + 7] == 105 && IN.u8[i + 8] == 118 && IN.u8[i + 9] == 101 { return 26 };  -- "inductive"
+        if IN.u8[i + 2] == 110 && IN.u8[i + 3] == 100 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 99 && IN.u8[i + 6] == 116 && IN.u8[i + 7] == 105 && IN.u8[i + 8] == 118 && IN.u8[i + 9] == 101 { return 27 };  -- "inductive"
         return 0
       };
       if kl == 5 {
-        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 82 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 99 { return 29 };  -- "isRec"
+        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 82 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 99 { return 30 };  -- "isRec"
         return 0
       };
       if kl == 11 {
-        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 82 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 102 && IN.u8[i + 6] == 108 && IN.u8[i + 7] == 101 && IN.u8[i + 8] == 120 && IN.u8[i + 9] == 105 && IN.u8[i + 10] == 118 && IN.u8[i + 11] == 101 { return 30 };  -- "isReflexive"
+        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 82 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 102 && IN.u8[i + 6] == 108 && IN.u8[i + 7] == 101 && IN.u8[i + 8] == 120 && IN.u8[i + 9] == 105 && IN.u8[i + 10] == 118 && IN.u8[i + 11] == 101 { return 31 };  -- "isReflexive"
         return 0
       };
       if kl == 8 {
-        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 85 && IN.u8[i + 4] == 110 && IN.u8[i + 5] == 115 && IN.u8[i + 6] == 97 && IN.u8[i + 7] == 102 && IN.u8[i + 8] == 101 { return 31 };  -- "isUnsafe"
+        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 85 && IN.u8[i + 4] == 110 && IN.u8[i + 5] == 115 && IN.u8[i + 6] == 97 && IN.u8[i + 7] == 102 && IN.u8[i + 8] == 101 { return 32 };  -- "isUnsafe"
         return 0
       };
       if kl == 6 {
-        if IN.u8[i + 2] == 110 && IN.u8[i + 3] == 100 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 99 && IN.u8[i + 6] == 116 { return 25 };  -- "induct"
+        if IN.u8[i + 2] == 110 && IN.u8[i + 3] == 100 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 99 && IN.u8[i + 6] == 116 { return 26 };  -- "induct"
         return 0
       };
       if kl == 15 {
-        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 73 && IN.u8[i + 4] == 109 && IN.u8[i + 5] == 112 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 101 && IN.u8[i + 8] == 100 && IN.u8[i + 9] == 105 && IN.u8[i + 10] == 99 && IN.u8[i + 11] == 97 && IN.u8[i + 12] == 116 && IN.u8[i + 13] == 105 && IN.u8[i + 14] == 118 && IN.u8[i + 15] == 101 { return 27 };  -- "isImpredicative"
+        if IN.u8[i + 2] == 115 && IN.u8[i + 3] == 73 && IN.u8[i + 4] == 109 && IN.u8[i + 5] == 112 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 101 && IN.u8[i + 8] == 100 && IN.u8[i + 9] == 105 && IN.u8[i + 10] == 99 && IN.u8[i + 11] == 97 && IN.u8[i + 12] == 116 && IN.u8[i + 13] == 105 && IN.u8[i + 14] == 118 && IN.u8[i + 15] == 101 { return 28 };  -- "isImpredicative"
         return 0
       };
       return 0
   };
   if c == 100 {  -- 'd'
       if kl == 3 {
-        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 102 { return 12 };  -- "def"
+        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 102 { return 13 };  -- "def"
         return 0
       };
       return 0
@@ -369,63 +372,63 @@ def keyAtG1 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG2 : FunDecl := lfn (i, kl, c) {
   if c == 110 {  -- 'n'
       if kl == 4 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 101 { return 39 };  -- "name"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 101 { return 40 };  -- "name"
         return 0
       };
       if kl == 3 {
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 { return 43 };  -- "num"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 { return 44 };  -- "num"
         return 0
       };
       if kl == 6 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 86 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 108 { return 40 };  -- "natVal"
-        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 100 && IN.u8[i + 5] == 101 && IN.u8[i + 6] == 112 { return 42 };  -- "nondep"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 86 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 108 { return 41 };  -- "natVal"
+        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 100 && IN.u8[i + 5] == 101 && IN.u8[i + 6] == 112 { return 43 };  -- "nondep"
         return 0
       };
       if kl == 7 {
-        if IN.u8[i + 2] == 102 && IN.u8[i + 3] == 105 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 100 && IN.u8[i + 7] == 115 { return 41 };  -- "nfields"
+        if IN.u8[i + 2] == 102 && IN.u8[i + 3] == 105 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 100 && IN.u8[i + 7] == 115 { return 42 };  -- "nfields"
         return 0
       };
       if kl == 9 {
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 80 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 97 && IN.u8[i + 8] == 109 && IN.u8[i + 9] == 115 { return 49 };  -- "numParams"
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 70 && IN.u8[i + 5] == 105 && IN.u8[i + 6] == 101 && IN.u8[i + 7] == 108 && IN.u8[i + 8] == 100 && IN.u8[i + 9] == 115 { return 44 };  -- "numFields"
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 77 && IN.u8[i + 5] == 105 && IN.u8[i + 6] == 110 && IN.u8[i + 7] == 111 && IN.u8[i + 8] == 114 && IN.u8[i + 9] == 115 { return 46 };  -- "numMinors"
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 78 && IN.u8[i + 5] == 101 && IN.u8[i + 6] == 115 && IN.u8[i + 7] == 116 && IN.u8[i + 8] == 101 && IN.u8[i + 9] == 100 { return 48 };  -- "numNested"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 80 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 97 && IN.u8[i + 8] == 109 && IN.u8[i + 9] == 115 { return 50 };  -- "numParams"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 70 && IN.u8[i + 5] == 105 && IN.u8[i + 6] == 101 && IN.u8[i + 7] == 108 && IN.u8[i + 8] == 100 && IN.u8[i + 9] == 115 { return 45 };  -- "numFields"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 77 && IN.u8[i + 5] == 105 && IN.u8[i + 6] == 110 && IN.u8[i + 7] == 111 && IN.u8[i + 8] == 114 && IN.u8[i + 9] == 115 { return 47 };  -- "numMinors"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 78 && IN.u8[i + 5] == 101 && IN.u8[i + 6] == 115 && IN.u8[i + 7] == 116 && IN.u8[i + 8] == 101 && IN.u8[i + 9] == 100 { return 49 };  -- "numNested"
         return 0
       };
       if kl == 10 {
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 73 && IN.u8[i + 5] == 110 && IN.u8[i + 6] == 100 && IN.u8[i + 7] == 105 && IN.u8[i + 8] == 99 && IN.u8[i + 9] == 101 && IN.u8[i + 10] == 115 { return 45 };  -- "numIndices"
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 77 && IN.u8[i + 5] == 111 && IN.u8[i + 6] == 116 && IN.u8[i + 7] == 105 && IN.u8[i + 8] == 118 && IN.u8[i + 9] == 101 && IN.u8[i + 10] == 115 { return 47 };  -- "numMotives"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 73 && IN.u8[i + 5] == 110 && IN.u8[i + 6] == 100 && IN.u8[i + 7] == 105 && IN.u8[i + 8] == 99 && IN.u8[i + 9] == 101 && IN.u8[i + 10] == 115 { return 46 };  -- "numIndices"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 109 && IN.u8[i + 4] == 77 && IN.u8[i + 5] == 111 && IN.u8[i + 6] == 116 && IN.u8[i + 7] == 105 && IN.u8[i + 8] == 118 && IN.u8[i + 9] == 101 && IN.u8[i + 10] == 115 { return 48 };  -- "numMotives"
         return 0
       };
       return 0
   };
   if c == 104 {  -- 'h'
       if kl == 5 {
-        if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 116 && IN.u8[i + 5] == 115 { return 18 };  -- "hints"
+        if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 116 && IN.u8[i + 5] == 115 { return 19 };  -- "hints"
         return 0
       };
       if kl == 6 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 115 && IN.u8[i + 4] == 69 && IN.u8[i + 5] == 116 && IN.u8[i + 6] == 97 { return 15 };  -- "hasEta"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 115 && IN.u8[i + 4] == 69 && IN.u8[i + 5] == 116 && IN.u8[i + 6] == 97 { return 16 };  -- "hasEta"
         return 0
       };
       if kl == 12 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 115 && IN.u8[i + 4] == 76 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 103 && IN.u8[i + 8] == 101 && IN.u8[i + 9] == 69 && IN.u8[i + 10] == 108 && IN.u8[i + 11] == 105 && IN.u8[i + 12] == 109 { return 16 };  -- "hasLargeElim"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 115 && IN.u8[i + 4] == 76 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 103 && IN.u8[i + 8] == 101 && IN.u8[i + 9] == 69 && IN.u8[i + 10] == 108 && IN.u8[i + 11] == 105 && IN.u8[i + 12] == 109 { return 17 };  -- "hasLargeElim"
         return 0
       };
       if kl == 14 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 115 && IN.u8[i + 4] == 80 && IN.u8[i + 5] == 114 && IN.u8[i + 6] == 111 && IN.u8[i + 7] == 106 && IN.u8[i + 8] == 101 && IN.u8[i + 9] == 99 && IN.u8[i + 10] == 116 && IN.u8[i + 11] == 105 && IN.u8[i + 12] == 111 && IN.u8[i + 13] == 110 && IN.u8[i + 14] == 115 { return 17 };  -- "hasProjections"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 115 && IN.u8[i + 4] == 80 && IN.u8[i + 5] == 114 && IN.u8[i + 6] == 111 && IN.u8[i + 7] == 106 && IN.u8[i + 8] == 101 && IN.u8[i + 9] == 99 && IN.u8[i + 10] == 116 && IN.u8[i + 11] == 105 && IN.u8[i + 12] == 111 && IN.u8[i + 13] == 110 && IN.u8[i + 14] == 115 { return 18 };  -- "hasProjections"
         return 0
       };
       return 0
   };
   if c == 111 {  -- 'o'
       if kl == 6 {
-        if IN.u8[i + 2] == 112 && IN.u8[i + 3] == 97 && IN.u8[i + 4] == 113 && IN.u8[i + 5] == 117 && IN.u8[i + 6] == 101 { return 50 };  -- "opaque"
+        if IN.u8[i + 2] == 112 && IN.u8[i + 3] == 97 && IN.u8[i + 4] == 113 && IN.u8[i + 5] == 117 && IN.u8[i + 6] == 101 { return 51 };  -- "opaque"
         return 0
       };
       return 0
@@ -433,49 +436,49 @@ def keyAtG2 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG3 : FunDecl := lfn (i, kl, c) {
   if c == 115 {  -- 's'
       if kl == 3 {
-        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 114 { return 61 };  -- "str"
+        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 114 { return 62 };  -- "str"
         return 0
       };
       if kl == 4 {
-        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 116 { return 60 };  -- "sort"
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 99 && IN.u8[i + 4] == 99 { return 64 };  -- "succ"
+        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 116 { return 61 };  -- "sort"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 99 && IN.u8[i + 4] == 99 { return 65 };  -- "succ"
         return 0
       };
       if kl == 6 {
-        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 99 && IN.u8[i + 6] == 116 { return 63 };  -- "struct"
-        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 86 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 108 { return 62 };  -- "strVal"
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 102 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 116 && IN.u8[i + 6] == 121 { return 59 };  -- "safety"
+        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 99 && IN.u8[i + 6] == 116 { return 64 };  -- "struct"
+        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 86 && IN.u8[i + 5] == 97 && IN.u8[i + 6] == 108 { return 63 };  -- "strVal"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 102 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 116 && IN.u8[i + 6] == 121 { return 60 };  -- "safety"
         return 0
       };
       return 0
   };
   if c == 116 {  -- 't'
       if kl == 4 {
-        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 112 && IN.u8[i + 4] == 101 { return 66 };  -- "type"
+        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 112 && IN.u8[i + 4] == 101 { return 67 };  -- "type"
         return 0
       };
       if kl == 8 {
-        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 112 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 78 && IN.u8[i + 6] == 97 && IN.u8[i + 7] == 109 && IN.u8[i + 8] == 101 { return 67 };  -- "typeName"
+        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 112 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 78 && IN.u8[i + 6] == 97 && IN.u8[i + 7] == 109 && IN.u8[i + 8] == 101 { return 68 };  -- "typeName"
         return 0
       };
       if kl == 3 {
-        if IN.u8[i + 2] == 104 && IN.u8[i + 3] == 109 { return 65 };  -- "thm"
+        if IN.u8[i + 2] == 104 && IN.u8[i + 3] == 109 { return 66 };  -- "thm"
         return 0
       };
       if kl == 5 {
-        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 112 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 115 { return 68 };  -- "types"
+        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 112 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 115 { return 69 };  -- "types"
         return 0
       };
       return 0
   };
   if c == 113 {  -- 'q'
       if kl == 4 {
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 116 { return 54 };  -- "quot"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 116 { return 55 };  -- "quot"
         return 0
       };
       return 0
@@ -483,48 +486,48 @@ def keyAtG3 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG4 : FunDecl := lfn (i, kl, c) {
   if c == 114 {  -- 'r'
       if kl == 4 {
-        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 99 && IN.u8[i + 4] == 115 { return 55 };  -- "recs"
+        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 99 && IN.u8[i + 4] == 115 { return 56 };  -- "recs"
         return 0
       };
       if kl == 5 {
-        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 108 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 115 { return 58 };  -- "rules"
+        if IN.u8[i + 2] == 117 && IN.u8[i + 3] == 108 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 115 { return 59 };  -- "rules"
         return 0
       };
       if kl == 3 {
-        if IN.u8[i + 2] == 104 && IN.u8[i + 3] == 115 { return 57 };  -- "rhs"
+        if IN.u8[i + 2] == 104 && IN.u8[i + 3] == 115 { return 58 };  -- "rhs"
         return 0
       };
       if kl == 7 {
-        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 103 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 97 && IN.u8[i + 7] == 114 { return 56 };  -- "regular"
+        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 103 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 97 && IN.u8[i + 7] == 114 { return 57 };  -- "regular"
         return 0
       };
       return 0
   };
   if c == 118 {  -- 'v'
       if kl == 5 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 108 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 101 { return 70 };  -- "value"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 108 && IN.u8[i + 4] == 117 && IN.u8[i + 5] == 101 { return 71 };  -- "value"
         return 0
       };
       return 0
   };
   if c == 107 {  -- 'k'
       if kl == 4 {
-        if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 100 { return 33 };  -- "kind"
+        if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 100 { return 34 };  -- "kind"
         return 0
       };
       if kl == 1 {
-        return 32  -- kK
+        return 33  -- kK
       };
       return 0
   };
   if c == 117 {  -- 'u'
       if kl == 2 {
-        if IN.u8[i + 2] == 115 { return 69 };  -- "us"
+        if IN.u8[i + 2] == 115 { return 70 };  -- "us"
         return 0
       };
       return 0
@@ -532,48 +535,48 @@ def keyAtG4 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG5 : FunDecl := lfn (i, kl, c) {
   if c == 112 {  -- 'p'
       if kl == 3 {
-        if IN.u8[i + 2] == 114 && IN.u8[i + 3] == 101 { return 52 };  -- "pre"
+        if IN.u8[i + 2] == 114 && IN.u8[i + 3] == 101 { return 53 };  -- "pre"
         return 0
       };
       if kl == 5 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 97 && IN.u8[i + 5] == 109 { return 51 };  -- "param"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 97 && IN.u8[i + 5] == 109 { return 52 };  -- "param"
         return 0
       };
       if kl == 4 {
-        if IN.u8[i + 2] == 114 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 106 { return 53 };  -- "proj"
+        if IN.u8[i + 2] == 114 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 106 { return 54 };  -- "proj"
         return 0
       };
       return 0
   };
   if c == 108 {  -- 'l'
       if kl == 3 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 109 { return 34 };  -- "lam"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 109 { return 35 };  -- "lam"
         return 0
       };
       if kl == 4 {
-        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 69 { return 35 };  -- "letE"
+        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 69 { return 36 };  -- "letE"
         return 0
       };
       if kl == 11 {
-        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 118 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 80 && IN.u8[i + 7] == 97 && IN.u8[i + 8] == 114 && IN.u8[i + 9] == 97 && IN.u8[i + 10] == 109 && IN.u8[i + 11] == 115 { return 36 };  -- "levelParams"
+        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 118 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 80 && IN.u8[i + 7] == 97 && IN.u8[i + 8] == 114 && IN.u8[i + 9] == 97 && IN.u8[i + 10] == 109 && IN.u8[i + 11] == 115 { return 37 };  -- "levelParams"
         return 0
       };
       return 0
   };
   if c == 99 {  -- 'c'
       if kl == 5 {
-        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 115 && IN.u8[i + 5] == 116 { return 9 };  -- "const"
-        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 114 && IN.u8[i + 5] == 115 { return 11 };  -- "ctors"
+        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 115 && IN.u8[i + 5] == 116 { return 10 };  -- "const"
+        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 114 && IN.u8[i + 5] == 115 { return 12 };  -- "ctors"
         return 0
       };
       if kl == 4 {
-        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 114 { return 10 };  -- "ctor"
-        if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 100 && IN.u8[i + 4] == 120 { return 8 };  -- "cidx"
+        if IN.u8[i + 2] == 116 && IN.u8[i + 3] == 111 && IN.u8[i + 4] == 114 { return 11 };  -- "ctor"
+        if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 100 && IN.u8[i + 4] == 120 { return 9 };  -- "cidx"
         return 0
       };
       return 0
@@ -581,7 +584,7 @@ def keyAtG5 : FunDecl := lfn (i, kl, c) {
   return 0
 }
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt -/
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAtG6 : FunDecl := lfn (i, kl, c) {
   if c == 97 {  -- 'a'
@@ -607,26 +610,30 @@ def keyAtG6 : FunDecl := lfn (i, kl, c) {
         if IN.u8[i + 2] == 105 && IN.u8[i + 3] == 110 && IN.u8[i + 4] == 100 && IN.u8[i + 5] == 101 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 73 && IN.u8[i + 8] == 110 && IN.u8[i + 9] == 102 && IN.u8[i + 10] == 111 { return 5 };  -- "binderInfo"
         return 0
       };
+      if kl == 12 {
+        if IN.u8[i + 2] == 121 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 101 && IN.u8[i + 5] == 65 && IN.u8[i + 6] == 114 && IN.u8[i + 7] == 114 && IN.u8[i + 8] == 97 && IN.u8[i + 9] == 121 && IN.u8[i + 10] == 86 && IN.u8[i + 11] == 97 && IN.u8[i + 12] == 108 { return 8 };  -- "byteArrayVal"
+        return 0
+      };
       return 0
   };
   if c == 109 {  -- 'm'
       if kl == 3 {
-        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 120 { return 37 };  -- "max"
+        if IN.u8[i + 2] == 97 && IN.u8[i + 3] == 120 { return 38 };  -- "max"
         return 0
       };
       if kl == 4 {
-        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 97 { return 38 };  -- "meta"
+        if IN.u8[i + 2] == 101 && IN.u8[i + 3] == 116 && IN.u8[i + 4] == 97 { return 39 };  -- "meta"
         return 0
       };
       return 0
   };
   if c == 102 {  -- 'f'
       if kl == 2 {
-        if IN.u8[i + 2] == 110 { return 13 };  -- "fn"
+        if IN.u8[i + 2] == 110 { return 14 };  -- "fn"
         return 0
       };
       if kl == 7 {
-        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 97 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 108 && IN.u8[i + 7] == 69 { return 14 };  -- "forallE"
+        if IN.u8[i + 2] == 111 && IN.u8[i + 3] == 114 && IN.u8[i + 4] == 97 && IN.u8[i + 5] == 108 && IN.u8[i + 6] == 108 && IN.u8[i + 7] == 69 { return 15 };  -- "forallE"
         return 0
       };
       return 0
@@ -635,7 +642,7 @@ def keyAtG6 : FunDecl := lfn (i, kl, c) {
 }
 
 /-- `key_at(i, kl)`, split into the six groups above (same reason as `keyAtN`). -/
--- con-leche: ConLeche/Frontend/Scan/Scanner.lean:385-620 ConLeche.Frontend.keyAt
+-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:386-625 ConLeche.Frontend.keyAt
 @[no_expose, l_impl ConLeche.Frontend.keyAt]
 def keyAt : FunDecl := lfn (i, kl) locals (c, g) {
   c := IN.u8[i + 1];
@@ -656,7 +663,7 @@ def valueAtN (b : Array UInt8) (i ke : Word) : Word :=
   let p := UInt64.ofNat (skipWsN b (ke + 1).toNat)
   if p < UInt64.ofNat b.size ∧ byteW b p = 58 then UInt64.ofNat (skipWsN b (p + 1).toNat) else i
 
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:622-627 ConLeche.Frontend.valueAt -/
+/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:627-632 ConLeche.Frontend.valueAt -/
 @[no_expose, l_impl ConLeche.Frontend.valueAt]
 def valueAt : FunDecl := lfn (i, ke) locals (p, v) {
   p := call skip_ws(ke + 1);

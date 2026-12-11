@@ -169,6 +169,9 @@ import all ConAgua.Arena.BasisL
 import all ConAgua.Arena.IndDeclConsts
 import all ConAgua.Arena.IndStream
 import all ConAgua.Arena.NatSized
+import all ConAgua.Arena.DeclArmsByte
+import all ConAgua.Arena.DeclArmsStr
+import all ConAgua.Arena.LitProj
 import ConAgua.L.StRun
 
 @[expose] public section

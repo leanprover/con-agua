@@ -1,9 +1,11 @@
 module
 
 public import ConAgua.Arena.DeclArmsNat
+public import ConAgua.Arena.DeclArmsStr
 public import ConAgua.Arena.BasisL
 public import ConAgua.Arena.IndProg
 meta import ConAgua.Arena.DeclArmsNat
+meta import ConAgua.Arena.DeclArmsStr
 meta import ConAgua.Arena.BasisL
 meta import ConAgua.Arena.IndProg
 
@@ -100,7 +102,7 @@ returns it unpushed: the arm runs its pinned gates and pushes last. -/
 
 /-- `value_guards(vis, q, v)`: `valueGuards fe cv v` (`q` the constant value): no loose bound
 variable, no free variable, declared universe parameters, resolving constants. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:821-837 ConRon.Arena.valueGuards
+-- con-ron: ConRon/Arena/DeclCheck.lean:1622-1638 ConRon.Arena.valueGuards
 @[no_expose, l_impl ConRon.Arena.valueGuards]
 def valueGuardsL : FunDecl := lfn (vis, q, v) locals (o, l, b, h, a, c, u) {
   b := call loose_bvars_bounded_fast(4000000000, 0, v);
@@ -117,7 +119,7 @@ def valueGuardsL : FunDecl := lfn (vis, q, v) locals (o, l, b, h, a, c, u) {
 
 /-- `check_defn_val(vis, p)`: `checkDefnVal fe cv v hint`: the value's guards, its type against the
 declared one; returns the record. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:839-852 ConRon.Arena.checkDefnVal
+-- con-ron: ConRon/Arena/DeclCheck.lean:1640-1653 ConRon.Arena.checkDefnVal
 @[no_expose, l_impl ConRon.Arena.checkDefnVal]
 def checkDefnValL : FunDecl := lfn (vis, p) locals (v, t, z, vt, d) {
   v := EREC⦃p + ⟪CI.defnValue⟫⦄;
@@ -131,7 +133,7 @@ def checkDefnValL : FunDecl := lfn (vis, p) locals (v, t, z, vt, d) {
 
 /-- `check_thm_val(vis, p)`: `checkThmVal`: the type a proposition, the value's guards and type;
 returns the record (stored by its statement). -/
--- con-ron: ConRon/Arena/DeclCheck.lean:854-872 ConRon.Arena.checkThmVal
+-- con-ron: ConRon/Arena/DeclCheck.lean:1655-1673 ConRon.Arena.checkThmVal
 @[no_expose, l_impl ConRon.Arena.checkThmVal]
 def checkThmValL : FunDecl := lfn (vis, p) locals (v, t, st, u, zr, e, z, vt, d) {
   v := EREC⦃p + ⟪CI.defnValue⟫⦄;
@@ -150,7 +152,7 @@ def checkThmValL : FunDecl := lfn (vis, p) locals (v, t, st, u, zr, e, z, vt, d)
 
 /-- `check_opaque_val(vis, p)`: `checkOpaqueVal`: `check_defn_val`'s text (the record `p` is an
 `axiomInfo`). -/
--- con-ron: ConRon/Arena/DeclCheck.lean:874-886 ConRon.Arena.checkOpaqueVal
+-- con-ron: ConRon/Arena/DeclCheck.lean:1675-1687 ConRon.Arena.checkOpaqueVal
 @[no_expose, l_impl ConRon.Arena.checkOpaqueVal]
 def checkOpaqueValL : FunDecl := lfn (vis, p) locals (v, t, z, vt, d) {
   v := EREC⦃p + ⟪CI.defnValue⟫⦄;
@@ -394,7 +396,7 @@ def reducePinGuardL : FunDecl := lfn (vis, c) locals (p, b) {
 /-- `check_reduce_pin_pre(vis, c, v)`: `checkReducePinPre` at the view without the opaque: the
 element guard, the pin's guards, the value against the pin, the identity certificate `v x ≡ x`
 (its failure an `.internal` error: `abort`). -/
--- con-ron: ConRon/Arena/DeclCheck.lean:747-772 ConRon.Arena.checkReducePinPre
+-- con-ron: ConRon/Arena/DeclCheck.lean:1473-1498 ConRon.Arena.checkReducePinPre
 @[no_expose, l_impl ConRon.Arena.checkReducePinPre]
 def checkReducePinPreL : FunDecl := lfn (vis, c, v) locals (e, pa, x, ax) {
   e := call reduce_elem_ok(vis, c);
@@ -416,7 +418,7 @@ def checkReducePinPreL : FunDecl := lfn (vis, c, v) locals (e, pa, x, ax) {
 the extended view (the stored constant's type, `reduce_stored_ok`) and popped (`env_pop_temp`),
 the literal flags set back (`env_set_flags`), then `check_reduce_pin_pre` at `vis`; returns the
 view. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:774-794 ConRon.Arena.checkReducePin
+-- con-ron: ConRon/Arena/DeclCheck.lean:1500-1520 ConRon.Arena.checkReducePin
 @[no_expose, l_impl ConRon.Arena.checkReducePin]
 def checkReducePinL : FunDecl := lfn (vis, p, c, v) locals (rc, rq, fn, fs, w, st, v2, z) {
   (rc, rq) := call env_row_get(c);
@@ -434,7 +436,7 @@ def checkReducePinL : FunDecl := lfn (vis, p, c, v) locals (rc, rq, fn, fs, w, s
 /-! ## The quotient records -/
 
 /-- `install_basis_decl(vis, p)`: the constant record `p` installed, duplicate-checked. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:890-897 ConRon.Arena.installBasisDecl
+-- con-ron: ConRon/Arena/DeclCheck.lean:1691-1698 ConRon.Arena.installBasisDecl
 @[no_expose, l_impl ConRon.Arena.installBasisDecl]
 def installBasisDeclL : FunDecl := lfn (vis, p) locals (n, f, r, w) {
   n := EREC⦃p + ⟪CI.cv + CV.name⟫⦄;
@@ -449,7 +451,7 @@ type, `1` ctor, `2` lift, `3` ind, `4` sound; `q` the constant value): compared 
 pin, the slots it needs stored, installed at its own names (`quot_at`). A `quot` record off its
 pin, or before the slots it needs, or a `Quot.sound` in the other form than the stored `Quot`'s
 (`quot_form_ok`), is a reject; a `Quot.sound` off its pin is a decline. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:899-916 ConRon.Arena.checkQuotRecord
+-- con-ron: ConRon/Arena/DeclCheck.lean:1700-1717 ConRon.Arena.checkQuotRecord
 @[no_expose, l_impl ConRon.Arena.checkQuotRecord]
 def checkQuotRecordL : FunDecl := lfn (vis, k, q) locals (e, r, w) {
   e := call quot_pin_hit(k, q);
@@ -472,7 +474,7 @@ def checkQuotRecordL : FunDecl := lfn (vis, k, q) locals (e, r, w) {
 quotient package's record (`check_quot_record`, slot `4`); else the constant check and the five
 recognised axioms: the standard two, `Lean.trustCompiler`, the `ofReduce*` pair; `propext`/`choice`
 of another shape and every other axiom decline; `sorryAx` is skipped. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclAxiom : FunDecl := lfn (i, vis) locals (p, n, s, e, z, w, a, b) {
   p := call erec_ci(i, 0);
@@ -525,7 +527,8 @@ def checkStructuralNatPinAtFe2L : FunDecl := lfn (w, n) locals (g, d, f, r) {
 
 /-- `check_structural_nat_pin(vis, p, n)`: `checkStructuralNatPin`: the record `p` pushed for the
 reads at the extended view and popped (`env_pop_temp`, the literal flags set back: `env_set_flags`), then the recurrences of the stored value
-(`nat_op_equations 0 n`, `n` replaced by the value) certified at `vis`; returns the view. -/
+(`nat_op_equations 0 n`, `n` replaced by the value) certified at `vis` at depth 2 (`certify_eqs`);
+returns the view. -/
 -- con-ron: ConRon/Arena/CheckDecl.lean:55-72 ConRon.Arena.checkStructuralNatPin
 @[no_expose, l_impl ConRon.Arena.checkStructuralNatPin]
 def checkStructuralNatPinL : FunDecl :=
@@ -539,16 +542,18 @@ def checkStructuralNatPinL : FunDecl :=
   z := call env_set_flags(fn, fs);
   (eo, el) := call nat_op_equations(0, n);
   (so, sl) := call subst_const0_pairs(n, v, eo, el);
-  ok := call certify_nat_eqs(v2, so, sl);
+  ok := call certify_eqs(v2, 2, so, sl);
   if ok == 0 { fail R_NONSTANDARD_STRUCTURAL_NAT };
   return v2
 }
 
 /-- `check_decl_defn(i, vis)`: the `.defnDecl` arm: the constant check (a certified operation's
-name allowed), the definition check, then for a `natOpNames` member the structural-`Nat` gate,
-for a `natDivModNames` member the pin gate over the ROM's variants (`rom_pin_sets()`), and the
-push. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+name allowed), the definition check, then the four gates in the twin's order: for a `natOpNames`
+member the structural-`Nat` gate, for a `byteOpNames` member the byte array operation's
+(`check_byte_op`), for a `natDivModNames` member the pin gate over the ROM's variants
+(`rom_pin_sets()`), the old string-literal rule's (`check_of_list_gate`, which passes any other
+name); and the push. -/
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclDefn : FunDecl := lfn (i, vis) locals (p, n, z, v, no, nl, c, po, pl, w) {
   p := call erec_ci(i, 1);
@@ -559,18 +564,21 @@ def checkDeclDefn : FunDecl := lfn (i, vis) locals (p, n, z, v, no, nl, c, po, p
   (no, nl) := call nat_op_names();
   c := call sl_contains(no, nl, n);
   if c != 0 { v := call check_structural_nat_pin(v, p, n) };
+  c := call byte_op_has(n);
+  if c != 0 { v := call check_byte_op(v, p, n) };
   (no, nl) := call nat_div_mod_names();
   c := call sl_contains(no, nl, n);
   if c != 0 {
     (po, pl) := call rom_pin_sets();
     v := call check_div_mod_pin(po, pl, v, p, n)
   };
+  v := call check_of_list_gate(v, p, n);
   w := call env_push(v, p);
   return w
 }
 
 /-- `check_decl_thm(i, vis)`: the `.thmDecl` arm. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclThm : FunDecl := lfn (i, vis) locals (p, z, w) {
   p := call erec_ci(i, 2);
@@ -583,7 +591,7 @@ def checkDeclThm : FunDecl := lfn (i, vis) locals (p, z, w) {
 /-- `check_decl_opaque(i, vis)`: the `.opaqueDecl` arm: the opaque check, then for
 `Lean.reduceNat`/`Lean.reduceBool` (`reduceOpNames`, pin slots `43`, `44`) the pin gate, and the
 push. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
   p := call erec_ci(i, 0);
@@ -603,7 +611,7 @@ def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
 
 /-- `check_decl_quot(i, vis)`: the `.quotDecl` arm: `check_quot_record` at the record's slot
 (`DECL` word 7: `1` type, `2` ctor, `3` lift, else ind). -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-158 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclQuot : FunDecl := lfn (i, vis) locals (kw, k, p, w) {
   kw := DECL.u64[7 + 8 * i];
@@ -639,7 +647,8 @@ def declArmsFns : Prog :=
 /-- All the arms modules, with the ROM stubs and the master functions lane `induct`'s program
 lacks. -/
 def declArmsAll : Prog :=
-  declArmsFns ++ basisFns ++ declArmsNatFns ++ declArmsCanonFns ++ romStubs ++ armsMasterFns
+  declArmsFns ++ basisFns ++ declArmsNatFns ++ declArmsByteFns ++ declArmsStrFns ++ declArmsCanonFns ++
+    romStubs ++ armsMasterFns
 
 /-- The lane-`induct` stubs these modules provide for real: `declStepProg` drops them from lane
 `induct`'s program (`stubFns` is lane `induct`'s file). -/

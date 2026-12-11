@@ -4,14 +4,15 @@ public import ConAgua.Arena.CheckerT
 public import ConAgua.Arena.DeclCrpT
 import all ConAgua.Arena.DeclStep
 import ConAgua.Arena.DeclStepSpec
+public import ConAgua.Arena.DeclStrGateT
 import ConAgua.Arena.RefWalk
 public import ConAgua.Arena.DeclDefnT
 public import ConAgua.Arena.LoopT
-public import ConAgua.Arena.DeclBasisNames
 public import ConAgua.Arena.DeclKindTwin
 import ConAgua.Arena.DeclKindEnvOne
 import ConAgua.Arena.IndKindEnvProof
 import ConRon.Bridge.Checker.Fold
+import ConRon.Bridge.Checker.Arms
 import ConRon.Bridge.Checker.Hyp
 import ConRon.Bridge.Inductives.Decl
 import ConAgua.Arena.RecGenSpec.FlushStage
@@ -237,7 +238,7 @@ records from the job relation (`LoopR.pinsets`). -/
 @[refines_part ConRon.Arena.checkDecl "the definition arm, under StageT"]
 theorem checkDeclDefn_loopT {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hap : ApdF p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p)
-    (hC : CcvSims p dn) (hin : StepIn p ["check_decl_defn"])
+    (hC : CcvSims p dn) (hOL : ColgSpec p dn) (hin : StepIn p ["check_decl_defn"])
     (hIc : IndMemoClosed p) (hIl : IndLeaves p) (cv : IConstantVal) (v : EIdx)
     (hh : ConLeche.ReducibilityHint) :
     ArmSpecT pins dn ds p "check_decl_defn" (.defnDecl cv v hh) := by
@@ -256,7 +257,7 @@ theorem checkDeclDefn_loopT {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p)
   intro s r s' hs hrun
   obtain ⟨hloc, fe', a', hrun', hP⟩ := M.of_run (P := fun s => s = s₀) hs hrun
     (RefE.triple (checkDeclDefn_specE p hX n s₀ i vis)
-      (cdf_ref hX hq hcl hap hkp hcrf hC hn hS hR.pinsets hR.decls hi hd' hF hc hx hPD hIM.cr))
+      (cdf_ref hX hq hcl hap hkp hcrf hC hOL hn hS hR.pinsets hR.decls hi hd' hF hc hx hPD hIM.cr))
   obtain ⟨-, hW⟩ := M.of_run (P := fun s => s = s₀) hs hrun
     (callW_spec p n "check_decl_defn" [i, vis] s₀)
   obtain ⟨hf, -⟩ := M.of_run (P := fun s => s = s₀) hs hrun
@@ -341,7 +342,7 @@ theorem kindA_pins : (PINS : TieredArray) ∉ kindA := fun h => by
 the reserved names' check. -/
 def kindFns : List FnName :=
   ["check_decl_axiom", "check_decl_defn", "check_decl_thm", "check_decl_opaque", "check_decl_quot",
-   "check_ind_decl", "flush_caches", "basis_names_ok"]
+   "check_ind_decl", "flush_caches", "basis_names_ok", "str_gate_before", "str_gate_after"]
 
 /-- **The write set of `kindFns`**: a step's (`stepA`, `stepC`) but the pin table. -/
 def KindIn (p : Prog) : Prop :=
@@ -369,12 +370,18 @@ structure CdProg (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name)
   ind : IndArmSpec p dn
   fl : FlushProg p
   bno : L.Ind.BnoProg p
+  /-- The two `String` gates around the declaration. -/
+  str : L.Ind.StrGateProg p dn
 
 /-- What the error arms of `check_decl` assume: the arms' claims and the inductive arm's. -/
 structure CdG (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name)
     (ds : Array IDeclaration) (p : Prog) : Prop where
   arms : ArmsE pins dn ds p
   ind : IndArmSpecE p dn
+  /-- The `String` gates' reads claim nothing (outside the verdict closure). -/
+  nv : closedNV p L.Checker.nvFns = true
+  /-- The core stubs' claims (the UTF-8 certificates' gate). -/
+  core : CoreStubsE p
 
 /-- What `check_decl` gives besides the twin's run, a view `w` and the memory `m'`: the job
 relation and the memos. -/
@@ -541,7 +548,9 @@ theorem IndMemos.flush {m : Mem} (h : IndMemos m) : IndMemos (flushMem m) :=
 
 /-- **`check_decl` refines `checkDecl` under `StageT`, both outcomes**, for the front's record
 kinds (con-ron's `Arena.checkDecl_bridge`'s decomposition): an inductive block copied into `EREC`
-(`ind_block_to_erec`, `indBlockToErec_ok`), the declaration's own checks (`cdk_ref`), the flush
+(`ind_block_to_erec`, `indBlockToErec_ok`), at `String`'s declaration its UTF-8 certificates
+(`sgb_ref` under `StageC`, `FoldOK.ofCore` after it), the declaration's own checks (`cdk_ref`),
+`String`'s table at the returned view (`sga_ref`, a read), the flush
 (`flush_stage`; `TwinOK` at the returned environment by `TwinOK.of_kind`, the environment's growth
 `oneKind_envGrowDen`/`indKindEnv`), then the reserved names' check (`bno_sim`) and its failure's
 reason (`bne_sim`). -/
@@ -550,7 +559,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
     {ds : Array IDeclaration} {p : Prog} (hP : CdProg pins dn ds p) (hFD : FrontDecls ds)
     (hLD : DeclsLpsDn dn ds)
     {N : Nat} (hN : N ≤ 2 ^ 62 + 1) {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
-    {i : Word} (hi : i.toNat < ds.size) (hok : ConRon.Bridge.StateOK a)
+    {i : Word} (hi : i.toNat < ds.size) (_hok : ConRon.Bridge.StateOK a)
     (hR : LoopR pins m a vis fe ds) (hS : StageT dn vis fe m a)
     (hF : ∃ env, FoldOK env fe a) (hden : ∃ x, Frontend.denoteDecl a.store (dsAt ds i) = some x)
     (hPD : ∃ pinsP, PinsDenote a.store pins pinsP) (hIM : IndMemos m) :
@@ -619,48 +628,110 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
       | exact (show rdW (m.arr64 DECL) (1 + 8 * i) = 5 by rw [hw0, hdecl.1])
   intro bo bl m1 hR1 hT1 hIM1 hg1 hfs1 hA1 hB1
   have hDm1 : m1.arr64 DECL = m.arr64 DECL := hfs1.arr _ step_keeps.1 (by decide)
+  have hSP := hP.str
   rw [checkDeclE.j1]
   unfold ConRon.Arena.checkDecl
+  obtain ⟨pinsP, hPDp⟩ := hPD
+  -- the UTF-8 certificates before the declaration (`str_gate_before`)
+  have hA1' : L.Ind.BnoArgs ds[i.toNat] (rdW (m1.arr64 DECL) (1 + 8 * i))
+      (rdW (m1.arr64 DECL) (2 + 8 * i) &&& 4294967295) bo bl m1 := by rw [hDm1]; exact hA1
+  have h0 := RefE.ofCallE (strGateBefore_specE p hSP.sgb n ⟨m1, Locals.init []⟩ i bo bl vis)
+    (fun hG : CdG pins dn ds p => hG.nv)
+    (RefE.weakG (fun hG => hG.core) (sgb_ref hSP.dm hSP.leaf hSP.crk hSP.ds hSP.bh hSP.cscp hn'
+      (StageC.of_T hT1 hFo.check) hFo.envWF hIM1.cr hR1.pinsets hPDp hA1'))
+  rcases c0 : callE p n "str_gate_before" [i, bo, bl, vis] m1 with e0 | ⟨r0, m0⟩
+  · rw [c0] at h0
+    exact fun hG => ErrClaim.bind_left (h0 hG)
+  rw [c0] at h0
+  obtain ⟨u0, a0, hrun0, s0, hs0, -, hR0⟩ := h0
+  simp only at hs0 hR0
+  rw [hs0] at hR0
+  refine RefE.bind_right hrun0 ?_
+  rw [checkDeclE.k_str_gate_before]
+  have d0 := callW_of_callE c0
+  have hf0 := hP.kindIn.frame (by decide) d0
+  have hFo0 : FoldOK env fe a0 := hFo.ofCore hR0.step
+  have hT0 : StageT dn vis fe m0 a0 := hR0.stage.stageT
+  have hL0 : LoopR pins m0 a0 vis fe ds :=
+    hR1.of_step hR0.stage.stage (hf0.mono kindA_sub (fun _ h => h)) hR0.grow.ext
+  have hIM0 : IndMemos m0 := callW_indMemos hP.indMemo hP.indLeaves (im_mem _ rfl) d0 hIM1
+  have hdd0 := ConRon.Bridge.Frontend.denoteDecl_ext hR0.step.ext hdd
+  have hPD0 := ConRon.Bridge.PinsDenote.mono hR0.step.ext _ _ hPDp
+  have hDm0 : m0.arr64 DECL = m.arr64 DECL := by
+    rw [hf0.arr _ (fun h => step_keeps.1 (kindA_sub _ h)) (by decide), hDm1]
+  have hB0 : ∀ block nP, ds[i.toNat] = .indDecl block nP →
+      L.Front.decCIsR (erecP m0) bo.toNat bl.toNat = some block ∧ bo.toNat + bl.toNat < 2 ^ 64 ∧
+        bl.toNat = block.length := fun block nP e => by
+    obtain ⟨h1, h2, h3⟩ := hB1 block nP e
+    exact ⟨L.Ind.decCIsR_ext hR0.grow.ext h1, h2, h3⟩
   -- `check_decl_kind`
   refine RefE.bindE (fun _ => rfl) id
-    (cdk_ref hP hFD hLD (N := n) hn' hi hok hR1 hT1 ⟨env, hFo⟩ ⟨dd, hdd⟩ hPD hIM1 hB1)
+    (cdk_ref hP hFD hLD (N := n) hn' hi hR0.step.ok.state hL0 hT0 ⟨env, hFo0⟩ ⟨dd, hdd0⟩
+      ⟨pinsP, hPD0⟩ hIM0 hB0)
     fun v fe2 a2 hrun2 hQ => ?_
   obtain ⟨vis2, m2⟩ := v
-  rw [checkDeclE.k_check_decl_kind.arm1]
-  obtain ⟨hok2, hx2, hp2⟩ := declKindSpec hFo hPD hdd hrun2
-  have hf12 := hQ.frame
+  rw [checkDeclE.k_check_decl_kind]
+  obtain ⟨hok2, hx2, hp2⟩ := declKindSpec hFo0 ⟨pinsP, hPD0⟩ hdd0 hrun2
+  have hf12 := hf0.trans hQ.frame
   have hS2 : StageR vis2 fe2 m2 a2 := ⟨hQ.loop.check, hQ.loop.iw⟩
   -- the environment's growth
   have hgrow : EnvGrowDen a2.store fe fe2 := by
-    generalize hdi : ds[i.toNat] = d at hdd hrun2
+    generalize hdi : ds[i.toNat] = d at hdd0 hrun2
     cases d with
     | indDecl block nP =>
-      simp only [Frontend.denoteDecl, Option.map_eq_some_iff] at hdd
-      obtain ⟨bP, hbP, -⟩ := hdd
-      exact indKindEnv hFo hbP hrun2
+      simp only [Frontend.denoteDecl, Option.map_eq_some_iff] at hdd0
+      obtain ⟨bP, hbP, -⟩ := hdd0
+      exact indKindEnv hFo0 hbP hrun2
     | axiomDecl cv =>
-      simp only [Frontend.denoteDecl, Option.map_eq_some_iff] at hdd
-      obtain ⟨c, hc, -⟩ := hdd
-      exact oneKind_envGrowDen hFo hc hx2 (.inl rfl) hrun2
+      simp only [Frontend.denoteDecl, Option.map_eq_some_iff] at hdd0
+      obtain ⟨c, hc, -⟩ := hdd0
+      exact oneKind_envGrowDen hFo0 hc hx2 (.inl rfl) hrun2
     | defnDecl cv v h =>
-      simp only [Frontend.denoteDecl] at hdd
-      split at hdd
-      · exact oneKind_envGrowDen hFo (by assumption) hx2 (.inr (.inl ⟨v, h, rfl⟩)) hrun2
-      · cases hdd
+      simp only [Frontend.denoteDecl] at hdd0
+      split at hdd0
+      · exact oneKind_envGrowDen hFo0 (by assumption) hx2 (.inr (.inl ⟨v, h, rfl⟩)) hrun2
+      · cases hdd0
     | thmDecl cv v =>
-      simp only [Frontend.denoteDecl] at hdd
-      split at hdd
-      · exact oneKind_envGrowDen hFo (by assumption) hx2 (.inr (.inr (.inl ⟨v, rfl⟩))) hrun2
-      · cases hdd
+      simp only [Frontend.denoteDecl] at hdd0
+      split at hdd0
+      · exact oneKind_envGrowDen hFo0 (by assumption) hx2 (.inr (.inr (.inl ⟨v, rfl⟩))) hrun2
+      · cases hdd0
     | opaqueDecl cv v =>
-      simp only [Frontend.denoteDecl] at hdd
-      split at hdd
-      · exact oneKind_envGrowDen hFo (by assumption) hx2 (.inr (.inr (.inr (.inl ⟨v, rfl⟩)))) hrun2
-      · cases hdd
+      simp only [Frontend.denoteDecl] at hdd0
+      split at hdd0
+      · exact oneKind_envGrowDen hFo0 (by assumption) hx2 (.inr (.inr (.inr (.inl ⟨v, rfl⟩)))) hrun2
+      · cases hdd0
     | quotDecl k cv =>
-      simp only [Frontend.denoteDecl, Option.map_eq_some_iff] at hdd
-      obtain ⟨c, hc, -⟩ := hdd
-      exact oneKind_envGrowDen hFo hc hx2 (.inr (.inr (.inr (.inr ⟨k, rfl⟩)))) hrun2
+      simp only [Frontend.denoteDecl, Option.map_eq_some_iff] at hdd0
+      obtain ⟨c, hc, -⟩ := hdd0
+      exact oneKind_envGrowDen hFo0 hc hx2 (.inr (.inr (.inr (.inr ⟨k, rfl⟩)))) hrun2
+  -- `String`'s table after the declaration (`str_gate_after`), a read
+  have hDm2 : m2.arr64 DECL = m.arr64 DECL := by
+    rw [hQ.frame.arr _ (fun h => step_keeps.1 (kindA_sub _ h)) (by decide), hDm0]
+  have hA2 : L.Ind.BnoArgs ds[i.toNat] (rdW (m2.arr64 DECL) (1 + 8 * i))
+      (rdW (m2.arr64 DECL) (2 + 8 * i) &&& 4294967295) bo bl m2 := by
+    rw [hDm2]
+    have he12 : ArrExt (erecP m1) (erecP m2) := (hR0.grow.trans hQ.grow).ext
+    revert hA1
+    cases ds[i.toNat] with
+    | indDecl block nP =>
+      rintro ⟨hk, hb1, hb2⟩; exact ⟨hk, L.Ind.decCIsR_ext he12 hb1, hb2⟩
+    | _ => exact id
+  have hA3x := RefE.ofCallE (strGateAfter_specE p hSP.sga n ⟨m2, Locals.init []⟩ i bo bl vis2)
+    (fun hG : CdG pins dn ds p => hG.nv)
+    (sga_ref (G := CdG pins dn ds p) hSP.ds hSP.pa hSP.bh hSP.sgo hSP.lp
+      (hS2.check.pins.full (by rw [pinW_frame hQ.frame kindA_pins]; exact hT0.flag)) hS2.check.env hA2)
+  rcases cA : callE p n "str_gate_after" [i, bo, bl, vis2] m2 with eA | ⟨rA, mA⟩
+  · rw [cA] at hA3x
+    exact fun hG => ErrClaim.bind_left (hA3x hG)
+  rw [cA] at hA3x
+  obtain ⟨uA, aA, hrunA, sA, hsA, -, eA, eAa⟩ := hA3x
+  simp only at hsA eA
+  rw [hsA] at eA
+  clear hsA
+  subst mA aA
+  refine RefE.bind_right hrunA ?_
+  rw [checkDeclE.k_str_gate_after]
   -- `flush_caches`
   refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r3 m3 c3 => ?_
   rw [checkDeclE.k_flush_caches.arm1]
@@ -677,7 +748,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
   have hrd3 : ConRon.Bridge.ReadOK ({ a2 with caches := Caches.empty } : AState) :=
     ⟨by intro k x hk; simp [Caches.empty] at hk, by intro k x hk; simp [Caches.empty] at hk,
       by intro k x hk; simp [Caches.empty] at hk⟩
-  have hpo3 : ConRon.Bridge.PinsOK ({ a2 with caches := Caches.empty } : AState) := hFo.check.pins.mono hx2 hp2
+  have hpo3 : ConRon.Bridge.PinsOK ({ a2 with caches := Caches.empty } : AState) := hFo0.check.pins.mono hx2 hp2
   have hf13 : MemFrame kindA stepC m1 (flushMem m2) :=
     hf12.trans (hf23.mono (fun _ h => by simp at h) (fun x h => by
       have := flushCtl_lt x h; have := flushCtl_ge x h
@@ -685,7 +756,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
       exact ⟨x.toNat, ⟨by omega, by simp; omega⟩, by simp⟩))
   have hM3 : CoreMemos (flushMem m2) := hQ.core.flush
   have hT3 : StageT dn vis2 fe2 (flushMem m2) ({ a2 with caches := Caches.empty } : AState) := by
-    refine ⟨hS3, TwinOK.of_kind hS.twin hok2.wf hx2 rfl hp2 ?_ ?_ ?_ hM3 hgrow, ?_⟩
+    refine ⟨hS3, TwinOK.of_kind hT0.twin hok2.wf hx2 rfl hp2 ?_ ?_ ?_ hM3 hgrow, ?_⟩
     · rw [hf13.size]; exact hT1.twin.erec
     · rw [hf13.size]; exact hT1.twin.spn
     · rw [hf13.size]; exact hT1.twin.bstk
@@ -693,11 +764,11 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
   have hD3 : (flushMem m2).arr64 DECL = m.arr64 DECL := by
     rw [hf13.arr _ (fun h => step_keeps.1 (kindA_sub _ h)) (by decide), hDm1]
   have hden3 : ∃ x, Frontend.denoteDecl ({ a2 with caches := Caches.empty } : AState).store ds[i.toNat] = some x :=
-    ⟨dd, ConRon.Bridge.Frontend.denoteDecl_ext hx2 hdd⟩
+    ⟨dd, ConRon.Bridge.Frontend.denoteDecl_ext hx2 hdd0⟩
   have hA3 : L.Ind.BnoArgs ds[i.toNat] (rdW (m.arr64 DECL) (1 + 8 * i))
       (rdW ((flushMem m2).arr64 DECL) (2 + 8 * i) &&& 4294967295) bo bl (flushMem m2) := by
     rw [hD3]
-    have he13 : ArrExt (erecP m1) (erecP (flushMem m2)) := (hQ.grow.trans hg3).ext
+    have he13 : ArrExt (erecP m1) (erecP (flushMem m2)) := ((hR0.grow.trans hQ.grow).trans hg3).ext
     revert hA1
     cases ds[i.toNat] with
     | indDecl block nP =>
@@ -711,7 +782,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
   have hf34 := hP.kindIn.frame (by decide) c4
   have hIM4 : IndMemos m4 :=
     callW_indMemos hP.indMemo hP.indLeaves (im_mem _ rfl) c4 hQ.ind.flush
-  have hg14 : IWGrow m1 m4 := hQ.grow.trans (hg3.trans hg4)
+  have hg14 : IWGrow m1 m4 := hR0.grow.trans (hQ.grow.trans (hg3.trans hg4))
   by_cases h0 : r4.headD 0 = 0
   · -- the reserved names' failure
     rw [checkDeclE.k_basis_names_ok.arm1 _ _ _ _ _ _ _ _ h0]
@@ -727,7 +798,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
       | _ => exact id
     refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r5 m5 c5 => ?_
     obtain ⟨ce, a5, hrun5, -, -, hcls⟩ := L.Ind.bne_sim hP.bno hT4 hR4.ok hR4.read hA4
-      ⟨dd, ConRon.Bridge.Frontend.denoteDecl_ext (hx2.trans hR4.ext) hdd⟩ r5 m5 c5
+      ⟨dd, ConRon.Bridge.Frontend.denoteDecl_ext (hx2.trans hR4.ext) hdd0⟩ r5 m5 c5
     refine RefE.bind_right hrun5 ?_
     simp only [checkDeclE.k_basis_names_error]
     by_cases e1 : r5.headD 0 = R_RESERVED_BASIS_NAME_THE

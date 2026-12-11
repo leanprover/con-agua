@@ -58,11 +58,12 @@ structure DefEqLeafProg (p : Prog) : Prop where
 
 /-! ## Shared lemmas -/
 
-/-- `pin_at(i)` reads `PINS[1 + i]` (`PINS[71]` for `i = 51`) and changes nothing. -/
+/-- `pin_at(i)` reads `PINS[1 + i]` (`PINS[71]` for `i = 51`, `PINS[21 + i]` for the literals'
+slots `52‥65`) and changes nothing. -/
 theorem pinAt_rd (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ i < 52 ∧
-      r.headD 0 = rdW (s₀.mem.arr64 PINS) (if i = 51 then 71 else 1 + i); ⊤⦄ := by
+    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ i < 66 ∧
+      r.headD 0 = rdW (s₀.mem.arr64 PINS) (if i = 51 then 71 else if 52 ≤ i then 21 + i else 1 + i); ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
   cases n with
@@ -298,20 +299,20 @@ theorem pv_eq_zero_iff (p : Array Word) (o l : Nat) (hn : Norm p o l) : pv p o l
   · intro h; subst h; rfl
 
 /-- **A `lit` node past the view checks**: kind word `0` is a `natVal` whose value is `0` iff the
-length word is; another kind word is a `strVal`. -/
+length word is; another kind word is not a `natVal`. -/
 theorem defeq_view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     (tfld m LIT (tierW h) (idxW h) 0 = 0 →
       ∃ N, a.store.view (decE h) = some (.lit (.natVal N)) ∧
         (N = 0 ↔ tfld m LIT (tierW h) (idxW h) 2 = 0)) ∧
     (tfld m LIT (tierW h) (idxW h) 0 ≠ 0 →
-      ∃ s, a.store.view (decE h) = some (.lit (.strVal s))) := by
+      ∃ l, a.store.view (decE h) = some (.lit l) ∧ ∀ N, l ≠ .natVal N) := by
   obtain ⟨k, hk, hkr⟩ := node_of m a h litCS RecRel (·.lits) _ hR.lit.2 hv.2
   have hview : ∀ l, k = ⟨l⟩ → a.store.view (decE h) = some (.lit l) := by
     intro l hl
     rw [view_tier m a hR h hh hv.1, get_lit _ h hh hg, Tbl.node?, hk, hl]
     rfl
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel_natVal, NatRec] at hkr
     obtain ⟨h0, -, hn, hpv, -⟩ := hkr
     refine ⟨fun _ => ⟨N, hview _ rfl, ?_⟩, fun hc => absurd h0 hc⟩
@@ -320,7 +321,11 @@ theorem defeq_view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (
     · intro e; exact UInt64.toNat_inj.mp (by simpa using e)
     · intro e; rw [e]; rfl
   · simp only [RecRel_strVal, StrRec] at hkr
-    exact ⟨fun hc => absurd (hkr.1.symm.trans hc) (by decide), fun _ => ⟨s, hview _ rfl⟩⟩
+    exact ⟨fun hc => absurd (hkr.1.symm.trans hc) (by decide),
+      fun _ => ⟨_, hview _ rfl, fun _ e => by cases e⟩⟩
+  · simp only [RecRel_byteArrayVal, ByteRec] at hkr
+    exact ⟨fun hc => absurd (hkr.1.symm.trans hc) (by decide),
+      fun _ => ⟨_, hview _ rfl, fun _ e => by cases e⟩⟩
 
 /-! ## `is_nat_zero` -/
 
@@ -356,11 +361,14 @@ theorem isNatZero_run (m : Mem) (a : AState) (hR : ArenaR m a) (hP : PinsFull m 
         simp only [hl, ↓reduceIte]
         show Except.ok (N == 0, a) = _
         simp [this]
-    · obtain ⟨s, hv⟩ := hstr hk
+    · obtain ⟨l, hv, hne⟩ := hstr hk
       simp only [hk, ne_eq, not_false_eq_true, ↓reduceIte, Option.some.injEq] at hW
       subst hW
       simp only [view_run _ _ _ hv, except_ok_bind]
-      rfl
+      cases l with
+      | natVal N => exact absurd rfl (hne N)
+      | strVal _ => rfl
+      | byteArrayVal _ => rfl
   have ht8 : ((decE e).tag == ETag.lit) = false := by rw [decE_tag_lit_beq e he]; simp [h8]
   rcases (Classical.em (tagW e = 3)).symm with h3 | h3
   · simp only [h8, ↓reduceIte] at hW

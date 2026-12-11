@@ -262,10 +262,12 @@ theorem recRel_resetTop (i : Word) (k : LitNode) (h : RecRel m 0 i k) :
     simp only [tfld]; rw [resetTop_arr m f (by decide) (by decide)]
   have hv := resetTop_vpool m f
   have hq := resetTop_tpool m f
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · simp only [RecRel, NatRec, htf, hv, hq] at h ⊢
     exact ⟨h.1, rslice_resetTop m f hp hpt h.2.1, h.2.2⟩
   · simp only [RecRel, StrRec, htf, hv, hq] at h ⊢
+    exact ⟨h.1, rslice_resetTop m f hp hpt h.2.1, h.2.2⟩
+  · simp only [RecRel, ByteRec, htf, hv, hq] at h ⊢
     exact ⟨h.1, rslice_resetTop m f hp hpt h.2.1, h.2.2⟩
 
 include hp hpt in

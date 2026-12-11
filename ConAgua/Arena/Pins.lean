@@ -18,10 +18,11 @@ import Std.WP.Triple.SpecLemmas
 `Tiers.lean`'s `PinsR` relates the word array `PINS` (128) to the twin's `a.pins`. This file
 has the L readers and their refinements:
 
-* `pin_at(i)`: the flag, the bound `i < 52`, then word `1 + i`, or word `71` for slot `51`
-  (`quotMkName`, added after the layout below was fixed) (the twin's `pinAt i`: a bounds
-  test on the table and a read). Refines `pinAt` at every `i` (`pinAt_refines`); each of the 52
-  named readers (`pinNat`, …, and Core's `natAddName`, …) is `pin_at` at a literal.
+* `pin_at(i)`: the flag, the bound `i < 66`, then word `1 + i`, word `71` for slot `51`
+  (`quotMkName`, added after the layout below was fixed), or word `21 + i` for the slots
+  `52‥65` (the byte array and string literals' names, added after that) (the twin's `pinAt i`:
+  a bounds test on the table and a read). Refines `pinAt` at every `i` (`pinAt_refines`); each
+  of the 66 named readers (`pinNat`, …, and Core's `natAddName`, …) is `pin_at` at a literal.
 * `pin_word(k)`: the flag, then word `k`, for the three interned values (`pinEmptyLevels`,
   `pinZeroLevel`, `pinSortOne`: words 52‥54); the sixteen reserved basis names are words 55‥70.
 
@@ -45,7 +46,7 @@ theorem pinAt_run {m : Mem} {a : AState} (h : PinsFull m a.pins) (i : Nat) (hi :
   have hs := h.names_size
   have := h.names i hi
   simp [pinAt, StateT.run, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get,
-    Except.bind, pure, StateT.pure, Except.pure, hs, show i < 52 by omega, this]
+    Except.bind, pure, StateT.pure, Except.pure, hs, show i < 66 by omega, this]
 
 /-- Slot `51` (`quotMkName`) reads word `71`. -/
 theorem pinAt_run51 {m : Mem} {a : AState} (h : PinsFull m a.pins) :
@@ -54,6 +55,16 @@ theorem pinAt_run51 {m : Mem} {a : AState} (h : PinsFull m a.pins) :
   have := h.quotMk
   simp [pinAt, StateT.run, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get,
     Except.bind, pure, StateT.pure, Except.pure, hs, this]
+
+/-- Slots `52‥65` (the literals' names) read words `73‥86`. -/
+theorem pinAt_runLit {m : Mem} {a : AState} (h : PinsFull m a.pins) (i : Nat) (hi : 52 ≤ i)
+    (hi' : i < 66) : (pinAt i).run a = .ok (decI (pinW m (21 + i)), a) := by
+  have hs := h.names_size
+  obtain ⟨j, rfl⟩ : ∃ j, i = 52 + j := ⟨i - 52, by omega⟩
+  have := h.lits j (by omega)
+  rw [show 21 + (52 + j) = 73 + j by omega]
+  simp [pinAt, StateT.run, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get,
+    Except.bind, pure, StateT.pure, Except.pure, hs, hi', this]
 
 theorem pinsReady_true {m : Mem} {a : AState} (h : PinsFull m a.pins) : pinsReady a = true := by
   simp [pinsReady, h.names_size, pinCount]
@@ -85,17 +96,18 @@ theorem pinReserved_run {m : Mem} {a : AState} (h : PinsFull m a.pins) :
 /-! ## The L readers -/
 
 /-- `pin_at(i)`: `PINS[1 + i]`, after the flag and the bound. -/
--- con-ron: ConRon/Arena/Pins.lean:257-264 ConRon.Arena.pinAt
+-- con-ron: ConRon/Arena/Pins.lean:304-311 ConRon.Arena.pinAt
 @[no_expose, l_impl ConRon.Arena.pinAt]
 def pinAtL : FunDecl := lfn (i) locals () {
   if PINS.u64[0] == 0 { abort };
-  if 52 <= i { abort };
+  if 66 <= i { abort };
   if i == 51 { return PINS.u64[71] };
+  if 52 <= i { return PINS.u64[21 + i] };
   return PINS.u64[1 + i]
 }
 
 /-- `pin_word(k)`: `PINS[k]`, after the flag (the three interned values, `k` = 52, 53, 54). -/
--- con-ron: ConRon/Arena/Pins.lean:257-264 ConRon.Arena.pinAt
+-- con-ron: ConRon/Arena/Pins.lean:304-311 ConRon.Arena.pinAt
 @[no_expose] def pinWordL : FunDecl := lfn (k) locals () {
   if PINS.u64[0] == 0 { abort };
   return PINS.u64[k]
@@ -132,6 +144,23 @@ theorem pinAt_word51 {m : Mem} {a : AState} (hP : PinsR m a.pins) (i : Word)
   rw [← pinW_eq m _ hb]
   exact ⟨pinAt_run51 hF, hF.quotMk_lt⟩
 
+/-- The read `pin_at(i)` makes for a literal's slot (`52 ≤ i < 66`): word `21 + i`. -/
+theorem pinAt_wordLit {m : Mem} {a : AState} (hP : PinsR m a.pins) (i : Word)
+    (h0 : 0 < (m.arr64 PINS).size) (hf : (m.arr64 PINS)[0] ≠ 0) (hi : 52 ≤ i) (hi' : ¬ 66 ≤ i)
+    (hb : (21 + i).toNat < (m.arr64 PINS).size) :
+    (pinAt i.toNat).run a = .ok (decI ((m.arr64 PINS)[(21 + i).toNat]), a) ∧
+      ((m.arr64 PINS)[(21 + i).toNat]).toNat < 2 ^ 32 := by
+  have hF := hP.full (pinW_zero m h0 hf)
+  have hlo : 52 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hi
+  have hhi : i.toNat < 66 := by
+    have : ¬ (66 : Word).toNat ≤ i.toNat := fun h => hi' (UInt64.le_iff_toNat_le.mpr h)
+    simp at this; omega
+  have h1 : (21 + i).toNat = 21 + i.toNat := by rw [UInt64.toNat_add]; simp; omega
+  rw [← pinW_eq m _ hb, h1]
+  refine ⟨pinAt_runLit hF _ hlo hhi, ?_⟩
+  have := hF.lits_lt (i.toNat - 52) (by omega)
+  rwa [show 73 + (i.toNat - 52) = 21 + i.toNat by omega] at this
+
 /-- **`pin_at` refines `pinAt`**: on a return, the memory is unchanged and the twin's read returns
 the same handle and keeps the state. -/
 @[refines ConRon.Arena.pinAt]
@@ -148,6 +177,7 @@ theorem pinAt_refines (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat
   | succ n =>
     have key := pinAt_word hP i
     have key51 := pinAt_word51 hP i
+    have keyLit := pinAt_wordLit hP i
     sym only [lang_grind, arena_grind] =>
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64] <;>
       finish
@@ -163,7 +193,7 @@ abbrev PinSlotSpec (f : AM NIdx) (k : Nat) : Prop :=
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ (r.headD 0).toNat < 2 ^ 32 ∧
       f.run a₀ = .ok (decI (r.headD 0), a₀); ⊤⦄
 
-theorem pinSlot_refines (f : AM NIdx) (k : Nat) (hf : f = pinAt k) (hk : k < 51) :
+theorem pinSlot_refines (f : AM NIdx) (k : Nat) (hf : f = pinAt k) (hk : k < 66) :
     PinSlotSpec f k := by
   intro p hp n s₀ a₀ hP
   have := pinAt_refines p hp n s₀ a₀ hP (UInt64.ofNat k)
@@ -370,6 +400,39 @@ theorem pinWord_refines {κ : IdxKind} (f : AM (Idx κ)) (w : Nat) (hw : w < 71)
 @[refines ConRon.Arena.ofReduceNatName] theorem ofReduceNatName_refines : PinSlotSpec ofReduceNatName PIN_OF_REDUCE_NAT :=
   pinSlot_refines _ _ rfl (by decide)
 @[refines ConRon.Arena.ofReduceBoolName] theorem ofReduceBoolName_refines : PinSlotSpec ofReduceBoolName PIN_OF_REDUCE_BOOL :=
+  pinSlot_refines _ _ rfl (by decide)
+
+@[refines ConRon.Arena.pinStringOfByteArray] theorem pinStringOfByteArray_refines : PinSlotSpec pinStringOfByteArray PIN_STRING_OF_BYTE_ARRAY :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinListUtf8Encode] theorem pinListUtf8Encode_refines : PinSlotSpec pinListUtf8Encode PIN_LIST_UTF8_ENCODE :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinByteArray] theorem pinByteArray_refines : PinSlotSpec pinByteArray PIN_BYTE_ARRAY :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinByteArrayIsValidUtf8] theorem pinByteArrayIsValidUtf8_refines : PinSlotSpec pinByteArrayIsValidUtf8 PIN_BYTE_ARRAY_IS_VALID_UTF8 :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinByteArrayMk] theorem pinByteArrayMk_refines : PinSlotSpec pinByteArrayMk PIN_BYTE_ARRAY_MK :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinArray] theorem pinArray_refines : PinSlotSpec pinArray PIN_ARRAY :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinArrayMk] theorem pinArrayMk_refines : PinSlotSpec pinArrayMk PIN_ARRAY_MK :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinUInt8] theorem pinUInt8_refines : PinSlotSpec pinUInt8 PIN_UINT8 :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinUInt8OfNat] theorem pinUInt8OfNat_refines : PinSlotSpec pinUInt8OfNat PIN_UINT8_OF_NAT :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinBitVec] theorem pinBitVec_refines : PinSlotSpec pinBitVec PIN_BIT_VEC :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinFin] theorem pinFin_refines : PinSlotSpec pinFin PIN_FIN :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinUInt32] theorem pinUInt32_refines : PinSlotSpec pinUInt32 PIN_UINT32 :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinByteArraySize] theorem pinByteArraySize_refines : PinSlotSpec pinByteArraySize PIN_BYTE_ARRAY_SIZE :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.pinByteArrayGetAsNat] theorem pinByteArrayGetAsNat_refines : PinSlotSpec pinByteArrayGetAsNat PIN_BYTE_ARRAY_GET_AS_NAT :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.byteArraySizeName] theorem byteArraySizeName_refines : PinSlotSpec byteArraySizeName PIN_BYTE_ARRAY_SIZE :=
+  pinSlot_refines _ _ rfl (by decide)
+@[refines ConRon.Arena.byteArrayGetAsNatName] theorem byteArrayGetAsNatName_refines : PinSlotSpec byteArrayGetAsNatName PIN_BYTE_ARRAY_GET_AS_NAT :=
   pinSlot_refines _ _ rfl (by decide)
 
 end L.Arena

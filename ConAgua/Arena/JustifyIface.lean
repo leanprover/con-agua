@@ -352,7 +352,7 @@ theorem WalkMem.frame {A : List TieredArray} {C : List Word} {m m' : Mem} (h : W
 
 /-- `sol_find(w)`: `ISolution.find?`: `(1, record)` for the solution index's first entry of
 name `w` below its `next` counter, `(0, 0)` otherwise. -/
--- con-ron: ConRon/Arena/Justify.lean:180-185 ConRon.Arena.ISolution.find?
+-- con-ron: ConRon/Arena/Justify.lean:181-186 ConRon.Arena.ISolution.find?
 @[no_expose, l_impl ConRon.Arena.ISolution.find?]
 def solFindL : FunDecl := lfn (w) locals (c, p) {
   (c, p) := call sol_row_get(w);
@@ -364,7 +364,7 @@ def solFindL : FunDecl := lfn (w) locals (c, p) {
 /-- `sol_find_table(w)`: `ISolution.findTable?`: the table record's address plus one for name
 `w`'s first table in the solution index, if the constant `w` is in it and the table's record
 position is one of the solution's records; `0` otherwise. -/
--- con-ron: ConRon/Arena/Justify.lean:187-194 ConRon.Arena.ISolution.findTable?
+-- con-ron: ConRon/Arena/Justify.lean:188-195 ConRon.Arena.ISolution.findTable?
 @[no_expose, l_impl ConRon.Arena.ISolution.findTable?]
 def solFindTableL : FunDecl := lfn (w) locals (f, q, r, p) {
   (f, q) := call sol_find(w);

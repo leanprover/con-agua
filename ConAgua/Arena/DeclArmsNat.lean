@@ -42,7 +42,7 @@ open L.Arena
 /-! ## The name lists -/
 
 /-- `nat_op_names()`: `natOpNames` (`pred, add, sub, mul, pow, beq, ble`), an `IW` slice. -/
--- con-ron: ConRon/Arena/Core.lean:968-974 ConRon.Arena.natOpNames
+-- con-ron: ConRon/Arena/Core.lean:1294-1300 ConRon.Arena.natOpNames
 @[no_expose, l_impl ConRon.Arena.natOpNames]
 def natOpNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, q) {
   a := call pin_at(14); b := call pin_at(15); c := call pin_at(16); d := call pin_at(17);
@@ -55,7 +55,7 @@ def natOpNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, q) {
 
 /-- `nat_div_mod_names()`: `natDivModNames` (`div, mod, gcd, land, lor, xor, shiftLeft,
 shiftRight`), an `IW` slice. -/
--- con-ron: ConRon/Arena/Core.lean:976-982 ConRon.Arena.natDivModNames
+-- con-ron: ConRon/Arena/Core.lean:1302-1308 ConRon.Arena.natDivModNames
 @[no_expose, l_impl ConRon.Arena.natDivModNames]
 def natDivModNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, h, q) {
   a := call pin_at(21); b := call pin_at(22); c := call pin_at(23); d := call pin_at(24);
@@ -68,7 +68,7 @@ def natDivModNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, h, q) {
 
 /-- `nat_op_pins_a(q)`: the pin slots `14‥21` (`pred, add, sub, mul, pow, beq, ble, div`) into
 `IW[q‥q+7]`. -/
--- con-ron: ConRon/Arena/Core.lean:993-1016 ConRon.Arena.natOpDeps
+-- con-ron: ConRon/Arena/Core.lean:1342-1365 ConRon.Arena.natOpDeps
 @[no_expose] def natOpPinsAL : FunDecl := lfn (q) locals (a, b, c, d, e, f, g, h) {
   a := call pin_at(14); b := call pin_at(15); c := call pin_at(16); d := call pin_at(17);
   e := call pin_at(18); f := call pin_at(19); g := call pin_at(20); h := call pin_at(21);
@@ -79,7 +79,7 @@ def natDivModNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, h, q) {
 
 /-- `nat_op_pins_b(q)`: the pin slots `22‥28` (`mod, gcd, land, lor, xor, shiftLeft,
 shiftRight`) into `IW[q‥q+6]`. -/
--- con-ron: ConRon/Arena/Core.lean:993-1016 ConRon.Arena.natOpDeps
+-- con-ron: ConRon/Arena/Core.lean:1342-1365 ConRon.Arena.natOpDeps
 @[no_expose] def natOpPinsBL : FunDecl := lfn (q) locals (a, b, c, d, e, f, g) {
   a := call pin_at(22); b := call pin_at(23); c := call pin_at(24); d := call pin_at(25);
   e := call pin_at(26); f := call pin_at(27); g := call pin_at(28);
@@ -90,7 +90,7 @@ shiftRight`) into `IW[q‥q+6]`. -/
 
 /-- `nat_op_pins_c(q)`: the pin slots `1, 2, 3, 30, 31, 29` (`Nat, Nat.zero, Nat.succ,
 Bool.true, Bool.false, Bool`) into `IW[q‥q+5]`. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natOpPinsCL : FunDecl := lfn (q) locals (a, b, c, d, e, f) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(30);
   e := call pin_at(31); f := call pin_at(29);
@@ -104,7 +104,7 @@ operation pins at once, `natOpDeps`' and `natOpEquations`' opening lines), as a 
 record: words `0‥14` the slots `14‥28`, then `Nat`, `Nat.zero`, `Nat.succ`, `Bool.true`,
 `Bool.false`, `Bool` (words `15‥20`). A pin read changes no state and cannot fail once one has
 succeeded, so reading them up front is the twin's behaviour; the split keeps each proof small. -/
--- con-ron: ConRon/Arena/Core.lean:993-1016 ConRon.Arena.natOpDeps
+-- con-ron: ConRon/Arena/Core.lean:1342-1365 ConRon.Arena.natOpDeps
 @[no_expose] def natOpPinsL : FunDecl := lfn () locals (q, u) {
   q := call iw_alloc(21);
   u := call nat_op_pins_a(q);
@@ -114,7 +114,7 @@ succeeded, so reading them up front is the twin's behaviour; the split keeps eac
 }
 
 /-- `nat_op_deps(c)`: `natOpDeps c`, an `IW` slice. -/
--- con-ron: ConRon/Arena/Core.lean:993-1016 ConRon.Arena.natOpDeps
+-- con-ron: ConRon/Arena/Core.lean:1342-1365 ConRon.Arena.natOpDeps
 @[no_expose, l_impl ConRon.Arena.natOpDeps]
 def natOpDepsL : FunDecl :=
     lfn (c) locals (pi, pr, ad, su, mu, po, be, bl, di, mo, gc, la, lo, xo, sl, sr, q) {
@@ -186,7 +186,7 @@ def natOpDepsL : FunDecl :=
 /-! ## The structural gate -/
 
 /-- `nat_op_deps_stored(vis, o, l)`: every name of the slice is stored, as a constant of any kind. -/
--- con-ron: ConRon/Arena/Core.lean:1201-1210 ConRon.Arena.natOpDepsStored
+-- con-ron: ConRon/Arena/Core.lean:1550-1559 ConRon.Arena.natOpDepsStored
 @[no_expose, l_impl ConRon.Arena.natOpDepsStored]
 def natOpDepsStoredL : FunDecl := lfn (vis, o, l) locals (f, r, e) {
   if l == 0 { return 1 };
@@ -197,7 +197,7 @@ def natOpDepsStoredL : FunDecl := lfn (vis, o, l) locals (f, r, e) {
 }
 
 /-- `bool_ctor_ok(p)`: the stored `Bool` constructor `p` is level-free, at the type `Bool`. -/
--- con-ron: ConRon/Arena/Core.lean:1212-1222 ConRon.Arena.boolCtorOk
+-- con-ron: ConRon/Arena/Core.lean:1561-1571 ConRon.Arena.boolCtorOk
 @[no_expose, l_impl ConRon.Arena.boolCtorOk]
 def boolCtorOkL : FunDecl := lfn (p) locals (q, n, b) {
   q := call ci_to_cv(p);
@@ -209,7 +209,7 @@ def boolCtorOkL : FunDecl := lfn (p) locals (q, n, b) {
 
 /-- `nat_op_bool_ctors(vis)`: the `Bool` constructors' conjunct of `natOpGuard`: `Bool.true` then
 `Bool.false` stored, level-free, at the type `Bool` (`boolCtorOk`). -/
--- con-ron: ConRon/Arena/Core.lean:1224-1248 ConRon.Arena.natOpGuard
+-- con-ron: ConRon/Arena/Core.lean:1573-1597 ConRon.Arena.natOpGuard
 @[no_expose] def natOpBoolCtorsL : FunDecl := lfn (vis) locals (bt, f, r, ok, bf) {
   bt := call pin_at(30);
   (f, r) := call env_find(bt, vis);
@@ -224,7 +224,7 @@ def boolCtorOkL : FunDecl := lfn (p) locals (q, n, b) {
 }
 
 /-- `nat_op_guard(vis, c)`: `natOpGuard fe c`. -/
--- con-ron: ConRon/Arena/Core.lean:1224-1248 ConRon.Arena.natOpGuard
+-- con-ron: ConRon/Arena/Core.lean:1573-1597 ConRon.Arena.natOpGuard
 @[no_expose, l_impl ConRon.Arena.natOpGuard]
 def natOpGuardL : FunDecl := lfn (vis, c) locals (s, o, l, d, be, bl, mo, ml, m, ok) {
   s := call nat_lit_supported(vis);
@@ -245,7 +245,7 @@ def natOpGuardL : FunDecl := lfn (vis, c) locals (s, o, l, d, be, bl, mo, ml, m,
 
 /-- `nat_op_cod(vis, c, e)`: `natOpCod`: `Bool` (stored at `Sort 1`) for the comparisons, `Nat`
 otherwise. -/
--- con-ron: ConRon/Arena/Core.lean:1298-1317 ConRon.Arena.natOpCod
+-- con-ron: ConRon/Arena/Core.lean:1651-1670 ConRon.Arena.natOpCod
 @[no_expose, l_impl ConRon.Arena.natOpCod]
 def natOpCodL : FunDecl := lfn (vis, c, e) locals (be, bl, bn, bc, f, r, q, s1, nn, nc) {
   be := call pin_at(19);
@@ -268,7 +268,7 @@ def natOpCodL : FunDecl := lfn (vis, c, e) locals (be, bl, bn, bc, f, r, q, s1, 
 
 /-- `nat_op_ty_pinned(vis, c, ty)`: `natOpTyPinned`: `Nat → cod` for `pred`, `Nat → Nat → cod`
 otherwise (the tag tested on the handle before the view, as the twin does). -/
--- con-ron: ConRon/Arena/Core.lean:1319-1345 ConRon.Arena.natOpTyPinned
+-- con-ron: ConRon/Arena/Core.lean:1672-1698 ConRon.Arena.natOpTyPinned
 @[no_expose, l_impl ConRon.Arena.natOpTyPinned]
 def natOpTyPinnedL : FunDecl :=
     lfn (vis, c, ty) locals (nn, nc, pr, t, d, b, z, t2, d2, b2, z2, r) {
@@ -293,7 +293,7 @@ def natOpTyPinnedL : FunDecl :=
 
 /-- `nat_op_stored_ok(vis, n)`: `n` is stored as a level-monomorphic definition of the pinned
 type. -/
--- con-ron: ConRon/Arena/Core.lean:1347-1353 ConRon.Arena.natOpStoredOk
+-- con-ron: ConRon/Arena/Core.lean:1700-1706 ConRon.Arena.natOpStoredOk
 @[no_expose, l_impl ConRon.Arena.natOpStoredOk]
 def natOpStoredOkL : FunDecl := lfn (vis, n) locals (f, r, e) {
   (f, r) := call env_find(n, vis);
@@ -307,7 +307,7 @@ def natOpStoredOkL : FunDecl := lfn (vis, n) locals (f, r, e) {
 /-! ## The recurrence equations -/
 
 /-- `nat_ap1(n, a)`: `const n [] a`. -/
--- con-ron: ConRon/Arena/Core.lean:1018-1023 ConRon.Arena.natAp1
+-- con-ron: ConRon/Arena/Core.lean:1367-1372 ConRon.Arena.natAp1
 @[no_expose, l_impl ConRon.Arena.natAp1]
 def natAp1L : FunDecl := lfn (n, a) locals (f, r) {
   f := call const_e(n);
@@ -316,7 +316,7 @@ def natAp1L : FunDecl := lfn (n, a) locals (f, r) {
 }
 
 /-- `nat_ap2(n, a, b)`: `const n [] a b`. -/
--- con-ron: ConRon/Arena/Core.lean:1025-1028 ConRon.Arena.natAp2
+-- con-ron: ConRon/Arena/Core.lean:1374-1377 ConRon.Arena.natAp2
 @[no_expose, l_impl ConRon.Arena.natAp2]
 def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
   f := call nat_ap1(n, a);
@@ -325,7 +325,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_list2(a1, b1, a2, b2)`: the two-equation list `[(a1, b1), (a2, b2)]`. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqList2 : FunDecl := lfn (a1, b1, a2, b2) locals (q, p1, p2) {
   p1 := call rec2(a1, b1);
   p2 := call rec2(a2, b2);
@@ -336,7 +336,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_list3(a1, b1, a2, b2, a3, b3)`: the three-equation list. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqList3 : FunDecl := lfn (a1, b1, a2, b2, a3, b3) locals (q, p1, p2, p3) {
   p1 := call rec2(a1, b1);
   p2 := call rec2(a2, b2);
@@ -347,7 +347,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_list4(a1, b1, a2, b2, a3, b3, a4, b4)`: the four-equation list. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqList4 : FunDecl :=
     lfn (a1, b1, a2, b2, a3, b3, a4, b4) locals (q, p1, p2, p3, p4) {
   p1 := call rec2(a1, b1);
@@ -360,7 +360,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_pr(c, z, x, sx)`: `Nat.pred`'s equations `pred 0 = 0`, `pred (succ x) = x`. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqPr : FunDecl := lfn (c, z, x, sx) locals (l1, l2, q, u) {
   l1 := call nat_ap1(c, z);
   l2 := call nat_ap1(c, sx);
@@ -370,7 +370,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 
 /-- `nat_eq_un(c, x, y, z, sy, w)`: `add`'s and `sub`'s equations: `c x 0 = x`,
 `c x (succ y) = w (c x y)` (`w` the successor for `add`, the predecessor for `sub`). -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqUn : FunDecl := lfn (c, x, y, z, sy, w) locals (l1, l2, r3, r2, q, u) {
   l1 := call nat_ap2(c, x, z);
   l2 := call nat_ap2(c, x, sy);
@@ -381,7 +381,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_mu(c, x, y, z, sy, ad)`: `mul`'s equations. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqMu : FunDecl := lfn (c, x, y, z, sy, ad) locals (l1, l2, r3, r2, q, u) {
   l1 := call nat_ap2(c, x, z);
   l2 := call nat_ap2(c, x, sy);
@@ -392,7 +392,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_po(c, x, y, z, sy, sN, mu)`: `pow`'s equations. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqPo : FunDecl := lfn (c, x, y, z, sy, sN, mu) locals (l1, sz, l2, r3, r2, q, u) {
   l1 := call nat_ap2(c, x, z);
   sz := call nat_ap1(sN, z);
@@ -404,7 +404,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_be(c, x, y, z, sx, sy, bT, bF)`: `Nat.beq`'s four equations. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqBe : FunDecl := lfn (c, x, y, z, sx, sy, bT, bF) locals (l1, l2, l3, l4, r4, q, u) {
   l1 := call nat_ap2(c, z, z);
   l2 := call nat_ap2(c, z, sy);
@@ -416,7 +416,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 }
 
 /-- `nat_eq_bl(c, x, y, z, sx, sy, bT, bF)`: `Nat.ble`'s three equations. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqBl : FunDecl := lfn (c, x, y, z, sx, sy, bT, bF) locals (l1, l2, l3, r3, q, u) {
   l1 := call nat_ap2(c, z, y);
   l2 := call nat_ap2(c, sx, z);
@@ -429,7 +429,7 @@ def natAp2L : FunDecl := lfn (n, a, b) locals (f, r) {
 /-- `nat_eq_ctx(pi, d)`: the terms `natOpEquations` builds before it dispatches, in its order: `x :=
 fvar d`, `y := fvar (d + 1)` at `Nat`, `Nat.zero`, `Nat.succ`'s name, `succ x`, `succ y`,
 `Bool.true`, `Bool.false`, as an 8-word `IW` record `[x, y, z, sN, sx, sy, bT, bF]`. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqCtx : FunDecl := lfn (pi, d) locals (nN, natTy, x, y, zN, z, sN, sx, sy, u, bT, bF, q) {
   nN := IW.u64[pi + 15];
   natTy := call const_e(nN);
@@ -452,7 +452,7 @@ fvar d`, `y := fvar (d + 1)` at `Nat`, `Nat.zero`, `Nat.succ`'s name, `succ x`, 
 
 /-- `nat_eq_disp(c, pi, cx)`: the dispatch of `natOpEquations` over the seven operations, from the
 pin record `pi` and the term record `cx`. -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose] def natEqDisp : FunDecl := lfn (c, pi, cx) locals (q, l) {
   if c == IW.u64[pi] { (q, l) := call nat_eq_pr(c, IW.u64[cx + 2], IW.u64[cx], IW.u64[cx + 4]); return (q, l) };
   if c == IW.u64[pi + 1] { (q, l) := call nat_eq_un(c, IW.u64[cx], IW.u64[cx + 1], IW.u64[cx + 2], IW.u64[cx + 5], IW.u64[cx + 3]); return (q, l) };
@@ -466,7 +466,7 @@ pin record `pi` and the term record `cx`. -/
 
 /-- `nat_op_equations(d, c)`: `natOpEquations d c`, the equations of the seven structural
 operations over `x := fvar d`, `y := fvar (d + 1)` (every pin read first, as the twin does). -/
--- con-ron: ConRon/Arena/Core.lean:1030-1093 ConRon.Arena.natOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1379-1442 ConRon.Arena.natOpEquations
 @[no_expose, l_impl ConRon.Arena.natOpEquations]
 def natOpEquationsL : FunDecl :=
     lfn (d, c) locals (pi, cx, q, l) {
@@ -477,8 +477,8 @@ def natOpEquationsL : FunDecl :=
 }
 
 /-- `subst_const0(n, r, fuel, h)`: `Expr.substConst0`: `.const n []` replaced by `r` through an
-application spine. -/
--- con-ron: ConRon/Arena/Core.lean:1250-1264 ConRon.Arena.substConst0
+application spine and projections. -/
+-- con-ron: ConRon/Arena/Core.lean:1599-1617 ConRon.Arena.substConst0
 @[no_expose, l_impl ConRon.Arena.substConst0]
 def substConst0L : FunDecl := lfn (n, r, fuel, h) locals (t, x, y, z, el, f2, a2, e) {
   if fuel == 0 { abort };
@@ -494,12 +494,17 @@ def substConst0L : FunDecl := lfn (n, r, fuel, h) locals (t, x, y, z, el, f2, a2
     e := call mk_app(f2, a2);
     return e
   };
+  if t == 9 {
+    a2 := call subst_const0(n, r, fuel - 1, z);
+    e := call mk_proj(x, y, a2);
+    return e
+  };
   return h
 }
 
 /-- `subst_const_all(n, r, fuel, h)`: `Expr.substConstAll`: everywhere, under binders too
 (`fvar` annotations not entered). -/
--- con-ron: ConRon/Arena/Core.lean:1266-1296 ConRon.Arena.substConstAll
+-- con-ron: ConRon/Arena/Core.lean:1619-1649 ConRon.Arena.substConstAll
 @[no_expose, l_impl ConRon.Arena.substConstAll]
 def substConstAllL : FunDecl := lfn (n, r, fuel, h) locals (t, x, y, z, el, a, b, c, e) {
   if fuel == 0 { abort };
@@ -543,7 +548,7 @@ def substConstAllL : FunDecl := lfn (n, r, fuel, h) locals (t, x, y, z, el, a, b
 }
 
 /-- `subst_const0_pairs(n, r, o, l)`: both sides of every equation, then the rest. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:809-817 ConRon.Arena.substConst0Pairs
+-- con-ron: ConRon/Arena/DeclCheck.lean:1536-1544 ConRon.Arena.substConst0Pairs
 @[no_expose, l_impl ConRon.Arena.substConst0Pairs]
 def substConst0PairsL : FunDecl := lfn (n, r, o, l) locals (p, a, b, q, ro, rl, so, sl) {
   if l == 0 { return (0, 0) };
@@ -556,15 +561,16 @@ def substConst0PairsL : FunDecl := lfn (n, r, o, l) locals (p, a, b, q, ro, rl, 
   return (so, sl)
 }
 
-/-- `certify_nat_eqs(vis, o, l)`: every equation by definitional equality at depth 2. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:798-807 ConRon.Arena.certifyNatEqs
-@[no_expose, l_impl ConRon.Arena.certifyNatEqs]
-def certifyNatEqsL : FunDecl := lfn (vis, o, l) locals (p, e) {
+/-- `certify_eqs(vis, d, o, l)`: every equation by definitional equality at depth `d` (two
+variables for the structural `Nat` operations, three for the byte array operations). -/
+-- con-ron: ConRon/Arena/DeclCheck.lean:1524-1534 ConRon.Arena.certifyEqs
+@[no_expose, l_impl ConRon.Arena.certifyEqs]
+def certifyEqsL : FunDecl := lfn (vis, d, o, l) locals (p, e) {
   if l == 0 { return 1 };
   p := IW.u64[o];
-  e := call is_def_eq_core(vis, 2, IW.u64[p], IW.u64[p + 1]);
+  e := call is_def_eq_core(vis, d, IW.u64[p], IW.u64[p + 1]);
   if e == 0 { return 0 };
-  e := call certify_nat_eqs(vis, o + 1, l - 1);
+  e := call certify_eqs(vis, d, o + 1, l - 1);
   return e
 }
 
@@ -1229,7 +1235,7 @@ def checkDivModPinLoopL : FunDecl := lfn (vis, c, value, po, pl) locals (ps, g, 
 
 /-- `check_div_mod_pin_at_fe2(vis2, c)`: the two reads at the extended view `vis2`: the
 environment guards, then the stored definition's value. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:716-726 ConRon.Arena.checkDivModPinAtFe2
+-- con-ron: ConRon/Arena/DeclCheck.lean:1442-1452 ConRon.Arena.checkDivModPinAtFe2
 @[no_expose, l_impl ConRon.Arena.checkDivModPinAtFe2]
 def checkDivModPinAtFe2L : FunDecl := lfn (vis2, c) locals (g, f, r) {
   g := call div_mod_env_guard(vis2, c);
@@ -1243,7 +1249,7 @@ def checkDivModPinAtFe2L : FunDecl := lfn (vis2, c) locals (g, f, r) {
 /-- `check_div_mod_pin(po, pl, vis, p, c)`: the gate after the definition check: the record `p`
 pushed for the reads at the extended view (`check_div_mod_pin_at_fe2`) and popped (the own
 layer's row of `c` put back, `env_pop_temp`, the literal flags set back, `env_set_flags`), then the variant loop at `vis`; returns the view. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:728-745 ConRon.Arena.checkDivModPin
+-- con-ron: ConRon/Arena/DeclCheck.lean:1454-1471 ConRon.Arena.checkDivModPin
 @[no_expose, l_impl ConRon.Arena.checkDivModPin]
 def checkDivModPinL : FunDecl := lfn (po, pl, vis, p, c) locals (rc, rq, fn, fs, w, v, v2, z) {
   (rc, rq) := call env_row_get(c);
@@ -1272,7 +1278,7 @@ def declArmsNatFns : Prog :=
    ("nat_eq_pr", natEqPr), ("nat_eq_un", natEqUn), ("nat_eq_mu", natEqMu), ("nat_eq_po", natEqPo),
    ("nat_eq_be", natEqBe), ("nat_eq_bl", natEqBl), ("nat_eq_ctx", natEqCtx), ("nat_eq_disp", natEqDisp), ("nat_op_equations", natOpEquationsL),
    ("subst_const0", substConst0L), ("subst_const_all", substConstAllL),
-   ("subst_const0_pairs", substConst0PairsL), ("certify_nat_eqs", certifyNatEqsL),
+   ("subst_const0_pairs", substConst0PairsL), ("certify_eqs", certifyEqsL),
    ("div_mod_slot", divModSlot), ("div_mod_decl_pin", divModDeclPinL),
    ("div_mod_type_pins", divModTypePinsL), ("type_pin_stored", typePinStoredL),
    ("div_mod_cert_proofs", divModCertProofsL), ("eq_at1", eqAt1L), ("nat_one", natOneL),

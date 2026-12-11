@@ -86,6 +86,7 @@ def valProg : Prog := [
   ("esc_next", L.Scan.Esc.escNext),
   ("esc_eq", L.Scan.Esc.escEq),
   ("esc_digits", L.Scan.Esc.escDigits),
+  ("esc_hex", L.Scan.Esc.escHex),
   ("key_slow", L.Scan.Esc.keySlow),
   ("scan_quoted_nat", scanQuotedNat),
   ("scan_line_loop", scanLineLoop),
