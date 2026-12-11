@@ -595,8 +595,8 @@ theorem appV : VLoop b (fun i w seen (st : Nat × Nat) => scanAppExprLoop b i w 
 theorem lamV : VLoop b
     (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
       scanLamExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
-    binderR (ORes b 34) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 34⟩
+    binderR (ORes b 35) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 35⟩
   · vloop_stop scanLamExprLoop
   · vloop_ws scanLamExprLoop
   · vloop_res scanLamExprLoop
@@ -608,8 +608,8 @@ theorem lamV : VLoop b
 theorem forallV : VLoop b
     (fun i w seen (st : BinderInfoRec × Nat × Nat × Nat) =>
       scanForallExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2)
-    binderR (ORes b 14) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 14⟩
+    binderR (ORes b 15) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 15⟩
   · vloop_stop scanForallExprLoop
   · vloop_ws scanForallExprLoop
   · vloop_res scanForallExprLoop
@@ -621,8 +621,8 @@ theorem forallV : VLoop b
 theorem letV : VLoop b
     (fun i w seen (st : Nat × Nat × Bool × Nat × Nat) =>
       scanLetExprLoop b i w seen st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2)
-    letR (ORes b 35) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 35⟩
+    letR (ORes b 36) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 36⟩
   · vloop_stop scanLetExprLoop
   · vloop_ws scanLetExprLoop
   · vloop_res scanLetExprLoop
@@ -633,8 +633,8 @@ theorem letV : VLoop b
 
 theorem projV : VLoop b
     (fun i w seen (st : Nat × Nat × Nat) => scanProjExprLoop b i w seen st.1 st.2.1 st.2.2)
-    projR (ORes b 53) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 53⟩
+    projR (ORes b 54) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 54⟩
   · vloop_stop scanProjExprLoop
   · vloop_ws scanProjExprLoop
   · vloop_res scanProjExprLoop
@@ -646,8 +646,8 @@ theorem projV : VLoop b
 
 theorem constV : VLoop b
     (fun i w seen (st : Nat × List Nat) => scanConstExprLoop b i w seen st.1 st.2)
-    (constR b) (ORes b 9) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 9⟩
+    (constR b) (ORes b 10) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, oRes_e b 10⟩
   · vloop_stop scanConstExprLoop
   · vloop_ws scanConstExprLoop
   · intro i w seen st r e h hc hok; rw [scanConstExprLoop, dite_eq_left h] at hok
@@ -828,6 +828,15 @@ theorem strVal_link (v : USize) (s : String) (e : USize) (h : ConLeche.Frontend.
   rw [h] at hs
   exact ⟨hs.symm, v, e, rfl, rfl, h⟩
 
+/-- A `byteArrayVal`'s body. -/
+theorem byteArrayVal_link (v : USize) (bs : ByteArray) (e : USize)
+    (h : ConLeche.Frontend.scanQuotedHex b v = .ok bs e) :
+    L.Scan.Values.spellSlowN b.data v.toUInt64 3 = e.toUInt64 ∧
+      HexR b (v.toUInt64 + 1) (e.toUInt64 - 1) bs := by
+  have hs := ConAgua.Scan.scanQuotedHex_eq_spellSlowN b h64 hsize v
+  rw [h] at hs
+  exact ⟨hs.symm, v, e, rfl, rfl, h⟩
+
 end entries
 
 /-! ## The line (`exprLineN`) -/
@@ -836,7 +845,7 @@ section line
 variable (b : ByteArray) (h64 : System.Platform.numBits = 64) (hsize : b.size < 2 ^ 63)
 include h64 hsize
 
--- the 66-way key split with the `natVal` arm's two payloads (`16`, `18`) needs more than the default
+-- the 72-way key split with the `natVal` arm's two payloads (`16`, `18`) needs more than the default
 set_option maxHeartbeats 800000 in
 /-- **The expression line loop, linked**: on con-leche's `ok` path, if `exprN`'s kind is
 not `0`, its words are the fields of con-leche's expression record (`ERecR`). -/
@@ -960,6 +969,16 @@ theorem exprLine_link (i : USize) (w : Bool) (ik : UInt8) (idx : Nat) (pl : Line
         split at h
         · rename_i hie
           obtain ⟨hq, hs⟩ := strVal_link b h64 hsize v s' e' hr
+          rw [hq, ite_eq_left ((lt_toUInt64_iff _ _).mp hie)]
+          simp (config := {decide := true}) only [fldPut, ↓reduceIte]
+          exact exprLine_link e' false _ _ _ _ r e h hI ⟨rfl, hs⟩
+        · cases h
+      case kByteArrayVal =>
+        split at h; cases h
+        split at h; cases h; rename_i bs' e' hr
+        split at h
+        · rename_i hie
+          obtain ⟨hq, hs⟩ := byteArrayVal_link b h64 hsize v bs' e' hr
           rw [hq, ite_eq_left ((lt_toUInt64_iff _ _).mp hie)]
           simp (config := {decide := true}) only [fldPut, ↓reduceIte]
           exact exprLine_link e' false _ _ _ _ r e h hI ⟨rfl, hs⟩

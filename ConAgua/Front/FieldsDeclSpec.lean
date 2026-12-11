@@ -179,8 +179,8 @@ theorem dMember_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v n
     (hv : v.toNat ≤ b.size) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "d_member" [ks, k, v, nm, lp, ty, vl, hk, hn, fl]
-    ⦃fun r s' => s' = s₀ ∧ r = [dendN b ks k v, dnumN b 39 ks k v nm, dlpsN k v lp,
-      dnumN b 66 ks k v ty, dnumN b 70 ks k v vl, dhkN b k v hk, dhnN b k v hn, dflagN b k v fl]; ⊤⦄ := by
+    ⦃fun r s' => s' = s₀ ∧ r = [dendN b ks k v, dnumN b 40 ks k v nm, dlpsN k v lp,
+      dnumN b 67 ks k v ty, dnumN b 71 ks k v vl, dhkN b k v hk, dhnN b k v hn, dflagN b k v fl]; ⊤⦄ := by
   rw [invoke_eq _ (hL.get "d_member")]
   simp only [callFn, dMember]
   cases n with

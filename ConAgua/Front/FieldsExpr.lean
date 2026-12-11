@@ -16,7 +16,7 @@ import Std.WP.Triple.SpecLemmas
 
 The expression analogue of `recN` (`ConAgua.Front.Fields`): `exprN` walks an accepted line's
 members again and gives the five words `(pl, idx, a, c, d)` of `ConAgua.Front.ExprIface`'s table
-(`pl` `8`‥`17`, `0` for any other line or a failure). It is a model of `front_line`'s spec; the
+(`pl` `8`‥`19`, `0` for any other line or a failure). It is a model of `front_line`'s spec; the
 code reads the line once (`ConAgua.Front.LineRec`).
 
 * `recObjN`: one member loop for the six expression sub-objects (`app`, `lam`, `forallE`,
@@ -173,6 +173,7 @@ def exVN (b : Array UInt8) (k ks v : Word) : Obj :=
       if natFast b v then 16 else 18,
       rdNatN b (v + 1) (quotedNatN b v - 1), v + 1, quotedNatN b v - 1⟩
   else if k = 63 then ⟨L.Scan.Str.scanStringN b v, 17, 0, v + 1, L.Scan.Str.scanStringN b v - 1⟩
+  else if k = 8 then ⟨spellSlowN b v 3, 19, 0, v + 1, spellSlowN b v 3 - 1⟩
   else .none
 
 /-! ## The line -/

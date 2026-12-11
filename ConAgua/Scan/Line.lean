@@ -151,8 +151,6 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
 }
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
--- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
--- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2831-2833 ConLeche.Frontend.LinePayload.isAbsent
 @[no_expose, l_impl ConLeche.Frontend.scanLineLoop ConLeche.Frontend.LinePayload.isAbsent]
 def scanLineLoop : FunDecl := lfn (i) locals (w, idx, pl, tag, ks, k, v, e, ok, x) {

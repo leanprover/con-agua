@@ -175,7 +175,7 @@ theorem blk_loop (m₁ : Mem) (p : Word) :
     case kIsUnsafe =>
       rw [show UInt64.ofNat Key.kIsUnsafe.ctorIdx = (32 : Word) from rfl] at hmem
       ikey_res
-      obtain ⟨he, rfl⟩ := boolp_arm b h64 hsize m m' 4 p _ 31 0 v xv ev e' rfl hx hmem
+      obtain ⟨he, rfl⟩ := boolp_arm b h64 hsize m m' 4 p _ 32 0 v xv ev e' rfl hx hmem
       subst he
       exact ⟨ev, _, st, rfl, hok, hI, seenR_or h1 (by decide) id, seenR_or h2 (by decide) id,
         seenR_or h3 (by decide) id⟩

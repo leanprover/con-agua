@@ -179,19 +179,19 @@ theorem subN_objRecN (kd mk : Word) (hkd : ExprKind kd) : ∀ i w seen o,
 /-- **On a `str` name that scans, the single pass reads the record pass's fields**: `pre`, the
 body's start and its closing quote. -/
 theorem subN_strRecN (mk : Word) : ∀ i w seen o,
-    (subN b 61 mk i w seen o).e ≠ 0 → ¬ IsBad (subN b 61 mk i w seen o).e →
-    strRecN b i w o.x0 o.x1 o.x2 = ((subN b 61 mk i w seen o).e, (subN b 61 mk i w seen o).x0,
-      (subN b 61 mk i w seen o).x1, (subN b 61 mk i w seen o).x2) := by
+    (subN b 62 mk i w seen o).e ≠ 0 → ¬ IsBad (subN b 62 mk i w seen o).e →
+    strRecN b i w o.x0 o.x1 o.x2 = ((subN b 62 mk i w seen o).e, (subN b 62 mk i w seen o).x0,
+      (subN b 62 mk i w seen o).x1, (subN b 62 mk i w seen o).x2) := by
   intro i w seen o
-  induction i, w, seen, o using subN.induct b 61 mk with
+  induction i, w, seen, o using subN.induct b 62 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _ hnb
-    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 62 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_left hs] at hnb
     exact absurd hs.2 hnb
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he hnb
-    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 62 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_left hp] at he hnb ⊢
     rw [← ih he hnb, strRecN_key b i w _ _ _ h0 h1]
     have hk : (nextMemberN b i w).key = 53 ∨ (nextMemberN b i w).key = 62 := by
@@ -203,35 +203,35 @@ theorem subN_strRecN (mk : Word) : ∀ i w seen o,
     · rw [hk] at hp ⊢; rw [ite_eq_right (by decide), ite_eq_left (by simpa [subVal] using hp)]
       simp [subPut, subVal]
   | case6 i w seen o h0 h1 hb' hd =>
-    intro he; rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
+    intro he; rw [subN_key b 62 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
   | case9 i w seen o h0 h1 hb' hd hs hp =>
     intro he
-    rw [subN_key b 61 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 62 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_right hp] at he
     exact absurd rfl he
   | _ =>
     intro he _
     first
       | (simp_all [subN_err, subN_key, Obj.none]; done)
-      | (rw [subN_close b 61 mk _ _ _ _ ‹_›] at he ⊢
+      | (rw [subN_close b 62 mk _ _ _ _ ‹_›] at he ⊢
          rw [strRecN_close b _ _ _ _ _ ‹_›]
          split at he <;> (try split at he) <;> (try split) <;> (try split) <;> simp_all [Obj.none])
 
 /-- **On a `num` name that scans, the single pass reads the record pass's fields**: `pre` and
 `i`. -/
 theorem subN_numRecN (mk : Word) : ∀ i w seen o,
-    (subN b 43 mk i w seen o).e ≠ 0 →
-    numRecN b i w o.x0 o.x1 = ((subN b 43 mk i w seen o).e, (subN b 43 mk i w seen o).x0,
-      (subN b 43 mk i w seen o).x1) := by
+    (subN b 44 mk i w seen o).e ≠ 0 →
+    numRecN b i w o.x0 o.x1 = ((subN b 44 mk i w seen o).e, (subN b 44 mk i w seen o).x0,
+      (subN b 44 mk i w seen o).x1) := by
   intro i w seen o
-  induction i, w, seen, o using subN.induct b 43 mk with
+  induction i, w, seen, o using subN.induct b 44 mk with
   | case7 i w seen o h0 h1 hb' hd hs =>
     intro _
-    exact absurd ((subSm_iff 43 _ hb').mp hs.1) (by simp [subSm])
+    exact absurd ((subSm_iff 44 _ hb').mp hs.1) (by simp [subSm])
   | case8 i w seen o h0 h1 hb' hd hs hp ih =>
     intro he
-    rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 44 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_left hp] at he ⊢
     rw [← ih he, numRecN_key b i w _ _ h0 h1]
     have hk : (nextMemberN b i w).key = 20 ∨ (nextMemberN b i w).key = 53 := by
@@ -243,18 +243,18 @@ theorem subN_numRecN (mk : Word) : ∀ i w seen o,
     · rw [hk] at hp ⊢; rw [ite_eq_left (by simpa [subVal] using hp), ite_eq_left rfl]
       simp [subPut, subVal]
   | case6 i w seen o h0 h1 hb' hd =>
-    intro he; rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
+    intro he; rw [subN_key b 44 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_left (by simpa using hd)] at he
     exact absurd rfl he
   | case9 i w seen o h0 h1 hb' hd hs hp =>
     intro he
-    rw [subN_key b 43 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
+    rw [subN_key b 44 mk i w seen o h0 h1, ite_eq_right hb', ite_eq_right (by simpa using hd),
       ite_eq_right hs, ite_eq_right hp] at he
     exact absurd rfl he
   | _ =>
     intro he
     first
       | (simp_all [subN_err, subN_key, Obj.none]; done)
-      | (rw [subN_close b 43 mk _ _ _ _ ‹_›] at he ⊢
+      | (rw [subN_close b 44 mk _ _ _ _ ‹_›] at he ⊢
          rw [numRecN_close b _ _ _ _ ‹_›]
          split at he <;> (try split at he) <;> (try split) <;> (try split) <;> simp_all [Obj.none])
 
@@ -304,16 +304,17 @@ theorem nb_strEnd {k ks v ik pk : Word} {f : Fld}
 open L.Scan.Line (lineVal lineStr) in
 /-- A string key's value is Stage B's (`lineVal`). -/
 theorem strEndN_lineVal {k : Word} (ks v : Word) (hs : lineStr k) : strEndN b k v = lineVal b k ks v := by
-  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · have := subRecN_lineVal (b := b) 61 ks v (by simp)
+  rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have := subRecN_lineVal (b := b) 62 ks v (by simp)
     simpa [strEndN] using this
   · simp [strEndN, lineVal]
   · simp [strEndN, lineVal]
   · simp [strEndN, lineVal]
-  · have := subRecN_lineVal (b := b) 34 ks v (by simp)
+  · have := subRecN_lineVal (b := b) 35 ks v (by simp)
     simpa [strEndN, exprMask] using this
-  · have := subRecN_lineVal (b := b) 14 ks v (by simp)
+  · have := subRecN_lineVal (b := b) 15 ks v (by simp)
     simpa [strEndN, exprMask] using this
+  · simp [strEndN, lineVal]
   · simp [strEndN, lineVal]
 
 open L.Scan.Line (lineStepN lineKind lineVal lineStr) in
@@ -357,9 +358,9 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
       (lrStepN b k ks v ik pk f).ik = (lineStepN b k ks v ik pk).2.1 ∧
       (lrStepN b k ks v ik pk f).pk = (lineStepN b k ks v ik pk).2.2) := by
   by_cases hbad : lineStr k ∧ pk = 0 ∧ IsBad (strEndN b k v)
-  · have hk : k ≠ 25 ∧ k ≠ 23 ∧ k ≠ 22 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  · have hk : k ≠ 25 ∧ k ≠ 23 ∧ k ≠ 22 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     have hE := strEndN_lineVal (b := b) ks v hbad.1
-    have hK : lineKind k ≠ 0 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    have hK : lineKind k ≠ 0 := by rcases hbad.1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
     rw [L.Scan.Line.lineStepN_pay b k ks v ik pk hk.1 hk.2.1 hk.2.2,
       ite_eq_left (c := lineKind k ≠ 0 ∧ pk = 0 ∧ lineStr k ∧ IsBad (lineVal b k ks v))
         ⟨hK, hbad.2.1, hbad.1, hE ▸ hbad.2.2⟩]
@@ -419,12 +420,12 @@ theorem lrStepN_line (k ks v ik pk : Word) (f : Fld) :
     rw [he]
     exact std_step h1 h2 h3 (by rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
       (by decide) rfl hbad
-  by_cases ht : k = 41 ∨ k = 63
+  by_cases ht : k = 41 ∨ k = 63 ∨ k = 8
   · simp only [lrStepD, hi, hn, hl, hm, hx, ht, reduceIte, lrLit]
     have he : litEnd b k v = lineVal b k ks v := by
-      rcases ht with rfl | rfl <;> simp [litEnd, lineVal]
+      rcases ht with rfl | rfl | rfl <;> simp [litEnd, lineVal]
     rw [he]
-    exact std_step h1 h2 h3 (by rcases ht with rfl | rfl <;> decide) (by decide) rfl hbad
+    exact std_step h1 h2 h3 (by rcases ht with rfl | rfl | rfl <;> decide) (by decide) rfl hbad
   by_cases hd : k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27
   · simp only [lrStepD, hi, hn, hl, hm, hx, ht, hd, reduceIte, lrDecl]
     exact std_step h1 h2 h3 (by rcases hd with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
@@ -539,16 +540,16 @@ theorem subRecN_some {v kd mk : Word} (h : (subRecN b v kd mk).e ≠ 0) :
   · exact ⟨‹_ ∧ _›.1, ‹_ ∧ _›.2, by rw [ite_eq_left ‹_›]⟩
   · exact absurd rfl h
 
-theorem strRecEntryN_sub {v : Word} (h : (subRecN b v 61 3).e ≠ 0)
-    (hb : ¬ IsBad (subRecN b v 61 3).e) :
-    strRecEntryN b v = ((subRecN b v 61 3).e, (subRecN b v 61 3).x0, (subRecN b v 61 3).x1,
-      (subRecN b v 61 3).x2) := by
+theorem strRecEntryN_sub {v : Word} (h : (subRecN b v 62 3).e ≠ 0)
+    (hb : ¬ IsBad (subRecN b v 62 3).e) :
+    strRecEntryN b v = ((subRecN b v 62 3).e, (subRecN b v 62 3).x0, (subRecN b v 62 3).x1,
+      (subRecN b v 62 3).x2) := by
   obtain ⟨-, -, hs⟩ := subRecN_some h
   rw [hs] at h hb ⊢
   exact subN_strRecN 3 _ _ _ ⟨0, 0, 0, 0, 0⟩ h hb
 
-theorem numRecEntryN_sub {v : Word} (h : (subRecN b v 43 3).e ≠ 0) :
-    numRecEntryN b v = ((subRecN b v 43 3).e, (subRecN b v 43 3).x0, (subRecN b v 43 3).x1) := by
+theorem numRecEntryN_sub {v : Word} (h : (subRecN b v 44 3).e ≠ 0) :
+    numRecEntryN b v = ((subRecN b v 44 3).e, (subRecN b v 44 3).x0, (subRecN b v 44 3).x1) := by
   obtain ⟨-, -, hs⟩ := subRecN_some h
   rw [hs] at h ⊢
   exact subN_numRecN 3 _ _ _ ⟨0, 0, 0, 0, 0⟩ h
@@ -575,10 +576,10 @@ theorem recN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
   rw [recN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
   by_cases hkey : k = 25 ∨ k = 23 ∨ k = 22 ∨ k = 7 ∨ k = 61 ∨ k = 65 ∨ k = 52 ∨ k = 38 ∨ k = 24 ∨
-      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨
+      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨ k = 8 ∨
       k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 ∨ k = 39
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
         lrLit, lrDecl, lrMeta, reduceIte] at he hk ⊢
       split at he
@@ -609,10 +610,10 @@ theorem exprN_lrStep (i w ks w' k v ik pk : Word) (f : Fld)
   rw [exprN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
   by_cases hkey : k = 25 ∨ k = 23 ∨ k = 22 ∨ k = 7 ∨ k = 61 ∨ k = 65 ∨ k = 52 ∨ k = 38 ∨ k = 24 ∨
-      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨
+      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨ k = 8 ∨
       k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 ∨ k = 39
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
         lrLit, lrDecl, lrMeta, exVN, reduceIte] at he hk ⊢
       split at he
@@ -642,10 +643,10 @@ theorem lrStepN_pk (k ks v ik pk : Word) (f : Fld) (he : (lrStepN b k ks v ik pk
   rw [lrStepN_nb hnb] at he
   try rw [lrStepN_nb hnb]
   by_cases hkey : k = 25 ∨ k = 23 ∨ k = 22 ∨ k = 7 ∨ k = 61 ∨ k = 65 ∨ k = 52 ∨ k = 38 ∨ k = 24 ∨
-      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨
+      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨ k = 8 ∨
       k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 ∨ k = 39
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
         lrLit, lrDecl, lrMeta, reduceIte] at he ⊢
       split at he
@@ -670,10 +671,10 @@ theorem plOK_step (k ks v ik pk : Word) (f : Fld) (he : (lrStepN b k ks v ik pk 
   try rw [lrStepN_nb hnb]
   obtain ⟨h1, h2, h3⟩ := hp
   by_cases hkey : k = 25 ∨ k = 23 ∨ k = 22 ∨ k = 7 ∨ k = 61 ∨ k = 65 ∨ k = 52 ∨ k = 38 ∨ k = 24 ∨
-      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨
+      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨ k = 8 ∨
       k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 ∨ k = 39
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
         lrLit, lrDecl, lrMeta, reduceIte] at he ⊢
       split at he
@@ -701,10 +702,10 @@ theorem recN_none_step (i w ks w' k v ik pk : Word) (f : Fld)
   rw [recN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
   by_cases hkey : k = 25 ∨ k = 23 ∨ k = 22 ∨ k = 7 ∨ k = 61 ∨ k = 65 ∨ k = 52 ∨ k = 38 ∨ k = 24 ∨
-      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨
+      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨ k = 8 ∨
       k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 ∨ k = 39
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
         lrLit, lrDecl, lrMeta, reduceIte] at he hk ⊢
       all_goals first
@@ -728,10 +729,10 @@ theorem exprN_none_step (i w ks w' k v ik pk : Word) (f : Fld)
   rw [exprN_key b i w f (by rw [hM]; simp) (by rw [hM]; simp), hM]
   simp only
   by_cases hkey : k = 25 ∨ k = 23 ∨ k = 22 ∨ k = 7 ∨ k = 61 ∨ k = 65 ∨ k = 52 ∨ k = 38 ∨ k = 24 ∨
-      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨
+      k = 62 ∨ k = 44 ∨ k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 ∨ k = 41 ∨ k = 63 ∨ k = 8 ∨
       k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 ∨ k = 39
   · rcases hkey with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     · simp (config := { decide := true }) only [lrStepD, lrIdx, lrNat, lrList, lrName, lrExpr,
         lrLit, lrDecl, lrMeta, exVN, reduceIte] at he hk ⊢
       all_goals first

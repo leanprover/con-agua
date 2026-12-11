@@ -95,7 +95,7 @@ def matchDlitLoop : Stmt := lblk (i, o, n, k, c) {
   return 0
 }
 
-/-- `str_code(c, d, k)`: the string body `[c, d)` of the key `k` (`54` safety, `28` kind)
+/-- `str_code(c, d, k)`: the string body `[c, d)` of the key `k` (`60` safety, `34` kind)
 classified (`DeclIface`'s table). -/
 def strCodeN (b : Array UInt8) (c d k : Word) : Word :=
   if UInt64.ofNat b.size < c then 0
@@ -119,7 +119,7 @@ written with escapes, as con-leche's `scanHints` reads it), `0` neither. -/
   if x != 0 { return 2 };
   e := call scan_string(v);
   if e == 0 || 18446744073709551614 <= e { return 0 };
-  x := call esc_eq(v + 1, e - 1, 420, 6);
+  x := call esc_eq(v + 1, e - 1, 432, 6);
   if x != 0 { return 1 };
   return 2
 }
@@ -129,7 +129,7 @@ def hintsWordN (b : Array UInt8) (v : Word) : Word :=
   if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 45 7 0 then 1
   else if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 52 7 0 then 2
   else if L.Scan.Str.scanStringN b v = 0 ∨ 18446744073709551614 ≤ L.Scan.Str.scanStringN b v then 0
-  else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 420 6 ≠ 0 then 1
+  else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 432 6 ≠ 0 then 1
   else 2
 
 /-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop -/
@@ -262,8 +262,8 @@ def dflagN (b : Array UInt8) (k v old : Word) : Word :=
 /-- One member of a declaration record with key `k` and value at `v` (`ks` the key's quote):
 the end of the value (`0`: failure, or no progress if `≤ ks`) and the fields after. -/
 def dstepN (b : Array UInt8) (ks k v : Word) (f : DFld) : Word × DFld :=
-  (dendN b ks k v, ⟨0, dnumN b 39 ks k v f.name, dlpsN k v f.lps, dnumN b 66 ks k v f.type,
-    dnumN b 70 ks k v f.value, dhkN b k v f.hk, dhnN b k v f.hn, dflagN b k v f.flag⟩)
+  (dendN b ks k v, ⟨0, dnumN b 40 ks k v f.name, dlpsN k v f.lps, dnumN b 67 ks k v f.type,
+    dnumN b 71 ks k v f.value, dhkN b k v f.hk, dhnN b k v f.hn, dflagN b k v f.flag⟩)
 
 /-- The member loop: the fields, with `pl` the end (`0`: failure). -/
 def dobjN (b : Array UInt8) (i w : Word) (f : DFld) : DFld :=

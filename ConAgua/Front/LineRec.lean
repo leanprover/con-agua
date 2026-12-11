@@ -235,10 +235,12 @@ def lrArmExpr : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   pk := 3
 }
 
-/-- `natVal`, `strVal`: a literal. -/
+/-- `natVal`, `strVal`, `byteArrayVal`: a literal. -/
 def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x, t0, t1, t2, t3, y) {
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
-  if k == 41 { e := call scan_quoted_nat(v) } else { e := call scan_string(v) };
+  if k == 41 { e := call scan_quoted_nat(v) }
+  else if k == 8 { e := call spell_slow(v, 3) }
+  else { e := call scan_string(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
   if 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
@@ -248,7 +250,7 @@ def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
     y := call skip_digits(v + 1);
     if y != v + 1 && y < len(IN.u8) && IN.u8[y] == 34 { pl := 16 } else { pl := 18 };
     a := call read_nat(v + 1, e - 1)
-  } else { pl := 17; a := 0 };
+  } else if k == 8 { pl := 19; a := 0 } else { pl := 17; a := 0 };
   c := v + 1;
   d := e - 1;
   pk := 3
@@ -287,7 +289,7 @@ def lrDisp : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x, 
   else if k == 38 || k == 24 { ⟪lrArmList⟫ }
   else if k == 62 || k == 44 { ⟪lrArmName⟫ }
   else if k == 2 || k == 35 || k == 15 || k == 36 || k == 10 || k == 54 { ⟪lrArmExpr⟫ }
-  else if k == 41 || k == 63 { ⟪lrArmLit⟫ }
+  else if k == 41 || k == 63 || k == 8 { ⟪lrArmLit⟫ }
   else if k == 4 || k == 13 || k == 66 || k == 51 || k == 55 || k == 27 { ⟪lrArmDecl⟫ }
   else if k == 39 { ⟪lrArmMeta⟫ }
   else { return (0, 0, 0, 0, 0, 0) }
@@ -314,7 +316,7 @@ def lrLoop : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x, 
 
 /-- The members of the line after its `{` at `i - 1`: `(end, pl, idx, a, c, d)`, `end` after its
 closing brace (`0` if the line does not scan), the fields as the record passes read them (`pl`
-`1`–`7` a name, a level or the header, `8`–`17` an expression, `0` a declaration). -/
+`1`–`7` a name, a level or the header, `8`–`19` an expression, `0` a declaration). -/
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2835-2991 ConLeche.Frontend.scanLineLoop
 -- con-leche: CHANGED since a13d9937 — below `ConLeche.Frontend.scanLineLoop`, `ConLeche.Frontend.scanQuotedHex` changed; re-check the L code and its proofs, then delete this line
 -- con-leche: CHANGED since a13d9937 — `ConLeche.Frontend.scanLineLoop` changed; re-check the L code and its proofs, then delete this line
@@ -496,15 +498,16 @@ def lrExpr (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
 
 /-- The end of a literal. -/
 def litEnd (b : Array UInt8) (k v : Word) : Word :=
-  if k = 41 then quotedNatN b v else L.Scan.Str.scanStringN b v
+  if k = 41 then quotedNatN b v else if k = 8 then spellSlowN b v 3 else L.Scan.Str.scanStringN b v
 
-/-- `natVal`, `strVal`. -/
+/-- `natVal`, `strVal`, `byteArrayVal`. -/
 def lrLit (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   if pk = 0 ∧ litEnd b k v ≠ 0 ∧ ks < litEnd b k v then
     ⟨litEnd b k v, ik, 3,
       if k = 41 then
         ⟨if natFast b v then 16 else 18,
           f.idx, rdNatN b (v + 1) (litEnd b k v - 1), v + 1, litEnd b k v - 1⟩
+      else if k = 8 then ⟨19, f.idx, 0, v + 1, litEnd b k v - 1⟩
       else ⟨17, f.idx, 0, v + 1, litEnd b k v - 1⟩⟩
   else .fail
 
@@ -519,9 +522,9 @@ def lrMeta (b : Array UInt8) (_k ks v ik pk : Word) (f : Fld) : LRS :=
   else .fail
 
 /-- The value a string key (`lineStr`: a `str` name, `strVal`, `def`, `quot`, `lam`, `forallE`,
-`natVal`) reads: its arm's scanner's end, or its bad string's code. -/
+`natVal`, `byteArrayVal`) reads: its arm's scanner's end, or its bad string's code. -/
 def strEndN (b : Array UInt8) (k v : Word) : Word :=
-  if k = 62 then (subRecN b v 61 3).e
+  if k = 62 then (subRecN b v 62 3).e
   else if k = 35 ∨ k = 15 then (subRecN b v k 15).e
   else if k = 63 then L.Scan.Str.scanStringN b v else lineVal b k 0 v
 
@@ -532,7 +535,7 @@ def lrStepD (b : Array UInt8) (k ks v ik pk : Word) (f : Fld) : LRS :=
   else if k = 38 ∨ k = 24 then lrList b k ks v ik pk f
   else if k = 62 ∨ k = 44 then lrName b k ks v ik pk f
   else if k = 2 ∨ k = 35 ∨ k = 15 ∨ k = 36 ∨ k = 10 ∨ k = 54 then lrExpr b k ks v ik pk f
-  else if k = 41 ∨ k = 63 then lrLit b k ks v ik pk f
+  else if k = 41 ∨ k = 63 ∨ k = 8 then lrLit b k ks v ik pk f
   else if k = 4 ∨ k = 13 ∨ k = 66 ∨ k = 51 ∨ k = 55 ∨ k = 27 then lrDecl b k ks v ik pk f
   else if k = 39 then lrMeta b k ks v ik pk f
   else .fail
@@ -818,7 +821,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hps hprn in
 theorem lrArmIdx_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 24 ∨ s.loc 11 = 22 ∨ s.loc 11 = 21)⦄
+      (s.loc 11 = 25 ∨ s.loc 11 = 23 ∨ s.loc 11 = 22)⦄
     step p (exec p n) lrArmIdx
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmIdx]
@@ -837,7 +840,7 @@ attribute [local lang_grind] LRS.fail Fld.none natF in
 include hpd hpn hps hprn in
 theorem lrArmNat_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 7 ∨ s.loc 11 = 60 ∨ s.loc 11 = 64 ∨ s.loc 11 = 51)⦄
+      (s.loc 11 = 7 ∨ s.loc 11 = 61 ∨ s.loc 11 = 65 ∨ s.loc 11 = 52)⦄
     step p (exec p n) lrArmNat
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmNat]
@@ -856,7 +859,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpn hpl hprn hprp in
 theorem lrArmList_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 37 ∨ s.loc 11 = 23)⦄
+      (s.loc 11 = 38 ∨ s.loc 11 = 24)⦄
     step p (exec p n) lrArmList
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmList]
@@ -874,7 +877,7 @@ attribute [local lang_grind] LRS.fail Fld.none nameF in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss in
 theorem lrArmName_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 61 ∨ s.loc 11 = 43)⦄
+      (s.loc 11 = 62 ∨ s.loc 11 = 44)⦄
     step p (exec p n) lrArmName
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmName]
@@ -895,8 +898,8 @@ include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi h
 set_option maxHeartbeats 1000000 in
 theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 2 ∨ s.loc 11 = 34 ∨ s.loc 11 = 14 ∨ s.loc 11 = 35 ∨ s.loc 11 = 9 ∨
-        s.loc 11 = 53)⦄
+      (s.loc 11 = 2 ∨ s.loc 11 = 35 ∨ s.loc 11 = 15 ∨ s.loc 11 = 36 ∨ s.loc 11 = 10 ∨
+        s.loc 11 = 54)⦄
     step p (exec p n) lrArmExpr
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmExpr]
@@ -914,7 +917,7 @@ attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpq hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hes hpss in
 theorem lrArmLit_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 40 ∨ s.loc 11 = 62)⦄
+      (s.loc 11 = 41 ∨ s.loc 11 = 63 ∨ s.loc 11 = 8)⦄
     step p (exec p n) lrArmLit
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   have hq : ∀ v, L.Scan.Values.quotedNatN b v ≠ 0 → (v + 1).toNat ≤ b.size := fun v h => by
@@ -922,7 +925,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
     rw [UInt64.toNat_add]; simp; omega
   dsimp only [lrArmLit]
   vcgen [step, L.evalE_spec, L.evalC_spec, evalArgs, setLoc, setLocs,
-      scanQuotedNat_spec p b hb hpd hpq hes hpss n,
+      scanQuotedNat_spec p b hb hpd hpq hes hpss n, spellSlow_spec p b hb hes hpss n,
       L.Scan.Leaves.skipDigits_spec p hpd b (by omega) n,
       L.Scan.Str.scanString_spec p b hb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt n,
       readNat_spec p b hprn n]
@@ -942,8 +945,8 @@ include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpl h
 set_option maxHeartbeats 1000000 in
 theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
     ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧
-      (s.loc 11 = 4 ∨ s.loc 11 = 12 ∨ s.loc 11 = 65 ∨ s.loc 11 = 50 ∨ s.loc 11 = 54 ∨
-        s.loc 11 = 26)⦄
+      (s.loc 11 = 4 ∨ s.loc 11 = 13 ∨ s.loc 11 = 66 ∨ s.loc 11 = 51 ∨ s.loc 11 = 55 ∨
+        s.loc 11 = 27)⦄
     step p (exec p n) lrArmDecl
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   dsimp only [lrArmDecl]
@@ -966,7 +969,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
 attribute [local lang_grind] LRS.fail Fld.none in
 include hsk in
 theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
-    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧ s.loc 11 = 38⦄
+    ⦃fun s => s = s₁ ∧ s.mem.arr8 IN = b ∧ (s.loc 12).toNat ≤ b.size ∧ s.loc 11 = 39⦄
     step p (exec p n) lrArmMeta
     ⦃fun r s' => LRArmPost b s₁ r s'; ⊤⦄ := by
   have hb64 : b.size < 2 ^ 64 := by omega
