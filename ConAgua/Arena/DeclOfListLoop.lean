@@ -9,6 +9,10 @@ import ConAgua.Arena.DeclNatGate
 import ConAgua.Arena.IndInstallSpec.DomsW
 import ConAgua.Arena.IndPosSpec.DpGoW
 import ConAgua.Arena.DeclByteEqs
+import ConAgua.Arena.DeclDivModSpec.Cons
+import ConAgua.Arena.DeclDivModSpec.CertTwoEqs
+import ConAgua.Arena.DeclDivModSpec.DmCgW
+import ConAgua.Arena.DeclDivModSpec.BoolCtorTyped
 import ConAgua.Arena.DeclDivGateT1
 import ConAgua.Arena.DeclDivGateT2
 import ConAgua.Arena.RefWalk
@@ -20,6 +24,7 @@ import ConAgua.L.ModelGen
 import ConAgua.L.WordOff
 import ConAgua.Census.Attr
 public import ConRon.Bridge.Checker.OfList
+import ConRon.Bridge.Checker.Base
 import all ConAgua.Arena.DeclArmsStr
 
 @[expose] public section
@@ -433,6 +438,113 @@ theorem ofListProofsAt_ref (hX : OfListLoopProg p) (hsA : SubstCAll p vis fe) {c
   exact ⟨by simpa using hd', hb'⟩
 
 end proofsAt
+
+/-! ## The certificates' guards -/
+
+/-- **A statement record's words**: `[hyps.off, hyps.len, concl]` at `q`. -/
+theorem StmtAt.rd {m : Mem} {q : Word} {st : List EIdx × EIdx} (hI : IWOK m) (h : StmtAt m q st) :
+    ∃ ho hl e : Word, rdW (m.arr64 IW) q = ho ∧ rdW (m.arr64 IW) (q + 1) = hl ∧
+      rdW (m.arr64 IW) (q + 2) = e ∧ q.toNat + 3 ≤ iwTop m ∧ ho.toNat + hl.toNat ≤ iwTop m ∧
+      decHL m ho.toNat hl.toNat = some st.1 ∧ H e ∧ st.2 = decE e := by
+  obtain ⟨ho, hl, e0, ⟨hp3, h0, h1, h2⟩, hbd, hdh, he, hst2⟩ := h
+  have hsz := hI.iwSize; have hiw := hI.iw
+  refine ⟨ho, hl, e0, rdW_iw_of h0 rfl, rdW_iw_of h1 (L.toNat_add_one_of_lt (by omega)),
+    rdW_iw_of h2 (word_add_two (by omega)), hp3, hbd, hdh, he, hst2⟩
+
+section guards
+variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
+  {p : Prog}
+
+/-- **`of_list_pin_guard_go` under `StageC`** (con-ron's `ofListPinGuardGo_run`): per statement
+and proof the certificate's guard (`LitCertGuardC`), zipped. -/
+theorem pgoC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hkp : CrKeep p) :
+    ∀ (ss : List (List EIdx × EIdx)) (xs : List (List ConLeche.Expr × ConLeche.Expr))
+      (sps : List EIdx) (Ps : List ConLeche.Expr) (so sl po pl : Word) (k : Nat) (m m' : Mem)
+      (a : AState) (r : List Word),
+      callW p k "of_list_pin_guard_go" [vis, so, sl, po, pl] m = some (r, m') →
+      StageC dn vis fe env m a → L.Stubs.CrOK m → StmtL m so.toNat sl.toNat ss →
+      decHL m po.toNat pl.toNat = some sps → po.toNat + pl.toNat ≤ iwTop m →
+      ConRon.Bridge.StmtsDenote a.store ss xs → Frontend.denoteEList a.store sps = some Ps →
+      ∃ x a', (ofListPinGuardGo fe ss sps).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
+        CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+  intro ss
+  induction ss with
+  | nil =>
+    intro xs sps Ps so sl po pl k m m' a r hc hC _ hs _ _ _ _
+    have hsl : sl = 0 := UInt64.toNat_inj.mp (by have := hs.2.1; simpa using this)
+    cases k with
+    | zero => rw [callW_zero] at hc; cases hc
+    | succ k =>
+    have hw := callW_model (M := fun mm => ofListPinGuardGoW p (k + 1) mm vis so sl po pl)
+      (ofListPinGuardGo_specW p hX.lOfListPinGuardGo (k + 1) · vis so sl po pl) hc
+    simp only [ofListPinGuardGoW, hsl, true_or, ↓reduceIte, Option.some.injEq,
+      Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    exact ⟨true, a, rfl, hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B]⟩
+  | cons st ss ih =>
+    intro xs sps Ps so sl po pl k m m' a r hc hC hCr hs hd hb hsd hpr
+    cases k with
+    | zero => rw [callW_zero] at hc; cases hc
+    | succ k =>
+    have hw := callW_model (M := fun mm => ofListPinGuardGoW p (k + 1) mm vis so sl po pl)
+      (ofListPinGuardGo_specW p hX.lOfListPinGuardGo (k + 1) · vis so sl po pl) hc
+    have hS := hC.stage
+    cases xs with
+    | nil => exact hsd.elim
+    | cons xq xrest =>
+    obtain ⟨Hx, Ex⟩ := xq
+    obtain ⟨hsd1, hsd2, hsd3⟩ := hsd
+    obtain ⟨hsl0, q, hq0, hstm, hrest⟩ := StmtL.cons hS.iw hs
+    cases sps with
+    | nil =>
+      have hpl : pl = 0 := UInt64.toNat_inj.mp (by have := decHL_length m hd; simp at this ⊢; omega)
+      simp only [ofListPinGuardGoW, hpl, or_true, ↓reduceIte, Option.some.injEq,
+        Prod.mk.injEq] at hw
+      obtain ⟨rfl, rfl⟩ := hw
+      obtain ⟨tys, concl⟩ := st
+      exact ⟨true, a, rfl, hC, CoreStep.refl hC.check, IWGrow.refl _, by simp [decW0B]⟩
+    | cons sp sprest =>
+    obtain ⟨P, Ps', hP, hPs, rfl⟩ := ConRon.Bridge.denoteEList_cons hpr
+    obtain ⟨hpl0, hpwlt, rfl, hdrest⟩ := decHL_cons_iw hS.iw.iwSize hd
+    obtain ⟨ho, hl, e0, rq1, rq2, rq3, hq3, hbd, hdh, he, hst2⟩ := StmtAt.rd hS.iw hstm
+    obtain ⟨tys, concl⟩ := st
+    simp only at hdh hst2
+    subst hst2
+    simp only [ofListPinGuardGoW, hsl0, hpl0, or_self, ↓reduceIte, hq0, rq1, rq2, rq3] at hw
+    obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
+    obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
+      hlg h1 hC hdh hbd he hpwlt hsd1 hsd2 hP hCr
+    have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
+    have hrun1' : (litCertGuard fe tys (decE e0) (decI (rdW (m.arr64 IW) po))).run a =
+        .ok (x1, a1) := hrun1
+    simp only [ofListPinGuardGo, StateT.run_bind, hrun1', L.Arena.except_ok_bind]
+    by_cases z1 : r1.headD 0 = 0
+    · simp only [z1, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+      obtain ⟨rfl, rfl⟩ := hw
+      have hx1 := decW0B_false hd1 z1
+      subst hx1
+      exact ⟨false, a1, rfl, hC1, c1, hg1, by simp [decW0B]⟩
+    have hx1 := decW0B_true hd1 z1
+    subst hx1
+    simp only [z1, ↓reduceIte] at hw
+    obtain ⟨r2, m2, h2, hw⟩ := ntBW_some hw
+    simp only [Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    have hplp : 0 < pl.toNat :=
+      Nat.pos_of_ne_zero fun e => hpl0 (UInt64.toNat_inj.mp (by simpa using e))
+    have hpo1 : (po + 1).toNat = po.toNat + 1 := by
+      have : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
+      rw [UInt64.toNat_add]; simp; omega
+    have hpl1 : (pl - 1).toNat = pl.toNat - 1 := by
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp
+    obtain ⟨x2, a2, hrun2, hC2, c2, hg2, hd2⟩ := ih xrest sprest Ps' (so + 1) (sl - 1) (po + 1)
+      (pl - 1) k m1 m2 a1 r2 h2 hC1 hCr1 (hrest.grow hg1)
+      (by rw [decHL_grow hg1 (by rw [hpo1, hpl1]; omega)]; exact hdrest)
+      (by rw [hpo1, hpl1]; have := hg1.iw; omega) (ConRon.Bridge.StmtsDenote.mono c1.ext _ _ hsd3)
+      (ConRon.Bridge.denoteEList_ext c1.ext _ _ hPs)
+    exact ⟨x2, a2, hrun2, hC2, c1.trans c2, hg1.trans hg2, by simpa [decW0B] using hd2⟩
+
+end guards
 
 section loop
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
