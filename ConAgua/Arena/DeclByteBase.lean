@@ -146,6 +146,160 @@ theorem constEZero_ref (hB : ByteBaseProg p) (nm : Word) :
   exact Sim.ntRet ((internConst_ref hB.toMasterProg nm (r2.headD 0) hn hl2).sim hS2)
     fun _ _ _ _ _ ⟨hS3, hg3, hl3, hx3⟩ => ⟨hS3, (hg1.trans hg2).trans hg3, hl3, hx3⟩
 
+/-! ## The constructor forms -/
+
+/-- **`byte_array_of_list` is its model `byteArrayOfListW`** (generated). -/
+l_model byteArrayOfList_specW (p : Prog) (hp : p.lookup "byte_array_of_list" = some byteArrayOfListL)
+  fns [hp ↦ byteArrayOfListW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "const_e_zero", callW_spec p n "const_e",
+    callW_spec p n "mk_app"]
+  grind [arena_grind] bind ntBW
+
+@[refines ConRon.Arena.byteArrayOfList]
+theorem byteArrayOfList_ref (hB : ByteBaseProg p) (l : Word) :
+    CallRef p "byte_array_of_list" [l] (StageR vis fe) (byteArrayOfList (decE l))
+      (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun k mm => byteArrayOfListW p (k + 1) mm l)
+    (fun k s₀ => byteArrayOfList_specW p hB.lByteArrayOfList (k + 1) s₀ l) fun k m a hS => ?_
+  rw [byteArrayOfListW.arm1]; unfold byteArrayOfList
+  have hM := hB.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 58 pinArrayMk rfl).sim hS)
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((constEZero_ref hB (r1.headD 0)).sim ⟨hS1, hl1⟩)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r3.headD 0)).sim ⟨hS3, hl3⟩)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM (r2.headD 0) (r4.headD 0)).sim hS4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM (r5.headD 0) l).sim hS5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinByteArrayMk rfl).sim hS6)
+    fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r7.headD 0)).sim ⟨hS7, hl7⟩)
+    fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
+  exact Sim.ntRet ((mkApp_ref hM (r8.headD 0) (r6.headD 0)).sim hS8)
+    fun _ _ _ _ _ ⟨hS9, hg9, hl9, hx9⟩ => ⟨hS9, hg1.trans (hg2.trans (hg3.trans (hg4.trans
+      (hg5.trans (hg6.trans (hg7.trans (hg8.trans hg9))))))), hl9, hx9⟩
+
+/-- **`byte_list_cons` is its model `byteListConsW`** (generated). -/
+l_model byteListCons_specW (p : Prog) (hp : p.lookup "byte_list_cons" = some byteListConsL)
+  fns [hp ↦ byteListConsW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "const_e_zero", callW_spec p n "const_e",
+    callW_spec p n "mk_app"]
+  grind [arena_grind] bind ntBW
+
+@[refines ConRon.Arena.byteListCons]
+theorem byteListCons_ref (hB : ByteBaseProg p) (x l : Word) :
+    CallRef p "byte_list_cons" [x, l] (StageR vis fe) (byteListCons (decE x) (decE l))
+      (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun k mm => byteListConsW p (k + 1) mm x l)
+    (fun k s₀ => byteListCons_specW p hB.lByteListCons (k + 1) s₀ x l) fun k m a hS => ?_
+  rw [byteListConsW.arm1]; unfold byteListCons
+  have hM := hB.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 9 pinListCons rfl).sim hS)
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((constEZero_ref hB (r1.headD 0)).sim ⟨hS1, hl1⟩)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r3.headD 0)).sim ⟨hS3, hl3⟩)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM (r2.headD 0) (r4.headD 0)).sim hS4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((mkApp_ref hM (r5.headD 0) x).sim hS5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  exact Sim.ntRet ((mkApp_ref hM (r6.headD 0) l).sim hS6)
+    fun _ _ _ _ _ ⟨hS7, hg7, hl7, hx7⟩ => ⟨hS7, hg1.trans (hg2.trans (hg3.trans (hg4.trans
+      (hg5.trans (hg6.trans hg7))))), hl7, hx7⟩
+
+/-- **`byte_list_nil` is its model `byteListNilW`** (generated). -/
+l_model byteListNil_specW (p : Prog) (hp : p.lookup "byte_list_nil" = some byteListNilL)
+  fns [hp ↦ byteListNilW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "const_e_zero", callW_spec p n "const_e",
+    callW_spec p n "mk_app"]
+  grind [arena_grind] bind ntBW
+
+@[refines ConRon.Arena.byteListNil]
+theorem byteListNil_ref (hB : ByteBaseProg p) :
+    CallRef p "byte_list_nil" [] (StageR vis fe) byteListNil (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun k mm => byteListNilW p (k + 1) mm)
+    (fun k s₀ => byteListNil_specW p hB.lByteListNil (k + 1) s₀) fun k m a hS => ?_
+  rw [byteListNilW.arm1]; unfold byteListNil
+  have hM := hB.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 8 pinListNil rfl).sim hS)
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((constEZero_ref hB (r1.headD 0)).sim ⟨hS1, hl1⟩)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((constE_ref hM (r3.headD 0)).sim ⟨hS3, hl3⟩)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  exact Sim.ntRet ((mkApp_ref hM (r2.headD 0) (r4.headD 0)).sim hS4)
+    fun _ _ _ _ _ ⟨hS5, hg5, hl5, hx5⟩ => ⟨hS5, hg1.trans (hg2.trans (hg3.trans (hg4.trans hg5))),
+      hl5, hx5⟩
+
+/-! ## The projection towers' terms -/
+
+/-- **`byte_nat` is its model `byteNatW`** (generated). -/
+l_model byteNat_specW (p : Prog) (hp : p.lookup "byte_nat" = some byteNatL)
+  fns [hp ↦ byteNatW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "mk_proj"]
+  grind [arena_grind] bind ntBW
+
+@[refines ConRon.Arena.byteNat]
+theorem byteNat_ref (hB : ByteBaseProg p) (x : Word) :
+    CallRef p "byte_nat" [x] (StageR vis fe) (byteNat (decE x)) (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun k mm => byteNatW p (k + 1) mm x)
+    (fun k s₀ => byteNat_specW p hB.lByteNat (k + 1) s₀ x) fun k m a hS => ?_
+  rw [byteNatW.arm1]; unfold byteNat
+  have hM := hB.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS)
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((mkProj_ref hM (r1.headD 0) 0 x).sim hS1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 61 pinBitVec rfl).sim hS2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((mkProj_ref hM (r3.headD 0) 0 (r2.headD 0)).sim hS3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 62 pinFin rfl).sim hS4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  exact Sim.ntRet ((mkProj_ref hM (r5.headD 0) 0 (r4.headD 0)).sim hS5)
+    fun _ _ _ _ _ ⟨hS6, hg6, hl6, hx6⟩ => ⟨hS6, hg1.trans (hg2.trans (hg3.trans (hg4.trans
+      (hg5.trans hg6)))), hl6, hx6⟩
+
+/-- **`char_code` is its model `charCodeW`** (generated). -/
+l_model charCode_specW (p : Prog) (hp : p.lookup "char_code" = some charCodeL)
+  fns [hp ↦ charCodeW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "mk_proj"]
+  grind [arena_grind] bind ntBW
+
+@[refines ConRon.Arena.charCode]
+theorem charCode_ref (hB : ByteBaseProg p) (c : Word) :
+    CallRef p "char_code" [c] (StageR vis fe) (charCode (decE c)) (KeepPost vis fe decW0E) := by
+  refine CallRef.of_sim (M := fun k mm => charCodeW p (k + 1) mm c)
+    (fun k s₀ => charCode_specW p hB.lCharCode (k + 1) s₀ c) fun k m a hS => ?_
+  rw [charCodeW.arm1]; unfold charCode
+  have hM := hB.toMasterProg
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 10 pinChar rfl).sim hS)
+    fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
+  refine Sim.ntB ((mkProj_ref hM (r1.headD 0) 0 c).sim hS1)
+    fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 63 pinUInt32 rfl).sim hS2)
+    fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
+  refine Sim.ntB ((mkProj_ref hM (r3.headD 0) 0 (r2.headD 0)).sim hS3)
+    fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 61 pinBitVec rfl).sim hS4)
+    fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
+  refine Sim.ntB ((mkProj_ref hM (r5.headD 0) 0 (r4.headD 0)).sim hS5)
+    fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 62 pinFin rfl).sim hS6)
+    fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
+  exact Sim.ntRet ((mkProj_ref hM (r7.headD 0) 0 (r6.headD 0)).sim hS7)
+    fun _ _ _ _ _ ⟨hS8, hg8, hl8, hx8⟩ => ⟨hS8, hg1.trans (hg2.trans (hg3.trans (hg4.trans
+      (hg5.trans (hg6.trans (hg7.trans hg8)))))), hl8, hx8⟩
+
 end base
 
 end L.Ind
