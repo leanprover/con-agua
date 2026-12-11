@@ -71,6 +71,85 @@ def LitCertGuardC (p : Prog) : Prop :=
     ∃ x a', (litCertGuard fe hyps (decE concl) (decE proof)).run a = .ok (x, a') ∧
       StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x
 
+/-! ## The models -/
+
+l_model teleApplied_specW (p : Prog) (hp : p.lookup "tele_applied" = some teleAppliedL)
+  fns [hp ↦ teleAppliedW list]
+  specs [callW_spec p n "intern_fvar", callW_spec p n "mk_app", callW_spec p n "tele_applied"]
+  grind [arena_grind] bind ntBW
+
+l_model ofListProofsOf_specW (p : Prog) (hp : p.lookup "of_list_proofs_of" = some ofListProofsOfL)
+  fns [hp ↦ ofListProofsOfW list]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
+  bind ntBW
+
+l_model ofListTypePinsOf_specW (p : Prog)
+  (hp : p.lookup "of_list_type_pins_of" = some ofListTypePinsOfL)
+  fns [hp ↦ ofListTypePinsOfW list]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
+  bind ntBW
+
+l_model ofListProofsAt_specW (p : Prog) (hp : p.lookup "of_list_proofs_at" = some ofListProofsAtL)
+  fns [hp ↦ ofListProofsAtW list]
+  specs [callW_spec p n "iw_alloc", callW_spec p n "subst_const_all"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
+  bind ntBW
+
+l_model ofListPinGuardGo_specW (p : Prog)
+  (hp : p.lookup "of_list_pin_guard_go" = some ofListPinGuardGoL)
+  fns [hp ↦ ofListPinGuardGoW list]
+  specs [callW_spec p n "lit_cert_guard", callW_spec p n "of_list_pin_guard_go"]
+  grind [arena_grind] bind ntBW
+
+l_model ofListPinGuard_specW (p : Prog) (hp : p.lookup "of_list_pin_guard" = some ofListPinGuardL)
+  fns [hp ↦ ofListPinGuardW list]
+  specs [callW_spec p n "of_list_pin_guard_go", callW_spec p n "of_list_type_pins_of",
+    callW_spec p n "type_pins_guard", callW_spec p n "ground_guards"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
+  bind ntBW
+
+l_model checkTeleCerts_specE (p : Prog) (hf : p.lookup "check_tele_certs" = some checkTeleCertsL)
+  fns [hf ↦ checkTeleCertsE]
+  specs [callW_spec p n "lit_cert_guard", callW_spec p n "tele_applied"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+l_model checkOfListCertsAt_specE (p : Prog)
+  (hf : p.lookup "check_of_list_certs_at" = some checkOfListCertsAtL)
+  (ht : p.lookup "check_type_pins" = some checkTypePinsL)
+  (hc : p.lookup "check_tele_certs" = some checkTeleCertsL)
+  fns [hf ↦ checkOfListCertsAtE]
+  specs [callW_spec p n "of_list_type_pins_of", checkTypePins_specE p ht n,
+    callW_spec p n "utf8_encode_stored", checkTeleCerts_specE p hc n]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rdW_specT, ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  heartbeats 400000 unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+l_model checkOfListLoop_specE (p : Prog) (hl : p.lookup "check_of_list_loop" = some checkOfListLoopL)
+  (hf : p.lookup "check_of_list_certs_at" = some checkOfListCertsAtL)
+  (ht : p.lookup "check_type_pins" = some checkTypePinsL)
+  (hc : p.lookup "check_tele_certs" = some checkTeleCertsL)
+  fns [hl ↦ checkOfListLoopE]
+  specs [callW_spec p n "of_list_proofs_of", callW_spec p n "of_list_proofs_at",
+    callW_spec p n "of_list_pin_guard", checkOfListCertsAt_specE p hf ht hc n]
+  grind [arena_grind] extra [ld64_rdW_specE] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
+#print teleAppliedW
+#print ofListProofsOfW
+#print ofListProofsAtW
+#print ofListPinGuardW
+#print checkTeleCertsE
+#print checkOfListCertsAtE
+#print checkOfListLoopE
+
 section loop
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
   {p : Prog}
