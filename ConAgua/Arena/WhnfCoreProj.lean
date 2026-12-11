@@ -20,15 +20,17 @@ import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.WhnfCore
 import ConAgua.L.WordOff
 import ConAgua.Arena.IndLibSpec
+public import ConAgua.Arena.LitProjRefine
 
 @[expose] public section
 
 /-!
 # Refinements of `WhnfCore.lean`'s projection functions
 
-`proj_lit_to_ctor`, `whnf_core_step_proj`, `reduce_proj_core` (`WhnfCore.lean`): one refinement
-each over its unified model (`Verdict/WhnfModels2E.lean`), both outcomes (`plit_ref`, `rp_ref`,
-`stepProj_ref`); their errors are the knot's slots' (`KnotUpToE`). The pieces of `reduce_proj_head`
+`whnf_core_step_proj`, `reduce_proj_core` (`WhnfCore.lean`): one refinement each over its unified
+model (`Verdict/WhnfModels2E.lean`), both outcomes (`rp_ref`, `stepProj_ref`); their errors are the
+knot's slots' (`KnotUpToE`). `reduce_proj_core` calls no slot: its literal projection is
+`lit_proj` (`LitProjOK`, `LitProjRefine.lean`). The pieces of `reduce_proj_head`
 (`rpArg`, `rpFire`, `rpHead`) by the `WhnfCoreRefine.lean` method: a word-level model whose callees
 are `callW` runs, the L spec by `vcgen` + `finish`, then the refinement by case analysis on the
 model.
@@ -41,8 +43,6 @@ open scoped Lean.Order
 set_option experimental.vcgen true
 
 namespace L.Arena
-
-/-! ## `proj_lit_to_ctor` -/
 
 /-! ## Handle-word lemmas: the `lit` tag, and the kind word says `natVal`/`strVal` -/
 
@@ -64,7 +64,7 @@ theorem view_lit_kind (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : 
     intro l hl
     rw [view_tier m a hR h hh hv.1, get_lit _ h hh hg, Tbl.node?, hk, hl]
     rfl
-  obtain ⟨⟨N⟩ | ⟨s⟩⟩ := k
+  obtain ⟨⟨N⟩ | ⟨s⟩ | ⟨b⟩⟩ := k
   · refine ⟨fun hcontra => ?_, fun _ => ⟨.natVal N, hview _ rfl, fun s hs => by cases hs⟩⟩
     exfalso
     simp only [RecRel_natVal, NatRec] at hkr
@@ -73,119 +73,10 @@ theorem view_lit_kind (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : 
     exfalso
     simp only [RecRel_strVal, StrRec] at hkr
     exact hcontra hkr.1
-
-/-! ## Twin-side runs of `projLitToCtor` -/
-
-theorem projLitToCtor_run_not_lit (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (h : Word) (hh : HW h)
-    (hg : tagW h ≠ 8) (a : AState) :
-    (projLitToCtor r fe depth (decE h)).run a = .ok (decE h, a) := by
-  have ht : ((decE h).tag == ETag.lit) = false := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [projLitToCtor, ht, StateT.run_pure]
-  rfl
-
-theorem projLitToCtor_run_plain (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (h : Word) (hh : HW h)
-    (hg : tagW h = 8) (a : AState) (l : ConLeche.Literal)
-    (hv : a.store.view (decE h) = some (.lit l)) (hne : ∀ s, l ≠ .strVal s) :
-    (projLitToCtor r fe depth (decE h)).run a = .ok (decE h, a) := by
-  have ht : ((decE h).tag == ETag.lit) = true := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [projLitToCtor, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind]
-  cases l with
-  | natVal n => rfl
-  | strVal s => exact absurd rfl (hne s)
-
-theorem projLitToCtor_run_unsupported (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (h : Word)
-    (hh : HW h) (hg : tagW h = 8) (a : AState) (s : String)
-    (hv : a.store.view (decE h) = some (.lit (.strVal s)))
-    (hsup : fe.strLit = false) :
-    (projLitToCtor r fe depth (decE h)).run a = .ok (decE h, a) := by
-  have ht : ((decE h).tag == ETag.lit) = true := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [projLitToCtor, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind, hsup]
-  rfl
-
-theorem projLitToCtor_run_ctor (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (h : Word) (hh : HW h)
-    (hg : tagW h = 8) (a a₁ a₂ : AState) (s : String)
-    (hv : a.store.view (decE h) = some (.lit (.strVal s)))
-    (hsup : fe.strLit = true) (c : EIdx)
-    (hc : (strLitToConstructor s).run a = .ok (c, a₁)) (res : EIdx)
-    (hres : (r.whnf depth c).run a₁ = .ok (res, a₂)) :
-    (projLitToCtor r fe depth (decE h)).run a = .ok (res, a₂) := by
-  have ht : ((decE h).tag == ETag.lit) = true := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [projLitToCtor, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind, hsup, hc, hres]
-
-theorem projLitToCtor_err_ctor (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (h : Word) (hh : HW h)
-    (hg : tagW h = 8) (a a₁ : AState) (s : String)
-    (hv : a.store.view (decE h) = some (.lit (.strVal s)))
-    (hsup : fe.strLit = true) (c : EIdx)
-    (hc : (strLitToConstructor s).run a = .ok (c, a₁)) (ce : CheckError)
-    (hres : (r.whnf depth c).run a₁ = .error ce) :
-    (projLitToCtor r fe depth (decE h)).run a = .error ce := by
-  have ht : ((decE h).tag == ETag.lit) = true := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [projLitToCtor, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind, hsup, hc, hres]
-
-/-- **`proj_lit_to_ctor` refines `projLitToCtor`, both outcomes**: the errors are the `whnf` slot's
-(on a supported string literal). -/
-theorem plit_ref (p : Prog) (hStrCtor : StrLitCtorOK p) (n : Nat)
-    (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
-    (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb mode d h : Word)
-    (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hh : HW h) :
-    RefE (KnotUpToE p n) (projLitToCtorE p (n + 1) s₀.mem mode vis d h)
-      (projLitToCtor (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE h)) a₀
-      (CorePost decH dn s₀.mem vis fe MM eb ResH) := by
-  have hS := hs.rel
-  simp only [projLitToCtorE]
-  by_cases htag : tagW h ≠ 8
-  · rw [ite_eq_left htag]
-    exact RefE.ret (projLitToCtor_run_not_lit _ fe d.toNat h hh htag a₀) (CorePost.ret hS rfl hh)
-  rw [ite_eq_right htag]
-  have htag8 : tagW h = 8 := by simpa using htag
-  refine RefE.abort0 (by decide) fun hsc => ?_
-  refine RefE.abort0 (by decide) fun hbd => ?_
-  have hvOK : viewOK s₀.mem h LIT := ⟨hsc, by simpa using hbd⟩
-  obtain ⟨hviewS, hviewN⟩ := view_lit_kind s₀.mem a₀ hS.arena.base h hh hvOK htag8
-  by_cases hkind : tfld s₀.mem LIT (tierW h) (idxW h) 0 ≠ 1
-  · rw [ite_eq_left hkind]
-    obtain ⟨l, hv, hne⟩ := hviewN hkind
-    exact RefE.ret (projLitToCtor_run_plain _ fe d.toNat h hh htag8 a₀ l hv hne)
-      (CorePost.ret hS rfl hh)
-  rw [ite_eq_right hkind]
-  obtain ⟨s', hv⟩ := hviewS (by simpa using hkind)
-  have hsl := hS.env.strLit
-  by_cases hsup0 : rdW (s₀.mem.arr64 CTL) 161 = 0
-  · rw [ite_eq_left hsup0]
-    exact RefE.ret (projLitToCtor_run_unsupported _ fe d.toNat h hh htag8 a₀ s' hv
-      (by rw [hsl, hsup0]; rfl)) (CorePost.ret hS rfl hh)
-  rw [ite_eq_right hsup0]
-  have hsupT : fe.strLit = true := by rw [hsl]; simpa using hsup0
-  refine RefE.onlySim (fun _ => projLitToCtorE.k_str_lit_ctor.none ..)
-    (fun _ _ hc2 => CoreSpec.of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
-      (hStrCtor n _ _ dn vis fe MM eb h s' hS hh hv) hc2)
-    fun r₂ m₂ ⟨hok2, ⟨M₂, hS₂, hK₂, hSt₂⟩, hres2, hrw2⟩ => ?_
-  have hc2run := AM.run_of_ok _ _ hok2
-  rw [hres2] at hc2run
-  simp only [projLitToCtorE.k_str_lit_ctor]
-  rcases c3 : callE p n "whnf" [mode, vis, d, r₂.headD 0] m₂ with e3 | ⟨r₃, m₃⟩
-  · exact fun hkE => ErrClaim.of_run_err (fun ce h' => projLitToCtor_err_ctor _ fe d.toNat h hh htag8
-      a₀ _ s' hv hsupT _ hc2run ce h')
-      (CoreSpecE.of_callE ((hkE n (Nat.le_refl _)).whnf F ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb mode
-        d _ hF hn ⟨hS₂, hs.mode4, hs.eb_mode⟩ hrw2) c3)
-  obtain ⟨hok3, ⟨M₃, hS₃, hK₃, hSt₃⟩, hres3, hrw3⟩ := CoreSpec.of_callW
-    ((hk n (Nat.le_refl _)).whnf F ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb mode d _ hF hn
-      ⟨hS₂, hs.mode4, hs.eb_mode⟩ hrw2) (callW_of_callE c3)
-  have hrun3 := AM.run_of_ok _ _ hok3
-  rw [hres3] at hrun3
-  exact RefE.ret (projLitToCtor_run_ctor _ fe d.toNat h hh htag8 a₀ _ _ s' hv hsupT _ hc2run _ hrun3)
-    ⟨⟨M₃, hS₃, hK₂.trans hK₃, hSt₂.trans hSt₃⟩, rfl, hrw3⟩
-
-/-- **`proj_lit_to_ctor` refines `projLitToCtor`** (`plit_ref`'s ok half). -/
-theorem projLitToCtor_refines' (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p) (n : Nat)
-    (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
-    (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb mode d h : Word)
-    (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hh : HW h) :
-    CoreSpec p (n + 1) "proj_lit_to_ctor" [mode, vis, d, h]
-      (projLitToCtor (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE h)) decH s₀ a₀ dn vis fe
-      MM eb :=
-  RefE.coreSpec (projLitToCtorE_spec p hp.plit (n + 1) s₀ mode vis d h)
-    (plit_ref p hStrCtor n hk F hF hn s₀ a₀ dn vis fe MM eb mode d h hs hh)
+  · refine ⟨fun hcontra => ?_, fun _ => ⟨.byteArrayVal b, hview _ rfl, fun s hs => by cases hs⟩⟩
+    exfalso
+    simp only [RecRel_byteArrayVal, ByteRec] at hkr
+    exact absurd (hkr.1.symm.trans hcontra) (by decide)
 
 /-! ## The words of a projection table record -/
 
@@ -836,95 +727,107 @@ theorem rpHead_refines (p : Prog) (hp : WhnfCoreProg p) (hc : ProjCallees p)
 
 /-! ## `reduce_proj_core` pieces -/
 
-/-- The twin, cut as `projLitToCtor`, the table lookup, then `rpHeadT`. -/
-def rpCoreT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (sn : NIdx)
-    (i : Nat) (c : EIdx) : AM (Option EIdx) := do
-  let e' ← projLitToCtor r fe depth c
+/-- The twin's table rule, cut as the lookup then `rpHeadT`. -/
+def rpTblT (mode : ConLeche.CheckMode) (fe : IFEnv) (sn : NIdx) (i : Nat) (c : EIdx) :
+    AM (Option EIdx) :=
   match fe.findProj? sn i with
-  | some entry => rpHeadT mode fe entry i e'
+  | some entry => rpHeadT mode fe entry i c
   | none => pure none
 
-theorem reduceProjCore_eq (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat)
-    (sn : NIdx) (i : Nat) (c : EIdx) :
-    reduceProjCore mode r fe depth sn i c = rpCoreT mode r fe depth sn i c := by rfl
+theorem reduceProjCore_eq (mode : ConLeche.CheckMode) (fe : IFEnv) (sn : NIdx) (i : Nat) (c : EIdx) :
+    reduceProjCore mode fe sn i c = (do
+      match ← litProj? fe sn i c with
+      | some x => pure (some x)
+      | none => rpTblT mode fe sn i c) := by rfl
 
 /-! ## `reduce_proj_core` -/
 
-/-- **`reduce_proj_core` refines `reduceProjCore`, both outcomes**: the errors are
-`proj_lit_to_ctor`'s. `reduce_proj_head` leaves its slice on the stack; the top is put back without
-its bound (`GrowPost.restore`). -/
-theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p) (hc : ProjCallees p) (hE : ErecKept p) (n : Nat)
-    (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
+/-- **`reduce_proj_core` refines `reduceProjCore`, both outcomes**: it calls no knot slot, so it has
+no error to claim. `lit_proj` first (`LitProjOK`); `reduce_proj_head` leaves its slice on the stack;
+the top is put back without its bound (`GrowPost.restore`). -/
+theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCallees p)
+    (hE : ErecKept p) (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
-    (eb mode d sn i c : Word) (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hsn : HW sn) (hc' : HW c)
-    :
-    RefE (KnotUpToE p n) (reduceProjCoreE p (n + 1) s₀.mem mode vis d sn i c)
-      (reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI sn) i.toNat
-        (decE c)) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
+    (eb mode sn i c : Word) (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hsn : HW sn) (hc' : HW c)
+    {G : Prop} :
+    RefE G (reduceProjCoreE p (n + 1) s₀.mem mode vis sn i c)
+      (reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE c)) a₀
+      (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   simp only [reduceProjCoreE]
-  cases n with
-  | zero => exact RefE.of_cls0 rfl
-  | succ N =>
   rw [reduceProjCore_eq]
-  unfold rpCoreT
-  refine RefE.bindE (fun _ => rfl) (·.mono (Nat.le_succ N))
-    (plit_ref p hStrCtor N (hk.mono (by omega)) F (by omega) (by omega) s₀ a₀ dn vis fe
-      MM eb mode d c hs hc') fun ⟨r₁, m₁⟩ _ a1 _ ⟨⟨M₁, hS₁, hK₁, hSt₁⟩, hy1, hrw1⟩ => ?_
-  subst hy1
-  simp only [reduceProjCoreE.k_proj_lit_to_ctor]
-  refine RefE.onlySim (fun _ => reduceProjCoreE.k_find_proj.none ..) (fun _ _ h => h) fun r₂ m₂ c2 => ?_
-  obtain ⟨-, ⟨M₂, hS₂, hK₂, hSt₂⟩, hres2, -⟩ := CoreSpec.of_callW (s₀ := ⟨m₁, Locals.init []⟩)
-    (hc.findProj (N + 1) _ _ dn vis fe M₁ eb sn i hS₁ hsn) c2
-  have hE₂ : erecP m₂ = erecP m₁ :=
-    (hE (N + 1) "find_proj" [vis, sn, i] m₁ r₂ m₂ rfl c2).2.2.2
-  have hfx : fe.findProj? (decI sn) i.toNat =
-      decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat := hres2
-  simp only [reduceProjCoreE.k_find_proj]
-  by_cases hf : r₂.headD 0 = 0
-  · rw [ite_eq_left hf]
-    have hde : decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat = none := by
-      unfold decEntry; rw [ite_eq_left hf]
-    rw [hfx, hde]
-    exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, rfl,
-      ⟨by show HW (0 : Word); unfold HW; decide, by show HW (0 : Word); unfold HW; decide⟩⟩
-  rw [ite_eq_right hf]
-  obtain ⟨tbl, hdt, hfe⟩ := hc.projFound (N + 1) m₁ _ dn vis fe M₁ eb sn i r₂ m₂ hS₁ c2 hf
-  have hde : decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat =
-      some (tbl.entry i.toNat) := by
-    unfold decEntry; rw [ite_eq_right hf, hdt]; rfl
-  rw [hde] at hfx
-  rw [hfx]
-  have hq : decTbl (erecP m₂) (r₂.tail.headD 0).toNat = some tbl := by rw [hE₂]; exact hdt
-  refine RefE.onlySim (fun _ => reduceProjCoreE.k_reduce_proj_head.none ..)
-    (fun _ _ h => GrowSpec.of_callW (s₀ := ⟨m₂, Locals.init []⟩)
-      (rpHead_refines p hp hc N _ _ dn vis fe M₂ eb mode (r₁.headD 0) (r₂.tail.headD 0) i tbl
-        ⟨hS₂, hs.mode4, hs.eb_mode⟩ hrw1 hq hfe (by simpa [IProjTable.entry] using findProj?_lt hfx)) h)
-    fun r₃ m₃ ⟨hok3, ⟨M₃, hS₃, hK₃, hSt₃⟩, hres3, hrw3⟩ => ?_
-  have hrun3 := AM.run_of_ok _ _ hok3
-  rw [hres3] at hrun3
-  simp only [reduceProjCoreE.k_reduce_proj_head]
-  exact RefE.ret hrun3 ((⟨⟨M₃, hS₃, hK₁.trans (hK₂.trans hK₃),
-    (hSt₁.trans hSt₂).toGrew.trans hSt₃⟩, rfl, hrw3⟩ :
-      GrowPost decOptR dn s₀.mem vis fe MM eb ResW (r₃, m₃) _ _).restore _ rfl hrw3)
+  refine RefE.onlySim (fun _ => reduceProjCoreE.k_lit_proj.none ..)
+    (fun _ _ h => CoreSpec.of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+      (hLP n _ a₀ dn vis fe MM eb sn i c hs.rel hsn hc') h)
+    fun r₁ m₁ ⟨hok1, ⟨M₁, hS₁, hK₁, hSt₁⟩, hres1, hrw1⟩ => ?_
+  have hrun1 := AM.run_of_ok _ _ hok1
+  rw [hres1] at hrun1
+  simp only [reduceProjCoreE.k_lit_proj]
+  refine RefE.bind_right hrun1 ?_
+  by_cases hf1 : r₁.headD 0 = 0
+  · rw [ite_eq_right (by simpa using hf1)]
+    simp only [decOptR, hf1, decOpt_zero]
+    unfold rpTblT
+    cases n with
+    | zero =>
+      exact RefE.onlySim (fun _ => reduceProjCoreE.k_find_proj.none ..) (Q := fun _ _ => False)
+        (fun _ _ h => by simp [callW_zero] at h) (fun _ _ h => h.elim)
+    | succ N =>
+    refine RefE.onlySim (fun _ => reduceProjCoreE.k_find_proj.none ..) (fun _ _ h => h)
+      fun r₂ m₂ c2 => ?_
+    obtain ⟨-, ⟨M₂, hS₂, hK₂, hSt₂⟩, hres2, -⟩ := CoreSpec.of_callW (s₀ := ⟨m₁, Locals.init []⟩)
+      (hc.findProj (N + 1) _ _ dn vis fe M₁ eb sn i hS₁ hsn) c2
+    have hE₂ : erecP m₂ = erecP m₁ :=
+      (hE (N + 1) "find_proj" [vis, sn, i] m₁ r₂ m₂ rfl c2).2.2.2
+    have hfx : fe.findProj? (decI sn) i.toNat =
+        decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat := hres2
+    simp only [reduceProjCoreE.k_find_proj]
+    by_cases hf : r₂.headD 0 = 0
+    · rw [ite_eq_left hf]
+      have hde : decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat = none := by
+        unfold decEntry; rw [ite_eq_left hf]
+      rw [hfx, hde]
+      exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, rfl,
+        ⟨by show HW (0 : Word); unfold HW; decide, by show HW (0 : Word); unfold HW; decide⟩⟩
+    rw [ite_eq_right hf]
+    obtain ⟨tbl, hdt, hfe⟩ := hc.projFound (N + 1) m₁ _ dn vis fe M₁ eb sn i r₂ m₂ hS₁ c2 hf
+    have hde : decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat =
+        some (tbl.entry i.toNat) := by
+      unfold decEntry; rw [ite_eq_right hf, hdt]; rfl
+    rw [hde] at hfx
+    rw [hfx]
+    have hq : decTbl (erecP m₂) (r₂.tail.headD 0).toNat = some tbl := by rw [hE₂]; exact hdt
+    refine RefE.onlySim (fun _ => reduceProjCoreE.k_reduce_proj_head.none ..)
+      (fun _ _ h => GrowSpec.of_callW (s₀ := ⟨m₂, Locals.init []⟩)
+        (rpHead_refines p hp hc N _ _ dn vis fe M₂ eb mode c (r₂.tail.headD 0) i tbl
+          ⟨hS₂, hs.mode4, hs.eb_mode⟩ hc' hq hfe (by simpa [IProjTable.entry] using findProj?_lt hfx)) h)
+      fun r₃ m₃ ⟨hok3, ⟨M₃, hS₃, hK₃, hSt₃⟩, hres3, hrw3⟩ => ?_
+    have hrun3 := AM.run_of_ok _ _ hok3
+    rw [hres3] at hrun3
+    simp only [reduceProjCoreE.k_reduce_proj_head]
+    exact RefE.ret hrun3 ((⟨⟨M₃, hS₃, hK₁.trans (hK₂.trans hK₃),
+      (hSt₁.trans hSt₂).toGrew.trans hSt₃⟩, rfl, hrw3⟩ :
+        GrowPost decOptR dn s₀.mem vis fe MM eb ResW (r₃, m₃) _ _).restore _ rfl hrw3)
+  · rw [ite_eq_left (by simpa using hf1)]
+    simp only [decOptR, decOpt_ne _ _ hf1]
+    exact RefE.ret rfl ⟨⟨M₁, hS₁, hK₁, hSt₁⟩, by simp [decOptR, decOpt_ne],
+      ⟨by show HW (1 : Word); unfold HW; decide, hrw1.2⟩⟩
 
 /-- **`reduce_proj_core` refines `reduceProjCore`** (`rp_ref`'s ok half). -/
-theorem reduceProjCore_refines' (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p) (hc : ProjCallees p)
-    (_hl : p.lookup "ls_node" = some lsNode) (hE : ErecKept p) (n : Nat)
-    (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
+theorem reduceProjCore_refines' (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p)
+    (hc : ProjCallees p) (hE : ErecKept p) (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
-    (eb mode d sn i c : Word) (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hsn : HW sn) (hc' : HW c)
-    :
-    CoreSpec p (n + 1) "reduce_proj_core" [mode, vis, d, sn, i, c]
-      (reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI sn) i.toNat
-        (decE c)) decOptR s₀ a₀ dn vis fe MM eb ResW :=
-  RefE.coreSpec (reduceProjCoreE_spec p hp.rproj hp.plit (n + 1) s₀ mode vis d sn i c)
-    (rp_ref p hp hStrCtor hc hE n hk F hF hn s₀ a₀ dn vis fe MM eb mode d sn i c hs hsn hc')
+    (eb mode sn i c : Word) (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hsn : HW sn) (hc' : HW c) :
+    CoreSpec p (n + 1) "reduce_proj_core" [mode, vis, sn, i, c]
+      (reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE c)) decOptR s₀ a₀ dn vis fe MM eb
+      ResW :=
+  RefE.coreSpec (G := True) (reduceProjCoreE_spec p hp.rproj (n + 1) s₀ mode vis sn i c)
+    (rp_ref p hp hLP hc hE n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc')
 
 /-! ## `whnf_core_step_proj` -/
 
 /-- **`whnf_core_step_proj` refines `whnfCoreStepProj`, both outcomes**: the errors are the
 scrutinee's head normalization's (a slot's) and `reduce_proj_core`'s. -/
-theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p) (hc : ProjCallees p) (hE : ErecKept p) (n : Nat)
+theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCallees p) (hE : ErecKept p) (n : Nat)
     (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
     (eb mode cheap d e sn i pe : Word) (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (he : HW e)
@@ -936,8 +839,7 @@ theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p
   have rest : ∀ (r₁ : List Word) (m₁ : Mem) (a₁ : AState) (M₁ : ModeMaps),
       CoreS dn m₁ a₁ vis fe M₁ eb → KeptAll MM M₁ eb → StackKept s₀.mem m₁ → HW (r₁.headD 0) →
       RefE (KnotUpToE p n) (coreStepProjE.k_whnf_core p n mode vis d e sn i (.ok (r₁, m₁)))
-        (do match ← reduceProjCore (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-              (decI sn) i.toNat (decE (r₁.headD 0)) with
+        (do match ← reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE (r₁.headD 0)) with
             | some m' => pure (WhnfStep.cont m')
             | none => pure (WhnfStep.done (decE e))) a₁
         (CorePost decStep dn s₀.mem vis fe MM eb ResW) := by
@@ -946,10 +848,9 @@ theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p
     cases n with
     | zero => exact RefE.of_cls0 rfl
     | succ N =>
-    refine RefE.bindE (fun _ => rfl) (·.mono (Nat.le_succ N))
-      (rp_ref p hp hStrCtor hc hE N (hk.mono (by omega)) F (by omega) (by omega)
-        ⟨m₁, Locals.init []⟩ a₁ dn vis fe M₁ eb mode d sn i (r₁.headD 0) ⟨hS₁, hs.mode4, hs.eb_mode⟩
-        hsn hr₁) fun ⟨r₂, m₂⟩ _ a2 _ ⟨⟨M₂, hS₂, hK₂, hSt₂⟩, hy2, hrw2⟩ => ?_
+    refine RefE.bindE (fun _ => rfl) id
+      (rp_ref p hp hLP hc hE N ⟨m₁, Locals.init []⟩ a₁ dn vis fe M₁ eb mode sn i (r₁.headD 0)
+        ⟨hS₁, hs.mode4, hs.eb_mode⟩ hsn hr₁) fun ⟨r₂, m₂⟩ _ a2 _ ⟨⟨M₂, hS₂, hK₂, hSt₂⟩, hy2, hrw2⟩ => ?_
     subst hy2
     simp only [coreStepProjE.k_reduce_proj_core]
     by_cases hf : r₂.headD 0 = 0
@@ -985,7 +886,7 @@ theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p
     exact rest r₁ m₁ _ M₁ hS₁ hK₁ hSt₁ hr₁
 
 /-- **`whnf_core_step_proj` refines `whnfCoreStepProj`** (`stepProj_ref`'s ok half). -/
-theorem whnfCoreStepProj_refines' (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : StrLitCtorOK p) (hc : ProjCallees p)
+theorem whnfCoreStepProj_refines' (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCallees p)
     (_hl : p.lookup "ls_node" = some lsNode) (hE : ErecKept p) (n : Nat)
     (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
@@ -994,8 +895,8 @@ theorem whnfCoreStepProj_refines' (p : Prog) (hp : WhnfCoreProg p) (hStrCtor : S
     CoreSpec p (n + 1) "whnf_core_step_proj" [mode, cheap, vis, d, e, sn, i, pe]
       (whnfCoreStepProj (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe (cheap != 0) d.toNat
         (decE e) (decI sn) i.toNat (decE pe)) decStep s₀ a₀ dn vis fe MM eb ResW :=
-  RefE.coreSpec (coreStepProjE_spec p hp.sproj hp.rproj hp.plit (n + 1) s₀ mode cheap vis d e sn i pe)
-    (stepProj_ref p hp hStrCtor hc hE n hk F hF hn s₀ a₀ dn vis fe MM eb mode cheap d e sn i pe hs
+  RefE.coreSpec (coreStepProjE_spec p hp.sproj hp.rproj (n + 1) s₀ mode cheap vis d e sn i pe)
+    (stepProj_ref p hp hLP hc hE n hk F hF hn s₀ a₀ dn vis fe MM eb mode cheap d e sn i pe hs
       he hsn hpe)
 
 /-! ## The refinements at the original statements (the stubs instantiated) -/
