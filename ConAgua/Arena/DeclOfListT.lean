@@ -230,11 +230,11 @@ l_model checkOfListGate_specE (p : Prog) (hf : p.lookup "check_of_list_gate" = s
   heartbeats 400000 unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-/-- The reads' closure (`check_of_list_gate_at_fe2` and its callees beyond `byteFns`), within the
-byte gate's write set. -/
+/-- The reads' closure (`check_of_list_gate_at_fe2` and its callees beyond `byteFns`) and the core
+reads of `of_list_env_ok` (`char_ty_ok`, `str_table_ok`), within the byte gate's write set. -/
 def olFe2Fns : List FnName :=
-  byteFns ++ ["char_of_nat_ok", "check_of_list_gate_at_fe2", "const_e_zero", "defn_value",
-    "list_char_ty", "string_of_list_ok"]
+  byteFns ++ ["char_of_nat_ok", "char_ty_ok", "check_of_list_gate_at_fe2", "const_e_zero",
+    "defn_value", "list_char_ty", "proj_table_ok", "str_table_ok", "string_of_list_ok"]
 
 /-- **The program hypothesis**: the reads' closure writes only `byteA`, `byteC`. -/
 def OlFe2Closed (p : Prog) : Prop := closedA p byteA byteC olFe2Fns = true
