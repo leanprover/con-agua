@@ -526,7 +526,7 @@ theorem strRec_link (i : USize) (w : Bool) (seen : UInt32) (pre : Nat) (s : Stri
       generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       split at h
       · -- `pre`
-        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 52 from rfl, ite_true]
+        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 53 from rfl, ite_true]
         split at h; cases h
         split at h; cases h; rename_i hne
         split at h
@@ -536,8 +536,8 @@ theorem strRec_link (i : USize) (w : Bool) (seen : UInt32) (pre : Nat) (s : Stri
           exact strRec_link (numEnd b v) false _ _ s r e _ vs ve h hR hs
         · cases h
       · -- `str`
-        simp only [show UInt64.ofNat Key.kStr.ctorIdx = 61 from rfl,
-          show (61 : Word) ≠ 52 by decide, ite_false]
+        simp only [show UInt64.ofNat Key.kStr.ctorIdx = 62 from rfl,
+          show (62 : Word) ≠ 53 by decide, ite_false]
         split at h; cases h
         split at h; cases h; rename_i x e' hx
         split at h
@@ -615,18 +615,18 @@ theorem numRec_link (i : USize) (w : Bool) (seen : UInt32) (n pre : Nat) (r : Na
       generalize keyOfMember b i (keyEnd b (i + 1)) = K at h
       split at h
       · -- `i`
-        simp only [show UInt64.ofNat Key.kI.ctorIdx = 19 from rfl]
+        simp only [show UInt64.ofNat Key.kI.ctorIdx = 20 from rfl]
         split at h; cases h
         split at h; cases h; rename_i hne
         split at h
         · rename_i hie
           obtain ⟨hsl, hR⟩ := num_val b h64 hsize i v (by simpa using hne) hie hvle
           rw [hsl, ite_eq_left ((lt_toUInt64_iff _ _).mp hie),
-            ite_eq_right (show (19 : Word) ≠ 52 by decide)]
+            ite_eq_right (show (20 : Word) ≠ 53 by decide)]
           exact numRec_link (numEnd b v) false _ _ pre r e pw _ h hp hR
         · cases h
       · -- `pre`
-        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 52 from rfl]
+        simp only [show UInt64.ofNat Key.kPre.ctorIdx = 53 from rfl]
         split at h; cases h
         split at h; cases h; rename_i hne
         split at h

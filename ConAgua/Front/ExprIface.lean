@@ -9,7 +9,7 @@ public import ConAgua.Front.FieldsLink
 # Expression lines: what the fields pass hands the apply step
 
 The fields of an expression line are five words `(pl, idx, a, c, d)` (`Fld`), as for name and
-level lines (`ConAgua.Front.Fields`), with the kinds `8`‥`17`:
+level lines (`ConAgua.Front.Fields`), with the kinds `8`‥`19` (`18`: a `natVal` the apply step does not read, D60):
 
 | `pl` | con-leche's `ExprRec` | `a` | `c` | `d` |
 |---|---|---|---|---|
@@ -23,12 +23,14 @@ level lines (`ConAgua.Front.Fields`), with the kinds `8`‥`17`:
 | 15 | `const nm us` | `nm` | the position of `us`'s `[` | |
 | 16 | `natVal n` | `n` (`NONE` past 18 digits) | first digit | after the last digit |
 | 17 | `strVal s` | | start of the body | its end (the closing quote) |
+| 19 | `byteArrayVal bs` | | start of the body | its end (the closing quote) |
 
 `ExprR b r f` says what the words of `f` mean for con-leche's record `r` on the buffer `b`; the
 fields pass proves it on con-leche's `ok` path (`ERecR`), the apply step consumes it. A `const`'s
 universe list is read again by the apply step at `c` (`listN`, the items as `read_nat` reads
 them); a literal's digits and a string's body are described by con-leche's own scanner results
-(`NatValR`, `StrR`), so that the decimal parse and the unescaping can be related to them.
+(`NatValR`, `StrR`, `HexR`), so that the decimal parse, the unescaping and the hexadecimal
+decoding can be related to them.
 -/
 
 namespace L.Front.Fields
@@ -97,6 +99,11 @@ def NatValR (b : ByteArray) (c d : Word) (n : Nat) : Prop :=
   ∃ v e : USize, v.toUInt64 = c ∧ e.toUInt64 = d ∧ v < e ∧ skipDigits b v = e ∧
     readNatAt b v e = n
 
+/-- A `byteArrayVal`'s body `[c, d)`: con-leche reads the bytes `bs` from the string there
+(`scanQuotedHex`: the string decoded, then `hexValue?`). -/
+def HexR (b : ByteArray) (c d : Word) (bs : ByteArray) : Prop :=
+  ∃ v e : USize, v.toUInt64 + 1 = c ∧ e.toUInt64 - 1 = d ∧ scanQuotedHex b v = .ok bs e
+
 /-- What an expression line's words say about con-leche's expression record. -/
 def ExprR (b : ByteArray) : ExprRec → Fld → Prop
   | .bvar k, f => f.pl = 8 ∧ ItemR f.a k
@@ -109,6 +116,7 @@ def ExprR (b : ByteArray) : ExprRec → Fld → Prop
   | .const nm us, f => f.pl = 15 ∧ ItemR f.a nm ∧ ItemsR (listN b.data f.c) us
   | .natVal n, f => (f.pl = 16 ∧ ItemR f.a n ∧ NatValR b f.c f.d n) ∨ f.pl = 18
   | .strVal s, f => f.pl = 17 ∧ StrR b f.c f.d s
+  | .byteArrayVal bs, f => f.pl = 19 ∧ HexR b f.c f.d bs
 
 /-- What an expression line's words say about con-leche's line record. -/
 def ERecR (b : ByteArray) : LineRec → Fld → Prop

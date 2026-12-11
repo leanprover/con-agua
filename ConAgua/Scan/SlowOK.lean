@@ -10,7 +10,7 @@ public import ConAgua.L.ProgHas
 /-!
 # The scanner's one-hypothesis specs, from the program's lookups
 
-The line scanners' specs take the slow paths (`L.Scan.Values.EscOK`: `esc_eq`, `esc_digits`,
+The line scanners' specs take the slow paths (`L.Scan.Values.EscOK`: `esc_eq`, `esc_digits`, `esc_hex`,
 `key_slow`, `scan_string`) and the header's skipper (`L.Scan.Skip.SkipOK`) as one hypothesis
 each; here they are discharged from the program's function table.
 -/
@@ -27,6 +27,7 @@ def slowFns : Prog :=
    ("str_close", L.Examples.strClose), ("has_escape", L.Scan.Leaves.hasEscape),
    ("scan_string", L.Scan.Str.scanString), ("esc_next", L.Scan.Esc.escNext),
    ("esc_eq", L.Scan.Esc.escEq), ("esc_digits", L.Scan.Esc.escDigits),
+   ("esc_hex", L.Scan.Esc.escHex),
    ("key_slow", L.Scan.Esc.keySlow), ("skip_ws", L.Scan.Leaves.skipWs),
    ("skip_digits", L.Scan.Leaves.skipDigits), ("number_end", L.Scan.Leaves.numberEnd),
    ("match_lit", L.Scan.Lit.matchLit), ("skip_value", L.Scan.Skip.skipValue),
@@ -45,6 +46,9 @@ theorem escOK (h64 : System.Platform.numBits = 64) : L.Scan.Values.EscOK p b whe
   digits n s₀ j e hm hje he :=
     L.Scan.Esc.escDigits_spec p b hb (hL.get "byte_in") (hL.get "hex_val") (hL.get "hex4")
       (hL.get "esc_next") (hL.get "esc_digits") h64 n s₀ hm j e hje he
+  hex n s₀ j e hm hje he :=
+    L.Scan.Esc.escHex_spec p b hb (hL.get "byte_in") (hL.get "hex_val") (hL.get "hex4")
+      (hL.get "esc_next") (hL.get "esc_hex") h64 n s₀ hm j e hje he
   key n s₀ i ke hm hik he :=
     L.Scan.Esc.keySlow_spec p b hb (hL.get "byte_in") (hL.get "hex_val") (hL.get "hex4")
       (hL.get "esc_next") (hL.get "esc_eq") (hL.get "key_slow") h64 n s₀ hm i ke

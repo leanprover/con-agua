@@ -53,7 +53,7 @@ theorem lineN_congr (b : Array UInt8) (i w j w' idx pl : Word)
 theorem lineN_key (b : Array UInt8) (i w idx pl p w' k v : Word)
     (h : nextMemberN b i w = ⟨2, p, w', k, v⟩) :
     lineN b i w idx pl =
-      if k = 24 ∨ k = 22 ∨ k = 21 then
+      if k = 25 ∨ k = 23 ∨ k = 22 then
         (if idx ≠ 0 then 0
          else if p < L.Scan.Values.slotNatN b p v then
            lineN b (L.Scan.Values.slotNatN b p v) 0 (idxCode k) pl
@@ -65,7 +65,7 @@ theorem lineN_key (b : Array UInt8) (i w idx pl p w' k v : Word)
       else 0 := by
   have h0 : (nextMemberN b i w).tag ≠ 0 := by rw [h]; exact (by decide : (2 : Word) ≠ 0)
   have h1 : (nextMemberN b i w).tag ≠ 1 := by rw [h]; exact (by decide : (2 : Word) ≠ 1)
-  by_cases hk : k = 24 ∨ k = 22 ∨ k = 21
+  by_cases hk : k = 25 ∨ k = 23 ∨ k = 22
   · rw [lineN_idx b i w idx pl h0 h1 (by rw [h]; exact hk), ite_eq_left hk, h]
   · rw [lineN_pay b i w idx pl h0 h1 (by rw [h]; exact hk), ite_eq_right hk, h]
 
@@ -210,6 +210,21 @@ theorem scanQuotedNat_agree (v : USize) :
         exact L.Scan.not_isBad_of_lt (by
           rw [USize.toNat_toUInt64]; exact ConAgua.Scan.RecordsLink.scanString_ok_lt b h64 hsize v hs)
       · cases h
+
+/-- `spell_slow(v, 3)` (`ValuesLink`), as the line reads a `byteArrayVal`: its position, or a bad
+string's code. -/
+theorem scanQuotedHex_agree (v : USize) :
+    ResAgree (scanQuotedHex b v) (L.Scan.Values.spellSlowN b.data v.toUInt64 3) := by
+  refine ResAgree.of_resW_ok (scanQuotedHex_eq_spellSlowN b h64 hsize v) fun x e h => ?_
+  unfold scanQuotedHex at h
+  split at h
+  · cases h
+  · rename_i s e' hs
+    split at h
+    · obtain ⟨-, rfl⟩ := ScanRes.ok.inj h
+      exact L.Scan.not_isBad_of_lt (by
+        rw [USize.toNat_toUInt64]; exact ConAgua.Scan.RecordsLink.scanString_ok_lt b h64 hsize v hs)
+    · cases h
 
 end steps
 
@@ -374,6 +389,13 @@ theorem lineLoop_link (i : USize) (w : Bool) (idxKind : UInt8) (idx : Nat) (pl :
                   apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
                   exact fun hie => lineLoop_link _ false _ _ _)
              | (have hA := scanQuotedNat_agree b h64 hsize v
+                split
+                · rename_i heq; rw [heq] at hA
+                  exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA
+                · rename_i heq; rw [heq] at hA
+                  apply lineStep_str_ok (M := fun x => lineN b.data x 0 _ _) hA
+                  exact fun hie => lineLoop_link _ false _ _ _)
+             | (have hA := scanQuotedHex_agree b h64 hsize v
                 split
                 · rename_i heq; rw [heq] at hA
                   exact lineStep_str_err (M := fun x => lineN b.data x 0 _ _) hA
