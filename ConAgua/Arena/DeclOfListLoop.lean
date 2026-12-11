@@ -544,6 +544,83 @@ theorem pgoC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hkp : CrKeep p) :
       (ConRon.Bridge.denoteEList_ext c1.ext _ _ hPs)
     exact ⟨x2, a2, hrun2, hC2, c1.trans c2, hg1.trans hg2, by simpa [decW0B] using hd2⟩
 
+/-- **`of_list_pin_guard` under `StageC`** (con-ron's `ofListPinGuard_run`): the certificates'
+guards (`pgoC`), the type pins' (`tpsgC`), for `String.ofList` its pin's (`ggC`). -/
+theorem olpgC (hX : OfListLoopProg p) (hlg : LitCertGuardC p) (hcl : LeafClosed p) (hkp : CrKeep p)
+    (hcrf : L.Ind.CrfF p) {ss : List (List EIdx × EIdx)}
+    {xs : List (List ConLeche.Expr × ConLeche.Expr)} {sps : List EIdx} {Ps : List ConLeche.Expr}
+    {iso so sl ps po pl : Word} {ip : INatOpPinSet} {psP : ConLeche.NatOpPinSet}
+    {nm : ConLeche.Name} {k : Nat} {m m' : Mem} {a : AState} {r : List Word}
+    (hcall : callW p k "of_list_pin_guard" [vis, iso, so, sl, ps, po, pl] m = some (r, m'))
+    (hC : StageC dn vis fe env m a) (hCr : L.Stubs.CrOK m) (hs : StmtL m so.toNat sl.toNat ss)
+    (hd : decHL m po.toNat pl.toNat = some sps) (hb : po.toNat + pl.toNat ≤ iwTop m)
+    (hsd : ConRon.Bridge.StmtsDenote a.store ss xs) (hpr : Frontend.denoteEList a.store sps = some Ps)
+    (hP : PinSetR m ps ip) (hps : PinSetDenote a.store ip psP)
+    (hiso : (iso != 0) = true ↔ nm = ConLeche.stringOfListName) :
+    ∃ x a', (ofListPinGuard fe (iso != 0) ss ip sps).run a = .ok (x, a') ∧
+      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+  cases k with
+  | zero => rw [callW_zero] at hcall; cases hcall
+  | succ k =>
+  have hw := callW_model (M := fun mm => ofListPinGuardW p (k + 1) mm vis iso so sl ps po pl)
+    (ofListPinGuard_specW p hX.lOfListPinGuard (k + 1) · vis iso so sl ps po pl) hcall
+  simp only [ofListPinGuardW] at hw
+  have hD6 := hX.toDmProg8.toDmProg7.toDmProg6
+  -- the certificates' guards
+  obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
+  obtain ⟨x1, a1, hrun1, hC1, c1, hg1, hd1⟩ :=
+    pgoC hX hlg hkp ss xs sps Ps so sl po pl k m m1 a r1 h1 hC hCr hs hd hb hsd hpr
+  have hCr1 := hkp.call (im_mem _ rfl) h1 hCr
+  simp only [ofListPinGuard, StateT.run_bind, hrun1, L.Arena.except_ok_bind]
+  by_cases z1 : r1.headD 0 = 0
+  · simp only [z1, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    rw [decW0B_false hd1 z1]
+    exact ⟨false, a1, rfl, hC1, c1, hg1, by simp [decW0B]⟩
+  rw [decW0B_true hd1 z1]
+  simp only [z1, ↓reduceIte] at hw
+  -- the type pins' guards
+  obtain ⟨r2, m2, h2, hw2⟩ := ntBW_some hw
+  have hP1 := PinSetR.grow hP hg1
+  obtain ⟨e2, hd2⟩ := ofListTypePinsOf_call hX hP1 hC1.stage.iw h2
+  rw [e2] at hw2
+  obtain ⟨r3, m3, h3, hw⟩ := ntBW_some hw2
+  have hps1 := (ConRon.Bridge.PinsDenote.mono c1.ext [ip] [psP] ⟨hps, trivial⟩).1
+  obtain ⟨x3, a3, hrun3, hC3, c3, hg3, hd3⟩ := tpsgC hD6 hcl hkp hcrf _ _ _ _ k m1 a1 r3 m3 hC1
+    hCr1 hd2 (ConRon.Bridge.ofListTypePinsOf_denote hps1 hiso) h3
+  have hCr3 := hkp.call (im_mem _ rfl) h3 hCr1
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, StateT.run_bind, hrun3,
+    L.Arena.except_ok_bind]
+  by_cases z3 : r3.headD 0 = 0
+  · simp only [z3, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    rw [decW0B_false hd3 z3]
+    exact ⟨false, a3, rfl, hC3, c1.trans c3, hg1.trans hg3, by simp [decW0B]⟩
+  rw [decW0B_true hd3 z3]
+  simp only [z3, ↓reduceIte] at hw
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  by_cases hi : iso = 0
+  · have hb0 : (iso != 0) = false := by simp [hi]
+    simp only [hi, ne_eq, not_true_eq_false, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
+    obtain ⟨rfl, rfl⟩ := hw
+    rw [hb0]
+    exact ⟨true, a3, rfl, hC3, c1.trans c3, hg1.trans hg3, by simp [decW0B]⟩
+  -- `String.ofList`'s pin
+  have hb1 : (iso != 0) = true := by simpa using hi
+  simp only [hi, ne_eq, not_false_eq_true, ↓reduceIte, erRd_foldN] at hw
+  obtain ⟨r4, m4, h4, hw⟩ := ntBW_some hw
+  simp only [Option.some.injEq, Prod.mk.injEq] at hw
+  obtain ⟨rfl, rfl⟩ := hw
+  have hP3 := PinSetR.grow hP1 hg3
+  rw [PinSetR.rdL hP3 hC3.stage.iw (x := 41) (by decide), PinSetR.ofListPin hP3] at h4
+  have hps3 := (ConRon.Bridge.PinsDenote.mono (c1.trans c3).ext [ip] [psP] ⟨hps, trivial⟩).1
+  obtain ⟨x4, a4, hrun4, hC4, c4, hg4, hd4, -⟩ := ggC hD6 hcrf h4 hC3 (L.Arena.idx_word_lt32 _)
+    (by rw [decI_word]; exact hps3.ofListPin) hCr3
+  rw [decI_word] at hrun4
+  rw [hb1]
+  exact ⟨x4, a4, by simpa using hrun4, hC4, (c1.trans c3).trans c4, (hg1.trans hg3).trans hg4,
+    by simpa [decW0B] using hd4⟩
+
 end guards
 
 section loop
