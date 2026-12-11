@@ -72,7 +72,7 @@ structure NatEqProg (p : Prog) : Prop extends NatTyProg p where
   lNatEqPo : p.lookup "nat_eq_po" = some natEqPo
   lNatEqBe : p.lookup "nat_eq_be" = some natEqBe
   lNatEqBl : p.lookup "nat_eq_bl" = some natEqBl
-  lNatCertify : p.lookup "certify_nat_eqs" = some certifyNatEqsL
+  lNatCertify : p.lookup "certify_eqs" = some certifyEqsL
   lNatOpEquations : p.lookup "nat_op_equations" = some natOpEquationsL
 
 /-! ### `nat_ap1`, `nat_ap2` -/
@@ -452,7 +452,7 @@ theorem natEqBl_ref (hN : NatEqProg p) (c x y z sx sy bT bF : Word) :
     fun _ _ _ _ e ⟨hSl, hgl, hdl⟩ => by
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj e); exact ⟨hSl, (((hg_l1.trans hg_l2).trans hg_l3).trans hg_r3).trans hgl, eqL_retag hdl rfl⟩
 
-/-! ### `certify_nat_eqs` -/
+/-! ### `certify_eqs` -/
 
 theorem EqL.cons {m : Mem} {o l : Nat} {e : EIdx × EIdx} {es : List (EIdx × EIdx)}
     (h : EqL m o l (e :: es)) :

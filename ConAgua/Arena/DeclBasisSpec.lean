@@ -90,7 +90,7 @@ theorem pinAtW_okLit {m m' : Mem} {a : AState} {i : Word} {r : List Word}
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
-  rw [ite_eq_right h0, ite_eq_right h66, ite_eq_right h51, if_pos hlo] at h
+  rw [ite_eq_right h0, ite_eq_right h66, ite_eq_right h51, ite_eq_left hlo] at h
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have hF := hP.full h0
@@ -117,13 +117,14 @@ theorem pinAtW_okAny {m m' : Mem} {a : AState} {i : Word} {r : List Word}
   by_cases hhi : i < 66
   · obtain ⟨e1, e2, e3, e4⟩ := pinAtW_okLit h hP
       (UInt64.le_iff_toNat_le.mpr (by
-        have := UInt64.toNat_inj.not.mpr h51; have := UInt64.not_lt.mp hlt
-        have := UInt64.le_iff_toNat_le.mp this; simp at *; omega)) hhi
+        have e1 : i.toNat ≠ 51 := fun e => h51 (UInt64.toNat_inj.mp (by simpa using e))
+        have e2 := UInt64.le_iff_toNat_le.mp (UInt64.not_lt.mp hlt)
+        simp only [UInt64.reduceToNat] at e2 ⊢; omega)) hhi
     exact ⟨e1, _, e2, e3, e4⟩
   · unfold pinAtW at h
     by_cases h0 : pinW m 0 = 0
     · simp [h0] at h
-    rw [ite_eq_right h0, if_pos (UInt64.not_lt.mp hhi)] at h
+    rw [ite_eq_right h0, ite_eq_left (UInt64.not_lt.mp hhi)] at h
     cases h
 
 /-! ## `of_reduce_op(n)` -/

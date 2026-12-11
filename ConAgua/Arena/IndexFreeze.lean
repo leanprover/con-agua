@@ -397,37 +397,43 @@ theorem strLitNames_refines (hP : FreezeProg p) (n : Nat) (s₀ : St) {a : AStat
     rcases c3 : callW p n "pin_at" [54] (((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)) with _ | ⟨r3, m3⟩
     · rw [c3, strLitNamesW.k_pin_at_4.none] at hm; cases hm
     rw [c3, strLitNamesW.k_pin_at_4.arm1] at hm
-    obtain ⟨hm3, -, -, hr3⟩ := callW_pinAt p hP.pin n _ 54 r3 m3 c3
+    obtain ⟨hm3, -, hr3⟩ := callW_pinAtLit p hP.pin n _ 54 r3 m3 c3
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr3
     subst hm3
     try simp only [pinW_setCtl] at hr3
     rcases c4 : callW p n "pin_at" [56] ((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)) with _ | ⟨r4, m4⟩
     · rw [c4, strLitNamesW.k_pin_at_5.none] at hm; cases hm
     rw [c4, strLitNamesW.k_pin_at_5.arm1] at hm
-    obtain ⟨hm4, -, -, hr4⟩ := callW_pinAt p hP.pin n _ 56 r4 m4 c4
+    obtain ⟨hm4, -, hr4⟩ := callW_pinAtLit p hP.pin n _ 56 r4 m4 c4
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr4
     subst hm4
     try simp only [pinW_setCtl] at hr4
     rcases c5 : callW p n "pin_at" [57] (((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)).set64 CTL 166 (r4.headD 0)) with _ | ⟨r5, m5⟩
     · rw [c5, strLitNamesW.k_pin_at_6.none] at hm; cases hm
     rw [c5, strLitNamesW.k_pin_at_6.arm1] at hm
-    obtain ⟨hm5, -, -, hr5⟩ := callW_pinAt p hP.pin n _ 57 r5 m5 c5
+    obtain ⟨hm5, -, hr5⟩ := callW_pinAtLit p hP.pin n _ 57 r5 m5 c5
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr5
     subst hm5
     try simp only [pinW_setCtl] at hr5
     rcases c6 : callW p n "pin_at" [58] ((((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)).set64 CTL 166 (r4.headD 0)).set64 CTL 167 (r5.headD 0)) with _ | ⟨r6, m6⟩
     · rw [c6, strLitNamesW.k_pin_at_7.none] at hm; cases hm
     rw [c6, strLitNamesW.k_pin_at_7.arm1] at hm
-    obtain ⟨hm6, -, -, hr6⟩ := callW_pinAt p hP.pin n _ 58 r6 m6 c6
+    obtain ⟨hm6, -, hr6⟩ := callW_pinAtLit p hP.pin n _ 58 r6 m6 c6
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr6
     subst hm6
     try simp only [pinW_setCtl] at hr6
     rcases c7 : callW p n "pin_at" [59] (((((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)).set64 CTL 166 (r4.headD 0)).set64 CTL 167 (r5.headD 0)).set64 CTL 168 (r6.headD 0)) with _ | ⟨r7, m7⟩
     · rw [c7, strLitNamesW.k_pin_at_8.none] at hm; cases hm
     rw [c7, strLitNamesW.k_pin_at_8.arm1] at hm
-    obtain ⟨hm7, -, -, hr7⟩ := callW_pinAt p hP.pin n _ 59 r7 m7 c7
+    obtain ⟨hm7, -, hr7⟩ := callW_pinAtLit p hP.pin n _ 59 r7 m7 c7
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr7
     subst hm7
     try simp only [pinW_setCtl] at hr7
     rcases c8 : callW p n "pin_at" [60] ((((((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)).set64 CTL 166 (r4.headD 0)).set64 CTL 167 (r5.headD 0)).set64 CTL 168 (r6.headD 0)).set64 CTL 169 (r7.headD 0)) with _ | ⟨r8, m8⟩
     · rw [c8, strLitNamesW.k_pin_at_9.none] at hm; cases hm
     rw [c8, strLitNamesW.k_pin_at_9.arm1] at hm
-    obtain ⟨hm8, -, -, hr8⟩ := callW_pinAt p hP.pin n _ 60 r8 m8 c8
+    obtain ⟨hm8, -, hr8⟩ := callW_pinAtLit p hP.pin n _ 60 r8 m8 c8
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr8
     subst hm8
     try simp only [pinW_setCtl] at hr8
     rcases c9 : callW p n "pin_at" [7] (((((((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)).set64 CTL 166 (r4.headD 0)).set64 CTL 167 (r5.headD 0)).set64 CTL 168 (r6.headD 0)).set64 CTL 169 (r7.headD 0)).set64 CTL 170 (r8.headD 0)) with _ | ⟨r9, m9⟩
@@ -457,7 +463,8 @@ theorem strLitNames_refines (hP : FreezeProg p) (n : Nat) (s₀ : St) {a : AStat
     rcases c13 : callW p n "pin_at" [52] (((((((((((((s₀.mem.set64 CTL 162 (r0.headD 0)).set64 CTL 163 (r1.headD 0)).set64 CTL 164 (r2.headD 0)).set64 CTL 165 (r3.headD 0)).set64 CTL 166 (r4.headD 0)).set64 CTL 167 (r5.headD 0)).set64 CTL 168 (r6.headD 0)).set64 CTL 169 (r7.headD 0)).set64 CTL 170 (r8.headD 0)).set64 CTL 171 (r9.headD 0)).set64 CTL 172 (r10.headD 0)).set64 CTL 173 (r11.headD 0)).set64 CTL 174 (r12.headD 0)) with _ | ⟨r13, m13⟩
     · rw [c13, strLitNamesW.k_pin_at_14.none] at hm; cases hm
     rw [c13, strLitNamesW.k_pin_at_14.arm1] at hm
-    obtain ⟨hm13, -, -, hr13⟩ := callW_pinAt p hP.pin n _ 52 r13 m13 c13
+    obtain ⟨hm13, -, hr13⟩ := callW_pinAtLit p hP.pin n _ 52 r13 m13 c13
+    simp only [UInt64.reduceToNat, Nat.reduceAdd] at hr13
     subst hm13
     try simp only [pinW_setCtl] at hr13
     -- the fourteen names written

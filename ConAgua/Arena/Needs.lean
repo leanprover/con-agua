@@ -234,16 +234,86 @@ def pinFootprintNatL : FunDecl :=
   return 0
 }
 
+/-- `str_footprint()`: what a string literal's meaning reads beyond `String`, pushed: the byte
+array literal's constants (`strLitNames`' first twelve: the pins `1, 2, 3, 54, 56‥60, 7, 8, 9`),
+`String.ofByteArray` (pin 52), `ByteArray.IsValidUTF8` (pin 55). -/
+-- con-ron: ConRon/Arena/Needs.lean:128-136 ConRon.Arena.strFootprint
+@[no_expose, l_impl ConRon.Arena.strFootprint]
+def strFootprintL : FunDecl := lfn () locals (n, u) {
+  n := call pin_at(1); u := call needs_name(n);
+  n := call pin_at(2); u := call needs_name(n);
+  n := call pin_at(3); u := call needs_name(n);
+  n := call pin_at(54); u := call needs_name(n);
+  n := call pin_at(56); u := call needs_name(n);
+  n := call pin_at(57); u := call needs_name(n);
+  n := call pin_at(58); u := call needs_name(n);
+  n := call pin_at(59); u := call needs_name(n);
+  n := call pin_at(60); u := call needs_name(n);
+  n := call pin_at(7); u := call needs_name(n);
+  n := call pin_at(8); u := call needs_name(n);
+  n := call pin_at(9); u := call needs_name(n);
+  n := call pin_at(52); u := call needs_name(n);
+  n := call pin_at(55); u := call needs_name(n);
+  return 0
+}
+
+/-- `of_list_footprint(n)`: what a certificate of the old string-literal rule reads, at
+`String.ofList` or `Char.ofNat`, pushed: `Char`, `UInt32`, `BitVec`, `Fin` (pins 10, 63, 61, 62),
+the `Nat` basis (1, 2, 3), `Nat.ble`, `Eq`, `Bool`, `Bool.true` (20, 0, 29, 30); at
+`String.ofList` (pin 6) also `String` (5), `str_footprint`, `Nat.add`, `Nat.div`, `Nat.mod`,
+`List.utf8Encode` (15, 21, 22, 53). -/
+-- con-ron: ConRon/Arena/Needs.lean:138-165 ConRon.Arena.ofListFootprint
+@[no_expose, l_impl ConRon.Arena.ofListFootprint]
+def ofListFootprintL : FunDecl := lfn (c) locals (n, u) {
+  n := call pin_at(10); u := call needs_name(n);
+  n := call pin_at(63); u := call needs_name(n);
+  n := call pin_at(61); u := call needs_name(n);
+  n := call pin_at(62); u := call needs_name(n);
+  n := call pin_at(1); u := call needs_name(n);
+  n := call pin_at(2); u := call needs_name(n);
+  n := call pin_at(3); u := call needs_name(n);
+  n := call pin_at(20); u := call needs_name(n);
+  n := call pin_at(0); u := call needs_name(n);
+  n := call pin_at(29); u := call needs_name(n);
+  n := call pin_at(30); u := call needs_name(n);
+  n := call pin_at(6);
+  if c != n { return 0 };
+  n := call pin_at(5); u := call needs_name(n);
+  u := call str_footprint();
+  n := call pin_at(15); u := call needs_name(n);
+  n := call pin_at(21); u := call needs_name(n);
+  n := call pin_at(22); u := call needs_name(n);
+  n := call pin_at(53); u := call needs_name(n);
+  return 0
+}
+
+/-- `pin_footprint_lits(n)`: the literal summands, pushed: a byte array operation's reads
+(`byteOpNames`: `byte_op_has`, `byte_op_reads`), `String`'s footprint (pin 5, `str_footprint`),
+the old string-literal rule's names' (`ofListGateNames`: `of_list_gate_has`,
+`of_list_footprint`). -/
+-- con-ron: ConRon/Arena/Needs.lean:189-201 ConRon.Arena.pinFootprintLits
+@[no_expose, l_impl ConRon.Arena.pinFootprintLits]
+def pinFootprintLitsL : FunDecl := lfn (n) locals (r, sn, u) {
+  r := call byte_op_has(n);
+  if r != 0 { u := call byte_op_reads(n) };
+  sn := call pin_at(5);
+  if n == sn { u := call str_footprint() };
+  r := call of_list_gate_has(n);
+  if r != 0 { u := call of_list_footprint(n) };
+  return 0
+}
+
 /-- `pin_footprint(n)`: the names a pinned constant's fast path reads, pushed: a certified `Nat`
-operation's (`natOpNames`, `natDivModNames`: `nat_op_name`), then a compiler-trust operation's. -/
+operation's (`natOpNames`, pins 14‥20, and `natDivModNames`, pins 21‥28: one `pin_range_has` over
+the two), then a compiler-trust
+operation's, then the literal summands (`pin_footprint_lits`). -/
 -- con-ron: ConRon/Arena/Needs.lean:203-215 ConRon.Arena.pinFootprint
--- con-ron: CHANGED since 823dfc9b — below `ConRon.Arena.pinFootprint`, `ConRon.Arena.pinFootprintLits` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.pinFootprint` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.pinFootprint]
 def pinFootprintL : FunDecl := lfn (n) locals (r, u) {
-  r := call nat_op_name(n);
+  r := call pin_range_has(n, 14, 29);
   if r != 0 { u := call pin_footprint_nat(n) };
   u := call pin_footprint_reduce(n);
+  u := call pin_footprint_lits(n);
   return 0
 }
 
@@ -285,7 +355,9 @@ def needsProg : Prog :=
    ("needs_names_iw", needsNamesIwL), ("lit_needs", litNeedsL), ("needs_go", needsGoL),
    ("needs_expr", needsExprL), ("needs_exprs", needsExprsL), ("needs_rule", needsRuleL),
    ("needs_rules", needsRulesL), ("pin_footprint_reduce", pinFootprintReduceL),
-   ("pin_footprint_nat", pinFootprintNatL), ("pin_footprint", pinFootprintL),
+   ("pin_footprint_nat", pinFootprintNatL), ("str_footprint", strFootprintL),
+   ("of_list_footprint", ofListFootprintL), ("pin_footprint_lits", pinFootprintLitsL),
+   ("pin_footprint", pinFootprintL),
    ("needs_const", needsConstL), ("needs_table", needsTableL)]
 
 end L.Arena

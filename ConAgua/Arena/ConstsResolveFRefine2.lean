@@ -6,6 +6,8 @@ import ConAgua.Arena.InferLeaves
 import ConAgua.Arena.WhnfIotaRefine
 import ConAgua.L.WordOff
 import ConAgua.Arena.IndRealFvt
+import ConAgua.Arena.LitView
+import ConAgua.Arena.EnvFlags
 
 @[expose] public section
 
@@ -104,15 +106,6 @@ theorem pinsFound_nat (fe : IFEnv) (m : Mem) :
       (fe.find? (decI (pinW m 3))).isSome && (fe.find? (decI (pinW m 4))).isSome) := by
   simp [pinsFound, Bool.and_assoc]
 
-theorem pinsFound_str (fe : IFEnv) (m : Mem) :
-    pinsFound fe m [1, 2, 3, 5, 6, 7, 8, 9, 10, 12] = ((fe.find? (decI (pinW m 2))).isSome &&
-      (fe.find? (decI (pinW m 3))).isSome && (fe.find? (decI (pinW m 4))).isSome &&
-      (fe.find? (decI (pinW m 6))).isSome && (fe.find? (decI (pinW m 7))).isSome &&
-      (fe.find? (decI (pinW m 8))).isSome && (fe.find? (decI (pinW m 9))).isSome &&
-      (fe.find? (decI (pinW m 10))).isSome && (fe.find? (decI (pinW m 11))).isSome &&
-      (fe.find? (decI (pinW m 13))).isSome) := by
-  simp [pinsFound, Bool.and_assoc]
-
 theorem ite01_ne0 (b : Bool) : ((if b = true then (1 : Word) else 0) ≠ 0) = (b = true) := by
   cases b <;> decide
 
@@ -164,35 +157,20 @@ section rel
 variable {p : Prog} (hp : CrfProg p) {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 include hp
 
-/-- **`cr_lit_pins(vis, s)` as a call**: memory unchanged, the flag set, the word the twin's
-literal guard (`s = 0`: `Nat`'s three pins, else `String`'s ten). -/
-theorem clp_callW {n : Nat} {m m' : Mem} {a : AState} {s : Word} {r : List Word}
-    (hS : StageR vis fe m a) (hc : callW p n "cr_lit_pins" [vis, s] m = some (r, m')) :
-    m' = m ∧ pinW m 0 ≠ 0 ∧
-      r.headD 0 = if (if s = 0 then pinsFound fe m [1, 2, 3]
-        else pinsFound fe m [1, 2, 3, 5, 6, 7, 8, 9, 10, 12]) then 1 else 0 := by
+/-- **`cr_lit_pins(vis)` as a call**: memory unchanged, the flag set, the word the twin's `Nat`
+literal guard (`Nat`'s three pins found). -/
+theorem clp_callW {n : Nat} {m m' : Mem} {a : AState} {r : List Word}
+    (hS : StageR vis fe m a) (hc : callW p n "cr_lit_pins" [vis] m = some (r, m')) :
+    m' = m ∧ pinW m 0 ≠ 0 ∧ r.headD 0 = if pinsFound fe m [1, 2, 3] then 1 else 0 := by
   cases n with
   | zero => rw [callW_zero] at hc; cases hc
   | succ n =>
-  have hW := callW_model (M := fun mm => clpW p n mm vis s) (clp_spec p hp n · vis s) hc
+  have hW := callW_model (M := fun mm => clpW p n mm vis) (clp_spec p hp n · vis) hc
   unfold clpW at hW
   obtain ⟨r1, hW, hf, h1⟩ := pf_bind hp hS (by decide) hW
   obtain ⟨r2, hW, -, h2⟩ := pf_bind hp hS (by decide) hW
   obtain ⟨r3, hW, -, h3⟩ := pf_bind hp hS (by decide) hW
-  by_cases h0 : s = 0
-  · simp only [h0, ite_true, h1, h2, h3, ite01_ne0, ← Bool.and_eq_true, ite_some01] at hW ⊢
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
-    exact ⟨rfl, hf, by simp [pinsFound]⟩
-  simp only [h0, ite_false] at hW ⊢
-  obtain ⟨r4, hW, -, h4⟩ := pf_bind hp hS (by decide) hW
-  obtain ⟨r5, hW, -, h5⟩ := pf_bind hp hS (by decide) hW
-  obtain ⟨r6, hW, -, h6⟩ := pf_bind hp hS (by decide) hW
-  obtain ⟨r7, hW, -, h7⟩ := pf_bind hp hS (by decide) hW
-  obtain ⟨r8, hW, -, h8⟩ := pf_bind hp hS (by decide) hW
-  obtain ⟨r9, hW, -, h9⟩ := pf_bind hp hS (by decide) hW
-  obtain ⟨r10, hW, -, h10⟩ := pf_bind hp hS (by decide) hW
-  simp only [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, ite01_ne0, ← Bool.and_eq_true,
-    ite_some01] at hW
+  simp only [h1, h2, h3, ite01_ne0, ← Bool.and_eq_true, ite_some01] at hW ⊢
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
   exact ⟨rfl, hf, by simp [pinsFound]⟩
 
@@ -246,50 +224,103 @@ theorem cl_callW {n : Nat} {m m' : Mem} {a : AState} {h : Word} {r : List Word} 
   | lit l =>
     have hg : (eViewW m h).headD 0 = 8 := hR
     obtain ⟨h8, -, hs, hcc⟩ := eViewW_lit m h hne hg
-    obtain ⟨k, hk, hrel⟩ := view_lit_f m a hS.check.arena.base h hh ⟨hs, UInt64.not_le.mp hcc⟩ h8
-    rw [hv] at hk
-    cases Option.some.inj hk
+    obtain ⟨k0, k1, k2, hk⟩ := lit_view_kind m a hS.check.arena.base h hh
+      ⟨hs, UInt64.not_le.mp hcc⟩ h8
     rw [hg] at hW
-    simp only [clW, ite_true] at hW
-    cases hi : callW p n "is_str_lit" [h] m with
-    | none => rw [hi] at hW; cases hW
-    | some q =>
-    obtain ⟨rs, ms⟩ := q
-    rw [hi, bW_some] at hW
-    obtain ⟨s', rfl, -, hms, hisl⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-      (isStrLit_spec p hp.isl n _ h) hi
-    simp only at hms hisl
-    rw [hms] at hW
-    unfold islW at hisl
-    simp only [h8, ne_eq, not_true_eq_false, ite_false, hs, hcc, Option.some.injEq] at hisl
-    cases hl : callW p n "cr_lit_pins" [vis, rs.headD 0] m with
-    | none => rw [hl] at hW; cases hW
-    | some q =>
-    obtain ⟨rl, ml⟩ := q
-    rw [hl, bW_some, Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨rfl, rfl⟩ := hW
-    obtain ⟨rfl, h0, hval⟩ := clp_callW hp hS hl
-    have hF := hS.check.pins.full h0
-    refine ⟨rfl, ?_⟩
-    obtain ⟨⟨N⟩ | ⟨str⟩⟩ := k
-    · have hrec : tfld ml LIT (tierW h) (idxW h) 0 = 0 := hrel.1
-      rw [hrec] at hisl
-      rw [← hisl] at hval
-      simp only [show (0 : Word) ≠ 1 by decide, ite_false, ite_true] at hval
-      refine ⟨_, ?_, by rw [List.headD_cons]; exact hval.trans (by rw [pinsFound_nat])⟩
+    simp only [clW, hs, hcc, ↓reduceIte] at hW
+    have hE := hS.check.env
+    rcases hk with hk | hk | hk
+    · -- a numeral: `cr_lit_pins`
+      obtain ⟨N, hN, -⟩ := k0 hk
+      rw [hv] at hN; cases hN
+      simp only [hk, ↓reduceIte] at hW
+      cases hl : callW p n "cr_lit_pins" [vis] m with
+      | none => simp only [ntBW, hl] at hW; cases hW
+      | some q =>
+      obtain ⟨rl, ml⟩ := q
+      simp only [ntBW, hl, Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨rfl, rfl⟩ := hW
+      obtain ⟨rfl, h0, hval⟩ := clp_callW hp hS hl
+      have hF := hS.check.pins.full h0
+      refine ⟨rfl, _, ?_, by rw [List.headD_cons]; exact hval.trans (by rw [pinsFound_nat])⟩
       simp [pinNat, pinNatZero, pinNatSucc, PIN_NAT, PIN_NAT_ZERO, PIN_NAT_SUCC,
         StateT.run_bind, pinAt_run hF, except_ok_bind]
       rfl
-    · have hrec : tfld ml LIT (tierW h) (idxW h) 0 = 1 := hrel.1
-      rw [hrec] at hisl
-      rw [← hisl] at hval
-      simp only [ite_true, show (1 : Word) ≠ 0 by decide, ite_false] at hval
-      refine ⟨_, ?_, by rw [List.headD_cons]; exact hval.trans (by rw [pinsFound_str])⟩
-      simp [pinNat, pinNatZero, pinNatSucc, pinString, pinStringOfList, pinList, pinListNil,
-        pinListCons, pinChar, pinCharOfNat, PIN_NAT, PIN_NAT_ZERO, PIN_NAT_SUCC, PIN_STRING,
-        PIN_STRING_OF_LIST, PIN_LIST, PIN_LIST_NIL, PIN_LIST_CONS, PIN_CHAR, PIN_CHAR_OF_NAT,
-        StateT.run_bind, pinAt_run hF, except_ok_bind]
-      rfl
+    -- a string or byte array literal: `lits_stored` over `0‥3`, `3‥12` (and `12‥14` for a string)
+    all_goals
+      have hk0 : tfld m LIT (tierW h) (idxW h) 0 ≠ 0 := by rw [hk]; decide
+      simp only [hk0, ↓reduceIte] at hW
+      obtain ⟨⟨r2, m2⟩, h2⟩ : ∃ q, callW p n "lits_stored" [vis, 0, 3] m = some q := by
+        cases h2 : callW p n "lits_stored" [vis, 0, 3] m with
+        | none => simp only [ntBW, h2] at hW; cases hW
+        | some q => exact ⟨q, rfl⟩
+      obtain ⟨hm2, e2, -⟩ := litsStored_call hp.erg hp.brg hp.ef hp.ls hE (by decide) h2
+      subst m2
+      simp only [ntBW, h2, UInt64.reduceToNat] at hW e2
+    · -- a string: `0‥3`, `3‥12`, `12‥14`
+      obtain ⟨s, hs', -⟩ := k1 hk
+      rw [hv] at hs'; cases hs'
+      have hb : fe.strLitStoredBy =
+          (fe.litsStored 0 3 && fe.litsStored 3 12 && fe.litsStored 12 14) := rfl
+      by_cases z2 : r2.headD 0 = 0
+      · simp only [z2, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
+        obtain ⟨rfl, rfl⟩ := hW
+        rw [z2] at e2
+        refine ⟨rfl, fe.strLitStoredBy, rfl, ?_⟩
+        rw [hb, ← e2]; rfl
+      simp only [z2, ↓reduceIte] at hW
+      cases h3 : callW p n "lits_stored" [vis, 3, 12] m with
+      | none => simp only [h3] at hW; cases hW
+      | some q3 =>
+      obtain ⟨r3, m3⟩ := q3
+      obtain ⟨hm3, e3, -⟩ := litsStored_call hp.erg hp.brg hp.ef hp.ls hE (by decide) h3
+      subst m3
+      simp only [h3, UInt64.reduceToNat, hk, show (1 : Word) ≠ 2 by decide, or_false] at hW e3
+      have f2 : fe.litsStored 0 3 = true := by rw [← e2]; simpa using z2
+      by_cases z3 : r3.headD 0 = 0
+      · simp only [z3, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
+        obtain ⟨rfl, rfl⟩ := hW
+        rw [z3] at e3
+        refine ⟨rfl, fe.strLitStoredBy, rfl, ?_⟩
+        rw [hb, f2, ← e3]; rfl
+      simp only [z3, ↓reduceIte] at hW
+      cases h4 : callW p n "lits_stored" [vis, 12, 14] m with
+      | none => simp only [h4] at hW; cases hW
+      | some q4 =>
+      obtain ⟨r4, m4⟩ := q4
+      obtain ⟨hm4, e4, o4⟩ := litsStored_call hp.erg hp.brg hp.ef hp.ls hE (by decide) h4
+      subst m4
+      simp only [h4, UInt64.reduceToNat, Option.some.injEq, Prod.mk.injEq] at hW e4
+      obtain ⟨rfl, rfl⟩ := hW
+      have f3 : fe.litsStored 3 12 = true := by rw [← e3]; simpa using z3
+      refine ⟨rfl, fe.strLitStoredBy, rfl, ?_⟩
+      rw [hb, f2, f3, ← e4, List.headD_cons]
+      rcases o4 with o | o <;> rw [o] <;> rfl
+    · -- a byte array: `0‥3`, `3‥12`
+      obtain ⟨b, hb', -⟩ := k2 hk
+      rw [hv] at hb'; cases hb'
+      have hb : fe.byteLitStoredBy = (fe.litsStored 0 3 && fe.litsStored 3 12) := rfl
+      by_cases z2 : r2.headD 0 = 0
+      · simp only [z2, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
+        obtain ⟨rfl, rfl⟩ := hW
+        rw [z2] at e2
+        refine ⟨rfl, fe.byteLitStoredBy, rfl, ?_⟩
+        rw [hb, ← e2]; rfl
+      simp only [z2, ↓reduceIte] at hW
+      cases h3 : callW p n "lits_stored" [vis, 3, 12] m with
+      | none => simp only [h3] at hW; cases hW
+      | some q3 =>
+      obtain ⟨r3, m3⟩ := q3
+      obtain ⟨hm3, e3, o3⟩ := litsStored_call hp.erg hp.brg hp.ef hp.ls hE (by decide) h3
+      subst m3
+      simp only [h3, UInt64.reduceToNat, hk, or_true, ↓reduceIte, Option.some.injEq,
+        Prod.mk.injEq] at hW e3
+      obtain ⟨rfl, rfl⟩ := hW
+      have f2 : fe.litsStored 0 3 = true := by rw [← e2]; simpa using z2
+      refine ⟨rfl, fe.byteLitStoredBy, rfl, ?_⟩
+      rw [hb, f2, ← e3, List.headD_cons]
+      rcases o3 with o | o <;> rw [o] <;> rfl
+
   | fvar i ty => have := hR.1; rw [this] at hleaf; simp at hleaf
   | app f x => have := hR.1; rw [this] at hleaf; simp at hleaf
   | lam t b => have := hR.1; rw [this] at hleaf; simp at hleaf

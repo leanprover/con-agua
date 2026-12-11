@@ -8,6 +8,7 @@ import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.DefEqLeaves
+import ConAgua.Arena.LitView
 import ConAgua.Checker.NoVerdictTree
 public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndView
@@ -89,6 +90,7 @@ def ueOrS : Option Bool → Option Bool → Option Bool
 def hslN (F : EIdx → Option Bool) : ENodeView → Option Bool
   | .lit (.strVal _) => some true
   | .lit (.natVal _) => some false
+  | .lit (.byteArrayVal _) => some false
   | .bvar _ => some false
   | .sort _ => some false
   | .const _ _ => some false
@@ -566,13 +568,16 @@ theorem hslW_pure (a : AState) : ∀ (n : Nat) (m : Mem) (f h r : Word), ArenaR 
       rw [hslW.arm1 n m f h hf0 hne hg] at hW
       cases hW
       obtain ⟨hok, h8⟩ := ue_eViewW_lit hne hg
-      have hk := defeq_view_lit_nat m a hA h hh hok h8
-      by_cases hk0 : tfld m LIT (tierW h) (idxW h) 0 = 0
-      · obtain ⟨N, hN, -⟩ := hk.1 hk0
+      obtain ⟨k0, k1, k2, hk⟩ := lit_view_kind m a hA h hh hok h8
+      rcases hk with hk0 | hk0 | hk0
+      · obtain ⟨N, hN, -⟩ := k0 hk0
         rw [hv] at hN; cases hN
         simp [hslN, hk0]
-      · obtain ⟨l', hs, -⟩ := hk.2 hk0
+      · obtain ⟨s, hs, -⟩ := k1 hk0
         rw [hv] at hs; cases hs
+        simp [hslN, hk0]
+      · obtain ⟨b, hb, -⟩ := k2 hk0
+        rw [hv] at hb; cases hb
         simp [hslN, hk0]
     | fvar _ ty =>
       simp only [ViewR, L.getD_one, L.getD_two] at hvr
@@ -825,7 +830,7 @@ theorem uce_rest {p : Prog} (hU : UceProg p)
   obtain ⟨s1, hs1, -, hW1⟩ := triple_of_callW (pinAt_specW p hU.pin n ⟨m, Locals.init []⟩ 13) h1
   simp only [pinAtW] at hW1
   have hflag : ¬ pinW m 0 = 0 := fun h0 => by simp [h0] at hW1
-  rw [ite_eq_right hflag, ite_eq_right (by decide), ite_eq_right (by decide)] at hW1
+  rw [ite_eq_right hflag, ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW1
   simp only [Option.some.injEq, Prod.mk.injEq] at hW1
   obtain ⟨rfl, hm1⟩ := hW1
   have hm1' : m1 = m := hs1 ▸ hm1.symm

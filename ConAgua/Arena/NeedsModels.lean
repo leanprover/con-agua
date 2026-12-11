@@ -101,10 +101,29 @@ l_model pinFootprintNat_specW (p : Prog) (hf : p.lookup "pin_footprint_nat" = so
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
+l_model strFootprint_specW (p : Prog) (hf : p.lookup "str_footprint" = some strFootprintL)
+  fns [hf ↦ strFootprintW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "needs_name"]
+  grind [arena_grind] fold [tierW, idxW, erRd]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+
+l_model ofListFootprint_specW (p : Prog) (hf : p.lookup "of_list_footprint" = some ofListFootprintL)
+  fns [hf ↦ ofListFootprintW list]
+  specs [callW_spec p n "pin_at", callW_spec p n "needs_name", callW_spec p n "str_footprint"]
+  grind [arena_grind] fold [tierW, idxW, erRd]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+
+l_model pinFootprintLits_specW (p : Prog) (hf : p.lookup "pin_footprint_lits" = some pinFootprintLitsL)
+  fns [hf ↦ pinFootprintLitsW list]
+  specs [callW_spec p n "byte_op_has", callW_spec p n "byte_op_reads", callW_spec p n "pin_at",
+    callW_spec p n "str_footprint", callW_spec p n "of_list_gate_has", callW_spec p n "of_list_footprint"]
+  grind [arena_grind] fold [tierW, idxW, erRd]
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+
 l_model pinFootprint_specW (p : Prog) (hf : p.lookup "pin_footprint" = some pinFootprintL)
   fns [hf ↦ pinFootprintW list]
-  specs [callW_spec p n "nat_op_name", callW_spec p n "pin_footprint_nat",
-    callW_spec p n "pin_footprint_reduce"]
+  specs [callW_spec p n "pin_range_has", callW_spec p n "pin_footprint_nat",
+    callW_spec p n "pin_footprint_reduce", callW_spec p n "pin_footprint_lits"]
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 

@@ -36,7 +36,11 @@ theorem viewR_shape {rv : List Word} {v : ENodeView} (h : ViewR rv v) :
       H (rv.tail.tail.headD 0) ∧ decI (rv.tail.tail.headD 0) = us) ∨
     (rv.headD 0 = 4 ∧ ∃ f a, v = .app f a ∧ H (rv.tail.headD 0) ∧ decE (rv.tail.headD 0) = f ∧
       H (rv.tail.tail.headD 0) ∧ decE (rv.tail.tail.headD 0) = a) ∨
-    (rv.headD 0 ≠ 3 ∧ rv.headD 0 ≠ 4 ∧ (∀ c us, v ≠ .const c us) ∧ ∀ f a, v ≠ .app f a) := by
+    (rv.headD 0 = 9 ∧ ∃ sn e, v = .proj sn (rv.tail.tail.headD 0).toNat e ∧ H (rv.tail.headD 0) ∧
+      decI (rv.tail.headD 0) = sn ∧ H (rv.tail.tail.tail.headD 0) ∧
+      decE (rv.tail.tail.tail.headD 0) = e) ∨
+    (rv.headD 0 ≠ 3 ∧ rv.headD 0 ≠ 4 ∧ rv.headD 0 ≠ 9 ∧ (∀ c us, v ≠ .const c us) ∧
+      (∀ f a, v ≠ .app f a) ∧ ∀ sn i e, v ≠ .proj sn i e) := by
   cases v <;> simp only [ViewR] at h
   case const c us =>
     left
@@ -46,9 +50,13 @@ theorem viewR_shape {rv : List Word} {v : ENodeView} (h : ViewR rv v) :
     right; left
     obtain ⟨h0, h1, h2, h3, h4⟩ := h
     refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
+  case proj sn i e =>
+    right; right; left
+    obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
+    refine ⟨h0, sn, e, ?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
   all_goals
-    right; right
-    refine ⟨?_, ?_, fun _ _ => by simp, fun _ _ => by simp⟩ <;> simp_all
+    right; right; right
+    refine ⟨?_, ?_, ?_, fun _ _ => by simp, fun _ _ => by simp, fun _ _ _ => by simp⟩ <;> simp_all
 
 theorem decNL_getW : ∀ (m : Mem) (l o : Nat) (xs : List Nat), decNL m o l = some xs →
     xs.length = l ∧ ∀ (j : Nat) (hj : j < xs.length), ∃ w : Word, iwA m (o + j) = some w ∧
@@ -130,7 +138,8 @@ structure NatSubProg (p : Prog) : Prop extends NatEqProg p where
 /-- **`subst_const0` is its model `sc0W`** (generated). -/
 l_model sc0_specW (p : Prog) (hp : p.lookup "subst_const0" = some substConst0L)
   fns [hp ↦ sc0W list]
-  specs [callW_spec p n "e_view", callW_spec p n "pin_word", callW_spec p n "subst_const0", callW_spec p n "mk_app"]
+  specs [callW_spec p n "e_view", callW_spec p n "pin_word", callW_spec p n "subst_const0", callW_spec p n "mk_app",
+    callW_spec p n "mk_proj"]
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW instances 10000
 
 theorem sc0_ref (hN : NatSubProg p) (nm r : Word) :
@@ -168,7 +177,8 @@ theorem sc0_ref (hN : NatSubProg p) (nm r : Word) :
     have hfuel1 : (fuel - 1).toNat = f := by
       have : 0 < fuel.toNat := Nat.pos_of_ne_zero (fun e => hnz (UInt64.toNat_inj.mp (by simpa using e)))
       rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; omega)]; simp; omega
-    rcases viewR_shape hvr with ⟨h3, c, us, hvv, hc0, hcd, hu0, hud⟩ | ⟨h4, fa, aa, hvv, hf0, hfd, ha0, had⟩ | ⟨hn3, hn4, hnc, hna⟩
+    rcases viewR_shape hvr with ⟨h3, c, us, hvv, hc0, hcd, hu0, hud⟩ | ⟨h4, fa, aa, hvv, hf0, hfd, ha0, had⟩ |
+      ⟨h9, sn, pe, hvv, hs0, hsd, he0, hed⟩ | ⟨hn3, hn4, hn9, hnc, hna, hnp⟩
     · -- a constant
       rw [ite_eq_left h3] at hw
       cases h2 : callW p k "pin_word" [52] m1 with
@@ -226,12 +236,35 @@ theorem sc0_ref (hN : NatSubProg p) (nm r : Word) :
       refine ⟨x4, a4, ?_, hS4, hg1.trans (hg2.trans (hg3.trans hg4)), hl4, hx4⟩
       simp only [substConst0, StateT.run_bind, hrun1', L.Arena.except_ok_bind, hrun2, hrun3, ← hx2, ← hx3]
       exact hrun4
-    · rw [ite_eq_right (fun e => hn3 e), ite_eq_right (fun e => hn4 e)] at hw
+    · -- a projection
+      rw [ite_eq_right (by rw [h9]; decide), ite_eq_right (by rw [h9]; decide), ite_eq_left h9] at hw
+      subst hvv hsd hed
+      cases h2 : callW p k "subst_const0" [nm, r, fuel - 1, rv.tail.tail.tail.headD 0] m1 with
+      | none => rw [h2] at hw; simp [ntBW] at hw
+      | some q2 =>
+      obtain ⟨r1, m2⟩ := q2
+      rw [h2, bW_some] at hw
+      obtain ⟨x2, a2, hrun2, hK2⟩ := ih (fuel - 1) hfuel1 (rv.tail.tail.tail.headD 0) k m1 a1 r1 m2 hS1 hn hr he0 h2
+      obtain ⟨hS2, hg2, hl2, hx2⟩ := hK2
+      cases h3 : callW p k "mk_proj" [rv.tail.headD 0, rv.tail.tail.headD 0, r1.headD 0] m2 with
+      | none => rw [h3] at hw; simp [ntBW] at hw
+      | some q3 =>
+      obtain ⟨r3, m3⟩ := q3
+      rw [h3, bW_some] at hw
+      simp only [Option.some.injEq, Prod.mk.injEq] at hw
+      obtain ⟨rfl, rfl⟩ := hw
+      obtain ⟨x3, a3, hrun3, hS3, hg3, hl3, hx3⟩ := mkProj_ref (vis := vis) (fe := fe) hN.toMasterProg
+        (rv.tail.headD 0) (rv.tail.tail.headD 0) (r1.headD 0) k m2 a2 r3 m3 hS2 h3
+      refine ⟨x3, a3, ?_, hS3, hg1.trans (hg2.trans hg3), hl3, hx3⟩
+      simp only [substConst0, StateT.run_bind, hrun1', L.Arena.except_ok_bind, hrun2, ← hx2]
+      exact hrun3
+    · rw [ite_eq_right (fun e => hn3 e), ite_eq_right (fun e => hn4 e), ite_eq_right (fun e => hn9 e)] at hw
       simp only [Option.some.injEq, Prod.mk.injEq] at hw
       obtain ⟨rfl, rfl⟩ := hw
       refine ⟨decE h, a1, ?_, hS1, hg1, by simpa using hh, rfl⟩
       simp only [substConst0, StateT.run_bind, hrun1', L.Arena.except_ok_bind]
-      cases vv <;> first | rfl | (exfalso; exact hnc _ _ rfl) | (exfalso; exact hna _ _ rfl)
+      cases vv <;> first | rfl | (exfalso; exact hnc _ _ rfl) | (exfalso; exact hna _ _ rfl) |
+        (exfalso; exact hnp _ _ _ rfl)
 
 @[refines ConRon.Arena.substConst0]
 theorem substConst0_refines (hN : NatSubProg p) (nm r fuel h : Word) :

@@ -59,6 +59,7 @@ def rrnProg : Prog :=
   [("reserved_rec_name", L.Stubs.reservedRecNameL), ("reserved_contains", reservedContains),
    ("reserved_from", reservedFrom), ("lit_guard_has", L.Stubs.litGuardHas),
    ("pin_range_has", L.Stubs.pinRangeHas), ("pin_at", pinAtL),
+   ("byte_op_has", L.Stubs.byteOpHas), ("of_list_gate_has", L.Stubs.ofListGateHas),
    ("reserved_rec_bool", L.Stubs.reservedRecBoolL)]
 
 def rrnFns : List FnName := rrnProg.map (·.1)

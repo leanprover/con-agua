@@ -477,9 +477,8 @@ def natOpEquationsL : FunDecl :=
 }
 
 /-- `subst_const0(n, r, fuel, h)`: `Expr.substConst0`: `.const n []` replaced by `r` through an
-application spine. -/
+application spine and projections. -/
 -- con-ron: ConRon/Arena/Core.lean:1599-1617 ConRon.Arena.substConst0
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.substConst0` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.substConst0]
 def substConst0L : FunDecl := lfn (n, r, fuel, h) locals (t, x, y, z, el, f2, a2, e) {
   if fuel == 0 { abort };
@@ -493,6 +492,11 @@ def substConst0L : FunDecl := lfn (n, r, fuel, h) locals (t, x, y, z, el, f2, a2
     f2 := call subst_const0(n, r, fuel - 1, x);
     a2 := call subst_const0(n, r, fuel - 1, y);
     e := call mk_app(f2, a2);
+    return e
+  };
+  if t == 9 {
+    a2 := call subst_const0(n, r, fuel - 1, z);
+    e := call mk_proj(x, y, a2);
     return e
   };
   return h
@@ -557,16 +561,16 @@ def substConst0PairsL : FunDecl := lfn (n, r, o, l) locals (p, a, b, q, ro, rl, 
   return (so, sl)
 }
 
-/-- `certify_nat_eqs(vis, o, l)`: every equation by definitional equality at depth 2. -/
--- con-ron: ConRon/Arena/DeclCheck.lean:798-807 ConRon.Arena.certifyNatEqs
--- con-ron: CHANGED since 823dfc9b — `ConRon.Arena.certifyNatEqs` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.certifyNatEqs]
-def certifyNatEqsL : FunDecl := lfn (vis, o, l) locals (p, e) {
+/-- `certify_eqs(vis, d, o, l)`: every equation by definitional equality at depth `d` (two
+variables for the structural `Nat` operations, three for the byte array operations). -/
+-- con-ron: ConRon/Arena/DeclCheck.lean:1524-1534 ConRon.Arena.certifyEqs
+@[no_expose, l_impl ConRon.Arena.certifyEqs]
+def certifyEqsL : FunDecl := lfn (vis, d, o, l) locals (p, e) {
   if l == 0 { return 1 };
   p := IW.u64[o];
-  e := call is_def_eq_core(vis, 2, IW.u64[p], IW.u64[p + 1]);
+  e := call is_def_eq_core(vis, d, IW.u64[p], IW.u64[p + 1]);
   if e == 0 { return 0 };
-  e := call certify_nat_eqs(vis, o + 1, l - 1);
+  e := call certify_eqs(vis, d, o + 1, l - 1);
   return e
 }
 
@@ -1274,7 +1278,7 @@ def declArmsNatFns : Prog :=
    ("nat_eq_pr", natEqPr), ("nat_eq_un", natEqUn), ("nat_eq_mu", natEqMu), ("nat_eq_po", natEqPo),
    ("nat_eq_be", natEqBe), ("nat_eq_bl", natEqBl), ("nat_eq_ctx", natEqCtx), ("nat_eq_disp", natEqDisp), ("nat_op_equations", natOpEquationsL),
    ("subst_const0", substConst0L), ("subst_const_all", substConstAllL),
-   ("subst_const0_pairs", substConst0PairsL), ("certify_nat_eqs", certifyNatEqsL),
+   ("subst_const0_pairs", substConst0PairsL), ("certify_eqs", certifyEqsL),
    ("div_mod_slot", divModSlot), ("div_mod_decl_pin", divModDeclPinL),
    ("div_mod_type_pins", divModTypePinsL), ("type_pin_stored", typePinStoredL),
    ("div_mod_cert_proofs", divModCertProofsL), ("eq_at1", eqAt1L), ("nat_one", natOneL),
