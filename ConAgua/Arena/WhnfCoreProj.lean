@@ -804,6 +804,8 @@ theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCa
     have hrun3 := AM.run_of_ok _ _ hok3
     rw [hres3] at hrun3
     simp only [reduceProjCoreE.k_reduce_proj_head]
+    have htop : rdW (m₁.arr64 CTL) 136 = rdW (s₀.mem.arr64 CTL) 136 := hSt₁.top
+    rw [htop]
     exact RefE.ret hrun3 ((⟨⟨M₃, hS₃, hK₁.trans (hK₂.trans hK₃),
       (hSt₁.trans hSt₂).toGrew.trans hSt₃⟩, rfl, hrw3⟩ :
         GrowPost decOptR dn s₀.mem vis fe MM eb ResW (r₃, m₃) _ _).restore _ rfl hrw3)
@@ -838,7 +840,7 @@ theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : 
   -- the rest after the scrutinee's normalization `(r₁, m₁)`
   have rest : ∀ (r₁ : List Word) (m₁ : Mem) (a₁ : AState) (M₁ : ModeMaps),
       CoreS dn m₁ a₁ vis fe M₁ eb → KeptAll MM M₁ eb → StackKept s₀.mem m₁ → HW (r₁.headD 0) →
-      RefE (KnotUpToE p n) (coreStepProjE.k_whnf_core p n mode vis d e sn i (.ok (r₁, m₁)))
+      RefE (KnotUpToE p n) (coreStepProjE.k_whnf_core p n mode vis e sn i (.ok (r₁, m₁)))
         (do match ← reduceProjCore (decMode mode) fe (decI sn) i.toNat (decE (r₁.headD 0)) with
             | some m' => pure (WhnfStep.cont m')
             | none => pure (WhnfStep.done (decE e))) a₁
