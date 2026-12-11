@@ -149,8 +149,7 @@ l_model byteTableOk_specW (p : Prog) (hp : p.lookup "byte_table_ok" = some byteT
 table record's four words. -/
 @[refines ConRon.Arena.projTableOk]
 theorem projTableOk_word {p : Prog} (hp : LitProjProg p) (n : Nat) (s₀ : St) {fe : IFEnv}
-    (vis t i ctor np nf : Word) (hE : EnvR s₀.mem vis fe) (hsz : (s₀.mem.arr64 EREC).size < 2 ^ 63)
-    (hc : HW ctor) :
+    (vis t i ctor np nf : Word) (hE : EnvR s₀.mem vis fe) (hc : HW ctor) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "proj_table_ok" [vis, t, i, ctor, np, nf]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧
       decBool r = projTableOk fe (decI t) i.toNat (decI ctor) np.toNat nf.toNat ∧
@@ -170,7 +169,7 @@ theorem projTableOk_word {p : Prog} (hp : LitProjProg p) (n : Nat) (s₀ : St) {
   obtain ⟨s₁, hs₁, -, hW⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
     (findProj_spec p hp.projp n _ vis t i) c1
   rw [hs₁] at hW
-  obtain ⟨hm₁, -, hfx, hfound⟩ := findProj_word p hp.projp n ⟨s₀.mem, Locals.init []⟩ vis t i hE hsz
+  obtain ⟨hm₁, -, hfx, hfound⟩ := findProj_word p hp.projp n ⟨s₀.mem, Locals.init []⟩ vis t i hE
     (s' := ⟨m₁, Locals.init []⟩) hW
   have e₁ : m₁ = s₀.mem := hm₁
   subst e₁
@@ -212,8 +211,11 @@ theorem projTableOk_word {p : Prog} (hp : LitProjProg p) (n : Nat) (s₀ : St) {
 
 /-- **`str_table_ok(vis)` is `strTableOk`**, a read. -/
 @[refines ConRon.Arena.strTableOk]
-theorem strTableOk_ok (p : Prog) (hp : LitProjProg p) : StrTableOkOK p := by
-  intro n s₀ a₀ dn vis fe M eb hS
+theorem strTableOk_okR (p : Prog) (hp : LitProjProg p) (n : Nat) (s₀ : St) (a₀ : AState) (vis : Word)
+    (fe : IFEnv) (hP : PinsFull s₀.mem a₀.pins) (hE : EnvR s₀.mem vis fe) :
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "str_table_ok" [vis]
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (strTableOk fe).run a₀ = .ok (decBool r, a₀) ∧
+      (r.headD 0).toNat ≤ 1; ⊤⦄ := by
   refine triple_post (strTableOk_specW p hp.strTableOk n s₀ vis) fun r s ⟨hL, hm⟩ => ⟨hL, ?_⟩
   cases n with
   | zero => rw [strTableOkW.eq_1] at hm; cases hm
@@ -236,13 +238,13 @@ theorem strTableOk_ok (p : Prog) (hp : LitProjProg p) : StrTableOkOK p := by
   rw [c3] at hm
   simp only [strTableOkW.k_proj_table_ok, Option.some.injEq, Prod.mk.injEq] at hm
   obtain ⟨hr, hm⟩ := hm
-  have hcw : HW (r₂.headD 0) := by rw [hr₂]; exact hS.pins.lits_lt 0 (by decide)
+  have hcw : HW (r₂.headD 0) := by rw [hr₂]; exact hP.lits_lt 0 (by decide)
   obtain ⟨s₃, hs₃, -, hm₃, hres, hbd⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
-    (projTableOk_word hp n _ vis _ 1 _ 0 2 hS.env hS.erec hcw) c3
+    (projTableOk_word hp n _ vis _ 1 _ 0 2 hE hcw) c3
   refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_, by rw [← hr]; exact hbd⟩
-  have e1 : (pinAt 5).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_run hS.pins 5 (by decide)
+  have e1 : (pinAt 5).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_run hP 5 (by decide)
   have e2 : (pinAt 52).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
-    rw [hr₂]; exact pinAt_runLit hS.pins 52 (by decide) (by decide)
+    rw [hr₂]; exact pinAt_runLit hP 52 (by decide) (by decide)
   simp only [strTableOk, pinString, PIN_STRING, pinStringOfByteArray, PIN_STRING_OF_BYTE_ARRAY, StateT.run_bind, e1, e2, except_ok_bind]
   have hres' := hres
   simp only [UInt64.toNat_ofNat] at hres'
@@ -250,10 +252,17 @@ theorem strTableOk_ok (p : Prog) (hp : LitProjProg p) : StrTableOkOK p := by
   simp only [decBool, hr]
   rfl
 
+
+theorem strTableOk_ok (p : Prog) (hp : LitProjProg p) : StrTableOkOK p :=
+  fun n s₀ a₀ _ vis fe _ _ hS => strTableOk_okR p hp n s₀ a₀ vis fe hS.pins hS.env
+
 /-- **`byte_table_ok(vis)` is `byteTableOk`**, a read. -/
 @[refines ConRon.Arena.byteTableOk]
-theorem byteTableOk_ok (p : Prog) (hp : LitProjProg p) : ByteTableOkOK p := by
-  intro n s₀ a₀ dn vis fe M eb hS
+theorem byteTableOk_okR (p : Prog) (hp : LitProjProg p) (n : Nat) (s₀ : St) (a₀ : AState) (vis : Word)
+    (fe : IFEnv) (hP : PinsFull s₀.mem a₀.pins) (hE : EnvR s₀.mem vis fe) :
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "byte_table_ok" [vis]
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (byteTableOk fe).run a₀ = .ok (decBool r, a₀) ∧
+      (r.headD 0).toNat ≤ 1; ⊤⦄ := by
   refine triple_post (byteTableOk_specW p hp.byteTableOk n s₀ vis) fun r s ⟨hL, hm⟩ => ⟨hL, ?_⟩
   cases n with
   | zero => rw [byteTableOkW.eq_1] at hm; cases hm
@@ -276,19 +285,23 @@ theorem byteTableOk_ok (p : Prog) (hp : LitProjProg p) : ByteTableOkOK p := by
   rw [c3] at hm
   simp only [byteTableOkW.k_proj_table_ok, Option.some.injEq, Prod.mk.injEq] at hm
   obtain ⟨hr, hm⟩ := hm
-  have hcw : HW (r₂.headD 0) := by rw [hr₂]; exact hS.pins.lits_lt 4 (by decide)
+  have hcw : HW (r₂.headD 0) := by rw [hr₂]; exact hP.lits_lt 4 (by decide)
   obtain ⟨s₃, hs₃, -, hm₃, hres, hbd⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
-    (projTableOk_word hp n _ vis _ 0 _ 0 1 hS.env hS.erec hcw) c3
+    (projTableOk_word hp n _ vis _ 0 _ 0 1 hE hcw) c3
   refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_, by rw [← hr]; exact hbd⟩
-  have e1 : (pinAt 54).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_runLit hS.pins 54 (by decide) (by decide)
+  have e1 : (pinAt 54).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_runLit hP 54 (by decide) (by decide)
   have e2 : (pinAt 56).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
-    rw [hr₂]; exact pinAt_runLit hS.pins 56 (by decide) (by decide)
+    rw [hr₂]; exact pinAt_runLit hP 56 (by decide) (by decide)
   simp only [byteTableOk, pinByteArray, PIN_BYTE_ARRAY, pinByteArrayMk, PIN_BYTE_ARRAY_MK, StateT.run_bind, e1, e2, except_ok_bind]
   have hres' := hres
   simp only [UInt64.toNat_ofNat] at hres'
   rw [← hres']
   simp only [decBool, hr]
   rfl
+
+
+theorem byteTableOk_ok (p : Prog) (hp : LitProjProg p) : ByteTableOkOK p :=
+  fun n s₀ a₀ _ vis fe _ _ hS => byteTableOk_okR p hp n s₀ a₀ vis fe hS.pins hS.env
 
 /-- **`byte_lit_stored(vis)` is `fe.byteLitStoredBy`**: `natLitStoredBy`, then the nine names of
 the byte array literal (`litsStored 3 12`). -/
