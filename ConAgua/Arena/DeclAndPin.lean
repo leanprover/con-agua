@@ -36,6 +36,7 @@ open L.Front (DECL DLP DeclsF DeclAt CVAt dw)
 /-- `and_block_named(bo, bl)`: some member of the inductive block at `DLP[bo ‥ bo + bl)` (record
 pointers into `DLP` (`DIND`), a record's name at `+ CI.cv + CV.name`) declares one of the three pinned `And` names. -/
 -- con-ron: ConRon/Arena/Basis.lean:347-352 ConRon.Arena.blockAndNamed
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.blockAndNamed` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.blockAndNamed]
 def andBlockNamed : FunDecl := lfn (bo, bl) locals (s, x, r) {
   if bl == 0 { return 0 };
@@ -51,6 +52,7 @@ three pinned `And` names, or an inductive block that declares none of them, or o
 is the pinned `And` block (two parameters, equal to the ROM's `andPin` up to the canonical form:
 the block copied into `EREC` and an `IW` slice, `canon_eq_list`). -/
 -- con-ron: ConRon/Arena/Basis.lean:361-379 ConRon.Arena.andPinOk
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.andPinOk` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.andPinOk]
 def andPinOkL : FunDecl := lfn (i) locals (x, k, bo, bl, nmd, np, o, l, io, il, po, pl, e) {
   if PINS.u64[0] == 0 { abort R_PIN_DATA };

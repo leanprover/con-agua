@@ -128,6 +128,7 @@ present with the same five mask bits) and `neverZero`. -/
 
 /-- `rule_eq_a(q, q')`: `ctor`, `nfields`, the fire kind (`RecLayout/Rule.lean`). -/
 -- con-ron: ConRon/Arena/Canon.lean:180-194 ConRon.Arena.canonRulesEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonRulesEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def ruleEqA : FunDecl := lfn (q, r) locals () {
   if EREC⦃q⦄ != EREC⦃r⦄ { return 0 };
   if EREC⦃q + ⟪Rule.nfields⟫⦄ != EREC⦃r + ⟪Rule.nfields⟫⦄ { return 0 };
@@ -137,6 +138,7 @@ present with the same five mask bits) and `neverZero`. -/
 /-- `rule_eq_b(q, q')`: a nested fire's two slices (levels and pins), a `levels` fire's level
 slice; a plain fire has none. -/
 -- con-ron: ConRon/Arena/Canon.lean:180-194 ConRon.Arena.canonRulesEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonRulesEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def ruleEqB : FunDecl := lfn (q, r) locals (e) {
   if EREC⦃q + ⟪Rule.fire⟫⦄ == 1 {
     e := call er_sl_at(q, r, ⟪Rule.lvlsOff⟫);
@@ -154,6 +156,7 @@ slice; a plain fire has none. -/
 /-- `rule_eq_but_rhs(q, q')`: two recursor rules (`decRule`) agree on every field but
 `rhs` (the twin's `{ r with rhs := default } == { r' with rhs := default }`). -/
 -- con-ron: ConRon/Arena/Canon.lean:180-194 ConRon.Arena.canonRulesEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonRulesEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def ruleEqButRhs : FunDecl := lfn (q, r) locals (e) {
   e := call rule_eq_a(q, r);
   if e == 0 { return 0 };
@@ -229,6 +232,7 @@ def ciToCv : FunDecl := lfn (p) locals () {
 
 /-- `canon_names_go(i, n)`: the numbered names `⟨i⟩ … ⟨i + n - 1⟩`, interned, as an `IW` slice. -/
 -- con-ron: ConRon/Arena/Canon.lean:52-63 ConRon.Arena.canonNamesGo
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonNamesGo` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonNamesGo]
 def canonNamesGo : FunDecl := lfn (i, n) locals (a, h, o, l, q, m) {
   if n == 0 { return (0, 0) };
@@ -243,6 +247,7 @@ def canonNamesGo : FunDecl := lfn (i, n) locals (a, h, o, l, q, m) {
 
 /-- `canon_names(n)`. -/
 -- con-ron: ConRon/Arena/Canon.lean:65-67 ConRon.Arena.canonNames
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonNames` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonNames]
 def canonNames : FunDecl := lfn (n) locals (o, l) {
   (o, l) := call canon_names_go(0, n);
@@ -252,6 +257,7 @@ def canonNames : FunDecl := lfn (n) locals (o, l) {
 /-- `canon_name_map(po, pl, co, cl, n)`: the `i`-th parameter of `ps` becomes `cs[i]` (or stays,
 past `cs`), anything else stays. -/
 -- con-ron: ConRon/Arena/Canon.lean:69-77 ConRon.Arena.canonNameMap
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonNameMap` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonNameMap]
 def canonNameMap : FunDecl := lfn (po, pl, co, cl, n) locals (f, i, r) {
   (f, i) := call sl_find(po, pl, n);
@@ -265,6 +271,7 @@ def canonNameMap : FunDecl := lfn (po, pl, co, cl, n) locals (f, i, r) {
 /-- `canon_level_eq(po, pl, qo, ql, co, cl, fuel, u, v)`: `canonLevelEq`, in lockstep on the two
 level handles (`lv_node`'s tags: `0` zero, `1` succ, `2` max, `3` imax, `4` param). -/
 -- con-ron: ConRon/Arena/Canon.lean:81-103 ConRon.Arena.canonLevelEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonLevelEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonLevelEq]
 def canonLevelEq : FunDecl :=
     lfn (po, pl, qo, ql, co, cl, fuel, u, v) locals (ta, a1, a2, tb, b1, b2, r, x, y) {
@@ -294,6 +301,7 @@ def canonLevelEq : FunDecl :=
 /-- `canon_level_list_eq(po, pl, qo, ql, co, cl, fuel, ao, al, bo, bl)`: two `IW` slices of level
 handles, pairwise. -/
 -- con-ron: ConRon/Arena/Canon.lean:105-115 ConRon.Arena.canonLevelListEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonLevelListEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonLevelListEq]
 def canonLevelListEq : FunDecl :=
     lfn (po, pl, qo, ql, co, cl, fuel, ao, al, bo, bl) locals (r, u, v) {
@@ -309,6 +317,7 @@ def canonLevelListEq : FunDecl :=
 
 /-- `canon_levels_eq(po, pl, qo, ql, co, cl, fuel, us, vs)`: at two level-list handles. -/
 -- con-ron: ConRon/Arena/Canon.lean:117-121 ConRon.Arena.canonLevelsEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonLevelsEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonLevelsEq]
 def canonLevelsEq : FunDecl :=
     lfn (po, pl, qo, ql, co, cl, fuel, us, vs) locals (ao, al, bo, bl, r) {
@@ -322,6 +331,7 @@ def canonLevelsEq : FunDecl :=
 
 /-- `canon_expr_eq(po, pl, qo, ql, co, cl, fuel, a, b)`: `canonExprEq`, both views first. -/
 -- con-ron: ConRon/Arena/Canon.lean:125-163 ConRon.Arena.canonExprEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonExprEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonExprEq]
 def canonExprEq : FunDecl :=
     lfn (po, pl, qo, ql, co, cl, fuel, a, b) locals (t, x, y, z, s, x2, y2, z2, r) {
@@ -369,6 +379,7 @@ def canonExprEq : FunDecl :=
 /-- `canon_ctx(cp, cq)`: the renaming context of two constant values: the interned numerals for
 `cp`'s parameter count, then both parameter lists, as `(po, pl, qo, ql, co, cl)`. -/
 -- con-ron: ConRon/Arena/Canon.lean:52-63 ConRon.Arena.canonNamesGo
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonNamesGo` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def canonCtx : FunDecl := lfn (cp, cq) locals (n, co, cl, po, pl, qo, ql) {
   n := EREC⦃cp + ⟪CV.lpsLen⟫⦄;
   (co, cl) := call canon_names(n);
@@ -380,6 +391,7 @@ def canonExprEq : FunDecl :=
 /-- `cv_canon_eq(q, q')`: `IConstantVal.canonEq`: the names and the parameter counts first, then
 the types under the renaming. -/
 -- con-ron: ConRon/Arena/Canon.lean:167-178 ConRon.Arena.IConstantVal.canonEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.IConstantVal.canonEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.IConstantVal.canonEq]
 def cvCanonEq : FunDecl := lfn (q, r) locals (co, cl, po, pl, qo, ql, e, a, b) {
   if EREC⦃q⦄ != EREC⦃r⦄ || EREC⦃q + ⟪CV.lpsLen⟫⦄ != EREC⦃r + ⟪CV.lpsLen⟫⦄ { return 0 };
@@ -393,6 +405,7 @@ def cvCanonEq : FunDecl := lfn (q, r) locals (co, cl, po, pl, qo, ql, e, a, b) {
 /-- `canon_rules_eq(po, pl, qo, ql, co, cl, fuel, o, l, o', l')`: two `EREC` rule slices, every
 field but the right-hand side compared as it stands, the right-hand sides canonically. -/
 -- con-ron: ConRon/Arena/Canon.lean:180-194 ConRon.Arena.canonRulesEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonRulesEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonRulesEq]
 def canonRulesEq : FunDecl :=
     lfn (po, pl, qo, ql, co, cl, fuel, o1, l1, o2, l2) locals (e, a, b) {
@@ -411,6 +424,7 @@ def canonRulesEq : FunDecl :=
 
 /-- `ci_canon_defn(p, p')`: two definitions, hints first, then the common data, then the values. -/
 -- con-ron: ConRon/Arena/Canon.lean:196-221 ConRon.Arena.IConstantInfo.canonEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.IConstantInfo.canonEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def ciCanonDefn : FunDecl := lfn (p, q) locals (e, co, cl, po, pl, qo, ql, a, b) {
   e := call hint_eq(p + ⟪CI.defnHint⟫, q + ⟪CI.defnHint⟫);
   if e == 0 { return 0 };
@@ -426,6 +440,7 @@ def canonRulesEq : FunDecl :=
 /-- `ci_canon_rec(p, p')`: two recursors, the two counts and `isK` first, then the common data,
 then the rules. -/
 -- con-ron: ConRon/Arena/Canon.lean:196-221 ConRon.Arena.IConstantInfo.canonEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.IConstantInfo.canonEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def ciCanonRec : FunDecl := lfn (p, q) locals (e, co, cl, po, pl, qo, ql, o1, l1, o2, l2) {
   if EREC⦃p + ⟪CI.recMajor⟫⦄ != EREC⦃q + ⟪CI.recMajor⟫⦄ || EREC⦃p + ⟪CI.recPrefix⟫⦄ != EREC⦃q + ⟪CI.recPrefix⟫⦄ { return 0 };
   e := call b_eq(EREC⦃p + ⟪CI.recIsK⟫⦄, EREC⦃q + ⟪CI.recIsK⟫⦄);
@@ -444,6 +459,7 @@ then the rules. -/
 /-- `ci_canon_eq(p, p')`: `IConstantInfo.canonEq`, kind by kind (a definition's hints first, a
 recursor's two counts first; an inductive's capabilities are not compared). -/
 -- con-ron: ConRon/Arena/Canon.lean:196-221 ConRon.Arena.IConstantInfo.canonEq
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.IConstantInfo.canonEq` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.IConstantInfo.canonEq]
 def ciCanonEq : FunDecl := lfn (p, q) locals (k, e) {
   k := EREC⦃p⦄;
@@ -462,6 +478,7 @@ def ciCanonEq : FunDecl := lfn (p, q) locals (k, e) {
 
 /-- `canon_eq_list(o, l, o', l')`: two `IW` slices of constant records, member for member. -/
 -- con-ron: ConRon/Arena/Canon.lean:223-230 ConRon.Arena.canonEqList
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.canonEqList` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.canonEqList]
 def canonEqListL : FunDecl := lfn (o1, l1, o2, l2) locals (e, a, b) {
   if l1 == 0 && l2 == 0 { return 1 };

@@ -235,7 +235,7 @@ def rciBlock : FunDecl := lfn (s) locals (q, c, o, z) {
 /-! ## The entries -/
 
 /-- `rom_basis_decls(kind)`: the raw basis block of `kind` (`0` eqK … `4` quotK). -/
--- con-ron: ConRon/Arena/Basis.lean:38-41 ConRon.Arena.BasisKind.decls
+-- con-ron: ConRon/Arena/Basis.lean:36-39 ConRon.Arena.BasisKind.decls
 @[no_expose, l_impl ConRon.Arena.BasisKind.decls]
 def romBasisDeclsL : FunDecl := lfn (kind) locals (o, l) {
   if kind >= 5 { abort };
@@ -244,7 +244,7 @@ def romBasisDeclsL : FunDecl := lfn (kind) locals (o, l) {
 }
 
 /-- `rom_ci(id)`: the constant `romCiT id` at a fresh memo, an `EREC` record pointer. -/
--- con-ron: ConRon/Arena/Basis.lean:43-47 ConRon.Arena.natA
+-- con-ron: ConRon/Arena/Basis.lean:41-45 ConRon.Arena.natA
 -- con-ron: ConRon/Arena/StdAxioms.lean:70-71 ConRon.Arena.iffA
 -- con-ron: ConRon/Arena/StdAxioms.lean:72-73 ConRon.Arena.iffIntroA
 -- con-ron: ConRon/Arena/StdAxioms.lean:74-75 ConRon.Arena.iffRecA
@@ -299,6 +299,7 @@ def romExprPinL : FunDecl := lfn (id) locals (q, z, h) {
 
 /-- `rom_and_pin()`: the pinned `And` block (`andPinDecls`, `internCIList andPin`), an `IW` slice. -/
 -- con-ron: ConRon/Arena/Basis.lean:332-336 ConRon.Arena.andPinDecls
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.andPinDecls` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.andPinDecls]
 def romAndPinL : FunDecl := lfn () locals (o, l) {
   (o, l) := call rci_block(24);
@@ -308,7 +309,7 @@ def romAndPinL : FunDecl := lfn () locals (o, l) {
 /-- `rom_quot_lifted(i)`: the lifted quotient pin `i` (`0` `Quot`, `1` `Quot.sound`: con-leche's
 `quotAOf true`, `quotSoundAOf true`, which the twin's `quotPinOf true` interns) at a fresh memo, an
 `EREC` record pointer. -/
--- con-ron: ConRon/Arena/Basis.lean:255-265 ConRon.Arena.quotPinOf
+-- con-ron: ConRon/Arena/Basis.lean:253-263 ConRon.Arena.quotPinOf
 @[no_expose, l_impl ConRon.Arena.quotPinOf]
 def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
   if id >= 2 { abort };

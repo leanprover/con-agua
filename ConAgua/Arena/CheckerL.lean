@@ -110,8 +110,8 @@ def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
 `String.ofByteArray`). Written before the stream index is built: the builder's environment already
 holds the literal names (the twin's `mkIFEnvLits`, and its proofs' `driverFE`), and the pins do
 not change during the build, so the freeze reads the same names. -/
--- con-ron: ConRon/Arena/Core.lean:125-145 ConRon.Arena.strLitNames
--- con-ron: ConRon/Arena/Core.lean:116-123 ConRon.Arena.natLitNames
+-- con-ron: ConRon/Arena/Core.lean:124-144 ConRon.Arena.strLitNames
+-- con-ron: ConRon/Arena/Core.lean:115-122 ConRon.Arena.natLitNames
 @[no_expose, l_impl ConRon.Arena.strLitNames ConRon.Arena.natLitNames]
 def strLitNamesL : FunDecl := lfn () locals (a) {
   a := call pin_at(1);
@@ -189,8 +189,9 @@ def fromLeL : FunDecl := lfn (o, c) locals () {
 (`IStreamIndex.view`), a fresh own layer, `recordCheck` at the solution `J = none` (the `And` pin,
 then `check_decl` at `vis = 0`: the twin's `checkRecord` at `none` is `checkDecl`), the bracket closed (the job's own records, `EREC`'s tier 1, with it). -/
 -- con-ron: ConRon/Arena/StreamIndex.lean:107-114 ConRon.Arena.IStreamIndex.view
--- con-ron: ConRon/Arena/Justify.lean:324-332 ConRon.Arena.recordCheck
--- con-ron: ConRon/Arena/Justify.lean:334-342 ConRon.Arena.recordJob
+-- con-ron: ConRon/Arena/Justify.lean:324-330 ConRon.Arena.recordCheck
+-- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.recordCheck` changed; re-check the L code and its proofs, then delete this line
+-- con-ron: ConRon/Arena/Justify.lean:332-340 ConRon.Arena.recordJob
 @[no_expose, l_impl ConRon.Arena.IStreamIndex.view ConRon.Arena.recordCheck ConRon.Arena.recordJob]
 def recordJobL : FunDecl := lfn (k) locals (z, st, ok, v, c) {
   z := call scratch_enter();

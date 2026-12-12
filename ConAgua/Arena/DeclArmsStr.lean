@@ -365,7 +365,7 @@ def defnLpFreeL : FunDecl := lfn (found, p) locals () {
 
 /-- `is_valid_utf8_ty_ok(found, p)`: the stored `ByteArray.IsValidUTF8` has no level parameters
 and the type `ByteArray → Prop`, interned first (as the twin), then compared. -/
--- con-ron: ConRon/Arena/Core.lean:847-856 ConRon.Arena.isValidUTF8TyOk
+-- con-ron: ConRon/Arena/Core.lean:846-855 ConRon.Arena.isValidUTF8TyOk
 @[no_expose, l_impl ConRon.Arena.isValidUTF8TyOk]
 def isValidUTF8TyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, ba, bc, z, pr, t) {
   ba := call pin_at(54);

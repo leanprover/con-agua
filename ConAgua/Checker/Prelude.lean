@@ -168,6 +168,7 @@ the declaration records stay. -/
 /-- `builtin_prelude()`: `builtinPreludeE` — the frontend on the prelude's bytes; the number of
 prelude records into `CTL[240]`; the id tables emptied. -/
 -- con-ron: ConRon/Arena/Frontend/Prelude.lean:45-58 ConRon.Arena.Frontend.builtinPreludeE
+-- con-ron: CHANGED since 3824c0c8 — below `ConRon.Arena.Frontend.builtinPreludeE`, `ConRon.Arena.Frontend.preludeText` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.Frontend.builtinPreludeE]
 def builtinPreludeL : FunDecl := lfn () locals (r, z) {
   r := call pre_front_run();
