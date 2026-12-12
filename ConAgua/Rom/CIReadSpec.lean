@@ -10,7 +10,7 @@ public import ConAgua.Arena.DeclRomStubs
 # The ROM constant readers' refinements: the statements (lane `decls4`)
 
 The readers of `CIRead.lean` (`rom_basis_decls`, `rom_ci`, `rom_cv`, `rom_expr_pin`,
-`rom_and_pin`) read the program's constant data `romDataLit` through the ROM readers' copies
+`rom_quot_lifted`) read the program's constant data `romDataLit` through the ROM readers' copies
 (`rom_u64_c`, `rom_name_c`, …, `CIConst.lean`), which are the ROM readers at `rom := romDataLit`
 with their calls renamed (`romC`). The arms' theorems are stated for any program `p` whose readers
 are these (`RomCIProg p`): its copies are the readers of `Prog.viaC romDataLit p` (the ROM readers over the
@@ -69,7 +69,6 @@ structure RomCIProg (rom : List UInt8) (p : Prog) : Prop where
   rom_ci : p.lookup "rom_ci" = some romCiL
   rom_cv : p.lookup "rom_cv" = some romCvL
   rom_expr_pin : p.lookup "rom_expr_pin" = some romExprPinL
-  rom_and_pin : p.lookup "rom_and_pin" = some romAndPinL
   rom_quot_lifted : p.lookup "rom_quot_lifted" = some romQuotLiftedL
   rci_slot : p.lookup "rci_slot" = some rciSlot
   rci_fresh : p.lookup "rci_fresh" = some rciFresh
@@ -153,10 +152,6 @@ def RomQuotRef : Prop :=
     (fun m a => StageR vis fe m a ∧ ConRon.Bridge.StateOK a ∧ NamesDn dn a quotNames)
     (BasisKind.decls (basisOfW 4)) (KeepPost vis fe (decRBlk dn))
 
-/-- **`rom_and_pin()` refines `andPinDecls`**. -/
-def RomAndPinRef : Prop :=
-  RomRef p "rom_and_pin" [] (StageR vis fe) andPinDecls (KeepPost vis fe (decRBlk dn))
-
 /-- All of them (the basis readers in two parts, `basis`/`quot`), at every stage. -/
 structure RomRefs : Prop where
   ci : ∀ dn vis fe, RomCiRef p dn vis fe
@@ -164,7 +159,6 @@ structure RomRefs : Prop where
   expr : ∀ vis fe, RomExprPinRef p vis fe
   basis : ∀ dn vis fe, RomBasisRef p dn vis fe
   quot : ∀ dn vis fe, RomQuotRef p dn vis fe
-  andPin : ∀ dn vis fe, RomAndPinRef p dn vis fe
   quotLifted : ∀ dn vis fe, RomQuotLiftedRef p dn vis fe
 
 end specs

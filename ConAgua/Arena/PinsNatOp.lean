@@ -31,7 +31,7 @@ set_option experimental.vcgen true
 namespace L.Arena
 
 theorem pinAt_bind_run {m : Mem} {a : AState} {β : Type} (h : PinsFull m a.pins) (i : Nat)
-    (hi : i < 51) (k : NIdx → AM β) :
+    (hi : i < 48) (k : NIdx → AM β) :
     (pinAt i >>= k).run a = (k (decI (pinW m (1 + i)))).run a := by
   rw [StateT.run_bind, pinAt_run h i hi]; rfl
 
@@ -193,8 +193,8 @@ theorem natBinOpResultL_refinesR (R : Mem → AState → Prop) (harms : NatArmsR
   simp only [callFn, natBinOpResultL, natBinOpResult_arm]
   generalize hA : pv (vpool s₀.mem) oa.toNat la.toNat = A
   generalize hB : pv (vpool s₀.mem) ob.toNat lb.toNat = B
-  have hT : boolTrueName.run a₀ = .ok (decI (pinW s₀.mem 31), a₀) := pinAt_run hP 30 (by decide)
-  have hFl : boolFalseName.run a₀ = .ok (decI (pinW s₀.mem 32), a₀) := pinAt_run hP 31 (by decide)
+  have hT : boolTrueName.run a₀ = .ok (decI (pinW s₀.mem 30), a₀) := pinAt_run hP 29 (by decide)
+  have hFl : boolFalseName.run a₀ = .ok (decI (pinW s₀.mem 31), a₀) := pinAt_run hP 30 (by decide)
   have hE : emptyLevels.run a₀ = .ok (decI (pinW s₀.mem 52), a₀) := pinEmptyLevels_run hP
   have hsz := hP.size
   have hnl := hP.names_lt

@@ -8,7 +8,6 @@ public import ConAgua.Arena.IndMaster
 public import ConAgua.Arena.SimLib
 import all ConAgua.Arena.IndSum
 public import ConAgua.Arena.StripTeleSpec
-import ConAgua.Arena.DeclCanonInfo
 import ConAgua.Arena.IndInstallSpec.BlockCapsAt
 import ConAgua.Arena.IndPartsSpec.BlockRecNamesUnreserved
 import ConAgua.Arena.IndSim

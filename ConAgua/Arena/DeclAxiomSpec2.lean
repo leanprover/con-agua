@@ -73,7 +73,7 @@ def tcoK3 (n : Nat) (vis q : Word) : Option (List Word × Mem) → Option (List 
 /-- After the `True` clause. -/
 def tcoK2 (n : Nat) (vis q : Word) : Option (List Word × Mem) → Option (List Word × Mem)
   | none => none
-  | some (r2, m2) => if r2.headD 0 = 0 then some ([0], m2) else tcoK3 p n vis q (pinAtW m2 41)
+  | some (r2, m2) => if r2.headD 0 = 0 then some ([0], m2) else tcoK3 p n vis q (pinAtW m2 40)
 
 /-- After the `True` pin. -/
 def tcoK1 (n : Nat) (vis q : Word) : Option (List Word × Mem) → Option (List Word × Mem)
@@ -83,15 +83,15 @@ def tcoK1 (n : Nat) (vis q : Word) : Option (List Word × Mem) → Option (List 
 /-- **The model of `trust_compiler_ok(vis, q)`.** -/
 def tcoW : Nat → Mem → Word → Word → Option (List Word × Mem)
   | 0, _, _, _ => none
-  | n + 1, m, vis, q => tcoK1 p n vis q (pinAtW m 40)
+  | n + 1, m, vis, q => tcoK1 p n vis q (pinAtW m 39)
 
 section arms
 variable (n : Nat) (m m1 m2 m3 m4 m5 : Mem) (vis q : Word) (r1 r2 r3 r4 r5 : List Word)
-theorem tcoW_step : tcoW p (n + 1) m vis q = tcoK1 p n vis q (pinAtW m 40) := rfl
+theorem tcoW_step : tcoW p (n + 1) m vis q = tcoK1 p n vis q (pinAtW m 39) := rfl
 theorem tcoK1_some : tcoK1 p n vis q (some (r1, m1)) =
     tcoK2 p n vis q (callW p n "find_pinned_cv" [vis, r1.headD 0, 3, 2] m1) := rfl
 theorem tcoK2_some : tcoK2 p n vis q (some (r2, m2)) =
-    if r2.headD 0 = 0 then some ([0], m2) else tcoK3 p n vis q (pinAtW m2 41) := rfl
+    if r2.headD 0 = 0 then some ([0], m2) else tcoK3 p n vis q (pinAtW m2 40) := rfl
 theorem tcoK3_some : tcoK3 p n vis q (some (r3, m3)) =
     tcoK4 p n q (callW p n "find_pinned_cv" [vis, r3.headD 0, 4, 3] m3) := rfl
 theorem tcoK4_some : tcoK4 p n q (some (r4, m4)) =
@@ -284,15 +284,15 @@ theorem tcoW_ok {p : Prog} (h : TcoProg p) {vis : Word}
   | zero => simp [tcoW] at hW
   | succ n =>
   rw [tcoW_step] at hW
-  rcases h1 : pinAtW m 40 with _ | ⟨r1, m1⟩ <;> simp only [h1, tcoK1, reduceCtorEq] at hW
+  rcases h1 : pinAtW m 39 with _ | ⟨r1, m1⟩ <;> simp only [h1, tcoK1, reduceCtorEq] at hW
   obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins
   subst m1 r1
   simp only [List.headD_cons] at hW
   rw [trustCompilerOk_eq]
-  have ht : trueName.run a = .ok (decI (pinW m (1 + (40 : Word).toNat)), a) := by
-    simpa [trueName, pinTrue, show PIN_TRUE = (40 : Word).toNat from rfl] using hrun1
+  have ht : trueName.run a = .ok (decI (pinW m (1 + (39 : Word).toNat)), a) := by
+    simpa [trueName, pinTrue, show PIN_TRUE = (39 : Word).toNat from rfl] using hrun1
   simp only [StateT.run_bind, ht, L.Arena.except_ok_bind]
-  rcases h2 : callW p n "find_pinned_cv" [vis, pinW m (1 + (40 : Word).toNat), 3, 2] m
+  rcases h2 : callW p n "find_pinned_cv" [vis, pinW m (1 + (39 : Word).toNat), 3, 2] m
     with _ | ⟨r2, m2⟩ <;> simp only [h2, tcoK2, reduceCtorEq] at hW
   obtain ⟨b2, a2, hrun2, hS2, hg2, hd2⟩ := fpc_call h h2 hS hl1 (.inl rfl) (by decide)
   simp only [show trueCvA = romCvT (2 : Word).toNat from rfl, hrun2, L.Arena.except_ok_bind]
@@ -306,14 +306,14 @@ theorem tcoW_ok {p : Prog} (h : TcoProg p) {vis : Word}
   have : b2 = true := by rw [← hd2.1]; simpa using h20
   subst this
   simp only [Bool.not_true, Bool.false_eq_true, ite_false]
-  rcases h3 : pinAtW m2 41 with _ | ⟨r3, m3⟩ <;> simp only [h3, tcoK3, reduceCtorEq] at hW
+  rcases h3 : pinAtW m2 40 with _ | ⟨r3, m3⟩ <;> simp only [h3, tcoK3, reduceCtorEq] at hW
   obtain ⟨hm3, hr3, hl3, hrun3⟩ := pinAtW_ok h3 hS2.check.pins
   subst m3 r3
   simp only [List.headD_cons] at hW
-  have hti : trueIntroName.run a2 = .ok (decI (pinW m2 (1 + (41 : Word).toNat)), a2) := by
-    simpa [trueIntroName, pinTrueIntro, show PIN_TRUE_INTRO = (41 : Word).toNat from rfl] using hrun3
+  have hti : trueIntroName.run a2 = .ok (decI (pinW m2 (1 + (40 : Word).toNat)), a2) := by
+    simpa [trueIntroName, pinTrueIntro, show PIN_TRUE_INTRO = (40 : Word).toNat from rfl] using hrun3
   simp only [StateT.run_bind, hti, L.Arena.except_ok_bind]
-  rcases h4 : callW p n "find_pinned_cv" [vis, pinW m2 (1 + (41 : Word).toNat), 4, 3] m2
+  rcases h4 : callW p n "find_pinned_cv" [vis, pinW m2 (1 + (40 : Word).toNat), 4, 3] m2
     with _ | ⟨r4, m4⟩ <;> simp only [h4, tcoK4, reduceCtorEq] at hW
   obtain ⟨b4, a4, hrun4, hS4, hg4, hd4⟩ := fpc_call h h4 hS2 hl3 (.inr rfl) (by decide)
   simp only [show trueIntroCvA = romCvT (3 : Word).toNat from rfl, hrun4, L.Arena.except_ok_bind]

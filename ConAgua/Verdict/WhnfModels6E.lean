@@ -1,11 +1,11 @@
 module
 
 public import ConAgua.Arena.WhnfM2C
+public import ConAgua.Arena.FormerNZRef
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Checker.NoVerdictTree
-public import ConAgua.Arena.FormerNZRef
 public import Std.Tactic.BVDecide.Normalize.Prop
 import all ConAgua.Arena.WhnfIota
 import all ConAgua.Arena.WhnfM2C
@@ -58,8 +58,7 @@ l_model m2cKE_spec (p : Prog) (hp : M2CProg p)
 
 l_model m2cEta2E_spec (p : Prog) (hp : M2CProg p)
   fns [hp.eta2 ↦ m2cEta2E list]
-  specs [fanzaE_spec p hp.fanza hp.fnza hp.fsl n,
-    callW_spec p n "eta_fab_args", callW_spec p n "intern_const", callW_spec p n "mk_app_n",
+  specs [callW_spec p n "eta_fab_args", callW_spec p n "intern_const", callW_spec p n "mk_app_n",
     callW_spec p n "fab_scope_ok"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, ld64_rdW_specT, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
@@ -72,23 +71,9 @@ l_model m2cEtaE_spec (p : Prog) (hp : M2CProg p)
   extra [ld64_rdW_specE, ld64_rdW_specT, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-l_model m2cAnd2E_spec (p : Prog) (hp : M2CProg p)
-  fns [hp.and2 ↦ m2cAnd2E list]
-  specs [callW_spec p n "mk_proj", callW_spec p n "intern_const", callW_spec p n "mk_app_n", m2cCheckE_spec p hp n]
-  grind [arena_grind] fold [tierW, idxW]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
-  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
-
-l_model m2cAndE_spec (p : Prog) (hp : M2CProg p)
-  fns [hp.and_ ↦ m2cAndE list]
-  specs [callW_spec p n "pin_at", m2cPreE_spec p hp n, callW_spec p n "get_app_args", callW_spec p n "and_rescue_slots", m2cAnd2E_spec p hp n]
-  grind [arena_grind] fold [tierW, idxW]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
-  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
-
 l_model m2cArmsE_spec (p : Prog) (hp : M2CProg p)
   fns [hp.arms ↦ m2cArmsE list]
-  specs [m2cKE_spec p hp n, callW_spec p n "find_table", callW_spec p n "eta_rescue_table", m2cEtaE_spec p hp n, m2cAndE_spec p hp n]
+  specs [m2cKE_spec p hp n, callW_spec p n "find_table", callW_spec p n "eta_rescue_table", m2cEtaE_spec p hp n]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, ld64_rdW_specT, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]

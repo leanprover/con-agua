@@ -822,12 +822,12 @@ theorem uce_rest {p : Prog} (hU : UceProg p)
     (wh : String) :
     ∃ ce, (unresolvedConstsError wh (decE e)).run a = .ok (ce, a) ∧ twinCls ce = er.cls := by
   rw [uceE.j1] at hc
-  cases h1 : callW p n "pin_at" [13] m with
+  cases h1 : callW p n "pin_at" [12] m with
   | none => rw [h1, liftE_none, uceE.k_pin_at.eq_1] at hc; cases hc; exact absurd (by simp) hk
   | some q1 =>
   obtain ⟨r1, m1⟩ := q1
   rw [h1, liftE_some, uceE.k_pin_at.eq_2] at hc
-  obtain ⟨s1, hs1, -, hW1⟩ := triple_of_callW (pinAt_specW p hU.pin n ⟨m, Locals.init []⟩ 13) h1
+  obtain ⟨s1, hs1, -, hW1⟩ := triple_of_callW (pinAt_specW p hU.pin n ⟨m, Locals.init []⟩ 12) h1
   simp only [pinAtW] at hW1
   have hflag : ¬ pinW m 0 = 0 := fun h0 => by simp [h0] at hW1
   rw [ite_eq_right hflag, ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW1
@@ -835,10 +835,10 @@ theorem uce_rest {p : Prog} (hU : UceProg p)
   obtain ⟨rfl, hm1⟩ := hW1
   have hm1' : m1 = m := hs1 ▸ hm1.symm
   subst hm1'
-  have hT : H (rdW (m1.arr64 PINS) (1 + 13)) := by
-    have := hF.names_lt 13 (by decide); rwa [pinW_rdW m1 (1 + 13) (1 + 13) rfl] at this
+  have hT : H (rdW (m1.arr64 PINS) (1 + 12)) := by
+    have := hF.names_lt 12 (by decide); rwa [pinW_rdW m1 (1 + 12) (1 + 12) rfl] at this
   simp only [List.headD_cons] at hc
-  cases h2 : callW p n "ue_mentions_go" [CWF, rdW (m1.arr64 PINS) (1 + 13), e] m1 with
+  cases h2 : callW p n "ue_mentions_go" [CWF, rdW (m1.arr64 PINS) (1 + 12), e] m1 with
   | none => rw [h2, liftE_none, uceE.k_ue_mentions_go.eq_1] at hc; cases hc; exact absurd (by simp) hk
   | some q2 =>
   obtain ⟨r2, m2⟩ := q2
@@ -846,9 +846,9 @@ theorem uce_rest {p : Prog} (hU : UceProg p)
   have hcls := uceE_kum_cls hc
   obtain ⟨-, mp', hr2⟩ := um_callE hU.view hU.um (callE_of_callW h2) hA he hT
   rw [CWF_eq] at hr2
-  have hpin : (pinSorryAx).run a = .ok (decI (rdW (m1.arr64 PINS) (1 + 13)), a) := by
-    rw [← pinW_rdW m1 (1 + 13) (1 + 13) rfl]; exact pinAt_run hF 13 (by decide)
-  generalize rdW (m1.arr64 PINS) (1 + 13) = T at hpin hr2
+  have hpin : (pinSorryAx).run a = .ok (decI (rdW (m1.arr64 PINS) (1 + 12)), a) := by
+    rw [← pinW_rdW m1 (1 + 12) (1 + 12) rfl]; exact pinAt_run hF 12 (by decide)
+  generalize rdW (m1.arr64 PINS) (1 + 12) = T at hpin hr2
   rw [unresolvedConstsError_run wh hpin hr2]
   refine ⟨_, rfl, ?_⟩
   rw [hcls]

@@ -6,7 +6,7 @@ import ConAgua.Arena.RefWalk
 import ConAgua.L.ModelGen
 import ConAgua.Checker.NoVerdictTree
 import ConRon.Bridge.Inductives.StreamRecs
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConAgua.Arena.IndPosSpec.NestKeyMap
 import ConAgua.Arena.IndInstallSpec.DomsW
 import ConAgua.Arena.IndRealAbs

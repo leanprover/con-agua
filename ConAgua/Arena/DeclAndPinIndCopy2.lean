@@ -1,15 +1,15 @@
 module
 
 public import ConAgua.Arena.DeclAndPinIndCopy
-import ConAgua.Arena.DeclAndPinInd
 public import ConAgua.Arena.DeclAndPinIndDec
+import ConAgua.Arena.IndLibSpec
 public import ConAgua.Front.StateDR
 import ConAgua.L.WordOff
 
 @[expose] public section
 
 /-!
-# The `And` pin's inductive arm, part 2c: what the copy's pieces leave
+# A front inductive block copied to `EREC`, part 3: what the copy's pieces leave
 
 `erec_alloc` allocates in the tier of the scratch flag `CTL[1]` (`fT`, its top `fTop`, its tagged
 base `fB`), and all of the copy's writes (`erec_put`) land there. `ErW W m m'`: a writer of the

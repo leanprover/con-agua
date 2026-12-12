@@ -498,7 +498,7 @@ theorem ls_den {α : Type} [Inhabited α] {op op' : AM α} {a : AState} {x : LId
 
 /-- A list readback carried across a pin read, which keeps the state. -/
 theorem lss_pin {op : AM NIdx} {m : Mem} {a : AState} {x : LsIdx} {i : Nat}
-    (h : ∃ ls, denoteLs a.store.lss x = some ls) (hpins : PinsFull m a.pins) (hi : i < 51)
+    (h : ∃ ls, denoteLs a.store.lss x = some ls) (hpins : PinsFull m a.pins) (hi : i < 48)
     (hop : op = pinAt i) : ∃ ls, denoteLs (AM.st op a).store.lss x = some ls := by
   subst hop
   have hst : AM.st (pinAt i) a = a := by unfold AM.st; rw [pinAt_run hpins i hi]

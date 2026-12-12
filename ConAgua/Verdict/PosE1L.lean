@@ -287,7 +287,7 @@ theorem ncc_ref {p : Prog} (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe
   refine RefE.onlySim (fun _ => nccE.k_pin_at.none ..) (fun _ _ h => h) fun rq m2 hq => ?_
   obtain ⟨hm2, hqH, hqrun⟩ := pos2PinW_ok hq hS1.check.pins
   subst hm2
-  have hpq : pinQuot = pinAt 47 := rfl
+  have hpq : pinQuot = pinAt 46 := rfl
   have hqrun' : pinQuot.run a = .ok ((decI (rq.headD 0) : NIdx), a) := by rw [hpq]; simpa using hqrun
   refine RefE.bind_right hqrun' ?_
   rw [nccE.k_pin_at.eq_2]

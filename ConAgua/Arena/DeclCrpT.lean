@@ -720,18 +720,18 @@ theorem cdo_ref {p : Prog} (hX : OpqArmProg p) (hq : KnotStageProg p) (hcl : Lea
   subst m6 r6
   simp only [List.headD_cons]
   have hnames : (reduceOpNames).run a4 =
-      .ok ([decI (pinW m4 (1 + (43 : Word).toNat)), decI (pinW m4 (1 + (44 : Word).toNat))], a4) := by
+      .ok ([decI (pinW m4 (1 + (42 : Word).toNat)), decI (pinW m4 (1 + (43 : Word).toNat))], a4) := by
     simp only [reduceOpNames, reduceNatName, reduceBoolName, pinReduceNat, pinReduceBool,
-      StateT.run_bind, show PIN_REDUCE_NAT = (43 : Word).toNat from rfl,
-      show PIN_REDUCE_BOOL = (44 : Word).toNat from rfl, hrun5, L.Arena.except_ok_bind, hrun6]
+      StateT.run_bind, show PIN_REDUCE_NAT = (42 : Word).toNat from rfl,
+      show PIN_REDUCE_BOOL = (43 : Word).toNat from rfl, hrun5, L.Arena.except_ok_bind, hrun6]
     rfl
   refine RefE.bind_right hnames ?_
-  have hb43 := decI_beq (k := .name) wn (pinW m4 (1 + (43 : Word).toNat)) hwnl hl5
-  have hb44 := decI_beq (k := .name) wn (pinW m4 (1 + (44 : Word).toNat)) hwnl hl6
+  have hb43 := decI_beq (k := .name) wn (pinW m4 (1 + (42 : Word).toNat)) hwnl hl5
+  have hb44 := decI_beq (k := .name) wn (pinW m4 (1 + (43 : Word).toNat)) hwnl hl6
   rw [hname]
-  by_cases hop : wn = pinW m4 (1 + (43 : Word).toNat) ∨ wn = pinW m4 (1 + (44 : Word).toNat)
+  by_cases hop : wn = pinW m4 (1 + (42 : Word).toNat) ∨ wn = pinW m4 (1 + (43 : Word).toNat)
   · rw [checkDeclOpaqueE.k_pin_at_2.arm1 p n q wn wv vis _ _ m4 hop]
-    have hcont : ([decI (pinW m4 (1 + (43 : Word).toNat)), decI (pinW m4 (1 + (44 : Word).toNat))] :
+    have hcont : ([decI (pinW m4 (1 + (42 : Word).toNat)), decI (pinW m4 (1 + (43 : Word).toNat))] :
         List NIdx).contains (decI wn) = true := by
       simp only [List.contains_cons, List.contains_nil, Bool.or_false, hb43, hb44]
       simpa using hop
@@ -748,7 +748,7 @@ theorem cdo_ref {p : Prog} (hX : OpqArmProg p) (hq : KnotStageProg p) (hcl : Lea
     rw [checkDeclOpaqueE.k_check_reduce_pin.arm1]
     exact push hS7.stage hg7 hS7.twin.memos
   · rw [checkDeclOpaqueE.k_pin_at_2.arm2 p n q wn wv vis _ _ m4 hop]
-    have hcont : ([decI (pinW m4 (1 + (43 : Word).toNat)), decI (pinW m4 (1 + (44 : Word).toNat))] :
+    have hcont : ([decI (pinW m4 (1 + (42 : Word).toNat)), decI (pinW m4 (1 + (43 : Word).toNat))] :
         List NIdx).contains (decI wn) = false := by
       simp only [List.contains_cons, List.contains_nil, Bool.or_false, hb43, hb44]
       simpa using hop

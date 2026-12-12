@@ -21,8 +21,8 @@ import ConAgua.Arena.RecLayout.CIDec
 /-!
 # `eta_rescue_table`: the structure-η rescue's standing condition (`etaRescueTable?`)
 
-The table's constructor tested, the constructor's and the family's level parameters compared as `EREC` slices (`er_sl_eq`), the
-`And.intro` pin read last.
+The table's constructor tested, the constructor's and the family's level parameters compared as
+`EREC` slices (`er_sl_eq`).
 -/
 
 open ConRon.Arena
@@ -52,9 +52,9 @@ theorem erSlEq_spec (p : Prog) (hp : p.lookup "er_sl_eq" = some L.Ind.erSlEq) (n
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld64_rdT_spec, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE, ih] <;>
       finish (gen := 20) [rdW_eq, erRd]
 
-/-- **`eta_rescue_table`'s model**: `er_sl_eq` and `pin_at` lifted. -/
+/-- **`eta_rescue_table`'s model**: `er_sl_eq` lifted. -/
 l_model ertW_spec (p : Prog) (hf : p.lookup "eta_rescue_table" = some etaRescueTableL)
-  fns [hf ↦ ertW] specs [callW_spec p n "er_sl_eq", callW_spec p n "pin_at"]
+  fns [hf ↦ ertW] specs [callW_spec p n "er_sl_eq"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
 
@@ -68,18 +68,17 @@ theorem tblFound_words {m : Mem} {tq : Word} {tb : IProjTable} (h : tblFound m t
   simp only [tblFound, h0, ↓reduceIte] at h
   exact ⟨h0, decTbl_rd1 (erRdOK m) h0 h⟩
 
-/-- **`eta_rescue_table` refines `etaRescueTable?`** (memory and twin state kept): the answer is
-`find_table`'s `tq` or `0`, decoded as the twin's `Option IProjTable`. -/
+/-- **`eta_rescue_table` refines `etaRescueTable?`** (memory kept): the answer is `find_table`'s
+`tq` or `0`, decoded as the twin's `Option IProjTable`. -/
 @[refines ConRon.Arena.etaRescueTable?]
-theorem ert_ok {p : Prog} (hes : p.lookup "er_sl_eq" = some L.Ind.erSlEq)
-    (hpa : p.lookup "pin_at" = some pinAtL) {n : Nat} {m m' : Mem} {a : AState} (hP : PinsR m a.pins)
+theorem ert_ok {p : Prog} (hes : p.lookup "er_sl_eq" = some L.Ind.erSlEq) {n : Nat} {m m' : Mem}
     {tq ctor cq q : Word} (hctor : HW ctor) {cvj : IConstantVal} {nP nF : Nat} {cvT : IConstantVal}
     {caps : IIndCaps} {fam : NIdx} (hcj : decCI (erecP m) cq.toNat = some (.ctorInfo cvj nP nF fam))
     (hci : decCI (erecP m) q.toNat = some (.indInfo cvT caps))
     (htq : tq ≠ 0 → ∃ tb, decTbl (erecP m) (tq.toNat - 1) = some tb) {w : Word}
     (h : ertW p n m tq ctor cq q = some (w, m')) :
-    m' = m ∧ (etaRescueTable? (tblFound m tq) (decI ctor) cvj cvT caps).run a =
-      .ok (tblFound m w, a) ∧ (w ≠ 0 → ∃ tb, tblFound m w = some tb) := by
+    m' = m ∧ etaRescueTable? (tblFound m tq) (decI ctor) cvj cvT caps = tblFound m w ∧
+      (w ≠ 0 → ∃ tb, tblFound m w = some tb) := by
   rcases n with _ | n
   · simp [ertW] at h
   by_cases g0 : tq = 0
@@ -103,7 +102,7 @@ theorem ert_ok {p : Prog} (hes : p.lookup "er_sl_eq" = some L.Ind.erSlEq)
     obtain ⟨rfl, rfl⟩ := h
     refine ⟨rfl, ?_, fun h => absurd rfl h⟩
     have : caps.eta = false := by rw [heta, g1]; rfl
-    simp [etaRescueTable?, this, hz]; rfl
+    simp [etaRescueTable?, this, hz]
   by_cases g2 : erRd m (tq + (ProjTbl.ctor - 1)) ≠ ctor
   · rw [ertW.arm3 _ _ _ _ _ _ _ g0 g1 g2] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
@@ -111,7 +110,7 @@ theorem ert_ok {p : Prog} (hes : p.lookup "er_sl_eq" = some L.Ind.erSlEq)
     refine ⟨rfl, ?_, fun h => absurd rfl h⟩
     have : (tb.ctor == decI ctor) = false := by
       rw [hcd]; simpa using fun e => g2 ((decI_inj_iff hcw hctor).mp e)
-    simp [etaRescueTable?, this, hz]; rfl
+    simp [etaRescueTable?, this, hz]
   have g2' : erRd m (tq + (ProjTbl.ctor - 1)) = ctor := by simpa using g2
   rw [ertW.arm4 _ _ _ _ _ _ _ g0 g1 g2'] at h
   have hE : caps.eta = true := by rw [heta]; simpa using g1
@@ -127,40 +126,14 @@ theorem ert_ok {p : Prog} (hes : p.lookup "er_sl_eq" = some L.Ind.erSlEq)
   subst hm1'
   rw [L.Ind.erSlEqB_ok (erRdOK m) hlj hlT] at hr1
   by_cases g3 : cvj.levelParams = cvT.levelParams
-  · rw [ertW.k_er_sl_eq.arm2 _ _ _ _ _ _ (by rw [hr1]; simp [g3])] at h
-    rcases c2 : callW p n "pin_at" [48] m with _ | ⟨r2, m2⟩
-    · rw [c2, ertW.k_pin_at.none] at h; cases h
-    obtain ⟨s2, hs2, hm2, -, hr2, hpin⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-      (pinAt_refines p hpa n ⟨m, Locals.init []⟩ a hP 48) c2
-    have hm2' : m2 = m := hs2 ▸ hm2
-    have hpin' : pinAndIntro.run a = .ok (decI (r2.headD 0), a) := hpin
-    have hiff : ((decI ctor : NIdx) != decI (r2.headD 0)) = (ctor != r2.headD 0) := by
-      unfold bne; congr 1
-      exact Bool.eq_iff_iff.mpr (by simp only [beq_iff_eq]; exact decI_inj_iff hctor hr2)
-    rw [c2] at h
-    simp only [etaRescueTable?]
-    rw [ite_eq_left (by simp [hE, hC, g3]), StateT.run_bind, hpin']
-    by_cases e : ctor = r2.headD 0
-    · rw [ertW.k_pin_at.arm1 _ _ _ _ _ e] at h
-      simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      have hb : ((decI ctor : NIdx) != decI (r2.headD 0)) = false := by rw [hiff]; simp [e]
-      refine ⟨hm2', ?_, fun h => absurd rfl h⟩
-      change StateT.run (if ((decI ctor : NIdx) != decI (r2.headD 0)) = true then
-        (pure (some tb) : AM _) else pure none) a = _
-      rw [hb, hz]; rfl
-    · rw [ertW.k_pin_at.arm2 _ _ _ _ _ e] at h
-      simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      have hb : ((decI ctor : NIdx) != decI (r2.headD 0)) = true := by rw [hiff]; exact bne_iff_ne.mpr e
-      refine ⟨hm2', ?_, fun _ => ⟨tb, hT⟩⟩
-      change StateT.run (if ((decI ctor : NIdx) != decI (r2.headD 0)) = true then
-        (pure (some tb) : AM _) else pure none) a = _
-      rw [hb, hT]; rfl
-  · rw [ertW.k_er_sl_eq.arm1 _ _ _ _ _ _ (by rw [hr1]; simp [g3])] at h
+  · rw [ertW.k_er_sl_eq.arm2 (hc1 := by rw [hr1]; simp [g3])] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨rfl, by simp [etaRescueTable?, hE, hC, g3, hT], fun _ => ⟨tb, hT⟩⟩
+  · rw [ertW.k_er_sl_eq.arm1 (hc1 := by rw [hr1]; simp [g3])] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
     refine ⟨rfl, ?_, fun h => absurd rfl h⟩
-    simp [etaRescueTable?, hE, hC, g3, hz]; rfl
+    simp [etaRescueTable?, hE, hC, g3, hz]
 
 end L.Arena

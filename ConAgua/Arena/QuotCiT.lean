@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Arena.QuotAtT
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConAgua.Arena.RecLayout.CapsDec
 import ConAgua.Arena.IlpRd
 import ConAgua.L.WordOff

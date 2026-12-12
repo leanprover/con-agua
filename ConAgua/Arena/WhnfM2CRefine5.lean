@@ -4,7 +4,6 @@ import ConAgua.Arena.RecLayout.RuleDec
 import ConAgua.Arena.WhnfM2CRefine4
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreRefine
-import ConAgua.Arena.WhnfM2CRefine3
 import ConRon.Bridge.Grind
 import Std.Tactic.BVDecide.Normalize.BitVec
 public import ConAgua.Arena.WhnfM2CRefine2
@@ -68,8 +67,8 @@ structure MtcG (p : Prog) (n : Nat) : Prop where
 
 section top
 variable (p : Prog) (hp : M2CProg' p) (hc : IotaCallees p) (hpi : ProofIrrelOKM p)
-  (hE : ErecPKept p) (hcc : ProjCallees p) (hpr : PropReadProg p) (hilp : InstLPOK p)
-include hp hc hpi hE hcc hpr hilp
+  (hE : ErecPKept p)
+include hp hc hpi hE
 
 /-- **`m2c_arms` refines `m2cArmsT`, both outcomes** (the errors are the arm's). -/
 theorem m2cArms_ref (N F : Nat) (hk : KnotUpTo p N) (hnF : N ≤ F) (hn62 : N ≤ 2 ^ 62)
@@ -79,8 +78,7 @@ theorem m2cArms_ref (N F : Nat) (hk : KnotUpTo p N) (hnF : N ≤ F) (hn62 : N �
     (cvT : IConstantVal) (caps : IIndCaps) (m : Mem) (a : AState) (M : ModeMaps)
     (hS : CoreS dn m a vis fe M eb) (hrl : decRule (erecP m) ro.toNat = some rl)
     {fam : NIdx} (hcj : decCI (erecP m) cvjP.toNat = some (.ctorInfo cvj cnP cnF fam))
-    (hci : decCI (erecP m) indP.toNat = some (.indInfo cvT caps))
-    (hfe : ∃ c, fe.find? c = some (.indInfo cvT caps)) :
+    (hci : decCI (erecP m) indP.toNat = some (.indInfo cvT caps)) :
     RefE (M2CCtxE p N) (m2cArmsE p (N + 1) m mode vis d isK ro cvjP T indP major)
       (m2cArmsT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (isK != 0) rl
         cvj cnP (decI T) cvT caps (decE major)) a (GrowPost decH dn m vis fe M eb ResH) := by
@@ -106,31 +104,29 @@ theorem m2cArms_ref (N F : Nat) (hk : KnotUpTo p N) (hnF : N ≤ F) (hn62 : N �
     have hm0' : m0 = m := ht0.symm.trans hm0
     subst hm0'
     rw [m2cArmsE.k_find_table.arm1]
-    refine RefE.bindLift (fun _ => m2cArmsE.k_eta_rescue_table.none ..) fun r1 m1 c1 => ?_
+    refine RefE.onlySim (fun _ => m2cArmsE.k_eta_rescue_table.none ..) (fun _ _ h => h)
+      fun r1 m1 c1 => ?_
     obtain ⟨s1, hs1, -, hW1⟩ := triple_of_callW (s₀ := ⟨m0, Locals.init []⟩)
       (ertW_spec p hp.etaRescueTable (N' + 1) ⟨m0, Locals.init []⟩ _ _ _ _) c1
     rw [hs1] at hW1
-    obtain ⟨hm1, hrun1, hsome1⟩ := ert_ok hp.erSlEq' hp.pinat ⟨fun _ => hS.pins⟩ hctorHW hcj hci
+    obtain ⟨hm1, hrun1, hsome1⟩ := ert_ok hp.erSlEq' hctorHW hcj hci
       (fun h0 => by simp only at hfs; exact hfs h0) hW1
     clear hs1
     subst m1
-    refine ⟨_, _, by rw [hctor, hft]; simp only; exact hrun1, ?_⟩
+    rw [hctor, hft, hrun1]
     by_cases g1 : r1.headD 0 ≠ 0
     · rw [m2cArmsE.k_eta_rescue_table.arm1 (hc1 := g1)]
       obtain ⟨tb, htb⟩ := hsome1 g1
       simp only [htb]
       exact RefE.tail_eq (m2cArmsE.k_m2c_k.none p) (fun v => m2cArmsE.k_m2c_k.arm1 p v.1 v.2)
         (fun h => h.mono (Nat.le_succ _)) rfl hR
-        (m2cEta_ref p hp hc hE hpr hilp N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
-          mode d T indP _ major hm4 hebm hT hmaj cvT caps tb m0 a M hS hci hfe htb)
+        (m2cEta_ref p hp hc hE N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
+          mode d T indP _ major hm4 hebm hT hmaj cvT caps tb m0 a M hS hci htb)
     · have g1' : r1.headD 0 = 0 := by simpa using g1
       rw [m2cArmsE.k_eta_rescue_table.arm2 (hc1 := g1')]
       have hz : tblFound m0 (r1.headD 0) = none := by rw [tblFound, ite_eq_left g1']
       simp only [hz]
-      exact RefE.tail_eq (m2cArmsE.k_m2c_k.none p) (fun v => m2cArmsE.k_m2c_k.arm1 p v.1 v.2)
-        (fun h => h.mono (Nat.le_succ _)) (by rw [hctor, hlp, hnp]; rfl) hR
-        (m2cAnd_ref p hp hc hpi hE hcc N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
-          mode d T major _ _ _ hm4 hebm hT hmaj hctorHW m0 a M hS)
+      exact RefE.ret rfl ⟨CoreAfter.toG ⟨M, hS, KeptAll.refl _ _, StackKept.refl _⟩, rfl, hmaj⟩
   · rw [m2cArmsE.arm1 _ _ _ _ _ _ _ _ _ _ _ _ g]
     have hK : (isK != 0) = true := by simpa using g
     cases N with
@@ -189,9 +185,8 @@ theorem m2cCtor_ref (N F : Nat) (hk : KnotUpTo p N) (hnF : N ≤ F) (hn62 : N �
     (fun h => h.mono (Nat.le_succ _))
     (by simp only [m2cCtorT, hfind'])
     (GrowPost.of_tail (KeptAll.refl _ _) (StackKept.refl _).toGrew)
-    (m2cArms_ref p hp hc hpi hE hcc hpr hilp N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
-      mode d isK ro cvjP _ _ major hm4 hebm hfw hmaj rl cvj cnP cnF cvT caps m a M hS hrl hcj hciE
-      ⟨_, hfind'⟩)
+    (m2cArms_ref p hp hc hpi hE N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
+      mode d isK ro cvjP _ _ major hm4 hebm hfw hmaj rl cvj cnP cnF cvT caps m a M hS hrl hcj hciE)
 
 /-- **`m2c_head` refines `m2cHeadT`, both outcomes** (the errors are `m2c_ctor`'s). -/
 theorem m2cHead_ref (N F : Nat) (hk : KnotUpTo p N) (hnF : N ≤ F) (hn62 : N ≤ 2 ^ 62)
@@ -257,7 +252,7 @@ theorem m2cHead_ref (N F : Nat) (hk : KnotUpTo p N) (hnF : N ≤ F) (hn62 : N �
   exact RefE.tail_eq (m2cHeadE.k_m2c_ctor.none p) (fun v => m2cHeadE.k_m2c_ctor.arm1 p v.1 v.2)
     (fun h => h.mono (Nat.le_succ _)) (by rw [hstep]; simp only [hfind'])
     (GrowPost.of_tail (KeptAll.refl _ _) (StackKept.refl _).toGrew)
-    (m2cCtor_ref p hp hc hpi hE hcc hpr hilp N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
+    (m2cCtor_ref p hp hc hpi hE N' F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
       mode d isK ro _ major hm4 hebm hmaj rl cvj cnP cnF m _ M hS hrl hciE)
 
 /-- **`major_to_ctor_rescue` refines `majorToCtorRescue`, both outcomes** (the top put back):
@@ -281,7 +276,7 @@ theorem mtcr_ref (n F : Nat) (hk : KnotUpTo p n) (hnF : n ≤ F) (hn62 : n ≤ 2
       obtain ⟨M', hS', hK', hg⟩ := h.after
       exact ⟨⟨M', hS'.frame_stk (MemFrame.setCtl _ _ _) (by simp) (by simp), hK',
         StackKept.restoreG' hg⟩, h.res, h.valid⟩)
-    (m2cHead_ref p hp hc hpi hE hcc hpr hilp N F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
+    (m2cHead_ref p hp hc hpi hE N F (hk.mono (Nat.le_succ _)) (by omega) (by omega) dn vis fe eb
       mode d isK ro rc major hm4 hebm hmaj rules m a M hS hr)
 
 /-- **`major_to_ctor` refines `majorToCtor`, both outcomes**: the view (`ctor_view`), else the
@@ -323,7 +318,7 @@ theorem mtc_ref (n F : Nat) (hk : KnotUpTo p n) (hnF : n ≤ F) (hn62 : n ≤ 2 
   refine RefE.bindRun (s₀ := ⟨m1, Locals.init []⟩) (fun _ => rfl)
     (mtcrE_spec p hp.toM2CProg hp.majorToCtorRescue (N + 1) _ mode vis d rec isK ro rc major)
     (fun hG => hG.nv) (fun (hG : MtcG p (N + 1)) => (⟨hG.knot.mono (Nat.le_succ N), hG.pirr⟩ : M2CCtxE p N))
-    (mtcr_ref p hp hc hpi hE hcc hpr hilp N F (hk.mono (Nat.le_succ N)) (by omega) (by omega) dn vis fe eb
+    (mtcr_ref p hp hc hpi hE N F (hk.mono (Nat.le_succ N)) (by omega) (by omega) dn vis fe eb
       mode d rec isK ro rc major hm4 hebm hmaj rules m1 _ M1 hS1 hr1)
     fun r2 s2 y a2 c2 _ hrun2 hP2 => ?_
   obtain ⟨M2, hS2, hK2, hSt2⟩ := hP2.after
@@ -359,7 +354,7 @@ half. -/
 theorem majorToCtor_refines' : MajorToCtorOK p :=
   fun n hk F hnF s₀ a₀ dn vis fe MM eb mode d rec isK ro rc major rules hn62 hS hm4 hebm hmaj hr =>
     RefE.coreSpec (mtcE_spec p hp.majorToCtor (n + 1) s₀ mode vis d rec isK ro rc major)
-      (mtc_ref p hp hc hpi hE hcc hpr hilp n F hk hnF hn62 dn vis fe eb mode d rec isK ro rc major hm4 hebm hmaj
+      (mtc_ref p hp hc hpi hE n F hk hnF hn62 dn vis fe eb mode d rec isK ro rc major hm4 hebm hmaj
         rules s₀.mem a₀ MM hS hr)
 
 end top

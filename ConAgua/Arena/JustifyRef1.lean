@@ -579,41 +579,41 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   have hF1 : PinsFull m1 a1.pins := hT1.stage.check.pins.full hT1.flag
   simp only [StateT.run_bind, reduceOpNames_run hF1, except_ok_bind] at hrun1'
   obtain ⟨hnw, hnde, -, -, -⟩ := decCV_rd_ci (erRdOK m1) (decCI_cv hd1)
-  -- `pin_at(43)`, `pin_at(44)`
-  cases h3 : callW p n "pin_at" [43] m1 with
+  -- `pin_at(42)`, `pin_at(43)`
+  cases h3 : callW p n "pin_at" [42] m1 with
   | none => rw [h3] at hW; simp [refinesBW.k_pin_at] at hW
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
-  obtain ⟨s3, rfl, -, hW3⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩) (pinAt_specW p hP.pa n _ 43) h3
+  obtain ⟨s3, rfl, -, hW3⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩) (pinAt_specW p hP.pa n _ 42) h3
   rw [h3] at hW; simp only [refinesBW.k_pin_at] at hW
   simp only [pinAtW, hT1.flag, ↓reduceIte] at hW3
-  have e43 : rdW (m1.arr64 PINS) (1 + 43) = pinW m1 44 := rfl
+  have e43 : rdW (m1.arr64 PINS) (1 + 42) = pinW m1 43 := rfl
   rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW3
   simp only [Option.some.injEq, Prod.mk.injEq] at hW3
   obtain ⟨rfl, e3⟩ := hW3
-  cases h4 : callW p n "pin_at" [44] s3.mem with
+  cases h4 : callW p n "pin_at" [43] s3.mem with
   | none => rw [h4] at hW; simp [refinesBW.k_pin_at_2] at hW
   | some x4 =>
   obtain ⟨r4, m4⟩ := x4
-  obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨s3.mem, Locals.init []⟩) (pinAt_specW p hP.pa n _ 44) h4
+  obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨s3.mem, Locals.init []⟩) (pinAt_specW p hP.pa n _ 43) h4
   rw [h4] at hW; simp only [refinesBW.k_pin_at_2] at hW
   rw [← e3] at hW4
   simp only [pinAtW, hT1.flag, ↓reduceIte] at hW4
   rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW4
   simp only [Option.some.injEq, Prod.mk.injEq] at hW4
   obtain ⟨rfl, e4⟩ := hW4
-  have e44 : rdW (m1.arr64 PINS) (1 + 44) = pinW m1 45 := rfl
+  have e44 : rdW (m1.arr64 PINS) (1 + 43) = pinW m1 44 := rfl
   simp only [List.headD_cons, e43, e44] at hW
-  have hp44 : (pinW m1 44).toNat < 2 ^ 32 := hF1.names_lt 43 (by decide)
-  have hp45 : (pinW m1 45).toNat < 2 ^ 32 := hF1.names_lt 44 (by decide)
-  have hcond : (erRd m1 (d + (CI.cv + CV.name)) = pinW m1 44 ∨
-      erRd m1 (d + (CI.cv + CV.name)) = pinW m1 45) ↔
-      ((List.range' 44 2).map (fun j => (decI (pinW m1 j) : NIdx))).contains ci'.toConstantVal.name = true := by
+  have hp44 : (pinW m1 43).toNat < 2 ^ 32 := hF1.names_lt 42 (by decide)
+  have hp45 : (pinW m1 44).toNat < 2 ^ 32 := hF1.names_lt 43 (by decide)
+  have hcond : (erRd m1 (d + (CI.cv + CV.name)) = pinW m1 43 ∨
+      erRd m1 (d + (CI.cv + CV.name)) = pinW m1 44) ↔
+      ((List.range' 43 2).map (fun j => (decI (pinW m1 j) : NIdx))).contains ci'.toConstantVal.name = true := by
     rw [hnde]
     simp only [List.range', List.map_cons, List.map_nil, List.contains_cons, List.contains_nil,
       Bool.or_false, Bool.or_eq_true, beq_iff_eq, decI_inj_iff hnw hp44, decI_inj_iff hnw hp45]
-  by_cases hpin : erRd m1 (d + (CI.cv + CV.name)) = pinW m1 44 ∨
-      erRd m1 (d + (CI.cv + CV.name)) = pinW m1 45
+  by_cases hpin : erRd m1 (d + (CI.cv + CV.name)) = pinW m1 43 ∨
+      erRd m1 (d + (CI.cv + CV.name)) = pinW m1 44
   · rw [ite_eq_left hpin] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨rfl, e⟩ := hW

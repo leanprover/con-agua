@@ -76,7 +76,7 @@ def litArm (F : Nat → Nat → Nat) (a b : Nat) : AM (Option EIdx) := do
 
 /-- `natAddLit` with `f` for `nat_add`: `o := CTL[0]; l := call f(oa, la, ob, lb);
 h := call intern_lit(o, l); return h`. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose] def topLit (f : FnName) : FunDecl :=
   ⟨4, 7, .seq (.set 4 (.ld64 CTL (.const 0)))
     (.seq (.call [5] f [.var 0, .var 1, .var 2, .var 3])
@@ -84,8 +84,8 @@ h := call intern_lit(o, l); return h`. -/
 
 /-- `topLit` with the size refusal (`lit_nat_sized`) in place of `intern_lit`: the `sub` and `mul`
 arms (`litNatSized (a - b)`, `litNatSized (a * b)`). -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
--- con-ron: ConRon/Arena/Core.lean:1456-1466 ConRon.Arena.litNatSized
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1455-1465 ConRon.Arena.litNatSized
 @[no_expose, l_impl ConRon.Arena.natBinOpResult ConRon.Arena.litNatSized] def topLitS (f : FnName) : FunDecl :=
   ⟨4, 7, .seq (.set 4 (.ld64 CTL (.const 0)))
     (.seq (.call [5] f [.var 0, .var 1, .var 2, .var 3])
@@ -216,7 +216,7 @@ end generic
 /-! ## The arms with a slice result: `/`, `%` -/
 
 /-- `nat_div_lit(oa, la, ob, lb)`: the quotient slice of `nat_divmod`, interned. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natDivLit : FunDecl := lfn (oa, la, ob, lb) locals (o, l, h) {
   (o, l) := call nat_divmod(oa, la, ob, lb);
@@ -225,7 +225,7 @@ def natDivLit : FunDecl := lfn (oa, la, ob, lb) locals (o, l, h) {
 }
 
 /-- `nat_mod_lit(oa, la, ob, lb)`: the remainder slice of `nat_divmod`, interned. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natModLit : FunDecl := lfn (oa, la, ob, lb) locals (q, ql, o, l, h) {
   (q, ql, o, l) := call nat_divmod(oa, la, ob, lb);
@@ -294,7 +294,7 @@ end divmod
 /-! ## `pred`: `-` with a one-limb `1` -/
 
 /-- `nat_pred_lit(oa, la)`: write the limb `1` at the top, subtract it, intern the result. -/
--- con-ron: ConRon/Arena/Core.lean:572-583 ConRon.Arena.natLitToConstructor
+-- con-ron: ConRon/Arena/Core.lean:571-582 ConRon.Arena.natLitToConstructor
 @[no_expose, l_impl ConRon.Arena.natLitToConstructor]
 def natPredLit : FunDecl := lfn (oa, la) locals (o, l, h, pt, pb) {
   o := CTL.u64[0];
@@ -353,8 +353,8 @@ end pred
 above `2^32 - 1` refused whatever the base, the sentinel `natRefusedPowExp`; a result above the
 maximum, `pow_refused`, `natRefusedPowSize`; `NatSized.lean`), then the power (`pow_nat`), interned. An
 exponent of two or more limbs is at least `2^64` (`b` normalised). -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
--- con-ron: ConRon/Arena/Core.lean:1477-1487 ConRon.Arena.powGuard
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1476-1486 ConRon.Arena.powGuard
 @[no_expose, l_impl ConRon.Arena.natBinOpResult ConRon.Arena.powGuard]
 def natPowLit : FunDecl := lfn (oa, la, ob, lb) locals (e, r, o, l, h) {
   if 1 < lb { return 9223372036854775810 };
@@ -370,8 +370,8 @@ def natPowLit : FunDecl := lfn (oa, la, ob, lb) locals (e, r, o, l, h) {
 /-- `nat_shl_lit(oa, la, ob, lb)`: the cited `Nat.shiftLeft` clause's guard (`shiftLeftGuard`:
 `0 <<< b` computes; an amount above `2^32 - 1` is refused, the sentinel `natRefusedShlExp`; a
 result above the maximum, `shift_left_refused`, `natRefusedSize`), then the shift. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
--- con-ron: ConRon/Arena/Core.lean:1495-1505 ConRon.Arena.shiftLeftGuard
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1494-1504 ConRon.Arena.shiftLeftGuard
 @[no_expose, l_impl ConRon.Arena.natBinOpResult ConRon.Arena.shiftLeftGuard]
 def natShlLit : FunDecl := lfn (oa, la, ob, lb) locals (e, r, o, l, h) {
   if la != 0 {
@@ -604,7 +604,7 @@ end pow
 /-- `nat_beq_lit(oa, la, ob, lb, t, f, us)`: intern the constant `t` (`Bool.true`'s name) if the
 two values are equal, else `f`, at the level list `us` (the empty one). The three handles are
 the pins `boolTrueName`, `boolFalseName`, `emptyLevels`, which the caller reads. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natBeqLit : FunDecl := lfn (oa, la, ob, lb, t, f, us) locals (c, h) {
   c := call nat_cmp(oa, la, ob, lb);
@@ -614,7 +614,7 @@ def natBeqLit : FunDecl := lfn (oa, la, ob, lb, t, f, us) locals (c, h) {
 }
 
 /-- `nat_ble_lit`: as `nat_beq_lit`, `t` unless `a > b`. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natBleLit : FunDecl := lfn (oa, la, ob, lb, t, f, us) locals (c, h) {
   c := call nat_cmp(oa, la, ob, lb);
@@ -638,7 +638,7 @@ def natBleArm (a b : Nat) : AM (Option EIdx) := do
 /-! ## `gcd` -/
 
 /-- `nat_gcd_lit(oa, la, ob, lb)`: `nat_gcd`'s slice, interned. -/
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natGcdLit : FunDecl := lfn (oa, la, ob, lb) locals (o, l, h) {
   (o, l) := call nat_gcd(oa, la, ob, lb);
@@ -875,7 +875,7 @@ def natModArm (a b : Nat) : AM (Option EIdx) := do
 
 `NatBinOp` in L is a word: `natBinOpW` (`add` `1` … `shiftRight` `14`, the twin's constructor order;
 `0` is "no operation", `natBinOpOptW`). The operation with code `k` has its name at pin word
-`15 + k` (`nat_bin_op_of_name`, `WhnfDelta.lean`).
+`14 + k` (`nat_bin_op_of_name`, `WhnfDelta.lean`).
 
 `nat_bin_op_result(op, oa, la, ob, lb)`: `natBinOpResult`, one arm per operation code, in the twin's
 order. Returns `(1, h)` for `some h` and `(2, s)` for a refusal (the sentinel `s` of
@@ -911,7 +911,7 @@ theorem natBinOpW_ne_zero (o : NatBinOp) : natBinOpW o ≠ 0 := by cases o <;> d
 
 theorem natBinOpW_lt (o : NatBinOp) : (natBinOpW o).toNat < 15 := by cases o <;> decide
 
--- con-ron: ConRon/Arena/Core.lean:1515-1548 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natBinOpResultL : FunDecl := lfn (op, oa, la, ob, lb) locals (h) {
   if op == 1 { h := call nat_add_lit(oa, la, ob, lb); return (1 + (h >> 63), h) };
@@ -919,11 +919,11 @@ def natBinOpResultL : FunDecl := lfn (op, oa, la, ob, lb) locals (h) {
   if op == 3 { h := call nat_mul_lit(oa, la, ob, lb); return (1 + (h >> 63), h) };
   if op == 4 { h := call nat_pow_lit(oa, la, ob, lb); return (1 + (h >> 63), h) };
   if op == 5 {
-    h := call nat_beq_lit(oa, la, ob, lb, PINS.u64[31], PINS.u64[32], PINS.u64[52]);
+    h := call nat_beq_lit(oa, la, ob, lb, PINS.u64[30], PINS.u64[31], PINS.u64[52]);
     return (1, h)
   };
   if op == 6 {
-    h := call nat_ble_lit(oa, la, ob, lb, PINS.u64[31], PINS.u64[32], PINS.u64[52]);
+    h := call nat_ble_lit(oa, la, ob, lb, PINS.u64[30], PINS.u64[31], PINS.u64[52]);
     return (1, h)
   };
   if op == 7 { h := call nat_div_lit(oa, la, ob, lb); return (1, h) };

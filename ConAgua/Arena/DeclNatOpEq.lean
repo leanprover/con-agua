@@ -119,12 +119,12 @@ theorem natEqCtx_ref (hN : NatSubProg' p) (pi d : Word) :
   -- pin words at any later memory
   have pwr : ∀ m2, IWGrow m m2 → ∀ j (hj : j < 21), pw m2 pi (UInt64.ofNat j) = (pinRecW m)[j]'(by simp [pinRecW]; omega) :=
     fun m2 hg j hj => pw_of_rec hP hI hg j hj
-  have hnames : ∀ j (hj : j < 51), H (pinW m (1 + j)) := fun j hj => hF.names_lt j hj
+  have hnames : ∀ j (hj : j < 48), H (pinW m (1 + j)) := fun j hj => hF.names_lt j hj
   have e15 : ∀ m2, IWGrow m m2 → pw m2 pi 15 = pinW m 2 := fun m2 hg => pwr m2 hg 15 (by decide)
   have e16 : ∀ m2, IWGrow m m2 → pw m2 pi 16 = pinW m 3 := fun m2 hg => pwr m2 hg 16 (by decide)
   have e17 : ∀ m2, IWGrow m m2 → pw m2 pi 17 = pinW m 4 := fun m2 hg => pwr m2 hg 17 (by decide)
-  have e18 : ∀ m2, IWGrow m m2 → pw m2 pi 18 = pinW m 31 := fun m2 hg => pwr m2 hg 18 (by decide)
-  have e19 : ∀ m2, IWGrow m m2 → pw m2 pi 19 = pinW m 32 := fun m2 hg => pwr m2 hg 19 (by decide)
+  have e18 : ∀ m2, IWGrow m m2 → pw m2 pi 18 = pinW m 30 := fun m2 hg => pwr m2 hg 18 (by decide)
+  have e19 : ∀ m2, IWGrow m m2 → pw m2 pi 19 = pinW m 31 := fun m2 hg => pwr m2 hg 19 (by decide)
   rw [e15 m (IWGrow.refl m)] at hw
   replace hw := ntBW_some hw; obtain ⟨r1, m1, h1, hw⟩ := hw
   obtain ⟨x1, a1, hrun1, hS1, hg1, hl1, hx1⟩ := constE_ref (vis := vis) (fe := fe)
@@ -161,13 +161,13 @@ theorem natEqCtx_ref (hN : NatSubProg' p) (pi d : Word) :
   rw [e18 m6 g6] at hw
   replace hw := ntBW_some hw; obtain ⟨r7, m7, h7, hw⟩ := hw
   obtain ⟨x7, a7, hrun7, hS7, hg7, hl7, hx7⟩ := constE_ref (vis := vis) (fe := fe)
-    hN.toNatSubProg.toNatEqProg.toNatTyProg.toNatGuardProg.toNatLitProg.toNatCvProg.toNatGateProg.toMasterProg (pinW m 31) k m6 a6 r7 m7 ⟨hS6, hnames 30 (by decide)⟩ h7
+    hN.toNatSubProg.toNatEqProg.toNatTyProg.toNatGuardProg.toNatLitProg.toNatCvProg.toNatGateProg.toMasterProg (pinW m 30) k m6 a6 r7 m7 ⟨hS6, hnames 29 (by decide)⟩ h7
   have hp7 : a7.pins = a6.pins := (keepsP_constE _).run hrun7
   have g7 : IWGrow m m7 := g6.trans hg7
   rw [e19 m7 g7] at hw
   replace hw := ntBW_some hw; obtain ⟨r8, m8, h8, hw⟩ := hw
   obtain ⟨x8, a8, hrun8, hS8, hg8, hl8, hx8⟩ := constE_ref (vis := vis) (fe := fe)
-    hN.toNatSubProg.toNatEqProg.toNatTyProg.toNatGuardProg.toNatLitProg.toNatCvProg.toNatGateProg.toMasterProg (pinW m 32) k m7 a7 r8 m8 ⟨hS7, hnames 31 (by decide)⟩ h8
+    hN.toNatSubProg.toNatEqProg.toNatTyProg.toNatGuardProg.toNatLitProg.toNatCvProg.toNatGateProg.toMasterProg (pinW m 31) k m7 a7 r8 m8 ⟨hS7, hnames 30 (by decide)⟩ h8
   have hp8 : a8.pins = a7.pins := (keepsP_constE _).run hrun8
   have g8 : IWGrow m m8 := g7.trans hg8
   -- the allocation and the record
@@ -210,8 +210,8 @@ theorem natEqCtx_ref (hN : NatSubProg' p) (pi d : Word) :
   have hp7' : a7.pins = a.pins := by rw [hp7, hp6']
   have rZ : pinNatZero.run a3 = .ok (decI (pinW m 3), a3) := pinAt_run (F a3 hp3') 2 (by decide)
   have rS : pinNatSucc.run a4 = .ok (decI (pinW m 4), a4) := pinAt_run (F a4 hp4') 3 (by decide)
-  have rT : boolTrueName.run a6 = .ok (decI (pinW m 31), a6) := pinAt_run (F a6 hp6') 30 (by decide)
-  have rF : boolFalseName.run a7 = .ok (decI (pinW m 32), a7) := pinAt_run (F a7 hp7') 31 (by decide)
+  have rT : boolTrueName.run a6 = .ok (decI (pinW m 30), a6) := pinAt_run (F a6 hp6') 29 (by decide)
+  have rF : boolFalseName.run a7 = .ok (decI (pinW m 31), a7) := pinAt_run (F a7 hp7') 30 (by decide)
   have hd1 : (d + 1).toNat = d.toNat + 1 := by
     have : (1 : Word).toNat = 1 := rfl
     rw [UInt64.toNat_add, this]; have : d.toNat < 2 ^ 32 := hd
@@ -415,21 +415,21 @@ theorem natOpEquations_ref (hN : NatSubProg' p) (d c : Word) :
     have := (keepsP_natEqCtxT d.toNat).run hrun2
     exact this
   have hF2 : PinsFull m a2.pins := by rw [hp2]; exact hF0
-  have hnm : ∀ j (hj : j < 51), H (pinW m (1 + j)) := fun j hj => hF0.names_lt j hj
+  have hnm : ∀ j (hj : j < 48), H (pinW m (1 + j)) := fun j hj => hF0.names_lt j hj
   have pwr : ∀ j (hj : j < 21), pw m2 (rp.headD 0) (UInt64.ofNat j) = (pinRecW m)[j]'(by simp [pinRecW]; omega) := by
     intro j hj
     have := pw_of_rec hP hS1.iw hg2 j hj
     rw [this]; simp only [pinRecW_pins hpins]
   have cxr : ∀ j (hj : j < 8), pw m2 (rc.headD 0) (UInt64.ofNat j) = [wx, wy, wz, wn, wsx, wsy, wt, wf][j] :=
     fun j hj => pw_of_get hS2.iw hroom hj (hget j hj)
-  have hnr : ∀ j (hj : j < 15), H (pinW m (15 + j)) := fun j hj => by
-    have := hnm (14 + j) (by omega); rwa [show 1 + (14 + j) = 15 + j by omega] at this
+  have hnr : ∀ j (hj : j < 15), H (pinW m (14 + j)) := fun j hj => by
+    have := hnm (13 + j) (by omega); rwa [show 1 + (13 + j) = 14 + j by omega] at this
   replace hw := ntBW_some hw; obtain ⟨rr, m3, h3, hw⟩ := hw
   simp only [Option.some.injEq, Prod.mk.injEq] at hw
   obtain ⟨hr, hm⟩ := hw
   subst hr hm
   obtain ⟨xx, a3, hrun3, hS3, hg3, hdec⟩ := natEqDisp_ref hN c (rp.headD 0) (rc.headD 0)
-    (pinW m (15+0)) (pinW m (15+1)) (pinW m (15+2)) (pinW m (15+3)) (pinW m (15+4)) (pinW m (15+5)) (pinW m (15+6))
+    (pinW m (14+0)) (pinW m (14+1)) (pinW m (14+2)) (pinW m (14+3)) (pinW m (14+4)) (pinW m (14+5)) (pinW m (14+6))
     wx wy wz wn wsx wsy wt wf k m2 a2 rr m3
     ⟨hS2, hc, hnr 0 (by decide), hnr 1 (by decide), hnr 2 (by decide), hnr 3 (by decide), hnr 4 (by decide),
       hnr 5 (by decide), hnr 6 (by decide), hx, hy, hz, hn, hsx, hsy, ht, hf,

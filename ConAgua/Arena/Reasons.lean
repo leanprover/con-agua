@@ -92,479 +92,477 @@ abbrev R_WHNF_BEYOND_THE : L.Word := 150
 abbrev R_NAT_LITERAL_WITHOUT : L.Word := 153
 /-- reject: No such constructor … -/
 abbrev R_NO_SUCH_CONSTRUCTOR : L.Word := 157
-/-- reject: `And` must be the standard `And` -/
-abbrev R_AND_MUST_BE : L.Word := 161
 /-- reject: application type mismatch -/
-abbrev R_APPLICATION_TYPE_MISMATCH : L.Word := 165
+abbrev R_APPLICATION_TYPE_MISMATCH : L.Word := 161
 /-- reject: constructor … declares cidx …; it is constructor … of … -/
-abbrev R_CONSTRUCTOR_DECLARES_CIDX : L.Word := 169
+abbrev R_CONSTRUCTOR_DECLARES_CIDX : L.Word := 165
 /-- reject: constructor … declares induct …; it is a constructor of … -/
-abbrev R_CONSTRUCTOR_DECLARES_INDUCT : L.Word := 173
+abbrev R_CONSTRUCTOR_DECLARES_INDUCT : L.Word := 169
 /-- reject: constructor … declares … fields at … parameters; its type has … binders -/
-abbrev R_CONSTRUCTOR_DECLARES_FIELDS : L.Word := 177
+abbrev R_CONSTRUCTOR_DECLARES_FIELDS : L.Word := 173
 /-- reject: direct rec: duplicate constructor -/
-abbrev R_DIRECT_REC_DUPLICATE : L.Word := 181
+abbrev R_DIRECT_REC_DUPLICATE : L.Word := 177
 /-- reject: direct sum: field universe too large -/
-abbrev R_DIRECT_SUM_FIELD_UNIVERSE : L.Word := 185
+abbrev R_DIRECT_SUM_FIELD_UNIVERSE : L.Word := 181
 /-- reject: direct sum: index expression mentions the block -/
-abbrev R_DIRECT_SUM_INDEX : L.Word := 189
+abbrev R_DIRECT_SUM_INDEX : L.Word := 185
 /-- reject: direct sum: invalid constructor return type -/
-abbrev R_DIRECT_SUM_INVALID : L.Word := 193
+abbrev R_DIRECT_SUM_INVALID : L.Word := 189
 /-- reject: direct sum: large eliminator with a non-propositional field outside the indices -/
-abbrev R_DIRECT_SUM_LARGE : L.Word := 197
+abbrev R_DIRECT_SUM_LARGE : L.Word := 193
 /-- reject: direct sum: type former does not reduce to a sort -/
-abbrev R_DIRECT_SUM_TYPE_FORMER : L.Word := 201
+abbrev R_DIRECT_SUM_TYPE_FORMER : L.Word := 197
 /-- reject: direct sum: type former does not reduce to a telescope -/
-abbrev R_DIRECT_SUM_TYPE_FORMER_DOES : L.Word := 205
+abbrev R_DIRECT_SUM_TYPE_FORMER_DOES : L.Word := 201
 /-- reject: duplicate constructor name in an inductive type's ctors -/
-abbrev R_DUPLICATE_CONSTRUCTOR_NAME : L.Word := 209
+abbrev R_DUPLICATE_CONSTRUCTOR_NAME : L.Word := 205
 /-- reject: duplicate declaration -/
-abbrev R_DUPLICATE_DECLARATION_2 : L.Word := 213
+abbrev R_DUPLICATE_DECLARATION_2 : L.Word := 209
 /-- reject: duplicate universe parameters -/
-abbrev R_DUPLICATE_UNIVERSE_PARAMETERS : L.Word := 217
+abbrev R_DUPLICATE_UNIVERSE_PARAMETERS : L.Word := 213
 /-- reject: duplicate universe parameters in -/
-abbrev R_DUPLICATE_UNIVERSE_PARAMETERS_IN : L.Word := 221
+abbrev R_DUPLICATE_UNIVERSE_PARAMETERS_IN : L.Word := 217
 /-- reject: expected a sort -/
-abbrev R_EXPECTED_A_SORT : L.Word := 225
+abbrev R_EXPECTED_A_SORT : L.Word := 221
 /-- reject: free variable out of scope -/
-abbrev R_FREE_VARIABLE_OUT : L.Word := 229
+abbrev R_FREE_VARIABLE_OUT : L.Word := 225
 /-- reject: function expected -/
-abbrev R_FUNCTION_EXPECTED_2 : L.Word := 233
+abbrev R_FUNCTION_EXPECTED_2 : L.Word := 229
 /-- reject: generated recursor: a recorded normal form of is too short -/
-abbrev R_GENERATED_RECURSOR_A : L.Word := 237
+abbrev R_GENERATED_RECURSOR_A : L.Word := 233
 /-- reject: generated recursor: field of does not end in its inductive hypothesis's class (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_FIELD : L.Word := 241
+abbrev R_GENERATED_RECURSOR_FIELD : L.Word := 237
 /-- reject: generated recursor: field of does not land at its inductive hypothesis's class at every node of the positivity check (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_FIELD_OF : L.Word := 245
+abbrev R_GENERATED_RECURSOR_FIELD_OF : L.Word := 241
 /-- reject: generated recursor: large eliminator on a block whose sort may be Prop (official: elim_only_at_universe_zero) -/
-abbrev R_GENERATED_RECURSOR_LARGE : L.Word := 249
+abbrev R_GENERATED_RECURSOR_LARGE : L.Word := 245
 /-- reject: generated recursor: the block declares no family -/
-abbrev R_GENERATED_RECURSOR_THE : L.Word := 253
+abbrev R_GENERATED_RECURSOR_THE : L.Word := 249
 /-- reject: generated recursor: the inductive hypotheses of 's minor premise are not its recursive fields (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_THE_INDUCTIVE : L.Word := 257
+abbrev R_GENERATED_RECURSOR_THE_INDUCTIVE : L.Word := 253
 /-- reject: generated recursor: the recursor family does not have exactly one class per member (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_THE_RECURSOR : L.Word := 261
+abbrev R_GENERATED_RECURSOR_THE_RECURSOR : L.Word := 257
 /-- reject: generated recursor: the recursor family is not of the generated shape (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_THE_RECURSOR_FAMILY : L.Word := 265
+abbrev R_GENERATED_RECURSOR_THE_RECURSOR_FAMILY : L.Word := 261
 /-- reject: generated recursor: the recursor record's member is not its class's -/
-abbrev R_GENERATED_RECURSOR_THE_RECURSOR_RECORD : L.Word := 269
+abbrev R_GENERATED_RECURSOR_THE_RECURSOR_RECORD : L.Word := 265
 /-- reject: generated recursor: the recursor record's rule prefix or major index is not the generated one -/
-abbrev R_GENERATED_RECURSOR_THE_RECURSOR_RECORD_S : L.Word := 273
+abbrev R_GENERATED_RECURSOR_THE_RECURSOR_RECORD_S : L.Word := 269
 /-- reject: generated recursor: the recursors' prefix does not have exactly one minor premise for (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_THE_RECURSORS : L.Word := 277
+abbrev R_GENERATED_RECURSOR_THE_RECURSORS : L.Word := 273
 /-- reject: generated recursor: the recursors' prefix has a minor premise for no constructor of a class (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_THE_RECURSORS_PREFIX : L.Word := 281
+abbrev R_GENERATED_RECURSOR_THE_RECURSORS_PREFIX : L.Word := 277
 /-- reject: generated recursor: the rule of calls a class whose recursor the stream omits (official: unknown constant) -/
-abbrev R_GENERATED_RECURSOR_THE_RULE : L.Word := 285
+abbrev R_GENERATED_RECURSOR_THE_RULE : L.Word := 281
 /-- reject: generated recursor: the type of is not the generated one (official: invalid recursor) -/
-abbrev R_GENERATED_RECURSOR_THE_TYPE : L.Word := 289
+abbrev R_GENERATED_RECURSOR_THE_TYPE : L.Word := 285
 /-- reject: incorrect number of universe levels -/
-abbrev R_INCORRECT_NUMBER_OF : L.Word := 293
+abbrev R_INCORRECT_NUMBER_OF : L.Word := 289
 /-- reject: invalid occurrence of a datatype being declared in the type of : it must be applied to the parameters and universe levels of the mutual declaration -/
-abbrev R_INVALID_OCCURRENCE_OF : L.Word := 297
+abbrev R_INVALID_OCCURRENCE_OF : L.Word := 293
 /-- reject: invalid projection: not a structure-like type, or no such field -/
-abbrev R_INVALID_PROJECTION_NOT : L.Word := 301
+abbrev R_INVALID_PROJECTION_NOT : L.Word := 297
 /-- reject: invalid projection: the node names another structure -/
-abbrev R_INVALID_PROJECTION_THE : L.Word := 305
+abbrev R_INVALID_PROJECTION_THE : L.Word := 301
 /-- reject: let value type mismatch -/
-abbrev R_LET_VALUE_TYPE : L.Word := 309
+abbrev R_LET_VALUE_TYPE : L.Word := 305
 /-- reject: loose bound variable in type -/
-abbrev R_LOOSE_BOUND_VARIABLE : L.Word := 313
+abbrev R_LOOSE_BOUND_VARIABLE : L.Word := 309
 /-- reject: loose bound variable in value -/
-abbrev R_LOOSE_BOUND_VARIABLE_IN : L.Word := 317
+abbrev R_LOOSE_BOUND_VARIABLE_IN : L.Word := 313
 /-- reject: mutually inductive types must live in the same universe -/
-abbrev R_MUTUALLY_INDUCTIVE_TYPES : L.Word := 321
+abbrev R_MUTUALLY_INDUCTIVE_TYPES : L.Word := 317
 /-- reject: nested positivity: a container's index telescope mentions the block (official: unknown constant) -/
-abbrev R_NESTED_POSITIVITY_A : L.Word := 325
+abbrev R_NESTED_POSITIVITY_A : L.Word := 321
 /-- reject: nested positivity: incorrect number of universe levels for a nested inductive datatype (official: incorrect number of universe levels) -/
-abbrev R_NESTED_POSITIVITY_INCORRECT : L.Word := 329
+abbrev R_NESTED_POSITIVITY_INCORRECT : L.Word := 325
 /-- reject: nested positivity: invalid nested inductive datatype, its constructor has a duplicate universe level parameter (official: duplicate universe level parameter) -/
-abbrev R_NESTED_POSITIVITY_INVALID : L.Word := 333
+abbrev R_NESTED_POSITIVITY_INVALID : L.Word := 329
 /-- reject: nested positivity: invalid nested inductive datatype, its constructor type does not bind its fields (official: ill-formed constructor) -/
-abbrev R_NESTED_POSITIVITY_INVALID_NESTED : L.Word := 337
+abbrev R_NESTED_POSITIVITY_INVALID_NESTED : L.Word := 333
 /-- reject: nested positivity: invalid nested inductive datatype, its constructor type does not bind the parameters (official: ill-formed constructor) -/
-abbrev R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE : L.Word := 341
+abbrev R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE : L.Word := 337
 /-- reject: nested positivity: invalid nested inductive datatype, its type does not bind its parameters (official: ill-formed inductive type) -/
-abbrev R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE_DATATYPE : L.Word := 345
+abbrev R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE_DATATYPE : L.Word := 341
 /-- reject: nested positivity: invalid nested inductive datatype, its type is not a telescope ending in a sort (official: type expected) -/
-abbrev R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE_DATATYPE_ITS : L.Word := 349
+abbrev R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE_DATATYPE_ITS : L.Word := 345
 /-- reject: nested positivity: invalid return type — a constructor's result index mentions the block -/
-abbrev R_NESTED_POSITIVITY_INVALID_RETURN : L.Word := 353
+abbrev R_NESTED_POSITIVITY_INVALID_RETURN : L.Word := 349
 /-- reject: nested positivity: mutually inductive types must live in the same universe -/
-abbrev R_NESTED_POSITIVITY_MUTUALLY : L.Word := 357
+abbrev R_NESTED_POSITIVITY_MUTUALLY : L.Word := 353
 /-- reject: nested positivity: nested inductive datatypes parameters cannot contain local variables -/
-abbrev R_NESTED_POSITIVITY_NESTED : L.Word := 361
+abbrev R_NESTED_POSITIVITY_NESTED : L.Word := 357
 /-- reject: nested positivity: non positive occurrence of the datatypes being declared -/
-abbrev R_NESTED_POSITIVITY_NON : L.Word := 365
+abbrev R_NESTED_POSITIVITY_NON : L.Word := 361
 /-- reject: nested positivity: non valid occurrence of the datatypes being declared -/
-abbrev R_NESTED_POSITIVITY_NON_VALID : L.Word := 369
+abbrev R_NESTED_POSITIVITY_NON_VALID : L.Word := 365
 /-- reject: nested positivity: non valid occurrence of the datatypes being declared (a later field or the result depends on a recursive or nested field) -/
-abbrev R_NESTED_POSITIVITY_NON_VALID_OCCURRENCE : L.Word := 373
+abbrev R_NESTED_POSITIVITY_NON_VALID_OCCURRENCE : L.Word := 369
 /-- reject: nested positivity: non valid occurrence of the datatypes being declared (an instantiation in progress, reached through reduction) -/
-abbrev R_NESTED_POSITIVITY_NON_VALID_OCCURRENCE_OF : L.Word := 377
+abbrev R_NESTED_POSITIVITY_NON_VALID_OCCURRENCE_OF : L.Word := 373
 /-- reject: nested positivity: number of parameters mismatch in inductive datatype declaration (a container's group) -/
-abbrev R_NESTED_POSITIVITY_NUMBER : L.Word := 381
+abbrev R_NESTED_POSITIVITY_NUMBER : L.Word := 377
 /-- reject: nested positivity: type expected (a container instance that is not fully applied) -/
-abbrev R_NESTED_POSITIVITY_TYPE : L.Word := 385
+abbrev R_NESTED_POSITIVITY_TYPE : L.Word := 381
 /-- reject: number of parameters mismatch -/
-abbrev R_NUMBER_OF_PARAMETERS : L.Word := 389
+abbrev R_NUMBER_OF_PARAMETERS : L.Word := 385
 /-- reject: parameters of all inductive datatypes must match -/
-abbrev R_PARAMETERS_OF_ALL : L.Word := 393
+abbrev R_PARAMETERS_OF_ALL : L.Word := 389
 /-- reject: projection from a propositional structure must be a proposition -/
-abbrev R_PROJECTION_FROM_A : L.Word := 397
+abbrev R_PROJECTION_FROM_A : L.Word := 393
 /-- reject: projection index out of range -/
-abbrev R_PROJECTION_INDEX_OUT : L.Word := 401
+abbrev R_PROJECTION_INDEX_OUT : L.Word := 397
 /-- reject: projection parameter mismatch -/
-abbrev R_PROJECTION_PARAMETER_MISMATCH : L.Word := 405
+abbrev R_PROJECTION_PARAMETER_MISMATCH : L.Word := 401
 /-- reject: projection table taken -/
-abbrev R_PROJECTION_TABLE_TAKEN : L.Word := 409
+abbrev R_PROJECTION_TABLE_TAKEN : L.Word := 405
 /-- reject: recursor … declares k := …; the generated recursor of this block is… K-like -/
-abbrev R_RECURSOR_DECLARES_K : L.Word := 413
+abbrev R_RECURSOR_DECLARES_K : L.Word := 409
 /-- reject: recursor … declares … indices; … has … at … parameters -/
-abbrev R_RECURSOR_DECLARES_INDICES : L.Word := 417
+abbrev R_RECURSOR_DECLARES_INDICES : L.Word := 413
 /-- reject: recursor … declares … minor premises; the block has … constructors -/
-abbrev R_RECURSOR_DECLARES_MINOR : L.Word := 421
+abbrev R_RECURSOR_DECLARES_MINOR : L.Word := 417
 /-- reject: recursor … declares … motives; the block has … inductive types -/
-abbrev R_RECURSOR_DECLARES_MOTIVES : L.Word := 425
+abbrev R_RECURSOR_DECLARES_MOTIVES : L.Word := 421
 /-- reject: recursor … declares … parameters; the block declares … -/
-abbrev R_RECURSOR_DECLARES_PARAMETERS : L.Word := 429
+abbrev R_RECURSOR_DECLARES_PARAMETERS : L.Word := 425
 /-- reject: reserved basis name -/
-abbrev R_RESERVED_BASIS_NAME : L.Word := 433
+abbrev R_RESERVED_BASIS_NAME : L.Word := 429
 /-- reject: target rec: a recursor is named for a pinned basis constant, a literal guard's slot or a certified Nat operation -/
-abbrev R_TARGET_REC_A : L.Word := 437
+abbrev R_TARGET_REC_A : L.Word := 433
 /-- reject: target rec: the block does not split -/
-abbrev R_TARGET_REC_THE : L.Word := 441
+abbrev R_TARGET_REC_THE : L.Word := 437
 /-- reject: target rec: the block's auxiliary recursor names are not the generated ones (T.rec_1 … T.rec_n) -/
-abbrev R_TARGET_REC_THE_BLOCK : L.Word := 445
+abbrev R_TARGET_REC_THE_BLOCK : L.Word := 441
 /-- reject: target rec: the block's recursor names are not the generated ones (one T.rec per member) -/
-abbrev R_TARGET_REC_THE_BLOCK_S : L.Word := 449
+abbrev R_TARGET_REC_THE_BLOCK_S : L.Word := 445
 /-- reject: target rec: the major's parameters mention more than the recursor's parameters -/
-abbrev R_TARGET_REC_THE_MAJOR : L.Word := 453
+abbrev R_TARGET_REC_THE_MAJOR : L.Word := 449
 /-- reject: target rec: the major's type former does not bind its parameters (official: ill-formed inductive type) -/
-abbrev R_TARGET_REC_THE_MAJOR_S : L.Word := 457
+abbrev R_TARGET_REC_THE_MAJOR_S : L.Word := 453
 /-- reject: target rec: the major's type former is not a telescope ending in a sort (official: type expected) -/
-abbrev R_TARGET_REC_THE_MAJOR_S_TYPE : L.Word := 461
+abbrev R_TARGET_REC_THE_MAJOR_S_TYPE : L.Word := 457
 /-- reject: target rec: the recursor record is not the generated recursor (constructor grouping) -/
-abbrev R_TARGET_REC_THE_RECURSOR : L.Word := 465
+abbrev R_TARGET_REC_THE_RECURSOR : L.Word := 461
 /-- reject: target rec: the recursor's level parameters are not the generated ones -/
-abbrev R_TARGET_REC_THE_RECURSOR_S : L.Word := 469
+abbrev R_TARGET_REC_THE_RECURSOR_S : L.Word := 465
 /-- reject: target rec: the recursor's major is Quot, which is no inductive -/
-abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR : L.Word := 473
+abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR : L.Word := 469
 /-- reject: target rec: the recursor's major is an outside inductive at an instantiation that is no auxiliary type of the block (official generates no such auxiliary recursor: `elim_nested_inductive`, `is_nested`) -/
-abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_IS : L.Word := 477
+abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_IS : L.Word := 473
 /-- reject: target rec: the recursor's major is not a stored inductive -/
-abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_IS_NOT : L.Word := 481
+abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_IS_NOT : L.Word := 477
 /-- reject: target rec: the recursor's major lives in another universe than the block (Q1) -/
-abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_LIVES : L.Word := 485
+abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_LIVES : L.Word := 481
 /-- reject: target rec: the recursor's major premise is not an inductive's application -/
-abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_PREMISE : L.Word := 489
+abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_PREMISE : L.Word := 485
 /-- reject: target rec: the recursor's major premise is not the member at its parameters and its index binders -/
-abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_PREMISE_IS : L.Word := 493
+abbrev R_TARGET_REC_THE_RECURSOR_S_MAJOR_PREMISE_IS : L.Word := 489
 /-- reject: target rec: two recursors of the block share a name -/
-abbrev R_TARGET_REC_TWO : L.Word := 497
+abbrev R_TARGET_REC_TWO : L.Word := 493
 /-- reject: the inductive block lists … constructors and carries … constructor records -/
-abbrev R_THE_INDUCTIVE_BLOCK : L.Word := 501
+abbrev R_THE_INDUCTIVE_BLOCK : L.Word := 497
 /-- reject: type mismatch in definition -/
-abbrev R_TYPE_MISMATCH_IN : L.Word := 505
+abbrev R_TYPE_MISMATCH_IN : L.Word := 501
 /-- reject: type mismatch in opaque -/
-abbrev R_TYPE_MISMATCH_IN_OPAQUE : L.Word := 509
+abbrev R_TYPE_MISMATCH_IN_OPAQUE : L.Word := 505
 /-- reject: type mismatch in theorem -/
-abbrev R_TYPE_MISMATCH_IN_THEOREM : L.Word := 513
+abbrev R_TYPE_MISMATCH_IN_THEOREM : L.Word := 509
 /-- reject: type mismatch in … -/
-abbrev R_TYPE_MISMATCH_IN_2 : L.Word := 517
+abbrev R_TYPE_MISMATCH_IN_2 : L.Word := 513
 /-- reject: type of theorem is not a proposition -/
-abbrev R_TYPE_OF_THEOREM : L.Word := 521
+abbrev R_TYPE_OF_THEOREM : L.Word := 517
 /-- reject: undeclared universe parameter in type -/
-abbrev R_UNDECLARED_UNIVERSE_PARAMETER : L.Word := 525
+abbrev R_UNDECLARED_UNIVERSE_PARAMETER : L.Word := 521
 /-- reject: undeclared universe parameter in type of -/
-abbrev R_UNDECLARED_UNIVERSE_PARAMETER_IN : L.Word := 529
+abbrev R_UNDECLARED_UNIVERSE_PARAMETER_IN : L.Word := 525
 /-- reject: undeclared universe parameter in value -/
-abbrev R_UNDECLARED_UNIVERSE_PARAMETER_IN_VALUE : L.Word := 533
+abbrev R_UNDECLARED_UNIVERSE_PARAMETER_IN_VALUE : L.Word := 529
 /-- reject: unexpected free variable in type -/
-abbrev R_UNEXPECTED_FREE_VARIABLE : L.Word := 537
+abbrev R_UNEXPECTED_FREE_VARIABLE : L.Word := 533
 /-- reject: unexpected free variable in value -/
-abbrev R_UNEXPECTED_FREE_VARIABLE_IN : L.Word := 541
+abbrev R_UNEXPECTED_FREE_VARIABLE_IN : L.Word := 537
 /-- reject: unknown constant -/
-abbrev R_UNKNOWN_CONSTANT_2 : L.Word := 545
+abbrev R_UNKNOWN_CONSTANT_2 : L.Word := 541
 /-- reject: unknown constant in … -/
-abbrev R_UNKNOWN_CONSTANT_IN : L.Word := 549
+abbrev R_UNKNOWN_CONSTANT_IN : L.Word := 545
 /-- other: capacity: a table of the checker's region is full -/
-abbrev R_CAP_TABLE : L.Word := 552
+abbrev R_CAP_TABLE : L.Word := 548
 /-- other: capacity: a store's node count reached its limit -/
-abbrev R_CAP_STORE : L.Word := 556
+abbrev R_CAP_STORE : L.Word := 552
 /-- other: capacity: a count or index past the word range -/
-abbrev R_CAP_WORD : L.Word := 560
+abbrev R_CAP_WORD : L.Word := 556
 /-- other: capacity: a key word does not fit the hash-cons key -/
-abbrev R_CAP_KEY : L.Word := 564
+abbrev R_CAP_KEY : L.Word := 560
 /-- other: capacity: the sparse id table is full -/
-abbrev R_CAP_ID_MEMO : L.Word := 568
+abbrev R_CAP_ID_MEMO : L.Word := 564
 /-- other: capacity: the region is too small for the arrays -/
-abbrev R_CAP_REGION : L.Word := 572
+abbrev R_CAP_REGION : L.Word := 568
 /-- other: a number of more than 18 digits -/
-abbrev R_LONG_NUMBER : L.Word := 576
+abbrev R_LONG_NUMBER : L.Word := 572
 /-- other: an escaped safety or kind string -/
-abbrev R_ESCAPED_STRING : L.Word := 580
+abbrev R_ESCAPED_STRING : L.Word := 576
 /-- other: pin data the checker does not read -/
-abbrev R_PIN_DATA : L.Word := 584
+abbrev R_PIN_DATA : L.Word := 580
 /-- other: recursion depth limit reached -/
-abbrev R_DEPTH : L.Word := 588
+abbrev R_DEPTH : L.Word := 584
 /-- other: internal check failed -/
-abbrev R_INTERNAL : L.Word := 592
+abbrev R_INTERNAL : L.Word := 588
 /-- reject: unknown constant in type -/
-abbrev R_UNKNOWN_CONSTANT_IN_TYPE : L.Word := 597
+abbrev R_UNKNOWN_CONSTANT_IN_TYPE : L.Word := 593
 /-- reject: unknown constant in value -/
-abbrev R_UNKNOWN_CONSTANT_IN_VALUE : L.Word := 601
+abbrev R_UNKNOWN_CONSTANT_IN_VALUE : L.Word := 597
 /-- reject: unknown constant in type of -/
-abbrev R_UNKNOWN_CONSTANT_IN_TYPE_OF : L.Word := 605
+abbrev R_UNKNOWN_CONSTANT_IN_TYPE_OF : L.Word := 601
 /-- reject: unknown constant in generated rule of -/
-abbrev R_UNKNOWN_CONSTANT_IN_GENERATED : L.Word := 609
+abbrev R_UNKNOWN_CONSTANT_IN_GENERATED : L.Word := 605
 /-- reject: unknown constant in the domains of a generated rule of -/
-abbrev R_UNKNOWN_CONSTANT_IN_THE : L.Word := 613
+abbrev R_UNKNOWN_CONSTANT_IN_THE : L.Word := 609
 /-- decline: use of the sorryAx axiom in type -/
-abbrev R_USE_OF_THE_SORRYAX_IN_TYPE : L.Word := 618
+abbrev R_USE_OF_THE_SORRYAX_IN_TYPE : L.Word := 614
 /-- decline: use of the sorryAx axiom in value -/
-abbrev R_USE_OF_THE_SORRYAX_IN_VALUE : L.Word := 622
+abbrev R_USE_OF_THE_SORRYAX_IN_VALUE : L.Word := 618
 /-- decline: use of the sorryAx axiom in type of -/
-abbrev R_USE_OF_THE_SORRYAX_IN_TYPE_OF : L.Word := 626
+abbrev R_USE_OF_THE_SORRYAX_IN_TYPE_OF : L.Word := 622
 /-- decline: use of the sorryAx axiom in generated rule of -/
-abbrev R_USE_OF_THE_SORRYAX_IN_GENERATED : L.Word := 630
+abbrev R_USE_OF_THE_SORRYAX_IN_GENERATED : L.Word := 626
 /-- decline: use of the sorryAx axiom in the domains of a generated rule of -/
-abbrev R_USE_OF_THE_SORRYAX_IN_THE : L.Word := 634
+abbrev R_USE_OF_THE_SORRYAX_IN_THE : L.Word := 630
 /-- decline: a declaration at a literal's name with another shape -/
-abbrev R_A_DECLARATION_AT : L.Word := 638
+abbrev R_A_DECLARATION_AT : L.Word := 634
 /-- decline: a declaration at a literal's name with another shape () -/
-abbrev R_A_DECLARATION_AT_A : L.Word := 642
+abbrev R_A_DECLARATION_AT_A : L.Word := 638
 /-- reject: quotient declaration before what it needs -/
-abbrev R_QUOTIENT_DECLARATION_BEFORE : L.Word := 645
+abbrev R_QUOTIENT_DECLARATION_BEFORE : L.Word := 641
 /-- decline: this family stored at a definition -/
-abbrev R_THIS_FAMILY_STORED : L.Word := 650
+abbrev R_THIS_FAMILY_STORED : L.Word := 646
 /-- reject: a certified Nat operation's name, not a definition: … -/
-abbrev R_A_CERTIFIED_NAT : L.Word := 653
+abbrev R_A_CERTIFIED_NAT : L.Word := 649
 /-- reject: a family's key is no stored family -/
-abbrev R_A_FAMILY_S : L.Word := 657
+abbrev R_A_FAMILY_S : L.Word := 653
 /-- reject: application type mismatch at a family's parameters -/
-abbrev R_APPLICATION_TYPE_MISMATCH_AT : L.Word := 661
+abbrev R_APPLICATION_TYPE_MISMATCH_AT : L.Word := 657
 /-- reject: direct rec: a family at a `Bool` constructor's name -/
-abbrev R_DIRECT_REC_A : L.Word := 665
+abbrev R_DIRECT_REC_A : L.Word := 661
 /-- reject: direct sum: a type former's declared type and its reduct differ -/
-abbrev R_DIRECT_SUM_A : L.Word := 669
+abbrev R_DIRECT_SUM_A : L.Word := 665
 /-- reject: function expected at a family's parameters -/
-abbrev R_FUNCTION_EXPECTED_AT : L.Word := 673
+abbrev R_FUNCTION_EXPECTED_AT : L.Word := 669
 /-- reject: incorrect number of universe levels at a family's key -/
-abbrev R_INCORRECT_NUMBER_OF_UNIVERSE : L.Word := 677
+abbrev R_INCORRECT_NUMBER_OF_UNIVERSE : L.Word := 673
 /-- reject: projection from a structure whose type reaches no sort -/
-abbrev R_PROJECTION_FROM_A_STRUCTURE : L.Word := 681
+abbrev R_PROJECTION_FROM_A_STRUCTURE : L.Word := 677
 /-- reject: recursor declares k := ; the generated recursor of this block is K-like -/
-abbrev R_RECURSOR_DECLARES_K_THE : L.Word := 685
+abbrev R_RECURSOR_DECLARES_K_THE : L.Word := 681
 /-- reject: reserved basis name: the block is not the pinned one -/
-abbrev R_RESERVED_BASIS_NAME_THE : L.Word := 689
+abbrev R_RESERVED_BASIS_NAME_THE : L.Word := 685
 /-- reject: the recursor 's rule for has a right-hand side that is not closed -/
-abbrev R_THE_RECURSOR_S : L.Word := 693
+abbrev R_THE_RECURSOR_S : L.Word := 689
 /-- reject: the recursor 's rule for has a right-hand side that is not definitionally equal to the generated one -/
-abbrev R_THE_RECURSOR_S_RULE : L.Word := 697
+abbrev R_THE_RECURSOR_S_RULE : L.Word := 693
 /-- reject: the recursor 's rule for has a right-hand side whose type is not the generated one's -/
-abbrev R_THE_RECURSOR_S_RULE_FOR : L.Word := 701
+abbrev R_THE_RECURSOR_S_RULE_FOR : L.Word := 697
 /-- reject: the recursor 's rule for has an undeclared universe parameter -/
-abbrev R_THE_RECURSOR_S_RULE_FOR_HAS : L.Word := 705
+abbrev R_THE_RECURSOR_S_RULE_FOR_HAS : L.Word := 701
 /-- reject: the recursor 's rule for is not the generated one's (constructor , fields) -/
-abbrev R_THE_RECURSOR_S_RULE_FOR_IS : L.Word := 709
+abbrev R_THE_RECURSOR_S_RULE_FOR_IS : L.Word := 705
 /-- reject: the recursor 's stored type does not apply its major's container at the generated firing data -/
-abbrev R_THE_RECURSOR_S_STORED : L.Word := 713
+abbrev R_THE_RECURSOR_S_STORED : L.Word := 709
 /-- reject: the recursor carries more or fewer rules than the generated one ( unmatched) -/
-abbrev R_THE_RECURSOR_CARRIES : L.Word := 717
+abbrev R_THE_RECURSOR_CARRIES : L.Word := 713
 /-- reject: the type of the recursor is not closed -/
-abbrev R_THE_TYPE_OF : L.Word := 721
+abbrev R_THE_TYPE_OF : L.Word := 717
 /-- reject: the type of the recursor is not the generated one: it has fewer than binders -/
-abbrev R_THE_TYPE_OF_THE : L.Word := 725
+abbrev R_THE_TYPE_OF_THE : L.Word := 721
 /-- reject: the type of the recursor is not the generated one: its body after the major differs -/
-abbrev R_THE_TYPE_OF_THE_RECURSOR : L.Word := 729
+abbrev R_THE_TYPE_OF_THE_RECURSOR : L.Word := 725
 /-- reject: the type of the recursor is not the generated one: the domain of binder differs -/
-abbrev R_THE_TYPE_OF_THE_RECURSOR_IS : L.Word := 733
+abbrev R_THE_TYPE_OF_THE_RECURSOR_IS : L.Word := 729
 /-- reject: two modules store different constants named … -/
-abbrev R_TWO_MODULES_STORE : L.Word := 737
+abbrev R_TWO_MODULES_STORE : L.Word := 733
 /-- reject: undeclared universe parameter in the type of the recursor -/
-abbrev R_UNDECLARED_UNIVERSE_PARAMETER_IN_THE : L.Word := 741
+abbrev R_UNDECLARED_UNIVERSE_PARAMETER_IN_THE : L.Word := 737
 /-- decline: use of the sorryAx axiom in the type of the recursor -/
-abbrev R_USE_OF_THE_SORRYAX_IN_REC_TYPE : L.Word := 746
+abbrev R_USE_OF_THE_SORRYAX_IN_REC_TYPE : L.Word := 742
 /-- decline: use of the sorryAx axiom in the recursor's rule -/
-abbrev R_USE_OF_THE_SORRYAX_IN_REC_RULE : L.Word := 750
+abbrev R_USE_OF_THE_SORRYAX_IN_REC_RULE : L.Word := 746
 /-- reject: unknown constant in the type of the recursor -/
-abbrev R_UNKNOWN_CONSTANT_IN_REC_TYPE : L.Word := 753
+abbrev R_UNKNOWN_CONSTANT_IN_REC_TYPE : L.Word := 749
 /-- reject: unknown constant in the recursor's rule -/
-abbrev R_UNKNOWN_CONSTANT_IN_REC_RULE : L.Word := 757
+abbrev R_UNKNOWN_CONSTANT_IN_REC_RULE : L.Word := 753
 /-- reject: constructor declares another parameter count than the block -/
-abbrev R_CONSTRUCTOR_DECLARES_ANOTHER : L.Word := 761
+abbrev R_CONSTRUCTOR_DECLARES_ANOTHER : L.Word := 757
 /-- reject: constructor declares other universe parameters than its type -/
-abbrev R_CONSTRUCTOR_DECLARES_OTHER : L.Word := 765
+abbrev R_CONSTRUCTOR_DECLARES_OTHER : L.Word := 761
 /-- reject: constructor declares other universe parameters than the block's inductive types -/
-abbrev R_CONSTRUCTOR_DECLARES_OTHER_UNIVERSE : L.Word := 769
+abbrev R_CONSTRUCTOR_DECLARES_OTHER_UNIVERSE : L.Word := 765
 /-- reject: inductive block carries no recursor records; the input must carry the recursors of every inductive block -/
-abbrev R_INDUCTIVE_BLOCK_CARRIES : L.Word := 773
+abbrev R_INDUCTIVE_BLOCK_CARRIES : L.Word := 769
 /-- reject: inductive block declares no inductive type -/
-abbrev R_INDUCTIVE_BLOCK_DECLARES : L.Word := 777
+abbrev R_INDUCTIVE_BLOCK_DECLARES : L.Word := 773
 /-- reject: inductive block: its records are not the inductive types, then the constructors, then the recursors -/
-abbrev R_INDUCTIVE_BLOCK_ITS : L.Word := 781
+abbrev R_INDUCTIVE_BLOCK_ITS : L.Word := 777
 /-- reject: inductive type declares more parameters than its type has binders -/
-abbrev R_INDUCTIVE_TYPE_DECLARES : L.Word := 785
+abbrev R_INDUCTIVE_TYPE_DECLARES : L.Word := 781
 /-- reject: inductive type declares other universe parameters than the block's first type -/
-abbrev R_INDUCTIVE_TYPE_DECLARES_OTHER : L.Word := 789
+abbrev R_INDUCTIVE_TYPE_DECLARES_OTHER : L.Word := 785
 /-- reject: no recursor of the block eliminates the inductive type -/
-abbrev R_NO_RECURSOR_OF : L.Word := 793
+abbrev R_NO_RECURSOR_OF : L.Word := 789
 /-- reject: reserved basis name in the block of -/
-abbrev R_RESERVED_BASIS_NAME_IN : L.Word := 797
+abbrev R_RESERVED_BASIS_NAME_IN : L.Word := 793
 /-- reject: target rec: a recursor is named for a literal guard's slot or a certified Nat operation -/
-abbrev R_TARGET_REC_A_RECURSOR : L.Word := 801
+abbrev R_TARGET_REC_A_RECURSOR : L.Word := 797
 /-- reject: the argument counts of a recursor do not fit the block -/
-abbrev R_THE_ARGUMENT_COUNTS : L.Word := 805
+abbrev R_THE_ARGUMENT_COUNTS : L.Word := 801
 /-- reject: the kernel refused a `Nat` numeral because its size exceeds the maximum; raise it with --max-nat-size -/
-abbrev R_THE_KERNEL_REFUSED : L.Word := 809
+abbrev R_THE_KERNEL_REFUSED : L.Word := 805
 /-- reject: the kernel refused to evaluate `Nat.pow` because its second argument does not fit in a 32-bit unsigned integer -/
-abbrev R_THE_KERNEL_REFUSED_TO : L.Word := 813
+abbrev R_THE_KERNEL_REFUSED_TO : L.Word := 809
 /-- reject: the kernel refused to evaluate `Nat.pow` because the result would exceed the maximum numeral size; raise it with --max-nat-size -/
-abbrev R_THE_KERNEL_REFUSED_TO_EVALUATE : L.Word := 817
+abbrev R_THE_KERNEL_REFUSED_TO_EVALUATE : L.Word := 813
 /-- reject: the kernel refused to evaluate `Nat.shiftLeft` because its second argument does not fit in a 32-bit unsigned integer -/
-abbrev R_THE_KERNEL_REFUSED_TO_EVALUATE_NAT : L.Word := 821
+abbrev R_THE_KERNEL_REFUSED_TO_EVALUATE_NAT : L.Word := 817
 /-- reject: the recursor 's rule for is not written as a function of the recursor's leading arguments and the constructor's fields -/
-abbrev R_THE_RECURSOR_S_RULE_FOR_IS_NOT : L.Word := 825
+abbrev R_THE_RECURSOR_S_RULE_FOR_IS_NOT : L.Word := 821
 /-- decline: a context record reads … (sorryAx) -/
-abbrev R_A_CONTEXT_RECORD : L.Word := 830
+abbrev R_A_CONTEXT_RECORD : L.Word := 826
 /-- decline: the inductive group of …, read from …: a group the recogniser does not read -/
-abbrev R_THE_INDUCTIVE_GROUP : L.Word := 834
+abbrev R_THE_INDUCTIVE_GROUP : L.Word := 830
 /-- reject: a compiler-trust name, not an opaque constant: … -/
-abbrev R_A_COMPILER_TRUST : L.Word := 837
+abbrev R_A_COMPILER_TRUST : L.Word := 833
 /-- reject: a context record declares one of its names twice -/
-abbrev R_A_CONTEXT_RECORD_DECLARES : L.Word := 841
+abbrev R_A_CONTEXT_RECORD_DECLARES : L.Word := 837
 /-- reject: a context record reads … of …, which is unsafe or partial -/
-abbrev R_A_CONTEXT_RECORD_READS : L.Word := 845
+abbrev R_A_CONTEXT_RECORD_READS : L.Word := 841
 /-- reject: a record read from module … stores …, which the context reads from module … -/
-abbrev R_A_RECORD_READ : L.Word := 849
+abbrev R_A_RECORD_READ : L.Word := 845
 /-- reject: import cycle: … -/
-abbrev R_IMPORT_CYCLE_2 : L.Word := 853
+abbrev R_IMPORT_CYCLE_2 : L.Word := 849
 /-- reject: module … declares …, a compiler-trust name, as neither an opaque constant nor an axiom -/
-abbrev R_MODULE_DECLARES_A : L.Word := 857
+abbrev R_MODULE_DECLARES_A : L.Word := 853
 /-- reject: module … declares …, a name the checker reserves -/
-abbrev R_MODULE_DECLARES_A_NAME : L.Word := 861
+abbrev R_MODULE_DECLARES_A_NAME : L.Word := 857
 /-- reject: module … declares …, which the module … it loads stores -/
-abbrev R_MODULE_DECLARES_WHICH : L.Word := 865
+abbrev R_MODULE_DECLARES_WHICH : L.Word := 861
 /-- reject: module … of the module system imports …, which is not -/
-abbrev R_MODULE_OF_THE : L.Word := 869
+abbrev R_MODULE_OF_THE : L.Word := 865
 /-- reject: module … reads …, which … -/
-abbrev R_MODULE_READS_WHICH : L.Word := 873
+abbrev R_MODULE_READS_WHICH : L.Word := 869
 /-- reject: module …: a record of its private part stores …, which its private part does not hold -/
-abbrev R_MODULE_A_RECORD : L.Word := 877
+abbrev R_MODULE_A_RECORD : L.Word := 873
 /-- reject: module …: its exported part holds …, its private part does not -/
-abbrev R_MODULE_ITS_EXPORTED : L.Word := 881
+abbrev R_MODULE_ITS_EXPORTED : L.Word := 877
 /-- reject: module …: its exported part ….olean does not read on its own (an exported part must not point outside its file, into its .olean.server or .olean.private), in … -/
-abbrev R_MODULE_ITS_EXPORTED_PART : L.Word := 885
+abbrev R_MODULE_ITS_EXPORTED_PART : L.Word := 881
 /-- reject: module …: no .olean on the search path -/
-abbrev R_MODULE_NO_OLEAN : L.Word := 889
+abbrev R_MODULE_NO_OLEAN : L.Word := 885
 /-- reject: module …: the group of … lacks a member or a constructor -/
-abbrev R_MODULE_THE_GROUP : L.Word := 893
+abbrev R_MODULE_THE_GROUP : L.Word := 889
 /-- reject: module …: … -/
-abbrev R_MODULE_2 : L.Word := 897
+abbrev R_MODULE_2 : L.Word := 893
 /-- reject: module …: … is not an inductive type -/
-abbrev R_MODULE_IS_NOT : L.Word := 901
+abbrev R_MODULE_IS_NOT : L.Word := 897
 /-- reject: modules … and … store different constants named …, and both are loaded -/
-abbrev R_MODULES_AND_STORE : L.Word := 905
+abbrev R_MODULES_AND_STORE : L.Word := 901
 /-- reject: name capture: module … reads …, which … declares -/
-abbrev R_NAME_CAPTURE_MODULE : L.Word := 909
+abbrev R_NAME_CAPTURE_MODULE : L.Word := 905
 /-- reject: the context records … and … read each other (through …) -/
-abbrev R_THE_CONTEXT_RECORDS : L.Word := 913
+abbrev R_THE_CONTEXT_RECORDS : L.Word := 909
 /-- reject: the group read for … from … does not declare it -/
-abbrev R_THE_GROUP_READ : L.Word := 917
+abbrev R_THE_GROUP_READ : L.Word := 913
 /-- reject: the import … → … does not go to a smaller rank -/
-abbrev R_THE_IMPORT_DOES : L.Word := 921
+abbrev R_THE_IMPORT_DOES : L.Word := 917
 /-- reject: the loaded modules … store …, not as one constant (not proofs of one statement) -/
-abbrev R_THE_LOADED_MODULES : L.Word := 925
+abbrev R_THE_LOADED_MODULES : L.Word := 921
 /-- reject: the module … is loaded by the imports added to its header: the solution's closure holds the challenge -/
-abbrev R_THE_MODULE_IS : L.Word := 929
+abbrev R_THE_MODULE_IS : L.Word := 925
 /-- reject: the record of …, read from …: … -/
-abbrev R_THE_RECORD_OF : L.Word := 933
+abbrev R_THE_RECORD_OF : L.Word := 929
 /-- reject: the record read for … from … does not declare it -/
-abbrev R_THE_RECORD_READ : L.Word := 937
+abbrev R_THE_RECORD_READ : L.Word := 933
 /-- reject: the record … of module … is malformed (a free or loose bound variable, an undeclared universe parameter, a nested rule's datum, a table's bodies or a literal's shape) -/
-abbrev R_THE_RECORD_OF_MODULE : L.Word := 941
+abbrev R_THE_RECORD_OF_MODULE : L.Word := 937
 /-- reject: the recursor's minor premise does not state the constructor's fields, indices and parameters as the constructor's type does -/
-abbrev R_THE_RECURSOR_S_MINOR : L.Word := 945
+abbrev R_THE_RECURSOR_S_MINOR : L.Word := 941
 /-- reject: the statement of … reads a name the context does not store before it -/
-abbrev R_THE_STATEMENT_OF : L.Word := 949
+abbrev R_THE_STATEMENT_OF : L.Word := 945
 /-- reject: the tolerated axiom's name, not an axiom: … -/
-abbrev R_THE_TOLERATED_AXIOM : L.Word := 953
+abbrev R_THE_TOLERATED_AXIOM : L.Word := 949
 /-- reject: two context records store a name of …'s record (of …) -/
-abbrev R_TWO_CONTEXT_RECORDS : L.Word := 957
+abbrev R_TWO_CONTEXT_RECORDS : L.Word := 953
 /-- reject: … is not justified by the solution: … -/
-abbrev R_NOT_JUSTIFIED_BY : L.Word := 961
+abbrev R_NOT_JUSTIFIED_BY : L.Word := 957
 /-- reject: inductive type … lists … in its all field; the block's types are … -/
-abbrev R_INDUCTIVE_TYPE_LISTS : L.Word := 965
+abbrev R_INDUCTIVE_TYPE_LISTS : L.Word := 961
 /-- reject: recursor … lists … in its all field; the block's types are … -/
-abbrev R_RECURSOR_LISTS : L.Word := 969
+abbrev R_RECURSOR_LISTS : L.Word := 965
 /-- reject: string is not valid UTF-8 (byte …) -/
-abbrev R_STRING_IS_NOT : L.Word := 973
+abbrev R_STRING_IS_NOT : L.Word := 969
 /-- reject: string escapes a surrogate without its pair (byte …) -/
-abbrev R_STRING_ESCAPES_A : L.Word := 977
+abbrev R_STRING_ESCAPES_A : L.Word := 973
 /-- reject: Quot.sound's equation is at another universe than the stored Quot's type -/
-abbrev R_QUOT_SOUND_S : L.Word := 981
+abbrev R_QUOT_SOUND_S : L.Word := 977
 /-- reject: a constructor field lives in a larger universe than its inductive type -/
-abbrev R_A_CONSTRUCTOR_FIELD : L.Word := 985
+abbrev R_A_CONSTRUCTOR_FIELD : L.Word := 981
 /-- reject: inductive block : hasLargeElim is , but its recursors eliminate -/
-abbrev R_INDUCTIVE_BLOCK_HASLARGEELIM : L.Word := 989
+abbrev R_INDUCTIVE_BLOCK_HASLARGEELIM : L.Word := 985
 /-- reject: inductive block : its types disagree on isImpredicative or hasLargeElim -/
-abbrev R_INDUCTIVE_BLOCK_ITS_TYPES : L.Word := 993
+abbrev R_INDUCTIVE_BLOCK_ITS_TYPES : L.Word := 989
 /-- reject: inductive block is declared impredicative (isImpredicative), but its type is not a proposition -/
-abbrev R_INDUCTIVE_BLOCK_IS : L.Word := 997
+abbrev R_INDUCTIVE_BLOCK_IS : L.Word := 993
 /-- reject: inductive block is declared with a large eliminator (hasLargeElim), but it may be a proposition and is not a single type with no constructor, or with one constructor that has eta or K-like reduction -/
-abbrev R_INDUCTIVE_BLOCK_IS_DECLARED : L.Word := 1001
+abbrev R_INDUCTIVE_BLOCK_IS_DECLARED : L.Word := 997
 /-- reject: inductive block is impredicative (isImpredicative) and nests , which has projections; an impredicative type cannot have projections -/
-abbrev R_INDUCTIVE_BLOCK_IS_IMPREDICATIVE : L.Word := 1005
+abbrev R_INDUCTIVE_BLOCK_IS_IMPREDICATIVE : L.Word := 1001
 /-- reject: inductive block nests , a proposition with one constructor without fields; its K-like reduction cannot be kept inside the block -/
-abbrev R_INDUCTIVE_BLOCK_NESTS : L.Word := 1009
+abbrev R_INDUCTIVE_BLOCK_NESTS : L.Word := 1005
 /-- reject: inductive type is declared with K-like reduction (isK), but it is not a proposition alone in its block with one constructor without fields -/
-abbrev R_INDUCTIVE_TYPE_IS : L.Word := 1013
+abbrev R_INDUCTIVE_TYPE_IS : L.Word := 1009
 /-- reject: inductive type is declared with eta (hasEta), but it has no projections or is recursive -/
-abbrev R_INDUCTIVE_TYPE_IS_DECLARED : L.Word := 1017
+abbrev R_INDUCTIVE_TYPE_IS_DECLARED : L.Word := 1013
 /-- reject: inductive type is declared with projections (hasProjections), but it does not have exactly one constructor and no indices, or it is impredicative -/
-abbrev R_INDUCTIVE_TYPE_IS_DECLARED_WITH : L.Word := 1021
+abbrev R_INDUCTIVE_TYPE_IS_DECLARED_WITH : L.Word := 1017
 /-- reject: the recursor carries reduction rules, but its block has no large eliminator (hasLargeElim is false), so its recursors have none -/
-abbrev R_THE_RECURSOR_CARRIES_REDUCTION : L.Word := 1025
+abbrev R_THE_RECURSOR_CARRIES_REDUCTION : L.Word := 1021
 /-- reject: an inductive type record carries some but not all of the feature flags isImpredicative, isK, hasProjections, hasEta, hasLargeElim -/
-abbrev R_AN_INDUCTIVE_TYPE_RECORD : L.Word := 1029
+abbrev R_AN_INDUCTIVE_TYPE_RECORD : L.Word := 1025
 /-- reject: the inductive block's type records disagree on whether they carry feature flags -/
-abbrev R_THE_INDUCTIVE_BLOCKS_TYPE : L.Word := 1033
+abbrev R_THE_INDUCTIVE_BLOCKS_TYPE : L.Word := 1029
 /-- decline: module …: its ….olean is not laid out as Lean writes it: the imports its root names are not the file's first array, where con-leche reads them -/
-abbrev R_MODULE_ITS_OLEAN : L.Word := 1038
+abbrev R_MODULE_ITS_OLEAN : L.Word := 1034
 /-- decline: byte array literals before the ByteArray support declarations, or with a ByteArray that is not the structure ByteArray.mk (data : Array UInt8) -/
-abbrev R_BYTE_ARRAY_LITERALS : L.Word := 1042
+abbrev R_BYTE_ARRAY_LITERALS : L.Word := 1038
 /-- decline: nonstandard String.ofList (its bytes are not List.utf8Encode's) -/
-abbrev R_NONSTANDARD_STRING_OFLIST : L.Word := 1046
+abbrev R_NONSTANDARD_STRING_OFLIST : L.Word := 1042
 /-- decline: nonstandard byte array operation (ByteArray.getAsNat!) -/
-abbrev R_NONSTANDARD_BYTE_ARRAY : L.Word := 1050
+abbrev R_NONSTANDARD_BYTE_ARRAY : L.Word := 1046
 /-- decline: nonstandard byte array operation (ByteArray.size) -/
-abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION : L.Word := 1054
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION : L.Word := 1050
 /-- decline: nonstandard byte array operation (UInt8.ofNat) -/
-abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_UINT8 : L.Word := 1058
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_UINT8 : L.Word := 1054
 /-- decline: nonstandard byte array operation environment (ByteArray.getAsNat!) -/
-abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT : L.Word := 1062
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT : L.Word := 1058
 /-- decline: nonstandard byte array operation environment (ByteArray.size) -/
-abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_BYTEARRAY : L.Word := 1066
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_BYTEARRAY : L.Word := 1062
 /-- decline: nonstandard byte array operation environment (UInt8.ofNat) -/
-abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_UINT8 : L.Word := 1070
+abbrev R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_UINT8 : L.Word := 1066
 /-- decline: unsupported Char.ofNat environment (its certificates' constants) -/
-abbrev R_UNSUPPORTED_CHAR_OFNAT : L.Word := 1074
+abbrev R_UNSUPPORTED_CHAR_OFNAT : L.Word := 1070
 /-- decline: unsupported Char.ofNat: no pin variant's certificates checked -/
-abbrev R_UNSUPPORTED_CHAR_OFNAT_NO : L.Word := 1078
+abbrev R_UNSUPPORTED_CHAR_OFNAT_NO : L.Word := 1074
 /-- decline: unsupported String environment (the UTF-8 certificates' constants) -/
-abbrev R_UNSUPPORTED_STRING_ENVIRONMENT : L.Word := 1082
+abbrev R_UNSUPPORTED_STRING_ENVIRONMENT : L.Word := 1078
 /-- decline: unsupported String.ofList environment (its certificates' constants) -/
-abbrev R_UNSUPPORTED_STRING_OFLIST : L.Word := 1086
+abbrev R_UNSUPPORTED_STRING_OFLIST : L.Word := 1082
 /-- decline: unsupported String.ofList: no pin variant's certificates checked -/
-abbrev R_UNSUPPORTED_STRING_OFLIST_NO : L.Word := 1090
+abbrev R_UNSUPPORTED_STRING_OFLIST_NO : L.Word := 1086
 /-- decline: unsupported String: no pin variant's UTF-8 certificates checked -/
-abbrev R_UNSUPPORTED_STRING_NO : L.Word := 1094
+abbrev R_UNSUPPORTED_STRING_NO : L.Word := 1090
 /-- decline: unsupported String: not the structure String.ofByteArray (toByteArray : ByteArray) (isValidUTF8 : toByteArray.IsValidUTF8) -/
-abbrev R_UNSUPPORTED_STRING_NOT : L.Word := 1098
+abbrev R_UNSUPPORTED_STRING_NOT : L.Word := 1094
 /-- reject: module …: a string in its .olean is not UTF-8 -/
-abbrev R_MODULE_A_STRING : L.Word := 1101
+abbrev R_MODULE_A_STRING : L.Word := 1097
 /-- reject: malformed byteArrayVal literal -/
-abbrev R_MALFORMED_BYTEARRAYVAL : L.Word := 1105
+abbrev R_MALFORMED_BYTEARRAYVAL : L.Word := 1101
 
 end L.Arena

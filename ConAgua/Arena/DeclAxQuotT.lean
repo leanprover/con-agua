@@ -299,10 +299,10 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   refine RefE.bindLift (fun _ => checkDeclAxiomE.k_pin_at_2.none ..) fun r5 m5 h5 => ?_
   obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS4.check.pins
   subst hm5
-  have ep5 : r5.headD 0 = pinW m5 (1 + (42 : Word).toNat) := by rw [hr5]; rfl
+  have ep5 : r5.headD 0 = pinW m5 (1 + (41 : Word).toNat) := by rw [hr5]; rfl
   have hb5 := decI_beq (k := .name) wn _ hwnl hl5
-  have htn : trustCompilerName.run a4 = .ok (decI (pinW m5 (1 + (42 : Word).toNat)), a4) := by
-    simpa [trustCompilerName, pinTrustCompiler, show PIN_TRUST_COMPILER = (42 : Word).toNat from rfl]
+  have htn : trustCompilerName.run a4 = .ok (decI (pinW m5 (1 + (41 : Word).toNat)), a4) := by
+    simpa [trustCompilerName, pinTrustCompiler, show PIN_TRUST_COMPILER = (41 : Word).toNat from rfl]
       using hrun5
   refine ⟨_, _, htn, ?_⟩
   rw [hb5, checkDeclAxiomE.k_pin_at_2.eq_2]
@@ -323,18 +323,18 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   rw [checkDeclAxiomE.k_pin_at_3.arm1]
   obtain ⟨hm7, hr7, hl7, hrun7⟩ := pinAtW_ok h7 hS4.check.pins
   subst hm7
-  have ep7 : r7.headD 0 = pinW m7 (1 + (45 : Word).toNat) := by rw [hr7]; rfl
+  have ep7 : r7.headD 0 = pinW m7 (1 + (44 : Word).toNat) := by rw [hr7]; rfl
   refine RefE.onlySim (fun _ => checkDeclAxiomE.k_pin_at_4.none ..) (fun _ _ h => h) fun r8 m8 h8 => ?_
   obtain ⟨hm8, hr8, hl8, hrun8⟩ := pinAtW_ok h8 hS4.check.pins
   subst hm8
-  have ep8 : r8.headD 0 = pinW m8 (1 + (46 : Word).toNat) := by rw [hr8]; rfl
+  have ep8 : r8.headD 0 = pinW m8 (1 + (45 : Word).toNat) := by rw [hr8]; rfl
   have hb7 := decI_beq (k := .name) wn _ hwnl hl7
   have hb8 := decI_beq (k := .name) wn _ hwnl hl8
-  have hon : ofReduceNatName.run a4 = .ok (decI (pinW m8 (1 + (45 : Word).toNat)), a4) := by
-    simpa [ofReduceNatName, pinOfReduceNat, show PIN_OF_REDUCE_NAT = (45 : Word).toNat from rfl]
+  have hon : ofReduceNatName.run a4 = .ok (decI (pinW m8 (1 + (44 : Word).toNat)), a4) := by
+    simpa [ofReduceNatName, pinOfReduceNat, show PIN_OF_REDUCE_NAT = (44 : Word).toNat from rfl]
       using hrun7
-  have hob : ofReduceBoolName.run a4 = .ok (decI (pinW m8 (1 + (46 : Word).toNat)), a4) := by
-    simpa [ofReduceBoolName, pinOfReduceBool, show PIN_OF_REDUCE_BOOL = (46 : Word).toNat from rfl]
+  have hob : ofReduceBoolName.run a4 = .ok (decI (pinW m8 (1 + (45 : Word).toNat)), a4) := by
+    simpa [ofReduceBoolName, pinOfReduceBool, show PIN_OF_REDUCE_BOOL = (45 : Word).toNat from rfl]
       using hrun8
   refine RefE.bind_right hon (RefE.bind_right hob ?_)
   rw [checkDeclAxiomE.k_pin_at_4.eq_2, hb7, hb8, ← ep7, ← ep8]
@@ -354,17 +354,17 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   rw [checkDeclAxiomE.k_pin_at_5.arm1]
   obtain ⟨hm10, hr10, hl10, hrun10⟩ := pinAtW_ok h10 hS4.check.pins
   subst hm10
-  have ep10 : r10.headD 0 = pinW m10 (1 + (32 : Word).toNat) := by rw [hr10]; rfl
+  have ep10 : r10.headD 0 = pinW m10 (1 + (31 : Word).toNat) := by rw [hr10]; rfl
   refine RefE.onlySim (fun _ => checkDeclAxiomE.k_pin_at_6.none ..) (fun _ _ h => h) fun r11 m11 h11 => ?_
   obtain ⟨hm11, hr11, hl11, hrun11⟩ := pinAtW_ok h11 hS4.check.pins
   subst hm11
-  have ep11 : r11.headD 0 = pinW m11 (1 + (33 : Word).toNat) := by rw [hr11]; rfl
+  have ep11 : r11.headD 0 = pinW m11 (1 + (32 : Word).toNat) := by rw [hr11]; rfl
   have hb10 := decI_beq (k := .name) wn _ hwnl hl10
   have hb11 := decI_beq (k := .name) wn _ hwnl hl11
-  have hpn : propextName.run a4 = .ok (decI (pinW m11 (1 + (32 : Word).toNat)), a4) := by
-    simpa [propextName, pinPropext, show PIN_PROPEXT = (32 : Word).toNat from rfl] using hrun10
-  have hch : choiceName.run a4 = .ok (decI (pinW m11 (1 + (33 : Word).toNat)), a4) := by
-    simpa [choiceName, pinChoice, show PIN_CHOICE = (33 : Word).toNat from rfl] using hrun11
+  have hpn : propextName.run a4 = .ok (decI (pinW m11 (1 + (31 : Word).toNat)), a4) := by
+    simpa [propextName, pinPropext, show PIN_PROPEXT = (31 : Word).toNat from rfl] using hrun10
+  have hch : choiceName.run a4 = .ok (decI (pinW m11 (1 + (32 : Word).toNat)), a4) := by
+    simpa [choiceName, pinChoice, show PIN_CHOICE = (32 : Word).toNat from rfl] using hrun11
   refine RefE.bind_right hpn (RefE.bind_right hch ?_)
   rw [checkDeclAxiomE.k_pin_at_6.eq_2, hb10, hb11, ← ep10, ← ep11]
   refine RefE.guardThen rfl (fun eq11 => by simpa using eq11) (fun eq11 => by simpa using eq11) fun _ _ => ?_
@@ -372,10 +372,10 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   refine RefE.bindLift (fun _ => checkDeclAxiomE.k_pin_at_7.none ..) fun r12 m12 h12 => ?_
   obtain ⟨hm12, hr12, hl12, hrun12⟩ := pinAtW_ok h12 hS4.check.pins
   subst hm12
-  have ep12 : r12.headD 0 = pinW m12 (1 + (13 : Word).toNat) := by rw [hr12]; rfl
+  have ep12 : r12.headD 0 = pinW m12 (1 + (12 : Word).toNat) := by rw [hr12]; rfl
   have hb12 := decI_beq (k := .name) wn _ hwnl hl12
-  have hsa : pinSorryAx.run a4 = .ok (decI (pinW m12 (1 + (13 : Word).toNat)), a4) := by
-    simpa [pinSorryAx, show PIN_SORRY_AX = (13 : Word).toNat from rfl] using hrun12
+  have hsa : pinSorryAx.run a4 = .ok (decI (pinW m12 (1 + (12 : Word).toNat)), a4) := by
+    simpa [pinSorryAx, show PIN_SORRY_AX = (12 : Word).toNat from rfl] using hrun12
   refine ⟨_, _, hsa, ?_⟩
   rw [hb12, checkDeclAxiomE.k_pin_at_7.eq_2]
   refine RefE.split (fun eq12 => by rw [← ep12]; exact decide_eq_true eq12)

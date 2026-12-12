@@ -14,8 +14,7 @@ public import ConAgua.Arena.Reasons
 /-!
 # The pinned basis blocks in L: a pin at a stream's names, the block's comparison, the quotient
 
-The twin's `Basis.lean` (`proof/ConRon/Arena/Basis.lean`) but for `andPinOk`
-(`DeclAndPin.lean`) and `BasisKind.decls`/`natA` (the ROM's `rom_basis_decls`, `rom_ci`): a pin at
+The twin's `Basis.lean` (`proof/ConRon/Arena/Basis.lean`) but for `BasisKind.decls`/`natA` (the ROM's `rom_basis_decls`, `rom_ci`): a pin at
 a stream's level-parameter names (`IConstantInfo.atLps`), the block's comparison with its pin
 (`pinListOk`), the name test that says a record is a pinned block's (`basisNameHit`), the reserved
 names' check (`basisNamesOk`, `basisNamesError`), what a quotient record stores (`quotAt`), the
@@ -28,7 +27,7 @@ quotient record's tests (`quotPinHit`, `quotPredsOk`). On lane `induct`'s conven
 * A list of level-parameter names `ps` is an `EREC` slice (a record's own, `(p + CI.cv + CV.lpsOff, p + CI.cv + CV.lpsLen)`);
   `atLps` shares it with the record it builds. The read-back names and levels of the twin
   (`readNamesM`, `Level.subst`) are the name handles themselves (`denoteN` injective):
-  `pinLinkOk`'s `Level.subst rp (r.map .param) (.param p)` is `canon_name_map`'s lookup.
+  `pinLinkOk`'s `Level.subst rp (r.map .param) (.param p)` is `param_rename`'s lookup.
 * A pin at new names is a fresh record (`ci_at_lps`): the cv inline (`cv_at_lps` writes 4 words),
   a definition's value, a recursor's rules (`rules_at_lps`, a fresh rule slice) renamed,
   every other word copied.
@@ -43,7 +42,7 @@ open L.Arena
 /-- `cv_at_lps(d, q, po, pl)`: `IConstantVal.atLps cv ps` (`q` the constant value, `ps` the
 `EREC` name slice `(po, pl)`), written as the 4 words at `d`: the name, `ps`, the type with `cv`'s
 names replaced positionally by `ps.map .param`. Returns `0`. -/
--- con-ron: ConRon/Arena/Basis.lean:51-57 ConRon.Arena.IConstantVal.atLps
+-- con-ron: ConRon/Arena/Basis.lean:49-55 ConRon.Arena.IConstantVal.atLps
 @[no_expose, l_impl ConRon.Arena.IConstantVal.atLps]
 def cvAtLps : FunDecl := lfn (d, q, po, pl) locals (io, il, us, ty, ez) {
   (io, il) := call er_to_iw(po, pl);
@@ -68,7 +67,7 @@ def cvAtLps : FunDecl := lfn (d, q, po, pl) locals (io, il, us, ty, ez) {
 /-- `fire_levels_at(fo, fl, ko, kc, us)`: `substLevelsAt` of the `EREC` level slice `(fo, fl)`
 with the keys the `EREC` name slice `(ko, kc)` and the values the level list `us`, as a fresh
 `EREC` level slice (its offset; its length is `fl`). -/
--- con-ron: ConRon/Arena/Basis.lean:59-65 ConRon.Arena.IRecRuleFire.atLps
+-- con-ron: ConRon/Arena/Basis.lean:57-63 ConRon.Arena.IRecRuleFire.atLps
 @[no_expose, l_impl ConRon.Arena.IRecRuleFire.atLps]
 def fireLevelsAt : FunDecl := lfn (fo, fl, ko, kc, us) locals (vo, vc, b, c, x, d) {
   (vo, vc) := call ls_node(us);
@@ -88,7 +87,7 @@ records) at the new names, written to the records at `d`: each right-hand side
 (`instLPFast`), then its firing mode (a `levels` fire's levels substituted, every other mode as it
 is), then the rest (the live fields by name, `RecLayout/Rule.lean`; the unused words are not
 written). Returns `0`. -/
--- con-ron: ConRon/Arena/Basis.lean:67-78 ConRon.Arena.rulesAtLps
+-- con-ron: ConRon/Arena/Basis.lean:65-76 ConRon.Arena.rulesAtLps
 @[no_expose, l_impl ConRon.Arena.rulesAtLps]
 def rulesAtLpsGo : FunDecl := lfn (ko, kc, us, o, l, d) locals (rhs, k, lo, ez, u) {
   if l == 0 { return 0 };
@@ -122,7 +121,7 @@ def rulesAtLpsGo : FunDecl := lfn (ko, kc, us, o, l, d) locals (rhs, k, lo, ez, 
 /-- `ci_at_lps(p, po, pl)`: `IConstantInfo.atLps ci ps`: a fresh record of `p`'s kind, its cv at
 the names `ps` (the `EREC` slice `(po, pl)`), a definition's value and a recursor's rules renamed,
 every other word copied. -/
--- con-ron: ConRon/Arena/Basis.lean:80-100 ConRon.Arena.IConstantInfo.atLps
+-- con-ron: ConRon/Arena/Basis.lean:78-98 ConRon.Arena.IConstantInfo.atLps
 @[no_expose, l_impl ConRon.Arena.IConstantInfo.atLps]
 def ciAtLps : FunDecl := lfn (p, po, pl) locals (k, n, r, z, us, io, il, v, ez, ro, rl) {
   k := EREC⦃p⦄;
@@ -164,7 +163,7 @@ def ciAtLps : FunDecl := lfn (p, po, pl) locals (k, n, r, z, us, io, il, v, ez, 
 
 /-- `pin_agrees(c, c')`: `pinAgrees`: two inductive records by their constant values (no
 capabilities compared), every other pair by the derived equality. -/
--- con-ron: ConRon/Arena/Basis.lean:102-107 ConRon.Arena.pinAgrees
+-- con-ron: ConRon/Arena/Basis.lean:100-105 ConRon.Arena.pinAgrees
 @[no_expose, l_impl ConRon.Arena.pinAgrees]
 def pinAgrees : FunDecl := lfn (c, d) locals (e) {
   if EREC⦃c⦄ == 3 && EREC⦃d⦄ == 3 { e := call cv_eq(c + ⟪CI.cv⟫, d + ⟪CI.cv⟫); return e };
@@ -174,7 +173,7 @@ def pinAgrees : FunDecl := lfn (c, d) locals (e) {
 
 /-- `pin_copy_ok(c, pin)`: `pinCopyOk`: `c`'s names distinct and as many as the pin's, and `c`
 the pin at them (`ci_at_lps`, computed only then). -/
--- con-ron: ConRon/Arena/Basis.lean:109-116 ConRon.Arena.pinCopyOk
+-- con-ron: ConRon/Arena/Basis.lean:107-114 ConRon.Arena.pinCopyOk
 @[no_expose, l_impl ConRon.Arena.pinCopyOk]
 def pinCopyOk : FunDecl := lfn (c, pin) locals (io, il, d, a, e) {
   (io, il) := call cv_lps(c + ⟪CI.cv⟫);
@@ -189,12 +188,12 @@ def pinCopyOk : FunDecl := lfn (c, pin) locals (io, il, d, a, e) {
 
 /-- `pin_link_go(ro, rl, rpo, rpl, co, cpo, n)`: the first `n` names of the `IW` slices `C` (at
 `co`) and `Cp` (at `cpo`): `C[i]` is `Cp[i]` under the renaming `Rp ↦ R` (`Level.subst` of a
-parameter: the first match, unlisted or past `R` unchanged: `canon_name_map`). -/
--- con-ron: ConRon/Arena/Basis.lean:118-127 ConRon.Arena.pinLinkOk
+parameter: the first match, unlisted or past `R` unchanged: `param_rename`). -/
+-- con-ron: ConRon/Arena/Basis.lean:116-125 ConRon.Arena.pinLinkOk
 @[no_expose, l_impl ConRon.Arena.pinLinkOk]
 def pinLinkGo : FunDecl := lfn (ro, rl, rpo, rpl, co, cpo, n) locals (x, r) {
   if n == 0 { return 1 };
-  x := call canon_name_map(rpo, rpl, ro, rl, IW.u64[cpo]);
+  x := call param_rename(rpo, rpl, ro, rl, IW.u64[cpo]);
   if IW.u64[co] != x { return 0 };
   r := call pin_link_go(ro, rl, rpo, rpl, co + 1, cpo + 1, n - 1);
   return r
@@ -203,7 +202,7 @@ def pinLinkGo : FunDecl := lfn (ro, rl, rpo, rpl, co, cpo, n) locals (x, r) {
 /-- `pin_link_ok(ro, rl, rpo, rpl, co, cl, cpo, cpl)`: `pinLinkOk R Rp C Cp` (four `IW` name
 slices): the constructor's names are the pin constructor's at the recursor's renaming, as lists of
 `.param` levels (equally long, pairwise). -/
--- con-ron: ConRon/Arena/Basis.lean:118-127 ConRon.Arena.pinLinkOk
+-- con-ron: ConRon/Arena/Basis.lean:116-125 ConRon.Arena.pinLinkOk
 @[no_expose, l_impl ConRon.Arena.pinLinkOk]
 def pinLinkOk : FunDecl := lfn (ro, rl, rpo, rpl, co, cl, cpo, cpl) locals (r) {
   if cl != cpl { return 0 };
@@ -213,7 +212,7 @@ def pinLinkOk : FunDecl := lfn (ro, rl, rpo, rpl, co, cl, cpo, cpl) locals (r) {
 
 /-- `const_named(o, l, n)`: `constNamed? cs n` on an `IW` slice of constant records: `(1, c)` for
 the first named `n`, else `(0, 0)`. -/
--- con-ron: ConRon/Arena/Basis.lean:129-132 ConRon.Arena.constNamed?
+-- con-ron: ConRon/Arena/Basis.lean:127-130 ConRon.Arena.constNamed?
 @[no_expose, l_impl ConRon.Arena.constNamed?]
 def constNamed : FunDecl := lfn (o, l, n) locals (c, f, r) {
   if l == 0 { return (0, 0) };
@@ -226,7 +225,7 @@ def constNamed : FunDecl := lfn (o, l, n) locals (c, f, r) {
 /-- `rules_link_ok(bo, bl, po, pl, ro, rl, rpo, rpl, qo, ql)`: the pin's rules (the `EREC` slice
 `(qo, ql)`): each rule's constructor found in the block and in the pins (`IW` slices), linked as
 `pin_link_ok` says at the recursors' names `R`, `Rp` (`IW` slices). -/
--- con-ron: ConRon/Arena/Basis.lean:134-146 ConRon.Arena.rulesLinkOk
+-- con-ron: ConRon/Arena/Basis.lean:132-144 ConRon.Arena.rulesLinkOk
 @[no_expose, l_impl ConRon.Arena.rulesLinkOk]
 def rulesLinkOk : FunDecl :=
     lfn (bo, bl, po, pl, ro, rl, rpo, rpl, qo, ql) locals (f, c, g, d, co, cl, so, sl, e) {
@@ -245,7 +244,7 @@ def rulesLinkOk : FunDecl :=
 /-- `block_link_ok_at(bo, bl, po, pl, fo, fl, c, p)`: one pair of `blockLinksOk`: a constructor
 carries the former's names (the `EREC` slice `(fo, fl)`); a recursor against a pin recursor links
 the pin's rules; every other pair passes. -/
--- con-ron: ConRon/Arena/Basis.lean:148-155 ConRon.Arena.blockLinkOkAt
+-- con-ron: ConRon/Arena/Basis.lean:146-153 ConRon.Arena.blockLinkOkAt
 @[no_expose, l_impl ConRon.Arena.blockLinkOkAt]
 def blockLinkOkAt : FunDecl :=
     lfn (bo, bl, po, pl, fo, fl, c, p) locals (e, ro, rl, rpo, rpl) {
@@ -264,7 +263,7 @@ def blockLinkOkAt : FunDecl :=
 
 /-- `block_links_ok_go(bo, bl, po, pl, fo, fl, co, cl, qo, ql)`: `block_link_ok_at` over the
 pairs of the two `IW` slices `(co, cl)`, `(qo, ql)` (the shorter ends it). -/
--- con-ron: ConRon/Arena/Basis.lean:157-164 ConRon.Arena.blockLinksOkGo
+-- con-ron: ConRon/Arena/Basis.lean:155-162 ConRon.Arena.blockLinksOkGo
 @[no_expose, l_impl ConRon.Arena.blockLinksOkGo]
 def blockLinksOkGo : FunDecl :=
     lfn (bo, bl, po, pl, fo, fl, co, cl, qo, ql) locals (e) {
@@ -277,7 +276,7 @@ def blockLinksOkGo : FunDecl :=
 
 /-- `block_links_ok(bo, bl, po, pl)`: `blockLinksOk block pins` (two `IW` slices): the former's
 names are the first member's (none for an empty block). -/
--- con-ron: ConRon/Arena/Basis.lean:166-171 ConRon.Arena.blockLinksOk
+-- con-ron: ConRon/Arena/Basis.lean:164-169 ConRon.Arena.blockLinksOk
 @[no_expose, l_impl ConRon.Arena.blockLinksOk]
 def blockLinksOk : FunDecl := lfn (bo, bl, po, pl) locals (c, fo, fl, e) {
   fo := 0;
@@ -292,7 +291,7 @@ def blockLinksOk : FunDecl := lfn (bo, bl, po, pl) locals (c, fo, fl, e) {
 }
 
 /-- `pin_copies_ok(co, cl, po, pl)`: `listBeqBy pinCopyOk`: equally long, `pin_copy_ok` pairwise. -/
--- con-ron: ConRon/Arena/Basis.lean:173-180 ConRon.Arena.pinCopiesOk
+-- con-ron: ConRon/Arena/Basis.lean:171-178 ConRon.Arena.pinCopiesOk
 @[no_expose, l_impl ConRon.Arena.pinCopiesOk]
 def pinCopiesOk : FunDecl := lfn (co, cl, po, pl) locals (e) {
   if cl == 0 && pl == 0 { return 1 };
@@ -305,7 +304,7 @@ def pinCopiesOk : FunDecl := lfn (co, cl, po, pl) locals (e) {
 
 /-- `pin_list_ok(bo, bl, po, pl)`: `pinListOk block pins` (two `IW` slices): the copies, then the
 links. -/
--- con-ron: ConRon/Arena/Basis.lean:182-185 ConRon.Arena.pinListOk
+-- con-ron: ConRon/Arena/Basis.lean:180-183 ConRon.Arena.pinListOk
 @[no_expose, l_impl ConRon.Arena.pinListOk]
 def pinListOk : FunDecl := lfn (bo, bl, po, pl) locals (e) {
   e := call pin_copies_ok(bo, bl, po, pl);
@@ -318,7 +317,7 @@ def pinListOk : FunDecl := lfn (bo, bl, po, pl) locals (e) {
 
 /-- `block_names_eq(ao, al, bo, bl)`: `blockNames a == blockNames b` (two `IW` slices of constant
 records: equally long, the names pairwise equal). -/
--- con-ron: ConRon/Arena/Basis.lean:189-191 ConRon.Arena.blockNames
+-- con-ron: ConRon/Arena/Basis.lean:187-189 ConRon.Arena.blockNames
 @[no_expose, l_impl ConRon.Arena.blockNames]
 def blockNamesEq : FunDecl := lfn (ao, al, bo, bl) locals (e) {
   if al != bl { return 0 };
@@ -331,7 +330,7 @@ def blockNamesEq : FunDecl := lfn (ao, al, bo, bl) locals (e) {
 /-- `basis_name_hit_go(io, il, k)`: the kinds `k, …, 3` (`eqK`, `natK`, `emptyK`, `falseK`) in
 order: the first whose pinned block's names are the block's (an `IW` slice) → `(1, k)`; none →
 `(0, 0)`. -/
--- con-ron: ConRon/Arena/Basis.lean:193-200 ConRon.Arena.basisNameHitGo
+-- con-ron: ConRon/Arena/Basis.lean:191-198 ConRon.Arena.basisNameHitGo
 @[no_expose, l_impl ConRon.Arena.basisNameHitGo]
 def basisNameHitGo : FunDecl := lfn (io, il, k) locals (po, pl, e, f, r) {
   if 4 <= k { return (0, 0) };
@@ -344,7 +343,7 @@ def basisNameHitGo : FunDecl := lfn (io, il, k) locals (po, pl, e, f, r) {
 
 /-- `basis_name_hit(bo, bl)`: `basisNameHit block` (the block an `EREC` slice of record
 pointers, as `ind_block_to_erec` makes it) → `(hit, kind)`. -/
--- con-ron: ConRon/Arena/Basis.lean:202-206 ConRon.Arena.basisNameHit
+-- con-ron: ConRon/Arena/Basis.lean:200-204 ConRon.Arena.basisNameHit
 @[no_expose, l_impl ConRon.Arena.basisNameHit]
 def basisNameHit : FunDecl := lfn (bo, bl) locals (io, il, f, k) {
   (io, il) := call er_to_iw(bo, bl);
@@ -355,7 +354,7 @@ def basisNameHit : FunDecl := lfn (bo, bl) locals (io, il, f, k) {
 /-! ## The reserved names -/
 
 /-- `basis_name_unreserved(n)`: `!reservedBasisNames.contains n` (the one-constant arms' test). -/
--- con-ron: ConRon/Arena/Basis.lean:210-214 ConRon.Arena.basisNameUnreserved
+-- con-ron: ConRon/Arena/Basis.lean:208-212 ConRon.Arena.basisNameUnreserved
 @[no_expose, l_impl ConRon.Arena.basisNameUnreserved]
 def basisNameUnreserved : FunDecl := lfn (n) locals (c) {
   c := call reserved_contains(n);
@@ -364,7 +363,7 @@ def basisNameUnreserved : FunDecl := lfn (n) locals (c) {
 
 /-- `block_names_unreserved(bo, bl)`: `block.all fun c => !rs.contains c.name` (the block an `EREC`
 slice of record pointers). -/
--- con-ron: ConRon/Arena/Basis.lean:216-235 ConRon.Arena.basisNamesOk
+-- con-ron: ConRon/Arena/Basis.lean:214-233 ConRon.Arena.basisNamesOk
 @[no_expose, l_impl ConRon.Arena.basisNamesOk]
 def blockNamesUnreserved : FunDecl := lfn (bo, bl) locals (c, r) {
   if bl == 0 { return 1 };
@@ -380,7 +379,7 @@ one-constant declaration's name, `(bo, bl)` an inductive block (an `EREC` slice 
 pointers, as `ind_block_to_erec` makes it): a block under a pinned block's names must be that
 block (`pin_list_ok`), no other block may hold a reserved name, `Quot.sound` (pin slot `4`) and the
 quotient records pass, every other declaration's name must be unreserved. -/
--- con-ron: ConRon/Arena/Basis.lean:216-235 ConRon.Arena.basisNamesOk
+-- con-ron: ConRon/Arena/Basis.lean:214-233 ConRon.Arena.basisNamesOk
 @[no_expose, l_impl ConRon.Arena.basisNamesOk]
 def basisNamesOk : FunDecl := lfn (k, n, bo, bl) locals (f, kind, po, pl, io, il, e, s) {
   if k == 6 {
@@ -408,7 +407,7 @@ def basisNamesOk : FunDecl := lfn (k, n, bo, bl) locals (f, kind, po, pl, io, il
 /-- `basis_names_error(k, bo, bl)`: `basisNamesError d`, the reason (all three invalid input): a
 block under a pinned block's names that is not the pin, a reserved name in another block, a
 one-constant declaration at a reserved name. -/
--- con-ron: ConRon/Arena/Basis.lean:237-247 ConRon.Arena.basisNamesError
+-- con-ron: ConRon/Arena/Basis.lean:235-245 ConRon.Arena.basisNamesError
 @[no_expose, l_impl ConRon.Arena.basisNamesError]
 def basisNamesError : FunDecl := lfn (k, bo, bl) locals (f, kind) {
   if k == 6 {
@@ -423,7 +422,7 @@ def basisNamesError : FunDecl := lfn (k, bo, bl) locals (f, kind) {
 
 /-- `quot_pin(k)`: `quotPin k`, the pinned quotient package's record at slot `k`. The ROM's block
 has the five slots; a slot past it (the twin's `getD … default`, unreachable) aborts. -/
--- con-ron: ConRon/Arena/Basis.lean:249-253 ConRon.Arena.quotPin
+-- con-ron: ConRon/Arena/Basis.lean:247-251 ConRon.Arena.quotPin
 @[no_expose, l_impl ConRon.Arena.quotPin]
 def quotPin : FunDecl := lfn (k) locals (o, l) {
   (o, l) := call rom_basis_decls(4);
@@ -434,7 +433,7 @@ def quotPin : FunDecl := lfn (k) locals (o, l) {
 /-- `quot_pin_of(l, k)`: `quotPinOf l k`, the quotient package's record at slot `k` in a form:
 the lifted one (`l ≠ 0`) at `Quot` (slot `0`) and `Quot.sound` (slot `4`) is the ROM's lifted pin
 (`rom_quot_lifted`); every other slot, and the released form, the pinned block's (`quot_pin`). -/
--- con-ron: ConRon/Arena/Basis.lean:255-265 ConRon.Arena.quotPinOf
+-- con-ron: ConRon/Arena/Basis.lean:253-263 ConRon.Arena.quotPinOf
 @[no_expose, l_impl ConRon.Arena.quotPinOf]
 def quotPinOfL : FunDecl := lfn (l, k) locals (c) {
   if l != 0 {
@@ -453,7 +452,7 @@ def quotPinOfL : FunDecl := lfn (l, k) locals (c) {
 
 /-- `quot_pin_hit_at(c, q)`: `quotPinHitAt pin cv` (`c` the pin's record, `q` the constant value):
 `cv`'s names distinct and as many as the pin's, and `cv` the pin's constant value at them. -/
--- con-ron: ConRon/Arena/Basis.lean:267-274 ConRon.Arena.quotPinHitAt
+-- con-ron: ConRon/Arena/Basis.lean:265-272 ConRon.Arena.quotPinHitAt
 @[no_expose, l_impl ConRon.Arena.quotPinHitAt]
 def quotPinHitAtL : FunDecl := lfn (c, q) locals (io, il, d, a, z, e) {
   (io, il) := call cv_lps(q);
@@ -469,7 +468,7 @@ def quotPinHitAtL : FunDecl := lfn (c, q) locals (io, il, d, a, z, e) {
 
 /-- `quot_lifted(k, q)`: `quotLifted k cv`: at `Quot` and `Quot.sound`, whether `cv` matches the
 lifted pin; `0` at every other slot. -/
--- con-ron: ConRon/Arena/Basis.lean:276-282 ConRon.Arena.quotLifted
+-- con-ron: ConRon/Arena/Basis.lean:274-280 ConRon.Arena.quotLifted
 @[no_expose, l_impl ConRon.Arena.quotLifted]
 def quotLiftedL : FunDecl := lfn (k, q) locals (c, e) {
   if k == 0 || k == 4 {
@@ -482,7 +481,7 @@ def quotLiftedL : FunDecl := lfn (k, q) locals (c, e) {
 
 /-- `quot_at(k, q)`: `quotAt k cv` (`q` a constant value): the slot's pin in the form `cv`
 declares, at `cv`'s names. -/
--- con-ron: ConRon/Arena/Basis.lean:284-288 ConRon.Arena.quotAt
+-- con-ron: ConRon/Arena/Basis.lean:282-286 ConRon.Arena.quotAt
 @[no_expose, l_impl ConRon.Arena.quotAt]
 def quotAt : FunDecl := lfn (k, q) locals (l, c, r) {
   l := call quot_lifted(k, q);
@@ -492,7 +491,7 @@ def quotAt : FunDecl := lfn (k, q) locals (l, c, r) {
 }
 
 /-- `quot_pin_hit(k, q)`: `quotPinHit k cv`: `cv` matches the slot's pin in the form it declares. -/
--- con-ron: ConRon/Arena/Basis.lean:290-295 ConRon.Arena.quotPinHit
+-- con-ron: ConRon/Arena/Basis.lean:288-293 ConRon.Arena.quotPinHit
 @[no_expose, l_impl ConRon.Arena.quotPinHit]
 def quotPinHitL : FunDecl := lfn (k, q) locals (l, c, e) {
   l := call quot_lifted(k, q);
@@ -503,10 +502,10 @@ def quotPinHitL : FunDecl := lfn (k, q) locals (l, c, e) {
 
 /-- `quot_stored_lifted(vis)`: `quotStoredLifted fe`: the stored `Quot` (pin slot `47`) is the
 lifted pin at its own names. -/
--- con-ron: ConRon/Arena/Basis.lean:297-305 ConRon.Arena.quotStoredLifted
+-- con-ron: ConRon/Arena/Basis.lean:295-303 ConRon.Arena.quotStoredLifted
 @[no_expose, l_impl ConRon.Arena.quotStoredLifted]
 def quotStoredLiftedL : FunDecl := lfn (vis) locals (n, f, r, p, a, z, e) {
-  n := call pin_at(47);
+  n := call pin_at(46);
   (f, r) := call env_find(n, vis);
   if f == 0 { return 0 };
   p := call rom_quot_lifted(0);
@@ -518,7 +517,7 @@ def quotStoredLiftedL : FunDecl := lfn (vis) locals (n, f, r, p, a, z, e) {
 
 /-- `quot_form_ok(vis, k, q)`: `quotFormOk fe k cv`: a `Quot.sound` (slot `4`) is in the stored
 `Quot`'s form (both lifted or both not); every other slot passes. -/
--- con-ron: ConRon/Arena/Basis.lean:321-328 ConRon.Arena.quotFormOk
+-- con-ron: ConRon/Arena/Basis.lean:319-326 ConRon.Arena.quotFormOk
 @[no_expose, l_impl ConRon.Arena.quotFormOk]
 def quotFormOkL : FunDecl := lfn (vis, k, q) locals (s, l) {
   if k == 4 {
@@ -535,15 +534,15 @@ def quotFormOkL : FunDecl := lfn (vis, k, q) locals (s, l) {
 }
 
 /-- `quot_preds_ok(vis, k)`: `quotPredsOk fe k`: the constants slot `k`'s type mentions stored
-(`Eq`, `Quot`, `Quot.mk`: pin slots `0`, `47`, `51`), all three read first. -/
--- con-ron: ConRon/Arena/Basis.lean:307-319 ConRon.Arena.quotPredsOk
+(`Eq`, `Quot`, `Quot.mk`: pin slots `0`, `46`, `48`), all three read first. -/
+-- con-ron: ConRon/Arena/Basis.lean:305-317 ConRon.Arena.quotPredsOk
 @[no_expose, l_impl ConRon.Arena.quotPredsOk]
 def quotPredsOk : FunDecl := lfn (vis, k) locals (n, he, hq, hm, r) {
   n := call pin_at(0);
   (he, r) := call env_find(n, vis);
-  n := call pin_at(47);
+  n := call pin_at(46);
   (hq, r) := call env_find(n, vis);
-  n := call pin_at(51);
+  n := call pin_at(48);
   (hm, r) := call env_find(n, vis);
   if k == 0 { return he };
   if k == 1 { return hq };

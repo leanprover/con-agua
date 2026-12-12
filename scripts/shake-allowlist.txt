@@ -10,6 +10,7 @@ ConAgua/Arena/BasisBlockT.lean	import ConAgua.L.ModelGen	# the build needs it: a
 ConAgua/Arena/BasisBlockT.lean	public import ConAgua.Arena.BasisBlockC	# the build needs it: a name reached only through this import (shake cannot see the use; deleting it broke the build in the sync ronsync3)
 ConAgua/Arena/BasisBlockT.lean	public import ConAgua.Arena.DeclBasisSpec	# the build needs it: a name reached only through this import (shake cannot see the use; deleting it broke the build in the sync ronsync3)
 ConAgua/Arena/CheckerL.lean	public import ConAgua.Arena.DeclBase	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
+ConAgua/Arena/CheckerT.lean	public import ConAgua.Arena.DeclAndPinIndCopy2	# a re-export: `FrontBlock` in the module's statements and `IbeProg`, `indBlockToErec_ok` for its importers (DeclCheckT) come through it (deleting it broke the build in the sync ronsync19)
 ConAgua/Arena/DeclApd.lean	public import ConAgua.Arena.IndIface	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
 ConAgua/Arena/DeclArmQuot.lean	public import ConAgua.Arena.DeclCanonView2	# a re-export: the module's importers name its declarations through it (its own last direct use was a duplicate that lane dedup2 deleted)
 ConAgua/Arena/DeclArmsByte.lean	public import ConAgua.Arena.DeclArmsNat	# the module's FunDecl declarations need L.Arena notation and FunDecl from this import chain (build: unknown namespace L.Arena)
@@ -17,6 +18,8 @@ ConAgua/Arena/DeclArmsStr.lean	public import ConAgua.Arena.DeclArmsByte	# the mo
 ConAgua/Arena/DeclAxiomSpec3.lean	public import ConAgua.Arena.DeclAxiomSpec2	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Arena/DeclAxiomSpec4.lean	import ConAgua.Arena.LdRd	# the build needs it: `ld64_rd_spec` in the `l_model`s' `extra`, named only in their generated proofs
 ConAgua/Arena/DeclByteSpec.lean	import ConAgua.Arena.Verdict	# a theorem names ld64_rdW_specE, which only this import provides (the tool does not see it)
+ConAgua/Arena/DeclCanonLvl.lean	public import ConAgua.Arena.DeclCanonSpec	# the build needs it: the module's own statements name `Mem`, `Word` and the slice readers through it (deleting it broke the build in the sync ronsync19)
+ConAgua/Arena/DeclCanonLvl.lean	public import ConAgua.Arena.DeclCanonView2	# a re-export: the module's importers name `view_ls`'s lemmas through it (deleting it broke the build in the sync ronsync19)
 ConAgua/Arena/DeclCanonSpec.lean	public import ConAgua.Arena.ErecRd	# the build needs it: re-exports the readers (RdOK, erRdOK, decCI_split) to DeclCanonEq and the other DeclCanon* files (its own use went with erRdT)
 ConAgua/Arena/DeclDivModSpec/Cons.lean	public import ConAgua.Rom.PinSets	# `open L.Rom (PinSetR)` needs the name
 ConAgua/Arena/DeclDivModSpec/SubstConst0List.lean	public import ConAgua.Arena.LdRd	# the build needs it (vcgen [ld64_rd_spec]: a name the tactic reads; the proof term does not keep it)
@@ -86,7 +89,6 @@ ConAgua/Arena/IndSumSpec/ConsBlockRecsTF.lean	public import ConAgua.Arena.RecLay
 ConAgua/Arena/IndSumSpec/ParamLevels.lean	public import ConAgua.Arena.IndPosSpec.NoGoStep	# a re-export: the module's importers name its declarations through it (its own last direct use was a duplicate that lane dedup2 deleted)
 ConAgua/Arena/IndSumSpec/ParamLevels.lean	public import ConAgua.Arena.IndSumSpec.ColW	# a re-export: the module's importers name its declarations through it (its own last direct use was a duplicate that lane dedup2 deleted)
 ConAgua/Arena/IndSumSpec/StructUsedFrame.lean	import ConAgua.Arena.DeclBase	# the build needs it: allocW_facts (IndCopy2) comes through it
-ConAgua/Arena/IndSumSpec/SumRules.lean	import ConAgua.Arena.DeclCanonInfo	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndSumSpec/SumRules.lean	import ConAgua.Arena.IndInstallSpec.BlockCapsAt	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndSumSpec/SumRules.lean	import ConAgua.Arena.IndPartsSpec.BlockRecNamesUnreserved	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndSumSpec/SumRules.lean	import ConAgua.Arena.IndSim	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
@@ -185,8 +187,8 @@ ConAgua/Arena/WhnfIotaRefine3.lean	import ConAgua.Arena.RefWalk	# a proof uses o
 ConAgua/Arena/WhnfIotaRefine6.lean	import ConAgua.L.ModelGen	# the build needs it: a name reached only through this import (shake cannot see the use; deleting it broke the build in the sync ronsync4)
 ConAgua/Arena/WhnfIotaRefine6.lean	public import ConAgua.Arena.WhnfIota	# the build needs it: a name reached only through this import (shake cannot see the use; deleting it broke the build in the sync ronsync4)
 ConAgua/Arena/WhnfM2C.lean	public import ConAgua.Arena.WhnfBase	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
+ConAgua/Arena/WhnfM2C.lean	public import ConAgua.Arena.WhnfIota	# the build needs it: `M2CProg` names `FindTableProg` and the ι functions through it (deleting it broke the build in the sync ronsync19)
 ConAgua/Arena/WhnfM2CRefine.lean	public import ConAgua.L.Examples	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
-ConAgua/Arena/WhnfM2CRefine3.lean	public import ConAgua.Arena.RecFireCore	# needed: the build fails without it (`CoreS.ctl136`, now in InferBodySpine, reached through it); the tool names it unused
 ConAgua/Arena/WhnfProj.lean	public import ConAgua.Arena.Tiers	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
 ConAgua/Arena/WhnfSlotRefine.lean	public import ConAgua.Arena.WhnfCoreLoop	# needed: its unified models (WhnfModelsE, l_model names) come through it, and DefEqKnot reaches whnfCoreSlot_step through it; the memo lemmas it used moved to WhnfBase
 ConAgua/Checker/ArrCheck.lean	public import ConAgua.Arena.ArenaRel	# `#guard`s read it (they leave no constant the tool sees)
@@ -247,3 +249,4 @@ ConAgua/Verdict/FrontViE.lean	public import ConAgua.Front.IndApplyRefine3	# the 
 ConAgua/Verdict/KnotAllE.lean	public import ConAgua.Checker.LoopDecl	# names `prog_bundle [...]` reads
 ConAgua/Verdict/KnotAllE.lean	public import ConAgua.Checker.LoopDeclArm	# names `prog_bundle [...]` reads
 ConAgua/Verdict/PosE3Fm.lean	public import ConAgua.Arena.Verdict	# the build needs it (a name the tool does not attribute: a command reads it, or an auxiliary realized in several modules)
+ConAgua/Verdict/WhnfModels6E.lean	public import ConAgua.Arena.FormerNZRef	# the build needs it: the generated unified models name `liftE`, `callE` and `nvFns` through it (deleting it broke the build in the sync ronsync19)

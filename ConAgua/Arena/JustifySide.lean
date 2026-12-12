@@ -126,8 +126,8 @@ empty (`CTL[128] := 0`). -/
 @[no_expose, l_impl ConRon.Arena.builtinAxiomName]
 def builtinAxiomNameL : FunDecl := lfn (n) locals () {
   if PINS.u64[0] == 0 { abort };
-  if n == PINS.u64[33] || n == PINS.u64[34] || n == PINS.u64[5] || n == PINS.u64[14] ||
-     n == PINS.u64[43] || n == PINS.u64[46] || n == PINS.u64[47] { return 1 };
+  if n == PINS.u64[32] || n == PINS.u64[33] || n == PINS.u64[5] || n == PINS.u64[13] ||
+     n == PINS.u64[42] || n == PINS.u64[45] || n == PINS.u64[46] { return 1 };
   return 0
 }
 
@@ -142,7 +142,7 @@ def sideRecordL : FunDecl := lfn (k) locals (t, b, sa, r) {
   if t == 2 || t == 3 || t == 4 {
     b := call builtin_axiom_name(DECL.u64[2 + 8 * k] & 4294967295);
     if b != 0 { return 0 };
-    sa := call pin_at(13);
+    sa := call pin_at(12);
     r := call mentions_const(sa, DECL.u64[6 + 8 * k] & 4294967295);
     if r != 0 { DECL.u64[1 + 8 * k] := 1 };
     return 0

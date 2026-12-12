@@ -541,13 +541,13 @@ theorem reduceNatK_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
         b hS hb)
   rw [reduceNatKE.k_pin_at.arm2 _ _ _ _ _ _ _ _ _ hgo]
   refine RefE.ite_neg (by rw [hb₂, decide_eq_false hgo]; decide) ?_
-  refine RefE.bind_right (pinAt_runLit hC.pins 64 (by decide) (by decide) :
+  refine RefE.bind_right (pinAt_runLit hC.pins 61 (by decide) (by decide) :
     byteArraySizeName.run a₀ = _) ?_
   refine RefE.onlySim (fun _ => reduceNatKE.k_pin_at_2.none ..) (fun _ _ h => h) fun r₃ m₃ h3 => ?_
-  obtain ⟨hm₃, -, hr₃⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 64 r₃ m₃ h3
+  obtain ⟨hm₃, -, hr₃⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 61 r₃ m₃ h3
   subst hm₃
-  have hsw : HW (pinW s₀.mem (21 + 64)) := hC.pins.lits_lt 12 (by decide)
-  have hb₃ : ((decI cw : NIdx) == decI (pinW s₀.mem (21 + 64))) = decide (cw = r₃.headD 0) := by
+  have hsw : HW (pinW s₀.mem (24 + 61)) := hC.pins.lits_lt 12 (by decide)
+  have hb₃ : ((decI cw : NIdx) == decI (pinW s₀.mem (24 + 61))) = decide (cw = r₃.headD 0) := by
     rw [decI_beq _ _ hnl hsw, hr₃]; rfl
   by_cases hsz : cw = r₃.headD 0
   · rw [reduceNatKE.k_pin_at_2.arm1 _ _ _ _ _ _ _ _ _ hsz]
@@ -613,13 +613,13 @@ theorem reduceNatAp_ref (hno : NatOpResultOK p) (n F : Nat) (hF : n ≤ F) (hn2 
   | none =>
     rw [hop] at hsel2
     rw [reduceNatApE.k_nat_bin_op_of_name.arm1 _ _ _ _ _ _ _ _ _ _ (by rw [hsel2]; rfl)]
-    refine RefE.bind_right (pinAt_runLit hC.pins 65 (by decide) (by decide) :
+    refine RefE.bind_right (pinAt_runLit hC.pins 62 (by decide) (by decide) :
       byteArrayGetAsNatName.run a₀ = _) ?_
     refine RefE.onlySim (fun _ => reduceNatApE.k_pin_at.none ..) (fun _ _ h => h) fun r₃ m₃ h3 => ?_
-    obtain ⟨hm₃, -, hr₃⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 65 r₃ m₃ h3
+    obtain ⟨hm₃, -, hr₃⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 62 r₃ m₃ h3
     subst hm₃
-    have hgw' : HW (pinW s₀.mem (21 + 65)) := hC.pins.lits_lt 13 (by decide)
-    have hb₃ : ((decI cw : NIdx) == decI (pinW s₀.mem (21 + 65))) = decide (cw = r₃.headD 0) := by
+    have hgw' : HW (pinW s₀.mem (24 + 62)) := hC.pins.lits_lt 13 (by decide)
+    have hb₃ : ((decI cw : NIdx) == decI (pinW s₀.mem (24 + 62))) = decide (cw = r₃.headD 0) := by
       rw [decI_beq _ _ hnl hgw', hr₃]; rfl
     by_cases hgt : cw = r₃.headD 0
     · rw [reduceNatApE.k_pin_at.arm1 _ _ _ _ _ _ _ _ _ _ hgt]

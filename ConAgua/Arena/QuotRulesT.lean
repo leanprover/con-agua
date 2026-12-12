@@ -7,7 +7,7 @@ import ConAgua.Arena.WhnfCoreRefine
 public import ConAgua.Arena.RecLayout.RuleDec
 import ConAgua.Arena.InstLPRef
 import ConRon.Bridge.Checker.Basis
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConAgua.Arena.InferFieldSort
 
 @[expose] public section

@@ -37,20 +37,20 @@ open L.Ind (StageR IWGrow IWOK mcMR eView mcSch mcSch_wf mentionsConstGoL mentio
 
 /-- The twin's built-in axiom test at a filled pin table: the name is one of the seven pin words. -/
 theorem builtinAxiomName_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) (n : NIdx) :
-    (builtinAxiomName n).run a = .ok (n == decI (pinW m 33) || n == decI (pinW m 34) ||
-      n == decI (pinW m 5) || n == decI (pinW m 14) || n == decI (pinW m 43) ||
-      n == decI (pinW m 46) || n == decI (pinW m 47), a) := by
-  have r1 := pinAt_run hF 32 (by decide); have r2 := pinAt_run hF 33 (by decide)
-  have r3 := pinAt_run hF 4 (by decide); have r4 := pinAt_run hF 13 (by decide)
-  have r5 := pinAt_run hF 42 (by decide); have r6 := pinAt_run hF 45 (by decide)
-  have r7 := pinAt_run hF 46 (by decide)
+    (builtinAxiomName n).run a = .ok (n == decI (pinW m 32) || n == decI (pinW m 33) ||
+      n == decI (pinW m 5) || n == decI (pinW m 13) || n == decI (pinW m 42) ||
+      n == decI (pinW m 45) || n == decI (pinW m 46), a) := by
+  have r1 := pinAt_run hF 31 (by decide); have r2 := pinAt_run hF 32 (by decide)
+  have r3 := pinAt_run hF 4 (by decide); have r4 := pinAt_run hF 12 (by decide)
+  have r5 := pinAt_run hF 41 (by decide); have r6 := pinAt_run hF 44 (by decide)
+  have r7 := pinAt_run hF 45 (by decide)
   simp only [builtinAxiomName, propextName, pinPropext, choiceName, pinChoice, pinQuotSound,
     pinSorryAx, trustCompilerName, pinTrustCompiler, ofReduceNatName, pinOfReduceNat,
     ofReduceBoolName, pinOfReduceBool, PIN_PROPEXT, PIN_CHOICE, PIN_QUOT_SOUND, PIN_SORRY_AX,
     PIN_TRUST_COMPILER, PIN_OF_REDUCE_NAT, PIN_OF_REDUCE_BOOL, StateT.run_bind, r1, r2, r3, r4, r5,
     r6, r7]
-  have q2 : pinAt 33 a = _ := r2; have q3 : pinAt 4 a = _ := r3; have q4 : pinAt 13 a = _ := r4
-  have q5 : pinAt 42 a = _ := r5; have q6 : pinAt 45 a = _ := r6; have q7 : pinAt 46 a = _ := r7
+  have q2 : pinAt 32 a = _ := r2; have q3 : pinAt 4 a = _ := r3; have q4 : pinAt 12 a = _ := r4
+  have q5 : pinAt 41 a = _ := r5; have q6 : pinAt 44 a = _ := r6; have q7 : pinAt 45 a = _ := r7
   simp [bind, Except.bind, q2, q3, q4, q5, q6, q7, StateT.run, pure, StateT.pure, Except.pure]
 
 /-- **`builtin_axiom_name` refines `builtinAxiomName`**: at a name handle word, a returning run
@@ -69,34 +69,34 @@ theorem builtinAxiomName_refines (p : Prog) (hp : p.lookup "builtin_axiom_name" 
     rename_i h0
     have hF := hP.full h0
     rw [builtinAxiomName_run hF]
-    have hl : ∀ i, i < 51 → (decI w == (decI (pinW s₀.mem (1 + i)) : NIdx)) = decide (w = pinW s₀.mem (1 + i)) :=
+    have hl : ∀ i, i < 48 → (decI w == (decI (pinW s₀.mem (1 + i)) : NIdx)) = decide (w = pinW s₀.mem (1 + i)) :=
       fun i hi => by
         rw [nidx_beq, decI_word_self _ (hF.names_lt i hi), decI_word_self _ hw]
         exact decide_eq_decide.mpr eq_comm
-    have e33 := hl 32 (by decide); have e34 := hl 33 (by decide); have e5 := hl 4 (by decide)
-    have e14 := hl 13 (by decide); have e43 := hl 42 (by decide); have e46 := hl 45 (by decide)
-    have e47 := hl 46 (by decide)
-    simp only [show 1 + 32 = 33 from rfl, show 1 + 33 = 34 from rfl, show 1 + 4 = 5 from rfl,
-      show 1 + 13 = 14 from rfl, show 1 + 42 = 43 from rfl, show 1 + 45 = 46 from rfl,
-      show 1 + 46 = 47 from rfl] at e33 e34 e5 e14 e43 e46 e47
+    have e33 := hl 31 (by decide); have e34 := hl 32 (by decide); have e5 := hl 4 (by decide)
+    have e14 := hl 12 (by decide); have e43 := hl 41 (by decide); have e46 := hl 44 (by decide)
+    have e47 := hl 45 (by decide)
+    simp only [show 1 + 31 = 32 from rfl, show 1 + 32 = 33 from rfl, show 1 + 4 = 5 from rfl,
+      show 1 + 12 = 13 from rfl, show 1 + 41 = 42 from rfl, show 1 + 44 = 45 from rfl,
+      show 1 + 45 = 46 from rfl] at e33 e34 e5 e14 e43 e46 e47
     rw [e33, e34, e5, e14, e43, e46, e47]
     simp only [pinW] at *
     split at hW
     · rename_i hc
       rw [← Option.some.inj hW]
       simp only [rdW] at hc
-      simp only [show (33 : Word).toNat = 33 from rfl, show (34 : Word).toNat = 34 from rfl,
-        show (5 : Word).toNat = 5 from rfl, show (14 : Word).toNat = 14 from rfl,
-        show (43 : Word).toNat = 43 from rfl, show (46 : Word).toNat = 46 from rfl,
-        show (47 : Word).toNat = 47 from rfl] at hc
+      simp only [show (32 : Word).toNat = 32 from rfl, show (33 : Word).toNat = 33 from rfl,
+        show (5 : Word).toNat = 5 from rfl, show (13 : Word).toNat = 13 from rfl,
+        show (42 : Word).toNat = 42 from rfl, show (45 : Word).toNat = 45 from rfl,
+        show (46 : Word).toNat = 46 from rfl] at hc
       rcases hc with h | h | h | h | h | h | h <;> simp [h]
     · rename_i hc
       rw [← Option.some.inj hW]
       simp only [rdW] at hc
-      simp only [show (33 : Word).toNat = 33 from rfl, show (34 : Word).toNat = 34 from rfl,
-        show (5 : Word).toNat = 5 from rfl, show (14 : Word).toNat = 14 from rfl,
-        show (43 : Word).toNat = 43 from rfl, show (46 : Word).toNat = 46 from rfl,
-        show (47 : Word).toNat = 47 from rfl, not_or] at hc
+      simp only [show (32 : Word).toNat = 32 from rfl, show (33 : Word).toNat = 33 from rfl,
+        show (5 : Word).toNat = 5 from rfl, show (13 : Word).toNat = 13 from rfl,
+        show (42 : Word).toNat = 42 from rfl, show (45 : Word).toNat = 45 from rfl,
+        show (46 : Word).toNat = 46 from rfl, not_or] at hc
       simp [hc]
 
 /-! ## Frames -/
@@ -347,13 +347,13 @@ theorem sideRecord_val {p : Prog} (hP : SideProg p) {n : Nat} {k : Word} {m m' :
   rw [ite_eq_right c1] at h
   have hb0 : (ρ1.headD 0 != 0) = false := by simpa using c1
   rw [hb0] at hb
-  cases h2 : callW p n "pin_at" [13] m with
+  cases h2 : callW p n "pin_at" [12] m with
   | none => rw [h2] at h; simp at h
   | some q2 =>
   obtain ⟨ρ2, μ2⟩ := q2
   rw [h2, L.Ind.bW_some] at h
   obtain ⟨s2, es2, hm2, -, hlt2, hpin⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hP.pin_at n _ a hS.check.pins 13) h2
+    (pinAt_refines p hP.pin_at n _ a hS.check.pins 12) h2
   simp only at hm2
   have e2' : μ2 = m := es2 ▸ hm2
   clear es2 hm2; subst μ2

@@ -412,13 +412,13 @@ theorem bitVecFinOk_call (hS : CoreS dn m a vis fe M eb)
   have hL := hp.toStrLitProg
   rw [bitVecFinOkW.eq_2] at hW
   unfold bitVecFinOk pinBitVec pinFin pinNat
-  rcases h1 : callW p n "pin_at" [61] m with _ | ⟨r₁, m₁⟩
+  rcases h1 : callW p n "pin_at" [58] m with _ | ⟨r₁, m₁⟩
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   obtain ⟨e1, hw1⟩ := pin_mem hL hS h1
   subst m₁
   refine pin_stepAny p hL hS h1 ?_
-  rcases h2 : callW p n "pin_at" [62] m with _ | ⟨r₂, m₂⟩
+  rcases h2 : callW p n "pin_at" [59] m with _ | ⟨r₂, m₂⟩
   · rw [h2] at hW; cases hW
   rw [h2, bW_some] at hW
   obtain ⟨e2, hw2⟩ := pin_mem hL hS h2
@@ -455,13 +455,13 @@ theorem byteTowerOk_call (hS : CoreS dn m a vis fe M eb)
   have hL := hp.toStrLitProg
   rw [byteTowerOkW.eq_2] at hW
   unfold byteTowerOk pinUInt8 pinBitVec
-  rcases h1 : callW p n "pin_at" [59] m with _ | ⟨r₁, m₁⟩
+  rcases h1 : callW p n "pin_at" [56] m with _ | ⟨r₁, m₁⟩
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   obtain ⟨e1, hw1⟩ := pin_mem hL hS h1
   subst m₁
   refine pin_stepAny p hL hS h1 ?_
-  rcases h2 : callW p n "pin_at" [61] m with _ | ⟨r₂, m₂⟩
+  rcases h2 : callW p n "pin_at" [58] m with _ | ⟨r₂, m₂⟩
   · rw [h2] at hW; cases hW
   rw [h2, bW_some] at hW
   obtain ⟨e2, hw2⟩ := pin_mem hL hS h2
@@ -496,7 +496,7 @@ theorem charTowerOk_call (hS : CoreS dn m a vis fe M eb)
   obtain ⟨e1, hw1⟩ := pin_mem hL hS h1
   subst m₁
   refine pin_stepAny p hL hS h1 ?_
-  rcases h2 : callW p n "pin_at" [63] m with _ | ⟨r₂, m₂⟩
+  rcases h2 : callW p n "pin_at" [60] m with _ | ⟨r₂, m₂⟩
   · rw [h2] at hW; cases hW
   rw [h2, bW_some] at hW
   obtain ⟨e2, hw2⟩ := pin_mem hL hS h2
@@ -508,7 +508,7 @@ theorem charTowerOk_call (hS : CoreS dn m a vis fe M eb)
   have hB := byteFieldOk_call hp hS hw1 hw2 h3
   rw [decFB_one] at hB
   refine coreRef_bind hB fun M₃ hS₃ => and_step hS₃ hW fun hW₄ => ?_
-  rcases h4 : callW p n "pin_at" [61] m₃ with _ | ⟨r₄, m₄⟩
+  rcases h4 : callW p n "pin_at" [58] m₃ with _ | ⟨r₄, m₄⟩
   · rw [h4] at hW₄; cases hW₄
   rw [h4, bW_some] at hW₄
   obtain ⟨e4, hw4⟩ := pin_mem hL hS₃ h4
@@ -537,7 +537,7 @@ theorem byteOpTowerOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c
   have hL := hp.toStrLitProg
   rw [byteOpTowerOkW.eq_2] at hW
   unfold byteOpTowerOk pinByteArraySize
-  rcases h1 : callW p n "pin_at" [64] m with _ | ⟨r₁, m₁⟩
+  rcases h1 : callW p n "pin_at" [61] m with _ | ⟨r₁, m₁⟩
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   obtain ⟨e1, hw1⟩ := pin_mem hL hS h1

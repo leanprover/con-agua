@@ -8,7 +8,7 @@ public import ConAgua.Rom.CIConst
 /-!
 # The ROM stubs' readers (lane `integrate`)
 
-`rom_basis_decls(kind)`, `rom_ci(id)`, `rom_cv(id)`, `rom_expr_pin(id)` and `rom_and_pin()`
+`rom_basis_decls(kind)`, `rom_ci(id)`, `rom_cv(id)`, `rom_expr_pin(id)` and `rom_quot_lifted(id)`
 (the interface of `DeclArmsNat.lean`'s `romStubs`, the specs of `DeclRomStubs.lean`) read the
 structured region `romCIData` of the ROM (at `ciOff`; the encoding is `ConAgua/Rom/CIEnc.lean`'s)
 and build the records `EnvRec.lean`'s decoders read: a constant in `EREC` (`decCI`; its lists are
@@ -235,7 +235,7 @@ def rciBlock : FunDecl := lfn (s) locals (q, c, o, z) {
 /-! ## The entries -/
 
 /-- `rom_basis_decls(kind)`: the raw basis block of `kind` (`0` eqK … `4` quotK). -/
--- con-ron: ConRon/Arena/Basis.lean:38-41 ConRon.Arena.BasisKind.decls
+-- con-ron: ConRon/Arena/Basis.lean:36-39 ConRon.Arena.BasisKind.decls
 @[no_expose, l_impl ConRon.Arena.BasisKind.decls]
 def romBasisDeclsL : FunDecl := lfn (kind) locals (o, l) {
   if kind >= 5 { abort };
@@ -244,7 +244,7 @@ def romBasisDeclsL : FunDecl := lfn (kind) locals (o, l) {
 }
 
 /-- `rom_ci(id)`: the constant `romCiT id` at a fresh memo, an `EREC` record pointer. -/
--- con-ron: ConRon/Arena/Basis.lean:43-47 ConRon.Arena.natA
+-- con-ron: ConRon/Arena/Basis.lean:41-45 ConRon.Arena.natA
 -- con-ron: ConRon/Arena/StdAxioms.lean:70-71 ConRon.Arena.iffA
 -- con-ron: ConRon/Arena/StdAxioms.lean:72-73 ConRon.Arena.iffIntroA
 -- con-ron: ConRon/Arena/StdAxioms.lean:74-75 ConRon.Arena.iffRecA
@@ -297,22 +297,14 @@ def romExprPinL : FunDecl := lfn (id) locals (q, z, h) {
   return h
 }
 
-/-- `rom_and_pin()`: the pinned `And` block (`andPinDecls`, `internCIList andPin`), an `IW` slice. -/
--- con-ron: ConRon/Arena/Basis.lean:332-336 ConRon.Arena.andPinDecls
-@[no_expose, l_impl ConRon.Arena.andPinDecls]
-def romAndPinL : FunDecl := lfn () locals (o, l) {
-  (o, l) := call rci_block(24);
-  return (o, l)
-}
-
 /-- `rom_quot_lifted(i)`: the lifted quotient pin `i` (`0` `Quot`, `1` `Quot.sound`: con-leche's
 `quotAOf true`, `quotSoundAOf true`, which the twin's `quotPinOf true` interns) at a fresh memo, an
 `EREC` record pointer. -/
--- con-ron: ConRon/Arena/Basis.lean:255-265 ConRon.Arena.quotPinOf
+-- con-ron: ConRon/Arena/Basis.lean:253-263 ConRon.Arena.quotPinOf
 @[no_expose, l_impl ConRon.Arena.quotPinOf]
 def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
   if id >= 2 { abort };
-  q := call rci_slot(25 + id);
+  q := call rci_slot(24 + id);
   z := call rci_fresh();
   (p, q) := call rci_ci(q);
   return p
@@ -323,7 +315,7 @@ def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
 `iw_alloc` (`IndIface.lean`). -/
 def romCIProg : Prog :=
   [("rom_basis_decls", romBasisDeclsL), ("rom_ci", romCiL),
-   ("rom_cv", romCvL), ("rom_expr_pin", romExprPinL), ("rom_and_pin", romAndPinL),
+   ("rom_cv", romCvL), ("rom_expr_pin", romExprPinL),
    ("rom_quot_lifted", romQuotLiftedL),
    ("rci_slot", rciSlot), ("rci_fresh", rciFresh),
    ("rci_names_to", rciNamesTo), ("rci_name_sl", rciNameSl), ("rci_lvls_to", rciLvlsTo),

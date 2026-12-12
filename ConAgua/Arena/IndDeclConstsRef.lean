@@ -487,24 +487,24 @@ theorem daW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
   rw [daW.k_pin_at_2.eq_2] at h
   simp only [erRd_foldN] at h
   obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_specW p hP.pinAt n _ 13) h4
+    (pinAt_specW p hP.pinAt n _ 12) h4
   obtain ⟨hm4, hr4, hl4, hrun4⟩ := pinAtW_ok hW4 h0.stage.check.pins
   rw [hm4, hr4] at h
   simp only [List.headD_cons] at h
   simp only [ex hwn] at h
-  have hps : ConRon.Arena.pinSorryAx.run a = .ok (decI (pinW m (1 + (13 : Word).toNat)), a) := by
-    simpa [ConRon.Arena.pinSorryAx, show ConRon.Arena.PIN_SORRY_AX = (13 : Word).toNat from rfl]
+  have hps : ConRon.Arena.pinSorryAx.run a = .ok (decI (pinW m (1 + (12 : Word).toNat)), a) := by
+    simpa [ConRon.Arena.pinSorryAx, show ConRon.Arena.PIN_SORRY_AX = (12 : Word).toNat from rfl]
       using hrun4
   have hb4 := decI_beq (k := .name) wn _ hwnl hl4
   have hrunA : ∀ {x : List IConstantInfo}, (ConRon.Arena.declConstantsAxiom cv).run a =
-      (if wn = pinW m (1 + (13 : Word).toNat) then .ok ([], a) else .ok ([.axiomInfo cv], a) :
+      (if wn = pinW m (1 + (12 : Word).toNat) then .ok ([], a) else .ok ([.axiomInfo cv], a) :
         Except _ (List IConstantInfo × AState)) := by
     intro _
     simp only [ConRon.Arena.declConstantsAxiom, StateT.run_bind, hpq, except_ok_bind, hname, hb1,
       e1, decide_false, Bool.false_eq_true, ite_false, hps, hb4]
-    by_cases e : wn = pinW m (1 + (13 : Word).toNat) <;>
+    by_cases e : wn = pinW m (1 + (12 : Word).toNat) <;>
       simp only [e, decide_true, decide_false, ↓reduceIte, Bool.false_eq_true] <;> rfl
-  by_cases e4 : wn = pinW m (1 + (13 : Word).toNat)
+  by_cases e4 : wn = pinW m (1 + (12 : Word).toNat)
   · simp only [e4, ↓reduceIte] at h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
     refine ⟨[], a, ?_, ⟨h0.stage, IWGrow.refl _, decCIL_nil _⟩, h0, DcIdx.refl _⟩

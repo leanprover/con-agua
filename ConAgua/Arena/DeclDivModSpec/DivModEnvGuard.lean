@@ -128,7 +128,7 @@ theorem eg_ref (hD : DmProg7 p) (c : Word) :
   have hx4 := decW0B_true hd4 z4
   -- the two constructors
   obtain ⟨r7, m7, x7, a7, hrun7, ⟨hS7, hg7, hl7, rfl⟩, hw⟩ :=
-    (pinSlot_ref p hD.toDmProg6.toDmProg5.lPinAt 30 pinBoolTrue rfl).bind_ hS4 hw
+    (pinSlot_ref p hD.toDmProg6.toDmProg5.lPinAt 29 pinBoolTrue rfl).bind_ hS4 hw
   obtain ⟨r8, m8, x8, a8, hrun8, ⟨hS8, hg8, hd8⟩, hw⟩ :=
     (bct_ref hD.toDmProg6 (r7.headD 0)).bind_ ⟨hS7, hl7⟩ hw
   have hG8 : IWGrow m m8 := hG6.trans (hg7.trans hg8)
@@ -145,7 +145,7 @@ theorem eg_ref (hD : DmProg7 p) (c : Word) :
   rw [ite_eq_right z8] at hw
   have hx8 := decW0B_true hd8 z8
   obtain ⟨r9, m9, x9, a9, hrun9, ⟨hS9, hg9, hl9, rfl⟩, hw⟩ :=
-    (pinSlot_ref p hD.toDmProg6.toDmProg5.lPinAt 31 pinBoolFalse rfl).bind_ hS8 hw
+    (pinSlot_ref p hD.toDmProg6.toDmProg5.lPinAt 30 pinBoolFalse rfl).bind_ hS8 hw
   obtain ⟨r10, m10, x10, a10, hrun10, ⟨hS10, hg10, hd10⟩, hw⟩ :=
     (bct_ref hD.toDmProg6 (r9.headD 0)).bind_ ⟨hS9, hl9⟩ hw
   simp only [Option.some.injEq, Prod.mk.injEq] at hw

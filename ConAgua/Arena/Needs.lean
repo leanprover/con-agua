@@ -95,10 +95,10 @@ string's all fourteen. The literal's kind is read off its node (`e_view` has che
 @[no_expose, l_impl ConRon.Arena.litNeeds]
 def litNeedsL : FunDecl :=
   lfn (h) locals (a, b, c, d, f, g, k, i, j, q, v, w, y, z, t, x, u, kd) {
-  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(54);
-  f := call pin_at(56); g := call pin_at(57); k := call pin_at(58); i := call pin_at(59);
-  j := call pin_at(60); q := call pin_at(7); v := call pin_at(8); w := call pin_at(9);
-  y := call pin_at(5); z := call pin_at(52);
+  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(51);
+  f := call pin_at(53); g := call pin_at(54); k := call pin_at(55); i := call pin_at(56);
+  j := call pin_at(57); q := call pin_at(7); v := call pin_at(8); w := call pin_at(9);
+  y := call pin_at(5); z := call pin_at(49);
   u := call needs_name(a); u := call needs_name(b); u := call needs_name(c);
   t := ⟦h⟧.tier;
   x := ⟦h⟧.idx;
@@ -197,11 +197,11 @@ def needsRulesL : FunDecl := lfn (o, l) locals (i, u) {
 -- con-ron: ConRon/Arena/Needs.lean:167-171 ConRon.Arena.pinFootprintReduce
 @[no_expose, l_impl ConRon.Arena.pinFootprintReduce]
 def pinFootprintReduceL : FunDecl := lfn (n) locals (a, b, r, e, u) {
-  a := call pin_at(43);
-  b := call pin_at(44);
+  a := call pin_at(42);
+  b := call pin_at(43);
   if n == a || n == b {
-    r := call pin_at(43);
-    if n == r { e := call pin_at(1) } else { e := call pin_at(29) };
+    r := call pin_at(42);
+    if n == r { e := call pin_at(1) } else { e := call pin_at(28) };
     u := call needs_name(e)
   };
   return 0
@@ -210,7 +210,7 @@ def pinFootprintReduceL : FunDecl := lfn (n) locals (a, b, r, e, u) {
 /-- `pin_footprint_nat(n)`: the operation's dependencies (`nat_op_deps`), the `Nat` basis (the
 literal guards' first three names, `litGuardNames`' ten pins read as the twin's), and `Bool`, its
 constructors for `Nat.beq` (pin 19), `Nat.ble` (pin 20) and the division (`natDivModNames`,
-`pin_range_has(n, 21, 29)`), pushed. -/
+`pin_range_has(n, 20, 28)`), pushed. -/
 -- con-ron: ConRon/Arena/Needs.lean:173-187 ConRon.Arena.pinFootprintNat
 @[no_expose, l_impl ConRon.Arena.pinFootprintNat]
 def pinFootprintNatL : FunDecl :=
@@ -218,15 +218,15 @@ def pinFootprintNatL : FunDecl :=
   (o, l) := call nat_op_deps(n);
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
   f := call pin_at(6); g := call pin_at(7); k := call pin_at(8); i := call pin_at(9);
-  j := call pin_at(10); q := call pin_at(12);
+  j := call pin_at(10); q := call pin_at(11);
   u := call needs_names_iw(o, l);
   u := call needs_name(a); u := call needs_name(b); u := call needs_name(c);
-  be := call pin_at(19);
-  bl := call pin_at(20);
+  be := call pin_at(18);
+  bl := call pin_at(19);
   r := 1;
-  if n != be && n != bl { r := call pin_range_has(n, 21, 29) };
+  if n != be && n != bl { r := call pin_range_has(n, 20, 28) };
   if r != 0 {
-    a := call pin_at(29); b := call pin_at(30); c := call pin_at(31);
+    a := call pin_at(28); b := call pin_at(29); c := call pin_at(30);
     u := call needs_name(a); u := call needs_name(b); u := call needs_name(c)
   };
   return 0
@@ -241,17 +241,17 @@ def strFootprintL : FunDecl := lfn () locals (n, u) {
   n := call pin_at(1); u := call needs_name(n);
   n := call pin_at(2); u := call needs_name(n);
   n := call pin_at(3); u := call needs_name(n);
+  n := call pin_at(51); u := call needs_name(n);
+  n := call pin_at(53); u := call needs_name(n);
   n := call pin_at(54); u := call needs_name(n);
+  n := call pin_at(55); u := call needs_name(n);
   n := call pin_at(56); u := call needs_name(n);
   n := call pin_at(57); u := call needs_name(n);
-  n := call pin_at(58); u := call needs_name(n);
-  n := call pin_at(59); u := call needs_name(n);
-  n := call pin_at(60); u := call needs_name(n);
   n := call pin_at(7); u := call needs_name(n);
   n := call pin_at(8); u := call needs_name(n);
   n := call pin_at(9); u := call needs_name(n);
+  n := call pin_at(49); u := call needs_name(n);
   n := call pin_at(52); u := call needs_name(n);
-  n := call pin_at(55); u := call needs_name(n);
   return 0
 }
 
@@ -264,24 +264,24 @@ the `Nat` basis (1, 2, 3), `Nat.ble`, `Eq`, `Bool`, `Bool.true` (20, 0, 29, 30);
 @[no_expose, l_impl ConRon.Arena.ofListFootprint]
 def ofListFootprintL : FunDecl := lfn (c) locals (n, u) {
   n := call pin_at(10); u := call needs_name(n);
-  n := call pin_at(63); u := call needs_name(n);
-  n := call pin_at(61); u := call needs_name(n);
-  n := call pin_at(62); u := call needs_name(n);
+  n := call pin_at(60); u := call needs_name(n);
+  n := call pin_at(58); u := call needs_name(n);
+  n := call pin_at(59); u := call needs_name(n);
   n := call pin_at(1); u := call needs_name(n);
   n := call pin_at(2); u := call needs_name(n);
   n := call pin_at(3); u := call needs_name(n);
-  n := call pin_at(20); u := call needs_name(n);
+  n := call pin_at(19); u := call needs_name(n);
   n := call pin_at(0); u := call needs_name(n);
+  n := call pin_at(28); u := call needs_name(n);
   n := call pin_at(29); u := call needs_name(n);
-  n := call pin_at(30); u := call needs_name(n);
   n := call pin_at(6);
   if c != n { return 0 };
   n := call pin_at(5); u := call needs_name(n);
   u := call str_footprint();
-  n := call pin_at(15); u := call needs_name(n);
+  n := call pin_at(14); u := call needs_name(n);
+  n := call pin_at(20); u := call needs_name(n);
   n := call pin_at(21); u := call needs_name(n);
-  n := call pin_at(22); u := call needs_name(n);
-  n := call pin_at(53); u := call needs_name(n);
+  n := call pin_at(50); u := call needs_name(n);
   return 0
 }
 
@@ -308,7 +308,7 @@ operation's, then the literal summands (`pin_footprint_lits`). -/
 -- con-ron: ConRon/Arena/Needs.lean:203-215 ConRon.Arena.pinFootprint
 @[no_expose, l_impl ConRon.Arena.pinFootprint]
 def pinFootprintL : FunDecl := lfn (n) locals (r, u) {
-  r := call pin_range_has(n, 14, 29);
+  r := call pin_range_has(n, 13, 28);
   if r != 0 { u := call pin_footprint_nat(n) };
   u := call pin_footprint_reduce(n);
   u := call pin_footprint_lits(n);

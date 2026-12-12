@@ -64,7 +64,7 @@ theorem selW_ok {α : Type} {vis : Word} {fe : IFEnv}
     (hT : ∀ w, (w = i ∨ w = j) →
       L.Rom.RomRef p f [w] (StageR vis fe) (T w.toNat) (KeepPost vis fe dec))
     (hdec : ∀ m r x, dec m r x → dec m [r.headD 0] x)
-    (h : selW p n m c k f i j = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) (hk51 : k < 51) :
+    (h : selW p n m c k f i j = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) (hk48 : k < 48) :
     ∃ x a', (do let y ← pinAt k.toNat; if (decI c : NIdx) == y then T i.toNat else T j.toNat).run a =
       .ok (x, a') ∧ KeepPost vis fe dec m m' a' r x := by
   cases n with
@@ -72,7 +72,7 @@ theorem selW_ok {α : Type} {vis : Word} {fe : IFEnv}
   | succ n =>
   simp only [selW] at h
   rcases h1 : pinAtW m k with _ | ⟨r1, m1⟩ <;> simp only [h1, selK, reduceCtorEq] at h
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins hk51
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins hk48
   have e1 : r1.headD 0 = pinW m (1 + k.toNat) := by rw [hr1]; rfl
   have hbeq : ((decI c : NIdx) == decI (pinW m (1 + k.toNat))) = decide (c = pinW m (1 + k.toNat)) :=
     decI_beq c _ hc hl1
@@ -128,29 +128,29 @@ l_model reduceDeclPin_specW (p : Prog) (hpa : p.lookup "pin_at" = some pinAtL)
 
 /-- The three generated models are `selW` at their constants. -/
 theorem rocaW_selW (p : Prog) (n : Nat) (m : Mem) (c : Word) :
-    rocaW p n m c = selW p n m c 43 "rom_cv" 6 7 := by
+    rocaW p n m c = selW p n m c 42 "rom_cv" 6 7 := by
   rcases n with _ | n
   · rfl
   · simp only [rocaW.arm1, selW]
-    rcases pinAtW m 43 with _ | ⟨r, m₁⟩
+    rcases pinAtW m 42 with _ | ⟨r, m₁⟩
     · rfl
     · simp only [rocaW.k_pin_at, selK]; split <;> (cases callW p n "rom_cv" _ m₁ <;> rfl)
 
 theorem orpaW_selW (p : Prog) (n : Nat) (m : Mem) (c : Word) :
-    orpaW p n m c = selW p n m c 45 "rom_cv" 8 9 := by
+    orpaW p n m c = selW p n m c 44 "rom_cv" 8 9 := by
   rcases n with _ | n
   · rfl
   · simp only [orpaW.arm1, selW]
-    rcases pinAtW m 45 with _ | ⟨r, m₁⟩
+    rcases pinAtW m 44 with _ | ⟨r, m₁⟩
     · rfl
     · simp only [orpaW.k_pin_at, selK]; split <;> (cases callW p n "rom_cv" _ m₁ <;> rfl)
 
 theorem rdpW_selW (p : Prog) (n : Nat) (m : Mem) (c : Word) :
-    rdpW p n m c = selW p n m c 43 "rom_expr_pin" 0 1 := by
+    rdpW p n m c = selW p n m c 42 "rom_expr_pin" 0 1 := by
   rcases n with _ | n
   · rfl
   · simp only [rdpW.arm1, selW]
-    rcases pinAtW m 43 with _ | ⟨r, m₁⟩
+    rcases pinAtW m 42 with _ | ⟨r, m₁⟩
     · rfl
     · simp only [rdpW.k_pin_at, selK]; split <;> (cases callW p n "rom_expr_pin" _ m₁ <;> rfl)
 
@@ -174,7 +174,7 @@ theorem reduceOpCvA_refines (hp : p.lookup "reduce_op_cv_a" = some reduceOpCvAL)
   obtain ⟨x, a', hrun, hP⟩ := selW_ok (T := romCvT)
     (fun w hw => hR.cv vis fe w (by rcases hw with rfl | rfl <;> decide)) decRCV_head hm hS hc (by decide)
   have e : reduceOpCvA (decI c) =
-      (do let y ← pinAt (43 : Word).toNat
+      (do let y ← pinAt (42 : Word).toNat
           if (decI c : NIdx) == y then romCvT (6 : Word).toNat else romCvT (7 : Word).toNat) := rfl
   rw [← e] at hrun
   obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hrun
@@ -193,7 +193,7 @@ theorem ofReducePinA_refines (hp : p.lookup "of_reduce_pin_a" = some ofReducePin
   obtain ⟨x, a', hrun, hP⟩ := selW_ok (T := romCvT)
     (fun w hw => hR.cv vis fe w (by rcases hw with rfl | rfl <;> decide)) decRCV_head hm hS hc (by decide)
   have e : ofReducePinA (decI c) =
-      (do let y ← pinAt (45 : Word).toNat
+      (do let y ← pinAt (44 : Word).toNat
           if (decI c : NIdx) == y then romCvT (8 : Word).toNat else romCvT (9 : Word).toNat) := rfl
   rw [← e] at hrun
   obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hrun
@@ -213,7 +213,7 @@ theorem reduceDeclPin_refines (hp : p.lookup "reduce_decl_pin" = some reduceDecl
     (fun w hw => hR.expr vis fe w (by rcases hw with rfl | rfl <;> decide)) decW0E_head hm hS
     hc (by decide)
   have e : reduceDeclPin (decI c) =
-      (do let y ← pinAt (43 : Word).toNat
+      (do let y ← pinAt (42 : Word).toNat
           if (decI c : NIdx) == y then romExprT (0 : Word).toNat else romExprT (1 : Word).toNat) :=
     rfl
   rw [← e] at hrun
@@ -291,8 +291,8 @@ end rcv
 
 theorem reduceCertVar_eq (c : NIdx) :
     reduceCertVar c = (do
-      let rn ← pinAt 43
-      let nm ← (if c == rn then pinAt 1 else pinAt 29)
+      let rn ← pinAt 42
+      let nm ← (if c == rn then pinAt 1 else pinAt 28)
       let t ← constE nm
       internE (.fvar 0 t)) := by
   simp only [reduceCertVar, reduceElemTy, reduceElemName, reduceNatName, pinReduceNat, pinNat,
@@ -314,24 +314,24 @@ theorem reduceCertVar_refines (p : Prog) (hp : RcvProg p) (n : Nat) (s₀ : St) 
   | zero => rw [rcvW.eq_1] at h; cases h
   | succ n =>
   rw [rcvW.arm1] at h
-  rcases h1 : pinAtW s₀.mem 43 with _ | ⟨r1, m1⟩ <;> rw [h1] at h
+  rcases h1 : pinAtW s₀.mem 42 with _ | ⟨r1, m1⟩ <;> rw [h1] at h
   · rw [rcvW.k_pin_at.none] at h; cases h
   rw [rcvW.k_pin_at.eq_2, ← apply_ite (rcvW.k_pin_at_2 p n)] at h
   obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins
   subst hm1
   generalize s₀.mem = m1 at *
-  have e1 : r1.headD 0 = pinW m1 (1 + (43 : Word).toNat) := by rw [hr1]; rfl
-  have hbeq : ((decI c : NIdx) == decI (pinW m1 (1 + (43 : Word).toNat))) =
-      decide (c = pinW m1 (1 + (43 : Word).toNat)) := decI_beq c _ hc hl1
+  have e1 : r1.headD 0 = pinW m1 (1 + (42 : Word).toNat) := by rw [hr1]; rfl
+  have hbeq : ((decI c : NIdx) == decI (pinW m1 (1 + (42 : Word).toNat))) =
+      decide (c = pinW m1 (1 + (42 : Word).toNat)) := decI_beq c _ hc hl1
   -- the element's name: one of two pins
-  generalize hpick : (if c = r1.headD 0 then pinAtW m1 1 else pinAtW m1 29) = pk at h
+  generalize hpick : (if c = r1.headD 0 then pinAtW m1 1 else pinAtW m1 28) = pk at h
   cases pk with
   | none => rw [rcvW.k_pin_at_2.none] at h; cases h
   | some rm2 =>
   obtain ⟨r2, m2⟩ := rm2
   rw [rcvW.k_pin_at_2.arm1, rcvW.j1.arm1] at h
   have hname : m2 = m1 ∧ (r2.headD 0).toNat < 2 ^ 32 ∧
-      ((if (decI c : NIdx) == decI (pinW m1 (1 + (43 : Word).toNat)) then pinAt 1 else pinAt 29) :
+      ((if (decI c : NIdx) == decI (pinW m1 (1 + (42 : Word).toNat)) then pinAt 1 else pinAt 28) :
         AM NIdx).run a₀ = .ok (decI (r2.headD 0), a₀) := by
     by_cases he : c = r1.headD 0
     · rw [ite_eq_left he] at hpick
@@ -366,7 +366,7 @@ theorem reduceCertVar_refines (p : Prog) (hp : RcvProg p) (n : Nat) (s₀ : St) 
   obtain ⟨a4, hrun4, hS4, hg4⟩ := internFVar_stage hS3 0 (r3.headD 0) ht h4
   have hrun : (reduceCertVar (decI c)).run a₀ = .ok (decE r4, a4) := by
     rw [reduceCertVar_eq]
-    rw [show (43 : Nat) = (43 : Word).toNat from rfl, StateT.run_bind, hrun1, L.Arena.except_ok_bind,
+    rw [show (42 : Nat) = (42 : Word).toNat from rfl, StateT.run_bind, hrun1, L.Arena.except_ok_bind,
       StateT.run_bind, hrun2, L.Arena.except_ok_bind, StateT.run_bind, hrun3, L.Arena.except_ok_bind]
     exact hrun4
   obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hrun

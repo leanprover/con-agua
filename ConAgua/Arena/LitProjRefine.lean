@@ -220,10 +220,10 @@ theorem strTableOk_okR (p : Prog) (hp : LitProjProg p) (n : Nat) (s₀ : St) (a�
   obtain ⟨e₁, -, -, H1⟩ := callW_pinAt p hp.pinAt n s₀.mem 5 r₁ m₁ c1
   subst e₁
   simp only [strTableOkW.k_pin_at] at hm
-  rcases c2 : callW p n "pin_at" [52] s₀.mem with _ | ⟨r₂, m₂⟩
+  rcases c2 : callW p n "pin_at" [49] s₀.mem with _ | ⟨r₂, m₂⟩
   · rw [c2] at hm; cases hm
   rw [c2] at hm
-  obtain ⟨e₂, -, hr₂⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 52 r₂ m₂ c2
+  obtain ⟨e₂, -, hr₂⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 49 r₂ m₂ c2
   subst e₂
   simp only [strTableOkW.k_pin_at_2] at hm
   rcases c3 : callW p n "proj_table_ok" [vis, r₁.headD 0, 1, r₂.headD 0, 0, 2] s₀.mem with _ | ⟨r₃, m₃⟩
@@ -236,8 +236,8 @@ theorem strTableOk_okR (p : Prog) (hp : LitProjProg p) (n : Nat) (s₀ : St) (a�
     (projTableOk_word hp n _ vis _ 1 _ 0 2 hE hcw) c3
   refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_, by rw [← hr]; exact hbd⟩
   have e1 : (pinAt 5).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_run hP 5 (by decide)
-  have e2 : (pinAt 52).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
-    rw [hr₂]; exact pinAt_runLit hP 52 (by decide) (by decide)
+  have e2 : (pinAt 49).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
+    rw [hr₂]; exact pinAt_runLit hP 49 (by decide) (by decide)
   simp only [strTableOk, pinString, PIN_STRING, pinStringOfByteArray, PIN_STRING_OF_BYTE_ARRAY, StateT.run_bind, e1, e2, except_ok_bind]
   have hres' := hres
   simp only [UInt64.toNat_ofNat] at hres'
@@ -261,16 +261,16 @@ theorem byteTableOk_okR (p : Prog) (hp : LitProjProg p) (n : Nat) (s₀ : St) (a
   | zero => rw [byteTableOkW.eq_1] at hm; cases hm
   | succ n =>
   rw [byteTableOkW.eq_2] at hm
-  rcases c1 : callW p n "pin_at" [54] s₀.mem with _ | ⟨r₁, m₁⟩
+  rcases c1 : callW p n "pin_at" [51] s₀.mem with _ | ⟨r₁, m₁⟩
   · rw [c1] at hm; cases hm
   rw [c1] at hm
-  obtain ⟨e₁, -, H1⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 54 r₁ m₁ c1
+  obtain ⟨e₁, -, H1⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 51 r₁ m₁ c1
   subst e₁
   simp only [byteTableOkW.k_pin_at] at hm
-  rcases c2 : callW p n "pin_at" [56] s₀.mem with _ | ⟨r₂, m₂⟩
+  rcases c2 : callW p n "pin_at" [53] s₀.mem with _ | ⟨r₂, m₂⟩
   · rw [c2] at hm; cases hm
   rw [c2] at hm
-  obtain ⟨e₂, -, hr₂⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 56 r₂ m₂ c2
+  obtain ⟨e₂, -, hr₂⟩ := callW_pinAtLit p hp.pinAt n s₀.mem 53 r₂ m₂ c2
   subst e₂
   simp only [byteTableOkW.k_pin_at_2] at hm
   rcases c3 : callW p n "proj_table_ok" [vis, r₁.headD 0, 0, r₂.headD 0, 0, 1] s₀.mem with _ | ⟨r₃, m₃⟩
@@ -282,9 +282,9 @@ theorem byteTableOk_okR (p : Prog) (hp : LitProjProg p) (n : Nat) (s₀ : St) (a
   obtain ⟨s₃, hs₃, -, hm₃, hres, hbd⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
     (projTableOk_word hp n _ vis _ 0 _ 0 1 hE hcw) c3
   refine ⟨hm.symm.trans (hs₃.symm.trans hm₃), ?_, by rw [← hr]; exact hbd⟩
-  have e1 : (pinAt 54).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_runLit hP 54 (by decide) (by decide)
-  have e2 : (pinAt 56).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
-    rw [hr₂]; exact pinAt_runLit hP 56 (by decide) (by decide)
+  have e1 : (pinAt 51).run a₀ = .ok (decI (r₁.headD 0), a₀) := by rw [H1]; exact pinAt_runLit hP 51 (by decide) (by decide)
+  have e2 : (pinAt 53).run a₀ = .ok (decI (r₂.headD 0), a₀) := by
+    rw [hr₂]; exact pinAt_runLit hP 53 (by decide) (by decide)
   simp only [byteTableOk, pinByteArray, PIN_BYTE_ARRAY, pinByteArrayMk, PIN_BYTE_ARRAY_MK, StateT.run_bind, e1, e2, except_ok_bind]
   have hres' := hres
   simp only [UInt64.toNat_ofNat] at hres'
@@ -512,15 +512,15 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
   | byteArrayVal b =>
     have hrec : ByteRec s.mem (tierW c) (idxW c) b := hrel
     simp only [hrec.1, show (2 : Word) ≠ 1 by decide, ↓reduceIte] at hW
-    rcases c1 : callW p n "pin_at" [54] s.mem with _ | ⟨r₁, m₁⟩
+    rcases c1 : callW p n "pin_at" [51] s.mem with _ | ⟨r₁, m₁⟩
     · rw [c1] at hW; cases hW
     rw [c1] at hW
-    obtain ⟨e₁, -, H1⟩ := callW_pinAtLit p hp.pinAt n s.mem 54 r₁ m₁ c1
+    obtain ⟨e₁, -, H1⟩ := callW_pinAtLit p hp.pinAt n s.mem 51 r₁ m₁ c1
     subst e₁
     simp only [litProjW.k_pin_at_2] at hW
     have hpw : HW (r₁.headD 0) := by rw [H1]; exact hS.pins.lits_lt 2 (by decide)
     have hpin : pinByteArray.run a₀ = .ok (decI (r₁.headD 0), a₀) := by
-      rw [H1]; exact pinAt_runLit hS.pins 54 (by decide) (by decide)
+      rw [H1]; exact pinAt_runLit hS.pins 51 (by decide) (by decide)
     have hi : (i.toNat == 0) = decide (i = 0) := by
       by_cases h2 : i = 0
       · subst h2; rfl

@@ -44,7 +44,7 @@ open L L.Arena L.Ind L.Front L.Front.Ind
 
 /-! ## The prelude bytes -/
 
-/-- The prelude's bytes, as the program's constant data (the twin's 46 chunks, concatenated). -/
+/-- The prelude's bytes, as the program's constant data (the twin's 36 chunks, concatenated). -/
 def preludeBytes : List UInt8 := List.flatten
   [ConRon.Arena.Frontend.P00.data.toList, ConRon.Arena.Frontend.P01.data.toList,
    ConRon.Arena.Frontend.P02.data.toList, ConRon.Arena.Frontend.P03.data.toList,
@@ -63,12 +63,7 @@ def preludeBytes : List UInt8 := List.flatten
    ConRon.Arena.Frontend.P28.data.toList, ConRon.Arena.Frontend.P29.data.toList,
    ConRon.Arena.Frontend.P30.data.toList, ConRon.Arena.Frontend.P31.data.toList,
    ConRon.Arena.Frontend.P32.data.toList, ConRon.Arena.Frontend.P33.data.toList,
-   ConRon.Arena.Frontend.P34.data.toList, ConRon.Arena.Frontend.P35.data.toList,
-   ConRon.Arena.Frontend.P36.data.toList, ConRon.Arena.Frontend.P37.data.toList,
-   ConRon.Arena.Frontend.P38.data.toList, ConRon.Arena.Frontend.P39.data.toList,
-   ConRon.Arena.Frontend.P40.data.toList, ConRon.Arena.Frontend.P41.data.toList,
-   ConRon.Arena.Frontend.P42.data.toList, ConRon.Arena.Frontend.P43.data.toList,
-   ConRon.Arena.Frontend.P44.data.toList, ConRon.Arena.Frontend.P45.data.toList]
+   ConRon.Arena.Frontend.P34.data.toList, ConRon.Arena.Frontend.P35.data.toList]
 
 set_option maxRecDepth 100000 in
 /-- **L's prelude is the twin's** (`builtinPreludeE` parses `preludeText`; DESIGN.md lane

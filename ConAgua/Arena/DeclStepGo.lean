@@ -102,7 +102,7 @@ theorem pinInW_ok (n : Nat) : ∀ (m : Mem) (x k hi : Word) (c : Word),
 /-! ## The pinned names, under a filled pin table -/
 
 theorem natOpNames_run {m : Mem} {a : AState} (h : PinsFull m a.pins) :
-    natOpNames.run a = .ok ((List.range' 15 7).map (fun j => decI (pinW m j)), a) := by
+    natOpNames.run a = .ok ((List.range' 14 7).map (fun j => decI (pinW m j)), a) := by
   simp [natOpNames, natPredName, natAddName, natSubName, natMulName, natPowName, natBeqName,
     natBleName, pinNatPred, pinNatAdd, pinNatSub, pinNatMul, pinNatPow, pinNatBeq, pinNatBle,
     PIN_NAT_PRED, PIN_NAT_ADD, PIN_NAT_SUB, PIN_NAT_MUL, PIN_NAT_POW, PIN_NAT_BEQ, PIN_NAT_BLE,
@@ -110,7 +110,7 @@ theorem natOpNames_run {m : Mem} {a : AState} (h : PinsFull m a.pins) :
   rfl
 
 theorem natDivModNames_run {m : Mem} {a : AState} (h : PinsFull m a.pins) :
-    natDivModNames.run a = .ok ((List.range' 22 8).map (fun j => decI (pinW m j)), a) := by
+    natDivModNames.run a = .ok ((List.range' 21 8).map (fun j => decI (pinW m j)), a) := by
   simp [natDivModNames, natDivName, natModName, natGcdName, natLandName, natLorName, natXorName,
     natShiftLeftName, natShiftRightName, pinNatDiv, pinNatMod, pinNatGcd, pinNatLand, pinNatLor,
     pinNatXor, pinNatShiftLeft, pinNatShiftRight, PIN_NAT_DIV, PIN_NAT_MOD, PIN_NAT_GCD,
@@ -119,7 +119,7 @@ theorem natDivModNames_run {m : Mem} {a : AState} (h : PinsFull m a.pins) :
   rfl
 
 theorem reduceOpNames_run {m : Mem} {a : AState} (h : PinsFull m a.pins) :
-    reduceOpNames.run a = .ok ((List.range' 44 2).map (fun j => decI (pinW m j)), a) := by
+    reduceOpNames.run a = .ok ((List.range' 43 2).map (fun j => decI (pinW m j)), a) := by
   simp [reduceOpNames, reduceNatName, reduceBoolName, pinReduceNat, pinReduceBool,
     PIN_REDUCE_NAT, PIN_REDUCE_BOOL, StateT.run_bind, pinAt_run h, L.Arena.except_ok_bind, List.range']
   rfl
@@ -133,7 +133,7 @@ theorem pinInW_flag {n : Nat} {m : Mem} {x k hi c : Word} (h : pinInW n m x k hi
 
 /-- **A pinned name list's `contains`, as word equality** (the pinned names are handle words). -/
 theorem contains_pins {m : Mem} {p : Pins} (hF : PinsFull m p) {x : Word} (hx : x.toNat < 2 ^ 32)
-    (lo cnt : Nat) (h1 : 1 ≤ lo) (h2 : lo + cnt ≤ 52) :
+    (lo cnt : Nat) (h1 : 1 ≤ lo) (h2 : lo + cnt ≤ 49) :
     ((List.range' lo cnt).map fun j => (decI (pinW m j) : NIdx)).contains (decI x) = true ↔
       ∃ j, lo ≤ j ∧ j < lo + cnt ∧ pinW m j = x := by
   rw [List.contains_iff_mem, List.mem_map]
@@ -158,7 +158,7 @@ theorem rdW_pins (m : Mem) (j : Nat) (hj : j < 2 ^ 64) :
 /-- **`pin_in` against a twin name list**: a nonzero answer is the twin's `contains`. -/
 theorem pinIn_contains {m : Mem} {p : Pins} (hF : PinsFull m p) {n : Nat} {x k hi c : Word}
     (h : pinInW n m x k hi = some c) (hx : x.toNat < 2 ^ 32) (h1 : 1 ≤ k.toNat) (hk : k ≤ hi)
-    (h2 : hi.toNat ≤ 52) :
+    (h2 : hi.toNat ≤ 49) :
     (c ≠ 0) ↔ ((List.range' k.toNat (hi.toNat - k.toNat)).map
       fun j => (decI (pinW m j) : NIdx)).contains (decI x) = true := by
   have hk' : k.toNat ≤ hi.toNat := UInt64.le_iff_toNat_le.mp hk
@@ -167,11 +167,11 @@ theorem pinIn_contains {m : Mem} {p : Pins} (hF : PinsFull m p) {n : Nat} {x k h
   · rintro ⟨j, a, b, e⟩; exact ⟨j, a, by omega, by rw [← rdW_pins m j (by omega)]; exact e⟩
   · rintro ⟨j, a, b, e⟩; exact ⟨j, a, by omega, by rw [rdW_pins m j (by omega)]; exact e⟩
 
-/-- The pinned definitions' names (`natOpNames ++ natDivModNames`) are the pin table's 15 to 29. -/
+/-- The pinned definitions' names (`natOpNames ++ natDivModNames`) are the pin table's 14 to 28. -/
 theorem pinnedDefn_contains (m : Mem) (x : NIdx) :
-    (((List.range' 15 7).map fun j => (decI (pinW m j) : NIdx)).contains x ||
-      ((List.range' 22 8).map fun j => (decI (pinW m j) : NIdx)).contains x) =
-      ((List.range' 15 15).map fun j => (decI (pinW m j) : NIdx)).contains x := by
+    (((List.range' 14 7).map fun j => (decI (pinW m j) : NIdx)).contains x ||
+      ((List.range' 21 8).map fun j => (decI (pinW m j) : NIdx)).contains x) =
+      ((List.range' 14 15).map fun j => (decI (pinW m j) : NIdx)).contains x := by
   rw [← List.contains_append, ← List.map_append]; rfl
 
 /-- The lookups `install_step_go`'s body needs. -/

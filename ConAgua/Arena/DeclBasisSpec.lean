@@ -41,13 +41,13 @@ open L.Ind
 
 /-- **A pin read is the twin's** (`pinAt`), the memory unchanged. -/
 theorem pinAtW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
-    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlt : i < 51 := by decide) :
+    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlt : i < 48 := by decide) :
     m' = m ∧ r = [pinW m (1 + i.toNat)] ∧ (pinW m (1 + i.toNat)).toNat < 2 ^ 32 ∧
       (pinAt i.toNat).run a = .ok (decI (pinW m (1 + i.toNat)), a) := by
-  have hi' : i.toNat < 51 := UInt64.lt_iff_toNat_lt.mp hlt
-  have h66 : ¬ 66 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
-  have h51 : i ≠ 51 := fun e => by subst e; simp at hi'
-  have h52 : ¬ 52 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
+  have hi' : i.toNat < 48 := UInt64.lt_iff_toNat_lt.mp hlt
+  have h66 : ¬ 63 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
+  have h51 : i ≠ 48 := fun e => by subst e; simp at hi'
+  have h52 : ¬ 49 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
@@ -62,31 +62,31 @@ theorem pinAtW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
   rw [e]
   exact ⟨rfl, rfl, hF.names_lt i.toNat hi', pinAt_run hF i.toNat hi'⟩
 
-/-- **Slot `51`'s read is the twin's** (`pinAt 51`, word `71`), the memory unchanged. -/
-theorem pinAtW_ok51 {m m' : Mem} {a : AState} {r : List Word}
-    (h : pinAtW m 51 = some (r, m')) (hP : PinsR m a.pins) :
+/-- **Slot `48`'s read is the twin's** (`pinAt 48`, word `71`), the memory unchanged. -/
+theorem pinAtW_ok48 {m m' : Mem} {a : AState} {r : List Word}
+    (h : pinAtW m 48 = some (r, m')) (hP : PinsR m a.pins) :
     m' = m ∧ r = [pinW m 71] ∧ (pinW m 71).toNat < 2 ^ 32 ∧
-      (pinAt 51).run a = .ok (decI (pinW m 71), a) := by
+      (pinAt 48).run a = .ok (decI (pinW m 71), a) := by
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
-  simp only [h0, ite_false, show ¬ (66 : Word) ≤ 51 by decide, ite_true, Option.some.injEq,
+  simp only [h0, ite_false, show ¬ (63 : Word) ≤ 48 by decide, ite_true, Option.some.injEq,
     Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have hF := hP.full h0
-  exact ⟨rfl, rfl, hF.quotMk_lt, pinAt_run51 hF⟩
+  exact ⟨rfl, rfl, hF.quotMk_lt, pinAt_run48 hF⟩
 
-/-- **A literal slot's read is the twin's** (`52 ≤ i < 66`, word `21 + i`), the memory
+/-- **A literal slot's read is the twin's** (`49 ≤ i < 63`, word `24 + i`), the memory
 unchanged. -/
 theorem pinAtW_okLit {m m' : Mem} {a : AState} {i : Word} {r : List Word}
-    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlo : 52 ≤ i := by decide)
-    (hhi : i < 66 := by decide) :
-    m' = m ∧ r = [pinW m (21 + i.toNat)] ∧ (pinW m (21 + i.toNat)).toNat < 2 ^ 32 ∧
-      (pinAt i.toNat).run a = .ok (decI (pinW m (21 + i.toNat)), a) := by
-  have hlo' : 52 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hlo
-  have hhi' : i.toNat < 66 := UInt64.lt_iff_toNat_lt.mp hhi
-  have h66 : ¬ 66 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
-  have h51 : i ≠ 51 := fun e => by subst e; simp at hlo'
+    (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlo : 49 ≤ i := by decide)
+    (hhi : i < 63 := by decide) :
+    m' = m ∧ r = [pinW m (24 + i.toNat)] ∧ (pinW m (24 + i.toNat)).toNat < 2 ^ 32 ∧
+      (pinAt i.toNat).run a = .ok (decI (pinW m (24 + i.toNat)), a) := by
+  have hlo' : 49 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hlo
+  have hhi' : i.toNat < 63 := UInt64.lt_iff_toNat_lt.mp hhi
+  have h66 : ¬ 63 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
+  have h51 : i ≠ 48 := fun e => by subst e; simp at hlo'
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
@@ -94,30 +94,30 @@ theorem pinAtW_okLit {m m' : Mem} {a : AState} {i : Word} {r : List Word}
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have hF := hP.full h0
-  have e : rdW (m.arr64 PINS) (21 + i) = pinW m (21 + i.toNat) := by
+  have e : rdW (m.arr64 PINS) (24 + i) = pinW m (24 + i.toNat) := by
     simp only [rdW, pinW]
     congr 2
     rw [UInt64.toNat_add]; simp; omega
   rw [e]
-  have hl := hF.lits_lt (i.toNat - 52) (by omega)
-  rw [show 73 + (i.toNat - 52) = 21 + i.toNat by omega] at hl
+  have hl := hF.lits_lt (i.toNat - 49) (by omega)
+  rw [show 73 + (i.toNat - 49) = 24 + i.toNat by omega] at hl
   exact ⟨rfl, rfl, hl, pinAt_runLit hF i.toNat hlo' hhi'⟩
 
 /-- **Any pin read is the twin's**, the memory unchanged (the three layouts of `pin_at`). -/
 theorem pinAtW_okAny {m m' : Mem} {a : AState} {i : Word} {r : List Word}
     (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) :
     m' = m ∧ ∃ w : Word, r = [w] ∧ w.toNat < 2 ^ 32 ∧ (pinAt i.toNat).run a = .ok (decI w, a) := by
-  by_cases h51 : i = 51
+  by_cases h51 : i = 48
   · subst h51
-    obtain ⟨e1, e2, e3, e4⟩ := pinAtW_ok51 h hP
+    obtain ⟨e1, e2, e3, e4⟩ := pinAtW_ok48 h hP
     exact ⟨e1, _, e2, e3, e4⟩
-  by_cases hlt : i < 51
+  by_cases hlt : i < 48
   · obtain ⟨e1, e2, e3, e4⟩ := pinAtW_ok h hP hlt
     exact ⟨e1, _, e2, e3, e4⟩
-  by_cases hhi : i < 66
+  by_cases hhi : i < 63
   · obtain ⟨e1, e2, e3, e4⟩ := pinAtW_okLit h hP
       (UInt64.le_iff_toNat_le.mpr (by
-        have e1 : i.toNat ≠ 51 := fun e => h51 (UInt64.toNat_inj.mp (by simpa using e))
+        have e1 : i.toNat ≠ 48 := fun e => h51 (UInt64.toNat_inj.mp (by simpa using e))
         have e2 := UInt64.le_iff_toNat_le.mp (UInt64.not_lt.mp hlt)
         simp only [UInt64.reduceToNat] at e2 ⊢; omega)) hhi
     exact ⟨e1, _, e2, e3, e4⟩
@@ -149,15 +149,15 @@ theorem oroW_ok {m m' : Mem} {a : AState} {w : Word} {r : List Word}
     m' = m ∧ (r.headD 0).toNat < 2 ^ 32 ∧
       (ofReduceOp (decI w)).run a = .ok (decI (r.headD 0), a) := by
   rw [oroW.arm1] at h
-  cases h1 : pinAtW m 45 with
+  cases h1 : pinAtW m 44 with
   | none => rw [h1, oroW.k_pin_at.none] at h; cases h
   | some rm1 =>
   obtain ⟨r1, m1⟩ := rm1
   rw [h1] at h
   obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hP
-  have hbeq : ((decI w : NIdx) == decI (pinW m (1 + (45 : Word).toNat))) =
-      decide (w = pinW m (1 + (45 : Word).toNat)) := decI_beq w _ hw hl1
-  have e1 : r1.headD 0 = pinW m (1 + (45 : Word).toNat) := by rw [hr1]; rfl
+  have hbeq : ((decI w : NIdx) == decI (pinW m (1 + (44 : Word).toNat))) =
+      decide (w = pinW m (1 + (44 : Word).toNat)) := decI_beq w _ hw hl1
+  have e1 : r1.headD 0 = pinW m (1 + (44 : Word).toNat) := by rw [hr1]; rfl
   by_cases he : w = r1.headD 0
   · rw [oroW.k_pin_at.arm1 w r1 m1 he, hm1] at h
     obtain ⟨r0, h2, rfl⟩ := oroW_k2 h
@@ -166,7 +166,7 @@ theorem oroW_ok {m m' : Mem} {a : AState} {w : Word} {r : List Word}
     rw [e1] at he
     refine ⟨hm, hl, ?_⟩
     simp only [ofReduceOp, ofReduceNatName, pinOfReduceNat, reduceNatName, pinReduceNat,
-      StateT.run_bind, show PIN_OF_REDUCE_NAT = (45 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind, he]
+      StateT.run_bind, show PIN_OF_REDUCE_NAT = (44 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind, he]
     simpa [PIN_REDUCE_NAT, PIN_REDUCE_BOOL] using hrun
   · rw [oroW.k_pin_at.arm2 w r1 m1 he, hm1] at h
     obtain ⟨r0, h2, rfl⟩ := oroW_k2 h
@@ -175,7 +175,7 @@ theorem oroW_ok {m m' : Mem} {a : AState} {w : Word} {r : List Word}
     rw [e1] at he
     refine ⟨hm, hl, ?_⟩
     simp only [ofReduceOp, ofReduceNatName, pinOfReduceNat, reduceBoolName, pinReduceBool,
-      StateT.run_bind, show PIN_OF_REDUCE_NAT = (45 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind,
+      StateT.run_bind, show PIN_OF_REDUCE_NAT = (44 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind,
       hbeq, he, decide_false, Bool.false_eq_true, ite_false]
     simpa [PIN_REDUCE_NAT, PIN_REDUCE_BOOL] using hrun
 

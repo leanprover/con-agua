@@ -73,11 +73,11 @@ theorem byteOpTy_ref (hN : ByteSpecProg p) (c : Word) :
     (fun k s₀ => byteOpTy_specW p hN.lByteOpTy (k + 1) s₀ c) fun k m s ⟨hS, hc⟩ => ?_
   rw [byteOpTyW.arm1]; unfold byteOpTy
   have hM := hN.toMasterProg
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 64 pinByteArraySize rfl).sim hS)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 61 pinByteArraySize rfl).sim hS)
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 65 pinByteArrayGetAsNat rfl).sim hS1)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 62 pinByteArrayGetAsNat rfl).sim hS1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 54 pinByteArray rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 51 pinByteArray rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((pinSlot_ref p hM.lPinAt 1 pinNat rfl).sim hS3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
@@ -91,7 +91,7 @@ theorem byteOpTy_ref (hN : ByteSpecProg p) (c : Word) :
       fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
     exact Sim.ntRet ((mkForall_ref hM (r5.headD 0) (r6.headD 0)).sim hS6)
       fun _ _ _ _ _ ⟨h1, h2, h3, h4⟩ => ⟨h1, g4.trans (hg5.trans (hg6.trans h2)), h3, h4⟩
-  · refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS4)
+  · refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).sim hS4)
       fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
     exact Sim.ntRet ((arrowConsts_ref hN (r4.headD 0) (r5.headD 0)).sim ⟨hS5, hl4, hl5⟩)
       fun _ _ _ _ _ ⟨h1, h2, h3, h4⟩ => ⟨h1, g4.trans (hg5.trans h2), h3, h4⟩

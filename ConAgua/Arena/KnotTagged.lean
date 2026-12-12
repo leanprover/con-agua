@@ -182,11 +182,6 @@ theorem recFireArgs_refines :
     (ErecKeptInst.of_closed hq.hcl)
 
 include hq in
-@[refines ConRon.Arena.andRescueSlots]
-theorem andRescueSlots_refines : AndRescueSlotsOK p :=
-  andRescueSlots_refines' p hq.body.iota (KnotAllProg.projC hq)
-
-include hq in
 @[refines ConRon.Arena.fabScopeOk]
 theorem fabScopeOk_refines : FabScopeOkOK p :=
   fabScopeOk_refines' p hq.body.iota (KnotAllProg.iotaC hq)
@@ -195,7 +190,7 @@ include hq in
 @[refines ConRon.Arena.majorToCtor]
 theorem majorToCtor_refines : MajorToCtorOK p :=
   majorToCtor_refines' p hq.m2c (KnotAllProg.iotaC hq) (KnotAllProg.proofIrrel hq)
-    (ErecPKept.of_closed hq.hcl) (KnotAllProg.projC hq) hq.prop (KnotAllProg.instLP hq)
+    (ErecPKept.of_closed hq.hcl)
 
 include hq in
 @[refines ConRon.Arena.prepareMajor]

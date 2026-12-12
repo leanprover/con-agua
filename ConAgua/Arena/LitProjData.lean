@@ -235,7 +235,7 @@ theorem data_call {n : Nat} {m m' : Mem} {a : AState} {M : ModeMaps} {r : List W
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (byteLitData_spec p hp.data n _ h) hc
   unfold bdataW at hW
-  bstep hW, h1 : callW p n "pin_at" [59] m => r₁, m₁
+  bstep hW, h1 : callW p n "pin_at" [56] m => r₁, m₁
   bstep hW, h2 : callW p n "const_e" [r₁.headD 0] m₁ => r₂, m₂
   bstep hW, h3 : callW p n "pin_at" [8] m₂ => r₃, m₃
   bstep hW, h4 : callW p n "const_e_zero" [r₃.headD 0] m₃ => r₄, m₄
@@ -243,7 +243,7 @@ theorem data_call {n : Nat} {m m' : Mem} {a : AState} {M : ModeMaps} {r : List W
   bstep hW, h6 : callW p n "pin_at" [9] m₅ => r₆, m₆
   bstep hW, h7 : callW p n "const_e_zero" [r₆.headD 0] m₆ => r₇, m₇
   bstep hW, h8 : callW p n "mk_app" [r₇.headD 0, r₂.headD 0] m₇ => r₈, m₈
-  bstep hW, h9 : callW p n "pin_at" [60] m₈ => r₉, m₉
+  bstep hW, h9 : callW p n "pin_at" [57] m₈ => r₉, m₉
   bstep hW, h10 : callW p n "const_e" [r₉.headD 0] m₉ => r₁₀, m₁₀
   by_cases g8 : tagW h ≠ 8
   · rw [ite_eq_left g8] at hW; cases hW
@@ -260,7 +260,7 @@ theorem data_call {n : Nat} {m m' : Mem} {a : AState} {M : ModeMaps} {r : List W
   bstep hW, h11 : callW p n "byte_lit_cons_spine" [r₈.headD 0, r₁₀.headD 0, r₅.headD 0,
       tfld m₁₀ LIT (tierW h) (idxW h) 1,
       tfld m₁₀ LIT (tierW h) (idxW h) 1 + tfld m₁₀ LIT (tierW h) (idxW h) 2] m₁₀ => sp, m₁₁
-  bstep hW, h12 : callW p n "pin_at" [58] m₁₁ => r₁₂, m₁₂
+  bstep hW, h12 : callW p n "pin_at" [55] m₁₁ => r₁₂, m₁₂
   bstep hW, h13 : callW p n "const_e_zero" [r₁₂.headD 0] m₁₂ => r₁₃, m₁₃
   bstep hW, h14 : callW p n "mk_app" [r₁₃.headD 0, r₂.headD 0] m₁₃ => r₁₄, m₁₄
   bstep hW, h15 : callW p n "mk_app" [r₁₄.headD 0, sp.headD 0] m₁₄ => r₁₅, m₁₅
@@ -271,7 +271,7 @@ theorem data_call {n : Nat} {m m' : Mem} {a : AState} {M : ModeMaps} {r : List W
   have cpre : CoreRef bytePreT a dec4 dn m vis fe M eb
       [r₂.headD 0, r₈.headD 0, r₁₀.headD 0, r₅.headD 0] m₁₀ Res4 := by
     unfold bytePreT
-    have c1 := pinAt_call p hp.str hS (k := 59) rfl h1
+    have c1 := pinAt_call p hp.str hS (k := 56) rfl h1
     refine coreRef_bind c1 fun M₁ hS₁ => ?_
     have c2 := constE_call p hp.str hS₁ c1.resOk h2
     refine coreRef_bind c2 fun M₂ hS₂ => ?_
@@ -287,7 +287,7 @@ theorem data_call {n : Nat} {m m' : Mem} {a : AState} {M : ModeMaps} {r : List W
     refine coreRef_bind c7 fun M₇ hS₇ => ?_
     have c8 := app_call p hp.str hS₇ h8
     refine coreRef_bind c8 fun M₈ hS₈ => ?_
-    have c9 := pinAt_call p hp.str hS₈ (k := 60) rfl h9
+    have c9 := pinAt_call p hp.str hS₈ (k := 57) rfl h9
     refine coreRef_bind c9 fun M₉ hS₉ => ?_
     have c10 := constE_call p hp.str hS₉ c9.resOk h10
     refine coreRef_bind c10 fun M₁₀ hS₁₀ => ?_
@@ -312,7 +312,7 @@ theorem data_call {n : Nat} {m m' : Mem} {a : AState} {M : ModeMaps} {r : List W
     b.data.toList n m₁₀ m₁₁ _ M₁ _ _ sp hS₁ (by rw [hoc, Nat.add_sub_cancel_left, hsl]; rfl)
     (by rw [hoc]; omega) (by rw [hoc]; omega) h11
   refine coreRef_bind c11 fun M₁₁ hS₁₁ => ?_
-  have c12 := pinAt_call p hp.str hS₁₁ (k := 58) rfl h12
+  have c12 := pinAt_call p hp.str hS₁₁ (k := 55) rfl h12
   refine coreRef_bind c12 fun M₁₂ hS₁₂ => ?_
   have c13 := cez_call p hp hS₁₂ c12.resOk h13
   refine coreRef_bind c13 fun M₁₃ hS₁₃ => ?_

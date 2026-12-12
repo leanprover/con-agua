@@ -36,7 +36,7 @@ namespace L.Arena
 
 /-! ## Sorts, constants, literals -/
 
-/-- con-ron: ConRon/Arena/Core.lean:3952-3961 ConRon.Arena.ensureSort -/
+/-- con-ron: ConRon/Arena/Core.lean:3884-3893 ConRon.Arena.ensureSort -/
 @[no_expose, l_impl ConRon.Arena.ensureSort]
 def ensureSortL : FunDecl := lfn (mode, vis, d, e) locals (hh, t, i) {
   hh := call whnf(mode, vis, d, e);
@@ -47,15 +47,15 @@ def ensureSortL : FunDecl := lfn (mode, vis, d, e) locals (hh, t, i) {
 
 /-- The `.const n us` clause of both bodies: the stored constant, the level count, `constTyAt` (`const_ty_at`, lane `whnf`, with its cache) at the record's own name
 (word `p + 1`, the twin's `cv.name`; the cache key). -/
--- con-ron: ConRon/Arena/Core.lean:4572-4648 ConRon.Arena.inferBody
--- con-ron: ConRon/Arena/Core.lean:4650-4736 ConRon.Arena.inferBodyIO
--- con-ron: ConRon/Arena/Core.lean:275-289 ConRon.Arena.unknownConstError
+-- con-ron: ConRon/Arena/Core.lean:4504-4580 ConRon.Arena.inferBody
+-- con-ron: ConRon/Arena/Core.lean:4582-4668 ConRon.Arena.inferBodyIO
+-- con-ron: ConRon/Arena/Core.lean:274-288 ConRon.Arena.unknownConstError
 @[no_expose, l_impl ConRon.Arena.inferBody ConRon.Arena.inferBodyIO ConRon.Arena.unknownConstError]
 def inferConstL : FunDecl := lfn (vis, n, us) locals (f, p, lo, l, r) {
   (f, p) := call env_find(n, vis);
   if f == 0 {
     -- `unknownConstError`: `sorryAx` (pin 13) declines, any other name rejects
-    l := call pin_at(13);
+    l := call pin_at(12);
     if n == l { fail R_USE_OF_THE };
     fail R_UNKNOWN_CONSTANT_2
   };
@@ -71,8 +71,8 @@ def inferConstL : FunDecl := lfn (vis, n, us) locals (f, p, lo, l, r) {
 (`nat_size_refused` of its limb count, read with the view, before the basis guard) rejects. A string
 literal asks the flag `CTL[161]`, then `str_table_ok`; a byte array literal `byte_lit_stored`,
 then `byte_table_ok` (lean4#16917). -/
--- con-ron: ConRon/Arena/Core.lean:4572-4648 ConRon.Arena.inferBody
--- con-ron: ConRon/Arena/Core.lean:4650-4736 ConRon.Arena.inferBodyIO
+-- con-ron: ConRon/Arena/Core.lean:4504-4580 ConRon.Arena.inferBody
+-- con-ron: ConRon/Arena/Core.lean:4582-4668 ConRon.Arena.inferBodyIO
 @[no_expose, l_impl ConRon.Arena.inferBody ConRon.Arena.inferBodyIO]
 def inferLitL : FunDecl := lfn (vis, e) locals (t, i, s, c, ok, r) {
   (t, i) := node LIT⟦e⟧;
@@ -96,12 +96,12 @@ def inferLitL : FunDecl := lfn (vis, e) locals (t, i, s, c, ok, r) {
   ok := call byte_lit_stored(vis);
   if ok != 0 { ok := call byte_table_ok(vis) };
   if ok == 0 { fail R_BYTE_ARRAY_LITERALS };
-  c := call pin_at(54);
+  c := call pin_at(51);
   r := call const_e(c);
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4286-4292 ConRon.Arena.inferLamResult -/
+/-- con-ron: ConRon/Arena/Core.lean:4218-4224 ConRon.Arena.inferLamResult -/
 @[no_expose, l_impl ConRon.Arena.inferLamResult]
 def inferLamResultL : FunDecl := lfn (ty, bt, d) locals (ab, r) {
   ab := call abs_entry(bt, d, 0);
@@ -117,8 +117,8 @@ and `infer_forall` abort at `d ≥ 2^63`, so `d + k` does not wrap). The twin's 
 is the exact counter `peel`. -/
 
 /-- The λ loop's leaf and its outward rebuild. -/
--- con-ron: ConRon/Arena/Core.lean:4331-4340 ConRon.Arena.inferLamsLeaf
--- con-ron: ConRon/Arena/Core.lean:4318-4329 ConRon.Arena.inferLamsOut
+-- con-ron: ConRon/Arena/Core.lean:4263-4272 ConRon.Arena.inferLamsLeaf
+-- con-ron: ConRon/Arena/Core.lean:4250-4261 ConRon.Arena.inferLamsOut
 @[no_expose, l_impl ConRon.Arena.inferLamsLeaf ConRon.Arena.inferLamsOut]
 def inferLamsLeafL : FunDecl := lfn (mode, vis, d, t, k, fo, lo) locals (ob, bt, cur, n, ta) {
   ob := call inst_list(t, fo, k, 0);
@@ -133,7 +133,7 @@ def inferLamsLeafL : FunDecl := lfn (mode, vis, d, t, k, fo, lo) locals (ob, bt,
   return cur
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4342-4367 ConRon.Arena.inferLams -/
+/-- con-ron: ConRon/Arena/Core.lean:4274-4299 ConRon.Arena.inferLams -/
 @[no_expose, l_impl ConRon.Arena.inferLams]
 def inferLamsL : FunDecl :=
     lfn (mode, vis, d, peel, t, k, fo, lo) locals (s, i, ty, body, tyo, tty, w, fv, r) {
@@ -161,8 +161,8 @@ def inferLamsL : FunDecl :=
 }
 
 /-- The ∀ loop's leaf and its outward `imax` fold. -/
--- con-ron: ConRon/Arena/Core.lean:4380-4391 ConRon.Arena.inferPisLeaf
--- con-ron: ConRon/Arena/Core.lean:4369-4378 ConRon.Arena.inferPisOut
+-- con-ron: ConRon/Arena/Core.lean:4312-4323 ConRon.Arena.inferPisLeaf
+-- con-ron: ConRon/Arena/Core.lean:4301-4310 ConRon.Arena.inferPisOut
 @[no_expose, l_impl ConRon.Arena.inferPisLeaf ConRon.Arena.inferPisOut]
 def inferPisLeafL : FunDecl := lfn (mode, vis, d, t, k, fo, lo) locals (ob, bt, v, n, r) {
   ob := call inst_list(t, fo, k, 0);
@@ -177,7 +177,7 @@ def inferPisLeafL : FunDecl := lfn (mode, vis, d, t, k, fo, lo) locals (ob, bt, 
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4393-4415 ConRon.Arena.inferPis -/
+/-- con-ron: ConRon/Arena/Core.lean:4325-4347 ConRon.Arena.inferPis -/
 @[no_expose, l_impl ConRon.Arena.inferPis]
 def inferPisL : FunDecl :=
     lfn (mode, vis, d, peel, t, k, fo, lo) locals (s, i, ty, body, tyo, tty, w, u, fv, r) {
@@ -206,7 +206,7 @@ def inferPisL : FunDecl :=
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4417-4427 ConRon.Arena.inferLam -/
+/-- con-ron: ConRon/Arena/Core.lean:4349-4359 ConRon.Arena.inferLam -/
 @[no_expose, l_impl ConRon.Arena.inferLam]
 def inferLamL : FunDecl := lfn (mode, vis, d, ty, body) locals (tty, w, fv, so, lo, r) {
   if d >> 63 != 0 { abort };
@@ -228,7 +228,7 @@ def inferLamL : FunDecl := lfn (mode, vis, d, ty, body) locals (tty, w, fv, so, 
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4429-4441 ConRon.Arena.inferForall -/
+/-- con-ron: ConRon/Arena/Core.lean:4361-4373 ConRon.Arena.inferForall -/
 @[no_expose, l_impl ConRon.Arena.inferForall]
 def inferForallL : FunDecl := lfn (mode, vis, d, ty, body) locals (tty, w, t, i, u, fv, so, lo, r) {
   if d >> 63 != 0 { abort };
@@ -258,7 +258,7 @@ The arguments are the slice `(ao, an)` `head_and_args` left on the stack; the ac
 slice `(co, cn)` above it (`co` the top on entry; a top past the stack's end is a capacity
 abort, so that the empty accumulator is a slice). The `whnf` re-entry resets it to `#[a]`. -/
 
-/-- con-ron: ConRon/Arena/Core.lean:4457-4463 ConRon.Arena.defeqArg -/
+/-- con-ron: ConRon/Arena/Core.lean:4389-4395 ConRon.Arena.defeqArg -/
 @[no_expose, l_impl ConRon.Arena.defeqArg]
 def defeqArgL : FunDecl := lfn (mode, vis, d, a, ta, ty) locals (er, r) {
   er := call is_eager_reduce(a);
@@ -272,7 +272,7 @@ def defeqArgL : FunDecl := lfn (mode, vis, d, a, ta, ty) locals (er, r) {
 
 /-- One argument of the full-grade spine at a `∀` type `(dom, body)`, its domain already opened
 (`dom2`): infer the argument, compare its type, push it. -/
--- con-ron: ConRon/Arena/Core.lean:4465-4494 ConRon.Arena.inferSpine
+-- con-ron: ConRon/Arena/Core.lean:4397-4426 ConRon.Arena.inferSpine
 @[no_expose, l_impl ConRon.Arena.inferSpine]
 def inferSpineArgL : FunDecl := lfn (mode, vis, d, a, dom2) locals (ta, ok) {
   ta := call infer(mode, vis, d, a);
@@ -281,7 +281,7 @@ def inferSpineArgL : FunDecl := lfn (mode, vis, d, a, dom2) locals (ta, ok) {
   return 0
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4465-4494 ConRon.Arena.inferSpine -/
+/-- con-ron: ConRon/Arena/Core.lean:4397-4426 ConRon.Arena.inferSpine -/
 @[no_expose, l_impl ConRon.Arena.inferSpine]
 def inferSpineL : FunDecl :=
     lfn (mode, vis, d, ty, ao, an) locals (co, cn, i, a, t, x, dom, dom2, ty2, w, z, r) {
@@ -320,7 +320,7 @@ def inferSpineL : FunDecl :=
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4496-4503 ConRon.Arena.inferApp -/
+/-- con-ron: ConRon/Arena/Core.lean:4428-4435 ConRon.Arena.inferApp -/
 @[no_expose, l_impl ConRon.Arena.inferApp]
 def inferAppL : FunDecl := lfn (mode, vis, d, e) locals (top, hd, ao, an, tf, r) {
   top := CTL.u64[136];
@@ -331,7 +331,7 @@ def inferAppL : FunDecl := lfn (mode, vis, d, e) locals (top, hd, ao, an, tf, r)
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4505-4526 ConRon.Arena.inferSpineIO -/
+/-- con-ron: ConRon/Arena/Core.lean:4437-4458 ConRon.Arena.inferSpineIO -/
 @[no_expose, l_impl ConRon.Arena.inferSpineIO]
 def inferSpineIOL : FunDecl :=
     lfn (mode, vis, d, ty, ao, an) locals (co, cn, i, a, t, x, ty2, w, r) {
@@ -365,7 +365,7 @@ def inferSpineIOL : FunDecl :=
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4528-4534 ConRon.Arena.inferAppIOAt -/
+/-- con-ron: ConRon/Arena/Core.lean:4460-4466 ConRon.Arena.inferAppIOAt -/
 @[no_expose, l_impl ConRon.Arena.inferAppIOAt]
 def inferAppIOL : FunDecl := lfn (mode, vis, d, e) locals (top, hd, ao, an, tf, r) {
   top := CTL.u64[136];
@@ -381,7 +381,7 @@ def inferAppIOL : FunDecl := lfn (mode, vis, d, e) locals (top, hd, ao, an, tf, 
 /-- The entry's type at the subject's levels and arguments: `instLPFast` of the entry's body,
 then ONE `instantiateList` against `targs ++ [pe]` (the arguments' slice `(to, tn)` is at the
 stack top, so `pe` is pushed right after it). `q` is the table record, `i` the field. -/
--- con-ron: ConRon/Arena/Core.lean:3634-3645 ConRon.Arena.IProjEntry.typeAt
+-- con-ron: ConRon/Arena/Core.lean:3566-3577 ConRon.Arena.IProjEntry.typeAt
 @[no_expose, l_impl ConRon.Arena.IProjEntry.typeAt]
 def projTypeAtL : FunDecl := lfn (q, i, us, to, tn, pe) locals (body, b, r) {
   body := 0;
@@ -406,7 +406,7 @@ each, at `ro`), above the top while they are checked. -/
 /-- `check_guard_rows(mode, vis, ro, rn, i, gs)`: rows `i, …, rn - 1` of the slice at `ro`: each
 row's term, inferred at the io grade at its own depth and head-normalized, has a sort that is zero
 wherever `gs` is (`lv_zero_where_zero`). -/
--- con-ron: ConRon/Arena/Core.lean:3963-3985 ConRon.Arena.checkGuardRows
+-- con-ron: ConRon/Arena/Core.lean:3895-3917 ConRon.Arena.checkGuardRows
 @[no_expose, l_impl ConRon.Arena.checkGuardRows]
 def checkGuardRowsL : FunDecl := lfn (mode, vis, ro, rn, i, gs) locals (d, dom, t, w, tg, x, u, ok, r) {
   if rn <= i { return 0 };
@@ -427,7 +427,7 @@ def checkGuardRowsL : FunDecl := lfn (mode, vis, ro, rn, i, gs) locals (d, dom, 
 `(0, 0)` where the guard asks nothing (`p` the structure's inductive record). A stored type that
 ends in a sort answers at once (`Prop` asks for propositions: the zero level, pin word 53); else the
 sort is walked to (`former_sort_loop`, from depth `0`): never zero asks nothing, no sort rejects. -/
--- con-ron: ConRon/Arena/Core.lean:3987-4007 ConRon.Arena.projGuardSort
+-- con-ron: ConRon/Arena/Core.lean:3919-3939 ConRon.Arena.projGuardSort
 @[no_expose, l_impl ConRon.Arena.projGuardSort]
 def projGuardSortL : FunDecl := lfn (mode, vis, p, us) locals (po, pc, ty, n, f, u, a, z, ity, nv) {
   po := EREC⦃p + ⟪CI.cv + CV.lpsOff⟫⦄;
@@ -467,7 +467,7 @@ projected field's domain is the last row; otherwise a field the rest of the tele
 (`has_loose_b_var_b_fast(0, body)`) is a row and is opened at a fresh `fvar d dom`
 (`inst_entry`), one it does not use is stepped over. `(1, rn')` the row count after, or
 `(0, 0)` where the telescope binds too few fields. Rows at `ro` on the stack (`proj_guard_row`). -/
--- con-ron: ConRon/Arena/Core.lean:4182-4206 ConRon.Arena.projGuardRowsGo
+-- con-ron: ConRon/Arena/Core.lean:4114-4138 ConRon.Arena.projGuardRowsGo
 @[no_expose, l_impl ConRon.Arena.projGuardRowsGo]
 def projGuardRowsGoL : FunDecl := lfn (k, d, h, ro, rn) locals (g, x, y, z, u, fv, b2, n2, ok, r) {
   if ⟦h⟧.tag != 6 { return (0, 0) };
@@ -491,7 +491,7 @@ parameters not substituted): `(1, dom)` the projected field's raw domain where n
 to the projected one, and nothing after it, mentions a field before it (the read-only window
 query `has_loose_bvar_in(0, j, ·)` over the `j` fields passed); `(0, 0)` otherwise, and where the
 telescope binds too few fields. -/
--- con-ron: ConRon/Arena/Core.lean:4208-4227 ConRon.Arena.projGuardFast
+-- con-ron: ConRon/Arena/Core.lean:4140-4159 ConRon.Arena.projGuardFast
 @[no_expose, l_impl ConRon.Arena.projGuardFast]
 def projGuardFastL : FunDecl := lfn (k, j, h) locals (g, x, y, z, b, ok, r) {
   if ⟦h⟧.tag != 6 { return (0, 0) };
@@ -512,7 +512,7 @@ substitution `SPN[co ‥ co + np)`, the raw residual `r`), at `ro` on the stack:
 (`proj_guard_fast`), its one domain substituted (`inst_list` at depth `i`), the row
 `(np + i, ·)`; else the substituted residual stepped (`proj_guard_rows_go`). `(1, rn)` or
 `(0, 0)`. Aborts where `np + i` wraps (the rows' depths run up to it). -/
--- con-ron: ConRon/Arena/Core.lean:4229-4240 ConRon.Arena.projGuardRowsAt
+-- con-ron: ConRon/Arena/Core.lean:4161-4172 ConRon.Arena.projGuardRowsAt
 @[no_expose, l_impl ConRon.Arena.projGuardRowsAt]
 def projGuardRowsAtL : FunDecl := lfn (i, co, np, r, ro) locals (f, dom, d, n1, r2, ok, rn) {
   if np + i < np { abort };
@@ -533,7 +533,7 @@ stored constructor does not bind what the entry says. The constructor's type at 
 (`const_ty_at`), its parameters opened with the residual left raw (`opf_go`, the substitution left
 on the stack under the rows), then `proj_guard_rows_at`. Aborts where the stack's top is past its
 capacity. -/
--- con-ron: ConRon/Arena/Core.lean:4242-4265 ConRon.Arena.projGuardRows
+-- con-ron: ConRon/Arena/Core.lean:4174-4197 ConRon.Arena.projGuardRows
 @[no_expose, l_impl ConRon.Arena.projGuardRows]
 def projGuardRowsL : FunDecl := lfn (vis, q, i, us) locals (np, f, c, cty, co, ok, r, ro, rn) {
   np := EREC⦃q + ⟪ProjTbl.numParams⟫⦄;
@@ -553,7 +553,7 @@ def projGuardRowsL : FunDecl := lfn (vis, q, i, us) locals (np, f, c, cty, co, o
 
 /-- `check_proj_guard(mode, vis, q, i, us)`: the official `infer_proj` restriction at this use of
 field `i` of the table record `q` (the structure's name at `q + ProjTbl.structName`); the stack top put back. -/
--- con-ron: ConRon/Arena/Core.lean:4267-4284 ConRon.Arena.checkProjGuard
+-- con-ron: ConRon/Arena/Core.lean:4199-4216 ConRon.Arena.checkProjGuard
 @[no_expose, l_impl ConRon.Arena.checkProjGuard]
 def checkProjGuardL : FunDecl := lfn (mode, vis, q, i, us) locals (top, f, p, g, gs, ok, ro, rn, u) {
   top := CTL.u64[136];
@@ -571,7 +571,7 @@ def checkProjGuardL : FunDecl := lfn (mode, vis, q, i, us) locals (top, f, p, g,
 
 /-- `inferProj` from the subject type's head constant `T.{us}` on (`te` the head-normal subject
 type, `q` the table record of field `i`). -/
--- con-ron: ConRon/Arena/Core.lean:4536-4570 ConRon.Arena.inferProj
+-- con-ron: ConRon/Arena/Core.lean:4468-4502 ConRon.Arena.inferProj
 @[no_expose, l_impl ConRon.Arena.inferProj]
 def inferProjAtL : FunDecl :=
     lfn (mode, vis, sn, i, pe, te, T, us, q) locals (top, to, tn, lo, usl, u, r) {
@@ -587,8 +587,8 @@ def inferProjAtL : FunDecl :=
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4536-4570 ConRon.Arena.inferProj
-con-ron: ConRon/Arena/Core.lean:343-354 ConRon.Arena.projMissError -/
+/-- con-ron: ConRon/Arena/Core.lean:4468-4502 ConRon.Arena.inferProj
+con-ron: ConRon/Arena/Core.lean:342-353 ConRon.Arena.projMissError -/
 @[no_expose, l_impl ConRon.Arena.inferProj ConRon.Arena.projMissError]
 def inferProjL : FunDecl :=
     lfn (mode, io, vis, d, sn, i, pe) locals (it, te, hh, t, x, f, q, r, cT, cu, to, tn) {
@@ -623,7 +623,7 @@ def inferProjL : FunDecl :=
 /-! ## The bodies -/
 
 /-- The full body's `.letE` clause (official `infer_let`). -/
--- con-ron: ConRon/Arena/Core.lean:4572-4648 ConRon.Arena.inferBody
+-- con-ron: ConRon/Arena/Core.lean:4504-4580 ConRon.Arena.inferBody
 @[no_expose, l_impl ConRon.Arena.inferBody]
 def inferLetL : FunDecl := lfn (mode, vis, d, ty, v, b) locals (tty, u, tv, ok, ob, r) {
   tty := call infer(mode, vis, d, ty);
@@ -636,7 +636,7 @@ def inferLetL : FunDecl := lfn (mode, vis, d, ty, v, b) locals (tty, u, tv, ok, 
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4572-4648 ConRon.Arena.inferBody -/
+/-- con-ron: ConRon/Arena/Core.lean:4504-4580 ConRon.Arena.inferBody -/
 @[no_expose, l_impl ConRon.Arena.inferBody]
 def inferBodyL : FunDecl := lfn (mode, vis, d, e) locals (g, x1, x2, x3, su, r) {
   (g, x1, x2, x3) := call e_view(e);
@@ -682,7 +682,7 @@ def inferBodyL : FunDecl := lfn (mode, vis, d, e) locals (g, x1, x2, x3, su, r) 
 
 /-- The io body's `.forallE` clause (chained, one binder). The depth capacity: the body runs at
 `d + 1`, which must not wrap (the twin's depth is a `Nat`). -/
--- con-ron: ConRon/Arena/Core.lean:4650-4736 ConRon.Arena.inferBodyIO
+-- con-ron: ConRon/Arena/Core.lean:4582-4668 ConRon.Arena.inferBodyIO
 @[no_expose, l_impl ConRon.Arena.inferBodyIO]
 def inferForallIOL : FunDecl := lfn (mode, vis, d, ty, body) locals (tt, hh, t, i, u, fv, ob, bt, v, iu, r) {
   if d + 1 == 0 { abort };
@@ -701,7 +701,7 @@ def inferForallIOL : FunDecl := lfn (mode, vis, d, ty, body) locals (tt, hh, t, 
 }
 
 /-- The io body's `.lam` clause (no domain-sort run; the depth capacity as `infer_forall_io`'s). -/
--- con-ron: ConRon/Arena/Core.lean:4650-4736 ConRon.Arena.inferBodyIO
+-- con-ron: ConRon/Arena/Core.lean:4582-4668 ConRon.Arena.inferBodyIO
 @[no_expose, l_impl ConRon.Arena.inferBodyIO]
 def inferLamIOL : FunDecl := lfn (mode, vis, d, ty, body) locals (fv, ob, bt, r) {
   if d + 1 == 0 { abort };
@@ -712,7 +712,7 @@ def inferLamIOL : FunDecl := lfn (mode, vis, d, ty, body) locals (fv, ob, bt, r)
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4650-4736 ConRon.Arena.inferBodyIO -/
+/-- con-ron: ConRon/Arena/Core.lean:4582-4668 ConRon.Arena.inferBodyIO -/
 @[no_expose, l_impl ConRon.Arena.inferBodyIO]
 def inferBodyIOL : FunDecl := lfn (mode, vis, d, e) locals (g, x1, x2, x3, su, ob, r) {
   (g, x1, x2, x3) := call e_view(e);

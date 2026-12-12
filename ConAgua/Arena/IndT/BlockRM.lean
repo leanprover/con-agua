@@ -261,7 +261,7 @@ theorem dadW_ok {p : Prog} (hp : p.lookup "pin_at" = some pinAtL)
   · simp [dadW] at h
   simp only [dadW, dadW.k_pin_at, dadW.k_pin_at_2, dadW.k_pin_at_3, dadW.k_pin_at_4,
     dadW.k_pin_at_5, dadW.k_pin_at_6, dadW.k_pin_at_7, dadW.k_iw_alloc] at h
-  rcases c1 : callW p n "pin_at" [52] m with _ | ⟨r1, m1⟩ <;> rw [c1] at h
+  rcases c1 : callW p n "pin_at" [49] m with _ | ⟨r1, m1⟩ <;> rw [c1] at h
   · cases h
   obtain ⟨hm1, hw1, hr1⟩ := pinAt_callW hp hP c1
   subst m1
@@ -276,22 +276,22 @@ theorem dadW_ok {p : Prog} (hp : p.lookup "pin_at" = some pinAtL)
   obtain ⟨hm3, hw3, hr3⟩ := pinAt_callW hp hP c3
   subst m3
   dsimp only at h
-  rcases c4 : callW p n "pin_at" [29] m with _ | ⟨r4, m4⟩ <;> rw [c4] at h
+  rcases c4 : callW p n "pin_at" [28] m with _ | ⟨r4, m4⟩ <;> rw [c4] at h
   · cases h
   obtain ⟨hm4, hw4, hr4⟩ := pinAt_callW hp hP c4
   subst m4
   dsimp only at h
-  rcases c5 : callW p n "pin_at" [56] m with _ | ⟨r5, m5⟩ <;> rw [c5] at h
+  rcases c5 : callW p n "pin_at" [53] m with _ | ⟨r5, m5⟩ <;> rw [c5] at h
   · cases h
   obtain ⟨hm5, hw5, hr5⟩ := pinAt_callW hp hP c5
   subst m5
   dsimp only at h
-  rcases c6 : callW p n "pin_at" [58] m with _ | ⟨r6, m6⟩ <;> rw [c6] at h
+  rcases c6 : callW p n "pin_at" [55] m with _ | ⟨r6, m6⟩ <;> rw [c6] at h
   · cases h
   obtain ⟨hm6, hw6, hr6⟩ := pinAt_callW hp hP c6
   subst m6
   dsimp only at h
-  rcases c7 : callW p n "pin_at" [60] m with _ | ⟨r7, m7⟩ <;> rw [c7] at h
+  rcases c7 : callW p n "pin_at" [57] m with _ | ⟨r7, m7⟩ <;> rw [c7] at h
   · cases h
   obtain ⟨hm7, hw7, hr7⟩ := pinAt_callW hp hP c7
   subst m7

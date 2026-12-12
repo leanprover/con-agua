@@ -1,27 +1,23 @@
 module
 
+public import ConAgua.Arena.DeclCanonSpec
 public import ConAgua.Arena.DeclCanonView2
 import ConAgua.Arena.IndInstallSpec.DomsW
-public import ConAgua.Arena.DeclCanonSpec
 import ConAgua.Arena.LevelView
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
-import ConAgua.L.ModelGen
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
-public import ConRon.Arena.Canon
 import all ConAgua.Arena.DeclArmsCanon
-import ConAgua.L.WordOff
 
 @[expose] public section
 
 /-!
-# The canonical level comparison in L (lane `decls3`, helper `decls3-canon`)
+# `param_rename` in L (lane `decls3`, helper `decls3-canon`)
 
-`canon_name_map`, `canon_level_eq`, `canon_level_list_eq` against `canonNameMap`, `canonLevelEq`,
-`canonLevelListEq`. None of them writes memory. The renaming context is three `IW` slices
-(`CtxR`).
+`param_rename` against `paramRename` (`pinLinkOk`'s renaming of a level parameter): pure, memory
+untouched. `CtxR`: a renaming context of three `IW` handle slices.
 -/
 
 set_option experimental.vcgen true
@@ -53,7 +49,7 @@ theorem CtxR.grow {m m' : Mem} {po pl qo ql co cl : Word} {ps qs cs : List NIdx}
 
 theorem iwTop_lt (m : Mem) : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
 
-/-! ## `canon_name_map` -/
+/-! ## `param_rename` -/
 
 /-- `sl_getd(o, l, j, z)` of a handle slice is the twin's `getD j z`. -/
 theorem getDW_handle' {k : IdxKind} {m : Mem} {o l : Word} {xs : List (Idx k)}
@@ -89,7 +85,7 @@ theorem findW_handle {k : IdxKind} {n : Nat} {m : Mem} {o l x : Word} {r : List 
   rw [findIdx_map_decI x hx ws hlt]
   cases hf : ws.findIdx? (· == x) <;> rw [hf] at this <;> exact this
 
-/-- **The model of `canon_name_map`** at the caller's fuel. -/
+/-- **The model of `param_rename`** at the caller's fuel. -/
 def nmW : Nat → Mem → Word → Word → Word → Word → Word → Option Word
   | 0, _, _, _, _, _, _ => none
   | n + 1, m, po, pl, co, cl, x =>
@@ -100,12 +96,12 @@ def nmW : Nat → Mem → Word → Word → Word → Word → Word → Option Wo
 section specs
 variable (p : Prog)
 
-theorem canonNameMap_spec (hf : p.lookup "sl_find" = some slFind) (hg : p.lookup "sl_getd" = some slGetD)
-    (hp : p.lookup "canon_name_map" = some canonNameMap) (n : Nat) (s₀ : St) (po pl co cl x : Word) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p n) "canon_name_map" [po, pl, co, cl, x]
+theorem paramRename_spec (hf : p.lookup "sl_find" = some slFind) (hg : p.lookup "sl_getd" = some slGetD)
+    (hp : p.lookup "param_rename" = some paramRenameL) (n : Nat) (s₀ : St) (po pl co cl x : Word) :
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "param_rename" [po, pl, co, cl, x]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ nmW n s₀.mem po pl co cl x = some (r.headD 0); ⊤⦄ := by
   rw [invoke_eq _ hp]
-  simp only [callFn, canonNameMap]
+  simp only [callFn, paramRenameL]
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
@@ -120,14 +116,14 @@ theorem nmW_ok {n : Nat} {m : Mem} {po pl co cl x y : Word} {ps cs : List NIdx}
     (h : nmW n m po pl co cl x = some y) (hps : decHL m po.toNat pl.toNat = some ps)
     (hcs : decHL m co.toNat cl.toNat = some cs) (hpb : po.toNat + pl.toNat < 2 ^ 64)
     (hcb : co.toNat + cl.toNat < 2 ^ 64) (hx : x.toNat < 2 ^ 32) :
-    y.toNat < 2 ^ 32 ∧ decI y = ConRon.Arena.canonNameMap ps cs (decI x) := by
+    y.toNat < 2 ^ 32 ∧ decI y = L.Ind.paramRename ps cs (decI x) := by
   cases n with
   | zero => simp [nmW] at h
   | succ n =>
   simp only [nmW] at h
   rcases hf : findW n m po pl x with _ | r <;> simp only [hf, reduceCtorEq] at h
   have hr := findW_handle hps hpb hx hf
-  unfold ConRon.Arena.canonNameMap
+  unfold L.Ind.paramRename
   by_cases h0 : r.headD 0 = 0
   · rw [ite_eq_left h0] at h
     simp only [Option.some.injEq] at h; subst h
@@ -150,30 +146,22 @@ theorem nmW_ok {n : Nat} {m : Mem} {po pl co cl x y : Word} {ps cs : List NIdx}
       simp only [List.tail_cons, List.headD_cons, hi64] at this ⊢
       exact this
 
-/-- **`canon_name_map` refines `canonNameMap`**: pure, memory untouched. -/
-@[refines ConRon.Arena.canonNameMap]
-theorem canonNameMap_refines (p : Prog) (hf : p.lookup "sl_find" = some slFind)
+/-- **`param_rename` refines `paramRename`**: pure, memory untouched. -/
+theorem paramRename_refines (p : Prog) (hf : p.lookup "sl_find" = some slFind)
     (hg : p.lookup "sl_getd" = some slGetD)
-    (hp : p.lookup "canon_name_map" = some canonNameMap) (n : Nat) (s₀ : St) (po pl co cl x : Word)
+    (hp : p.lookup "param_rename" = some paramRenameL) (n : Nat) (s₀ : St) (po pl co cl x : Word)
     (ps cs : List NIdx) (hps : decHL s₀.mem po.toNat pl.toNat = some ps)
     (hcs : decHL s₀.mem co.toNat cl.toNat = some cs) (hpb : po.toNat + pl.toNat < 2 ^ 64)
     (hcb : co.toNat + cl.toNat < 2 ^ 64) (hx : x.toNat < 2 ^ 32) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p n) "canon_name_map" [po, pl, co, cl, x]
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "param_rename" [po, pl, co, cl, x]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
-      decI (r.headD 0) = ConRon.Arena.canonNameMap ps cs (decI x); ⊤⦄ := by
-  refine triple_post (canonNameMap_spec p hf hg hp n s₀ po pl co cl x) ?_
+      decI (r.headD 0) = L.Ind.paramRename ps cs (decI x); ⊤⦄ := by
+  refine triple_post (paramRename_spec p hf hg hp n s₀ po pl co cl x) ?_
   rintro r s' ⟨hl, hm, hr⟩
   obtain ⟨h1, h2⟩ := nmW_ok hr hps hcs hpb hcb hx
   exact ⟨hl, hm, h1, h2⟩
 
-/-! ## `canon_level_eq` -/
-
-/-- **The model of `canon_level_eq`** (`cnClW`). -/
-l_model canonLevelEq_spec (p : Prog) (hp : CanonProg p)
-  fns [hp.get "canon_level_eq" ↦ cnClW ro]
-  specs [lvNode_spec p (hp.get "lv_node") n,
-    canonNameMap_spec p (hp.get "sl_find") (hp.get "sl_getd") (hp.get "canon_name_map") n]
-  grind [arena_grind]
+/-! ## Readers the callers share -/
 
 theorem viewL_run' {a : AState} {h : LIdx} {v : LNodeView} (hv : a.store.lss.ls.view h = some v) :
     (viewL h).run a = .ok (v, a) := by
@@ -186,288 +174,8 @@ theorem lvView {m : Mem} {a : AState} (hR : ArenaR m a) {u : Word} (hu : u.toNat
   obtain ⟨v, hv⟩ := lview_of_lvNodeW hR hu hne
   exact ⟨v, viewL_run' hv, lvNodeW_store hR hu hv⟩
 
-theorem andThen_ok {A B : AM Bool} {a : AState} {r r1 : Word} {b1 : Bool}
-    (hA : A.run a = .ok (b1, a)) (hr1 : r1 = if b1 then 1 else 0)
-    (hB : r1 ≠ 0 → ∃ b2, B.run a = .ok (b2, a) ∧ r = if b2 then 1 else 0) (h0 : r1 = 0 → r = 0) :
-    ∃ b, (do let x ← A; if x = true then B else pure false : AM Bool).run a = .ok (b, a) ∧
-      r = if b then 1 else 0 := by
-  cases b1
-  · refine ⟨false, ?_, by simp [h0 (by simpa using hr1)]⟩
-    simp [StateT.run_bind, hA, L.Arena.except_ok_bind]; rfl
-  · obtain ⟨b2, hb2, hr⟩ := hB (by simp [hr1])
-    refine ⟨b2, ?_, hr⟩
-    simp [StateT.run_bind, hA, L.Arena.except_ok_bind, hb2]
-
-theorem clW_ok (n : Nat) : ∀ (m : Mem) (a : AState) (po pl qo ql co cl fuel u v r : Word)
-    (ps qs cs : List NIdx), cnClW n m po pl qo ql co cl fuel u v = some r → ArenaR m a →
-    CtxR m po pl qo ql co cl ps qs cs → u.toNat < 2 ^ 32 → v.toNat < 2 ^ 32 →
-    ∃ b, (ConRon.Arena.canonLevelEq ps qs cs fuel.toNat (decI u) (decI v)).run a = .ok (b, a) ∧
-      r = if b then 1 else 0 := by
-  induction n with
-  | zero => intro m a po pl qo ql co cl fuel u v r ps qs cs h; simp [cnClW] at h
-  | succ n ih =>
-    intro m a po pl qo ql co cl fuel u v r ps qs cs h hR hC hu hv
-    rw [cnClW] at h
-    have hf : ¬ fuel = 0 := fun hf => by rw [ite_eq_left hf] at h; simp at h
-    rw [ite_eq_right hf] at h
-    have hne1 : ¬ lvNodeW m u = [] := fun hne => by rw [ite_eq_left hne] at h; simp at h
-    rw [ite_eq_right hne1] at h
-    have hne2 : ¬ lvNodeW m v = [] := fun hne => by rw [ite_eq_left hne] at h; simp at h
-    rw [ite_eq_right hne2] at h
-    obtain ⟨vu, hru, hlu⟩ := lvView hR hu hne1
-    obtain ⟨vv, hrv, hlv⟩ := lvView hR hv hne2
-    have hfuel : fuel.toNat = (fuel - 1).toNat + 1 := L.toNat_eq_toNat_sub_one_add_one _ hf
-    rw [hfuel, ConRon.Arena.canonLevelEq.eq_2, StateT.run_bind, hru, L.Arena.except_ok_bind, StateT.run_bind, hrv,
-      L.Arena.except_ok_bind]
-    rw [hlu, hlv] at h
-    cases vu <;> cases vv <;> simp only [lvEnc] at h <;> dsimp only <;> simp at h
-    all_goals first
-      | (exact ⟨false, rfl, by simp [← h]⟩)
-      | (exact ⟨true, rfl, by simp [← h]⟩)
-      | skip
-    all_goals first
-      | (-- succ.succ
-         obtain ⟨b, hb, hr⟩ := ih m a po pl qo ql co cl (fuel - 1) _ _ r ps qs cs h hR hC
-           (L.Arena.idx_word_lt32 _) (L.Arena.idx_word_lt32 _)
-         rw [decI_word, decI_word] at hb
-         exact ⟨b, hb, hr⟩)
-      | (-- max.max, imax.imax
-         generalize hx1 : cnClW n m po pl qo ql co cl (fuel - 1) _ _ = x1 at h
-         cases x1 with
-         | none => simp [cnClW.k_canon_level_eq] at h
-         | some r1 =>
-         rw [cnClW.k_canon_level_eq.eq_2] at h
-         obtain ⟨b1, hb1, hr1⟩ := ih m a po pl qo ql co cl (fuel - 1) _ _ r1 ps qs cs hx1 hR hC
-           (L.Arena.idx_word_lt32 _) (L.Arena.idx_word_lt32 _)
-         rw [decI_word, decI_word] at hb1
-         refine andThen_ok hb1 hr1 (fun hne => ?_) (fun h0 => ?_)
-         · rw [ite_eq_right hne] at h
-           obtain ⟨b2, hb2, hr2⟩ := ih m a po pl qo ql co cl (fuel - 1) _ _ r ps qs cs h hR hC
-             (L.Arena.idx_word_lt32 _) (L.Arena.idx_word_lt32 _)
-           rw [decI_word, decI_word] at hb2
-           exact ⟨b2, hb2, hr2⟩
-         · rw [ite_eq_left h0] at h; simp at h; simp [← h])
-      | (-- param.param
-         unfold cnClW.k_canon_name_map at h
-         split at h
-         · simp at h
-         rename_i x hx
-         unfold cnClW.k_canon_name_map_2 at h
-         split at h
-         · simp at h
-         rename_i y hy
-         simp only [Option.some.injEq] at h
-         obtain ⟨hx32, hxd⟩ := nmW_ok hx hC.p hC.c (by have := iwTop_lt m; have := hC.pt; omega)
-           (by have := iwTop_lt m; have := hC.ct; omega) (L.Arena.idx_word_lt32 _)
-         obtain ⟨hy32, hyd⟩ := nmW_ok hy hC.q hC.c (by have := iwTop_lt m; have := hC.qt; omega)
-           (by have := iwTop_lt m; have := hC.ct; omega) (L.Arena.idx_word_lt32 _)
-         rw [decI_word] at hxd hyd
-         refine ⟨ConRon.Arena.canonNameMap ps cs _ == ConRon.Arena.canonNameMap qs cs _, rfl, ?_⟩
-         rw [← hxd, ← hyd, ← h]
-         by_cases hxy : x = y
-         · subst hxy; simp
-         · have : decI x ≠ (decI y : NIdx) := fun e => hxy (decI_inj hx32 hy32 e)
-           simp [hxy, this])
-
-/-- The shape of a comparison that leaves memory and twin state alone. -/
-theorem refAM_same {α : Type} [Inhabited α] (p : Prog) (f : FnName) (args : List Word)
-    (pre : Mem → AState → Prop) (op : AM α) (_dn : NIdx → Option ConLeche.Name) (vis : Word)
-    (fe : IFEnv) (dec : Mem → List Word → α → Prop)
-    (hpre : ∀ m a, pre m a → StageR vis fe m a)
-    (h : ∀ (n : Nat) (s₀ : St) (a₀ : AState), pre s₀.mem a₀ →
-      ⦃fun s => s = s₀⦄ invoke p (exec p n) f args
-      ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ ∃ x, op.run a₀ = .ok (x, a₀) ∧ dec s₀.mem r x; ⊤⦄) :
-    RefAM p f args pre op (KeepPost vis fe dec) := by
-  intro n s₀ a₀ hp
-  refine triple_post (h n s₀ a₀ hp) ?_
-  rintro r s' ⟨hl, hm, x, hx, hd⟩
-  obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hx
-  refine ⟨hl, hok, ?_⟩
-  rw [hst, hres, hm]
-  exact ⟨hpre _ _ hp, IWGrow.refl _, hd⟩
-
 theorem decW0B_of {m : Mem} {r : List Word} {b : Bool} (h : r.headD 0 = if b then 1 else 0) :
     decW0B m r b := by
   cases b <;> (simp only [decW0B]; rw [h]; simp)
-
-/-- **`canon_level_eq` refines `canonLevelEq`.** -/
-@[refines ConRon.Arena.canonLevelEq]
-theorem canonLevelEq_refines (p : Prog) (hp : CanonProg p) (dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (po pl qo ql co cl fuel u v : Word) (ps qs cs : List NIdx) :
-    RefAM p "canon_level_eq" [po, pl, qo, ql, co, cl, fuel, u, v]
-      (fun m a => StageR vis fe m a ∧ CtxR m po pl qo ql co cl ps qs cs ∧ u.toNat < 2 ^ 32 ∧
-        v.toNat < 2 ^ 32)
-      (ConRon.Arena.canonLevelEq ps qs cs fuel.toNat (decI u) (decI v))
-      (KeepPost vis fe decW0B) := by
-  refine refAM_same p _ _ _ _ dn vis fe _ (fun m a h => h.1) ?_
-  intro n s₀ a₀ ⟨hS, hC, hu, hv⟩
-  refine triple_post (canonLevelEq_spec p hp n s₀ po pl qo ql co cl fuel u v) ?_
-  rintro r s' ⟨hl, hm, hr⟩
-  obtain ⟨b, hb, hrb⟩ := clW_ok n _ a₀ _ _ _ _ _ _ fuel u v _ ps qs cs hr hS.check.arena.base hC hu hv
-  exact ⟨hl, hm, b, hb, L.Ind.decW0B_of hrb⟩
-
-/-! ## `canon_level_list_eq` -/
-
-/-- **The model of `canon_level_list_eq`** (`llW`). -/
-l_model canonLevelListEq_spec (p : Prog) (hp : CanonProg p)
-  fns [hp.get "canon_level_list_eq" ↦ llW ro]
-  specs [canonLevelEq_spec p hp n]
-  grind [arena_grind]
-
-theorem llW_ok (n : Nat) : ∀ (m : Mem) (a : AState) (po pl qo ql co cl fuel ao al bo bl r : Word)
-    (ws1 ws2 : List Word) (ps qs cs : List NIdx), llW n m po pl qo ql co cl fuel ao al bo bl = some r →
-    ArenaR m a → CtxR m po pl qo ql co cl ps qs cs → SlR m ao al ws1 → SlR m bo bl ws2 →
-    (∀ w ∈ ws1, w.toNat < 2 ^ 32) → (∀ w ∈ ws2, w.toNat < 2 ^ 32) →
-    ∃ b, (ConRon.Arena.canonLevelListEq ps qs cs fuel.toNat (ws1.map decI) (ws2.map decI)).run a =
-      .ok (b, a) ∧ r = if b then 1 else 0 := by
-  induction n with
-  | zero => intro m a po pl qo ql co cl fuel ao al bo bl r ws1 ws2 ps qs cs h; simp [llW] at h
-  | succ n ih =>
-    intro m a po pl qo ql co cl fuel ao al bo bl r ws1 ws2 ps qs cs h hR hC h1 h2 hw1 hw2
-    rw [llW] at h
-    cases h1 with
-    | nil =>
-      cases h2 with
-      | nil =>
-        simp at h
-        exact ⟨true, by simp [ConRon.Arena.canonLevelListEq]; rfl, by simp [← h]⟩
-      | cons hl2 h2' =>
-        have : bl ≠ 0 := hl2
-        simp [this] at h
-        exact ⟨false, by simp [ConRon.Arena.canonLevelListEq]; rfl, by simp [← h]⟩
-    | @cons ao' al' ws1' hl1 h1' =>
-      cases h2 with
-      | nil =>
-        simp [hl1] at h
-        exact ⟨false, by simp [ConRon.Arena.canonLevelListEq]; rfl, by simp [← h]⟩
-      | @cons bo' bl' ws2' hl2 h2' =>
-        simp only [hl1, hl2, false_and, ↓reduceIte, or_self] at h
-        unfold llW.k_canon_level_eq at h
-        split at h
-        · simp at h
-        rename_i r1 hx1
-        have hh1 : (rdW (m.arr64 IW) ao).toNat < 2 ^ 32 := hw1 _ (by simp)
-        have hh2 : (rdW (m.arr64 IW) bo).toNat < 2 ^ 32 := hw2 _ (by simp)
-        obtain ⟨b1, hb1, hr1⟩ := clW_ok n m a po pl qo ql co cl fuel _ _ r1 ps qs cs hx1 hR hC hh1 hh2
-        simp only [List.map_cons]
-        rw [ConRon.Arena.canonLevelListEq.eq_2]
-        refine andThen_ok hb1 hr1 (fun hne => ?_) (fun h0 => ?_)
-        · rw [ite_eq_right hne] at h
-          exact ih m a po pl qo ql co cl fuel _ _ _ _ r ws1' ws2' ps qs cs h hR hC h1' h2'
-            (fun w hw => hw1 w (by simp [hw])) (fun w hw => hw2 w (by simp [hw]))
-        · rw [ite_eq_left h0] at h; simp at h; simp [← h]
-
-/-- **`canon_level_list_eq` refines `canonLevelListEq`.** -/
-@[refines ConRon.Arena.canonLevelListEq]
-theorem canonLevelListEq_refines (p : Prog) (hp : CanonProg p) (dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (po pl qo ql co cl fuel ao al bo bl : Word) (ps qs cs : List NIdx)
-    (xs ys : List LIdx) :
-    RefAM p "canon_level_list_eq" [po, pl, qo, ql, co, cl, fuel, ao, al, bo, bl]
-      (fun m a => StageR vis fe m a ∧ CtxR m po pl qo ql co cl ps qs cs ∧
-        decHL m ao.toNat al.toNat = some xs ∧ decHL m bo.toNat bl.toNat = some ys ∧
-        ao.toNat + al.toNat ≤ iwTop m ∧ bo.toNat + bl.toNat ≤ iwTop m)
-      (ConRon.Arena.canonLevelListEq ps qs cs fuel.toNat xs ys)
-      (KeepPost vis fe decW0B) := by
-  refine refAM_same p _ _ _ _ dn vis fe _ (fun m a h => h.1) ?_
-  intro n s₀ a₀ ⟨hS, hC, hx, hy, hxt, hyt⟩
-  refine triple_post (canonLevelListEq_spec p hp n s₀ po pl qo ql co cl fuel ao al bo bl) ?_
-  rintro r s' ⟨hl, hm, hr⟩
-  have t := iwTop_lt s₀.mem
-  obtain ⟨ws1, hs1, rfl, hw1⟩ := slR_of_decHL s₀.mem al.toNat ao.toNat xs hx (by omega)
-  obtain ⟨ws2, hs2, rfl, hw2⟩ := slR_of_decHL s₀.mem bl.toNat bo.toNat ys hy (by omega)
-  simp only [UInt64.ofNat_toNat] at hs1 hs2
-  obtain ⟨b, hb, hrb⟩ := llW_ok n _ a₀ _ _ _ _ _ _ fuel ao al bo bl _ ws1 ws2 ps qs cs hr
-    hS.check.arena.base hC hs1 hs2 hw1 hw2
-  exact ⟨hl, hm, b, hb, L.Ind.decW0B_of hrb⟩
-
-/-! ## `canon_levels_eq` -/
-
-/-- **The model of `canon_levels_eq`** (`lsEqW`): two `view_ls`, then the list comparison. -/
-l_model canonLevelsEq_spec (p : Prog) (hp : CanonProg p)
-  fns [hp.get "canon_levels_eq" ↦ lsEqW]
-  specs [viewLs_specW p (hp.get "ls_node") (hp.get "iw_alloc") (hp.get "pool_copy") (hp.get "view_ls") n,
-    canonLevelListEq_spec p hp n]
-  grind [arena_grind]
-
-theorem cnGetD1 (r : List Word) : r.getD (0 + 1) 0 = r.tail.headD 0 := by
-  cases r with
-  | nil => rfl
-  | cons x xs => cases xs <;> rfl
-
-theorem decRL_unpack {k : IdxKind} {m : Mem} {r : List Word} {ids : List (Idx k)}
-    (h : decRL (fun m => decHL m) 0 m r ids) :
-    decHL m (r.headD 0).toNat (r.tail.headD 0).toNat = some ids ∧
-      (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m := by
-  simpa only [decRL, L.getD_zero, cnGetD1] using h
-
-theorem lsEqW_ok {vis : Word} {fe : IFEnv} (n : Nat)
-    {m m' : Mem} {a : AState} {po pl qo ql co cl fuel us vs r : Word} {ps qs cs : List NIdx}
-    (h : lsEqW n m po pl qo ql co cl fuel us vs = some (r, m')) (hS : StageR vis fe m a)
-    (hC : CtxR m po pl qo ql co cl ps qs cs) (hu : us.toNat < 2 ^ 32) (hv : vs.toNat < 2 ^ 32)
-    (hP : PoolSmall m) :
-    ∃ b, (ConRon.Arena.canonLevelsEq ps qs cs fuel.toNat (decI us) (decI vs)).run a = .ok (b, a) ∧
-      r = (if b then 1 else 0) ∧ StageR vis fe m' a ∧ IWGrow m m' ∧ PoolSmall m' := by
-  cases n with
-  | zero => simp [lsEqW] at h
-  | succ n =>
-  rw [lsEqW] at h
-  cases h1 : viewLsW n m us with
-  | none => rw [h1] at h; simp [lsEqW.k_view_ls] at h
-  | some x1 =>
-  obtain ⟨r1, m1⟩ := x1
-  rw [h1] at h; simp only [lsEqW.k_view_ls] at h
-  cases h2 : viewLsW n m1 vs with
-  | none => rw [h2] at h; simp [lsEqW.k_view_ls_2] at h
-  | some x2 =>
-  obtain ⟨r2, m2⟩ := x2
-  rw [h2] at h; simp only [lsEqW.k_view_ls_2] at h
-  cases hll : llW n m2 po pl qo ql co cl fuel (r1.headD 0) (r1.tail.headD 0) (r2.headD 0)
-      (r2.tail.headD 0) with
-  | none => rw [hll] at h; simp [lsEqW.k_canon_level_list_eq] at h
-  | some rr =>
-  rw [hll] at h; simp only [lsEqW.k_canon_level_list_eq] at h
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-  obtain ⟨ids1, hrun1, hS1, hg1, hd1, hP1⟩ := viewLsW_ok h1 hS hu hP
-  obtain ⟨ids2, hrun2, hS2, hg2, hd2, hP2⟩ := viewLsW_ok h2 hS1 hv hP1
-  have t := iwTop_lt m
-  have t2 := iwTop_lt m2
-  have hd1u := decRL_unpack hd1
-  have hd2u := decRL_unpack hd2
-  have hd1' : decHL m2 (r1.headD 0).toNat (r1.tail.headD 0).toNat = some ids1 := by
-    rw [decHL_grow hg2 hd1u.2]; exact hd1u.1
-  have hC2 := (hC.grow hg1).grow hg2
-  obtain ⟨ws1, hs1, rfl, hw1⟩ := slR_of_decHL m2 _ _ ids1 hd1' (by have := hd1u.2; have := hg2.iw; omega)
-  obtain ⟨ws2, hs2, rfl, hw2⟩ := slR_of_decHL m2 _ _ ids2 hd2u.1 (by have := hd2u.2; omega)
-  simp only [UInt64.ofNat_toNat] at hs1 hs2
-  obtain ⟨b, hb, hrb⟩ := llW_ok n m2 a po pl qo ql co cl fuel _ _ _ _ rr _ _ ps qs cs hll
-    hS2.check.arena.base hC2 hs1 hs2 hw1 hw2
-  refine ⟨b, ?_, hrb, hS2, hg1.trans hg2, hP2⟩
-  unfold ConRon.Arena.canonLevelsEq
-  rw [StateT.run_bind, hrun1, L.Arena.except_ok_bind, StateT.run_bind, hrun2, L.Arena.except_ok_bind]
-  exact hb
-
-/-- The post of a comparison that may grow the pool: the usual one, and the pool array stays
-addressable by a word (`PoolSmall`). -/
-def CPost {α : Type} (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (dec : Mem → List Word → α → Prop) (m m' : Mem) (a : AState) (r : List Word) (x : α) : Prop :=
-  KeepPost vis fe dec m m' a r x ∧ PoolSmall m'
-
-/-- **`canon_levels_eq` refines `canonLevelsEq`.** -/
-@[refines ConRon.Arena.canonLevelsEq]
-theorem canonLevelsEq_refines (p : Prog) (hp : CanonProg p) (dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (po pl qo ql co cl fuel us vs : Word) (ps qs cs : List NIdx) :
-    RefAM p "canon_levels_eq" [po, pl, qo, ql, co, cl, fuel, us, vs]
-      (fun m a => StageR vis fe m a ∧ CtxR m po pl qo ql co cl ps qs cs ∧ us.toNat < 2 ^ 32 ∧
-        vs.toNat < 2 ^ 32 ∧ PoolSmall m)
-      (ConRon.Arena.canonLevelsEq ps qs cs fuel.toNat (decI us) (decI vs))
-      (CPost dn vis fe decW0B) := by
-  intro n s₀ a₀ ⟨hS, hC, hu, hv, hP⟩
-  refine triple_post (canonLevelsEq_spec p hp n s₀ po pl qo ql co cl fuel us vs) ?_
-  rintro r s' ⟨hl, hr⟩
-  obtain ⟨b, hb, hrb, hS', hg, hP'⟩ := lsEqW_ok n hr hS hC hu hv hP
-  obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hb
-  refine ⟨hl, hok, ?_⟩
-  rw [hst, hres]
-  exact ⟨⟨hS', hg, L.Ind.decW0B_of hrb⟩, hP'⟩
 
 end L.Ind

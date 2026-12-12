@@ -208,11 +208,11 @@ theorem byteArrayOfList_ref (hB : ByteBaseProg p) (l : Word) :
     (fun k s₀ => byteArrayOfList_specW p hB.lByteArrayOfList (k + 1) s₀ l) fun k m a hS => ?_
   rw [byteArrayOfListW.arm1]; unfold byteArrayOfList
   have hM := hB.toMasterProg
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 58 pinArrayMk rfl).sim hS)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 55 pinArrayMk rfl).sim hS)
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((constEZero_ref hB (r1.headD 0)).sim ⟨hS1, hl1⟩)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r3.headD 0)).sim ⟨hS3, hl3⟩)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
@@ -220,7 +220,7 @@ theorem byteArrayOfList_ref (hB : ByteBaseProg p) (l : Word) :
     fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
   refine Sim.ntB ((mkApp_ref hM (r5.headD 0) l).sim hS5)
     fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinByteArrayMk rfl).sim hS6)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 53 pinByteArrayMk rfl).sim hS6)
     fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r7.headD 0)).sim ⟨hS7, hl7⟩)
     fun r8 _ m8 a8 ⟨hS8, hg8, hl8, rfl⟩ => ?_
@@ -247,7 +247,7 @@ theorem byteListCons_ref (hB : ByteBaseProg p) (x l : Word) :
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((constEZero_ref hB (r1.headD 0)).sim ⟨hS1, hl1⟩)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r3.headD 0)).sim ⟨hS3, hl3⟩)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
@@ -277,7 +277,7 @@ theorem byteListNil_ref (hB : ByteBaseProg p) :
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((constEZero_ref hB (r1.headD 0)).sim ⟨hS1, hl1⟩)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r3.headD 0)).sim ⟨hS3, hl3⟩)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
@@ -300,15 +300,15 @@ theorem byteNat_ref (hB : ByteBaseProg p) (x : Word) :
     (fun k s₀ => byteNat_specW p hB.lByteNat (k + 1) s₀ x) fun k m a hS => ?_
   rw [byteNatW.arm1]; unfold byteNat
   have hM := hB.toMasterProg
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).sim hS)
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((mkProj_ref hM (r1.headD 0) 0 x).sim hS1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 61 pinBitVec rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 58 pinBitVec rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((mkProj_ref hM (r3.headD 0) 0 (r2.headD 0)).sim hS3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 62 pinFin rfl).sim hS4)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinFin rfl).sim hS4)
     fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
   exact Sim.ntRet ((mkProj_ref hM (r5.headD 0) 0 (r4.headD 0)).sim hS5)
     fun _ _ _ _ _ ⟨hS6, hg6, hl6, hx6⟩ => ⟨hS6, hg1.trans (hg2.trans (hg3.trans (hg4.trans
@@ -331,15 +331,15 @@ theorem charCode_ref (hB : ByteBaseProg p) (c : Word) :
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((mkProj_ref hM (r1.headD 0) 0 c).sim hS1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 63 pinUInt32 rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 60 pinUInt32 rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((mkProj_ref hM (r3.headD 0) 0 (r2.headD 0)).sim hS3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 61 pinBitVec rfl).sim hS4)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 58 pinBitVec rfl).sim hS4)
     fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
   refine Sim.ntB ((mkProj_ref hM (r5.headD 0) 0 (r4.headD 0)).sim hS5)
     fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 62 pinFin rfl).sim hS6)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinFin rfl).sim hS6)
     fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
   exact Sim.ntRet ((mkProj_ref hM (r7.headD 0) 0 (r6.headD 0)).sim hS7)
     fun _ _ _ _ _ ⟨hS8, hg8, hl8, hx8⟩ => ⟨hS8, hg1.trans (hg2.trans (hg3.trans (hg4.trans

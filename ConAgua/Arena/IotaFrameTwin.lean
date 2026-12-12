@@ -7,7 +7,7 @@ import ConRon.Bridge.Inductives.Rel
 import ConRon.Bridge.Checker.Basis
 import ConRon.Bridge.Pers
 import ConRon.Bridge.Checker.Inv
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.Arena.RecCheckSpec.ErToIwWStage
 

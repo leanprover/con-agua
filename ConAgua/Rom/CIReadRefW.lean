@@ -114,11 +114,6 @@ l_model basis_specW (rom : List UInt8) (p : Prog) (hL : RomCIProg rom p)
   specs [callW_spec p n "rci_block"]
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW pfuel
 
-l_model andPin_specW (rom : List UInt8) (p : Prog) (hL : RomCIProg rom p)
-  fns [hL.rom_and_pin ↦ andPinW list]
-  specs [callW_spec p n "rci_block"]
-  grind [arena_grind] finish [ntBW] gen 20 bind ntBW pfuel
-
 l_model ciEntry_specW (rom : List UInt8) (p : Prog) (hL : RomCIProg rom p)
   fns [hL.rom_ci ↦ ciEntryW list]
   specs [callW_spec p n "rci_slot", callW_spec p n "rci_fresh", callW_spec p n "rci_ci"]

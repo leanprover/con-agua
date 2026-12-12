@@ -564,27 +564,12 @@ theorem JobM.stage {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Nam
 
 /-! ## The job's write sets
 
-`and_pin_ok` (a leaf) leaves the front's records, the stream index, the pin variant list's header
-and the inductive memos alone; `check_decl` leaves the stream index and the pin table alone. Both
-are facts of the program text (`closedA`, by `decide +kernel` at the checker's program). -/
+`check_decl` leaves the stream index and the pin table alone: a fact of the program text
+(`closedA`, by `decide +kernel` at the checker's program). -/
 
 /-- The stream index's arrays: the base rows (`TIX*`, `EIX*`, tier 0) and `FIRSTS`. -/
 def IdxArr (b : TieredArray) : Bool :=
   b.hi == false && ((decide (129 ≤ b.arr) && decide (b.arr ≤ 134)) || b.arr == 137)
-
-/-- The arrays `and_pin_ok` may write. -/
-def apP (b : TieredArray) : Bool :=
-  b != DECL && b != DLP && !IdxArr b && b != ILFM && b != L.Stubs.CRM &&
-    (decide (b.arr < 201) || decide (208 < b.arr)) && !(decide (210 ≤ b.arr) && decide (b.arr ≤ 222))
-
-def apA : List TieredArray := leafA.filter apP
-
-/-- The `CTL` words `and_pin_ok` may write. -/
-def apQ (x : Word) : Bool :=
-  (decide (x.toNat < 162) || decide (177 < x.toNat)) && x != 128 && x != 150 && x != 151 && x.toNat != 52 && x.toNat != 158 &&
-    (decide (x.toNat < 202) || decide (228 < x.toNat))
-
-def apC : List Word := leafC.filter apQ
 
 /-- The solution's rows (`solArrs`: `210‥218`), as a test. -/
 def SolArr (b : TieredArray) : Bool := b.hi == false && decide (210 ≤ b.arr) && decide (b.arr ≤ 218)
@@ -600,20 +585,12 @@ def cdC : List Word :=
   ((List.range 1024).filter fun x => (decide (x < 162) || decide (177 < x)) && x != 128 &&
     x != 224 && x != 225 && x != 226 && x != 229 && x != 230 && x != 231).map UInt64.ofNat
 
-theorem apA_mem {b : TieredArray} (h : b ∈ apA) : b ∈ leafA ∧ apP b = true := List.mem_filter.mp h
-theorem apC_mem {x : Word} (h : x ∈ apC) : x ∈ leafC ∧ apQ x = true := List.mem_filter.mp h
-
-theorem apA_idx {b : TieredArray} (h : b ∈ apA) : IdxArr b = false := by
-  have := (apA_mem h).2; simp only [apP, Bool.and_eq_true, Bool.not_eq_true'] at this; exact this.1.1.1.1.2
-
 theorem cdA_idx {b : TieredArray} (h : b ∈ cdA) : IdxArr b = false := by
   have := (List.mem_filter.mp h).2; simp only [Bool.and_eq_true, Bool.not_eq_true'] at this
   exact this.1.1
 
 theorem cdA_pins : (PINS : TieredArray) ∉ cdA := fun h => by
   have := (List.mem_filter.mp h).2; simp at this
-
-theorem apC_128 : (128 : Word) ∉ apC := fun h => by have := (apC_mem h).2; simp [apQ] at this
 
 theorem cdC_128 : (128 : Word) ∉ cdC := fun h => by
   simp only [cdC, List.mem_map, List.mem_filter, List.mem_range] at h
@@ -622,41 +599,12 @@ theorem cdC_128 : (128 : Word) ∉ cdC := fun h => by
     have := congrArg UInt64.toNat e; simp at this; omega
   subst this; simp at h1
 
-theorem apC_frozen {x : Word} (h : x ∈ apC) : x ∉ frozenCtl := by
-  have := (apC_mem h).2
-  simp only [apQ, Bool.and_eq_true] at this
-  obtain ⟨⟨⟨⟨⟨⟨hn, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := this
-  simp only [Bool.or_eq_true, decide_eq_true_eq] at hn
-  exact not_mem_frozenCtl (by omega)
-
 theorem cdC_frozen {x : Word} (h : x ∈ cdC) : x ∉ frozenCtl := by
   simp only [cdC, List.mem_map, List.mem_filter, List.mem_range] at h
   obtain ⟨y, ⟨hy, h1⟩, e⟩ := h
   simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h1
   have : x.toNat = y := by rw [← e]; simp; omega
   exact not_mem_frozenCtl (by omega)
-
-/-- `and_pin_ok` writes neither the solution's rows nor the walks' memos. -/
-theorem apA_jsol {b : TieredArray} (h : b ∈ apA) :
-    b ∉ solArrs ∧ b ≠ (NDM : TieredArray) ∧ b ≠ (CSM : TieredArray) := by
-  have := (apA_mem h).2
-  simp only [apP, Bool.and_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff,
-    decide_eq_false_iff_not] at this
-  have hn : ¬ (210 ≤ b.arr ∧ b.arr ≤ 222) := by rcases this.2 with h | h <;> omega
-  exact ⟨fun hs => hn (by have := solArrs_arr hs; omega), fun e => hn (by subst e; decide),
-    fun e => hn (by subst e; decide)⟩
-
-/-- `and_pin_ok` writes neither the solution's words nor the walks' memo stamps. -/
-theorem apC_jsol {x : Word} (h : x ∈ apC) : x ∉ solCtl ∧ x ≠ 220 ∧ x ≠ 222 := by
-  have := (apC_mem h).2
-  simp only [apQ, Bool.and_eq_true] at this
-  obtain ⟨-, hn⟩ := this
-  simp only [Bool.or_eq_true, decide_eq_true_eq] at hn
-  refine ⟨fun hs => ?_, fun e => ?_, fun e => ?_⟩
-  · simp only [solCtl, SOLC, SNEXTC, SCNTC, List.mem_cons, List.not_mem_nil, or_false] at hs
-    rcases hs with rfl | rfl | rfl <;> simp at hn
-  · subst e; simp at hn
-  · subst e; simp at hn
 
 /-- `check_decl` writes no row of the solution. -/
 theorem cdA_sol {b : TieredArray} (h : b ∈ cdA) : b ∉ solArrs := fun hs => by
@@ -685,63 +633,6 @@ theorem IndexR.frameIdx {A : List TieredArray} {C : List Word} {m m' : Mem} {I :
       omega) (fun e => by subst e; revert h1; decide))
     (hf.ctl _ h128) hx
 
-/-- **`and_pin_ok(k)` at a job's start**: the twin's `andPinOk` runs to the call's result, the
-store grows (con-ron's `andPinOk_run`), and the job's start relation holds after it (the
-stage relation by the refinement, the rest by the leaf's write set). -/
-theorem andPin_job {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
-    {ds : Array IDeclaration} {p : Prog} {J : Option ISolution} {I : IStreamIndex} (hap : AndPinIndProg p)
-    (hrom : ∀ dn vis fe, L.Rom.RomAndPinRef p dn vis fe)
-    (hW : ∃ F, "and_pin_ok" ∈ F ∧ closedA p apA apC F = true) (hFD : FrontDecls ds)
-    {k : Word} (hk : k.toNat < ds.size) {m m' : Mem} {a : AState} {env : ConLeche.Env}
-    {d : ConLeche.Declaration} (hS : JobS pins dn ds J I k.toNat m a) (hok : ConRon.Bridge.StateOK a)
-    (hF : ConRon.Bridge.FoldOK env (I.view k.toNat) a)
-    (hd : Frontend.denoteDecl a.store ds[k.toNat] = some d) {n : Nat} {r : List Word}
-    (c : callW p n "and_pin_ok" [k] m = some (r, m')) :
-    ∃ b a', (andPinOk ds[k.toNat]).run a = .ok (b, a') ∧ (r.headD 0 != 0) = b ∧
-      JobS pins dn ds J I k.toNat m' a' ∧ L.Ind.IWGrow m m' ∧ MemFrame apA apC m m' ∧
-      ConRon.Bridge.StateOK a' ∧ Ext a.store a'.store ∧ a'.caches = a.caches ∧ a'.pins = a.pins ∧
-      ConRon.Bridge.FoldOK env (I.view k.toNat) a' := by
-  obtain ⟨F, hF0, hcl⟩ := hW
-  have hpre : StageR 0 (I.view k.toNat) m a ∧ L.Front.DeclAtF (m.arr64 DECL) (m.arr64 DLP) k.toNat ds[k.toNat] ∧
-      (∀ b nP, ds[k.toNat] = .indDecl b nP → FrontBlock b) ∧ ConRon.Bridge.StateOK a ∧
-      (m.arr64 DECL).size < 2 ^ 63 ∧ (m.arr64 DLP).size < 2 ^ 63 :=
-    ⟨hS.stage, hS.decls.recs _ hk, fun b nP e => hFD _ hk b nP e, hok, hS.decls.dsize, hS.decls.psize⟩
-  obtain ⟨s1, hs1, -, hok1, hKP, hgr, hdec⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (andPinOkF_refines hap (hrom dn 0 (I.view k.toNat)) k ds[k.toNat] n ⟨m, Locals.init []⟩ a hpre) c
-  obtain ⟨s2, hs2, hfr, -⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (invoke_memFrame hcl n hF0 [k] ⟨m, Locals.init []⟩) c
-  rw [hs1] at hKP hgr hdec; rw [hs2] at hfr
-  have hrun := AM.run_of_ok _ _ hok1
-  obtain ⟨hok', hext, hc, hpins⟩ := ConRon.Bridge.andPinOk_run hok hF.check.pins hd hrun
-  refine ⟨_, _, hrun, hdec.1, ⟨hKP, ?_, ?_, ?_, ?_, ?_, ?_, hS.frozen.frame (fun x hx => apC_frozen hx) hfr, ?_⟩,
-    hgr, hfr, hok', hext, hc, hpins,
-    hF.step (hF.check.mono hok' hext hc hpins) hpins⟩
-  · rw [hfr.arr _ (fun h => by have := (apA_mem h).2; simp [apP] at this) (by decide),
-      hfr.arr _ (fun h => by have := (apA_mem h).2; simp [apP] at this) (by decide)]
-    exact hS.decls
-  · exact PinSetsR.grow hS.pinsets ⟨hgr.er, hgr.erGet⟩
-      (hfr.ctl _ (fun h => by have := (apC_mem h).2; simp [apQ] at this))
-      (hfr.ctl _ (fun h => by have := (apC_mem h).2; simp [apQ] at this))
-  · refine ⟨by rw [hfr.size]; exact hS.mem.erec, by rw [hfr.size]; exact hS.mem.spn,
-      by rw [hfr.size]; exact hS.mem.bstk, ?_, fun j x e => hext.lss.ls.ns j x (hS.mem.dnN j x e)⟩
-    have nA := fun {b : TieredArray} (h : b ∉ leafA) => fun hb : b ∈ apA => h (apA_mem hb).1
-    have nC := fun {x : Word} (h : x ∉ leafC) => fun hx : x ∈ apC => h (apC_mem hx).1
-    exact hS.mem.memos.frame hfr ⟨nA leafA_memo.1, nA leafA_memo.2⟩ ⟨nC leafC_memo.1, nC leafC_memo.2⟩
-      ⟨nA leafA_walk.1, nA leafA_walk.2.1, nA leafA_walk.2.2⟩
-      ⟨nC leafC_walk.1, nC leafC_walk.2.1, nC leafC_walk.2.2⟩
-      ⟨nA leafA_lp.1, nA leafA_lp.2.1, nA leafA_lp.2.2⟩
-      ⟨nC leafC_lp.1, nC leafC_lp.2.1, nC leafC_lp.2.2⟩ (nA leafA_hb) (nC leafC_hb)
-  · rw [pinW_frame hfr (fun h => leafA_pins (apA_mem h).1)]; exact hS.flag
-  · refine hS.memos.frame hfr (fun b hb => ?_) (fun x hx => ?_)
-    · have := (apA_mem hb).2; simp only [apP, Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true,
-        decide_eq_true_eq] at this
-      exact ⟨this.1.1.1.2, this.1.1.2, this.1.2⟩
-    · have := (apC_mem hx).2; simp only [apQ, Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true,
-        decide_eq_true_eq] at this
-      exact ⟨this.1.1.2, this.1.2, this.2.imp id (fun h => by omega)⟩
-  · exact hS.idx.frameIdx (fun b hb => apA_idx hb) apC_128 hfr hgr.ext
-  · exact hS.jsol.frameX hfr (fun b hb => apA_jsol hb) (fun x hx => apC_jsol hx) hgr.ext
-
 /-! ## The job's end -/
 
 /-- Emptying tier 1 of the record pool keeps the pool's bounds. -/
@@ -761,7 +652,7 @@ theorem JobM.ofDrop {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
     (hR : LoopR pins m a v x ds) (hcm : CoreMemos m) (hIM : IndMemos m) (hfl : pinW m 0 ≠ 0)
     (hT : TwinMem dn m a') (hfs : I.firsts.size = ds.size)
     (hI : IndexR m₀ I) (hFz : FrozenR m₀ I) (h0 : rdW (m₀.arr64 CTL) 130 = 0)
-    (hf0 : MemFrame (apA ++ cdA) (apC ++ cdC) m₀ m)
+    (hf0 : MemFrame cdA cdC m₀ m)
     (hg : L.Ind.IWGrow m₀ m) (hC : CheckR m₁ a' v x)
     (hf : MemFrame scrArrs (flushCtl ++ (0 :: resetCtl)) m m₁)
     (hS0 : OptSolR m₀ J) (hW : ∀ J', J = some J' → WalkMem m ∧ J'.idx.next + 1 < 2 ^ 64) :
@@ -780,19 +671,13 @@ theorem JobM.ofDrop {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
     have hb : b ≠ CTL := fun e => by subst e; revert h2; decide
     rw [eA7 b hb, hA.arr hf (by omega)]
     refine hf0.arr b (fun hm => ?_) hb
-    have : IdxArr b = false := by
-      rcases List.mem_append.mp hm with h | h
-      · exact apA_idx h
-      · exact cdA_idx h
+    have : IdxArr b = false := cdA_idx hm
     simp only [IdxArr, h1, beq_self_eq_true, Bool.true_and, Bool.or_eq_false_iff,
       Bool.and_eq_false_iff, decide_eq_false_iff_not, beq_eq_false_iff_ne] at this
     omega
   have h128 : rdW ((m₁.set64 CTL 130 0).arr64 CTL) 128 = rdW (m₀.arr64 CTL) 128 := by
     rw [e7 _ (by decide), hCl.ctl hf (by decide)]
-    exact hf0.ctl _ (fun hm => by
-      rcases List.mem_append.mp hm with h | h
-      · exact apC_128 h
-      · exact cdC_128 h)
+    exact hf0.ctl _ (fun hm => cdC_128 hm)
   have hE : (m₁.set64 CTL 130 0).arr64 EREC = m.arr64 EREC := by
     rw [eA7 _ (by decide), hA.arr hf (by decide)]
   have h129 : rdW ((m₁.set64 CTL 130 0).arr64 CTL) 129 = rdW (m.arr64 CTL) 129 := by
@@ -807,7 +692,7 @@ theorem JobM.ofDrop {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
     have hF1 : MemFrame scrArrs (flushCtl ++ (0 :: resetCtl) ++ [130]) m (m₁.set64 CTL 130 0) :=
       (hf.mono (fun _ h => h) (fun _ h => List.mem_append_left _ h)).trans
         (h7.mono (by simp) (fun _ h => List.mem_append_right _ h))
-    have hF0 : MemFrame (apA ++ cdA ++ scrArrs) (apC ++ cdC ++ (flushCtl ++ (0 :: resetCtl) ++ [130]))
+    have hF0 : MemFrame (cdA ++ scrArrs) (cdC ++ (flushCtl ++ (0 :: resetCtl) ++ [130]))
         m₀ (m₁.set64 CTL 130 0) :=
       (hf0.mono (fun _ h => List.mem_append_left _ h) (fun _ h => List.mem_append_left _ h)).trans
         (hF1.mono (fun _ h => List.mem_append_right _ h) (fun _ h => List.mem_append_right _ h))
@@ -819,15 +704,11 @@ theorem JobM.ofDrop {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
       (fun h => by have := hlo _ h; simp at this) (fun h => by have := hlo _ h; simp at this), (hW J' e).2⟩⟩
     exact hS0.growF hF0 (fun b hb => by
         rcases List.mem_append.mp hb with h | h
-        · rcases List.mem_append.mp h with h | h
-          · exact (apA_jsol h).1
-          · exact cdA_sol h
+        · exact cdA_sol h
         · exact fun hs => hA.not_hi (by have := solArrs_arr hs; omega) h)
       (fun x hx => by
         rcases List.mem_append.mp hx with h | h
-        · rcases List.mem_append.mp h with h | h
-          · exact (apC_jsol h).1
-          · exact cdC_sol h
+        · exact cdC_sol h
         · intro hs; have := hlo x h
           simp only [solCtl, SOLC, SNEXTC, SCNTC, List.mem_cons, List.not_mem_nil, or_false] at hs
           rcases hs with rfl | rfl | rfl <;> simp at this)
@@ -850,7 +731,7 @@ theorem JobM.ofDrop {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
     · exact hT.bstk
   · rw [pinW_frame h7 (by simp), pinW_frame hf (hA.not_hi (by decide))]; exact hfl
   · exact (hIM.frameLo hA hCl hf).setCtl 130 0 (by decide)
-  · exact ((hFz.frame (fun x hx => (List.mem_append.mp hx).elim apC_frozen cdC_frozen) hf0).frameLo
+  · exact ((hFz.frame (fun x hx => cdC_frozen hx) hf0).frameLo
       hCl hf).frame (fun x hx => by simp only [List.mem_singleton] at hx; subst hx; decide) h7
 
 /-- The program facts the jobs take. -/
@@ -862,11 +743,7 @@ structure JobProg (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name
   /-- The bracket (`scratch_enter`, `scratch_drop` and their callees). -/
   br : BracketProg p
   iw_reset : p.lookup "iw_reset" = some L.Ind.iwReset
-  /-- `and_pin_ok` and its inductive arm, `rom_and_pin` by its refinement. -/
-  andPin : AndPinIndProg p
-  rom : ∀ dn vis fe, L.Rom.RomAndPinRef p dn vis fe
-  /-- The write sets of `and_pin_ok` and `check_decl`. -/
-  apW : ∃ F, "and_pin_ok" ∈ F ∧ closedA p apA apC F = true
+  /-- The write set of `check_decl`. -/
   cdW : ∃ F, "check_decl" ∈ F ∧ closedA p cdA cdC F = true
   fromLe : p.lookup "from_le" = some fromLeL
 
@@ -941,6 +818,9 @@ theorem ofDrop_grow {m₀ m m₁ : Mem} (hg : L.Ind.IWGrow m₀ m)
     fun i hi => by rw [hE]; exact hg.erGet i hi,
     by simp [erecTop1, h0], fun i hi => by simp [erecTop1, h0] at hi⟩
 
+-- The job's model unfolds `record_job`'s whole body (the bracket, the view, the record's check)
+-- in one proof; the default budget does not cover the unfolding of its continuations.
+set_option maxHeartbeats 400000 in
 /-- **`record_job`'s model refines `recordJob` of record `k`, both outcomes**, the record pool
 grown from the job's start (`recordJobE_ref` with the growth). -/
 theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
@@ -1038,9 +918,6 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
     (callW_of_callE c3b)
   have emy : my = (jobMem m2 k).set64 CTL 160 (rx.headD 0) := by rw [← hsy, hmy]
   subst emy
-  rw [recordJobE.k_from_le_2.arm1]
-  rw [show ((jobMem m2 k).set64 CTL 160 (rx.headD 0)).set64 CTL 161 (ry.headD 0) =
-    flagsSet (jobMem m2 k) (rx.headD 0) (ry.headD 0) from rfl]
   rw [hjc 176 (by decide) (by decide) (by decide) (by decide)] at hrx
   rw [rdW_set_ctl _ 160 _ 177 (by decide), hjc 177 (by decide) (by decide) (by decide) (by decide)] at hry
   obtain ⟨hS3, htop3⟩ := hJ1.stage hk (by rw [hm2]; exact g1) hrx hry
@@ -1063,50 +940,30 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
       exact hfe.ctl 129 (fun h => by have := resetCtl_lt _ h; simp at this)
     exact ⟨by simp only [erTop, h129]; exact Nat.le_refl _, fun i _ => by rw [hE],
       by simp [erecTop1, hJ.top1], fun i hi => by simp [erecTop1, hJ.top1] at hi⟩
-  clear g1 g2
+  unfold recordJobE.k_from_le_2
+  dsimp only
+  rw [show ((jobMem m2 k).set64 CTL 160 (rx.headD 0)).set64 CTL 161 (ry.headD 0) =
+    flagsSet (jobMem m2 k) (rx.headD 0) (ry.headD 0) from rfl]
   generalize flagsSet (jobMem m2 k) (rx.headD 0) (ry.headD 0) = m3 at hS3 htop3 hg3 ⊢
-  -- `and_pin_ok`
-  show RefE _ _ ((andPinOk ds[k.toNat] >>= fun b => if b = true then
-      (checkRecord V pins J (I.view k.toNat) ds[k.toNat] >>= fun _ => pure ())
-      else fail (.invalid "`And` must be the standard `And`")) >>= fun _ => dropScratch) a1 _
-  rw [bind_assoc]
-  rcases c3 : callE p n "and_pin_ok" [k] m3 with e | ⟨r3, m4⟩
-  · exact fun hG => hnv (_root_.L.Checker.nv_mem (by decide)) hG c3
-  obtain ⟨b, a4, hrun4, hb, hS4, hgr4, hfr4, hok4, hext4, hc4, hpins4, hF4⟩ :=
-    andPin_job hP.andPin hP.rom hP.apW hFD hk hS3 hok1 hF1 hd1 (callW_of_callE c3)
-  refine RefE.bind_right hrun4 ?_
-  by_cases hz : r3.headD 0 = 0
-  · have hbf : b = false := by rw [← hb, hz]; rfl
-    subst hbf
-    rw [recordJobE.k_and_pin_ok.abort1 _ _ _ _ _ hz]
-    exact fun _ => ErrClaim.bind_left
-      (ErrClaim.ite_neg (by simp) (ErrClaim.fail_abort _ _ (by decide)))
-  have hbt : b = true := by rw [← hb]; simpa using hz
-  subst hbt
-  simp only [ite_true, bind_assoc, pure_bind]
   have e0 : dsAt ds k = ds[k.toNat] := by simp [dsAt, Array.getD, hk]
-  have hpx4 : ConRon.Bridge.PExt a.store a4.store := hx1a.trans (ConRon.Bridge.PExt.of_ext hext4)
-  have hR4 : LoopR pins m4 a4 0 (I.view k.toNat) ds := ⟨hS4.stage.check, hS4.decls, hS4.stage.iw, hS4.pinsets⟩
-  have hT4 : StageT dn 0 (I.view k.toNat) m4 a4 := ⟨hS4.stage, L.Arena.TwinOK.of_check hF4.check hS4.mem, hS4.flag⟩
-  have hden4 : ∃ x, Frontend.denoteDecl a4.store (dsAt ds k) = some x :=
-    ⟨d, by rw [e0]; exact ConRon.Bridge.denoteDecl_pext (ConRon.Bridge.PExt.of_ext hext4) hpd hd1⟩
-  have hPD4 : ∃ pinsP, ConRon.Bridge.PinsDenote a4.store pins pinsP :=
-    ⟨pinsP, ConRon.Bridge.PinsDenote.pmono hpx4 pins pinsP hpp hPD⟩
+  have hR3 : LoopR pins m3 a1 0 (I.view k.toNat) ds := ⟨hS3.stage.check, hS3.decls, hS3.stage.iw, hS3.pinsets⟩
+  have hT3 : StageT dn 0 (I.view k.toNat) m3 a1 := ⟨hS3.stage, L.Arena.TwinOK.of_check hF1.check hS3.mem, hS3.flag⟩
+  have hden3 : ∃ x, Frontend.denoteDecl a1.store (dsAt ds k) = some x := ⟨d, by rw [e0]; exact hd1⟩
+  have hPD3 : ∃ pinsP, ConRon.Bridge.PinsDenote a1.store pins pinsP := ⟨pinsP, hPD1⟩
+  rw [show recordCheck V pins J I k.toNat ds[k.toNat] =
+    (checkRecord V pins J (I.view k.toNat) ds[k.toNat] >>= fun _ => pure ()) from rfl]
+  simp only [bind_assoc, pure_bind]
   -- after the record's check (`check_decl` or `check_record_sol`): `scratch_drop`
   have tail : ∀ (r5 : List Word) (m5 : Mem) (y : IFEnv) (a5 : AState),
-      CdPost pins ds m4 (r5.headD 0) y m5 a5 → MemFrame cdA cdC m4 m5 →
+      CdPost pins ds m3 (r5.headD 0) y m5 a5 → MemFrame cdA cdC m3 m5 →
       (∀ J', J = some J' → WalkMem m5 ∧ J'.idx.next + 1 < 2 ^ 64) →
-      (checkRecord V pins J (I.view k.toNat) ds[k.toNat]).run a4 = .ok (y, a5) →
+      (checkRecord V pins J (I.view k.toNat) ds[k.toNat]).run a1 = .ok (y, a5) →
       RefE (JobGJ pins dn ds p J) (recordJobE.k_check_record_sol p n (.ok (r5, m5))) dropScratch a5
         (fun v _ a' => JobPost pins dn ds J I a v.2 a' ∧ ArrExt (erecP m) (erecP v.2)) := by
     intro r5 m5 y a5 hP5 hfr5 hW5 hrun5
     -- the twin's record check, accepted
     have hrc : recordCheck V pins J I k.toNat ds[k.toNat] a1 = .ok ((), a5) := by
-      show (andPinOk ds[k.toNat] >>= fun b => if b = true then
-        (checkRecord V pins J (I.view k.toNat) ds[k.toNat] >>= fun _ => pure ())
-        else fail (.invalid "`And` must be the standard `And`")).run a1 = _
-      rw [StateT.run_bind, hrun4]
-      show (checkRecord V pins J (I.view k.toNat) ds[k.toNat] >>= fun _ => pure ()).run a4 = _
+      show (checkRecord V pins J (I.view k.toNat) ds[k.toNat] >>= fun _ => pure ()).run a1 = _
       rw [StateT.run_bind, hrun5]; rfl
     obtain ⟨hst5, hext5, hp5⟩ := hrec.keep hx1a hok1 hF1 hPD1 hd1 hrc
     -- `scratch_drop`
@@ -1129,55 +986,52 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
     refine RefE.ret (dropScratch_run a5) ?_
     have hx6 : ConRon.Bridge.PExt a.store (EStore.reset a5.store false) :=
       (hx1a.trans (ConRon.Bridge.PExt.of_ext hext5)).trans (ConRon.Bridge.PExt.dropScratch hst5.wf)
-    have hf35 : MemFrame (apA ++ cdA) (apC ++ cdC) m3 m5 :=
-      (hfr4.mono (fun _ h => List.mem_append_left _ h) (fun _ h => List.mem_append_left _ h)).trans
-        (hfr5.mono (fun _ h => List.mem_append_right _ h) (fun _ h => List.mem_append_right _ h))
     have hT5 : TwinMem dn m5 ({ store := EStore.reset a5.store false, memos := a5.memos, caches := Caches.empty, pins := a5.pins } : AState) :=
-      ⟨by rw [hfr5.size]; exact hS4.mem.erec, by rw [hfr5.size]; exact hS4.mem.spn,
-        by rw [hfr5.size]; exact hS4.mem.bstk, hP5.core,
+      ⟨by rw [hfr5.size]; exact hS3.mem.erec, by rw [hfr5.size]; exact hS3.mem.spn,
+        by rw [hfr5.size]; exact hS3.mem.bstk, hP5.core,
         fun j x e => hx6.lss.ls.ns j x (hdn j x e) (hJ.mem.dnN j x e)⟩
     refine ⟨⟨⟨JobM.ofDrop hP5.loop hP5.core hP5.ind
-        (by rw [pinW_frame hfr5 cdA_pins]; exact hS4.flag) hT5 hJ.fsize hS3.idx hS3.frozen htop3 hf35
-        (hgr4.trans hP5.grow) hC6 hf56 hS3.jsol.sol hW5, ⟨EStore.dropScratch_wf hst5.wf⟩, rfl, rfl⟩, hx6, ?_⟩,
-      (hg3.trans (ofDrop_grow (hgr4.trans hP5.grow) hf56 htop3)).ext⟩
+        (by rw [pinW_frame hfr5 cdA_pins]; exact hS3.flag) hT5 hJ.fsize hS3.idx hS3.frozen htop3 hfr5
+        hP5.grow hC6 hf56 hS3.jsol.sol hW5, ⟨EStore.dropScratch_wf hst5.wf⟩, rfl, rfl⟩, hx6, ?_⟩,
+      (hg3.trans (ofDrop_grow hP5.grow hf56 htop3)).ext⟩
     show a5.pins = a.pins
     rw [hp5, hpins1]
   cases J with
   | none =>
     -- `check_decl` (the flag is `0`)
-    have h224 : rdW (m4.arr64 CTL) 224 = 0 := hS4.jsol.sol
-    rw [recordJobE.k_and_pin_ok.arm2 _ _ _ _ _ hz h224]
-    have h1 := cd_ref hP.cd hFD hLD (N := n) (by omega) hk hok4 hR4 hT4 ⟨env, hF4⟩ hden4 hPD4 hS4.memos
+    have h224 : rdW (m3.arr64 CTL) 224 = 0 := hS3.jsol.sol
+    rw [ite_eq_right (by simp [h224])]
+    have h1 := cd_ref hP.cd hFD hLD (N := n) (by omega) hk hok1 hR3 hT3 ⟨env, hF1⟩ hden3 hPD3 hS3.memos
     rw [e0] at h1
     refine RefE.bindRun (K := recordJobE.k_check_record_sol p n) (fun _ => rfl)
-      (checkDecl_specE p hP.cd.cd.cd hP.cd.cd.ckd n ⟨m4, Locals.init []⟩ k 0) (fun hG => hG.1.nv)
+      (checkDecl_specE p hP.cd.cd.cd hP.cd.cd.ckd n ⟨m3, Locals.init []⟩ k 0) (fun hG => hG.1.nv)
       (fun hG => hG.1.cd) h1 ?_
     intro r5 s5 y a5 c5 _ hrun5 hP5
     obtain ⟨F, hF0, hcl⟩ := hP.cdW
-    obtain ⟨s5', hs5', hfr5, -⟩ := triple_of_callW (s₀ := ⟨m4, Locals.init []⟩)
-      (invoke_memFrame hcl n hF0 [k, 0] ⟨m4, Locals.init []⟩) (callW_of_callE c5)
+    obtain ⟨s5', hs5', hfr5, -⟩ := triple_of_callW (s₀ := ⟨m3, Locals.init []⟩)
+      (invoke_memFrame hcl n hF0 [k, 0] ⟨m3, Locals.init []⟩) (callW_of_callE c5)
     rw [hs5'] at hfr5
     exact tail r5 s5.mem y a5 hP5 hfr5 (fun _ h => nomatch h) hrun5
   | some J =>
     -- `check_record_sol` (the flag is `1`)
     have hcs := hcrs rfl
-    have h224 : rdW (m4.arr64 CTL) 224 ≠ 0 := by
-      have := hS4.jsol.sol.1; simp only [ctlW, SOLC] at this; rw [this]; decide
-    rw [recordJobE.k_and_pin_ok.arm1 _ _ _ _ _ hz h224]
+    have h224 : rdW (m3.arr64 CTL) 224 ≠ 0 := by
+      have := hS3.jsol.sol.1; simp only [ctlW, SOLC] at this; rw [this]; decide
+    rw [ite_eq_left (by simpa using h224)]
     obtain ⟨envS, matesU, -, hall⟩ := hrec
-    obtain ⟨hie, hmd, hcm⟩ := hall a4 hok4 hpx4
-    obtain ⟨hWM4, hnx⟩ := hS4.jsol.walk J rfl
-    have h1 := hcs.ref hFD hLD (N := n) (by omega) hk hok4 hR4 hT4 ⟨env, hF4⟩ hden4 hPD4 hS4.memos
-      hS4.jsol.sol.2 hWM4 hie hmd hcm hnx
+    obtain ⟨hie, hmd, hcm⟩ := hall a1 hok1 hx1a
+    obtain ⟨hWM3, hnx⟩ := hS3.jsol.walk J rfl
+    have h1 := hcs.ref hFD hLD (N := n) (by omega) hk hok1 hR3 hT3 ⟨env, hF1⟩ hden3 hPD3 hS3.memos
+      hS3.jsol.sol.2 hWM3 hie hmd hcm hnx
     rw [e0] at h1
     replace h1 := RefE.jobsGuard (G := JobGJ pins dn ds p (some J)) (fun hG => ⟨hG.1, hG.2⟩) h1
-    rcases c5 : callE p n "check_record_sol" [k, 0] m4 with e | ⟨r5, m5⟩
+    rcases c5 : callE p n "check_record_sol" [k, 0] m3 with e | ⟨r5, m5⟩
     · rw [c5] at h1; rw [recordJobE.k_check_record_sol.none]; exact RefE.bind_left h1
     rw [c5] at h1
     obtain ⟨y, a5, hrun5, hP5, hW5⟩ := h1
     obtain ⟨F, hF0, hcl⟩ := hcs.wr
-    obtain ⟨s5', hs5', hfr5, -⟩ := triple_of_callW (s₀ := ⟨m4, Locals.init []⟩)
-      (invoke_memFrame hcl n hF0 [k, 0] ⟨m4, Locals.init []⟩) (callW_of_callE c5)
+    obtain ⟨s5', hs5', hfr5, -⟩ := triple_of_callW (s₀ := ⟨m3, Locals.init []⟩)
+      (invoke_memFrame hcl n hF0 [k, 0] ⟨m3, Locals.init []⟩) (callW_of_callE c5)
     rw [hs5'] at hfr5
     exact RefE.bind_right hrun5 (tail r5 m5 y a5 hP5 hfr5 (fun J' e => by cases e; exact ⟨hW5, hnx⟩) hrun5)
 

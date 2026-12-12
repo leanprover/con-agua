@@ -64,7 +64,7 @@ theorem flatten_take_le (es : List (List UInt8)) (s : Nat) :
         Nat.le_add_right _ _
     _ = es.flatten.length := by rw [← List.length_append, ← List.flatten_append, List.take_append_drop]
 
-theorem ciEntries_len : ciEntries.length = 27 := by
+theorem ciEntries_len : ciEntries.length = 26 := by
   simp [ciEntries, basisKinds, romCiVals, romCvVals, romExprVals, romQuotLiftedVals]
 
 theorem ciOff_toNat :
@@ -76,7 +76,7 @@ theorem ciOff_toNat :
 
 /-- **Where slot `s`'s entry is**: from the table word at `ciOff + 8 s`. -/
 theorem slot_pos {rom : List UInt8} (hr : RomOK rom) (rest : List UInt8) (hrom : rom = romData ++ rest)
-    (s : Word) (hs : s.toNat < 27) :
+    (s : Word) (hs : s.toNat < 26) :
     ∃ rest', rom.drop (ciOff + u64W rom (ciOff + 8 * s)).toNat = ciEntries[s.toNat]'(by
       rw [ciEntries_len]; exact hs) ++ rest' := by
   have hrl := hr; simp only [RomOK] at hrl
@@ -89,7 +89,7 @@ theorem slot_pos {rom : List UInt8} (hr : RomOK rom) (rest : List UInt8) (hrom :
   rw [ciEntries_len] at hT
   obtain ⟨tr, htr⟩ := ciTable_drop ciEntries (8 * ciSlots) s.toNat (by rw [ciEntries_len]; exact hs)
   have hsum := flatten_take_le ciEntries s.toNat
-  have hRD : romCIData.length = 8 * 27 + ciEntries.flatten.length := by
+  have hRD : romCIData.length = 8 * 26 + ciEntries.flatten.length := by
     simp [romCIData, hT]
   have h8s : (ciOff + 8 * s).toNat = ciOff.toNat + 8 * s.toNat := by
     rw [UInt64.toNat_add, UInt64.toNat_mul]; simp; omega
@@ -102,7 +102,7 @@ theorem slot_pos {rom : List UInt8} (hr : RomOK rom) (rest : List UInt8) (hrom :
     simp only [ciSlots]; omega
   rw [u64W_of_drop rom _ _ _ hd1 hN hr]
   have hP : (ciOff + UInt64.ofNat (8 * ciSlots + ((ciEntries.take s.toNat).map List.length).sum)).toNat =
-      ciOff.toNat + 8 * 27 + ((ciEntries.take s.toNat).map List.length).sum := by
+      ciOff.toNat + 8 * 26 + ((ciEntries.take s.toNat).map List.length).sum := by
     rw [UInt64.toNat_add, UInt64.toNat_ofNat', Nat.mod_eq_of_lt hN]; simp only [ciSlots]; omega
   obtain ⟨fr, hfr⟩ := flatten_drop ciEntries s.toNat (by rw [ciEntries_len]; exact hs)
   refine ⟨fr ++ (encItems [] (itemsAllPins romPins) ++ rest), ?_⟩

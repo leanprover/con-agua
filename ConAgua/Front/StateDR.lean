@@ -762,3 +762,45 @@ theorem frontInit_refines (p : Prog) (hL : FrontLookups p)
   exact ⟨hloc, frontInitW_refines _ _ _ hR hD hW⟩
 
 end L.Front
+
+/-! ## The cut pool and its record lists (the readers of `trunc` and `decCIs`) -/
+
+namespace L.Arena
+
+open L.Front (trunc decCIs)
+
+theorem trunc_get_some {P : Array Word} {t i : Nat} {v : Word} (h : (trunc P t)[i]? = some v)
+    (hi : i ≠ 0) : P[i]? = some v ∧ i ≤ t := by
+  simp only [trunc, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds,
+    Array.getElem?_extract, Array.size_extract] at h
+  rw [ite_eq_right (by omega)] at h
+  split at h
+  · rename_i hlt
+    simp only [Nat.zero_add] at h
+    exact ⟨h, by omega⟩
+  · cases h
+
+theorem trunc_get_zero {P : Array Word} {t : Nat} {v : Word} (h : (trunc P t)[0]? = some v) :
+    v = 0 := by
+  simp only [trunc, Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds,
+    Array.size_extract] at h
+  split at h
+  · simp at h; exact h.2.symm
+  · rename_i hn
+    simp only [Array.getElem?_extract] at h
+    split at h <;> simp_all
+
+theorem decCIs_succ (a : Array Word) (o k : Nat) :
+    decCIs a o (k + 1) = (do
+      let x ← (do let v ← nat? (aread a) o; decCI (aread a) v)
+      let xs ← decCIs a (o + 1) k
+      pure (x :: xs)) := by
+  simp only [decCIs, List.range_succ_eq_map, List.mapM_cons, List.mapM_map, Nat.add_zero]
+  congr 1; funext x; congr 1
+  simp only [Function.comp_def]
+  congr 1; funext j; congr 2; omega
+
+theorem decCIs_zero (a : Array Word) (o : Nat) :
+    decCIs a o 0 = some [] := rfl
+
+end L.Arena

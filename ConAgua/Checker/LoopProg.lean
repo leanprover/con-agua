@@ -37,7 +37,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -339,10 +338,6 @@ theorem checkerProg_lvlTextPB (bs : List UInt8) :
 
 theorem checkerProg_natArmPB (bs : List UInt8) :
     ProgHas (Prog.subPB bs checkerProg) natArmProg' := by prog_bundle []
-
-/-- The canonical comparisons' lookups at the substituted checker. -/
-theorem checkerProg_canonPB (bs : List UInt8) : L.Ind.CanonProg (Prog.subPB bs checkerProg) := by
-  prog_bundle []
 
 theorem checkerProg_natAgreePB (bs : List UInt8) :
     ∀ f ∈ natFns, (Prog.subPB bs checkerProg).lookup f = natArmProg'.lookup f :=

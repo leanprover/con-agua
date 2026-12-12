@@ -258,11 +258,6 @@ theorem keeps_stP_zeroLevel : Keeps stDenP zeroLevel := by
 theorem Keeps.noLss_of_stP {α : Type} {op : AM α} (h : Keeps stDenP op) : Keeps noLss op :=
   Keeps.map (fun st => ({ st with lss := LsStore.empty } : EStore)) h
 
-theorem keeps_noLss_andRescueSlots (fe : IFEnv) (c : NIdx) (nP : Nat) :
-    Keeps noLss (andRescueSlots fe c nP) := by
-  unfold andRescueSlots
-  exact Keeps.bind (by unfold pinAnd; prim_keeps pinAt) fun _ => Keeps.pure _
-
 /-- **`StoreDen` across a step that keeps the caches, the pins and the level stores** and creates
 no new `sort`/`const` view (`hv`). -/
 theorem StoreDen.of_views {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a a' : AState} {fe : IFEnv} (h : StoreDen dn m a fe)

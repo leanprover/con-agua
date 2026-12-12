@@ -57,7 +57,7 @@ set_option experimental.vcgen true
 /-! ## The L code -/
 
 /-- `const_e(n)`: `intern_const(n, pin_word(52))` (the empty level list). -/
--- con-ron: ConRon/Arena/Core.lean:163-167 ConRon.Arena.constE
+-- con-ron: ConRon/Arena/Core.lean:162-166 ConRon.Arena.constE
 @[no_expose, l_impl ConRon.Arena.constE]
 def constEL : FunDecl := lfn (n) locals (us, r) {
   us := call pin_word(52);
@@ -70,7 +70,7 @@ one layer: `Nat.zero` at `cnt == 0`, else `Nat.succ (lit (n - 1))` with `n - 1` 
 `nat_pred_lit` (`NatArms.lean`: push a one-limb `1` at the pool top, `nat_sub`, `intern_lit`; this
 function had those three steps inline, whnf-delta2 replaced them by the call, a behaviour-preserving
 split that reuses `natPredLit`'s proof). -/
--- con-ron: ConRon/Arena/Core.lean:572-583 ConRon.Arena.natLitToConstructor
+-- con-ron: ConRon/Arena/Core.lean:571-582 ConRon.Arena.natLitToConstructor
 @[no_expose, l_impl ConRon.Arena.natLitToConstructor]
 def natLitToCtorL : FunDecl := lfn (o, cnt) locals (z, r, s, sc, lh) {
   if cnt == 0 {
@@ -87,7 +87,7 @@ def natLitToCtorL : FunDecl := lfn (o, cnt) locals (z, r, s, sc, lh) {
 
 /-- `nat_ind_ok(found, p)`: the stored `Nat` declaration at record `p` (`found == 0` is `none`) has
 the expected shape: an `indInfo`, no level parameters, type `Sort 1`. -/
--- con-ron: ConRon/Arena/Core.lean:585-591 ConRon.Arena.natIndOk
+-- con-ron: ConRon/Arena/Core.lean:584-590 ConRon.Arena.natIndOk
 @[no_expose, l_impl ConRon.Arena.natIndOk]
 def natIndOkL : FunDecl := lfn (found, p) locals (s1) {
   if found == 0 { return 0 };
@@ -101,7 +101,7 @@ def natIndOkL : FunDecl := lfn (found, p) locals (s1) {
 no level parameters, type `Nat`. The twin interns `Nat` (`constE`) BEFORE it tests the level
 parameters, so `const_e` is called before that test (an earlier version tested first and skipped the
 interning, a divergence of the arena from the twin's state; whnf-delta2 reordered it). -/
--- con-ron: ConRon/Arena/Core.lean:593-600 ConRon.Arena.natZeroOk
+-- con-ron: ConRon/Arena/Core.lean:592-599 ConRon.Arena.natZeroOk
 @[no_expose, l_impl ConRon.Arena.natZeroOk]
 def natZeroOkL : FunDecl := lfn (found, p) locals (nt, nc) {
   if found == 0 { return 0 };
@@ -114,7 +114,7 @@ def natZeroOkL : FunDecl := lfn (found, p) locals (nt, nc) {
 
 /-- `nat_succ_ok(found, p)`: the stored `Nat.succ` declaration has the expected (annotated) shape: a
 `ctorInfo`, no level parameters, type `Nat → Nat`. -/
--- con-ron: ConRon/Arena/Core.lean:602-614 ConRon.Arena.natSuccOk
+-- con-ron: ConRon/Arena/Core.lean:601-613 ConRon.Arena.natSuccOk
 @[no_expose, l_impl ConRon.Arena.natSuccOk]
 def natSuccOkL : FunDecl := lfn (found, p) locals (nt, nc, ty, t, i, dom, body) {
   if found == 0 { return 0 };
@@ -132,7 +132,7 @@ def natSuccOkL : FunDecl := lfn (found, p) locals (nt, nc, ty, t, i, dom, body) 
 }
 
 /-- `nat_lit_supported(vis)`: `Nat`/`Nat.zero`/`Nat.succ` are all stored with the expected shape. -/
--- con-ron: ConRon/Arena/Core.lean:616-626 ConRon.Arena.natLitSupported
+-- con-ron: ConRon/Arena/Core.lean:615-625 ConRon.Arena.natLitSupported
 @[no_expose, l_impl ConRon.Arena.natLitSupported]
 def natLitSupportedL : FunDecl :=
   lfn (vis) locals (nt, f, p, r, nz, f2, p2, r2, ns, f3, p3, r3) {
@@ -153,7 +153,7 @@ def natLitSupportedL : FunDecl :=
 /-- `lit_to_ctor_if_nat(vis, h)`: a `Nat`-literal major premise, converted to constructor form one
 layer (`lit_to_ctor_if_nat`'s cheap tag test, as the twin's does, so no bound check is paid for a
 non-`lit` handle). -/
--- con-ron: ConRon/Arena/Core.lean:667-675 ConRon.Arena.litToCtorIfNat
+-- con-ron: ConRon/Arena/Core.lean:666-674 ConRon.Arena.litToCtorIfNat
 @[no_expose, l_impl ConRon.Arena.litToCtorIfNat]
 def litToCtorIfNatL : FunDecl :=
   lfn (vis, h) locals (tag, t, i, k, o, cnt, r) {
@@ -176,7 +176,7 @@ unconditional), so every one of the ten tags gets its own bound check; only `lit
 further. A handle with a tag above `9` is no node (the twin's `view` fails on it): the last arm is
 `proj` only, `abort` otherwise (whnf-delta2: added, so that the L code refines the twin on every
 handle word; before, the last arm answered "no match" for the tags `10`‥`15` too). -/
--- con-ron: ConRon/Arena/Core.lean:677-687 ConRon.Arena.rawNatLit?
+-- con-ron: ConRon/Arena/Core.lean:676-686 ConRon.Arena.rawNatLit?
 @[no_expose, l_impl ConRon.Arena.rawNatLit?]
 def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
   tag := ⟦h⟧.tag;
@@ -212,33 +212,33 @@ def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
 
 /-- `nat_bin_op_of_name(c)`: the binary `Nat` operation named `c`, as its word code (`natBinOpW`,
 `NatArms.lean`), `0` for none: fourteen comparisons in the twin's order. The pin table read inline
-(`PINS.u64[15 + k]` for the operation of code `k`) rather than fourteen `pin_at` calls: the same
+(`PINS.u64[14 + k]` for the operation of code `k`) rather than fourteen `pin_at` calls: the same
 values, one bound check instead of fourteen. -/
--- con-ron: ConRon/Arena/Core.lean:2061-2079 ConRon.Arena.natBinOpOfName?
+-- con-ron: ConRon/Arena/Core.lean:2060-2078 ConRon.Arena.natBinOpOfName?
 @[no_expose, l_impl ConRon.Arena.natBinOpOfName?]
 def natBinOpOfNameL : FunDecl := lfn (c) locals () {
   if PINS.u64[0] == 0 { abort };
-  if c == PINS.u64[16] { return 1 };
-  if c == PINS.u64[17] { return 2 };
-  if c == PINS.u64[18] { return 3 };
-  if c == PINS.u64[19] { return 4 };
-  if c == PINS.u64[20] { return 5 };
-  if c == PINS.u64[21] { return 6 };
-  if c == PINS.u64[22] { return 7 };
-  if c == PINS.u64[23] { return 8 };
-  if c == PINS.u64[24] { return 9 };
-  if c == PINS.u64[25] { return 10 };
-  if c == PINS.u64[26] { return 11 };
-  if c == PINS.u64[27] { return 12 };
-  if c == PINS.u64[28] { return 13 };
-  if c == PINS.u64[29] { return 14 };
+  if c == PINS.u64[15] { return 1 };
+  if c == PINS.u64[16] { return 2 };
+  if c == PINS.u64[17] { return 3 };
+  if c == PINS.u64[18] { return 4 };
+  if c == PINS.u64[19] { return 5 };
+  if c == PINS.u64[20] { return 6 };
+  if c == PINS.u64[21] { return 7 };
+  if c == PINS.u64[22] { return 8 };
+  if c == PINS.u64[23] { return 9 };
+  if c == PINS.u64[24] { return 10 };
+  if c == PINS.u64[25] { return 11 };
+  if c == PINS.u64[26] { return 12 };
+  if c == PINS.u64[27] { return 13 };
+  if c == PINS.u64[28] { return 14 };
   return 0
 }
 
 /-- `const_val_at(n, po, pl, value, us)`: a stored definition's value at the universe instantiation
 `us`, memoized on `(n, us)` (`cv_find`/`cv_put`, array 103); a miss calls the stub `inst_lp(po, pl,
 us, value)` (the level parameters `(po, pl)` the slice of name handles at the constant's record). -/
--- con-ron: ConRon/Arena/Core.lean:236-250 ConRon.Arena.constValAt
+-- con-ron: ConRon/Arena/Core.lean:235-249 ConRon.Arena.constValAt
 @[no_expose, l_impl ConRon.Arena.constValAt]
 def constValAtL : FunDecl := lfn (n, po, pl, value, us) locals (fd, j, dd, r, z) {
   (fd, j, dd) := call cv_find(n, us);
@@ -257,7 +257,7 @@ level-list handle has tag `0`; the twin's `viewLs` fails on any other tag, so th
 there: whnf-delta2 added the `⟦us⟧.tag` test). The argument slice `get_app_args` pushes is dropped
 again before returning (`CTL[136]` put back, the `StackKept` contract of a core function; before,
 every unfolding leaked its spine onto the stack: whnf-delta2). -/
--- con-ron: ConRon/Arena/Core.lean:492-512 ConRon.Arena.unfoldDefinition
+-- con-ron: ConRon/Arena/Core.lean:491-511 ConRon.Arena.unfoldDefinition
 @[no_expose] def unfoldDefnAtL : FunDecl :=
   lfn (e, n, us, p) locals (tu, iu, usl, lpl, po, value, v, top, ao, an, r) {
   if ⟦us⟧.tag != 0 { abort };
@@ -278,7 +278,7 @@ every unfolding leaked its spine onto the stack: whnf-delta2). -/
 /-- `unfold_definition(vis, e)`: unfold the application of a definition at the head, one step, its
 value instantiated through `const_val_at` (the second half is `unfold_defn_at`, a
 behaviour-preserving split, whnf-delta2). -/
--- con-ron: ConRon/Arena/Core.lean:492-512 ConRon.Arena.unfoldDefinition
+-- con-ron: ConRon/Arena/Core.lean:491-511 ConRon.Arena.unfoldDefinition
 @[no_expose, l_impl ConRon.Arena.unfoldDefinition]
 def unfoldDefinitionL : FunDecl :=
   lfn (vis, e) locals (hh, t, i, n, us, found, p, fl, r) {
@@ -297,7 +297,7 @@ def unfoldDefinitionL : FunDecl :=
 /-- `nat_succ_lit(o, cnt)`: the literal `n + 1`, for the POOL slice `(o, cnt)` of `n`: push a
 one-limb `1` at the pool top, `nat_add_lit`. (`reduce_nat`'s `Nat.succ` arm, as its own function:
 a behaviour-preserving split, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose] def natSuccLitL : FunDecl := lfn (o, cnt) locals (oo, xh, pt, pb) {
   oo := CTL.u64[0];
   pt := ⦃oo⦄.tier;
@@ -313,7 +313,7 @@ a behaviour-preserving split, whnf-delta2.) -/
 of `Nat.succ b` is known to be `Nat.succ` (at the empty levels) and the literal's constants stored:
 `b` is head-normalised and, if a literal `n`, answered by the literal `n + 1`. (A
 behaviour-preserving split of `reduce_nat`, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatSuccL : FunDecl :=
   lfn (mode, vis, d, b) locals (wb, fl1, o1, cnt1, xh) {
   wb := call whnf(mode, vis, d, b);
@@ -330,7 +330,7 @@ literals (`a`, then `b`, head-normalised; the second only if the first is a lite
 word (`decOpt` reads the same value): `nat_bin_op_result`'s refinement says nothing about its
 words' high bits, and the callers compute with them (lane `whnf2`). A refusal arrives as a
 sentinel handle (`NatSized.lean`) and fails here with the twin's message. -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatOpL : FunDecl :=
   lfn (mode, vis, d, op, a, b) locals (wa, fl1, o1, cnt1, wb, fl2, o2, cnt2, rf, rh) {
   wa := call whnf(mode, vis, d, a);
@@ -353,7 +353,7 @@ sentinel handle (`NatSized.lean`) and fails here with the twin's message. -/
 constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-literal flag
 `CTL[160]` is set (the twin's `c == ns && fe.natLit`), else `reduce_nat_byte_size` at
 `ByteArray.size`. (A split of `reduce_nat`, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatKL : FunDecl :=
   lfn (mode, vis, d, f, b) locals (t2, i2, c, us, el, ns, sz, rf, rh) {
   t2 := ⟦f⟧.tier;
@@ -368,7 +368,7 @@ constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-l
     (rf, rh) := call reduce_nat_succ(mode, vis, d, b);
     return (rf, rh)
   };
-  sz := call pin_at(64);
+  sz := call pin_at(61);
   if c == sz {
     (rf, rh) := call reduce_nat_byte_size(mode, vis, d, b);
     return (rf, rh)
@@ -380,8 +380,8 @@ constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-l
 `reduce_byte_array_size`): `b` head-normalised; at a byte array literal, its length (the record's
 slice length) as a `Nat` literal, where its support is stored (`byte_lit_stored`, read after the
 literal test). -/
--- con-ron: ConRon/Arena/Core.lean:2081-2096 ConRon.Arena.reduceNatByteSize
--- con-ron: ConRon/Arena/Core.lean:2044-2053 ConRon.Arena.rawByteLit?
+-- con-ron: ConRon/Arena/Core.lean:2080-2095 ConRon.Arena.reduceNatByteSize
+-- con-ron: ConRon/Arena/Core.lean:2043-2052 ConRon.Arena.rawByteLit?
 @[no_expose, l_impl ConRon.Arena.reduceNatByteSize ConRon.Arena.rawByteLit?]
 def reduceNatByteSizeL : FunDecl :=
   lfn (mode, vis, d, b) locals (w, t, i, l, ok, r) {
@@ -401,9 +401,9 @@ def reduceNatByteSizeL : FunDecl :=
 to a `Nat` literal `i`; the guard after both literal tests; the byte at `i` (`0` out of bounds:
 `byteGetAsNat`) as a `Nat` literal. The index's limbs are normalised, so a literal of two limbs or
 more is at least `2 ^ 64`, past every slice; one of no limbs is `0`. -/
--- con-ron: ConRon/Arena/Core.lean:2098-2116 ConRon.Arena.reduceNatByteGet
--- con-ron: ConRon/Arena/Core.lean:2055-2059 ConRon.Arena.byteGetAsNat
--- con-ron: ConRon/Arena/Core.lean:2044-2053 ConRon.Arena.rawByteLit?
+-- con-ron: ConRon/Arena/Core.lean:2097-2115 ConRon.Arena.reduceNatByteGet
+-- con-ron: ConRon/Arena/Core.lean:2054-2058 ConRon.Arena.byteGetAsNat
+-- con-ron: ConRon/Arena/Core.lean:2043-2052 ConRon.Arena.rawByteLit?
 @[no_expose, l_impl ConRon.Arena.reduceNatByteGet ConRon.Arena.byteGetAsNat ConRon.Arena.rawByteLit?]
 def reduceNatByteGetL : FunDecl :=
   lfn (mode, vis, d, a, b) locals (wa, t, i, o, l, wb, fl, o2, c2, ok, ix, v, r) {
@@ -431,7 +431,7 @@ def reduceNatByteGetL : FunDecl :=
 /-- `reduce_nat_ap(mode, vis, d, f, b)`: `reduce_nat`'s arm for an application `f b` whose head `f`
 is itself an application `g a`: for a constant `g` at the empty levels that names a binary
 operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatApL : FunDecl :=
   lfn (mode, vis, d, f, b) locals (t2, i2, g, a, t3, i3, c, us, el, op, gt, rf, rh) {
   t2 := ⟦f⟧.tier;
@@ -447,7 +447,7 @@ operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whn
   if us != el { return (0, 0) };
   op := call nat_bin_op_of_name(c);
   if op == 0 {
-    gt := call pin_at(65);
+    gt := call pin_at(62);
     if c == gt {
       (rf, rh) := call reduce_nat_byte_get(mode, vis, d, a, b);
       return (rf, rh)
@@ -462,7 +462,7 @@ operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whn
 head `f` (`view f` is not tag-tested first, so all ten tags get their bound check; only `const` and
 `app` do more). A handle with a tag above `9` is no node: `abort`. (A split of `reduce_nat`,
 whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatHeadL : FunDecl :=
   lfn (mode, vis, d, f, b) locals (tag2, t2, i2, rf, rh) {
   tag2 := ⟦f⟧.tag;
@@ -497,7 +497,7 @@ The `Nat.succ` arm reads the `Nat`-literal flag `CTL[160]` after the name test (
 after the application test is `reduce_nat_head`, whose arms are `reduce_nat_k` / `reduce_nat_ap`, and
 those `reduce_nat_succ`, `reduce_nat_op` (behaviour-preserving splits,
 whnf-delta2). -/
--- con-ron: ConRon/Arena/Core.lean:2118-2167 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:2117-2166 ConRon.Arena.reduceNat
 @[no_expose, l_impl ConRon.Arena.reduceNat]
 def reduceNatL : FunDecl :=
   lfn (mode, vis, d, e) locals (t, i, f, b, rf, rh) {
@@ -512,7 +512,7 @@ def reduceNatL : FunDecl :=
 /-- `whnf_step(mode, vis, d, e)`: one iteration of the reduction loop (`decStep`): head-normalize
 without delta, try literal acceleration, unfold one definition. A literal the acceleration computed
 is the answer at once (`(0, e2)`: done); any other reduct (a `Bool` constructor) continues. -/
--- con-ron: ConRon/Arena/Core.lean:3916-3934 ConRon.Arena.whnfStep
+-- con-ron: ConRon/Arena/Core.lean:3848-3866 ConRon.Arena.whnfStep
 @[no_expose, l_impl ConRon.Arena.whnfStep]
 def whnfStepL : FunDecl := lfn (mode, vis, d, e) locals (e1, fl, e2, fl2, e3) {
   e1 := call whnf_core(mode, 0, vis, d, e);
@@ -538,7 +538,7 @@ def whnfLoopB : Stmt := lblk (mode, vis, d, e, fl, x) {
 /-- `whnf_loop(mode, vis, d, e)`: the reduction loop, iterating `whnf_step` on its own (effectively
 unbounded, `2^62`) step budget — an uncounted L `while` (the convention: the twin's loop fuels are
 not counted in L, since an L `while` already costs L fuel per iteration). -/
--- con-ron: ConRon/Arena/Core.lean:3947-3950 ConRon.Arena.whnfBody
+-- con-ron: ConRon/Arena/Core.lean:3879-3882 ConRon.Arena.whnfBody
 @[no_expose, l_impl ConRon.Arena.whnfBody]
 def whnfLoopL : FunDecl := lfn (mode, vis, d, e) locals (fl, x) {
   ⟪whnfLoopB⟫;
@@ -549,7 +549,7 @@ def whnfLoopL : FunDecl := lfn (mode, vis, d, e) locals (fl, x) {
 `forallE`, `lit`; `whnfStuckTag`) return `e` untouched; else the `whnfC` memo at the current
 eager bit (the mode's, `((mode >> 1) & 1) << 32`, array 98): a hit returns the stored handle, a miss runs `whnf_loop`,
 probes again (the loop may have changed the table) and inserts. -/
--- con-ron: ConRon/Arena/Core.lean:3386-3401 ConRon.Arena.whnfStuckTag
+-- con-ron: ConRon/Arena/Core.lean:3318-3333 ConRon.Arena.whnfStuckTag
 @[no_expose, l_impl ConRon.Arena.whnfStuckTag]
 def whnfL : FunDecl := lfn (mode, vis, d, e) locals (t, fd, j, dd, x, z) {
   t := ⟦e⟧.tag;
@@ -644,15 +644,15 @@ section specs
 variable (p : Prog) (hp : WhnfDeltaProg p)
 
 /-- `natBinOpOfName?` with its pins read: word `w k` is the absolute `PINS` word `k`
-(`natBinOpOfNameL`'s reads): the operation of code `k` (`natBinOpW`) at word `15 + k`. -/
+(`natBinOpOfNameL`'s reads): the operation of code `k` (`natBinOpW`) at word `14 + k`. -/
 def natBinOpOfSel (w : Nat → Word) (c : Word) : Option NatBinOp :=
-  if c = w 16 then some .add else if c = w 17 then some .sub
-  else if c = w 18 then some .mul else if c = w 19 then some .pow
-  else if c = w 20 then some .beq else if c = w 21 then some .ble
-  else if c = w 22 then some .div else if c = w 23 then some .mod
-  else if c = w 24 then some .gcd else if c = w 25 then some .land
-  else if c = w 26 then some .lor else if c = w 27 then some .xor
-  else if c = w 28 then some .shiftLeft else if c = w 29 then some .shiftRight
+  if c = w 15 then some .add else if c = w 16 then some .sub
+  else if c = w 17 then some .mul else if c = w 18 then some .pow
+  else if c = w 19 then some .beq else if c = w 20 then some .ble
+  else if c = w 21 then some .div else if c = w 22 then some .mod
+  else if c = w 23 then some .gcd else if c = w 24 then some .land
+  else if c = w 25 then some .lor else if c = w 26 then some .xor
+  else if c = w 27 then some .shiftLeft else if c = w 28 then some .shiftRight
   else none
 
 /-- **`natBinOpOfName?`'s pins read**: under a filled table, the fourteen pin reads are the
@@ -660,7 +660,7 @@ related words, and the handle comparisons are word comparisons. -/
 theorem natBinOpOfName_run {m : Mem} {a : AState} (h : PinsFull m a.pins) (c : Word)
     (hc : c.toNat < 2 ^ 32) :
     (natBinOpOfName? (decI c)).run a = .ok (natBinOpOfSel (pinW m) c, a) := by
-  have hb : ∀ i, i < 51 →
+  have hb : ∀ i, i < 48 →
       ((decI c : NIdx) == decI (pinW m (1 + i))) = decide (c = pinW m (1 + i)) :=
     fun i hi => decI_beq _ _ hc (h.names_lt i hi)
   simp only [natBinOpOfName?, natAddName, natSubName, natMulName, natPowName, natBeqName,
@@ -671,20 +671,20 @@ theorem natBinOpOfName_run {m : Mem} {a : AState} (h : PinsFull m a.pins) (c : W
     PIN_NAT_BEQ, PIN_NAT_BLE, PIN_NAT_DIV, PIN_NAT_MOD, PIN_NAT_GCD, PIN_NAT_LAND, PIN_NAT_LOR,
     PIN_NAT_XOR, PIN_NAT_SHIFT_LEFT, PIN_NAT_SHIFT_RIGHT, pinAt_bind_run h, Nat.reduceAdd,
     Nat.reduceLT]
-  have e16 : (decI c == (decI (pinW m 16) : NIdx)) = decide (c = pinW m 16) := hb 15 (by decide)
-  have e17 : (decI c == (decI (pinW m 17) : NIdx)) = decide (c = pinW m 17) := hb 16 (by decide)
-  have e18 : (decI c == (decI (pinW m 18) : NIdx)) = decide (c = pinW m 18) := hb 17 (by decide)
-  have e19 : (decI c == (decI (pinW m 19) : NIdx)) = decide (c = pinW m 19) := hb 18 (by decide)
-  have e20 : (decI c == (decI (pinW m 20) : NIdx)) = decide (c = pinW m 20) := hb 19 (by decide)
-  have e21 : (decI c == (decI (pinW m 21) : NIdx)) = decide (c = pinW m 21) := hb 20 (by decide)
-  have e22 : (decI c == (decI (pinW m 22) : NIdx)) = decide (c = pinW m 22) := hb 21 (by decide)
-  have e23 : (decI c == (decI (pinW m 23) : NIdx)) = decide (c = pinW m 23) := hb 22 (by decide)
-  have e24 : (decI c == (decI (pinW m 24) : NIdx)) = decide (c = pinW m 24) := hb 23 (by decide)
-  have e25 : (decI c == (decI (pinW m 25) : NIdx)) = decide (c = pinW m 25) := hb 24 (by decide)
-  have e26 : (decI c == (decI (pinW m 26) : NIdx)) = decide (c = pinW m 26) := hb 25 (by decide)
-  have e27 : (decI c == (decI (pinW m 27) : NIdx)) = decide (c = pinW m 27) := hb 26 (by decide)
-  have e28 : (decI c == (decI (pinW m 28) : NIdx)) = decide (c = pinW m 28) := hb 27 (by decide)
-  have e29 : (decI c == (decI (pinW m 29) : NIdx)) = decide (c = pinW m 29) := hb 28 (by decide)
+  have e16 : (decI c == (decI (pinW m 15) : NIdx)) = decide (c = pinW m 15) := hb 14 (by decide)
+  have e17 : (decI c == (decI (pinW m 16) : NIdx)) = decide (c = pinW m 16) := hb 15 (by decide)
+  have e18 : (decI c == (decI (pinW m 17) : NIdx)) = decide (c = pinW m 17) := hb 16 (by decide)
+  have e19 : (decI c == (decI (pinW m 18) : NIdx)) = decide (c = pinW m 18) := hb 17 (by decide)
+  have e20 : (decI c == (decI (pinW m 19) : NIdx)) = decide (c = pinW m 19) := hb 18 (by decide)
+  have e21 : (decI c == (decI (pinW m 20) : NIdx)) = decide (c = pinW m 20) := hb 19 (by decide)
+  have e22 : (decI c == (decI (pinW m 21) : NIdx)) = decide (c = pinW m 21) := hb 20 (by decide)
+  have e23 : (decI c == (decI (pinW m 22) : NIdx)) = decide (c = pinW m 22) := hb 21 (by decide)
+  have e24 : (decI c == (decI (pinW m 23) : NIdx)) = decide (c = pinW m 23) := hb 22 (by decide)
+  have e25 : (decI c == (decI (pinW m 24) : NIdx)) = decide (c = pinW m 24) := hb 23 (by decide)
+  have e26 : (decI c == (decI (pinW m 25) : NIdx)) = decide (c = pinW m 25) := hb 24 (by decide)
+  have e27 : (decI c == (decI (pinW m 26) : NIdx)) = decide (c = pinW m 26) := hb 25 (by decide)
+  have e28 : (decI c == (decI (pinW m 27) : NIdx)) = decide (c = pinW m 27) := hb 26 (by decide)
+  have e29 : (decI c == (decI (pinW m 28) : NIdx)) = decide (c = pinW m 28) := hb 27 (by decide)
   simp only [e16, e17, e18, e19, e20, e21, e22, e23, e24, e25, e26, e27, e28, e29,
     decide_eq_true_eq, natBinOpOfSel,
     apply_ite (fun x : AM (Option NatBinOp) => StateT.run x a),

@@ -13,7 +13,6 @@ import ConAgua.Final.CmpChain
 public import ConAgua.Checker.ProgTab
 import ConRon.Bridge.Checker.Install
 import ConAgua.Checker.ArmsT
-import ConAgua.Checker.LoopProg
 
 @[expose] public section
 
@@ -78,7 +77,7 @@ theorem cmpV_tjobSI {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
     exact ⟨k, by simp only [dnOf, hk]; exact hd⟩
   obtain ⟨hdf, hind⟩ := checkerCdG_proved pb PS.ipins (dnOf sG.store) PS.dsS hpb hpre hinj
   have hcd := checkerProg_cdProgPB pb.data.toList hr hpre hinj hq hdf hind
-  have hJP := checkerProg_jobProgPB pb.data.toList hr hpre hcd (checkerProg_canonPB _)
+  have hJP := checkerProg_jobProgPB pb.data.toList hcd
   let p := Prog.subPB pb.data.toList checkerProg
   have hds : PS.dsS.size < 2 ^ 63 := by
     have := hF.build.decls.room; have := hF.build.decls.dsize; omega

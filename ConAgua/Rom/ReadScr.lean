@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Arena.AndPinScratch
+public import ConAgua.Arena.KeepsScr
 public import ConRon.Arena.Frontend.Readback
 import ConRon.Bridge.StoreBind
 
@@ -12,7 +12,7 @@ import ConRon.Bridge.StoreBind
 The constant readers (`CIRead.lean`) allocate their records in the tier of the scratch flag
 `CTL[1]`, which is the twin's `scratchOn` (`ConsR.flag`). Interning names, levels and expressions
 never moves it: every store write is a cons-table append in the current tier. Pure twin reasoning,
-with no well-formedness hypothesis (`KeepsScr`, `AndPinScratch.lean`).
+with no well-formedness hypothesis (`KeepsScr`, `KeepsScr.lean`).
 -/
 
 open ConRon.Arena

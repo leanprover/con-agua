@@ -646,7 +646,7 @@ def nestContChecksL : FunDecl :=
     lfn (ctx, hp, n, dsOff, dsLen, idxOff, idxLen) locals (occ, q, pc) {
   occ := call nest_occ_any(IW.u64[ctx], IW.u64[ctx + 1], IW.u64[ctx + 4], hp, idxOff, idxLen);
   if occ != 0 { fail R_NESTED_POSITIVITY_NON_VALID };
-  q := call pin_at(47);
+  q := call pin_at(46);
   if n == q { fail R_NESTED_POSITIVITY_NON_VALID };
   pc := call nest_cont_params_closed(hp, dsOff, dsLen);
   if pc == 0 { fail R_NESTED_POSITIVITY_NESTED };

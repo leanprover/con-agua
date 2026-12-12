@@ -55,7 +55,7 @@ include hp
 theorem pin_step {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List Word → β}
     {ok : List Word → Prop} (hS : CoreS dn m a vis fe M eb) {i : Word} {rp : List Word} {mp : Mem}
     (hc : callW p n "pin_at" [i] m = some (rp, mp))
-    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) (hi51 : i.toNat < 51 := by decide) :
+    (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) (hi51 : i.toNat < 48 := by decide) :
     CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨-, -, hi, hr⟩ := callW_pinAt p hp.pinAt n m i rp mp hc hi51
   refine coreRef_congr ?_ h
@@ -213,13 +213,13 @@ theorem stringOfByteArrayTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Wo
   generalize s'.mem = m' at hW ⊢
   simp only [sobTyW] at hW
   unfold stringOfByteArrayTyOk pinByteArray pinByteArrayIsValidUtf8 pinString
-  bstep hW, h1 : callW p n "pin_at" [54] m => r₁, m₁
+  bstep hW, h1 : callW p n "pin_at" [51] m => r₁, m₁
   have c1 := pinAt_call p hp hS rfl h1
   refine coreRef_bind c1 fun M₁ hS₁ => ?_
   bstep hW, h2 : callW p n "const_e" [r₁.headD 0] m₁ => r₂, m₂
   have c2 := constE_call p hp hS₁ c1.resOk h2
   refine coreRef_bind c2 fun M₂ hS₂ => ?_
-  bstep hW, h3 : callW p n "pin_at" [55] m₂ => r₃, m₃
+  bstep hW, h3 : callW p n "pin_at" [52] m₂ => r₃, m₃
   have c3 := pinAt_call p hp hS₂ rfl h3
   refine coreRef_bind c3 fun M₃ hS₃ => ?_
   bstep hW, h4 : callW p n "const_e" [r₃.headD 0] m₃ => r₄, m₄
@@ -311,7 +311,7 @@ theorem arrayMkTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   bstep hW, h5 : callW p n "intern_const" [i.headD 0, l.headD 0] m₄ => y₁, m₅
   have c5 := const_call p hp hS₄ c4.resOk R3.resOk h5 (by rw [pinAt_st p hp hS₃ (k := PIN_LIST) rfl h4]; exact hl3)
   refine coreRef_bind c5 fun M₅ hS₅ => ?_
-  bstep hW, h6 : callW p n "pin_at" [57] m₅ => j, m₆
+  bstep hW, h6 : callW p n "pin_at" [54] m₅ => j, m₆
   have c6 := pinAt_call p hp hS₅ rfl h6
   refine coreRef_bind c6 fun M₆ hS₆ => ?_
   bstep hW, h7 : callW p n "intern_const" [j.headD 0, l.headD 0] m₆ => y₂, m₇
@@ -360,7 +360,7 @@ theorem byteArrayMkTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   generalize s'.mem = m' at hW ⊢
   simp only [bamkTyW] at hW
   unfold byteArrayMkTyOk pinArray pinUInt8 pinByteArray
-  bstep hW, h1 : callW p n "pin_at" [57] m => r₁, m₁
+  bstep hW, h1 : callW p n "pin_at" [54] m => r₁, m₁
   have c1 := pinAt_call p hp hS rfl h1
   refine coreRef_bind c1 fun M₁ hS₁ => ?_
   bstep hW, h2 : callW p n "pin_word" [53] m₁ => r₂, m₂
@@ -376,7 +376,7 @@ theorem byteArrayMkTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
     refine coreRef_bind c3 fun M₃ hS₃ => ?_
     have hd3 := ls1_den p hp hS₂ c2.resOk h3 (zero_den hS₂ (by rw [hr2, hm2]))
     exact const_call p hp hS₃ c1.resOk c3.resOk h4 hd3
-  bstep hW, h5 : callW p n "pin_at" [59] m₄ => r₅, m₅
+  bstep hW, h5 : callW p n "pin_at" [56] m₄ => r₅, m₅
   have c5 := pinAt_call p hp hS₄ rfl h5
   refine coreRef_bind c5 fun M₅ hS₅ => ?_
   bstep hW, h6 : callW p n "const_e" [r₅.headD 0] m₅ => r₆, m₆
@@ -384,7 +384,7 @@ theorem byteArrayMkTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   refine coreRef_bind c6 fun M₆ hS₆ => ?_
   bstep hW, h7 : callW p n "mk_app" [r₄.headD 0, r₆.headD 0] m₆ => r₇, m₇
   refine coreRef_bind (app_call p hp hS₆ h7) fun M₇ hS₇ => ?_
-  bstep hW, h8 : callW p n "pin_at" [54] m₇ => r₈, m₈
+  bstep hW, h8 : callW p n "pin_at" [51] m₇ => r₈, m₈
   have c8 := pinAt_call p hp hS₇ rfl h8
   refine coreRef_bind c8 fun M₈ hS₈ => ?_
   bstep hW, h9 : callW p n "const_e" [r₈.headD 0] m₈ => r₉, m₉
@@ -419,7 +419,7 @@ theorem uint8OfNatTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   bstep hW, h1 : callW p n "pin_at" [1] m => r₁, m₁
   have c1 := pinAt_call p hp hS rfl h1
   refine coreRef_bind c1 fun M₁ hS₁ => ?_
-  bstep hW, h2 : callW p n "pin_at" [59] m₁ => r₂, m₂
+  bstep hW, h2 : callW p n "pin_at" [56] m₁ => r₂, m₂
   have c2 := pinAt_call p hp hS₁ rfl h2
   refine coreRef_bind c2 fun M₂ hS₂ => ?_
   simp only [arrowConsts, bind_assoc]

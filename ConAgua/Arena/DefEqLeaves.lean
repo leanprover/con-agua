@@ -58,12 +58,12 @@ structure DefEqLeafProg (p : Prog) : Prop where
 
 /-! ## Shared lemmas -/
 
-/-- `pin_at(i)` reads `PINS[1 + i]` (`PINS[71]` for `i = 51`, `PINS[21 + i]` for the literals'
+/-- `pin_at(i)` reads `PINS[1 + i]` (`PINS[71]` for `i = 48`, `PINS[24 + i]` for the literals'
 slots `52‥65`) and changes nothing. -/
 theorem pinAt_rd (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ i < 66 ∧
-      r.headD 0 = rdW (s₀.mem.arr64 PINS) (if i = 51 then 71 else if 52 ≤ i then 21 + i else 1 + i); ⊤⦄ := by
+    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ i < 63 ∧
+      r.headD 0 = rdW (s₀.mem.arr64 PINS) (if i = 48 then 71 else if 49 ≤ i then 24 + i else 1 + i); ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
   cases n with
@@ -259,12 +259,12 @@ theorem isEagerReduce_run (m : Mem) (a : AState) (hR : ArenaR m a) (hP : PinsFul
   simp only [g3, gs, gc, not_true_eq_false, ↓reduceIte, Option.some.injEq] at hW
   have gvo : viewOK m g CONST := ⟨gs, by simpa using gc⟩
   obtain ⟨-, hn, -⟩ := L.Ind.view_const_f m a hR g hg gvo g3
-  have her := hP.names_lt 50 (by decide)
-  rw [pinW_rdW m (1 + 50) (1 + 50) rfl] at her
+  have her := hP.names_lt 47 (by decide)
+  rw [pinW_rdW m (1 + 47) (1 + 47) rfl] at her
   subst hW
   simp only [decE_tag_const_beq g hg, g3, decide_true, ↓reduceIte, StateT.run_bind, L.Ind.viewConst_run,
     L.Ind.viewConst_ok m a hR g hg gvo, except_ok_bind, eagerReduceName, pinEagerReduce,
-    PIN_EAGER_REDUCE, pinAt_run hP 50 (by decide), pinW_rdW m (1 + 50) (1 + 50) rfl,
+    PIN_EAGER_REDUCE, pinAt_run hP 47 (by decide), pinW_rdW m (1 + 47) (1 + 47) rfl,
     StateT.run_pure]
   rw [decI_beq _ _ hn her]
   split <;> (rename_i hx; simp only [hx, decide_true, decide_false]; rfl)

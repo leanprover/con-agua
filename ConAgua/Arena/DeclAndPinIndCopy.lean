@@ -13,7 +13,7 @@ import all ConAgua.Arena.DeclStep
 @[expose] public section
 
 /-!
-# The `And` pin's inductive arm, part 2b: the word models of `ind_block_to_erec`
+# A front inductive block copied to `EREC`, part 2: the word models of `ind_block_to_erec`
 
 `dind_copy(d, s, l)` (`dindCopyW`), `ind_rec_copy(s)` (`ircW`), `ind_copy_go(o, bo, bl)`
 (`icgW`), `ind_block_to_erec(i)` (`ibeW`), each with its spec (`…_specW`), generated

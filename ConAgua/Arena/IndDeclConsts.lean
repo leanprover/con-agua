@@ -304,7 +304,7 @@ def declConstantsAxiom : FunDecl := lfn (q) locals (qs, sa, r, o, l) {
     (o, l) := call sl_new1(r);
     return (o, l)
   };
-  sa := call pin_at(13);
+  sa := call pin_at(12);
   if EREC⦃q + ⟪CI.cv + CV.name⟫⦄ == sa { return (0, 0) };
   (o, l) := call sl_new1(q);
   return (o, l)

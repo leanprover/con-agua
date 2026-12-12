@@ -357,30 +357,30 @@ theorem ccv_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap : ApdF p
   obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS.stage.check.pins
   subst m5 r5
   have hnames : (reduceOpNames).run a =
-      .ok ([decI (pinW m (1 + (43 : Word).toNat)), decI (pinW m (1 + (44 : Word).toNat))], a) := by
+      .ok ([decI (pinW m (1 + (42 : Word).toNat)), decI (pinW m (1 + (43 : Word).toNat))], a) := by
     simp only [reduceOpNames, reduceNatName, reduceBoolName, pinReduceNat, pinReduceBool,
-      StateT.run_bind, show PIN_REDUCE_NAT = (43 : Word).toNat from rfl,
-      show PIN_REDUCE_BOOL = (44 : Word).toNat from rfl, hrun4, L.Arena.except_ok_bind, hrun5]
+      StateT.run_bind, show PIN_REDUCE_NAT = (42 : Word).toNat from rfl,
+      show PIN_REDUCE_BOOL = (43 : Word).toNat from rfl, hrun4, L.Arena.except_ok_bind, hrun5]
     rfl
   refine RefE.bind_right hnames ?_
-  have hb43 := decI_beq (k := .name) wx (pinW m (1 + (43 : Word).toNat)) hwxl hl4
-  have hb44 := decI_beq (k := .name) wx (pinW m (1 + (44 : Word).toNat)) hwxl hl5
-  have hcont : ([decI (pinW m (1 + (43 : Word).toNat)), decI (pinW m (1 + (44 : Word).toNat))] :
-      List NIdx).contains (decI wx) = decide (wx = pinW m (1 + (43 : Word).toNat) ∨
-        wx = pinW m (1 + (44 : Word).toNat)) := by
+  have hb43 := decI_beq (k := .name) wx (pinW m (1 + (42 : Word).toNat)) hwxl hl4
+  have hb44 := decI_beq (k := .name) wx (pinW m (1 + (43 : Word).toNat)) hwxl hl5
+  have hcont : ([decI (pinW m (1 + (42 : Word).toNat)), decI (pinW m (1 + (43 : Word).toNat))] :
+      List NIdx).contains (decI wx) = decide (wx = pinW m (1 + (42 : Word).toNat) ∨
+        wx = pinW m (1 + (43 : Word).toNat)) := by
     simp only [List.contains_cons, List.contains_nil, Bool.or_false, hb43, hb44]
-    by_cases h1 : wx = pinW m (1 + (43 : Word).toNat) <;> by_cases h2 : wx = pinW m (1 + (44 : Word).toNat) <;>
+    by_cases h1 : wx = pinW m (1 + (42 : Word).toNat) <;> by_cases h2 : wx = pinW m (1 + (43 : Word).toNat) <;>
       simp [h1, h2]
   rw [hname, hcont]
-  by_cases hb5 : (wx = pinW m (1 + (43 : Word).toNat) ∨ wx = pinW m (1 + (44 : Word).toNat)) ∧ allowRd = 0
+  by_cases hb5 : (wx = pinW m (1 + (42 : Word).toNat) ∨ wx = pinW m (1 + (43 : Word).toNat)) ∧ allowRd = 0
   · rw [checkConstantValE.k_pin_at_2.abort1 p _ _ _ _ _ _ _ _ _ _ hb5.1 hb5.2]
     refine RefE.ite_pos (by simpa [hb5.2] using hb5.1) fun _ => ?_
     exact ErrClaim.bind_right (L.Front.Ind.readName_run a _ _ (by rw [← hname]; exact hnm))
       (ErrClaim.fail_abort _ _ rfl)
   refine RefE.ite_neg (fun hc => hb5 (by simpa using hc)) ?_
-  have hj : checkConstantValE.k_pin_at_2 p n vis q allowRd allowSorry wx wt (pinW m (1 + (43 : Word).toNat))
-      (.ok ([pinW m (1 + (44 : Word).toNat)], m)) = checkConstantValE.j1 p n vis q allowSorry wx wt m := by
-    by_cases hor : wx = pinW m (1 + (43 : Word).toNat) ∨ wx = pinW m (1 + (44 : Word).toNat)
+  have hj : checkConstantValE.k_pin_at_2 p n vis q allowRd allowSorry wx wt (pinW m (1 + (42 : Word).toNat))
+      (.ok ([pinW m (1 + (43 : Word).toNat)], m)) = checkConstantValE.j1 p n vis q allowSorry wx wt m := by
+    by_cases hor : wx = pinW m (1 + (42 : Word).toNat) ∨ wx = pinW m (1 + (43 : Word).toNat)
     · exact checkConstantValE.k_pin_at_2.arm1 p _ _ _ _ _ _ _ _ _ _ hor (fun h => hb5 ⟨hor, h⟩)
     · exact checkConstantValE.k_pin_at_2.arm2 p _ _ _ _ _ _ _ _ _ _ hor
   simp only [List.headD_cons] at hj ⊢
@@ -391,10 +391,10 @@ theorem ccv_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap : ApdF p
   obtain ⟨hm6, hr6, hl6, hrun6⟩ := pinAtW_ok h6 hS.stage.check.pins
   subst m6 r6
   refine RefE.bind_right (x := pinSorryAx)
-    (by simpa only [pinSorryAx, show PIN_SORRY_AX = (13 : Word).toNat from rfl] using hrun6) ?_
-  have hb13 := decI_beq (k := .name) wx (pinW m (1 + (13 : Word).toNat)) hwxl hl6
+    (by simpa only [pinSorryAx, show PIN_SORRY_AX = (12 : Word).toNat from rfl] using hrun6) ?_
+  have hb13 := decI_beq (k := .name) wx (pinW m (1 + (12 : Word).toNat)) hwxl hl6
   rw [hb13]
-  by_cases hb6 : wx = pinW m (1 + (13 : Word).toNat) ∧ allowSorry = 0
+  by_cases hb6 : wx = pinW m (1 + (12 : Word).toNat) ∧ allowSorry = 0
   · rw [checkConstantValE.k_pin_at_3.abort1 p _ _ _ _ _ _ _ _ hb6]
     refine RefE.ite_pos (by simpa [hb6.2] using hb6.1) fun _ => ?_
     exact ErrClaim.bind_right (L.Front.Ind.readName_run a _ _ (by rw [← hname]; exact hnm))

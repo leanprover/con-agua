@@ -47,18 +47,18 @@ theorem pinFind_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" = some
     (h1 : callW p n "pin_at" [i] m = some (r1, m1))
     (h2 : callW p n "env_find" [r1.headD 0, vis] m1 = some (r2, m2)) :
     m = m1 ∧ m = m2 ∧ ∃ w : Word, w.toNat < 2 ^ 32 ∧ r1.headD 0 = w ∧
-      (if i = 51 then (pinAt 51).run a = .ok (decI w, a)
+      (if i = 48 then (pinAt 48).run a = .ok (decI w, a)
         else (pinAt i.toNat).run a = .ok (decI w, a)) ∧
       (fe.find? (decI w)).isSome = (r2.headD 0 != 0) := by
   have hW := callW_pinAtW hpa h1
-  by_cases h51 : i = 51
-  · subst h51
-    obtain ⟨rfl, rfl, hl, hrun⟩ := pinAtW_ok51 hW hS.check.pins
+  by_cases h48 : i = 48
+  · subst h48
+    obtain ⟨rfl, rfl, hl, hrun⟩ := pinAtW_ok48 hW hS.check.pins
     obtain ⟨rfl, rfl⟩ := envFind_callB hB hl hS.check.env h2
     exact ⟨rfl, rfl, _, hl, rfl, by simpa using hrun, findRes_isSome hS.check.env hl⟩
   · obtain ⟨rfl, w, rfl, hl, hrun⟩ := pinAtW_okAny hW hS.check.pins
     obtain ⟨rfl, rfl⟩ := envFind_callB hB hl hS.check.env h2
-    exact ⟨rfl, rfl, _, hl, rfl, by simpa [h51] using hrun, findRes_isSome hS.check.env hl⟩
+    exact ⟨rfl, rfl, _, hl, rfl, by simpa [h48] using hrun, findRes_isSome hS.check.env hl⟩
 
 /-- **`quot_preds_ok(vis, k.slot)` refines `quotPredsOk fe k`** (the memory and the twin state
 unchanged). -/
@@ -82,7 +82,7 @@ theorem quotPredsOkW_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" =
   obtain ⟨r2, m2⟩ := x2
   rw [h2] at h; simp only [quotPredsOkW.k_env_find] at h
   obtain ⟨rfl, rfl, w1, -, -, hp1, hf1⟩ := pinFind_ok hB hpa hS h1 h2
-  cases h3 : callW p n "pin_at" [47] m with
+  cases h3 : callW p n "pin_at" [46] m with
   | none => rw [h3] at h; simp [quotPredsOkW.k_pin_at_2] at h
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
@@ -93,7 +93,7 @@ theorem quotPredsOkW_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" =
   obtain ⟨r4, m4⟩ := x4
   rw [h4] at h; simp only [quotPredsOkW.k_env_find_2] at h
   obtain ⟨rfl, rfl, w3, -, -, hp3, hf3⟩ := pinFind_ok hB hpa hS h3 h4
-  cases h5 : callW p n "pin_at" [51] m with
+  cases h5 : callW p n "pin_at" [48] m with
   | none => rw [h5] at h; simp [quotPredsOkW.k_pin_at_3] at h
   | some x5 =>
   obtain ⟨r5, m5⟩ := x5
@@ -104,7 +104,7 @@ theorem quotPredsOkW_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" =
   obtain ⟨r6, m6⟩ := x6
   rw [h6] at h
   obtain ⟨rfl, rfl, w5, -, -, hp5, hf5⟩ := pinFind_ok hB hpa hS h5 h6
-  simp only [show (0 : Word) ≠ 51 by decide, show (47 : Word) ≠ 51 by decide, ite_true,
+  simp only [show (0 : Word) ≠ 48 by decide, show (46 : Word) ≠ 48 by decide, ite_true,
     ite_false] at hp1 hp3 hp5
   have e0 : (pinEq).run a = .ok (decI w1, a) := hp1
   have e47 : (pinQuot).run a = .ok (decI w3, a) := hp3

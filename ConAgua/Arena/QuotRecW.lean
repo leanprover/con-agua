@@ -211,7 +211,7 @@ l_model pinCopiesOk_specW (p : Prog) (hp : p.lookup "pin_copies_ok" = some pinCo
 /-- **The model of `pin_link_go`**. -/
 l_model pinLinkGo_specW (p : Prog) (hp : p.lookup "pin_link_go" = some pinLinkGo)
   fns [hp ↦ pinLinkGoW list]
-  specs [callW_spec p n "canon_name_map"]
+  specs [callW_spec p n "param_rename"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specT, evalE_tld, tld, evalE_tagE, evalE_idxAE, evalE_idxGE]
 

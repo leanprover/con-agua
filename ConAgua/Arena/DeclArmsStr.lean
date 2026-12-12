@@ -44,11 +44,11 @@ open L.Arena
 -- con-ron: ConRon/Arena/DeclCheck.lean:723-734 ConRon.Arena.bleTrue
 @[no_expose, l_impl ConRon.Arena.bleTrue]
 def bleTrueL : FunDecl := lfn (a, b) locals (bl, x, bn, bty, btn, bt, r) {
-  bl := call pin_at(20);
+  bl := call pin_at(19);
   x := call nat_ap2(bl, a, b);
-  bn := call pin_at(29);
+  bn := call pin_at(28);
   bty := call const_e(bn);
-  btn := call pin_at(30);
+  btn := call pin_at(29);
   bt := call const_e(btn);
   r := call eq_at1(bty, x, bt);
   return r
@@ -84,7 +84,7 @@ def utf8LeqL : FunDecl := lfn (n, k) locals (lk, r) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:756-761 ConRon.Arena.utf8U
 @[no_expose, l_impl ConRon.Arena.utf8U]
 def utf8UL : FunDecl := lfn (x) locals (on, r) {
-  on := call pin_at(60);
+  on := call pin_at(57);
   r := call nat_ap1(on, x);
   return r
 }
@@ -97,14 +97,14 @@ def utf8ByteL : FunDecl := lfn (n, d, m, k) locals (q, ld, dv, lm, mo, r, lk, ad
   q := n;
   if d != 1 {
     ld := call lit_k(d);
-    dv := call pin_at(21);
+    dv := call pin_at(20);
     q := call nat_ap2(dv, n, ld)
   };
   lm := call lit_k(m);
-  mo := call pin_at(22);
+  mo := call pin_at(21);
   r := call nat_ap2(mo, q, lm);
   lk := call lit_k(k);
-  ad := call pin_at(15);
+  ad := call pin_at(14);
   s := call nat_ap2(ad, r, lk);
   u := call utf8_u(s);
   return u
@@ -200,7 +200,7 @@ def bytesOntoL : FunDecl := lfn (o, l, t) locals (r, c) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:846-852 ConRon.Arena.utf8Valid
 @[no_expose, l_impl ConRon.Arena.utf8Valid]
 def utf8ValidL : FunDecl := lfn (bs) locals (vn, ba, r) {
-  vn := call pin_at(55);
+  vn := call pin_at(52);
   ba := call byte_array_of_list(bs);
   r := call nat_ap1(vn, ba);
   return r
@@ -212,7 +212,7 @@ def utf8ValidL : FunDecl := lfn (bs) locals (vn, ba, r) {
 def listU8TyL : FunDecl := lfn () locals (ln, lc, un, uc, r) {
   ln := call pin_at(7);
   lc := call const_e_zero(ln);
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   r := call mk_app(lc, uc);
   return r
@@ -337,7 +337,7 @@ def namesStoredL : FunDecl := lfn (vis, o, l) locals (f, q, r) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:954-962 ConRon.Arena.charOfNatEnvNames
 @[no_expose, l_impl ConRon.Arena.charOfNatEnvNames]
 def charOfNatEnvNamesL : FunDecl := lfn (q) locals (a, b, c, d) {
-  a := call pin_at(20); b := call pin_at(0); c := call pin_at(29); d := call pin_at(30);
+  a := call pin_at(19); b := call pin_at(0); c := call pin_at(28); d := call pin_at(29);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d;
   return 0
 }
@@ -347,7 +347,7 @@ slice. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:964-972 ConRon.Arena.strCertEnvNames
 @[no_expose, l_impl ConRon.Arena.strCertEnvNames]
 def strCertEnvNamesL : FunDecl := lfn () locals (a, b, c, q, u) {
-  a := call pin_at(15); b := call pin_at(21); c := call pin_at(22);
+  a := call pin_at(14); b := call pin_at(20); c := call pin_at(21);
   q := call iw_alloc(7);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c;
   u := call char_of_nat_env_names(q + 3);
@@ -365,10 +365,10 @@ def defnLpFreeL : FunDecl := lfn (found, p) locals () {
 
 /-- `is_valid_utf8_ty_ok(found, p)`: the stored `ByteArray.IsValidUTF8` has no level parameters
 and the type `ByteArray → Prop`, interned first (as the twin), then compared. -/
--- con-ron: ConRon/Arena/Core.lean:847-856 ConRon.Arena.isValidUTF8TyOk
+-- con-ron: ConRon/Arena/Core.lean:846-855 ConRon.Arena.isValidUTF8TyOk
 @[no_expose, l_impl ConRon.Arena.isValidUTF8TyOk]
 def isValidUTF8TyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, ba, bc, z, pr, t) {
-  ba := call pin_at(54);
+  ba := call pin_at(51);
   bc := call const_e(ba);
   z := call pin_word(53);
   pr := call intern_sort(z);
@@ -390,11 +390,11 @@ def strCertEnvGuardL : FunDecl := lfn (vis) locals (b, o, l, n, f, q) {
   (o, l) := call str_cert_env_names();
   b := call names_stored(vis, o, l);
   if b == 0 { return 0 };
-  n := call pin_at(53);
+  n := call pin_at(50);
   (f, q) := call env_find(n, vis);
   b := call defn_lp_free(f, q);
   if b == 0 { return 0 };
-  n := call pin_at(55);
+  n := call pin_at(52);
   (f, q) := call env_find(n, vis);
   b := call is_valid_utf8_ty_ok(f, q);
   return b
@@ -415,7 +415,7 @@ stored definition). -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:1005-1015 ConRon.Arena.utf8EncodeStored
 @[no_expose, l_impl ConRon.Arena.utf8EncodeStored]
 def utf8EncodeStoredL : FunDecl := lfn (vis) locals (ue, f, v, z, s) {
-  ue := call pin_at(53);
+  ue := call pin_at(50);
   (f, v) := call defn_value(vis, ue);
   if f != 0 { return v };
   z := call pin_word(53);
@@ -507,7 +507,7 @@ def checkStrCertPinL : FunDecl := lfn (po, pl, vis) locals (b, so, sl, r) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:1089-1094 ConRon.Arena.ofBA
 @[no_expose, l_impl ConRon.Arena.ofBA]
 def ofBAL : FunDecl := lfn (bs, h) locals (ob, ba, r) {
-  ob := call pin_at(52);
+  ob := call pin_at(49);
   ba := call byte_array_of_list(bs);
   r := call nat_ap2(ob, ba, h);
   return r
@@ -866,7 +866,7 @@ def ofListBytesEqL : FunDecl := lfn (v) locals (lct, l, vl, sn, lhs, ue, rhs) {
   vl := call mk_app(v, l);
   sn := call pin_at(5);
   lhs := call mk_proj(sn, 0, vl);
-  ue := call pin_at(53);
+  ue := call pin_at(50);
   rhs := call nat_ap1(ue, l);
   return (lhs, rhs)
 }

@@ -48,12 +48,12 @@ structure NatGateProg (p : Prog) : Prop extends MasterProg p where
 
 /-! ## `pin_at` as a model -/
 
-/-- `pin_at(i)` as a pure read, for a slot other than `51` (whose word is `PINS[71]`): the memory
+/-- `pin_at(i)` as a pure read, for a slot other than `48` (whose word is `PINS[71]`): the memory
 is unchanged, and the word is slot `1 + i`. -/
 theorem pinAt_pure (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word)
-    (h51 : i.toNat < 51 := by decide) :
+    (h48 : i.toNat < 48 := by decide) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 51 ∧
+    ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 48 ∧
       r = [pinW s₀.mem (1 + i.toNat)] ∧ s'.mem = s₀.mem; ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
@@ -64,12 +64,12 @@ theorem pinAt_pure (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64] <;>
       finish [pinW_eq, rdW_eq]
 
-/-- `pin_at(i)` as a pure read at any slot (the vcgen form: slot `51`'s word is `PINS[71]`, the
+/-- `pin_at(i)` as a pure read at any slot (the vcgen form: slot `48`'s word is `PINS[71]`, the
 literals' slots `52‥65` words `73‥86`). -/
 theorem pinAt_any (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 66 ∧
-      r = [pinW s₀.mem (if i = 51 then 71 else if 52 ≤ i.toNat then 21 + i.toNat else 1 + i.toNat)] ∧
+    ⦃fun r s' => LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 63 ∧
+      r = [pinW s₀.mem (if i = 48 then 71 else if 49 ≤ i.toNat then 24 + i.toNat else 1 + i.toNat)] ∧
       s'.mem = s₀.mem; ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
@@ -80,13 +80,13 @@ theorem pinAt_any (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s
       vcgen [evalE_tagE, evalE_idxAE, evalE_idxGE, exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64] <;>
       finish [pinW_eq, rdW_eq]
 
-/-- A returning `pin_at(i)`, `i < 51`: memory unchanged, flag set, the word of slot `j = 1 + i`. -/
+/-- A returning `pin_at(i)`, `i < 48`: memory unchanged, flag set, the word of slot `j = 1 + i`. -/
 theorem pinAt_model {p : Prog} (hp : p.lookup "pin_at" = some pinAtL) {n : Nat} {m m' : Mem}
     {i : Word} {r : List Word} (h : callW p n "pin_at" [i] m = some (r, m')) {j : Nat}
-    (hj : 1 + i.toNat = j) (h51 : i.toNat < 51 := by decide) :
-    m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 51 ∧ r.headD 0 = pinW m j := by
+    (hj : 1 + i.toNat = j) (h48 : i.toNat < 48 := by decide) :
+    m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 48 ∧ r.headD 0 = pinW m j := by
   obtain ⟨s', rfl, -, h0, hi, rfl, hm⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_pure p hp n _ i h51) h
+    (pinAt_pure p hp n _ i h48) h
   exact ⟨hm, h0, hi, by simp [hj]⟩
 
 
@@ -123,7 +123,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Pro
 def natOpNamesW (p : Prog) (n : Nat) (m : Mem) : Option (List Word × Mem) :=
   if pinW m 0 = 0 then none else
   ntBW (callW p n "iw_alloc" [7] m) fun rq mq =>
-  some ([rq.headD 0, 7], (((((((mq.set64 IW (rq.headD 0) (pinW m 15)).set64 IW (rq.headD 0 + 1) (pinW m 16)).set64 IW (rq.headD 0 + 2) (pinW m 17)).set64 IW (rq.headD 0 + 3) (pinW m 18)).set64 IW (rq.headD 0 + 4) (pinW m 19)).set64 IW (rq.headD 0 + 5) (pinW m 20)).set64 IW (rq.headD 0 + 6) (pinW m 21)))
+  some ([rq.headD 0, 7], (((((((mq.set64 IW (rq.headD 0) (pinW m 14)).set64 IW (rq.headD 0 + 1) (pinW m 15)).set64 IW (rq.headD 0 + 2) (pinW m 16)).set64 IW (rq.headD 0 + 3) (pinW m 17)).set64 IW (rq.headD 0 + 4) (pinW m 18)).set64 IW (rq.headD 0 + 5) (pinW m 19)).set64 IW (rq.headD 0 + 6) (pinW m 20)))
 
 theorem natOpNames_specW (p : Prog) (hp : p.lookup "nat_op_names" = some natOpNamesL)
     (hpin : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) :
@@ -137,7 +137,7 @@ theorem natOpNames_specW (p : Prog) (hp : p.lookup "nat_op_names" = some natOpNa
     finish (gen := 20) [natOpNamesW, ntBW]
 
 theorem natOpNames_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) :
-    (natOpNames).run a = .ok ([decI (pinW m 15), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18), decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)], a) := by
+    (natOpNames).run a = .ok ([decI (pinW m 14), decI (pinW m 15), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18), decI (pinW m 19), decI (pinW m 20)], a) := by
   simp [natOpNames, StateT.run_bind, pinAt_run hF, L.Arena.except_ok_bind, StateT.run_map] <;> rfl
 
 theorem natOpNames_ref (hN : NatGateProg p) :
@@ -158,21 +158,21 @@ theorem natOpNames_ref (hN : NatGateProg p) :
   simp only [Option.some.injEq, Prod.mk.injEq] at hw
   obtain ⟨rfl, rfl⟩ := hw
   have hF := hS.check.pins.full h0
-  have hlt : ∀ w ∈ [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21], w.toNat < 2 ^ 32 := by
+  have hlt : ∀ w ∈ [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20], w.toNat < 2 ^ 32 := by
     intro w hw
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact hF.names_lt 13 (by decide)
     · exact hF.names_lt 14 (by decide)
     · exact hF.names_lt 15 (by decide)
     · exact hF.names_lt 16 (by decide)
     · exact hF.names_lt 17 (by decide)
     · exact hF.names_lt 18 (by decide)
     · exact hF.names_lt 19 (by decide)
-    · exact hF.names_lt 20 (by decide)
-  have hrec := recPost_wr m [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21] 7 rfl hS.iw (by simpa [iwTop] using hroom)
+  have hrec := recPost_wr m [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20] 7 rfl hS.iw (by simpa [iwTop] using hroom)
   subst hmq
   rw [hq0]
-  have echain : ((((((((allocMem m 7).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 15)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 16)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 17)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 18)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 19)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 20)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 21)) = wrIW (allocMem m 7) (rdW (m.arr64 CTL) 200) [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21] := by
+  have echain : ((((((((allocMem m 7).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 14)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 15)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 16)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 17)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 18)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 19)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 20)) = wrIW (allocMem m 7) (rdW (m.arr64 CTL) 200) [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20] := by
     simp [wrIW, UInt64.add_assoc]
   rw [echain]
   exact ⟨_, a, natOpNames_run hF, slice_keep hS hrec hlt rfl⟩
@@ -186,7 +186,7 @@ theorem natOpNames_refines (hN : NatGateProg p) :
 def natDivModNamesW (p : Prog) (n : Nat) (m : Mem) : Option (List Word × Mem) :=
   if pinW m 0 = 0 then none else
   ntBW (callW p n "iw_alloc" [8] m) fun rq mq =>
-  some ([rq.headD 0, 8], ((((((((mq.set64 IW (rq.headD 0) (pinW m 22)).set64 IW (rq.headD 0 + 1) (pinW m 23)).set64 IW (rq.headD 0 + 2) (pinW m 24)).set64 IW (rq.headD 0 + 3) (pinW m 25)).set64 IW (rq.headD 0 + 4) (pinW m 26)).set64 IW (rq.headD 0 + 5) (pinW m 27)).set64 IW (rq.headD 0 + 6) (pinW m 28)).set64 IW (rq.headD 0 + 7) (pinW m 29)))
+  some ([rq.headD 0, 8], ((((((((mq.set64 IW (rq.headD 0) (pinW m 21)).set64 IW (rq.headD 0 + 1) (pinW m 22)).set64 IW (rq.headD 0 + 2) (pinW m 23)).set64 IW (rq.headD 0 + 3) (pinW m 24)).set64 IW (rq.headD 0 + 4) (pinW m 25)).set64 IW (rq.headD 0 + 5) (pinW m 26)).set64 IW (rq.headD 0 + 6) (pinW m 27)).set64 IW (rq.headD 0 + 7) (pinW m 28)))
 
 theorem natDivModNames_specW (p : Prog) (hp : p.lookup "nat_div_mod_names" = some natDivModNamesL)
     (hpin : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St) :
@@ -200,7 +200,7 @@ theorem natDivModNames_specW (p : Prog) (hp : p.lookup "nat_div_mod_names" = som
     finish (gen := 20) [natDivModNamesW, ntBW]
 
 theorem natDivModNames_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) :
-    (natDivModNames).run a = .ok ([decI (pinW m 22), decI (pinW m 23), decI (pinW m 24), decI (pinW m 25), decI (pinW m 26), decI (pinW m 27), decI (pinW m 28), decI (pinW m 29)], a) := by
+    (natDivModNames).run a = .ok ([decI (pinW m 21), decI (pinW m 22), decI (pinW m 23), decI (pinW m 24), decI (pinW m 25), decI (pinW m 26), decI (pinW m 27), decI (pinW m 28)], a) := by
   simp [natDivModNames, StateT.run_bind, pinAt_run hF, L.Arena.except_ok_bind, StateT.run_map] <;> rfl
 
 theorem natDivModNames_ref (hN : NatGateProg p) :
@@ -221,10 +221,11 @@ theorem natDivModNames_ref (hN : NatGateProg p) :
   simp only [Option.some.injEq, Prod.mk.injEq] at hw
   obtain ⟨rfl, rfl⟩ := hw
   have hF := hS.check.pins.full h0
-  have hlt : ∀ w ∈ [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29], w.toNat < 2 ^ 32 := by
+  have hlt : ∀ w ∈ [pinW m 21, pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28], w.toNat < 2 ^ 32 := by
     intro w hw
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact hF.names_lt 20 (by decide)
     · exact hF.names_lt 21 (by decide)
     · exact hF.names_lt 22 (by decide)
     · exact hF.names_lt 23 (by decide)
@@ -232,11 +233,10 @@ theorem natDivModNames_ref (hN : NatGateProg p) :
     · exact hF.names_lt 25 (by decide)
     · exact hF.names_lt 26 (by decide)
     · exact hF.names_lt 27 (by decide)
-    · exact hF.names_lt 28 (by decide)
-  have hrec := recPost_wr m [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29] 8 rfl hS.iw (by simpa [iwTop] using hroom)
+  have hrec := recPost_wr m [pinW m 21, pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28] 8 rfl hS.iw (by simpa [iwTop] using hroom)
   subst hmq
   rw [hq0]
-  have echain : (((((((((allocMem m 8).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 22)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 23)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 24)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 25)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 26)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 27)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 28)).set64 IW (rdW (m.arr64 CTL) 200 + 7) (pinW m 29)) = wrIW (allocMem m 8) (rdW (m.arr64 CTL) 200) [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29] := by
+  have echain : (((((((((allocMem m 8).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 21)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 22)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 23)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 24)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 25)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 26)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 27)).set64 IW (rdW (m.arr64 CTL) 200 + 7) (pinW m 28)) = wrIW (allocMem m 8) (rdW (m.arr64 CTL) 200) [pinW m 21, pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28] := by
     simp [wrIW, UInt64.add_assoc]
   rw [echain]
   exact ⟨_, a, natDivModNames_run hF, slice_keep hS hrec hlt rfl⟩
@@ -277,7 +277,7 @@ l_model natOpPinsA_specW (p : Prog) (hp : p.lookup "nat_op_pins_a" = some natOpP
 theorem natOpPinsA_fref (hp : p.lookup "nat_op_pins_a" = some natOpPinsAL)
     (hpin : p.lookup "pin_at" = some pinAtL) (q : Word) :
     FRef p "nat_op_pins_a" [q] (fun _ => True)
-      (fun m m' _r => pinW m 0 ≠ 0 ∧ m' = wrIW m q [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21, pinW m 22]) := by
+      (fun m m' _r => pinW m 0 ≠ 0 ∧ m' = wrIW m q [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21]) := by
   intro n m _r m' _ hc
   obtain ⟨s', rfl, hl, hw⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (natOpPinsA_specW p hp hpin n _ q) hc
@@ -300,7 +300,7 @@ l_model natOpPinsB_specW (p : Prog) (hp : p.lookup "nat_op_pins_b" = some natOpP
 theorem natOpPinsB_fref (hp : p.lookup "nat_op_pins_b" = some natOpPinsBL)
     (hpin : p.lookup "pin_at" = some pinAtL) (q : Word) :
     FRef p "nat_op_pins_b" [q] (fun _ => True)
-      (fun m m' _r => pinW m 0 ≠ 0 ∧ m' = wrIW m q [pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29]) := by
+      (fun m m' _r => pinW m 0 ≠ 0 ∧ m' = wrIW m q [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28]) := by
   intro n m _r m' _ hc
   obtain ⟨s', rfl, hl, hw⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (natOpPinsB_specW p hp hpin n _ q) hc
@@ -323,7 +323,7 @@ l_model natOpPinsC_specW (p : Prog) (hp : p.lookup "nat_op_pins_c" = some natOpP
 theorem natOpPinsC_fref (hp : p.lookup "nat_op_pins_c" = some natOpPinsCL)
     (hpin : p.lookup "pin_at" = some pinAtL) (q : Word) :
     FRef p "nat_op_pins_c" [q] (fun _ => True)
-      (fun m m' _r => pinW m 0 ≠ 0 ∧ m' = wrIW m q [pinW m 2, pinW m 3, pinW m 4, pinW m 31, pinW m 32, pinW m 30]) := by
+      (fun m m' _r => pinW m 0 ≠ 0 ∧ m' = wrIW m q [pinW m 2, pinW m 3, pinW m 4, pinW m 30, pinW m 31, pinW m 29]) := by
   intro n m _r m' _ hc
   obtain ⟨s', rfl, hl, hw⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (natOpPinsC_specW p hp hpin n _ q) hc
@@ -339,9 +339,9 @@ theorem natOpPinsC_fref (hp : p.lookup "nat_op_pins_c" = some natOpPinsCL)
 
 /-- The 21 words `nat_op_pins` writes. -/
 def pinRecW (m : Mem) : List Word :=
-  [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21, pinW m 22,
-   pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29,
-   pinW m 2, pinW m 3, pinW m 4, pinW m 31, pinW m 32, pinW m 30]
+  [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21,
+   pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28,
+   pinW m 2, pinW m 3, pinW m 4, pinW m 30, pinW m 31, pinW m 29]
 
 def natOpPinsW (p : Prog) (n : Nat) (m : Mem) : Option (List Word × Mem) :=
   ntBW (callW p n "iw_alloc" [21] m) fun rq mq =>
@@ -413,9 +413,9 @@ theorem natOpPins_fref (hN : NatGateProg p) :
     simpa [iwTop, pinRecW] using hroom
   have hrec := recPost_wr m (pinRecW m) 21 rfl hI hroom'
   have hcomp : wrIW (wrIW (wrIW (allocMem m 21) (rdW (m.arr64 CTL) 200)
-        [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21, pinW m 22])
-        (rdW (m.arr64 CTL) 200 + 8) [pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29])
-        (rdW (m.arr64 CTL) 200 + 15) [pinW m 2, pinW m 3, pinW m 4, pinW m 31, pinW m 32, pinW m 30] =
+        [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21])
+        (rdW (m.arr64 CTL) 200 + 8) [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28])
+        (rdW (m.arr64 CTL) 200 + 15) [pinW m 2, pinW m 3, pinW m 4, pinW m 30, pinW m 31, pinW m 29] =
       wrIW (allocMem m 21) (rdW (m.arr64 CTL) 200) (pinRecW m) := by
     simp [wrIW, UInt64.add_assoc, pinRecW]
   rw [hq0]

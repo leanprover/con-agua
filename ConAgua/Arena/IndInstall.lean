@@ -776,13 +776,13 @@ meaning applies (`String.ofByteArray`, `List.nil`, `List.cons`, `ByteArray.mk`, 
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:197-203 ConRon.Arena.declinedAtDefinition
 @[no_expose, l_impl ConRon.Arena.declinedAtDefinition]
 def declinedAtDefinition : FunDecl := lfn () locals (a, b, c, d, e, f, g, q) {
-  a := call pin_at(52);
+  a := call pin_at(49);
   b := call pin_at(8);
   c := call pin_at(9);
-  d := call pin_at(29);
-  e := call pin_at(56);
-  f := call pin_at(58);
-  g := call pin_at(60);
+  d := call pin_at(28);
+  e := call pin_at(53);
+  f := call pin_at(55);
+  g := call pin_at(57);
   q := call iw_alloc(7);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d; IW.u64[q + 4] := e;
   IW.u64[q + 5] := f; IW.u64[q + 6] := g;
@@ -836,8 +836,8 @@ def checkBlockNames : FunDecl := lfn (p0) locals (ctO, ctL, cnO, cnL, nmO, nmL, 
   nd1 := call sl_nodup(cnO, cnL);
   nd2 := call sl_nodup(nmO, nmL);
   if nd1 == 0 || nd2 == 0 { fail R_DIRECT_REC_DUPLICATE };
-  bt := call pin_at(30);
-  bf := call pin_at(31);
+  bt := call pin_at(29);
+  bf := call pin_at(30);
   h1 := call sl_contains(nmO, nmL, bt);
   h2 := call sl_contains(nmO, nmL, bf);
   if h1 != 0 || h2 != 0 { fail R_DIRECT_REC_A };

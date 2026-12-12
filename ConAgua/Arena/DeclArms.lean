@@ -63,12 +63,12 @@ def checkConstantValL : FunDecl :=
   if f != 0 { fail R_DUPLICATE_DECLARATION_2 };
   c := call nat_op_name(n);
   if c != 0 && allowOp == 0 { fail R_A_CERTIFIED_NAT };
-  a := call pin_at(43);
-  b := call pin_at(44);
+  a := call pin_at(42);
+  b := call pin_at(43);
   if n == a || n == b {
     if allowReduce == 0 { fail R_A_COMPILER_TRUST }
   };
-  a := call pin_at(13);
+  a := call pin_at(12);
   if n == a && allowSorry == 0 { fail R_THE_TOLERATED_AXIOM };
   a := call erec_alloc(⟪CI.axiomSize⟫);
   ez := call erec_put(a, 0);
@@ -217,17 +217,17 @@ the `propext` test). -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:52-97 ConRon.Arena.stdAxiomOk
 @[no_expose, l_impl ConRon.Arena.stdAxiomOk]
 def stdAxiomOkL : FunDecl := lfn (vis, q) locals (pn, nm, e, cn) {
-  pn := call pin_at(32);
+  pn := call pin_at(31);
   nm := EREC⦃q⦄;
   if nm == pn {
     e := call eq_stored(vis);
     if e == 0 { return 0 };
-    e := call std_ax_family(vis, q, 34, 35, 36, 1, 2, 3, 2, 4, 0);
+    e := call std_ax_family(vis, q, 33, 34, 35, 1, 2, 3, 2, 4, 0);
     return e
   };
-  cn := call pin_at(33);
+  cn := call pin_at(32);
   if nm == cn {
-    e := call std_ax_family(vis, q, 37, 38, 39, 4, 5, 6, 1, 3, 1);
+    e := call std_ax_family(vis, q, 36, 37, 38, 4, 5, 6, 1, 3, 1);
     return e
   };
   return 0
@@ -256,10 +256,10 @@ shapes, the axiom's type the pin's. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:101-114 ConRon.Arena.trustCompilerOk
 @[no_expose, l_impl ConRon.Arena.trustCompilerOk]
 def trustCompilerOkL : FunDecl := lfn (vis, q) locals (n, e, p) {
-  n := call pin_at(40);
+  n := call pin_at(39);
   e := call find_pinned_cv(vis, n, 3, 2);
   if e == 0 { return 0 };
-  n := call pin_at(41);
+  n := call pin_at(40);
   e := call find_pinned_cv(vis, n, 4, 3);
   if e == 0 { return 0 };
   p := call rom_cv(4);
@@ -271,7 +271,7 @@ def trustCompilerOkL : FunDecl := lfn (vis, q) locals (n, e, p) {
 -- con-ron: ConRon/Arena/TrustAxioms.lean:91-95 ConRon.Arena.reduceOpCvA
 @[no_expose, l_impl ConRon.Arena.reduceOpCvA]
 def reduceOpCvAL : FunDecl := lfn (c) locals (rn, p) {
-  rn := call pin_at(43);
+  rn := call pin_at(42);
   if c == rn { p := call rom_cv(6); return p };
   p := call rom_cv(7);
   return p
@@ -295,7 +295,7 @@ def reduceStoredOkL : FunDecl := lfn (vis, c) locals (f, r, p, e) {
 -- con-ron: ConRon/Arena/DeclCheck.lean:125-139 ConRon.Arena.reduceElemOk
 @[no_expose, l_impl ConRon.Arena.reduceElemOk]
 def reduceElemOkL : FunDecl := lfn (vis, c) locals (rn, nn, f, r, na, e, bn, p) {
-  rn := call pin_at(43);
+  rn := call pin_at(42);
   if c == rn {
     nn := call pin_at(1);
     (f, r) := call env_find(nn, vis);
@@ -305,7 +305,7 @@ def reduceElemOkL : FunDecl := lfn (vis, c) locals (rn, nn, f, r, na, e, bn, p) 
     e := call matches_pin(r + ⟪CI.cv⟫, na + ⟪CI.cv⟫);
     return e
   };
-  bn := call pin_at(29);
+  bn := call pin_at(28);
   (f, r) := call env_find(bn, vis);
   if f == 0 { return 0 };
   if EREC⦃r⦄ != 3 { return 0 };
@@ -318,9 +318,9 @@ def reduceElemOkL : FunDecl := lfn (vis, c) locals (rn, nn, f, r, na, e, bn, p) 
 -- con-ron: ConRon/Arena/TrustAxioms.lean:52-57 ConRon.Arena.ofReduceOp
 @[no_expose, l_impl ConRon.Arena.ofReduceOp]
 def ofReduceOpL : FunDecl := lfn (n) locals (orn, r) {
-  orn := call pin_at(45);
-  if n == orn { r := call pin_at(43); return r };
-  r := call pin_at(44);
+  orn := call pin_at(44);
+  if n == orn { r := call pin_at(42); return r };
+  r := call pin_at(43);
   return r
 }
 
@@ -328,7 +328,7 @@ def ofReduceOpL : FunDecl := lfn (n) locals (orn, r) {
 -- con-ron: ConRon/Arena/TrustAxioms.lean:97-101 ConRon.Arena.ofReducePinA
 @[no_expose, l_impl ConRon.Arena.ofReducePinA]
 def ofReducePinAL : FunDecl := lfn (n) locals (orn, p) {
-  orn := call pin_at(45);
+  orn := call pin_at(44);
   if n == orn { p := call rom_cv(8); return p };
   p := call rom_cv(9);
   return p
@@ -358,7 +358,7 @@ def ofReduceAxOkL : FunDecl := lfn (vis, q) locals (nm, c, e, p) {
 -- con-ron: ConRon/Arena/TrustAxioms.lean:113-117 ConRon.Arena.reduceDeclPin
 @[no_expose, l_impl ConRon.Arena.reduceDeclPin]
 def reduceDeclPinL : FunDecl := lfn (c) locals (rn, e) {
-  rn := call pin_at(43);
+  rn := call pin_at(42);
   if c == rn { e := call rom_expr_pin(0); return e };
   e := call rom_expr_pin(1);
   return e
@@ -370,8 +370,8 @@ def reduceDeclPinL : FunDecl := lfn (c) locals (rn, e) {
 -- con-ron: ConRon/Arena/TrustAxioms.lean:70-74 ConRon.Arena.reduceElemName
 @[no_expose, l_impl ConRon.Arena.reduceCertVar ConRon.Arena.reduceElemTy ConRon.Arena.reduceElemName]
 def reduceCertVarL : FunDecl := lfn (c) locals (rn, n, t, r) {
-  rn := call pin_at(43);
-  if c == rn { n := call pin_at(1) } else { n := call pin_at(29) };
+  rn := call pin_at(42);
+  if c == rn { n := call pin_at(1) } else { n := call pin_at(28) };
   t := call const_e(n);
   if 4294967296 <= t { abort };
   r := call intern_fvar(0, t);
@@ -487,25 +487,25 @@ def checkDeclAxiom : FunDecl := lfn (i, vis) locals (p, n, s, e, z, w, a, b) {
   z := call check_constant_val(vis, p + ⟪CI.cv⟫, 0, 0, 1);
   e := call std_axiom_ok(vis, p + ⟪CI.cv⟫);
   if e != 0 { w := call env_push(vis, p); return w };
-  s := call pin_at(42);
+  s := call pin_at(41);
   if n == s {
     e := call trust_compiler_ok(vis, p + ⟪CI.cv⟫);
     if e == 0 { fail R_UNSUPPORTED_LEAN_TRUSTCOMPILER };
     w := call env_push(vis, p);
     return w
   };
-  a := call pin_at(45);
-  b := call pin_at(46);
+  a := call pin_at(44);
+  b := call pin_at(45);
   if n == a || n == b {
     e := call of_reduce_ax_ok(vis, p + ⟪CI.cv⟫);
     if e == 0 { fail R_UNSUPPORTED_COMPILER_TRUST };
     w := call env_push(vis, p);
     return w
   };
-  a := call pin_at(32);
-  b := call pin_at(33);
+  a := call pin_at(31);
+  b := call pin_at(32);
   if n == a || n == b { fail R_STANDARD_AXIOM_SHAPE };
-  s := call pin_at(13);
+  s := call pin_at(12);
   if n == s { return vis };
   fail R_NON_STANDARD_AXIOM_CON
 }
@@ -600,8 +600,8 @@ def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
   z := call check_constant_val(vis, p + ⟪CI.cv⟫, 0, 1, 0);
   p := call check_opaque_val(vis, p);
   u := vis;
-  a := call pin_at(43);
-  b := call pin_at(44);
+  a := call pin_at(42);
+  b := call pin_at(43);
   if n == a || n == b {
     u := call check_reduce_pin(u, p, n, v)
   };
@@ -664,14 +664,14 @@ def armsDeclStepFns : Prog :=
 
 /-! ## Runs on stub-free paths -/
 
--- `of_reduce_op`: `Lean.ofReduceNat` (slot 45) speaks about `Lean.reduceNat` (slot 43), anything
--- else about `Lean.reduceBool` (slot 44).
+-- `of_reduce_op`: `Lean.ofReduceNat` (slot 44) speaks about `Lean.reduceNat` (slot 42), anything
+-- else about `Lean.reduceBool` (slot 43).
 #guard
+  (match run (withPins (declArmsAll ++ armsDeclStepFns ++ indProgArms)) 1000 "of_reduce_op" [144]
+      pinsTestMem with
+   | .ok ([142], _) => true | _ => false) &&
   (match run (withPins (declArmsAll ++ armsDeclStepFns ++ indProgArms)) 1000 "of_reduce_op" [145]
       pinsTestMem with
-   | .ok ([143], _) => true | _ => false) &&
-  (match run (withPins (declArmsAll ++ armsDeclStepFns ++ indProgArms)) 1000 "of_reduce_op" [146]
-      pinsTestMem with
-   | .ok ([144], _) => true | _ => false)
+   | .ok ([143], _) => true | _ => false)
 
 end L.Ind

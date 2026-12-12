@@ -25,7 +25,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -204,7 +203,7 @@ def kdFns : List FnName := [
   "ab_clear", "ab_find", "ab_fvb", "ab_node", "ab_put", "abs_app", "abs_entry", "abs_forall",
   "abs_go", "abs_lam", "abs_let", "abs_proj", "abstract1_fast", "abstract_prefix",
   "abstract_prefix_list", "add_1", "add_n", "all_level_params_defined", "alpd_go", "alpd_ls",
-  "and_n", "and_rescue_slots", "ann_eq", "ann_ident", "ann_ident_body", "ann_ident_val",
+  "and_n", "ann_eq", "ann_ident", "ann_ident_body", "ann_ident_val",
   "ann_witness", "apd_clear", "apd_find", "apd_put", "app_count", "app_count_at", "app_fill",
   "app_fill_n", "app_find", "app_hole", "app_of_const", "app_push", "ar_app", "ar_entry",
   "ar_forall", "ar_go", "ar_lam", "ar_let", "ar_node", "ar_proj", "array_mk_ty_ok", "array_ty_ok",
@@ -240,7 +239,7 @@ def kdFns : List FnName := [
   "byte_field_ok", "byte_list_cons", "byte_list_nil", "byte_lit_cons_spine", "byte_lit_data",
   "byte_lit_stored", "byte_lit_supported", "byte_nat", "byte_op_env_fail", "byte_op_equations",
   "byte_op_guard", "byte_op_guard_of_nat", "byte_op_has", "byte_op_stored_ok", "byte_op_tower_ok",
-  "byte_op_ty", "byte_table_ok", "byte_tower_ok", "bytes_onto", "canon_name_map", "caps_eq",
+  "byte_op_ty", "byte_table_ok", "byte_tower_ok", "bytes_onto", "param_rename", "caps_eq",
   "caps_eq_a", "caps_eq_b", "caps_eq_c", "cert_ctx", "cert_ctx_main", "cert_ctx_pins",
   "cert_div_mod", "cert_div_mod_eqs", "cert_div_mod_guards", "cert_eq", "cert_gcd", "cert_guard",
   "cert_halves", "cert_land", "cert_lor", "cert_lor_rhs", "cert_rec_rhs", "cert_shift_left",
@@ -319,8 +318,7 @@ def kdFns : List FnName := [
   "erec_ci", "erec_push", "erec_put", "eta_cert", "eta_cert_body", "eta_cert_ty",
   "eta_ctor_partial", "eta_ctor_partial_fam", "eta_ctor_shape", "eta_fab_args", "eta_projs",
   "eta_rescue_table", "expr_drop_vars", "expr_drop_vars_list", "expr_get_d", "expr_lvl_eq",
-  "expr_view_ok", "fab_scope_ok", "family_key_check", "family_key_checks", "family_never_zero_at",
-  "family_telescope", "field_body_ok", "field_doms_resolve", "find_pinned", "find_pinned_cv",
+  "expr_view_ok", "fab_scope_ok", "family_key_check", "family_key_checks", "family_telescope", "field_body_ok", "field_doms_resolve", "find_pinned", "find_pinned_cv",
   "find_proj", "find_rule", "find_table", "fire_levels_at", "fl_clear", "fl_find", "fl_go",
   "fl_node", "fl_put", "flush_caches", "fm_clear", "fm_find", "fm_put", "forall_find",
   "forall_push", "former_def_headed", "former_never_zero", "former_never_zero_at",
@@ -379,8 +377,7 @@ def kdFns : List FnName := [
   "lv_imax", "lv_imax_l", "lv_imax_r", "lv_intern", "lv_leq", "lv_leq_top", "lv_lookup", "lv_mem",
   "lv_never", "lv_node", "lv_nz", "lv_rest", "lv_simp", "lv_spw", "lv_sub_int", "lv_subsimp",
   "lv_subst", "lv_zero", "lv_zero_where_zero", "lvl_eq", "lvl_eq_c", "lvl_eq_fueled",
-  "lvl_eq_rec", "lvl_eq_true", "lvls_eq", "lvls_eq_c", "lvls_eq_rec", "m2c_and", "m2c_and2",
-  "m2c_arms", "m2c_check", "m2c_const_view", "m2c_ctor", "m2c_eta", "m2c_eta2", "m2c_head",
+  "lvl_eq_rec", "lvl_eq_true", "lvls_eq", "lvls_eq_c", "lvls_eq_rec", "m2c_arms", "m2c_check", "m2c_const_view", "m2c_ctor", "m2c_eta", "m2c_eta2", "m2c_head",
   "m2c_k", "m2c_k2", "m2c_pre", "ma_clear", "ma_find", "ma_put", "major_is_proof",
   "major_to_ctor", "major_to_ctor_rescue", "majors_flags_check", "matches_pin", "max_find",
   "max_push", "member_ctors_copy", "member_field_copy", "member_flags_check", "member_idx_at",

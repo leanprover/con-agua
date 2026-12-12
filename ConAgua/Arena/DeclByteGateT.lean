@@ -141,17 +141,17 @@ theorem byteOpTy_core (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   rw [byteOpTyW.arm1] at hW
   unfold byteOpTy pinByteArraySize pinByteArrayGetAsNat pinByteArray pinNat pinUInt8
   have hL := hp.toByteTowerProg.toStrLitProg
-  rcases h1 : callW p n "pin_at" [64] m with _ | ⟨r₁, m₁⟩
+  rcases h1 : callW p n "pin_at" [61] m with _ | ⟨r₁, m₁⟩
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   refine pin_bind hp hS h1 fun e1 hr1 => ?_
   subst e1
-  rcases h2 : callW p n "pin_at" [65] m₁ with _ | ⟨r₂, m₂⟩
+  rcases h2 : callW p n "pin_at" [62] m₁ with _ | ⟨r₂, m₂⟩
   · rw [h2] at hW; cases hW
   rw [h2, bW_some] at hW
   refine pin_bind hp hS h2 fun e2 hr2 => ?_
   subst e2
-  rcases h3 : callW p n "pin_at" [54] m₂ with _ | ⟨r₃, m₃⟩
+  rcases h3 : callW p n "pin_at" [51] m₂ with _ | ⟨r₃, m₃⟩
   · rw [h3] at hW; cases hW
   rw [h3, bW_some] at hW
   refine pin_bind hp hS h3 fun e3 hr3 => ?_
@@ -187,7 +187,7 @@ theorem byteOpTy_core (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
     exact mkForall_core hS₆ _ _ r₇ hmk
   rw [ite_eq_right c2] at hW
   simp only [c2, decide_false, Bool.false_eq_true, ↓reduceIte]
-  rcases h5 : callW p n "pin_at" [59] m₄ with _ | ⟨r₅, m₅⟩
+  rcases h5 : callW p n "pin_at" [56] m₄ with _ | ⟨r₅, m₅⟩
   · rw [h5] at hW; cases hW
   rw [h5, bW_some] at hW
   refine pin_bind hp hS h5 fun e5 hr5 => ?_
@@ -373,10 +373,10 @@ theorem byteOpEnvFailE_err {p : Prog} {n : Nat} {m : Mem} {c : Word} :
   rcases n with _ | n
   · exact ⟨_, rfl, .inl rfl⟩
   simp only [byteOpEnvFailE, byteOpEnvFailE.k_pin_at]
-  rcases callW p n "pin_at" [64] m with _ | ⟨r₁, m₁⟩
+  rcases callW p n "pin_at" [61] m with _ | ⟨r₁, m₁⟩
   · exact ⟨_, rfl, .inl rfl⟩
   simp only [liftE_some, byteOpEnvFailE.k_pin_at_2]
-  rcases callW p n "pin_at" [65] m₁ with _ | ⟨r₂, m₂⟩
+  rcases callW p n "pin_at" [62] m₁ with _ | ⟨r₂, m₂⟩
   · exact ⟨_, rfl, .inl rfl⟩
   simp only [liftE_some]
   split
@@ -388,15 +388,15 @@ theorem byteOpEnvFailE_err {p : Prog} {n : Nat} {m : Mem} {c : Word} :
 theorem decline3_claim {m : Mem} {a : AState} (hP : PinsFull m a.pins) (c : NIdx)
     (s₁ s₂ s₃ : String) {e : Err} (he : e.cls = 0 ∨ e.cls = 2) :
     ErrClaim (do
-      let sz ← pinAt 64
-      let gt ← pinAt 65
+      let sz ← pinAt 61
+      let gt ← pinAt 62
       if c == sz then fail (.notImplemented s₁)
       else if c == gt then fail (.notImplemented s₂)
       else fail (.notImplemented s₃) : AM Unit) a e := by
   intro hk
   have h2 : e.cls = 2 := he.resolve_left hk
-  simp only [StateT.run_bind, pinAt_runLit hP 64 (by decide) (by decide),
-    pinAt_runLit hP 65 (by decide) (by decide), except_ok_bind]
+  simp only [StateT.run_bind, pinAt_runLit hP 61 (by decide) (by decide),
+    pinAt_runLit hP 62 (by decide) (by decide), except_ok_bind]
   split
   · exact ⟨_, rfl, h2.symm⟩
   split <;> exact ⟨_, rfl, h2.symm⟩
@@ -408,7 +408,7 @@ theorem cboEqsE_decline {p : Prog} {n : Nat} {c : Word} (o : Option (List Word �
   rcases o with _ | ⟨r₁, m₁⟩
   · exact ⟨_, rfl, .inl rfl⟩
   simp only [liftE_some, cboEqsE.k_pin_at, cboEqsE.k_pin_at_2]
-  rcases callW p n "pin_at" [65] m₁ with _ | ⟨r₂, m₂⟩
+  rcases callW p n "pin_at" [62] m₁ with _ | ⟨r₂, m₂⟩
   · exact ⟨_, rfl, .inl rfl⟩
   simp only [liftE_some]
   split
@@ -493,7 +493,7 @@ theorem cboEqs_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClose
       have := hQ7.res.1; simp only [List.headD_cons] at this; rw [← this]; simpa using h7
     subst hx
     obtain ⟨e, he, hcls⟩ := cboEqsE_decline (p := p) (n := k) (c := n)
-      (callW p k "pin_at" [64] m7)
+      (callW p k "pin_at" [61] m7)
     rw [he]
     intro _
     simp only [Bool.false_eq_true, ↓reduceIte]

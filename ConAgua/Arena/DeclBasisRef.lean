@@ -4,9 +4,9 @@ public import ConAgua.Arena.StageTLift
 public import ConRon.Bridge.Checker.Basis
 public import ConAgua.Arena.QuotRulesT
 public import ConAgua.Arena.ErToIwBlk
+import ConAgua.Arena.DecRBlk
 import ConAgua.Arena.IndSumSpec.ConsBlockRecsTF
-import ConAgua.Arena.DeclAndPinIndRef
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConRon.Bridge.Checker.Inv
 import all ConAgua.Arena.IndIface
 
@@ -91,7 +91,7 @@ structure BasisLProg (p : Prog) : Prop where
 theorem romBlk_pslr {dn : NIdx → Option ConLeche.Name} {m : Mem} {r : List Word}
     {blk : List IConstantInfo} (hD : decRBlk dn m r blk) (hl : blk.length ≠ 0) :
     PSlR ciF blk (r.headD 0) (r.tail.headD 0) m :=
-  ⟨hD.1, (decRBlk_canon hD hl).2⟩
+  ⟨hD.1, (decRBlk_dec hD hl).2⟩
 
 theorem basisDecls_len {k : Nat} (hk : k < 4) :
     (ConLeche.BasisKind.decls (basisOfW k)).length ≠ 0 := by

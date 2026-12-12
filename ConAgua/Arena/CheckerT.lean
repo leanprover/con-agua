@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Arena.IndArmLps
-public import ConAgua.Arena.DeclAndPinIndRef
+public import ConAgua.Arena.DeclAndPinIndCopy2
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -61,7 +61,7 @@ lists: the inductive records' path (the `And` pin's test, the block's copy into 
 inductive arm) and the definition arm (its gates' write sets are the texts'; the arm's own is
 here). -/
 def indFns : List FnName :=
-  ["and_pin_ok", "ind_block_to_erec", "check_ind_decl", "check_decl_defn"]
+  ["ind_block_to_erec", "check_ind_decl", "check_decl_defn"]
 
 /-- **The front's inductive blocks have the front's shape** (`FrontBlock`: the constants the
 front's `installIndD` builds), a fact about the parsed records alone. -/
@@ -82,13 +82,12 @@ def DeclsLpsDn (dn : NIdx → Option ConLeche.Name) (ds : Array IDeclaration) : 
 
 /-- The program hypotheses phase A under `StageT` takes beyond `DeclCallees`: the core's entry
 points (`KnotStageProg`), the leaves' and the loop's write sets, and for the inductive records the
-`And` pin's inductive arm, the write set of `indFns` and the inductive arm's contract. -/
+write set of `indFns` and the inductive arm's contract. -/
 structure LoopCallees (dn : NIdx → Option ConLeche.Name) (p : Prog) : Prop
     extends DeclCallees dn p where
   knot : KnotStageProg p
   leaf : LeafClosed p
   loop : LoopClosed p
-  andInd : AndPinIndProg p
   indIn : StepIn p indFns
   /-- The loop's callees outside the inductive arm keep the inductive memos (`IndMemoClosed`,
   with `consts_resolve_ffast` a leaf: its model `crfF`). -/

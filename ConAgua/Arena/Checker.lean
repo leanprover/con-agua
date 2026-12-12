@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.DeclCheckLoop
-public import ConAgua.Arena.DeclAndPin
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 public import ConAgua.Arena.Scratch
@@ -33,7 +32,6 @@ open L.Front (DECL DLP DeclsF)
 
 /-- The translated callees of the loop (`Decl*.lean`), as program lookups. -/
 structure DeclCallees (dn : NIdx → Option ConLeche.Name) (p : Prog) : Prop where
-  and_pin_ok : p.lookup "and_pin_ok" = some andPinOkL
   /-- `check_value_group`'s text (its write set, `DeclCvg.lean`). -/
   cvg : CvgProg p
   /-- `install_step_go`'s body and `install_value`'s text (`DeclStepGo.lean`). -/
