@@ -5,7 +5,6 @@ import ConAgua.Checker.CheckARun
 public import ConAgua.Checker.JobsProg
 public import ConAgua.Checker.ArmsT
 import all ConAgua.Checker.Entry
-import ConAgua.Checker.LoopProg
 import ConAgua.Checker.TwinShapeQuot
 public import ConAgua.Checker.PresizeStage
 public import ConAgua.Final.Twin

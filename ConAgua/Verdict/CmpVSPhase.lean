@@ -13,7 +13,6 @@ import ConAgua.Final.CmpChain
 public import ConAgua.Checker.ProgTab
 import ConRon.Bridge.Checker.Install
 import ConAgua.Checker.ArmsT
-import ConAgua.Checker.LoopProg
 
 @[expose] public section
 

@@ -22,7 +22,6 @@ import ConAgua.Final.CmpChain
 public import ConAgua.Final.CmpRuns
 import ConRon.Bridge.Checker.Install
 import ConAgua.Checker.ArmsT
-import ConAgua.Checker.LoopProg
 import ConAgua.Checker.LoopProgTac
 import ConAgua.L.WordOff
 

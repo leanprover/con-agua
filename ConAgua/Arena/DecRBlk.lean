@@ -1,9 +1,7 @@
 module
 
-public import ConAgua.Arena.ErToIwBlk
 public import ConAgua.Arena.DeclRomStubs
 public import ConRon.Arena.Frontend.Readback
-import ConAgua.Arena.IndDecStab
 import ConAgua.Arena.DeclAndPinIndDec
 import ConAgua.Arena.IndPartsSpec.RulePrefixAt
 

@@ -1,17 +1,15 @@
 module
 
+public import ConAgua.Arena.DeclCanonSpec
 public import ConAgua.Arena.DeclCanonView2
 import ConAgua.Arena.IndInstallSpec.DomsW
-public import ConAgua.Arena.DeclCanonSpec
 import ConAgua.Arena.LevelView
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
-import ConAgua.L.ModelGen
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 import all ConAgua.Arena.DeclArmsCanon
-import ConAgua.L.WordOff
 
 @[expose] public section
 

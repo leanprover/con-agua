@@ -1,7 +1,5 @@
 module
 
-import ConAgua.Arena.RecFireCore
-import ConAgua.L.WordOff
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreRefine
 import ConAgua.Arena.WhnfIotaRefine3

@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.DeclCheckLoop
-public import ConAgua.Arena.DeclBase
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 public import ConAgua.Arena.Scratch

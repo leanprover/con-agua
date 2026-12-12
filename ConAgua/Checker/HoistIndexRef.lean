@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Checker.HoistRefBase
 public import ConRon.Arena.Frontend.NatOpGround
-import ConAgua.Arena.DeclAndPinIndDec
 import ConAgua.Arena.InitLink
 import ConAgua.Checker.HoistDecode
 

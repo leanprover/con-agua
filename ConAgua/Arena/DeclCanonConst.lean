@@ -1,18 +1,13 @@
 module
 
-public import ConAgua.Arena.DeclCanonLvl
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.Arena.RecCheckSpec.ErToIwWStage
-import ConAgua.Arena.IndInstallSpec.DomsW
 import Std.WP.Tactic
-import ConAgua.L.ModelGen
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.DeclCvg
 import all ConAgua.Arena.DeclArmsCanon
-import ConAgua.L.WordOff
-import ConAgua.Arena.FVarRangeRefine
 import ConAgua.Arena.RecLayout.CIDec
 
 @[expose] public section
