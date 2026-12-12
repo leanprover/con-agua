@@ -16,14 +16,14 @@ public import ConLeche.Verify.EnvBound
 /-!
 # The twin's fold invariant, step by step (lane `decls4`)
 
-The L side compares literal handles where the twin compares literal values (`canon_expr_eq`,
-lane `decls3`'s `LitInj`), which is sound because the twin's store is well formed
-(`StateOK`: con-ron's `EWFAt.view_inj`). The stage relation `StageR` relates memories to twin
+The L side compares literal handles where the twin compares literal values (lane `decls3`'s
+`LitInj`), which is sound because the twin's store is well formed (`StateOK`: con-ron's
+`EWFAt.view_inj`). The stage relation `StageR` relates memories to twin
 states but says nothing about the twin state's own well-formedness, and no L-side relation can
 give it. So the loop carries it on the twin side alone: `TwinFold` is con-ron's
 fold invariant (`FoldOK`, unique names, the pins and the records denote, persistence); its step
 (con-ron #143: the job's `checkDecl` at the stream index's view) is stage 3's. From it, every state the step's arms start from is
-`StateOK` (`TwinFold.stateOK`, `.andPin`, `.enter`).
+`StateOK` (`TwinFold.stateOK`, `.enter`).
 
 Pure twin reasoning: no L, no memory.
 -/
@@ -94,22 +94,12 @@ theorem denote (h : TwinFold pins ds fe a) {i : Nat} (hi : i < ds.size) :
   obtain ⟨dsP, hd⟩ := h.den
   exact denoteDecl_of_mem hd _ (by simp)
 
-/-- After the `And` pin's run, the state is `StateOK`. -/
-theorem andPin (h : TwinFold pins ds fe a) {i : Nat} (hi : i < ds.size) {b : Bool}
-    {a' : AState} (hrun : andPinOk ds[i] a = .ok (b, a')) : StateOK a' := by
-  obtain ⟨x, hx⟩ := h.denote hi
-  exact (andPinOk_run h.stateOK h.pinsOK hx hrun).1
-
 /-- The bracket's opening keeps `StateOK`. -/
 theorem enter {a a' : AState} (h : StateOK a) (hs : a'.store = a.store.enableScratch) :
     StateOK a' :=
   ⟨hs ▸ EStore.enableScratch_wf h.wf⟩
 
 /-! ## In the `AM.ok`/`AM.st` form the loop's theorems use -/
-
-theorem andPinAM (h : TwinFold pins ds fe a) {i : Nat} (hi : i < ds.size)
-    (hok : AM.ok (andPinOk ds[i]) a) : StateOK (AM.st (andPinOk ds[i]) a) :=
-  h.andPin hi (AM.run_of_ok _ _ hok)
 
 theorem enterAM {a : AState} (h : StateOK a) :
     StateOK (AM.st enterScratch (AM.st flushCaches a)) :=

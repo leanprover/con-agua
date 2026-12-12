@@ -875,7 +875,7 @@ def natModArm (a b : Nat) : AM (Option EIdx) := do
 
 `NatBinOp` in L is a word: `natBinOpW` (`add` `1` … `shiftRight` `14`, the twin's constructor order;
 `0` is "no operation", `natBinOpOptW`). The operation with code `k` has its name at pin word
-`15 + k` (`nat_bin_op_of_name`, `WhnfDelta.lean`).
+`14 + k` (`nat_bin_op_of_name`, `WhnfDelta.lean`).
 
 `nat_bin_op_result(op, oa, la, ob, lb)`: `natBinOpResult`, one arm per operation code, in the twin's
 order. Returns `(1, h)` for `some h` and `(2, s)` for a refusal (the sentinel `s` of
@@ -919,11 +919,11 @@ def natBinOpResultL : FunDecl := lfn (op, oa, la, ob, lb) locals (h) {
   if op == 3 { h := call nat_mul_lit(oa, la, ob, lb); return (1 + (h >> 63), h) };
   if op == 4 { h := call nat_pow_lit(oa, la, ob, lb); return (1 + (h >> 63), h) };
   if op == 5 {
-    h := call nat_beq_lit(oa, la, ob, lb, PINS.u64[31], PINS.u64[32], PINS.u64[52]);
+    h := call nat_beq_lit(oa, la, ob, lb, PINS.u64[30], PINS.u64[31], PINS.u64[52]);
     return (1, h)
   };
   if op == 6 {
-    h := call nat_ble_lit(oa, la, ob, lb, PINS.u64[31], PINS.u64[32], PINS.u64[52]);
+    h := call nat_ble_lit(oa, la, ob, lb, PINS.u64[30], PINS.u64[31], PINS.u64[52]);
     return (1, h)
   };
   if op == 7 { h := call nat_div_lit(oa, la, ob, lb); return (1, h) };

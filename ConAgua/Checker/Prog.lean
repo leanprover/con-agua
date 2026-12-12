@@ -15,7 +15,6 @@ public import ConAgua.Arena.ConstStore
 public import ConAgua.Arena.ConstsResolveF
 public import ConAgua.Arena.CoreCaches
 public import ConAgua.Arena.CoreLevels
-public import ConAgua.Arena.DeclAndPin
 public import ConAgua.Arena.DeclApd
 public import ConAgua.Arena.DeclArms
 public import ConAgua.Arena.DeclArmsByte
@@ -171,7 +170,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2150 functions, 0 of them stubs.
+2130 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -488,10 +487,7 @@ def checkerProg : Prog := [
   ("all_level_params_defined", L.Ind.allLevelParamsDefinedL),
   ("alpd_go", L.Ind.alpdGo),
   ("alpd_ls", L.Ind.alpdLs),
-  ("and_block_named", L.Arena.andBlockNamed),
   ("and_n", L.Arena.andN),
-  ("and_pin_ok", L.Arena.andPinOkL),
-  ("and_rescue_slots", L.Arena.andRescueSlotsL),
   ("ann_eq", L.Ind.annEqL),
   ("ann_ident", L.Ind.annIdentL),
   ("ann_ident_body", L.Ind.annIdentBodyL),
@@ -678,16 +674,6 @@ def checkerProg : Prog := [
   ("byte_table_ok", L.Arena.byteTableOkL),
   ("byte_tower_ok", L.Ind.byteTowerOkL),
   ("bytes_onto", L.Ind.bytesOntoL),
-  ("canon_ctx", L.Ind.canonCtx),
-  ("canon_eq_list", L.Ind.canonEqListL),
-  ("canon_expr_eq", L.Ind.canonExprEq),
-  ("canon_level_eq", L.Ind.canonLevelEq),
-  ("canon_level_list_eq", L.Ind.canonLevelListEq),
-  ("canon_levels_eq", L.Ind.canonLevelsEq),
-  ("canon_name_map", L.Ind.canonNameMap),
-  ("canon_names", L.Ind.canonNames),
-  ("canon_names_go", L.Ind.canonNamesGo),
-  ("canon_rules_eq", L.Ind.canonRulesEq),
   ("cap_check", L.Checker.capCheckL),
   ("caps_eq", L.Ind.capsEq),
   ("caps_eq_a", L.Ind.capsEqA),
@@ -809,9 +795,6 @@ def checkerProg : Prog := [
   ("check_thm_val", L.Ind.checkThmValL),
   ("check_type_pins", L.Ind.checkTypePinsL),
   ("ci_at_lps", L.Ind.ciAtLps),
-  ("ci_canon_defn", L.Ind.ciCanonDefn),
-  ("ci_canon_eq", L.Ind.ciCanonEq),
-  ("ci_canon_rec", L.Ind.ciCanonRec),
   ("ci_eq", L.Ind.ciEq),
   ("ci_eq_rest", L.Ind.ciEqRest),
   ("ci_to_cv", L.Ind.ciToCv),
@@ -981,7 +964,6 @@ def checkerProg : Prog := [
   ("ctors_lps_ok", L.Ind.ctorsLpsOk),
   ("ctors_params_ok", L.Ind.ctorsParamsOk),
   ("cv_at_lps", L.Ind.cvAtLps),
-  ("cv_canon_eq", L.Ind.cvCanonEq),
   ("cv_clear", L.Arena.memoClearG L.Arena.cvSch),
   ("cv_eq", L.Ind.cvEq),
   ("cv_find", L.Arena.memoFindG L.Arena.cvSch),
@@ -1122,7 +1104,6 @@ def checkerProg : Prog := [
   ("fab_scope_ok", L.Arena.fabScopeOkL),
   ("family_key_check", L.Ind.familyKeyCheckL),
   ("family_key_checks", L.Ind.familyKeyChecksL),
-  ("family_never_zero_at", L.Arena.familyNeverZeroAtL),
   ("family_telescope", L.Ind.familyTelescopeL),
   ("field_body_ok", L.Ind.fieldBodyOkL),
   ("field_doms_resolve", L.Ind.fieldDomsResolveL),
@@ -1680,8 +1661,6 @@ def checkerProg : Prog := [
   ("lvls_eq", L.Arena.lvlsEqL),
   ("lvls_eq_c", L.Arena.lvlsEqCL),
   ("lvls_eq_rec", L.Arena.lvlsEqRecL),
-  ("m2c_and", L.Arena.m2cAndL),
-  ("m2c_and2", L.Arena.m2cAnd2L),
   ("m2c_arms", L.Arena.m2cArmsL),
   ("m2c_check", L.Arena.m2cCheckL),
   ("m2c_const_view", L.Arena.m2cConstViewL),
@@ -1978,6 +1957,7 @@ def checkerProg : Prog := [
   ("param_levels", L.Ind.paramLevelsL),
   ("param_levels_go", L.Ind.paramLevelsGoL),
   ("param_push", L.Arena.paramPush),
+  ("param_rename", L.Ind.paramRenameL),
   ("params_ann_eq", L.Ind.paramsAnnEqL),
   ("parse_rule_d", L.Front.Ind.parseRuleD),
   ("pb_check", L.Rom.pbCheck),
@@ -2140,7 +2120,6 @@ def checkerProg : Prog := [
   ("rf_clear", L.Arena.memoClearG L.Ind.rfSch),
   ("rf_find", L.Arena.memoFindG L.Ind.rfSch),
   ("rf_put", L.Arena.memoPutG L.Ind.rfSch),
-  ("rom_and_pin", L.Rom.romAndPinL),
   ("rom_basis_decls", L.Rom.romBasisDeclsL),
   ("rom_ci", L.Rom.romCiL),
   ("rom_cv", L.Rom.romCvL),

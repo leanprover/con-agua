@@ -40,13 +40,13 @@ open L.Arena
 -- con-ron: ConRon/Arena/Core.lean:1714-1726 ConRon.Arena.byteArrayOfList
 @[no_expose, l_impl ConRon.Arena.byteArrayOfList]
 def byteArrayOfListL : FunDecl := lfn (l) locals (amn, amc, un, uc, am, arr, bmn, bmc, r) {
-  amn := call pin_at(58);
+  amn := call pin_at(55);
   amc := call const_e_zero(amn);
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   am := call mk_app(amc, uc);
   arr := call mk_app(am, l);
-  bmn := call pin_at(56);
+  bmn := call pin_at(53);
   bmc := call const_e(bmn);
   r := call mk_app(bmc, arr);
   return r
@@ -58,7 +58,7 @@ def byteArrayOfListL : FunDecl := lfn (l) locals (amn, amc, un, uc, am, arr, bmn
 def byteListConsL : FunDecl := lfn (x, l) locals (lcn, lcc, un, uc, f1, f2, r) {
   lcn := call pin_at(9);
   lcc := call const_e_zero(lcn);
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   f1 := call mk_app(lcc, uc);
   f2 := call mk_app(f1, x);
@@ -72,7 +72,7 @@ def byteListConsL : FunDecl := lfn (x, l) locals (lcn, lcc, un, uc, f1, f2, r) {
 def byteListNilL : FunDecl := lfn () locals (lnn, lnc, un, uc, r) {
   lnn := call pin_at(8);
   lnc := call const_e_zero(lnn);
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   r := call mk_app(lnc, uc);
   return r
@@ -83,11 +83,11 @@ def byteListNilL : FunDecl := lfn () locals (lnn, lnc, un, uc, r) {
 -- con-ron: ConRon/Arena/Core.lean:1748-1757 ConRon.Arena.byteNat
 @[no_expose, l_impl ConRon.Arena.byteNat]
 def byteNatL : FunDecl := lfn (x) locals (un, p1, bv, p2, fi, r) {
-  un := call pin_at(59);
+  un := call pin_at(56);
   p1 := call mk_proj(un, 0, x);
-  bv := call pin_at(61);
+  bv := call pin_at(58);
   p2 := call mk_proj(bv, 0, p1);
-  fi := call pin_at(62);
+  fi := call pin_at(59);
   r := call mk_proj(fi, 0, p2);
   return r
 }
@@ -118,7 +118,7 @@ into `IW[q + 3 ‥ q + 7]`. -/
 UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
 -- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
 @[no_expose] def byteEqCtx : FunDecl := lfn (d) locals (un, uc, x, ln, lc, lty, l, nn, nt, i, q, u) {
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   x := call intern_fvar(d, uc);
   ln := call pin_at(7);
@@ -166,7 +166,7 @@ UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
   oi := call nat_ap1(c, IW.u64[cx + 2]);
   l1 := call byte_nat(oi);
   k := call rom_lit(256);
-  mo := call pin_at(22);
+  mo := call pin_at(21);
   r1 := call nat_ap2(mo, IW.u64[cx + 2], k);
   p := call rec2(l1, r1);
   (q, u) := call sl_new1(p);
@@ -180,9 +180,9 @@ for any other name. -/
 @[no_expose, l_impl ConRon.Arena.byteOpEquations]
 def byteOpEquationsL : FunDecl := lfn (d, c) locals (cx, sz, gt, on, q, l) {
   cx := call byte_eq_ctx(d);
-  sz := call pin_at(64);
-  gt := call pin_at(65);
-  on := call pin_at(60);
+  sz := call pin_at(61);
+  gt := call pin_at(62);
+  on := call pin_at(57);
   if c == sz { (q, l) := call byte_eqs_size(c, cx); return (q, l) };
   if c == gt { (q, l) := call byte_eqs_get(c, cx); return (q, l) };
   if c == on { (q, l) := call byte_eqs_of_nat(c, cx); return (q, l) };
@@ -196,9 +196,9 @@ def byteOpEquationsL : FunDecl := lfn (d, c) locals (cx, sz, gt, on, q, l) {
 -- con-ron: ConRon/Arena/Core.lean:1811-1826 ConRon.Arena.byteOpTy
 @[no_expose, l_impl ConRon.Arena.byteOpTy]
 def byteOpTyL : FunDecl := lfn (c) locals (sz, gt, ba, nt, bc, nn, un, r) {
-  sz := call pin_at(64);
-  gt := call pin_at(65);
-  ba := call pin_at(54);
+  sz := call pin_at(61);
+  gt := call pin_at(62);
+  ba := call pin_at(51);
   nt := call pin_at(1);
   if c == sz { r := call arrow_consts(ba, nt); return r };
   if c == gt {
@@ -207,7 +207,7 @@ def byteOpTyL : FunDecl := lfn (c) locals (sz, gt, ba, nt, bc, nn, un, r) {
     r := call mk_forall(bc, nn);
     return r
   };
-  un := call pin_at(59);
+  un := call pin_at(56);
   r := call arrow_consts(nt, un);
   return r
 }
@@ -216,7 +216,7 @@ def byteOpTyL : FunDecl := lfn (c) locals (sz, gt, ba, nt, bc, nn, un, r) {
 `List.nil`, `List.cons`), the cited chain's tail (the Rust's `byte_array_supported_rest`). -/
 -- con-ron: ConRon/Arena/Core.lean:1828-1851 ConRon.Arena.byteArraySupported
 @[no_expose] def byteArraySupportedRest : FunDecl := lfn (vis) locals (n, f, q, ok) {
-  n := call pin_at(59);
+  n := call pin_at(56);
   (f, q) := call env_find(n, vis);
   ok := call uint8_ty_ok(f, q);
   if ok == 0 { return 0 };
@@ -242,19 +242,19 @@ chain, short-circuiting. -/
 def byteArraySupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
   ok := call nat_lit_supported(vis);
   if ok == 0 { return 0 };
-  n := call pin_at(54);
+  n := call pin_at(51);
   (f, q) := call env_find(n, vis);
   ok := call byte_array_ty_ok(f, q);
   if ok == 0 { return 0 };
-  n := call pin_at(56);
+  n := call pin_at(53);
   (f, q) := call env_find(n, vis);
   ok := call byte_array_mk_ty_ok(f, q);
   if ok == 0 { return 0 };
-  n := call pin_at(57);
+  n := call pin_at(54);
   (f, q) := call env_find(n, vis);
   ok := call array_ty_ok(f, q);
   if ok == 0 { return 0 };
-  n := call pin_at(58);
+  n := call pin_at(55);
   (f, q) := call env_find(n, vis);
   ok := call array_mk_ty_ok(f, q);
   if ok == 0 { return 0 };
@@ -268,7 +268,7 @@ def byteArraySupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
 def byteLitSupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
   ok := call byte_array_supported(vis);
   if ok == 0 { return 0 };
-  n := call pin_at(60);
+  n := call pin_at(57);
   (f, q) := call env_find(n, vis);
   ok := call uint8_of_nat_ty_ok(f, q);
   return ok
@@ -281,17 +281,17 @@ three lookups, as the twin's `let u ← …`). -/
 @[no_expose] def byteOpGuardOfNat : FunDecl := lfn (vis) locals (ok, n, f, q, u) {
   ok := call nat_lit_supported(vis);
   if ok == 0 { return 0 };
-  n := call pin_at(59);
+  n := call pin_at(56);
   (f, q) := call env_find(n, vis);
   u := call uint8_ty_ok(f, q);
   if u == 0 { return 0 };
-  n := call pin_at(61);
+  n := call pin_at(58);
   (f, q) := call env_find(n, vis);
   if f == 0 { return 0 };
-  n := call pin_at(62);
+  n := call pin_at(59);
   (f, q) := call env_find(n, vis);
   if f == 0 { return 0 };
-  n := call pin_at(22);
+  n := call pin_at(21);
   (f, q) := call env_find(n, vis);
   return u64(f != 0)
 }
@@ -302,16 +302,16 @@ stored: `byte_array_supported` for `ByteArray.size`; that, `BitVec` and `Fin` st
 -- con-ron: ConRon/Arena/Core.lean:1867-1887 ConRon.Arena.byteOpGuard
 @[no_expose, l_impl ConRon.Arena.byteOpGuard]
 def byteOpGuardL : FunDecl := lfn (vis, c) locals (sz, gt, b, n, f, q) {
-  sz := call pin_at(64);
-  gt := call pin_at(65);
+  sz := call pin_at(61);
+  gt := call pin_at(62);
   if c == sz { b := call byte_array_supported(vis); return b };
   if c == gt {
     b := call byte_array_supported(vis);
     if b == 0 { return 0 };
-    n := call pin_at(61);
+    n := call pin_at(58);
     (f, q) := call env_find(n, vis);
     if f == 0 { return 0 };
-    n := call pin_at(62);
+    n := call pin_at(59);
     (f, q) := call env_find(n, vis);
     return u64(f != 0)
   };
@@ -329,30 +329,30 @@ eight (`ByteArray`, `ByteArray.mk`, `Array`, `Array.mk`, `UInt8`, `List`, `List.
 -- Shape note: the twin returns the list for `pinFootprintLits` to append; L pushes each name
 -- (`needs_name`), as the other footprint functions do.
 def byteOpReadsL : FunDecl := lfn (c) locals (sz, gt, n, u) {
-  sz := call pin_at(64);
-  gt := call pin_at(65);
+  sz := call pin_at(61);
+  gt := call pin_at(62);
   n := call pin_at(1); u := call needs_name(n);
   n := call pin_at(2); u := call needs_name(n);
   n := call pin_at(3); u := call needs_name(n);
   if c == sz || c == gt {
+    n := call pin_at(51); u := call needs_name(n);
+    n := call pin_at(53); u := call needs_name(n);
     n := call pin_at(54); u := call needs_name(n);
+    n := call pin_at(55); u := call needs_name(n);
     n := call pin_at(56); u := call needs_name(n);
-    n := call pin_at(57); u := call needs_name(n);
-    n := call pin_at(58); u := call needs_name(n);
-    n := call pin_at(59); u := call needs_name(n);
     n := call pin_at(7); u := call needs_name(n);
     n := call pin_at(8); u := call needs_name(n);
     n := call pin_at(9); u := call needs_name(n);
     if c == gt {
-      n := call pin_at(61); u := call needs_name(n);
-      n := call pin_at(62); u := call needs_name(n)
+      n := call pin_at(58); u := call needs_name(n);
+      n := call pin_at(59); u := call needs_name(n)
     };
     return 0
   };
+  n := call pin_at(56); u := call needs_name(n);
+  n := call pin_at(58); u := call needs_name(n);
   n := call pin_at(59); u := call needs_name(n);
-  n := call pin_at(61); u := call needs_name(n);
-  n := call pin_at(62); u := call needs_name(n);
-  n := call pin_at(22); u := call needs_name(n);
+  n := call pin_at(21); u := call needs_name(n);
   return 0
 }
 
@@ -429,8 +429,8 @@ def byteFieldOkL : FunDecl := lfn (vis, t, np, kind, n) locals (f, q, body, b, r
 -- con-ron: ConRon/Arena/Core.lean:1991-2001 ConRon.Arena.bitVecFinOk
 @[no_expose, l_impl ConRon.Arena.bitVecFinOk]
 def bitVecFinOkL : FunDecl := lfn (vis) locals (bv, fi, b, nt, r) {
-  bv := call pin_at(61);
-  fi := call pin_at(62);
+  bv := call pin_at(58);
+  fi := call pin_at(59);
   b := call byte_field_ok(vis, bv, 1, 0, fi);
   if b == 0 { return 0 };
   nt := call pin_at(1);
@@ -443,8 +443,8 @@ def bitVecFinOkL : FunDecl := lfn (vis) locals (bv, fi, b, nt, r) {
 -- con-ron: ConRon/Arena/Core.lean:2003-2010 ConRon.Arena.byteTowerOk
 @[no_expose, l_impl ConRon.Arena.byteTowerOk]
 def byteTowerOkL : FunDecl := lfn (vis) locals (un, bv, b, r) {
-  un := call pin_at(59);
-  bv := call pin_at(61);
+  un := call pin_at(56);
+  bv := call pin_at(58);
   b := call byte_field_ok(vis, un, 0, 0, bv);
   if b == 0 { return 0 };
   r := call bit_vec_fin_ok(vis);
@@ -457,10 +457,10 @@ def byteTowerOkL : FunDecl := lfn (vis) locals (un, bv, b, r) {
 @[no_expose, l_impl ConRon.Arena.charTowerOk]
 def charTowerOkL : FunDecl := lfn (vis) locals (ch, u32, b, bv, r) {
   ch := call pin_at(10);
-  u32 := call pin_at(63);
+  u32 := call pin_at(60);
   b := call byte_field_ok(vis, ch, 0, 1, u32);
   if b == 0 { return 0 };
-  bv := call pin_at(61);
+  bv := call pin_at(58);
   b := call byte_field_ok(vis, u32, 0, 0, bv);
   if b == 0 { return 0 };
   r := call bit_vec_fin_ok(vis);
@@ -473,11 +473,11 @@ def charTowerOkL : FunDecl := lfn (vis) locals (ch, u32, b, bv, r) {
 def charCodeL : FunDecl := lfn (c) locals (ch, p1, u32, p2, bv, p3, fi, r) {
   ch := call pin_at(10);
   p1 := call mk_proj(ch, 0, c);
-  u32 := call pin_at(63);
+  u32 := call pin_at(60);
   p2 := call mk_proj(u32, 0, p1);
-  bv := call pin_at(61);
+  bv := call pin_at(58);
   p3 := call mk_proj(bv, 0, p2);
-  fi := call pin_at(62);
+  fi := call pin_at(59);
   r := call mk_proj(fi, 0, p3);
   return r
 }
@@ -487,7 +487,7 @@ def charCodeL : FunDecl := lfn (c) locals (ch, p1, u32, p2, bv, p3, fi, r) {
 -- con-ron: ConRon/Arena/Core.lean:2036-2041 ConRon.Arena.byteOpTowerOk
 @[no_expose, l_impl ConRon.Arena.byteOpTowerOk]
 def byteOpTowerOkL : FunDecl := lfn (vis, c) locals (sz, r) {
-  sz := call pin_at(64);
+  sz := call pin_at(61);
   if c == sz { return 1 };
   r := call byte_tower_ok(vis);
   return r
@@ -517,8 +517,8 @@ operation. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:1560-1571 ConRon.Arena.byteOpEnvFail
 @[no_expose, l_impl ConRon.Arena.byteOpEnvFail]
 def byteOpEnvFailL : FunDecl := lfn (c) locals (sz, gt) {
-  sz := call pin_at(64);
-  gt := call pin_at(65);
+  sz := call pin_at(61);
+  gt := call pin_at(62);
   if c == sz { fail R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_BYTEARRAY };
   if c == gt { fail R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT };
   fail R_NONSTANDARD_BYTE_ARRAY_OPERATION_ENVIRONMENT_UINT8
@@ -534,8 +534,8 @@ def checkByteOpEqsL : FunDecl := lfn (vis, c, v2) locals (eo, el, so, sl, ok, sz
   (so, sl) := call subst_const0_pairs(c, v2, eo, el);
   ok := call certify_eqs(vis, 3, so, sl);
   if ok != 0 { return 0 };
-  sz := call pin_at(64);
-  gt := call pin_at(65);
+  sz := call pin_at(61);
+  gt := call pin_at(62);
   if c == sz { fail R_NONSTANDARD_BYTE_ARRAY_OPERATION };
   if c == gt { fail R_NONSTANDARD_BYTE_ARRAY };
   fail R_NONSTANDARD_BYTE_ARRAY_OPERATION_UINT8

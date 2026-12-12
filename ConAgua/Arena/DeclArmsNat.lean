@@ -45,8 +45,8 @@ open L.Arena
 -- con-ron: ConRon/Arena/Core.lean:1293-1299 ConRon.Arena.natOpNames
 @[no_expose, l_impl ConRon.Arena.natOpNames]
 def natOpNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, q) {
-  a := call pin_at(14); b := call pin_at(15); c := call pin_at(16); d := call pin_at(17);
-  e := call pin_at(18); f := call pin_at(19); g := call pin_at(20);
+  a := call pin_at(13); b := call pin_at(14); c := call pin_at(15); d := call pin_at(16);
+  e := call pin_at(17); f := call pin_at(18); g := call pin_at(19);
   q := call iw_alloc(7);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d;
   IW.u64[q + 4] := e; IW.u64[q + 5] := f; IW.u64[q + 6] := g;
@@ -58,8 +58,8 @@ shiftRight`), an `IW` slice. -/
 -- con-ron: ConRon/Arena/Core.lean:1301-1307 ConRon.Arena.natDivModNames
 @[no_expose, l_impl ConRon.Arena.natDivModNames]
 def natDivModNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, h, q) {
-  a := call pin_at(21); b := call pin_at(22); c := call pin_at(23); d := call pin_at(24);
-  e := call pin_at(25); f := call pin_at(26); g := call pin_at(27); h := call pin_at(28);
+  a := call pin_at(20); b := call pin_at(21); c := call pin_at(22); d := call pin_at(23);
+  e := call pin_at(24); f := call pin_at(25); g := call pin_at(26); h := call pin_at(27);
   q := call iw_alloc(8);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d;
   IW.u64[q + 4] := e; IW.u64[q + 5] := f; IW.u64[q + 6] := g; IW.u64[q + 7] := h;
@@ -70,8 +70,8 @@ def natDivModNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, h, q) {
 `IW[q‥q+7]`. -/
 -- con-ron: ConRon/Arena/Core.lean:1341-1364 ConRon.Arena.natOpDeps
 @[no_expose] def natOpPinsAL : FunDecl := lfn (q) locals (a, b, c, d, e, f, g, h) {
-  a := call pin_at(14); b := call pin_at(15); c := call pin_at(16); d := call pin_at(17);
-  e := call pin_at(18); f := call pin_at(19); g := call pin_at(20); h := call pin_at(21);
+  a := call pin_at(13); b := call pin_at(14); c := call pin_at(15); d := call pin_at(16);
+  e := call pin_at(17); f := call pin_at(18); g := call pin_at(19); h := call pin_at(20);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d;
   IW.u64[q + 4] := e; IW.u64[q + 5] := f; IW.u64[q + 6] := g; IW.u64[q + 7] := h;
   return 0
@@ -81,8 +81,8 @@ def natDivModNamesL : FunDecl := lfn () locals (a, b, c, d, e, f, g, h, q) {
 shiftRight`) into `IW[q‥q+6]`. -/
 -- con-ron: ConRon/Arena/Core.lean:1341-1364 ConRon.Arena.natOpDeps
 @[no_expose] def natOpPinsBL : FunDecl := lfn (q) locals (a, b, c, d, e, f, g) {
-  a := call pin_at(22); b := call pin_at(23); c := call pin_at(24); d := call pin_at(25);
-  e := call pin_at(26); f := call pin_at(27); g := call pin_at(28);
+  a := call pin_at(21); b := call pin_at(22); c := call pin_at(23); d := call pin_at(24);
+  e := call pin_at(25); f := call pin_at(26); g := call pin_at(27);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d;
   IW.u64[q + 4] := e; IW.u64[q + 5] := f; IW.u64[q + 6] := g;
   return 0
@@ -92,8 +92,8 @@ shiftRight`) into `IW[q‥q+6]`. -/
 Bool.true, Bool.false, Bool`) into `IW[q‥q+5]`. -/
 -- con-ron: ConRon/Arena/Core.lean:1378-1441 ConRon.Arena.natOpEquations
 @[no_expose] def natOpPinsCL : FunDecl := lfn (q) locals (a, b, c, d, e, f) {
-  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(30);
-  e := call pin_at(31); f := call pin_at(29);
+  a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(29);
+  e := call pin_at(30); f := call pin_at(28);
   IW.u64[q] := a; IW.u64[q + 1] := b; IW.u64[q + 2] := c; IW.u64[q + 3] := d;
   IW.u64[q + 4] := e; IW.u64[q + 5] := f;
   return 0
@@ -202,7 +202,7 @@ def natOpDepsStoredL : FunDecl := lfn (vis, o, l) locals (f, r, e) {
 def boolCtorOkL : FunDecl := lfn (p) locals (q, n, b) {
   q := call ci_to_cv(p);
   if EREC⦃q + ⟪CV.lpsLen⟫⦄ != 0 { return 0 };
-  n := call pin_at(29);
+  n := call pin_at(28);
   b := call const_e(n);
   return u64(EREC⦃q + ⟪CV.type⟫⦄ == b)
 }
@@ -211,12 +211,12 @@ def boolCtorOkL : FunDecl := lfn (p) locals (q, n, b) {
 `Bool.false` stored, level-free, at the type `Bool` (`boolCtorOk`). -/
 -- con-ron: ConRon/Arena/Core.lean:1572-1596 ConRon.Arena.natOpGuard
 @[no_expose] def natOpBoolCtorsL : FunDecl := lfn (vis) locals (bt, f, r, ok, bf) {
-  bt := call pin_at(30);
+  bt := call pin_at(29);
   (f, r) := call env_find(bt, vis);
   if f == 0 { return 0 };
   ok := call bool_ctor_ok(r);
   if ok == 0 { return 0 };
-  bf := call pin_at(31);
+  bf := call pin_at(30);
   (f, r) := call env_find(bf, vis);
   if f == 0 { return 0 };
   ok := call bool_ctor_ok(r);
@@ -232,8 +232,8 @@ def natOpGuardL : FunDecl := lfn (vis, c) locals (s, o, l, d, be, bl, mo, ml, m,
   (o, l) := call nat_op_deps(c);
   d := call nat_op_deps_stored(vis, o, l);
   if d == 0 { return 0 };
-  be := call pin_at(19);
-  bl := call pin_at(20);
+  be := call pin_at(18);
+  bl := call pin_at(19);
   (mo, ml) := call nat_div_mod_names();
   m := call sl_contains(mo, ml, c);
   if c == be || c == bl || m != 0 {
@@ -248,10 +248,10 @@ otherwise. -/
 -- con-ron: ConRon/Arena/Core.lean:1650-1669 ConRon.Arena.natOpCod
 @[no_expose, l_impl ConRon.Arena.natOpCod]
 def natOpCodL : FunDecl := lfn (vis, c, e) locals (be, bl, bn, bc, f, r, q, s1, nn, nc) {
-  be := call pin_at(19);
-  bl := call pin_at(20);
+  be := call pin_at(18);
+  bl := call pin_at(19);
   if c == be || c == bl {
-    bn := call pin_at(29);
+    bn := call pin_at(28);
     bc := call const_e(bn);
     if e != bc { return 0 };
     (f, r) := call env_find(bn, vis);
@@ -274,7 +274,7 @@ def natOpTyPinnedL : FunDecl :=
     lfn (vis, c, ty) locals (nn, nc, pr, t, d, b, z, t2, d2, b2, z2, r) {
   nn := call pin_at(1);
   nc := call const_e(nn);
-  pr := call pin_at(14);
+  pr := call pin_at(13);
   if ⟦ty⟧.tag != 6 { return 0 };
   (t, d, b, z) := call e_view(ty);
   if t != 6 { return 0 };
@@ -581,13 +581,13 @@ def certifyEqsL : FunDecl := lfn (vis, d, o, l) locals (p, e) {
 in the twin's order and only as far as the twin reads them. -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:174-185 ConRon.Arena.divModDeclPin
 @[no_expose] def divModSlot : FunDecl := lfn (c) locals (x) {
-  x := call pin_at(21); if c == x { return 0 };
-  x := call pin_at(23); if c == x { return 2 };
-  x := call pin_at(24); if c == x { return 3 };
-  x := call pin_at(25); if c == x { return 4 };
-  x := call pin_at(26); if c == x { return 5 };
-  x := call pin_at(27); if c == x { return 6 };
-  x := call pin_at(28); if c == x { return 7 };
+  x := call pin_at(20); if c == x { return 0 };
+  x := call pin_at(22); if c == x { return 2 };
+  x := call pin_at(23); if c == x { return 3 };
+  x := call pin_at(24); if c == x { return 4 };
+  x := call pin_at(25); if c == x { return 5 };
+  x := call pin_at(26); if c == x { return 6 };
+  x := call pin_at(27); if c == x { return 7 };
   return 1
 }
 
@@ -1033,7 +1033,7 @@ def boolCtorTypedL : FunDecl := lfn (vis2, n) locals (f, r, q, bn, bt) {
   (f, r) := call env_find(n, vis2);
   if f == 0 { return 0 };
   q := call ci_to_cv(r);
-  bn := call pin_at(29);
+  bn := call pin_at(28);
   bt := call const_e(bn);
   return u64(EREC⦃q + ⟪CV.type⟫⦄ == bt)
 }
@@ -1059,10 +1059,10 @@ def divModEnvGuardL : FunDecl := lfn (vis2, c) locals (g, e, n) {
   if g == 0 { return 0 };
   e := call eq_stored(vis2);
   if e == 0 { return 0 };
-  n := call pin_at(30);
+  n := call pin_at(29);
   e := call bool_ctor_typed(vis2, n);
   if e == 0 { return 0 };
-  n := call pin_at(31);
+  n := call pin_at(30);
   e := call bool_ctor_typed(vis2, n);
   return e
 }
@@ -1320,7 +1320,7 @@ value now lives:
   program's ROM today (`romPins = []`). -/
 def romStubs : Prog :=
   [("rom_basis_decls", stub 1), ("rom_ci", stub 1),
-   ("rom_cv", stub 1), ("rom_expr_pin", stub 1), ("rom_pin_sets", stub 0), ("rom_and_pin", stub 0)]
+   ("rom_cv", stub 1), ("rom_expr_pin", stub 1), ("rom_pin_sets", stub 0)]
 
 /-! ## Runs on stub-free paths -/
 
@@ -1343,12 +1343,12 @@ def natTestProg : Prog :=
 -- `natOpDeps Nat.lor` is `[add, sub, mul, ble, div, mod, lor]`; `Nat.shiftRight`'s variant slot
 -- is `7`; a name that is no operation has no dependencies.
 #guard
-  (match run natTestProg 1000 "nat_op_deps" [125] pinsTestMem with
+  (match run natTestProg 1000 "nat_op_deps" [124] pinsTestMem with
    | .ok ([o, 7], m) =>
      (List.range 7).map (fun j => rdW (m.arr64 IW) (o + UInt64.ofNat j)) ==
-       [115, 116, 117, 120, 121, 122, 125]
+       [114, 115, 116, 119, 120, 121, 124]
    | _ => false) &&
-  (match run natTestProg 1000 "div_mod_slot" [128] pinsTestMem with
+  (match run natTestProg 1000 "div_mod_slot" [127] pinsTestMem with
    | .ok ([7], _) => true | _ => false) &&
   (match run natTestProg 1000 "nat_op_deps" [5] pinsTestMem with
    | .ok ([_, 0], _) => true | _ => false)

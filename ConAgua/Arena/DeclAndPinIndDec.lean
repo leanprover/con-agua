@@ -10,7 +10,7 @@ import ConAgua.Arena.RecLayout.RuleDec
 @[expose] public section
 
 /-!
-# The `And` pin's inductive arm, part 2a: relocating a front constant record
+# A front inductive block copied to `EREC`, part 1: relocating a front constant record
 
 `ind_block_to_erec` (`DeclStep.lean`) copies the front's constant records (`DLP`, decoded in the
 cut pool `trunc`, `IndDeclAt`) into `EREC`: each record's words, its universe-parameter slice

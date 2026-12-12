@@ -103,26 +103,26 @@ def _root_.ConRon.Arena.IFEnv.rebase (fe : IFEnv) (b : IFBase) : IFEnv :=
 /-- The pins' literal names (`pinLits`, as `str_lit_names` reads them) are the driver's
 (`drvLits`) at a filled pin table. -/
 theorem pinLits_drv {m : Mem} {P : Pins} (hF : PinsFull m P) : pinLits m = drvLits P := by
-  have lo : ∀ i (h : i < 51), P.names.getD i default = decI (pinW m (1 + i)) := fun i h => by
+  have lo : ∀ i (h : i < 48), P.names.getD i default = decI (pinW m (1 + i)) := fun i h => by
     have hs : i < P.names.size := by rw [hF.names_size]; omega
     simp only [Array.getD, hs, dite_true]; exact hF.names i h
-  have hi : ∀ j (h : j < 14), P.names.getD (52 + j) default = decI (pinW m (73 + j)) := fun j h => by
-    have hs : 52 + j < P.names.size := by rw [hF.names_size]; omega
+  have hi : ∀ j (h : j < 14), P.names.getD (49 + j) default = decI (pinW m (73 + j)) := fun j h => by
+    have hs : 49 + j < P.names.size := by rw [hF.names_size]; omega
     simp only [Array.getD, hs, dite_true]; exact hF.lits j h
   have e0 : P.names.getD 1 default = decI (pinW m 2) := lo 1 (by decide)
   have e1 : P.names.getD 2 default = decI (pinW m 3) := lo 2 (by decide)
   have e2 : P.names.getD 3 default = decI (pinW m 4) := lo 3 (by decide)
-  have e3 : P.names.getD 54 default = decI (pinW m 75) := hi 2 (by decide)
-  have e4 : P.names.getD 56 default = decI (pinW m 77) := hi 4 (by decide)
-  have e5 : P.names.getD 57 default = decI (pinW m 78) := hi 5 (by decide)
-  have e6 : P.names.getD 58 default = decI (pinW m 79) := hi 6 (by decide)
-  have e7 : P.names.getD 59 default = decI (pinW m 80) := hi 7 (by decide)
-  have e8 : P.names.getD 60 default = decI (pinW m 81) := hi 8 (by decide)
+  have e3 : P.names.getD 51 default = decI (pinW m 75) := hi 2 (by decide)
+  have e4 : P.names.getD 53 default = decI (pinW m 77) := hi 4 (by decide)
+  have e5 : P.names.getD 54 default = decI (pinW m 78) := hi 5 (by decide)
+  have e6 : P.names.getD 55 default = decI (pinW m 79) := hi 6 (by decide)
+  have e7 : P.names.getD 56 default = decI (pinW m 80) := hi 7 (by decide)
+  have e8 : P.names.getD 57 default = decI (pinW m 81) := hi 8 (by decide)
   have e9 : P.names.getD 7 default = decI (pinW m 8) := lo 7 (by decide)
   have e10 : P.names.getD 8 default = decI (pinW m 9) := lo 8 (by decide)
   have e11 : P.names.getD 9 default = decI (pinW m 10) := lo 9 (by decide)
   have e12 : P.names.getD 5 default = decI (pinW m 6) := lo 5 (by decide)
-  have e13 : P.names.getD 52 default = decI (pinW m 73) := hi 0 (by decide)
+  have e13 : P.names.getD 49 default = decI (pinW m 73) := hi 0 (by decide)
   simp only [pinLits, drvLits, litPinWords, ConRon.Bridge.driverFE, IFEnv.ofParts, PIN_NAT, PIN_NAT_ZERO,
     PIN_NAT_SUCC, PIN_BYTE_ARRAY, PIN_BYTE_ARRAY_MK, PIN_ARRAY, PIN_ARRAY_MK, PIN_UINT8, PIN_UINT8_OF_NAT,
     PIN_LIST, PIN_LIST_NIL, PIN_LIST_CONS, PIN_STRING, PIN_STRING_OF_BYTE_ARRAY, List.map_cons,

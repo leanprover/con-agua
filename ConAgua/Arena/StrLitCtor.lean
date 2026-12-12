@@ -148,7 +148,7 @@ theorem pre_call (hS : CoreS dn m a vis fe M eb)
   bstep hW, h8 : callW p n "pin_at" [9] m₇ => r₈, m₈
   bstep hW, h9 : callW p n "intern_const" [r₈.headD 0, r₂.headD 0] m₈ => r₉, m₉
   bstep hW, h10 : callW p n "mk_app" [r₉.headD 0, r₄.headD 0] m₉ => r₁₀, m₁₀
-  bstep hW, h11 : callW p n "pin_at" [12] m₁₀ => r₁₁, m₁₁
+  bstep hW, h11 : callW p n "pin_at" [11] m₁₀ => r₁₁, m₁₁
   bstep hW, h12 : callW p n "const_e" [r₁₁.headD 0] m₁₁ => r₁₂, m₁₂
   simp only [Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨rfl, hm⟩ := hW
@@ -180,7 +180,7 @@ theorem pre_call (hS : CoreS dn m a vis fe M eb)
   refine coreRef_bind c9 fun M₉ hS₉ => ?_
   have c10 := app_call p hp hS₉ h10
   refine coreRef_bind c10 fun M₁₀ hS₁₀ => ?_
-  have c11 := pinAt_call p hp hS₁₀ (k := 12) rfl h11
+  have c11 := pinAt_call p hp hS₁₀ (k := 11) rfl h11
   refine coreRef_bind c11 fun M₁₁ hS₁₁ => ?_
   have c12 := constE_call p hp hS₁₁ c11.resOk h12
   refine coreRef_bind c12 fun M₁₂ hS₁₂ => ?_

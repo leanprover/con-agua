@@ -85,18 +85,18 @@ theorem boolCtorOk_ref (hN : NatGuardProg p) (c : Word) (ci : IConstantInfo) :
   · simp only [ne_eq, hl, not_true_eq_false, ite_false] at hw
     have hisE : ci.toConstantVal.levelParams.isEmpty = true := hiff.mp hl
     replace hw := ntBW_some hw; obtain ⟨r2, m2, h2, hw⟩ := hw
-    obtain ⟨hm2, h0, hr2⟩ := pinAt_call hN.lPinAt (j := 30) rfl h2
+    obtain ⟨hm2, h0, hr2⟩ := pinAt_call hN.lPinAt (j := 29) rfl h2
     rw [hm2] at hw
     have hF := hS1.check.pins.full h0
-    have hp2 : H (r2.headD 0) := by rw [hr2]; exact hF.names_lt 29 (by decide)
+    have hp2 : H (r2.headD 0) := by rw [hr2]; exact hF.names_lt 28 (by decide)
     replace hw := ntBW_some hw; obtain ⟨r3, m3, h3, hw⟩ := hw
     simp only [Option.some.injEq, Prod.mk.injEq] at hw
     obtain ⟨rfl, rfl⟩ := hw
     obtain ⟨x3, a3, hrun3, hS3, hg3, hx3l, hx3⟩ := constE_ref (vis := vis) (fe := fe)
       hN.toMasterProg (r2.headD 0) k m1 a r3 m3 ⟨hS1, hp2⟩ h3
     obtain ⟨-, hst3⟩ := hstay m3 hg3
-    have e2 : (pinAt 29).run a = .ok (decI (r2.headD 0), a) := by
-      have := pinAt_run hF 29 (by decide)
+    have e2 : (pinAt 28).run a = .ok (decI (r2.headD 0), a) := by
+      have := pinAt_run hF 28 (by decide)
       rw [hr2]; exact this
     have hrun : (boolCtorOk ci).run a = .ok (decide (wt = r3.headD 0), a3) := by
       simp only [boolCtorOk, hisE, ite_true, StateT.run_bind, L.Arena.except_ok_bind, boolName_eq, e2, hrun3,
@@ -129,7 +129,7 @@ theorem boolCtorOk_refines (hN : NatGuardProg p) (c : Word) (ci : IConstantInfo)
 
 /-- A pin read followed by the lookup of the pinned name: memory unchanged, the twin's pin read,
 the decoded lookup. -/
-theorem pinFind_call (hN : NatGuardProg p) {i : Word} (hi : i.toNat < 51) {k : Nat} {m m1 m2 : Mem}
+theorem pinFind_call (hN : NatGuardProg p) {i : Word} (hi : i.toNat < 48) {k : Nat} {m m1 m2 : Mem}
     {a : AState} {r1 rf : List Word} (hS : StageR vis fe m a)
     (h1 : callW p k "pin_at" [i] m = some (r1, m1))
     (h2 : callW p k "env_find" [r1.headD 0, vis] m1 = some (rf, m2)) :
@@ -200,7 +200,7 @@ theorem boolCtors_ref (hN : NatGuardProg p) :
     obtain ⟨x, a', hrun, hS', hg, hx⟩ := boolCtorOk_ref (vis := vis) (fe := fe) hN
       (rf.tail.headD 0) ci k mf a4 ro mo ⟨hS4, hci⟩ h
     exact ⟨x, a', hrun, hS', hg, by simpa [decW0B] using hx⟩
-  cases h1 : callW p k "pin_at" [30] m with
+  cases h1 : callW p k "pin_at" [29] m with
   | none => rw [h1] at hw; simp [ntBW] at hw
   | some q1 =>
   obtain ⟨r1, m1⟩ := q1
@@ -210,10 +210,10 @@ theorem boolCtors_ref (hN : NatGuardProg p) :
   | some q2 =>
   obtain ⟨rf, m2⟩ := q2
   rw [h2, bW_some] at hw
-  obtain ⟨hm1, hm2, h0, hp1, hr1, e1, hfd⟩ := pinFind_call hN (i := 30) (by decide) hS h1 h2
+  obtain ⟨hm1, hm2, h0, hp1, hr1, e1, hfd⟩ := pinFind_call hN (i := 29) (by decide) hS h1 h2
   rw [hm2] at hw
   have hm1' : m1 = m := hm1
-  have e1' : (pinAt 30).run a = .ok (decI (r1.headD 0), a) := e1
+  have e1' : (pinAt 29).run a = .ok (decI (r1.headD 0), a) := e1
   cases hf : fe.find? (decI (r1.headD 0)) with
   | none =>
     rw [hf] at hfd
@@ -252,20 +252,20 @@ theorem boolCtors_ref (hN : NatGuardProg p) :
         have := hx1.1
         have hne : (ro.headD 0 != 0) = true := by simpa using hok
         rw [hne] at this; exact this.symm
-      cases h4 : callW p k "pin_at" [31] mo with
+      cases h4 : callW p k "pin_at" [30] mo with
       | none => rw [h4] at hw; simp [ntBW] at hw
       | some q4 =>
       obtain ⟨r4, m4⟩ := q4
       rw [h4, bW_some] at hw
-      have hm4 : m4 = mo := (pinAt_call hN.lPinAt (j := 32) rfl h4).1
+      have hm4 : m4 = mo := (pinAt_call hN.lPinAt (j := 31) rfl h4).1
       rw [hm4] at hw
       cases h5 : callW p k "env_find" [r4.headD 0, vis] mo with
       | none => rw [h5] at hw; simp [ntBW] at hw
       | some q5 =>
       obtain ⟨rg, m5⟩ := q5
       rw [h5, bW_some] at hw
-      obtain ⟨-, hm5, h0', hp4, hr4, e4, hfd2⟩ := pinFind_call hN (i := 31) (by decide) hS1 h4 (by rw [hm4]; exact h5)
-      have e4' : (pinAt 31).run a1 = .ok (decI (r4.headD 0), a1) := e4
+      obtain ⟨-, hm5, h0', hp4, hr4, e4, hfd2⟩ := pinFind_call hN (i := 30) (by decide) hS1 h4 (by rw [hm4]; exact h5)
+      have e4' : (pinAt 30).run a1 = .ok (decI (r4.headD 0), a1) := e4
       have hm5' : m5 = mo := hm5
       cases hf2 : fe.find? (decI (r4.headD 0)) with
       | none =>
@@ -352,28 +352,28 @@ theorem natOpGuard_ref (hN : NatGuardProg p) (c : Word) :
     have := hx3.1; have hne : (r3.headD 0 != 0) = true := by simpa using hz3
     rw [hne] at this; exact this.symm
   -- the two pinned comparison names, the division family, its membership test
-  cases h4 : callW p k "pin_at" [19] m3 with
+  cases h4 : callW p k "pin_at" [18] m3 with
   | none => rw [h4] at hw; simp [ntBW] at hw
   | some q4 =>
   obtain ⟨r4, m4⟩ := q4
   rw [h4, bW_some] at hw
-  obtain ⟨hm4, h0, hr4⟩ := pinAt_call hN.lPinAt (j := 20) rfl h4
+  obtain ⟨hm4, h0, hr4⟩ := pinAt_call hN.lPinAt (j := 19) rfl h4
   rw [hm4] at hw
-  cases h5 : callW p k "pin_at" [20] m3 with
+  cases h5 : callW p k "pin_at" [19] m3 with
   | none => rw [h5] at hw; simp [ntBW] at hw
   | some q5 =>
   obtain ⟨r5, m5⟩ := q5
   rw [h5, bW_some] at hw
-  obtain ⟨hm5, -, hr5⟩ := pinAt_call hN.lPinAt (j := 21) rfl h5
+  obtain ⟨hm5, -, hr5⟩ := pinAt_call hN.lPinAt (j := 20) rfl h5
   rw [hm5] at hw
   have hF3 := hS3.check.pins.full h0
-  have hp4 : H (r4.headD 0) := by rw [hr4]; exact hF3.names_lt 19 (by decide)
-  have hp5 : H (r5.headD 0) := by rw [hr5]; exact hF3.names_lt 20 (by decide)
-  have e4 : (pinAt 19).run a3 = .ok (decI (r4.headD 0), a3) := by
-    have := pinAt_run hF3 19 (by decide)
+  have hp4 : H (r4.headD 0) := by rw [hr4]; exact hF3.names_lt 18 (by decide)
+  have hp5 : H (r5.headD 0) := by rw [hr5]; exact hF3.names_lt 19 (by decide)
+  have e4 : (pinAt 18).run a3 = .ok (decI (r4.headD 0), a3) := by
+    have := pinAt_run hF3 18 (by decide)
     rw [hr4]; exact this
-  have e5 : (pinAt 20).run a3 = .ok (decI (r5.headD 0), a3) := by
-    have := pinAt_run hF3 20 (by decide)
+  have e5 : (pinAt 19).run a3 = .ok (decI (r5.headD 0), a3) := by
+    have := pinAt_run hF3 19 (by decide)
     rw [hr5]; exact this
   cases h6 : callW p k "nat_div_mod_names" [] m3 with
   | none => rw [h6] at hw; simp [ntBW] at hw

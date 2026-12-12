@@ -38,7 +38,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -266,7 +265,7 @@ theorem checkerProg_axArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romD
     AxArmProg (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
   prog_bundle [checkerProg_cvgAgreePB bs, StepIn.subPB bs checkerProg_cvgIn, hR.ci, hR.cv,
-    hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted]
+    hR.expr, hR.basis, hR.quot, hR.quotLifted]
 theorem checkerProg_thmArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
     ThmArmProg (Prog.subPB bs checkerProg) :=
   ⟨by chk_lk, (checkerProg_axArmPB bs hr hpre).ccv⟩
@@ -275,7 +274,7 @@ theorem checkerProg_opqArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop rom
     OpqArmProg (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
   prog_bundle [checkerProg_cvgAgreePB bs, StepIn.subPB bs checkerProg_cvgIn, hR.ci, hR.cv,
-    hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted, checkerProg_rcvaClosedPB bs]
+    hR.expr, hR.basis, hR.quot, hR.quotLifted, checkerProg_rcvaClosedPB bs]
 theorem checkerProg_quotArmPB : QuotArmProg (Prog.subPB bs checkerProg) := by
   prog_bundle [checkerProg_leafClosedPB bs]
 theorem checkerProg_rulesPB : RulesProg (Prog.subPB bs checkerProg) := by
@@ -348,14 +347,14 @@ theorem checkerProg_byteTowerPB : ByteTowerProg (Prog.subPB bs checkerProg) := b
 theorem checkerProg_strCertPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
     StrCertProg (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
-  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted,
+  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.quotLifted,
     checkerProg_byteGuardPB bs]
 
 /-- **The variant records' reader at the checker** (`DmProg10`, with the ROM's readers). -/
 theorem checkerProg_dm10PB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
     DmProg10 (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
-  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted,
+  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.quotLifted,
     checkerProg_strCertPB bs hr hpre]
 
 /-- **The UTF-8 certificates' gate at the checker** (`cscp_ref`). -/

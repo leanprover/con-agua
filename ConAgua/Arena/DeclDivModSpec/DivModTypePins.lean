@@ -131,9 +131,9 @@ theorem PinSetR.rd2 {m : Mem} {r : Word} {ip : INatOpPinSet} (h : PinSetR m r ip
 
 /-- The field index of op `c` in a variant. -/
 def dmSlotW (m : Mem) (c : Word) : Word :=
-  if c = pinW m 22 then 0 else if c = pinW m 24 then 2 else if c = pinW m 25 then 3
-  else if c = pinW m 26 then 4 else if c = pinW m 27 then 5 else if c = pinW m 28 then 6
-  else if c = pinW m 29 then 7 else 1
+  if c = pinW m 21 then 0 else if c = pinW m 23 then 2 else if c = pinW m 24 then 3
+  else if c = pinW m 25 then 4 else if c = pinW m 26 then 5 else if c = pinW m 27 then 6
+  else if c = pinW m 28 then 7 else 1
 
 theorem slotW_lt (m : Mem) (c : Word) : (dmSlotW m c).toNat < 8 := by
   unfold dmSlotW; repeat' split
@@ -187,35 +187,35 @@ theorem dmChoose_run {γ : Type} (xs : List γ) (d : γ) {m : Mem} {a : AState} 
   simp only [natDivName, natGcdName, natLandName, natLorName, natXorName, natShiftLeftName, natShiftRightName,
     pinNatDiv, pinNatGcd, pinNatLand, pinNatLor, pinNatXor, pinNatShiftLeft, pinNatShiftRight, PIN_NAT_DIV,
     PIN_NAT_GCD, PIN_NAT_LAND, PIN_NAT_LOR, PIN_NAT_XOR, PIN_NAT_SHIFT_LEFT, PIN_NAT_SHIFT_RIGHT, dmSlotW]
-  have p : ∀ i (hi : i < 51), (pinAt i).run a = .ok (decI (pinW m (1 + i)), a) := pinAt_run hF
-  have b : ∀ i (hi : i < 51), ((decI c : NIdx) == decI (pinW m (1 + i))) = decide (c = pinW m (1 + i)) :=
+  have p : ∀ i (hi : i < 48), (pinAt i).run a = .ok (decI (pinW m (1 + i)), a) := pinAt_run hF
+  have b : ∀ i (hi : i < 48), ((decI c : NIdx) == decI (pinW m (1 + i))) = decide (c = pinW m (1 + i)) :=
     fun i hi => decI_beq _ _ hc (hF.names_lt i hi)
-  simp only [StateT.run_bind, p 21 (by decide), L.Arena.except_ok_bind, b 21 (by decide), decide_eq_true_eq]
-  by_cases e0 : c = pinW m 22
+  simp only [StateT.run_bind, p 20 (by decide), L.Arena.except_ok_bind, b 20 (by decide), decide_eq_true_eq]
+  by_cases e0 : c = pinW m 21
   · rw [ite_eq_left e0, ite_eq_left e0]; rfl
   rw [ite_eq_right e0, ite_eq_right e0]
-  simp only [StateT.run_bind, p 23 (by decide), L.Arena.except_ok_bind, b 23 (by decide), decide_eq_true_eq]
-  by_cases e1 : c = pinW m 24
+  simp only [StateT.run_bind, p 22 (by decide), L.Arena.except_ok_bind, b 22 (by decide), decide_eq_true_eq]
+  by_cases e1 : c = pinW m 23
   · rw [ite_eq_left e1, ite_eq_left e1]; rfl
   rw [ite_eq_right e1, ite_eq_right e1]
-  simp only [StateT.run_bind, p 24 (by decide), L.Arena.except_ok_bind, b 24 (by decide), decide_eq_true_eq]
-  by_cases e2 : c = pinW m 25
+  simp only [StateT.run_bind, p 23 (by decide), L.Arena.except_ok_bind, b 23 (by decide), decide_eq_true_eq]
+  by_cases e2 : c = pinW m 24
   · rw [ite_eq_left e2, ite_eq_left e2]; rfl
   rw [ite_eq_right e2, ite_eq_right e2]
-  simp only [StateT.run_bind, p 25 (by decide), L.Arena.except_ok_bind, b 25 (by decide), decide_eq_true_eq]
-  by_cases e3 : c = pinW m 26
+  simp only [StateT.run_bind, p 24 (by decide), L.Arena.except_ok_bind, b 24 (by decide), decide_eq_true_eq]
+  by_cases e3 : c = pinW m 25
   · rw [ite_eq_left e3, ite_eq_left e3]; rfl
   rw [ite_eq_right e3, ite_eq_right e3]
-  simp only [StateT.run_bind, p 26 (by decide), L.Arena.except_ok_bind, b 26 (by decide), decide_eq_true_eq]
-  by_cases e4 : c = pinW m 27
+  simp only [StateT.run_bind, p 25 (by decide), L.Arena.except_ok_bind, b 25 (by decide), decide_eq_true_eq]
+  by_cases e4 : c = pinW m 26
   · rw [ite_eq_left e4, ite_eq_left e4]; rfl
   rw [ite_eq_right e4, ite_eq_right e4]
-  simp only [StateT.run_bind, p 27 (by decide), L.Arena.except_ok_bind, b 27 (by decide), decide_eq_true_eq]
-  by_cases e5 : c = pinW m 28
+  simp only [StateT.run_bind, p 26 (by decide), L.Arena.except_ok_bind, b 26 (by decide), decide_eq_true_eq]
+  by_cases e5 : c = pinW m 27
   · rw [ite_eq_left e5, ite_eq_left e5]; rfl
   rw [ite_eq_right e5, ite_eq_right e5]
-  simp only [StateT.run_bind, p 28 (by decide), L.Arena.except_ok_bind, b 28 (by decide), decide_eq_true_eq]
-  by_cases e6 : c = pinW m 29
+  simp only [StateT.run_bind, p 27 (by decide), L.Arena.except_ok_bind, b 27 (by decide), decide_eq_true_eq]
+  by_cases e6 : c = pinW m 28
   · rw [ite_eq_left e6, ite_eq_left e6]; rfl
   rw [ite_eq_right e6, ite_eq_right e6]
   rfl

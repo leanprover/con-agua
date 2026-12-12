@@ -14,8 +14,7 @@ public import ConAgua.Arena.Reasons
 /-!
 # The pinned basis blocks in L: a pin at a stream's names, the block's comparison, the quotient
 
-The twin's `Basis.lean` (`proof/ConRon/Arena/Basis.lean`) but for `andPinOk`
-(`DeclAndPin.lean`) and `BasisKind.decls`/`natA` (the ROM's `rom_basis_decls`, `rom_ci`): a pin at
+The twin's `Basis.lean` (`proof/ConRon/Arena/Basis.lean`) but for `BasisKind.decls`/`natA` (the ROM's `rom_basis_decls`, `rom_ci`): a pin at
 a stream's level-parameter names (`IConstantInfo.atLps`), the block's comparison with its pin
 (`pinListOk`), the name test that says a record is a pinned block's (`basisNameHit`), the reserved
 names' check (`basisNamesOk`, `basisNamesError`), what a quotient record stores (`quotAt`), the
@@ -28,7 +27,7 @@ quotient record's tests (`quotPinHit`, `quotPredsOk`). On lane `induct`'s conven
 * A list of level-parameter names `ps` is an `EREC` slice (a record's own, `(p + CI.cv + CV.lpsOff, p + CI.cv + CV.lpsLen)`);
   `atLps` shares it with the record it builds. The read-back names and levels of the twin
   (`readNamesM`, `Level.subst`) are the name handles themselves (`denoteN` injective):
-  `pinLinkOk`'s `Level.subst rp (r.map .param) (.param p)` is `canon_name_map`'s lookup.
+  `pinLinkOk`'s `Level.subst rp (r.map .param) (.param p)` is `param_rename`'s lookup.
 * A pin at new names is a fresh record (`ci_at_lps`): the cv inline (`cv_at_lps` writes 4 words),
   a definition's value, a recursor's rules (`rules_at_lps`, a fresh rule slice) renamed,
   every other word copied.
@@ -189,12 +188,12 @@ def pinCopyOk : FunDecl := lfn (c, pin) locals (io, il, d, a, e) {
 
 /-- `pin_link_go(ro, rl, rpo, rpl, co, cpo, n)`: the first `n` names of the `IW` slices `C` (at
 `co`) and `Cp` (at `cpo`): `C[i]` is `Cp[i]` under the renaming `Rp ↦ R` (`Level.subst` of a
-parameter: the first match, unlisted or past `R` unchanged: `canon_name_map`). -/
+parameter: the first match, unlisted or past `R` unchanged: `param_rename`). -/
 -- con-ron: ConRon/Arena/Basis.lean:116-125 ConRon.Arena.pinLinkOk
 @[no_expose, l_impl ConRon.Arena.pinLinkOk]
 def pinLinkGo : FunDecl := lfn (ro, rl, rpo, rpl, co, cpo, n) locals (x, r) {
   if n == 0 { return 1 };
-  x := call canon_name_map(rpo, rpl, ro, rl, IW.u64[cpo]);
+  x := call param_rename(rpo, rpl, ro, rl, IW.u64[cpo]);
   if IW.u64[co] != x { return 0 };
   r := call pin_link_go(ro, rl, rpo, rpl, co + 1, cpo + 1, n - 1);
   return r
@@ -506,7 +505,7 @@ lifted pin at its own names. -/
 -- con-ron: ConRon/Arena/Basis.lean:295-303 ConRon.Arena.quotStoredLifted
 @[no_expose, l_impl ConRon.Arena.quotStoredLifted]
 def quotStoredLiftedL : FunDecl := lfn (vis) locals (n, f, r, p, a, z, e) {
-  n := call pin_at(47);
+  n := call pin_at(46);
   (f, r) := call env_find(n, vis);
   if f == 0 { return 0 };
   p := call rom_quot_lifted(0);
@@ -535,15 +534,15 @@ def quotFormOkL : FunDecl := lfn (vis, k, q) locals (s, l) {
 }
 
 /-- `quot_preds_ok(vis, k)`: `quotPredsOk fe k`: the constants slot `k`'s type mentions stored
-(`Eq`, `Quot`, `Quot.mk`: pin slots `0`, `47`, `51`), all three read first. -/
+(`Eq`, `Quot`, `Quot.mk`: pin slots `0`, `46`, `48`), all three read first. -/
 -- con-ron: ConRon/Arena/Basis.lean:305-317 ConRon.Arena.quotPredsOk
 @[no_expose, l_impl ConRon.Arena.quotPredsOk]
 def quotPredsOk : FunDecl := lfn (vis, k) locals (n, he, hq, hm, r) {
   n := call pin_at(0);
   (he, r) := call env_find(n, vis);
-  n := call pin_at(47);
+  n := call pin_at(46);
   (hq, r) := call env_find(n, vis);
-  n := call pin_at(51);
+  n := call pin_at(48);
   (hm, r) := call env_find(n, vis);
   if k == 0 { return he };
   if k == 1 { return hq };

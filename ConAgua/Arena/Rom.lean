@@ -22,7 +22,7 @@ public import ConAgua.Front.ApplyExpr
 
 con-ron interns con-leche *values* (the pinned names, the basis blocks, the axiom shapes, the
 `Nat`-operation pin sets: `internName`, `internExprGo`, `internCI`, …) into the store, at startup
-(`internReservedPins`, `internAllPins`) and again inside some checks (`basisPinHit`, `andPinOk`,
+(`internReservedPins`, `internAllPins`) and again inside some checks (`basisPinHit`,
 the axiom pins). L has no such values: they are **bytes of the program's constant data** (`ldc`,
 `rom.c8[i]`), one byte string `rom` for the whole program, and one generic interner per value
 type reads them.

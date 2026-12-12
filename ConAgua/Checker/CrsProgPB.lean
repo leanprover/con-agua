@@ -29,7 +29,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -266,7 +265,7 @@ theorem checkerProg_coneProgPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop r
   have hR := checkerProg_romRefsPB bs hr hpre
   prog_bundle [closedW_subPB bs checkerProg_cmpClosed, closedW_subPB bs checkerProg_ndClosed,
     closedW_subPB bs checkerProg_ndDepClosed, checkerProg_cvgAgreePB bs,
-    StepIn.subPB bs checkerProg_cvgIn, hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted,
+    StepIn.subPB bs checkerProg_cvgIn, hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.quotLifted,
     checkerProg_leafClosedPB bs, (checkerProg_knotTopPB bs).knot.instLP, (checkerProg_knotTopPB bs).knot.hcl,
     (checkerProg_knotTopPB bs).knot.ls, checkerProg_coreStagePB bs, checkerProg_rulesPB bs]
 

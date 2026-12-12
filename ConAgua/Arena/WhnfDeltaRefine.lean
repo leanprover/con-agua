@@ -60,9 +60,9 @@ theorem rdW_off {b : Array Word} {q c : Word} {i : Nat} {w : Word} (hb : b[i]? =
 /-! ## Calls of the leaf readers, as facts about their runs -/
 
 theorem pinAt_word_spec (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St)
-    (i : Word) (hi : i.toNat < 51) :
+    (i : Word) (hi : i.toNat < 48) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 51 ∧
+    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧ i.toNat < 48 ∧
       r.headD 0 = pinW s₀.mem (1 + i.toNat); ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
@@ -87,18 +87,18 @@ theorem pinWord_word_spec (p : Prog) (hp : p.lookup "pin_word" = some pinWordL) 
 
 theorem callW_pinAt (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (m : Mem)
     (i : Word) (r : List Word) (m' : Mem) (h : callW p n "pin_at" [i] m = some (r, m'))
-    (hi : i.toNat < 51 := by decide) :
-    m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 51 ∧ r.headD 0 = pinW m (1 + i.toNat) := by
+    (hi : i.toNat < 48 := by decide) :
+    m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 48 ∧ r.headD 0 = pinW m (1 + i.toNat) := by
   obtain ⟨s', hs', hmem, -, h0, h1, h2⟩ :=
     triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (pinAt_word_spec p hp n _ i hi) h
   exact ⟨hs'.symm.trans hmem, h0, h1, h2⟩
 
-/-- `pin_at` at a literal's slot (`52 ≤ i < 66`) reads word `21 + i`. -/
+/-- `pin_at` at a literal's slot (`49 ≤ i < 63`) reads word `24 + i`. -/
 theorem pinAt_lit_spec (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (s₀ : St)
-    (i : Word) (hi : 52 ≤ i.toNat) (hi' : i.toNat < 66) :
+    (i : Word) (hi : 49 ≤ i.toNat) (hi' : i.toNat < 63) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pin_at" [i]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ pinW s₀.mem 0 ≠ 0 ∧
-      r.headD 0 = pinW s₀.mem (21 + i.toNat); ⊤⦄ := by
+      r.headD 0 = pinW s₀.mem (24 + i.toNat); ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
   cases n with
@@ -109,8 +109,8 @@ theorem pinAt_lit_spec (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Na
 
 theorem callW_pinAtLit (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat) (m : Mem)
     (i : Word) (r : List Word) (m' : Mem) (h : callW p n "pin_at" [i] m = some (r, m'))
-    (hi : 52 ≤ i.toNat := by decide) (hi' : i.toNat < 66 := by decide) :
-    m' = m ∧ pinW m 0 ≠ 0 ∧ r.headD 0 = pinW m (21 + i.toNat) := by
+    (hi : 49 ≤ i.toNat := by decide) (hi' : i.toNat < 63 := by decide) :
+    m' = m ∧ pinW m 0 ≠ 0 ∧ r.headD 0 = pinW m (24 + i.toNat) := by
   obtain ⟨s', hs', hmem, -, h0, h2⟩ :=
     triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (pinAt_lit_spec p hp n _ i hi hi') h
   exact ⟨hs'.symm.trans hmem, h0, h2⟩
@@ -852,7 +852,7 @@ section refs7
 variable (p : Prog)
 
 /-- **`pin_at(k); env_find(·, vis)` as runs**: the pinned name's lookup. -/
-theorem callW_pinFind (hp : WhnfDeltaProg' p) (k : Word) (hk : k.toNat < 51) (n : Nat) (m : Mem)
+theorem callW_pinFind (hp : WhnfDeltaProg' p) (k : Word) (hk : k.toNat < 48) (n : Nat) (m : Mem)
     {dn : NIdx → Option ConLeche.Name} {fe : IFEnv} (vis : Word) {a : AState}
     (hC : ∃ M eb, CoreS dn m a vis fe M eb) (r₁ : List Word) (m₁ : Mem) (r₂ : List Word) (m₂ : Mem)
     (h1 : callW p n "pin_at" [k] m = some (r₁, m₁))

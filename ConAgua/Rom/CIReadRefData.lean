@@ -37,8 +37,4 @@ theorem basisDecls_fit : ∀ (i : Nat) (hi : i < 5),
   | 4, _ => by decide +kernel +revert
   | _ + 5, h => absurd h (by omega)
 
-set_option maxRecDepth 100000 in
-theorem andPin_fit : ConLeche.andPin.all ciFits = true ∧ ConLeche.andPin.length < 2 ^ 63 := by
-  decide +kernel
-
 end L.Rom

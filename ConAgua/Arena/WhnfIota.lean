@@ -264,34 +264,19 @@ def recFireLevelCountL : FunDecl := lfn (k, lc, cpc) locals () {
   return lc
 }
 
-/-- `family_never_zero_at(mode, vis, p, us)`: is the family `p`'s sort never zero at the levels
-`us`: its recorded fact first (`neverZero`, word `p + 12`), else `former_never_zero_at`. -/
--- con-ron: ConRon/Arena/Core.lean:2928-2934 ConRon.Arena.familyNeverZeroAt
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.familyNeverZeroAt` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.familyNeverZeroAt]
-def familyNeverZeroAtL : FunDecl := lfn (mode, vis, p, us) locals (r) {
-  if EREC⦃p + ⟪CI.indCaps + Caps.neverZero⟫⦄ != 0 { return 1 };
-  r := call former_never_zero_at(mode, vis, p, us);
-  return r
-}
-
 /-- `eta_rescue_table(tq, ctor, cq, p)`: the structure-η rescue's standing condition at use:
 `tq` the family's projection table (`find_table`'s answer, `0` for none), `ctor` (its record `cq`)
-the table's constructor (`ProjTbl.ctor`, through the handle `tq`) of the η family `p` (`eta`) and carrying the family's level
-parameters; `And.intro` (pin 48, read only when the chain reaches it) is left to `And`'s rescue.
-The table (`tq`) or `0`. -/
+the table's constructor (`ProjTbl.ctor`, through the handle `tq`) of the η family `p` (`eta`) and
+carrying the family's level parameters. The table (`tq`) or `0`. -/
 -- con-ron: ConRon/Arena/Core.lean:2935-2947 ConRon.Arena.etaRescueTable?
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.etaRescueTable?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.etaRescueTable?]
-def etaRescueTableL : FunDecl := lfn (tq, ctor, cq, p) locals (r, ai) {
+def etaRescueTableL : FunDecl := lfn (tq, ctor, cq, p) locals (r) {
   if tq == 0 { return 0 };
   if EREC⦃p + ⟪CI.indCaps + Caps.eta⟫⦄ == 0 { return 0 };
   if EREC⦃tq + ⟪ProjTbl.ctor - 1⟫⦄ != ctor { return 0 };
   r := call er_sl_eq(EREC⦃cq + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃cq + ⟪CI.cv + CV.lpsLen⟫⦄, EREC⦃p + ⟪CI.cv + CV.lpsOff⟫⦄,
     EREC⦃p + ⟪CI.cv + CV.lpsLen⟫⦄);
   if r == 0 { return 0 };
-  ai := call pin_at(48);
-  if ctor == ai { return 0 };
   return tq
 }
 
@@ -330,36 +315,6 @@ def etaFabArgsL : FunDecl := lfn (T, to, tn, major, nF) locals (o2, n2) {
   return (to, tn + n2)
 }
 
-/-! ## `and_rescue_slots(vis, ctor, nP)` -/
-
-/-- The two-slot walk of `and_rescue_slots` (a named block, for the proofs): each slot stored,
-naming the rule's constructor at the major's parameter count, with two fields. -/
-def andRescueLoop : Stmt := lblk (vis, ctor, nP, an, j, flag, q) {
-  while j < 2 {
-    (flag, q) := call find_proj(vis, an, j);
-    if flag == 0 { return 0 };
-    if EREC⦃q + ⟪ProjTbl.ctor⟫⦄ != ctor { return 0 };
-    if EREC⦃q + ⟪ProjTbl.numParams⟫⦄ != nP { return 0 };
-    if EREC⦃q + ⟪ProjTbl.numFields⟫⦄ != 2 { return 0 };
-    j += 1
-  }
-}
-
-/-- con-leche: `CoreDefs.lean:793-806`/`:808-810`/`FEnv.lean:199-201` `andRescueSlotsGo` /
-`andRescueSlots` / `FEnv.andRescueSlotsF` — the pinned `And`'s two projection slots, ready to
-fire. `q` is the table record `find_proj` hands back (`RecLayout/Tbl.lean`). -/
--- con-ron: ConRon/Arena/Core.lean:2944-2956 ConRon.Arena.andRescueSlotsGo
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.andRescueSlotsGo` is gone upstream; re-check the L code and its proofs, then delete this line
--- con-ron: ConRon/Arena/Core.lean:2958-2965 ConRon.Arena.andRescueSlots
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.andRescueSlots` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.andRescueSlotsGo ConRon.Arena.andRescueSlots]
-def andRescueSlotsL : FunDecl := lfn (vis, ctor, nP) locals (an, j, flag, q) {
-  an := call pin_at(11);
-  j := 0;
-  ⟪andRescueLoop⟫;
-  return 1
-}
-
 /-! ## `fab_scope_ok(d, fab, major)` -/
 
 /-- con-leche: `Core.lean:502-663` (the shared scope guard) `fabScopeOk` — well-scoped, closed
@@ -381,16 +336,15 @@ def fabScopeOkL : FunDecl := lfn (d, fab, major) locals (ok) {
 `rec` (the recursor's own name) is unused by the twin (`_recName`) and so by this code too: it is
 accepted only to match the twin's argument list. The body is split into small functions
 (`WhnfM2C.lean`, `m2c_head` and its callees); this one saves the stack top and puts it back (the
-K and `And` arms leave slices on the spine stack; the twin has no stack, so restoring is always
+K arm leaves a slice on the spine stack; the twin has no stack, so restoring is always
 faithful). -/
 
 /-- con-leche: `Core.lean:601-757` `majorToCtor` (the rescue) — the
-stuck-major rescue: K-flagged (the recursor's `isK`), η-capable (`eta_rescue_table`), or the
-pinned `And`. No certificate on a fabricated
-spine; the K and `And` fabrications keep the type check, and the proof-irrelevance run is a
-certificate family (off at `.trusted`). The answer is the fabricated major, or the major itself. -/
+stuck-major rescue: K-flagged (the recursor's `isK`) or η-capable (`eta_rescue_table`, at any
+instance of the family, a proposition included). No certificate on a fabricated spine; the K
+fabrication keeps the type check, and its proof-irrelevance run is a certificate family (off at
+`.trusted`). The answer is the fabricated major, or the major itself. -/
 -- con-ron: ConRon/Arena/Core.lean:2972-3047 ConRon.Arena.majorToCtorRescue
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.majorToCtorRescue` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.majorToCtorRescue]
 def majorToCtorRescueL : FunDecl := lfn (mode, vis, d, rec, isK, ro, rc, major) locals (top, r) {
   top := CTL.u64[136];
@@ -867,7 +821,6 @@ structure IotaProg (p : Prog) : Prop where
   etaRescueTable : p.lookup "eta_rescue_table" = some etaRescueTableL
   etaProjs : p.lookup "eta_projs" = some etaProjsL
   etaFabArgs : p.lookup "eta_fab_args" = some etaFabArgsL
-  andRescueSlots : p.lookup "and_rescue_slots" = some andRescueSlotsL
   fabScopeOk : p.lookup "fab_scope_ok" = some fabScopeOkL
   majorToCtorRescue : p.lookup "major_to_ctor_rescue" = some majorToCtorRescueL
   majorToCtor : p.lookup "major_to_ctor" = some majorToCtorL
@@ -1009,13 +962,6 @@ needs the resulting memory (`SpineR`), so they are stated directly rather than t
 
 section specs
 variable (p : Prog) (hp : IotaProg p) (hw : WhnfCallees p) (hc : IotaCallees p)
-
-/-- con-leche: `CoreDefs.lean:1105-1119`/`FEnv.lean:179-181` `andRescueSlots`. -/
-def AndRescueSlotsOK (p : Prog) : Prop :=
-  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb ctor nP : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW ctor →
-    CoreSpec p n "and_rescue_slots" [vis, ctor, nP]
-      (andRescueSlots fe (decI ctor) nP.toNat) decBool s₀ a₀ dn vis fe MM eb
 
 /-- con-leche: `Core.lean:502-663` (the shared scope guard) `fabScopeOk`. -/
 def FabScopeOkOK (p : Prog) : Prop :=

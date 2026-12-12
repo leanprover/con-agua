@@ -51,42 +51,42 @@ theorem natOpCod_ref (hN : NatTyProg p) (c e : Word) :
   have hw := callW_model (M := fun mm => natOpCodW p (k + 1) mm vis c e) (natOpCod_specW p hN.lNatOpCod (k + 1) · vis c e) hcall
   rw [natOpCodW.arm1] at hw
   simp only [erRd_foldN] at hw
-  cases h1 : callW p k "pin_at" [19] m with
+  cases h1 : callW p k "pin_at" [18] m with
   | none => rw [h1] at hw; simp [ntBW] at hw
   | some q1 =>
   obtain ⟨r1, m1⟩ := q1
   rw [h1, bW_some] at hw
-  obtain ⟨hm1, h0, hr1⟩ := pinAt_call hN.lPinAt (j := 20) rfl h1
+  obtain ⟨hm1, h0, hr1⟩ := pinAt_call hN.lPinAt (j := 19) rfl h1
   rw [hm1] at hw
-  cases h2 : callW p k "pin_at" [20] m with
+  cases h2 : callW p k "pin_at" [19] m with
   | none => rw [h2] at hw; simp [ntBW] at hw
   | some q2 =>
   obtain ⟨r2, m2⟩ := q2
   rw [h2, bW_some] at hw
-  obtain ⟨hm2, -, hr2⟩ := pinAt_call hN.lPinAt (j := 21) rfl h2
+  obtain ⟨hm2, -, hr2⟩ := pinAt_call hN.lPinAt (j := 20) rfl h2
   rw [hm2] at hw
   have hF := hS.check.pins.full h0
-  have hp1 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 19 (by decide)
-  have hp2 : H (r2.headD 0) := by rw [hr2]; exact hF.names_lt 20 (by decide)
-  have e1 : (pinAt 19).run a = .ok (decI (r1.headD 0), a) := by
-    have := pinAt_run hF 19 (by decide); rw [hr1]; exact this
-  have e2 : (pinAt 20).run a = .ok (decI (r2.headD 0), a) := by
-    have := pinAt_run hF 20 (by decide); rw [hr2]; exact this
+  have hp1 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 18 (by decide)
+  have hp2 : H (r2.headD 0) := by rw [hr2]; exact hF.names_lt 19 (by decide)
+  have e1 : (pinAt 18).run a = .ok (decI (r1.headD 0), a) := by
+    have := pinAt_run hF 18 (by decide); rw [hr1]; exact this
+  have e2 : (pinAt 19).run a = .ok (decI (r2.headD 0), a) := by
+    have := pinAt_run hF 19 (by decide); rw [hr2]; exact this
   have hcond : ((decI c : NIdx) == decI (r1.headD 0) || (decI c : NIdx) == decI (r2.headD 0)) =
       decide (c = r1.headD 0 ∨ c = r2.headD 0) := by
     rw [decI_beq _ _ hc hp1, decI_beq _ _ hc hp2]; simp
   by_cases hP : c = r1.headD 0 ∨ c = r2.headD 0
   · rw [ite_eq_left hP] at hw
-    cases h3 : callW p k "pin_at" [29] m with
+    cases h3 : callW p k "pin_at" [28] m with
     | none => rw [h3] at hw; simp [ntBW] at hw
     | some q3 =>
     obtain ⟨r3, m3⟩ := q3
     rw [h3, bW_some] at hw
-    obtain ⟨hm3, -, hr3⟩ := pinAt_call hN.lPinAt (j := 30) rfl h3
+    obtain ⟨hm3, -, hr3⟩ := pinAt_call hN.lPinAt (j := 29) rfl h3
     rw [hm3] at hw
-    have hp3 : H (r3.headD 0) := by rw [hr3]; exact hF.names_lt 29 (by decide)
-    have e3 : (pinAt 29).run a = .ok (decI (r3.headD 0), a) := by
-      have := pinAt_run hF 29 (by decide); rw [hr3]; exact this
+    have hp3 : H (r3.headD 0) := by rw [hr3]; exact hF.names_lt 28 (by decide)
+    have e3 : (pinAt 28).run a = .ok (decI (r3.headD 0), a) := by
+      have := pinAt_run hF 28 (by decide); rw [hr3]; exact this
     cases h4 : callW p k "const_e" [r3.headD 0] m with
     | none => rw [h4] at hw; simp [ntBW] at hw
     | some q4 =>
@@ -252,17 +252,17 @@ theorem natOpTyPinned_ref (hN : NatTyProg p) (c ty : Word) :
   rw [h2, bW_some] at hw
   obtain ⟨x2, a2, hrun2, hS2, hg2, hx2l, hx2⟩ := constE_ref (vis := vis) (fe := fe)
     hN.toMasterProg (r1.headD 0) k m a nc m2 ⟨hS, hp1⟩ h2
-  cases h3 : callW p k "pin_at" [14] m2 with
+  cases h3 : callW p k "pin_at" [13] m2 with
   | none => rw [h3] at hw; simp [ntBW] at hw
   | some q3 =>
   obtain ⟨pr, m3⟩ := q3
   rw [h3, bW_some] at hw
-  obtain ⟨hm3, h02, hr3⟩ := pinAt_call hN.lPinAt (j := 15) rfl h3
+  obtain ⟨hm3, h02, hr3⟩ := pinAt_call hN.lPinAt (j := 14) rfl h3
   rw [hm3] at hw
   have hF2 := hS2.check.pins.full h02
-  have hp3 : H (pr.headD 0) := by rw [hr3]; exact hF2.names_lt 14 (by decide)
-  have e3 : (pinAt 14).run a2 = .ok (decI (pr.headD 0), a2) := by
-    have := pinAt_run hF2 14 (by decide); rw [hr3]; exact this
+  have hp3 : H (pr.headD 0) := by rw [hr3]; exact hF2.names_lt 13 (by decide)
+  have e3 : (pinAt 13).run a2 = .ok (decI (pr.headD 0), a2) := by
+    have := pinAt_run hF2 13 (by decide); rw [hr3]; exact this
   have htag : ((decI ty : EIdx).tag == ETag.forallE) = decide (tagW ty = 6) := decI_tag_forallE_beq ty hty
   have hbeqc : ((decI c : NIdx) == decI (pr.headD 0)) = decide (c = pr.headD 0) := decI_beq _ _ hc hp3
   have hshort : ¬ tagW ty = 6 → ∃ x a', (natOpTyPinned fe (decI c) (decI ty)).run a = .ok (x, a') ∧ KeepPost vis fe decW0B m m' a' r x := by

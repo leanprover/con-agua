@@ -267,7 +267,7 @@ theorem tmo_ref {p : Prog} (hP : TmoOProg p) (hIlpf : IlpfF p) (hK : KnotStagePr
   unfold tmoOutT
   -- `pin_at`
   refine RefE.bindLift (fun _ => rfl) fun r1 m1 h1 => ?_
-  obtain ⟨s1, rfl, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (L.Arena.pinAt_specW p hP.pin n _ 47) h1
+  obtain ⟨s1, rfl, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (L.Arena.pinAt_specW p hP.pin n _ 46) h1
   obtain ⟨hm1, rfl, hqH, hrun1⟩ := L.Arena.pinAtW_ok (a := a) hW1 hS.check.pins
   refine ⟨_, _, hrun1, ?_⟩
   dsimp only [tmoE.k_pin_at]

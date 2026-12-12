@@ -6,7 +6,7 @@ import ConAgua.Arena.IndSumSpec.ConsBlockRecsTF
 import ConAgua.Arena.DeclCanonEq
 import ConAgua.Arena.IlpRd
 import ConAgua.Arena.DeclCanonLvl
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConRon.Bridge.Checker.Inv
 import ConRon.Bridge.Specs
 import ConAgua.Arena.IndexLoops
@@ -349,7 +349,7 @@ end copies
 /-! ## `pin_link_ok`: the renaming on handles is con-leche's on names -/
 
 /-- con-leche's `Level.subst` of a parameter at `.param` values, as a renaming of names (the
-handle side's `canonNameMap`, on names). -/
+handle side's `paramRename`, on names). -/
 def cnmN (ks vs : List ConLeche.Name) (n : ConLeche.Name) : ConLeche.Name :=
   match ks.findIdx? (fun k => k == n) with
   | some i => vs.getD i n
@@ -370,19 +370,83 @@ theorem subst_go_param : ∀ (ks vs : List ConLeche.Name) (n : ConLeche.Name),
       simp only [cnmN, List.findIdx?_cons, hb]
       cases ks.findIdx? (fun k => k == n) <;> simp
 
-theorem canonNameMap_cnm {ns : ConRon.Arena.NStore} (hns : ConRon.Arena.NStoreWF ns)
+/-- A denoted name list's entries denote, entry by entry. -/
+theorem denoteNList_get {ns : ConRon.Arena.NStore} :
+    ∀ (hs : List NIdx) (xs : List ConLeche.Name),
+      Frontend.denoteNList ns hs = some xs → ∀ (i : Nat) (hi : i < hs.length),
+        ∃ (hx : i < xs.length), ConRon.Arena.denoteN ns hs[i] = some xs[i] := by
+  intro hs
+  induction hs with
+  | nil => intro xs _ i hi; simp at hi
+  | cons a as ih =>
+    intro xs h i hi
+    simp only [Frontend.denoteNList] at h
+    cases ha : ConRon.Arena.denoteN ns a with
+    | none => rw [ha] at h; simp at h
+    | some y =>
+      cases has : Frontend.denoteNList ns as with
+      | none => rw [ha, has] at h; simp at h
+      | some ys =>
+        rw [ha, has] at h
+        simp only [Option.some.injEq] at h
+        subst h
+        cases i with
+        | zero => exact ⟨by simp, by simpa using ha⟩
+        | succ k =>
+          simp only [List.length_cons, Nat.add_lt_add_iff_right] at hi
+          obtain ⟨hk, hd⟩ := ih ys has k hi
+          exact ⟨by simpa using hk, by simpa using hd⟩
+
+/-- **The two `findIdx?`s are one**: the parameter handle list finds `n` exactly where the denoted
+list finds `n`'s name (`denoteN`'s functionality and injectivity). -/
+theorem findIdx_denote {ns : ConRon.Arena.NStore} (hns : ConRon.Arena.NStoreWF ns) :
+    ∀ (ps : List NIdx) (psN : List ConLeche.Name),
+      Frontend.denoteNList ns ps = some psN →
+      ∀ (n : NIdx) (nm : ConLeche.Name), ConRon.Arena.denoteN ns n = some nm →
+        ps.findIdx? (fun p => p == n) = psN.findIdx? (fun p => p == nm) := by
+  intro ps
+  induction ps with
+  | nil =>
+    intro psN h n nm _
+    simp only [Frontend.denoteNList, Option.some.injEq] at h
+    subst h; rfl
+  | cons a as ih =>
+    intro psN h n nm hn
+    simp only [Frontend.denoteNList] at h
+    cases ha : ConRon.Arena.denoteN ns a with
+    | none => rw [ha] at h; simp at h
+    | some y =>
+      cases has : Frontend.denoteNList ns as with
+      | none => rw [ha, has] at h; simp at h
+      | some ys =>
+        rw [ha, has] at h
+        simp only [Option.some.injEq] at h
+        subst h
+        have hhead : (a == n) = (y == nm) := by
+          by_cases hae : a = n
+          · subst hae
+            rw [hn] at ha
+            obtain rfl := Option.some.inj ha
+            simp
+          · have hne' : ¬ y = nm := by
+              intro hxy; subst hxy
+              exact hae (ConRon.Arena.denoteN_inj hns ha hn)
+            rw [beq_eq_false_iff_ne.mpr hae, beq_eq_false_iff_ne.mpr hne']
+        simp only [List.findIdx?_cons, hhead, ih ys has n nm hn]
+
+theorem paramRename_cnm {ns : ConRon.Arena.NStore} (hns : ConRon.Arena.NStoreWF ns)
     {ps cs : List NIdx} {psN csN : List ConLeche.Name}
     (hp : Frontend.denoteNList ns ps = some psN) (hc : Frontend.denoteNList ns cs = some csN)
     {n : NIdx} {nm : ConLeche.Name} (hn : ConRon.Arena.denoteN ns n = some nm) :
-    ConRon.Arena.denoteN ns (ConRon.Arena.canonNameMap ps cs n) = some (cnmN psN csN nm) := by
-  have hfi := ConRon.Bridge.canonFindIdx_denote hns ps psN hp n nm hn
-  simp only [ConRon.Arena.canonNameMap, cnmN, hfi]
+    ConRon.Arena.denoteN ns (L.Ind.paramRename ps cs n) = some (cnmN psN csN nm) := by
+  have hfi := findIdx_denote hns ps psN hp n nm hn
+  simp only [L.Ind.paramRename, cnmN, hfi]
   cases psN.findIdx? (fun p => p == nm) with
   | none => exact hn
   | some i =>
     have hlen := ConRon.Bridge.denoteNList_length cs csN hc
     by_cases hi : i < cs.length
-    · obtain ⟨hx, hd⟩ := ConRon.Bridge.denoteNList_get cs csN hc i hi
+    · obtain ⟨hx, hd⟩ := denoteNList_get cs csN hc i hi
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
         List.getElem?_eq_getElem hx, Option.getD_some]
       exact hd
@@ -395,7 +459,7 @@ theorem denoteNList_map_cnm {ns : ConRon.Arena.NStore} (hns : ConRon.Arena.NStor
     {ps cs : List NIdx} {psN csN : List ConLeche.Name}
     (hp : Frontend.denoteNList ns ps = some psN) (hc : Frontend.denoteNList ns cs = some csN) :
     ∀ (xs : List NIdx) (xsN : List ConLeche.Name), Frontend.denoteNList ns xs = some xsN →
-      Frontend.denoteNList ns (xs.map (ConRon.Arena.canonNameMap ps cs)) = some (xsN.map (cnmN psN csN))
+      Frontend.denoteNList ns (xs.map (L.Ind.paramRename ps cs)) = some (xsN.map (cnmN psN csN))
   | [], xsN, h => by simp [Frontend.denoteNList] at h ⊢; exact h
   | x :: xs, xsN, h => by
     cases hx : ConRon.Arena.denoteN ns x with
@@ -407,14 +471,14 @@ theorem denoteNList_map_cnm {ns : ConRon.Arena.NStore} (hns : ConRon.Arena.NStor
         simp only [Frontend.denoteNList, hx, hxs, Option.some.injEq] at h
         subst h
         have := denoteNList_map_cnm hns hp hc xs ys hxs
-        simp only [List.map_cons, Frontend.denoteNList, canonNameMap_cnm hns hp hc hx, this]
+        simp only [List.map_cons, Frontend.denoteNList, paramRename_cnm hns hp hc hx, this]
 
 /-- **con-leche's `pinLinkOk` on the read-back names is the renaming test on handles.** -/
 theorem pinLinkOk_handles {st : EStore} (hwf : StoreWF st) {R Rp C Cp : List NIdx}
     {RT RpT CT CpT : List ConLeche.Name}
     (hR : Frontend.denoteNList st.ns R = some RT) (hRp : Frontend.denoteNList st.ns Rp = some RpT)
     (hC : Frontend.denoteNList st.ns C = some CT) (hCp : Frontend.denoteNList st.ns Cp = some CpT) :
-    ConLeche.pinLinkOk RT RpT CT CpT = decide (C = Cp.map (ConRon.Arena.canonNameMap Rp R)) := by
+    ConLeche.pinLinkOk RT RpT CT CpT = decide (C = Cp.map (L.Ind.paramRename Rp R)) := by
   obtain ⟨rk, hrk⟩ := hwf
   have hns : ConRon.Arena.NStoreWF st.ns := hrk.nsWF
   have hm := denoteNList_map_cnm hns hRp hR Cp CpT hCp
@@ -447,7 +511,7 @@ theorem pinLinkGoW_ok (hP : PinListLProg p) {m : Mem} {ro rl rpo rpl : Word} {R 
     ∀ (n : Nat) (co cpo k : Word) (C Cp : List NIdx) (r : List Word) (m' : Mem),
       decHL m co.toNat k.toNat = some C → decHL m cpo.toNat k.toNat = some Cp →
       pinLinkGoW p n m ro rl rpo rpl co cpo k = some (r, m') →
-      m' = m ∧ (r.headD 0 ≠ 0 ↔ C = Cp.map (ConRon.Arena.canonNameMap Rp R)) := by
+      m' = m ∧ (r.headD 0 ≠ 0 ↔ C = Cp.map (L.Ind.paramRename Rp R)) := by
   have hc := hP.canon
   intro n
   induction n with
@@ -465,19 +529,19 @@ theorem pinLinkGoW_ok (hP : PinListLProg p) {m : Mem} {ro rl rpo rpl : Word} {R 
   rw [ite_eq_right hk] at h
   obtain ⟨w, C', rfl, hw, hwlt, hC'⟩ := decHL_cons hC hk (decHL_bnd m co k hC hsz)
   obtain ⟨v, Cp', rfl, hv, hvlt, hCp'⟩ := decHL_cons hCp hk (decHL_bnd m cpo k hCp hsz)
-  cases h1 : callW p n "canon_name_map" [rpo, rpl, ro, rl, rdW (m.arr64 IW) cpo] m with
-  | none => rw [h1] at h; simp [pinLinkGoW.k_canon_name_map] at h
+  cases h1 : callW p n "param_rename" [rpo, rpl, ro, rl, rdW (m.arr64 IW) cpo] m with
+  | none => rw [h1] at h; simp [pinLinkGoW.k_param_rename] at h
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
   obtain ⟨s1, rfl, -, hm1, hlt1, hd1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (canonNameMap_refines p (hc.get "sl_find") (hc.get "sl_getd") (hc.get "canon_name_map") n _
+    (paramRename_refines p (hc.get "sl_find") (hc.get "sl_getd") (hc.get "param_rename") n _
       rpo rpl ro rl _ Rp R hRp hR (decHL_bnd m rpo rpl hRp hsz) (decHL_bnd m ro rl hR hsz)
       (by rw [hv]; exact hvlt)) h1
-  rw [h1, pinLinkGoW.k_canon_name_map.eq_2] at h
+  rw [h1, pinLinkGoW.k_param_rename.eq_2] at h
   simp only at hm1
   rw [hm1, hw] at h
   rw [hv] at hd1
-  have hiff : (decI w : NIdx) = ConRon.Arena.canonNameMap Rp R (decI v) ↔ w = r1.headD 0 := by
+  have hiff : (decI w : NIdx) = L.Ind.paramRename Rp R (decI v) ↔ w = r1.headD 0 := by
     rw [← hd1]; exact decI_inj_iff hwlt hlt1
   by_cases hne : w ≠ r1.headD 0
   · rw [ite_eq_left hne] at h; cases h
@@ -505,7 +569,7 @@ theorem pinLinkOkW_ok (hP : PinListLProg p) {m : Mem} {ro rl rpo rpl : Word} {R 
     {n : Nat} {co cl cpo cpl : Word} {C Cp : List NIdx} {r : List Word} {m' : Mem}
     (hC : decHL m co.toNat cl.toNat = some C) (hCp : decHL m cpo.toNat cpl.toNat = some Cp)
     (h : pinLinkOkLW p n m ro rl rpo rpl co cl cpo cpl = some (r, m')) :
-    m' = m ∧ (r.headD 0 ≠ 0 ↔ C = Cp.map (ConRon.Arena.canonNameMap Rp R)) := by
+    m' = m ∧ (r.headD 0 ≠ 0 ↔ C = Cp.map (L.Ind.paramRename Rp R)) := by
   cases n with
   | zero => simp [pinLinkOkLW] at h
   | succ n =>
@@ -541,7 +605,7 @@ theorem pinLinkOk_twin {m : Mem} {a : AState} (hT : StageT dn vis fe m a)
     (hR : Frontend.denoteNList a.store.ns R = some RT) (hRp : Frontend.denoteNList a.store.ns Rp = some RpT)
     (hC : Frontend.denoteNList a.store.ns C = some CT) (hCp : Frontend.denoteNList a.store.ns Cp = some CpT) :
     ∃ a', (ConRon.Arena.pinLinkOk R Rp C Cp).run a =
-        .ok (decide (C = Cp.map (ConRon.Arena.canonNameMap Rp R)), a') ∧
+        .ok (decide (C = Cp.map (L.Ind.paramRename Rp R)), a') ∧
       StageT dn vis fe m a' ∧ ConRon.Bridge.StateOK a' ∧ ConRon.Bridge.ReadOK a' ∧ Ext a.store a'.store := by
   obtain ⟨X1, h1, hc1⟩ := L.Arena.readNamesM_run' R a RT (denoteNList_mapM hR) hT.twin.den.readN
   obtain ⟨X2, h2, hc2⟩ := L.Arena.readNamesM_run' Rp { a with caches := { a.caches with readNC := X1 } } RpT
@@ -777,20 +841,20 @@ theorem rulesLinkOkW_ok (hP : PinListLProg p) {block pins : List IConstantInfo}
     (ConRon.Bridge.denoteCV_inv (ConRon.Bridge.denoteCI_toConstantVal hxCp)).2.1
   have hstep : (ConRon.Arena.rulesLinkOk block pins R Rp (rl0 :: rls)).run a =
       (if decide (C.toConstantVal.levelParams =
-          Cp.toConstantVal.levelParams.map (ConRon.Arena.canonNameMap Rp R)) then
+          Cp.toConstantVal.levelParams.map (L.Ind.paramRename Rp R)) then
         ConRon.Arena.rulesLinkOk block pins R Rp rls else pure false).run a5 := by
     simp only [ConRon.Arena.rulesLinkOk, hctor, x1, x2, StateT.run_bind, hrun5, L.Arena.except_ok_bind]
   rw [h5, rulesLinkOkW.k_pin_link_ok.eq_2] at h
   by_cases h0 : r5.headD 0 = 0
   · rw [ite_eq_left h0] at h; cases h
     have hf : ¬ C.toConstantVal.levelParams =
-        Cp.toConstantVal.levelParams.map (ConRon.Arena.canonNameMap Rp R) := fun e => hb5.mpr e h0
+        Cp.toConstantVal.levelParams.map (L.Ind.paramRename Rp R) := fun e => hb5.mpr e h0
     refine ⟨false, a5, by rw [hstep, decide_eq_false hf]; rfl, ?_⟩
     rw [e5]
     exact ⟨hT5, hg34, hok5, hr5, hx5, by simp⟩
   rw [ite_eq_right h0] at h
   have ht : C.toConstantVal.levelParams =
-      Cp.toConstantVal.levelParams.map (ConRon.Arena.canonNameMap Rp R) := hb5.mp h0
+      Cp.toConstantVal.levelParams.map (L.Ind.paramRename Rp R) := hb5.mp h0
   rw [e5] at h
   cases h6 : rulesLinkOkW p n m4 bo bl po pl ro rl rpo rpl (qo + Rule.size) (ql - 1) with
   | none => rw [h6] at h; simp [rulesLinkOkW.k_rules_link_ok] at h

@@ -154,9 +154,9 @@ def listConsTyOkL : FunDecl :=
 @[no_expose, l_impl ConRon.Arena.stringOfByteArrayTyOk]
 def stringOfByteArrayTyOkL : FunDecl :=
   lfn (found, p) locals (lo, ll, ty, ba, bc, vn, vc, b0, va, sn, sc, inn, t) {
-  ba := call pin_at(54);
+  ba := call pin_at(51);
   bc := call const_e(ba);
-  vn := call pin_at(55);
+  vn := call pin_at(52);
   vc := call const_e(vn);
   b0 := call intern_bvar(0);
   va := call mk_app(vc, b0);
@@ -197,7 +197,7 @@ def arrayMkTyOkL : FunDecl :=
   ps := call str_ls1(pl);
   li := call pin_at(7);
   lc := call intern_const(li, ps);
-  ai := call pin_at(57);
+  ai := call pin_at(54);
   ac := call intern_const(ai, ps);
   b0 := call intern_bvar(0);
   b1 := call intern_bvar(1);
@@ -215,14 +215,14 @@ interned first, then compared. -/
 @[no_expose, l_impl ConRon.Arena.byteArrayMkTyOk]
 def byteArrayMkTyOkL : FunDecl :=
   lfn (found, p) locals (lo, ll, ty, an, zl, zs, ac, un, uc, dm, bn, bc, t) {
-  an := call pin_at(57);
+  an := call pin_at(54);
   zl := call pin_word(53);
   zs := call str_ls1(zl);
   ac := call intern_const(an, zs);
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   dm := call mk_app(ac, uc);
-  bn := call pin_at(54);
+  bn := call pin_at(51);
   bc := call const_e(bn);
   t := call mk_forall(dm, bc);
   if found == 0 { return 0 };
@@ -237,7 +237,7 @@ compared. -/
 @[no_expose, l_impl ConRon.Arena.uint8OfNatTyOk]
 def uint8OfNatTyOkL : FunDecl := lfn (found, p) locals (lo, ll, ty, nt, un, nc, uc, t) {
   nt := call pin_at(1);
-  un := call pin_at(59);
+  un := call pin_at(56);
   nc := call const_e(nt);
   uc := call const_e(un);
   t := call mk_forall(nc, uc);
@@ -303,7 +303,7 @@ def litShapeOkL : FunDecl := lfn (p) locals (n, x, r) {
   if n == x { r := call nat_succ_at_cv(p + ⟪CI.cv⟫); return r };
   x := call pin_at(5);
   if n == x { r := call string_ty_ok(1, p); return r };
-  x := call pin_at(52);
+  x := call pin_at(49);
   if n == x { r := call string_of_byte_array_ty_ok(1, p); return r };
   x := call pin_at(7);
   if n == x { r := call list_ty_ok(1, p); return r };
@@ -311,17 +311,17 @@ def litShapeOkL : FunDecl := lfn (p) locals (n, x, r) {
   if n == x { r := call list_nil_ty_ok(1, p); return r };
   x := call pin_at(9);
   if n == x { r := call list_cons_ty_ok(1, p); return r };
-  x := call pin_at(54);
+  x := call pin_at(51);
   if n == x { r := call byte_array_ty_ok(1, p); return r };
-  x := call pin_at(56);
+  x := call pin_at(53);
   if n == x { r := call byte_array_mk_ty_ok(1, p); return r };
-  x := call pin_at(57);
+  x := call pin_at(54);
   if n == x { r := call array_ty_ok(1, p); return r };
-  x := call pin_at(58);
+  x := call pin_at(55);
   if n == x { r := call array_mk_ty_ok(1, p); return r };
-  x := call pin_at(59);
+  x := call pin_at(56);
   if n == x { r := call uint8_ty_ok(1, p); return r };
-  x := call pin_at(60);
+  x := call pin_at(57);
   if n == x { r := call uint8_of_nat_ty_ok(1, p); return r };
   return 1
 }
@@ -397,7 +397,7 @@ form uses (`List.cons.{0} Char`, `Char.ofNat`, `List.nil.{0} Char`), interned in
   lcN := call pin_at(9);
   lc := call intern_const(lcN, zs);
   cons := call mk_app(lc, chC);
-  coN := call pin_at(12);
+  coN := call pin_at(11);
   ofNat := call const_e(coN);
   return (cons, ofNat, nilE)
 }

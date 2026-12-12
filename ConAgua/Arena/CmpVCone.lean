@@ -4,7 +4,7 @@ public import ConRon.Bridge.Compare.Cone
 public import ConAgua.Arena.CmpVMates
 public import ConRon.Bridge.Modular.Roots
 import ConRon.Bridge.Specs
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 
 @[expose] public section
 

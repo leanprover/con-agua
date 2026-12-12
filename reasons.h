@@ -41,7 +41,6 @@ static const char *const reasons[] = {
   "whnf beyond the supported fragment",
   "Nat literal without the Nat basis declarations",
   "No such constructor …",
-  "`And` must be the standard `And`",
   "application type mismatch",
   "constructor … declares cidx …; it is constructor … of …",
   "constructor … declares induct …; it is a constructor of …",

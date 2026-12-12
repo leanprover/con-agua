@@ -16,7 +16,7 @@ import all ConAgua.Arena.WhnfIota
 /-!
 # `major_to_ctor`: the twin split along the L pieces, and the leaf specs
 
-The twin `majorToCtor` (`Core.lean:1705-1820`) is one function; its pieces are named here
+The twin `majorToCtorRescue` is one function; its pieces are named here
 (`m2cHeadT` … `m2cCheckT`), each the twin's own code with the values decoded so far as
 parameters, and `majorToCtorRescue` unfolds into them by `rfl` (`majorToCtorRescue_eq`). Each L piece of
 `WhnfM2C.lean` has a unified model (`Verdict/WhnfModels6E.lean`); `major_to_ctor` itself and the
@@ -45,7 +45,7 @@ def m2cPreT (r : CoreFnsA) (depth : Nat) (major : EIdx) (k : EIdx → NIdx → L
     | _ => pure major
   else pure major
 
-/-- The scope guard, the type check and proof irrelevance of a fabricated `fab` (K, `And`). -/
+/-- The scope guard, the type check and proof irrelevance of the K arm's fabricated `fab`. -/
 def m2cCheckT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat)
     (tmaj fab major : EIdx) : AM EIdx := do
   if ← fabScopeOk depth fab major then do
@@ -75,63 +75,34 @@ def m2cKT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) 
     if T' = T ∧ lpl = ustl.length then m2cK2T mode r fe depth ctor cnP tmaj ust major
     else pure major
 
-/-- The η arm's fabrication: the instantiated non-`Prop` test at the use, the stored fact first
-(`familyNeverZeroAt`), the η spine at the table's constructor and field count. -/
-def m2cEta2T (r : CoreFnsA) (depth : Nat) (T : NIdx) (cvT : IConstantVal)
-    (caps : IIndCaps) (tbl : IProjTable) (targs : List EIdx) (ust : LsIdx) (major : EIdx) :
-    AM EIdx := do
-  if ← familyNeverZeroAt r cvT caps ust then do
-    let fabArgs ← etaFabArgsE T targs major tbl.numFields
-    let hd ← internE (.const tbl.ctor ust)
-    let fab ← mkAppN hd fabArgs
-    if ← fabScopeOk depth fab major then pure fab
-    else pure major
+/-- The η arm's fabrication, at any instance of the family: the η spine at the table's constructor
+and field count. -/
+def m2cEta2T (depth : Nat) (T : NIdx) (tbl : IProjTable) (targs : List EIdx) (ust : LsIdx)
+    (major : EIdx) : AM EIdx := do
+  let fabArgs ← etaFabArgsE T targs major tbl.numFields
+  let hd ← internE (.const tbl.ctor ust)
+  let fab ← mkAppN hd fabArgs
+  if ← fabScopeOk depth fab major then pure fab
   else pure major
 
 /-- The η arm. -/
-def m2cEtaT (r : CoreFnsA) (depth : Nat) (T : NIdx) (cvT : IConstantVal)
-    (caps : IIndCaps) (tbl : IProjTable) (major : EIdx) : AM EIdx :=
+def m2cEtaT (r : CoreFnsA) (depth : Nat) (T : NIdx) (cvT : IConstantVal) (tbl : IProjTable)
+    (major : EIdx) : AM EIdx :=
   m2cPreT r depth major fun tmaj T' ust => do
     let ustl ← viewLs ust
     let targs ← getAppArgs coreWalkFuel tmaj
     if T' = T ∧ targs.length = tbl.numParams ∧ ustl.length = cvT.levelParams.length then
-      m2cEta2T r depth T cvT caps tbl targs ust major
+      m2cEta2T depth T tbl targs ust major
     else pure major
-
-/-- The `And` arm's fabrication. -/
-def m2cAnd2T (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (ctor T : NIdx)
-    (tmaj : EIdx) (targs : List EIdx) (ust : LsIdx) (major : EIdx) : AM EIdx := do
-  let p0 ← internE (.proj T 0 major)
-  let p1 ← internE (.proj T 1 major)
-  let fabArgs := targs ++ [p0, p1]
-  let hd ← internE (.const ctor ust)
-  let fab ← mkAppN hd fabArgs
-  m2cCheckT mode r fe depth tmaj fab major
-
-/-- The `And` arm. -/
-def m2cAndT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (ctor : NIdx)
-    (lpl cnP : Nat) (T : NIdx) (major : EIdx) : AM EIdx := do
-  let an ← pinAnd
-  if T = an then
-    m2cPreT r depth major fun tmaj T' ust => do
-      match ← viewLsLen ust with
-      | none => failDanglingLs
-      | some ustl =>
-      let targs ← getAppArgs coreWalkFuel tmaj
-      let ars ← andRescueSlots fe ctor cnP
-      if T' = T ∧ targs.length = cnP ∧ lpl = ustl ∧ ars = true then
-        m2cAnd2T mode r fe depth ctor T tmaj targs ust major
-      else pure major
-  else pure major
 
 /-- The dispatch on the recursor's `isK`, then `etaRescueTable?`. -/
 def m2cArmsT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (isK : Bool)
     (rl : IRecRule) (cvj : IConstantVal) (cnP : Nat) (T : NIdx) (cvT : IConstantVal)
     (caps : IIndCaps) (major : EIdx) : AM EIdx := do
   if isK = true then m2cKT mode r fe depth rl.ctor cvj.levelParams.length cnP T major
-  else match ← etaRescueTable? (fe.findTable? T) rl.ctor cvj cvT caps with
-  | some tbl => m2cEtaT r depth T cvT caps tbl major
-  | none => m2cAndT mode r fe depth rl.ctor cvj.levelParams.length cnP T major
+  else match etaRescueTable? (fe.findTable? T) rl.ctor cvj cvT caps with
+  | some tbl => m2cEtaT r depth T cvT tbl major
+  | none => pure major
 
 /-- The family of the constructor, stored at its `induct` `T`. -/
 def m2cCtorT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (isK : Bool)
@@ -180,15 +151,5 @@ theorem m2cConstView_spec (p : Prog) (hp : p.lookup "m2c_const_view" = some m2cC
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, evalE_tld, tld, evalE_cnt,
         tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] <;>
       finish [cvwW, tierW, idxW]
-
-/-- The stack writes of `m2c_and2`: the two projections at `to + tn`, `to + tn + 1`, the top
-raised past them. -/
-def and2Push (m : Mem) (to tn p0 p1 : Word) : Option Mem :=
-  if to + tn < UInt64.ofNat (m.arr64 SPN).size ∧ (to + tn).toNat < (m.arr64 SPN).size ∧
-      to + tn + 1 < UInt64.ofNat ((m.set64 SPN (to + tn) p0).arr64 SPN).size ∧
-      (to + tn + 1).toNat < ((m.set64 SPN (to + tn) p0).arr64 SPN).size ∧
-      136 < (((m.set64 SPN (to + tn) p0).set64 SPN (to + tn + 1) p1).arr64 CTL).size then
-    some (((m.set64 SPN (to + tn) p0).set64 SPN (to + tn + 1) p1).set64 CTL 136 (to + tn + 2))
-  else none
 
 end L.Arena

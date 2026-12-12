@@ -132,12 +132,12 @@ theorem envFind_callW {n : Nat} {m m' : Mem} {w : Word} {r : List Word}
       unfold envFound; rw [ite_eq_right (show (1 : Word) ≠ 0 by decide)]; exact hci
     rw [h1, e]; rfl
 
-/-- **`pin_found(vis, i)`**: memory unchanged, the flag set, `i < 51`, and the word says whether
+/-- **`pin_found(vis, i)`**: memory unchanged, the flag set, `i < 48`, and the word says whether
 pin `i`'s name has a row. -/
 theorem pf_callW {n : Nat} {m m' : Mem} {i : Word} {r : List Word} {a : AState}
     (hS : StageR vis fe m a) (hc : callW p n "pin_found" [vis, i] m = some (r, m'))
-    (h51 : i.toNat < 51) :
-    m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 51 ∧
+    (h48 : i.toNat < 48) :
+    m' = m ∧ pinW m 0 ≠ 0 ∧ i.toNat < 48 ∧
       r.headD 0 = (if (fe.find? (decI (pinW m (1 + i.toNat)))).isSome then 1 else 0) := by
   cases n with
   | zero => rw [callW_zero] at hc; cases hc
@@ -149,7 +149,7 @@ theorem pf_callW {n : Nat} {m m' : Mem} {i : Word} {r : List Word} {a : AState}
   | some q =>
   obtain ⟨r1, m1⟩ := q
   rw [h1, bW_some] at hW
-  obtain ⟨rfl, h0, hi, hr1⟩ := pinAt_model hp.pin h1 rfl h51
+  obtain ⟨rfl, h0, hi, hr1⟩ := pinAt_model hp.pin h1 rfl h48
   cases h2 : callW p n "env_find" [r1.headD 0, vis] m1 with
   | none => rw [h2] at hW; cases hW
   | some q =>
@@ -169,13 +169,13 @@ def pinsFound (fe : IFEnv) (m : Mem) (ks : List Word) : Bool :=
 /-- **A `pin_found` call in `cr_lit_pins`' chain**: the memory unchanged, the flag set, and the
 word says whether pin `i`'s name has a row. -/
 theorem pf_bind {n : Nat} {m : Mem} {a : AState} {i : Word} {r : List Word} {m' : Mem}
-    {K : List Word → Mem → Option (List Word × Mem)} (hS : StageR vis fe m a) (h51 : i.toNat < 51)
+    {K : List Word → Mem → Option (List Word × Mem)} (hS : StageR vis fe m a) (h48 : i.toNat < 48)
     (h : ntBW (callW p n "pin_found" [vis, i] m) K = some (r, m')) :
     ∃ r₀, K r₀ m = some (r, m') ∧ pinW m 0 ≠ 0 ∧
       r₀.headD 0 = if (fe.find? (decI (pinW m (1 + i.toNat)))).isSome then 1 else 0 := by
   rcases hc : callW p n "pin_found" [vis, i] m with _ | ⟨r₀, m₀⟩ <;> rw [hc] at h
   · cases h
-  obtain ⟨rfl, h0, -, hv⟩ := pf_callW hp hS hc h51
+  obtain ⟨rfl, h0, -, hv⟩ := pf_callW hp hS hc h48
   exact ⟨r₀, h, h0, hv⟩
 
 end rel

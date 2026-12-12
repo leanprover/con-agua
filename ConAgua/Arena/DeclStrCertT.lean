@@ -319,13 +319,13 @@ theorem strCertEnvNames_ref (hX : StrCertProg p) :
     (allH_cons hl8 (allH_cons hl9 allH_nil))))))
   refine ⟨[decI (r1.headD 0), decI (r2.headD 0), decI (r3.headD 0), decI (r6.headD 0),
     decI (r7.headD 0), decI (r8.headD 0), decI (r9.headD 0)], a, ?_, hR.2.1.2 _ _ _ hS, hR.2.1.1, ?_⟩
-  · have q1 : (pinAt 15).run a = .ok (decI (r1.headD 0), a) := hp1
-    have q2 : (pinAt 21).run a = .ok (decI (r2.headD 0), a) := hp2
-    have q3 : (pinAt 22).run a = .ok (decI (r3.headD 0), a) := hp3
-    have q6 : (pinAt 20).run a = .ok (decI (r6.headD 0), a) := hp6
+  · have q1 : (pinAt 14).run a = .ok (decI (r1.headD 0), a) := hp1
+    have q2 : (pinAt 20).run a = .ok (decI (r2.headD 0), a) := hp2
+    have q3 : (pinAt 21).run a = .ok (decI (r3.headD 0), a) := hp3
+    have q6 : (pinAt 19).run a = .ok (decI (r6.headD 0), a) := hp6
     have q7 : (pinAt 0).run a = .ok (decI (r7.headD 0), a) := hp7
-    have q8 : (pinAt 29).run a = .ok (decI (r8.headD 0), a) := hp8
-    have q9 : (pinAt 30).run a = .ok (decI (r9.headD 0), a) := hp9
+    have q8 : (pinAt 28).run a = .ok (decI (r8.headD 0), a) := hp8
+    have q9 : (pinAt 29).run a = .ok (decI (r9.headD 0), a) := hp9
     simp only [strCertEnvNames, charOfNatEnvNames, natAddName_eq, natDivName_eq, natModName_eq,
       natBleName_eq, pinEq, PIN_EQ, boolName, pinBool, PIN_BOOL, boolTrueName, pinBoolTrue,
       PIN_BOOL_TRUE, StateT.run_bind, q1, q2, q3, q6, q7, q8, q9, L.Arena.except_ok_bind,
@@ -439,7 +439,7 @@ theorem utf8EncodeStored_ref (hX : StrCertProg p) :
   refine CallRef.of_sim (M := fun j mm => utf8EncodeStoredW p (j + 1) mm vis)
     (fun j s₀ => utf8EncodeStored_specW p hX.lUtf8EncodeStored (j + 1) s₀ vis) fun j m s hS => ?_
   rw [utf8EncodeStoredW.arm1]; unfold utf8EncodeStored
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 53 pinListUtf8Encode rfl).simG hS (.refl m))
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 50 pinListUtf8Encode rfl).simG hS (.refl m))
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   intro rf mf e
   obtain ⟨r2, m2, h2, e⟩ := ntBW_some e
@@ -479,7 +479,7 @@ theorem isValidUTF8TyOk_ref (hX : StrCertProg p) (found q : Word) (oc : Option I
     (fun j s₀ => isValidUTF8TyOk_specW p hX.lIsValidUTF8TyOk (j + 1) s₀ found q)
     fun j m s ⟨hS, hd⟩ => ?_
   rw [isValidUTF8TyOkW.arm1]; unfold isValidUTF8TyOk zeroLevel
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 54 pinByteArray rfl).simG hS (.refl m))
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 51 pinByteArray rfl).simG hS (.refl m))
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r1.headD 0)).simG ⟨hS1, hl1⟩ hg1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_

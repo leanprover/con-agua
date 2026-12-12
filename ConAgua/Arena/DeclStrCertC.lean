@@ -78,10 +78,10 @@ theorem charOfNatEnvNames_call (hX : StrCertProg p) {a : AState} {q : Word} {k :
   obtain ⟨-, rfl⟩ := hw
   refine ⟨[r1.headD 0, r2.headD 0, r3.headD 0, r4.headD 0], ?_,
     allH_cons hl1 (allH_cons hl2 (allH_cons hl3 (allH_cons hl4 allH_nil))), rfl, ?_⟩
-  · have q1 : (pinAt 20).run a = .ok (decI (r1.headD 0), a) := hp1
+  · have q1 : (pinAt 19).run a = .ok (decI (r1.headD 0), a) := hp1
     have q2 : (pinAt 0).run a = .ok (decI (r2.headD 0), a) := hp2
-    have q3 : (pinAt 29).run a = .ok (decI (r3.headD 0), a) := hp3
-    have q4 : (pinAt 30).run a = .ok (decI (r4.headD 0), a) := hp4
+    have q3 : (pinAt 28).run a = .ok (decI (r3.headD 0), a) := hp3
+    have q4 : (pinAt 29).run a = .ok (decI (r4.headD 0), a) := hp4
     simp only [charOfNatEnvNames, natBleName_eq, pinEq, PIN_EQ, boolName, pinBool, PIN_BOOL,
       boolTrueName, pinBoolTrue, PIN_BOOL_TRUE, StateT.run_bind, q1, q2, q3, q4,
       L.Arena.except_ok_bind, StateT.run_pure]

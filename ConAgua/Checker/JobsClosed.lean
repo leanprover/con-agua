@@ -21,7 +21,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -176,9 +175,8 @@ import all ConAgua.Arena.LitProj
 /-!
 # The jobs' write sets at the checker's program
 
-`JobProg`'s `apW` and `cdW` (`Arena/Jobs.lean`): `and_pin_ok` and `check_decl`, with their
-call closures (`apFns`, 143 functions; `cdFns`, 1458, with `check_record_sol`'s closure:
-`checkerProg_crsW`), store only where `apA`/`apC` and `cdA`/`cdC` allow. As
+`JobProg`'s `cdW` (`Arena/Jobs.lean`): `check_decl`, with its call closure (`cdFns`, with
+`check_record_sol`'s closure: `checkerProg_crsW`), stores only where `cdA`/`cdC` allow. As
 `Checker/CoreErec.lean`: the function sets as name trees, the store sets as
 predicates, one kernel check per chunk of the program's functions (`prog_all`), composed by
 `closedW_of_all`.
@@ -190,11 +188,7 @@ open L.Arena L.Compiler
 
 /-- `and_pin_ok`'s call closure in the checker's program. -/
 def apFns : List FnName :=
-  ["and_pin_ok",
-    "and_block_named", "app_find", "app_push", "b_eq", "bvar_find", "bvar_push", "canon_ctx",
-    "canon_eq_list", "canon_expr_eq", "canon_level_eq", "canon_level_list_eq", "canon_levels_eq",
-    "canon_name_map", "canon_names", "canon_names_go", "canon_rules_eq", "ci_canon_defn",
-    "ci_canon_eq", "ci_canon_rec", "const_find", "const_push", "cv_canon_eq", "cv_lps", "der_b",
+  ["app_find", "app_push", "b_eq", "bvar_find", "bvar_push", "param_rename", "const_find", "const_push", "cv_lps", "der_b",
     "dind_copy", "e_view", "er_copy", "er_sl_at", "er_sl_eq", "er_to_iw", "erec_alloc", "erec_put",
     "forall_find", "forall_push", "fvar_find", "fvar_push", "hint_eq", "imax_find", "imax_push",
     "ind_block_to_erec", "ind_copy_go", "ind_rec_copy", "intern_app", "intern_bvar", "intern_const",
@@ -207,7 +201,7 @@ def apFns : List FnName :=
     "nanon_push", "nnum_find", "nnum_push", "nstr_find", "nstr_match", "nstr_push", "param_find",
     "param_push", "pool_copy", "proj_find", "proj_push", "rci_block", "rci_block_to", "rci_caps",
     "rci_ci", "rci_cv", "rci_fresh", "rci_lvls_to", "rci_name_sl", "rci_names_to", "rci_rule",
-    "rci_rules_to", "rci_slot", "rom_and_pin", "rom_ex_leaf_c", "rom_ex_one_c", "rom_ex_ref_c",
+    "rci_rules_to", "rci_slot", "rom_ex_leaf_c", "rom_ex_one_c", "rom_ex_ref_c",
     "rom_ex_two_c", "rom_expr_c", "rom_exprs_to_c", "rom_level_c", "rom_levels_c", "rom_lit",
     "rom_lvls_go_c", "rom_name_c", "rom_put_c", "rom_u64_c", "rset_clear", "rset_find", "rset_put",
     "rule_eq_a", "rule_eq_b", "rule_eq_but_rhs", "sl_cons", "sl_find", "sl_getd", "sort_find",
@@ -220,7 +214,7 @@ def cdFns : List FnName :=
     "ab_clear", "ab_find", "ab_fvb", "ab_node", "ab_put", "abs_app", "abs_entry", "abs_forall",
     "abs_go", "abs_lam", "abs_let", "abs_proj", "abstract1_fast", "abstract_prefix",
     "abstract_prefix_list", "all_level_params_defined", "alpd_go", "alpd_ls",
-    "and_rescue_slots", "apd_clear", "apd_find", "apd_put", "app_count", "app_count_at", "app_fill",
+    "apd_clear", "apd_find", "apd_put", "app_count", "app_count_at", "app_fill",
     "app_fill_n", "app_find", "app_hole", "app_push", "ar_app", "ar_entry", "ar_forall", "ar_go",
     "ar_lam", "ar_let", "ar_node", "ar_proj", "aux_rule_fire", "b_eq",
     "base_row_get", "basis_name_hit", "basis_name_hit_go", "bb_go", "bb_memo",
@@ -244,7 +238,7 @@ def cdFns : List FnName :=
     "block_shape_with_members", "block_shape_with_sort", "block_split", "block_split_ctors",
     "block_split_recs", "block_table", "block_tables", "bm_clear", "bm_find", "bm_put",
     "bool_ctor_ok", "bool_ctor_typed", "bvar_b", "bvar_find", "bvar_push",
-    "canon_name_map", "caps_eq", "caps_eq_a", "caps_eq_b", "caps_eq_c", "cert_ctx", "cert_ctx_main",
+    "param_rename", "caps_eq", "caps_eq_a", "caps_eq_b", "caps_eq_c", "cert_ctx", "cert_ctx_main",
     "cert_ctx_pins", "cert_div_mod", "cert_div_mod_eqs", "cert_div_mod_guards", "cert_eq",
     "cert_gcd", "cert_guard", "cert_halves", "cert_land", "cert_lor", "cert_lor_rhs",
     "cert_rec_rhs", "cert_shift_left", "cert_shift_right", "cert_two_eqs", "cert_xor",
@@ -320,7 +314,7 @@ def cdFns : List FnName :=
     "field_doms_resolve", "find_pinned", "find_pinned_cv", "find_proj", "find_rule", "find_table",
     "fire_levels_at", "fl_clear", "fl_find", "fl_go", "fl_node", "fl_put", "flush_caches",
     "fm_clear", "fm_find", "fm_put", "forall_find", "forall_push", "former_def_headed",
-    "former_never_zero", "former_never_zero_at", "family_never_zero_at", "former_res_sort", "former_sort_loop", "former_z",
+    "former_never_zero", "former_never_zero_at", "former_res_sort", "former_sort_loop", "former_z",
     "fr_go", "fr_memo", "fr_node", "fv_map_at", "fvar_b", "fvar_find", "fvar_head", "fvar_push",
     "fvar_type_d", "fvar_type_ds", "gcd_step", "gen_rec_check", "gen_rec_check_any_no_member",
     "gen_rec_check_former_tys", "gen_rec_check_former_tys_c", "gen_rec_check_minor_ok",
@@ -367,8 +361,7 @@ def cdFns : List FnName :=
     "lv_imax", "lv_imax_l", "lv_imax_r", "lv_intern", "lv_leq", "lv_leq_top", "lv_lookup", "lv_mem",
     "lv_never", "lv_node", "lv_nz", "lv_rest", "lv_simp", "lv_spw", "lv_sub_int", "lv_subsimp",
     "lv_subst", "lv_zero", "lv_zero_where_zero", "lvl_eq", "lvl_eq_c", "lvl_eq_fueled",
-    "lvl_eq_rec", "lvl_eq_true", "lvls_eq", "lvls_eq_c", "lvls_eq_rec", "m2c_and", "m2c_and2",
-    "m2c_arms", "m2c_check", "m2c_const_view", "m2c_ctor", "m2c_eta", "m2c_eta2", "m2c_head",
+    "lvl_eq_rec", "lvl_eq_true", "lvls_eq", "lvls_eq_c", "lvls_eq_rec", "m2c_arms", "m2c_check", "m2c_const_view", "m2c_ctor", "m2c_eta", "m2c_eta2", "m2c_head",
     "m2c_k", "m2c_k2", "m2c_pre", "ma_clear", "ma_find", "ma_put", "mul_row", "sub_row", "mul_zeros", "kara_sum", "kara_prods", "kara_mid", "mul_win", "major_to_ctor", "major_to_ctor_rescue", "ctor_view", "prepare_major_whnf", "is_nat_succ_app",
     "matches_pin", "max_find", "max_push", "member_ctors_copy", "member_field_copy",
     "member_idx_at", "member_names_copy", "memo_get", "memo_push", "mentions_any_const",
@@ -507,18 +500,7 @@ def cdFns : List FnName :=
    "uint8_ty_ok", "utf8_byte", "utf8_encode_stored", "utf8_geq", "utf8_leq",
    "utf8_range_bytes", "utf8_range_hyps", "utf8_ranges", "utf8_u"]
 
-names_tree apTree : apFns
 names_tree cdTree : cdFns
-
-/-- The arrays of `apA`, as a test. -/
-def apPa (b : TieredArray) : Bool :=
-  checkerWordArrays.contains b && b != PINS && b != ABMEMO && b != ILMEMO && b != LPMEMO &&
-    b != LPLMEMO && b != LPLSMEMO && b != WSM && b != FLM && b != LSM && b != L.Ind.HBM && apP b
-
-/-- The `CTL` words of `apC`, as a test. -/
-def apPc (x : Word) : Bool :=
-  decide (x.toNat < 1024) && x.toNat != 48 && x.toNat != 50 && x.toNat != 54 && x.toNat != 56 &&
-    x.toNat != 58 && x.toNat != 152 && x.toNat != 154 && x.toNat != 156 && x.toNat != 214 && apQ x
 
 /-- The arrays of `cdA`, as a test. -/
 def cdPa (b : TieredArray) : Bool := checkerWordArrays.contains b && !IdxArr b && b != PINS && !SolArr b
@@ -527,17 +509,6 @@ def cdPa (b : TieredArray) : Bool := checkerWordArrays.contains b && !IdxArr b &
 def cdPc (x : Word) : Bool :=
   decide (x.toNat < 1024) && ((decide (x.toNat < 162) || decide (177 < x.toNat)) && x.toNat != 128 &&
     x.toNat != 224 && x.toNat != 225 && x.toNat != 226 && x.toNat != 229 && x.toNat != 230 && x.toNat != 231)
-
-theorem apPa_mem (b : TieredArray) (h : apPa b = true) : b ∈ apA := by
-  simp only [apPa, Bool.and_eq_true, bne_iff_ne, ne_eq, List.contains_iff_mem] at h
-  simp only [apA, leafA, List.mem_filter, decide_eq_true_eq]
-  grind
-
-theorem apPc_mem (x : Word) (h : apPc x = true) : x ∈ apC := by
-  simp only [apPc, Bool.and_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq] at h
-  simp only [apC, leafC, List.mem_filter, List.mem_map, List.mem_range, decide_eq_true_eq]
-  refine ⟨⟨x.toNat, ⟨h.1.1.1.1.1.1.1.1.1.1, ?_⟩, UInt64.ofNat_toNat⟩, h.2⟩
-  omega
 
 theorem cdPa_mem (b : TieredArray) (h : cdPa b = true) : b ∈ cdA := by
   simp only [cdPa, Bool.and_eq_true, List.contains_iff_mem] at h
@@ -549,15 +520,8 @@ theorem cdPc_mem (x : Word) (h : cdPc x = true) : x ∈ cdC := by
   simp only [cdC, List.mem_filter, List.mem_map, List.mem_range]
   exact ⟨x.toNat, ⟨h.1, by simp only [Bool.and_eq_true]; exact h.2⟩, UInt64.ofNat_toNat⟩
 
-/-- Every function of the checker passes `and_pin_ok`'s per-function check. -/
-prog_all checkerProg_apChk : checkerProg (wsChk CTL apPa apPc apTree)
-
 /-- Every function of the checker passes `check_decl`'s per-function check. -/
 prog_all checkerProg_cdChk : checkerProg (wsChk CTL cdPa cdPc cdTree)
-
-/-- **`and_pin_ok`'s write set.** -/
-theorem checkerProg_apW : ∃ F, "and_pin_ok" ∈ F ∧ closedA checkerProg apA apC F = true :=
-  ⟨apFns, List.mem_cons_self, closedW_of_all apTree.eq apPa_mem apPc_mem checkerProg_apChk⟩
 
 /-- **`check_decl`'s write set.** -/
 theorem checkerProg_cdW : ∃ F, "check_decl" ∈ F ∧ closedA checkerProg cdA cdC F = true :=

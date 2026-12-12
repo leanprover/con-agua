@@ -120,17 +120,17 @@ def strLitNamesL : FunDecl := lfn () locals (a) {
   CTL.u64[163] := a;
   a := call pin_at(3);
   CTL.u64[164] := a;
-  a := call pin_at(54);
+  a := call pin_at(51);
   CTL.u64[165] := a;
-  a := call pin_at(56);
+  a := call pin_at(53);
   CTL.u64[166] := a;
-  a := call pin_at(57);
+  a := call pin_at(54);
   CTL.u64[167] := a;
-  a := call pin_at(58);
+  a := call pin_at(55);
   CTL.u64[168] := a;
-  a := call pin_at(59);
+  a := call pin_at(56);
   CTL.u64[169] := a;
-  a := call pin_at(60);
+  a := call pin_at(57);
   CTL.u64[170] := a;
   a := call pin_at(7);
   CTL.u64[171] := a;
@@ -140,7 +140,7 @@ def strLitNamesL : FunDecl := lfn () locals (a) {
   CTL.u64[173] := a;
   a := call pin_at(5);
   CTL.u64[174] := a;
-  a := call pin_at(52);
+  a := call pin_at(49);
   CTL.u64[175] := a;
   return 0
 }
@@ -186,14 +186,13 @@ def fromLeL : FunDecl := lfn (o, c) locals () {
 /-! ## The jobs -/
 
 /-- `record_job(k)`: `recordJob` of record `k` at the view of position `k`: the bracket, the view
-(`IStreamIndex.view`), a fresh own layer, `recordCheck` at the solution `J = none` (the `And` pin,
-then `check_decl` at `vis = 0`: the twin's `checkRecord` at `none` is `checkDecl`), the bracket closed (the job's own records, `EREC`'s tier 1, with it). -/
+(`IStreamIndex.view`), a fresh own layer, `recordCheck` at the solution `J = none` (`check_decl` at
+`vis = 0`: the twin's `checkRecord` at `none` is `checkDecl`), the bracket closed (the job's own records, `EREC`'s tier 1, with it). -/
 -- con-ron: ConRon/Arena/StreamIndex.lean:107-114 ConRon.Arena.IStreamIndex.view
 -- con-ron: ConRon/Arena/Justify.lean:324-330 ConRon.Arena.recordCheck
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.recordCheck` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Justify.lean:332-340 ConRon.Arena.recordJob
 @[no_expose, l_impl ConRon.Arena.IStreamIndex.view ConRon.Arena.recordCheck ConRon.Arena.recordJob]
-def recordJobL : FunDecl := lfn (k) locals (z, st, ok, v, c) {
+def recordJobL : FunDecl := lfn (k) locals (z, st, v, c) {
   z := call scratch_enter();
   CTL.u64[130] := 0;
   z := call iw_reset();
@@ -208,8 +207,6 @@ def recordJobL : FunDecl := lfn (k) locals (z, st, ok, v, c) {
   CTL.u64[160] := z;
   z := call from_le(CTL.u64[177], c);
   CTL.u64[161] := z;
-  ok := call and_pin_ok(k);
-  if ok == 0 { fail L.Arena.R_AND_MUST_BE };
   if CTL.u64[224] != 0 { v := call check_record_sol(k, 0) } else { v := call check_decl(k, 0) };
   z := call scratch_drop();
   CTL.u64[130] := 0;

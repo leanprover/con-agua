@@ -389,7 +389,7 @@ occurring, in the block's universe (Q1). -/
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutside : FunDecl := lfn (vis, p, pfo, pfl, I, us, args_o, args_l, mno, mnl)
     locals (qq, ok3, nPc, cso, csl, cl, r) {
-  qq := call pin_at(47);
+  qq := call pin_at(46);
   if I == qq { fail R_TARGET_REC_THE_RECURSOR_S_MAJOR };
   (ok3, nPc, cso, csl) := call target_ctors_of(vis, I);
   if ok3 == 0 { fail R_TARGET_REC_THE_RECURSOR_S_MAJOR_IS_NOT };

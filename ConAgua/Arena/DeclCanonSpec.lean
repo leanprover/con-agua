@@ -29,8 +29,8 @@ and a slice comparison recurses on its length, not on a fuel): `slEqN`, `erSlEqB
 `ciEqB`. Each spec says a returning call answers `if model then 1 else 0` and leaves the memory
 alone; the relation to decoded records (`DeclCanonEq.lean`) is proved against the models.
 
-`CanonProg p`: the lookups of every function the whole canonical-form chain reaches (the real master
-functions, not the stubs of `armsMasterFns`).
+`CanonProg p`: the lookups of the record equalities, `param_rename`, `view_ls`, `cv_lps` and the
+functions they reach (the real master functions, not the stubs of `armsMasterFns`).
 -/
 
 set_option experimental.vcgen true
@@ -60,9 +60,6 @@ def canonProgFns : Prog :=
    ("rule_eq_a", L.Ind.ruleEqA),
    ("rule_eq_b", L.Ind.ruleEqB),
    ("ci_eq_rest", L.Ind.ciEqRest),
-   ("canon_ctx", L.Ind.canonCtx),
-   ("ci_canon_defn", L.Ind.ciCanonDefn),
-   ("ci_canon_rec", L.Ind.ciCanonRec),
    ("env_find", envFindL),
    ("env_row_get", envRowGetL),
    ("ci_to_cv", L.Ind.ciToCv),
@@ -77,8 +74,6 @@ def canonProgFns : Prog :=
    ("sort_push", sortPush),
    ("cv_new", cvNew),
    ("erec_alloc", erecAlloc),
-   ("canon_names_go", L.Ind.canonNamesGo),
-   ("canon_names", L.Ind.canonNames),
    ("intern_nanon", internNAnon),
    ("nanon_find", nanonFind),
    ("nanon_push", nanonPush),
@@ -90,25 +85,17 @@ def canonProgFns : Prog :=
    ("iw_copy", iwCopy),
    ("sl_find", slFind),
    ("sl_getd", slGetD),
-   ("canon_name_map", L.Ind.canonNameMap),
-   ("canon_level_eq", L.Ind.canonLevelEq),
+   ("param_rename", L.Ind.paramRenameL),
    ("lv_node", lvNode),
-   ("canon_level_list_eq", L.Ind.canonLevelListEq),
-   ("canon_levels_eq", L.Ind.canonLevelsEq),
    ("view_ls", viewLsL),
    ("ls_node", lsNode),
    ("pool_copy", poolCopy),
-   ("canon_expr_eq", L.Ind.canonExprEq),
    ("e_view", eView),
-   ("cv_canon_eq", L.Ind.cvCanonEq),
    ("cv_lps", cvLps),
    ("er_to_iw", erToIw),
-   ("er_copy", erCopy),
-   ("canon_rules_eq", L.Ind.canonRulesEq),
-   ("ci_canon_eq", L.Ind.ciCanonEq),
-   ("canon_eq_list", L.Ind.canonEqListL)]
+   ("er_copy", erCopy)]
 
-/-- **The lookups of every function the canonical-form chain reaches.** -/
+/-- **The lookups of the record equalities and their neighbours** (`canonProgFns`). -/
 abbrev CanonProg (p : Prog) : Prop := ProgHas p canonProgFns
 
 /-! ## The models -/

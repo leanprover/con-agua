@@ -4,7 +4,7 @@ public import ConAgua.Checker.Prelude
 import ConAgua.Checker.HoistIndexRef
 public import ConRon.Arena.Frontend.Prepare
 public import ConAgua.Checker.HoistRefBase
-import ConAgua.Arena.DeclAndPinInd
+import ConAgua.Arena.DeclAndPinIndDec
 import ConAgua.Arena.InitLink
 
 @[expose] public section

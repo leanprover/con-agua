@@ -333,7 +333,7 @@ include hp
 /-- **One arm of the name chain**: the pin read, the name compared, `T` at a match, else `E`. -/
 theorem lsoArm {T E : NIdx → AM Bool} (hS : CoreS dn m a vis fe M eb) {ci : IConstantInfo}
     {nw : Word} (hnw : HW nw) (hname : ci.name = decI nw) {i : Word} {rp : List Word} {mp : Mem}
-    (hc : callW p n "pin_at" [i] m = some (rp, mp)) (k : Nat) (hk : i.toNat = k) (hi51 : i.toNat < 51)
+    (hc : callW p n "pin_at" [i] m = some (rp, mp)) (k : Nat) (hk : i.toNat = k) (hi51 : i.toNat < 48)
     (hT : mp = m → nw = rp.headD 0 → CoreRef (T (decI (rp.headD 0))) a decBool dn m vis fe M eb r m')
     (hE : mp = m → nw ≠ rp.headD 0 → CoreRef (E (decI (rp.headD 0))) a decBool dn m vis fe M eb r m') :
     CoreRef (pinAt k >>= fun x => if (ci.name == x) = true then T x else E x) a decBool dn m vis fe M eb
@@ -447,7 +447,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact stringTyOk_call p hp hS hdec h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `String.ofByteArray`
-  rcases h1 : callW p n "pin_at" [52] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [49] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_5.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_5.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)
@@ -483,7 +483,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact listConsTyOk_call p hp hS hdec hl h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `ByteArray`
-  rcases h1 : callW p n "pin_at" [54] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [51] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_9.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_9.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)
@@ -492,7 +492,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact byteArrayTyOk_call p hp hS hdec h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `ByteArray.mk`
-  rcases h1 : callW p n "pin_at" [56] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [53] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_10.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_10.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)
@@ -501,7 +501,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact byteArrayMkTyOk_call p hp hS hdec h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `Array`
-  rcases h1 : callW p n "pin_at" [57] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [54] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_11.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_11.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)
@@ -510,7 +510,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact arrayTyOk_call p hp hS hdec hl h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `Array.mk`
-  rcases h1 : callW p n "pin_at" [58] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [55] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_12.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_12.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)
@@ -519,7 +519,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact arrayMkTyOk_call p hp hS hdec hl h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `UInt8`
-  rcases h1 : callW p n "pin_at" [59] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [56] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_13.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_13.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)
@@ -528,7 +528,7 @@ theorem litShapeOk_call (hS : CoreS dn m a vis fe M eb) {c : Word} {ci : IConsta
     rw [← hfd]; exact uint8TyOk_call p hp hS hdec h₂
   subst m1; rw [ite_eq_right he] at hW
   -- `UInt8.ofNat`
-  rcases h1 : callW p n "pin_at" [60] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [57] m with _ | ⟨r1, m1⟩
   · rw [h1, litShapeOkW.k_pin_at_14.none] at hW; cases hW
   rw [h1, litShapeOkW.k_pin_at_14.eq_2] at hW
   refine lsoArmLit p hp hS hnwl hname h1 _ rfl (fun hm he => ?_) (fun hm he => ?_)

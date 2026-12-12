@@ -9,8 +9,8 @@ public import ConRon.Bridge.Checker.Basis
 public import ConAgua.Arena.DeclCanonEq
 public import ConAgua.Arena.DeclCanonSpec
 public import ConAgua.Rom.CIReadSpec
+import ConAgua.Arena.DecRBlk
 import ConAgua.Arena.IlpRd
-import ConAgua.Arena.DeclAndPinIndRef
 import ConAgua.Arena.IndexLoops
 import all ConAgua.Arena.BasisL
 import ConAgua.Arena.RecCheckSpec.ErToIwWStage
@@ -410,7 +410,7 @@ theorem quotPinSim_of {p : Prog} {dn : NIdx → Option ConLeche.Name}
     have hlen : blk.length = 5 := by
       rw [denoteCIList_length _ _ hden1]; decide
     have hk5 : k.slot < 5 := by cases k <;> decide
-    obtain ⟨hDp, hbd⟩ := decRBlk_canon hD1 (by omega)
+    obtain ⟨hDp, hbd⟩ := decRBlk_dec hD1 (by omega)
     have hl : (r1.tail.headD 0).toNat = 5 := by rw [← decPL_length m1 hDp, hlen]
     obtain ⟨v, hv, hx, hci⟩ := decPL_get' hDp k.slot (by omega)
     simp only [quotPinW.k_rom_basis_decls] at hW
@@ -712,7 +712,7 @@ theorem quotPinHit_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n 
   refine ⟨b3, a3, ?_, hT3, hg1.trans (hg2.trans hg3), by simpa using hb3⟩
   simp only [ConRon.Arena.quotPinHit, StateT.run_bind, hrun1, L.Arena.except_ok_bind, hrun2, hrun3]
 
-/-- **`quot_stored_lifted(vis)` refines `quotStoredLifted fe`**: the stored `Quot` (`pin_at(47)`,
+/-- **`quot_stored_lifted(vis)` refines `quotStoredLifted fe`**: the stored `Quot` (`pin_at(46)`,
 `env_find`), the lifted pin (`rom_quot_lifted(0)`) at its names (`erec_alloc`, `cv_at_lps`) and the
 comparison (`cv_eq`). The stored record's names denote by the environment's invariant. -/
 theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n : Nat)
@@ -727,8 +727,8 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
   | zero => simp [quotStoredLiftedW] at hW
   | succ n =>
   simp only [quotStoredLiftedW] at hW
-  -- `pin_at(47)`, `env_find`
-  cases h1 : callW p n "pin_at" [47] m with
+  -- `pin_at(46)`, `env_find`
+  cases h1 : callW p n "pin_at" [46] m with
   | none => rw [h1] at hW; simp [quotStoredLiftedW.k_pin_at] at hW
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
@@ -736,16 +736,16 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
   obtain ⟨e1, rfl, hl, hrunP⟩ := pinAtW_ok (callW_pinAtW hP.pa h1) hT.stage.check.pins
   subst m1
   simp only [List.headD_cons] at hW
-  have hpq : (pinQuot).run a = .ok (decI (pinW m (1 + (47 : Word).toNat)), a) := by
-    simpa [pinQuot, show PIN_QUOT = (47 : Word).toNat from rfl] using hrunP
-  cases h2 : callW p n "env_find" [pinW m (1 + (47 : Word).toNat), vis] m with
+  have hpq : (pinQuot).run a = .ok (decI (pinW m (1 + (46 : Word).toNat)), a) := by
+    simpa [pinQuot, show PIN_QUOT = (46 : Word).toNat from rfl] using hrunP
+  cases h2 : callW p n "env_find" [pinW m (1 + (46 : Word).toNat), vis] m with
   | none => rw [h2] at hW; simp [quotStoredLiftedW.k_env_find] at hW
   | some x2 =>
   obtain ⟨r2, m2⟩ := x2
   rw [h2] at hW; simp only [quotStoredLiftedW.k_env_find] at hW
   obtain ⟨e2, rfl⟩ := envFind_callB hP.basis hl hT.stage.check.env h2
   subst m2
-  generalize hw : pinW m (1 + (47 : Word).toNat) = w at hl hpq hW
+  generalize hw : pinW m (1 + (46 : Word).toNat) = w at hl hpq hW
   by_cases h0 : (findRes m vis w).headD 0 = 0
   · rw [ite_eq_left h0] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW

@@ -7,7 +7,7 @@ public import ConAgua.Arena.NeedsRef3
 import ConAgua.Arena.WhnfIotaRecRefine
 import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.Arena.RecLayout.CapsDec
-import ConRon.Bridge.Checker.Canon
+import ConRon.Bridge.Checker.Readback
 import ConRon.Bridge.Checker.Basis
 import ConRon.Bridge.Checker.Inv
 import all ConAgua.Arena.Justify

@@ -113,9 +113,8 @@ theorem jobProg_of_out (hCd : CheckerCdG) {sE : AState} {ds : Array IDeclaration
     JobProg ipins (dnOf sE.store) ds (Prog.subPB pb.data.toList checkerProg) :=
   have hr : RomOK pb.data.toList := by simpa [RomOK] using hpb
   let ⟨hdf, hind⟩ := hCd pb ipins (dnOf sE.store) ds hpb hpre ho.dnInj
-  checkerProg_jobProgPB pb.data.toList hr hpre
+  checkerProg_jobProgPB pb.data.toList
     (checkerProg_cdProgPB pb.data.toList hr hpre ho.dnInj ho.quotDn hdf hind)
-    (checkerProg_canonPB _)
 
 /-- **What `check_decl`'s program facts still take** (`checkerProg_cdProgPB`): the definition
 arm's claim and the inductive arm's, at every phase A and every pin buffer `pb` that starts with the
@@ -147,9 +146,8 @@ theorem jobProg_of_cd (hCd : CheckerCd) {b pb : ByteArray} (PA : PhaseA b) (hpb 
     JobProg PA.ipins (dnOf PA.sE.store) PA.ds (Prog.subPB pb.data.toList checkerProg) :=
   have hr : RomOK pb.data.toList := by simpa [RomOK] using hpb
   let ⟨hdf, hind⟩ := hCd b pb PA hpb hpre
-  checkerProg_jobProgPB pb.data.toList hr hpre
+  checkerProg_jobProgPB pb.data.toList
     (checkerProg_cdProgPB pb.data.toList hr hpre PA.dnInj PA.quotDn hdf hind)
-    (checkerProg_canonPB _)
 
 /-- **The driver's two runs accept ⇒ the twin accepts**, given `check_decl`'s program facts
 (`CheckerCd`). -/

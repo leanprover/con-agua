@@ -212,26 +212,26 @@ def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
 
 /-- `nat_bin_op_of_name(c)`: the binary `Nat` operation named `c`, as its word code (`natBinOpW`,
 `NatArms.lean`), `0` for none: fourteen comparisons in the twin's order. The pin table read inline
-(`PINS.u64[15 + k]` for the operation of code `k`) rather than fourteen `pin_at` calls: the same
+(`PINS.u64[14 + k]` for the operation of code `k`) rather than fourteen `pin_at` calls: the same
 values, one bound check instead of fourteen. -/
 -- con-ron: ConRon/Arena/Core.lean:2060-2078 ConRon.Arena.natBinOpOfName?
 @[no_expose, l_impl ConRon.Arena.natBinOpOfName?]
 def natBinOpOfNameL : FunDecl := lfn (c) locals () {
   if PINS.u64[0] == 0 { abort };
-  if c == PINS.u64[16] { return 1 };
-  if c == PINS.u64[17] { return 2 };
-  if c == PINS.u64[18] { return 3 };
-  if c == PINS.u64[19] { return 4 };
-  if c == PINS.u64[20] { return 5 };
-  if c == PINS.u64[21] { return 6 };
-  if c == PINS.u64[22] { return 7 };
-  if c == PINS.u64[23] { return 8 };
-  if c == PINS.u64[24] { return 9 };
-  if c == PINS.u64[25] { return 10 };
-  if c == PINS.u64[26] { return 11 };
-  if c == PINS.u64[27] { return 12 };
-  if c == PINS.u64[28] { return 13 };
-  if c == PINS.u64[29] { return 14 };
+  if c == PINS.u64[15] { return 1 };
+  if c == PINS.u64[16] { return 2 };
+  if c == PINS.u64[17] { return 3 };
+  if c == PINS.u64[18] { return 4 };
+  if c == PINS.u64[19] { return 5 };
+  if c == PINS.u64[20] { return 6 };
+  if c == PINS.u64[21] { return 7 };
+  if c == PINS.u64[22] { return 8 };
+  if c == PINS.u64[23] { return 9 };
+  if c == PINS.u64[24] { return 10 };
+  if c == PINS.u64[25] { return 11 };
+  if c == PINS.u64[26] { return 12 };
+  if c == PINS.u64[27] { return 13 };
+  if c == PINS.u64[28] { return 14 };
   return 0
 }
 
@@ -368,7 +368,7 @@ constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-l
     (rf, rh) := call reduce_nat_succ(mode, vis, d, b);
     return (rf, rh)
   };
-  sz := call pin_at(64);
+  sz := call pin_at(61);
   if c == sz {
     (rf, rh) := call reduce_nat_byte_size(mode, vis, d, b);
     return (rf, rh)
@@ -447,7 +447,7 @@ operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whn
   if us != el { return (0, 0) };
   op := call nat_bin_op_of_name(c);
   if op == 0 {
-    gt := call pin_at(65);
+    gt := call pin_at(62);
     if c == gt {
       (rf, rh) := call reduce_nat_byte_get(mode, vis, d, a, b);
       return (rf, rh)
@@ -644,15 +644,15 @@ section specs
 variable (p : Prog) (hp : WhnfDeltaProg p)
 
 /-- `natBinOpOfName?` with its pins read: word `w k` is the absolute `PINS` word `k`
-(`natBinOpOfNameL`'s reads): the operation of code `k` (`natBinOpW`) at word `15 + k`. -/
+(`natBinOpOfNameL`'s reads): the operation of code `k` (`natBinOpW`) at word `14 + k`. -/
 def natBinOpOfSel (w : Nat → Word) (c : Word) : Option NatBinOp :=
-  if c = w 16 then some .add else if c = w 17 then some .sub
-  else if c = w 18 then some .mul else if c = w 19 then some .pow
-  else if c = w 20 then some .beq else if c = w 21 then some .ble
-  else if c = w 22 then some .div else if c = w 23 then some .mod
-  else if c = w 24 then some .gcd else if c = w 25 then some .land
-  else if c = w 26 then some .lor else if c = w 27 then some .xor
-  else if c = w 28 then some .shiftLeft else if c = w 29 then some .shiftRight
+  if c = w 15 then some .add else if c = w 16 then some .sub
+  else if c = w 17 then some .mul else if c = w 18 then some .pow
+  else if c = w 19 then some .beq else if c = w 20 then some .ble
+  else if c = w 21 then some .div else if c = w 22 then some .mod
+  else if c = w 23 then some .gcd else if c = w 24 then some .land
+  else if c = w 25 then some .lor else if c = w 26 then some .xor
+  else if c = w 27 then some .shiftLeft else if c = w 28 then some .shiftRight
   else none
 
 /-- **`natBinOpOfName?`'s pins read**: under a filled table, the fourteen pin reads are the
@@ -660,7 +660,7 @@ related words, and the handle comparisons are word comparisons. -/
 theorem natBinOpOfName_run {m : Mem} {a : AState} (h : PinsFull m a.pins) (c : Word)
     (hc : c.toNat < 2 ^ 32) :
     (natBinOpOfName? (decI c)).run a = .ok (natBinOpOfSel (pinW m) c, a) := by
-  have hb : ∀ i, i < 51 →
+  have hb : ∀ i, i < 48 →
       ((decI c : NIdx) == decI (pinW m (1 + i))) = decide (c = pinW m (1 + i)) :=
     fun i hi => decI_beq _ _ hc (h.names_lt i hi)
   simp only [natBinOpOfName?, natAddName, natSubName, natMulName, natPowName, natBeqName,
@@ -671,20 +671,20 @@ theorem natBinOpOfName_run {m : Mem} {a : AState} (h : PinsFull m a.pins) (c : W
     PIN_NAT_BEQ, PIN_NAT_BLE, PIN_NAT_DIV, PIN_NAT_MOD, PIN_NAT_GCD, PIN_NAT_LAND, PIN_NAT_LOR,
     PIN_NAT_XOR, PIN_NAT_SHIFT_LEFT, PIN_NAT_SHIFT_RIGHT, pinAt_bind_run h, Nat.reduceAdd,
     Nat.reduceLT]
-  have e16 : (decI c == (decI (pinW m 16) : NIdx)) = decide (c = pinW m 16) := hb 15 (by decide)
-  have e17 : (decI c == (decI (pinW m 17) : NIdx)) = decide (c = pinW m 17) := hb 16 (by decide)
-  have e18 : (decI c == (decI (pinW m 18) : NIdx)) = decide (c = pinW m 18) := hb 17 (by decide)
-  have e19 : (decI c == (decI (pinW m 19) : NIdx)) = decide (c = pinW m 19) := hb 18 (by decide)
-  have e20 : (decI c == (decI (pinW m 20) : NIdx)) = decide (c = pinW m 20) := hb 19 (by decide)
-  have e21 : (decI c == (decI (pinW m 21) : NIdx)) = decide (c = pinW m 21) := hb 20 (by decide)
-  have e22 : (decI c == (decI (pinW m 22) : NIdx)) = decide (c = pinW m 22) := hb 21 (by decide)
-  have e23 : (decI c == (decI (pinW m 23) : NIdx)) = decide (c = pinW m 23) := hb 22 (by decide)
-  have e24 : (decI c == (decI (pinW m 24) : NIdx)) = decide (c = pinW m 24) := hb 23 (by decide)
-  have e25 : (decI c == (decI (pinW m 25) : NIdx)) = decide (c = pinW m 25) := hb 24 (by decide)
-  have e26 : (decI c == (decI (pinW m 26) : NIdx)) = decide (c = pinW m 26) := hb 25 (by decide)
-  have e27 : (decI c == (decI (pinW m 27) : NIdx)) = decide (c = pinW m 27) := hb 26 (by decide)
-  have e28 : (decI c == (decI (pinW m 28) : NIdx)) = decide (c = pinW m 28) := hb 27 (by decide)
-  have e29 : (decI c == (decI (pinW m 29) : NIdx)) = decide (c = pinW m 29) := hb 28 (by decide)
+  have e16 : (decI c == (decI (pinW m 15) : NIdx)) = decide (c = pinW m 15) := hb 14 (by decide)
+  have e17 : (decI c == (decI (pinW m 16) : NIdx)) = decide (c = pinW m 16) := hb 15 (by decide)
+  have e18 : (decI c == (decI (pinW m 17) : NIdx)) = decide (c = pinW m 17) := hb 16 (by decide)
+  have e19 : (decI c == (decI (pinW m 18) : NIdx)) = decide (c = pinW m 18) := hb 17 (by decide)
+  have e20 : (decI c == (decI (pinW m 19) : NIdx)) = decide (c = pinW m 19) := hb 18 (by decide)
+  have e21 : (decI c == (decI (pinW m 20) : NIdx)) = decide (c = pinW m 20) := hb 19 (by decide)
+  have e22 : (decI c == (decI (pinW m 21) : NIdx)) = decide (c = pinW m 21) := hb 20 (by decide)
+  have e23 : (decI c == (decI (pinW m 22) : NIdx)) = decide (c = pinW m 22) := hb 21 (by decide)
+  have e24 : (decI c == (decI (pinW m 23) : NIdx)) = decide (c = pinW m 23) := hb 22 (by decide)
+  have e25 : (decI c == (decI (pinW m 24) : NIdx)) = decide (c = pinW m 24) := hb 23 (by decide)
+  have e26 : (decI c == (decI (pinW m 25) : NIdx)) = decide (c = pinW m 25) := hb 24 (by decide)
+  have e27 : (decI c == (decI (pinW m 26) : NIdx)) = decide (c = pinW m 26) := hb 25 (by decide)
+  have e28 : (decI c == (decI (pinW m 27) : NIdx)) = decide (c = pinW m 27) := hb 26 (by decide)
+  have e29 : (decI c == (decI (pinW m 28) : NIdx)) = decide (c = pinW m 28) := hb 27 (by decide)
   simp only [e16, e17, e18, e19, e20, e21, e22, e23, e24, e25, e26, e27, e28, e29,
     decide_eq_true_eq, natBinOpOfSel,
     apply_ite (fun x : AM (Option NatBinOp) => StateT.run x a),

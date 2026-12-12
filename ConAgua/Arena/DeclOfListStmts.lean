@@ -175,7 +175,7 @@ theorem ofBA_ref (hX : OfListStmtsProg p) (bs h : Word) :
   refine CallRef.of_sim (M := fun j mm => ofBAW p (j + 1) mm bs h)
     (fun j s₀ => ofBA_specW p hX.lOfBA (j + 1) s₀ bs h) fun j m s ⟨hS, hh⟩ => ?_
   rw [ofBAW.arm1]; unfold ofBA
-  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 52 pinStringOfByteArray rfl).simG hS (.refl m))
+  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 49 pinStringOfByteArray rfl).simG hS (.refl m))
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((byteArrayOfList_ref hX.toByteBaseProg bs).simG hS1 hg1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
@@ -214,7 +214,7 @@ theorem ofListBytesEq_ref (hX : OfListStmtsProg p) (v : Word) :
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
   refine Sim.ntB ((mkProj_ref hM (r4.headD 0) 0 (r3.headD 0)).simG hS4 hg4)
     fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 53 pinListUtf8Encode rfl).simG hS5 hg5)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 50 pinListUtf8Encode rfl).simG hS5 hg5)
     fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
   refine Sim.ntB ((natAp1_ref hX.toNatEqProg (r6.headD 0) (r2.headD 0)).simG ⟨hS6, hl6, hl2⟩ hg6)
     fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_

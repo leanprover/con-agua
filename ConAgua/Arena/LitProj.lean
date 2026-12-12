@@ -62,7 +62,7 @@ fields). -/
 @[no_expose, l_impl ConRon.Arena.strTableOk]
 def strTableOkL : FunDecl := lfn (vis) locals (sn, ob, r) {
   sn := call pin_at(5);
-  ob := call pin_at(52);
+  ob := call pin_at(49);
   r := call proj_table_ok(vis, sn, 1, ob, 0, 2);
   return r
 }
@@ -72,8 +72,8 @@ field). -/
 -- con-ron: ConRon/Arena/Core.lean:1091-1099 ConRon.Arena.byteTableOk
 @[no_expose, l_impl ConRon.Arena.byteTableOk]
 def byteTableOkL : FunDecl := lfn (vis) locals (ba, mk, r) {
-  ba := call pin_at(54);
-  mk := call pin_at(56);
+  ba := call pin_at(51);
+  mk := call pin_at(53);
   r := call proj_table_ok(vis, ba, 0, mk, 0, 1);
   return r
 }
@@ -112,7 +112,7 @@ after the prefix, so at the memory the spine reads) gives the bytes' pool slice,
 def byteLitDataL : FunDecl :=
   lfn (h) locals (un, uc, ln, lnc, nilE, lcn, lcc, cons, on, ofNat, t, i, o, cnt, spine, amn, amc,
     am, r) {
-  un := call pin_at(59);
+  un := call pin_at(56);
   uc := call const_e(un);
   ln := call pin_at(8);
   lnc := call const_e_zero(ln);
@@ -120,7 +120,7 @@ def byteLitDataL : FunDecl :=
   lcn := call pin_at(9);
   lcc := call const_e_zero(lcn);
   cons := call mk_app(lcc, uc);
-  on := call pin_at(60);
+  on := call pin_at(57);
   ofNat := call const_e(on);
   if ⟦h⟧.tag != 8 { abort };
   (t, i) := node LIT⟦h⟧;
@@ -128,7 +128,7 @@ def byteLitDataL : FunDecl :=
   o := LIT⟨t, i⟩.o;
   cnt := LIT⟨t, i⟩.l;
   spine := call byte_lit_cons_spine(cons, ofNat, nilE, o, o + cnt);
-  amn := call pin_at(58);
+  amn := call pin_at(55);
   amc := call const_e_zero(amn);
   am := call mk_app(amc, uc);
   r := call mk_app(am, spine);
@@ -160,7 +160,7 @@ def litProjL : FunDecl := lfn (vis, sn, i, c) locals (t, x, k, o, l, pn, ok, r) 
     return (0, 0)
   };
   if k == 2 {
-    pn := call pin_at(54);
+    pn := call pin_at(51);
     if sn == pn && i == 0 {
       ok := call byte_lit_stored(vis);
       if ok != 0 {
@@ -245,7 +245,7 @@ def ofListOnL : FunDecl := lfn (vis) locals (ok, n, f, q, r) {
   (f, q) := call env_find(n, vis);
   ok := call string_of_list_ok(f, q);
   if ok == 0 { return 0 };
-  n := call pin_at(12);
+  n := call pin_at(11);
   (f, q) := call env_find(n, vis);
   ok := call char_of_nat_ok(f, q);
   if ok == 0 { return 0 };

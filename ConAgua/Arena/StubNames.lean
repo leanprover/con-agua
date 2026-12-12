@@ -56,9 +56,9 @@ first, as the twin builds its list. -/
 @[no_expose, l_impl ConRon.Arena.litGuardNames]
 def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o, q, u) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
-  f := call pin_at(52); g := call pin_at(7); h := call pin_at(8); i := call pin_at(9);
-  j := call pin_at(54); k := call pin_at(56); l := call pin_at(57); o := call pin_at(58);
-  q := call pin_at(59); u := call pin_at(60);
+  f := call pin_at(49); g := call pin_at(7); h := call pin_at(8); i := call pin_at(9);
+  j := call pin_at(51); k := call pin_at(53); l := call pin_at(54); o := call pin_at(55);
+  q := call pin_at(56); u := call pin_at(57);
   if n == a || n == b || n == c || n == d || n == f || n == g || n == h || n == i ||
     n == j || n == k || n == l || n == o || n == q || n == u { return 1 };
   return 0
@@ -69,7 +69,7 @@ def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o,
 -- con-ron: ConRon/Arena/Core.lean:1317-1324 ConRon.Arena.byteOpNames
 @[no_expose, l_impl ConRon.Arena.byteOpNames]
 def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
-  a := call pin_at(64); b := call pin_at(65); c := call pin_at(60);
+  a := call pin_at(61); b := call pin_at(62); c := call pin_at(57);
   if n == a || n == b || n == c { return 1 };
   return 0
 }
@@ -79,7 +79,7 @@ def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
 -- con-ron: ConRon/Arena/Core.lean:1046-1052 ConRon.Arena.ofListGateNames
 @[no_expose, l_impl ConRon.Arena.ofListGateNames]
 def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
-  a := call pin_at(6); b := call pin_at(12);
+  a := call pin_at(6); b := call pin_at(11);
   if n == a || n == b { return 1 };
   return 0
 }
@@ -90,9 +90,9 @@ take one. -/
 -- con-ron: ConRon/Arena/Core.lean:1326-1339 ConRon.Arena.natOpName
 @[no_expose, l_impl ConRon.Arena.natOpName]
 def natOpNameL : FunDecl := lfn (n) locals (r) {
-  r := call pin_range_has(n, 14, 21);
+  r := call pin_range_has(n, 13, 20);
   if r != 0 { return 1 };
-  r := call pin_range_has(n, 21, 29);
+  r := call pin_range_has(n, 20, 28);
   if r != 0 { return 1 };
   r := call byte_op_has(n);
   if r != 0 { return 1 };
@@ -105,11 +105,11 @@ the chain reaches it. -/
 -- con-ron: ConRon/Arena/Core.lean:2355-2365 ConRon.Arena.reservedRecBool
 @[no_expose, l_impl ConRon.Arena.reservedRecBool]
 def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
+  b := call pin_at(28);
+  if n == b { return 1 };
   b := call pin_at(29);
   if n == b { return 1 };
   b := call pin_at(30);
-  if n == b { return 1 };
-  b := call pin_at(31);
   return u64(n == b)
 }
 
@@ -118,9 +118,9 @@ def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
 def reservedRecNameL : FunDecl := lfn (n) locals (r) {
   r := call lit_guard_has(n);
   if r != 0 { return 1 };
-  r := call pin_range_has(n, 14, 21);
+  r := call pin_range_has(n, 13, 20);
   if r != 0 { return 1 };
-  r := call pin_range_has(n, 21, 29);
+  r := call pin_range_has(n, 20, 28);
   if r != 0 { return 1 };
   r := call byte_op_has(n);
   if r != 0 { return 1 };

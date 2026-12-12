@@ -37,10 +37,10 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Pro
 /-- **The grounds of each structural `Nat` operation**, as pin numbers: the operation pinned at
 `i` needs the operations pinned at `is` (`natOpDeps`'s `if` chain, in its order). -/
 def depsTab : List (Nat × List Nat) :=
-  [(15, [15]), (16, [16]), (17, [15, 17]), (18, [16, 18]), (19, [16, 18, 19]), (20, [20]), (21, [21]),
-   (22, [15, 17, 21, 22]), (23, [15, 17, 21, 23]), (24, [21, 23, 24]), (25, [16, 18, 21, 22, 23, 25]),
-   (26, [16, 17, 18, 21, 22, 23, 26]), (27, [16, 18, 21, 22, 23, 27]), (28, [17, 18, 21, 28]),
-   (29, [17, 21, 22, 29])]
+  [(14, [14]), (15, [15]), (16, [14, 16]), (17, [15, 17]), (18, [15, 17, 18]), (19, [19]), (20, [20]),
+   (21, [14, 16, 20, 21]), (22, [14, 16, 20, 22]), (23, [20, 22, 23]), (24, [15, 17, 20, 21, 22, 24]),
+   (25, [15, 16, 17, 20, 21, 22, 25]), (26, [15, 17, 20, 21, 22, 26]), (27, [16, 17, 20, 27]),
+   (28, [16, 20, 21, 28])]
 
 /-- The first entry `(i, is)` of `tab` with `c = f i` gives `is.map f`; none gives `[]`. -/
 def depsL (f : Nat → Word) (c : Word) : List (Nat × List Nat) → List Word
@@ -196,16 +196,16 @@ theorem pw_rec {m m1 : Mem} {pi : Word} {ws : List Word} (hI : IWOK m)
   rw [h2]
   simp [List.getElem?_eq_getElem hj]
 
-theorem pin_lt {m : Mem} {ps : Pins} (hF : PinsFull m ps) (i : Nat) (h1 : 1 ≤ i) (h2 : i ≤ 51) :
+theorem pin_lt {m : Mem} {ps : Pins} (hF : PinsFull m ps) (i : Nat) (h1 : 1 ≤ i) (h2 : i ≤ 48) :
     (pinW m i).toNat < 2 ^ 32 := by
   have := hF.names_lt (i - 1) (by omega)
   rwa [show 1 + (i - 1) = i by omega] at this
 
-/-- Every pin `depsTab` names is a name pin (`1 ≤ i ≤ 51`). -/
-theorem depsTab_ok : ∀ x ∈ depsTab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 51 := by decide
+/-- Every pin `depsTab` names is a name pin (`1 ≤ i ≤ 48`). -/
+theorem depsTab_ok : ∀ x ∈ depsTab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 48 := by decide
 
 theorem depsL_lt {m : Mem} {ps : Pins} (hF : PinsFull m ps) (c : Word) :
-    ∀ tab : List (Nat × List Nat), (∀ x ∈ tab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 51) →
+    ∀ tab : List (Nat × List Nat), (∀ x ∈ tab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 48) →
       ∀ w ∈ depsL (pinW m) c tab, w.toNat < 2 ^ 32
   | [], _ => by simp [depsL]
   | (i, is) :: t, ht => by
@@ -220,9 +220,9 @@ theorem depsL_lt {m : Mem} {ps : Pins} (hF : PinsFull m ps) (c : Word) :
 theorem depsW_lt {m : Mem} {ps : Pins} (hF : PinsFull m ps) (c : Word) :
     ∀ w ∈ depsW m c, w.toNat < 2 ^ 32 := depsL_lt hF c depsTab depsTab_ok
 
-/-- `depsArmW` on the pin record of `m` (word `j` is pin `j + 15`) is `armsW` over `depsTab`. -/
+/-- `depsArmW` on the pin record of `m` (word `j` is pin `j + 14`) is `armsW` over `depsTab`. -/
 theorem depsArmW_eq {p : Prog} {n : Nat} {m1 : Mem} {pi c : Word} {f : Nat → Word}
-    (hv : ∀ j : Word, j.toNat < 15 → pw m1 pi j = f (j.toNat + 15)) :
+    (hv : ∀ j : Word, j.toNat < 15 → pw m1 pi j = f (j.toNat + 14)) :
     depsArmW p n m1 pi c = armsW p n m1 f c depsTab := by
   simp only [depsArmW, armsW, depsTab]
   simp only [List.map_cons, List.map_nil]
@@ -240,16 +240,16 @@ theorem depsArmW_eq {p : Prog} {n : Nat} {m1 : Mem} {pi c : Word} {f : Nat → W
 theorem natOpDeps_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word}
     (hc : c.toNat < 2 ^ 32) :
     (natOpDeps (decI c)).run a = .ok ((depsW m c).map decI, a) := by
-  have hd : ∀ i, 1 ≤ i → i ≤ 51 → ((decI c : NIdx) = decI (pinW m i) ↔ c = pinW m i) :=
+  have hd : ∀ i, 1 ≤ i → i ≤ 48 → ((decI c : NIdx) = decI (pinW m i) ↔ c = pinW m i) :=
     fun i h1 h2 => decI_inj_iff hc (pin_lt hF i h1 h2)
   simp only [depsW, depsTab]
   simp only [depsL, List.map_cons, List.map_nil]
-  simp [natOpDeps, StateT.run_bind, pinAt_run hF, L.Arena.except_ok_bind, hd 15 (by decide) (by decide),
-    hd 16 (by decide) (by decide), hd 17 (by decide) (by decide), hd 18 (by decide) (by decide),
-    hd 19 (by decide) (by decide), hd 20 (by decide) (by decide), hd 21 (by decide) (by decide),
-    hd 22 (by decide) (by decide), hd 23 (by decide) (by decide), hd 24 (by decide) (by decide),
-    hd 25 (by decide) (by decide), hd 26 (by decide) (by decide), hd 27 (by decide) (by decide),
-    hd 28 (by decide) (by decide), hd 29 (by decide) (by decide)]
+  simp [natOpDeps, StateT.run_bind, pinAt_run hF, L.Arena.except_ok_bind, hd 14 (by decide) (by decide),
+    hd 15 (by decide) (by decide), hd 16 (by decide) (by decide), hd 17 (by decide) (by decide),
+    hd 18 (by decide) (by decide), hd 19 (by decide) (by decide), hd 20 (by decide) (by decide),
+    hd 21 (by decide) (by decide), hd 22 (by decide) (by decide), hd 23 (by decide) (by decide),
+    hd 24 (by decide) (by decide), hd 25 (by decide) (by decide), hd 26 (by decide) (by decide),
+    hd 27 (by decide) (by decide), hd 28 (by decide) (by decide)]
   simp only [apply_ite (fun z => StateT.run z a), apply_ite (List.map (decI : Word → NIdx)),
     apply_ite (fun l => (Except.ok (l, a) : Except CheckError (List NIdx × AState))), StateT.run_pure,
     List.map_cons, List.map_nil]
@@ -258,7 +258,7 @@ theorem natOpDeps_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word}
 /-- **`armsW` keeps the stage** and answers the slice of `depsL`. -/
 theorem armsW_keep (hN : NatGateProg p) {k : Nat} {m m1 m' : Mem} {a : AState} {c : Word}
     {r : List Word} (hS1 : StageR vis fe m1 a) (hg1 : IWGrow m m1) (hF : PinsFull m a.pins) :
-    ∀ tab : List (Nat × List Nat), (∀ x ∈ tab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 51) →
+    ∀ tab : List (Nat × List Nat), (∀ x ∈ tab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 48) →
       armsW p k m1 (pinW m) c tab = some (r, m') →
       KeepPost vis fe (decRL (fun m => decHL m) 0) m m' a r
         ((depsL (pinW m) c tab).map (decI : Word → NIdx)) := by
@@ -292,7 +292,7 @@ theorem armsW_keep (hN : NatGateProg p) {k : Nat} {m m1 m' : Mem} {a : AState} {
       exact ih (fun x hx => ht x (List.mem_cons_of_mem _ hx)) hw
 
 theorem pinRecW_get (m : Mem) (i : Nat) (h : i < (pinRecW m).length) (hi : i < 15) :
-    (pinRecW m)[i] = pinW m (i + 15) := by
+    (pinRecW m)[i] = pinW m (i + 14) := by
   rcases i with _|_|_|_|_|_|_|_|_|_|_|_|_|_|_|i
   all_goals first | rfl | omega
 

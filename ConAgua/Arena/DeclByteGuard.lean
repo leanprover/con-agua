@@ -98,7 +98,7 @@ theorem StageT.sim_byte {α : Type} [Inhabited α] {p : Prog} (hcl : ByteClosed 
 
 /-- **A pin read answers the same at two states whose pin tables agree.** -/
 theorem pinAt_same {m m' : Mem} {a a' : AState} (h : PinsFull m a.pins) (h' : PinsFull m' a'.pins)
-    (hP : m'.arr64 PINS = m.arr64 PINS) {i : Nat} (hi : i < 51 ∨ (52 ≤ i ∧ i < 66)) {x : NIdx}
+    (hP : m'.arr64 PINS = m.arr64 PINS) {i : Nat} (hi : i < 48 ∨ (49 ≤ i ∧ i < 63)) {x : NIdx}
     (hx : (pinAt i).run a = .ok (x, a)) : (pinAt i).run a' = .ok (x, a') := by
   rcases hi with hi | ⟨hi1, hi2⟩
   · rw [pinAt_run h i hi, Except.ok.injEq, Prod.mk.injEq] at hx
@@ -323,7 +323,7 @@ theorem byteArraySupportedRest_call (hS : CoreS dn m a vis fe M eb)
   have hL := hp.toStrLitProg
   rw [byteArraySupportedRestW.eq_2] at hW
   unfold byteArraySupportedRestT pinUInt8 pinList pinListNil pinListCons
-  refine gate_find hL hS 59 hW (fun _ _ _ _ hd _ h3 => uint8TyOk_call p hL hS hd h3)
+  refine gate_find hL hS 56 hW (fun _ _ _ _ hd _ h3 => uint8TyOk_call p hL hS hd h3)
     fun r₃ m₃ a₃ M₃ _ hS₃ _ hW₃ => and_step hS₃ hW₃ fun hW₄ => ?_
   refine gate_find hL hS₃ 7 hW₄ (fun _ _ _ _ hd hl h3 => listTyOk_call p hL hS₃ hd hl h3)
     fun r₆ m₆ a₆ M₆ _ hS₆ _ hW₆ => and_step hS₆ hW₆ fun hW₇ => ?_
@@ -353,13 +353,13 @@ theorem byteArraySupported_call (hS : CoreS dn m a vis fe M eb)
   obtain ⟨s₁, rfl, -, hR₁⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (L.Arena.natLitSupported_refines p hL.toWhnfDeltaProg' n _ a dn vis fe M eb hS) h1
   refine coreRef_bind hR₁ fun M₁ hS₁ => and_step hS₁ hW fun hW₂ => ?_
-  refine gate_find hL hS₁ 54 hW₂ (fun _ _ _ _ hd _ h3 => byteArrayTyOk_call p hL hS₁ hd h3)
+  refine gate_find hL hS₁ 51 hW₂ (fun _ _ _ _ hd _ h3 => byteArrayTyOk_call p hL hS₁ hd h3)
     fun _ _ _ _ _ hS₄ _ hW₄ => and_step hS₄ hW₄ fun hW₅ => ?_
-  refine gate_find hL hS₄ 56 hW₅ (fun _ _ _ _ hd _ h3 => byteArrayMkTyOk_call p hL hS₄ hd h3)
+  refine gate_find hL hS₄ 53 hW₅ (fun _ _ _ _ hd _ h3 => byteArrayMkTyOk_call p hL hS₄ hd h3)
     fun _ _ _ _ _ hS₇ _ hW₇ => and_step hS₇ hW₇ fun hW₈ => ?_
-  refine gate_find hL hS₇ 57 hW₈ (fun _ _ _ _ hd hl h3 => arrayTyOk_call p hL hS₇ hd hl h3)
+  refine gate_find hL hS₇ 54 hW₈ (fun _ _ _ _ hd hl h3 => arrayTyOk_call p hL hS₇ hd hl h3)
     fun _ _ _ _ _ hS₁₀ _ hW₁₀ => and_step hS₁₀ hW₁₀ fun hW₁₁ => ?_
-  refine gate_find hL hS₁₀ 58 hW₁₁ (fun _ _ _ _ hd hl h3 => arrayMkTyOk_call p hL hS₁₀ hd hl h3)
+  refine gate_find hL hS₁₀ 55 hW₁₁ (fun _ _ _ _ hd hl h3 => arrayMkTyOk_call p hL hS₁₀ hd hl h3)
     fun _ _ _ _ _ hS₁₃ _ hW₁₃ => and_step hS₁₃ hW₁₃ fun hW₁₄ => ?_
   exact call_last hW₁₄ fun _ _ h14 => byteArraySupportedRest_call hp hS₁₃ h14
 
@@ -383,12 +383,12 @@ theorem byteLitSupported_call (hS : CoreS dn m a vis fe M eb)
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   refine coreRef_bind (byteArraySupported_call hp hS h1) fun M₁ hS₁ => and_step hS₁ hW fun hW₂ => ?_
-  exact gate_last hL hS₁ 60 hW₂ fun _ _ _ _ hd _ h3 => uint8OfNatTyOk_call p hL hS₁ hd h3
+  exact gate_last hL hS₁ 57 hW₂ fun _ _ _ _ hd _ h3 => uint8OfNatTyOk_call p hL hS₁ hd h3
 
 /-- **`byte_op_guard_of_nat` refines `byteOpGuard`'s `UInt8.ofNat` arm** at the twin's pinned
 `BitVec`, `Fin` (read before the arm; L reads them after `UInt8`'s gate, at the same pin table). -/
 theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
-    (hbv : (pinAt 61).run a = .ok (bv, a)) (hfi : (pinAt 62).run a = .ok (fi, a))
+    (hbv : (pinAt 58).run a = .ok (bv, a)) (hfi : (pinAt 59).run a = .ok (fi, a))
     (h : callW p n "byte_op_guard_of_nat" [vis] m = some (r, m')) :
     CoreRef (byteOpGuardOfNatT fe bv fi) a decBool dn m vis fe M eb r m' := by
   cases n with
@@ -408,13 +408,13 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   obtain ⟨s₁, rfl, -, hR₁⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (L.Arena.natLitSupported_refines p hL.toWhnfDeltaProg' n _ a dn vis fe M eb hS) h1
   refine coreRef_bind hR₁ fun M₁ hS₁ => and_step hS₁ hW fun hW₂ => ?_
-  refine gate_find hL hS₁ 59 hW₂ (fun _ _ _ _ hd _ h3 => uint8TyOk_call p hL hS₁ hd h3)
+  refine gate_find hL hS₁ 56 hW₂ (fun _ _ _ _ hd _ h3 => uint8TyOk_call p hL hS₁ hd h3)
     fun r₄ m₄ a₄ M₄ ⟨f₄, q₄, h₄⟩ hS₄ _ hW₄ => ?_
   have hP : m₄.arr64 PINS = m.arr64 PINS :=
     ((callW_byteFrame hp.cl (by decide) h₄).byte_pins).trans hf1.byte_pins
   have hbv4 := pinAt_same hS.pins hS₄.pins hP (by decide) hbv
   have hfi4 := pinAt_same hS.pins hS₄.pins hP (by decide) hfi
-  have hmo : ∃ mo, (pinAt 22).run a₄ = .ok (mo, a₄) := ⟨_, pinAt_run hS₄.pins 22 (by decide)⟩
+  have hmo : ∃ mo, (pinAt 21).run a₄ = .ok (mo, a₄) := ⟨_, pinAt_run hS₄.pins 21 (by decide)⟩
   obtain ⟨mo, hmo⟩ := hmo
   have hT : ∀ u : Bool, (natModName >>= fun mo => (pure (u && (fe.find? bv).isSome &&
       (fe.find? fi).isSome && (fe.find? mo).isSome) : AM Bool)).run a₄ =
@@ -431,7 +431,7 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   have hb : decBool r₄ = true := by unfold decBool; simpa using h0
   rw [hb]
   -- `BitVec`
-  rcases h5 : callW p n "pin_at" [61] m₄ with _ | ⟨r₅, m₅⟩
+  rcases h5 : callW p n "pin_at" [58] m₄ with _ | ⟨r₅, m₅⟩
   · rw [h5] at hW₄; cases hW₄
   rw [h5, bW_some] at hW₄
   rcases h6 : callW p n "env_find" [r₅.headD 0, vis] m₅ with _ | ⟨r₆, m₆⟩
@@ -439,7 +439,7 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   rw [h6, bW_some] at hW₄
   obtain ⟨e5, e6, hr5, hb6⟩ := pinFind hL hS₄ h5 h6
   subst m₅ m₆
-  rw [show ((61 : Word).toNat) = 61 from rfl, hbv4, Except.ok.injEq, Prod.mk.injEq] at hr5
+  rw [show ((58 : Word).toNat) = 58 from rfl, hbv4, Except.ok.injEq, Prod.mk.injEq] at hr5
   rw [← hr5.1] at hb6
   by_cases h6' : r₆.headD 0 = 0
   · rw [ite_eq_left h6', Option.some.injEq, Prod.mk.injEq] at hW₄
@@ -449,7 +449,7 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   rw [ite_eq_right h6'] at hW₄
   have hbv' : (fe.find? bv).isSome = true := by rw [← hb6]; simpa using h6'
   -- `Fin`
-  rcases h7 : callW p n "pin_at" [62] m₄ with _ | ⟨r₇, m₇⟩
+  rcases h7 : callW p n "pin_at" [59] m₄ with _ | ⟨r₇, m₇⟩
   · rw [h7] at hW₄; cases hW₄
   rw [h7, bW_some] at hW₄
   rcases h8 : callW p n "env_find" [r₇.headD 0, vis] m₇ with _ | ⟨r₈, m₈⟩
@@ -457,7 +457,7 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   rw [h8, bW_some] at hW₄
   obtain ⟨e7, e8, hr7, hb8⟩ := pinFind hL hS₄ h7 h8
   subst m₇ m₈
-  rw [show ((62 : Word).toNat) = 62 from rfl, hfi4, Except.ok.injEq, Prod.mk.injEq] at hr7
+  rw [show ((59 : Word).toNat) = 59 from rfl, hfi4, Except.ok.injEq, Prod.mk.injEq] at hr7
   rw [← hr7.1] at hb8
   by_cases h8' : r₈.headD 0 = 0
   · rw [ite_eq_left h8', Option.some.injEq, Prod.mk.injEq] at hW₄
@@ -467,7 +467,7 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   rw [ite_eq_right h8'] at hW₄
   have hfi' : (fe.find? fi).isSome = true := by rw [← hb8]; simpa using h8'
   -- `Nat.mod`
-  rcases h9 : callW p n "pin_at" [22] m₄ with _ | ⟨r₉, m₉⟩
+  rcases h9 : callW p n "pin_at" [21] m₄ with _ | ⟨r₉, m₉⟩
   · rw [h9] at hW₄; cases hW₄
   rw [h9, bW_some] at hW₄
   rcases h10 : callW p n "env_find" [r₉.headD 0, vis] m₉ with _ | ⟨r₁₀, m₁₀⟩
@@ -476,7 +476,7 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
   obtain ⟨rfl, rfl⟩ := hW₄
   obtain ⟨e9, e10, hr9, hb10⟩ := pinFind hL hS₄ h9 h10
   subst m₉ m₁₀
-  rw [show ((22 : Word).toNat) = 22 from rfl, hmo, Except.ok.injEq, Prod.mk.injEq] at hr9
+  rw [show ((21 : Word).toNat) = 21 from rfl, hmo, Except.ok.injEq, Prod.mk.injEq] at hr9
   rw [← hr9.1] at hb10
   refine coreRef_ret hS₄ ?_ ?_
   · rw [hbv', hfi', ← hb10]
@@ -502,29 +502,29 @@ theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   generalize s'.mem = m' at hW ⊢
   have hL := hp.toStrLitProg
   rw [byteOpGuardW.eq_2] at hW
-  rcases h1 : callW p n "pin_at" [64] m with _ | ⟨r₁, m₁⟩
+  rcases h1 : callW p n "pin_at" [61] m with _ | ⟨r₁, m₁⟩
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   obtain ⟨s₁, rfl, hm1, -, hr1, hsz⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 64) h1
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 61) h1
   simp only at hm1; rw [hm1] at hW
-  rcases h2 : callW p n "pin_at" [65] m with _ | ⟨r₂, m₂⟩
+  rcases h2 : callW p n "pin_at" [62] m with _ | ⟨r₂, m₂⟩
   · rw [h2] at hW; cases hW
   rw [h2, bW_some] at hW
   obtain ⟨s₂, rfl, hm2, -, hr2, hgt⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 65) h2
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 62) h2
   simp only at hm2; rw [hm2] at hW
-  have hbv := pinAt_runLit hS.pins 61 (by decide) (by decide)
-  have hfi := pinAt_runLit hS.pins 62 (by decide) (by decide)
+  have hbv := pinAt_runLit hS.pins 58 (by decide) (by decide)
+  have hfi := pinAt_runLit hS.pins 59 (by decide) (by decide)
   have hrun : (byteOpGuard fe (decI c)).run a =
       (if (decI c : NIdx) == decI (r₁.headD 0) then byteArraySupported fe
        else if (decI c : NIdx) == decI (r₂.headD 0) then
-         (byteArraySupported fe >>= fun b => pure (b && (fe.find? (decI (pinW m (21 + 61)))).isSome &&
-           (fe.find? (decI (pinW m (21 + 62)))).isSome))
-       else byteOpGuardOfNatT fe (decI (pinW m (21 + 61))) (decI (pinW m (21 + 62)))).run a := by
+         (byteArraySupported fe >>= fun b => pure (b && (fe.find? (decI (pinW m (24 + 58)))).isSome &&
+           (fe.find? (decI (pinW m (24 + 59)))).isSome))
+       else byteOpGuardOfNatT fe (decI (pinW m (24 + 58))) (decI (pinW m (24 + 59)))).run a := by
     simp only [byteOpGuard, pinByteArraySize, pinByteArrayGetAsNat, pinBitVec, pinFin,
       PIN_BYTE_ARRAY_SIZE, PIN_BYTE_ARRAY_GET_AS_NAT, PIN_BIT_VEC, PIN_FIN, StateT.run_bind,
-      show ((64 : Word).toNat) = 64 from rfl, show ((65 : Word).toNat) = 65 from rfl] at hsz hgt ⊢
+      show ((61 : Word).toNat) = 61 from rfl, show ((62 : Word).toNat) = 62 from rfl] at hsz hgt ⊢
     rw [hsz, except_ok_bind, hgt, except_ok_bind, hbv, except_ok_bind, hfi, except_ok_bind]
     rfl
   refine coreRef_congr hrun ?_
@@ -558,7 +558,7 @@ theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   have hb : decBool r₃ = true := by unfold decBool; simpa using h0
   rw [hb]
   -- `BitVec`
-  rcases h5 : callW p n "pin_at" [61] m₃ with _ | ⟨r₅, m₅⟩
+  rcases h5 : callW p n "pin_at" [58] m₃ with _ | ⟨r₅, m₅⟩
   · rw [h5] at hW; cases hW
   rw [h5, bW_some] at hW
   rcases h6 : callW p n "env_find" [r₅.headD 0, vis] m₅ with _ | ⟨r₆, m₆⟩
@@ -566,17 +566,17 @@ theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   rw [h6, bW_some] at hW
   obtain ⟨e5, e6, hr5, hb6⟩ := pinFind hL hS₃ h5 h6
   subst m₅ m₆
-  rw [show ((61 : Word).toNat) = 61 from rfl, hbv3, Except.ok.injEq, Prod.mk.injEq] at hr5
+  rw [show ((58 : Word).toNat) = 58 from rfl, hbv3, Except.ok.injEq, Prod.mk.injEq] at hr5
   rw [← hr5.1] at hb6
   by_cases h6' : r₆.headD 0 = 0
   · rw [ite_eq_left h6', Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨rfl, rfl⟩ := hW
-    have : (fe.find? (decI (pinW m (21 + 61)))).isSome = false := by rw [← hb6, h6']; rfl
+    have : (fe.find? (decI (pinW m (24 + 58)))).isSome = false := by rw [← hb6, h6']; rfl
     exact coreRef_ret hS₃ (by rw [this]; rfl) (by unfold ResH HW; decide)
   rw [ite_eq_right h6'] at hW
-  have hbv' : (fe.find? (decI (pinW m (21 + 61)))).isSome = true := by rw [← hb6]; simpa using h6'
+  have hbv' : (fe.find? (decI (pinW m (24 + 58)))).isSome = true := by rw [← hb6]; simpa using h6'
   -- `Fin`
-  rcases h7 : callW p n "pin_at" [62] m₃ with _ | ⟨r₇, m₇⟩
+  rcases h7 : callW p n "pin_at" [59] m₃ with _ | ⟨r₇, m₇⟩
   · rw [h7] at hW; cases hW
   rw [h7, bW_some] at hW
   rcases h8 : callW p n "env_find" [r₇.headD 0, vis] m₇ with _ | ⟨r₈, m₈⟩
@@ -585,7 +585,7 @@ theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   obtain ⟨rfl, rfl⟩ := hW
   obtain ⟨e7, e8, hr7, hb8⟩ := pinFind hL hS₃ h7 h8
   subst m₇ m₈
-  rw [show ((62 : Word).toNat) = 62 from rfl, hfi3, Except.ok.injEq, Prod.mk.injEq] at hr7
+  rw [show ((59 : Word).toNat) = 59 from rfl, hfi3, Except.ok.injEq, Prod.mk.injEq] at hr7
   rw [← hr7.1] at hb8
   refine coreRef_ret hS₃ ?_ ?_
   · rw [hbv', ← hb8]

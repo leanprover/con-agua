@@ -390,9 +390,9 @@ theorem ol_call (hk : ErecKeptOL p) (hS : CoreS dn m a vis fe M eb)
   have : decBool r₄ = true := by simp only [decBool, bne_iff_ne, ne_eq, t4, not_false_eq_true]
   rw [this]
   simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pinCharOfNat]
-  rcases h5 : callW p n "pin_at" [12] m₄ with _ | ⟨r₅, m₅⟩ <;>
+  rcases h5 : callW p n "pin_at" [11] m₄ with _ | ⟨r₅, m₅⟩ <;>
     simp only [h5, olW.k_pin_at_2, reduceCtorEq] at hW
-  have c5 := pinAt_call p hp.lp.data.str hS₄ (k := 12) rfl h5
+  have c5 := pinAt_call p hp.lp.data.str hS₄ (k := 11) rfl h5
   refine coreRef_bind c5 fun M₅ hS₅ => ?_
   rcases h6 : callW p n "env_find" [r₅.headD 0, vis] m₅ with _ | ⟨r₆, m₆⟩ <;>
     simp only [h6, olW.k_env_find_2, reduceCtorEq] at hW

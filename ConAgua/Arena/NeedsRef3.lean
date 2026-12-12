@@ -65,7 +65,7 @@ include P
 /-- A `pin_at(k)` call on a filled table: the memory kept, the pin's word. -/
 theorem pinCallF {n : Nat} {m m' : Mem} {k : Word} {r : List Word}
     (hc : callW p n "pin_at" [k] m = some (r, m')) (hS : StageR vis fe m a)
-    (hF : PinsFull m a.pins) (hk : k.toNat < 51) :
+    (hF : PinsFull m a.pins) (hk : k.toNat < 48) :
     m = m' ∧ r.headD 0 = pinW m (1 + k.toNat) := by
   obtain ⟨hm, hw, hrun⟩ := pinCall P hc hS
   rw [pinAt_run hF _ hk] at hrun
@@ -77,7 +77,7 @@ theorem pinCallF {n : Nat} {m m' : Mem} {k : Word} {r : List Word}
 theorem pfnTail {n : Nat} {mm m' : Mem} {r' : Word} {r : List Word} {x : NeedsSt}
     (hj : pinFootprintNatW.j1 p n r' mm = some (r, m')) (hr : r' ≠ 0) (hS : StageR vis fe mm a)
     (hx : NdR mm x) (hF : PinsFull mm a.pins) :
-    NdR m' ⟨x.seen, x.acc ++ [decI (pinW mm 30), decI (pinW mm 31), decI (pinW mm 32)]⟩ ∧
+    NdR m' ⟨x.seen, x.acc ++ [decI (pinW mm 29), decI (pinW mm 30), decI (pinW mm 31)]⟩ ∧
       MemFrame ndA ndC mm m' := by
   have lt := hF.names_lt
   rw [pinFootprintNatW.j1.arm1 _ _ _ _ hr] at hj
@@ -98,17 +98,17 @@ theorem pfnTail {n : Nat} {mm m' : Mem} {r' : Word} {r : List Word} {x : NeedsSt
   obtain ⟨⟨q4, m4⟩, d4, hj⟩ := hj
   rw [pinFootprintNatW.k_needs_name_4.arm1] at hj
   rw [v1] at d4
-  obtain ⟨hx4, f4⟩ := needsName_step P d4 hx (lt 29 (by decide))
+  obtain ⟨hx4, f4⟩ := needsName_step P d4 hx (lt 28 (by decide))
   replace hj := opt_some hj (pinFootprintNatW.k_needs_name_5.none ..)
   obtain ⟨⟨q5, m5⟩, d5, hj⟩ := hj
   rw [pinFootprintNatW.k_needs_name_5.arm1] at hj
   rw [v2] at d5
-  obtain ⟨hx5, f5⟩ := needsName_step P d5 hx4 (lt 30 (by decide))
+  obtain ⟨hx5, f5⟩ := needsName_step P d5 hx4 (lt 29 (by decide))
   replace hj := opt_some hj (pinFootprintNatW.k_needs_name_6.none ..)
   obtain ⟨⟨q6, m6⟩, d6, hj⟩ := hj
   rw [pinFootprintNatW.k_needs_name_6.arm1, pinFootprintNatW.j2.arm1] at hj
   rw [v3] at d6
-  obtain ⟨hx6, f6⟩ := needsName_step P d6 hx5 (lt 31 (by decide))
+  obtain ⟨hx6, f6⟩ := needsName_step P d6 hx5 (lt 30 (by decide))
   obtain ⟨-, e⟩ := Prod.mk.inj (Option.some.inj hj)
   rw [← e]
   exact ⟨by simpa [NeedsSt.name] using hx6, f4.trans (f5.trans f6)⟩
@@ -142,13 +142,13 @@ theorem pinFootprintReduce_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word}
   obtain ⟨⟨r2, m2⟩, c2, hW⟩ := hW
   obtain ⟨rfl, e2⟩ := pinCallF P c2 hS hF (by decide)
   simp only [UInt64.reduceToNat, Nat.reduceAdd] at e1 e2
-  have hops : reduceOpNames.run a = .ok ([decI (pinW m 44), decI (pinW m 45)], a) := by
+  have hops : reduceOpNames.run a = .ok ([decI (pinW m 43), decI (pinW m 44)], a) := by
     simp [reduceOpNames, reduceNatName, reduceBoolName, pinReduceNat, pinReduceBool,
       PIN_REDUCE_NAT, PIN_REDUCE_BOOL, StateT.run_bind, pinAt_run hF, except_ok_bind] <;> rfl
-  have i44 : (decI w : NIdx) = decI (pinW m 44) ↔ w = pinW m 44 :=
+  have i44 : (decI w : NIdx) = decI (pinW m 43) ↔ w = pinW m 43 :=
+    decI_inj_iff hw (lt 42 (by decide))
+  have i45 : (decI w : NIdx) = decI (pinW m 44) ↔ w = pinW m 44 :=
     decI_inj_iff hw (lt 43 (by decide))
-  have i45 : (decI w : NIdx) = decI (pinW m 45) ↔ w = pinW m 45 :=
-    decI_inj_iff hw (lt 44 (by decide))
   by_cases hin : w = r1.headD 0 ∨ w = r2.headD 0
   · rw [pinFootprintReduceW.k_pin_at_2.arm1 _ _ _ _ _ _ hin] at hW
     replace hW := opt_some hW (pinFootprintReduceW.k_pin_at_3.none _ _ _)
@@ -184,12 +184,12 @@ theorem pinFootprintReduce_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word}
       obtain ⟨-, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
       simp only [UInt64.reduceToNat, Nat.reduceAdd] at e4
       rw [e4] at c5
-      obtain ⟨hy, f5⟩ := needsName_step P c5 hx (lt 29 (by decide))
-      refine ⟨[decI (pinW m 30)], ?_, hy, f5⟩
+      obtain ⟨hy, f5⟩ := needsName_step P c5 hx (lt 28 (by decide))
+      refine ⟨[decI (pinW m 29)], ?_, hy, f5⟩
       rw [e3] at hn
-      have h45 : w = pinW m 45 := by rw [e1, e2] at hin; exact hin.resolve_left hn
-      have nn : ¬ (decI (pinW m 45) : NIdx) = decI (pinW m 44) := fun e =>
-        hn (h45.trans (decI_inj (lt 44 (by decide)) (lt 43 (by decide)) e))
+      have h45 : w = pinW m 44 := by rw [e1, e2] at hin; exact hin.resolve_left hn
+      have nn : ¬ (decI (pinW m 44) : NIdx) = decI (pinW m 43) := fun e =>
+        hn (h45.trans (decI_inj (lt 43 (by decide)) (lt 42 (by decide)) e))
       simp [pinFootprintReduce, reduceElemName, reduceNatName, pinReduceNat, boolName, pinBool,
         PIN_BOOL, PIN_REDUCE_NAT, StateT.run_bind, hops, pinAt_run hF, except_ok_bind,
         h45, nn]
@@ -207,8 +207,8 @@ end steps
 
 /-- The div/mod names on a filled table (`natDivModNames`' list). -/
 abbrev dmsL (m : Mem) : List NIdx :=
-  [decI (pinW m 22), decI (pinW m 23), decI (pinW m 24), decI (pinW m 25), decI (pinW m 26),
-   decI (pinW m 27), decI (pinW m 28), decI (pinW m 29)]
+  [decI (pinW m 21), decI (pinW m 22), decI (pinW m 23), decI (pinW m 24), decI (pinW m 25),
+   decI (pinW m 26), decI (pinW m 27), decI (pinW m 28)]
 
 theorem ndPinW_frame {A : List TieredArray} {C : List Word} {m m' : Mem} (hf : MemFrame A C m m')
     (hA : (PINS : TieredArray) ∉ A) (i : Nat) : pinW m' i = pinW m i := by
@@ -218,28 +218,28 @@ theorem ndPinW_frame {A : List TieredArray} {C : List Word} {m m' : Mem} (hf : M
 /-- The twin's `pinFootprintNat` on a filled table. -/
 theorem pinFootprintNat_run {m : Mem} {a : AState} {w : Word} (hF : PinsFull m a.pins) (hw : HW w) :
     (pinFootprintNat (decI w) (dmsL m)).run a = .ok (
-      (if w = pinW m 20 ∨ w = pinW m 21 ∨ (dmsL m).contains (decI w) = true then
+      (if w = pinW m 19 ∨ w = pinW m 20 ∨ (dmsL m).contains (decI w) = true then
         (depsW m w).map decI ++ [decI (pinW m 2), decI (pinW m 3), decI (pinW m 4)] ++
-          [decI (pinW m 30), decI (pinW m 31), decI (pinW m 32)]
+          [decI (pinW m 29), decI (pinW m 30), decI (pinW m 31)]
        else (depsW m w).map decI ++ [decI (pinW m 2), decI (pinW m 3), decI (pinW m 4)]), a) := by
   have lt := hF.names_lt
-  have b20 : ((decI w : NIdx) == decI (pinW m 20)) = decide (w = pinW m 20) :=
+  have b20 : ((decI w : NIdx) == decI (pinW m 19)) = decide (w = pinW m 19) :=
+    ndBeq hw (lt 18 (by decide))
+  have b21 : ((decI w : NIdx) == decI (pinW m 20)) = decide (w = pinW m 20) :=
     ndBeq hw (lt 19 (by decide))
-  have b21 : ((decI w : NIdx) == decI (pinW m 21)) = decide (w = pinW m 21) :=
-    ndBeq hw (lt 20 (by decide))
   simp only [pinFootprintNat, StateT.run_bind, natOpDeps_run hF hw, except_ok_bind,
     litGuardNames_run hF, natBeqName, natBleName, pinNatBeq, pinNatBle, PIN_NAT_BEQ, PIN_NAT_BLE,
     boolName, boolTrueName, boolFalseName, pinBool, pinBoolTrue, pinBoolFalse, PIN_BOOL,
     PIN_BOOL_TRUE, PIN_BOOL_FALSE, nidxAppend]
-  have p19 := pinAt_run hF 19 (by decide)
-  have p20 := pinAt_run hF 20 (by decide)
-  have p29 := pinAt_run hF 29 (by decide)
-  have p30 := pinAt_run hF 30 (by decide)
-  have p31 := pinAt_run hF 31 (by decide)
+  have p19 := pinAt_run hF 18 (by decide)
+  have p20 := pinAt_run hF 19 (by decide)
+  have p29 := pinAt_run hF 28 (by decide)
+  have p30 := pinAt_run hF 29 (by decide)
+  have p31 := pinAt_run hF 30 (by decide)
   simp only [Nat.reduceAdd] at p19 p20 p29 p30 p31
   simp only [p19, p20, except_ok_bind, b20, b21, Nat.sub_zero, List.drop_zero]
-  by_cases hc : w = pinW m 20 ∨ w = pinW m 21 ∨ (dmsL m).contains (decI w) = true
-  · have hb : (decide (w = pinW m 20) || decide (w = pinW m 21) || (dmsL m).contains (decI w)) =
+  by_cases hc : w = pinW m 19 ∨ w = pinW m 20 ∨ (dmsL m).contains (decI w) = true
+  · have hb : (decide (w = pinW m 19) || decide (w = pinW m 20) || (dmsL m).contains (decI w)) =
         true := by
       rcases hc with h | h | h
       · simp [h]
@@ -248,7 +248,7 @@ theorem pinFootprintNat_run {m : Mem} {a : AState} {w : Word} (hF : PinsFull m a
     simp only [eq_true hc, ite_true]
     simp only [hb, ite_true, StateT.run_bind, p29, p30, p31, except_ok_bind]
     simp; rfl
-  · have hb : (decide (w = pinW m 20) || decide (w = pinW m 21) || (dmsL m).contains (decI w)) =
+  · have hb : (decide (w = pinW m 19) || decide (w = pinW m 20) || (dmsL m).contains (decI w)) =
         false := by
       simp only [not_or] at hc
       have h3 : (dmsL m).contains (decI w) = false := by simpa using hc.2.2
@@ -388,15 +388,15 @@ theorem pinFootprintNat_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x
     obtain ⟨⟨q17, m17⟩, d17, hW⟩ := hW
     rw [pinFootprintNatW.k_pin_range_has.arm1] at hW
     obtain ⟨s17, rfl, -, hW17⟩ := triple_of_callW (s₀ := ⟨n14, Locals.init []⟩)
-      (prh_spec p Q.pin_range_has Q.pin_at n _ w 21 29) d17
-    obtain ⟨e17, -, hi17⟩ := prhW_iff n _ _ w 21 29 _ (by decide) hW17
+      (prh_spec p Q.pin_range_has Q.pin_at n _ w 20 28) d17
+    obtain ⟨e17, -, hi17⟩ := prhW_iff n _ _ w 20 28 _ (by decide) hW17
     simp only [UInt64.reduceToNat, hp14] at hi17
     rw [v15, v16] at hne
     by_cases hr0 : q17.headD 0 = 0
     · rw [hr0] at hW
       have em := pfnTail0 hW
       rw [← e17] at em
-      have hc : ¬ (w = pinW m 20 ∨ w = pinW m 21 ∨ (dmsL m).contains (decI w) = true) := by
+      have hc : ¬ (w = pinW m 19 ∨ w = pinW m 20 ∨ (dmsL m).contains (decI w) = true) := by
         rintro (h | h | h)
         · exact hne.1 h
         · exact hne.2 h
@@ -407,7 +407,7 @@ theorem pinFootprintNat_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x
       exact ⟨_, hrun, hxs, hS', hg', hf'⟩
     · rw [← e17] at hW
       obtain ⟨hy, ft⟩ := pfnTail Q hW hr0 hS14 hxs hF14
-      have hc : w = pinW m 20 ∨ w = pinW m 21 ∨ (dmsL m).contains (decI w) = true :=
+      have hc : w = pinW m 19 ∨ w = pinW m 20 ∨ (dmsL m).contains (decI w) = true :=
         .inr (.inr (hdms.mpr (hi17.mp hr0)))
       simp only [eq_true hc, ite_true] at hrun
       obtain ⟨hS', hg', hf'⟩ := hfin ft
@@ -416,8 +416,8 @@ theorem pinFootprintNat_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x
   · rw [pinFootprintNatW.k_pin_at_12.arm2 _ _ _ _ _ _ hne] at hW
     obtain ⟨hy, ft⟩ := pfnTail Q hW (by decide) hS14 hxs hF14
     rw [v15, v16] at hne
-    have hc : w = pinW m 20 ∨ w = pinW m 21 ∨ (dmsL m).contains (decI w) = true := by
-      rcases Classical.em (w = pinW m 20) with h | h
+    have hc : w = pinW m 19 ∨ w = pinW m 20 ∨ (dmsL m).contains (decI w) = true := by
+      rcases Classical.em (w = pinW m 19) with h | h
       · exact .inl h
       · exact .inr (.inl (Classical.not_not.mp fun h' => hne ⟨h, h'⟩))
     simp only [eq_true hc, ite_true] at hrun
@@ -427,13 +427,13 @@ theorem pinFootprintNat_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x
 
 
 omit P in
-/-- `pin_range_has(x, 14, 29)` returns only on a filled pin table (its first `pin_at`). -/
-private theorem prhW_flag {n : Nat} {m m' : Mem} {x r : Word} (h : prhW n m x 14 29 = some (r, m')) :
+/-- `pin_range_has(x, 13, 28)` returns only on a filled pin table (its first `pin_at`). -/
+private theorem prhW_flag {n : Nat} {m m' : Mem} {x r : Word} (h : prhW n m x 13 28 = some (r, m')) :
     pinW m 0 ≠ 0 := by
   intro h0
   cases n with
   | zero => rw [prhW.eq_1] at h; cases h
-  | succ n => rw [prhW.arm2 n m x 14 29 (by decide), pinAtW_none h0, prhW.k_pin_at.none] at h; cases h
+  | succ n => rw [prhW.arm2 n m x 13 28 (by decide), pinAtW_none h0, prhW.k_pin_at.none] at h; cases h
 
 /-- **`pin_footprint(n)` refines `pinFootprint`**: the twin's footprint list pushed. -/
 @[refines ConRon.Arena.pinFootprint]
@@ -451,17 +451,17 @@ theorem pinFootprint_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : 
   replace hW := opt_some hW (pinFootprintW.k_pin_range_has.none ..)
   obtain ⟨⟨r1, m1⟩, c1, hW⟩ := hW
   obtain ⟨s1, rfl, -, hn⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (prh_spec p Q.pin_range_has Q.pin_at n _ w 14 29) c1
+    (prh_spec p Q.pin_range_has Q.pin_at n _ w 13 28) c1
   have hF : PinsFull m a.pins := hS.check.pins.full (prhW_flag hn)
-  obtain ⟨e1, -, hi⟩ := prhW_iff n _ _ w 14 29 _ (by decide) hn
+  obtain ⟨e1, -, hi⟩ := prhW_iff n _ _ w 13 28 _ (by decide) hn
   dsimp only at e1 hi
   simp only [UInt64.reduceToNat] at hi
   rw [← e1] at hW
   have hops := natOps_contains hF hw
   have hdms := natDms_contains hF hw
   have hnames : (pinFootprint (decI w)).run a = (if
-      ([(decI (pinW m 15) : NIdx), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18),
-        decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)].contains (decI w) ||
+      ([(decI (pinW m 14) : NIdx), decI (pinW m 15), decI (pinW m 16), decI (pinW m 17),
+        decI (pinW m 18), decI (pinW m 19), decI (pinW m 20)].contains (decI w) ||
        (dmsL m).contains (decI w)) = true then do
         let xs ← pinFootprintNat (decI w) (dmsL m)
         let xs ← pinFootprintReduce (decI w) xs
@@ -491,10 +491,10 @@ theorem pinFootprint_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : 
     obtain ⟨zs, ez, hz, f4, hS4⟩ := pinFootprintLits_ref Q c4 hS3 hy (hF2.frame f3 (by decide)) P.lits
       hw (xs ++ ys)
     obtain ⟨i, h1, h2, h3⟩ := hi.mp h0
-    have hc : ([(decI (pinW m 15) : NIdx), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18),
-        decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)].contains (decI w) ||
+    have hc : ([(decI (pinW m 14) : NIdx), decI (pinW m 15), decI (pinW m 16), decI (pinW m 17),
+        decI (pinW m 18), decI (pinW m 19), decI (pinW m 20)].contains (decI w) ||
        (dmsL m).contains (decI w)) = true := by
-      rcases Nat.lt_or_ge i 21 with hl | hl
+      rcases Nat.lt_or_ge i 20 with hl | hl
       · rw [hops.mpr ⟨i, h1, hl, h3⟩]; rfl
       · rw [hdms.mpr ⟨i, hl, h2, h3⟩]; simp
     refine ⟨xs ++ ys ++ zs, ?_, by simpa [List.append_assoc] using hz, hS4,
@@ -516,10 +516,10 @@ theorem pinFootprint_ref {n : Nat} {m m' : Mem} {w : Word} {r : List Word} {x : 
     rw [← e]
     obtain ⟨zs, ez, hz, f4, hS4⟩ := pinFootprintLits_ref Q c4 hS3 (by simpa using hy)
       (hF.frame f3 (by decide)) P.lits hw ([] ++ ys)
-    have hc : ([(decI (pinW m 15) : NIdx), decI (pinW m 16), decI (pinW m 17), decI (pinW m 18),
-        decI (pinW m 19), decI (pinW m 20), decI (pinW m 21)].contains (decI w) ||
+    have hc : ([(decI (pinW m 14) : NIdx), decI (pinW m 15), decI (pinW m 16), decI (pinW m 17),
+        decI (pinW m 18), decI (pinW m 19), decI (pinW m 20)].contains (decI w) ||
        (dmsL m).contains (decI w)) = false := by
-      have n1 : ¬ ∃ i, 14 ≤ i ∧ i < 29 ∧ pinW m (1 + i) = w := fun h => h0 (hi.mpr h)
+      have n1 : ¬ ∃ i, 13 ≤ i ∧ i < 28 ∧ pinW m (1 + i) = w := fun h => h0 (hi.mpr h)
       have a1 : ¬ _ := mt hops.mp (fun ⟨i, h1, h2, h3⟩ => n1 ⟨i, h1, by omega, h3⟩)
       have a2 : ¬ _ := mt hdms.mp (fun ⟨i, h1, h2, h3⟩ => n1 ⟨i, by omega, h2, h3⟩)
       simp only [Bool.not_eq_true] at a1 a2

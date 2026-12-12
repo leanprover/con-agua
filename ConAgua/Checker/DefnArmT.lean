@@ -19,7 +19,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -209,7 +208,7 @@ variable (bs : List UInt8)
 theorem checkerProg_defnArmPB (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length) :
     DefnProgT (Prog.subPB bs checkerProg) := by
   have hR := checkerProg_romRefsPB bs hr hpre
-  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.andPin, hR.quotLifted, (checkerProg_thmArmPB bs hr hpre).ccv, closedW_subPB bs checkerProg_fe2Closed,
+  prog_bundle [hR.ci, hR.cv, hR.expr, hR.basis, hR.quot, hR.quotLifted, (checkerProg_thmArmPB bs hr hpre).ccv, closedW_subPB bs checkerProg_fe2Closed,
     StepIn.subPB bs defnCall_stepIn, checkerProg_byteTowerPB bs, byteOpEquations_leaf]
 
 /-- **The definition arm's contract at the substituted checker program** (`checkerProg_cdProgPB`'s

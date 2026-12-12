@@ -178,7 +178,7 @@ theorem famW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
     {r : List Word} {cv : IConstantVal}
     (hW : famW p n m vis q s1 s2 s3 i1 i2 i3 c2 c3 cvid = some (r, m'))
     (hS : StageR vis fe m a) (hq : decCV (erecP m) q.toNat = some cv)
-    (h1 : s1 < 51) (h2 : s2 < 51) (h3 : s3 < 51)
+    (h1 : s1 < 48) (h2 : s2 < 48) (h3 : s3 < 48)
     (hi1 : i1.toNat < 7) (hi2 : i2.toNat < 7) (hi3 : i3.toNat < 7) (hcv : cvid.toNat < 10) :
     ∃ b a', (famT fe cv (pinAt s1.toNat) (pinAt s2.toNat) (pinAt s3.toNat) (romCiT i1.toNat)
         (romCiT i2.toNat) (romCiT i3.toNat) c2 c3 (romCvT cvid.toNat)).run a = .ok (b, a') ∧
@@ -292,15 +292,15 @@ theorem stdW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
   rw [stdW.arm1] at hW
   rw [stdAxiomOk_eq]
   have ex : rdW (m.arr64 (L.tierA EREC (q >>> 40))) (q &&& 1099511627775) = wn := erecKind hwn
-  rcases e1 : pinAtW m 32 with _ | ⟨r1, m1⟩
+  rcases e1 : pinAtW m 31 with _ | ⟨r1, m1⟩
   · rw [e1, stdW.k_pin_at.none] at hW; cases hW
   obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok e1 hS.check.pins
   subst m1 r1
   rw [e1] at hW
-  have hpn : propextName.run a = .ok (decI (pinW m (1 + (32 : Word).toNat)), a) := by
-    simpa [propextName, pinPropext, show PIN_PROPEXT = (32 : Word).toNat from rfl] using hrun1
+  have hpn : propextName.run a = .ok (decI (pinW m (1 + (31 : Word).toNat)), a) := by
+    simpa [propextName, pinPropext, show PIN_PROPEXT = (31 : Word).toNat from rfl] using hrun1
   simp only [StateT.run_bind, hpn, L.Arena.except_ok_bind, hname, decI_beq (k := .name) wn _ hwnl hl1]
-  by_cases hp : wn = pinW m (1 + (32 : Word).toNat)
+  by_cases hp : wn = pinW m (1 + (31 : Word).toNat)
   · rw [stdW.k_pin_at.arm1 p n vis q _ m (by rw [ex]; exact hp)] at hW
     simp only [hp, decide_true, ↓reduceIte]
     rcases e2 : callW p n "eq_stored" [vis] m with _ | ⟨r2, m2⟩
@@ -317,36 +317,36 @@ theorem stdW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
     rw [stdW.k_eq_stored.arm2 p n vis q r2 m z2] at hW
     simp only [show (r2.headD 0 != 0) = true by simpa using z2, Bool.not_true,
       Bool.false_eq_true, ↓reduceIte]
-    rcases e3 : callW p n "std_ax_family" [vis, q, 34, 35, 36, 1, 2, 3, 2, 4, 0] m
+    rcases e3 : callW p n "std_ax_family" [vis, q, 33, 34, 35, 1, 2, 3, 2, 4, 0] m
       with _ | ⟨r3, m3⟩
     · rw [e3, stdW.k_std_ax_family.none] at hW; cases hW
     rw [e3, stdW.k_std_ax_family.arm1] at hW
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
     obtain ⟨s3, rfl, -, hW3⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-      (fam_specW p h n _ vis q 34 35 36 1 2 3 2 4 0) e3
+      (fam_specW p h n _ vis q 33 34 35 1 2 3 2 4 0) e3
     obtain ⟨b, a', hrun, hS', hg, hd⟩ := famW_ok h hW3 hS hq (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
     exact ⟨b, a', hrun, hS', hg, by simpa [decW0B] using hd⟩
   rw [stdW.k_pin_at.arm2 p n vis q _ m (by rw [ex]; exact hp), ex] at hW
   simp only [hp, decide_false, Bool.false_eq_true, ↓reduceIte]
-  rcases e2 : pinAtW m 33 with _ | ⟨r2, m2⟩
+  rcases e2 : pinAtW m 32 with _ | ⟨r2, m2⟩
   · rw [e2, stdW.k_pin_at_2.none] at hW; cases hW
   obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok e2 hS.check.pins
   subst m2 r2
   rw [e2] at hW
-  have hcn : choiceName.run a = .ok (decI (pinW m (1 + (33 : Word).toNat)), a) := by
-    simpa [choiceName, pinChoice, show PIN_CHOICE = (33 : Word).toNat from rfl] using hrun2
+  have hcn : choiceName.run a = .ok (decI (pinW m (1 + (32 : Word).toNat)), a) := by
+    simpa [choiceName, pinChoice, show PIN_CHOICE = (32 : Word).toNat from rfl] using hrun2
   simp only [StateT.run_bind, hcn, L.Arena.except_ok_bind, decI_beq (k := .name) wn _ hwnl hl2]
-  by_cases hc : wn = pinW m (1 + (33 : Word).toNat)
+  by_cases hc : wn = pinW m (1 + (32 : Word).toNat)
   · rw [stdW.k_pin_at_2.arm1 p n vis q wn _ m (by simpa using hc)] at hW
     simp only [hc, decide_true, ↓reduceIte]
-    rcases e3 : callW p n "std_ax_family" [vis, q, 37, 38, 39, 4, 5, 6, 1, 3, 1] m
+    rcases e3 : callW p n "std_ax_family" [vis, q, 36, 37, 38, 4, 5, 6, 1, 3, 1] m
       with _ | ⟨r3, m3⟩
     · rw [e3, stdW.k_std_ax_family.none] at hW; cases hW
     rw [e3, stdW.k_std_ax_family.arm1] at hW
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
     obtain ⟨s3, rfl, -, hW3⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-      (fam_specW p h n _ vis q 37 38 39 4 5 6 1 3 1) e3
+      (fam_specW p h n _ vis q 36 37 38 4 5 6 1 3 1) e3
     obtain ⟨b, a', hrun, hS', hg, hd⟩ := famW_ok h hW3 hS hq (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
     exact ⟨b, a', hrun, hS', hg, by simpa [decW0B] using hd⟩

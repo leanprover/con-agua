@@ -313,7 +313,7 @@ theorem byteEqCtx_ref (hN : ByteEqProg p) (d : Word) :
   have hd1 : (d + 1).toNat = d.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
   have hd2 : (d + 2).toNat = d.toNat + 2 := by rw [UInt64.toNat_add]; simp; omega
   rw [← hd1, ← hd2]
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).sim hS)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).sim hS)
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r1.headD 0)).sim ⟨hS1, hl1⟩)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
@@ -480,7 +480,7 @@ theorem byteEqsOfNat_ref (hN : ByteEqProg p) (c cx : Word) (ws : List Word) :
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((byteNat_ref hB (r1.headD 0)).sim hS1) fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
   refine Sim.ntB ((romLit_ref hB 256).sim hS2) fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hB.lPinAt 22 natModName rfl).sim hS3)
+  refine Sim.ntB ((pinSlot_ref p hB.lPinAt 21 natModName rfl).sim hS3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
   have g4 : IWGrow m m4 := hg1.trans (hg2.trans (hg3.trans hg4))
   rw [hR.rdG g4 2 (by decide)]
@@ -514,11 +514,11 @@ theorem byteOpEquations_ref (hN : ByteEqProg p) (d c : Word) :
   refine Sim.ntB ((byteEqCtx_ref hN d).sim ⟨hS, hd⟩) fun r1 bc m1 a1 ⟨hS1, hg1, hR1⟩ => ?_
   unfold byteEqTailT
   rw [← bctxOf_bwords bc]
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 64 pinByteArraySize rfl).sim hS1)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 61 pinByteArraySize rfl).sim hS1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 65 pinByteArrayGetAsNat rfl).sim hS2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 62 pinByteArrayGetAsNat rfl).sim hS2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 60 pinUInt8OfNat rfl).sim hS3)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 57 pinUInt8OfNat rfl).sim hS3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
   have g1 : IWGrow m m1 := hg1
   have g4 : IWGrow m1 m4 := hg2.trans (hg3.trans hg4)

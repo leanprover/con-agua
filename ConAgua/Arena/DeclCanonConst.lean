@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Arena.DeclCanonNames
+public import ConAgua.Arena.DeclCanonLvl
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr
 import ConAgua.L.GrindAttr
@@ -18,7 +18,7 @@ import ConAgua.Arena.RecLayout.CIDec
 @[expose] public section
 
 /-!
-# Constants: `cv_lps`, the renaming context, `cv_canon_eq` (lane `decls3`, helper `decls3-canon`)
+# Constants: `cv_lps` under the stage relation (lane `decls3`, helper `decls3-canon`)
 -/
 
 set_option experimental.vcgen true
@@ -30,13 +30,6 @@ open scoped Lean.Order
 namespace L.Ind
 
 open L.Arena
-
-theorem decRL_two {k : IdxKind} {m : Mem} {r : List Word} {xs : List (Idx k)}
-    (_h2 : r = [r.headD 0, r.tail.headD 0])
-    (hd : decHL m (r.headD 0).toNat (r.tail.headD 0).toNat = some xs)
-    (hb : (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m) :
-    decRL (fun m => decHL m) 0 m r xs := by
-  simpa only [decRL, L.getD_zero, cnGetD1] using (⟨hd, hb⟩ : _ ∧ _)
 
 theorem allocW_mem' {m m1 : Mem} {q k : Word} (h : allocW m k = some (q, m1)) :
     m1 = allocMem m k := by
@@ -86,164 +79,5 @@ theorem cvLpsW_ok {vis : Word} {fe : IFEnv} {a : AState}
   have e0 : r.getD 0 0 = r.headD 0 := by cases r <;> rfl
   have e1 : r.getD 1 0 = r.tail.headD 0 := by rcases r with _ | ⟨_, _ | _⟩ <;> rfl
   refine ⟨hS', hg, ⟨by rw [e0, e1]; exact hdl, by rw [e0, e1, htop]; exact Nat.le_refl _⟩, erToIwW_size h⟩
-
-/-! ## `canon_ctx` -/
-
-l_model canonCtx_spec (p : Prog) (hp : CanonProg p)
-  fns [hp.get "canon_ctx" ↦ ctxW list]
-  specs [canonNames_spec p hp n,
-    cvLps_specW p (hp.get "iw_alloc") (hp.get "er_copy") (hp.get "er_to_iw") (hp.get "cv_lps") n]
-  grind [arena_grind, ind_grind]
-
-theorem ctxW_ok {vis : Word} {fe : IFEnv} {a : AState} (k : Nat)
-    {m m' : Mem} {cp cq : Word} {r : List Word} {cv cv' : IConstantVal}
-    (h : ctxW k m cp cq = some (r, m')) (hS : StageR vis fe m a)
-    (hcv : decCV (erecP m) cp.toNat = some cv) (hcv' : decCV (erecP m) cq.toNat = some cv')
-    (hP : PoolSmall m) (hL : LitInj a) :
-    ∃ (cs : List NIdx) (a' : AState) (po pl qo ql co cl : Word),
-      r = [po, pl, qo, ql, co, cl] ∧
-      (ConRon.Arena.canonNames cv.levelParams.length).run a = .ok (cs, a') ∧
-      StageR vis fe m' a' ∧ IWGrow m m' ∧ PoolSmall m' ∧ LitInj a' ∧
-      CtxR m' po pl qo ql co cl cv.levelParams cv'.levelParams cs := by
-  cases k with
-  | zero => rw [ctxW.eq_1] at h; cases h
-  | succ k =>
-  rw [ctxW.arm1, ← erRd] at h
-  obtain ⟨-, -, -, hlen0, -⟩ := decCV_rd (erRdOK m) hcv
-  generalize erRd m (cp + CV.lpsLen) = w2 at h hlen0
-  have hlen : w2.toNat = cv.levelParams.length := hlen0.symm
-  cases h1 : cnW k m w2 with
-  | none => rw [h1, ctxW.k_canon_names.none] at h; cases h
-  | some x1 =>
-  obtain ⟨rc, m1⟩ := x1
-  rw [h1, ctxW.k_canon_names.arm1] at h
-  obtain ⟨cs, a1, hrun1, hS1, hg1, hd1, hv1, hP1⟩ := cnW_ok h1 hS hP
-  cases h2 : L.Arena.cvLpsW k m1 cp with
-  | none => rw [h2, ctxW.k_cv_lps.none] at h; cases h
-  | some x2 =>
-  obtain ⟨rp, m2⟩ := x2
-  rw [h2, ctxW.k_cv_lps.arm1] at h
-  have hcv1 : decCV (erecP m1) cp.toNat = some cv := ArrExt.decCV (L.Ind.IWGrow.ext hg1) hcv
-  obtain ⟨hS2, hg2, hd2, hz2⟩ := cvLpsW_ok h2 hS1 hcv1
-  cases h3 : L.Arena.cvLpsW k m2 cq with
-  | none => rw [h3, ctxW.k_cv_lps_2.none] at h; cases h
-  | some x3 =>
-  obtain ⟨rq, m3⟩ := x3
-  rw [h3, ctxW.k_cv_lps_2.arm1] at h
-  have hcv2 : decCV (erecP m2) cq.toNat = some cv' :=
-    ArrExt.decCV (L.Ind.IWGrow.ext (hg1.trans hg2)) hcv'
-  obtain ⟨hS3, hg3, hd3, hz3⟩ := cvLpsW_ok h3 hS2 hcv2
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-  have hu1 := decRL_unpack hd1
-  have hu2 := decRL_unpack hd2
-  have hu3 := decRL_unpack hd3
-  have hgg := hg2.trans hg3
-  have hgg' : IWGrow m1 m3 := hgg
-  refine ⟨cs, a1, _, _, _, _, _, _, rfl, ?_, hS3, (hg1.trans hg2).trans hg3, ?_, ?_, ?_⟩
-  · rw [← hlen]; exact hrun1
-  · unfold PoolSmall at hP1 ⊢; rw [pcap_congr (hz3 POOL) (hz3 POOL1), pcap_congr (hz2 POOL) (hz2 POOL1)]; exact hP1
-  · exact hL.of_view hv1
-  · exact ⟨by rw [decHL_grow hg3 hu2.2]; exact hu2.1, hu3.1,
-      by rw [decHL_grow hgg' hu1.2]; exact hu1.1, Nat.le_trans hu2.2 hg3.iw, hu3.2,
-      Nat.le_trans hu1.2 hgg'.iw⟩
-
-/-! ## `cv_canon_eq` -/
-
-l_model cvCanonEq_spec (p : Prog) (hp : CanonProg p)
-  fns [hp.get "cv_canon_eq" ↦ cvceW]
-  specs [canonCtx_spec p hp n, canonExprEq_spec p hp n]
-  grind [arena_grind, ind_grind]
-
-/-- The three words of a constant value that the comparison reads. -/
-theorem cvWords {m : Mem} {q : Word} {cv : IConstantVal} (h : decCV (erecP m) q.toNat = some cv) :
-    ∃ wn w2 wt : Word, erRd m q = wn ∧ erRd m (q + CV.lpsLen) = w2 ∧
-      erRd m (q + CV.type) = wt ∧ wn.toNat < 2 ^ 32 ∧ wt.toNat < 2 ^ 32 ∧
-      cv.name = decI wn ∧ cv.type = decI wt ∧ w2.toNat = cv.levelParams.length := by
-  obtain ⟨⟨wn, hn, hn32, hnm⟩, ⟨w2, hw2, hlen⟩, ⟨wt, ht, ht32, htm⟩⟩ := decCV_words h
-  exact ⟨wn, w2, wt, erRd_of q wn hn, (erRdOK m).at CV.lpsLen rfl hw2, (erRdOK m).at CV.type rfl ht, hn32, ht32,
-    hnm, htm, hlen.symm⟩
-
-set_option maxRecDepth 100000 in
-theorem cvceW_ok {vis : Word} {fe : IFEnv} {a : AState} (k : Nat)
-    {m m' : Mem} {q r : Word} {x : Word} {cv cv' : IConstantVal}
-    (h : cvceW k m q r = some (x, m')) (hS : StageR vis fe m a)
-    (hcv : decCV (erecP m) q.toNat = some cv) (hcv' : decCV (erecP m) r.toNat = some cv')
-    (hP : PoolSmall m) (hL : LitInj a) :
-    ∃ (b : Bool) (a' : AState), (cv.canonEq cv').run a = .ok (b, a') ∧ x = (if b then 1 else 0) ∧
-      StageR vis fe m' a' ∧ IWGrow m m' ∧ PoolSmall m' ∧ LitInj a' := by
-  cases k with
-  | zero => rw [cvceW.eq_1] at h; cases h
-  | succ k =>
-  obtain ⟨wn, w2, wt, e0, e2, e3, hn32, ht32, hnm, htm, hlen⟩ := cvWords hcv
-  obtain ⟨vn, v2, vt, f0, f2, f3, gn32, gt32, gnm, gtm, glen⟩ := cvWords hcv'
-  by_cases hc : wn ≠ vn ∨ w2 ≠ v2
-  · rw [cvceW.arm1 k m q r (show erRd m q ≠ erRd m r ∨ erRd m (q + CV.lpsLen) ≠ erRd m (r + CV.lpsLen) by
-      rw [e0, e2, f0, f2]; exact hc)] at h
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-    refine ⟨false, a, ?_, rfl, hS, IWGrow.refl _, hP, hL⟩
-    have hb : (cv.name == cv'.name && cv.levelParams.length == cv'.levelParams.length) = false := by
-      rcases hc with hc | hc
-      · have : (cv.name == cv'.name) = false := by
-          rw [hnm, gnm, decI_beq _ _ hn32 gn32]; exact decide_eq_false hc
-        simp [this]
-      · have : (cv.levelParams.length == cv'.levelParams.length) = false := by
-          have : cv.levelParams.length ≠ cv'.levelParams.length := fun e =>
-            hc (UInt64.toNat_inj.mp (by rw [hlen, glen, e]))
-          simpa using this
-        simp [this]
-    unfold IConstantVal.canonEq
-    rw [hb]; rfl
-  · rw [cvceW.arm2 k m q r (show ¬ (erRd m q ≠ erRd m r ∨ erRd m (q + CV.lpsLen) ≠ erRd m (r + CV.lpsLen)) by
-      rw [e0, e2, f0, f2]; exact hc)] at h
-    have hw : wn = vn ∧ w2 = v2 := by
-      rw [not_or] at hc; exact ⟨Classical.byContradiction hc.1, Classical.byContradiction hc.2⟩
-    obtain ⟨rfl, rfl⟩ := hw
-    cases hx : ctxW k m q r with
-    | none => rw [hx, cvceW.k_canon_ctx.none] at h; cases h
-    | some x1 =>
-    obtain ⟨rc, m1⟩ := x1
-    rw [hx, cvceW.k_canon_ctx.arm1, ← erRd, ← erRd] at h
-    obtain ⟨cs, a1, po, pl, qo, ql, co, cl, hrc, hrun, hS1, hg1, hP1, hL1, hC1⟩ :=
-      ctxW_ok k hx hS hcv hcv' hP hL
-    subst hrc
-    simp only [List.headD_cons, List.tail_cons] at h
-    have hcvm : decCV (erecP m1) q.toNat = some cv :=
-      ArrExt.decCV (L.Ind.IWGrow.ext hg1) hcv
-    have hcvm' : decCV (erecP m1) r.toNat = some cv' :=
-      ArrExt.decCV (L.Ind.IWGrow.ext hg1) hcv'
-    obtain ⟨-, -, wt1, -, -, g3, -, ht1, -, htm1, -⟩ := cvWords hcvm
-    obtain ⟨-, -, vt1, -, -, f3', -, gt1, -, gtm1, -⟩ := cvWords hcvm'
-    rw [g3, f3'] at h
-    obtain ⟨b, hb, hrb, hS2, hg2, hP2⟩ := ceW_ok k m1 m' a1 po pl qo ql co cl 4000000000 wt1
-      vt1 x cv.levelParams cv'.levelParams cs h hS1 hC1 hL1 hP1 ht1 gt1
-    refine ⟨b, a1, ?_, hrb, hS2, hg1.trans hg2, hP2, hL1⟩
-    have hcond : (cv.name == cv'.name && cv.levelParams.length == cv'.levelParams.length) = true := by
-      have : cv.name = cv'.name := by rw [hnm, gnm]
-      have h2 : cv.levelParams.length = cv'.levelParams.length := by
-        rw [← hlen, ← glen]
-      simp [this, h2]
-    unfold IConstantVal.canonEq
-    rw [ite_eq_left hcond, StateT.run_bind, hrun, L.Arena.except_ok_bind]
-    rw [htm1, gtm1]
-    have hb' := hb
-    rw [L.Arena.coreWalkFuel_toNat] at hb'
-    exact hb'
-
-/-- **`cv_canon_eq` refines `IConstantVal.canonEq`.** -/
-@[refines ConRon.Arena.IConstantVal.canonEq]
-theorem cvCanonEq_refines (p : Prog) (hp : CanonProg p) (dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (q r : Word) (cv cv' : IConstantVal) :
-    RefAM p "cv_canon_eq" [q, r]
-      (fun m a => StageR vis fe m a ∧ decCV (erecP m) q.toNat = some cv ∧
-        decCV (erecP m) r.toNat = some cv' ∧ PoolSmall m ∧ LitInj a)
-      (cv.canonEq cv') (CPostL dn vis fe decW0B) := by
-  intro n s₀ a₀ ⟨hS, hcv, hcv', hP, hL⟩
-  refine triple_post (cvCanonEq_spec p hp n s₀ q r) ?_
-  rintro x s' ⟨hl, hx⟩
-  obtain ⟨b, a', hb, hrb, hS', hg, hP', hL'⟩ := cvceW_ok n hx hS hcv hcv' hP hL
-  obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hb
-  refine ⟨hl, hok, ?_⟩
-  rw [hst, hres]
-  exact ⟨⟨⟨hS', hg, L.Ind.decW0B_of hrb⟩, hP'⟩, hL'⟩
 
 end L.Ind

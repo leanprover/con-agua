@@ -88,7 +88,7 @@ theorem c1Thr_failC {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
     exact ⟨k, by simp only [dnOf, hk]; exact hd⟩
   obtain ⟨hdf, hind⟩ := checkerCdG_proved pb PS.ipins (dnOf sG.store) PS.dsS hpb hpre hinj
   have hcd := checkerProg_cdProgPB pb.data.toList hr hpre hinj hq hdf hind
-  have hJP := checkerProg_jobProgPB pb.data.toList hr hpre hcd (checkerProg_canonPB _)
+  have hJP := checkerProg_jobProgPB pb.data.toList hcd
   have hds : PS.dsS.size < 2 ^ 63 := by
     have := hF.build.decls.room; have := hF.build.decls.dsize; omega
   -- the solution's phase
@@ -191,7 +191,7 @@ theorem c1Thr_failC {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
   let J := solutionOf PS.IS res
   obtain ⟨hdfC, hindC⟩ := checkerCdG_proved pb PS.ipins (dnOf sG.store) res.toArray hpb hpre hinj
   have hcdC := checkerProg_cdProgPB pb.data.toList hr hpre hinj hq hdfC hindC
-  have hJPC := checkerProg_jobProgPB pb.data.toList hr hpre hcdC (checkerProg_canonPB _)
+  have hJPC := checkerProg_jobProgPB pb.data.toList hcdC
   have hcnt : c.toNat = res.toArray.size := by simpa using h.count.1
   have hdsC : res.toArray.size < 2 ^ 63 := by
     have := h.decls.room; have := h.decls.dsize; simp only [List.size_toArray] at *; omega

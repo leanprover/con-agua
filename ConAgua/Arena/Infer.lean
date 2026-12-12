@@ -55,7 +55,7 @@ def inferConstL : FunDecl := lfn (vis, n, us) locals (f, p, lo, l, r) {
   (f, p) := call env_find(n, vis);
   if f == 0 {
     -- `unknownConstError`: `sorryAx` (pin 13) declines, any other name rejects
-    l := call pin_at(13);
+    l := call pin_at(12);
     if n == l { fail R_USE_OF_THE };
     fail R_UNKNOWN_CONSTANT_2
   };
@@ -96,7 +96,7 @@ def inferLitL : FunDecl := lfn (vis, e) locals (t, i, s, c, ok, r) {
   ok := call byte_lit_stored(vis);
   if ok != 0 { ok := call byte_table_ok(vis) };
   if ok == 0 { fail R_BYTE_ARRAY_LITERALS };
-  c := call pin_at(54);
+  c := call pin_at(51);
   r := call const_e(c);
   return r
 }

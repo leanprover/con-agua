@@ -188,41 +188,41 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
       · exact absurd (hb2.mpr hq) e2
     rw [hb2']
     simp only [Bool.false_eq_true, ↓reduceIte]
-    -- `pin_at(43)`, `pin_at(44)`
+    -- `pin_at(42)`, `pin_at(43)`
     have hF1 : PinsFull s1.mem a.pins := hT.stage.check.pins.full hT.flag
-    cases c3 : callW p n "pin_at" [43] s1.mem with
+    cases c3 : callW p n "pin_at" [42] s1.mem with
     | none => rw [c3, justifiableW.k_pin_at.none] at hW; cases hW
     | some x3 =>
     obtain ⟨r3, m3⟩ := x3
     rw [c3, justifiableW.k_pin_at.arm1] at hW
     obtain ⟨s3, hs3, -, hW3⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
-      (pinAt_specW p P.cone.nd.pin_at n _ 43) c3
+      (pinAt_specW p P.cone.nd.pin_at n _ 42) c3
     obtain ⟨hm3, hr3, -, -⟩ := pinAtW_ok hW3 hT.stage.check.pins
     have hm3' : m3 = s1.mem := hs3 ▸ hm3
     subst hm3'
-    cases c4 : callW p n "pin_at" [44] s1.mem with
+    cases c4 : callW p n "pin_at" [43] s1.mem with
     | none => rw [c4, justifiableW.k_pin_at_2.none] at hW; cases hW
     | some x4 =>
     obtain ⟨r4, m4⟩ := x4
     rw [c4] at hW
     obtain ⟨s4, hs4, -, hW4⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
-      (pinAt_specW p P.cone.nd.pin_at n _ 44) c4
+      (pinAt_specW p P.cone.nd.pin_at n _ 43) c4
     obtain ⟨hm4, hr4, -, -⟩ := pinAtW_ok hW4 hT.stage.check.pins
     have hm4' : m4 = s1.mem := hs4 ▸ hm4
     subst hm4'
     rw [hr3, hr4] at hW
     simp only [List.headD_cons] at hW
     simp only [StateT.run_bind, reduceOpNames_run hF1, except_ok_bind]
-    have hp44 : (pinW s1.mem 44).toNat < 2 ^ 32 := hF1.names_lt 43 (by decide)
-    have hp45 : (pinW s1.mem 45).toNat < 2 ^ 32 := hF1.names_lt 44 (by decide)
-    have e43 : pinW s1.mem (1 + (43 : Word).toNat) = pinW s1.mem 44 := rfl
-    have e44 : pinW s1.mem (1 + (44 : Word).toNat) = pinW s1.mem 45 := rfl
+    have hp44 : (pinW s1.mem 43).toNat < 2 ^ 32 := hF1.names_lt 42 (by decide)
+    have hp45 : (pinW s1.mem 44).toNat < 2 ^ 32 := hF1.names_lt 43 (by decide)
+    have e43 : pinW s1.mem (1 + (42 : Word).toNat) = pinW s1.mem 43 := rfl
+    have e44 : pinW s1.mem (1 + (43 : Word).toNat) = pinW s1.mem 44 := rfl
     rw [e43, e44] at hW
-    have hcond : (nw = pinW s1.mem 44 ∨ nw = pinW s1.mem 45) ↔
-        ((List.range' 44 2).map (fun j => (decI (pinW s1.mem j) : NIdx))).contains (decI nw) = true := by
+    have hcond : (nw = pinW s1.mem 43 ∨ nw = pinW s1.mem 44) ↔
+        ((List.range' 43 2).map (fun j => (decI (pinW s1.mem j) : NIdx))).contains (decI nw) = true := by
       simp only [List.range', List.map_cons, List.map_nil, List.contains_cons, List.contains_nil,
         Bool.or_false, Bool.or_eq_true, beq_iff_eq, decI_inj_iff hnwl hp44, decI_inj_iff hnwl hp45]
-    by_cases e5 : nw = pinW s1.mem 44 ∨ nw = pinW s1.mem 45
+    by_cases e5 : nw = pinW s1.mem 43 ∨ nw = pinW s1.mem 44
     · rw [justifiableW.k_pin_at_2.arm1 _ _ _ _ _ _ e5] at hW
       obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
       refine ⟨e.symm, none, ?_, by simp, fun _ h => nomatch h⟩

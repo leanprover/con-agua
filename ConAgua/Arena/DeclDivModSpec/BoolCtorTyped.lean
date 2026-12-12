@@ -78,7 +78,7 @@ theorem bct_ref (hD : DmProg6 p) (nm : Word) :
       (ciToCv_ref hD.toDmProg5.cvProg (rf.tail.headD 0) ci).bind_ ⟨hS, hci⟩ hw
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj hrun2)
     obtain ⟨r3, m3, x3, a3, hrun3, ⟨hS3, hg3, hl3, rfl⟩, hw⟩ :=
-      (pinSlot_ref p hD.toDmProg5.lPinAt 29 pinBool rfl).bind_ hS2 hw
+      (pinSlot_ref p hD.toDmProg5.lPinAt 28 pinBool rfl).bind_ hS2 hw
     obtain ⟨r4, m4, x4, a4, hrun4, ⟨hS4, hg4, hl4, rfl⟩, hw⟩ :=
       (constE_ref hD.toDmProg5.toMasterProg (r3.headD 0)).bind_ ⟨hS3, hl3⟩ hw
     simp only [Option.some.injEq, Prod.mk.injEq] at hw

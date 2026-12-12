@@ -13,7 +13,7 @@ import all ConAgua.Arena.IndIface
 
 `er_to_iw` of a slice of constant-record pointers: the copy at the old `IW` top (`erToIwW_ptrs`),
 under `StageR` a pointer slice below the tops decoding to the block (`erToIwW_blkR`). Used by the
-`And` pin's inductive arm and the pinned basis blocks' entry points.
+pinned basis blocks' entry points.
 -/
 
 noncomputable section

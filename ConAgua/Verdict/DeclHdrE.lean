@@ -36,8 +36,8 @@ def declNvList : List FnName :=
    "consts_resolve_ffast", "sl_nodup", "reserved_contains", "env_find", "env_push", "erec_ci",
    "reduce_stored_ok", "reduce_elem_ok", "reduce_pin_guard", "reduce_decl_pin", "reduce_cert_var",
    "mk_app", "pin_at", "flush_caches", "scratch_enter",
-   "scratch_drop", "and_pin_ok", "rom_ci", "rom_basis_decls",
-   "ci_to_cv", "ci_canon_eq", "cv_canon_eq", "std_axiom_ok", "trust_compiler_ok",
+   "scratch_drop", "rom_ci", "rom_basis_decls",
+   "ci_to_cv", "std_axiom_ok", "trust_compiler_ok",
    "of_reduce_ax_ok", "sl_contains", "nat_op_names", "nat_op_guard", "nat_op_deps",
    "nat_div_mod_names", "rom_pin_sets", "ind_block_to_erec",
    "quot_pin_hit", "pin_word", "iw_reset"]

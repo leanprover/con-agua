@@ -65,7 +65,7 @@ def isEagerReduceL : FunDecl := lfn (h) locals (t, i, f, g, er) {
   g := APP⟨t, i⟩.f;
   if ⟦g⟧.tag != 3 { return 0 };
   (t, i) := node CONST⟦g⟧;
-  er := call pin_at(50);
+  er := call pin_at(47);
   return u64(CONST⟨t, i⟩.n == er)
 }
 

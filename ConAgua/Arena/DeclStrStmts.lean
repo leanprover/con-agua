@@ -81,15 +81,15 @@ theorem bleTrue_ref (hX : StrStmtsProg p) (a b : Word) :
     (fun k s₀ => bleTrue_specW p hX.lBleTrue (k + 1) s₀ a b) fun k m s ⟨hS, ha, hb⟩ => ?_
   rw [bleTrueW.arm1]; unfold bleTrue
   have hM := hX.toMasterProg
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 20 natBleName rfl).simG hS (.refl m))
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 19 natBleName rfl).simG hS (.refl m))
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r1.headD 0) a b).simG ⟨hS1, hl1, ha, hb⟩ hg1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 29 boolName rfl).simG hS2 hg2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 28 boolName rfl).simG hS2 hg2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r3.headD 0)).simG ⟨hS3, hl3⟩ hg3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 30 boolTrueName rfl).simG hS4 hg4)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 29 boolTrueName rfl).simG hS4 hg4)
     fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r5.headD 0)).simG ⟨hS5, hl5⟩ hg5)
     fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
@@ -159,7 +159,7 @@ theorem utf8U_ref (hX : StrStmtsProg p) (x : Word) :
   refine CallRef.of_sim (M := fun j mm => utf8UW p (j + 1) mm x)
     (fun j s₀ => utf8U_specW p hX.lUtf8U (j + 1) s₀ x) fun j m s ⟨hS, hx⟩ => ?_
   rw [utf8UW.arm1]; unfold utf8U
-  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 60 pinUInt8OfNat rfl).simG hS (.refl m))
+  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 57 pinUInt8OfNat rfl).simG hS (.refl m))
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   exact Sim.ntRet ((natAp1_ref hX.toNatEqProg (r1.headD 0) x).simG ⟨hS1, hl1, hx⟩ hg1)
     fun _ _ _ _ _ h => h
@@ -265,12 +265,12 @@ theorem utf8Byte_ref (hX : StrStmtsProg p) (n d mw k : Word) :
     intro j m0 m1 s1 q hS1 hq hg1
     unfold utf8ByteW.j1
     refine Sim.ntB ((litK_ref hX mw).simG hS1 hg1) fun r1 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-    refine Sim.ntB ((pinSlot_ref p hM.lPinAt 22 natModName rfl).simG hS2 hg2)
+    refine Sim.ntB ((pinSlot_ref p hM.lPinAt 21 natModName rfl).simG hS2 hg2)
       fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
     refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r3.headD 0) q (r1.headD 0)).simG
       ⟨hS3, hl3, hq, hl2⟩ hg3) fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_
     refine Sim.ntB ((litK_ref hX k).simG hS4 hg4) fun r5 _ m5 a5 ⟨hS5, hg5, hl5, rfl⟩ => ?_
-    refine Sim.ntB ((pinSlot_ref p hM.lPinAt 15 natAddName rfl).simG hS5 hg5)
+    refine Sim.ntB ((pinSlot_ref p hM.lPinAt 14 natAddName rfl).simG hS5 hg5)
       fun r6 _ m6 a6 ⟨hS6, hg6, hl6, rfl⟩ => ?_
     refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r6.headD 0) (r4.headD 0) (r5.headD 0)).simG
       ⟨hS6, hl6, hl4, hl5⟩ hg6) fun r7 _ m7 a7 ⟨hS7, hg7, hl7, rfl⟩ => ?_
@@ -290,7 +290,7 @@ theorem utf8Byte_ref (hX : StrStmtsProg p) (n d mw k : Word) :
   unfold utf8Byte
   simp only [hd', Bool.false_eq_true, ↓reduceIte]
   refine Sim.ntB ((litK_ref hX d).simG hS (.refl m)) fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 21 natDivName rfl).simG hS1 hg1)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 20 natDivName rfl).simG hS1 hg1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
   refine Sim.ntB ((natAp2_ref hX.toNatEqProg (r2.headD 0) n (r1.headD 0)).simG
     ⟨hS2, hl2, hn, hl1⟩ hg2) fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
@@ -305,7 +305,7 @@ theorem utf8Valid_ref (hX : StrStmtsProg p) (bs : Word) :
   refine CallRef.of_sim (M := fun j mm => utf8ValidW p (j + 1) mm bs)
     (fun j s₀ => utf8Valid_specW p hX.lUtf8Valid (j + 1) s₀ bs) fun j m s hS => ?_
   rw [utf8ValidW.arm1]; unfold utf8Valid
-  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 55 pinByteArrayIsValidUtf8 rfl).simG hS (.refl m))
+  refine Sim.ntB ((pinSlot_ref p hX.lPinAt 52 pinByteArrayIsValidUtf8 rfl).simG hS (.refl m))
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((byteArrayOfList_ref hX.toByteBaseProg bs).simG hS1 hg1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
@@ -324,7 +324,7 @@ theorem listU8Ty_ref (hX : StrStmtsProg p) :
     fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
   refine Sim.ntB ((constEZero_ref hX.toByteBaseProg (r1.headD 0)).simG ⟨hS1, hl1⟩ hg1)
     fun r2 _ m2 a2 ⟨hS2, hg2, hl2, rfl⟩ => ?_
-  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 59 pinUInt8 rfl).simG hS2 hg2)
+  refine Sim.ntB ((pinSlot_ref p hM.lPinAt 56 pinUInt8 rfl).simG hS2 hg2)
     fun r3 _ m3 a3 ⟨hS3, hg3, hl3, rfl⟩ => ?_
   refine Sim.ntB ((constE_ref hM (r3.headD 0)).simG ⟨hS3, hl3⟩ hg3)
     fun r4 _ m4 a4 ⟨hS4, hg4, hl4, rfl⟩ => ?_

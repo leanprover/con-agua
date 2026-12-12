@@ -148,7 +148,7 @@ theorem cq_jobProg {pb : ByteArray} (hpb : pb.size < 2 ^ 63)
   have hr : RomOK pb.data.toList := by simpa [RomOK] using hpb
   obtain ⟨hdf, hind⟩ := checkerCdG_proved pb ipins dn ds hpb hpre hinj
   have hcd := checkerProg_cdProgPB pb.data.toList hr hpre hinj hq hdf hind
-  exact ⟨checkerProg_jobProgPB pb.data.toList hr hpre hcd (checkerProg_canonPB _), hcd⟩
+  exact ⟨checkerProg_jobProgPB pb.data.toList hcd, hcd⟩
 
 /-- `seqMemW`'s globals. -/
 theorem cq_seqNext_glob (M : Mem) (w lo hi : Word) :

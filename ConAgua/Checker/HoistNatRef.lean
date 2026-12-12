@@ -96,8 +96,8 @@ def NSl (m m' : Mem) (r ws : List Word) : Prop :=
 /-- `nat_div_mod_names` as a fresh slice of its eight pins. -/
 theorem natDivModNames_call {p : Prog} (hx : HoistExt p) :
     FRef p "nat_div_mod_names" [] (fun m => IWOK m)
-      (fun m m' r => pinW m 0 ≠ 0 ∧ NSl m m' r [pinW m 22, pinW m 23, pinW m 24, pinW m 25,
-        pinW m 26, pinW m 27, pinW m 28, pinW m 29]) := by
+      (fun m m' r => pinW m 0 ≠ 0 ∧ NSl m m' r [pinW m 21, pinW m 22, pinW m 23, pinW m 24,
+        pinW m 25, pinW m 26, pinW m 27, pinW m 28]) := by
   refine FRef.of_succ fun k m r m' hI hc => ?_
   have hw := callW_model (M := fun mm => natDivModNamesW p k mm)
     (natDivModNames_specW p (hx.get "nat_div_mod_names") (hx.get "pin_at") k ·) hc
@@ -113,19 +113,19 @@ theorem natDivModNames_call {p : Prog} (hx : HoistExt p) :
   obtain ⟨rfl, rfl⟩ := hw
   subst hmq
   rw [hq0]
-  have echain : (((((((((allocMem m 8).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 22)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 23)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 24)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 25)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 26)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 27)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 28)).set64 IW (rdW (m.arr64 CTL) 200 + 7) (pinW m 29)) = wrIW (allocMem m 8) (rdW (m.arr64 CTL) 200) [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29] := by
+  have echain : (((((((((allocMem m 8).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 21)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 22)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 23)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 24)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 25)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 26)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 27)).set64 IW (rdW (m.arr64 CTL) 200 + 7) (pinW m 28)) = wrIW (allocMem m 8) (rdW (m.arr64 CTL) 200) [pinW m 21, pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28] := by
     simp [wrIW, UInt64.add_assoc]
   rw [echain]
   obtain ⟨hA, htop, hrd⟩ := allocWr_ok hI (k := 8)
-    (ws := [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29])
+    (ws := [pinW m 21, pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28])
     rfl (by simpa [iwTop] using hroom)
   exact ⟨h0, hA, rfl, Nat.le_refl _, by rw [htop]; rfl, hrd⟩
 
 /-- `nat_op_names` as a fresh slice of its seven pins. -/
 theorem natOpNames_call {p : Prog} (hx : HoistExt p) :
     FRef p "nat_op_names" [] (fun m => IWOK m)
-      (fun m m' r => pinW m 0 ≠ 0 ∧ NSl m m' r [pinW m 15, pinW m 16, pinW m 17, pinW m 18,
-        pinW m 19, pinW m 20, pinW m 21]) := by
+      (fun m m' r => pinW m 0 ≠ 0 ∧ NSl m m' r [pinW m 14, pinW m 15, pinW m 16, pinW m 17,
+        pinW m 18, pinW m 19, pinW m 20]) := by
   refine FRef.of_succ fun k m r m' hI hc => ?_
   have hw := callW_model (M := fun mm => natOpNamesW p k mm)
     (natOpNames_specW p (hx.get "nat_op_names") (hx.get "pin_at") k ·) hc
@@ -141,11 +141,11 @@ theorem natOpNames_call {p : Prog} (hx : HoistExt p) :
   obtain ⟨rfl, rfl⟩ := hw
   subst hmq
   rw [hq0]
-  have echain : ((((((((allocMem m 7).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 15)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 16)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 17)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 18)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 19)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 20)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 21)) = wrIW (allocMem m 7) (rdW (m.arr64 CTL) 200) [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21] := by
+  have echain : ((((((((allocMem m 7).set64 IW (rdW (m.arr64 CTL) 200) (pinW m 14)).set64 IW (rdW (m.arr64 CTL) 200 + 1) (pinW m 15)).set64 IW (rdW (m.arr64 CTL) 200 + 2) (pinW m 16)).set64 IW (rdW (m.arr64 CTL) 200 + 3) (pinW m 17)).set64 IW (rdW (m.arr64 CTL) 200 + 4) (pinW m 18)).set64 IW (rdW (m.arr64 CTL) 200 + 5) (pinW m 19)).set64 IW (rdW (m.arr64 CTL) 200 + 6) (pinW m 20)) = wrIW (allocMem m 7) (rdW (m.arr64 CTL) 200) [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20] := by
     simp [wrIW, UInt64.add_assoc]
   rw [echain]
   obtain ⟨hA, htop, hrd⟩ := allocWr_ok hI (k := 7)
-    (ws := [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21])
+    (ws := [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20])
     rfl (by simpa [iwTop] using hroom)
   exact ⟨h0, hA, rfl, Nat.le_refl _, by rw [htop]; rfl, hrd⟩
 
@@ -205,13 +205,13 @@ theorem natOpRec_ok (p : Prog) (hx : HoistExt p) (n : Nat) (m m₁ : Mem) (a : A
   have ha' := hS1.has hS2.1.grow ha
   have hb' := hS2.has (IWGrow.refl mb) hb
   simp only [hS1.1.pinW_eq] at hb'
-  have hc1 := contains_map_decI_iff (k := .name) (hx := hw) (ws := [pinW m 22, pinW m 23, pinW m 24, pinW m 25,
-    pinW m 26, pinW m 27, pinW m 28, pinW m 29]) (by
+  have hc1 := contains_map_decI_iff (k := .name) (hx := hw) (ws := [pinW m 21, pinW m 22, pinW m 23, pinW m 24,
+    pinW m 25, pinW m 26, pinW m 27, pinW m 28]) (by
       simp only [List.forall_mem_cons]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by simp⟩ <;>
         exact pin_lt hF _ (by decide) (by decide))
-  have hc2 := contains_map_decI_iff (k := .name) (hx := hw) (ws := [pinW m 15, pinW m 16, pinW m 17, pinW m 18,
-    pinW m 19, pinW m 20, pinW m 21]) (by
+  have hc2 := contains_map_decI_iff (k := .name) (hx := hw) (ws := [pinW m 14, pinW m 15, pinW m 16, pinW m 17,
+    pinW m 18, pinW m 19, pinW m 20]) (by
       simp only [List.forall_mem_cons]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, by simp⟩ <;>
         exact pin_lt hF _ (by decide) (by decide))
@@ -270,9 +270,9 @@ theorem natOpPins_call {p : Prog} (hal : p.lookup "iw_alloc" = some iwAlloc)
   subst hmc
   simp only [pinW_wrIW, pinW_allocMem] at *
   have hcomp : wrIW (wrIW (wrIW (allocMem m 21) (rdW (m.arr64 CTL) 200)
-        [pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21, pinW m 22])
-        (rdW (m.arr64 CTL) 200 + 8) [pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28, pinW m 29])
-        (rdW (m.arr64 CTL) 200 + 15) [pinW m 2, pinW m 3, pinW m 4, pinW m 31, pinW m 32, pinW m 30] =
+        [pinW m 14, pinW m 15, pinW m 16, pinW m 17, pinW m 18, pinW m 19, pinW m 20, pinW m 21])
+        (rdW (m.arr64 CTL) 200 + 8) [pinW m 22, pinW m 23, pinW m 24, pinW m 25, pinW m 26, pinW m 27, pinW m 28])
+        (rdW (m.arr64 CTL) 200 + 15) [pinW m 2, pinW m 3, pinW m 4, pinW m 30, pinW m 31, pinW m 29] =
       wrIW (allocMem m 21) (rdW (m.arr64 CTL) 200) (pinRecW m) := by
     simp [wrIW, UInt64.add_assoc, pinRecW]
   rw [hq0, hcomp]
@@ -311,7 +311,7 @@ theorem depsSlice_ok {p : Prog} (hal : p.lookup "iw_alloc" = some iwAlloc) {k : 
 /-- `armsW`'s answer: a fresh slice of `depsL`'s words (empty: `(0, 0)`). -/
 theorem armsW_slice {p : Prog} (hal : p.lookup "iw_alloc" = some iwAlloc) {k : Nat}
     {m M1 m₂ : Mem} {ps : Pins} {r : List Word} {w : Word} (hA : AFr m M1) (hP : PinsFull m ps) :
-    ∀ tab : List (Nat × List Nat), (∀ x ∈ tab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 51) →
+    ∀ tab : List (Nat × List Nat), (∀ x ∈ tab, x.2.length < 2 ^ 64 ∧ ∀ i ∈ x.2, 1 ≤ i ∧ i ≤ 48) →
       armsW p k M1 (pinW m) w tab = some (r, m₂) →
       GrR m₂ (r.headD 0) 0 ((depsL (pinW m) w tab).map decI) ∧
       (r.tail.headD 0).toNat = ((depsL (pinW m) w tab).map (decI : Word → NIdx)).length ∧

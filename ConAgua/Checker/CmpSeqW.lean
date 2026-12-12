@@ -19,7 +19,6 @@ import all ConAgua.Arena.ConstsResolveF
 import all ConAgua.Arena.CoreCaches
 import all ConAgua.Arena.CoreLevels
 import all ConAgua.Arena.CoreWalks
-import all ConAgua.Arena.DeclAndPin
 import all ConAgua.Arena.DeclApd
 import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclArmsCanon
@@ -189,9 +188,7 @@ open L L.Arena L.Compiler
 /-- `check_jobs`' call closure in the checker's program: `cdFns` and the jobs' own functions. -/
 def cqJobFns : List FnName :=
   ["check_jobs", "record_job", "scratch_enter", "scratch_drop", "scratch_reset", "iw_reset",
-   "and_pin_ok", "rom_and_pin", "and_block_named", "from_le", "canon_rules_eq", "ci_canon_rec",
-   "canon_level_list_eq", "canon_levels_eq", "canon_level_eq", "canon_expr_eq", "canon_names_go",
-   "canon_names", "canon_ctx", "cv_canon_eq", "ci_canon_defn", "ci_canon_eq", "canon_eq_list"] ++
+   "from_le"] ++
   cdFns
 
 names_tree cqJobTree : cqJobFns
@@ -248,7 +245,7 @@ def cqCrsOnly : List FnName :=
 
 /-- `record_job`'s callees on the flag-`0` path (first) and their closures. -/
 def cqF0 : List FnName :=
-  ["scratch_enter", "iw_reset", "from_le", "and_pin_ok", "check_decl", "scratch_drop"] ++
+  ["scratch_enter", "iw_reset", "from_le", "check_decl", "scratch_drop"] ++
     cqJobFns.filter fun f => !cqCrsOnly.contains f
 
 names_tree cqF0Tree : cqF0
@@ -318,7 +315,7 @@ theorem cq_recordJobE_frame0 {p : Prog} (hcl : closedA p cqA cqC cqF0 = true) {n
     {k r : Word} (h : recordJobE p n m k = .ok (r, m')) (h224 : rdW (m.arr64 CTL) 224 = 0) :
     MemFrame cqA cqC m m' := by
   have n224 : (224 : Word) ∉ cqC := cq_not_cqC (.inl (cq_not_cdC (by decide)))
-  have mem : ∀ f, f ∈ ["scratch_enter", "iw_reset", "from_le", "and_pin_ok", "check_decl",
+  have mem : ∀ f, f ∈ ["scratch_enter", "iw_reset", "from_le", "check_decl",
       "scratch_drop"] → f ∈ cqF0 := fun f hf => List.mem_append_left _ hf
   rcases n with _ | n
   · simp [recordJobE] at h
@@ -351,17 +348,12 @@ theorem cq_recordJobE_frame0 {p : Prog} (hcl : closedA p cqA cqC cqF0 = true) {n
   rw [c5] at h; simp only [recordJobE.k_from_le_2] at h
   have f5 := (f4.trans (cq_callE_frame hcl (mem _ (by simp)) c5)).trans (cq_setCtl_frame (x := 161) (by decide) m5 (r5.headD 0))
   generalize m5.set64 CTL 161 (r5.headD 0) = m5' at h f5
-  rcases c6 : callE p n "and_pin_ok" [k] m5' with e | ⟨r6, m6⟩
-  · rw [c6] at h; simp [recordJobE.k_and_pin_ok] at h
-  rw [c6] at h; simp only [recordJobE.k_and_pin_ok] at h
-  have f6 := f5.trans (cq_callE_frame hcl (mem _ (by simp)) c6)
-  split at h; · cases h
-  have e224 : rdW (m6.arr64 CTL) 224 = 0 := by rw [f6.ctl 224 n224]; exact h224
+  have e224 : rdW (m5'.arr64 CTL) 224 = 0 := by rw [f5.ctl 224 n224]; exact h224
   rw [ite_eq_right_of_eq_false _ _ (by simp [e224])] at h
-  rcases c7 : callE p n "check_decl" [k, 0] m6 with e | ⟨r7, m7⟩
+  rcases c7 : callE p n "check_decl" [k, 0] m5' with e | ⟨r7, m7⟩
   · rw [c7] at h; simp [recordJobE.k_check_record_sol] at h
   rw [c7] at h; simp only [recordJobE.k_check_record_sol, recordJobE.j1] at h
-  have f7 := f6.trans (cq_callE_frame hcl (mem _ (by simp)) c7)
+  have f7 := f5.trans (cq_callE_frame hcl (mem _ (by simp)) c7)
   rcases c8 : callE p n "scratch_drop" [] m7 with e | ⟨r8, m8⟩
   · rw [c8] at h; simp [recordJobE.k_scratch_drop] at h
   rw [c8] at h; simp only [recordJobE.k_scratch_drop, Except.ok.injEq, Prod.mk.injEq] at h

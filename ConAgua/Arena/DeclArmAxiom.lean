@@ -12,8 +12,7 @@ public import ConAgua.Arena.DeclRec
 # The axiom arm `check_decl_axiom(i, vis)`: its lookups and leaves (lane `decls3`)
 
 `checkDecl`'s `.axiomDecl` arm: `Quot.sound` against the pinned quotient block (installing
-nothing; `ci_canon_eq`, helper `decls3-canon`'s `ciCanonEq_refines`, literals by handle: `LitInj`
-from the twin state's `StateOK`, lane `decls4`), else the constant check and the five recognised
+nothing), else the constant check and the five recognised
 axioms (`std_axiom_ok`, `Lean.trustCompiler`, the `ofReduce*` pair), `propext`/`choice` of another
 shape and every other axiom declining, `sorryAx` skipped. Here: the push at the stage relation,
 the arm's lookups and its leaf calls; the unified model and refinement `cda_ref` are in

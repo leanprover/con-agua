@@ -13,7 +13,7 @@ import ConAgua.Arena.DeclNatCv
 # The ROM constant readers refine the twin (helper `decls4-rom`)
 
 The six entries of `CIRead.lean` against `CIReadSpec.lean`'s statements: `rom_ci`, `rom_cv`,
-`rom_expr_pin`, `rom_and_pin`, and `rom_basis_decls`/`rom_basis_decls_a` for the four kinds
+`rom_expr_pin`, `rom_quot_lifted`, and `rom_basis_decls`/`rom_basis_decls_a` for the four kinds
 `basisPinHit` tries (`eqK`, `natK`, `emptyK`, `falseK`) and the quotient kind (`4`). The quotient
 block holds `Quot`, whose `sortZ` is `.ifAllZero [u]`; `decCaps` reads the name `u` back through
 `dn`, which `StageR` does not relate to the store, so its refinement starts from a well-formed
@@ -57,10 +57,8 @@ theorem ciEntries_b (i : Nat) (hi : i < 5) :
   | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => rfl
   | _ + 5, h => exact absurd h (by omega)
 
-theorem ciEntries_and : ciEntries[24]'(by rw [ciEntries_len]; omega) = encBlock ConLeche.andPin := rfl
-
 theorem ciEntries_ql (i : Nat) (hi : i < 2) :
-    ciEntries[25 + i]'(by rw [ciEntries_len]; omega) =
+    ciEntries[24 + i]'(by rw [ciEntries_len]; omega) =
       (encCI [] (romQuotLiftedVals[i]'(by simp [romQuotLiftedVals]; omega))).1 := by
   match i, hi with
   | 0, _ | 1, _ => rfl
@@ -168,9 +166,9 @@ theorem romQuotLiftedRef_of (dn : NIdx → Option ConLeche.Name) (vis : Word) (f
   rw [ite_eq_right (by rw [UInt64.le_iff_toNat_le]; simp; omega)] at hw
   obtain ⟨r1, m1, h1, hw⟩ := L.Ind.ntBW_some hw
   obtain ⟨rfl, rfl⟩ := slotCall hL h1
-  have h25 : (25 + id).toNat = 25 + id.toNat := word_add_toNat 25 id (by omega)
-  obtain ⟨rest', hpos⟩ := slot_pos hr rest hrom (25 + id) (by omega)
-  simp only [h25, ciEntries_ql id.toNat hid] at hpos
+  have h24 : (24 + id).toNat = 24 + id.toNat := word_add_toNat 24 id (by omega)
+  obtain ⟨rest', hpos⟩ := slot_pos hr rest hrom (24 + id) (by omega)
+  simp only [h24, ciEntries_ql id.toNat hid] at hpos
   have hI0 := RInv.refl hS
   obtain ⟨r2, m2, h2, hw⟩ := L.Ind.ntBW_some hw
   obtain ⟨hI2, hM2, hs2, -, -, -, -, -⟩ := freshCall hL hI0 h2
@@ -273,7 +271,7 @@ theorem romExprPinRef_of (vis : Word) (fe : IFEnv) : RomExprPinRef p vis fe := b
 /-- **`rci_block(s)` refines `internCIList`** of the block at slot `s`. -/
 @[refines_part ConRon.Arena.internCIList "the blocks of the ROM region"]
 theorem blockCall (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (s : Word)
-    (hs : s.toNat < 27) (cs : List ConLeche.ConstantInfo)
+    (hs : s.toNat < 26) (cs : List ConLeche.ConstantInfo)
     (hcs : ciEntries[s.toNat]'(by rw [ciEntries_len]; exact hs) = encBlock cs)
     (hfit : cs.all ciFits = true) (hcl : cs.length < 2 ^ 63) {n : Nat} {m m' : Mem} {a : AState}
     {r : List Word} (hS : StageR vis fe m a) (hc : callW p n "rci_block" [s] m = some (r, m')) :
@@ -337,23 +335,6 @@ theorem blockCall (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
         exact ed)
     exact hH.decB (fun i hi => by rw [hik4.1, ht3, ← ho3]; omega)
 
-/-- **`rom_and_pin()` refines `andPinDecls`.** -/
-@[refines ConRon.Arena.andPinDecls]
-theorem romAndPinRef_of (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) :
-    RomAndPinRef p dn vis fe := by
-  intro n m a r m' hS hc
-  cases n with
-  | zero => rw [callW_zero] at hc; cases hc
-  | succ n =>
-  have hw := callW_model (M := fun mq => andPinW p n mq) (andPin_specW rom p hL n ·) hc
-  unfold andPinW at hw
-  obtain ⟨r1, h1, rfl⟩ := ntBW_pair hw
-  obtain ⟨ics, a', hrun, hS', hg, hdec, hr1⟩ :=
-    blockCall hL hr rest hrom dn vis fe 24 (by decide) ConLeche.andPin ciEntries_and andPin_fit.1
-      andPin_fit.2 hS h1
-  refine ⟨ics, a', hrun, hS', hg, ?_, rfl⟩
-  simpa using hdec
-
 /-- The raw basis block of a kind below `5`. -/
 theorem romBasisRef_lt5 (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (k : Word)
     (hk : k.toNat < 5) :
@@ -395,7 +376,7 @@ theorem romRefs_of (p : Prog) (h : RomReady p) : RomRefs p := by
   have hr : RomOK romData := romData_len
   have hrom : romData = romData ++ [] := by simp
   exact ⟨romCiRef_of hL hr [] hrom, romCvRef_of hL hr [] hrom, romExprPinRef_of hL hr [] hrom,
-    romBasisRef_lt4 hL hr [] hrom, romBasisRef_quot hL hr [] hrom, romAndPinRef_of hL hr [] hrom,
+    romBasisRef_lt4 hL hr [] hrom, romBasisRef_quot hL hr [] hrom,
     romQuotLiftedRef_of hL hr [] hrom⟩
 
 end L.Rom

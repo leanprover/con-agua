@@ -19,8 +19,8 @@ carries no structure, so the ROM holds them a second time, **structured** (`romC
 * a table of `ciSlots` 8-byte offsets, relative to the region's start: slots `0‥4` the raw basis
   blocks (`BasisKind.decls`, kinds `eqK`, `natK`, `emptyK`, `falseK`, `quotK`), `5‥11` the
   `rom_ci` constants (`romCiT`'s order), `12‥21` the `rom_cv` constant values (`romCvT`'s
-  order), `22‥23` the `rom_expr_pin` expressions, `24` the pinned `And` block (`andPin`,
-  `rom_and_pin`), `25‥26` the lifted quotient pins (`romQuotLiftedVals`, `rom_quot_lifted`);
+  order), `22‥23` the `rom_expr_pin` expressions, `24‥25` the lifted quotient pins
+  (`romQuotLiftedVals`, `rom_quot_lifted`);
 * the entries: a block is its length, then its constants at ONE expression memo (`internCIList`);
   a constant, a constant value or an expression is encoded at a fresh memo (`internCI`,
   `internCV`, `internExpr`).
@@ -150,11 +150,10 @@ def ciEntries : List (List UInt8) :=
   romCiVals.map (fun c => (encCI [] c).1) ++
   romCvVals.map (fun v => (encCV [] v).1) ++
   romExprVals.map (fun e => (encExprM [] e).1) ++
-  [encBlock ConLeche.andPin] ++
   romQuotLiftedVals.map (fun c => (encCI [] c).1)
 
 /-- The number of slots. -/
-def ciSlots : Nat := 27
+def ciSlots : Nat := 26
 
 /-- Slot offsets (relative to the region's start), after a table of `n` slots. -/
 def ciTable (start : Nat) : List (List UInt8) → List UInt8

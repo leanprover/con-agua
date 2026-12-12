@@ -8,7 +8,7 @@ public import ConAgua.Rom.CIConst
 /-!
 # The ROM stubs' readers (lane `integrate`)
 
-`rom_basis_decls(kind)`, `rom_ci(id)`, `rom_cv(id)`, `rom_expr_pin(id)` and `rom_and_pin()`
+`rom_basis_decls(kind)`, `rom_ci(id)`, `rom_cv(id)`, `rom_expr_pin(id)` and `rom_quot_lifted(id)`
 (the interface of `DeclArmsNat.lean`'s `romStubs`, the specs of `DeclRomStubs.lean`) read the
 structured region `romCIData` of the ROM (at `ciOff`; the encoding is `ConAgua/Rom/CIEnc.lean`'s)
 and build the records `EnvRec.lean`'s decoders read: a constant in `EREC` (`decCI`; its lists are
@@ -297,15 +297,6 @@ def romExprPinL : FunDecl := lfn (id) locals (q, z, h) {
   return h
 }
 
-/-- `rom_and_pin()`: the pinned `And` block (`andPinDecls`, `internCIList andPin`), an `IW` slice. -/
--- con-ron: ConRon/Arena/Basis.lean:332-336 ConRon.Arena.andPinDecls
--- con-ron: CHANGED since 3824c0c8 — `ConRon.Arena.andPinDecls` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose, l_impl ConRon.Arena.andPinDecls]
-def romAndPinL : FunDecl := lfn () locals (o, l) {
-  (o, l) := call rci_block(24);
-  return (o, l)
-}
-
 /-- `rom_quot_lifted(i)`: the lifted quotient pin `i` (`0` `Quot`, `1` `Quot.sound`: con-leche's
 `quotAOf true`, `quotSoundAOf true`, which the twin's `quotPinOf true` interns) at a fresh memo, an
 `EREC` record pointer. -/
@@ -313,7 +304,7 @@ def romAndPinL : FunDecl := lfn () locals (o, l) {
 @[no_expose, l_impl ConRon.Arena.quotPinOf]
 def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
   if id >= 2 { abort };
-  q := call rci_slot(25 + id);
+  q := call rci_slot(24 + id);
   z := call rci_fresh();
   (p, q) := call rci_ci(q);
   return p
@@ -324,7 +315,7 @@ def romQuotLiftedL : FunDecl := lfn (id) locals (q, z, p) {
 `iw_alloc` (`IndIface.lean`). -/
 def romCIProg : Prog :=
   [("rom_basis_decls", romBasisDeclsL), ("rom_ci", romCiL),
-   ("rom_cv", romCvL), ("rom_expr_pin", romExprPinL), ("rom_and_pin", romAndPinL),
+   ("rom_cv", romCvL), ("rom_expr_pin", romExprPinL),
    ("rom_quot_lifted", romQuotLiftedL),
    ("rci_slot", rciSlot), ("rci_fresh", rciFresh),
    ("rci_names_to", rciNamesTo), ("rci_name_sl", rciNameSl), ("rci_lvls_to", rciLvlsTo),

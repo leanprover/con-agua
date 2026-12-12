@@ -339,14 +339,14 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
   | zero => simp [reoW.eq_1] at hW
   | succ n =>
   rw [reoW.arm1] at hW
-  rcases h1 : callW p n "pin_at" [43] m with _ | ⟨r1, m1⟩
+  rcases h1 : callW p n "pin_at" [42] m with _ | ⟨r1, m1⟩
   · rw [h1, reoW.k_pin_at.none] at hW; cases hW
   rw [h1, reoW.k_pin_at.eq_2] at hW
   obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok (pinAt_callR h h1) hS.check.pins
   subst m1
-  have e1 : r1.headD 0 = pinW m (1 + (43 : Word).toNat) := by rw [hr1]; rfl
-  have hbeq : ((decI c : NIdx) == decI (pinW m (1 + (43 : Word).toNat))) =
-      decide (c = pinW m (1 + (43 : Word).toNat)) := decI_beq c _ hc hl1
+  have e1 : r1.headD 0 = pinW m (1 + (42 : Word).toNat) := by rw [hr1]; rfl
+  have hbeq : ((decI c : NIdx) == decI (pinW m (1 + (42 : Word).toNat))) =
+      decide (c = pinW m (1 + (42 : Word).toNat)) := decI_beq c _ hc hl1
   by_cases he : c = r1.headD 0
   · -- `reduceNat`: a stored `Nat` inductive at the pin's constant value
     rw [ite_eq_left he] at hW
@@ -362,7 +362,7 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
           | some (.indInfo cvN _) => do cvN.matchesPin (← natA).toConstantVal
           | _ => pure false : AM Bool).run a := by
       simp only [reduceElemOk, reduceNatName, pinReduceNat, StateT.run_bind,
-        show PIN_REDUCE_NAT = (43 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind, he,
+        show PIN_REDUCE_NAT = (42 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind, he,
         beq_self_eq_true, ite_true, pinNat, show PIN_NAT = (1 : Word).toNat from rfl, hrun2]
       rfl
     rcases h3 : callW p n "env_find" [pinW m (1 + (1 : Word).toNat), vis] m with _ | ⟨r3, m3⟩
@@ -421,33 +421,33 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
   · -- `reduceBool`: a standard `Bool`
     rw [ite_eq_right he] at hW
     rw [e1] at he
-    rcases h2 : callW p n "pin_at" [29] m with _ | ⟨r2, m2⟩
+    rcases h2 : callW p n "pin_at" [28] m with _ | ⟨r2, m2⟩
     · rw [h2, reoW.k_pin_at_3.none] at hW; cases hW
     rw [h2, reoW.k_pin_at_3.arm1] at hW
     obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok (pinAt_callR h h2) hS.check.pins
     subst m2 hr2
     simp only [List.headD_cons] at hW
     have hpre : (reduceElemOk fe (decI c)).run a =
-        (match fe.find? (decI (pinW m (1 + (29 : Word).toNat))) with
+        (match fe.find? (decI (pinW m (1 + (28 : Word).toNat))) with
           | some (.indInfo cvB _) => do cvB.matchesPin (← boolCvA)
           | _ => pure false : AM Bool).run a := by
       simp only [reduceElemOk, reduceNatName, pinReduceNat, StateT.run_bind,
-        show PIN_REDUCE_NAT = (43 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind, hbeq, he,
+        show PIN_REDUCE_NAT = (42 : Word).toNat from rfl, hrun1, L.Arena.except_ok_bind, hbeq, he,
         decide_false, Bool.false_eq_true, ite_false, boolName, pinBool,
-        show PIN_BOOL = (29 : Word).toNat from rfl, hrun2]
+        show PIN_BOOL = (28 : Word).toNat from rfl, hrun2]
       rfl
-    rcases h3 : callW p n "env_find" [pinW m (1 + (29 : Word).toNat), vis] m with _ | ⟨r3, m3⟩
+    rcases h3 : callW p n "env_find" [pinW m (1 + (28 : Word).toNat), vis] m with _ | ⟨r3, m3⟩
     · rw [h3, reoW.k_env_find_2.none] at hW; cases hW
     rw [h3] at hW
     obtain ⟨hm3, hr3⟩ := envFind_callR h h3
     subst m3 r3
-    by_cases hf : (findRes m vis (pinW m (1 + (29 : Word).toNat))).headD 0 = 0
+    by_cases hf : (findRes m vis (pinW m (1 + (28 : Word).toNat))).headD 0 = 0
     · rw [reoW.k_env_find_2.arm1 p n _ _ hf] at hW
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
       have hfind := findRes_miss hS.check.env hl2 hf
       exact ⟨false, a, by rw [hpre, hfind]; rfl, hS, IWGrow.refl _, by simp [decW0B]⟩
     obtain ⟨hfind, ci, hci⟩ := findRes_hit hS.check.env hl2 hf
-    generalize hq : (findRes m vis (pinW m (1 + (29 : Word).toNat))).tail.headD 0 = q at hW hci hfind
+    generalize hq : (findRes m vis (pinW m (1 + (28 : Word).toNat))).tail.headD 0 = q at hW hci hfind
     obtain ⟨wk, hwk⟩ := decCI_rd hci
     obtain ⟨hk3, hkn⟩ := decCI_kind3 hci hwk
     by_cases hk : wk ≠ 3

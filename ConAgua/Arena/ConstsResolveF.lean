@@ -204,7 +204,7 @@ def unresolvedConstsErrL : FunDecl := lfn (vis, e, w) locals (r, sa, m) {
       if r != 0 { fail R_STRING_LITERALS_BEFORE }
     }
   };
-  sa := call pin_at(13);
+  sa := call pin_at(12);
   m := call ue_mentions_go(⟪CWF⟫, sa, e);
   if m != 0 {
     if w == 0 { fail R_USE_OF_THE_SORRYAX_IN_TYPE };

@@ -76,8 +76,6 @@ smono_derive ConRon.Arena.lvlEq?
 smono_derive ConRon.Arena.liftFueled
 smono_derive ConRon.Arena.proofIrrel
 smono_derive ConRon.Arena.pinAt
-smono_derive ConRon.Arena.pinAndIntro
-smono_derive ConRon.Arena.etaRescueTable?
 smono_derive ConRon.Arena.viewSort
 smono_derive ConRon.Arena.formerResSort
 smono_derive ConRon.Arena.formerZ
@@ -122,12 +120,9 @@ smono_derive ConRon.Arena.instantiate1Go
 smono_derive ConRon.Arena.instantiate1Fast
 smono_derive ConRon.Arena.formerSortLoop
 smono_derive ConRon.Arena.formerNeverZeroAt
-smono_derive ConRon.Arena.familyNeverZeroAt
 smono_derive ConRon.Arena.projNodesGo
 smono_derive ConRon.Arena.etaProjs
 smono_derive ConRon.Arena.etaFabArgsE
-smono_derive ConRon.Arena.pinAnd
-smono_derive ConRon.Arena.andRescueSlots
 smono_derive ConRon.Arena.ctorView
 smono_derive ConRon.Arena.majorToCtorRescue
 smono_derive ConRon.Arena.majorToCtor

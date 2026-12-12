@@ -102,29 +102,7 @@ structure M2CProg' (p : Prog) : Prop extends IotaProg4 p, M2CProg p where
   constFind' : p.lookup "const_find" = some constFind
   constPush' : p.lookup "const_push" = some constPush
   internConst' : p.lookup "intern_const" = some internConst
-  lvNever' : p.lookup "lv_never" = some lvNever
-  fvarFind' : p.lookup "fvar_find" = some fvarFind
-  fvarPush' : p.lookup "fvar_push" = some fvarPush
-  internFVar' : p.lookup "intern_fvar" = some internFVar
   erSlEq' : p.lookup "er_sl_eq" = some L.Ind.erSlEq
-
-/-- `former_never_zero_at`'s program facts from the m2c program's (the level readers, `inst_lp`
-and `inst_entry` from the knot's). -/
-theorem M2CProg'.fnzaProg {p : Prog} (hp : M2CProg' p) (hpr : PropReadProg p) (hilp : InstLPOK p)
-    (hi : IotaInst1OK p) : FnzaProg p where
-  fsl := hp.fsl
-  fvf := hp.fvarFind'
-  fvp := hp.fvarPush'
-  fvi := hp.internFVar'
-  inst := hi
-  fnza := hp.fnza
-  pr := hp.spine.pires
-  frs := hp.formerResSort
-  fz := hp.formerZ
-  fnz := hp.formerNeverZero
-  lvn := hp.lvNever'
-  prop := hpr
-  ilp := hilp
 
 /-- **A call of a core function keeps the record pool's decoder view** (`callW_erec_closedT`). -/
 def ErecPKept (p : Prog) : Prop :=

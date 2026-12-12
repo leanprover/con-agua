@@ -8,7 +8,7 @@ public import ConAgua.Rom.CIEnc
 /-!
 # The program's ROM: the pinned names, then the startup walk's item stream
 
-`romData` is the one constant byte string of the checker program (`rom.c8[i]`): the 51 pinned
+`romData` is the one constant byte string of the checker program (`rom.c8[i]`): the 63 pinned
 names and the 16 reserved basis names (`intern_reserved_pins`, offset `0`), then the structured
 constants of the ROM stubs (`romCIData`, offset `ciOff`, `ConAgua/Rom/CIEnc.lean`; read by
 `rom_ci`, `rom_basis_decls`, …), then the item stream of `internAllPins` (`intern_all_pins`,

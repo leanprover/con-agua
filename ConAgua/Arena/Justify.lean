@@ -47,8 +47,8 @@ def justifiableL : FunDecl := lfn (i) locals (k, n, b, a) {
   if b != 0 { return 0 };
   b := call nat_op_name(n);
   if b != 0 { return 0 };
-  a := call pin_at(43);
-  b := call pin_at(44);
+  a := call pin_at(42);
+  b := call pin_at(43);
   if n == a || n == b { return 0 };
   a := call pin_at(5);
   if n == a { return 0 };
@@ -157,8 +157,8 @@ def refinesBL : FunDecl := lfn (c, d) locals (e, s, n, t, a, b, x, ez) {
   if s == 0 { return 0 };
   n := EREC⦃d + ⟪CI.cv + CV.name⟫⦄;
   t := EREC⦃d + ⟪CI.cv + CV.type⟫⦄;
-  a := call pin_at(43);
-  b := call pin_at(44);
+  a := call pin_at(42);
+  b := call pin_at(43);
   if n == a || n == b { return 0 };
   x := call erec_alloc(⟪CI.axiomSize⟫);
   ez := call erec_put(x, 0);
