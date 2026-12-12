@@ -68,7 +68,7 @@ def armStr (f : FnName) (B : Word) : Stmt :=
       (Stmt.ret [Expr.const 0]) Stmt.skip).seq
     ((Stmt.call [7] f [Expr.var 6]).seq
       ((Stmt.ite (Cond.cmp Cmp.eq (Expr.var 7) (Expr.const 0)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
-        ((Stmt.ite (Cond.cmp Cmp.ule (Expr.const 18446744073709551614) (Expr.var 7))
+        ((Stmt.ite (Cond.cmp Cmp.ule (Expr.const 18446744073709551613) (Expr.var 7))
             (Stmt.ret [Expr.var 7]) Stmt.skip).seq
           ((Stmt.ite (Cond.cmp Cmp.ule (Expr.var 7) (Expr.var 4)) (Stmt.ret [Expr.const 0]) Stmt.skip).seq
             (Stmt.set 2 (Expr.bin BinOp.or (Expr.var 2) (Expr.const B)))))))
@@ -398,7 +398,7 @@ theorem armStr_spec (f : FnName) (fN : Word → Word) (hf : OneSpec p b f fN)
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail, IsBad, badSurW]
+  all_goals grind [lang_grind, ObjArmPost, ObjOk, ObjFail, IsBad, badSurW, badHexW]
 
 theorem armList_spec (hL : ListSpec p b) (B sm : Word) (hB : B ≠ 0) (hBs : B &&& sm = 0) (n : Nat)
     (s₁ : St) :

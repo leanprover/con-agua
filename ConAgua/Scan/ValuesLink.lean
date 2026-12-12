@@ -105,17 +105,29 @@ theorem spell_test (b : Array UInt8) (i e : Word) (s : String)
   simp only [ofNat_ite_ne]
   simp
 
-/-- `spellSlowN` is `0` or the string's end. -/
-theorem spellSlowN_cases (b : Array UInt8) (i k : Word) :
+/-- `spellSlowN` is `0` or the string's end, except at kind `3`. -/
+theorem spellSlowN_cases (b : Array UInt8) (i k : Word) (hk : k ≠ 3) :
+    L.Scan.Str.scanStringN b i ≠ 0 → ¬ 18446744073709551613 ≤ L.Scan.Str.scanStringN b i →
     L.Scan.Values.spellSlowN b i k = 0 ∨
       L.Scan.Values.spellSlowN b i k = L.Scan.Str.scanStringN b i := by
+  intro _ _
   unfold L.Scan.Values.spellSlowN
   repeat' split
-  all_goals simp
+  all_goals simp_all
+
+/-- At kind `3`, on a string that decodes: `badHexW` or the string's end. -/
+theorem spellSlowN_cases3 (b : Array UInt8) (i : Word) :
+    L.Scan.Str.scanStringN b i ≠ 0 → ¬ 18446744073709551613 ≤ L.Scan.Str.scanStringN b i →
+    L.Scan.Values.spellSlowN b i 3 = L.Scan.badHexW ∨
+      L.Scan.Values.spellSlowN b i 3 = L.Scan.Str.scanStringN b i := by
+  intro h0 h1
+  unfold L.Scan.Values.spellSlowN
+  simp only [h0, h1, ite_false, show (3 : Word) ≠ 2 by decide, ite_true]
+  split <;> simp
 
 /-- `spellSlowN`'s answer on a decoded text, by kind. -/
 theorem spellSlow_T (b : Array UInt8) (i k : Word) (s : String) (e : Word)
-    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) (h0 : e ≠ 0) (hb : ¬ 18446744073709551614 ≤ e)
+    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) (h0 : e ≠ 0) (hb : ¬ 18446744073709551613 ≤ e)
     (hse : L.Scan.Str.scanStringN b i = e) :
     (k = 2 → (L.Scan.Values.spellSlowN b i k ≠ 0 ↔ (decimalValue? s).isSome)) ∧
     (k = 0 → (L.Scan.Values.spellSlowN b i k ≠ 0 ↔ (BinderInfoRec.ofString? s).isSome)) ∧
@@ -134,9 +146,10 @@ theorem spellSlow_T (b : Array UInt8) (i k : Word) (s : String) (e : Word)
 
 /-- `spellSlowN`'s answer on a decoded text at kind `3`: con-leche's `hexValue?`. -/
 theorem spellSlow_T3 (b : Array UInt8) (i : Word) (s : String) (e : Word)
-    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) (h0 : e ≠ 0) (hb : ¬ 18446744073709551614 ≤ e)
+    (hd : decN b (i + 1).toNat (e - 1).toNat = .ok s) (h0 : e ≠ 0) (hb : ¬ 18446744073709551613 ≤ e)
     (hse : L.Scan.Str.scanStringN b i = e) :
-    L.Scan.Values.spellSlowN b i 3 ≠ 0 ↔ (hexValue? s).isSome := by
+    L.Scan.Values.spellSlowN b i 3 ≠ L.Scan.badHexW ↔ (hexValue? s).isSome := by
+  have hne : e ≠ L.Scan.badHexW := fun h => hb (h ▸ by decide)
   have t3 : UInt64.ofNat (escHexN b (i + 1).toNat (e - 1).toNat) ≠ 0 ↔ (hexValue? s).isSome := by
     simp only [escHexN, hd, ofNat_ite_ne]
   unfold L.Scan.Values.spellSlowN
@@ -149,7 +162,7 @@ include h64 hsize
 
 theorem scanString_ok_word (i : USize) (s : String) (e : USize) (h : scanString b i = .ok s e) :
     L.Scan.Str.scanStringN b.data i.toUInt64 = e.toUInt64 ∧ e.toUInt64 ≠ 0 ∧
-      ¬ 18446744073709551614 ≤ e.toUInt64 ∧
+      ¬ 18446744073709551613 ≤ e.toUInt64 ∧
       decN b.data (i.toUInt64 + 1).toNat (e.toUInt64 - 1).toNat = .ok s := by
   have hw := StrLink.scanString_eq h64 b hsize i
   rw [h] at hw
@@ -166,7 +179,7 @@ theorem scanString_ok_word (i : USize) (s : String) (e : USize) (h : scanString 
 
 theorem scanString_err_word (i : USize) (er : ScanErr) (h : scanString b i = .err er) :
     L.Scan.Str.scanStringN b.data i.toUInt64 = 0 ∨
-      18446744073709551614 ≤ L.Scan.Str.scanStringN b.data i.toUInt64 := by
+      18446744073709551613 ≤ L.Scan.Str.scanStringN b.data i.toUInt64 := by
   have hw := StrLink.scanString_eq h64 b hsize i
   rw [h] at hw
   rw [← hw]; simp only [resW]
@@ -175,16 +188,19 @@ theorem scanString_err_word (i : USize) (er : ScanErr) (h : scanString b i = .er
   · exact .inr h0
 
 /-- con-leche's slow path after the in-place compare (`X`: `scanString`'s failure where it fails,
-else the string's end exactly when `f` accepts its text), against `spell_slow`'s model at kind `k`,
-as words that carry a bad string's code (`resW`). -/
-theorem spellSlow_link {α β : Type} (i : USize) (k : Word) (f : String → Option α) (X : ScanRes β)
+else the string's end exactly when `f` accepts its text, and `z` when it does not: `0`, or
+`badHexW` for a byte array literal), against `spell_slow`'s model at kind `k`, as words that
+carry a bad string's code (`resW`). -/
+theorem spellSlow_link {α β : Type} (i : USize) (k z : Word) (f : String → Option α) (X : ScanRes β)
     (hT : ∀ s (e : Word), decN b.data (i.toUInt64 + 1).toNat (e - 1).toNat = .ok s → e ≠ 0 →
-      ¬ 18446744073709551614 ≤ e → L.Scan.Str.scanStringN b.data i.toUInt64 = e →
-      (L.Scan.Values.spellSlowN b.data i.toUInt64 k ≠ 0 ↔ (f s).isSome))
-    (hV : L.Scan.Values.spellSlowN b.data i.toUInt64 k = 0 ∨
+      ¬ 18446744073709551613 ≤ e → L.Scan.Str.scanStringN b.data i.toUInt64 = e →
+      (L.Scan.Values.spellSlowN b.data i.toUInt64 k ≠ z ↔ (f s).isSome))
+    (hV : L.Scan.Str.scanStringN b.data i.toUInt64 ≠ 0 →
+      ¬ 18446744073709551613 ≤ L.Scan.Str.scanStringN b.data i.toUInt64 →
+      L.Scan.Values.spellSlowN b.data i.toUInt64 k = z ∨
       L.Scan.Values.spellSlowN b.data i.toUInt64 k = L.Scan.Str.scanStringN b.data i.toUInt64)
     (hX1 : ∀ er, scanString b i = .err er → resW X = errW er.what)
-    (hX2 : ∀ s e, scanString b i = .ok s e → resW X = if (f s).isSome then e.toUInt64 else 0) :
+    (hX2 : ∀ s e, scanString b i = .ok s e → resW X = if (f s).isSome then e.toUInt64 else z) :
     resW X = L.Scan.Values.spellSlowN b.data i.toUInt64 k := by
   cases hs : scanString b i with
   | err er =>
@@ -198,7 +214,7 @@ theorem spellSlow_link {α β : Type} (i : USize) (k : Word) (f : String → Opt
     · rw [hw] at h0 ⊢
       have hne : L.Scan.Str.scanStringN b.data i.toUInt64 ≠ 0 := fun hz => by
         rw [hz] at h0; exact L.Scan.isBad_zero h0
-      have hge : 18446744073709551614 ≤ L.Scan.Str.scanStringN b.data i.toUInt64 := h0
+      have hge : 18446744073709551613 ≤ L.Scan.Str.scanStringN b.data i.toUInt64 := h0
       unfold L.Scan.Values.spellSlowN
       rw [ite_eq_right hne, ite_eq_left hge]
   | ok s e =>
@@ -208,11 +224,11 @@ theorem spellSlow_link {α β : Type} (i : USize) (k : Word) (f : String → Opt
     by_cases hf : (f s).isSome = true
     · rw [ite_eq_left hf]
       have := hT.mpr hf
-      rcases hV with hV | hV
+      rcases hV (by rw [h1]; exact h2) (by rw [h1]; exact h3) with hV | hV
       · exact absurd hV this
       · rw [hV, h1]
     · rw [ite_eq_right hf]
-      rcases hV with hV | hV
+      rcases hV (by rw [h1]; exact h2) (by rw [h1]; exact h3) with hV | hV
       · exact hV.symm
       · exact (Classical.byContradiction fun hn => hf (hT.mp (fun h0 => hn h0.symm)))
 
@@ -346,8 +362,9 @@ theorem scanQuotedNat_eq_quotedNatN (i : USize) :
         simpa using hf
       rw [ite_eq_right hfb, ite_eq_right (fun ⟨hx1, hx2, hx3⟩ =>
         hf ⟨fun h => hx1 (heqcond.mp h), hcond2.mpr ⟨hx2, hx3⟩⟩)]
-      refine spellSlow_link b h64 hsize i 2 decimalValue? _
-        (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).1 rfl) (spellSlowN_cases _ _ _)
+      refine spellSlow_link b h64 hsize i 2 0 decimalValue? _
+        (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).1 rfl)
+        (spellSlowN_cases _ _ _ (by decide))
         (fun er h => by simp [h, resW]) (fun s e h => by simp only [h]; split <;> simp_all [resW, errW])
   · have h1b : (byteAt b i != 34) = true := by simpa using h1
     rw [ite_eq_left h1b, ite_eq_right (fun hx => h1 (hcond.mpr hx))]
@@ -359,8 +376,8 @@ include h64 hsize in
 @[refines_part ConLeche.Frontend.scanQuotedHex "validity"]
 theorem scanQuotedHex_eq_spellSlowN (i : USize) :
     resW (scanQuotedHex b i) = L.Scan.Values.spellSlowN b.data i.toUInt64 3 :=
-  spellSlow_link b h64 hsize i 3 hexValue? _
-    (fun s e hd h0 hb hse => spellSlow_T3 _ _ s e hd h0 hb hse) (spellSlowN_cases _ _ _)
+  spellSlow_link b h64 hsize i 3 L.Scan.badHexW hexValue? _
+    (fun s e hd h0 hb hse => spellSlow_T3 _ _ s e hd h0 hb hse) (spellSlowN_cases3 _ _)
     (fun er h => by simp [scanQuotedHex, h, resW])
     (fun s e h => by
       simp only [scanQuotedHex, h]
@@ -405,9 +422,9 @@ theorem scanBinderInfo_eq_binderInfoN (i : USize) :
           by_cases h5 : matchLitN b.data (i.toUInt64 + 1).toNat WORDS 32 13 0
           · simp only [h5, ite_true, resW, hk, ofNat_toUInt64 h64]
           · simp only [h5, Bool.false_eq_true, ite_false]
-            refine spellSlow_link b h64 hsize i 0 BinderInfoRec.ofString? _
+            refine spellSlow_link b h64 hsize i 0 0 BinderInfoRec.ofString? _
               (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).2.1 rfl)
-              (spellSlowN_cases _ _ _)
+              (spellSlowN_cases _ _ _ (by decide))
               (fun er h => by simp [h, resW]) (fun s e h => by simp only [h]; split <;> simp_all [resW, errW])
   · have h1b' : (byteAt b i != 34) = true := by simpa using h1
     rw [ite_eq_left h1b', ite_eq_right (fun hx => h1 (hcond.mpr hx))]
@@ -483,9 +500,9 @@ theorem scanHints_eq_hintsN (i : USize) :
       · simp only [h3, ite_true]
         rw [add_toUInt64 h64, ofNat_toUInt64 h64]
       · simp only [h3, Bool.false_eq_true, ite_false]
-        exact spellSlow_link b h64 hsize i 1 HintsRec.ofString? _
+        exact spellSlow_link b h64 hsize i 1 0 HintsRec.ofString? _
           (fun s e hd h0 hb hse => (spellSlow_T _ _ _ s e hd h0 hb hse).2.2 rfl)
-          (spellSlowN_cases _ _ _)
+          (spellSlowN_cases _ _ _ (by decide))
           (fun er h => by simp [h, resW]) (fun s e h => by simp only [h]; split <;> simp_all [resW, errW])
   · have h1' : ¬ (byteAt b i == 34) = true := by simpa using h1
     rw [ite_eq_right h1', ite_eq_right (fun hx => h1 (hcond34.mpr hx))]

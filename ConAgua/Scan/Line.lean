@@ -83,7 +83,7 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if pl != 0 { return 0 };
       if k == 62 {
         e := call scan_str_name(v);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       } else { e := call scan_num_name(v) };
       if e == 0 { return 0 };
       if e <= ks { return 0 };
@@ -94,7 +94,7 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if k == 2 { e := call scan_app(v) }
       else if k == 35 || k == 15 {
         e := call scan_binder(v);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       }
       else if k == 36 { e := call scan_let(v) }
       else if k == 10 { e := call scan_const(v) }
@@ -106,13 +106,13 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if pl != 0 { return 0 };
       if k == 41 {
         e := call scan_quoted_nat(v);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       } else if k == 8 {
         e := call spell_slow(v, 3);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       } else {
         e := call scan_string(v);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       };
       if e == 0 { return 0 };
       if e <= ks { return 0 };
@@ -123,13 +123,13 @@ def lineLoop : Stmt := lblk (i, w, idx, pl, tag, ks, k, v, e, ok, x) {
       if k == 4 { e := call scan_axiom(v) }
       else if k == 13 {
         e := call scan_def(v);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       }
       else if k == 66 { e := call scan_thm(v) }
       else if k == 51 { e := call scan_opaque(v) }
       else if k == 55 {
         e := call scan_quot(v);
-        if 18446744073709551614 <= e { return e }
+        if 18446744073709551613 <= e { return e }
       }
       else { e := call scan_ind_decl(v) };
       if e == 0 { return 0 };
@@ -540,7 +540,7 @@ def scanLine : FunDecl := lfn (i) locals (s, j, q) {
   if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
   j := call scan_line_loop(s + 1);
   if j == 0 { return (0, 0) };
-  if 18446744073709551614 <= j { return (0, 0) };
+  if 18446744073709551613 <= j { return (0, 0) };
   q := call skip_ws(j);
   if q < len(IN.u8) && IN.u8[q] == 10 { return (1, q + 1) };
   if len(IN.u8) <= q { return (1, 0) };
@@ -697,7 +697,7 @@ theorem lineArmIdx_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff,
       reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmNat_spec (n : Nat) (s₁ : St) :
@@ -715,7 +715,7 @@ theorem lineArmNat_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpw hpk hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss hsk hpq hpll hpln hpvd in
 theorem lineArmList_spec (n : Nat) (s₁ : St) :
@@ -733,7 +733,7 @@ theorem lineArmList_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpmw hpi hphn hpho hph hpl hpml hpb hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpss hsk hpq hpll hpln hpvd in
 theorem lineArmName_spec (n : Nat) (s₁ : St) :
@@ -752,7 +752,7 @@ theorem lineArmName_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hphn hpho hph hpc hpu8 hpbi hphv hp4 hpux hpue hpe hpt hp_strName hp_numName hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hsk hpq hpll hpln hpvd in
 theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
@@ -774,7 +774,7 @@ theorem lineArmExpr_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
       decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpw hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpkm hsk hpll hpln hpvd in
 theorem lineArmLit_spec (n : Nat) (s₁ : St) :
@@ -793,7 +793,7 @@ theorem lineArmLit_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpi hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hsk hpq hpll hpln hpvd in
 theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
@@ -816,7 +816,7 @@ theorem lineArmDecl_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hphn hpho hph hpl hpml hpb hpc hpu8 hpbi hphv hp4 hpux hpue hpe hpt hp_strName hp_numName hp_app hp_binder hp_letE hp_constE hp_proj hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hpq hpll hpln hpvd hes hpkm hpsc hpss in
 theorem lineArmMeta_spec (n : Nat) (s₁ : St) :
@@ -834,7 +834,7 @@ theorem lineArmMeta_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, L.rd8, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, Bool.not_eq_true', beq_iff_eq,
       bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+  all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 omit hpll hpln hpvd in
 /-- The key dispatch: on its entry state (a variable, so the conditions stay short), one path
@@ -893,7 +893,7 @@ theorem lineLoop_spec (n : Nat) (s₀ : St) :
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, Bool.and_eq_true,
         Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff, reduceIte] at *
-    all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW]
+    all_goals grind (splits := 40) [lang_grind, byteW, LineArmPost, lineStr, IsBad, badSurW, badHexW]
 
 
 omit hpln hpvd in
@@ -912,7 +912,7 @@ theorem scanLineLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i :
 grind_pattern [lang_grind] lineN_le => lineN b i w idx pl
 
 omit hpvd in
-attribute [local lang_grind] lineFwdN lineFwdN.lineFwd2N lineFwdN.lineEndN lineLoopN IsBad badSurW in
+attribute [local lang_grind] lineFwdN lineFwdN.lineFwd2N lineFwdN.lineEndN lineLoopN IsBad badSurW badHexW in
 theorem scanLine_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
     (hi : i.toNat ≤ b.size) :
     ⦃fun s => s = s₀⦄

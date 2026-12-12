@@ -277,3 +277,4 @@ R_UNSUPPORTED_STRING_OFLIST_NO	decline	unsupported String.ofList: no pin variant
 R_UNSUPPORTED_STRING_NO	decline	unsupported String: no pin variant's UTF-8 certificates checked
 R_UNSUPPORTED_STRING_NOT	decline	unsupported String: not the structure String.ofByteArray (toByteArray : ByteArray) (isValidUTF8 : toByteArray.IsValidUTF8)
 R_MODULE_A_STRING	reject	module …: a string in its .olean is not UTF-8
+R_MALFORMED_BYTEARRAYVAL	reject	malformed byteArrayVal literal

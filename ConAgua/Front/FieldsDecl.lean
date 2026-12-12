@@ -116,7 +116,7 @@ written with escapes, as con-leche's `scanHints` reads it), `0` neither. -/
   x := call match_word(v + 1, 52, 7);
   if x != 0 { return 2 };
   e := call scan_string(v);
-  if e == 0 || 18446744073709551614 <= e { return 0 };
+  if e == 0 || 18446744073709551613 <= e { return 0 };
   x := call esc_eq(v + 1, e - 1, 432, 6);
   if x != 0 { return 1 };
   return 2
@@ -126,7 +126,7 @@ written with escapes, as con-leche's `scanHints` reads it), `0` neither. -/
 def hintsWordN (b : Array UInt8) (v : Word) : Word :=
   if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 45 7 0 then 1
   else if L.Scan.Lit.matchLitN b (v + 1).toNat WORDS 52 7 0 then 2
-  else if L.Scan.Str.scanStringN b v = 0 ∨ 18446744073709551614 ≤ L.Scan.Str.scanStringN b v then 0
+  else if L.Scan.Str.scanStringN b v = 0 ∨ 18446744073709551613 ≤ L.Scan.Str.scanStringN b v then 0
   else if L.Scan.Values.escW b v (L.Scan.Str.scanStringN b v) 432 6 ≠ 0 then 1
   else 2
 

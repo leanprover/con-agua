@@ -564,5 +564,7 @@ abbrev R_UNSUPPORTED_STRING_NO : L.Word := 1094
 abbrev R_UNSUPPORTED_STRING_NOT : L.Word := 1098
 /-- reject: module …: a string in its .olean is not UTF-8 -/
 abbrev R_MODULE_A_STRING : L.Word := 1101
+/-- reject: malformed byteArrayVal literal -/
+abbrev R_MALFORMED_BYTEARRAYVAL : L.Word := 1105
 
 end L.Arena

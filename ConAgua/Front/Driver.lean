@@ -20,8 +20,9 @@ public import ConAgua.Layout
 `front_run()` is `front_init()` and then `front_line(i)` from `i = 0` while `i` is inside the
 input, as con-ron's `parseBytes` runs `feedChunk` over a whole buffer and then `applyFinalLine` on
 the tail: `0` when every line applied, else the number of the first line that did not scan (a
-line `front_line` cannot apply aborts the run). A line with a string that is no `String` aborts
-with a reject, as the twin's `scanErrToError` makes that failure `.invalid`. A last line without a newline is applied by
+line `front_line` cannot apply aborts the run). A line with a string that is no `String`, or with a
+byte array literal that is no hexadecimal pairs, aborts with a reject, as the twin's `scanErrToError`
+makes that failure `.invalid`. A last line without a newline is applied by
 `front_line` itself (its `next` is `0`), where `feedChunk` leaves it as the tail and
 `applyFinalLine` applies it.
 
@@ -36,7 +37,7 @@ open scoped Lean.Order
 
 namespace L.Front
 
-open L.Arena (POOL R_STRING_IS_NOT R_STRING_ESCAPES_A)
+open L.Arena (POOL R_STRING_IS_NOT R_STRING_ESCAPES_A R_MALFORMED_BYTEARRAYVAL)
 
 def runLoop : Stmt := lblk (i, ok, nx, ln, f) {
   while i < len(IN0.u8) {
@@ -47,7 +48,8 @@ def runLoop : Stmt := lblk (i, ok, nx, ln, f) {
     if ok == 0 { return ln };
     if ok == 2 {
       if nx == 18446744073709551615 { abort R_STRING_IS_NOT };
-      abort R_STRING_ESCAPES_A
+      if nx == 18446744073709551614 { abort R_STRING_ESCAPES_A };
+      abort R_MALFORMED_BYTEARRAYVAL
     };
     if nx == 0 { return 0 };
     if nx <= i { return ln };

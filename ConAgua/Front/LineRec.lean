@@ -45,7 +45,7 @@ open L.Scan.Values
 open L.Scan.Records
 open L.Front.Fields
 open L.Scan.Line (idxCode lineVal)
-open L.Scan (IsBad badSurW)
+open L.Scan (IsBad badSurW badHexW)
 
 /-! ## The code -/
 
@@ -133,7 +133,7 @@ def subLoop : Stmt := lblk (o, kd, mk, i, w, seen, x0, x1, x2, x3, tag, ks, k, v
     if bt == 0 { return (0, 0, 0, 0, 0) };
     if (seen & bt) != 0 { return (0, 0, 0, 0, 0) };
     e := call sub_val(ks, k, v);
-    if (k == 62 || k == 5) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0) };
+    if (k == 62 || k == 5) && 18446744073709551613 <= e { return (e, 0, 0, 0, 0) };
     if e <= ks { return (0, 0, 0, 0, 0) };
     if k == 14 || k == 67 || k == 68 || k == 53 {
       x0 := call read_nat(v, e)
@@ -205,7 +205,7 @@ def lrArmName : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   if pk != 0 { return (0, 0, 0, 0, 0, 0) };
   (e, t0, t1, t2, t3) := call sub_rec(v, k, 3);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if k == 62 && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if k == 62 && 18446744073709551613 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 62 { pl := 1; a := t0; c := t1; d := t2 } else { pl := 2; a := t0; c := t1 };
   pk := 1
@@ -218,7 +218,7 @@ def lrArmExpr : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   else { y := 15 };
   (e, t0, t1, t2, t3) := call sub_rec(v, k, y);
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if (k == 35 || k == 15) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if (k == 35 || k == 15) && 18446744073709551613 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 2 { pl := 10; a := t0; c := t1; d := t1 }
   else if k == 35 { pl := 11; a := t0; c := t1; d := t1 }
@@ -236,7 +236,7 @@ def lrArmLit : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, x
   else if k == 8 { e := call spell_slow(v, 3) }
   else { e := call scan_string(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if 18446744073709551613 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   if k == 41 {
     -- digits between the quotes (`16`); a digit string written with escapes is `18`, which
@@ -260,7 +260,7 @@ def lrArmDecl : Stmt := lblk (i, w, ik, pk, pl, idx, a, c, d, tag, ks, k, v, e, 
   else if k == 55 { e := call scan_quot(v) }
   else { e := call scan_ind_decl(v) };
   if e == 0 { return (0, 0, 0, 0, 0, 0) };
-  if (k == 13 || k == 55) && 18446744073709551614 <= e { return (e, 0, 0, 0, 0, 0) };
+  if (k == 13 || k == 55) && 18446744073709551613 <= e { return (e, 0, 0, 0, 0, 0) };
   if e <= ks { return (0, 0, 0, 0, 0, 0) };
   pk := 4
 }
@@ -753,7 +753,7 @@ theorem subVal_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (ks k v : 
         finish
 
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hes hpkm hpss in
-attribute [local lang_grind] subPut Obj.enc Obj.none Obj.bad IsBad badSurW in
+attribute [local lang_grind] subPut Obj.enc Obj.none Obj.bad IsBad badSurW badHexW in
 set_option maxHeartbeats 2000000 in
 theorem subLoop_spec (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
@@ -880,7 +880,7 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrName, nameF,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrName, nameF,
     Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -903,7 +903,7 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval, Bool.or_eq_true,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
   all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr,
-    IsBad, badSurW, LRS.bad, lrExpr, exprF, exprMask, objFld, Obj.enc, Sig.retOr]
+    IsBad, badSurW, badHexW, LRS.bad, lrExpr, exprF, exprMask, objFld, Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
 include hpd hpq hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hes hpss in
@@ -927,7 +927,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, L.Scan.Key.rd8_byteW, L.St.setLoc_mem, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [natFast, lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrLit, litEnd,
+  all_goals grind (splits := 40) [natFast, lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrLit, litEnd,
     lineVal, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -955,7 +955,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, lrDecl, lineVal,
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrDecl, lineVal,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -997,7 +997,7 @@ theorem lrDisp_spec (n : Nat) (s₁ : St) :
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, LRS.bad, Sig.retOr]
+  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hsk hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss in
