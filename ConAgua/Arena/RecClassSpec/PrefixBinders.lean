@@ -77,7 +77,7 @@ def FcRes (m : Mem) (r : List Word) : Option ClassCtor → Prop
   | some X => r.headD 0 = 1 ∧ DecB (fun m => decCC m (r.tail.headD 0).toNat) m X
 
 theorem fcgW_ok (n : Nat) : ∀ (m m' : Mem) (io il cn : Word) (r : List Word) (xs : List ClassCtor),
-    fcgW n m io il cn = some (r, m') → DecB (fun m => decPL m (decCC m) io.toNat il.toNat) m xs → H cn →
+    fcgW n m io il cn = some (r, m') → DecB (fun m => decPL m (decCC m) io.toNat il.toNat) m xs → HW cn →
     (m.arr64 IW).size < 2 ^ 64 →
     m' = m ∧ FcRes m r (xs.find? (fun x => x.cv.name == decI cn)) := by
   induction n with
@@ -128,7 +128,7 @@ theorem fcgW_ok (n : Nat) : ∀ (m m' : Mem) (io il cn : Word) (r : List Word) (
     exact hres
 
 theorem fcW_ok (n : Nat) (m m' : Mem) (g c cn : Word) (r : List Word) (G : ClassGen)
-    (h : fcW n m g c cn = some (r, m')) (hG : DecB (fun m => decCG m g.toNat) m G) (hcn : H cn)
+    (h : fcW n m g c cn = some (r, m')) (hG : DecB (fun m => decCG m g.toNat) m G) (hcn : HW cn)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
     m' = m ∧ FcRes m r ((G.ctors.getD c.toNat []).find? (fun x => x.cv.name == decI cn)) := by
   rcases n with _ | n
@@ -204,7 +204,7 @@ theorem rec2Count_succ (sl : List ClassSlot) (s : Nat) (hs : s < sl.length) :
 
 /-- The common tail of a slot: the rest of the walk, then the cons. -/
 theorem pfTail {vis : Word} {fe : IFEnv} {m m1 : Mem} {a1 : AState}
-    (n : Nat) (ty : Word) (hty : H ty) (_hS1 : StageR vis fe m1 a1) (hg1 : IWGrow m m1)
+    (n : Nat) (ty : Word) (hty : HW ty) (_hS1 : StageR vis fe m1 a1) (hg1 : IWGrow m m1)
     (rest : Option (List Word × Mem)) (opR : AM (Option (List EIdx)))
     (hrest : RSim rest opR a1
       (fun b a' o => StageR vis fe b.2 a' ∧ IWGrow m1 b.2 ∧ decIHO b.2 b.1 o ∧ AbsOK b.2)) :

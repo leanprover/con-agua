@@ -134,7 +134,7 @@ theorem cfb_ref {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCacheProg p)
     {fe : IFEnv} {env : ConLeche.Env} (n : Nat) (m : Mem)
     (a : AState) (isProp large s io il fv u : Word) (idxArgs : List EIdx)
     (hC : StageC dn vis fe env m a) (hA : AbsOK m)
-    (hu : H u) (hs : H s) (hfv : H fv) (hidx : decHL m io.toNat il.toNat = some idxArgs)
+    (hu : HW u) (hs : HW s) (hfv : HW fv) (hidx : decHL m io.toNat il.toNat = some idxArgs)
     (hib : io.toNat + il.toNat ≤ iwTop m) {lu sP : ConLeche.Level}
     (hdu : denoteL a.store.ls (decI u) = some lu) (hsP : denoteL a.store.ls (decI s) = some sP) :
     RefE True (cfbE p n m isProp large s io il fv u)
@@ -263,7 +263,7 @@ theorem fsorts_ref (hg : p.lookup "sl_get" = some slGet) (hpw : p.lookup "pin_wo
     StageC dn vis fe env m a → AbsOK m → IWGrow m0 m →
     decHL m0 fo.toNat fl.toNat = some fvs → fo.toNat + fl.toNat ≤ iwTop m0 →
     decHL m0 io.toNat il.toNat = some idxArgs → io.toNat + il.toNat ≤ iwTop m0 →
-    H s → (∃ sP, denoteL a.store.ls (decI s) = some sP) → nP.toNat + j.toNat < 2 ^ 64 →
+    HW s → (∃ sP, denoteL a.store.ls (decI s) = some sP) → nP.toNat + j.toNat < 2 ^ 64 →
     Frontend.denoteEList a.store fvs = some fvsP →
     (∀ i, i < j.toNat → ∀ x, fvsP[i]? = some x →
       ConLeche.Expr.WScoped (nP.toNat + i) x.fvarTypeD) →
@@ -376,7 +376,7 @@ theorem checkStructFieldSortsI_refinesC (hg : p.lookup "sl_get" = some slGet)
     (fvs idxArgs : List EIdx) (hC : StageC dn vis fe env s₀.mem a₀) (hA : AbsOK s₀.mem)
     (hfvs : decHL s₀.mem fo.toNat fl.toNat = some fvs) (hfb : fo.toNat + fl.toNat ≤ iwTop s₀.mem)
     (hidx : decHL s₀.mem io.toNat il.toNat = some idxArgs) (hib : io.toNat + il.toNat ≤ iwTop s₀.mem)
-    (hs : H s) {sP : ConLeche.Level} (hsP : denoteL a₀.store.ls (decI s) = some sP)
+    (hs : HW s) {sP : ConLeche.Level} (hsP : denoteL a₀.store.ls (decI s) = some sP)
     (hnj : nP.toNat + nW.toNat < 2 ^ 64) {fvsP : List ConLeche.Expr}
     (hfP : Frontend.denoteEList a₀.store fvs = some fvsP)
     (hws : ∀ i, i < nW.toNat → ∀ x, fvsP[i]? = some x →

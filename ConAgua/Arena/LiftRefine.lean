@@ -48,7 +48,7 @@ theorem derivedE_run (h : EIdx) (a : AState) : (derivedE h).run a = .ok (a.store
 
 /-- **`find; put` on the lift memo is `liftSet`.** -/
 theorem ArenaD.lmemo_set (m m' : Mem) (a : AState) (hA : ArenaD m a) (h c v : Word)
-    (hh : h.toNat < 2 ^ 32) (hs : msetG lfSch m h c v = some m') :
+    (hh : HW h) (hs : msetG lfSch m h c v = some m') :
     ArenaD m' (withLC a (a.memos.liftC.insert (decE h, c.toNat) (decE v))) := by
   have hf := msetG_frame lfSch lfSch_wf m m' h c v hs
   refine ⟨?_, DerR.of_store m' a _ (DerR.frameM _ _ m m' hf (by simp [LMEMO]) _ hA.der) rfl⟩
@@ -71,7 +71,7 @@ theorem ArenaD.lmemo_clear (m : Mem) (a : AState) (hA : ArenaD m a)
 fuel `fu.toNat`. -/
 def LGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h c k fu r : Word), ArenaD m a →
-    h.toNat < 2 ^ 32 → liftW n m h c k fu = some (r, m') →
+    HW h → liftW n m h c k fu = some (r, m') →
     ∃ a', (liftLooseBVarsGo k.toNat fu.toNat (decE h) c.toNat).run a = .ok (decE r, a') ∧
       ArenaD m' a'
 
@@ -84,7 +84,7 @@ def ArmRef (n : Nat) (armW : Nat → Mem → Word → Word → Word → Word →
 /-- The same for the five arms, given the view checks of each. -/
 def LArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h c k fu r : Word), ArenaD m a →
-    h.toNat < 2 ^ 32 →
+    HW h →
     (viewOKA m h → tagW h = 4 → ArmRef n liftAppW
       (liftArmApp k.toNat fu.toNat (decE h) c.toNat (decE (tfld m APP (tierW h) (idxA h) 0))
         (decE (tfld m APP (tierW h) (idxA h) 1))) m m' a h c k fu r) ∧
@@ -241,7 +241,7 @@ theorem lgoOK_succ (n : Nat) (ih : LArmOK n) : LGoOK (n + 1) := by
 /-- **The tail of every arm**: intern the rebuilt node (`op`, refined by the `mk_*` model `mkr`)
 and record it in the memo. -/
 theorem tail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h c r : Word) (m' : Mem)
-    (hh : h.toNat < 2 ^ 32)
+    (hh : HW h)
     (hmk : ∀ r₃ m₃, mkr = some (r₃, m₃) →
       AM.ok op a₂ ∧ ArenaD m₃ (AM.st op a₂) ∧ AM.res op a₂ = decE r₃)
     (hb : liftAppW.k_mk_app h c mkr = some (r, m')) :
@@ -268,7 +268,7 @@ theorem tail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h c
 
 /-- **The memo probe of every arm**: a hit is the memo's value; a miss runs `miss`. -/
 theorem probe_ok (armW : Option (Word × Mem)) (miss : AM EIdx) (m m' : Mem) (a : AState)
-    (hA : ArenaD m a) (h c r : Word) (hh : h.toNat < 2 ^ 32)
+    (hA : ArenaD m a) (h c r : Word) (hh : HW h)
     (hhit : mfindG lfSch m h c ≠ [] → (mfindG lfSch m h c).headD 0 ≠ 0 →
       armW = some (rdW (m.arr64 LMEMO) ((mfindG lfSch m h c).tail.headD 0 * 4 + 3), m))
     (hnone : mfindG lfSch m h c = [] → armW = none)
@@ -462,7 +462,7 @@ theorem liftFast_run (F amount c : Nat) (e : EIdx) (a : AState) :
 
 /-- **The model of `lift_entry` refines `liftLooseBVarsFast`** at the counter's fuel `f.toNat`. -/
 theorem liftEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
-    (h k c f r : Word) (hh : h.toNat < 2 ^ 32) (hb : liftEntryW (n + 1) m h k c f = some (r, m')) :
+    (h k c f r : Word) (hh : HW h) (hb : liftEntryW (n + 1) m h k c f = some (r, m')) :
     ∃ a', (liftLooseBVarsFast f.toNat k.toNat c.toNat (decE h)).run a = .ok (decE r, a') ∧
       ArenaD m' a' := by
   have hcs : lfSch.cs = 42 := rfl
@@ -488,7 +488,7 @@ handle, in a related state, at every L fuel. -/
 @[refines ConRon.Arena.liftLooseBVarsFast]
 theorem liftEntry_refines (p : Prog) (hp : LiftProg p) (he : p.lookup "lift_entry" = some liftEntry)
     (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaD s₀.mem a₀) (h k c f : Word)
-    (hh : h.toNat < 2 ^ 32) :
+    (hh : HW h) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "lift_entry" [h, k, c, f]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (liftLooseBVarsFast f.toNat k.toNat c.toNat (decE h)) a₀ ∧

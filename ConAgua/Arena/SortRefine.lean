@@ -192,7 +192,7 @@ theorem sortLocal : RLocal sortSch SoRecRel sohash [] [] := by
   exact ⟨fun t i k h => by simpa only [SoRecRel_raw, hra] using h, fun t i => by simp only [sohash, hra]⟩
 
 /-- The L skip test is the arena's. -/
-theorem soskipW_eq (m : Mem) (a : AState) (u : Word) (hu : u.toNat < 2 ^ 32)
+theorem soskipW_eq (m : Mem) (a : AState) (u : Word) (hu : HW u)
     (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
     (soskipW m u = 0) = (skSo a (decI u) = false) := by
   simp only [soskipW, skSo, isPersistent_decI (k := .level) u hu, ← hfl]

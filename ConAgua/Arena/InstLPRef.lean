@@ -485,7 +485,7 @@ the pool grows by the copy (its old part untouched), the list store by the node.
 theorem spnLsW_ok (n : Nat) (m m' : Mem) (a : AState) (b l r : Word) (hs : List LIdx)
     (hA : ArenaD m a) (hmode : ModeOK m) (hsl : sliceL (m.arr64 SPN) b.toNat l.toNat = lsWords hs)
     (hb : b.toNat + l.toNat < 2 ^ 64) (hW : spnLsW n m b l = some (r, m')) :
-    ∃ a', (internLsNode hs).run a = .ok (decI r, a') ∧ ArenaD m' a' ∧ r.toNat < 2 ^ 32 ∧
+    ∃ a', (internLsNode hs).run a = .ok (decI r, a') ∧ ArenaD m' a' ∧ HW r ∧
       MemFrame [POOL, POOL1, LSREC, LSSLOT, LSHP, tier1 LSREC, tier1 LSSLOT, tier1 LSHP] [0, 40, 41] m m' ∧
       Agree (vpool m') (vpool m) m.top.toNat ∧
       m.top.toNat ≤ m'.top.toNat ∧ pcap m' = pcap m ∧

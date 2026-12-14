@@ -104,7 +104,7 @@ structure CrestPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEn
     (a : AState) (m : Mem) (hi w : Word) (m' : Mem) (crest : EIdx) (a' : AState) : Prop where
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
-  hw : H w
+  hw : HW w
   dec : decI w = crest
   pos : PosMR m'
   abs : AbsOK m'
@@ -124,7 +124,7 @@ sort (`ensureSortC_rsim`); the errors of the last two are the core stubs' claims
 theorem crest_ref {k : Nat} (hn : k ≤ 2 ^ 62) {m : Mem} {a : AState}
     {no nl us dO dL hO hL cv hi : Word} {names : List NIdx}
     {ds holes : List EIdx} {cvv : IConstantVal} (hC : StageC dn vis fe env m a)
-    (hus : H us) (hdec : decHL m no.toNat nl.toNat = some names) (hit : no.toNat + nl.toNat ≤ iwTop m)
+    (hus : HW us) (hdec : decHL m no.toNat nl.toNat = some names) (hit : no.toNat + nl.toNat ≤ iwTop m)
     (hnn : dL.toNat + names.length < 2 ^ 64)
     (hds : decHL m dO.toNat dL.toNat = some ds) (hdsb : dO.toNat + dL.toNat ≤ iwTop m)
     (hho : decHL m hO.toNat hL.toNat = some holes) (hhob : hO.toNat + hL.toNat ≤ iwTop m)
@@ -222,7 +222,7 @@ theorem crest_ref {k : Nat} (hn : k ≤ 2 ^ 62) {m : Mem} {a : AState}
       (fun y hy => (List.mem_append.mp hy).elim (hpre.wds y) (hpre.wholes y)) hcrestP
   have hP3 : PosMR m3 := hP2.setCr (pcrW_mfr hpc0) hM3 ⟨M', G', g, hR3⟩
   have hC3 : StageC dn vis fe env m3 a2 := hC2.of_pstep hS3 hA3 p2
-  have hxH' : H (r3.tail.headD 0) := by simpa using hxH
+  have hxH' : HW (r3.tail.headD 0) := by simpa using hxH
   have hxd' : decI (r3.tail.headD 0) = crest := by simpa [decE_eq] using hxd
   subst hxd'
   -- its type

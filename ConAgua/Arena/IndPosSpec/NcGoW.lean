@@ -148,7 +148,7 @@ theorem ncGoW.j1_some {n : Nat} {vis C co cl cs ol fp : Word} {m m' : Mem} {r : 
   exact ⟨r', rfl, rfl, rfl⟩
 
 theorem ncGoW_ok (fe : IFEnv) (vis C cs : Word) (N : Nat)
-    (hC : H C) (k : Nat) :
+    (hC : HW C) (k : Nat) :
     ∀ (m m' : Mem) (a : AState) (co cl ol fp : Word) (ns : List NIdx)
       (acc : List (IConstantVal × Nat × Nat)) (r : List Word),
     ncGoW k m vis C co cl cs ol fp = some (r, m') → StageR vis fe m a →
@@ -328,7 +328,7 @@ theorem ncGoW_ok (fe : IFEnv) (vis C cs : Word) (N : Nat)
       simp only [StateT.run_bind, hrun1, except_ok_bind, hrun, StateT.run_pure]
       rfl
 
-theorem ncW_ok (fe : IFEnv) (vis C : Word) (hC : H C)
+theorem ncW_ok (fe : IFEnv) (vis C : Word) (hC : HW C)
     (k : Nat) (m m' : Mem) (a : AState) (co cl : Word) (ns : List NIdx) (r : List Word)
     (h : ncWf (k + 1) m vis C co cl = some (r, m')) (hS : StageR vis fe m a)
     (hns : hslice? (erecP m) co.toNat cl.toNat = some ns) :

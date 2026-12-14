@@ -42,7 +42,7 @@ section sims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
 
 /-- `inst_pis_with` on a slice decoded below the tops (possibly empty, at any offset). -/
-theorem rec2SimInstW (n : Nat) (hS : StageR vis fe m a) {ao al e : Word} (he : H e) {args : List EIdx}
+theorem rec2SimInstW (n : Nat) (hS : StageR vis fe m a) {ao al e : Word} (he : HW e) {args : List EIdx}
     (hd : DecB (fun m => (decHL m ao.toNat al.toNat : Option (List EIdx))) m args) :
     RSim (instW n m ao al e) (ConRon.Arena.instPisWith args (decI e)) a (KP vis fe m decOE) := by
   rintro ⟨r, m'⟩ h
@@ -77,8 +77,8 @@ section sims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 
 theorem mjtW_sim (n : Nat) (m : Mem) (a : AState) (ind lvls ds0 dl0 fo fl : Word) (I : NIdx) (U : LsIdx)
-    (ds ifs : List EIdx) (hS : StageR vis fe m a) (hI : ind.toNat < 2 ^ 32 ∧ decI ind = I)
-    (hU : lvls.toNat < 2 ^ 32 ∧ decI lvls = U)
+    (ds ifs : List EIdx) (hS : StageR vis fe m a) (hI : HW ind ∧ decI ind = I)
+    (hU : HW lvls ∧ decI lvls = U)
     (hds : DecB (fun m => (decHL m ds0.toNat dl0.toNat : Option (List EIdx))) m ds)
     (hifs : decHL m fo.toNat fl.toNat = some ifs) (hfb : fo.toNat + fl.toNat ≤ iwTop m) :
     RSim (mjtW n m ind lvls ds0 dl0 fo fl) (rec2MajTail I U ds ifs) a (KP vis fe m decOLE) := by
@@ -96,7 +96,7 @@ theorem mjtW_sim (n : Nat) (m : Mem) (a : AState) (ind lvls ds0 dl0 fo fl : Word
   by_cases hbig : 4294967296 ≤ hd
   · rw [mjtW.k_intern_const.abort1 (hc1 := hbig)]; exact RSim.none
   rw [mjtW.k_intern_const.arm1 (hc1 := hbig)]
-  have hH : H hd := by
+  have hH : HW hd := by
     have : ¬ (4294967296 : Word).toNat ≤ hd.toNat := fun x => hbig (UInt64.le_iff_toNat_le.mpr x)
     simp at this; exact this
   refine RSim.lstep (K := mjtW.k_sl_append fo fl hd) rfl fun ⟨r2, m2⟩ h2 => ?_
@@ -123,9 +123,9 @@ theorem mjtW_afr {n : Nat} {m m' : Mem} {ind lvls ds0 dl0 fo fl : Word} {r : Lis
   afr_auto h [ceinternW_afr, appendW_afr, mknF_afr]
 
 theorem mjoW_sim (n : Nat) (m : Mem) (a : AState) (ind lvls ds0 dl0 nIdx ty d : Word) (I : NIdx) (U : LsIdx)
-    (ds : List EIdx) (hS : StageR vis fe m a) (hI : ind.toNat < 2 ^ 32 ∧ decI ind = I)
-    (hU : lvls.toNat < 2 ^ 32 ∧ decI lvls = U)
-    (hds : DecB (fun m => (decHL m ds0.toNat dl0.toNat : Option (List EIdx))) m ds) (hty : H ty)
+    (ds : List EIdx) (hS : StageR vis fe m a) (hI : HW ind ∧ decI ind = I)
+    (hU : HW lvls ∧ decI lvls = U)
+    (hds : DecB (fun m => (decHL m ds0.toNat dl0.toNat : Option (List EIdx))) m ds) (hty : HW ty)
     (hA : AbsOK m) :
     RSim (mjoW n m ind lvls ds0 dl0 nIdx ty d) (rec2MajOpen I U ds nIdx.toNat (decI ty) d.toNat) a
       (fun b a' x => KP vis fe m decOLE b a' x ∧ AbsOK b.2) := by
@@ -281,7 +281,7 @@ theorem motW_sim (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) 
   by_cases hbig3 : 4294967296 ≤ b
   · rw [motW.k_mk_forall.abort1 (hc1 := hbig3)]; exact RSim.none
   rw [motW.k_mk_forall.arm1 (hc1 := hbig3)]
-  have hbH : H b := by
+  have hbH : HW b := by
     have : ¬ (4294967296 : Word).toNat ≤ b.toNat := fun x => hbig3 (UInt64.le_iff_toNat_le.mpr x)
     simp at this; exact this
   have hg13 := hg1.trans (hg2.trans hg3)

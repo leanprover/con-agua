@@ -353,7 +353,7 @@ theorem recBytes_ok (m : Mem) (hpool : PoolOK m)
   simp (config := { decide := true }) [b0, b1, b2]
 
 /-- **`name_rec`'s model refines `internNNode (.str n "rec")`** (replaces `IndStubs.nameRec_spec`). -/
-theorem nrF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (x : Word) (hx : H x) :
+theorem nrF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (x : Word) (hx : HW x) :
     RelW nrF [x] (StageR vis fe) (internNNode (.str (decI x) "rec")) (KeepPost vis fe decW0N) := by
   intro m m' a r hc hS
   obtain ⟨n', hc'⟩ := callF_run hc
@@ -473,7 +473,7 @@ theorem hslice_lsWords {a : Array Word} : ∀ (l o : Nat) (us : List LIdx), hsli
 theorem ilF_ok (vis : Word) (fe : IFEnv) (o l : Word)
     (us : List LIdx) :
     RelW ilF [o, l] (fun m a => StageR vis fe m a ∧ decHL m o.toNat l.toNat = some us)
-      (internLsNode us) (KeepPost vis fe (fun _ r (x : LsIdx) => H (r.headD 0) ∧ decI (r.headD 0) = x)) := by
+      (internLsNode us) (KeepPost vis fe (fun _ r (x : LsIdx) => HW (r.headD 0) ∧ decI (r.headD 0) = x)) := by
   rintro m m' a r hc ⟨hS, hd⟩
   obtain ⟨n', hc'⟩ := callF_run hc
   cases n' with

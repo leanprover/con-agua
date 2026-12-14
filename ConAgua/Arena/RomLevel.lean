@@ -287,7 +287,7 @@ theorem lvNode_ok (op : AM LIdx) (W : Mem → Option (Word × Mem))
       AM.ok op a ∧ ArenaD m' (AM.st op a) ∧ AM.res op a = decI w ∧ MemFrame StoreA StoreC m m')
     (m : Mem) (a : AState) (q h q' : Word) (m' : Mem) (hA : ArenaD m a)
     (hW : lvNodeK q (W m) = some (h, q', m')) :
-    AM.ok op a ∧ ArenaD m' (AM.st op a) ∧ AM.res op a = decI h ∧ h.toNat < 2 ^ 32 ∧ q' = q ∧
+    AM.ok op a ∧ ArenaD m' (AM.st op a) ∧ AM.res op a = decI h ∧ HW h ∧ q' = q ∧
       MemFrame StoreA StoreC m m' := by
   cases hI : W m with
   | none => rw [hI] at hW; simp [lvNodeK] at hW
@@ -309,7 +309,7 @@ theorem romLevelW_ok (l : ConLeche.Level) (hl : levelFits l = true) :
     ∀ (n : Nat) (m : Mem) (a : AState) (pos : Word) (rest : List UInt8) (h q : Word) (m' : Mem),
     ArenaD m a → ModeOK m → rom.drop pos.toNat = encLevel l ++ rest → romLevelW rom n m pos = some (h, q, m') →
     AM.ok (internLevel l) a ∧ ArenaD m' (AM.st (internLevel l) a) ∧ AM.res (internLevel l) a = decI h ∧
-    h.toNat < 2 ^ 32 ∧ q.toNat = pos.toNat + (encLevel l).length ∧ MemFrame StoreA StoreC m m' := by
+    HW h ∧ q.toNat = pos.toNat + (encLevel l).length ∧ MemFrame StoreA StoreC m m' := by
   induction l with
   | zero =>
     intro n m a pos rest h q m' hA hmo hd hW
@@ -484,7 +484,7 @@ theorem romLevel_refines (rom : List UInt8) (p : Prog) (hL : LevelProg rom p) (h
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "rom_level" [pos]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internLevel l) a₀ ∧ ArenaD s'.mem (AM.st (internLevel l) a₀) ∧
-      AM.res (internLevel l) a₀ = decI (r.headD 0) ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      AM.res (internLevel l) a₀ = decI (r.headD 0) ∧ HW (r.headD 0) ∧
       (r.tail.headD 0).toNat = pos.toNat + (encLevel l).length ∧
       MemFrame StoreA StoreC s₀.mem s'.mem; ⊤⦄ := by
   apply M.triple_of_run

@@ -98,7 +98,7 @@ theorem LkR.frame {m m' : Mem} {st : StateD} (h : LkR m st) (hf : MemFrame [DLP]
 
 theorem lkR_name {m : Mem} {st : StateD} (hD : LkR m st) {x w : Word} (a : AState)
     (h : lkW m NID x = some w) :
-    (st.name x.toNat).run a = .ok (decI w, a) ∧ w.toNat < 2 ^ 32 := by
+    (st.name x.toNat).run a = .ok (decI w, a) ∧ HW w := by
   unfold lkW at h
   split at h
   · rename_i hok
@@ -109,7 +109,7 @@ theorem lkR_name {m : Mem} {st : StateD} (hD : LkR m st) {x w : Word} (a : AStat
 
 theorem lkR_expr {m : Mem} {st : StateD} (hD : LkR m st) {x w : Word} (a : AState)
     (h : lkW m EID x = some w) :
-    (getDeclD st x.toNat).run a = .ok (decE w, a) ∧ w.toNat < 2 ^ 32 := by
+    (getDeclD st x.toNat).run a = .ok (decE w, a) ∧ HW w := by
   unfold lkW at h
   split at h
   · rename_i hok
@@ -140,19 +140,19 @@ theorem range_map_getElem! {α β : Type} [Inhabited α] (l : List α) (g : α �
   simp only [List.getElem_map, List.getElem_range]; rw [getElem!_pos l j h1]
 
 theorem hd?_of {k : IdxKind} {a : Array Word} {i : Nat} {w : Word} (h : a[i]? = some w)
-    (hw : w.toNat < 2 ^ 32) : (hd? (aread a) i : Option (Idx k)) = some (decI w) := by
+    (hw : HW w) : (hd? (aread a) i : Option (Idx k)) = some (decI w) := by
   simp [hd?, aread_apply, h, hw]
 
 theorem hd?_ofR {k : IdxKind} {a : Nat → Option Word} {i : Nat} {w : Word} (h : a i = some w)
-    (hw : w.toNat < 2 ^ 32) : (hd? a i : Option (Idx k)) = some (decI w) := by
+    (hw : HW w) : (hd? a i : Option (Idx k)) = some (decI w) := by
   simp [hd?, h, hw]
 
 /-- A constant value from its words, over a reader. -/
 theorem decCV_ofR {a : Nat → Option Word} {q : Nat} {wn wt s ll : Word} {f : Nat → Word}
-    (h0 : a q = some wn) (hn : wn.toNat < 2 ^ 32) (h1 : a (q + CV.lpsOff.toNat) = some s)
+    (h0 : a q = some wn) (hn : HW wn) (h1 : a (q + CV.lpsOff.toNat) = some s)
     (h2 : a (q + CV.lpsLen.toNat) = some ll) (h3 : a (q + CV.type.toNat) = some wt)
-    (ht : wt.toNat < 2 ^ 32)
-    (hs : ∀ j < ll.toNat, a (s.toNat + j) = some (f j) ∧ (f j).toNat < 2 ^ 32) :
+    (ht : HW wt)
+    (hs : ∀ j < ll.toNat, a (s.toNat + j) = some (f j) ∧ HW (f j)) :
     decCV a q = some ⟨decI wn, (List.range ll.toNat).map (fun j => decI (f j)), decI wt⟩ := by
   have h2' : a (q + CV.lpsOff.toNat + 1) = some ll := by
     rw [Nat.add_assoc, ← CV.lpsLen_toNat]; exact h2
@@ -163,10 +163,10 @@ theorem decCV_ofR {a : Nat → Option Word} {q : Nat} {wn wt s ll : Word} {f : N
 
 /-- A constant value from its words (handles below `2^32`). -/
 theorem decCV_of {a : Array Word} {q : Nat} {wn wt s ll : Word} {f : Nat → Word}
-    (h0 : a[q]? = some wn) (hn : wn.toNat < 2 ^ 32) (h1 : a[q + CV.lpsOff.toNat]? = some s)
+    (h0 : a[q]? = some wn) (hn : HW wn) (h1 : a[q + CV.lpsOff.toNat]? = some s)
     (h2 : a[q + CV.lpsLen.toNat]? = some ll) (h3 : a[q + CV.type.toNat]? = some wt)
-    (ht : wt.toNat < 2 ^ 32)
-    (hs : ∀ j < ll.toNat, a[s.toNat + j]? = some (f j) ∧ (f j).toNat < 2 ^ 32) :
+    (ht : HW wt)
+    (hs : ∀ j < ll.toNat, a[s.toNat + j]? = some (f j) ∧ HW (f j)) :
     decCV (aread a) q = some ⟨decI wn, (List.range ll.toNat).map (fun j => decI (f j)), decI wt⟩ := by
   exact decCV_ofR h0 hn h1 h2 h3 ht hs
 

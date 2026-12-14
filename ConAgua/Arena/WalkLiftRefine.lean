@@ -79,7 +79,7 @@ theorem ArenaD.withI1C {m : Mem} {a : AState} (hD : ArenaD m a)
     DerR.of_store m a _ hD.der rfl⟩
 
 theorem ArenaI.imemo_set (m m' : Mem) (a : AState) (hA : ArenaI m a) (h c v : Word)
-    (hh : h.toNat < 2 ^ 32) (hs : msetG i1lSch m h c v = some m') :
+    (hh : HW h) (hs : msetG i1lSch m h c v = some m') :
     ArenaI m' (withI1C a (a.memos.inst1LC.insert (decE h, c.toNat) (decE v))) := by
   have hf := msetG_frame i1lSch i1lSch_wf m m' h c v hs
   refine ⟨ArenaD.withI1C ⟨hA.1.1.frame (by decide) (by simpa using not_arenaCtl_53) hf,
@@ -394,7 +394,7 @@ theorem bvbW_frame (n : Nat) (m m' : Mem) (h f x : Word) (hb : bvbW n m f h = so
 
 /-- **`bvar_b`'s model under `ArenaI`.** -/
 theorem bvbW_okI (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaI m a)
-    (h f x : Word) (hh : h.toNat < 2 ^ 32) (hb : bvbW n m f h = some (x, m')) :
+    (h f x : Word) (hh : HW h) (hb : bvbW n m f h = some (x, m')) :
     ∃ a', (bvarB f.toNat (decE h)).run a = .ok (x.toNat, a') ∧ ArenaI m' a' := by
   obtain ⟨a', ha', hD⟩ := bvbW_ok n m m' a hA.1 h f x hh hb
   exact ⟨a', ha', hD, hA.2.across (bvbW_frame n m m' h f x hb) (by decide) (by decide)
@@ -402,7 +402,7 @@ theorem bvbW_okI (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaI m a)
 
 /-- **`lift_entry`'s model under `ArenaI`.** -/
 theorem liftEntryW_okI (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaI m a)
-    (h k c f r : Word) (hh : h.toNat < 2 ^ 32) (hb : liftEntryW n m h k c f = some (r, m')) :
+    (h k c f r : Word) (hh : HW h) (hb : liftEntryW n m h k c f = some (r, m')) :
     ∃ a', (liftLooseBVarsFast f.toNat k.toNat c.toNat (decE h)).run a = .ok (decE r, a') ∧
       ArenaI m' a' := by
   cases n with
@@ -423,7 +423,7 @@ abbrev IWEq (m m' : Mem) : Prop := m'.arr64 LPIW = m.arr64 LPIW
 `o + q`), each below `2^32`. -/
 def SlR (m : Mem) (o l : Word) (vs : Array EIdx) : Prop :=
   vs.size = l.toNat ∧ ∀ q : Word, q < l →
-    (rdW (m.arr64 LPIW) (o + q)).toNat < 2 ^ 32 ∧ vs[q.toNat]? = some (decE (rdW (m.arr64 LPIW) (o + q)))
+    HW (rdW (m.arr64 LPIW) (o + q)) ∧ vs[q.toNat]? = some (decE (rdW (m.arr64 LPIW) (o + q)))
 
 theorem SlR.of_eq {m m' : Mem} {o l : Word} {vs : Array EIdx} (h : SlR m o l vs) (he : IWEq m m') :
     SlR m' o l vs := by
@@ -496,7 +496,7 @@ theorem instantiateLiftGo_succ' (vs : Array EIdx) (F : Nat) (h : EIdx) (d : Nat)
 fuel `fu.toNat`, over the values' slice `(o, l)`. -/
 def LIGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d o l fu r : Word) (vs : Array EIdx), ArenaI m a →
-    h.toNat < 2 ^ 32 → SlR m o l vs → i1lW n m h d o l fu = some (r, m') →
+    HW h → SlR m o l vs → i1lW n m h d o l fu = some (r, m') →
     ∃ a', (instantiateLiftGo vs fu.toNat (decE h) d.toNat).run a = .ok (decE r, a') ∧
       ArenaI m' a' ∧ IWEq m m'
 
@@ -508,7 +508,7 @@ def LIArmRef (n : Nat) (armW : Nat → Mem → Word → Word → Word → Word �
 /-- The five arms, given the view checks of each. -/
 def LIArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d o l fu r : Word) (vs : Array EIdx), ArenaI m a →
-    h.toNat < 2 ^ 32 → SlR m o l vs →
+    HW h → SlR m o l vs →
     (viewOKA m h → tagW h = 4 → LIArmRef n i1lAppW
       (instLiftArmApp vs fu.toNat (decE h) d.toNat
         (decE (tfld m APP (tierW h) (idxA h) 0))
@@ -676,7 +676,7 @@ theorem ligoOK_succ (n : Nat) (ih : LIArmOK n) : LIGoOK (n + 1) := by
 
 /-- **The tail of every arm**: intern the rebuilt node and record it in the memo. -/
 theorem i1lTail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h d r : Word)
-    (m₂ m' : Mem) (hh : h.toNat < 2 ^ 32)
+    (m₂ m' : Mem) (hh : HW h)
     (hmk : ∀ r₃ m₃, mkr = some (r₃, m₃) →
       AM.ok op a₂ ∧ ArenaI m₃ (AM.st op a₂) ∧ AM.res op a₂ = decE r₃ ∧ IWEq m₂ m₃)
     (hb : i1lAppW.k_mk_app h d mkr = some (r, m')) :
@@ -702,7 +702,7 @@ theorem i1lTail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (
 
 /-- **The memo probe of every arm**: a hit is the memo's value; a miss runs `miss`. -/
 theorem i1lProbe_ok (armW : Option (Word × Mem)) (miss : AM EIdx) (m m' : Mem) (a : AState)
-    (hA : ArenaI m a) (h d r : Word) (hh : h.toNat < 2 ^ 32)
+    (hA : ArenaI m a) (h d r : Word) (hh : HW h)
     (hhit : mfindG i1lSch m h d ≠ [] → (mfindG i1lSch m h d).headD 0 ≠ 0 →
       armW = some (rdW (m.arr64 ILFM) ((mfindG i1lSch m h d).tail.headD 0 * 4 + 3), m))
     (hnone : mfindG i1lSch m h d = [] → armW = none)
@@ -883,10 +883,10 @@ theorem i1lFast_run (F : Nat) (e : EIdx) (vs : Array EIdx) (d : Nat) (a : AState
   cases (instantiateLiftGo vs F e d).run (withI1C a ∅) <;> rfl
 
 theorem i1lFastW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaI m a)
-    (f e o l d r : Word) (vs : Array EIdx) (he : e.toNat < 2 ^ 32) (hsl : SlR m o l vs)
+    (f e o l d r : Word) (vs : Array EIdx) (he : HW e) (hsl : SlR m o l vs)
     (hb : i1lFastW (n + 1) m f e o l d = some (r, m')) :
     ∃ a', (instantiateLiftFast f.toNat (decE e) vs d.toNat).run a = .ok (decE r, a') ∧
-      ArenaI m' a' ∧ r.toNat < 2 ^ 32 ∧ IWEq m m' := by
+      ArenaI m' a' ∧ HW r ∧ IWEq m m' := by
   have hcs : i1lSch.cs = 52 := rfl
   have h0 : ¬ rdW (m.arr64 CTL) 52 + 2 = 0 := fun h0 => by simp [i1lFastW, h0] at hb
   rw [i1lFastW.arm1 n m f e o l d (by rw [hcs]; exact h0)] at hb
@@ -911,7 +911,7 @@ the same handle, in a related state; the handle (masked to 32 bits) is below `2^
 pool is untouched. -/
 @[refines ConRon.Arena.instantiateLiftFast]
 theorem i1lFast_refines (p : Prog) (hp : I1lProg p) (n : Nat) (s₀ : St) (a₀ : AState)
-    (hA : ArenaI s₀.mem a₀) (f e o l d : Word) (vs : Array EIdx) (he : e.toNat < 2 ^ 32)
+    (hA : ArenaI s₀.mem a₀) (f e o l d : Word) (vs : Array EIdx) (he : HW e)
     (hsl : SlR s₀.mem o l vs) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "instantiate_lift_fast" [f, e, o, l, d]
@@ -919,7 +919,7 @@ theorem i1lFast_refines (p : Prog) (hp : I1lProg p) (n : Nat) (s₀ : St) (a₀ 
       AM.ok (instantiateLiftFast f.toNat (decE e) vs d.toNat) a₀ ∧
       ArenaI s'.mem (AM.st (instantiateLiftFast f.toNat (decE e) vs d.toNat) a₀) ∧
       AM.res (instantiateLiftFast f.toNat (decE e) vs d.toNat) a₀ = decE (r.headD 0) ∧
-      (r.headD 0).toNat < 2 ^ 32 ∧ IWEq s₀.mem s'.mem; ⊤⦄ := by
+      HW (r.headD 0) ∧ IWEq s₀.mem s'.mem; ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun (i1lFast_spec p hp (n + 1) s₀ f e o l d)

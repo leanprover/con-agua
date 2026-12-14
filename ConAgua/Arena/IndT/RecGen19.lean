@@ -115,7 +115,7 @@ theorem clm_ref (hP : ClmProg p) (hF : FtProg p) (hFk : FkcProg p) (hWt : WhnfTo
   refine ⟨_, _, hrun, ?_⟩
   refine RefE.ofArms (fun h => clmE.k_intern_const.abort1 (hc1 := h) ..)
     (fun h => clmE.k_intern_const.arm1 (hc1 := h) ..) (RefE.abort0 (by decide) fun hb => ?_)
-  have hr1H : H r1 := lt_of_notbig hb
+  have hr1H : HW r1 := lt_of_notbig hb
   have hkq : (UInt64.ofNat q : Word).toNat + 4 ≤ iwTop m := hk4
   have e2 : rdW (m1.arr64 IW) (UInt64.ofNat q + 2) = rdW (m.arr64 IW) (UInt64.ofNat q + 2) := by
     have e : (UInt64.ofNat q + 2 : Word).toNat = (UInt64.ofNat q : Word).toNat + 2 :=

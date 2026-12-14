@@ -109,7 +109,7 @@ variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name} 
 include hq in
 /-- **`whnf_top` under `StageT`** (replaces `IndStubs.whnf_spec`). -/
 theorem KnotStageProg.whnfTop_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep e : Word) (he : H e) :
+    (hS : StageT dn vis fe m a) (dep e : Word) (he : HW e) :
     Sim (callW p n "whnf_top" [vis, dep, e] m) (whnf V fe checkFuel dep.toNat (decI e)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0E m' r x) :=
   whnfTop_simT p hq.whnfTop hq.knotOK hq.closed n hn hS dep e he
@@ -117,7 +117,7 @@ theorem KnotStageProg.whnfTop_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : A
 include hq in
 /-- **`infer_type_core` under `StageT`** (replaces `IndStubs.inferTypeCore_spec`). -/
 theorem KnotStageProg.inferTypeCore_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep e : Word) (he : H e) :
+    (hS : StageT dn vis fe m a) (dep e : Word) (he : HW e) :
     Sim (callW p n "infer_type_core" [vis, dep, e] m)
       (inferTypeCore V fe checkFuel dep.toNat (decI e)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0E m' r x) :=
@@ -126,7 +126,7 @@ theorem KnotStageProg.inferTypeCore_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} 
 include hq in
 /-- **`is_def_eq_core` under `StageT`** (replaces `IndStubs.isDefEqCore_spec`). -/
 theorem KnotStageProg.isDefEqCore_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep x y : Word) (hx : H x) (hy : H y) :
+    (hS : StageT dn vis fe m a) (dep x y : Word) (hx : HW x) (hy : HW y) :
     Sim (callW p n "is_def_eq_core" [vis, dep, x, y] m)
       (isDefEqCore V fe checkFuel dep.toNat (decI x) (decI y)) a
       (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decBool r = b) :=
@@ -135,7 +135,7 @@ theorem KnotStageProg.isDefEqCore_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a
 include hq in
 /-- **`ensure_sort_core` under `StageT`** (replaces `IndStubs.ensureSortCore_spec`). -/
 theorem KnotStageProg.ensureSortCore_sim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep t : Word) (ht : H t) :
+    (hS : StageT dn vis fe m a) (dep t : Word) (ht : HW t) :
     Sim (callW p n "ensure_sort_core" [vis, dep, t] m)
       (ensureSortCore V fe checkFuel dep.toNat (decI t)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0L m' r x) :=

@@ -50,14 +50,14 @@ theorem internBVar_DF (u : Word) (hI : binternW m u = some (r, m')) :
   have hI₂ := hI
   exact ⟨hok, hD, hres, consInternM_frame bvarCS_wf hI₂⟩
 
-theorem internSort_D (u : Word) (hu : u.toNat < 2 ^ 32) (hI : sointernW m u = some (r, m')) :
+theorem internSort_D (u : Word) (hu : HW u) (hI : sointernW m u = some (r, m')) :
     AM.ok (internE (.sort (decI u))) a ∧ ArenaD m' (AM.st (internE (.sort (decI u))) a) ∧
     AM.res (internE (.sort (decI u))) a = decI r ∧
     MemFrame [sortSch.ra, tier1 sortSch.ra, sortSch.sa, tier1 sortSch.sa, SOLP, tier1 SOLP] [sortSch.ca, sortSch.ca + 1] m m' := by
   obtain ⟨hok, hD', hres⟩ := L.Arena.internSort_D m a hA u r hu m' hI
   exact ⟨hok, hD', hres, sointernW_frame (hI := hI)⟩
 
-theorem internConst_D (f x : Word) (hf : f.toNat < 2 ^ 32) (hx : x.toNat < 2 ^ 32)
+theorem internConst_D (f x : Word) (hf : HW f) (hx : HW x)
     (hI : ceinternW m f x = some (r, m')) :
     AM.ok (internE (.const (decI f) (decI x))) a ∧
     ArenaD m' (AM.st (internE (.const (decI f) (decI x))) a) ∧
@@ -306,7 +306,7 @@ def NodeOK (st : StateD) (r : ExprRec) (a : AState) (m₁ : Mem) (w : Word) : Pr
 /-- A bound table entry: the table's value, a 32-bit handle, and the id is not `NONE`. -/
 theorem tbl_read {k : IdxKind} {m : Mem} {b : ArrId} {t : IdTable (Idx k)} (h : TblR m b t)
     (i : Word) (hok : tblOK m b i = true) :
-    t.get? i.toNat = some (decI (tblW m b i)) ∧ (tblW m b i).toNat < 2 ^ 32 ∧ i ≠ NONE := by
+    t.get? i.toNat = some (decI (tblW m b i)) ∧ HW (tblW m b i) ∧ i ≠ NONE := by
   obtain ⟨h1, h2⟩ := h.read _ _ _ _ hok
   exact ⟨h1, h2, tblOK_ne_tomb i hok⟩
 
@@ -748,7 +748,7 @@ theorem mapM_level (hL : TblR m LID st.levels) :
   | _ :: _, [], h, _ => h.elim
 
 omit hA hD hmode in
-theorem lsWords_map (xs : List Word) (hw : ∀ x ∈ xs, (tblW m LID x).toNat < 2 ^ 32) :
+theorem lsWords_map (xs : List Word) (hw : ∀ x ∈ xs, HW (tblW m LID x)) :
     lsWords (xs.map fun x => (decI (tblW m LID x) : LIdx)) = xs.map (tblW m LID) := by
   simp only [lsWords, List.map_map]
   apply List.map_congr_left

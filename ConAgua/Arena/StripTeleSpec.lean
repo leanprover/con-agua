@@ -4,7 +4,8 @@ public import ConAgua.Arena.IndView
 import ConAgua.Arena.IndMaster
 public import ConAgua.Arena.StripTele
 public import ConAgua.L.ProgHas
-public import ConAgua.Arena.IndStubs
+public import ConAgua.Arena.WhnfBase
+import ConAgua.Arena.IWFrame
 import ConAgua.Front.Preserve
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
@@ -241,10 +242,10 @@ theorem stripLams_succ (k : Nat) (h : EIdx) : stripLams (k + 1) h = stripStepT E
 def StripRes (o k n : Word) (m' : Mem) (r : List Word) : Option (List EIdx × EIdx) → Prop
   | none => r.headD 0 = 0 ∧ iwTop m' = o.toNat
   | some (l, b) => r = [1, o, k, r.getD 3 0] ∧
-      decHL m' (o.toNat + n.toNat) (k.toNat - n.toNat) = some l ∧ H (r.getD 3 0) ∧
+      decHL m' (o.toNat + n.toNat) (k.toNat - n.toNat) = some l ∧ HW (r.getD 3 0) ∧
       decE (r.getD 3 0) = b ∧ iwTop m' = o.toNat + k.toNat
 
-theorem tag_beq_iff (w : Word) (hw : H w) (t : Word) (ht : t.toNat < 16) :
+theorem tag_beq_iff (w : Word) (hw : HW w) (t : Word) (ht : t.toNat < 16) :
     ((decE w).tag == t.toUInt32) = decide (tagW w = t) := by
   rw [decE_tag w hw]
   have hlt : (tagW w).toNat < 16 := tagW_lt w hw
@@ -264,11 +265,11 @@ variable (tg : Word) (T : UInt32)
   (tw : Nat → EIdx → AM (Option (List EIdx × EIdx)))
   (h0 : ∀ h, tw 0 h = pure (some ([], h)))
   (hs : ∀ j h, tw (j + 1) h = stripStepT T (tw j) h)
-  (hT : ∀ w : Word, H w → ((decE w).tag == T) = decide (tagW w = tg))
-  (hvb : ∀ (m : Mem) (a : AState) (w : Word), ArenaR m a → H w → eViewW m w ≠ [] → tagW w = tg →
+  (hT : ∀ w : Word, HW w → ((decE w).tag == T) = decide (tagW w = tg))
+  (hvb : ∀ (m : Mem) (a : AState) (w : Word), ArenaR m a → HW w → eViewW m w ≠ [] → tagW w = tg →
     (viewBind (decE w)).run a = .ok (some (decE ((eViewW m w).tail.headD 0),
       decE ((eViewW m w).tail.tail.headD 0)), a) ∧
-    H ((eViewW m w).tail.headD 0) ∧ H ((eViewW m w).tail.tail.headD 0))
+    HW ((eViewW m w).tail.headD 0) ∧ HW ((eViewW m w).tail.tail.headD 0))
   (vis : Word) (fe : IFEnv) (k o : Word) (a : AState)
 include h0 hs hT hvb
 
@@ -276,7 +277,7 @@ include h0 hs hT hvb
 the stage relation holds after, only `IW` and `CTL[200]` are written, the pool below the current
 top is kept, and the words say the twin's result (`StripRes`). -/
 theorem stripGoW_ok : ∀ (f : Nat) (m m' : Mem) (n h : Word) (r : List Word),
-    stripGoW tg k o f m n h = some (r, m') → StageR vis fe m a → H h → n ≤ k →
+    stripGoW tg k o f m n h = some (r, m') → StageR vis fe m a → HW h → n ≤ k →
     iwTop m = o.toNat + n.toNat →
     ∃ x, (tw (k.toNat - n.toNat) (decE h)).run a = .ok (x, a) ∧ StageR vis fe m' a ∧
       MemFrame [IW] [200] m m' ∧ (∀ i < iwTop m, (m'.arr64 IW)[i]? = (m.arr64 IW)[i]?) ∧
@@ -377,12 +378,12 @@ theorem stripF_ok (tg : Word) (T : UInt32)
     (tw : Nat → EIdx → AM (Option (List EIdx × EIdx)))
     (h0 : ∀ h, tw 0 h = pure (some ([], h)))
     (hs : ∀ j h, tw (j + 1) h = stripStepT T (tw j) h)
-    (hT : ∀ w : Word, H w → ((decE w).tag == T) = decide (tagW w = tg))
-    (hvb : ∀ (m : Mem) (a : AState) (w : Word), ArenaR m a → H w → eViewW m w ≠ [] → tagW w = tg →
+    (hT : ∀ w : Word, HW w → ((decE w).tag == T) = decide (tagW w = tg))
+    (hvb : ∀ (m : Mem) (a : AState) (w : Word), ArenaR m a → HW w → eViewW m w ≠ [] → tagW w = tg →
       (viewBind (decE w)).run a = .ok (some (decE ((eViewW m w).tail.headD 0),
         decE ((eViewW m w).tail.tail.headD 0)), a) ∧
-      H ((eViewW m w).tail.headD 0) ∧ H ((eViewW m w).tail.tail.headD 0))
-    (vis : Word) (fe : IFEnv) (k e : Word) (he : H e) :
+      HW ((eViewW m w).tail.headD 0) ∧ HW ((eViewW m w).tail.tail.headD 0))
+    (vis : Word) (fe : IFEnv) (k e : Word) (he : HW e) :
     RelW (stripF tg) [k, e] (StageR vis fe) (tw k.toNat (decI e)) (KeepPost vis fe decOLE) := by
   intro m m' a r hw hS
   obtain ⟨x, hrun, hS', hf, hlow, hres⟩ := stripGoW_ok tg T tw h0 hs hT hvb vis fe k _ a (k.toNat + 2)
@@ -413,7 +414,7 @@ theorem stripF_ok (tg : Word) (T : UInt32)
 
 /-- **`strip_pis` refines `stripPis`**, the fuel-free model (replaces `IndStubs.stripPis_spec`). -/
 theorem stripF_pis_ok (vis : Word) (fe : IFEnv)
-    (k e : Word) (he : H e) :
+    (k e : Word) (he : HW e) :
     RelW (stripF 6) [k, e] (StageR vis fe) (stripPis k.toNat (decI e))
       (KeepPost vis fe decOLE) :=
   stripF_ok 6 ETag.forallE stripPis (fun _ => rfl) stripPis_succ
@@ -428,7 +429,7 @@ theorem stripF_pis_ok (vis : Word) (fe : IFEnv)
 
 /-- **`strip_lams` refines `stripLams`**, the fuel-free model (replaces `IndStubs.stripLams_spec`). -/
 theorem stripF_lams_ok (vis : Word) (fe : IFEnv)
-    (k e : Word) (he : H e) :
+    (k e : Word) (he : HW e) :
     RelW (stripF 5) [k, e] (StageR vis fe) (stripLams k.toNat (decI e))
       (KeepPost vis fe decOLE) :=
   stripF_ok 5 ETag.lam stripLams (fun _ => rfl) stripLams_succ
@@ -506,7 +507,7 @@ theorem stripLams_specF (p : Prog) (hp : StripProg p) (n : Nat) (s₀ : St) (k e
 /-- **`strip_pis` refines `stripPis`** under the stage relation, at every L fuel. -/
 @[refines ConRon.Arena.stripPis]
 theorem stripPis_refines (p : Prog) (hp : StripProg p)
-    (vis : Word) (fe : IFEnv) (k e : Word) (he : H e) :
+    (vis : Word) (fe : IFEnv) (k e : Word) (he : HW e) :
     RefAM p "strip_pis" [k, e] (StageR vis fe) (stripPis k.toNat (decI e))
       (KeepPost vis fe decOLE) := by
   intro n s₀ a₀ hS
@@ -519,7 +520,7 @@ theorem stripPis_refines (p : Prog) (hp : StripProg p)
 /-- **`strip_lams` refines `stripLams`** under the stage relation, at every L fuel. -/
 @[refines ConRon.Arena.stripLams]
 theorem stripLams_refines (p : Prog) (hp : StripProg p)
-    (vis : Word) (fe : IFEnv) (k e : Word) (he : H e) :
+    (vis : Word) (fe : IFEnv) (k e : Word) (he : HW e) :
     RefAM p "strip_lams" [k, e] (StageR vis fe) (stripLams k.toNat (decI e))
       (KeepPost vis fe decOLE) := by
   intro n s₀ a₀ hS

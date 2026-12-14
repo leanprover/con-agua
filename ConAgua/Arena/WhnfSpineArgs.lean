@@ -431,7 +431,7 @@ theorem gafLoopW_app {m : Mem} {e f e' f' : Word} (hL : gafLoopW m e f = some (e
 /-- **The count loop's run refines `getAppArgs`**: when `gafLoopW` from `(e, f)` ends at
 `(e', f')` with `f' ≠ 0`, the twin's walk at fuel `f` returns the `f - f'` argument words. -/
 theorem gaaTwin (m : Mem) (a : AState) (hR : ArenaR m a) :
-    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → e.toNat < 2 ^ 32 →
+    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → HW e →
       gafLoopW m e f = some (e', f') → f' ≠ 0 →
       (getAppArgs f.toNat (decE e)).run a =
         .ok ((argsW m e (f.toNat - f'.toNat)).map decE, a) ∧
@@ -478,12 +478,12 @@ theorem gaaTwin (m : Mem) (a : AState) (hR : ArenaR m a) :
 /-- **The count loop's run refines `getAppSpineGo`**: the head `e'`, the `f - f'` argument words
 and the `.app` nodes. -/
 theorem gasTwin (m : Mem) (a : AState) (hR : ArenaR m a) :
-    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → e.toNat < 2 ^ 32 →
+    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → HW e →
       gafLoopW m e f = some (e', f') → f' ≠ 0 →
       (getAppSpineGo f.toNat (decE e)).run a =
         .ok ((decE e', ((argsW m e (f.toNat - f'.toNat)).map decE).toArray,
           ((nodesW m e (f.toNat - f'.toNat)).map decE).toArray), a) ∧
-      (∀ w ∈ nodesW m e (f.toNat - f'.toNat), w.toNat < 2 ^ 32) ∧ e'.toNat < 2 ^ 32 := by
+      (∀ w ∈ nodesW m e (f.toNat - f'.toNat), w.toNat < 2 ^ 32) ∧ HW e' := by
   intro N
   induction N with
   | zero =>

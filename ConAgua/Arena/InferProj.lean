@@ -69,7 +69,7 @@ theorem sliceAt_dec {k : IdxKind} {R : Nat → Option Word} {rd : Word → Word}
     rw [List.getD_eq_getElem?_getD, hl']; rfl
   · rw [ite_eq_right hi]
     have hi' : ¬ i.toNat < c.toNat := fun h' => hi (UInt64.lt_iff_toNat_lt.mpr h')
-    refine ⟨by unfold HW; decide, ?_⟩
+    refine ⟨by decide, ?_⟩
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]; rfl
 
 /-! ## The programs and the callees -/

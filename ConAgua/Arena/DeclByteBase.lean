@@ -68,7 +68,7 @@ variable {vis : Word} {fe : IFEnv} {p : Prog}
 /-- **`str_ls1` refines `internLsNode [u]` at the stage relation**: the push at the pool top,
 then `intern_ls` over the one-word slice there. -/
 theorem strLs1_ref (hB : ByteBaseProg p) (u : Word) :
-    CallRef p "str_ls1" [u] (fun m a => StageR vis fe m a ∧ H u)
+    CallRef p "str_ls1" [u] (fun m a => StageR vis fe m a ∧ HW u)
       (internLsNode [decI u]) (KeepPost vis fe decW0S) := by
   refine CallRef.of_succ fun n m a r m' ⟨hS, hu⟩ h => ?_
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -132,7 +132,7 @@ l_model constEZero_specW (p : Prog) (hp : p.lookup "const_e_zero" = some constEZ
 pinned zero level), `str_ls1`, `intern_const`. -/
 @[refines ConRon.Arena.constEZero]
 theorem constEZero_ref (hB : ByteBaseProg p) (nm : Word) :
-    CallRef p "const_e_zero" [nm] (fun m a => StageR vis fe m a ∧ H nm)
+    CallRef p "const_e_zero" [nm] (fun m a => StageR vis fe m a ∧ HW nm)
       (constEZero (decI nm)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => constEZeroW p (k + 1) mm nm)
     (fun k s₀ => constEZero_specW p hB.lConstEZero (k + 1) s₀ nm) fun k m a ⟨hS, hn⟩ => ?_

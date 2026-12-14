@@ -192,7 +192,7 @@ theorem dpFrame_arena {m m' : Mem} {a : AState} (hf : MemFrame [DPM] [207] m m')
 
 def DpGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (f h r : Word) (mp : Std.HashMap EIdx Nat),
-    dpGoW n m f h = some (r, m') → ArenaR m a → H h → dpMR m mp →
+    dpGoW n m f h = some (r, m') → ArenaR m a → HW h → dpMR m mp →
     ∃ d mp', (ConRon.Arena.depthGo mp f.toNat (decE h)).run a = .ok ((d, mp'), a) ∧ r.toNat = d ∧
       dpMR m' mp' ∧ MemFrame [DPM] [207] m m'
 
@@ -204,7 +204,7 @@ theorem fin_toNat {d : Word} (hb : ¬ 4294967295 ≤ d) : (d + 1).toNat = d.toNa
   rw [UInt64.toNat_add]; simp; omega
 
 theorem dpNodeBin_ok (n : Nat) (ih : DpGoOK n) (m m' : Mem) (a : AState) (f1 g x y z r : Word)
-    (mp : Std.HashMap EIdx Nat) (hg : g = 4 ∨ g = 5 ∨ g = 6) (hx : H x) (hy : H y)
+    (mp : Std.HashMap EIdx Nat) (hg : g = 4 ∨ g = 5 ∨ g = 6) (hx : HW x) (hy : HW y)
     (hn : dpNodeW (n + 1) m f1 g x y z = some (r, m')) (hA : ArenaR m a) (hM : dpMR m mp) :
     ∃ d mp', (do
         let (d1, mm) ← ConRon.Arena.depthGo mp f1.toNat (decE x)
@@ -229,7 +229,7 @@ theorem dpNodeBin_ok (n : Nat) (ih : DpGoOK n) (m m' : Mem) (a : AState) (f1 g x
   · rw [fin_toNat hb, maxW_toNat, hb1, hb2]
 
 theorem dpNodeLet_ok (n : Nat) (ih : DpGoOK n) (m m' : Mem) (a : AState) (f1 x y z r : Word)
-    (mp : Std.HashMap EIdx Nat) (hx : H x) (hy : H y) (hz : H z)
+    (mp : Std.HashMap EIdx Nat) (hx : HW x) (hy : HW y) (hz : HW z)
     (hn : dpNodeW (n + 1) m f1 7 x y z = some (r, m')) (hA : ArenaR m a) (hM : dpMR m mp) :
     ∃ d mp', (do
         let (d1, mm) ← ConRon.Arena.depthGo mp f1.toNat (decE x)
@@ -259,7 +259,7 @@ theorem dpNodeLet_ok (n : Nat) (ih : DpGoOK n) (m m' : Mem) (a : AState) (f1 x y
   · rw [fin_toNat hb, maxW_toNat, maxW_toNat, hb1, hb2, hb3]
 
 theorem dpNodeProj_ok (n : Nat) (ih : DpGoOK n) (m m' : Mem) (a : AState) (f1 g x y z r : Word)
-    (mp : Std.HashMap EIdx Nat) (hg2 : ¬ (g = 4 ∨ g = 5 ∨ g = 6)) (hg3 : g ≠ 7) (hz : H z)
+    (mp : Std.HashMap EIdx Nat) (hg2 : ¬ (g = 4 ∨ g = 5 ∨ g = 6)) (hg3 : g ≠ 7) (hz : HW z)
     (hn : dpNodeW (n + 1) m f1 g x y z = some (r, m')) (hA : ArenaR m a) (hM : dpMR m mp) :
     ∃ d mp', (do
         let (d, mm) ← ConRon.Arena.depthGo mp f1.toNat (decE z)
@@ -330,7 +330,7 @@ theorem dpGo_nodeCase (j : Nat) (ih : ∀ k, k + 1 < j + 1 → DpGoOK k) (m m' :
     (hF : f.toNat = F + 1) (hf0 : f ≠ 0) (vl : List Word) (v : ENodeView) (hvr : ViewR vl v)
     (hnv : NodeVd v) (hv : a.store.view (decE h) = some v) (hvl : vl ≠ [])
     (hgs : vl.headD 0 = 4 ∨ vl.headD 0 = 5 ∨ vl.headD 0 = 6 ∨ vl.headD 0 = 7 ∨ vl.headD 0 = 9)
-    (hb : dpG1 j m f h vl = some (r, m')) (hA : ArenaR m a) (hh : H h) (hM : dpMR m mp) :
+    (hb : dpG1 j m f h vl = some (r, m')) (hA : ArenaR m a) (hh : HW h) (hM : dpMR m mp) :
     ∃ d mp', (ConRon.Arena.depthGo mp (F + 1) (decE h)).run a = .ok ((d, mp'), a) ∧ r.toNat = d ∧
       dpMR m' mp' ∧ MemFrame [DPM] [207] m m' := by
   have hnl : ¬ (vl.headD 0 = 0 ∨ vl.headD 0 = 1 ∨ vl.headD 0 = 2 ∨ vl.headD 0 = 3 ∨ vl.headD 0 = 8) := by
@@ -469,7 +469,7 @@ l_model whnfWalkFuel_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 
 theorem dpConstW_ok (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (e r : Word) (mp0 : Std.HashMap EIdx Nat)
-    (hb : dpConstW n m e = some (r, m')) (hS : StageR vis fe m a) (he : H e) (hM : dpMR m mp0) :
+    (hb : dpConstW n m e = some (r, m')) (hS : StageR vis fe m a) (he : HW e) (hM : dpMR m mp0) :
     ∃ d, (ConRon.Arena.depth (decE e)).run a = .ok (d, a) ∧ r.toNat = d ∧ dpMR m' ∅ ∧
       StageR vis fe m' a ∧ IWGrow m m' ∧ MFr [DPM] [206, 207] m m' := by
   by_cases h0 : rdW (m.arr64 CTL) dpSch.cs + 2 = 0
@@ -502,7 +502,7 @@ theorem dpConstW_ok (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv)
 
 theorem wfW_ok (n : Nat) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (e r : Word) (mp0 : Std.HashMap EIdx Nat)
-    (hb : wfW n m e = some (r, m')) (hS : StageR vis fe m a) (he : H e) (hM : dpMR m mp0) :
+    (hb : wfW n m e = some (r, m')) (hS : StageR vis fe m a) (he : HW e) (hM : dpMR m mp0) :
     ∃ d, (ConRon.Arena.whnfWalkFuel (decE e)).run a = .ok (d, a) ∧ r.toNat = d ∧ dpMR m' ∅ ∧
       StageR vis fe m' a ∧ IWGrow m m' ∧ MFr [DPM] [206, 207] m m' := by
   unfold wfW at hb
@@ -539,7 +539,7 @@ include hv hf hput hgo hnode in
 /-- **`depth_go` (with `depth_node`) refines `depthGo`**, from a memo related to the twin's. -/
 @[refines ConRon.Arena.depthGo]
 theorem depthGo_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis f h : Word) (mp : Std.HashMap EIdx Nat) (hh : H h)
+    (fe : IFEnv) (vis f h : Word) (mp : Std.HashMap EIdx Nat) (hh : HW h)
     (hS : StageR vis fe s₀.mem a₀) (hM : dpMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "depth_go" [f, h]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.depthGo mp f.toNat (decE h)) a₀ ∧
@@ -559,7 +559,7 @@ include hv hf hput hgo hnode hcl hd in
 /-- **`depth` refines `depth`**: one memoised DAG walk between two clears. -/
 @[refines ConRon.Arena.depth]
 theorem depth_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis e : Word) (mp0 : Std.HashMap EIdx Nat) (he : H e)
+    (fe : IFEnv) (vis e : Word) (mp0 : Std.HashMap EIdx Nat) (he : HW e)
     (hS : StageR vis fe s₀.mem a₀) (hM : dpMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "depth" [e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.depth (decE e)) a₀ ∧
@@ -576,7 +576,7 @@ include hv hf hput hgo hnode hcl hd hw in
 /-- **`whnf_walk_fuel` refines `whnfWalkFuel`**: the depth plus the slack. -/
 @[refines ConRon.Arena.whnfWalkFuel]
 theorem whnfWalkFuel_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis e : Word) (mp0 : Std.HashMap EIdx Nat) (he : H e)
+    (fe : IFEnv) (vis e : Word) (mp0 : Std.HashMap EIdx Nat) (he : HW e)
     (hS : StageR vis fe s₀.mem a₀) (hM : dpMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 2)) "whnf_walk_fuel" [e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.whnfWalkFuel (decE e)) a₀ ∧
@@ -924,7 +924,7 @@ theorem pccW_mfr {k : Nat} {m m' : Mem} {no nl us nn cty : Word} {r : List Word}
 
 theorem pccW_ok (k : Nat) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl us nn cty : Word) (names : List NIdx) (r : List Word)
-    (h : pccW k m no nl us nn cty = some (r, m')) (hS : StageR vis fe m a) (hcty : H cty) (hus : H us)
+    (h : pccW k m no nl us nn cty = some (r, m')) (hS : StageR vis fe m a) (hcty : HW cty) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hnn : nn.toNat + names.length < 2 ^ 64)
     (mp0 : Std.HashMap EIdx EIdx) (hM : rpMR m mp0) :

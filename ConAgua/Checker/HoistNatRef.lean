@@ -178,7 +178,7 @@ theorem PinsFull.frameA {m m' : Mem} {ps : Pins} (h : PinsFull m ps) (hf : AFr m
 
 /-- **`nat_op_record(w)`** is "the name `w` is in `natDivModNames` or `natOpNames`". -/
 theorem natOpRec_ok (p : Prog) (hx : HoistExt p) (n : Nat) (m m₁ : Mem) (a : AState) (w op : Word)
-    (hI : IWOK m) (hP : pinW m 0 ≠ 0 → PinsFull m a.pins) (hw : w.toNat < 2 ^ 32)
+    (hI : IWOK m) (hP : pinW m 0 ≠ 0 → PinsFull m a.pins) (hw : HW w)
     (h : hNatOpRecW p n m w = some (op, m₁)) :
     PinsFull m a.pins ∧ ∃ L₁ L₂ : List NIdx, natDivModNames.run a = .ok (L₁, a) ∧
       natOpNames.run a = .ok (L₂, a) ∧
@@ -343,7 +343,7 @@ theorem armsW_slice {p : Prog} (hal : p.lookup "iw_alloc" = some iwAlloc) {k : N
 /-- **The call of `nat_op_deps(w)`** is `natOpDeps (decI w)`: its result `(o, l)` is a slice of
 the grounds, above the old pool top unless empty. -/
 theorem natOpDepsCall_ok (p : Prog) (hx : HoistExt p) (n : Nat) (m m₂ : Mem) (a : AState) (w : Word)
-    (r : List Word) (hI : IWOK m) (hP : PinsFull m a.pins) (hw : w.toNat < 2 ^ 32)
+    (r : List Word) (hI : IWOK m) (hP : PinsFull m a.pins) (hw : HW w)
     (h : callW p n "nat_op_deps" [w] m = some (r, m₂)) :
     ∃ gs : List NIdx, (natOpDeps (decI w)).run a = .ok (gs, a) ∧ GrR m₂ (r.headD 0) 0 gs ∧
       (r.tail.headD 0).toNat = gs.length ∧

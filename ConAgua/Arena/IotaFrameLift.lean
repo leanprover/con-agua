@@ -32,7 +32,7 @@ fuel, the stage relation and the growth after. -/
 theorem liftEntry_stepC {p : Prog} {vis : Word} {fe : IFEnv} (hL : LiftProg p)
     (he : p.lookup "lift_entry" = some liftEntry) {n : Nat}
     {m m' : Mem} {a : AState} {h k c : Word} {r : List Word} (hS : StageR vis fe m a)
-    (hh : H h) (hc : callW p n "lift_entry" [h, k, c, CWF] m = some (r, m')) :
+    (hh : HW h) (hc : callW p n "lift_entry" [h, k, c, CWF] m = some (r, m')) :
     ∃ a', (liftLooseBVarsFast coreWalkFuel k.toNat c.toNat (decI h)).run a = .ok (decI (r.headD 0), a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' := by
   have hfr : MemFrame liftA liftC m m' :=
@@ -54,7 +54,7 @@ theorem liftEntry_stepC {p : Prog} {vis : Word} {fe : IFEnv} (hL : LiftProg p)
 theorem decHL_step {k : IdxKind} {m : Mem} {fo fl j : Word} {ds : List (Idx k)}
     (h : decHL m (fo.toNat + j.toNat) (fl.toNat - j.toNat) = some ds) (hj : j < fl)
     (hb : fo.toNat + fl.toNat < 2 ^ 64) :
-    ∃ w ds', ds = decI w :: ds' ∧ rdW (m.arr64 IW) (fo + j) = w ∧ w.toNat < 2 ^ 32 ∧
+    ∃ w ds', ds = decI w :: ds' ∧ rdW (m.arr64 IW) (fo + j) = w ∧ HW w ∧
       decHL m (fo.toNat + (j.toNat + 1)) (fl.toNat - (j.toNat + 1)) = some ds' := by
   have hj' := UInt64.lt_iff_toNat_lt.mp hj
   have hfj : (fo + j).toNat = fo.toNat + j.toNat := by
@@ -102,7 +102,7 @@ theorem liftFieldDoms_loop {p : Prog} (P : IotaFrameProg p) (vis : Word) (fe : I
     by_cases hbig : 4294967296 ≤ r1.headD 0
     · rw [h1, liftFieldDomsW.k_lift_entry.abort1 (hc1 := hbig)] at hl; cases hl
     rw [h1, liftFieldDomsW.k_lift_entry.arm1 (hc1 := hbig)] at hl
-    have hH1 : H (r1.headD 0) := by
+    have hH1 : HW (r1.headD 0) := by
       have : ¬ (4294967296 : Nat) ≤ (r1.headD 0).toNat := hbig; show _ < _; omega
     obtain ⟨a1, hrun1, hS1, hg1⟩ := liftEntry_stepC P.lift P.lift_entry hS hwlt h1
     have hps1 : decHL m1 o.toNat j.toNat = some ps := decHL_grow' hg1 (by omega) hps
@@ -205,7 +205,7 @@ theorem liftIdxArgs_loop {p : Prog} (P : IotaFrameProg p) (vis : Word) (fe : IFE
     by_cases hbig : 4294967296 ≤ r1.headD 0
     · rw [h1, liftIdxArgsW.k_lift_entry.abort1 (hc1 := hbig)] at hl; cases hl
     rw [h1, liftIdxArgsW.k_lift_entry.arm1 (hc1 := hbig)] at hl
-    have hH1 : H (r1.headD 0) := by
+    have hH1 : HW (r1.headD 0) := by
       have : ¬ (4294967296 : Nat) ≤ (r1.headD 0).toNat := hbig; show _ < _; omega
     obtain ⟨a1, hrun1, hS1, hg1⟩ := liftEntry_stepC P.lift P.lift_entry hS0 hx0 h1
     have hg01 := hg0.trans hg1

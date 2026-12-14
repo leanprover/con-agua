@@ -114,7 +114,7 @@ theorem cnaLoop_ref (k : Nat) (hk : k ≤ 2 ^ 62) : ∀ (m : Mem) (a : AState) (
     StageC dn vis fe env m a → AbsOK m → BSOK m q.toNat bs →
     decHL m fto.toNat ftl.toNat = some formerTys →
     fto.toNat + ftl.toNat ≤ iwTop m → DecB (fun m => decTM m mc.toNat) m TM → HSl0 m teo tel tele →
-    H leaf → decHL m fvo.toNat fvl.toNat = some fvs → fvo.toNat + fvl.toNat ≤ iwTop m →
+    HW leaf → decHL m fvo.toNat fvl.toNat = some fvs → fvo.toNat + fvl.toNat ≤ iwTop m →
     j ≤ el → PSlR decNCN es (eo + j) (el - j) m → RcMR m →
     dShape a.store bs = some pP → Frontend.denoteEList a.store formerTys = some formerTysP →
     dMajor a.store TM = some McP → Frontend.denoteEList a.store tele = some teleP →
@@ -237,7 +237,7 @@ theorem cna_ref (n : Nat) (hn : n ≤ 2 ^ 62) (m : Mem) (a : AState)
     (hbs : BSOK m q.toNat bs)
     (hft : decHL m fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop m)
-    (hMc : DecB (fun m => decTM m mc.toNat) m TM) (htl : HSl0 m teo tel tele) (hl : H leaf)
+    (hMc : DecB (fun m => decTM m mc.toNat) m TM) (htl : HSl0 m teo tel tele) (hl : HW leaf)
     (hfv : decHL m fvo.toNat fvl.toNat = some fvs) (hfvb : fvo.toNat + fvl.toNat ≤ iwTop m)
     (hes : PSlR decNCN es eo el m) (hP : RcMR m) {esP : List ConLeche.NestCtorNf}
     (hsh : dShape a.store bs = some pP)
@@ -271,7 +271,7 @@ theorem classNodesAgree_refinesC (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀
     (hbs : BSOK s₀.mem q.toNat bs)
     (hft : decHL s₀.mem fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop s₀.mem)
-    (hMc : DecB (fun m => decTM m mc.toNat) s₀.mem TM) (htl : HSl0 s₀.mem teo tel tele) (hl : H leaf)
+    (hMc : DecB (fun m => decTM m mc.toNat) s₀.mem TM) (htl : HSl0 s₀.mem teo tel tele) (hl : HW leaf)
     (hfv : decHL s₀.mem fvo.toNat fvl.toNat = some fvs) (hfvb : fvo.toNat + fvl.toNat ≤ iwTop s₀.mem)
     (hes : PSlR decNCN es eo el s₀.mem) (hP : RcMR s₀.mem) {esP : List ConLeche.NestCtorNf}
     (hsh : dShape a₀.store bs = some pP)

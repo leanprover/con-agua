@@ -84,7 +84,7 @@ variable {S : MemoSch} {m : Mem} {M : Std.HashMap (EIdx × Word) EIdx} {eb : Wor
 /-- **A probe of a one-handle mode memo** at the eager bit `eb`: a hit is the twin field's entry
 (a handle word), a miss its absence. -/
 theorem ModeR.findE (h : ModeR S eKeyG VH m M eb t te) (heb : eb ≤ 1) (e : Word)
-    (he : e.toNat < 2 ^ 32) (hr : mfindG S m e (genW 0 eb) ≠ []) :
+    (he : HW e) (hr : mfindG S m e (genW 0 eb) ≠ []) :
     ((mfindG S m e (genW 0 eb)).headD 0 ≠ 0 →
       t[decE e]? = some (decE (mvG S m ((mfindG S m e (genW 0 eb)).tail.headD 0))) ∧
       (mvG S m ((mfindG S m e (genW 0 eb)).tail.headD 0)).toNat < 2 ^ 32) ∧
@@ -96,7 +96,7 @@ theorem ModeR.findE (h : ModeR S eKeyG VH m M eb t te) (heb : eb ≤ 1) (e : Wor
   exact ⟨h1.trans (congrArg some h2), h3⟩
 
 /-- `genKey`'s decoding at a handle word and an eager bit. -/
-theorem eKeyG_dk (e eb : Word) (_he : e.toNat < 2 ^ 32) (heb : eb ≤ 1) :
+theorem eKeyG_dk (e eb : Word) (_he : HW e) (heb : eb ≤ 1) :
     eKeyG.dk e (genW 0 eb) = (decE e, eb) := by
   have hg : eb.toNat < 2 ^ 32 := by rw [UInt64.le_iff_toNat_le] at heb; simp at heb; omega
   show (bmKey.dk e (genW 0 eb &&& 0xFFFFFFFF), genW 0 eb >>> 32) = _
@@ -105,7 +105,7 @@ theorem eKeyG_dk (e eb : Word) (_he : e.toNat < 2 ^ 32) (heb : eb ≤ 1) :
 /-- **A `find; put` of a one-handle mode memo** at the eager bit `eb` is the twin field's insert;
 the stored eager table is another bank and stays. -/
 theorem ModeR.setE (hS : S.WF) (h : ModeR S eKeyG VH m M eb t te) (heb : eb ≤ 1) (e r : Word)
-    (he : e.toNat < 2 ^ 32) (hr : r.toNat < 2 ^ 32) (m' : Mem)
+    (he : HW e) (hr : HW r) (m' : Mem)
     (hs : msetG S m e (genW 0 eb) r = some m') :
     ModeR S eKeyG VH m' (M.insert (decE e, eb) (decE r)) eb (t.insert (decE e) (decE r)) te := by
   have hok : eKeyG.ok e (genW 0 eb) := by
@@ -124,7 +124,7 @@ variable {S : MemoSch} {m : Mem} {M : Std.HashMap ((EIdx × EIdx) × Word) Bool}
 
 /-- A probe of `defeqC` at the eager bit. -/
 theorem ModeR.findD (h : ModeR S dKeyG VB m M eb t te) (heb : eb ≤ 1) (a b : Word)
-    (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) (hr : mfindG S m a (genW b eb) ≠ []) :
+    (ha : HW a) (hb : HW b) (hr : mfindG S m a (genW b eb) ≠ []) :
     ((mfindG S m a (genW b eb)).headD 0 ≠ 0 →
       t[(decE a, decE b)]? = some (decB (mvG S m ((mfindG S m a (genW b eb)).tail.headD 0)))) ∧
     ((mfindG S m a (genW b eb)).headD 0 = 0 → t[(decE a, decE b)]? = none) := by
@@ -141,7 +141,7 @@ end modeD
 /-- A probe of a pair-keyed constant cache (`constTyC`, `constValC`). -/
 theorem memoRV_findP {k₁ k₂ : IdxKind} {S : MemoSch} {m : Mem}
     {t : Std.HashMap (Idx k₁ × Idx k₂) EIdx} (h : MemoRV S pairKey VH m t) (x y : Word)
-    (hx : x.toNat < 2 ^ 32) (hy : y.toNat < 2 ^ 32) (hr : mfindG S m x y ≠ []) :
+    (hx : HW x) (hy : HW y) (hr : mfindG S m x y ≠ []) :
     ((mfindG S m x y).headD 0 ≠ 0 →
       t[((decI x : Idx k₁), (decI y : Idx k₂))]? = some (decE (mvG S m ((mfindG S m x y).tail.headD 0))) ∧
       (mvG S m ((mfindG S m x y).tail.headD 0)).toNat < 2 ^ 32) ∧
@@ -163,7 +163,7 @@ theorem memoRV_findR {S : MemoSch} {m : Mem} {t : Std.HashMap (NIdx × NIdx × L
   exact ⟨h1.trans (congrArg some h2), h3⟩
 
 /-- `rrKey`'s second word for a constructor and a level list. -/
-theorem rrKey_dk (r c u : Word) (hc : c.toNat < 2 ^ 32) (hu : u.toNat < 2 ^ 32) :
+theorem rrKey_dk (r c u : Word) (hc : HW c) (hu : HW u) :
     rrKey.dk r (c ||| (u <<< 32)) = ((decI r : NIdx), (decI c : NIdx), (decI u : LsIdx)) := by
   simp only [rrKey]
   rw [show c ||| (u <<< 32) = genW c u from rfl, genW_lo c u hc, genW_hi c u hc hu]

@@ -31,10 +31,10 @@ call, at generation `0`, clears the memo). -/
 @[refines ConRon.Arena.replaceFVars]
 theorem replaceFVars_refines (n : Nat) (s₀ : St) (a₀ : AState)
     (fe : IFEnv) (vis f e : Word) (fm : FvMap) (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word)
-    (hS : StageR vis fe s₀.mem a₀) (hfm : FMOk s₀.mem f.toNat fm) (he : H e) (hR : RfInv s₀.mem M G g) :
+    (hS : StageR vis fe s₀.mem a₀) (hfm : FMOk s₀.mem f.toNat fm) (he : HW e) (hR : RfInv s₀.mem M G g) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "replace_fvars" [f, e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.replaceFVars fm (decE e)) a₀ ∧
-      decE (r.headD 0) = AM.res (ConRon.Arena.replaceFVars fm (decE e)) a₀ ∧ H (r.headD 0) ∧
+      decE (r.headD 0) = AM.res (ConRon.Arena.replaceFVars fm (decE e)) a₀ ∧ HW (r.headD 0) ∧
       RxPost fe vis s₀.mem s'.mem (AM.st (ConRon.Arena.replaceFVars fm (decE e)) a₀) M G g; ⊤⦄ := by
   refine triple_post ((rxSpec_all p L n).2.2.2.2.2.2.2 s₀ f e) ?_
   rintro r s' ⟨hl, hm⟩
@@ -48,7 +48,7 @@ current bank is the twin's (inside a bank: generation `g ≠ 0`). -/
 theorem replaceFVarsGo_refines (n : Nat) (s₀ : St) (a₀ : AState)
     (fe : IFEnv) (vis f fu h : Word) (fm : FvMap) (mp : Std.HashMap EIdx EIdx)
     (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word)
-    (hS : StageR vis fe s₀.mem a₀) (hfm : FMOk s₀.mem f.toNat fm) (hh : H h) (hR : RfInv s₀.mem M G g)
+    (hS : StageR vis fe s₀.mem a₀) (hfm : FMOk s₀.mem f.toNat fm) (hh : HW h) (hR : RfInv s₀.mem M G g)
     (hb : Bank M g mp) (hg0 : g ≠ 0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "replace_fvars_go" [f, fu, h]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.replaceFVarsGo fm mp fu.toNat (decE h)) a₀ ∧

@@ -211,7 +211,7 @@ theorem fvarLocal : RLocal fvarSch FVRecRel fvhash [] [] := by
   exact ⟨fun t i k h => by simpa only [FVRecRel_raw, hra] using h, fun t i => by simp only [fvhash, hra]⟩
 
 /-- The L skip test is the arena's. -/
-theorem fvskipW_eq (m : Mem) (a : AState) (ty : Word) (hty : ty.toNat < 2 ^ 32)
+theorem fvskipW_eq (m : Mem) (a : AState) (ty : Word) (hty : HW ty)
     (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
     (fvskipW m ty = 0) = (skFv a (decE ty) = false) := by
   simp only [fvskipW, skFv, isPersistent_decE ty hty, ← hfl]

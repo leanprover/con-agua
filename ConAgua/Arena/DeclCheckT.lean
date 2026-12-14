@@ -591,7 +591,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
       rdW_dw _ (by omega) (by decide) (by decide)
     have hname : ∀ cv, L.Front.CVAt (m.arr64 DECL) (m.arr64 DLP) i.toNat cv →
         L.Ind.NameW (rdW (m.arr64 DECL) (2 + 8 * i) &&& 4294967295) cv := fun cv hcv =>
-      ⟨by rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide),
+      ⟨by unfold HW; rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide),
         by rw [decI_mask, hw1]; exact hcv.1⟩
     generalize hdi : ds[i.toNat] = d at hdecl hdd H ⊢
     cases d with

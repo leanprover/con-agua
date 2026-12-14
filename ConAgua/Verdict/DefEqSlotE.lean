@@ -54,7 +54,7 @@ half of `isDefEqCore_simT`), from the `defeq` slot's refinement and error claim 
 theorem isDefEqCore_stageE {p : Prog} (hp : KnotEntryProg p) (hd : ∀ n, DefeqSlot p n)
     (hdE : ∀ n, DefeqSlotE p n) :
     ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep x y : Word), H x → H y →
+    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep x y : Word), HW x → HW y →
     ∀ e, callE p n "is_def_eq_core" [vis, dep, x, y] m = .error e →
       ErrClaim (isDefEqCore V fe checkFuel dep.toNat (decI x) (decI y)) a e := by
   intro n hn dn vis fe m a hS dep x y hx hy e hc
@@ -63,6 +63,6 @@ theorem isDefEqCore_stageE {p : Prog} (hp : KnotEntryProg p) (hd : ∀ n, DefeqS
   obtain ⟨M, hC⟩ := hS.core
   exact CoreSpecE.of_callE (s₀ := ⟨m, Locals.init []⟩)
     (isDefEqCore_refinesE p hp k (hd k) (hdE k) checkFuel ⟨m, Locals.init []⟩ a dn vis fe M dep x y
-      (stage_fuel hn) (by omega) hC (hw_of_h hx) (hw_of_h hy)) hc'
+      (stage_fuel hn) (by omega) hC hx hy) hc'
 
 end L.Ind

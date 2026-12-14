@@ -55,7 +55,7 @@ l_model appHole_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 theorem ahW_ok (n : Nat) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl us b nn e : Word) (N : Nat) (names : List NIdx) (r : List Word)
     (hh : ahWf (n + 1) m no nl us b nn e = some (r, m')) (hS : StageR vis fe m a) (hN : nn.toNat = N)
-    (he : H e) (hus : H us) (hb : b.toNat + N < 2 ^ 64)
+    (he : HW e) (hus : HW us) (hb : b.toNat + N < 2 ^ 64)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hnn : nn.toNat + names.length < 2 ^ 64) :
     ∃ x a', (ConRon.Arena.appHole? names (decI us) b.toNat N (decI e)).run a = .ok (x, a') ∧
@@ -444,7 +444,7 @@ theorem ahW_low {n : Nat} {m m' : Mem} {no nl us b nn e : Word} {r : List Word}
 def RpGoOK (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (no nl us b nn f h r : Word) (N : Nat) (names : List NIdx)
     (mp : Std.HashMap EIdx EIdx),
-    rpGoW n m no nl us b nn f h = some (r, m') → StageR vis fe m a → H h → H us →
+    rpGoW n m no nl us b nn f h = some (r, m') → StageR vis fe m a → HW h → HW us →
     decHL m no.toNat nl.toNat = some names → no.toNat + nl.toNat < 2 ^ 64 →
     no.toNat + nl.toNat ≤ iwTop m → nn.toNat = N → nn.toNat + names.length < 2 ^ 64 →
     b.toNat + N < 2 ^ 64 → rpMR m mp →
@@ -462,7 +462,7 @@ theorem rpBin_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) 
     (m m' : Mem) (a : AState) (no nl us b nn f1 x y r : Word) (N : Nat) (names : List NIdx)
     (mp : Std.HashMap EIdx EIdx)
     (hn : rpB1 k no nl us b nn f1 g x y (rpGoW k m no nl us b nn f1 x) = some (r, m'))
-    (hS : StageR vis fe m a) (hx : H x) (hy : H y) (hus : H us)
+    (hS : StageR vis fe m a) (hx : HW x) (hy : HW y) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hb : b.toNat + N < 2 ^ 64) (hM : rpMR m mp) :
@@ -490,7 +490,7 @@ theorem rpLet_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) 
     (m m' : Mem) (a : AState) (no nl us b nn f1 x y z r : Word) (N : Nat) (names : List NIdx)
     (mp : Std.HashMap EIdx EIdx)
     (hn : rpL1 k no nl us b nn f1 x y z (rpGoW k m no nl us b nn f1 x) = some (r, m'))
-    (hS : StageR vis fe m a) (hx : H x) (hy : H y) (hz : H z) (hus : H us)
+    (hS : StageR vis fe m a) (hx : HW x) (hy : HW y) (hz : HW z) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hb : b.toNat + N < 2 ^ 64) (hM : rpMR m mp) :
@@ -527,7 +527,7 @@ theorem rpProj_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl us b nn f1 x y z r : Word) (N : Nat) (names : List NIdx)
     (mp : Std.HashMap EIdx EIdx)
     (hn : rpP1 k m no nl us b nn f1 x y z (rpGoW k m no nl us b nn f1 z) = some (r, m'))
-    (hS : StageR vis fe m a) (hz : H z) (hus : H us)
+    (hS : StageR vis fe m a) (hz : HW z) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hb : b.toNat + N < 2 ^ 64) (hM : rpMR m mp) :
@@ -551,7 +551,7 @@ theorem rpApp_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) 
     (m m' : Mem) (a : AState) (no nl us b nn f1 h x y r : Word) (N : Nat) (names : List NIdx)
     (mp : Std.HashMap EIdx EIdx)
     (hn : rpA1 k m no nl us b nn f1 h x y (ahWf k m no nl us b nn h) = some (r, m'))
-    (hS : StageR vis fe m a) (hh : H h) (hx : H x) (hy : H y) (hus : H us)
+    (hS : StageR vis fe m a) (hh : HW h) (hx : HW x) (hy : HW y) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hb : b.toNat + N < 2 ^ 64) (hM : rpMR m mp) :
@@ -599,7 +599,7 @@ theorem rpNode_arm (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word
     (mp : Std.HashMap EIdx EIdx)
     (hn : rpNodeW (k + 1) m no nl us b nn f1 h (vl.headD 0) (vl.tail.headD 0) (vl.tail.tail.headD 0)
       (vl.tail.tail.tail.headD 0) = some (r, m'))
-    (hS : StageR vis fe m a) (hh : H h) (hus : H us)
+    (hS : StageR vis fe m a) (hh : HW h) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hb : b.toNat + N < 2 ^ 64) (hM : rpMR m mp) :
@@ -671,7 +671,7 @@ theorem rpGo_nodeCase (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : W
     (hF : f.toNat = F + 1) (hf0 : f ≠ 0) (vl : List Word) (v : ENodeView) (hvr : ViewR vl v)
     (hnv : NodeVr v) (hv : a.store.view (decE h) = some v) (hvl : vl ≠ [])
     (hgs : vl.headD 0 = 4 ∨ vl.headD 0 = 5 ∨ vl.headD 0 = 6 ∨ vl.headD 0 = 7 ∨ vl.headD 0 = 9)
-    (hb : rpG1 j m no nl us b nn f h vl = some (r, m')) (hS : StageR vis fe m a) (hh : H h) (hus : H us)
+    (hb : rpG1 j m no nl us b nn f h vl = some (r, m')) (hS : StageR vis fe m a) (hh : HW h) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hbN : b.toNat + N < 2 ^ 64) (hM : rpMR m mp) :
@@ -811,7 +811,7 @@ theorem rpGoOK (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (n
 theorem rpConstW_ok (n : Nat) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl us b nn e r : Word) (N : Nat) (names : List NIdx)
     (mp0 : Std.HashMap EIdx EIdx)
-    (hb : rpConstW n m no nl us b nn e = some (r, m')) (hS : StageR vis fe m a) (he : H e) (hus : H us)
+    (hb : rpConstW n m no nl us b nn e = some (r, m')) (hS : StageR vis fe m a) (he : HW e) (hus : HW us)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hN : nn.toNat = N) (hnn : nn.toNat + names.length < 2 ^ 64)
     (hbN : b.toNat + N < 2 ^ 64) (hM : rpMR m mp0) :

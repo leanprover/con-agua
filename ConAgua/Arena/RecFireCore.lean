@@ -243,7 +243,7 @@ node on a miss. -/
 theorem slpOne_core {n : Nat} {m m₁ : Mem} {a : AState} {ko kc vo vc w h : Word} {nm : Name}
     {ks : List Name} {us : List LIdx} {vs : List Level}
     (hS : CoreS dn m a vis fe M eb) (hE : ILWEnv m a ko kc vo vc ks us vs)
-    (hn : nameN a.store.lss.ls.ns w nm) (hh : h.toNat < 2 ^ 32)
+    (hn : nameN a.store.lss.ls.ns w nm) (hh : HW h)
     {f v : Word} (e : lookupW (keyA SPN) POOL n m ko kc vo vc w = some (f, v))
     (hW : (if f ≠ 0 then lvInternW n m v else pinternW m w) = some (h, m₁)) :
     ∃ a₁, (internLevel (Level.subst ks vs (.param nm))).run a = .ok (decI h, a₁) ∧

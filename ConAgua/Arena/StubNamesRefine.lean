@@ -12,7 +12,8 @@ public import ConAgua.Arena.DeclHeader
 public import ConAgua.Arena.SimLib
 import all ConAgua.Arena.StubNames
 public import ConAgua.Arena.StubNames
-public import ConAgua.Arena.IndStubs
+import ConAgua.Arena.IWFrame
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 @[expose] public section
 
@@ -438,7 +439,7 @@ theorem nonW_flag {n : Nat} {m m' : Mem} {x r : Word} (h : nonW n m x = some (r,
 
 /-- The certified operations' pins (13‥19), as the twin's `contains`. -/
 theorem natOps_contains {m : Mem} {a : AState} (hF : PinsFull m a.pins) {x : Word}
-    (hx : x.toNat < 2 ^ 32) :
+    (hx : HW x) :
     [(decI (pinW m 14) : NIdx), decI (pinW m 15), decI (pinW m 16), decI (pinW m 17),
       decI (pinW m 18), decI (pinW m 19), decI (pinW m 20)].contains (decI x) = true ↔
       ∃ i, 13 ≤ i ∧ i < 20 ∧ pinW m (1 + i) = x := by
@@ -473,7 +474,7 @@ theorem natOps_contains {m : Mem} {a : AState} (hF : PinsFull m a.pins) {x : Wor
 
 /-- The div/mod operations' pins (20‥27), as the twin's `contains`. -/
 theorem natDms_contains {m : Mem} {a : AState} (hF : PinsFull m a.pins) {x : Word}
-    (hx : x.toNat < 2 ^ 32) :
+    (hx : HW x) :
     [(decI (pinW m 21) : NIdx), decI (pinW m 22), decI (pinW m 23), decI (pinW m 24),
       decI (pinW m 25), decI (pinW m 26), decI (pinW m 27), decI (pinW m 28)].contains (decI x) = true ↔
       ∃ i, 20 ≤ i ∧ i < 28 ∧ pinW m (1 + i) = x := by
@@ -554,7 +555,7 @@ theorem lgWords_lt {m : Mem} {a : AState} (hF : PinsFull m a.pins) : ∀ w ∈ l
 /-- **The twin's `natOpName` on a filled table**: a pure read, `true` iff `x` is one of pins
 14‥28. -/
 theorem natOpName_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) (x : Word)
-    (hx : x.toNat < 2 ^ 32) :
+    (hx : HW x) :
     ∃ b, (natOpName (decI x)).run a = .ok (b, a) ∧ (b = true ↔ nonIn m x) := by
   have c3 := natOps_contains hF hx
   have c4 := natDms_contains hF hx
@@ -596,7 +597,7 @@ theorem natOpName_sim {p : Prog} (hp : p.lookup "nat_op_name" = some natOpNameL)
     (hbo : p.lookup "byte_op_has" = some byteOpHas)
     (hol : p.lookup "of_list_gate_has" = some ofListGateHas) (hpin : p.lookup "pin_at" = some pinAtL)
     (n : Nat) {vis : Word} {fe : IFEnv} {m : Mem} {a : AState} {w : Word}
-    (hS : StageR vis fe m a) (hw : w.toNat < 2 ^ 32) :
+    (hS : StageR vis fe m a) (hw : HW w) :
     Sim (callW p n "nat_op_name" [w] m) (natOpName (decI w)) a
       (fun r b m' a' => m' = m ∧ a' = a ∧ (r.headD 0 ≠ 0 ↔ b = true)) := by
   intro r m' hc
@@ -625,7 +626,7 @@ theorem litGuardNames_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) :
 /-- **The twin's `reservedRecName` on a filled table**: a pure read, `true` iff `x` is one of the
 four lists' words. -/
 theorem reservedRecName_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) (x : Word)
-    (hx : x.toNat < 2 ^ 32) :
+    (hx : HW x) :
     ∃ b, (reservedRecName (decI x)).run a = .ok (b, a) ∧ (b = true ↔ rrnIn m x) := by
   have lt : ∀ i, i < 48 → (pinW m (1 + i)).toNat < 2 ^ 32 := hF.names_lt
   have c2 := contains_map_decI_iff (k := .name) (lgWords_lt hF) hx
@@ -720,7 +721,7 @@ theorem rrnW_flag {n : Nat} {m m' : Mem} {x r : Word} (h : rrnW n m x = some (r,
 the twin's state are unchanged, and the word is `1` exactly when the twin answers `true`. -/
 @[refines ConRon.Arena.reservedRecName]
 theorem reservedRecName_refines {p : Prog} (hP : RrnProg p) (_dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (x : Word) (hx : H x) :
+    (vis : Word) (fe : IFEnv) (x : Word) (hx : HW x) :
     RefAM p "reserved_rec_name" [x] (StageR vis fe) (reservedRecName (decI x))
       (KeepPost vis fe decW0B) := by
   refine CallRef.refAM (CallRef.of_succ fun k m a r m' hS hc => ?_)

@@ -45,13 +45,13 @@ variable {p : Prog} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEn
 
 /-- **`open_pis_at_fvars_f`'s step**: the twin's `openPisAtFvarsF`, the package, the result decoded
 (`none` exactly when the flag word is `0`) and denoting the opened telescope. -/
-theorem opf_step (hOpf : OpfF p) (hk : InsAt dn vis fe env m₀ a₀ m a) {k e i : Word} (he : H e)
+theorem opf_step (hOpf : OpfF p) (hk : InsAt dn vis fe env m₀ a₀ m a) {k e i : Word} (he : HW e)
     {c : EIdx} (hc : decI e = c) {eP : ConLeche.Expr} (heP : denoteE a.store c = some eP) :
     Sim (callW p n "open_pis_at_fvars_f" [k, e, i] m) (openPisAtFvarsF k.toNat c i.toNat) a
       fun r o m' a' => InsAt dn vis fe env m a m' a' ∧ (r.headD 0 = 0 ↔ o = none) ∧
         ∀ l b, o = some (l, b) → decHL m' (r.tail.headD 0).toNat (r.tail.tail.headD 0).toNat = some l ∧
           (r.tail.headD 0).toNat + (r.tail.tail.headD 0).toNat ≤ iwTop m' ∧
-          H (r.tail.tail.tail.headD 0) ∧ decI (r.tail.tail.tail.headD 0) = b ∧
+          HW (r.tail.tail.tail.headD 0) ∧ decI (r.tail.tail.tail.headD 0) = b ∧
           ∃ lP bP, ConLeche.openPisAtFvars k.toNat eP i.toNat = some (lP, bP) ∧
             Frontend.denoteEList a'.store l = some lP ∧ denoteE a'.store b = some bP :=
   fun r m' hc' => by
@@ -74,7 +74,7 @@ theorem pl_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {o l :
     (hd : decHL m o.toNat l.toNat = some lps) (hb : o.toNat + l.toNat ≤ iwTop m)
     {lpsP : List ConLeche.Name} (hP' : Frontend.denoteNList a.store.ns lps = some lpsP) :
     Sim (callW p n "param_levels" [o, l] m) (paramLevels lps) a
-      fun r us m' a' => InsAt dn vis fe env m a m' a' ∧ H (r.headD 0) ∧ decI (r.headD 0) = us ∧
+      fun r us m' a' => InsAt dn vis fe env m a m' a' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = us ∧
         denoteLs a'.store.lss us = some (lpsP.map .param) :=
   fun r m' hc => by
     obtain ⟨s, hs, -, hm⟩ := triple_of_callW (plW_spec p hP.ha hP.hc hP.hsc hP.hg hP.hpf hP.hpp hP.hip
@@ -85,8 +85,8 @@ theorem pl_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {o l :
     exact ⟨us, a', hr, InsAt.pstep hk.stage hS (plW_afr hm hk.abs) hg p2, hu, hus, husP⟩
 
 /-- **`intern_const`'s step**. -/
-theorem ic_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {T u : Word} (hT : H T)
-    (hu : H u) {TP : ConLeche.Name} {usP : List ConLeche.Level}
+theorem ic_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {T u : Word} (hT : HW T)
+    (hu : HW u) {TP : ConLeche.Name} {usP : List ConLeche.Level}
     (hTP : denoteN a.store.ns (decI T) = some TP) (husP : denoteLs a.store.lss (decI u) = some usP) :
     Sim (callW p n "intern_const" [T, u] m) (internE (.const (decI T) (decI u))) a
       fun r h m' a' => InsAt dn vis fe env m a m' a' ∧ h = decI (r.headD 0) ∧
@@ -100,10 +100,10 @@ theorem ic_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {T u :
     exact ⟨h, a', hr, InsAt.pstep hk.stage hS (ceinternW_afr hm hk.abs) hg p3, he, hhd⟩
 
 /-- **`get_app_fn_f`'s step** (the twin state unchanged). -/
-theorem gaf_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {e : Word} (he : H e)
+theorem gaf_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {e : Word} (he : HW e)
     {eP : ConLeche.Expr} (heP : denoteE a.store (decI e) = some eP) :
     Sim (callW p n "get_app_fn_f" [CWF, e] m) (getAppFn coreWalkFuel (decI e)) a
-      fun r x m' a' => InsAt dn vis fe env m a m' a' ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      fun r x m' a' => InsAt dn vis fe env m a m' a' ∧ HW (r.headD 0) ∧
         decI (r.headD 0) = x ∧ denoteE a'.store x = some eP.getAppFn :=
   fun r m' hc => by
     have h4 := gafF_ok vis fe CWF e he
@@ -117,7 +117,7 @@ theorem gaf_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {e : 
       (PStep.refl hk.stage.check.state), hf32, hfd, hx⟩
 
 /-- **`get_app_args_f`'s step** (the twin state unchanged). -/
-theorem gaa_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {e : Word} (he : H e)
+theorem gaa_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {e : Word} (he : HW e)
     {eP : ConLeche.Expr} (heP : denoteE a.store (decI e) = some eP) :
     Sim (callW p n "get_app_args_f" [CWF, e] m) (getAppArgs coreWalkFuel (decI e)) a
       fun r xs m' a' => InsAt dn vis fe env m a m' a' ∧
@@ -183,12 +183,12 @@ theorem iar_step (hP : SumProg p) (hcr : CrfF p) (hk : InsAt dn vis fe env m₀ 
     rw [← hb1.1]; cases b <;> simp
 
 /-- **`strip_pis`' step** (the twin state unchanged). -/
-theorem strip_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {k e : Word} (he : H e)
+theorem strip_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {k e : Word} (he : HW e)
     {kN : Nat} (hkN : k.toNat = kN) {c : EIdx} (hc : decI e = c) {eP : ConLeche.Expr}
     (heP : denoteE a.store c = some eP) :
     Sim (callW p n "strip_pis" [k, e] m) (stripPis kN c) a
       fun r o m' a' => InsAt dn vis fe env m a m' a' ∧ (r.headD 0 = 0 ↔ o = none) ∧
-        ∀ l b, o = some (l, b) → H (r.tail.tail.tail.headD 0) ∧ decI (r.tail.tail.tail.headD 0) = b ∧
+        ∀ l b, o = some (l, b) → HW (r.tail.tail.tail.headD 0) ∧ decI (r.tail.tail.tail.headD 0) = b ∧
           ∃ bP, denoteE a'.store b = some bP :=
   fun r m' hc' => by
     subst hkN hc
@@ -210,7 +210,7 @@ theorem strip_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {k 
 
 /-- **`struct_ctor_resid_ok`'s step**. -/
 theorem sr_step (hP : SumProg p) (hk : InsAt dn vis fe env m₀ a₀ m a) {T lo ll nP o nIdx cb : Word}
-    {lps : List NIdx} (hT : H T) (hcb : H cb) (hd : decHL m lo.toNat ll.toNat = some lps)
+    {lps : List NIdx} (hT : HW T) (hcb : HW cb) (hd : decHL m lo.toNat ll.toNat = some lps)
     (hb : lo.toNat + ll.toNat ≤ iwTop m) (ho : o.toNat + nP.toNat < 2 ^ 64)
     (hni : nP.toNat + nIdx.toNat < 2 ^ 64) {TP : ConLeche.Name} {lpsP : List ConLeche.Name}
     {cbP : ConLeche.Expr} (hTP : denoteN a.store.ns (decI T) = some TP)

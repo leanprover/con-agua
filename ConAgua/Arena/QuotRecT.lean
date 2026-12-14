@@ -34,7 +34,7 @@ theorem callW_pinAtW {p : Prog} (hp : p.lookup "pin_at" = some pinAtL) {n : Nat}
 
 /-- **`env_find`'s hit flag is the view's `find?`**. -/
 theorem findRes_isSome {vis : Word} {fe : IFEnv} {m : Mem} {w : Word} (hE : EnvR m vis fe)
-    (hw : w.toNat < 2 ^ 32) : (fe.find? (decI w)).isSome = ((findRes m vis w).headD 0 != 0) := by
+    (hw : HW w) : (fe.find? (decI w)).isSome = ((findRes m vis w).headD 0 != 0) := by
   by_cases h0 : (findRes m vis w).headD 0 = 0
   · rw [findRes_miss hE hw h0, h0]; rfl
   · obtain ⟨e, ci, hci⟩ := findRes_hit hE hw h0
@@ -46,7 +46,7 @@ theorem pinFind_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" = some
     {r1 r2 : List Word} (hS : StageR vis fe m a)
     (h1 : callW p n "pin_at" [i] m = some (r1, m1))
     (h2 : callW p n "env_find" [r1.headD 0, vis] m1 = some (r2, m2)) :
-    m = m1 ∧ m = m2 ∧ ∃ w : Word, w.toNat < 2 ^ 32 ∧ r1.headD 0 = w ∧
+    m = m1 ∧ m = m2 ∧ ∃ w : Word, HW w ∧ r1.headD 0 = w ∧
       (if i = 48 then (pinAt 48).run a = .ok (decI w, a)
         else (pinAt i.toNat).run a = .ok (decI w, a)) ∧
       (fe.find? (decI w)).isSome = (r2.headD 0 != 0) := by

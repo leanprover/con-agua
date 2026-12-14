@@ -129,7 +129,7 @@ theorem MatesR.grow {m m' : Mem} {M : Std.HashMap NIdx (List NIdx)} (h : MatesR 
 /-- **One member's row written** (`mates_set(b, d + 1, k)`), its slice `(d, k)` decoding to `xs`
 below the top. -/
 theorem MatesR.set {m : Mem} {M : Std.HashMap NIdx (List NIdx)} (h : MatesR m M) {b d k : Word}
-    (hb32 : b.toNat < 2 ^ 32) (ht : rowTag b ≤ 2) (h0 : rowTier b = 0)
+    (hb32 : HW b) (ht : rowTag b ≤ 2) (h0 : rowTier b = 0)
     (hbd : rowIx b + 1 < (m.arr64 (matArr (rowTag b))).size)
     (hd : d.toNat + 1 < 2 ^ 64) {xs : List NIdx} (hs : hslice? (erecP m) d.toNat k.toNat = some xs)
     (htop : d.toNat + k.toNat ≤ erTop m) :
@@ -274,8 +274,8 @@ def nmP (P : Array Word) (bo j : Nat) : Word := rdN P ((rdN P (bo + j)).toNat + 
 
 theorem block_names_dec {P : Array Word} {t : Nat} : ∀ (k bo : Nat) (block : List IConstantInfo),
     decCIs (trunc P t) bo k = some block → 0 < bo → (∀ j < k, rdN P (bo + j) ≠ 0) →
-    block.length = k ∧ ∀ j (hj : j < k), ∃ h : j < block.length,
-      (decI (nmP P bo j) : NIdx) = block[j].name ∧ (nmP P bo j).toNat < 2 ^ 32 ∧
+    block.length = k ∧ ∀ j, j < k → ∃ h : j < block.length,
+      (decI (nmP P bo j) : NIdx) = block[j].name ∧ HW (nmP P bo j) ∧
       (rdN P (bo + j)).toNat + CI.cv.toNat < P.size ∧ bo + j < P.size := by
   intro k
   induction k with
@@ -324,7 +324,7 @@ theorem sd_hslice_succ {k : IdxKind} (a : Nat → Option Word) (off n : Nat) :
 
 /-- A slice whose words are the handles of `xs` decodes to `xs`. -/
 theorem hslice_of {k : IdxKind} {a : Nat → Option Word} : ∀ (xs : List (Idx k)) (o : Nat),
-    (∀ j (hj : j < xs.length), ∃ w, a (o + j) = some w ∧ w.toNat < 2 ^ 32 ∧ decI w = xs[j]) →
+    (∀ j (hj : j < xs.length), ∃ w, a (o + j) = some w ∧ HW w ∧ decI w = xs[j]) →
     hslice? a o xs.length = some xs
   | [], o, _ => rfl
   | x :: xs, o, h => by
@@ -441,7 +441,7 @@ theorem member_step {p : Prog} (hP : MatesProg p) {n : Nat} {m : Mem} {M : Std.H
     {bo bl : Word} {ns : List NIdx} (hM : MatesR m M) (hI : MInv m) (hbl : bl.toNat < 2 ^ 63)
     (hns : ns.length = bl.toNat)
     (hnm : ∀ i (hi : i < bl.toNat), (decI (nameW m bo (UInt64.ofNat i)) : NIdx) = ns[i]'(by omega))
-    {b : Word} (hb32 : b.toNat < 2 ^ 32)
+    {b : Word} (hb32 : HW b)
     {ρ1 ρ2 ρ3 ρ4 ρ5 : List Word} {μ1 μ2 μ3 μ4 μ5 : Mem}
     (h1 : callW p n "mates_get" [b] m = some (ρ1, μ1))
     (h2 : callW p n "erec_alloc" [ρ1.tail.headD 0 + bl] μ1 = some (ρ2, μ2))

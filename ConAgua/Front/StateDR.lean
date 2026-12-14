@@ -207,7 +207,7 @@ theorem ArenaD.putT (m m' : Mem) (a : AState) (hA : ArenaD m a) (b : ArrId) (hb 
 /-- Name id `i` bound to `w` after a frame: the name table with `i` bound to `w`. -/
 theorem StateDR.putName {A : List TieredArray} {C : List Word} {m m₁ m₂ : Mem} {st : StateD}
     (h : StateDR m st) (hf : MemFrame A C m m₁) (hn : (NID : TieredArray) ∉ A) (hl : (LID : TieredArray) ∉ A) (i w : Word)
-    (hp : tblPutW m₁ NID i w = some m₂) (hw : w.toNat < 2 ^ 32) (st' : StateD)
+    (hp : tblPutW m₁ NID i w = some m₂) (hw : HW w) (st' : StateD)
     (hst : ∀ j, st'.names.get? j = if j = i.toNat then some (decI w) else st.names.get? j)
     (hlv : st'.levels = st.levels) (hex : st'.exprs = st.exprs) (he : (EID : TieredArray) ∉ A := by tapart)
     (hdc : st'.decls = st.decls := by rfl) (hd : (DECL : TieredArray) ∉ A := by tapart) (hq : (DLP : TieredArray) ∉ A := by tapart)
@@ -225,7 +225,7 @@ theorem StateDR.putName {A : List TieredArray} {C : List Word} {m m₁ m₂ : Me
 /-- Level id `i` bound to `w` after a frame: the level table with `i` bound to `w`. -/
 theorem StateDR.putLevel {A : List TieredArray} {C : List Word} {m m₁ m₂ : Mem} {st : StateD}
     (h : StateDR m st) (hf : MemFrame A C m m₁) (hn : (NID : TieredArray) ∉ A) (hl : (LID : TieredArray) ∉ A) (i w : Word)
-    (hp : tblPutW m₁ LID i w = some m₂) (hw : w.toNat < 2 ^ 32) (st' : StateD)
+    (hp : tblPutW m₁ LID i w = some m₂) (hw : HW w) (st' : StateD)
     (hst : ∀ j, st'.levels.get? j = if j = i.toNat then some (decI w) else st.levels.get? j)
     (hnm : st'.names = st.names) (hex : st'.exprs = st.exprs) (he : (EID : TieredArray) ∉ A := by tapart)
     (hdc : st'.decls = st.decls := by rfl) (hd : (DECL : TieredArray) ∉ A := by tapart) (hq : (DLP : TieredArray) ∉ A := by tapart)
@@ -243,7 +243,7 @@ theorem StateDR.putLevel {A : List TieredArray} {C : List Word} {m m₁ m₂ : M
 /-- Expression id `i` bound to `w` after a frame: the expression table with `i` bound to `w`. -/
 theorem StateDR.putExpr {A : List TieredArray} {C : List Word} {m m₁ m₂ : Mem} {st : StateD}
     (h : StateDR m st) (hf : MemFrame A C m m₁) (hn : (NID : TieredArray) ∉ A) (hl : (LID : TieredArray) ∉ A) (he : (EID : TieredArray) ∉ A)
-    (i w : Word) (hp : tblPutW m₁ EID i w = some m₂) (hw : w.toNat < 2 ^ 32) (st' : StateD)
+    (i w : Word) (hp : tblPutW m₁ EID i w = some m₂) (hw : HW w) (st' : StateD)
     (hst : ∀ j, st'.exprs.get? j = if j = i.toNat then some (decI w) else st.exprs.get? j)
     (hnm : st'.names = st.names) (hlv : st'.levels = st.levels)
     (hdc : st'.decls = st.decls := by rfl) (hd : (DECL : TieredArray) ∉ A := by tapart) (hq : (DLP : TieredArray) ∉ A := by tapart)
@@ -298,7 +298,7 @@ theorem zero_A (hI : zinternW m = some (w, m')) :
   exact ⟨hok, ⟨hR.lift_zero _ _ _ _ ⟨hX, hL⟩ hf hst, derR_lss _ (fun _ _ => ⟨rfl, rfl⟩) (fun _ _ => ⟨rfl, rfl⟩) hst
     (DerR.frameT hf (by tapart) hA.2)⟩, hres, hf⟩
 
-theorem nstr_A (q o l : Word) (hqw : q.toNat < 2 ^ 32) (hq : SliceOK m o l) (s : String)
+theorem nstr_A (q o l : Word) (hqw : HW q) (hq : SliceOK m o l) (s : String)
     (hk : sliceL (vpool m) o.toNat l.toNat = strWords s) (hq0 : m.flag = 0 → o.toNat < 2 ^ 40) (hI : nsinternW m q o l = some (w, m')) :
     AM.ok (internNNode (.str (decI q) s)) a ∧ ArenaD m' (AM.st (internNNode (.str (decI q) s)) a) ∧
     AM.res (internNNode (.str (decI q) s)) a = decI w ∧
@@ -310,7 +310,7 @@ theorem nstr_A (q o l : Word) (hqw : q.toNat < 2 ^ 32) (hq : SliceOK m o l) (s :
   exact ⟨hok, ⟨hR.lift_nstr _ _ _ _ hX hf hst, derR_lss _ (fun _ _ => ⟨rfl, rfl⟩) (fun _ _ => ⟨rfl, rfl⟩) hst
     (DerR.frameT hf (by tapart) hA.2)⟩, hres, hf⟩
 
-theorem nnum_A (q u : Word) (hqw : q.toNat < 2 ^ 32) (hI : nninternW m q u = some (w, m')) :
+theorem nnum_A (q u : Word) (hqw : HW q) (hI : nninternW m q u = some (w, m')) :
     AM.ok (internNNode (.num (decI q) u.toNat)) a ∧
     ArenaD m' (AM.st (internNNode (.num (decI q) u.toNat)) a) ∧
     AM.res (internNNode (.num (decI q) u.toNat)) a = decI w ∧
@@ -322,7 +322,7 @@ theorem nnum_A (q u : Word) (hqw : q.toNat < 2 ^ 32) (hI : nninternW m q u = som
   exact ⟨hok, ⟨hR.lift_nnum _ _ _ _ hX hf hst, derR_lss _ (fun _ _ => ⟨rfl, rfl⟩) (fun _ _ => ⟨rfl, rfl⟩) hst
     (DerR.frameT hf (by tapart) hA.2)⟩, hres, hf⟩
 
-theorem succ_A (u : Word) (hu : u.toNat < 2 ^ 32) (hI : sinternW m u = some (w, m')) :
+theorem succ_A (u : Word) (hu : HW u) (hI : sinternW m u = some (w, m')) :
     AM.ok (internLNode (.succ (decI u))) a ∧ ArenaD m' (AM.st (internLNode (.succ (decI u))) a) ∧
     AM.res (internLNode (.succ (decI u))) a = decI w ∧
     MemFrame [succSch.ra, tier1 succSch.ra, succSch.sa, tier1 succSch.sa, SHP, tier1 SHP] [succSch.ca, succSch.ca + 1] m m' := by
@@ -334,7 +334,7 @@ theorem succ_A (u : Word) (hu : u.toNat < 2 ^ 32) (hI : sinternW m u = some (w, 
   exact ⟨hok, ⟨hR.lift_succ _ _ _ _ ⟨hX, hL⟩ hf hst, derR_lss _ (fun _ _ => ⟨rfl, rfl⟩) (fun _ _ => ⟨rfl, rfl⟩) hst
     (DerR.frameT hf (by tapart) hA.2)⟩, hres, hf⟩
 
-theorem max_A (u v : Word) (hu : u.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32)
+theorem max_A (u v : Word) (hu : HW u) (hv : HW v)
     (hI : minternW m u v = some (w, m')) :
     AM.ok (internLNode (.max (decI u) (decI v))) a ∧
     ArenaD m' (AM.st (internLNode (.max (decI u) (decI v))) a) ∧
@@ -348,7 +348,7 @@ theorem max_A (u v : Word) (hu : u.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32)
   exact ⟨hok, ⟨hR.lift_max _ _ _ _ ⟨hX, hL⟩ hf hst, derR_lss _ (fun _ _ => ⟨rfl, rfl⟩) (fun _ _ => ⟨rfl, rfl⟩) hst
     (DerR.frameT hf (by tapart) hA.2)⟩, hres, hf⟩
 
-theorem imax_A (u v : Word) (hu : u.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32)
+theorem imax_A (u v : Word) (hu : HW u) (hv : HW v)
     (hI : iminternW m u v = some (w, m')) :
     AM.ok (internLNode (.imax (decI u) (decI v))) a ∧
     ArenaD m' (AM.st (internLNode (.imax (decI u) (decI v))) a) ∧
@@ -362,7 +362,7 @@ theorem imax_A (u v : Word) (hu : u.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32)
   exact ⟨hok, ⟨hR.lift_imax _ _ _ _ ⟨hX, hL⟩ hf hst, derR_lss _ (fun _ _ => ⟨rfl, rfl⟩) (fun _ _ => ⟨rfl, rfl⟩) hst
     (DerR.frameT hf (by tapart) hA.2)⟩, hres, hf⟩
 
-theorem param_A (u : Word) (hu : u.toNat < 2 ^ 32) (hI : pinternW m u = some (w, m')) :
+theorem param_A (u : Word) (hu : HW u) (hI : pinternW m u = some (w, m')) :
     AM.ok (internLNode (.param (decI u))) a ∧ ArenaD m' (AM.st (internLNode (.param (decI u))) a) ∧
     AM.res (internLNode (.param (decI u))) a = decI w ∧
     MemFrame [paramSch.ra, tier1 paramSch.ra, paramSch.sa, tier1 paramSch.sa] [paramSch.ca, paramSch.ca + 1] m m' := by
@@ -560,7 +560,7 @@ theorem levelFinish {A : List TieredArray} {C : List Word} (i w : Word) (r : Lev
     (hok : AM.ok x a) (hR₁ : ArenaD m₁ (AM.st x a)) (hres : AM.res x a = decI w)
     (hf : MemFrame A C m m₁) (hn : (NID : TieredArray) ∉ A) (hl : (LID : TieredArray) ∉ A) (he : (EID : TieredArray) ∉ A)
     (hp : tblPutW m₁ LID i w = some m₂)
-    (hw : w.toNat < 2 ^ 32) (hd : (DECL : TieredArray) ∉ A := by tapart) (hq : (DLP : TieredArray) ∉ A := by tapart)
+    (hw : HW w) (hd : (DECL : TieredArray) ∉ A := by tapart) (hq : (DLP : TieredArray) ∉ A := by tapart)
     (hs : ∀ x ∈ A, x ∉ idArrs := by tctl) (hc : ∀ x ∈ C, x ∉ idCtl := by tctl)
     (h0 : (0 : Word) ∉ C := by t01) (h1 : (1 : Word) ∉ C := by t01) :
     AM.ok (parseLevelEntryD st i.toNat r) a ∧

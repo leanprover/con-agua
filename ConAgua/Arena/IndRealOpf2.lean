@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndRealOpf
 import ConAgua.Arena.IndRealAbs
 import ConAgua.Arena.CoreWalks
@@ -47,7 +48,7 @@ theorem view_run_of {a : AState} {h : EIdx} {v : ENodeView} (hv : a.store.view h
 /-- **`e_view` at a `∀`**: the memory kept, the binder's words, the twin's `view`. -/
 theorem opfV_ok {k : Nat} {m m' : Mem} {a : AState} (hS : StageR vis fe m a) {e : Word}
     (hg : tagW e = 6) {r : List Word} (hc : callW opfP k "e_view" [e] m = some (r, m')) :
-    m' = m ∧ (r.tail.headD 0).toNat < 2 ^ 32 ∧ (r.tail.tail.headD 0).toNat < 2 ^ 32 ∧
+    m' = m ∧ HW (r.tail.headD 0) ∧ HW (r.tail.tail.headD 0) ∧
       (view (decE e)).run a = .ok (.forallE (decE (r.tail.headD 0)) (decE (r.tail.tail.headD 0)), a) := by
   obtain ⟨s', hm, hs', hne, hr⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (eView_spec opfP rfl k ⟨m, Locals.init []⟩ e) hc
@@ -73,11 +74,11 @@ theorem spn_of_lt64 {A : List TieredArray} {C : List Word} {m m' : Mem} (hf : Me
 
 /-- **`inst_list` under the stage relation and `AbsOK`.** -/
 theorem opfIl_ok {k : Nat} {m m' : Mem} {a : AState} (hS : StageR vis fe m a) (hAb : AbsOK m)
-    {e o l d : Word} {vs : Array EIdx} (hsl : SpineR m o l vs) (he : e.toNat < 2 ^ 32)
+    {e o l d : Word} {vs : Array EIdx} (hsl : SpineR m o l vs) (he : HW e)
     {r : List Word} (hc : callW opfP k "inst_list" [e, o, l, d] m = some (r, m')) :
     ∃ a', (instantiateListFast coreWalkFuel (decE e) vs d.toNat).run a = .ok (decE (r.headD 0), a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ AbsOK m' ∧ m'.arr64 SPN = m.arr64 SPN ∧
-      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ HW (r.headD 0) := by
   rcases k with _ | k
   · rw [callW_zero] at hc; cases hc
   obtain ⟨mp, hmp⟩ := hAb.il
@@ -104,11 +105,11 @@ theorem opfIl_ok {k : Nat} {m m' : Mem} {a : AState} (hS : StageR vis fe m a) (h
 
 /-- **`intern_fvar` under the stage relation and `AbsOK`.** -/
 theorem opfFv_ok {k : Nat} {m m' : Mem} {a : AState} (hS : StageR vis fe m a) (hAb : AbsOK m)
-    {u ty : Word} (hty : ty.toNat < 2 ^ 32) {r : List Word}
+    {u ty : Word} (hty : HW ty) {r : List Word}
     (hc : callW opfP k "intern_fvar" [u, ty] m = some (r, m')) :
     ∃ a', (internE (.fvar u.toNat (decE ty))).run a = .ok (decE (r.headD 0), a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ AbsOK m' ∧ m'.arr64 SPN = m.arr64 SPN ∧
-      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ HW (r.headD 0) := by
   obtain ⟨s', hs', -, hI⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (internFVar_spec opfP rfl rfl rfl k ⟨m, Locals.init []⟩ u ty) hc
   rw [hs'] at hI
@@ -120,11 +121,11 @@ theorem opfFv_ok {k : Nat} {m m' : Mem} {a : AState} (hS : StageR vis fe m a) (h
 
 /-- **`inst_entry` under the stage relation and `AbsOK`.** -/
 theorem opfI1_ok {k : Nat} {m m' : Mem} {a : AState} (hS : StageR vis fe m a) (hAb : AbsOK m)
-    {e v d : Word} (he : e.toNat < 2 ^ 32) {r : List Word}
+    {e v d : Word} (he : HW e) {r : List Word}
     (hc : callW opfP k "inst_entry" [e, v, d] m = some (r, m')) :
     ∃ a', (instantiate1Fast coreWalkFuel (decE e) (decE v) d.toNat).run a = .ok (decE (r.headD 0), a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ AbsOK m' ∧ m'.arr64 SPN = m.arr64 SPN ∧
-      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ HW (r.headD 0) := by
   rcases k with _ | k
   · rw [callW_zero] at hc; cases hc
   obtain ⟨s', hs', -, hok, hD, hres, hlt⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)

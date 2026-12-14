@@ -44,7 +44,7 @@ l_model sca_specW (p : Prog) (hp : p.lookup "subst_const_all" = some substConstA
 def ScaIH (p : Prog) (vis : Word) (fe : IFEnv) (nm r : Word)
     (f : Nat) : Prop :=
   ∀ (fuel : Word), fuel.toNat = f → ∀ (h : Word) (k : Nat) (m : Mem) (a : AState)
-    (res : List Word) (m' : Mem), StageR vis fe m a → H nm → H r → H h →
+    (res : List Word) (m' : Mem), StageR vis fe m a → HW nm → HW r → HW h →
     callW p k "subst_const_all" [nm, r, fuel, h] m = some (res, m') →
     ∃ x a', (substConstAll (decI nm) (decE r) f (decE h)).run a = .ok (x, a') ∧
       KeepPost vis fe decW0E m m' a' res x
@@ -55,8 +55,8 @@ theorem sca_bin {nm r : Word} {f : Nat} (ih : ScaIH p vis fe nm r f) (mk : FnNam
     (hmk : ∀ t b, CallRef p mk [t, b] (StageR vis fe) (I (decE t) (decE b))
       (KeepPost vis fe decW0E))
     {fuel x y : Word} (hf : (fuel - 1).toNat = f) {k : Nat} {m1 : Mem} {a1 : AState}
-    {res : List Word} {m' : Mem} (hS1 : StageR vis fe m1 a1) (hn : H nm) (hr : H r)
-    (hx : H x) (hy : H y)
+    {res : List Word} {m' : Mem} (hS1 : StageR vis fe m1 a1) (hn : HW nm) (hr : HW r)
+    (hx : HW x) (hy : HW y)
     (hw : (ntBW (callW p k "subst_const_all" [nm, r, fuel - 1, x] m1) fun r1 m2 =>
       ntBW (callW p k "subst_const_all" [nm, r, fuel - 1, y] m2) fun r2 m3 =>
       ntBW (callW p k mk [r1.headD 0, r2.headD 0] m3) fun r3 m4 => some ([r3.headD 0], m4)) =
@@ -92,8 +92,8 @@ theorem sca_bin {nm r : Word} {f : Nat} (ih : ScaIH p vis fe nm r f) (mk : FnNam
 /-- The `letE` arm. -/
 theorem sca_let (hM : MasterProg p) {nm r : Word} {f : Nat} (ih : ScaIH p vis fe nm r f)
     {fuel x y z : Word} (hf : (fuel - 1).toNat = f) {k : Nat} {m1 : Mem} {a1 : AState}
-    {res : List Word} {m' : Mem} (hS1 : StageR vis fe m1 a1) (hn : H nm) (hr : H r)
-    (hx : H x) (hy : H y) (hz : H z)
+    {res : List Word} {m' : Mem} (hS1 : StageR vis fe m1 a1) (hn : HW nm) (hr : HW r)
+    (hx : HW x) (hy : HW y) (hz : HW z)
     (hw : (ntBW (callW p k "subst_const_all" [nm, r, fuel - 1, x] m1) fun r1 m2 =>
       ntBW (callW p k "subst_const_all" [nm, r, fuel - 1, y] m2) fun r2 m3 =>
       ntBW (callW p k "subst_const_all" [nm, r, fuel - 1, z] m3) fun r3 m4 =>
@@ -138,7 +138,7 @@ theorem sca_let (hM : MasterProg p) {nm r : Word} {f : Nat} (ih : ScaIH p vis fe
 /-- The `proj` arm. -/
 theorem sca_proj (hM : MasterProg p) {nm r : Word} {f : Nat} (ih : ScaIH p vis fe nm r f)
     {fuel x y z : Word} (hf : (fuel - 1).toNat = f) {k : Nat} {m1 : Mem} {a1 : AState}
-    {res : List Word} {m' : Mem} (hS1 : StageR vis fe m1 a1) (hn : H nm) (hr : H r) (hz : H z)
+    {res : List Word} {m' : Mem} (hS1 : StageR vis fe m1 a1) (hn : HW nm) (hr : HW r) (hz : HW z)
     (hw : (ntBW (callW p k "subst_const_all" [nm, r, fuel - 1, z] m1) fun r1 m2 =>
       ntBW (callW p k "mk_proj" [x, y, r1.headD 0] m2) fun r3 m3 => some ([r3.headD 0], m3)) =
       some (res, m')) :
@@ -310,7 +310,7 @@ theorem sca_ref (hN : NatSubAllProg p) (nm r : Word) : ∀ f, ScaIH p vis fe nm 
 @[refines ConRon.Arena.substConstAll]
 theorem substConstAll_refines (hN : NatSubAllProg p) (nm r fuel h : Word) :
     RefAM p "subst_const_all" [nm, r, fuel, h]
-      (fun m a => StageR vis fe m a ∧ H nm ∧ H r ∧ H h)
+      (fun m a => StageR vis fe m a ∧ HW nm ∧ HW r ∧ HW h)
       (substConstAll (decI nm) (decE r) fuel.toNat (decE h)) (KeepPost vis fe decW0E) :=
   CallRef.refAM (fun k m a res m' ⟨hS, hn, hr, hh⟩ hc =>
     sca_ref hN nm r fuel.toNat fuel rfl h k m a res m' hS hn hr hh hc)

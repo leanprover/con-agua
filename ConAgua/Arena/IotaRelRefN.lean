@@ -145,12 +145,12 @@ the words `strWords s` stored at the room, `intern_nstr(x, room, k)` refine
 theorem strIntern_step (hp : NrF p) {n : Nat} {m m1 m3 : Mem} {a : AState} {x k : Word}
     {r1 r3 : List Word} {s : String} {ws : List Word} (hs : strWords s = ws) (hne : ws ≠ [])
     (hk : k = ws.length.toUInt64) (hlen : ws.length < 2 ^ 32)
-    (hS : StageR vis feR m a) (hx : H x)
+    (hS : StageR vis feR m a) (hx : HW x)
     (h1 : callW p n "pool_room" [k] m = some (r1, m1))
     (h2 : callW p n "intern_nstr" [x, r1.headD 0, k] (irWr0 (r1.headD 0) m1 ws) = some (r3, m3))
     (hlt : ¬ 4294967296 ≤ r3.headD 0) :
     ∃ a', (internNNode (.str (decI x) s)).run a = .ok (decI (r3.headD 0), a') ∧ StageR vis feR m3 a' ∧
-      IWGrow m m3 ∧ (r3.headD 0).toNat < 2 ^ 32 := by
+      IWGrow m m3 ∧ HW (r3.headD 0) := by
   have hpool : PoolOK m := hS.check.arena.base.lit.1
   obtain ⟨ho, hm₁, hno, hroom⟩ := prW_some (callW_pr (hp "pool_room" _ rfl) h1) (by have := hpool.cap; omega)
   have hkn : k.toNat = ws.length := by subst hk; simp; omega
@@ -203,9 +203,9 @@ theorem strWords_semiOutParam :
 /-- **`name_missing(x)` refines `internNNode (.str x "missing")`** (`annWitness`'s `n.missing`). -/
 theorem nameMissing_rel (hf : p.lookup "name_missing" = some nameMissingL) (hp : NrF p) {n : Nat}
     {m m' : Mem} {a : AState} {x : Word} {r : List Word}
-    (hc : callW p n "name_missing" [x] m = some (r, m')) (hS : StageR vis feR m a) (hx : H x) :
+    (hc : callW p n "name_missing" [x] m = some (r, m')) (hS : StageR vis feR m a) (hx : HW x) :
     ∃ a', (internNNode (.str (decI x) "missing")).run a = .ok (decI (r.headD 0), a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (nameMissing_specW p hf n _ x) hc
   rcases n with _ | n
   · rw [nameMissingW.eq_1] at hW; cases hW
@@ -230,7 +230,7 @@ theorem nameOptParam_rel (hf : p.lookup "name_opt_param" = some nameOptParamL) (
     {m m' : Mem} {a : AState} {r : List Word}
     (hc : callW p n "name_opt_param" [] m = some (r, m')) (hS : StageR vis feR m a) :
     ∃ a', (topName "optParam").run a = .ok (decI (r.headD 0), a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (nameOptParam_specW p hf n _) hc
   rcases n with _ | n
   · rw [nameOptParamW.eq_1] at hW; cases hW
@@ -269,7 +269,7 @@ theorem nameAutoParam_rel (hf : p.lookup "name_auto_param" = some nameAutoParamL
     {m m' : Mem} {a : AState} {r : List Word}
     (hc : callW p n "name_auto_param" [] m = some (r, m')) (hS : StageR vis feR m a) :
     ∃ a', (topName "autoParam").run a = .ok (decI (r.headD 0), a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (nameAutoParam_specW p hf n _) hc
   rcases n with _ | n
   · rw [nameAutoParamW.eq_1] at hW; cases hW
@@ -308,7 +308,7 @@ theorem nameOutParam_rel (hf : p.lookup "name_out_param" = some nameOutParamL) (
     {m m' : Mem} {a : AState} {r : List Word}
     (hc : callW p n "name_out_param" [] m = some (r, m')) (hS : StageR vis feR m a) :
     ∃ a', (topName "outParam").run a = .ok (decI (r.headD 0), a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (nameOutParam_specW p hf n _) hc
   rcases n with _ | n
   · rw [nameOutParamW.eq_1] at hW; cases hW
@@ -347,7 +347,7 @@ theorem nameSemiOutParam_rel (hf : p.lookup "name_semi_out_param" = some nameSem
     {m m' : Mem} {a : AState} {r : List Word}
     (hc : callW p n "name_semi_out_param" [] m = some (r, m')) (hS : StageR vis feR m a) :
     ∃ a', (topName "semiOutParam").run a = .ok (decI (r.headD 0), a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (nameSemiOutParam_specW p hf n _) hc
   rcases n with _ | n
   · rw [nameSemiOutParamW.eq_1] at hW; cases hW

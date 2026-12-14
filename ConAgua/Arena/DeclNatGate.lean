@@ -80,7 +80,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Pro
 
 theorem decHL_cons_iw {κ : IdxKind} {m : Mem} {o l : Word} {n : Idx κ} {ns : List (Idx κ)}
     (hsz : (m.arr64 IW).size < 2 ^ 64) (h : decHL m o.toNat l.toNat = some (n :: ns)) :
-    l ≠ 0 ∧ (rdW (m.arr64 IW) o).toNat < 2 ^ 32 ∧ n = decI (rdW (m.arr64 IW) o) ∧
+    l ≠ 0 ∧ HW (rdW (m.arr64 IW) o) ∧ n = decI (rdW (m.arr64 IW) o) ∧
       decHL m (o + 1).toNat (l - 1).toNat = some ns := by
   have hb := decHL_bnd m o l h hsz
   have hl0 : l ≠ 0 := by

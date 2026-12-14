@@ -71,7 +71,7 @@ by `lvlEqC_simTE` (`lvlEqC_simC` under `StageC`); its word `0` is `lvlEq?`'s `no
 twin's `liftFueled` failure. -/
 theorem lef_ref {p : Prog} (hcl : CoreStageClosed p) (hL : LvlCacheProg p) (n : Nat)
     {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
-    {u v : Word} (hS : StageT dn vis fe m a) (hu : H u) (hv : H v) {lu lv : ConLeche.Level}
+    {u v : Word} (hS : StageT dn vis fe m a) (hu : HW u) (hv : HW v) {lu lv : ConLeche.Level}
     (hdu : denoteL a.store.ls (decI u) = some lu) (hdv : denoteL a.store.ls (decI v) = some lv) :
     RefE (NVAt p "lvl_eq_c") (lefE p n m u v) (lefT (decI u) (decI v)) a
       (fun w b a' => LefPost dn vis fe u v m a w.1 w.2 b a') := by

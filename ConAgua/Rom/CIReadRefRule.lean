@@ -57,7 +57,7 @@ theorem holds_mapM_range {α : Type} [Inhabited α] {SE SI : Nat → Prop} {g : 
 
 /-- `decRule` of a plain rule from its words (`RuleRecW`, the fire's kind word `0`). -/
 theorem holds_decRule {m : Mem} {q : Nat} {c nf fk lo ll po pl rhs : Word}
-    (h : RuleRecW (erA m) q c nf fk lo ll po pl rhs) (hc : c.toNat < 2 ^ 32) (hr : rhs.toNat < 2 ^ 32)
+    (h : RuleRecW (erA m) q c nf fk lo ll po pl rhs) (hc : HW c) (hr : HW rhs)
     (hk : fk = 0) :
     Holds (fun i => q ≤ i ∧ i < q + Rule.size.toNat) (fun _ => False) (fun m => decRule (erA m) q) m
       ⟨decI c, nf.toNat, .plain, decI rhs⟩ := by
@@ -89,7 +89,7 @@ theorem encRule_eqL (seen : List ConLeche.Expr) (rl : ConLeche.RecRule) (lvls : 
 /-- `decRule` of a rule firing at levels, from its words (`RuleRecW`, the fire's kind word `2`)
 and the level slice's words. -/
 theorem holds_decRuleL {m : Mem} {q : Nat} {c nf fk lo ll po pl rhs : Word} (ws : List Word)
-    (h : RuleRecW (erA m) q c nf fk lo ll po pl rhs) (hc : c.toNat < 2 ^ 32) (hr : rhs.toNat < 2 ^ 32)
+    (h : RuleRecW (erA m) q c nf fk lo ll po pl rhs) (hc : HW c) (hr : HW rhs)
     (hk : fk = 2) (hll : ll.toNat = ws.length)
     (hw : ∀ j (hj : j < ws.length), erA m (lo.toNat + j) = some ws[j]) (hlt : ∀ w ∈ ws, w.toNat < 2 ^ 32) :
     Holds (fun i => (q ≤ i ∧ i < q + Rule.size.toNat) ∨ (lo.toNat ≤ i ∧ i < lo.toNat + ws.length))

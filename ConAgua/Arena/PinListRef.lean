@@ -632,7 +632,7 @@ def NamedR (m : Mem) : Option IConstantInfo → List Word → Prop
 
 /-- **`const_named(o, l, n)` finds `constNamed? cs n`** (pure). -/
 theorem constNamedW_ok {m : Mem} (hsz : (m.arr64 IW).size < 2 ^ 64) {nw : Word}
-    (hnw : nw.toNat < 2 ^ 32) :
+    (hnw : HW nw) :
     ∀ (n : Nat) (o l : Word) (cs : List IConstantInfo) (r : List Word) (m' : Mem),
       PSlR0 ciF cs o l m → constNamedW n m o l nw = some (r, m') →
       m' = m ∧ NamedR m (ConRon.Arena.constNamed? cs (decI nw)) r := by

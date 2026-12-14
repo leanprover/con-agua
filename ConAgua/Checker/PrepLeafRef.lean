@@ -39,7 +39,7 @@ theorem pl_contains_cons (x y : NIdx) (l : List NIdx) :
 theorem pDeclGo_ok (n : Nat) : ∀ (m : Mem) (o c q w r : Word) (P : Array Word) (t : Nat)
     (cs : List IConstantInfo), m.arr64 DIND = P → t ≤ (P[0]?.getD 0).toNat → o.toNat ≠ 0 →
     decCIs (trunc P t) (o.toNat + q.toNat) (c.toNat - q.toNat) = some cs →
-    w.toNat < 2 ^ 32 → pDeclGoW n m o c w q = some r →
+    HW w → pDeclGoW n m o c w q = some r →
     (r ≠ 0 ↔ (cs.map (·.name)).contains (decI w) = true) := by
   induction n with
   | zero => intro m o c q w r P t cs _ _ _ _ _ h; simp [pDeclGoW.eq_1] at h
@@ -92,7 +92,7 @@ theorem pl_names_ind (b : List IConstantInfo) (nP : Nat) :
 /-- **`decl_declares(i, w)` is `declares (decI w) d`** for the record `i` representing `d`. -/
 theorem pDecl_ok (n : Nat) (m : Mem) (i w r : Word) (d : IDeclaration)
     (hD : DeclAtF (m.arr64 DECL) (m.arr64 DLP) i.toNat d) (hok : RecOK (m.arr64 DECL) (m.arr64 DLP) i.toNat)
-    (hi : i.toNat < 2 ^ 59) (hw : w.toNat < 2 ^ 32) (h : pDeclW n m i w = some r) :
+    (hi : i.toNat < 2 ^ 59) (hw : HW w) (h : pDeclW n m i w = some r) :
     (r ≠ 0 ↔ declares (decI w) d = true) := by
   cases n with
   | zero => cases h
@@ -127,7 +127,7 @@ theorem pDecl_ok (n : Nat) (m : Mem) (i w r : Word) (d : IDeclaration)
 theorem pKey_ok (m m' : Mem) (a : AState) (i r : Word) (d : IDeclaration)
     (hD : DeclAtF (m.arr64 DECL) (m.arr64 DLP) i.toNat d) (hok : RecOK (m.arr64 DECL) (m.arr64 DLP) i.toNat)
     (hi : i.toNat < 2 ^ 59) (hA : ArenaR m a) (h : pKeyW m i = some (r, m')) :
-    ∃ a', (preludeKey d).run a = .ok (decI r, a') ∧ r.toNat < 2 ^ 32 ∧ ArenaR m' a' ∧
+    ∃ a', (preludeKey d).run a = .ok (decI r, a') ∧ HW r ∧ ArenaR m' a' ∧
       HighFr m m' ∧ a'.pins = a.pins ∧ a'.store.pers = a.store.pers ∧ a'.store.scr = a.store.scr := by
   have e0 := L.Checker.rdW_dw0 (m.arr64 DECL) i hi
   have e1 := L.Checker.rdW_dw (m.arr64 DECL) i 1 hi (by decide)
@@ -197,7 +197,7 @@ theorem pFind_ok (n : Nat) (m : Mem) (dsAll : Array IDeclaration) (mk nw w j r :
     (hD : ∀ x (h : x < dsAll.size), DeclAtF (m.arr64 DECL) (m.arr64 DLP) x dsAll[x] ∧
       RecOK (m.arr64 DECL) (m.arr64 DLP) x)
     (hn : nw.toNat = dsAll.size) (hn59 : nw.toNat < 2 ^ 59) (_hmk : mk.toNat + nw.toNat < 2 ^ 64)
-    (hw : w.toNat < 2 ^ 32) (h : pFindW n m mk nw w j = some r) :
+    (hw : HW w) (h : pFindW n m mk nw w j = some r) :
     (r = 0 → ∀ x (hx : x < dsAll.size), j.toNat ≤ x → rdW (m.arr64 IW) (mk + UInt64.ofNat x) = 0 →
       declares (decI w) dsAll[x] = false) ∧
     (r ≠ 0 → ∃ hx : r.toNat - 1 < dsAll.size, j.toNat ≤ r.toNat - 1 ∧

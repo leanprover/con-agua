@@ -104,7 +104,7 @@ theorem at_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     have : decOpt (rp.headD 0) (rp.tail.headD 0) = none := by unfold decOpt; rw [ite_eq_left p0]
     rw [this]
     exact RefE.ret rfl (CorePost.ret hS rfl
-      ⟨by show HW (0 : Word); unfold HW; decide, by show HW (0 : Word); unfold HW; decide⟩)
+      ⟨by show HW (0 : Word); decide, by show HW (0 : Word); decide⟩)
   rw [ite_eq_right p0]
   have : decOpt (rp.headD 0) (rp.tail.headD 0) = some (decE (rp.tail.headD 0)) := by
     unfold decOpt; rw [ite_eq_right p0]

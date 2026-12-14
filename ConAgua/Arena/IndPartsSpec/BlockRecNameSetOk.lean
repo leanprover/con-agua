@@ -70,7 +70,7 @@ theorem ctmW_sim {vis : Word} {fe : IFEnv} (n : Nat) {m : Mem}
     {a : AState} {no nl lvls nP c : Word} {cv : IConstantVal} {nF : Nat} {names : List NIdx}
     (hS : StageR vis fe m a) (hc : DecB (fun m => decCN m c.toNat) m (cv, nF))
     (hnm : DecB (fun m => decHL m no.toNat nl.toNat) m names) (hnb : no.toNat + nl.toNat ≤ iwTop m)
-    (hlv : H lvls) :
+    (hlv : HW lvls) :
     Sim (ctmW (n + 1) m no nl lvls nP c) (ConRon.Arena.ctorMember? names (decI lvls) nP.toNat (cv, nF)) a
       (fun r o m' a' => MemIdxOut r o ∧ (∀ i, o = some i → i < names.length) ∧
         StageR vis fe m' a' ∧ IWGrow m m') := by
@@ -201,7 +201,7 @@ theorem partsFilter_step (names : List NIdx) (lvls : LsIdx) (nP mm : Nat) (c0 : 
 
 /-- **`block_groups_one`'s model refines the twin's `filterM`** (one member's group). -/
 theorem bgoW_sim {vis : Word} {fe : IFEnv} {no nl lvls nP mm : Word}
-    {names : List NIdx} (hlv : H lvls) (n : Nat) :
+    {names : List NIdx} (hlv : HW lvls) (n : Nat) :
     ∀ (m : Mem) (a : AState) (co cl : Word) (cs : List (IConstantVal × Nat)),
     StageR vis fe m a → PSlR decCN cs co cl m →
     DecB (fun m => decHL m no.toNat nl.toNat) m names → no.toNat + nl.toNat ≤ iwTop m →
@@ -308,7 +308,7 @@ theorem partsGH {vis : Word} {fe : IFEnv} {a : AState}
 
 /-- **`block_groups_go`'s model refines the twin's `mapM` over members `mm, …, k - 1`.** -/
 theorem bggW_sim {vis : Word} {fe : IFEnv} {no nl lvls nP co cl k : Word}
-    {names : List NIdx} {cs : List (IConstantVal × Nat)} (hlv : H lvls) (n : Nat) :
+    {names : List NIdx} {cs : List (IConstantVal × Nat)} (hlv : HW lvls) (n : Nat) :
     ∀ (m : Mem) (a : AState) (mm : Word),
     StageR vis fe m a → PSlR decCN cs co cl m →
     DecB (fun m => decHL m no.toNat nl.toNat) m names → no.toNat + nl.toNat ≤ iwTop m →
@@ -368,7 +368,7 @@ l_model bg_spec (p : Prog) (hP : IndPartsProg p) (hv : p.lookup "e_view" = some 
 
 /-- **`block_groups`' model refines `blockGroups`.** -/
 theorem bgW_sim {vis : Word} {fe : IFEnv} {no nl lvls nP k co cl : Word}
-    {names : List NIdx} {cs : List (IConstantVal × Nat)} (hlv : H lvls) (n : Nat) {m : Mem} {a : AState}
+    {names : List NIdx} {cs : List (IConstantVal × Nat)} (hlv : HW lvls) (n : Nat) {m : Mem} {a : AState}
     (hS : StageR vis fe m a) (hcs : PSlR decCN cs co cl m)
     (hnm : DecB (fun m => decHL m no.toNat nl.toNat) m names) (hnb : no.toNat + nl.toNat ≤ iwTop m) :
     Sim (bgW n m no nl lvls nP k co cl) (ConRon.Arena.blockGroups names (decI lvls) nP.toNat k.toNat cs) a
@@ -407,7 +407,7 @@ theorem ctorMember_refines (p : Prog) (hP : IndPartsProg2 p) (n : Nat) (s₀ : S
     (cv : IConstantVal) (nF : Nat) (names : List NIdx) (hS : StageR vis fe s₀.mem a₀)
     (hc : DecB (fun m => decCN m c.toNat) s₀.mem (cv, nF))
     (hnm : DecB (fun m => decHL m no.toNat nl.toNat) s₀.mem names)
-    (hnb : no.toNat + nl.toNat ≤ iwTop s₀.mem) (hlv : H lvls) :
+    (hnb : no.toNat + nl.toNat ≤ iwTop s₀.mem) (hlv : HW lvls) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "ctor_member" [no, nl, lvls, nP, c]
     ⦃fun r s' => LocEq s' s₀ ∧
       AM.ok (ConRon.Arena.ctorMember? names (decI lvls) nP.toNat (cv, nF)) a₀ ∧
@@ -428,7 +428,7 @@ theorem blockGroups_refines (p : Prog) (hP : IndPartsProg2 p) (n : Nat) (s₀ : 
     (cs : List (IConstantVal × Nat)) (names : List NIdx) (hS : StageR vis fe s₀.mem a₀)
     (hcs : PSlR decCN cs co cl s₀.mem)
     (hnm : DecB (fun m => decHL m no.toNat nl.toNat) s₀.mem names)
-    (hnb : no.toNat + nl.toNat ≤ iwTop s₀.mem) (hlv : H lvls) :
+    (hnb : no.toNat + nl.toNat ≤ iwTop s₀.mem) (hlv : HW lvls) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "block_groups" [no, nl, lvls, nP, k, co, cl]
     ⦃fun r s' => LocEq s' s₀ ∧
       AM.ok (ConRon.Arena.blockGroups names (decI lvls) nP.toNat k.toNat cs) a₀ ∧
@@ -554,8 +554,8 @@ theorem brwW_sim {vis : Word} {fe : IFEnv} (n : Nat) :
       (hg1.trans hg2).trans hg3⟩
     simp only [List.headD_cons, List.tail_cons]; rw [← hx1]; exact hd3
 
-theorem partsAll_decI (ws vs : List Word) (hws : ∀ w ∈ ws, w.toNat < 2 ^ 32)
-    (hvs : ∀ w ∈ vs, w.toNat < 2 ^ 32) :
+theorem partsAll_decI (ws vs : List Word) (hws : ∀ w ∈ ws, HW w)
+    (hvs : ∀ w ∈ vs, HW w) :
     (ws.map (decI : Word → NIdx)).all (fun n => (vs.map (decI : Word → NIdx)).contains n) =
       ws.all (fun w => vs.contains w) := by
   induction ws with

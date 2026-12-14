@@ -27,7 +27,7 @@ open L.Arena
 
 theorem instW_ok (n : Nat) : ∀ (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (ao al e : Word) (args : List EIdx) (r : List Word),
-    instW n m ao al e = some (r, m') → StageR vis fe m a → H e →
+    instW n m ao al e = some (r, m') → StageR vis fe m a → HW e →
     decHL m ao.toNat al.toNat = some args → ao.toNat + al.toNat < 2 ^ 64 →
     ao.toNat + al.toNat ≤ iwTop m →
     ∃ x a', (ConRon.Arena.instPisWith args (decI e)).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧

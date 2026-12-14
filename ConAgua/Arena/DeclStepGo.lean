@@ -132,7 +132,7 @@ theorem pinInW_flag {n : Nat} {m : Mem} {x k hi c : Word} (h : pinInW n m x k hi
   | succ n => intro h0; rw [pinInW_empty n m x k hi h0] at h; cases h
 
 /-- **A pinned name list's `contains`, as word equality** (the pinned names are handle words). -/
-theorem contains_pins {m : Mem} {p : Pins} (hF : PinsFull m p) {x : Word} (hx : x.toNat < 2 ^ 32)
+theorem contains_pins {m : Mem} {p : Pins} (hF : PinsFull m p) {x : Word} (hx : HW x)
     (lo cnt : Nat) (h1 : 1 ≤ lo) (h2 : lo + cnt ≤ 49) :
     ((List.range' lo cnt).map fun j => (decI (pinW m j) : NIdx)).contains (decI x) = true ↔
       ∃ j, lo ≤ j ∧ j < lo + cnt ∧ pinW m j = x := by
@@ -157,7 +157,7 @@ theorem rdW_pins (m : Mem) (j : Nat) (hj : j < 2 ^ 64) :
 
 /-- **`pin_in` against a twin name list**: a nonzero answer is the twin's `contains`. -/
 theorem pinIn_contains {m : Mem} {p : Pins} (hF : PinsFull m p) {n : Nat} {x k hi c : Word}
-    (h : pinInW n m x k hi = some c) (hx : x.toNat < 2 ^ 32) (h1 : 1 ≤ k.toNat) (hk : k ≤ hi)
+    (h : pinInW n m x k hi = some c) (hx : HW x) (h1 : 1 ≤ k.toNat) (hk : k ≤ hi)
     (h2 : hi.toNat ≤ 49) :
     (c ≠ 0) ↔ ((List.range' k.toNat (hi.toNat - k.toNat)).map
       fun j => (decI (pinW m j) : NIdx)).contains (decI x) = true := by

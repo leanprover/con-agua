@@ -53,7 +53,7 @@ l_model rawNatLit_spec (p : Prog) (hp : WhnfDeltaProg p)
 
 /-- **A `lit` node past the view checks**: the kind word `0` says `natVal`, with the record's
 slice; any other kind says another literal. -/
-theorem view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem view_lit_nat (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     (tfld m LIT (tierW h) (idxW h) 0 = 0 →
       ∃ N, a.store.view (decE h) = some (.lit (.natVal N)) ∧ NatRec m (tierW h) (idxW h) N) ∧
@@ -117,7 +117,7 @@ theorem rawNatLit_run_const {m : Mem} {a : AState} {h : EIdx} {c : NIdx} {us : L
     pinEmptyLevels_run hP, pinNatZero_run hP]; rfl
 
 
-theorem view_other (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem view_other (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (c : TRec) (hv : viewOK m h c)
     (hcg : (tagW h = 0 ∧ c = BVAR) ∨ (tagW h = 1 ∧ c = FVAR) ∨ (tagW h = 2 ∧ c = SORT) ∨
       (tagW h = 5 ∧ c = LAM) ∨ (tagW h = 6 ∧ c = FORALL) ∨

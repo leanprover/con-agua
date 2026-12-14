@@ -136,7 +136,7 @@ related memo, reads only and answers the word, with the memo related after. -/
 def CrfOK (p : Prog) (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (n : Nat) :
     Prop :=
   ∀ (m m' : Mem) (a : AState) (memo : Std.HashMap EIdx Bool) (f h : Word) (r : List Word),
-    StageR vis fe m a → CrR m memo → h.toNat < 2 ^ 32 →
+    StageR vis fe m a → CrR m memo → HW h →
     callW p n "crf_go" [vis, f, h] m = some (r, m') →
     ∃ b memo', (constsResolveFGo fe memo f.toNat (decE h)).run a = .ok ((b, memo'), a) ∧
       CrR m' memo' ∧ CrFrame m m' ∧ r.headD 0 = if b then 1 else 0
@@ -175,7 +175,7 @@ theorem clp_callW {n : Nat} {m m' : Mem} {a : AState} {r : List Word}
 /-- **`cr_leaf` at a leaf's view is `constsResolve`**: memory unchanged, the twin's walk at the
 node reads only, and the word is its answer. -/
 theorem cl_callW {n : Nat} {m m' : Mem} {a : AState} {h : Word} {r : List Word} {v : ENodeView}
-    (hS : StageR vis fe m a) (hh : h.toNat < 2 ^ 32) (hne : eViewW m h ≠ [])
+    (hS : StageR vis fe m a) (hh : HW h) (hne : eViewW m h ≠ [])
     (hv : a.store.view (decE h) = some v) (hR : ViewR (eViewW m h) v)
     (hleaf : (eViewW m h).headD 0 = 0 ∨ (eViewW m h).headD 0 = 2 ∨ (eViewW m h).headD 0 = 3 ∨
       (eViewW m h).headD 0 = 8)
@@ -328,7 +328,7 @@ theorem cl_callW {n : Nat} {m m' : Mem} {a : AState} {h : Word} {r : List Word} 
 
 /-- **The tail**: probe, record `w` (the twin's `b`), return it. -/
 theorem crfT_callW {n : Nat} {m m' : Mem} {memo : Std.HashMap EIdx Bool} {h w : Word}
-    {b : Bool} {r : List Word} (hM : CrR m memo) (hh : h.toNat < 2 ^ 32) (hw : w = if b then 1 else 0)
+    {b : Bool} {r : List Word} (hM : CrR m memo) (hh : HW h) (hw : w = if b then 1 else 0)
     (hc : crfW.j1 p n h w m = some (r, m')) :
     r = [w] ∧ CrR m' (memo.insert (decE h) b) ∧ CrFrame m m' := by
   unfold crfW.j1 at hc
@@ -525,7 +525,7 @@ def CrOK (m : Mem) : Prop := ∃ memo, CrR m memo
 /-- **`consts_resolve_ffast(vis, e)` refines `constsResolveFFast fe e`** under the stage relation
 (with a related walk-memo table), in the `RefAM` shape of `IndStubs.lean`'s
 `constsResolveFFast_spec`; the memo table stays related after. -/
-theorem constsResolveFFast_ref (e : Word) (he : H e) :
+theorem constsResolveFFast_ref (e : Word) (he : HW e) :
     CallRef p "consts_resolve_ffast" [vis, e] (fun m a => StageR vis fe m a ∧ CrOK m)
       (constsResolveFFast fe (decI e))
       (fun m m' a r x => KeepPost vis fe decW0B m m' a r x ∧ CrOK m') := by
@@ -563,7 +563,7 @@ theorem constsResolveFFast_ref (e : Word) (he : H e) :
 /-- **`consts_resolve_ffast(vis, e)` refines `constsResolveFFast fe e`**, as a Hoare triple
 (`RefAM`): the census link. -/
 @[refines ConRon.Arena.constsResolveFFast]
-theorem constsResolveFFast_refines (e : Word) (he : H e) :
+theorem constsResolveFFast_refines (e : Word) (he : HW e) :
     RefAM p "consts_resolve_ffast" [vis, e] (fun m a => StageR vis fe m a ∧ CrOK m)
       (constsResolveFFast fe (decI e))
       (fun m m' a r x => KeepPost vis fe decW0B m m' a r x ∧ CrOK m') :=

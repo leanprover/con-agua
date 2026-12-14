@@ -211,7 +211,7 @@ def idKey : MemoKey Nat where
   ok_tomb _ _ h := h.1
 
 /-- A sparse value word denotes a handle: the word is below `2^32`. -/
-def hVR {k : IdxKind} (_ : Mem) (w : Word) (v : Idx k) : Prop := v = decI w ∧ w.toNat < 2 ^ 32
+def hVR {k : IdxKind} (_ : Mem) (w : Word) (v : Idx k) : Prop := v = decI w ∧ HW w
 
 theorem hVR_stable {k : IdxKind} (S : MemoSch) : VStable S (hVR (k := k)) := fun _ _ _ _ _ h => h
 
@@ -224,7 +224,7 @@ structure TblR {k : IdxKind} (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTabl
   ctl : (szC b).toNat < (m.arr64 CTL).size
   sz : (szW m b).toNat ≤ 2 * (m.arr64 b).size
   dense : ∀ i : Word, i < szW m b →
-    t.get? i.toNat = some (decI (dnW (m.arr64 b) i)) ∧ (dnW (m.arr64 b) i).toNat < 2 ^ 32
+    t.get? i.toNat = some (decI (dnW (m.arr64 b) i)) ∧ HW (dnW (m.arr64 b) i)
   sparse : ∃ sp : Std.HashMap Nat (Idx k), MemoRV (spS b) idKey hVR m sp ∧
     ∀ i : Word, ¬ i < szW m b → t.get? i.toNat = sp[i.toNat]?
 
@@ -358,7 +358,7 @@ theorem ne_tomb_of_lt {i s : Word} (h : i < s) : i ≠ TOMB := by
 
 theorem TblR.read (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
     (i : Word) (hok : tblOK m b i = true) :
-    t.get? i.toNat = some (decI (tblW m b i)) ∧ (tblW m b i).toNat < 2 ^ 32 := by
+    t.get? i.toNat = some (decI (tblW m b i)) ∧ HW (tblW m b i) := by
   unfold tblOK at hok
   unfold tblW
   by_cases hs : i < szW m b
@@ -539,7 +539,7 @@ theorem tblPutW_frame {m m' : Mem} {b : ArrId} (hb : TblIx b) {i w : Word}
 
 /-- **`tbl_put` binds the id**: from `t` to the table `t'` that is `t` with `i` bound to `w`. -/
 theorem TblR.put {m m' : Mem} {b : ArrId} {t t' : ConLeche.Frontend.IdTable (Idx k)}
-    (h : TblR m b t) (hb : TblIx b) (i w : Word) (hw : w.toNat < 2 ^ 32)
+    (h : TblR m b t) (hb : TblIx b) (i w : Word) (hw : HW w)
     (hp : tblPutW m b i w = some m')
     (ht' : ∀ j, t'.get? j = if j = i.toNat then some (decI w) else t.get? j) :
     TblR m' b t' := by

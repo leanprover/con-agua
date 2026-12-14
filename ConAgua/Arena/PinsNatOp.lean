@@ -130,7 +130,7 @@ abbrev CmpArmR (R : Mem → AState → Prop) (g : FnName) (arm : Nat → Nat →
   ∀ (n : Nat) (s₀ : St) (a₀ : AState), R s₀.mem a₀ → ∀ (oa la ob lb t f us : Word),
     SliceOK s₀.mem oa la → SliceOK s₀.mem ob lb →
     Norm (vpool s₀.mem) oa.toNat la.toNat → Norm (vpool s₀.mem) ob.toNat lb.toNat →
-    t.toNat < 2 ^ 32 → f.toNat < 2 ^ 32 → us.toNat < 2 ^ 32 →
+    HW t → HW f → HW us →
     boolTrueName.run a₀ = .ok (decI t, a₀) → boolFalseName.run a₀ = .ok (decI f, a₀) →
     emptyLevels.run a₀ = .ok (decI us, a₀) →
     ⦃fun s => s = s₀⦄

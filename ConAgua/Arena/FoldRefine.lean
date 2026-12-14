@@ -218,7 +218,7 @@ variable (r us rP : Word)
 fuel `fu.toNat`. -/
 def FGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h k fu x : Word), ArenaD m a →
-    h.toNat < 2 ^ 32 → foldW n m h k r us rP fu = some (x, m') →
+    HW h → foldW n m h k r us rP fu = some (x, m') →
     ∃ a', (foldPrefixGo (decI r) (decI us) rP.toNat fu.toNat (decE h) k.toNat).run a =
       .ok (decE x, a') ∧ ArenaD m' a'
 
@@ -231,7 +231,7 @@ def FArmRef (n : Nat)
 /-- The same for the five arms, given the view checks of each. -/
 def FArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h k fu x : Word), ArenaD m a →
-    h.toNat < 2 ^ 32 →
+    HW h →
     (viewOKA m h → tagW h = 4 → FArmRef r us rP n foldAppW
       (foldArmApp (decI r) (decI us) rP.toNat fu.toNat (decE h) k.toNat
         (decE (tfld m APP (tierW h) (idxA h) 0))
@@ -366,7 +366,7 @@ end walk
 /-- **The tail of every arm**: intern the node (`op`, refined by the model `mkr`) and record it in
 the memo (the shared continuation `foldAppW.k_intern_bvar`). -/
 theorem ftail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h c r : Word) (m' : Mem)
-    (hh : h.toNat < 2 ^ 32)
+    (hh : HW h)
     (hmk : ∀ r₃ m₃, mkr = some (r₃, m₃) →
       AM.ok op a₂ ∧ ArenaD m₃ (AM.st op a₂) ∧ AM.res op a₂ = decE r₃)
     (hb : foldAppW.k_intern_bvar h c mkr = some (r, m')) :
@@ -591,7 +591,7 @@ theorem hw_mask32 (x : Word) : HW (x &&& 4294967295) := by
 
 /-- **The model of `fold_entry` refines `foldPrefixFast`** at the counter's fuel `f.toNat`. -/
 theorem foldEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
-    (r us rP h k f x : Word) (hh : h.toNat < 2 ^ 32) (hr : HW r) (hus : HW us)
+    (r us rP h k f x : Word) (hh : HW h) (hr : HW r) (hus : HW us)
     (hb : foldEntryW (n + 1) m r us rP h k f = some (x, m')) :
     ∃ a', (foldPrefixFast f.toNat (decI r) (decI us) rP.toNat (decE h) k.toNat).run a =
       .ok (decE x, a') ∧ ArenaD m' a' ∧ HW x := by
@@ -618,7 +618,7 @@ theorem foldEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
 same handle, in a related state, at every L fuel; the result is a handle. -/
 @[refines ConRon.Arena.foldPrefixFast]
 theorem foldEntry_refines (p : Prog) (hp : FoldProg p) (n : Nat) (s₀ : St) (a₀ : AState)
-    (hA : ArenaD s₀.mem a₀) (r us rP h k f : Word) (hh : h.toNat < 2 ^ 32) (hr : HW r)
+    (hA : ArenaD s₀.mem a₀) (r us rP h k f : Word) (hh : HW h) (hr : HW r)
     (hus : HW us) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "fold_entry" [r, us, rP, h, k, f]

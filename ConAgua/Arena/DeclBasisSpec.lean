@@ -42,7 +42,7 @@ open L.Ind
 /-- **A pin read is the twin's** (`pinAt`), the memory unchanged. -/
 theorem pinAtW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
     (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlt : i < 48 := by decide) :
-    m' = m ∧ r = [pinW m (1 + i.toNat)] ∧ (pinW m (1 + i.toNat)).toNat < 2 ^ 32 ∧
+    m' = m ∧ r = [pinW m (1 + i.toNat)] ∧ HW (pinW m (1 + i.toNat)) ∧
       (pinAt i.toNat).run a = .ok (decI (pinW m (1 + i.toNat)), a) := by
   have hi' : i.toNat < 48 := UInt64.lt_iff_toNat_lt.mp hlt
   have h66 : ¬ 63 ≤ i := fun e => by have := UInt64.le_iff_toNat_le.mp e; simp at this; omega
@@ -65,7 +65,7 @@ theorem pinAtW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
 /-- **Slot `48`'s read is the twin's** (`pinAt 48`, word `71`), the memory unchanged. -/
 theorem pinAtW_ok48 {m m' : Mem} {a : AState} {r : List Word}
     (h : pinAtW m 48 = some (r, m')) (hP : PinsR m a.pins) :
-    m' = m ∧ r = [pinW m 71] ∧ (pinW m 71).toNat < 2 ^ 32 ∧
+    m' = m ∧ r = [pinW m 71] ∧ HW (pinW m 71) ∧
       (pinAt 48).run a = .ok (decI (pinW m 71), a) := by
   unfold pinAtW at h
   by_cases h0 : pinW m 0 = 0
@@ -81,7 +81,7 @@ unchanged. -/
 theorem pinAtW_okLit {m m' : Mem} {a : AState} {i : Word} {r : List Word}
     (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) (hlo : 49 ≤ i := by decide)
     (hhi : i < 63 := by decide) :
-    m' = m ∧ r = [pinW m (24 + i.toNat)] ∧ (pinW m (24 + i.toNat)).toNat < 2 ^ 32 ∧
+    m' = m ∧ r = [pinW m (24 + i.toNat)] ∧ HW (pinW m (24 + i.toNat)) ∧
       (pinAt i.toNat).run a = .ok (decI (pinW m (24 + i.toNat)), a) := by
   have hlo' : 49 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hlo
   have hhi' : i.toNat < 63 := UInt64.lt_iff_toNat_lt.mp hhi
@@ -106,7 +106,7 @@ theorem pinAtW_okLit {m m' : Mem} {a : AState} {i : Word} {r : List Word}
 /-- **Any pin read is the twin's**, the memory unchanged (the three layouts of `pin_at`). -/
 theorem pinAtW_okAny {m m' : Mem} {a : AState} {i : Word} {r : List Word}
     (h : pinAtW m i = some (r, m')) (hP : PinsR m a.pins) :
-    m' = m ∧ ∃ w : Word, r = [w] ∧ w.toNat < 2 ^ 32 ∧ (pinAt i.toNat).run a = .ok (decI w, a) := by
+    m' = m ∧ ∃ w : Word, r = [w] ∧ HW w ∧ (pinAt i.toNat).run a = .ok (decI w, a) := by
   by_cases h51 : i = 48
   · subst h51
     obtain ⟨e1, e2, e3, e4⟩ := pinAtW_ok48 h hP
@@ -145,8 +145,8 @@ theorem oroW_k2 {x : Option (List Word × Mem)} {r : List Word} {m' : Mem}
     exact ⟨r0, rfl, rfl⟩
 
 theorem oroW_ok {m m' : Mem} {a : AState} {w : Word} {r : List Word}
-    (h : oroW m w = some (r, m')) (hP : PinsR m a.pins) (hw : w.toNat < 2 ^ 32) :
-    m' = m ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+    (h : oroW m w = some (r, m')) (hP : PinsR m a.pins) (hw : HW w) :
+    m' = m ∧ HW (r.headD 0) ∧
       (ofReduceOp (decI w)).run a = .ok (decI (r.headD 0), a) := by
   rw [oroW.arm1] at h
   cases h1 : pinAtW m 44 with
@@ -186,7 +186,7 @@ local notation "V" => ConLeche.CheckMode.verified
 theorem ofReduceOp_refines (p : Prog) (hpa : p.lookup "pin_at" = some pinAtL)
     (hp : p.lookup "of_reduce_op" = some ofReduceOpL) (n : Nat) (s₀ : St) (a₀ : AState)
     (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis w : Word)
-    (hS : StageR vis fe s₀.mem a₀) (hw : w.toNat < 2 ^ 32) :
+    (hS : StageR vis fe s₀.mem a₀) (hw : HW w) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "of_reduce_op" [w]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ofReduceOp (decI w)) a₀ ∧
       KeepPost vis fe decW0N s₀.mem s'.mem (AM.st (ofReduceOp (decI w)) a₀) r

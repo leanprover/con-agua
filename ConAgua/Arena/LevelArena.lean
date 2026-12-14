@@ -31,7 +31,7 @@ open ConLeche
 
 /-- The store's name decoder on handle words. -/
 def nameN (ns : NStore) (w : Word) (x : Name) : Prop :=
-  w.toNat < 2 ^ 32 ∧ denoteN ns (decI w) = some x
+  HW w ∧ denoteN ns (decI w) = some x
 
 theorem nameN_rel (ns : NStore) (hwf : NStoreWF ns) : NameRel (nameN ns) := by
   refine ⟨fun w x y hx hy => ?_, fun w w' x hx hy => ?_⟩
@@ -162,7 +162,7 @@ end view
 /-- **Under `ArenaR`, a level handle denotes its readback**: `denoteL` of the handle is related
 to the handle's word by `LvR` with the store's name decoder. -/
 theorem denoteLAux_lvR {m : Mem} {a : AState} (hR : ArenaR m a) (f : Nat) :
-    ∀ (h : Word) (l : Level), h.toNat < 2 ^ 32 → denoteLAux a.store.lss.ls f (decI h) = some l →
+    ∀ (h : Word) (l : Level), HW h → denoteLAux a.store.lss.ls f (decI h) = some l →
       LvR (nameN a.store.lss.ls.ns) m h l := by
   induction f with
   | zero => intro h l _ e; simp [denoteLAux] at e
@@ -318,12 +318,12 @@ theorem lvsR_of_slice {m : Mem} {a : AState} (hR : ArenaR m a) :
     have hw : prd m o = u.word.toUInt64 := by rw [← vpool_getD m o (by omega)]; exact h1
     rw [hw]; exact denoteL_lvR hR u l hl
 
-theorem decLs_tag0 (h : Word) (hh : h.toNat < 2 ^ 32) :
+theorem decLs_tag0 (h : Word) (hh : HW h) :
     ((decI h : LsIdx).tag == LsTag.list) = (tagW h == 0) := decI_tag_beq h hh 0 (by decide)
 
 /-- **Under `ArenaR`, L's view of a level-list handle is the arena's**: the record's slice holds
 the list's handle words, a slice in use. -/
-theorem lsNodeW_store' {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : h.toNat < 2 ^ 32)
+theorem lsNodeW_store' {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : HW h)
     {ids : List LIdx} (hv : a.store.lss.view (decI h) = some ids) :
     lsNodeW m h = [tfld m LVLS (tierW h) (idxW h) 0, tfld m LVLS (tierW h) (idxW h) 1] ∧
       SliceOK m (tfld m LVLS (tierW h) (idxW h) 0) (tfld m LVLS (tierW h) (idxW h) 1) ∧
@@ -359,7 +359,7 @@ theorem lsNodeW_store' {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh :
   · simp [g0] at hg
 
 /-- `lsNodeW_store'` with the slice below the pool top. -/
-theorem lsNodeW_store {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : h.toNat < 2 ^ 32)
+theorem lsNodeW_store {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : HW h)
     {ids : List LIdx} (hv : a.store.lss.view (decI h) = some ids) :
     lsNodeW m h = [tfld m LVLS (tierW h) (idxW h) 0, tfld m LVLS (tierW h) (idxW h) 1] ∧
       (tfld m LVLS (tierW h) (idxW h) 0).toNat + (tfld m LVLS (tierW h) (idxW h) 1).toNat ≤ m.top.toNat ∧
@@ -370,7 +370,7 @@ theorem lsNodeW_store {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : 
 
 /-- **A level-list handle `ls_node` reads is a node of the store**, its length the record's
 count. -/
-theorem lsNodeW_view {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : h.toNat < 2 ^ 32)
+theorem lsNodeW_view {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : HW h)
     (hne : lsNodeW m h ≠ []) :
     ∃ ids : List LIdx, a.store.lss.view (decI h) = some ids ∧
       (lsNodeW m h).tail.headD 0 = tfld m LVLS (tierW h) (idxW h) 1 ∧

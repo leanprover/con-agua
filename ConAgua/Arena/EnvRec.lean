@@ -77,7 +77,7 @@ def flg? (i : Nat) : Option (Option ConLeche.IndFlags) := (a i).map flagsOfWord
 /-- Word `i`, a handle (a word below `2^32`). -/
 def hd? {k : IdxKind} (i : Nat) : Option (Idx k) := do
   let w ← a i
-  if w.toNat < 2 ^ 32 then some (decI w) else none
+  if HW w then some (decI w) else none
 
 /-- The handles at `off`, …, `off + len - 1`. -/
 def hslice? {k : IdxKind} (off cnt : Nat) : Option (List (Idx k)) :=

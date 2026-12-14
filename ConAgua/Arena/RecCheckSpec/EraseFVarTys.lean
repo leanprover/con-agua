@@ -77,8 +77,8 @@ theorem rcFresh {vis : Word} {fe : IFEnv} {m m1 : Mem} {a : AState}
 /-- `erase_fvar_tys` simulates `eraseFVarTys`. -/
 theorem eftF_ok (fe : IFEnv) (vis : Word) (n : Nat) {m m' : Mem}
     {a : AState} {e : Word} {r : List Word} (h : eftF n m e = some (r, m')) (hS : StageR vis fe m a)
-    (he : H e) (hP : RcMR m) :
-    ∃ a', (ConRon.Arena.eraseFVarTys (decE e)).run a = .ok (decE (r.headD 0), a') ∧ H (r.headD 0) ∧
+    (he : HW e) (hP : RcMR m) :
+    ∃ a', (ConRon.Arena.eraseFVarTys (decE e)).run a = .ok (decE (r.headD 0), a') ∧ HW (r.headD 0) ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ RcMR m' := by
   rcases n with _ | n
   · cases h
@@ -110,9 +110,9 @@ theorem tcpF_succ (n : Nat) (m : Mem) (pfo pfl e : Word) :
 theorem tcpF_ok (fe : IFEnv) (vis : Word) (n : Nat) {m m' : Mem}
     {a : AState} {pfo pfl e : Word} {pfvs : List EIdx} {r : List Word}
     (h : tcpF n m pfo pfl e = some (r, m')) (hS : StageR vis fe m a) (hpf : HSl0 m pfo pfl pfvs)
-    (he : H e) (hP : RcMR m) :
+    (he : HW e) (hP : RcMR m) :
     ∃ a', (ConRon.Arena.targetCanonParams pfvs (decE e)).run a = .ok (decE (r.headD 0), a') ∧
-      H (r.headD 0) ∧ StageR vis fe m' a' ∧ IWGrow m m' ∧ RcMR m' := by
+      HW (r.headD 0) ∧ StageR vis fe m' a' ∧ IWGrow m m' ∧ RcMR m' := by
   rcases n with _ | n
   · cases h
   rw [tcpF_succ, tcpF.j1] at h
@@ -156,10 +156,10 @@ include L
 memos well formed before and after. -/
 @[refines ConRon.Arena.eraseFVarTys]
 theorem eraseFVarTys_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis e : Word) (he : H e) (hS : StageR vis fe s₀.mem a₀) (hP : RcMR s₀.mem) :
+    (fe : IFEnv) (vis e : Word) (he : HW e) (hS : StageR vis fe s₀.mem a₀) (hP : RcMR s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "erase_fvar_tys" [e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.eraseFVarTys (decE e)) a₀ ∧
-      decE (r.headD 0) = AM.res (ConRon.Arena.eraseFVarTys (decE e)) a₀ ∧ H (r.headD 0) ∧
+      decE (r.headD 0) = AM.res (ConRon.Arena.eraseFVarTys (decE e)) a₀ ∧ HW (r.headD 0) ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.eraseFVarTys (decE e)) a₀) ∧
       IWGrow s₀.mem s'.mem ∧ RcMR s'.mem; ⊤⦄ := by
   refine triple_post (eftF_spec p L (n + 1) s₀ e) ?_
@@ -171,11 +171,11 @@ theorem eraseFVarTys_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx �
 /-- **`target_canon_params` refines `targetCanonParams`** (through `replace_fvars`' stub). -/
 @[refines ConRon.Arena.targetCanonParams]
 theorem targetCanonParams_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis pfo pfl e : Word) (pfvs : List EIdx) (he : H e) (hS : StageR vis fe s₀.mem a₀)
+    (fe : IFEnv) (vis pfo pfl e : Word) (pfvs : List EIdx) (he : HW e) (hS : StageR vis fe s₀.mem a₀)
     (hpf : HSl0 s₀.mem pfo pfl pfvs) (hP : RcMR s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "target_canon_params" [pfo, pfl, e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.targetCanonParams pfvs (decE e)) a₀ ∧
-      decE (r.headD 0) = AM.res (ConRon.Arena.targetCanonParams pfvs (decE e)) a₀ ∧ H (r.headD 0) ∧
+      decE (r.headD 0) = AM.res (ConRon.Arena.targetCanonParams pfvs (decE e)) a₀ ∧ HW (r.headD 0) ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.targetCanonParams pfvs (decE e)) a₀) ∧
       IWGrow s₀.mem s'.mem ∧ RcMR s'.mem; ⊤⦄ := by
   refine triple_post (tcp_specF p L (n + 1) s₀ pfo pfl e) ?_
@@ -200,7 +200,7 @@ theorem NcOut.tco {m : Mem} {r : List Word} {x : Option (Nat × List (IConstantV
   | some y => exact h
 
 /-- `target_ctors_of` simulates `targetCtorsOf`. -/
-theorem tcoW_ok (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis I : Word) (hI : H I) (n : Nat) {m m' : Mem} {a : AState} {r : List Word} (h : tcoW (n + 2) m vis I = some (r, m'))
+theorem tcoW_ok (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis I : Word) (hI : HW I) (n : Nat) {m m' : Mem} {a : AState} {r : List Word} (h : tcoW (n + 2) m vis I = some (r, m'))
     (hS : StageR vis fe m a) :
     ∃ x a', (ConRon.Arena.targetCtorsOf fe (decI I)).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' ∧ NcOut m' r x ∧ MFr [] [] m m' := by
@@ -213,7 +213,7 @@ theorem tcoW_ok (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis I : Word
 /-- **`target_ctors_of` refines `targetCtorsOf`** (through `nest_container`'s stubs). -/
 @[refines ConRon.Arena.targetCtorsOf]
 theorem targetCtorsOf_refines (p : Prog) (L : RcLook p) (n : Nat) (s₀ : St) (a₀ : AState)
-    (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis I : Word) (hI : H I) (hS : StageR vis fe s₀.mem a₀) :
+    (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis I : Word) (hI : HW I) (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 2)) "target_ctors_of" [vis, I]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.targetCtorsOf fe (decI I)) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.targetCtorsOf fe (decI I)) a₀) ∧

@@ -107,7 +107,7 @@ theorem viewN_str (hg : tagW h = 1) (hc : ¬ tcnt m NSTR (tierW h) ≤ idxW h) :
     ∃ s, (viewN (decI h)).run a = .ok (.str (decI (tfld m NSTR (tierW h) (idxW h) 0)) s, a) ∧
       SliceOK m (tfld m NSTR (tierW h) (idxW h) 1) (tfld m NSTR (tierW h) (idxW h) 2) ∧
       sliceL (vpool m) (tfld m NSTR (tierW h) (idxW h) 1).toNat (tfld m NSTR (tierW h) (idxW h) 2).toNat =
-        strWords s ∧ (tfld m NSTR (tierW h) (idxW h) 0).toNat < 2 ^ 32 := by
+        strWords s ∧ HW (tfld m NSTR (tierW h) (idxW h) 0) := by
   have e1 : ((decI h : NIdx).tag = 1) := (decI_tag_eq h hh 1 (by decide)).mpr (by rw [hg]; rfl)
   obtain ⟨x, hx, hr⟩ := ConsR.node hR.nstr (tierW h) (tierW_le h)
     (idxW h) (UInt64.not_le.mp hc)

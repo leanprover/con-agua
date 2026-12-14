@@ -46,7 +46,7 @@ theorem bvarBClear_run (a : AState) : bvarBClear.run a = .ok ((), withBC a ∅) 
 
 /-- **`memo_set` is `bvarBSet`.** -/
 theorem ArenaR.memo_set (m m' : Mem) (a : AState) (hR : ArenaR m a) (k v : Word)
-    (hk : k.toNat < 2 ^ 32) (hs : msetG bmSch m k 0 v = some m') :
+    (hk : HW k) (hs : msetG bmSch m k 0 v = some m') :
     ArenaR m' (withBC a (a.memos.bvarBC.insert (decE k) v.toNat)) := by
   have hf := msetG_frame bmSch bmSch_wf m m' k 0 v hs
   exact hR.with_memos hf (by apart) (by apart) (by
@@ -100,13 +100,13 @@ at `c = 0` the L code aborts where the twin throws. -/
 /-- What `bb_go`'s model at L fuel `n` and counter `c` says about the arena walk at `c.toNat`. -/
 def GoOK (n : Nat) : Prop :=
   ∀ (F : Nat) (m m' : Mem) (a : AState) (h c r : Word), (c.toNat ≤ F ∨ n ≤ F) → ArenaR m a →
-    h.toNat < 2 ^ 32 → bbW n m h c = some (r, m') →
+    HW h → bbW n m h c = some (r, m') →
     ∃ a', (bvarBoundGo F (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a'
 
 /-- The same for `bb_node`'s model and the arena's view-and-arm. -/
 def NodeOK (n : Nat) : Prop :=
   ∀ (F : Nat) (m m' : Mem) (a : AState) (h c r : Word), (c.toNat ≤ F ∨ n ≤ F) → ArenaR m a →
-    h.toNat < 2 ^ 32 → bbNodeW n m h c = some (r, m') →
+    HW h → bbNodeW n m h c = some (r, m') →
     ∃ a', (bbNodeA F (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a'
 
 theorem goOK_succ (n : Nat) (ih : NodeOK n) : GoOK (n + 1) := by
@@ -139,7 +139,7 @@ theorem goOK_succ (n : Nat) (ih : NodeOK n) : GoOK (n + 1) := by
 
 /-- The `app` arm: two children, `max x y`. -/
 theorem bbAppArm_ok (n : Nat) (ih : GoOK n) (F : Nat) (m m' : Mem) (a : AState)
-    (hR : ArenaR m a) (c fw aw r : Word) (hf : fw.toNat < 2 ^ 32) (ha : aw.toNat < 2 ^ 32)
+    (hR : ArenaR m a) (c fw aw r : Word) (hf : HW fw) (ha : HW aw)
     (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : bbAppK₁ n c aw (bbW n m fw c) = some (r, m')) :
     ∃ a', (bvarBoundArmApp F (decE fw) (decE aw)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
@@ -158,7 +158,7 @@ theorem bbAppArm_ok (n : Nat) (ih : GoOK n) (F : Nat) (m m' : Mem) (a : AState)
 
 /-- The binder arm (`lam`, `forallE`): two children, `max x (y - 1)`. -/
 theorem bbBindArm_ok (n : Nat) (ih : GoOK n) (F : Nat) (m m' : Mem) (a : AState)
-    (hR : ArenaR m a) (c tw bw r : Word) (ht : tw.toNat < 2 ^ 32) (hb' : bw.toNat < 2 ^ 32)
+    (hR : ArenaR m a) (c tw bw r : Word) (ht : HW tw) (hb' : HW bw)
     (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : bbBindK₁ n c bw (bbW n m tw c) = some (r, m')) :
     ∃ a', (bvarBoundArmBind F (decE tw) (decE bw)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
@@ -177,8 +177,8 @@ theorem bbBindArm_ok (n : Nat) (ih : GoOK n) (F : Nat) (m m' : Mem) (a : AState)
 
 /-- The `letE` arm: three children, `max (max x y) (z - 1)`. -/
 theorem bbLetArm_ok (n : Nat) (ih : GoOK n) (F : Nat) (m m' : Mem) (a : AState)
-    (hR : ArenaR m a) (c tw vw bw r : Word) (ht : tw.toNat < 2 ^ 32) (hv : vw.toNat < 2 ^ 32)
-    (hb' : bw.toNat < 2 ^ 32) (hF : c.toNat ≤ F ∨ n ≤ F)
+    (hR : ArenaR m a) (c tw vw bw r : Word) (ht : HW tw) (hv : HW vw)
+    (hb' : HW bw) (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : bbLetK₁ n c vw bw (bbW n m tw c) = some (r, m')) :
     ∃ a', (bvarBoundArmLet F (decE tw) (decE vw) (decE bw)).run a = .ok (r.toNat, a') ∧
       ArenaR m' a' := by
@@ -313,7 +313,7 @@ theorem bvarBoundMemo_run (F : Nat) (e : EIdx) (a : AState) :
 /-- **The model of `bb_memo` refines `bvarBoundMemo` at any twin fuel `F`** with `c.toNat ≤ F` or the
 L fuel `n ≤ F` (the walk's counter or its L fuel bounds the twin's). -/
 theorem bbMemoW_correctF (n F : Nat) (m m' : Mem) (a : AState) (hR : ArenaR m a)
-    (h c r : Word) (hh : h.toNat < 2 ^ 32) (hF : c.toNat ≤ F ∨ n ≤ F)
+    (h c r : Word) (hh : HW h) (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : bbMemoW n m h c = some (r, m')) :
     ∃ a', (bvarBoundMemo F (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
   simp only [bbMemoW] at hb
@@ -332,7 +332,7 @@ theorem bbMemoW_correctF (n F : Nat) (m m' : Mem) (a : AState) (hR : ArenaR m a)
 
 /-- **The model of `bb_memo` refines `bvarBoundMemo`** at the counter's value `c.toNat`. -/
 theorem bbMemoW_correct (n : Nat) (m m' : Mem) (a : AState) (hR : ArenaR m a)
-    (h c r : Word) (hh : h.toNat < 2 ^ 32) (hb : bbMemoW n m h c = some (r, m')) :
+    (h c r : Word) (hh : HW h) (hb : bbMemoW n m h c = some (r, m')) :
     ∃ a', (bvarBoundMemo c.toNat (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
   exact bbMemoW_correctF n _ m m' a hR h c r hh (.inl (Nat.le_refl _)) hb
 
@@ -343,7 +343,7 @@ theorem bbMemo_refines (p : Prog) (hpf : p.lookup "bm_find" = some (memoFindG bm
     (hps : p.lookup "bm_put" = some (memoPutG bmSch)) (hpc : p.lookup "bm_clear" = some (memoClearG bmSch))
     (hp : p.lookup "bb_go" = some bbGo) (hpn : p.lookup "bb_node" = some bbNode)
     (hpm : p.lookup "bb_memo" = some bbMemo) (n : Nat) (s₀ : St) (a₀ : AState)
-    (hR : ArenaR s₀.mem a₀) (h c : Word) (hh : h.toNat < 2 ^ 32) :
+    (hR : ArenaR s₀.mem a₀) (h c : Word) (hh : HW h) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "bb_memo" [h, c]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (bvarBoundMemo c.toNat (decE h)) a₀ ∧

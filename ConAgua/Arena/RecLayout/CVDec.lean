@@ -40,7 +40,7 @@ theorem bool?_word {R : Nat → Option Word} {i : Nat} {b : Bool} (h : bool? R i
   simp only [bool?, Option.map_eq_some_iff] at h; exact h
 
 theorem hd?_some {k : IdxKind} {a : Nat → Option Word} {i : Nat} {x : Idx k} (h : hd? a i = some x) :
-    ∃ w, a i = some w ∧ w.toNat < 2 ^ 32 ∧ x = decI w := by
+    ∃ w, a i = some w ∧ HW w ∧ x = decI w := by
   cases e : a i with
   | none => simp [hd?, e] at h
   | some w => simp [hd?, e] at h; exact ⟨w, rfl, h.1, h.2.symm⟩
@@ -84,7 +84,7 @@ theorem decCV_of {R : Nat → Option Word} {q : Nat} {cv : IConstantVal}
 
 /-- A decoded value's name word. -/
 theorem decCV_name {a : Nat → Option Word} {q : Nat} {cv : IConstantVal} (h : decCV a q = some cv) :
-    ∃ w, a q = some w ∧ w.toNat < 2 ^ 32 ∧ cv.name = decI w := by
+    ∃ w, a q = some w ∧ HW w ∧ cv.name = decI w := by
   have hn := (decCV_eq_some.mp h).1
   cases e : a q with
   | none => simp [hd?, e] at hn
@@ -92,9 +92,9 @@ theorem decCV_name {a : Nat → Option Word} {q : Nat} {cv : IConstantVal} (h : 
 
 /-- The pure words of a decoded `IConstantVal` (the name, the slice's length, the type). -/
 theorem decCV_words {a : Nat → Option Word} {q : Nat} {cv : IConstantVal} (h : decCV a q = some cv) :
-    (∃ w, a q = some w ∧ w.toNat < 2 ^ 32 ∧ cv.name = decI w) ∧
+    (∃ w, a q = some w ∧ HW w ∧ cv.name = decI w) ∧
     (∃ w, a (q + CV.lpsLen.toNat) = some w ∧ cv.levelParams.length = w.toNat) ∧
-    (∃ w, a (q + CV.type.toNat) = some w ∧ w.toNat < 2 ^ 32 ∧ cv.type = decI w) := by
+    (∃ w, a (q + CV.type.toNat) = some w ∧ HW w ∧ cv.type = decI w) := by
   obtain ⟨hn, hl, ht⟩ := decCV_eq_some.mp h
   refine ⟨hd?_some hn, ?_, hd?_some ht⟩
   obtain ⟨o, c, -, hc, hs⟩ := hlist?_words hl
@@ -196,7 +196,7 @@ theorem decCI_cv {R : Nat → Option Word} {p : Nat} {x : IConstantInfo}
 
 /-- A decoded record's name word (its constant value's, at `p + CI.cv`). -/
 theorem decCI_name {a : Nat → Option Word} {p : Nat} {ci : IConstantInfo} (h : decCI a p = some ci) :
-    ∃ w, a (p + CI.cv.toNat) = some w ∧ w.toNat < 2 ^ 32 ∧ ci.name = decI w := by
+    ∃ w, a (p + CI.cv.toNat) = some w ∧ HW w ∧ ci.name = decI w := by
   obtain ⟨w, h1, h2, h3⟩ := decCV_name (decCI_cv h)
   refine ⟨w, h1, h2, ?_⟩
   rw [← h3]; cases ci <;> rfl

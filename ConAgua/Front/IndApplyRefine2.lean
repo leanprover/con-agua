@@ -147,7 +147,7 @@ theorem allocW_ext {m m' : Mem} {k o : Word} (hs : (m.arr64 IFL).size < 2 ^ 63)
 
 theorem lkW_name {m : Mem} {st : StateD} (hD : StateDR m st) {x w : Word} (a : AState)
     (h : lkW m NID x = some w) :
-    (st.name x.toNat).run a = .ok (decI w, a) ∧ w.toNat < 2 ^ 32 := by
+    (st.name x.toNat).run a = .ok (decI w, a) ∧ HW w := by
   unfold lkW at h
   split at h
   · rename_i hok
@@ -158,7 +158,7 @@ theorem lkW_name {m : Mem} {st : StateD} (hD : StateDR m st) {x w : Word} (a : A
 
 theorem lkW_expr {m : Mem} {st : StateD} (hD : StateDR m st) {x w : Word} (a : AState)
     (h : lkW m EID x = some w) :
-    (getDeclD st x.toNat).run a = .ok (decE w, a) ∧ w.toNat < 2 ^ 32 := by
+    (getDeclD st x.toNat).run a = .ok (decE w, a) ∧ HW w := by
   unfold lkW at h
   split at h
   · rename_i hok
@@ -403,7 +403,7 @@ theorem mapW_twin {α : Type} {kd : IdxKind} {n : Nat} {m m' : Mem} {o l sz s f 
     (h : mapW n m o l sz s f = some (lo, l', m')) (a : AState) (xs : List α) (ids : α → Nat)
     (look : Nat → AM (Idx kd)) (hlen : l.toNat = xs.length)
     (hid : ∀ k (hk : k < xs.length), (rdW (m.arr64 IFR) (o + sz * UInt64.ofNat k + s)).toNat = ids xs[k])
-    (hlk : ∀ x w, mapLk m f x = some w → (look x.toNat).run a = .ok (decI w, a) ∧ w.toNat < 2 ^ 32) :
+    (hlk : ∀ x w, mapLk m f x = some w → (look x.toNat).run a = .ok (decI w, a) ∧ HW w) :
     (xs.mapM fun x => look (ids x)).run a = .ok (islice (k := kd) m' lo.toNat xs.length, a) ∧
       IExt m m' ∧ TopOK m' ∧ l' = l ∧ lo.toNat = topN m IFL + 1 ∧ topN m' IFL = topN m IFL + xs.length ∧
       ∀ c, c < xs.length → (wd m' IFL (lo.toNat + c)).toNat < 2 ^ 32 := by

@@ -75,7 +75,7 @@ l_model bleTrue_specW (p : Prog) (hp : p.lookup "ble_true" = some bleTrueL)
 /-- **`ble_true(a, b)` refines `bleTrue`**: `Nat.ble a b = true` at `Bool`. -/
 @[refines ConRon.Arena.bleTrue]
 theorem bleTrue_ref (hX : StrStmtsProg p) (a b : Word) :
-    CallRef p "ble_true" [a, b] (fun m s => StageR vis fe m s ∧ H a ∧ H b)
+    CallRef p "ble_true" [a, b] (fun m s => StageR vis fe m s ∧ HW a ∧ HW b)
       (bleTrue (decE a) (decE b)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => bleTrueW p (k + 1) mm a b)
     (fun k s₀ => bleTrue_specW p hX.lBleTrue (k + 1) s₀ a b) fun k m s ⟨hS, ha, hb⟩ => ?_
@@ -120,7 +120,7 @@ l_model utf8Geq_specW (p : Prog) (hp : p.lookup "utf8_geq" = some utf8GeqL)
 /-- **`utf8_geq(n, k)` refines `utf8Geq`**. -/
 @[refines ConRon.Arena.utf8Geq]
 theorem utf8Geq_ref (hX : StrStmtsProg p) (n k : Word) :
-    CallRef p "utf8_geq" [n, k] (fun m s => StageR vis fe m s ∧ H n) (utf8Geq (decE n) k.toNat)
+    CallRef p "utf8_geq" [n, k] (fun m s => StageR vis fe m s ∧ HW n) (utf8Geq (decE n) k.toNat)
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun j mm => utf8GeqW p (j + 1) mm n k)
     (fun j s₀ => utf8Geq_specW p hX.lUtf8Geq (j + 1) s₀ n k) fun j m s ⟨hS, hn⟩ => ?_
@@ -137,7 +137,7 @@ l_model utf8Leq_specW (p : Prog) (hp : p.lookup "utf8_leq" = some utf8LeqL)
 /-- **`utf8_leq(n, k)` refines `utf8Leq`**. -/
 @[refines ConRon.Arena.utf8Leq]
 theorem utf8Leq_ref (hX : StrStmtsProg p) (n k : Word) :
-    CallRef p "utf8_leq" [n, k] (fun m s => StageR vis fe m s ∧ H n) (utf8Leq (decE n) k.toNat)
+    CallRef p "utf8_leq" [n, k] (fun m s => StageR vis fe m s ∧ HW n) (utf8Leq (decE n) k.toNat)
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun j mm => utf8LeqW p (j + 1) mm n k)
     (fun j s₀ => utf8Leq_specW p hX.lUtf8Leq (j + 1) s₀ n k) fun j m s ⟨hS, hn⟩ => ?_
@@ -154,7 +154,7 @@ l_model utf8U_specW (p : Prog) (hp : p.lookup "utf8_u" = some utf8UL)
 /-- **`utf8_u(x)` refines `utf8U`**: `UInt8.ofNat x`. -/
 @[refines ConRon.Arena.utf8U]
 theorem utf8U_ref (hX : StrStmtsProg p) (x : Word) :
-    CallRef p "utf8_u" [x] (fun m s => StageR vis fe m s ∧ H x) (utf8U (decE x))
+    CallRef p "utf8_u" [x] (fun m s => StageR vis fe m s ∧ HW x) (utf8U (decE x))
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun j mm => utf8UW p (j + 1) mm x)
     (fun j s₀ => utf8U_specW p hX.lUtf8U (j + 1) s₀ x) fun j m s ⟨hS, hx⟩ => ?_
@@ -248,11 +248,11 @@ l_model strCertApplied_specW (p : Prog) (hp : p.lookup "str_cert_applied" = some
 `d = 1`, then `Nat.mod`, `Nat.add`, `UInt8.ofNat`. -/
 @[refines ConRon.Arena.utf8Byte]
 theorem utf8Byte_ref (hX : StrStmtsProg p) (n d mw k : Word) :
-    CallRef p "utf8_byte" [n, d, mw, k] (fun m s => StageR vis fe m s ∧ H n)
+    CallRef p "utf8_byte" [n, d, mw, k] (fun m s => StageR vis fe m s ∧ HW n)
       (utf8Byte (decE n) d.toNat mw.toNat k.toNat) (KeepPost vis fe decW0E) := by
   have hM := hX.toMasterProg
   -- the rest after the quotient `q`
-  have rest : ∀ (j : Nat) (m0 m1 : Mem) (s1 : AState) (q : Word), StageR vis fe m1 s1 → H q →
+  have rest : ∀ (j : Nat) (m0 m1 : Mem) (s1 : AState) (q : Word), StageR vis fe m1 s1 → HW q →
       IWGrow m0 m1 → Sim (utf8ByteW.j1 p j mw k q m1)
         (do
           let lm ← litK mw.toNat
@@ -356,7 +356,7 @@ theorem WordsAt.rd {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws) {j 
 
 /-- A slice of a record of handle words decodes to its words. -/
 theorem WordsAt.dec {κ : IdxKind} {m : Mem} {q : Nat} {ws : List Word} (h : WordsAt m q ws)
-    (hH : ∀ w ∈ ws, H w) (i k : Nat) (hk : i + k ≤ ws.length) :
+    (hH : ∀ w ∈ ws, HW w) (i k : Nat) (hk : i + k ≤ ws.length) :
     (decHL m (q + i) k : Option (List (Idx κ))) = some (((ws.drop i).take k).map decI) := by
   have hlen : ((ws.drop i).take k).length = k := by simp; omega
   have := decHL_words (k := κ) m ((ws.drop i).take k) (q + i)
@@ -403,14 +403,14 @@ def decFlat (ks : List Nat) (m : Mem) (r : List Word) (xs : List (List EIdx)) : 
   FlatAt ks m (r.headD 0).toNat xs
 
 /-- The words of a list of `KeepPost` results are handles. -/
-theorem allH_cons {w : Word} {ws : List Word} (h : H w) (hs : ∀ x ∈ ws, H x) :
-    ∀ x ∈ w :: ws, H x := by
+theorem allH_cons {w : Word} {ws : List Word} (h : HW w) (hs : ∀ x ∈ ws, HW x) :
+    ∀ x ∈ w :: ws, HW x := by
   intro x hx
   rcases List.mem_cons.mp hx with rfl | hx
   · exact h
   · exact hs x hx
 
-theorem allH_nil : ∀ x ∈ ([] : List Word), H x := by simp
+theorem allH_nil : ∀ x ∈ ([] : List Word), HW x := by simp
 
 /-! ## The ranges' hypotheses and bytes -/
 
@@ -433,7 +433,7 @@ theorem utf8RangeHyps_eq (n : EIdx) : utf8RangeHyps n = (do
 one record (`FlatAt [1, 2, 2, 2, 2]`). -/
 @[refines ConRon.Arena.utf8RangeHyps]
 theorem utf8RangeHyps_ref (hX : StrStmtsProg p) (n : Word) :
-    CallRef p "utf8_range_hyps" [n] (fun m s => StageR vis fe m s ∧ H n)
+    CallRef p "utf8_range_hyps" [n] (fun m s => StageR vis fe m s ∧ HW n)
       (utf8RangeHyps (decE n)) (fun m m' a r x =>
         KeepPost vis fe (decFlat [1, 2, 2, 2, 2]) m m' a r x ∧ iwTop m ≤ (r.headD 0).toNat) := by
   refine CallRef.of_sim (M := fun j mm => utf8RangeHypsW p (j + 1) mm n)
@@ -489,7 +489,7 @@ theorem utf8RangeHyps_ref (hX : StrStmtsProg p) (n : Word) :
 as the five ranges' byte lists (`FlatAt [1, 2, 3, 3, 4]`). -/
 @[refines ConRon.Arena.utf8RangeBytes]
 theorem utf8RangeBytes_ref (hX : StrStmtsProg p) (n : Word) :
-    CallRef p "utf8_range_bytes" [n] (fun m s => StageR vis fe m s ∧ H n)
+    CallRef p "utf8_range_bytes" [n] (fun m s => StageR vis fe m s ∧ HW n)
       (utf8RangeBytes (decE n)) (fun m m' a r x =>
         KeepPost vis fe (decFlat [1, 2, 3, 3, 4]) m m' a r x ∧ iwTop m ≤ (r.headD 0).toNat) := by
   refine CallRef.of_sim (M := fun j mm => utf8RangeBytesW p (j + 1) mm n)
@@ -762,7 +762,7 @@ five range records `[ho, hl, bo, bl]` into a fresh slice of five pointers; the r
 slices and the pointers' slice all fresh, at or above the call's top (`RangeAbove`). -/
 @[refines ConRon.Arena.utf8Ranges]
 theorem utf8Ranges_ref (hX : StrStmtsProg p) (n : Word) :
-    CallRef p "utf8_ranges" [n] (fun m s => StageR vis fe m s ∧ H n) (utf8Ranges (decE n))
+    CallRef p "utf8_ranges" [n] (fun m s => StageR vis fe m s ∧ HW n) (utf8Ranges (decE n))
       (fun m m' a' r x => StageR vis fe m' a' ∧ IWGrow m m' ∧
         PtrsL (RangeAbove (iwTop m)) m' (r.headD 0).toNat (r.tail.headD 0).toNat x ∧
         iwTop m ≤ (r.headD 0).toNat ∧ r.tail.headD 0 = 5) := by
@@ -852,7 +852,7 @@ theorem utf8Ranges_ref (hX : StrStmtsProg p) (n : Word) :
 /-- **`bytes_onto(o, l, t)` refines `bytesOnto`** for the bytes `bs` of the `IW` slice `(o, l)`:
 the innermost cell first, as the twin's recursion. -/
 @[refines ConRon.Arena.bytesOnto]
-theorem bytesOnto_ref (hX : StrStmtsProg p) (t : Word) (ht : H t) :
+theorem bytesOnto_ref (hX : StrStmtsProg p) (t : Word) (ht : HW t) :
     ∀ (bs : List EIdx) (o l : Word), CallRef p "bytes_onto" [o, l, t]
       (fun m s => StageR vis fe m s ∧ decHL m o.toNat l.toNat = some bs ∧
         o.toNat + l.toNat ≤ iwTop m)
@@ -889,7 +889,7 @@ theorem bytesOnto_ref (hX : StrStmtsProg p) (t : Word) (ht : H t) :
 hypotheses' `IW` slice, the conclusion. -/
 def Stmt4At (m : Mem) (q : Word) (st : Nat × List EIdx × EIdx) : Prop :=
   ∃ v ho hl c : Word, WordsAt m q.toNat [v, ho, hl, c] ∧ v.toNat = st.1 ∧
-    ho.toNat + hl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some st.2.1 ∧ H c ∧
+    ho.toNat + hl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some st.2.1 ∧ HW c ∧
     decE c = st.2.2
 
 theorem Stmt4At.grow {m m' : Mem} {q : Word} {st : Nat × List EIdx × EIdx} (h : Stmt4At m q st)
@@ -937,7 +937,7 @@ theorem PtrsL.cons_intro {α : Type} {P : Mem → Word → α → Prop} {m : Mem
 `out`, their records' pointers written into `IW[dst ‥ dst + rl)` (allocated above `m0`'s top),
 the rest of `IW` below the top kept. -/
 @[refines ConRon.Arena.strCertSteps]
-theorem strCertSteps_ref (hX : StrStmtsProg p) (l vl : Word) (hl : H l) (m0 : Mem) :
+theorem strCertSteps_ref (hX : StrStmtsProg p) (l vl : Word) (hl : HW l) (m0 : Mem) :
     ∀ (rs : List (List EIdx × List EIdx)) (out : List (Nat × List EIdx × EIdx)) (ro rl dst : Word),
       CallRef p "str_cert_steps" [l, vl, ro, rl, dst]
         (fun m s => StageR vis fe m s ∧ IWGrow m0 m ∧ PtrsL RangeAt m0 ro.toNat rl.toNat rs ∧
@@ -1110,7 +1110,7 @@ per hypothesis (one or two); a statement of no variables is its proof. -/
 @[refines ConRon.Arena.strCertApplied]
 theorem strCertApplied_ref (hX : StrStmtsProg p) (proof vars ho hl : Word) (hyps : List EIdx) :
     CallRef p "str_cert_applied" [proof, vars, ho, hl]
-      (fun m s => StageR vis fe m s ∧ H proof ∧ decHL m ho.toNat hl.toNat = some hyps ∧
+      (fun m s => StageR vis fe m s ∧ HW proof ∧ decHL m ho.toNat hl.toNat = some hyps ∧
         ho.toNat + hl.toNat ≤ iwTop m)
       (strCertApplied (decE proof) vars.toNat hyps) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun j mm => strCertAppliedW p (j + 1) mm proof vars ho hl)

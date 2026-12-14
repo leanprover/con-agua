@@ -77,7 +77,7 @@ theorem litW_lt32 {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUInt64)
 
 /-- **`lit_name_at`'s loop is `litNameAt`.** -/
 theorem litNameAt_loop {m : Mem} {lits : List NIdx} (hl : lits.map (·.word.toUInt64) = litWords m)
-    {w : Word} (hw : w.toNat < 2 ^ 32) :
+    {w : Word} (hw : HW w) :
     ∀ (n : Nat) (i r : Word) (m' : Mem), i.toNat ≤ 14 → litNameAtW.loop1 n m w i = some (r, m') →
       m' = m ∧ (r != 0) = litNameAt lits (decI w) i.toNat := by
   have ⟨hlen, hg⟩ := lits_get hl
@@ -188,7 +188,7 @@ theorem litsStored_loop (hRG : p.lookup "env_row_get" = some envRowGetL)
 @[refines ConRon.Arena.litNameAt]
 theorem litNameAt_refines (hp : p.lookup "lit_name_at" = some litNameAtL) (n : Nat) (s₀ : St)
     {lits : List NIdx} (hl : lits.map (·.word.toUInt64) = litWords s₀.mem) (w i : Word)
-    (hw : w.toNat < 2 ^ 32) (hi : i.toNat ≤ 14) :
+    (hw : HW w) (hi : i.toNat ≤ 14) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "lit_name_at" [w, i]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (r.headD 0 != 0) = litNameAt lits (decI w) i.toNat; ⊤⦄ :=

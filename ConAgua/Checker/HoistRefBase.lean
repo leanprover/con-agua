@@ -32,7 +32,7 @@ namespace L.Checker
 def nmKey : MemoKey NIdx where
   dk k1 _ := decI k1
   ek x := (x.word.toUInt64, 0)
-  ok k1 k2 := k1.toNat < 2 ^ 32 ∧ k2 = 0
+  ok k1 k2 := HW k1 ∧ k2 = 0
   ek_dk k1 k2 h := by simp only [decI_word_self k1 h.1, h.2]
   ok_tomb k1 k2 h e := by subst e; exact absurd h.1 (by decide)
 

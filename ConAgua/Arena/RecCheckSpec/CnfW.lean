@@ -51,8 +51,8 @@ local notation "V" => ConLeche.CheckMode.verified
 /-- The fields of a `NestCtorNf` record decoded below the tops. -/
 theorem decNCN_fields {m : Mem} {e : Word} {nf : NestCtorNf} (h : DecB (fun m => decNCN m e.toNat) m nf)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    H (rdW (m.arr64 IW) e) ∧ decI (rdW (m.arr64 IW) e) = nf.ctor ∧
-    H (rdW (m.arr64 IW) (e + 1)) ∧ decI (rdW (m.arr64 IW) (e + 1)) = nf.lvls ∧
+    HW (rdW (m.arr64 IW) e) ∧ decI (rdW (m.arr64 IW) e) = nf.ctor ∧
+    HW (rdW (m.arr64 IW) (e + 1)) ∧ decI (rdW (m.arr64 IW) (e + 1)) = nf.lvls ∧
     HSl0 m (rdW (m.arr64 IW) (e + 2)) (rdW (m.arr64 IW) (e + 3)) nf.ds := by
   have h' : decNCN (truncM m) e.toNat = some nf := h
   simp only [decNCN, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h'
@@ -262,7 +262,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {a : ASt
   (nfo nfl nm q : Word) (nfs : List NestCtorNf)
 
 /-- **`class_ctor_of_nfs`' loop**: the kept entries written after the prefix `acc`. -/
-theorem cnfW_ok (hnfs : DecB (fun m => decPL m (decNCN m) nfo.toNat nfl.toNat) m0 nfs) (hnm : H nm)
+theorem cnfW_ok (hnfs : DecB (fun m => decPL m (decNCN m) nfo.toNat nfl.toNat) m0 nfs) (hnm : HW nm)
     (hq : q.toNat = iwTop m0) (k : Nat) :
     ∀ (m m' : Mem) (j rp rp' : Word),
     cnfW k m nfo nfl nm q j rp = some (rp', m') → StageR vis fe m a → IWGrow m0 m →
@@ -349,7 +349,7 @@ theorem pslr_of_decPL {m0 m : Mem} (hg : IWGrow m0 m) {o l : Word} {xs : List Ne
 constructor is `nm`, a pointer slice decoded below the tops. -/
 theorem cnfF_ok (n : Nat) {m m' : Mem} {r : List Word} (h : cnfF n m nfo nfl nm = some (r, m'))
     (hS : StageR vis fe m a) (hnfs : DecB (fun m => decPL m (decNCN m) nfo.toNat nfl.toNat) m nfs)
-    (hnm : H nm) :
+    (hnm : HW nm) :
     StageR vis fe m' a ∧ IWGrow m m' ∧ MFr [] [] m m' ∧
       PSlR decNCN (nfs.filter (fun e => e.ctor == decI nm)) (r.headD 0) (r.tail.headD 0) m' := by
   simp only [cnfF] at h

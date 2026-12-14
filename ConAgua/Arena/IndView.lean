@@ -92,23 +92,23 @@ open L.Arena
 /-- **The view's words**: `r` (as `e_view` returns them) denote the view `v`. -/
 def ViewR (r : List Word) : ENodeView → Prop
   | .bvar i => r.headD 0 = 0 ∧ (r.getD 1 0).toNat = i
-  | .fvar i ty => r.headD 0 = 1 ∧ (r.getD 1 0).toNat = i ∧ (r.getD 2 0).toNat < 2 ^ 32 ∧
+  | .fvar i ty => r.headD 0 = 1 ∧ (r.getD 1 0).toNat = i ∧ HW (r.getD 2 0) ∧
       decE (r.getD 2 0) = ty
-  | .sort u => r.headD 0 = 2 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decI (r.getD 1 0) = u
-  | .const n us => r.headD 0 = 3 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decI (r.getD 1 0) = n ∧
-      (r.getD 2 0).toNat < 2 ^ 32 ∧ decI (r.getD 2 0) = us
-  | .app f x => r.headD 0 = 4 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decE (r.getD 1 0) = f ∧
-      (r.getD 2 0).toNat < 2 ^ 32 ∧ decE (r.getD 2 0) = x
-  | .lam ty b => r.headD 0 = 5 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decE (r.getD 1 0) = ty ∧
-      (r.getD 2 0).toNat < 2 ^ 32 ∧ decE (r.getD 2 0) = b
-  | .forallE ty b => r.headD 0 = 6 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decE (r.getD 1 0) = ty ∧
-      (r.getD 2 0).toNat < 2 ^ 32 ∧ decE (r.getD 2 0) = b
-  | .letE t v b => r.headD 0 = 7 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decE (r.getD 1 0) = t ∧
-      (r.getD 2 0).toNat < 2 ^ 32 ∧ decE (r.getD 2 0) = v ∧
-      (r.getD 3 0).toNat < 2 ^ 32 ∧ decE (r.getD 3 0) = b
+  | .sort u => r.headD 0 = 2 ∧ HW (r.getD 1 0) ∧ decI (r.getD 1 0) = u
+  | .const n us => r.headD 0 = 3 ∧ HW (r.getD 1 0) ∧ decI (r.getD 1 0) = n ∧
+      HW (r.getD 2 0) ∧ decI (r.getD 2 0) = us
+  | .app f x => r.headD 0 = 4 ∧ HW (r.getD 1 0) ∧ decE (r.getD 1 0) = f ∧
+      HW (r.getD 2 0) ∧ decE (r.getD 2 0) = x
+  | .lam ty b => r.headD 0 = 5 ∧ HW (r.getD 1 0) ∧ decE (r.getD 1 0) = ty ∧
+      HW (r.getD 2 0) ∧ decE (r.getD 2 0) = b
+  | .forallE ty b => r.headD 0 = 6 ∧ HW (r.getD 1 0) ∧ decE (r.getD 1 0) = ty ∧
+      HW (r.getD 2 0) ∧ decE (r.getD 2 0) = b
+  | .letE t v b => r.headD 0 = 7 ∧ HW (r.getD 1 0) ∧ decE (r.getD 1 0) = t ∧
+      HW (r.getD 2 0) ∧ decE (r.getD 2 0) = v ∧
+      HW (r.getD 3 0) ∧ decE (r.getD 3 0) = b
   | .lit _ => r.headD 0 = 8
-  | .proj n i e => r.headD 0 = 9 ∧ (r.getD 1 0).toNat < 2 ^ 32 ∧ decI (r.getD 1 0) = n ∧
-      (r.getD 2 0).toNat = i ∧ (r.getD 3 0).toNat < 2 ^ 32 ∧ decE (r.getD 3 0) = e
+  | .proj n i e => r.headD 0 = 9 ∧ HW (r.getD 1 0) ∧ decI (r.getD 1 0) = n ∧
+      (r.getD 2 0).toNat = i ∧ HW (r.getD 3 0) ∧ decE (r.getD 3 0) = e
 
 section ok
 variable (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
@@ -116,7 +116,7 @@ include hR hh
 
 theorem view_sort_f (hv : viewOK m h SORT) (hg : tagW h = 2) :
     a.store.view (decE h) = some (.sort (decI (tfld m SORT (tierW h) (idxW h) 0))) ∧
-    (tfld m SORT (tierW h) (idxW h) 0).toNat < 2 ^ 32 := by
+    HW (tfld m SORT (tierW h) (idxW h) 0) := by
   obtain ⟨k, hk, hu⟩ := node_of m a h sortCS SoRecRel (·.sorts) _ hR.sort hv.2
   simp only [SoRecRel] at hu
   rw [hu, decI_word]
@@ -125,8 +125,8 @@ theorem view_sort_f (hv : viewOK m h SORT) (hg : tagW h = 2) :
 theorem view_const_f (hv : viewOK m h CONST) (hg : tagW h = 3) :
     a.store.view (decE h) = some (.const (decI (tfld m CONST (tierW h) (idxW h) 0))
       (decI (tfld m CONST (tierW h) (idxW h) 1))) ∧
-    (tfld m CONST (tierW h) (idxW h) 0).toNat < 2 ^ 32 ∧
-    (tfld m CONST (tierW h) (idxW h) 1).toNat < 2 ^ 32 := by
+    HW (tfld m CONST (tierW h) (idxW h) 0) ∧
+    HW (tfld m CONST (tierW h) (idxW h) 1) := by
   obtain ⟨k, hk, hn, hu⟩ := node_of m a h constCS CeRecRel (·.consts) _ hR.const hv.2
   rw [hn, hu, decI_word, decI_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_const _ h hh hg, Tbl.node?, hk]; rfl, L.Arena.idx_word_lt32 _,

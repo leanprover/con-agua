@@ -53,7 +53,7 @@ theorem decTbl_of_words {R : Nat → Option Word} {p : Nat} {sn lo ll np c nf bo
     (h4 : R (p + ProjTbl.lpsLen.toNat) = some ll) (h5 : R (p + ProjTbl.numParams.toNat) = some np)
     (h6 : R (p + ProjTbl.ctor.toNat) = some c) (h7 : R (p + ProjTbl.numFields.toNat) = some nf)
     (h9 : R (p + ProjTbl.bodiesOff.toNat) = some bo) (h10 : R (p + ProjTbl.bodiesLen.toNat) = some bl)
-    (hsn : sn.toNat < 2 ^ 32) (hc : c.toNat < 2 ^ 32) (hl : hslice? R lo.toNat ll.toNat = some lps)
+    (hsn : HW sn) (hc : HW c) (hl : hslice? R lo.toNat ll.toNat = some lps)
     (hb : hslice? R bo.toNat bl.toNat = some bs.toList) :
     decTbl R p = some ⟨decI sn, lps, np.toNat, decI c, nf.toNat, bs⟩ := by
   have h4' : R (p + ProjTbl.lpsOff.toNat + 1) = some ll := by
@@ -67,10 +67,10 @@ theorem decTbl_of_words {R : Nat → Option Word} {p : Nat} {sn lo ll np c nf bo
 read `rd`: the record pool, an array). -/
 theorem decTbl_rd {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R rd) {q : Word}
     {t : IProjTable} (h : decTbl R q.toNat = some t) :
-    (rd (q + ProjTbl.structName)).toNat < 2 ^ 32 ∧ t.structName = decI (rd (q + ProjTbl.structName)) ∧
+    HW (rd (q + ProjTbl.structName)) ∧ t.structName = decI (rd (q + ProjTbl.structName)) ∧
     hslice? R (rd (q + ProjTbl.lpsOff)).toNat (rd (q + ProjTbl.lpsLen)).toNat = some t.levelParams ∧
     t.numParams = (rd (q + ProjTbl.numParams)).toNat ∧
-    (rd (q + ProjTbl.ctor)).toNat < 2 ^ 32 ∧ t.ctor = decI (rd (q + ProjTbl.ctor)) ∧
+    HW (rd (q + ProjTbl.ctor)) ∧ t.ctor = decI (rd (q + ProjTbl.ctor)) ∧
     t.numFields = (rd (q + ProjTbl.numFields)).toNat ∧
     hslice? R (rd (q + ProjTbl.bodiesOff)).toNat (rd (q + ProjTbl.bodiesLen)).toNat = some t.bodies.toList := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := decTbl_eq_some.mp h
@@ -98,7 +98,7 @@ theorem decTbl_words {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R
     {t : IProjTable} (h : decTbl R q.toNat = some t) :
     t.levelParams.length = (rd (q + ProjTbl.lpsLen)).toNat ∧
     t.numParams = (rd (q + ProjTbl.numParams)).toNat ∧
-    (rd (q + ProjTbl.ctor)).toNat < 2 ^ 32 ∧ t.ctor = decI (rd (q + ProjTbl.ctor)) ∧
+    HW (rd (q + ProjTbl.ctor)) ∧ t.ctor = decI (rd (q + ProjTbl.ctor)) ∧
     t.numFields = (rd (q + ProjTbl.numFields)).toNat := by
   obtain ⟨-, -, hl, hp, hw, hc, hf, -⟩ := decTbl_rd hR h
   exact ⟨hslice?_lenR hl, hp, hw, hc, hf⟩

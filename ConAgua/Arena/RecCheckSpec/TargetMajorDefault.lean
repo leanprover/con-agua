@@ -27,7 +27,7 @@ open L.Arena
 /-- A decoded constructor pair's name word. -/
 theorem decCN_nameW {m : Mem} {p : Nat} {x : IConstantVal × Nat} (h : decCN m p = some x)
     (hp : p < 2 ^ 64) :
-    ∃ w, erRd m (rdW (m.arr64 IW) (UInt64.ofNat p)) = w ∧ w.toNat < 2 ^ 32 ∧
+    ∃ w, erRd m (rdW (m.arr64 IW) (UInt64.ofNat p)) = w ∧ HW w ∧
       x.1.name = decI w := by
   simp only [decCN, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
   obtain ⟨q, hq, cv, hcv, nF, -, rfl⟩ := h
@@ -40,7 +40,7 @@ theorem decCN_nameW {m : Mem} {p : Nat} {x : IConstantVal × Nat} (h : decCN m p
 
 theorem chnW_ok (n : Nat) : ∀ (m : Mem) (co cl name r : Word) (ctors : List (IConstantVal × Nat)),
     chnW n m co cl name = some r → decPL m (decCN m) co.toNat cl.toNat = some ctors →
-    name.toNat < 2 ^ 32 → co.toNat + cl.toNat < 2 ^ 64 →
+    HW name → co.toNat + cl.toNat < 2 ^ 64 →
     (r != 0) = ctors.any (fun c => c.1.name == (decI name : NIdx)) ∧ r.toNat ≤ 1 := by
   induction n with
   | zero => intro m co cl name r ctors h; simp [chnW] at h

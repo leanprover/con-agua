@@ -269,7 +269,7 @@ the `hb` memo given: the stage refinement `ustW_ok` at the swapped caches (`Core
 twin's run back at the real caches (`CI`), `CoreS` after by the frame `usA`/`usC`. -/
 theorem ustW_okC {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {M : ModeMaps}
     {eb : Word} (n : Nat) {m m' : Mem} {a : AState} {cty nP j r : Word}
-    (hsum : nP.toNat + j.toNat + 1 < 2 ^ 64) (hc : H cty) (hS : CoreS dn m a vis fe M eb)
+    (hsum : nP.toNat + j.toNat + 1 < 2 ^ 64) (hc : HW cty) (hS : CoreS dn m a vis fe M eb)
     (hI : IWOK m) (hM : ∃ mp, hbMR m mp) (h : ustW n m cty nP j = some (r, m')) :
     ∃ b a', (structUsedLater (decI cty) nP.toNat j.toNat).run a = .ok (b, a') ∧
       r = (if b then 1 else 0) ∧ (∃ mp, hbMR m' mp) ∧ CoreS dn m' a' vis fe M eb ∧

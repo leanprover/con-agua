@@ -36,7 +36,7 @@ word, and that they stay under growth. -/
 theorem cvWordsAt {m : Mem} {q : Word} {cv : IConstantVal}
     (h : decCV (erecP m) q.toNat = some cv) :
     ∃ wt, ((erRd m (q + CV.lpsLen) = 0) ↔ cv.levelParams.isEmpty = true) ∧
-      erRd m (q + CV.type) = wt ∧ wt.toNat < 2 ^ 32 ∧ cv.type = decI wt ∧
+      erRd m (q + CV.type) = wt ∧ HW wt ∧ cv.type = decI wt ∧
       ∀ m', IWGrow m m' → erRd m' (q + CV.lpsLen) = erRd m (q + CV.lpsLen) ∧
         erRd m' (q + CV.type) = wt := by
   obtain ⟨-, ⟨wl, hwl, hlen⟩, ⟨wt, hwt, hlt, hty⟩⟩ := decCV_words h
@@ -88,7 +88,7 @@ theorem boolCtorOk_ref (hN : NatGuardProg p) (c : Word) (ci : IConstantInfo) :
     obtain ⟨hm2, h0, hr2⟩ := pinAt_call hN.lPinAt (j := 29) rfl h2
     rw [hm2] at hw
     have hF := hS1.check.pins.full h0
-    have hp2 : H (r2.headD 0) := by rw [hr2]; exact hF.names_lt 28 (by decide)
+    have hp2 : HW (r2.headD 0) := by rw [hr2]; exact hF.names_lt 28 (by decide)
     replace hw := ntBW_some hw; obtain ⟨r3, m3, h3, hw⟩ := hw
     simp only [Option.some.injEq, Prod.mk.injEq] at hw
     obtain ⟨rfl, rfl⟩ := hw
@@ -133,13 +133,13 @@ theorem pinFind_call (hN : NatGuardProg p) {i : Word} (hi : i.toNat < 48) {k : N
     {a : AState} {r1 rf : List Word} (hS : StageR vis fe m a)
     (h1 : callW p k "pin_at" [i] m = some (r1, m1))
     (h2 : callW p k "env_find" [r1.headD 0, vis] m1 = some (rf, m2)) :
-    m1 = m ∧ m2 = m ∧ pinW m 0 ≠ 0 ∧ H (r1.headD 0) ∧ r1.headD 0 = pinW m (1 + i.toNat) ∧
+    m1 = m ∧ m2 = m ∧ pinW m 0 ≠ 0 ∧ HW (r1.headD 0) ∧ r1.headD 0 = pinW m (1 + i.toNat) ∧
       (pinAt i.toNat).run a = .ok (decI (r1.headD 0), a) ∧
       decFd m rf (fe.find? (decI (r1.headD 0))) := by
   obtain ⟨hm1, h0, hr1⟩ := pinAt_call hN.lPinAt (j := 1 + i.toNat) rfl h1 hi
   subst hm1
   have hF := hS.check.pins.full h0
-  have hp : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt i.toNat hi
+  have hp : HW (r1.headD 0) := by rw [hr1]; exact hF.names_lt i.toNat hi
   obtain ⟨hm2, hfd⟩ := envFind_call hN.toMasterProg (r1.headD 0) hp hS.check.env h2
   refine ⟨rfl, hm2, h0, hp, hr1, ?_, hfd⟩
   have := pinAt_run hF i.toNat hi
@@ -295,7 +295,7 @@ theorem natOpGuard_unfold (fe : IFEnv) (c : NIdx) : natOpGuard fe c = (do
         if c == be || c == bl || dm.contains c then natBoolCtorsT fe else pure true) := rfl
 
 theorem natOpGuard_ref (hN : NatGuardProg p) (c : Word) :
-    CallRef p "nat_op_guard" [vis, c] (fun m a => StageR vis fe m a ∧ H c)
+    CallRef p "nat_op_guard" [vis, c] (fun m a => StageR vis fe m a ∧ HW c)
       (natOpGuard fe (decI c)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc⟩ hcall => ?_
   have hw := callW_model (M := fun mm => natOpGuardW p (k + 1) mm vis c) (natOpGuard_specW p hN.lNatOpGuard (k + 1) · vis c) hcall
@@ -367,8 +367,8 @@ theorem natOpGuard_ref (hN : NatGuardProg p) (c : Word) :
   obtain ⟨hm5, -, hr5⟩ := pinAt_call hN.lPinAt (j := 20) rfl h5
   rw [hm5] at hw
   have hF3 := hS3.check.pins.full h0
-  have hp4 : H (r4.headD 0) := by rw [hr4]; exact hF3.names_lt 18 (by decide)
-  have hp5 : H (r5.headD 0) := by rw [hr5]; exact hF3.names_lt 19 (by decide)
+  have hp4 : HW (r4.headD 0) := by rw [hr4]; exact hF3.names_lt 18 (by decide)
+  have hp5 : HW (r5.headD 0) := by rw [hr5]; exact hF3.names_lt 19 (by decide)
   have e4 : (pinAt 18).run a3 = .ok (decI (r4.headD 0), a3) := by
     have := pinAt_run hF3 18 (by decide)
     rw [hr4]; exact this
@@ -432,7 +432,7 @@ theorem natOpGuard_ref (hN : NatGuardProg p) (c : Word) :
 
 @[refines ConRon.Arena.natOpGuard]
 theorem natOpGuard_refines (hN : NatGuardProg p) (c : Word) :
-    RefAM p "nat_op_guard" [vis, c] (fun m a => StageR vis fe m a ∧ H c)
+    RefAM p "nat_op_guard" [vis, c] (fun m a => StageR vis fe m a ∧ HW c)
       (natOpGuard fe (decI c)) (KeepPost vis fe decW0B) :=
   (natOpGuard_ref hN c).refAM
 

@@ -109,7 +109,7 @@ l_model nestPhs_spec (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc) (hpw :
   grind [arena_grind] fold [tierW, idxW] finish [tierW, idxW] pfuel
 
 theorem decHL_write {k : IdxKind} (m : Mem) (q i v : Word) (ws : List (Idx k))
-    (hv : v.toNat < 2 ^ 32) (hsz : (m.arr64 IW).size < 2 ^ 64)
+    (hv : HW v) (hsz : (m.arr64 IW).size < 2 ^ 64)
     (hb : q.toNat + i.toNat < (m.arr64 IW).size) (h : decHL m q.toNat i.toNat = some ws) :
     decHL (m.set64 IW (q + i) v) q.toNat (i.toNat + 1) = some (ws ++ [decI v]) := by
   have hqi : (q + i).toNat = q.toNat + i.toNat := by

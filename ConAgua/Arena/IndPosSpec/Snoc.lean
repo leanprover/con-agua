@@ -80,7 +80,7 @@ theorem OutsB.nil (m : Mem) (o : Nat) : OutsB m o 0 [] := by simp [OutsB, DecB, 
 theorem pos2_ke_rec {m' : Mem} {q ko kl cl : Word} {ks : List NestFieldKind} {e : EIdx}
     (hq : q.toNat + 3 ≤ iwTop m')
     (hget : ∀ j < [ko, kl, cl].length, (m'.arr64 IW)[q.toNat + j]? = [ko, kl, cl][j]?)
-    (hks : KlB m' ko.toNat kl.toNat ks) (hcl : H cl) (he : decI cl = e) :
+    (hks : KlB m' ko.toNat kl.toNat ks) (hcl : HW cl) (he : decI cl = e) :
     DecB (fun m => decKE m q.toNat) m' (ks, e) := by
   have g : ∀ j < 3, iwA (truncM m') (q.toNat + j) = [ko, kl, cl][j]? := fun j hj => by
     rw [truncM_iw_eq (by omega)]; exact hget j (by simpa using hj)

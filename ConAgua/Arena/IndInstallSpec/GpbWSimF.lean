@@ -184,7 +184,7 @@ theorem cgRec_decB {m : Mem} {g : Word}
     (hft : DecB (fun m => (decHL m w5.toNat w6.toNat : Option (List EIdx))) m ftc)
     (hsl : DecB (fun m => decPL m (decCS m) w7.toNat w8.toNat) m slots)
     (hct : DecB (fun m => decPL m (decLH m (decPL m (decCC m))) w9.toNat w10.toNat) m ctors)
-    (hel : w11.toNat < 2 ^ 32) (hel' : (decI w11 : LIdx) = elim)
+    (hel : HW w11) (hel' : (decI w11 : LIdx) = elim)
     (hpre : DecB (fun m => (decHL m w12.toNat w13.toNat : Option (List EIdx))) m pre) :
     DecB (fun m => decCG m g.toNat) m (⟨nP, params, cls, ftc, slots, ctors, elim, pre⟩ : ConRon.Arena.ClassGen) := by
   have hT : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt
@@ -332,7 +332,7 @@ theorem decCC_lh_mono : ∀ q, OMono (fun m => decLH m (decPL m (decCC m)) q) :=
 /-- A handle word of a record decoded below the tops, read at its word address. -/
 theorem installIwH {k : IdxKind} {m : Mem} {w : Word} {i : Nat} {x : Idx k}
     (h : iwH (truncM m) (w.toNat + i) = some x) (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    (rdW (m.arr64 IW) (w + UInt64.ofNat i)).toNat < 2 ^ 32 ∧ decI (rdW (m.arr64 IW) (w + UInt64.ofNat i)) = x := by
+    HW (rdW (m.arr64 IW) (w + UInt64.ofNat i)) ∧ decI (rdW (m.arr64 IW) (w + UInt64.ofNat i)) = x := by
   simp only [iwH, hd?, bind, Option.bind_eq_some_iff] at h
   obtain ⟨v, hv, hx⟩ := h
   obtain ⟨hi, hv'⟩ := truncM_iw_get hv

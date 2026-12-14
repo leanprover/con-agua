@@ -197,8 +197,8 @@ theorem letCS_wf : letCS.WF where
 
 /-- The L skip test is the arena's (two applications of `bit31_or`, matching `|||`'s left
 associativity). -/
-theorem leskipW_eq (m : Mem) (a : AState) (ty val body : Word) (hty : ty.toNat < 2 ^ 32)
-    (hval : val.toNat < 2 ^ 32) (hbody : body.toNat < 2 ^ 32)
+theorem leskipW_eq (m : Mem) (a : AState) (ty val body : Word) (hty : HW ty)
+    (hval : HW val) (hbody : HW body)
     (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
     (leskipW m ty val body = 0) = (skLe a (decE ty) (decE val) (decE body) = false) := by
   have h1 := bit31_or ty val

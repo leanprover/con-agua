@@ -88,7 +88,7 @@ theorem liftC_lt : ∀ x ∈ liftC, x.toNat < 64 := by
 relation, the growth and the memos after. -/
 theorem lift_step (hL : LiftProg p) (he : p.lookup "lift_entry" = some liftEntry) {n : Nat}
     {m m' : Mem} {a : AState} {h k : Word} {r : List Word} (hS : StageR vis fe m a) (hA : AbsOK m)
-    (hh : H h) (hc : callW p n "lift_entry" [h, k, 0, CWF] m = some (r, m')) :
+    (hh : HW h) (hc : callW p n "lift_entry" [h, k, 0, CWF] m = some (r, m')) :
     ∃ a', (liftLooseBVarsFast coreWalkFuel k.toNat 0 (decI h)).run a = .ok (decI (r.headD 0), a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ AbsOK m' := by
   have hfr : MemFrame liftA liftC m m' :=
@@ -120,7 +120,7 @@ theorem bvar_step (hP : SumProg p) {n : Nat} {m m' : Mem} {a : AState} {u : Word
 /-- **`sl_cons`'s step** (no twin step). -/
 theorem cons_step (hP : SumProg p) {n : Nat} {m m' : Mem} {a : AState} {x o l : Word} {r : List Word}
     {k : IdxKind} {xs : List (Idx k)} (hS : StageR vis fe m a) (hA : AbsOK m)
-    (hb : o.toNat + l.toNat ≤ iwTop m) (hx : H x) (hxs : decHL m o.toNat l.toNat = some xs)
+    (hb : o.toNat + l.toNat ≤ iwTop m) (hx : HW x) (hxs : decHL m o.toNat l.toNat = some xs)
     (hc : callW p n "sl_cons" [x, o, l] m = some (r, m')) :
     StageR vis fe m' a ∧ IWGrow m m' ∧ AbsOK m' ∧
       decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat = some (decI x :: xs) ∧
@@ -201,7 +201,7 @@ theorem snpW_ok (h : SnoProg p) (k : Word) : ∀ (N : Nat) (m m' : Mem) (a : ASt
     by_cases hbig : 4294967296 ≤ r1.headD 0
     · rw [snpW.k_lift_entry.abort1 _ _ _ _ _ _ _ hbig] at hc; cases hc
     rw [snpW.k_lift_entry.arm1 _ _ _ _ _ _ _ hbig] at hc
-    have hH1 : H (r1.headD 0) := by
+    have hH1 : HW (r1.headD 0) := by
       have : ¬ (4294967296 : Nat) ≤ (r1.headD 0).toNat := hbig; show _ < _; omega
     obtain ⟨a1, hrun1, hS1, hg1, hA1⟩ := lift_step h.lift h.le hS hA hw2 h1
     rcases h2 : snpW p N m1 k (po + 1) (pl - 1) with _ | ⟨r2, m2⟩ <;> rw [h2] at hc
@@ -256,7 +256,7 @@ theorem snbW_ok (h : SnoProg p) (k : Word) : ∀ (N : Nat) (m m' : Mem) (a : ASt
     by_cases hbig : 4294967296 ≤ r1.headD 0
     · rw [snbW.k_intern_bvar.abort1 _ _ _ _ _ _ hbig] at hc; cases hc
     rw [snbW.k_intern_bvar.arm1 _ _ _ _ _ _ hbig] at hc
-    have hH1 : H (r1.headD 0) := by
+    have hH1 : HW (r1.headD 0) := by
       have : ¬ (4294967296 : Nat) ≤ (r1.headD 0).toNat := hbig; show _ < _; omega
     obtain ⟨a1, hrun1, hS1, hg1, hA1⟩ := bvar_step h.sum hS hA h1
     rcases h2 : snbW p N m1 k (i + 1) with _ | ⟨r2, m2⟩ <;> rw [h2] at hc
@@ -319,7 +319,7 @@ the stage relation, the growth and the memos after. -/
 theorem snd_ok (h : SnoProg p) (k : Word) {N : Nat} {m m' : Mem} {a : AState}
     {dom lo ll po pl : Word} {lvls : List LIdx} {pins : List EIdx} {r : List Word}
     (hc : callW p N "stream_nested_dom" [dom, k, lo, ll, po, pl] m = some (r, m'))
-    (hS : StageR vis fe m a) (hA : AbsOK m) (hdom : H dom)
+    (hS : StageR vis fe m a) (hA : AbsOK m) (hdom : HW dom)
     (hl : decHL m lo.toNat ll.toNat = some lvls) (hlb : lo.toNat + ll.toNat ≤ iwTop m)
     (hp : decHL m po.toNat pl.toNat = some pins) (hpb : po.toNat + pl.toNat ≤ iwTop m) :
     ∃ b a', (streamNestedDom (decI dom) k.toNat lvls pins).run a = .ok (b, a') ∧
@@ -463,7 +463,7 @@ theorem sno_ok (h : SnoProg p) {N : Nat} {m m' : Mem} {a : AState} {ty mI rP : W
     {r : List Word} {f : IRecRuleFire} {r' : List Word}
     (hc : callW p N "stream_nested_ok" [ty, mI, rP, r.headD 0, r.tail.headD 0, r.tail.tail.headD 0,
         r.tail.tail.tail.headD 0, r.tail.tail.tail.tail.headD 0] m = some (r', m'))
-    (hS : StageR vis fe m a) (hA : AbsOK m) (hty : H ty) (hf : decFireG m r f) :
+    (hS : StageR vis fe m a) (hA : AbsOK m) (hty : HW ty) (hf : decFireG m r f) :
     ∃ b a', (ConRon.Arena.streamNestedOk (decI ty) mI.toNat rP.toNat f).run a = .ok (b, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ AbsOK m' ∧ (r'.headD 0 = 0 ↔ b = false) := by
   obtain ⟨s', rfl, -, hm⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)

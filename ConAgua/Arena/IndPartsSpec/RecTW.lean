@@ -135,12 +135,12 @@ theorem slConsSpec2 (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
   triple_post (slCons_specW p ha hc hp n s₀ x o l) (fun _r _s' ⟨h1, h2⟩ => ⟨h1, h2, consW_two h2⟩)
 
 theorem piBW_ok (n : Nat) : ∀ (m m' : Mem) (a : AState) (fuel h : Word) (rs : List Word),
-    ArenaR m a → piBW n m fuel h = some (rs, m') → h.toNat < 2 ^ 32 →
+    ArenaR m a → piBW n m fuel h = some (rs, m') → HW h →
     (m.arr64 IW).size < 2 ^ 64 → 200 < (m.arr64 CTL).size →
     ∃ bs e, (ConRon.Arena.piBinders fuel.toNat (decE h)).run a = .ok ((bs, e), a) ∧
       rs = [rs.headD 0, rs.getD 1 0, rs.getD 2 0] ∧
       decHL m' (rs.headD 0).toNat (rs.getD 1 0).toNat = some bs ∧
-      (rs.getD 2 0).toNat < 2 ^ 32 ∧ decE (rs.getD 2 0) = e ∧
+      HW (rs.getD 2 0) ∧ decE (rs.getD 2 0) = e ∧
       IWGrow m m' ∧ MemFrame [IW] [200] m m' ∧
       (rs.headD 0).toNat + (rs.getD 1 0).toNat ≤ iwTop m' := by
   induction n with
@@ -232,7 +232,7 @@ theorem eViewW_const (m : Mem) (h : Word) (hg : tagW h = 3) (hne : eViewW m h �
   exact ⟨⟨hs, by simpa using c⟩, rfl⟩
 
 /-- The `viewConst` projection of a `const` handle. -/
-theorem viewConst_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem viewConst_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h CONST) :
     a.store.viewConst (decE h) = some (decI (tfld m CONST (tierW h) (idxW h) 0),
       decI (tfld m CONST (tierW h) (idxW h) 1)) := by
@@ -256,7 +256,7 @@ l_model recTargetOf_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 
 theorem recTW_ok (n : Nat) : ∀ (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl mI ty : Word) (r : List Word) (names : List NIdx),
-    recTW n m no nl mI ty = some (r, m') → StageR vis fe m a → ty.toNat < 2 ^ 32 →
+    recTW n m no nl mI ty = some (r, m') → StageR vis fe m a → HW ty →
     decHL m no.toNat nl.toNat = some names → no.toNat + nl.toNat < 2 ^ 64 →
     no.toNat + nl.toNat ≤ iwTop m →
     ∃ t a', (ConRon.Arena.recTargetOf names mI.toNat (decI ty)).run a = .ok (t, a') ∧
@@ -400,7 +400,7 @@ theorem sort_head_iff (m1 : Mem) (res : Word) (v : ENodeView) (hv : ViewR (eView
     · rintro ⟨u, hu⟩; cases hu
 
 theorem decCVp_type {m : Mem} {q : Word} {cv : IConstantVal} (h : decCVp m q.toNat = some cv) :
-    (erRd m (q + CV.type)).toNat < 2 ^ 32 ∧ decE (erRd m (q + CV.type)) = cv.type := by
+    HW (erRd m (q + CV.type)) ∧ decE (erRd m (q + CV.type)) = cv.type := by
   obtain ⟨-, -, -, -, hty, hlt⟩ := decCV_rd (erRdOK m) (show decCV (erecP m) q.toNat = some cv from h)
   exact ⟨hlt, by rw [hty]; rfl⟩
 

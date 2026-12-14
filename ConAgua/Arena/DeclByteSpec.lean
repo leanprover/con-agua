@@ -46,7 +46,7 @@ l_model arrowConsts_specW (p : Prog) (hp : p.lookup "arrow_consts" = some arrowC
 
 @[refines ConRon.Arena.arrowConsts]
 theorem arrowConsts_ref (hN : ByteSpecProg p) (a b : Word) :
-    CallRef p "arrow_consts" [a, b] (fun m s => StageR vis fe m s ∧ H a ∧ H b)
+    CallRef p "arrow_consts" [a, b] (fun m s => StageR vis fe m s ∧ HW a ∧ HW b)
       (arrowConsts (decI a) (decI b)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => arrowConstsW p (k + 1) mm a b)
     (fun k s₀ => arrowConsts_specW p hN.lArrowConsts (k + 1) s₀ a b) fun k m s ⟨hS, ha, hb⟩ => ?_
@@ -67,7 +67,7 @@ l_model byteOpTy_specW (p : Prog) (hp : p.lookup "byte_op_ty" = some byteOpTyL)
 /-- **`byte_op_ty` refines `byteOpTy`**: the pins, then the three-way choice on the name. -/
 @[refines ConRon.Arena.byteOpTy]
 theorem byteOpTy_ref (hN : ByteSpecProg p) (c : Word) :
-    CallRef p "byte_op_ty" [c] (fun m s => StageR vis fe m s ∧ H c) (byteOpTy (decI c))
+    CallRef p "byte_op_ty" [c] (fun m s => StageR vis fe m s ∧ HW c) (byteOpTy (decI c))
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => byteOpTyW p (k + 1) mm c)
     (fun k s₀ => byteOpTy_specW p hN.lByteOpTy (k + 1) s₀ c) fun k m s ⟨hS, hc⟩ => ?_
@@ -113,7 +113,7 @@ l_model defnLpFreeTyIs_specW (p : Prog) (hp : p.lookup "defn_lp_free_ty_is" = so
 /-- **`defn_lp_free_ty_is` on `env_find`'s result is `defnLpFreeTyIs` of the found constant.** -/
 theorem defnLpFreeTyIs_call {p : Prog} (hp : p.lookup "defn_lp_free_ty_is" = some defnLpFreeTyIsL)
     {k : Nat} {m m' : Mem} {rf r : List Word} {t : Word} {ci : Option IConstantInfo}
-    (hfd : decFd m rf ci) (ht : H t)
+    (hfd : decFd m rf ci) (ht : HW t)
     (h : callW p k "defn_lp_free_ty_is" [rf.headD 0, rf.tail.headD 0, t] m = some (r, m')) :
     m' = m ∧ decW0B m r (defnLpFreeTyIs ci (decI t)) := by
   obtain ⟨s', rfl, -, hm, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -169,7 +169,7 @@ l_model byteOpStoredOk_specW (p : Prog) (hp : p.lookup "byte_op_stored_ok" = som
 lookup, then `defn_lp_free_ty_is` on its result (`defnLpFreeTyIs_call`). -/
 @[refines ConRon.Arena.byteOpStoredOk]
 theorem byteOpStoredOk_ref {vis : Word} {fe : IFEnv} {p : Prog} (hN : ByteStoredProg p) (c : Word) :
-    CallRef p "byte_op_stored_ok" [vis, c] (fun m a => StageR vis fe m a ∧ H c)
+    CallRef p "byte_op_stored_ok" [vis, c] (fun m a => StageR vis fe m a ∧ HW c)
       (byteOpStoredOk fe (decI c)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_sim (M := fun k mm => byteOpStoredOkW p (k + 1) mm vis c)
     (fun k s₀ => byteOpStoredOk_specW p hN.lByteOpStoredOk (k + 1) s₀ vis c)

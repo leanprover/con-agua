@@ -123,14 +123,14 @@ theorem decE_eq_decI (w : Word) : decE w = decI w := rfl
 
 theorem decE_word (x : EIdx) : decE x.word.toUInt64 = x := decI_word x
 
-theorem decE_word_self (w : Word) (hw : H w) : (decE w).word.toUInt64 = w := decI_word_self w hw
+theorem decE_word_self (w : Word) (hw : HW w) : (decE w).word.toUInt64 = w := decI_word_self w hw
 
 theorem bctxOf_bwords (c : ByteCtxT) : bctxOf (bwords c) = c := by
   obtain ⟨x, l, i, z, s, b1, b2, b3⟩ := c
   simp only [bctxOf, bwords, List.getD_cons_zero, List.getD_cons_succ, decE_word, decI_word]
 
-theorem bwords_dec (w0 w1 w2 w3 w4 w5 w6 w7 : Word) (h0 : H w0) (h1 : H w1) (h2 : H w2)
-    (h3 : H w3) (h4 : H w4) (h5 : H w5) (h6 : H w6) (h7 : H w7) :
+theorem bwords_dec (w0 w1 w2 w3 w4 w5 w6 w7 : Word) (h0 : HW w0) (h1 : HW w1) (h2 : HW w2)
+    (h3 : HW w3) (h4 : HW w4) (h5 : HW w5) (h6 : HW w6) (h7 : HW w7) :
     bwords (decI w0, decI w1, decI w2, decI w3, decI w4, decI w5, decI w6, decI w7) =
       [w0, w1, w2, w3, w4, w5, w6, w7] := by
   simp only [bwords, decI_word_self _ h0, decI_word_self _ h1, decI_word_self _ h2,
@@ -140,10 +140,10 @@ theorem bwords_dec (w0 w1 w2 w3 w4 w5 w6 w7 : Word) (h0 : H w0) (h1 : H w1) (h2 
 /-- **The context record**: `IW[cx ‥ cx + 7]` holds the eight handle words `ws`, below the pool's
 top. -/
 def ByteCtxR (m : Mem) (cx : Word) (ws : List Word) : Prop :=
-  ws.length = 8 ∧ (∀ k < 8, H (ws.getD k 0)) ∧ cx.toNat + 8 ≤ iwTop m ∧
+  ws.length = 8 ∧ (∀ k < 8, HW (ws.getD k 0)) ∧ cx.toNat + 8 ≤ iwTop m ∧
     ∀ j < 8, iwA m (cx.toNat + j) = ws[j]?
 
-theorem bwords_H (c : ByteCtxT) : ∀ k < 8, H ((bwords c).getD k 0) := by
+theorem bwords_H (c : ByteCtxT) : ∀ k < 8, HW ((bwords c).getD k 0) := by
   intro k hk
   obtain ⟨x, l, i, z, s, b1, b2, b3⟩ := c
   rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with
@@ -229,7 +229,7 @@ theorem byteEqCtxRest_ref (hN : ByteEqProg p) (m0 : Mem) (q xw lw iw : Word) :
     CallRef p "byte_eq_ctx_rest" [q]
       (fun m a => StageR vis fe m a ∧ IWGrow m0 m ∧ iwTop m0 = q.toNat ∧ q.toNat + 8 ≤ iwTop m ∧
         iwA m q.toNat = some xw ∧ iwA m (q.toNat + 1) = some lw ∧ iwA m (q.toNat + 2) = some iw ∧
-        H xw ∧ H lw ∧ H iw)
+        HW xw ∧ HW lw ∧ HW iw)
       (byteEqCtxRestT (decE xw) (decE lw))
       (fun _ m' a' _ v => StageR vis fe m' a' ∧ IWGrow m0 m' ∧
         ByteCtxR m' q (bwords (decE xw, decE lw, decE iw, v))) := by
@@ -303,7 +303,7 @@ l_model byteEqCtx_specW (p : Prog) (hp : p.lookup "byte_eq_ctx" = some byteEqCtx
 def decBCtx (m : Mem) (r : List Word) (c : ByteCtxT) : Prop := ByteCtxR m (r.headD 0) (bwords c)
 
 theorem byteEqCtx_ref (hN : ByteEqProg p) (d : Word) :
-    CallRef p "byte_eq_ctx" [d] (fun m a => StageR vis fe m a ∧ H d) (byteEqCtxT d.toNat)
+    CallRef p "byte_eq_ctx" [d] (fun m a => StageR vis fe m a ∧ HW d) (byteEqCtxT d.toNat)
       (KeepPost vis fe decBCtx) := by
   refine CallRef.of_sim (M := fun k mm => byteEqCtxW p (k + 1) mm d)
     (fun k s₀ => byteEqCtx_specW p hN.lByteEqCtx (k + 1) s₀ d) fun k m a ⟨hS, hd⟩ => ?_
@@ -368,7 +368,7 @@ l_model byteEqsSize_specW (p : Prog) (hp : p.lookup "byte_eqs_size" = some byteE
   grind [arena_grind] bind ntBW
 
 theorem byteEqsSize_ref (hN : ByteEqProg p) (c cx : Word) (ws : List Word) :
-    CallRef p "byte_eqs_size" [c, cx] (fun m a => StageR vis fe m a ∧ H c ∧ ByteCtxR m cx ws)
+    CallRef p "byte_eqs_size" [c, cx] (fun m a => StageR vis fe m a ∧ HW c ∧ ByteCtxR m cx ws)
       (byteEqsSizeT (decI c) (bctxOf ws)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => byteEqsSizeW p (k + 1) mm c cx)
     (fun k s₀ => byteEqsSize_specW p hN.lByteEqsSize (k + 1) s₀ c cx) fun k m a ⟨hS, hc, hR⟩ => ?_
@@ -403,7 +403,7 @@ l_model byteEqsGet_specW (p : Prog) (hp : p.lookup "byte_eqs_get" = some byteEqs
   grind [arena_grind] bind ntBW
 
 theorem byteEqsGet_ref (hN : ByteEqProg p) (c cx : Word) (ws : List Word) :
-    CallRef p "byte_eqs_get" [c, cx] (fun m a => StageR vis fe m a ∧ H c ∧ ByteCtxR m cx ws)
+    CallRef p "byte_eqs_get" [c, cx] (fun m a => StageR vis fe m a ∧ HW c ∧ ByteCtxR m cx ws)
       (byteEqsGetT (decI c) (bctxOf ws)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => byteEqsGetW p (k + 1) mm c cx)
     (fun k s₀ => byteEqsGet_specW p hN.lByteEqsGet (k + 1) s₀ c cx) fun k m a ⟨hS, hc, hR⟩ => ?_
@@ -467,7 +467,7 @@ theorem eqL_one {m m1 : Mem} {r : List Word} {w : Word} {ps : List (EIdx × EIdx
   simpa using this
 
 theorem byteEqsOfNat_ref (hN : ByteEqProg p) (c cx : Word) (ws : List Word) :
-    CallRef p "byte_eqs_of_nat" [c, cx] (fun m a => StageR vis fe m a ∧ H c ∧ ByteCtxR m cx ws)
+    CallRef p "byte_eqs_of_nat" [c, cx] (fun m a => StageR vis fe m a ∧ HW c ∧ ByteCtxR m cx ws)
       (byteEqsOfNatT (decI c) (bctxOf ws)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => byteEqsOfNatW p (k + 1) mm c cx)
     (fun k s₀ => byteEqsOfNat_specW p hN.lByteEqsOfNat (k + 1) s₀ c cx) fun k m a ⟨hS, hc, hR⟩ => ?_
@@ -504,7 +504,7 @@ l_model byteOpEquations_specW (p : Prog) (hp : p.lookup "byte_op_equations" = so
 
 @[refines ConRon.Arena.byteOpEquations]
 theorem byteOpEquations_ref (hN : ByteEqProg p) (d c : Word) :
-    CallRef p "byte_op_equations" [d, c] (fun m a => StageR vis fe m a ∧ H d ∧ H c)
+    CallRef p "byte_op_equations" [d, c] (fun m a => StageR vis fe m a ∧ HW d ∧ HW c)
       (byteOpEquations d.toNat (decI c)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => byteOpEquationsW p (k + 1) mm d c)
     (fun k s₀ => byteOpEquations_specW p hN.lByteOpEquations (k + 1) s₀ d c)

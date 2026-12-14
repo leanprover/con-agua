@@ -420,19 +420,16 @@ theorem whnfTop_core (n : Nat) (hn : n + 1 ≤ 2 ^ 62) (F : Nat) (hF : n ≤ F) 
   CoreSpec.of_refE (w := id) (wtopE_spec p hw (n + 1) s₀ vis dep e)
     (whnfTop_ref p hK n hn F hF s₀ a₀ M dep e hS he) fun _ _ => ⟨rfl, rfl, id⟩
 
-/-- `H` and `HW` are one bound. -/
-theorem hw_of_h {e : Word} (he : H e) : HW e := he
-
 include hw hK hcl in
 /-- **`whnf_top` under `StageT`** (replaces `IndStubs.whnf_spec` for a caller carrying `StageT`). -/
 theorem whnfTop_simT (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} (hS : StageT dn vis fe m a)
-    (dep e : Word) (he : H e) :
+    (dep e : Word) (he : HW e) :
     Sim (callW p n "whnf_top" [vis, dep, e] m) (whnf V fe checkFuel dep.toNat (decI e)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0E m' r x) := by
   rcases n with _ | k
   · intro r m' h; rw [callW_zero] at h; cases h
   refine Sim.mono (StageT.sim_core hcl (mem_stageCoreFns (by simp) (by simp [coreLeafOnly])) hS
-    (fun s₀ M hC => whnfTop_core p hw hK k hn checkFuel (stage_fuel hn) s₀ a M dep e hC (hw_of_h he))) ?_
+    (fun s₀ M hC => whnfTop_core p hw hK k hn checkFuel (stage_fuel hn) s₀ a M dep e hC he)) ?_
   rintro r x m' a' ⟨hT, hg, hd, hr⟩
   exact ⟨hT, hg, hr, by rw [← hd]; rfl⟩
 
@@ -446,20 +443,20 @@ theorem inferTypeCore_core (n : Nat) (hn : n + 1 ≤ 2 ^ 62) (F : Nat) (hF : n �
 include hp hK hcl in
 /-- **`infer_type_core` under `StageT`** (replaces `IndStubs.inferTypeCore_spec`). -/
 theorem inferTypeCore_simT (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep e : Word) (he : H e) :
+    (hS : StageT dn vis fe m a) (dep e : Word) (he : HW e) :
     Sim (callW p n "infer_type_core" [vis, dep, e] m) (inferTypeCore V fe checkFuel dep.toNat (decI e)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0E m' r x) := by
   rcases n with _ | k
   · intro r m' h; rw [callW_zero] at h; cases h
   refine Sim.mono (StageT.sim_core hcl (mem_stageCoreFns (by simp) (by simp [coreLeafOnly])) hS
-    (fun s₀ M hC => inferTypeCore_core p hp hK k hn checkFuel (stage_fuel hn) s₀ a M dep e hC (hw_of_h he))) ?_
+    (fun s₀ M hC => inferTypeCore_core p hp hK k hn checkFuel (stage_fuel hn) s₀ a M dep e hC he)) ?_
   rintro r x m' a' ⟨hT, hg, hd, hr⟩
   exact ⟨hT, hg, hr, by rw [← hd]; rfl⟩
 
 include hp hK hcl in
 /-- **`is_def_eq_core` under `StageT`** (replaces `IndStubs.isDefEqCore_spec`). -/
 theorem isDefEqCore_simT (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep x y : Word) (hx : H x) (hy : H y) :
+    (hS : StageT dn vis fe m a) (dep x y : Word) (hx : HW x) (hy : HW y) :
     Sim (callW p n "is_def_eq_core" [vis, dep, x, y] m)
       (isDefEqCore V fe checkFuel dep.toNat (decI x) (decI y)) a
       (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decBool r = b) := by
@@ -468,7 +465,7 @@ theorem isDefEqCore_simT (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
   refine Sim.mono (StageT.sim_core (dec := decBool) hcl (mem_stageCoreFns (by simp) (by simp [coreLeafOnly])) hS
     (fun s₀ M hC => ?_)) ?_
   · have := isDefEqCore_refines p hp k (hK k).defeq checkFuel s₀ a dn vis fe M dep x y (stage_fuel hn)
-      (by omega) hC (hw_of_h hx) (hw_of_h hy)
+      (by omega) hC hx hy
     exact this
   rintro r b m' a' ⟨hT, hg, hd, -⟩
   exact ⟨hT, hg, hd⟩
@@ -477,7 +474,7 @@ include hp hK hcl in
 /-- **`ensure_sort_core` under `StageT`** (replaces `IndStubs.ensureSortCore_spec`), from
 `InferLeaves`' `ensureSortCore_refines` (the knot below the call). -/
 theorem ensureSortCore_simT (hl : InferLeafProg p) (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep t : Word) (ht : H t) :
+    (hS : StageT dn vis fe m a) (dep t : Word) (ht : HW t) :
     Sim (callW p n "ensure_sort_core" [vis, dep, t] m) (ensureSortCore V fe checkFuel dep.toNat (decI t)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0L m' r x) := by
   rcases n with _ | _ | k
@@ -489,7 +486,7 @@ theorem ensureSortCore_simT (hl : InferLeafProg p) (n : Nat) (hn : n ≤ 2 ^ 62)
     simp [escE, he', escE.k_ensure_sort] at hW
   refine Sim.mono (StageT.sim_core hcl (mem_stageCoreFns (by simp) (by simp [coreLeafOnly])) hS
     (fun s₀ M hC => ensureSortCore_refines p hl hp k (fun j _ => hK j) checkFuel s₀ a dn vis fe M dep t
-      (stage_fuel (by omega)) (by omega) hC (hw_of_h ht))) ?_
+      (stage_fuel (by omega)) (by omega) hC ht)) ?_
   rintro r x m' a' ⟨hT, hg, hd, hr⟩
   exact ⟨hT, hg, hr, by rw [← hd]; rfl⟩
 
@@ -498,11 +495,11 @@ include hcl in
 `lvlEqC_refines`: the two handles' readbacks are the caller's (`StoreDen.lvlAll` gives them for a
 handle the twin's level store holds; `StoreDen.zero` for the pinned zero). -/
 theorem lvlEqC_simT (hL : LvlCacheProg p) (hpc : p.lookup "lvl_eq_c" = some lvlEqCL) (n : Nat)
-    {m : Mem} {a : AState} (hS : StageT dn vis fe m a) (u v : Word) (hu : H u) (hv : H v)
+    {m : Mem} {a : AState} (hS : StageT dn vis fe m a) (u v : Word) (hu : HW u) (hv : HW v)
     (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) :
     Sim (callW p n "lvl_eq_c" [u, v] m) (lvlEq? (decI u) (decI v)) a
-      (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decO (r.headD 0) = x ∧ H (r.headD 0)) := by
+      (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decO (r.headD 0) = x ∧ HW (r.headD 0)) := by
   rcases Nat.lt_or_ge n 2 with hn | hn
   · intro r m' h; rw [lvlEqC_small p hpc n hn] at h; cases h
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩

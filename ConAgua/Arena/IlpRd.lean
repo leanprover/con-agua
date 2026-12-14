@@ -35,7 +35,7 @@ def StageMemoFr (m m' : Mem) : Prop :=
 `Pre`. -/
 def IlpRd (cR : CallM) (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (Pre : Mem → AState → Prop) : Prop :=
-  ∀ (k : Nat) (f o l us e : Word) (ks : List NIdx) (m m' : Mem) (a : AState) (r : List Word), H us → H e →
+  ∀ (k : Nat) (f o l us e : Word) (ks : List NIdx) (m m' : Mem) (a : AState) (r : List Word), HW us → HW e →
     Pre m a → StageR vis fe m a → decHL m o.toNat l.toNat = some ks →
     cR k "inst_lp_fast" [f, o, l, us, e] m = some (r, m') →
     ∃ x a', (instLPFast f.toNat ks (decI us) (decI e)).run a = .ok (x, a') ∧

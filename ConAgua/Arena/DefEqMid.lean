@@ -328,8 +328,8 @@ theorem res3_of {x y z : Word} {r : List Word} (hx : HW x) (hy : HW y) (hz : HW 
     (h1 : x = r.headD 0) (h2 : y = r.tail.headD 0) (h3 : z = r.tail.tail.headD 0) : Res3 r :=
   ⟨h1 ▸ hx, h2 ▸ hy, h3 ▸ hz⟩
 
-theorem hw2 : HW 2 := by unfold HW; decide
-theorem hw3 : HW 3 := by unfold HW; decide
+theorem hw2 : HW 2 := by decide
+theorem hw3 : HW 3 := by decide
 
 /-- **`delta_quick` refines `deltaQuick`, both outcomes**: the errors are `quick_defeq`'s. -/
 theorem dq_ref (p : Prog) (n : Nat) (hq : QuickDefeqSpec p n)

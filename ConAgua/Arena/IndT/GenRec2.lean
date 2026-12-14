@@ -120,7 +120,7 @@ theorem grpC_ref (P : GrcProgE p) (n : Nat) (hn : n ≤ 2 ^ 62) {dn : NIdx → O
     (hrd : DecB (fun m => decCR m rd.toNat) m rdv) (hms2 : PSlR decTM ms2 m2o m2l m)
     (hct : DecB (fun m => decPL m (decLH m (decPL m (decCC m))) co.toNat cl.toNat) m ctors)
     (hft : decHL m fo.toNat fl.toNat = some ftc) (hftb : fo.toNat + fl.toNat ≤ iwTop m)
-    (hel : el.toNat < 2 ^ 32) (hel' : (decI el : LIdx) = elim)
+    (hel : HW el) (hel' : (decI el : LIdx) = elim)
     (hcv : DecB (fun m => decPL m (decCVp m) cRo.toNat cRl.toNat) m cvRis)
     (hns : bs.nP + rdv.slots.length < 2 ^ 64) (hA : AbsOK m)
     {pP : ConLeche.BlockShape} {gP0 : ConLeche.ClassGen} {cvRisP : List ConLeche.ConstantVal}

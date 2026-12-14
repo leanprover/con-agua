@@ -42,7 +42,7 @@ theorem RecAt.grow {m m' : Mem} {p a b : Word} (h : RecAt m p a b) (hg : IWGrow 
 /-- `List (EIdx × EIdx)` as the slice `(o, l)` of pointers to equation records. -/
 def EqL (m : Mem) (o l : Nat) (ps : List (EIdx × EIdx)) : Prop :=
   o + l ≤ iwTop m ∧ l = ps.length ∧ ∀ (j : Nat) (hj : j < ps.length), ∃ p a b : Word,
-    iwA m (o + j) = some p ∧ RecAt m p a b ∧ a.toNat < 2 ^ 32 ∧ b.toNat < 2 ^ 32 ∧
+    iwA m (o + j) = some p ∧ RecAt m p a b ∧ HW a ∧ HW b ∧
       ps[j] = (decE a, decE b)
 
 theorem EqL.grow {m m' : Mem} {o l : Nat} {ps : List (EIdx × EIdx)} (h : EqL m o l ps)
@@ -84,7 +84,7 @@ l_model natAp1_specW (p : Prog) (hp : p.lookup "nat_ap1" = some natAp1L)
   grind [arena_grind] bind ntBW
 
 theorem natAp1_ref (hN : NatEqProg p) (nm a : Word) :
-    CallRef p "nat_ap1" [nm, a] (fun m s => StageR vis fe m s ∧ H nm ∧ H a)
+    CallRef p "nat_ap1" [nm, a] (fun m s => StageR vis fe m s ∧ HW nm ∧ HW a)
       (natAp1 (decI nm) (decE a)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => natAp1W p (k + 1) mm nm a) (fun k s₀ => natAp1_specW p hN.lNatAp1 (k + 1) s₀ nm a)
     fun k m s ⟨hS, hn, ha⟩ => ?_
@@ -101,7 +101,7 @@ l_model natAp2_specW (p : Prog) (hp : p.lookup "nat_ap2" = some natAp2L)
   grind [arena_grind] bind ntBW
 
 theorem natAp2_ref (hN : NatEqProg p) (nm a b : Word) :
-    CallRef p "nat_ap2" [nm, a, b] (fun m s => StageR vis fe m s ∧ H nm ∧ H a ∧ H b)
+    CallRef p "nat_ap2" [nm, a, b] (fun m s => StageR vis fe m s ∧ HW nm ∧ HW a ∧ HW b)
       (natAp2 (decI nm) (decE a) (decE b)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => natAp2W p (k + 1) mm nm a b) (fun k s₀ => natAp2_specW p hN.lNatAp2 (k + 1) s₀ nm a b)
     fun k m s ⟨hS, hn, ha, hb⟩ => ?_
@@ -113,13 +113,13 @@ theorem natAp2_ref (hN : NatEqProg p) (nm a b : Word) :
 
 @[refines ConRon.Arena.natAp1]
 theorem natAp1_refines (hN : NatEqProg p) (nm a : Word) :
-    RefAM p "nat_ap1" [nm, a] (fun m s => StageR vis fe m s ∧ H nm ∧ H a)
+    RefAM p "nat_ap1" [nm, a] (fun m s => StageR vis fe m s ∧ HW nm ∧ HW a)
       (natAp1 (decI nm) (decE a)) (KeepPost vis fe decW0E) :=
   (natAp1_ref hN nm a).refAM
 
 @[refines ConRon.Arena.natAp2]
 theorem natAp2_refines (hN : NatEqProg p) (nm a b : Word) :
-    RefAM p "nat_ap2" [nm, a, b] (fun m s => StageR vis fe m s ∧ H nm ∧ H a ∧ H b)
+    RefAM p "nat_ap2" [nm, a, b] (fun m s => StageR vis fe m s ∧ HW nm ∧ HW a ∧ HW b)
       (natAp2 (decI nm) (decE a) (decE b)) (KeepPost vis fe decW0E) :=
   (natAp2_ref hN nm a b).refAM
 
@@ -158,13 +158,13 @@ theorem recAt_of_post {m m1 : Mem} {r : List Word} {a b : Word} (h : RecPost m m
 
 /-- The words `ws` point at two-word records holding the pairs `ps`. -/
 def RecsAt (m : Mem) (ws : List Word) (ps : List (EIdx × EIdx)) : Prop :=
-  ps.length = ws.length ∧ ∀ (j : Nat) (hj : j < ws.length), ∃ x y : Word, RecAt m ws[j] x y ∧ H x ∧ H y ∧
+  ps.length = ws.length ∧ ∀ (j : Nat) (hj : j < ws.length), ∃ x y : Word, RecAt m ws[j] x y ∧ HW x ∧ HW y ∧
     ps[j]? = some (decE x, decE y)
 
 theorem RecsAt.nil (m : Mem) : RecsAt m [] [] := ⟨rfl, fun _ hj => absurd hj (Nat.not_lt_zero _)⟩
 
 theorem RecsAt.snoc {m m1 : Mem} {ws : List Word} {ps : List (EIdx × EIdx)} {w a b : Word}
-    (hR : RecsAt m ws ps) (hg : IWGrow m m1) (hr : RecAt m1 w a b) (ha : H a) (hb : H b) :
+    (hR : RecsAt m ws ps) (hg : IWGrow m m1) (hr : RecAt m1 w a b) (ha : HW a) (hb : HW b) :
     RecsAt m1 (ws ++ [w]) (ps ++ [(decE a, decE b)]) := by
   refine ⟨by simp [hR.1], fun j hj => ?_⟩
   simp only [List.length_append, List.length_singleton] at hj
@@ -180,7 +180,7 @@ theorem RecsAt.snoc {m m1 : Mem} {ws : List Word} {ps : List (EIdx × EIdx)} {w 
 theorem recs_step (hN : NatEqProg p) {n : Nat} {m m0 : Mem} {s : AState} {ws : List Word}
     {ps : List (EIdx × EIdx)} {a b : Word} {γ α : Type} {body : List Word → Mem → Option (γ × Mem)}
     {op : AM α} {R : γ → α → Mem → AState → Prop} (hS : StageR vis fe m s) (hG : IWGrow m0 m)
-    (hR : RecsAt m ws ps) (ha : H a) (hb : H b) (h2 : ∀ r m1, StageR vis fe m1 s → IWGrow m0 m1 →
+    (hR : RecsAt m ws ps) (ha : HW a) (hb : HW b) (h2 : ∀ r m1, StageR vis fe m1 s → IWGrow m0 m1 →
       RecsAt m1 (ws ++ [r.headD 0]) (ps ++ [(decE a, decE b)]) → Sim (body r m1) op s R) :
     Sim (ntBW (callW p n "rec2" [a, b] m) body) op s R :=
   (rec2_fref p hN.lIwAlloc hN.lRec2 a b).simB hS.iw fun r m1 hR1 =>
@@ -215,7 +215,7 @@ l_model natEqList2_specW (p : Prog) (hp : p.lookup "nat_eq_list2" = some natEqLi
   grind [arena_grind] bind ntBW
 
 theorem natEqList2_ref (hN : NatEqProg p) (a1 b1 a2 b2 : Word) :
-    CallRef p "nat_eq_list2" [a1, b1, a2, b2] (fun m s => StageR vis fe m s ∧ H a1 ∧ H b1 ∧ H a2 ∧ H b2)
+    CallRef p "nat_eq_list2" [a1, b1, a2, b2] (fun m s => StageR vis fe m s ∧ HW a1 ∧ HW b1 ∧ HW a2 ∧ HW b2)
       (pure [(decE a1, decE b1), (decE a2, decE b2)] : AM (List (EIdx × EIdx))) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqList2W p (k + 1) mm a1 b1 a2 b2)
     (fun k s₀ => natEqList2_specW p hN.lNatEqList2 (k + 1) s₀ a1 b1 a2 b2) fun k m s ⟨hS, ha1, hb1, ha2, hb2⟩ => ?_
@@ -231,7 +231,7 @@ l_model natEqList3_specW (p : Prog) (hp : p.lookup "nat_eq_list3" = some natEqLi
   grind [arena_grind] bind ntBW
 
 theorem natEqList3_ref (hN : NatEqProg p) (a1 b1 a2 b2 a3 b3 : Word) :
-    CallRef p "nat_eq_list3" [a1, b1, a2, b2, a3, b3] (fun m s => StageR vis fe m s ∧ H a1 ∧ H b1 ∧ H a2 ∧ H b2 ∧ H a3 ∧ H b3)
+    CallRef p "nat_eq_list3" [a1, b1, a2, b2, a3, b3] (fun m s => StageR vis fe m s ∧ HW a1 ∧ HW b1 ∧ HW a2 ∧ HW b2 ∧ HW a3 ∧ HW b3)
       (pure [(decE a1, decE b1), (decE a2, decE b2), (decE a3, decE b3)] : AM (List (EIdx × EIdx))) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqList3W p (k + 1) mm a1 b1 a2 b2 a3 b3)
     (fun k s₀ => natEqList3_specW p hN.lNatEqList3 (k + 1) s₀ a1 b1 a2 b2 a3 b3) fun k m s ⟨hS, ha1, hb1, ha2, hb2, ha3, hb3⟩ => ?_
@@ -248,7 +248,7 @@ l_model natEqList4_specW (p : Prog) (hp : p.lookup "nat_eq_list4" = some natEqLi
   grind [arena_grind] bind ntBW
 
 theorem natEqList4_ref (hN : NatEqProg p) (a1 b1 a2 b2 a3 b3 a4 b4 : Word) :
-    CallRef p "nat_eq_list4" [a1, b1, a2, b2, a3, b3, a4, b4] (fun m s => StageR vis fe m s ∧ H a1 ∧ H b1 ∧ H a2 ∧ H b2 ∧ H a3 ∧ H b3 ∧ H a4 ∧ H b4)
+    CallRef p "nat_eq_list4" [a1, b1, a2, b2, a3, b3, a4, b4] (fun m s => StageR vis fe m s ∧ HW a1 ∧ HW b1 ∧ HW a2 ∧ HW b2 ∧ HW a3 ∧ HW b3 ∧ HW a4 ∧ HW b4)
       (pure [(decE a1, decE b1), (decE a2, decE b2), (decE a3, decE b3), (decE a4, decE b4)] : AM (List (EIdx × EIdx))) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqList4W p (k + 1) mm a1 b1 a2 b2 a3 b3 a4 b4)
     (fun k s₀ => natEqList4_specW p hN.lNatEqList4 (k + 1) s₀ a1 b1 a2 b2 a3 b3 a4 b4) fun k m s ⟨hS, ha1, hb1, ha2, hb2, ha3, hb3, ha4, hb4⟩ => ?_
@@ -278,7 +278,7 @@ l_model natEqPr_specW (p : Prog) (hp : p.lookup "nat_eq_pr" = some natEqPr)
   grind [arena_grind] bind ntBW
 
 theorem natEqPr_ref (hN : NatEqProg p) (c z x sx : Word) :
-    CallRef p "nat_eq_pr" [c, z, x, sx] (fun m s => StageR vis fe m s ∧ H c ∧ H z ∧ H x ∧ H sx)
+    CallRef p "nat_eq_pr" [c, z, x, sx] (fun m s => StageR vis fe m s ∧ HW c ∧ HW z ∧ HW x ∧ HW sx)
       (natEqPrT (decI c) (decE z) (decE x) (decE sx)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqPrW p (k + 1) mm c z x sx) (fun k s₀ => natEqPr_specW p hN.lNatEqPr (k + 1) s₀ c z x sx)
     fun k m s ⟨hS, h_c, h_z, h_x, h_sx⟩ => ?_
@@ -305,7 +305,7 @@ l_model natEqUn_specW (p : Prog) (hp : p.lookup "nat_eq_un" = some natEqUn)
   grind [arena_grind] bind ntBW
 
 theorem natEqUn_ref (hN : NatEqProg p) (c x y z sy w : Word) :
-    CallRef p "nat_eq_un" [c, x, y, z, sy, w] (fun m s => StageR vis fe m s ∧ H c ∧ H x ∧ H y ∧ H z ∧ H sy ∧ H w)
+    CallRef p "nat_eq_un" [c, x, y, z, sy, w] (fun m s => StageR vis fe m s ∧ HW c ∧ HW x ∧ HW y ∧ HW z ∧ HW sy ∧ HW w)
       (natEqUnT (decI c) (decE x) (decE y) (decE z) (decE sy) (decI w)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqUnW p (k + 1) mm c x y z sy w) (fun k s₀ => natEqUn_specW p hN.lNatEqUn (k + 1) s₀ c x y z sy w)
     fun k m s ⟨hS, h_c, h_x, h_y, h_z, h_sy, h_w⟩ => ?_
@@ -336,7 +336,7 @@ l_model natEqMu_specW (p : Prog) (hp : p.lookup "nat_eq_mu" = some natEqMu)
   grind [arena_grind] bind ntBW
 
 theorem natEqMu_ref (hN : NatEqProg p) (c x y z sy ad : Word) :
-    CallRef p "nat_eq_mu" [c, x, y, z, sy, ad] (fun m s => StageR vis fe m s ∧ H c ∧ H x ∧ H y ∧ H z ∧ H sy ∧ H ad)
+    CallRef p "nat_eq_mu" [c, x, y, z, sy, ad] (fun m s => StageR vis fe m s ∧ HW c ∧ HW x ∧ HW y ∧ HW z ∧ HW sy ∧ HW ad)
       (natEqMuT (decI c) (decE x) (decE y) (decE z) (decE sy) (decI ad)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqMuW p (k + 1) mm c x y z sy ad) (fun k s₀ => natEqMu_specW p hN.lNatEqMu (k + 1) s₀ c x y z sy ad)
     fun k m s ⟨hS, h_c, h_x, h_y, h_z, h_sy, h_ad⟩ => ?_
@@ -368,7 +368,7 @@ l_model natEqPo_specW (p : Prog) (hp : p.lookup "nat_eq_po" = some natEqPo)
   grind [arena_grind] bind ntBW
 
 theorem natEqPo_ref (hN : NatEqProg p) (c x y z sy sN mu : Word) :
-    CallRef p "nat_eq_po" [c, x, y, z, sy, sN, mu] (fun m s => StageR vis fe m s ∧ H c ∧ H x ∧ H y ∧ H z ∧ H sy ∧ H sN ∧ H mu)
+    CallRef p "nat_eq_po" [c, x, y, z, sy, sN, mu] (fun m s => StageR vis fe m s ∧ HW c ∧ HW x ∧ HW y ∧ HW z ∧ HW sy ∧ HW sN ∧ HW mu)
       (natEqPoT (decI c) (decE x) (decE y) (decE z) (decE sy) (decI sN) (decI mu)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqPoW p (k + 1) mm c x y z sy sN mu) (fun k s₀ => natEqPo_specW p hN.lNatEqPo (k + 1) s₀ c x y z sy sN mu)
     fun k m s ⟨hS, h_c, h_x, h_y, h_z, h_sy, h_sN, h_mu⟩ => ?_
@@ -402,7 +402,7 @@ l_model natEqBe_specW (p : Prog) (hp : p.lookup "nat_eq_be" = some natEqBe)
   grind [arena_grind] bind ntBW
 
 theorem natEqBe_ref (hN : NatEqProg p) (c x y z sx sy bT bF : Word) :
-    CallRef p "nat_eq_be" [c, x, y, z, sx, sy, bT, bF] (fun m s => StageR vis fe m s ∧ H c ∧ H x ∧ H y ∧ H z ∧ H sx ∧ H sy ∧ H bT ∧ H bF)
+    CallRef p "nat_eq_be" [c, x, y, z, sx, sy, bT, bF] (fun m s => StageR vis fe m s ∧ HW c ∧ HW x ∧ HW y ∧ HW z ∧ HW sx ∧ HW sy ∧ HW bT ∧ HW bF)
       (natEqBeT (decI c) (decE x) (decE y) (decE z) (decE sx) (decE sy) (decE bT) (decE bF)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqBeW p (k + 1) mm c x y z sx sy bT bF) (fun k s₀ => natEqBe_specW p hN.lNatEqBe (k + 1) s₀ c x y z sx sy bT bF)
     fun k m s ⟨hS, h_c, h_x, h_y, h_z, h_sx, h_sy, h_bT, h_bF⟩ => ?_
@@ -435,7 +435,7 @@ l_model natEqBl_specW (p : Prog) (hp : p.lookup "nat_eq_bl" = some natEqBl)
   grind [arena_grind] bind ntBW
 
 theorem natEqBl_ref (hN : NatEqProg p) (c x y z sx sy bT bF : Word) :
-    CallRef p "nat_eq_bl" [c, x, y, z, sx, sy, bT, bF] (fun m s => StageR vis fe m s ∧ H c ∧ H x ∧ H y ∧ H z ∧ H sx ∧ H sy ∧ H bT ∧ H bF)
+    CallRef p "nat_eq_bl" [c, x, y, z, sx, sy, bT, bF] (fun m s => StageR vis fe m s ∧ HW c ∧ HW x ∧ HW y ∧ HW z ∧ HW sx ∧ HW sy ∧ HW bT ∧ HW bF)
       (natEqBlT (decI c) (decE x) (decE y) (decE z) (decE sx) (decE sy) (decE bT) (decE bF)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_sim (M := fun k mm => natEqBlW p (k + 1) mm c x y z sx sy bT bF) (fun k s₀ => natEqBl_specW p hN.lNatEqBl (k + 1) s₀ c x y z sx sy bT bF)
     fun k m s ⟨hS, h_c, h_x, h_y, h_z, h_sx, h_sy, h_bT, h_bF⟩ => ?_
@@ -456,8 +456,8 @@ theorem natEqBl_ref (hN : NatEqProg p) (c x y z sx sy bT bF : Word) :
 
 theorem EqL.cons {m : Mem} {o l : Nat} {e : EIdx × EIdx} {es : List (EIdx × EIdx)}
     (h : EqL m o l (e :: es)) :
-    ∃ p a b : Word, l ≠ 0 ∧ iwA m o = some p ∧ RecAt m p a b ∧ a.toNat < 2 ^ 32 ∧
-      b.toNat < 2 ^ 32 ∧ e = (decE a, decE b) ∧ EqL m (o + 1) (l - 1) es := by
+    ∃ p a b : Word, l ≠ 0 ∧ iwA m o = some p ∧ RecAt m p a b ∧ HW a ∧
+      HW b ∧ e = (decE a, decE b) ∧ EqL m (o + 1) (l - 1) es := by
   obtain ⟨h1, h2, h3⟩ := h
   obtain ⟨p, a, b, hp, hr, ha, hb, he⟩ := h3 0 (by simp)
   refine ⟨p, a, b, by simp at h2; omega, by simpa using hp, hr, ha, hb, by simpa using he, ?_, ?_, ?_⟩

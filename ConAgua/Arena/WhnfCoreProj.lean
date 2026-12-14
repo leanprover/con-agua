@@ -52,7 +52,7 @@ theorem decE_lit_tag (h : Word) (hh : HW h) : ((decE h).tag == ETag.lit) = (tagW
 
 /-- **Under `ArenaR`, on a `lit` node past the view checks, the kind word says whether the
 literal is a `strVal`** (the converse direction of `view_lit`, exposing the kind word). -/
-theorem view_lit_kind (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem view_lit_kind (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     (tfld m LIT (tierW h) (idxW h) 0 = 1 →
       ∃ s, a.store.view (decE h) = some (.lit (.strVal s))) ∧
@@ -93,7 +93,7 @@ theorem add_toNat_of_lt (q : Word) (c : Nat) (hc : c < 2 ^ 63) (h : q.toNat + c 
 
 /-- **A level-list handle that `ls_node` reads without aborting has a length in the arena**, and it
 is the record's length word. -/
-theorem lsNodeW_viewLen {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : h.toNat < 2 ^ 32)
+theorem lsNodeW_viewLen {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word} (hh : HW h)
     {o l : Word} (hl : lsNodeW m h = [o, l]) : a.store.lss.viewLen (decI h) = some l.toNat := by
   have hfl := ConsR.flag hR.ls
   have ht1 := tierW_le h
@@ -328,7 +328,7 @@ theorem rpArg_refines (p : Prog) (hp : WhnfCoreProg p) (n : Nat) (s₀ : St) (a�
       refine ⟨hok, ?_, ?_, ?_⟩
       · rw [hst, ← hm]; exact ⟨M₂, hS₂, hK₂, hSt₁.trans hSt₂⟩
       · rw [hres]; unfold decOptR; rw [← hr0, decOpt_ne _ _ (by decide)]
-      · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by unfold HW; decide, hwh⟩
+      · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by decide, hwh⟩
     · rw [ite_eq_right hf] at hW
       simp only [Option.some.injEq, Prod.mk.injEq] at hW
       obtain ⟨hr0, hr1, hm⟩ := hW
@@ -342,7 +342,7 @@ theorem rpArg_refines (p : Prog) (hp : WhnfCoreProg p) (n : Nat) (s₀ : St) (a�
       refine ⟨hok, ?_, ?_, ?_⟩
       · rw [hst, ← hm]; exact ⟨M₂, hS₂, hK₂, hSt₁.trans hSt₂⟩
       · rw [hres]; unfold decOptR; rw [← hr0]; rfl
-      · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by unfold HW; decide, by unfold HW; decide⟩
+      · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
   · rw [ite_eq_right hv] at hW
     simp only [rpArgW.j2, ne_eq, show ((1 : Word) = 0) = False from by decide, not_false_eq_true,
       ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hW
@@ -357,7 +357,7 @@ theorem rpArg_refines (p : Prog) (hp : WhnfCoreProg p) (n : Nat) (s₀ : St) (a�
     refine ⟨hok, ?_, ?_, ?_⟩
     · rw [hst, ← hm]; exact ⟨MM, hS₁, KeptAll.refl _ _, hSt₁⟩
     · rw [hres]; unfold decOptR; rw [← hr0, decOpt_ne _ _ (by decide)]
-    · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by unfold HW; decide, hwh⟩
+    · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by decide, hwh⟩
 
 /-! ## `reduce_proj_fire` -/
 
@@ -586,7 +586,7 @@ theorem rpFire_refines (p : Prog) (hp : WhnfCoreProg p) (_hc : ProjCallees p)
     refine ⟨hok, ?_, ?_, ?_⟩
     · rw [hst, ← hm]; exact ⟨MM, hS₁, KeptAll.refl _ _, hg₁⟩
     · rw [hres]; unfold decOptR; rw [← hr0]; rfl
-    · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by unfold HW; decide, by unfold HW; decide⟩
+    · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
 
 /-! ## `reduce_proj_head` -/
 
@@ -597,7 +597,7 @@ theorem decE_const_tag (h : Word) (hh : HW h) : ((decE h).tag == ETag.const) = (
 
 /-- **A `const` node past the view checks**: its name and level-list handles are the record's
 words. -/
-theorem view_const_words (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem view_const_words (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h CONST) (hg : tagW h = 3) :
     ∃ n us, a.store.view (decE h) = some (.const n us) ∧
       n = decI (tfld m CONST (tierW h) (idxW h) 0) ∧
@@ -686,7 +686,7 @@ theorem rpHead_refines (p : Prog) (hp : WhnfCoreProg p) (hc : ProjCallees p)
     refine ⟨hok, ?_, ?_, ?_⟩
     · rw [hst, ← hm]; exact ⟨MM, hS, KeptAll.refl _ _, (StackKept.refl _).toGrew⟩
     · rw [hres]; unfold decOptR; rw [← hr0]; rfl
-    · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by unfold HW; decide, by unfold HW; decide⟩
+    · unfold ResW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
   rw [ite_eq_right g] at hW
   have g3 : tagW (r₁.headD 0) = 3 := by simpa using g
   obtain ⟨hsc, hW⟩ := of_ite_none hW
@@ -786,7 +786,7 @@ theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCa
         unfold decEntry; rw [ite_eq_left hf]
       rw [hfx, hde]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, rfl,
-        ⟨by show HW (0 : Word); unfold HW; decide, by show HW (0 : Word); unfold HW; decide⟩⟩
+        ⟨by show HW (0 : Word); decide, by show HW (0 : Word); decide⟩⟩
     rw [ite_eq_right hf]
     obtain ⟨tbl, hdt, hfe⟩ := hc.projFound (N + 1) m₁ _ dn vis fe M₁ eb sn i r₂ m₂ hS₁ c2 hf
     have hde : decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat =
@@ -811,7 +811,7 @@ theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCa
   · rw [ite_eq_left (by simpa using hf1)]
     simp only [decOptR, decOpt_ne _ _ hf1]
     exact RefE.ret rfl ⟨⟨M₁, hS₁, hK₁, hSt₁⟩, by simp [decOptR, decOpt_ne],
-      ⟨by show HW (1 : Word); unfold HW; decide, hrw1.2⟩⟩
+      ⟨by show HW (1 : Word); decide, hrw1.2⟩⟩
 
 /-- **`reduce_proj_core` refines `reduceProjCore`** (`rp_ref`'s ok half). -/
 theorem reduceProjCore_refines' (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p)
@@ -858,11 +858,11 @@ theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : 
     · rw [ite_eq_right (by simpa using hf)]
       simp only [decOptR, hf, decOpt_zero]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, by simp [decStep],
-        ⟨by show HW (0 : Word); unfold HW; decide, he⟩⟩
+        ⟨by show HW (0 : Word); decide, he⟩⟩
     · rw [ite_eq_left (by simpa using hf)]
       simp only [decOptR, decOpt_ne _ _ hf]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, by simp [decStep],
-        ⟨by show HW (1 : Word); unfold HW; decide, hrw2.2⟩⟩
+        ⟨by show HW (1 : Word); decide, hrw2.2⟩⟩
   have hs' : SlotPre ⟨s₀.mem, Locals.init []⟩ a₀ dn vis fe MM eb mode := ⟨hs.rel, hs.mode4, hs.eb_mode⟩
   simp only [coreStepProjE]
   unfold whnfCoreStepProj

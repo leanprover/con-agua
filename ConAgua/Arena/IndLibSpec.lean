@@ -152,7 +152,7 @@ theorem slNodup_spec (hp : p.lookup "sl_nodup" = some slNodup) (n : Nat) :
 end specs
 
 /-- The twin's `nameNodup` over handle words. -/
-theorem nameNodup_map (ws : List Word) (hw : ∀ w ∈ ws, w.toNat < 2 ^ 32) :
+theorem nameNodup_map (ws : List Word) (hw : ∀ w ∈ ws, HW w) :
     nameNodup (ws.map decI) = (decide ws.Nodup) := by
   induction ws with
   | nil => rfl
@@ -470,7 +470,7 @@ theorem iwN_rdW {i v : Nat} (h : iwN m i = some v) (hi : i < 2 ^ 64) :
   exact ⟨by simp, w.toNat_lt⟩
 
 theorem iwH_rdW {k : IdxKind} {i : Nat} {x : Idx k} (h : iwH m i = some x) (hi : i < 2 ^ 64) :
-    ∃ w, rdW (m.arr64 IW) (UInt64.ofNat i) = w ∧ w.toNat < 2 ^ 32 ∧ decI w = x := by
+    ∃ w, rdW (m.arr64 IW) (UInt64.ofNat i) = w ∧ HW w ∧ decI w = x := by
   simp only [iwH, hd?, iwA, aread_apply, aread_apply] at h
   cases hw : (m.arr64 IW)[i]? with
   | none => simp [hw] at h

@@ -57,7 +57,7 @@ theorem builtinAxiomName_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) (n 
 leaves the memory and returns the twin's answer (`0`/`1`), which keeps the state. -/
 @[refines ConRon.Arena.builtinAxiomName]
 theorem builtinAxiomName_refines (p : Prog) (hp : p.lookup "builtin_axiom_name" = some builtinAxiomNameL)
-    (n : Nat) (s₀ : St) (a : AState) (hP : PinsR s₀.mem a.pins) (w : Word) (hw : w.toNat < 2 ^ 32) :
+    (n : Nat) (s₀ : St) (a : AState) (hP : PinsR s₀.mem a.pins) (w : Word) (hw : HW w) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "builtin_axiom_name" [w]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
       (builtinAxiomName (decI w)).run a = .ok (r.headD 0 != 0, a); ⊤⦄ :=
@@ -126,7 +126,7 @@ theorem mentionsConst_fr (p : Prog) (hv : p.lookup "e_view" = some eView)
     (hcl : p.lookup "mc_clear" = some (memoClearG mcSch))
     (hp : p.lookup "mentions_const" = some mentionsConstL) {n : Nat} {m m' : Mem} {r : List Word}
     {T e : Word} {vis : Word} {fe : IFEnv} {a : AState}
-    (hc : callW p n "mentions_const" [T, e] m = some (r, m')) (hh : L.Ind.H e) (hT : L.Ind.H T)
+    (hc : callW p n "mentions_const" [T, e] m = some (r, m')) (hh : L.Arena.HW e) (hT : L.Arena.HW T)
     (hS : StageR vis fe m a) (hM : ∃ mp, mcMR m mp) :
     (mentionsConst (decI T) (decE e)).run a = .ok (r.headD 0 != 0, a) ∧ (∃ mp, mcMR m' mp) ∧
       StageR vis fe m' a ∧ MemFrame [MCM] [mcSch.cs, mcSch.cs + 1] m m' := by

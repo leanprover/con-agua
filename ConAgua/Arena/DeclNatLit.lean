@@ -67,7 +67,7 @@ theorem decCI_tag {rd : Nat → Option Word} {p : Nat}
 theorem natCvWords {m : Mem} {q : Word} {cv : IConstantVal}
     (h : decCV (erecP m) (q.toNat + CI.cv.toNat) = some cv) :
     ∃ wt, ((erRd m (q + (CI.cv + CV.lpsLen)) = 0) ↔ cv.levelParams.isEmpty = true) ∧
-      erRd m (q + (CI.cv + CV.type)) = wt ∧ wt.toNat < 2 ^ 32 ∧ cv.type = decI wt ∧
+      erRd m (q + (CI.cv + CV.type)) = wt ∧ HW wt ∧ cv.type = decI wt ∧
       ∀ m', IWGrow m m' → erRd m' (q + (CI.cv + CV.lpsLen)) = erRd m (q + (CI.cv + CV.lpsLen)) ∧
         erRd m' (q + (CI.cv + CV.type)) = wt := by
   obtain ⟨-, ⟨wl, hwl, hlen⟩, ⟨wt, hwt, hlt, hty⟩⟩ := decCV_words h
@@ -271,7 +271,7 @@ theorem natZeroOk_ref (hN : NatLitProg p) (found q : Word) (o : Option IConstant
         obtain ⟨hm1, -, hr1⟩ := pinNat_call hN h1
         subst hm1
         replace hw := ntBW_some hw; obtain ⟨r2, m2, h2, hw⟩ := hw
-        have hp2 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
+        have hp2 : HW (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
         obtain ⟨x2, a2, hr2, hS2, hg2, hx2l, hx2⟩ := constE_ref (vis := vis) (fe := fe)
           hN.toMasterProg (r1.headD 0) k m1 a r2 m2 ⟨hS, hp2⟩ h2
         obtain ⟨hst3, hst4⟩ := hstay m2 hg2
@@ -382,7 +382,7 @@ theorem natSuccOk_ref (hN : NatLitProg p) (found q : Word) (o : Option IConstant
           obtain ⟨hm1, -, hr1⟩ := pinNat_call hN h1
           subst hm1
           replace hw := ntBW_some hw; obtain ⟨r2, m2, h2, hw⟩ := hw
-          have hp2 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
+          have hp2 : HW (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
           obtain ⟨x2, a2, hr2, hS2, hg2, hx2l, hx2⟩ := constE_ref (vis := vis) (fe := fe)
             hN.toMasterProg (r1.headD 0) k m1 a r2 m2 ⟨hS, hp2⟩ h2
           obtain ⟨-, hst4⟩ := hstay m2 hg2
@@ -495,7 +495,7 @@ theorem natLitSupported_ref (hN : NatLitProg p) :
   obtain ⟨hm1, h0, hr1⟩ := pinNat_call hN h1
   rw [hm1] at hw
   have hF := hS.check.pins.full h0
-  have hp1 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
+  have hp1 : HW (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
   replace hw := ntBW_some hw; obtain ⟨rf, m2, h2, hw⟩ := hw
   obtain ⟨hm2, hfd⟩ := envFind_call hN.toMasterProg (r1.headD 0) hp1 hS.check.env h2
   rw [hm2] at hw
@@ -526,7 +526,7 @@ theorem natLitSupported_ref (hN : NatLitProg p) :
     obtain ⟨hm4, h0', hr4⟩ := pinAt_call hN.lPinAt (j := 3) rfl h4
     rw [hm4] at hw
     have hF3 := hS1.check.pins.full h0'
-    have hp4 : H (r4.headD 0) := by rw [hr4]; exact hF3.names_lt 2 (by decide)
+    have hp4 : HW (r4.headD 0) := by rw [hr4]; exact hF3.names_lt 2 (by decide)
     replace hw := ntBW_some hw; obtain ⟨rg, m5, h5, hw⟩ := hw
     obtain ⟨hm5, hfd2⟩ := envFind_call hN.toMasterProg (r4.headD 0) hp4 hS1.check.env h5
     rw [hm5] at hw
@@ -558,7 +558,7 @@ theorem natLitSupported_ref (hN : NatLitProg p) :
       obtain ⟨hm7, h0'', hr7⟩ := pinAt_call hN.lPinAt (j := 4) rfl h7
       rw [hm7] at hw
       have hF6 := hS2.check.pins.full h0''
-      have hp7 : H (r7.headD 0) := by rw [hr7]; exact hF6.names_lt 3 (by decide)
+      have hp7 : HW (r7.headD 0) := by rw [hr7]; exact hF6.names_lt 3 (by decide)
       replace hw := ntBW_some hw; obtain ⟨rh, m8, h8, hw⟩ := hw
       obtain ⟨hm8, hfd3⟩ := envFind_call hN.toMasterProg (r7.headD 0) hp7 hS2.check.env h8
       rw [hm8] at hw

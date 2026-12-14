@@ -502,7 +502,7 @@ theorem plStep {p : Prog} (hP : QuotAtProg p) {n : Nat} {m m4 m5 : Mem} {a : ASt
     (h2 : callW p n "param_levels" [r4.headD 0, r4.tail.headD 0] m4 = some (r5, m5)) :
     ∃ us a5, (paramLevels ps).run a = .ok (us, a5) ∧ StageT dn vis fe m5 a5 ∧ IWGrow m m5 ∧
       MemFrame quotA quotC m m5 ∧ erecP m5 = erecP m ∧ erRd m5 = erRd m ∧
-      H (r5.headD 0) ∧ decI (r5.headD 0) = us ∧ ConRon.Bridge.Frontend.IStepS a a5 ∧
+      HW (r5.headD 0) ∧ decI (r5.headD 0) = us ∧ ConRon.Bridge.Frontend.IStepS a a5 ∧
       denoteLs a5.store.lss us = some (psv.map ConLeche.Level.param) := by
   obtain ⟨s1, hs1, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (erToIw_specW p hP.iwAlloc hP.erCopy hP.erToIw n _ po pl) h1
@@ -530,7 +530,7 @@ theorem plStep {p : Prog} (hP : QuotAtProg p) {n : Nat} {m m4 m5 : Mem} {a : ASt
 `StageT` after, the record pool unchanged. -/
 theorem instStep {p : Prog} (hP : QuotAtProg p) {n : Nat} {m m' : Mem} {a : AState}
     {ko kc us x : Word} {r : List Word} {lps : List NIdx}
-    (hT : StageT dn vis fe m a) (hH : H us) (hx : x.toNat < 2 ^ 32)
+    (hT : StageT dn vis fe m a) (hH : HW us) (hx : HW x)
     (hl : hslice? (erecP m) ko.toNat kc.toNat = some lps)
     (h : callW p n "inst_lp" [ko, kc, us, x] m = some (r, m')) :
     ∃ e a', (instLPFast coreWalkFuel lps (decI us) (decE x)).run a = .ok (e, a') ∧
@@ -588,7 +588,7 @@ structure RulesAtSim (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop wher
     StageR vis fe m₀ a₀ → StageT dn vis fe m a → ConRon.Bridge.StateOK a →
     ConRon.Bridge.ReadOK a → IWGrow m₁ m₀ → MemFrame quotA quotC m₀ m → IWGrow m₀ m →
     erTopOf m₀ d ≤ erOff d → erOff d + Rule.size.toNat * rl.toNat ≤ erTopOf m d → d.toNat < 2 ^ 41 →
-    hslice? (erecP m₀) ko.toNat kc.toNat = some lpsH → H us →
+    hslice? (erecP m₀) ko.toNat kc.toNat = some lpsH → HW us →
     ConRon.Arena.Frontend.denoteNList a.store.ns lpsH = some lpsT →
     ConRon.Arena.Frontend.denoteNList a.store.ns ps = some psv →
     denoteLs a.store.lss (decI us) = some (psv.map ConLeche.Level.param) →

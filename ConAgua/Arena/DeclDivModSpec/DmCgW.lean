@@ -32,7 +32,7 @@ section subst
 variable (p : Prog) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
 
 /-- **`subst_const0` refines `substConst0`** at the walk fuel `4000000000` (helper `decls3-nat`'s). -/
-def SubstC0 : Prop := ∀ nm r h : Word, H nm → H r → H h →
+def SubstC0 : Prop := ∀ nm r h : Word, HW nm → HW r → HW h →
   CallRef p "subst_const0" [nm, r, 4000000000, h] (StageR vis fe)
     (substConst0 (decI nm) (decE r) coreWalkFuel (decE h)) (KeepPost vis fe decW0E)
 

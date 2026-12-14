@@ -401,7 +401,7 @@ theorem pirr_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hk : 
   dsimp only [pirrE.k_proof_irrel_half]
   by_cases hwa : ra.headD 0 = 0
   · rw [ite_eq_left hwa, hya, hwa]
-    exact RefE.ret rfl ⟨hRa.after, rfl, by show HW (0 : Word); unfold HW; decide⟩
+    exact RefE.ret rfl ⟨hRa.after, rfl, by show HW (0 : Word); decide⟩
   rw [ite_eq_right hwa]
   obtain ⟨M1, hS1, hK1, hSt1⟩ := hRa.after
   have hx : ya = some (decide (ra.headD 0 ≠ 1)) := by
@@ -419,7 +419,7 @@ theorem pirr_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hk : 
   dsimp only [pirrE.k_proof_irrel_half_2]
   by_cases hwb : rb.headD 0 = 0
   · rw [ite_eq_left hwb, hyb, hwb]
-    exact RefE.ret rfl ⟨hCA, rfl, by show HW (0 : Word); unfold HW; decide⟩
+    exact RefE.ret rfl ⟨hCA, rfl, by show HW (0 : Word); decide⟩
   rw [ite_eq_right hwb]
   refine RefE.ret (y := (yb.map (decide (ra.headD 0 ≠ 1) && ·)).getD false) ?_ ⟨hCA, ?_, ?_⟩
   · rw [hyb]; unfold decO; rw [ite_eq_right hwb]

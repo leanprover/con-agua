@@ -751,7 +751,7 @@ theorem internBVar_D (m : Mem) (a : AState) (hA : ArenaD m a) (u r : Word) (m' :
 
 /-- **`intern_fvar` refines `internE (.fvar _ _)` under `ArenaD`** (a leaf: range `0`). -/
 theorem internFVar_D (m : Mem) (a : AState) (hA : ArenaD m a) (u ty r : Word)
-    (hty : ty.toNat < 2 ^ 32) (m' : Mem) (hI : fvinternW m u ty = some (r, m')) :
+    (hty : HW ty) (m' : Mem) (hI : fvinternW m u ty = some (r, m')) :
     AM.ok (internE (.fvar u.toNat (decE ty))) a ∧
     ArenaD m' (AM.st (internE (.fvar u.toNat (decE ty))) a) ∧
     AM.res (internE (.fvar u.toNat (decE ty))) a = decE r := by
@@ -773,7 +773,7 @@ theorem internFVar_D (m : Mem) (a : AState) (hA : ArenaD m a) (u ty r : Word)
 
 /-- **`intern_sort` refines `internE (.sort _)` under `ArenaD`** (a leaf: range `0`). -/
 theorem internSort_D (m : Mem) (a : AState) (hA : ArenaD m a) (u r : Word)
-    (hu : u.toNat < 2 ^ 32) (m' : Mem) (hI : sointernW m u = some (r, m')) :
+    (hu : HW u) (m' : Mem) (hI : sointernW m u = some (r, m')) :
     AM.ok (internE (.sort (decI u))) a ∧ ArenaD m' (AM.st (internE (.sort (decI u))) a) ∧
     AM.res (internE (.sort (decI u))) a = decI r := by
   obtain ⟨hR, hD⟩ := hA

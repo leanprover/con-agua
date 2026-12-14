@@ -82,7 +82,7 @@ theorem lookup_ref (p : Prog) (hp : WhnfCoreProg p) (G : Prop) (n : Nat) (m : Me
   · rw [whnfCoreLookupE.arm1 _ _ _ _ _ _ _ hk]
     have : (key != 0) = false := by simp [hk]
     rw [this]
-    exact RefE.ret rfl (CorePost.ret hS rfl ⟨by unfold HW; decide, by unfold HW; decide⟩)
+    exact RefE.ret rfl (CorePost.ret hS rfl ⟨by decide, by decide⟩)
   have hkb : (key != 0) = true := by simpa using hk
   rw [hkb]
   by_cases hc : cheap ≠ 0
@@ -96,10 +96,10 @@ theorem lookup_ref (p : Prog) (hp : WhnfCoreProg p) (G : Prop) (n : Nat) (m : Me
     by_cases h1 : (mfindG wkSch m e (genW 0 eb)).headD 0 = 0
     · rw [whnfCoreLookupE.k_wk_find.arm2 _ _ _ h1]
       exact RefE.ret (by simp [whnfCoreLookupAt, whnfCoreLookup, hf.2 h1]; rfl)
-        (CorePost.ret hS rfl ⟨by unfold HW; decide, by unfold HW; decide⟩)
+        (CorePost.ret hS rfl ⟨by decide, by decide⟩)
     rw [whnfCoreLookupE.k_wk_find.arm1 _ _ _ h1]
     exact RefE.ret (by simp [whnfCoreLookupAt, whnfCoreLookup, (hf.1 h1).1]; rfl)
-      (CorePost.ret hS (by simp [decOptR, decOpt, mvG]) ⟨show HW 1 by unfold HW; decide, (hf.1 h1).2⟩)
+      (CorePost.ret hS (by simp [decOptR, decOpt, mvG]) ⟨show HW 1 by decide, (hf.1 h1).2⟩)
   rw [whnfCoreLookupE.arm3 _ _ _ _ _ _ _ hk (by simpa using hc)]
   have hcb : (cheap != 0) = false := by simpa using hc
   rw [hcb]
@@ -110,10 +110,10 @@ theorem lookup_ref (p : Prog) (hp : WhnfCoreProg p) (G : Prop) (n : Nat) (m : Me
   by_cases h1 : (mfindG wcSch m e (genW 0 eb)).headD 0 = 0
   · rw [whnfCoreLookupE.k_wc_find.arm2 _ _ _ h1]
     exact RefE.ret (by simp [whnfCoreLookupAt, whnfCoreLookup, hf.2 h1]; rfl)
-      (CorePost.ret hS rfl ⟨by unfold HW; decide, by unfold HW; decide⟩)
+      (CorePost.ret hS rfl ⟨by decide, by decide⟩)
   rw [whnfCoreLookupE.k_wc_find.arm1 _ _ _ h1]
   exact RefE.ret (by simp [whnfCoreLookupAt, whnfCoreLookup, (hf.1 h1).1]; rfl)
-    (CorePost.ret hS (by simp [decOptR, decOpt, mvG]) ⟨show HW 1 by unfold HW; decide, (hf.1 h1).2⟩)
+    (CorePost.ret hS (by simp [decOptR, decOpt, mvG]) ⟨show HW 1 by decide, (hf.1 h1).2⟩)
 
 theorem whnfCoreSet_run (e r : EIdx) (a : AState) :
     (whnfCoreSet e r).run a = .ok ((), { a with caches := { a.caches with

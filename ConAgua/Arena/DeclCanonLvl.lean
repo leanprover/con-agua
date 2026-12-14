@@ -54,8 +54,8 @@ theorem iwTop_lt (m : Mem) : iwTop m < 2 ^ 64 := UInt64.toNat_lt _
 /-- `sl_getd(o, l, j, z)` of a handle slice is the twin's `getD j z`. -/
 theorem getDW_handle' {k : IdxKind} {m : Mem} {o l : Word} {xs : List (Idx k)}
     (h : decHL m o.toNat l.toNat = some xs) (hb : o.toNat + l.toNat < 2 ^ 64) (j z : Word)
-    (hz : z.toNat < 2 ^ 32) :
-    (getDW m o l j z).toNat < 2 ^ 32 ∧ decI (getDW m o l j z) = xs.getD j.toNat (decI z) := by
+    (hz : HW z) :
+    HW (getDW m o l j z) ∧ decI (getDW m o l j z) = xs.getD j.toNat (decI z) := by
   have hl := decHL_length m h
   unfold getDW
   by_cases hj : l ≤ j
@@ -73,7 +73,7 @@ theorem getDW_handle' {k : IdxKind} {m : Mem} {o l : Word} {xs : List (Idx k)}
 /-- `sl_find` on a handle slice is `findIdx? (· == decI x)`. -/
 theorem findW_handle {k : IdxKind} {n : Nat} {m : Mem} {o l x : Word} {r : List Word}
     {xs : List (Idx k)} (hxs : decHL m o.toNat l.toNat = some xs) (hb : o.toNat + l.toNat < 2 ^ 64)
-    (hx : x.toNat < 2 ^ 32) (h : findW n m o l x = some r) :
+    (hx : HW x) (h : findW n m o l x = some r) :
     match xs.findIdx? (fun p => p == decI x) with
     | some i => r = [1, UInt64.ofNat i]
     | none => r = [0, 0] := by
@@ -115,8 +115,8 @@ end specs
 theorem nmW_ok {n : Nat} {m : Mem} {po pl co cl x y : Word} {ps cs : List NIdx}
     (h : nmW n m po pl co cl x = some y) (hps : decHL m po.toNat pl.toNat = some ps)
     (hcs : decHL m co.toNat cl.toNat = some cs) (hpb : po.toNat + pl.toNat < 2 ^ 64)
-    (hcb : co.toNat + cl.toNat < 2 ^ 64) (hx : x.toNat < 2 ^ 32) :
-    y.toNat < 2 ^ 32 ∧ decI y = L.Ind.paramRename ps cs (decI x) := by
+    (hcb : co.toNat + cl.toNat < 2 ^ 64) (hx : HW x) :
+    HW y ∧ decI y = L.Ind.paramRename ps cs (decI x) := by
   cases n with
   | zero => simp [nmW] at h
   | succ n =>
@@ -152,9 +152,9 @@ theorem paramRename_refines (p : Prog) (hf : p.lookup "sl_find" = some slFind)
     (hp : p.lookup "param_rename" = some paramRenameL) (n : Nat) (s₀ : St) (po pl co cl x : Word)
     (ps cs : List NIdx) (hps : decHL s₀.mem po.toNat pl.toNat = some ps)
     (hcs : decHL s₀.mem co.toNat cl.toNat = some cs) (hpb : po.toNat + pl.toNat < 2 ^ 64)
-    (hcb : co.toNat + cl.toNat < 2 ^ 64) (hx : x.toNat < 2 ^ 32) :
+    (hcb : co.toNat + cl.toNat < 2 ^ 64) (hx : HW x) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "param_rename" [po, pl, co, cl, x]
-    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ HW (r.headD 0) ∧
       decI (r.headD 0) = L.Ind.paramRename ps cs (decI x); ⊤⦄ := by
   refine triple_post (paramRename_spec p hf hg hp n s₀ po pl co cl x) ?_
   rintro r s' ⟨hl, hm, hr⟩
@@ -168,7 +168,7 @@ theorem viewL_run' {a : AState} {h : LIdx} {v : LNodeView} (hv : a.store.lss.ls.
   have hv' : a.store.ls.view h = some v := hv
   simp [viewL, hv', StateT.run_bind, StateT.run_get]; rfl
 
-theorem lvView {m : Mem} {a : AState} (hR : ArenaR m a) {u : Word} (hu : u.toNat < 2 ^ 32)
+theorem lvView {m : Mem} {a : AState} (hR : ArenaR m a) {u : Word} (hu : HW u)
     (hne : lvNodeW m u ≠ []) :
     ∃ v, (viewL (decI u)).run a = .ok (v, a) ∧ lvNodeW m u = lvEnc v := by
   obtain ⟨v, hv⟩ := lview_of_lvNodeW hR hu hne

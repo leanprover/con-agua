@@ -275,7 +275,7 @@ theorem rhGoW_ok (fe : IFEnv) (vis : Word) (a : AState)
     (k : Nat) :
     ∀ (m m' : Mem) (j : Word),
     rhGoW k m no nl lv po pl nP nio nil q j = some m' → StageR vis fe m a →
-    decHL m no.toNat nl.toNat = some names → decHL m po.toNat pl.toNat = some params → H lv →
+    decHL m no.toNat nl.toNat = some names → decHL m po.toNat pl.toNat = some params → HW lv →
     decNL m nio.toNat nil.toNat = some nIdxs →
     (∀ i < nl.toNat, no.toNat + i < q.toNat) → (∀ i < pl.toNat, po.toNat + i < q.toNat) →
     (∀ i < nil.toNat, nio.toNat + i < q.toNat) →

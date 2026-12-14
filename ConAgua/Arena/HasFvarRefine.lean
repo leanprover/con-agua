@@ -34,7 +34,7 @@ theorem hfK_le (o : Option (Word × Mem)) (r : Word) (m' : Mem) (hb : hfK o = so
 /-- **`has_fvar_fast`'s model refines `hasFvarFast`**: `fvbW_ok` and the compare (the L word is
 `1` exactly when the twin's `r != 0`). -/
 theorem hfK_sim (n : Nat) (m : Mem) (a : AState) (hA : ArenaA m a) (e f : Word)
-    (he : e.toNat < 2 ^ 32) :
+    (he : HW e) :
     Sim (hfK (fvbW n m e f)) (hasFvarFast f.toNat (decE e)) a
       (fun r x m' a' => ArenaA m' a' ∧ x = (r != 0) ∧ r ≤ 1) :=
   Sim.bindD rfl (fun _ _ => rfl) (Sim.ofD fun x m₁ hb => fvbW_ok n m m₁ a hA e f x he hb)
@@ -49,7 +49,7 @@ L argument `f` is the twin's fuel, the walk's depth counter). -/
 @[refines ConRon.Arena.hasFvarFast]
 theorem hasFvarFast_refines (p : Prog) (hp : AbsProg p)
     (hpf : p.lookup "has_fvar_fast" = some hasFvarFastL) (n : Nat) (s₀ : St)
-    (a₀ : AState) (hA : ArenaA s₀.mem a₀) (f e : Word) (he : e.toNat < 2 ^ 32) :
+    (a₀ : AState) (hA : ArenaA s₀.mem a₀) (f e : Word) (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "has_fvar_fast" [f, e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (hasFvarFast f.toNat (decE e)) a₀ ∧
@@ -63,7 +63,7 @@ at every L fuel. -/
 @[refines ConRon.Arena.hasFvarFast]
 theorem hasFvar_refines (p : Prog) (hp : AbsProg p) (hpf : p.lookup "has_fvar" = some hasFvarL)
     (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaA s₀.mem a₀) (e : Word)
-    (he : e.toNat < 2 ^ 32) :
+    (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "has_fvar" [e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (hasFvarFast coreWalkFuel (decE e)) a₀ ∧

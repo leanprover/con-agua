@@ -103,7 +103,7 @@ theorem fvinternW_store {m m' : Mem} {u t r : Word} (h : fvinternW m u t = some 
 /-- **The L memo is the twin's `EMemo`**, its keys listed in insertion order by `seen`. -/
 structure MemoR (mem : Mem) (seen : List ConLeche.Expr) (m : EMemo) : Prop where
   cnt : (memoCnt mem).toNat = seen.length
-  ent : ∀ k (hk : k < seen.length), (rdW (mem.arr64 RMEMO) (UInt64.ofNat k)).toNat < 2 ^ 32 ∧
+  ent : ∀ k (hk : k < seen.length), HW (rdW (mem.arr64 RMEMO) (UInt64.ofNat k)) ∧
     m[seen[k]]? = some (decI (rdW (mem.arr64 RMEMO) (UInt64.ofNat k)))
   keys : ∀ e, (m[e]?).isSome → e ∈ seen
   room : seen.length < 2 ^ 64
@@ -145,7 +145,7 @@ theorem MemoR.of_eq {mem mem' : Mem} {seen : List ConLeche.Expr} {m : EMemo} (h 
 
 theorem MemoR.push0 {mem : Mem} {seen : List ConLeche.Expr} {m : EMemo} (h : MemoR mem seen m)
     {e : ConLeche.Expr} (he : e ∉ seen) (x : Word)
-    (hx : x.toNat < 2 ^ 32) (hsz' : memoCnt mem < mem.len64 RMEMO) :
+    (hx : HW x) (hsz' : memoCnt mem < mem.len64 RMEMO) :
     MemoR (mpushOld mem x) (seen ++ [e]) (m.insert e (decI x)) := by
   have hcn := h.cnt
   have hl := UInt64.lt_iff_toNat_lt.mp hsz'
@@ -200,7 +200,7 @@ theorem MemoR.push0 {mem : Mem} {seen : List ConLeche.Expr} {m : EMemo} (h : Mem
 
 theorem MemoR.push {mem : Mem} {seen : List ConLeche.Expr} {m : EMemo} (h : MemoR mem seen m)
     {e : ConLeche.Expr} (he : e ∉ seen) (x : Word)
-    (hx : x.toNat < 2 ^ 32) (hsz' : memoCnt mem < mem.len64 RMEMO) :
+    (hx : HW x) (hsz' : memoCnt mem < mem.len64 RMEMO) :
     MemoR (mpushMem mem x) (seen ++ [e]) (m.insert e (decI x)) := by
   have hf := mpushPut_frame mem x
   obtain ⟨hc, hl, hR⟩ := mpushPut_memo mem x
@@ -555,7 +555,7 @@ include hr
 def ExprPost (e : ConLeche.Expr) (seen : List ConLeche.Expr) (mem : Mem) (a : AState) (m : EMemo)
     (pos h q : Word) (mem' : Mem) : Prop :=
   ∃ (m' : EMemo) (a' : AState), (internExprGo m e).run a = .ok ((m', decI h), a') ∧ ArenaD mem' a' ∧
-    MemoR mem' (encExprM seen e).2 m' ∧ h.toNat < 2 ^ 32 ∧
+    MemoR mem' (encExprM seen e).2 m' ∧ HW h ∧
     q.toNat = pos.toNat + (encExprM seen e).1.length ∧ MemFrame ExprA ExprC mem mem' ∧
     stkTop mem' = stkTop mem ∧ (RsetR mem → RsetR mem')
 

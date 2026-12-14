@@ -31,8 +31,8 @@ def NKSl (m : Mem) (key : Word) : Prop :=
 /-- A decoded `NestKey`'s fields, as the words L reads. -/
 theorem nk_fields {m : Mem} {key : Word} {kk : NestKey} (hk : decNK m key.toNat = some kk)
     (hin : NKIn m key.toNat (· < iwTop m)) (htop : iwTop m < 2 ^ 64) :
-    H (rdW (m.arr64 IW) key) ∧ decI (rdW (m.arr64 IW) key) = kk.cname ∧
-    H (rdW (m.arr64 IW) (key + 1)) ∧ decI (rdW (m.arr64 IW) (key + 1)) = kk.lvls ∧
+    HW (rdW (m.arr64 IW) key) ∧ decI (rdW (m.arr64 IW) key) = kk.cname ∧
+    HW (rdW (m.arr64 IW) (key + 1)) ∧ decI (rdW (m.arr64 IW) (key + 1)) = kk.lvls ∧
     decHL m (rdW (m.arr64 IW) (key + 2)).toNat (rdW (m.arr64 IW) (key + 3)).toNat = some kk.ds ∧
     (∀ j < (rdW (m.arr64 IW) (key + 3)).toNat, (rdW (m.arr64 IW) (key + 2)).toNat + j < iwTop m) ∧
     key.toNat + 4 ≤ iwTop m := by

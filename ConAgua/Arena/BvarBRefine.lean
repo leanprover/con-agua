@@ -179,7 +179,7 @@ theorem bvarB_run (F : Nat) (e : EIdx) (a : AState) :
 /-- **`bvar_b`'s model refines `bvarB` at any twin fuel `F`** with `f.toNat ≤ F` (the counter) or
 `n ≤ F + 1` (the L fuel), under `ArenaD`. -/
 theorem bvbW_okF (n F : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
-    (h f x : Word) (hh : h.toNat < 2 ^ 32) (hF : f.toNat ≤ F ∨ n ≤ F + 1)
+    (h f x : Word) (hh : HW h) (hF : f.toNat ≤ F ∨ n ≤ F + 1)
     (hb : bvbW n m f h = some (x, m')) :
     ∃ a', (bvarB F (decE h)).run a = .ok (x.toNat, a') ∧ ArenaD m' a' := by
   obtain ⟨n, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by cases n <;> simp_all [bvbW]⟩
@@ -207,7 +207,7 @@ theorem bvbW_okF (n F : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
 
 /-- **`bvar_b`'s model refines `bvarB`** at the counter's fuel `f.toNat`, under `ArenaD`. -/
 theorem bvbW_ok (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
-    (h f x : Word) (hh : h.toNat < 2 ^ 32) (hb : bvbW n m f h = some (x, m')) :
+    (h f x : Word) (hh : HW h) (hb : bvbW n m f h = some (x, m')) :
     ∃ a', (bvarB f.toNat (decE h)).run a = .ok (x.toNat, a') ∧ ArenaD m' a' :=
   bvbW_okF n _ m m' a hA h f x hh (.inl (Nat.le_refl _)) hb
 
@@ -215,7 +215,7 @@ theorem bvbW_ok (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
 depth counter, the twin's fuel exactly). -/
 @[refines ConRon.Arena.bvarB]
 theorem bvarB_refines (p : Prog) (hp : BvbProg p) (n : Nat) (s₀ : St)
-    (a₀ : AState) (hA : ArenaD s₀.mem a₀) (f h : Word) (hh : h.toNat < 2 ^ 32) :
+    (a₀ : AState) (hA : ArenaD s₀.mem a₀) (f h : Word) (hh : HW h) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "bvar_b" [f, h]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (bvarB f.toNat (decE h)) a₀ ∧
@@ -233,7 +233,7 @@ theorem bvarB_refines (p : Prog) (hp : BvbProg p) (n : Nat) (s₀ : St)
 `ArenaD`: the L word is `1` exactly when the twin answers `true`. -/
 @[refines ConRon.Arena.looseBVarsBoundedFast]
 theorem lbbFast_refines (p : Prog) (hp : BvbProg p) (n : Nat) (s₀ : St)
-    (a₀ : AState) (hA : ArenaD s₀.mem a₀) (f k h : Word) (hh : h.toNat < 2 ^ 32) :
+    (a₀ : AState) (hA : ArenaD s₀.mem a₀) (f k h : Word) (hh : HW h) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "loose_bvars_bounded_fast" [f, k, h]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (looseBVarsBoundedFast f.toNat k.toNat (decE h)) a₀ ∧

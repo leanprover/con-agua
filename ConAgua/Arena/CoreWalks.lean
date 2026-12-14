@@ -546,7 +546,7 @@ theorem foldPrefix_core (hp : FoldProg p) : FoldPrefixOK p := by
 
 /-- `fvbW_ok` (`Abs1Refine.lean`) without the abstraction memo: `ab_fvb` under `ArenaD`. -/
 theorem fvbW_okD (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
-    (h f x : Word) (hh : h.toNat < 2 ^ 32) (hb : fvbW n m h f = some (x, m')) :
+    (h f x : Word) (hh : HW h) (hb : fvbW n m h f = some (x, m')) :
     ∃ a', (fvarB f.toNat (decE h)).run a = .ok (x.toNat, a') ∧ ArenaD m' a' ∧ FrFrame m m' := by
   obtain ⟨n, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by cases n <;> simp_all [fvbW]⟩
   have hd := derFW_ok m a hA.base hA.der h hh

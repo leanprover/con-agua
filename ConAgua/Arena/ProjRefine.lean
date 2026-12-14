@@ -197,7 +197,7 @@ theorem projCS_wf : projCS.WF where
 
 /-- The L skip test is the arena's (one application of `bit31_or`, the index `i` not tested). -/
 theorem pjskipW_eq (m : Mem) (a : AState) (n e : Word) (hn : n.toNat < 2 ^ 32)
-    (he : e.toNat < 2 ^ 32) (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
+    (he : HW e) (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
     (pjskipW m n e = 0) = (skPj a (decI (k := .name) n) (decE e) = false) := by
   have := bit31_or n e
   simp only [pjskipW, skPj, isPersistent_decI (k := .name) n hn, isPersistent_decE e he, ← hfl]

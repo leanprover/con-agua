@@ -4,7 +4,10 @@ import ConAgua.Arena.LdRd
 import ConAgua.L.ModelGen
 public import ConAgua.Arena.IndPosSpec.NodeV
 public import ConAgua.Arena.BvarBRefine
-public import ConAgua.Arena.IndStubs
+public import ConAgua.Arena.HbMemoRel
+import ConAgua.Arena.IWFrame
+import ConAgua.Scan.Common
+import ConAgua.Front.Preserve
 public import ConAgua.Arena.IndView
 public import ConAgua.Arena.IndSum
 import ConAgua.Arena.GrindAttr
@@ -231,7 +234,7 @@ abbrev McQ (m : Mem) (a : AState) (r : Word) (x : Bool × Std.HashMap EIdx Bool)
 
 def McGoOK (n : Nat) : Prop :=
   ∀ (m : Mem) (a : AState) (f T h : Word) (mp : Std.HashMap EIdx Bool),
-    ArenaR m a → H h → H T → mcMR m mp →
+    ArenaR m a → HW h → HW T → mcMR m mp →
     Sim (mcGoW n m f T h) (ConRon.Arena.mentionsConstGo (decI T) mp f.toNat (decE h)) a (McQ m a)
 
 theorem word_or_ne (a b : Word) : ((a ||| b) != 0) = ((a != 0) || (b != 0)) := by
@@ -247,10 +250,10 @@ theorem Sim.ofRun {β α : Type} {mo : Option (β × Mem)} {op op' : AM α} {a :
 
 theorem mcNode_arm (k : Nat) (ih : McGoOK k) (vl : List Word) (v : ENodeView) (hvr : ViewR vl v)
     (hnv : NodeV v) (m : Mem) (a : AState) (T f : Word) (mp : Std.HashMap EIdx Bool)
-    (hA : ArenaR m a) (hT : H T) (hM : mcMR m mp) :
+    (hA : ArenaR m a) (hT : HW T) (hM : mcMR m mp) :
     Sim (mcNodeW k f m T (vl.headD 0) (vl.tail.headD 0) (vl.tail.tail.headD 0)
       (vl.tail.tail.tail.headD 0)) (mcArm (decI T) mp (f - 1).toNat v) a (McQ m a) := by
-  have bin : ∀ (g x y : Word), (g = 4 ∨ g = 5 ∨ g = 6) → H x → H y →
+  have bin : ∀ (g x y : Word), (g = 4 ∨ g = 5 ∨ g = 6) → HW x → HW y →
       Sim (mcNodeW k f m T g x y (vl.tail.tail.tail.headD 0)) (do
         let (b1, m) ← ConRon.Arena.mentionsConstGo (decI T) mp (f - 1).toNat (decE x)
         let (b2, m2) ← ConRon.Arena.mentionsConstGo (decI T) m (f - 1).toNat (decE y)
@@ -397,7 +400,7 @@ variable (vis : Word) (fe : IFEnv)
 refines `bvarB` at every twin fuel `F ≥ f` or `F + 1 ≥ n`; it writes only the `bvarB` memo (array `BMEMO` = 24,
 `CTL[24]`, `CTL[25]`), so the stage relation holds after and the pool did not change. -/
 theorem bvbW_stageW {m m' : Mem} {a : AState} (hS : StageR vis fe m a) (n F : Nat) (f : Word)
-    (hF : f.toNat ≤ F ∨ n ≤ F + 1) (h x : Word) (hh : H h) (hb : bvbW n m f h = some (x, m')) :
+    (hF : f.toNat ≤ F ∨ n ≤ F + 1) (h x : Word) (hh : HW h) (hb : bvbW n m f h = some (x, m')) :
     ∃ a', (bvarB F (decE h)).run a = .ok (x.toNat, a') ∧ StageR vis fe m' a' ∧ IWGrow m m' ∧
       BbFrame m m' := by
   obtain ⟨a', hrun, hD⟩ := bvbW_okF n F m m' a hS.check.arena h f x hh hF hb
@@ -651,7 +654,7 @@ theorem hbTwin_node (memo : Std.HashMap (EIdx × Nat) Bool) (i fuel : Nat) (h : 
     | (simp only [hbRestT, StateT.run_bind]; rw [view_run _ a _ hv, except_ok_bind])
 
 theorem hbIns_ok {m m' : Mem} {e i r r' : Word} {b : Bool} {mp : Std.HashMap (EIdx × Nat) Bool}
-    (he : H e) (hr : r = if b then 1 else 0) (hM : hbMR m mp) (h : hbInsW m e i r = some (r', m')) :
+    (he : HW e) (hr : r = if b then 1 else 0) (hM : hbMR m mp) (h : hbInsW m e i r = some (r', m')) :
     r' = r ∧ hbMR m' (ConRon.Arena.hasLooseBVarBIns (decE e) i.toNat (b, mp)).2 ∧
       MemFrame [HBM] [215] m m' := by
   rw [hbInsW_eq] at h
@@ -679,7 +682,7 @@ abbrev HbQi (vis : Word) (fe : IFEnv)
 /-- `HbOK n`: the word model at depth `n` and fuel word `f` refines the twin at fuel `f.toNat`. -/
 def HbOK (vis : Word) (fe : IFEnv) (n : Nat) : Prop :=
   ∀ (m : Mem) (a : AState) (f i h : Word) (mp : Std.HashMap (EIdx × Nat) Bool),
-    StageR vis fe m a → H h → hbMR m mp →
+    StageR vis fe m a → HW h → hbMR m mp →
     Sim (hbGoW n m f i h) (ConRon.Arena.hasLooseBVarBGo mp i.toNat f.toNat (decE h)) a
       (HbQ vis fe m)
 
@@ -718,7 +721,7 @@ theorem hbL2_eq (n : Nat) (f i z : Word) (o : Option (Word × Mem)) :
 that follows (pushed into the branches by the twin's `do`). -/
 theorem hbOr_ok {vis : Word} {fe : IFEnv} (n : Nat)
     (ih : HbOK vis fe n) (m : Mem) (a : AState) (i i2 x y f : Word)
-    (mp : Std.HashMap (EIdx × Nat) Bool) (hx : H x) (hy : H y)
+    (mp : Std.HashMap (EIdx × Nat) Bool) (hx : HW x) (hy : HW y)
     (ins : Bool × Std.HashMap (EIdx × Nat) Bool → Bool × Std.HashMap (EIdx × Nat) Bool)
     (hS : StageR vis fe m a) (hM : hbMR m mp) :
     Sim (hbO1 n f i2 y (hbGoW n m (f - 1) i x)) (do
@@ -782,7 +785,7 @@ theorem hbGo_nodeCase {vis : Word} {fe : IFEnv} (j : Nat)
     (hv : a.store.view (decE h) = some v) (hvl : vl ≠ [])
     (hg0 : ¬ vl.headD 0 = 0)
     (hgl : ¬ (vl.headD 0 = 1 ∨ vl.headD 0 = 2 ∨ vl.headD 0 = 3 ∨ vl.headD 0 = 8))
-    (hS : StageR vis fe m a) (hh : H h) (hM : hbMR m mp) :
+    (hS : StageR vis fe m a) (hh : HW h) (hM : hbMR m mp) :
     Sim (hbK2 j f m i h vl) (hbRestT mp i.toNat (f - 1).toNat (decE h)) a (HbQ vis fe m) := by
   by_cases hi : 4294967296 ≤ i
   · rw [hbK2_big j m f i h vl hvl hg0 hgl hi]; exact Sim.of_none
@@ -895,7 +898,7 @@ attribute [ind_grind] L.Ind.hbFastW.arm1
 
 theorem hbFastW_ok {vis : Word} {fe : IFEnv} (n : Nat)
     (m m' : Mem) (a : AState) (i e r : Word) (mp0 : Std.HashMap (EIdx × Nat) Bool)
-    (hh : H e) (hS : StageR vis fe m a) (hM : hbMR m mp0)
+    (hh : HW e) (hS : StageR vis fe m a) (hM : hbMR m mp0)
     (hm : hbFastW n m i e = some (r, m')) :
     ∃ b a', (ConRon.Arena.hasLooseBVarBFast i.toNat (decE e)).run a = .ok (b, a') ∧
       r = (if b then 1 else 0) ∧ (∃ mp1, hbMR m' mp1) ∧ StageR vis fe m' a' ∧ IWGrow m m' := by

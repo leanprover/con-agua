@@ -36,7 +36,7 @@ def absOneAM (fe : IFEnv) (ctx : NestCtx) (b : Bool) (nF : Nat) (tyN : EIdx) : A
 /-- A context word decoded below the tops. -/
 theorem installCtxWord9 {m : Mem} {ctx : Word} {c : NestCtx}
     (hc : DecB (fun m => decCtx m ctx.toNat) m c) (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (ctx + 9)) ∧ decI (rdW (m.arr64 IW) (ctx + 9)) = c.sort := by
+    HW (rdW (m.arr64 IW) (ctx + 9)) ∧ decI (rdW (m.arr64 IW) (ctx + 9)) = c.sort := by
   have hcT : decCtx (truncM m) ctx.toNat = some c := hc
   obtain ⟨-, -, -, -, -, h9, -⟩ := decCtx_some hcT
   obtain ⟨-, h9'⟩ := L.Ind.iwH_truncM_some h9

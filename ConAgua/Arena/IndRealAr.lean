@@ -54,7 +54,7 @@ theorem arProg_entry : arProg.lookup "ar_entry" = some arEntry := (ProgHas.refl 
 /-- **`ar_entry` refines `abstractRangeFast coreWalkFuel` under the stage relation and a
 well-formed `abstract1` memo**; the memo is well formed after. -/
 theorem arF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e d k c : Word)
-    (he : H e) :
+    (he : HW e) :
     RelW arF [e, d, k, c] (fun m a => StageR vis fe m a ∧ AbsOK m)
       (abstractRangeFast coreWalkFuel (decI e) d.toNat k.toNat c.toNat)
       (fun m m' a r x => KeepPost vis fe decW0E m m' a r x ∧ AbsOK m') := by

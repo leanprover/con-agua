@@ -54,7 +54,7 @@ open L.Arena
 `o + 1`. -/
 theorem decHL_cons {k : IdxKind} {m : Mem} {o l : Word} {xs : List (Idx k)}
     (h : decHL m o.toNat l.toNat = some xs) (hl : l ≠ 0) (hb : o.toNat + l.toNat < 2 ^ 64) :
-    ∃ w xs', xs = decI w :: xs' ∧ rdW (m.arr64 IW) o = w ∧ w.toNat < 2 ^ 32 ∧
+    ∃ w xs', xs = decI w :: xs' ∧ rdW (m.arr64 IW) o = w ∧ HW w ∧
       decHL m (o + 1).toNat (l - 1).toNat = some xs' := by
   have hl1 : 1 ≤ l.toNat := by
     rcases Nat.eq_zero_or_pos l.toNat with h0 | h0

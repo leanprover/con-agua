@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndRealOpf
 import ConAgua.Arena.IndRealOpf3
 import ConAgua.Arena.DeclNatCv
@@ -60,7 +61,7 @@ variable (vis : Word) (fe : IFEnv)
 (a first fvar index `≥ 2^63` aborts, deviation D33); the memos are well formed after. -/
 @[refines ConRon.Arena.openPisAtFvars]
 theorem opa_ok {p : Prog} (hO : OpfF p) (hl : p.lookup "open_pis_at_fvars" = some openPisAtFvarsL)
-    (N : Nat) (n e i : Word) (he : H e) :
+    (N : Nat) (n e i : Word) (he : HW e) :
     RelW (fun m args => callW p N "open_pis_at_fvars" args m) [n, e, i] (fun m a => StageR vis fe m a ∧ AbsOK m)
       (openPisAtFvars n.toNat (decI e) i.toNat)
       (fun m m' a r x => KeepPost vis fe decOLE m m' a r x ∧ AbsOK m') := by

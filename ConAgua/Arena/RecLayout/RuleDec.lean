@@ -76,7 +76,7 @@ theorem decRule_fire {R : Nat → Option Word} {q : Nat} {rl : IRecRule} (h : de
 
 /-- A decoded rule's constructor word. -/
 theorem decRule_ctorR {R : Nat → Option Word} {q : Nat} {rl : IRecRule} (h : decRule R q = some rl) :
-    ∃ w, R q = some w ∧ w.toNat < 2 ^ 32 ∧ rl.ctor = decI w :=
+    ∃ w, R q = some w ∧ HW w ∧ rl.ctor = decI w :=
   hd?_some (decRule_fields h).1
 
 /-- A fire's kind word, as a number. -/
@@ -186,14 +186,14 @@ theorem decRule_refire {R R' : Nat → Option Word} {q q' : Nat} {rl : IRecRule}
 the record pool, an array). The constructor at `q` (offset 0). -/
 theorem decRule_rd {R : Nat → Option Word} {rd : Word → Word} {q : Word} {rl : IRecRule}
     (hR : RdOK R rd) (h : decRule R q.toNat = some rl) :
-    (rd q).toNat < 2 ^ 32 ∧ rl.ctor = decI (rd q) ∧ rl.nfields = (rd (q + Rule.nfields)).toNat ∧
+    HW (rd q) ∧ rl.ctor = decI (rd q) ∧ rl.nfields = (rd (q + Rule.nfields)).toNat ∧
       (rd (q + Rule.fire) = 0 → rl.fire = .plain) ∧
       (rd (q + Rule.fire) = 1 → ∃ lv pins, rl.fire = .nested lv pins ∧
         hslice? R (rd (q + Rule.lvlsOff)).toNat (rd (q + Rule.lvlsLen)).toNat = some lv ∧
         hslice? R (rd (q + Rule.pinsOff)).toNat (rd (q + Rule.pinsLen)).toNat = some pins) ∧
       (rd (q + Rule.fire) = 2 → ∃ lv, rl.fire = .levels lv ∧
         hslice? R (rd (q + Rule.lvlsOff)).toNat (rd (q + Rule.lvlsLen)).toNat = some lv) ∧
-      (rd (q + Rule.rhs)).toNat < 2 ^ 32 ∧ rl.rhs = decI (rd (q + Rule.rhs)) := by
+      HW (rd (q + Rule.rhs)) ∧ rl.rhs = decI (rd (q + Rule.rhs)) := by
   obtain ⟨hc, hn, hr, hf⟩ := decRule_eq_some.mp h
   obtain ⟨w0, hw0, hl0, e0⟩ := hd?_some hc
   obtain ⟨w8, hw8, hl8, e8⟩ := hd?_some hr
@@ -388,8 +388,8 @@ theorem RuleRecW.nested (h : RuleRecW a q c nf fk lo ll po pl rhs) (hk : fk = 1)
   exact ⟨by simp [nat?, h.fk, hk], hlist?_of h.lo hl hs, hlist?_of h.po hpl hp⟩
 
 /-- **A rule's words decode** (the fire given). -/
-theorem decRule_of_words (h : RuleRecW a q c nf fk lo ll po pl rhs) (hc : c.toNat < 2 ^ 32)
-    (hr : rhs.toNat < 2 ^ 32) {f : IRecRuleFire} (hf : RuleFireAt a q f) :
+theorem decRule_of_words (h : RuleRecW a q c nf fk lo ll po pl rhs) (hc : HW c)
+    (hr : HW rhs) {f : IRecRuleFire} (hf : RuleFireAt a q f) :
     decRule a q = some ⟨decI c, nf.toNat, f, decI rhs⟩ := by
   have hc' := h.ctor
   rw [ctor_add] at hc'

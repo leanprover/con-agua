@@ -71,7 +71,7 @@ theorem ArenaD.withLLC {m : Mem} {a : AState} (hD : ArenaD m a)
     DerR.of_store m a _ hD.der rfl⟩
 
 theorem ArenaL.lmemo_set (m m' : Mem) (a : AState) (hA : ArenaL m a) (h c v : Word)
-    (hh : h.toNat < 2 ^ 32) (hs : msetG ilSch m h c v = some m') :
+    (hh : HW h) (hs : msetG ilSch m h c v = some m') :
     ArenaL m' (withLLC a (a.memos.instLC.insert (decE h, c.toNat) (decE v))) := by
   have hf := msetG_frame ilSch ilSch_wf m m' h c v hs
   refine ⟨ArenaD.withLLC ⟨hA.1.1.frame (by decide) (by simpa using not_arenaCtl_51) hf,
@@ -291,7 +291,7 @@ theorem instListCutoff_run (h : EIdx) (d : Nat) (a : AState) :
       .ok ((decide ((bvarOfData (a.store.derived h)).toNat < satRange) &&
         decide ((bvarOfData (a.store.derived h)).toNat ≤ d)), a) := rfl
 
-theorem ilcut_iff (m : Mem) (a : AState) (hA : ArenaL m a) (h d : Word) (hh : h.toNat < 2 ^ 32) :
+theorem ilcut_iff (m : Mem) (a : AState) (hA : ArenaL m a) (h d : Word) (hh : HW h) :
     ilCut m h d ↔ (decide ((bvarOfData (a.store.derived (decE h))).toNat < satRange) &&
         decide ((bvarOfData (a.store.derived (decE h))).toNat ≤ d.toNat)) = true := by
   rw [← derBW_ok m a hA.1.1 hA.1.2 h hh]; exact cut_iff _ _
@@ -305,7 +305,7 @@ abbrev SpnR (m₀ m' : Mem) (a' : AState) : Prop := ArenaL m' a' ∧ m'.arr64 IL
 twin fuel `fu.toNat` (exactly: the counter is the twin's `fuel`; any L fuel). -/
 def ILGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d o l fu r : Word) (vs : Array EIdx) (N : Nat),
-    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → h.toNat < 2 ^ 32 →
+    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → HW h →
     ilW n m h d o l fu = some (r, m') →
     ∃ a', (instantiateList vs N l.toNat fu.toNat (decE h) d.toNat).run a = .ok (decE r, a') ∧ ArenaL m' a' ∧
       m'.arr64 ILSPN = m.arr64 ILSPN
@@ -313,7 +313,7 @@ def ILGoOK (n : Nat) : Prop :=
 /-- The same for `ilg_go`'s model and `instantiateListGo vs`. -/
 def ILGGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d o l fu r : Word) (vs : Array EIdx) (N : Nat),
-    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → h.toNat < 2 ^ 32 →
+    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → HW h →
     ilgW n m h d o l fu = some (r, m') →
     ∃ a', (instantiateListGo vs N l.toNat fu.toNat (decE h) d.toNat).run a = .ok (decE r, a') ∧ ArenaL m' a' ∧
       m'.arr64 ILSPN = m.arr64 ILSPN
@@ -327,7 +327,7 @@ def LArmRef (n : Nat) (armW : Nat → Mem → Word → Word → Word → Word �
 /-- The pure walk's six arms, each at its tag. -/
 def ILArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d o l fu r : Word) (vs : Array EIdx) (N : Nat),
-    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → h.toNat < 2 ^ 32 →
+    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → HW h →
     (tagW h = 4 → LArmRef n ilAppW (instListArmApp vs N l.toNat fu.toNat (decE h) d.toNat) m m' a h d o l fu r) ∧
     (tagW h = 5 → LArmRef n ilLamW (instListArmBind vs N l.toNat fu.toNat (decE h) d.toNat) m m' a h d o l fu r) ∧
     (tagW h = 6 → LArmRef n ilForallW (instListArmBind vs N l.toNat fu.toNat (decE h) d.toNat) m m' a h d o l fu r) ∧
@@ -338,7 +338,7 @@ def ILArmOK (n : Nat) : Prop :=
 /-- The memo walk's five arms, each at its tag. -/
 def ILGArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d o l fu r : Word) (vs : Array EIdx) (N : Nat),
-    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → h.toNat < 2 ^ 32 →
+    ArenaL m a → RangeR m o l vs N → o.toNat + l.toNat < 2 ^ 64 → HW h →
     (tagW h = 4 → LArmRef n ilgAppW (instListGoArmApp vs N l.toNat fu.toNat (decE h) d.toNat) m m' a h d o l fu r) ∧
     (tagW h = 5 → LArmRef n ilgLamW (instListGoArmBind vs N l.toNat fu.toNat (decE h) d.toNat) m m' a h d o l fu r) ∧
     (tagW h = 6 →
@@ -673,7 +673,7 @@ end arms
 /-! ## The memo walk's probe and tail -/
 
 theorem ltail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h c r : Word)
-    (m₂ m' : Mem) (hh : h.toNat < 2 ^ 32)
+    (m₂ m' : Mem) (hh : HW h)
     (hmk : ∀ r₃ m₃, mkr = some (r₃, m₃) →
       AM.ok op a₂ ∧ ArenaL m₃ (AM.st op a₂) ∧ AM.res op a₂ = decE r₃ ∧
         m₃.arr64 ILSPN = m₂.arr64 ILSPN)
@@ -701,7 +701,7 @@ theorem ltail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h 
       simp only [StateT.run_bind, AM.run_of_ok _ _ hok, hres, except_ok_bind, instLSet_run]; rfl
 
 theorem lprobe_ok (armW : Option (Word × Mem)) (miss : AM EIdx) (m m' : Mem) (a : AState)
-    (hA : ArenaL m a) (h c r : Word) (hh : h.toNat < 2 ^ 32)
+    (hA : ArenaL m a) (h c r : Word) (hh : HW h)
     (hhit : mfindG ilSch m h c ≠ [] → (mfindG ilSch m h c).headD 0 ≠ 0 →
       armW = some (rdW (m.arr64 ILMEMO) ((mfindG ilSch m h c).tail.headD 0 * 4 + 3), m))
     (hnone : mfindG ilSch m h c = [] → armW = none)
@@ -925,10 +925,10 @@ theorem instRevRange_run (F : Nat) (e : EIdx) (vs : Array EIdx) (s n d : Nat) (a
 /-- **`inst_list`'s model on a range** (`instantiateListGo vs N k`, between two clears). -/
 theorem instListW_range (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaL m a)
     (e o l d r : Word) (vs : Array EIdx) (N : Nat) (hsl : RangeR m o l vs N)
-    (he : e.toNat < 2 ^ 32) (hb : instListW n m e o l d = some (r, m')) :
+    (he : HW e) (hb : instListW n m e o l d = some (r, m')) :
     ∃ a', ((instantiateListGo vs N l.toNat coreWalkFuel (decE e) d.toNat).run (withLLC a ∅) >>=
         fun p => .ok (p.1, withLLC p.2 ∅)) = .ok (decE r, a') ∧ ArenaL m' a' ∧
-      m'.arr64 ILSPN = m.arr64 ILSPN ∧ r.toNat < 2 ^ 32 := by
+      m'.arr64 ILSPN = m.arr64 ILSPN ∧ HW r := by
   simp only [instListW] at hb
   have h0 : ¬ rdW (m.arr64 CTL) 50 + 2 = 0 := fun h0 => by simp [h0] at hb
   simp only [h0, ↓reduceIte] at hb
@@ -950,9 +950,9 @@ theorem instListW_range (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaL m a)
 
 theorem instListW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaL m a)
     (e o l d r : Word) (vs : Array EIdx) (hsl : SpineR m o l vs) (hbd : o.toNat + l.toNat < 2 ^ 64)
-    (he : e.toNat < 2 ^ 32) (hb : instListW n m e o l d = some (r, m')) :
+    (he : HW e) (hb : instListW n m e o l d = some (r, m')) :
     ∃ a', (instantiateListFast coreWalkFuel (decE e) vs d.toNat).run a = .ok (decE r, a') ∧ ArenaL m' a' ∧
-      m'.arr64 ILSPN = m.arr64 ILSPN ∧ r.toNat < 2 ^ 32 := by
+      m'.arr64 ILSPN = m.arr64 ILSPN ∧ HW r := by
   obtain ⟨a', h1, h2⟩ := instListW_range n m m' a hA e o l d r vs vs.size (RangeR.ofSpine hsl hbd) he hb
   refine ⟨a', ?_, h2⟩
   rw [instantiateListFast, instRevRange_run]
@@ -961,10 +961,10 @@ theorem instListW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaL m a)
 /-- **`inst_list(e, o₀ + s, i - s, d)` on a sub-slice** refines `instantiateRevRange vs s i`. -/
 theorem instListW_revRange (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaL m a)
     (e o₀ C d r : Word) (vs : Array EIdx) (hsl : SpineR m o₀ C vs) (hbd : o₀.toNat + C.toNat < 2 ^ 64)
-    (s i : Nat) (hs : s ≤ i) (hi : i ≤ C.toNat) (he : e.toNat < 2 ^ 32)
+    (s i : Nat) (hs : s ≤ i) (hi : i ≤ C.toNat) (he : HW e)
     (hb : instListW n m e (o₀ + s.toUInt64) (i - s).toUInt64 d = some (r, m')) :
     ∃ a', (instantiateRevRange coreWalkFuel (decE e) vs s i d.toNat).run a = .ok (decE r, a') ∧
-      ArenaL m' a' ∧ m'.arr64 ILSPN = m.arr64 ILSPN ∧ r.toNat < 2 ^ 32 := by
+      ArenaL m' a' ∧ m'.arr64 ILSPN = m.arr64 ILSPN ∧ HW r := by
   obtain ⟨a', h1, h2⟩ := instListW_range n m m' a hA e _ _ d r vs i (RangeR.ofSub hsl hbd s i hs hi) he hb
   refine ⟨a', ?_, h2⟩
   have hC := C.toNat_lt
@@ -982,13 +982,13 @@ the stack slice `(o, l)`; the stack is left alone. -/
 theorem instList_refines (p : Prog) (hp : InstListProg p)
     (hpe : p.lookup "inst_list" = some instListL) (n : Nat) (s₀ : St) (a₀ : AState)
     (hA : ArenaL s₀.mem a₀) (e o l d : Word) (vs : Array EIdx) (hsl : SpineR s₀.mem o l vs)
-    (hbd : o.toNat + l.toNat < 2 ^ 64) (he : e.toNat < 2 ^ 32) :
+    (hbd : o.toNat + l.toNat < 2 ^ 64) (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "inst_list" [e, o, l, d]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (instantiateListFast coreWalkFuel (decE e) vs d.toNat) a₀ ∧
       ArenaL s'.mem (AM.st (instantiateListFast coreWalkFuel (decE e) vs d.toNat) a₀) ∧
       AM.res (instantiateListFast coreWalkFuel (decE e) vs d.toNat) a₀ = decE (r.headD 0) ∧
-      s'.mem.arr64 ILSPN = s₀.mem.arr64 ILSPN ∧ (r.headD 0).toNat < 2 ^ 32; ⊤⦄ := by
+      s'.mem.arr64 ILSPN = s₀.mem.arr64 ILSPN ∧ HW (r.headD 0); ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun (instList_spec' p hp hpe n s₀ e o l d)
@@ -1004,13 +1004,13 @@ theorem instList_refines_range (p : Prog) (hp : InstListProg p)
     (hpe : p.lookup "inst_list" = some instListL) (n : Nat) (s₀ : St) (a₀ : AState)
     (hA : ArenaL s₀.mem a₀) (e o₀ C d : Word) (vs : Array EIdx) (hsl : SpineR s₀.mem o₀ C vs)
     (hbd : o₀.toNat + C.toNat < 2 ^ 64) (s i : Nat) (hs : s ≤ i) (hi : i ≤ C.toNat)
-    (he : e.toNat < 2 ^ 32) :
+    (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "inst_list" [e, o₀ + s.toUInt64, (i - s).toUInt64, d]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (instantiateRevRange coreWalkFuel (decE e) vs s i d.toNat) a₀ ∧
       ArenaL s'.mem (AM.st (instantiateRevRange coreWalkFuel (decE e) vs s i d.toNat) a₀) ∧
       AM.res (instantiateRevRange coreWalkFuel (decE e) vs s i d.toNat) a₀ = decE (r.headD 0) ∧
-      s'.mem.arr64 ILSPN = s₀.mem.arr64 ILSPN ∧ (r.headD 0).toNat < 2 ^ 32; ⊤⦄ := by
+      s'.mem.arr64 ILSPN = s₀.mem.arr64 ILSPN ∧ HW (r.headD 0); ⊤⦄ := by
   apply M.triple_of_run
   intro s' r s'' hs hrun
   obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun

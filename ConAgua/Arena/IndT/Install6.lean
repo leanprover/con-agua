@@ -75,7 +75,7 @@ the errors: `check_struct_field_sorts_i`'s, by `fsorts_ref`). -/
 theorem iao_ref (hsum : SumProg p) (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {ctx isP nF tyN hi : Word} {c : NestCtx} {b : Bool}
     (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hc : DecB (fun m => decCtx m ctx.toNat) m c)
-    (hty : H tyN) (hhi : hi.toNat = c.hiAt 0) (hb : (isP != 0) = b)
+    (hty : HW tyN) (hhi : hi.toNat = c.hiAt 0) (hb : (isP != 0) = b)
     {tyNP : ConLeche.Expr} {sortP : ConLeche.Level}
     (htyP : denoteE a.store (decI tyN) = some tyNP) (hW : ConLeche.Expr.WScoped (c.hiAt 0) tyNP)
     (hsP : denoteL a.store.ls c.sort = some sortP) :

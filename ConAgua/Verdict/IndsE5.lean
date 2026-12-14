@@ -61,7 +61,7 @@ theorem cbag_ref (hP : AgreeProg p) (nP c0 s0 : Word) (cv0 : IConstantVal) {cv0P
     {s0P : ConLeche.Level} (h0 : ConLeche.Expr.WScoped 0 cv0P.type) (n : Nat) (hn : n ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (o l : Word) (rest : List (IConstantVal × LIdx))
       (cvsP : List (ConLeche.ConstantVal × ConLeche.Level)),
-    StageC dn vis fe env m a → AbsOK m → DecB (fun m => decCVp m c0.toNat) m cv0 → H s0 →
+    StageC dn vis fe env m a → AbsOK m → DecB (fun m => decCVp m c0.toNat) m cv0 → HW s0 →
     PSlR decTele rest o l m →
     Frontend.denoteCV a.store cv0 = some cv0P → denoteL a.store.ls (decI s0) = some s0P →
     rest.mapM (ConRon.Bridge.Inductives.BI.dCvL a.store) = some cvsP →
@@ -188,7 +188,7 @@ decoded below the tops, its sort a handle, the other members a slice of checked 
 theorem checkBlockAgree_refinesC (hP : AgreeProg p) (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ : St)
     (a₀ : AState) (nP c0 s0 o l : Word)
     (cv0 : IConstantVal) (rest : List (IConstantVal × LIdx)) (hC : StageC dn vis fe env s₀.mem a₀)
-    (hA : AbsOK s₀.mem) (hc0 : DecB (fun m => decCVp m c0.toNat) s₀.mem cv0) (hs0 : H s0)
+    (hA : AbsOK s₀.mem) (hc0 : DecB (fun m => decCVp m c0.toNat) s₀.mem cv0) (hs0 : HW s0)
     (hrest : PSlR decTele rest o l s₀.mem) {cv0P : ConLeche.ConstantVal} {s0P : ConLeche.Level}
     {cvsP : List (ConLeche.ConstantVal × ConLeche.Level)}
     (hc0P : Frontend.denoteCV a₀.store cv0 = some cv0P) (h0 : ConLeche.Expr.WScoped 0 cv0P.type)

@@ -53,7 +53,7 @@ variable {p : Prog}
 theorem charOfNatEnvNames_call (hX : StrCertProg p) {a : AState} {q : Word} {k : Nat}
     {m m' : Mem} {r : List Word} (hP : PinsR m a.pins)
     (h : callW p k "char_of_nat_env_names" [q] m = some (r, m')) :
-    ∃ ws : List Word, charOfNatEnvNames.run a = .ok (ws.map decI, a) ∧ (∀ w ∈ ws, H w) ∧
+    ∃ ws : List Word, charOfNatEnvNames.run a = .ok (ws.map decI, a) ∧ (∀ w ∈ ws, HW w) ∧
       ws.length = 4 ∧ m' = wrIW m q ws := by
   have hpa := hX.lPinAt
   cases k with
@@ -236,7 +236,7 @@ theorem litCertGuardC (hX : StrCertProg p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p
     {ho hl concl proof : Word} {hyps : List EIdx} {HS : List ConLeche.Expr} {C P : ConLeche.Expr}
     {k : Nat} {m m' : Mem} {a : AState} {r : List Word}
     (hcall : callW p k "lit_cert_guard" [vis, ho, hl, concl, proof] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hcc : H concl) (hpr : H proof)
+    (hC : StageC dn vis fe env m a) (hcc : HW concl) (hpr : HW proof)
     (hd : decHL m ho.toNat hl.toNat = some hyps) (hb : ho.toNat + hl.toNat ≤ iwTop m)
     (hh : Frontend.denoteEList a.store hyps = some HS)
     (hc : denoteE a.store (decI concl) = some C) (hp : denoteE a.store (decI proof) = some P)

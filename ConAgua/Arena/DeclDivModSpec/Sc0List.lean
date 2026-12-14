@@ -50,7 +50,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Pro
 set_option maxHeartbeats 1600000 in
 theorem applied_ref (hD : DmProg5 p) (pr ho hl : Word) (hyps : List EIdx) :
     CallRef p "div_mod_cert_applied" [pr, ho, hl]
-      (fun m s => StageR vis fe m s ∧ H pr ∧ decHL m ho.toNat hl.toNat = some hyps ∧
+      (fun m s => StageR vis fe m s ∧ HW pr ∧ decHL m ho.toNat hl.toNat = some hyps ∧
         ho.toNat + hl.toNat ≤ iwTop m)
       (divModCertApplied (decE pr) hyps) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mq => appliedW p (k + 1) mq pr ho hl)
@@ -96,7 +96,7 @@ l_model sc0List_specW (p : Prog) (hp : p.lookup "subst_const0_list" = some subst
   specs [callW_spec p n "subst_const0", callW_spec p n "subst_const0_list", callW_spec p n "sl_cons"]
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
-theorem sc0List_ref (hD : DmProg5 p) (hs0 : SubstC0 p vis fe) (nm r : Word) (hn : H nm) (hr : H r) :
+theorem sc0List_ref (hD : DmProg5 p) (hs0 : SubstC0 p vis fe) (nm r : Word) (hn : HW nm) (hr : HW r) :
     ∀ (hyps : List EIdx) (o l : Word) (k : Nat) (m : Mem) (a : AState) (res : List Word) (m' : Mem),
       StageR vis fe m a → decHL m o.toNat l.toNat = some hyps → o.toNat + l.toNat ≤ iwTop m →
       callW p k "subst_const0_list" [nm, r, o, l] m = some (res, m') →

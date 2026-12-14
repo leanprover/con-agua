@@ -92,7 +92,7 @@ theorem installW_twin {b : ByteArray} {n : Nat} {m m' : Mem} {a : AState} {st : 
     (hIFL : topN m IFL < 2 ^ 62) (hord : ordered.length = cts.length)
     (hoo : oo.toNat + cts.length < 2 ^ 63) (htf : tf.toNat + cts.length < 2 ^ 63)
     (hptr : ∀ p (hp : p < ordered.length), ∃ k, ∃ _ : k < cts.length,
-      wd m IFL (oo.toNat + p) = co + 10 * UInt64.ofNat k ∧ (wd m IFL (tf.toNat + p)).toNat < 2 ^ 32 ∧
+      wd m IFL (oo.toNat + p) = co + 10 * UInt64.ofNat k ∧ HW (wd m IFL (tf.toNat + p)) ∧
         ordered[p] = (cts[k], decI (wd m IFL (tf.toNat + p))))
     (hnp : np.toNat < 2 ^ 63) (h : installW b.data n m to tn oo tf cn ro rn np = some m') :
     ∃ st', (ConRon.Arena.Frontend.installIndD st tys ordered rcs np.toNat).run a = .ok (st', a) ∧

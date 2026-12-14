@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndRealSpine
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
@@ -396,7 +397,7 @@ l_model abAdapter_spec (p : Prog) (hp : p.lookup "abstract1_fast" = some L.Check
 well-formed `abstract1` memo** (replaces `IndStubs.abstract1Fast_spec`); the memo is well formed
 after. -/
 theorem abF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e d k : Word)
-    (he : H e) :
+    (he : HW e) :
     RelW abF [CWF, e, d, k] (fun m a => StageR vis fe m a ∧ AbsOK m)
       (abstract1Fast CWF.toNat (decI e) d.toNat k.toNat)
       (fun m m' a r x => KeepPost vis fe decW0E m m' a r x ∧ AbsOK m') := by

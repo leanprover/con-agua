@@ -192,8 +192,8 @@ theorem lamCS_wf : lamCS.WF where
   vs ks h hk := by simp [pushArgs, lamCS, hk]
 
 /-- The L skip test is the arena's. -/
-theorem laskipW_eq (m : Mem) (a : AState) (ty body : Word) (hty : ty.toNat < 2 ^ 32)
-    (hbody : body.toNat < 2 ^ 32) (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
+theorem laskipW_eq (m : Mem) (a : AState) (ty body : Word) (hty : HW ty)
+    (hbody : HW body) (hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.scratchOn) :
     (laskipW m ty body = 0) = (skLa a (decE ty) (decE body) = false) := by
   have := bit31_or ty body
   simp only [laskipW, skLa, isPersistent_decE ty hty, isPersistent_decE body hbody, ← hfl]
