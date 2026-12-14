@@ -555,7 +555,7 @@ def proofIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (ra, rb) {
   return u64(ra != 1) & u64(rb != 1)
 }
 
-/-! ## `lam_body(k, e)`, `rule_body_at(rec, ctor, po, pl, rhs, k, us)`, `const_ty_at(n, po, pl, ty, us)`
+/-! ## `lam_body(k, e)`, `drop_args(k, e)`, `rule_body_at(rec, ctor, po, pl, rhs, rP, nf, us)`, `const_ty_at(n, po, pl, ty, us)`
 
 The two memo wrappers are thin around `inst_lp` (a `WhnfCallees` stub), over the already-installed
 caches `ruleBodyC` (array 104, `rrSch`) and `constTyC` (array 102, `ctSch`): `CoreCaches.lean`,
@@ -575,24 +575,42 @@ def lamBodyL : FunDecl := lfn (k, e) locals (i, t, x) {
   return e
 }
 
-/-- con-leche: `Cached/StateC.lean:469-490` `ruleBodyAtM` — the rule's body under its `k` λs
-(`lam_body`), level-instantiated, memoized on `rrSch`'s key `(rec, ctor ||| us << 32)`. The probe
-is repeated after `inst_lp` (as `const_val_at` does): the slot found before the call is stale if the
-callee wrote the memo. -/
+/-- con-leche: `ExprOpsC.lean` `Expr.dropArgs` — the spine node `e` with its last `k` arguments
+dropped: the node itself, read down the spine, nothing rebuilt (the ι step's redex prefix,
+con-leche task #670); a node that is no application ends the walk. -/
+-- con-ron: ConRon/Arena/ExprOps.lean:1324-1335 ConRon.Arena.dropArgs
+@[no_expose, l_impl ConRon.Arena.dropArgs]
+def dropArgsL : FunDecl := lfn (k, e) locals (i, t, x) {
+  i := 0;
+  for i < k {
+    if ⟦e⟧.tag != 4 { return e };
+    (t, x) := node APP⟦e⟧;
+    e := APP⟨t, x⟩.f
+  };
+  return e
+}
+
+/-- con-leche: `Cached/StateC.lean` `ruleBodyAtM` — the rule's body under its `rP + nf` λs
+(`lam_body`; a binder count past `2^64` aborts, a capacity check), level-instantiated, with its
+induction hypotheses' prefix `rec.{us} #p₁ … #p_rP` folded into one variable bound outside the
+prefix (`fold_entry`, con-leche task #670), memoized on `rrSch`'s key `(rec, ctor ||| us << 32)`.
+The probe is repeated after the walks (as `const_val_at` does): the slot found before the calls is
+stale if a callee wrote the memo. -/
 -- con-ron: ConRon/Arena/Core.lean:251-273 ConRon.Arena.ruleBodyAt
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.ruleBodyAt`, `ConRon.Arena.foldPrefixFast` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.ruleBodyAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.ruleBodyAt]
-def ruleBodyAtL : FunDecl := lfn (rec, ctor, po, pl, rhs, k, us)
-    locals (k2, fd, j, dd, b, r, dum) {
+def ruleBodyAtL : FunDecl := lfn (rec, ctor, po, pl, rhs, rP, nf, us)
+    locals (k2, fd, j, dd, b, r, x, dum) {
   k2 := ctor | (us << 32);
   (fd, j, dd) := call rr_find(rec, k2);
   if fd != 0 { return rrSch.arr.u64[j * 4 + 3] };
-  b := call lam_body(k, rhs);
+  -- a fixed capacity: the binder count past `2^64` aborts
+  if rP + nf < rP { abort };
+  b := call lam_body(rP + nf, rhs);
   r := call inst_lp(po, pl, us, b);
+  x := call fold_entry(rec, us, rP, r, nf, 4000000000);
   (fd, j, dd) := call rr_find(rec, k2);
-  dum := call rr_put(rec, k2, r, fd, j);
-  return r
+  dum := call rr_put(rec, k2, x, fd, j);
+  return x
 }
 
 /-- con-leche: none — `constTyAt`'s cache probe, `ctSch`'s key `(n, us)`. The probe is repeated
@@ -788,20 +806,21 @@ def iotaCertsFullL : FunDecl := lfn (mode, vis, d, h, ao, an) locals (top, res) 
   return res
 }
 
-/-! ## `iota_rec_at(mode, vis, d, c, us, q, so, sn)` -/
+/-! ## `iota_rec_at(mode, vis, d, c, us, q, so, sn, e, ne)` -/
 
 /-- con-leche: `Core.lean:876-974`/`Cached/CoreC.lean:1002-1080` `iotaRec`/`iotaRecI` — the ι step
 at the stored recursor `c.{us}`, its record `q` found by the caller (which checked the levels), on
-the redex's `mI + 1` arguments, the stack slice `(so, sn)`: the recursor's telescope (`peel_pis`),
-then the rest, split into small functions (`WhnfIotaRec.lean`, from `iota_rec_major` on). -/
+the redex's `mI + 1` arguments, the stack slice `(so, sn)`, a prefix of the spine `e` (`ne`
+arguments; its first `rP` arguments are the induction hypotheses' prefix node the reduct reuses,
+con-leche task #670): the recursor's telescope (`peel_pis`), then the rest, split into small functions (`WhnfIotaRec.lean`, from `iota_rec_major` on). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
 -- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaRecAt]
-def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn) locals (pf, pr, r1, r2) {
+def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn, e, ne) locals (pf, pr, r1, r2) {
   (pf, pr) := call peel_pis(sn, EREC⦃q + ⟪CI.cv + CV.type⟫⦄);
   if pf == 0 { return (0, 0) };
-  (r1, r2) := call iota_rec_major(mode, vis, d, c, us, q, so, sn);
+  (r1, r2) := call iota_rec_major(mode, vis, d, c, us, q, so, sn, e, ne);
   return (r1, r2)
 }
 
@@ -839,6 +858,7 @@ structure IotaProg (p : Prog) : Prop where
   proofIrrel : p.lookup "proof_irrel" = some proofIrrelL
   proofIrrelHalf : p.lookup "proof_irrel_half" = some proofIrrelHalfL
   lamBody : p.lookup "lam_body" = some lamBodyL
+  dropArgs : p.lookup "drop_args" = some dropArgsL
   ruleBodyAt : p.lookup "rule_body_at" = some ruleBodyAtL
   constTyAt : p.lookup "const_ty_at" = some constTyAtL
   instSpine : p.lookup "inst_spine" = some instSpineL
@@ -917,6 +937,15 @@ def LooseBVarsBoundedFastOK (p : Prog) : Prop :=
     CoreSpec p n "loose_bvars_bounded_fast" [4000000000, c, e]
       (looseBVarsBoundedFast coreWalkFuel c.toNat (decE e)) decBool s₀ a₀ dn vis fe MM eb
 
+/-- `fold_entry(r, us, rP, e, k, 4·10⁹)` refines `foldPrefixFast coreWalkFuel r us rP e k` (the ι
+hypotheses' prefix fold, con-leche task #670; `rule_body_at`'s walk). -/
+def FoldPrefixOK (p : Prog) : Prop :=
+  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (MM : ModeMaps) (eb r us rP e k : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW e →
+    CoreSpec p n "fold_entry" [r, us, rP, e, k, 4000000000]
+      (foldPrefixFast coreWalkFuel (decI r) (decI us) rP.toNat (decE e) k.toNat) decH s₀ a₀ dn vis fe
+      MM eb
+
 /-- `leaf_guard(fab, major)` refines `leafGuard coreWalkFuel fab major` (a phase-4 walk stub). -/
 def LeafGuardOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
@@ -952,6 +981,7 @@ structure IotaCallees (p : Prog) : Prop where
   recFireLevels : RecFireLevelsOK p
   wscopedBFast : WscopedBFastOK p
   looseBVarsBoundedFast : LooseBVarsBoundedFastOK p
+  foldPrefix : FoldPrefixOK p
   leafGuard : LeafGuardOK p
   litToCtorIfNat : LitToCtorIfNatOK p
   majorIsProof : MajorIsProofOK p
@@ -989,11 +1019,12 @@ def MajorToCtorOK (p : Prog) : Prop :=
 /-- con-leche: none (`ruleBodyAt`'s cache probe): the body under `k` λs, level-instantiated. -/
 def RuleBodyAtOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb rec ctor po pl rhs k us : Word) (lps : List NIdx),
+    (MM : ModeMaps) (eb rec ctor po pl rhs rP nf us : Word) (lps : List NIdx),
     CoreS dn s₀.mem a₀ vis fe MM eb → HW rec → HW ctor → HW rhs → HW us →
     hslice? (erecP s₀.mem) po.toNat pl.toNat = some lps →
-    CoreSpec p n "rule_body_at" [rec, ctor, po, pl, rhs, k, us]
-      (ruleBodyAt (decI rec) (decI ctor) lps (decE rhs) k.toNat (decI us)) decH s₀ a₀ dn vis fe MM eb
+    CoreSpec p n "rule_body_at" [rec, ctor, po, pl, rhs, rP, nf, us]
+      (ruleBodyAt (decI rec) (decI ctor) lps (decE rhs) rP.toNat nf.toNat (decI us)) decH s₀ a₀ dn vis
+      fe MM eb
 
 /-- con-leche: none (`constTyAt`'s cache probe). -/
 def ConstTyAtOK (p : Prog) : Prop :=

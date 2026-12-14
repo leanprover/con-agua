@@ -165,6 +165,14 @@ smono_derive ConRon.Arena.majorIsProof
 smono_derive ConRon.Arena.prepareMajorProof
 smono_derive ConRon.Arena.prepareMajor
 smono_derive ConRon.Arena.lamBody
+smono_derive ConRon.Arena.liftGet
+smono_derive ConRon.Arena.liftSet
+smono_derive ConRon.Arena.liftClear
+smono_derive ConRon.Arena.addWord
+smono_derive ConRon.Arena.prefixNodeB
+smono_derive ConRon.Arena.foldPrefixGo
+smono_derive ConRon.Arena.foldPrefixFast
+smono_derive ConRon.Arena.dropArgs
 smono_derive ConRon.Arena.ruleBodyAt
 smono_derive ConRon.Arena.substLevelsAt
 smono_derive ConRon.Arena.substParamLevels

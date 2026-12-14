@@ -12,13 +12,16 @@ long nest of checks at the record its caller found. `iota_rec_at` (`WhnfIota.lea
 `@[l_impl]` function) peels the recursor's telescope and calls the pieces below, one per block of
 the twin's nest:
 
-* `iota_rec_major(mode, vis, d, c, us, recP, so, sn)`: the major's preparation and view
-  (`prepare_major`: the constructor, its levels and record), the rule;
-* `iota_rec_fire(…, major)`: the major's arguments (a slice at the stack top, `get_app_args`), the
-  top put back after the rest (`iota_rec_fire2`);
-* `iota_rec_fire2(…, mo, mn)`: the argument count, the certificate family (`iota_rec_fam`), the
-  rule's body under its binders (`rule_body_at`) with the leading arguments and the fields
-  substituted (`iotaVals`: two `eidx_copy_upto`s, then `inst_list`);
+* `iota_rec_major(mode, vis, d, c, us, recP, so, sn, e, ne)`: the major's preparation and view
+  (`prepare_major`: the constructor, its levels and record), the rule (`e` the redex spine, `ne`
+  its argument count, passed down to the fire);
+* `iota_rec_fire(…, major, e, ne)`: the major's arguments (a slice at the stack top,
+  `get_app_args`), the top put back after the rest (`iota_rec_fire2`);
+* `iota_rec_fire2(…, mo, mn, e, ne)`: the argument count, the certificate family
+  (`iota_rec_fam`), the redex's prefix node (`drop_args`, con-leche task #670) and, if it is
+  closed, the rule's folded body (`rule_body_at`) with the prefix node, the leading arguments and
+  the fields substituted (`iotaValsAt`: the node pushed, two `eidx_copy_upto`s, then `inst_list`);
+  else the rule's own body (`lam_body`, `inst_lp`) with `iotaVals`;
 * `iota_rec_fam(…)`: the verified-mode block (`iotaNoCert`, then `recFireLevels`, `iotaCase3At` at
   the recursor's `isK` and the constructor's `induct`);
 * `iota_rec_vck(…, cmpL)`: the level comparison (`lvls_eq_c`, the twin's cached `lvlsEq?`),
@@ -157,27 +160,47 @@ def eidxCopyUptoL : FunDecl := lfn (o, n) locals (so, j) {
 
 /-- The fire past the major's arguments `(mo, mn)` (at the stack top): their count, the
 certificate family (the parameter count `cp` the stored constructor's, the field count the
-rule's), the rule's body under its `rP + nfields` binders at the recursor's levels
-(`rule_body_at`; a binder count past `2^64` aborts, a capacity check), with the leading `rP` arguments (the twin's `p`: all `mI + 1` of them when
-`mI < rP`, so `rP` is capped at `mI + 1`) and the fields pushed above the top (`iotaVals`) and
-substituted in one walk (`inst_list`). -/
+rule's), then the reduct. The redex's prefix node `pn` (the spine `e` with its last `ne - rP`
+arguments dropped, `drop_args`; con-leche task #670): if it has no loose bound variable, the
+rule's folded body (`rule_body_at`) with `pn`, the leading `rP` arguments (the twin's `p`: all
+`mI + 1` of them when `mI < rP`, so `rP` is capped at `mI + 1`) and the fields pushed above the top
+(`iotaValsAt`) and substituted in one walk (`inst_list`); else the rule's own body under its
+`rP + nfields` binders (`lam_body`, a binder count past `2^64` aborts), level-instantiated
+(`inst_lp`), unmemoized, with the leading arguments and the fields (`iotaVals`). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
 -- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Core.lean:3195-3201 ConRon.Arena.iotaVals
-@[no_expose] def iotaRecFire2L : FunDecl := lfn (mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn)
-    locals (cp, rP, fam, k, body, vo, u, x) {
+-- con-ron: ConRon/Arena/Core.lean:3203-3209 ConRon.Arena.iotaValsAt
+@[no_expose] def iotaRecFire2L : FunDecl := lfn (mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn, e, ne)
+    locals (cp, rP, fam, pn, ok, k, b, body, vo, u, x) {
   cp := EREC⦃ctorP + ⟪CI.ctorNparams⟫⦄;
   if mn < cp { return (0, 0) };
   if mn - cp != EREC⦃rl + ⟪Rule.nfields⟫⦄ { return (0, 0) };
   fam := call iota_rec_fam(mode, vis, d, us, recP, so, usj, ctorP, rl, mo, mn);
   if fam == 0 { return (0, 0) };
-  k := EREC⦃recP + ⟪CI.recPrefix⟫⦄ + EREC⦃rl + ⟪Rule.nfields⟫⦄;
-  -- a fixed capacity: the binder count past `2^64` aborts
-  if k < EREC⦃recP + ⟪CI.recPrefix⟫⦄ { abort };
-  body := call rule_body_at(c, EREC⦃rl⦄, EREC⦃recP + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃recP + ⟪CI.cv + CV.lpsLen⟫⦄,
-    EREC⦃rl + ⟪Rule.rhs⟫⦄, k, us);
   rP := EREC⦃recP + ⟪CI.recPrefix⟫⦄;
+  pn := call drop_args((ne - rP) * u64(rP <= ne), e);
+  ok := call loose_bvars_bounded_fast(4000000000, 0, pn);
+  if ok != 0 {
+    body := call rule_body_at(c, EREC⦃rl⦄, EREC⦃recP + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃recP + ⟪CI.cv + CV.lpsLen⟫⦄,
+      EREC⦃rl + ⟪Rule.rhs⟫⦄, rP, EREC⦃rl + ⟪Rule.nfields⟫⦄, us);
+    rP := rP - (rP - EREC⦃recP + ⟪CI.recMajor⟫⦄ - 1) * u64(EREC⦃recP + ⟪CI.recMajor⟫⦄ < rP);
+    vo := CTL.u64[136];
+    if len(SPN.u64) <= vo { abort };
+    SPN.u64[vo] := pn;
+    CTL.u64[136] := vo + 1;
+    u := call eidx_copy_upto(so, rP);
+    u := call eidx_copy_upto(mo + cp, mn - cp);
+    x := call inst_list(body, vo, 1 + rP + (mn - cp), 0);
+    CTL.u64[136] := vo;
+    return (1, x)
+  };
+  k := rP + EREC⦃rl + ⟪Rule.nfields⟫⦄;
+  -- a fixed capacity: the binder count past `2^64` aborts
+  if k < rP { abort };
+  b := call lam_body(k, EREC⦃rl + ⟪Rule.rhs⟫⦄);
+  body := call inst_lp(EREC⦃recP + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃recP + ⟪CI.cv + CV.lpsLen⟫⦄, us, b);
   rP := rP - (rP - EREC⦃recP + ⟪CI.recMajor⟫⦄ - 1) * u64(EREC⦃recP + ⟪CI.recMajor⟫⦄ < rP);
   vo := CTL.u64[136];
   u := call eidx_copy_upto(so, rP);
@@ -191,11 +214,11 @@ substituted in one walk (`inst_list`). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
 -- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
-@[no_expose] def iotaRecFireL : FunDecl := lfn (mode, vis, d, c, us, recP, so, usj, ctorP, rl, major)
+@[no_expose] def iotaRecFireL : FunDecl := lfn (mode, vis, d, c, us, recP, so, usj, ctorP, rl, major, e, ne)
     locals (top, mo, mn, r1, r2) {
   top := CTL.u64[136];
   (mo, mn) := call get_app_args(major);
-  (r1, r2) := call iota_rec_fire2(mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn);
+  (r1, r2) := call iota_rec_fire2(mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn, e, ne);
   CTL.u64[136] := top;
   return (r1, r2)
 }
@@ -205,7 +228,7 @@ a stored constructor with a rule. -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
 -- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
-@[no_expose] def iotaRecMajorL : FunDecl := lfn (mode, vis, d, c, us, recP, so, sn)
+@[no_expose] def iotaRecMajorL : FunDecl := lfn (mode, vis, d, c, us, recP, so, sn, e, ne)
     locals (b0, t, major, cj, usj, ctorP, rf, rl, r1, r2) {
   b0 := call intern_bvar(0);
   (t, major, cj, usj, ctorP) := call prepare_major(mode, vis, d, c, EREC⦃recP + ⟪CI.recIsK⟫⦄,
@@ -213,7 +236,7 @@ a stored constructor with a rule. -/
   if t == 0 { return (0, 0) };
   (rf, rl) := call find_rule(EREC⦃recP + ⟪CI.recRulesOff⟫⦄, EREC⦃recP + ⟪CI.recRulesLen⟫⦄, cj);
   if rf == 0 { return (0, 0) };
-  (r1, r2) := call iota_rec_fire(mode, vis, d, c, us, recP, so, usj, ctorP, rl, major);
+  (r1, r2) := call iota_rec_fire(mode, vis, d, c, us, recP, so, usj, ctorP, rl, major, e, ne);
   return (r1, r2)
 }
 

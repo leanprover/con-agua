@@ -218,7 +218,7 @@ def whnfStuckL : FunDecl :=
   (ao, an) := call get_app_args(e);
   k := EREC⦃q + ⟪CI.recMajor⟫⦄;
   if k < an {
-    (st, e2) := call iota_rec_at(mode, vis, d, c, us, q, ao, k + 1);
+    (st, e2) := call iota_rec_at(mode, vis, d, c, us, q, ao, k + 1, e, an);
     if st != 0 {
       e3 := call mk_app_n_from(e2, ao, an, k + 1);
       CTL.u64[136] := top;
@@ -229,14 +229,15 @@ def whnfStuckL : FunDecl :=
   return (0, e)
 }
 
-/-- The ι step of `whnf_app`'s loop at the application `hd vargs` (`vargs` the slice `(vo, vn)`):
+/-- The ι step of `whnf_app`'s loop at the application `hd vargs` (`vargs` the slice `(vo, vn)`, the
+node `node` that `whnf_app` built for it, whose prefix the reduct reuses):
 tried only at a stored recursor (the record `q` looked up here, once) at its own number of levels,
 applied to exactly `mI + 1` arguments (`vn - 1 == mI`, which does not wrap). -/
 -- con-ron: ConRon/Arena/Core.lean:3416-3437 ConRon.Arena.whnfAppIota
 -- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfAppIota` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfAppIota]
 def whnfAppIotaL : FunDecl :=
-    lfn (mode, vis, d, hd, vo, vn) locals (t, x, c, us, f, q, lo, usl, st, e2) {
+    lfn (mode, vis, d, node, hd, vo, vn) locals (t, x, c, us, f, q, lo, usl, st, e2) {
   if ⟦hd⟧.tag != 3 { return (0, 0) };
   t := ⟦hd⟧.tier;
   x := ⟦hd⟧.idx;
@@ -251,7 +252,7 @@ def whnfAppIotaL : FunDecl :=
   if vn - 1 != EREC⦃q + ⟪CI.recMajor⟫⦄ { return (0, 0) };
   (lo, usl) := call ls_node(us);
   if usl != EREC⦃q + ⟪CI.cv + CV.lpsLen⟫⦄ { return (0, 0) };
-  (st, e2) := call iota_rec_at(mode, vis, d, c, us, q, vo, vn);
+  (st, e2) := call iota_rec_at(mode, vis, d, c, us, q, vo, vn, node, vn);
   return (st, e2)
 }
 
@@ -332,7 +333,7 @@ def whnfAppL : FunDecl :=
     SPN.u64[vo + vn] := a;
     vn += 1;
     CTL.u64[136] := vo + vn;
-    (st, e2) := call whnf_app_iota(mode, vis, d, hd, vo, vn);
+    (st, e2) := call whnf_app_iota(mode, vis, d, ap, hd, vo, vn);
     if st != 0 {
       e3 := call mk_app_n_from(e2, ao, an, i + 1);
       CTL.u64[136] := top;
@@ -499,16 +500,16 @@ recursor `c.{us}` whose record the caller found (`q`, decoding to `.recInfo cv m
 on the redex's arguments, the stack slice `(so, sn)`. -/
 def IotaRecAtOK (p : Prog) (n : Nat) : Prop :=
   ∀ (F : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (M : ModeMaps) (eb mode d c us q so sn : Word) (xs : Array EIdx) (cv : IConstantVal)
+    (M : ModeMaps) (eb mode d c us q so sn e ne : Word) (xs : Array EIdx) (cv : IConstantVal)
     (mI rP : Nat) (isK : Bool) (rules : List IRecRule), n ≤ F → n ≤ 2 ^ 62 →
-    SlotPre s₀ a₀ dn vis fe M eb mode → HW c → HW us →
+    SlotPre s₀ a₀ dn vis fe M eb mode → HW c → HW us → HW e →
     decCI (erecP s₀.mem) q.toNat = some (.recInfo cv mI rP isK rules) →
     fe.find? (decI c) = some (.recInfo cv mI rP isK rules) →
     SpineR s₀.mem so sn xs → xs.size = mI + 1 →
     so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat →
-    CoreSpec p n "iota_rec_at" [mode, vis, d, c, us, q, so, sn]
+    CoreSpec p n "iota_rec_at" [mode, vis, d, c, us, q, so, sn, e, ne]
       (iotaRecAt (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-        (decI c) (decI us) cv mI rP isK rules xs)
+        (decI c) (decI us) cv mI rP isK rules (decE e) ne.toNat xs)
       decOptR s₀ a₀ dn vis fe M eb ResW
 
 /-- **`find_proj` leaves the record pool alone**; `reduce_proj_core` reads the table's words after

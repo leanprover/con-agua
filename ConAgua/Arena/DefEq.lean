@@ -1292,12 +1292,12 @@ top needs the top in bounds). -/
 @[no_expose, l_impl ConRon.Arena.iotaRecSpine]
 def iotaRecSpineL : FunDecl := lfn (mode, vis, d, e) locals (top, h, o, n, st, e2) {
   if ⟦e⟧.tag != 4 {
-    (st, e2) := call whnf_app_iota(mode, vis, d, e, 0, 0);
+    (st, e2) := call whnf_app_iota(mode, vis, d, e, e, 0, 0);
     return (st, e2)
   };
   top := CTL.u64[136];
   (h, o, n) := call head_and_args(e);
-  (st, e2) := call whnf_app_iota(mode, vis, d, h, o, n);
+  (st, e2) := call whnf_app_iota(mode, vis, d, e, h, o, n);
   CTL.u64[136] := top;
   return (st, e2)
 }
