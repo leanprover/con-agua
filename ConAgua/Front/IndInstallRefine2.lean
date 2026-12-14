@@ -127,12 +127,19 @@ theorem indFlW_dec (t : IndTypeRec) : flagsOfWord (indFlW (tyRecFlagsW t)) = ind
   rcases fI with _ | _ | _ <;> rcases fK with _ | _ | _ <;> rcases fP with _ | _ | _ <;>
     rcases fE with _ | _ | _ <;> rcases fL with _ | _ | _ <;> decide
 
-theorem typeW_k_ind_cv_eq (b : Array UInt8) (t q : Word) (m₁ : Mem) :
-    typeW.k_ind_cv b t q (some m₁) =
-      typeW.k_ind_caps b q (capsW m₁ (q + CI.indCaps) (indFlW (rdW (m₁.arr64 IFR) (t + 6)))) := by
+theorem typeE_k_ind_cv_eq (p : Prog) (t q u : Word) (m₁ : Mem) :
+    typeE.k_ind_cv p t q (.ok (u, m₁)) =
+      .ok (q, capsM m₁ (q + CI.indCaps) (indFlW (rdW (m₁.arr64 IFR) (t + 6)))) := by
   by_cases h : rdW (m₁.arr64 IFR) (t + 6) &&& 31 = 31
-  · rw [typeW.k_ind_cv.arm1 _ _ _ _ h, indFlW, ite_eq_left h]; rfl
-  · rw [typeW.k_ind_cv.arm2 _ _ _ _ h, indFlW, ite_eq_right h]; rfl
+  · rw [typeE.k_ind_cv.arm1 _ _ _ _ _ h, typeE.j1.arm1, indFlW, ite_eq_left h]; rfl
+  · rw [typeE.k_ind_cv.arm2 _ _ _ _ _ h, typeE.j1.arm1, indFlW, ite_eq_right h]; rfl
+
+/-- What an ok `ind_type`/`ind_ctor`/`ind_rec` from `m` gives (record pointer `q`, memory `m'`):
+the twin's constant `T` runs, the pool appended to, the record at `q` decodes as `T`'s value. -/
+abbrev InstPost (T : AM IConstantInfo) (st : StateD) (a : AState) (m : Mem) (q : Word) (m' : Mem) :
+    Prop :=
+  T.run a = .ok (resOf T a, a) ∧ PExt m m' ∧ q.toNat = topN m DLP + 1 ∧ LkR m' st ∧
+    RecAt m' q.toNat (resOf T a)
 
 /-- The twin's constant of a constructor record (`installIndD`'s `ctors`). -/
 def ctT (st : StateD) (c : IndCtorRec) (T : NIdx) : AM IConstantInfo := do
@@ -142,32 +149,28 @@ theorem rdW_wdI (m : Mem) (A : ArrId) (t w : Word) (h : t.toNat + w.toNat < 2 ^ 
     rdW (m.arr64 A) (t + w) = wd m A (t.toNat + w.toNat) := by
   simp only [rdW, wd, L.toNat_add_of_lt t w h]
 
-/-- **`ind_type` against the twin's type constant.** -/
-theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {t q : Word} {ty : IndTypeRec} (hF : CVF b m t.toNat ty.cv)
-    (hfl : wd m IFR (t.toNat + 6) = tyRecFlagsW ty) (ht : t.toNat + 7 < 2 ^ 63)
-    (h : typeW b.data m t = some (q, m')) :
-    (tyT st ty).run a = .ok (resOf (tyT st ty) a, a) ∧ PExt m m' ∧ q.toNat = topN m DLP + 1 ∧
-      LkR m' st ∧ RecAt m' q.toNat (resOf (tyT st ty) a) := by
+/-- **`ind_type`, both outcomes**: against the twin's type constant. -/
+theorem type_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+    (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
+    (hm : m.arr8 IN = b.data) {t : Word} {ty : IndTypeRec} (hF : CVF b m t.toNat ty.cv)
+    (hfl : wd m IFR (t.toNat + 6) = tyRecFlagsW ty) (ht : t.toNat + 7 < 2 ^ 63) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (typeE p n m t)
+      (fun v => InstPost (tyT st ty) st a m v.1 v.2) (ErrClaim (tyT st ty) a) := by
   have hps := hD.psize
   have hpt := hD.ptop
-  rw [typeW.arm1] at h
-  rcases h1 : allocW m DLP CI.indSize with _ | ⟨q1, m₁⟩ <;> rw [h1] at h
-  · rw [typeW.k_dind_alloc.none] at h; cases h
-  rw [typeW.k_dind_alloc.arm1] at h
-  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)] at h
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [typeE]
+  rcases h1 : allocW m DLP CI.indSize with _ | ⟨q1, m₁⟩
+  · rw [liftE_none, typeE.k_dind_alloc.none]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some, typeE.k_dind_alloc.arm1]
+  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)]
   obtain ⟨P1, P2, P3, P4, P5⟩ := allocP_facts hD.psize hD.ptop h1
   obtain ⟨l1, l2, l3, l4⟩ := ind_layout
   have := CV.size_pos; have := Caps.size_pos
   have hifr : m₁.arr64 IFR = m.arr64 IFR := P1.other IFR (by decide) (by decide)
   have hsm1 : (m₁.arr64 DLP).size = (m.arr64 DLP).size := P1.size DLP
-  cases h2 : cvW b.data (m₁.set64 DLP q1 3) (q1 + CI.cv) (rdW (m₁.arr64 IFR) t) (rdW (m₁.arr64 IFR) (t + 1))
-      (rdW (m₁.arr64 IFR) (t + 2)) with
-  | none => rw [h2, typeW.k_ind_cv.none] at h; cases h
-  | some m₂ =>
-  rw [h2, typeW_k_ind_cv_eq, capsW_eq, typeW.k_ind_caps.arm1] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl⟩ := h
   have Pq : PExt m (m₁.set64 DLP q1 3) := P1.set q1 3 (by omega) (by omega)
   have hs1 : ((m₁.set64 DLP q1 3).arr64 DLP).size = (m.arr64 DLP).size := Pq.size DLP
   have ht1 : topN (m₁.set64 DLP q1 3) DLP = topN m DLP + CI.indSize.toNat := by
@@ -179,10 +182,17 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   have r2 : rdW (m₁.arr64 IFR) (t + 2) = wd m IFR (t.toNat + 2) := by
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
-  rw [r0, r1, r2] at h2
+  rw [r0, r1, r2]
   have hq1 : (q1 + CI.cv).toNat = q1.toNat + CI.cv.toNat := L.toNat_add_of_lt _ _ (by omega)
-  obtain ⟨cvp, C1, C2, C3, C3', C4, C5, C6⟩ :=
-    cvW_facts a hL1 n0.1 y0.1 l0 (by omega) (by rw [hq1, ht1]; omega) h2
+  have hC := cv_ref hAL hII hb n a hL1 (by rw [Mem.arr8_set64_apply, P1.bytes]; exact hm) n0.1 y0.1
+    l0 (by omega) (by rw [hq1, ht1]; omega) (cv := ty.cv) (q := q1 + CI.cv)
+  rcases h2 : cvE p n (m₁.set64 DLP q1 3) (q1 + CI.cv) (wd m IFR t.toNat) (wd m IFR (t.toNat + 1))
+      (wd m IFR (t.toNat + 2)) with e | ⟨u, m₂⟩
+  · rw [h2] at hC; rw [typeE.k_ind_cv.none]
+    intro hG hk; unfold tyT; exact ErrClaim.bind_left (hC hG) hk
+  rw [h2] at hC
+  obtain ⟨cvp, C1, C2, C2b, C3, C3', C4, C5, C6⟩ := hC
+  rw [typeE_k_ind_cv_eq, RefC_ok]; unfold InstPost; dsimp only
   have hF6 : flagsOfWord (indFlW (rdW (m₂.arr64 IFR) (t + 6))) = indTypeRecFlags ty := by
     have e1 : m₂.arr64 IFR = m.arr64 IFR := by
       rw [C2.arr IFR (by decide) (by decide), Mem.arr64_set64_ne _ _ _ _ _ (by decide), hifr]
@@ -199,7 +209,7 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
   have ht3 : topN (capsM m₂ (q1 + CI.indCaps) (indFlW (rdW (m₂.arr64 IFR) (t + 6)))) DLP = topN m₂ DLP := by
     unfold topN; rw [hc0 0 (by omega)]
   refine ⟨hrun, ⟨Pq.frame.trans (C2.trans (capsM_frame _ _ _)), by rw [ht3, ht2]; omega,
-    fun i h1 h2 => ?_⟩, P2, ?_, ?_⟩
+    fun i h1 h2 => ?_, C2b.trans Pq.bytes⟩, P2, ?_, ?_⟩
   · rw [hc0 i (by omega), C4 i h1 (by omega), Pq.keep i h1 h2]
   · exact hD.frame (Pq.frame.trans (C2.trans (capsM_frame _ _ _)))
       (by rw [ht3, capsM_size]; exact C3')
@@ -219,32 +229,28 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
     exact decCI_indInfo_iff.mpr ⟨by simp [nat?, g0], gcv, gcaps⟩
 
 
-/-- **`ind_ctor` against the twin's constructor constant.** -/
-theorem ctorRW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {c tt q : Word} {ct : IndCtorRec} (hF : CtF b m c.toNat ct) (hc : c.toNat + 6 < 2 ^ 63)
-    (htt : HW tt) (h : ctorRW b.data m c tt = some (q, m')) :
-    (ctT st ct (decI tt)).run a = .ok (resOf (ctT st ct (decI tt)) a, a) ∧ PExt m m' ∧
-      q.toNat = topN m DLP + 1 ∧ LkR m' st ∧ RecAt m' q.toNat (resOf (ctT st ct (decI tt)) a) := by
+/-- **`ind_ctor`, both outcomes**: against the twin's constructor constant. -/
+theorem ctorR_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+    (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
+    (hm : m.arr8 IN = b.data) {c tt : Word} {ct : IndCtorRec} (hF : CtF b m c.toNat ct)
+    (hc : c.toNat + 6 < 2 ^ 63) (htt : HW tt) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (ctorRE p n m c tt)
+      (fun v => InstPost (ctT st ct (decI tt)) st a m v.1 v.2) (ErrClaim (ctT st ct (decI tt)) a) := by
   have hps := hD.psize
   have hpt := hD.ptop
-  rw [ctorRW.arm1] at h
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [ctorRE]
   obtain ⟨l1, l2, l3, l4, l5, l6⟩ := ctor_layout
   have := CV.size_pos
-  rcases h1 : allocW m DLP CI.ctorSize with _ | ⟨q1, m₁⟩ <;> rw [h1] at h
-  · rw [ctorRW.k_dind_alloc.none] at h; cases h
-  rw [ctorRW.k_dind_alloc.arm1] at h
-  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)] at h
+  rcases h1 : allocW m DLP CI.ctorSize with _ | ⟨q1, m₁⟩
+  · rw [liftE_none, ctorRE.k_dind_alloc.none]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some, ctorRE.k_dind_alloc.arm1]
+  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)]
   obtain ⟨P1, P2, P3, P4, P5⟩ := allocP_facts hD.psize hD.ptop h1
   have hifr : m₁.arr64 IFR = m.arr64 IFR := P1.other IFR (by decide) (by decide)
   have hsm1 : (m₁.arr64 DLP).size = (m.arr64 DLP).size := P1.size DLP
-  cases h2 : cvW b.data (m₁.set64 DLP q1 4) (q1 + CI.cv) (rdW (m₁.arr64 IFR) c) (rdW (m₁.arr64 IFR) (c + 1))
-      (rdW (m₁.arr64 IFR) (c + 2)) with
-  | none => rw [h2, ctorRW.k_ind_cv.none] at h; cases h
-  | some m₂ =>
-  rw [h2, ctorRW.k_ind_cv.arm1] at h
-  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide), Option.some.injEq,
-    Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl⟩ := h
   have Pq : PExt m (m₁.set64 DLP q1 4) := P1.set q1 4 (by omega) (by omega)
   have hs1 : ((m₁.set64 DLP q1 4).arr64 DLP).size = (m.arr64 DLP).size := Pq.size DLP
   have ht1 : topN (m₁.set64 DLP q1 4) DLP = topN m DLP + CI.ctorSize.toNat := by
@@ -256,10 +262,18 @@ theorem ctorRW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD 
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   have r2 : rdW (m₁.arr64 IFR) (c + 2) = wd m IFR (c.toNat + 2) := by
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
-  rw [r0, r1, r2] at h2
+  rw [r0, r1, r2]
   have hq1 : (q1 + CI.cv).toNat = q1.toNat + CI.cv.toNat := L.toNat_add_of_lt _ _ (by omega)
-  obtain ⟨cvp, C1, C2, C3, C3', C4, C5, C6⟩ :=
-    cvW_facts a hL1 n0.1 y0.1 l0 (by omega) (by rw [hq1, ht1]; omega) h2
+  have hC := cv_ref hAL hII hb n a hL1 (by rw [Mem.arr8_set64_apply, P1.bytes]; exact hm) n0.1 y0.1
+    l0 (by omega) (by rw [hq1, ht1]; omega) (cv := ct.cv) (q := q1 + CI.cv)
+  rcases h2 : cvE p n (m₁.set64 DLP q1 4) (q1 + CI.cv) (wd m IFR c.toNat) (wd m IFR (c.toNat + 1))
+      (wd m IFR (c.toNat + 2)) with e | ⟨u, m₂⟩
+  · rw [h2] at hC; rw [ctorRE.k_ind_cv.none]
+    intro hG hk; unfold ctT; exact ErrClaim.bind_left (hC hG) hk
+  rw [h2] at hC
+  obtain ⟨cvp, C1, C2, C2b, C3, C3', C4, C5, C6⟩ := hC
+  rw [ctorRE.k_ind_cv.arm1, RefC_ok]; unfold InstPost
+  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)]
   have hrun : (ctT st ct (decI tt)).run a = .ok (.ctorInfo cvp ct.numParams ct.numFields (decI tt), a) := by
     unfold ctT; rw [run_bind _ _ a _ C1]; rfl
   rw [resOf_eq hrun]
@@ -289,7 +303,7 @@ theorem ctorRW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD 
       (q1 + CI.ctorNfields) (wd m IFR (c.toNat + 4))).set64 DLP (q1 + CI.ctorInduct) tt) DLP = topN m₂ DLP := by
     unfold topN; rw [hc0 0 (by omega)]
   refine ⟨hrun, ⟨Pq.frame.trans (C2.trans hfr), by rw [ht3, ht2]; omega,
-    fun i h1 h2 => ?_⟩, P2, ?_, ?_⟩
+    fun i h1 h2 => ?_, C2b.trans Pq.bytes⟩, P2, ?_, ?_⟩
   · rw [hc0 i (by omega), C4 i h1 (by omega), Pq.keep i h1 h2]
   · exact hD.frame (Pq.frame.trans (C2.trans hfr)) (by rw [ht3, hsz, ← hs2]; exact C3')
   · intro P hP

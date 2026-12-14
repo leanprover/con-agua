@@ -41,12 +41,15 @@ structure PExt (m m' : Mem) : Prop where
   frame : MemFrame [DLP] [] m m'
   top : topN m DLP ≤ topN m' DLP
   keep : ∀ i, 1 ≤ i → i ≤ topN m DLP → wd m' DLP i = wd m DLP i
+  /-- The input bytes are kept (`ind_cv` reads the universe parameters from them). -/
+  bytes : m'.arr8 IN = m.arr8 IN
 
-theorem PExt.refl (m : Mem) : PExt m m := ⟨MemFrame.refl _ _ _, Nat.le_refl _, fun _ _ _ => rfl⟩
+theorem PExt.refl (m : Mem) : PExt m m := ⟨MemFrame.refl _ _ _, Nat.le_refl _, fun _ _ _ => rfl, rfl⟩
 
 theorem PExt.trans {m₁ m₂ m₃ : Mem} (h₁ : PExt m₁ m₂) (h₂ : PExt m₂ m₃) : PExt m₁ m₃ :=
   ⟨h₁.frame.trans h₂.frame, Nat.le_trans h₁.top h₂.top,
-    fun i h1 h2 => (h₂.keep i h1 (Nat.le_trans h2 h₁.top)).trans (h₁.keep i h1 h2)⟩
+    fun i h1 h2 => (h₂.keep i h1 (Nat.le_trans h2 h₁.top)).trans (h₁.keep i h1 h2),
+    h₂.bytes.trans h₁.bytes⟩
 
 theorem PExt.other {m m' : Mem} (h : PExt m m') (A : ArrId) (h1 : A ≠ DLP) (h2 : A ≠ CTL) :
     m'.arr64 A = m.arr64 A := h.frame.1 A (by simp [h1]) (TieredArray.t0_ne h2)
@@ -60,7 +63,7 @@ theorem PExt.set {m m' : Mem} (h : PExt m m') (i v : Word) (hi : topN m DLP < i.
   ⟨h.frame.trans (MemFrame.set64 _ _ (by decide) _ _), by
     have := h.top; simp only [topN, wd_setA]
     rw [ite_eq_right (by omega)]; exact this, fun j h1 h2 => by
-      rw [wd_setA, ite_eq_right (by omega)]; exact h.keep j h1 h2⟩
+      rw [wd_setA, ite_eq_right (by omega)]; exact h.keep j h1 h2, h.bytes⟩
 
 /-- The `DLP` allocator. -/
 theorem allocP_facts {m m' : Mem} {k o : Word} (hs : (m.arr64 DLP).size < 2 ^ 63)
@@ -68,7 +71,12 @@ theorem allocP_facts {m m' : Mem} {k o : Word} (hs : (m.arr64 DLP).size < 2 ^ 63
     PExt m m' ∧ o.toNat = topN m DLP + 1 ∧ topN m' DLP = topN m DLP + k.toNat ∧
       topN m DLP + 1 + k.toNat ≤ (m.arr64 DLP).size ∧ (∀ i, i ≠ 0 → wd m' DLP i = wd m DLP i) := by
   obtain ⟨a1, a2, a3, a4, a5⟩ := allocW_factsA (by decide) hs (by omega) h
-  exact ⟨⟨a5, by omega, fun i h1 _ => a4 i (by omega)⟩, a1, a2, a3, a4⟩
+  have hb : m'.arr8 IN = m.arr8 IN := by
+    unfold allocW at h; split at h; · cases h
+    split at h; · cases h
+    split at h; · cases h
+    cases h; rfl
+  exact ⟨⟨a5, by omega, fun i h1 _ => a4 i (by omega), hb⟩, a1, a2, a3, a4⟩
 
 /-! ## The truncated pool -/
 
@@ -192,7 +200,7 @@ theorem cvM_recW (m : Mem) (q n o l t : Word) (hb : q.toNat + CV.size.toNat ≤ 
 fields at `q`, its universe parameters appended by `lp_put`; they decode as the twin's constant
 value. -/
 def CvPost (st : StateD) (a : AState) (cv : CVRec) (m : Mem) (q : Word) (m' : Mem) : Prop :=
-  ∃ cvp, (parseCVD st cv).run a = .ok (cvp, a) ∧ MemFrame [DLP] [] m m' ∧
+  ∃ cvp, (parseCVD st cv).run a = .ok (cvp, a) ∧ MemFrame [DLP] [] m m' ∧ m'.arr8 IN = m.arr8 IN ∧
     topN m' DLP = topN m DLP + cv.levelParams.length ∧ topN m' DLP + 1 ≤ (m'.arr64 DLP).size ∧
     (∀ i, 1 ≤ i → i < q.toNat → wd m' DLP i = wd m DLP i) ∧
     (∀ i, q.toNat + CV.size.toNat ≤ i → i ≤ topN m DLP → wd m' DLP i = wd m DLP i) ∧
@@ -234,7 +242,7 @@ theorem cv_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) 
   generalize tblW m NID nm = nh at *
   generalize tblW m EID ty = th at *
   have hrdN : (rdW (m.arr64 DLP) 0).toNat = topN m DLP := rfl
-  obtain ⟨-, F1, F2, F3, F4, F5, F7, -, F6⟩ := hL
+  obtain ⟨-, F1, F2, F3, F4, F5, F7, -, F6, F8⟩ := hL
   simp only [UInt64.toNat_zero, Nat.add_zero] at F1 F4 F5
   have hxs : itemsN b.data (lps + 1) = listN b.data lps := rfl
   rw [hxs] at F1 F5 F6
@@ -258,7 +266,7 @@ theorem cv_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) 
   have htopF : topN (cvM m₁ q nh (rdW (m.arr64 DLP) 0) (lsCntN b.data (lps + 1) 0) th) DLP =
       topN m DLP + (listN b.data lps).length := by
     rw [← htop1]; unfold topN; rw [hout 0 (.inl (by omega))]
-  refine ⟨cvp, hpc, F2.trans (cvM_frame _ _ _ _ _ _), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨cvp, hpc, F2.trans (cvM_frame _ _ _ _ _ _), by unfold cvM; exact F8, ?_, ?_, ?_, ?_, ?_⟩
   · rw [htopF, ← hlen]
   · rw [htopF, hsz]; rw [F1, hrdN] at F3; omega
   · intro i h1 h2
