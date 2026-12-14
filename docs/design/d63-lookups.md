@@ -40,3 +40,51 @@ makes L reject at the lookups that match a twin lookup one-to-one, in stages:
   getters, so they leave `nvFns` with the originals; the prelude's error claim is `front_run`'s on
   the prelude's bytes (`preFrontRun_errSim`, `builtinPrelude_ref`), so a reject there is the twin's
   reject of the prelude. (The ronsync21 plan had class-`0` getters for the copies; not needed.)
+
+### Changes
+
+* `IdTable.lean`: `tblGetG`/`tblFreshG` take `rj`; `tblBound`, `tblGetE`, `tblFreshE`, their
+  unified specs (`tblGetG_specE`, `tblFreshG_specE`, the probe by `spFind_nv`), `tblGetE_ok`,
+  `tblFreshE_ok`, `TblR.getE_rej`, `TblR.freshE_rej`.
+* `Apply.lean`: `name_get`, `level_get` (`R_UNDEFINED_NAME_INDEX`, `R_UNDEFINED_LEVEL_INDEX`),
+  `name_fresh`, `level_fresh` (`R_NAME_INDEX_IS`, `R_LEVEL_INDEX_IS`), `name_get0`, `level_get0`
+  (class `0`), in `frontProg` and `FrontLookups`; `#guard`s for each reject code (`frontAbort`).
+* The other callers move to the class-`0` copies: `ls_put`, `node_proj`, `node_const`, `expr_node`'s
+  `sort` (`ApplyExpr.lean`), `lp_put`, `decl_cv` (`ApplyDecl.lean`), `vi_map_go`, `vi_ids_go`,
+  `vi_all_go`, `vi_ctor`, `vi_rec`, `ind_cv`, `parse_rule_d` (`IndApply.lean`), and their proofs
+  (the continuations `k_name_get` → `k_name_get0`: `IndApplyRefine2`, `IndApplyRefine7`,
+  `FrontViE`; the guards and specs of `IndApplySpec`, `IndApplySpec2`). `expr_get`/`expr_fresh`
+  stay class `0` (`rj = 0`) until stage 2.
+* `ApplyRecRef.lean` (new): the unified specs of the four reads and tests, the unified models of
+  `apply_nstr`, `apply_nnum`, `apply_level`, `apply_str`, `apply_rec` (generated; not `void`:
+  `l_model` takes a unified callee only with a result), the twin's failures (`nameEntry_undef`,
+  `nameEntry_rebound`, `levelEntry_rebound`, `levelEntry_read`: one per first failing lookup, in
+  the twin's order) and the claims `applyNStr_ref`, `applyNNum_ref`, `applyLevel_ref`,
+  `applyStr_ref` (the tables after `str_put_esc` by its frame), `applyRec_ref` (the record by
+  `RecR`, as `lineRecW_refines`).
+* `LineRef.lean`: `frontLineE` calls `apply_rec` by `callE_spec`; `frontLine_ref`'s name and level
+  arm: an error is `applyRec_ref`'s claim through `RefC.run_err` (`LineClaim`'s placed disjunct,
+  an `ErrClaim` is a `VerdictClaimR`), an ok run the old spec through `callW_of_callE`.
+* Generated: the program, `nvFns` (out: `apply_nstr`, `apply_nnum`, `apply_level`, `apply_str`,
+  `apply_rec`, `name_get`, `level_get`, `name_fresh`, `level_fresh`, `pre_apply_rec`,
+  `pre_apply_str`; in: `name_get0`, `level_get0`), `checker.s`; `pins.bin` unchanged.
+  `FrontProgAgree.frontFns` gains `name_get0`, `level_get0` (272 functions).
+* Imports: `IdTable` publicly imports `L.ErrSpec`, so three modules drop theirs (`RecsTemp`,
+  `NoVerdictClosed`, `DeclValE`; the shake gate).
+* Fixtures (`tests/corners`, made from con-leche's `prop_proj.ndjson`, one line inserted before
+  line 24): `name_index_undefined`, `name_num_pre_undefined`, `name_index_rebound`,
+  `level_index_undefined`, `level_max_second_undefined`, `level_param_name_undefined`,
+  `level_index_rebound`: con-ron ec96f761 exits 1 on each (its message names the index); master's
+  checker 3; this branch 1 (`rejected: undefined name index …` and so on).
+
+### Checks (stage 1)
+
+* `scripts/gates.sh`: 17 OK (`links` after the deviations row and a moved anchor of
+  `NoVerdictClosed.lean`, `overview-links.sh --update`; `shake` after the import changes above).
+* `scripts/lake build ConAgua ConAguaAsm`: green, no warning, no `sorry`, no new axiom.
+* `diff-e2e --refs` (con-leche 442df7ed's tests; con-ron ec96f761 from `_tmp/ref/con-ron-ec96`,
+  `con-ron-lean-twin` rebuilt): 843/843 agree, kind differs 0, REFDIFF 0,
+  UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0; `rounds_forward_ref` still exits 3 (an expression line,
+  stage 2). `tests/corners`: 16 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60, as before).
+* `Init` fixture `_tmp/fixtures/init/init435.ndjson` (`--jobs=1`, `instructions:u`, one run each,
+  both accept): master 203.152739 G, stage 1 203.153334 G (+0.0003 %).
