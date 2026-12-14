@@ -2,7 +2,6 @@ module
 
 import ConAgua.Scan.Link
 public import ConAgua.Front.FieldsDeclLink
-public import ConAgua.Verdict.FrontE
 public import ConAgua.Front.LineRef
 import ConAgua.Verdict.FrontSafeE
 import all ConAgua.Scan.Line

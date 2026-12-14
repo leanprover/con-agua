@@ -176,3 +176,30 @@ stages. `level_get0` has no reader left and is gone.
   `pre_lp_put0`), the program, `checker.s`. `frontFns` gains `lp_put0` (273).
 * Fixtures (`tests/corners`, `prop_proj.ndjson` with one declaration line appended): `decl_*`
   (name, type, universe parameter, three values, quotient kind), con-ron 1 on each, this branch 1.
+
+### Checks (stage 3)
+
+* `scripts/gates.sh`: 17 OK (after two imports for `shake`).
+* `diff-e2e --refs`: 843/843 agree, REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0.
+  `tests/corners`: 33 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60).
+* `init435` (`--jobs=1`, `instructions:u`, one run, accept): 203.165521 G (lane start
+  203.152739 G: +0.006 %).
+
+## 4. The install of an inductive block: the plan's premise does not hold
+
+The ronsync21 plan (§5) kept the install path (`install_ind_d`, `inst_*`, `ind_cv`,
+`parse_rule_d`) on class-`0` reads because "the twin's `installIndD` re-reads what `validateIndD`
+read, which cannot fail after it". It reads more than that. `installIndD` (con-ron
+`ExportC.lean`) calls `parseCVD` on every type, constructor and recursor record and `parseRuleD` on
+every rule; `validateIndD` read only the types' and constructors' names and types, the `all`
+lists, the listed constructors, the constructors' `induct`, and (not for a nested block) the
+recursors' names. First reads at install, each `.invalid` on an unbound index in the twin:
+
+* every record's universe parameter names (`levelParams.mapM StateD.name`);
+* a recursor's type (`getDeclD`), and its name in a nested block;
+* every rule's constructor name and right-hand side (`parseRuleD`).
+
+L reads them by `name_get0`/`expr_get0`/`lp_put0` (class `0`: exit 3). Measured, con-ron ec96f761
+against this branch, on `prop_proj.ndjson` with one index of its inductive line replaced by `999`
+(`_tmp/d63/indfx/`): a type's universe parameter, a recursor's type, a rule's right-hand side, a
+listed constructor (the last a `validateIndD` read, stage 4): con-ron 1, checker 3 on each.
