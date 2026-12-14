@@ -58,6 +58,77 @@ theorem forIn_done {α β : Type} (f : α → β → AM (ForInStep β)) (a : ASt
       exact ih (fun j => S (j + 1)) i (by simp at hi; omega) b
         (fun j hj => by have := hy (j + 1) (by omega); simpa using this) (by simpa using hd)
 
+
+/-! ### A twin computation that stops: a value, or a reject in the monad -/
+
+/-- From `a`, `x` returns a value satisfying `P` and keeps the state, or fails in the monad with a
+reject (class `1`: an index read that misses). -/
+def StopsV {β : Type} (x : AM β) (a : AState) (P : β → Prop) : Prop :=
+  (∃ z, P z ∧ x.run a = .ok (z, a)) ∨ ∃ ce, x.run a = .error ce ∧ twinCls ce = 1
+
+theorem StopsV.bind_ok {α β : Type} {x : AM α} {k : α → AM β} {a : AState} {y : α} {R : β → Prop}
+    (hx : x.run a = .ok (y, a)) (hk : StopsV (k y) a R) : StopsV (x >>= k) a R := by
+  unfold StopsV at *; rw [run_bind _ _ a _ hx]; exact hk
+
+theorem StopsV.bind_err {α β : Type} {x : AM α} {k : α → AM β} {a : AState} {ce : CheckError}
+    {R : β → Prop} (hx : x.run a = .error ce) (hc : twinCls ce = 1) : StopsV (x >>= k) a R :=
+  .inr ⟨ce, by simp only [StateT.run_bind, hx]; rfl, hc⟩
+
+theorem StopsV.bind {α β : Type} {x : AM α} {k : α → AM β} {a : AState} {P : α → Prop}
+    {R : β → Prop} (hx : StopsV x a P) (hk : ∀ y, P y → StopsV (k y) a R) : StopsV (x >>= k) a R := by
+  rcases hx with ⟨y, hy, hr⟩ | ⟨ce, hr, hc⟩
+  · exact StopsV.bind_ok hr (hk y hy)
+  · exact StopsV.bind_err hr hc
+
+theorem StopsV.mono {β : Type} {x : AM β} {a : AState} {P R : β → Prop} (h : StopsV x a P)
+    (hPR : ∀ z, P z → R z) : StopsV x a R := by
+  rcases h with ⟨z, hz, hr⟩ | h
+  · exact .inl ⟨z, hPR z hz, hr⟩
+  · exact .inr h
+
+/-- A `forIn` whose body yields at the elements before `i` and stops at element `i` (`done`, or a
+reject). -/
+theorem StopsV.loop {α β : Type} (f : α → β → AM (ForInStep β)) (a : AState) :
+    ∀ (xs : List α) (S : Nat → β) (i : Nat) (hi : i < xs.length) (P : β → Prop),
+    (∀ j (hj : j < i), (f (xs[j]'(by omega)) (S j)).run a = .ok (.yield (S (j + 1)), a)) →
+    StopsV (f xs[i] (S i)) a (fun s => ∃ b, s = .done b ∧ P b) →
+    StopsV (ForIn.forIn xs (S 0) f) a P := by
+  intro xs
+  induction xs with
+  | nil => intro S i hi; simp at hi
+  | cons x xs ih =>
+    intro S i hi P hy hd
+    rw [List.forIn_cons]
+    cases i with
+    | zero =>
+      simp only [List.getElem_cons_zero] at hd
+      refine StopsV.bind hd ?_
+      rintro _ ⟨b, rfl, hb⟩
+      exact .inl ⟨b, hb, rfl⟩
+    | succ i =>
+      have h0 := hy 0 (by omega)
+      simp only [List.getElem_cons_zero] at h0
+      refine StopsV.bind_ok h0 ?_
+      exact ih (fun j => S (j + 1)) i (by simp at hi; omega) P
+        (fun j hj => by have := hy (j + 1) (by omega); simpa using this) (by simpa using hd)
+
+theorem StopsV.loop' {α β : Type} (f : α → β → AM (ForInStep β)) (a : AState) (xs : List α)
+    (init : β) (S : Nat → β) (h0 : S 0 = init) (i : Nat) (hi : i < xs.length) (P : β → Prop)
+    (hy : ∀ j (hj : j < i), (f (xs[j]'(by omega)) (S j)).run a = .ok (.yield (S (j + 1)), a))
+    (hd : StopsV (f xs[i] (S i)) a (fun s => ∃ b, s = .done b ∧ P b)) :
+    StopsV (ForIn.forIn xs init f) a P := by
+  subst h0; exact StopsV.loop f a xs S i hi P hy hd
+
+/-- A stopping validation is the record's verdict claim: an `.invalid` verdict or a reject in the
+monad, both of class `1`. -/
+theorem claimL_of_stops {β : Type} {T : AM (RecordVerdict ⊕ β)} {a : AState} {e : Err}
+    (h : StopsV T a (fun z => ∃ w, z = .inl (.invalid w))) (hk : e.cls = 1) :
+    (∃ ce, T.run a = .error ce ∧ twinCls ce = e.cls) ∨
+      ∃ v a', T.run a = .ok (.inl v, a') ∧ twinCls v.toError = e.cls := by
+  rcases h with ⟨z, ⟨w, rfl⟩, hr⟩ | ⟨ce, hr, hc⟩
+  · exact .inr ⟨_, a, hr, by rw [hk]; rfl⟩
+  · exact .inl ⟨ce, hr, by rw [hk, hc]⟩
+
 /-- The names the validation reads back for its messages are bound handles: every handle of the
 parse state's name table reads back. -/
 def NamesRead (st : StateD) (a : AState) : Prop :=
@@ -200,11 +271,11 @@ def AllFail (st : StateD) (a : AState) (TN : List NIdx) (tys : List IndTypeRec)
     (rcs : List IndRecRec) : Prop :=
   (∃ i, ∃ hi : i < tys.length,
     (∀ j (hj : j < i), ((tys[j]'(by omega)).all.mapM st.name).run a = .ok (TN, a)) ∧
-    AllBad st a TN tys[i].all tys[i].cv.name) ∨
+    AllStop st a TN tys[i].all tys[i].cv.name) ∨
   ((∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a)) ∧
     ∃ i, ∃ hi : i < rcs.length,
       (∀ j (hj : j < i), ((rcs[j]'(by omega)).all.mapM st.name).run a = .ok (TN, a)) ∧
-      AllBad st a TN rcs[i].all rcs[i].cv.name)
+      AllStop st a TN rcs[i].all rcs[i].cv.name)
 
 theorem readNames_ok (a : AState) : ∀ l : List NIdx, (∀ y ∈ l, ∃ x, (readName y).run a = .ok (x, a)) →
     ∃ xs, (readNames l).run a = .ok (xs, a)
@@ -224,16 +295,16 @@ theorem names_read {st : StateD} {a : AState} (hRN : NamesRead st a) {l : List N
     obtain ⟨j, hj⟩ := (mapM_all _ st.name (name_all st) l a a hs h).1 y hy
     exact hRN j y hj
 
-/-- **`allMismatchD` finds a mismatch.** -/
-theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : List IndTypeRec}
+/-- **`allMismatchD` stops**: it finds a mismatch, or one of its reads misses. -/
+theorem allMismatchD_stops {st : StateD} {a : AState} {TN : List NIdx} {tys : List IndTypeRec}
     {rcs : List IndRecRec} (hF : AllFail st a TN tys rcs) (hRN : NamesRead st a)
     (hTN : ∀ y ∈ TN, ∃ x, (readName y).run a = .ok (x, a)) :
-    ∃ e, (ConRon.Arena.Frontend.allMismatchD st TN tys rcs).run a = .ok (some e, a) := by
+    StopsV (ConRon.Arena.Frontend.allMismatchD st TN tys rcs) a (fun z => ∃ e, z = some e) := by
   obtain ⟨xT, hxT⟩ := readNames_ok a TN hTN
-  -- one record's failing step
+  -- one record's stopping step
   have hbad : ∀ {α : Type} (x : α) (al : α → List Nat) (nm : α → Nat) (pre : String),
-      AllBad st a TN (al x) (nm x) → ∃ b : Option (Option String) × Unit, (∃ e, b = (some (some e), ())) ∧
-        (do
+      AllStop st a TN (al x) (nm x) →
+        StopsV (do
           let an ← (al x).mapM st.name
           if (an == TN) = true then pure (ForInStep.yield ((none : Option (Option String)), ()))
           else do
@@ -243,28 +314,31 @@ theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : Lis
             let n4 ← readNames TN
             pure (ForInStep.done (some (some (toString pre ++ toString n2 ++ toString " lists " ++
               toString n3 ++ toString " in its all field; the block's types are " ++
-              toString n4)), ())) : AM (ForInStep (Option (Option String) × Unit))).run a =
-          .ok (.done b, a) := by
-    intro α x al nm pre ⟨an, h1, hne, h, hh⟩
-    obtain ⟨x2, hx2⟩ := hRN _ h (name_run hh).1
-    obtain ⟨x3, hx3⟩ := readNames_ok a an (names_read hRN h1)
-    rw [run_bind _ _ a _ h1]
-    simp only [beq_iff_eq, hne, ite_false]
-    rw [run_bind _ _ a _ hh, run_bind _ _ a _ hx2, run_bind _ _ a _ hx3, run_bind _ _ a _ hxT]
-    exact ⟨_, ⟨_, rfl⟩, rfl⟩
-  suffices H : ∃ z, (∃ e, z = some e) ∧
-      (ConRon.Arena.Frontend.allMismatchD st TN tys rcs).run a = .ok (z, a) by
-    obtain ⟨z, ⟨e, rfl⟩, h⟩ := H; exact ⟨e, h⟩
+              toString n4)), ())) : AM (ForInStep (Option (Option String) × Unit))) a
+          (fun s => ∃ b, s = .done b ∧ ∃ e, b = (some (some e), ())) := by
+    intro α x al nm pre hS
+    rcases hS with ⟨an, h1, hne, h, hh⟩ | ⟨ce, h1, hc⟩ | ⟨an, h1, hne, ce, hh, hc⟩
+    · obtain ⟨x2, hx2⟩ := hRN _ h (name_run hh).1
+      obtain ⟨x3, hx3⟩ := readNames_ok a an (names_read hRN h1)
+      refine StopsV.bind_ok h1 ?_
+      simp only [beq_iff_eq, hne, ite_false]
+      refine .inl ⟨_, ⟨_, rfl, _, rfl⟩, ?_⟩
+      rw [run_bind _ _ a _ hh, run_bind _ _ a _ hx2, run_bind _ _ a _ hx3, run_bind _ _ a _ hxT]
+      rfl
+    · exact StopsV.bind_err h1 hc
+    · refine StopsV.bind_ok h1 ?_
+      simp only [beq_iff_eq, hne, ite_false]
+      exact StopsV.bind_err hh hc
   unfold ConRon.Arena.Frontend.allMismatchD
   rcases hF with ⟨i, hi, hpre, hb⟩ | ⟨hT, i, hi, hpre, hb⟩
-  · apply run_bind_ex (fun b => ∃ e, b = ((some (some e) : Option (Option String)), ()))
-    · exact forIn_done_ex _ a tys _ (fun _ => ((none : Option (Option String)), ())) rfl i hi _
+  · refine StopsV.bind (P := fun b => ∃ e, b = ((some (some e) : Option (Option String)), ())) ?_ ?_
+    · exact StopsV.loop' _ a tys _ (fun _ => ((none : Option (Option String)), ())) rfl i hi _
         (fun j hj => by
           rw [run_bind _ _ a _ (hpre j hj)]
           simp only [beq_self_eq_true, ite_true]
           rfl)
         (hbad tys[i] IndTypeRec.all (fun t => t.cv.name) "inductive type " hb)
-    · rintro _ ⟨e, rfl⟩; exact ⟨_, ⟨e, rfl⟩, rfl⟩
+    · rintro _ ⟨e, rfl⟩; exact .inl ⟨_, ⟨e, rfl⟩, rfl⟩
   · rw [run_bind _ _ a _ (forIn_yield' _ a _ _ (fun _ => ((none : Option (Option String)), ())) rfl ?h1)]
     case h1 =>
       intro j hj
@@ -272,32 +346,35 @@ theorem allMismatchD_some {st : StateD} {a : AState} {TN : List NIdx} {tys : Lis
       simp only [beq_self_eq_true, ite_true]
       rfl
     simp only []
-    apply run_bind_ex (fun b => ∃ e, b = ((some (some e) : Option (Option String)), ()))
-    · exact forIn_done_ex _ a rcs _ (fun _ => ((none : Option (Option String)), ())) rfl i hi _
+    refine StopsV.bind (P := fun b => ∃ e, b = ((some (some e) : Option (Option String)), ())) ?_ ?_
+    · exact StopsV.loop' _ a rcs _ (fun _ => ((none : Option (Option String)), ())) rfl i hi _
         (fun j hj => by
           rw [run_bind _ _ a _ (hpre j hj)]
           simp only [beq_self_eq_true, ite_true]
           rfl)
         (hbad rcs[i] IndRecRec.all (fun r => r.cv.name) "recursor " hb)
-    · rintro _ ⟨e, rfl⟩; exact ⟨_, ⟨e, rfl⟩, rfl⟩
+    · rintro _ ⟨e, rfl⟩; exact .inl ⟨_, ⟨e, rfl⟩, rfl⟩
 
-/-- **A record's `all` list is not the block's type names**: invalid. -/
+/-- **A record's `all` list is not the block's type names, or does not read**: invalid. -/
 theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
     {rcs : List IndRecRec} {TN : List NIdx} {nPd : Nat} (hsafe : (tys.any fun x => x.isUnsafe) = false)
     (hfl : blockFlagsErrD tys = none) (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
     (np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true)
     (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
     (hF : AllFail st a TN tys rcs) (hRN : NamesRead st a) :
-    ∃ w, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl (.invalid w), a) := by
-  obtain ⟨e, he⟩ := allMismatchD_some hF hRN (fun y hy => by
+    StopsV (ConRon.Arena.Frontend.validateIndD st tys cts rcs) a
+      (fun z => ∃ w, z = .inl (.invalid w)) := by
+  have he := allMismatchD_stops hF hRN (fun y hy => by
     obtain ⟨j, hj⟩ := (mapM_all _ (fun t : IndTypeRec => st.name t.cv.name)
       (fun t => name_all st t.cv.name) _ a a TN htn).1 y hy
     exact hRN j y hj)
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
   rw [← np1, ite_eq_left np2]
-  rw [run_bind _ _ a _ htn, run_bind _ _ a _ he]
-  exact ⟨e, rfl⟩
+  rw [run_bind _ _ a _ htn]
+  refine StopsV.bind he ?_
+  rintro _ ⟨e, rfl⟩
+  exact .inl ⟨_, ⟨e, rfl⟩, rfl⟩
 
 theorem forIn_done' {α β : Type} (f : α → β → AM (ForInStep β)) (a : AState) (xs : List α)
     (init : β) (S : Nat → β) (h0 : S 0 = init) (i : Nat) (hi : i < xs.length) (b : β)

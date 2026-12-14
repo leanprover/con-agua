@@ -49,7 +49,8 @@ l_model viNpGo_specE (p : Prog) (hf : p.lookup "vi_np_go" = some viNpGo)
 
 l_model viCtor_specE (p : Prog) (hL : IndApplyLookups p)
   fns [hL.vi_ctor ↦ viCtorE]
-  specs [findLast_spec p hL n, nameGetL_spec p hL n, exprGetL_spec p hL n, tele_spec p hL n]
+  specs [findLast_spec p hL n, nameGet_specE p hL.decl.expr.front n, exprGet_specE p hL.decl.expr n,
+    tele_spec p hL n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -61,7 +62,8 @@ l_model recIdx_specE (p : Prog) (hL : IndApplyLookups p)
 
 l_model viAllGo_specE (p : Prog) (hL : IndApplyLookups p)
   fns [hL.vi_all_go ↦ viAllGoE]
-  specs [iflAlloc_spec p hL.ifl_alloc n, idsGo_spec p hL n, iflEq_spec p hL n, nameGetL_spec p hL n]
+  specs [iflAlloc_spec p hL.ifl_alloc n, viIdsGo_specE p hL n, iflEq_spec p hL n,
+    nameGet_specE p hL.decl.expr.front n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -333,7 +335,8 @@ def CtorOK (st : StateD) (a : AState) (cts : List IndCtorRec) (CN : List NIdx) (
       (ConRon.Arena.Frontend.indPiTeleLen fuel cty).run a = .ok (np + cts[k].numFields, a)
 
 /-- **The twin's checks of constructor `nn` (number `j` of the type named `T`) fail**: no record
-of that name, or its `cidx`, its `induct`, or its telescope disagrees (each an `.invalid`). -/
+of that name, or its `cidx`, its `induct`, or its telescope disagrees (each an `.invalid`
+verdict), or its `induct` or its type does not read (an `.invalid` failure). -/
 def CtorFail (st : StateD) (a : AState) (cts : List IndCtorRec) (CN : List NIdx) (nn : NIdx)
     (j : Nat) (T : NIdx) (np fuel : Nat) : Prop :=
   (ctorIxOf CN)[nn]? = none ∨
@@ -341,10 +344,12 @@ def CtorFail (st : StateD) (a : AState) (cts : List IndCtorRec) (CN : List NIdx)
     ((∃ ci, cts[k].cidx = some ci ∧ ci ≠ j) ∨
      ((∀ ci, cts[k].cidx = some ci → ci = j) ∧
       ((∃ iw iwn, cts[k].induct = some iw ∧ (st.name iw).run a = .ok (iwn, a) ∧ iwn ≠ T) ∨
+       (∃ iw ce, cts[k].induct = some iw ∧ (st.name iw).run a = .error ce ∧ twinCls ce = 1) ∨
        ((∀ iw, cts[k].induct = some iw → (st.name iw).run a = .ok (T, a)) ∧
-        ∃ cty tele, (getDeclD st cts[k].cv.type).run a = .ok (cty, a) ∧
+        ((∃ ce, (getDeclD st cts[k].cv.type).run a = .error ce ∧ twinCls ce = 1) ∨
+         ∃ cty tele, (getDeclD st cts[k].cv.type).run a = .ok (cty, a) ∧
           (ConRon.Arena.Frontend.indPiTeleLen fuel cty).run a = .ok (tele, a) ∧
-          np + cts[k].numFields ≠ tele))))
+          np + cts[k].numFields ≠ tele)))))
 
 /-- `ifl_find_last` found nothing: no word of the slice is `x`. -/
 theorem findLastW_zero : ∀ (n : Nat) (m : Mem) (o x j f k : Word), findLastW n m o x j = some (f, k) →
@@ -478,9 +483,19 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
         (CtorPost st a cts m nn j tt np fuel cno co) (CtorErr st a cts m nn j tt np fuel cno) := by
     intro hind
     rw [viCtorE.j2.arm1]
-    rcases ht : lkW m EID (rdW (m.arr64 IFR) (co + 10 * k + 2)) with _ | t
-    · rw [liftE_none, viCtorE.k_expr_get0.none]; exact fun _ _ hk => absurd Err.cls_oob hk
-    rw [liftE_some, viCtorE.k_expr_get0.arm1]
+    rcases hte : tblGetE m EID R_UNDEFINED_EXPR_INDEX (rdW (m.arr64 IFR) (co + 10 * k + 2)) with e | t
+    · -- the type does not read
+      rw [viCtorE.k_expr_get.none]
+      intro _ _ hk
+      obtain ⟨rfl, hg, -⟩ := hD.exprs.getE_rej m EID st.exprs hte hk
+      rw [rd 2 (by decide)] at hg
+      simp only [show (2 : Word).toNat = 2 from rfl] at hg
+      rw [c3.1] at hg
+      exact ⟨rfl, .inr ⟨k.toNat, hfold, f1, .inr ⟨hcidx', .inr (.inr ⟨hind, .inl ⟨_, by
+        simp [getDeclD, StateD.expr, hg]; rfl, rfl⟩⟩)⟩⟩⟩
+    have ht : lkW m EID (rdW (m.arr64 IFR) (co + 10 * k + 2)) = some t := by
+      obtain ⟨hok, rfl⟩ := tblGetE_ok hte; simp [lkW, hok]
+    rw [viCtorE.k_expr_get.arm1]
     have hexp := (lkW_expr hD a ht).1
     rw [rd 2 (by decide)] at hexp
     simp only [show (2 : Word).toNat = 2 from rfl] at hexp
@@ -498,7 +513,8 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
       refine ⟨rfl, k.toNat, by rw [hkk], f1, hfold, hcidx', hind, decE t, hexp, ?_⟩
       rw [t1, ← g4, hw4]
     · rw [viCtorE.k_ind_pi_tele_len.abort1 p np _ m x g4]
-      refine fun _ _ _ => ⟨by decide, .inr ⟨k.toNat, hfold, f1, .inr ⟨hcidx', .inr ⟨hind, _, _, hexp, t1, fun hne => g4 ?_⟩⟩⟩⟩
+      refine fun _ _ _ => ⟨by decide, .inr ⟨k.toNat, hfold, f1, .inr ⟨hcidx', .inr (.inr ⟨hind,
+        .inr ⟨_, _, hexp, t1, fun hne => g4 ?_⟩⟩)⟩⟩⟩
       apply UInt64.toNat_inj.mp
       rw [hw4, hne]
   by_cases g8 : rdW (m.arr64 IFR) (co + 10 * k + 8) = 0
@@ -510,12 +526,6 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
     simp only [show (8 : Word).toNat = 8 from rfl] at g8
     rw [c7.1] at g8; exact absurd g8 (by decide)
   rw [viCtorE.j1.arm1 p n tt np fuel _ m g8]
-  rcases hl : lkW m NID (rdW (m.arr64 IFR) (co + 10 * k + 9)) with _ | x
-  · rw [liftE_none, viCtorE.k_name_get0.none]; exact fun _ _ hk => absurd Err.cls_oob hk
-  rw [liftE_some]
-  obtain ⟨hnm, hx32⟩ := lkW_name hD a hl
-  rw [rd 9 (by decide)] at hnm
-  simp only [show (9 : Word).toNat = 9 from rfl] at hnm
   obtain ⟨iw, hiw, hiwv⟩ : ∃ iw, cts[k.toNat].induct = some iw ∧
       (wd m IFR (co.toNat + 10 * k.toNat + 9)).toNat = iw := by
     cases hiw : cts[k.toNat].induct with
@@ -527,13 +537,28 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
       rw [hiw] at c7
       refine ⟨iw, rfl, ?_⟩
       rw [show co.toNat + 10 * k.toNat + 9 = co.toNat + 10 * k.toNat + 8 + 1 by omega]; exact c7.2.1
+  rcases hle : tblGetE m NID R_UNDEFINED_NAME_INDEX (rdW (m.arr64 IFR) (co + 10 * k + 9)) with e | x
+  · -- the `induct` does not read
+    rw [viCtorE.k_name_get.none]
+    intro _ _ hk
+    obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names hle hk
+    rw [rd 9 (by decide)] at hg
+    simp only [show (9 : Word).toNat = 9 from rfl] at hg
+    rw [hiwv] at hg
+    exact ⟨rfl, .inr ⟨k.toNat, hfold, f1, .inr ⟨hcidx', .inr (.inl ⟨iw, _, hiw, by
+      simp [StateD.name, hg]; rfl, rfl⟩)⟩⟩⟩
+  have hl : lkW m NID (rdW (m.arr64 IFR) (co + 10 * k + 9)) = some x := by
+    obtain ⟨hok, rfl⟩ := tblGetE_ok hle; simp [lkW, hok]
+  obtain ⟨hnm, hx32⟩ := lkW_name hD a hl
+  rw [rd 9 (by decide)] at hnm
+  simp only [show (9 : Word).toNat = 9 from rfl] at hnm
   rw [hiwv] at hnm
   by_cases gt : x = tt
-  · rw [viCtorE.k_name_get0.arm1 p n tt np fuel _ m x gt]
+  · rw [viCtorE.k_name_get.arm1 p n tt np fuel _ m x gt]
     refine hJ2 fun iw' hiw' => ?_
     rw [hiw] at hiw'; cases hiw'
     rw [hnm, gt]
-  · rw [viCtorE.k_name_get0.abort1 p n tt np fuel _ m x gt]
+  · rw [viCtorE.k_name_get.abort1 p n tt np fuel _ m x gt]
     exact fun _ htt _ => ⟨by decide, .inr ⟨k.toNat, hfold, f1, .inr ⟨hcidx',
       .inl ⟨iw, _, hiw, hnm, fun he => gt (decI_inj hx32 htt he)⟩⟩⟩⟩
 
@@ -675,6 +700,37 @@ does its own name. -/
 def AllBad (st : StateD) (a : AState) (TN : List NIdx) (al : List Nat) (nm : Nat) : Prop :=
   ∃ an, (al.mapM st.name).run a = .ok (an, a) ∧ an ≠ TN ∧ ∃ h, (st.name nm).run a = .ok (h, a)
 
+/-- A failing `mapM` of name reads fails with a reject. -/
+theorem mapM_name_cls (st : StateD) (a : AState) :
+    ∀ (l : List Nat) {ce : CheckError}, (l.mapM st.name).run a = .error ce → twinCls ce = 1 := by
+  intro l
+  induction l with
+  | nil => intro ce h; cases h
+  | cons x xs ih =>
+    intro ce h
+    rw [List.mapM_cons] at h
+    cases hx : st.names.get? x with
+    | none =>
+      have h1 : (st.name x).run a = .error (.invalid s!"undefined name index {x}") := by
+        simp [StateD.name, hx]; rfl
+      rw [StateT.run_bind, h1] at h
+      cases h; rfl
+    | some v =>
+      have h1 : (st.name x).run a = .ok (v, a) := by simp [StateD.name, hx]; rfl
+      rw [run_bind _ _ a _ h1] at h
+      cases h2 : (xs.mapM st.name).run a with
+      | error e => rw [StateT.run_bind, h2] at h; cases h; exact ih h2
+      | ok q =>
+        obtain ⟨vs, a'⟩ := q
+        rw [StateT.run_bind, h2] at h; cases h
+
+/-- A record's `all` list stops `allMismatchD` at it: the mismatch (`AllBad`), or one of its reads
+misses (its `all` list, or, on a mismatch, its own name): a reject in the monad. -/
+def AllStop (st : StateD) (a : AState) (TN : List NIdx) (al : List Nat) (nm : Nat) : Prop :=
+  AllBad st a TN al nm ∨ (∃ ce, (al.mapM st.name).run a = .error ce ∧ twinCls ce = 1) ∨
+    ∃ an, (al.mapM st.name).run a = .ok (an, a) ∧ an ≠ TN ∧
+      ∃ ce, (st.name nm).run a = .error ce ∧ twinCls ce = 1
+
 /-- **`vi_all_go`'s ok half**: the scratch pool grown, and every record from `j` on lists the
 block's type names `TN`. -/
 structure AllGoPost (st : StateD) (a : AState) {α : Type} (xs : List α) (al : α → List Nat)
@@ -683,14 +739,14 @@ structure AllGoPost (st : StateD) (a : AState) {α : Type} (xs : List α) (al : 
   top : TopOK v.2
   all : ∀ k (hk : k < xs.length), j.toNat ≤ k → ((al xs[k]).mapM st.name).run a = .ok (TN, a)
 
-/-- **`vi_all_go`'s error half**: an error of class `≠ 0` is the record kind's reject, at the first
-record `k ≥ j` whose `all` is not the block's type names `TN`. -/
+/-- **`vi_all_go`'s error half**: an error of class `≠ 0` is a reject, at the first record
+`k ≥ j` whose `all` is not the block's type names `TN` or does not read (`AllStop`). -/
 def AllGoErr (st : StateD) (a : AState) {α : Type} (xs : List α) (al : α → List Nat)
-    (nm : α → Nat) (TN : List NIdx) (f j : Word) (e : Err) : Prop :=
-  e.cls ≠ 0 → e = .abort (if f = 0 then R_INDUCTIVE_TYPE_LISTS else R_RECURSOR_LISTS) ∧
+    (nm : α → Nat) (TN : List NIdx) (j : Word) (e : Err) : Prop :=
+  e.cls ≠ 0 → e.cls = 1 ∧
     ∃ k, ∃ hk : k < xs.length, j.toNat ≤ k ∧
       (∀ k' (hk' : k' < k), j.toNat ≤ k' → ((al (xs[k']'(by omega))).mapM st.name).run a = .ok (TN, a)) ∧
-      AllBad st a TN (al xs[k]) (nm xs[k])
+      AllStop st a TN (al xs[k]) (nm xs[k])
 
 /-- **`vi_all_go`, both outcomes**: the twin's `allMismatchD` loop over one record list (at `o`,
 13 words each; its `all` slice at words `11`, `12`, its name at word `0`), against the block's
@@ -704,9 +760,9 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
     (htyn : 1 ≤ tyn.toNat) (htyb : tyn.toNat + tn.toNat ≤ topN m₀ IFL + 1)
     (hTNw : ∀ i, i < tn.toNat → (wd m₀ IFL (tyn.toNat + i)).toNat < 2 ^ 32) (p : Prog) (f : Word) :
     ∀ n (m : Mem) (j : Word), IExt m₀ m → TopOK m →
-      RefC True (viAllGoE p n m o cnt tyn tn f j)
+      RefC (closedNV p _root_.L.Checker.nvFns = true) (viAllGoE p n m o cnt tyn tn f j)
         (AllGoPost st a xs al (islice m₀ tyn.toNat tn.toNat) m j)
-        (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) f j) := by
+        (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) j) := by
   intro n
   induction n with
   | zero => intro m j _ _; simp only [viAllGoE, RefC_error]; exact fun _ hk => absurd Err.cls_outOfFuel hk
@@ -735,15 +791,25 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
     have r12 : rdW (m₁.arr64 IFR) (o + 13 * j + 12) = wd m₀ IFR (o.toNat + 13 * j.toNat + 12) := by
       rw [wd_eq, hq 12 (by decide), hE₁.wdR]; rfl
     rw [r11, r12]
-    rcases hg : idsGoW n m₁ (wd m₀ IFR (o.toNat + 13 * j.toNat + 11))
-        (wd m₀ IFR (o.toNat + 13 * j.toNat + 12)) 0 with _ | m₂
-    · rw [liftE_none, viAllGoE.k_vi_ids_go.none]; exact fun _ hk => absurd Err.cls_oob hk
-    rw [liftE_some]
+    have hI := viIdsGo_ref (G := closedNV p _root_.L.Checker.nvFns = true) p hD a (al xs[j.toNat])
+      n1 f12 (fun c hc => (n3 c hc).1) n m₁ 0 hE₁ a2 (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+      (by rw [f12]; exact n2)
+    rcases hg : viIdsGoE p n m₁ (wd m₀ IFR (o.toNat + 13 * j.toNat + 11))
+        (wd m₀ IFR (o.toNat + 13 * j.toNat + 12)) 0 with e | ⟨u0, m₂⟩
+    · -- the record's `all` does not read
+      rw [hg] at hI
+      rw [viAllGoE.k_vi_ids_go.none]
+      intro hG hc0
+      obtain ⟨ce, hce, hc⟩ := hI hG hc0
+      simp only [show (0 : Word).toNat = 0 from rfl, List.drop_zero] at hce
+      have h1 := mapM_name_cls st a _ hce
+      exact ⟨by rw [← hc, h1], j.toNat, hk, Nat.le_refl _, fun k' _ h1 => by omega,
+        .inr (.inl ⟨ce, hce, h1⟩)⟩
+    rw [hg] at hI
     have hn₁ := n2
     rw [← f12] at hn₁
-    obtain ⟨i1, i2, i3, i4⟩ := idsGoW_facts n m₁ m₂ _ _ 0 hg a2
-      (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
-      (by have := (NumsF.ext (hE₁) ⟨n1, n2, n3⟩).2.1; rw [f12]; omega)
+    obtain ⟨i1, i2, i3, i4⟩ := hI
+    dsimp only at i1 i2 i3 i4
     simp only [show (0 : Word).toNat = 0 from rfl, Nat.sub_zero, f12] at i3 i4
     have hE₂ := hE₁.trans i1
     -- the record's `all`, resolved: the slice the model pushed at `lo`
@@ -767,32 +833,40 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
     -- the rest, given the comparison's outcome `u`
     have hrest : ∀ u : Word, (u ≠ 0 ↔ ((al xs[j.toNat]).mapM st.name).run a =
           .ok (islice m₀ tyn.toNat tn.toNat, a)) →
-        RefC True (viAllGoE.j1 p n o cnt tyn tn f j (o + 13 * j) u m₂)
+        RefC (closedNV p _root_.L.Checker.nvFns = true) (viAllGoE.j1 p n o cnt tyn tn f j (o + 13 * j) u m₂)
           (AllGoPost st a xs al (islice m₀ tyn.toNat tn.toNat) m j)
-          (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) f j) := by
+          (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) j) := by
       intro u hu
       by_cases hu0 : u = 0
       · rw [viAllGoE.j1.arm1 p n o cnt tyn tn f j _ u m₂ hu0]
         rw [wd_eq, hq0, hE₂.wdR]
-        rcases hl : lkW m₂ NID (wd m₀ IFR (o.toNat + 13 * j.toNat)) with _ | x
-        · rw [liftE_none, viAllGoE.k_name_get0.none]; exact fun _ hk => absurd Err.cls_oob hk
-        rw [liftE_some]
-        have hnm := (lkW_name (hD.frame hE₂.frame (by decide) (by decide) (by decide) (by decide) (by decide)) a hl).1
+        have hD₂ := hD.frame hE₂.frame (by decide) (by decide) (by decide) (by decide) (by decide)
+        rcases hle : tblGetE m₂ NID R_UNDEFINED_NAME_INDEX (wd m₀ IFR (o.toNat + 13 * j.toNat)) with e | x
+        · -- the record's own name does not read
+          rw [viAllGoE.k_name_get.none]
+          intro _ hc0
+          obtain ⟨rfl, hg, -⟩ := hD₂.names.getE_rej m₂ NID st.names hle hc0
+          rw [f0.1] at hg
+          refine ⟨rfl, j.toNat, hk, Nat.le_refl _, fun k' _ h1 => by omega, .inr (.inr ⟨_, hAN,
+            fun he => hu.mpr (by rw [← he]; exact hAN) hu0, _, by simp [StateD.name, hg]; rfl, rfl⟩)⟩
+        have hl : lkW m₂ NID (wd m₀ IFR (o.toNat + 13 * j.toNat)) = some x := by
+          obtain ⟨hok, rfl⟩ := tblGetE_ok hle; simp [lkW, hok]
+        have hnm := (lkW_name hD₂ a hl).1
         rw [f0.1] at hnm
         have hbad : AllBad st a (islice m₀ tyn.toNat tn.toNat) (al xs[j.toNat]) (nm xs[j.toNat]) :=
           ⟨_, hAN, fun he => hu.mpr (by rw [← he]; exact hAN) hu0, _, hnm⟩
         by_cases hf : f = 0
-        · rw [viAllGoE.k_name_get0.abort1 p f x hf]
-          exact fun _ _ => ⟨by simp [hf], j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, hbad⟩
-        · rw [viAllGoE.k_name_get0.abort2 p f x hf]
-          exact fun _ _ => ⟨by simp [hf], j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, hbad⟩
+        · rw [viAllGoE.k_name_get.abort1 p f x hf]
+          exact fun _ _ => ⟨by decide, j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, .inl hbad⟩
+        · rw [viAllGoE.k_name_get.abort2 p f x hf]
+          exact fun _ _ => ⟨by decide, j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, .inl hbad⟩
       · rw [viAllGoE.j1.arm2 p n o cnt tyn tn f j _ u m₂ hu0]
         have hok := hu.mp hu0
         have ih1 := ih m₂ (j + 1) hE₂ i2
         rcases h1 : viAllGoE p n m₂ o cnt tyn tn f (j + 1) with e | ⟨u', m₃⟩ <;> rw [h1] at ih1
         · rw [viAllGoE.k_vi_all_go.none]
-          intro _ hc
-          obtain ⟨he, k, hk', hjk, hpre, hb⟩ := ih1 trivial hc
+          intro hG hc
+          obtain ⟨he, k, hk', hjk, hpre, hb⟩ := ih1 hG hc
           rw [hj1] at hjk
           refine ⟨he, k, hk', by omega, fun k' hk'' h1 => ?_, hb⟩
           by_cases hkj : k' = j.toNat
@@ -813,7 +887,7 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
       · intro h; cases h; rfl
       · intro h; rw [h]
     by_cases h12 : rdW (m₂.arr64 IFR) (o + 13 * j + 12) = tn
-    · rw [viAllGoE.k_vi_ids_go.arm1 p n o cnt tyn tn f j _ lo m₂ h12]
+    · rw [viAllGoE.k_vi_ids_go.arm1 p n o cnt tyn tn f j _ lo u0 m₂ h12]
       have hlt : (al xs[j.toNat]).length = tn.toNat := by rw [← f12, ← r12', h12]
       have hlo : lo.toNat + tn.toNat < 2 ^ 64 := by
         have := i2.1; have := i2.2; omega
@@ -835,7 +909,7 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
         rw [islice_get, islice_get] at this
         rw [hTN₂ k hk]
         exact decI_inj (hANw k (by omega)) (hTNw k hk) this
-    · rw [viAllGoE.k_vi_ids_go.arm2 p n o cnt tyn tn f j _ lo m₂ h12]
+    · rw [viAllGoE.k_vi_ids_go.arm2 p n o cnt tyn tn f j _ lo u0 m₂ h12]
       apply hrest 0
       rw [hANe]
       refine ⟨fun h => absurd rfl h, fun h => absurd ?_ h12⟩
