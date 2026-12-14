@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Front.LineRefine
 public import ConAgua.Front.ApplyDLineRef
+public import ConAgua.Front.ApplyRecRef
 import ConAgua.Front.LineRecLink
 public import ConAgua.Scan.LineLink
 import ConAgua.Arena.Env
@@ -70,15 +71,17 @@ structure LineLookups (p : Prog) : Prop extends DLineLookups p where
   apply_rec : p.lookup "apply_rec" = some applyRec
   apply_str : p.lookup "apply_str" = some applyStr
 
-/-- **`front_line`'s unified model**: the scanner's leaves and the name, level and expression
-steps (outside the verdict closure) lifted, `apply_dline` by its unified model. -/
+/-- **`front_line`'s unified model**: the scanner's leaves and the expression step (outside the
+verdict closure) lifted, the name and level step through its run (`callE`: its ok half is the
+`Option` model's, `applyRec_spec`, its error half `applyRec_ref`'s), `apply_dline` by its unified
+model. -/
 l_model frontLine_specE (p : Prog) (hf : p.lookup "front_line" = some frontLine)
   (hdl : p.lookup "apply_dline" = some applyDLine)
   (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd)
   (hd : p.lookup "apply_decl" = some applyDecl) (hk : p.lookup "decl_kind" = some declKind)
   fns [hf ↦ frontLineE]
   specs [callW_spec p n "skip_ws", callW_spec p n "line_rec",
-    callW_spec p n "apply_rec",
+    callE_spec p n "apply_rec",
     callW_spec p n "apply_expr", applyDLine_specE p hdl hi hd hk n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE] heartbeats 1000000
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -348,12 +351,20 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
           exact mis _ (by decide) (by rw [recR_misplaced hRr]; simp [hp, hf0])
       intro hfp
       rw [frontLineE.j2.arm2 _ _ _ _ _ _ _ _ _ _ _ hpl hp7]
-      rcases h5 : callW p n "apply_rec" [R.f.pl, R.f.idx, R.f.a, R.f.c, R.f.d] m with _ | ⟨r5, m5⟩
-      · rw [liftE_none, frontLineE.k_apply_rec.none]; exact fun _ hk => absurd (by simp) hk
-      rw [liftE_some, frontLineE.k_apply_rec.arm1, frontLineE.j3.arm1]
+      rcases h5 : callE p n "apply_rec" [R.f.pl, R.f.idx, R.f.a, R.f.c, R.f.d] m with e5 | ⟨r5, m5⟩
+      · -- a reject: the twin's `applyRecord` fails on the record
+        rw [frontLineE.k_apply_rec.none]
+        intro hG hk
+        have hC := RefC.run_err (s₀ := ⟨m, Locals.init []⟩)
+          (applyRec_specE p hP.apply.decl.expr.front hP.apply_nstr hP.apply_nnum hP.apply_level
+            hP.apply_str hP.apply_rec n ⟨m, Locals.init []⟩ R.f.pl R.f.idx R.f.a R.f.c R.f.d)
+          (fun _ h => ErrClaim.of_cls0 h) hG.ind.nv hG.ind.nv
+          (applyRec_ref p n hD a hP.scan b h64 hsize hm hA.base.lit.1 R.f r hRec) h5
+        exact ⟨r, q', hsc, .inl ⟨recR_placed hRr _ hfp, fun hk' => .inl (hC hk')⟩⟩
+      rw [frontLineE.k_apply_rec.arm1, frontLineE.j3.arm1]
       obtain ⟨s5, rfl, -, hW⟩ := triple_of_callW (applyRec_spec p hP.scan hP.apply.decl.expr.front
         hP.apply_nstr hP.apply_nnum hP.apply_level hP.apply_rec hP.apply_str hP.apply.decl.expr b.data
-        n ⟨m, Locals.init []⟩ hm hA.base.lit.1.cap hA.base.lit.1.top _ _ _ _ _) h5
+        n ⟨m, Locals.init []⟩ hm hA.base.lit.1.cap hA.base.lit.1.top _ _ _ _ _) (callW_of_callE h5)
       obtain ⟨st', h1, h2, h3, h4, h5⟩ :=
         lineRecW_refines b h64 hsize m _ hm a st hA hD hmode R.f r hRec hW
       exact done _ st' (recR_placed hRr _ hfp) h1 h2 h3 h4 (lineRecW_dk _ _ _ _ _ _ _ _ hW).grow h5

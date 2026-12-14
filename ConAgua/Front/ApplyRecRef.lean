@@ -27,6 +27,8 @@ open scoped Lean.Order
 open L.Arena
 open ConRon.Arena ConRon.Arena.Frontend
 open ConLeche.Frontend (NameRec LevelRec LineRec IdTable IdTable.bound_eq)
+open ConAgua.Front.FieldsLink (StrR RecR NameR PlR ItemR)
+open L.Front.Fields (Fld NONE)
 
 set_option experimental.vcgen true
 
@@ -237,6 +239,253 @@ theorem applyNStr_ref (i pre o l : Word) (nr : NameRec)
   rcases h4 : liftE (callW p n "name_put" [i, r.headD 0] m₁) with e4 | ⟨r4, m₄⟩
   · rw [h4, applyNStrE.k_name_put.none] at he; cases he; exact liftE_cls0 h4
   · rw [h4] at he; simp [applyNStrE.k_name_put] at he
+
+theorem applyNNum_ref (i pre x : Word) (nr : NameRec)
+    (hnr : (∃ s, nr = .str pre.toNat s) ∨ ∃ x, nr = .num pre.toNat x) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (applyNNumE p n m i pre x) (fun _ => True)
+      (ErrClaim (parseNameEntryD st i.toNat nr) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [applyNNumE]
+  rcases h1 : tblGetE m NID R_UNDEFINED_NAME_INDEX pre with e1 | q
+  · rw [applyNNumE.k_name_get.none]
+    intro _ hk
+    obtain ⟨rfl, hg⟩ := hD.names.getE_rej m NID st.names h1 hk
+    exact nameEntry_undef st a _ _ nr hnr hg
+  obtain ⟨hok, -⟩ := tblGetE_ok h1
+  simp only [applyNNumE.k_name_get]
+  rcases h2 : tblFreshE m NID R_NAME_INDEX_IS i with e2 | z
+  · rw [applyNNumE.k_name_fresh.none]
+    intro _ hk
+    obtain ⟨rfl, hb⟩ := hD.names.freshE_rej m NID st.names h2 hk
+    exact nameEntry_rebound st a _ _ nr hnr (by rw [(hD.names.read m NID st.names pre hok).1]; rfl) hb
+  simp only [applyNNumE.k_name_fresh]
+  refine refC_cls0 fun e he => ?_
+  rcases h3 : liftE (callW p n "intern_nnum" [q, x] m) with e3 | ⟨r, m₁⟩
+  · rw [h3, applyNNumE.k_intern_nnum.none] at he; cases he; exact liftE_cls0 h3
+  rw [h3] at he
+  simp only [applyNNumE.k_intern_nnum] at he
+  split at he
+  · cases he; rfl
+  rcases h4 : liftE (callW p n "name_put" [i, r.headD 0] m₁) with e4 | ⟨r4, m₄⟩
+  · rw [h4, applyNNumE.k_name_put.none] at he; cases he; exact liftE_cls0 h4
+  · rw [h4] at he; simp [applyNNumE.k_name_put] at he
+
+omit hD in
+/-- `apply_level`'s tail after the reads: the interning and the put fail with class `0`. -/
+theorem applyLevelE_tail (i : Word) (o : Option (List Word × Mem)) (e : Err)
+    (he : applyLevelE.k_intern_succ p n i (liftE o) = .error e) : e.cls = 0 := by
+  rcases o with _ | ⟨r, m₁⟩
+  · cases he; rfl
+  simp only [liftE_some, applyLevelE.k_intern_succ, applyLevelE.j1] at he
+  split at he
+  · cases he; rfl
+  rcases h4 : liftE (callW p n "level_put" [i, r.headD 0] m₁) with e4 | ⟨r4, m₄⟩
+  · rw [h4, applyLevelE.k_level_put.none] at he; cases he; exact liftE_cls0 h4
+  · rw [h4] at he; simp [applyLevelE.k_level_put] at he
+
+/-- **`apply_level`'s failures**: a reject is the twin's level entry failing at its index test or
+at its first read that misses (`levelRecW`: the record of kind `k`). -/
+theorem applyLevel_ref (i k a' c : Word) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (applyLevelE p n m i k a' c) (fun _ => True)
+      (ErrClaim (parseLevelEntryD st i.toNat (levelRecW k a' c)) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [applyLevelE]
+  rcases h1 : tblFreshE m LID R_LEVEL_INDEX_IS i with e1 | z
+  · rw [applyLevelE.k_level_fresh.none]
+    intro _ hk
+    obtain ⟨rfl, hb⟩ := hD.levels.freshE_rej m LID st.levels h1 hk
+    exact levelEntry_rebound st a _ _ hb
+  have hI := hD.levels.fresh m LID st.levels i (tblFreshE_ok h1)
+  simp only [applyLevelE.k_level_fresh]
+  -- a read that misses, the twin's first
+  have rd : ∀ (k' : Word) (rj : Word) (b' : ArrId) (x : Word) (e : Err),
+      (rj = R_UNDEFINED_LEVEL_INDEX ∧ b' = LID ∨ rj = R_UNDEFINED_NAME_INDEX ∧ b' = NID) →
+      tblGetE m b' rj x = .error e → e.cls ≠ 0 →
+      (e.cls = 1 ∧ (b' = LID → st.levels.get? x.toNat = none) ∧ (b' = NID → st.names.get? x.toNat = none)) := by
+    intro k' rj b' x e hb he hk
+    rcases hb with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · obtain ⟨rfl, hg⟩ := hD.levels.getE_rej m LID st.levels he hk
+      exact ⟨rfl, fun _ => hg, fun h => absurd h (by decide)⟩
+    · obtain ⟨rfl, hg⟩ := hD.names.getE_rej m NID st.names he hk
+      exact ⟨rfl, fun h => absurd h (by decide), fun _ => hg⟩
+  by_cases k1 : k = 1
+  · simp only [k1, ↓reduceIte]
+    rcases h2 : tblGetE m LID R_UNDEFINED_LEVEL_INDEX a' with e2 | u
+    · rw [applyLevelE.k_level_get.none]
+      intro _ hk
+      obtain ⟨hc, hg, -⟩ := rd 1 _ _ _ _ (.inl ⟨rfl, rfl⟩) h2 hk
+      rw [hc]
+      exact levelEntry_read st a _ _ hI (.inl ⟨_, by simp [levelRecW], hg rfl⟩)
+    exact refC_cls0 fun e he => applyLevelE_tail p n i _ e he
+  by_cases k2 : k = 2
+  · simp only [k2, ↓reduceIte]
+    rcases h2 : tblGetE m LID R_UNDEFINED_LEVEL_INDEX a' with e2 | u
+    · rw [applyLevelE.k_level_get_2.none]
+      intro _ hk
+      obtain ⟨hc, hg, -⟩ := rd 1 _ _ _ _ (.inl ⟨rfl, rfl⟩) h2 hk
+      rw [hc]
+      exact levelEntry_read st a _ _ hI (.inr (.inl ⟨a'.toNat, c.toNat, .inl (by simp [levelRecW]), .inl (hg rfl)⟩))
+    obtain ⟨hok, -⟩ := tblGetE_ok h2
+    simp only [applyLevelE.k_level_get_2]
+    rcases h3 : tblGetE m LID R_UNDEFINED_LEVEL_INDEX c with e3 | v
+    · rw [applyLevelE.k_level_get_3.none]
+      intro _ hk
+      obtain ⟨hc, hg, -⟩ := rd 1 _ _ _ _ (.inl ⟨rfl, rfl⟩) h3 hk
+      rw [hc]
+      exact levelEntry_read st a _ _ hI (.inr (.inl ⟨a'.toNat, c.toNat, .inl (by simp [levelRecW]),
+        .inr ⟨by rw [(hD.levels.read m LID st.levels a' hok).1]; rfl, hg rfl⟩⟩))
+    exact refC_cls0 fun e he => applyLevelE_tail p n i _ e he
+  by_cases k3 : k = 3
+  · simp only [k3, ↓reduceIte]
+    rcases h2 : tblGetE m LID R_UNDEFINED_LEVEL_INDEX a' with e2 | u
+    · rw [applyLevelE.k_level_get_4.none]
+      intro _ hk
+      obtain ⟨hc, hg, -⟩ := rd 1 _ _ _ _ (.inl ⟨rfl, rfl⟩) h2 hk
+      rw [hc]
+      exact levelEntry_read st a _ _ hI (.inr (.inl ⟨a'.toNat, c.toNat, .inr (by simp [levelRecW]), .inl (hg rfl)⟩))
+    obtain ⟨hok, -⟩ := tblGetE_ok h2
+    simp only [applyLevelE.k_level_get_4]
+    rcases h3 : tblGetE m LID R_UNDEFINED_LEVEL_INDEX c with e3 | v
+    · rw [applyLevelE.k_level_get_5.none]
+      intro _ hk
+      obtain ⟨hc, hg, -⟩ := rd 1 _ _ _ _ (.inl ⟨rfl, rfl⟩) h3 hk
+      rw [hc]
+      exact levelEntry_read st a _ _ hI (.inr (.inl ⟨a'.toNat, c.toNat, .inr (by simp [levelRecW]),
+        .inr ⟨by rw [(hD.levels.read m LID st.levels a' hok).1]; rfl, hg rfl⟩⟩))
+    exact refC_cls0 fun e he => applyLevelE_tail p n i _ e he
+  by_cases k4 : k = 4
+  · simp only [k4, ↓reduceIte]
+    rcases h2 : tblGetE m NID R_UNDEFINED_NAME_INDEX a' with e2 | u
+    · rw [applyLevelE.k_name_get.none]
+      intro _ hk
+      obtain ⟨hc, -, hg⟩ := rd 1 _ _ _ _ (.inr ⟨rfl, rfl⟩) h2 hk
+      rw [hc]
+      exact levelEntry_read st a _ _ hI (.inr (.inr ⟨_, by simp [levelRecW], hg rfl⟩))
+    exact refC_cls0 fun e he => applyLevelE_tail p n i _ e he
+  · simp only [k1, k2, k3, k4, ↓reduceIte]
+    exact fun _ hk => absurd rfl hk
+
+/-- **`apply_str`'s failures**: `apply_nstr`'s, on the memory after the unescaping (which writes
+only the pool, so the tables are the same). -/
+theorem applyStr_ref (hS : ScanLookups p) (b : ByteArray) (h64 : System.Platform.numBits = 64)
+    (hsize : b.size < 2 ^ 63) (hm : m.arr8 IN = b.data) (hpool : PoolOK m) (idx a' c d : Word)
+    (S : String) (hStr : c ≠ 0 → StrR b c d S) (nr : NameRec)
+    (hnr : (∃ s, nr = .str a'.toNat s) ∨ ∃ x, nr = .num a'.toNat x) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (applyStrE p n m idx a' c d) (fun _ => True)
+      (ErrClaim (parseNameEntryD st idx.toNat nr) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [applyStrE]
+  split
+  · exact fun _ hk => absurd rfl hk
+  rename_i hc0
+  rcases h1 : callW p n "str_put_esc" [c, d] m with _ | ⟨r, m₁⟩
+  · rw [liftE_none, applyStrE.k_str_put_esc.none]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some]
+  obtain ⟨s1, rfl, -, -, hW⟩ := triple_of_callW (L.Front.Unescape.strPutEsc_specW p b.data
+    (hS.get "byte_in") (hS.get "hex_val") (hS.get "hex4") (hS.get "esc_sur") (hS.get "esc_one")
+    (hS.get "utf8_put") (hS.get "str_put_esc") n ⟨m, Locals.init []⟩ hm c d) h1
+  obtain ⟨hg, -, -⟩ := ConAgua.Front.UnescapeLink.strPutEsc_link h64 b hsize m s1.mem hpool c d S
+    (hStr hc0) _ hW
+  have hD₁ := hD.frame (grows_frame _ _ hg) (by tapart) (by tapart)
+  simp only [applyStrE.k_str_put_esc]
+  split
+  · exact fun _ hk => absurd rfl hk
+  split
+  · exact fun _ hk => absurd rfl hk
+  have hN := applyNStr_ref p n hD₁ a idx a' (r.headD 0) (r.tail.headD 0) nr hnr
+  rcases h2 : applyNStrE p n s1.mem idx a' (r.headD 0) (r.tail.headD 0) with e2 | ⟨z, m₂⟩
+  · rw [h2] at hN; rw [applyStrE.k_apply_nstr.none]; exact hN
+  · simp only [applyStrE.k_apply_nstr]; split <;> trivial
+
+/-- **`apply_rec`'s failures**: on fields `f` that con-leche's scanner relates to the record `r`
+(`RecR`), a reject is the twin's `applyRecord` failing on `r`. -/
+theorem applyRec_ref (hS : ScanLookups p) (b : ByteArray) (h64 : System.Platform.numBits = 64)
+    (hsize : b.size < 2 ^ 63) (hm : m.arr8 IN = b.data) (hpool : PoolOK m) (f : Fld) (r : LineRec)
+    (hRec : f.pl ≠ 0 → RecR b r f) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (applyRecE p n m f.pl f.idx f.a f.c f.d)
+      (fun _ => True) (ErrClaim (applyRecord st r) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [applyRecE]
+  split
+  · exact fun _ hk => absurd rfl hk
+  rename_i hpl0
+  have hRR := hRec hpl0
+  split
+  · trivial
+  split
+  · exact fun _ hk => absurd (by decide) hk
+  rename_i hpl7 hnone
+  simp only [not_or] at hnone
+  obtain ⟨hidx, ha⟩ := hnone
+  -- the name steps' claims, as the record's
+  have nm : ∀ (I : Nat) (nr : NameRec) (x : Except Err (Word × Mem)), f.idx.toNat = I →
+      RefC (closedNV p _root_.L.Checker.nvFns = true) x (fun _ => True)
+        (ErrClaim (parseNameEntryD st f.idx.toNat nr) a) →
+      RefC (closedNV p _root_.L.Checker.nvFns = true) (applyRecE.k_apply_str p x) (fun _ => True)
+        (ErrClaim (applyRecord st (.name I nr)) a) := by
+    intro I nr x hI h
+    subst hI
+    cases x with
+    | error e => exact fun hG => ErrClaim.bind_left (h hG)
+    | ok v => trivial
+  split
+  · -- a `str` name
+    rename_i hpl1
+    rcases r with ⟨I, (⟨P, S⟩ | ⟨P, N⟩)⟩ | ⟨_, (_ | ⟨_, _⟩ | ⟨_, _⟩ | _)⟩ | _ | _ | _ | _ <;>
+      simp only [RecR, PlR, NameR] at hRR
+    · obtain ⟨hI, -, hP, hStr⟩ := hRR
+      exact nm I _ _ (hI hidx) (applyStr_ref p n hD a hS b h64 hsize hm hpool _ _ _ _ S hStr _
+        (.inl ⟨S, by rw [hP ha]⟩))
+    all_goals simp_all
+  rename_i hpl1
+  split
+  · exact fun _ hk => absurd (by decide) hk
+  rename_i hcn
+  split
+  · -- a `num` name
+    rename_i hpl2
+    rcases r with ⟨I, (⟨P, S⟩ | ⟨P, N⟩)⟩ | ⟨_, (_ | ⟨_, _⟩ | ⟨_, _⟩ | _)⟩ | _ | _ | _ | _ <;>
+      simp only [RecR, PlR, NameR] at hRR
+    · exact absurd (hRR.2.1.symm.trans hpl2) (by decide)
+    · obtain ⟨hI, -, hP, -⟩ := hRR
+      exact nm I _ _ (hI hidx) (applyNNum_ref p n hD a _ _ _ _ (.inr ⟨N, by rw [hP ha]⟩))
+    all_goals simp_all
+  · -- a level
+    rename_i hpl2
+    have hL := applyLevel_ref p n hD a f.idx (f.pl - 2) f.a f.c
+    -- the level step's claim, as the record's
+    have lv : ∀ (I : Nat) (lr : LevelRec), f.idx.toNat = I → levelRecW (f.pl - 2) f.a f.c = lr →
+        RefC (closedNV p _root_.L.Checker.nvFns = true)
+          (applyRecE.k_apply_str p (applyLevelE p n m f.idx (f.pl - 2) f.a f.c)) (fun _ => True)
+          (ErrClaim (applyRecord st (.level I lr)) a) := by
+      intro I lr hI hk
+      subst hI hk
+      cases hx : applyLevelE p n m f.idx (f.pl - 2) f.a f.c with
+      | error e => rw [hx] at hL; exact fun hG => ErrClaim.bind_left (hL hG)
+      | ok v => trivial
+    rcases r with ⟨_, (⟨_, _⟩ | ⟨_, _⟩)⟩ | ⟨I, (U | ⟨U, V⟩ | ⟨U, V⟩ | U)⟩ | _ | _ | _ | _ <;>
+      simp only [RecR, PlR, NameR] at hRR
+    · simp_all
+    · simp_all
+    · obtain ⟨hI, hp, hU⟩ := hRR
+      exact lv I _ (hI hidx) (by rw [hp]; show LevelRec.succ f.a.toNat = _; rw [hU ha])
+    · obtain ⟨hI, hp, hU, hV⟩ := hRR
+      have hc : f.c ≠ NONE := fun h' => hcn ⟨h', .inr (.inl hp)⟩
+      exact lv I _ (hI hidx) (by rw [hp]; show LevelRec.max f.a.toNat f.c.toNat = _; rw [hU ha, hV hc])
+    · obtain ⟨hI, hp, hU, hV⟩ := hRR
+      have hc : f.c ≠ NONE := fun h' => hcn ⟨h', .inr (.inr hp)⟩
+      exact lv I _ (hI hidx) (by rw [hp]; show LevelRec.imax f.a.toNat f.c.toNat = _; rw [hU ha, hV hc])
+    · obtain ⟨hI, hp, hU⟩ := hRR
+      exact lv I _ (hI hidx) (by rw [hp]; show LevelRec.param f.a.toNat = _; rw [hU ha])
+    all_goals simp_all
 
 end claims
 
