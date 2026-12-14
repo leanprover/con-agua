@@ -129,7 +129,7 @@ l_model iflEq_spec (p : Prog) (hL : IndApplyLookups p)
 
 /-! ## `validateIndD`'s loops: models -/
 
-/-- A table lookup (`name_get`, `expr_get`): the handle word of a bound id. -/
+/-- A table lookup (`name_get0`, `expr_get`): the handle word of a bound id. -/
 def lkW (m : Mem) (b : ArrId) (x : Word) : Option Word :=
   if tblOK m b x = true then some (tblW m b x) else none
 
@@ -170,12 +170,12 @@ def allocK {α : Type} (rest : Word → Mem → Option α) : Option (Word × Mem
     allocK rest (some (o, m)) = rest o m := rfl
 
 theorem nameGetL_spec (p : Prog) (hL : IndApplyLookups p) (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p n) "name_get" [i]
+    ⦃fun s => s = s₀⦄ invoke p (exec p n) "name_get0" [i]
     ⦃fun r s' => s' = s₀ ∧ lkW s₀.mem NID i = some (r.headD 0); ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨h1, h2, h3⟩ := M.of_run (P := fun s => s = s₀) hs hrun
-    (nameGet_spec p hL.decl.expr.front n s₀ i)
+    (nameGet0_spec p hL.decl.expr.front n s₀ i)
   refine ⟨h1, ?_⟩
   subst h3; subst h1
   simp [lkW, h2]

@@ -4,6 +4,7 @@ import ConAgua.L.VcSubst
 public import ConAgua.Arena.MemoLibRel
 public import ConLeche.Frontend.Scan.Records
 public import ConLeche.Frontend.IdTable
+public import ConAgua.L.ErrSpec
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec
@@ -30,8 +31,10 @@ out-of-order id. Here, for table `b` (`NID` 64, `LID` 65, `EID` 66):
 
 The L functions, generic in the table (the memo's `find`/`put` named by the instance):
 * `tbl_get(i)` (`StateD.name`/`level`/`expr`, through `IdTable.get?`): the dense entry below the
-  size, else the sparse probe's value; abort if unbound.
-* `tbl_fresh(i)` (`StateD.freshName`/…, through `IdTable.bound`): abort if bound.
+  size, else the sparse probe's value; abort with the reject `rj` if unbound (`rj = 0`, class
+  `0`, for a read the twin does not make at that point).
+* `tbl_fresh(i)` (`StateD.freshName`/…, through `IdTable.bound`): abort with the reject `rj` if
+  bound.
 * `tbl_put(i, h)` (`IdTable.insert`): at the frontier (and below the capacity) a push, below it an
   overwrite, else the sparse map.
 
@@ -44,7 +47,9 @@ to the map's emptiness; `tbl_fresh` probes (one slot when the map is empty). Lis
 `docs/deviations.md`.
 
 Each spec's post is an equation about a named model (`tblOK`, `tblW`, `tblFresh`, `tblPutW`); the
-relation `TblR` and its lemmas are in `StateDR.lean`.
+unified models of the reads and tests, both outcomes, are `tblGetE` and `tblFreshE` (a reject is
+an unbound, resp. bound, id: `tblGetE_rej`, `tblFreshE_rej`). The relation `TblR` and its
+lemmas are in `StateDR.lean`.
 -/
 
 set_option experimental.vcgen true
@@ -96,6 +101,26 @@ def tblW (m : Mem) (b : ArrId) (i : Word) : Word :=
 def tblFresh (m : Mem) (b : ArrId) (i : Word) : Bool :=
   !decide (i < szW m b) && i != TOMB && decide (spF m b i ≠ []) && (spF m b i).headD 0 == 0
 
+/-- Id `i` of table `b` is bound: below the dense size, or a hit of the sparse probe (`tbl_fresh`
+aborts with its reject). -/
+def tblBound (m : Mem) (b : ArrId) (i : Word) : Bool :=
+  decide (i < szW m b) || (i != TOMB && decide (spF m b i ≠ []) && (spF m b i).headD 0 != 0)
+
+/-- **`tbl_get`'s unified model**, both outcomes: the handle word of a bound id, the abort `rj` on
+an unbound one (`tblFresh`), class `0` (`.oob`) where the L code aborts otherwise (`TOMB`, a dense
+read out of bounds). -/
+def tblGetE (m : Mem) (b : ArrId) (rj : Word) (i : Word) : Except Err Word :=
+  if tblOK m b i = true then .ok (tblW m b i)
+  else if tblFresh m b i = true then .error (.abort rj)
+  else .error .oob
+
+/-- **`tbl_fresh`'s unified model**, both outcomes: `0` for an unbound id, the abort `rj` on a bound
+one (`tblBound`), class `0` (`.oob`) otherwise (`TOMB`). -/
+def tblFreshE (m : Mem) (b : ArrId) (rj : Word) (i : Word) : Except Err Word :=
+  if tblFresh m b i = true then .ok 0
+  else if tblBound m b i = true then .error (.abort rj)
+  else .error .oob
+
 /-- The memory after binding id `i` of table `b` to handle word `h` (`IdTable.insert`), `none`
 where the L code aborts. -/
 def tblPutW (m : Mem) (b : ArrId) (i h : Word) : Option Mem :=
@@ -119,25 +144,28 @@ def putK (b : ArrId) (i : Word) : Option (Word × Mem) → Option Mem
 
 /-! ## The L functions -/
 
-/-- `tbl_get(i)` of table `b`, the sparse probe `fnd`.
+/-- `tbl_get(i)` of table `b`, the sparse probe `fnd`; an unbound id aborts with `rj` (the
+twin's reject `undefined … index`, or `0` where L reads a table the twin does not read at that
+point).
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
-@[no_expose] def tblGetG (b : ArrId) (fnd : FnName) : FunDecl :=
+@[no_expose] def tblGetG (b : ArrId) (fnd : FnName) (rj : Word) : FunDecl :=
   let _sa : ArrId := spArr b
   lfn (i) locals (fd, j, d) {
     if i < CTL.u64[⟪szC b⟫] { return b⟨0⟩.u32[i] };
     if i == ⟪TOMB⟫ { abort };
     ⟪.call [1, 2, 3] fnd [.var 0, .const 0]⟫;
-    if fd == 0 { abort };
+    if fd == 0 { abort rj };
     return _sa.u64[j * 4 + 3]
   }
 
-/-- `tbl_fresh(i)` of table `b`, the sparse probe `fnd`.
+/-- `tbl_fresh(i)` of table `b`, the sparse probe `fnd`; a bound id aborts with `rj` (the twin's
+reject `… index … is already bound`).
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
-@[no_expose] def tblFreshG (b : ArrId) (fnd : FnName) : FunDecl := lfn (i) locals (fd, j, d) {
-  if i < CTL.u64[⟪szC b⟫] { abort };
+@[no_expose] def tblFreshG (b : ArrId) (fnd : FnName) (rj : Word) : FunDecl := lfn (i) locals (fd, j, d) {
+  if i < CTL.u64[⟪szC b⟫] { abort rj };
   if i == ⟪TOMB⟫ { abort };
   ⟪.call [1, 2, 3] fnd [.var 0, .const 0]⟫;
-  if fd != 0 { abort };
+  if fd != 0 { abort rj };
   return 0
 }
 
@@ -353,6 +381,51 @@ theorem TblR.fresh (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k))
   obtain ⟨sp, hR, hg⟩ := h.sparse
   rw [hg i hs]
   exact memoRV_miss (spS b) idKey hVR m sp hR i 0 ⟨ht, rfl⟩ hr hh
+
+/-! ### The unified models' outcomes -/
+
+theorem tblGetE_ok {m : Mem} {b : ArrId} {rj i w : Word} (h : tblGetE m b rj i = .ok w) :
+    tblOK m b i = true ∧ w = tblW m b i := by
+  unfold tblGetE at h; split at h
+  · cases h; exact ⟨by assumption, rfl⟩
+  · split at h <;> cases h
+
+theorem tblFreshE_ok {m : Mem} {b : ArrId} {rj i w : Word} (h : tblFreshE m b rj i = .ok w) :
+    tblFresh m b i = true := by
+  unfold tblFreshE at h; split at h
+  · assumption
+  · split at h <;> cases h
+
+/-- **A rejected read is the twin's undefined index**: `tblGetE` fails with a class other than
+`0` only on an id the table does not bind. -/
+theorem TblR.getE_rej (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
+    {rj i : Word} {e : Err} (he : tblGetE m b rj i = .error e) (hc : e.cls ≠ 0) :
+    e = .abort rj ∧ t.get? i.toNat = none := by
+  unfold tblGetE at he; split at he
+  · cases he
+  split at he
+  · cases he; exact ⟨rfl, h.fresh m b t i (by assumption)⟩
+  · cases he; exact absurd Err.cls_oob hc
+
+/-- **A rejected test is the twin's rebound index**: `tblFreshE` fails with a class other than
+`0` only on an id the table binds. -/
+theorem TblR.freshE_rej (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
+    {rj i : Word} {e : Err} (he : tblFreshE m b rj i = .error e) (hc : e.cls ≠ 0) :
+    e = .abort rj ∧ (t.get? i.toNat).isSome = true := by
+  unfold tblFreshE at he; split at he
+  · cases he
+  split at he
+  · cases he
+    refine ⟨rfl, ?_⟩
+    rename_i hb
+    unfold tblBound at hb
+    by_cases hs : i < szW m b
+    · rw [(h.dense i hs).1]; rfl
+    · have hok : tblOK m b i = true := by
+        simp only [hs, decide_false, Bool.false_or] at hb
+        unfold tblOK; simp only [hs, ↓reduceIte]; exact hb
+      rw [(h.read m b t i hok).1]; rfl
+  · cases he; exact absurd Err.cls_oob hc
 
 /-- A bound id is not `NONE` (`TOMB`). -/
 theorem tblOK_ne_tomb {m : Mem} {b : ArrId} (i : Word) (hok : tblOK m b i = true) : i ≠ TOMB := by
@@ -680,7 +753,7 @@ variable (p : Prog) (b : ArrId) (fnd pt : FnName)
 
 include hf
 
-theorem tblGetG_spec (f : FnName) (hp : p.lookup f = some (tblGetG b fnd)) (n : Nat) (s₀ : St)
+theorem tblGetG_spec (rj : Word) (f : FnName) (hp : p.lookup f = some (tblGetG b fnd rj)) (n : Nat) (s₀ : St)
     (i : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) f [i]
@@ -694,7 +767,7 @@ theorem tblGetG_spec (f : FnName) (hp : p.lookup f = some (tblGetG b fnd)) (n : 
       memoFindG_spec (spS b) p fnd hf n] <;> vc_subst <;>
     grind only [lang_grind, arena_grind, tblOK, tblW, szW, spF, mvG, spS, BinOp.eval]
 
-theorem tblFreshG_spec (f : FnName) (hp : p.lookup f = some (tblFreshG b fnd)) (n : Nat)
+theorem tblFreshG_spec (rj : Word) (f : FnName) (hp : p.lookup f = some (tblFreshG b fnd rj)) (n : Nat)
     (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) f [i]
@@ -708,6 +781,67 @@ theorem tblFreshG_spec (f : FnName) (hp : p.lookup f = some (tblFreshG b fnd)) (
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
         memoFindG_spec (spS b) p fnd hf n] <;>
       finish [tblFresh, szW, spF]
+
+end specs
+
+/-! ## The unified specs: both outcomes
+
+The sparse probe is outside the verdict closure (its errors are of class `0` when the program is
+closed over `fs`, `Triple.nv`). -/
+
+section specsE
+variable (p : Prog) (b : ArrId) (fnd : FnName) (rj : Word) {fs : List FnName}
+  (hf : p.lookup fnd = some (memoFindG (spS b))) (hfs : fnd ∈ fs)
+
+include hf hfs
+
+/-- The sparse probe, its errors of class `0` in a program closed over `fs`. -/
+theorem spFind_nv (n : Nat) (s₀ : St) (k1 k2 : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) fnd [k1, k2]
+    ⦃fun r s' => s' = s₀ ∧ r ≠ [] ∧ r = mfindG (spS b) s₀.mem k1 k2;
+     fun e => closedNV p fs = true → NVE e⦄ :=
+  L.Triple.nv hfs (memoFindG_spec (spS b) p fnd hf n s₀ k1 k2)
+
+theorem tblGetG_specE (f : FnName) (hp : p.lookup f = some (tblGetG b fnd rj)) (n : Nat)
+    (s₀ : St) (i : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) f [i]
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ tblGetE s₀.mem b rj i = .ok (r.headD 0);
+     fun ε => closedNV p fs = true → ε.cls ≠ 0 → tblGetE s₀.mem b rj i = .error ε⦄ := by
+  rw [invoke_eq _ hp]
+  simp only [callFn, tblGetG]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ld32_dn,
+      spFind_nv p b fnd hf hfs n] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, tblGetE, tblOK, tblW, tblFresh, szW, spF, mvG, spS,
+      BinOp.eval, LocEq]
+
+theorem tblFreshG_specE (f : FnName) (hp : p.lookup f = some (tblFreshG b fnd rj)) (n : Nat)
+    (s₀ : St) (i : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) f [i]
+    ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧ tblFreshE s₀.mem b rj i = .ok (r.headD 0);
+     fun ε => closedNV p fs = true → ε.cls ≠ 0 → tblFreshE s₀.mem b rj i = .error ε⦄ := by
+  rw [invoke_eq _ hp]
+  simp only [callFn, tblFreshG]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
+      spFind_nv p b fnd hf hfs n] <;> vc_subst <;>
+    grind only [lang_grind, arena_grind, tblFreshE, tblFresh, tblBound, szW, spF,
+      BinOp.eval, LocEq]
+
+end specsE
+
+section specs
+variable (p : Prog) (b : ArrId) (fnd pt : FnName)
+  (hf : p.lookup fnd = some (memoFindG (spS b)))
+
+include hf
 
 theorem tblPutG_spec (hpt : p.lookup pt = some (memoPutG (spS b))) (f : FnName)
     (hp : p.lookup f = some (tblPutG b fnd pt)) (n : Nat) (s₀ : St) (i h : Word) :

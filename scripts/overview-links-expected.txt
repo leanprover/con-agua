@@ -771,9 +771,9 @@
    248    | .ok v => ∃ y a', T.run a = .ok (y, a') ∧ R v y a'
    249    | .error e => G → ErrClaim T a e
 
-== ConAgua/Checker/NoVerdictClosed.lean#L245-L246
-   245  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
-   246    closedNV_of_all nvTree.eq checkerProg_nvChk
+== ConAgua/Checker/NoVerdictClosed.lean#L244-L245
+   244  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
+   245    closedNV_of_all nvTree.eq checkerProg_nvChk
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
@@ -2440,7 +2440,7 @@
     25  
     26  | id | where (L) | twin | L | effect | owner | proposed fix |
     27  |---|---|---|---|---|---|---|
-    28  | D63 | `Front/IdTable.lean` `tbl_get`/`tbl_fresh` (`name_get`, `level_get`, `expr_get`, `name_fresh`, `level_fresh`, `expr_fresh`), `Front/ApplyDecl.lean` `decl_kind` (`pl == 24`) | since con-leche task #673 an undefined or rebound name, level or expression index (`StateD.name`/`level`/`expr`, `freshName`/`freshLevel`/`freshExpr`) and an unknown quotient kind are `.invalid` (exit 1) | the lookups and `decl_kind` abort with class `0` (exit 3): they are in the no-verdict closure (`nvFns`), which 52 functions of the apply steps (and their `pre_` copies) would leave | completeness of the verdict only (exit 3 where the twin rejects); fixture `rounds_forward_ref` | ronsync21 | a lane of its own (`docs/design/ronsync21.md` §5): reject only at the lookups that match a twin lookup one-to-one, keep class-`0` getters elsewhere |
+    28  | D63 | `Front/ApplyExpr.lean` `expr_get`/`expr_fresh` and the name and level reads of the expression, declaration and inductive lines (`name_get0`, `level_get0`), `Front/ApplyDecl.lean` `decl_kind` (`pl == 24`) | since con-leche task #673 an undefined or rebound expression index (`StateD.expr`, `freshExpr`), an undefined name or level index read by an expression, declaration or inductive line, and an unknown quotient kind are `.invalid` (exit 1) | these lookups and `decl_kind` abort with class `0` (exit 3); the name and level lines reject (`name_get`, `level_get`, `name_fresh`, `level_fresh`, lane d63-lookups) | completeness of the verdict only (exit 3 where the twin rejects); fixture `rounds_forward_ref` | d63-lookups | the lane's later stages (`docs/design/d63-lookups.md`): expression lines, declaration lines, inductive lines |
     29  | D2 | `Front/Fields.lean:38,80` (`read_nat` → `NONE`); its users in `Line.lean`, `ApplyExpr.lean`, `ApplyDecl.lean`, `IndFields.lean` | con-leche's `readNatAt` reads any `Nat` | an id, a name's `num` part, a `bvar`/`proj` index or a hint height of more than 18 digits aborts (`NONE`); the id tables refuse `NONE = TOMB` (`IdTable.lean`) | completeness (exotic exports); con-ron declines (exit 2) on con-ron #198's `word_overflow` fixtures, L exits 3 here first; once D2 is fixed, the eight #198 `addWord` sites need a `.native` decline class or a row (`docs/design/tc436.md` §3) | front (done) → unassigned | read long numbers into the limb pool (as `nat_dec`), or prove they cannot name a bound id |
     30  | D3 | `Front/FieldsDecl.lean:73,103` `str_code`; `ApplyDecl.lean:23` | the `safety` / quotient `kind` strings are compared after unescaping | a backslash in these strings reads as "not `safe`" and aborts | completeness (lean4export never escapes them) | front2 (done) → unassigned | compare after `str_put_esc` |
     31  | D6 | `Arena/Rom.lean:220-266` (`ascii_loop`, `rom_put`, `rom_lit`, `memo_push`) | `internPinSets` takes any con-leche value | pin data aborts on non-ASCII names, `natVal ≥ 2^64`, string literals, non-canonical back references | completeness (unusual pin data only) | romload (done) → unassigned | add the readers when a toolchain needs them |

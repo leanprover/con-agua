@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Checker.Prog
-public import ConAgua.L.ErrSpec
 public import ConAgua.Checker.NoVerdictTree
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelSubstLP

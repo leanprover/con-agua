@@ -12,7 +12,7 @@ public meta import ConAgua.Front.FrontRun
 /-!
 # `checkerProg` agrees with `frontAllProg` on what `front_run` reaches (lane `pipeline`)
 
-The 266 functions reachable from `front_run` in `checkerProg` (`frontFns`): each is bound in
+The 272 functions reachable from `front_run` in `checkerProg` (`frontFns`): each is bound in
 `checkerProg` as in `L.Front.frontAllProg`, one lookup each, by position (`front_agree`, below). `frontAllProg` binds three more functions that `checkerProg` does not
 (`validate`, `str_put`, `apply_ind_line`: nothing reachable from `check` calls them), so the
 lookup bundles of `frontRun_refines` do not hold at `checkerProg`; `FrontProg.lean` transfers the
@@ -102,7 +102,7 @@ elab "front_agree" : tactic => do
       frontLk pc pf g
       setGoals gs.tail
 
-/-- The functions reachable from `front_run` in `checkerProg` (265). -/
+/-- The functions reachable from `front_run` in `checkerProg` (272). -/
 def frontFns : List FnName :=
   ["front_run", "front_init", "front_line", "line_rec", "intern_nanon", "name_put", "intern_zero",
    "level_put", "skip_ws", "nanon_find", "nanon_push", "nsp_find", "nsp_put", "zero_find", "zero_push",
@@ -112,7 +112,7 @@ def frontFns : List FnName :=
    "expr_fresh", "expr_node", "expr_put", "rec_decl_line", "apply_ind", "apply_decl", "key_end", "value_at",
    "key_at", "num_end", "scan_binder_info", "scan_bool", "skip_digits", "str_close", "has_escape",
    "unescape", "utf8_valid", "scan_hints", "scan_ind_ctors", "scan_ind_recs", "scan_ind_types",
-   "str_put_esc", "apply_nstr", "name_get", "name_fresh", "intern_nnum", "level_fresh", "level_get",
+   "str_put_esc", "apply_nstr", "name_get", "name_get0", "level_get0", "name_fresh", "intern_nnum", "level_fresh", "level_get",
    "intern_succ", "intern_max", "intern_imax", "intern_param", "esp_find", "intern_bvar", "intern_sort",
    "node_bin", "node_let", "node_proj", "node_const", "node_lit", "node_lit_str", "node_lit_bytes",
    "hex_pack", "esc_hex", "intern_lit_bytes", "lit_find_bytes", "lit_match_bytes", "lit_push_bytes",

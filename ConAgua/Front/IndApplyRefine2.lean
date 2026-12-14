@@ -195,13 +195,13 @@ theorem lkW_congr {m m' : Mem} {B : ArrId} (h : TblSame m m' B) (x : Word) :
     lkW m' B x = lkW m B x := by
   unfold lkW; rw [tblOK_congr h, tblW_congr h]
 
-/-- The lookup of `vi_map_go`: `name_get` (`f = 0`) or `expr_get`. -/
+/-- The lookup of `vi_map_go`: `name_get0` (`f = 0`) or `expr_get`. -/
 def mapLk (m : Mem) (f x : Word) : Option Word := if f = 0 then lkW m NID x else lkW m EID x
 
-/-- `vi_map_go`'s step past the bound: both lookups go on in `mapGoW.k_name_get`. -/
+/-- `vi_map_go`'s step past the bound: both lookups go on in `mapGoW.k_name_get0`. -/
 theorem mapGoW_step (n : Nat) (m : Mem) (o l sz s f j : Word) (hlj : ¬ l ≤ j) :
     mapGoW (n + 1) m o l sz s f j =
-      mapGoW.k_name_get n o l sz s f j m (mapLk m f (rdW (m.arr64 IFR) (o + sz * j + s))) := by
+      mapGoW.k_name_get0 n o l sz s f j m (mapLk m f (rdW (m.arr64 IFR) (o + sz * j + s))) := by
   by_cases hf : f = 0
   · rw [mapGoW.arm2 _ _ _ _ _ _ _ _ hlj hf, mapLk, ite_eq_left hf]
   · rw [mapGoW.arm3 _ _ _ _ _ _ _ _ hlj hf, mapLk, ite_eq_right hf]
@@ -235,10 +235,10 @@ theorem mapGoW_facts : ∀ (n : Nat) (m m' : Mem) (o l sz s f j : Word),
     have hjl' : j < l := UInt64.not_le.mp hlj
     rw [mapGoW_step _ _ _ _ _ _ _ _ hlj] at h
     cases hk : mapLk m f (rdW (m.arr64 IFR) (o + sz * j + s)) with
-    | none => rw [hk, mapGoW.k_name_get.none] at h; cases h
+    | none => rw [hk, mapGoW.k_name_get0.none] at h; cases h
     | some w =>
     rw [hk] at h
-    simp only [mapGoW.k_name_get, mapGoW.j1] at h
+    simp only [mapGoW.k_name_get0, mapGoW.j1] at h
     rcases hp : pushLW m w with _ | ⟨o1, m₁⟩ <;> simp only [hp, mapGoW.k_ifl_push, reduceCtorEq] at h
     rcases hr : mapGoW n m₁ o l sz s f (j + 1) with _ | m'' <;>
       simp only [hr, mapGoW.k_vi_map_go, reduceCtorEq, Option.some.injEq] at h
@@ -282,9 +282,9 @@ theorem idsGoW_facts : ∀ (n : Nat) (m m' : Mem) (o l k : Word),
     have hkn := UInt64.lt_iff_toNat_lt.mp hkl'
     have hok : (o + k).toNat = o.toNat + k.toNat := L.toNat_add_of_lt _ _ (by have := hT.1; have := hT.2; omega)
     cases hk : lkW m NID (rdW (m.arr64 IFL) (o + k)) with
-    | none => rw [hk, idsGoW.k_name_get.none] at h; cases h
+    | none => rw [hk, idsGoW.k_name_get0.none] at h; cases h
     | some w =>
-    rw [hk, idsGoW.k_name_get.arm1] at h
+    rw [hk, idsGoW.k_name_get0.arm1] at h
     rcases hp : pushLW m w with _ | ⟨o1, m₁⟩ <;> rw [hp] at h
     · rw [idsGoW.k_ifl_push.none] at h; cases h
     rw [idsGoW.k_ifl_push.arm1] at h
