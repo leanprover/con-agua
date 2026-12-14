@@ -12,7 +12,6 @@ import ConAgua.Arena.IndSumSpec.ConsSumCtors
 public import ConAgua.Arena.IndSumSpec.ConsBlockRecsTF
 import all ConAgua.Arena.IndInstall
 import ConAgua.Arena.RecClassSpec.MjProg
-public import ConAgua.L.ErrSpec
 import ConAgua.L.WordOff
 import ConAgua.Arena.Verdict
 

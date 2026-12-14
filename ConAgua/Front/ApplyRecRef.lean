@@ -1,8 +1,11 @@
 module
 
-public import ConAgua.Front.LineRefine
-public import ConAgua.Verdict.FrontE
+public import ConAgua.Front.Line
+public import ConAgua.Front.StateDR
+public import ConAgua.Arena.Verdict
 public import ConAgua.Checker.NoVerdictFns
+import ConAgua.Front.UnescapeLink
+import ConAgua.Arena.IWFrame
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.ModelGen
 import all ConAgua.Front.Apply

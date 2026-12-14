@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Front.LineRefine
 public import ConAgua.Front.ApplyDLineRef
-public import ConAgua.Front.ApplyRecRef
+import ConAgua.Front.ApplyRecRef
 import ConAgua.Front.LineRecLink
 public import ConAgua.Scan.LineLink
 import ConAgua.Arena.Env
