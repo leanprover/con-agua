@@ -13,6 +13,18 @@ public import ConAgua.Arena.DerRelBase
 public import ConRon.Arena.ExprOps
 import ConRon.Bridge.Rel
 import ConAgua.L.WordOff
+import all ConAgua.Arena.FoldL
+import all ConAgua.Arena.WhnfIota
+import all ConAgua.Arena.AppStore
+import all ConAgua.Arena.BVarStore
+import all ConAgua.Arena.ConsLib
+import all ConAgua.Arena.ExprMk
+import all ConAgua.Arena.ForallStore
+import all ConAgua.Arena.LamStore
+import all ConAgua.Arena.LetStore
+import all ConAgua.Arena.LiftL
+import all ConAgua.Arena.MemoLib
+import all ConAgua.Arena.ProjStore
 
 @[expose] public section
 
@@ -60,7 +72,7 @@ theorem view_tag_ne {a : AState} {e : Word} (he : HW e) {v : ENodeView}
     (hv : a.store.view (decE e) = some v) :
     (tagW e ≠ 0 → ∀ i, v ≠ .bvar i) ∧ (tagW e ≠ 3 → ∀ n us, v ≠ .const n us) ∧
     (tagW e ≠ 4 → ∀ f x, v ≠ .app f x) := by
-  have ht := EStore.tagOf_of_view hv
+  have ht := ConRon.Bridge.EStore.tagOf_of_view hv
   refine ⟨fun h0 i hi => h0 ?_, fun h3 n us hi => h3 ?_, fun h4 f x hi => h4 ?_⟩
   · subst hi; simp only [ENodeView.tagOf] at ht
     exact (decE_tag_eq e he 0 (by decide)).mp ht
@@ -101,13 +113,13 @@ theorem pnb_ok (m : Mem) (a : AState) (hR : ArenaR m a) (r us : Word) (hr : HW r
     · rw [pnbW.k_loop1.abort1 r us m _ e rfl h3' hv1] at h; cases h
     by_cases hv2 : tcnt m CONST (tierW e) ≤ idxW e
     · rw [pnbW.k_loop1.abort2 r us m _ e rfl h3' hv1 hv2] at h; cases h
-    obtain ⟨hvw, hn32, hu32⟩ := view_const_f m a hR e he ⟨hv1, UInt64.not_le.mp hv2⟩ h3'
+    obtain ⟨hvw, hn32, hu32⟩ := L.Ind.view_const_f m a hR e he ⟨hv1, UInt64.not_le.mp hv2⟩ h3'
     rw [prefixNodeB]
     simp only [StateT.run_bind, view_run _ a _ hvw, except_ok_bind]
     by_cases hn : tfld m CONST (tierW e) (idxW e) 0 = r
     · rw [pnbW.k_loop1.arm3 r us m _ e rfl h3' hv1 hv2 hn] at h
       cases h
-      simp only [decI_beq _ _ hn32 hr, hn, decide_true, ↓reduceIte, decI_beq _ _ hu32 hus]
+      simp only [hn, decI_beq _ _ hu32 hus]
       by_cases hu : tfld m CONST (tierW e) (idxW e) 1 = us <;> simp [hu] <;> rfl
     · rw [pnbW.k_loop1.arm2 r us m _ e rfl h3' hv1 hv2 hn] at h
       cases h
@@ -153,7 +165,7 @@ theorem pnb_ok (m : Mem) (a : AState) (hR : ArenaR m a) (r us : Word) (hr : HW r
       cases h
       obtain ⟨⟨v, hv⟩, -⟩ := evo_view m a hR A ha32 u hev
       have hc := (view_tag_ne ha32 hv).1 g0
-      simp only [StateT.run_bind, view_run _ a v hv, except_ok_bind]
+      simp only [view_run _ a v hv, except_ok_bind]
       cases v <;> first | (exact absurd rfl (hc _)) | rfl
     have g0' : tagW A = 0 := by simpa using g0
     by_cases hw1 : tierW A ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0
@@ -163,7 +175,7 @@ theorem pnb_ok (m : Mem) (a : AState) (hR : ArenaR m a) (r us : Word) (hr : HW r
     · rw [pnbW.loop1.abort4 n m mw k e x hmw h4' hv1 hv2 (hA ▸ g0') (hA ▸ hw1) (hA ▸ hw2)] at h
       simp [pnbW.k_loop1.none] at h
     have hbv := view_bvar m a hR A ha32 ⟨hw1, UInt64.not_le.mp hw2⟩ g0'
-    simp only [StateT.run_bind, view_run _ a _ hbv, except_ok_bind]
+    simp only [view_run _ a _ hbv, except_ok_bind]
     by_cases hi : tfld m BVAR (tierW A) (idxW A) 0 = k
     · by_cases hk : k + 1 = 0
       · rw [pnbW.loop1.abort5 n m mw k e x hmw h4' hv1 hv2 (hA ▸ g0') (hA ▸ hw1) (hA ▸ hw2)
@@ -387,6 +399,7 @@ variable (r us rP : Word) (hr : HW r) (hus : HW us) (n : Nat) (ih : FGoOK r us r
   (a : AState) (hA : ArenaD m a) (h k fu x : Word) (hh : h.toNat < 2 ^ 32)
 include ih hA hh
 
+include hr hus in
 theorem fappArm_ok (hv : viewOKA m h) (hg : tagW h = 4) :
     FArmRef r us rP (n + 1) foldAppW
       (foldArmApp (decI r) (decI us) rP.toNat fu.toNat (decE h) k.toNat
@@ -575,21 +588,9 @@ theorem foldFast_run (F : Nat) (r : NIdx) (us : LsIdx) (rP : Nat) (e : EIdx) (k 
   simp only [foldPrefixFast, StateT.run_bind, liftClear_run, except_ok_bind]
   cases (foldPrefixGo r us rP F e k).run (withLC a ∅) <;> rfl
 
-/-- The entry's mask keeps the handle. -/
-theorem decE_mask32 (x : Word) : decE (x &&& 4294967295) = decE x := by
-  simp only [decE]
-  congr 1
-  apply UInt32.toNat_inj.mp
-  simp only [UInt64.toNat_toUInt32, UInt64.toNat_and]
-  have : (4294967295 : Word).toNat = 2 ^ 32 - 1 := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_mod]
-
+/-- The entry's mask makes the result a handle. -/
 theorem hw_mask32 (x : Word) : HW (x &&& 4294967295) := by
-  unfold HW
-  rw [UInt64.toNat_and]
-  have : (4294967295 : Word).toNat = 2 ^ 32 - 1 := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by decide)
+  unfold HW; rw [mask32_toNat]; exact Nat.mod_lt _ (by decide)
 
 /-- **The model of `fold_entry` refines `foldPrefixFast`** at the counter's fuel `f.toNat`. -/
 theorem foldEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
