@@ -101,10 +101,10 @@ theorem finishFrom_misplaced (fin : Bool) (st : StateD) (b : ByteArray) (i : USi
     simp [hs, hq, applyLine, hp, StateT.run_bind]
     rfl
 
-/-- **Every scan failure is a reject** (con-leche task #673: `scanErrToError` is `.invalid` for
-every tag). -/
-theorem twinCls_scanErrToError (e : ConLeche.Frontend.ScanErr) : twinCls (scanErrToError e) = 1 := by
-  sorry -- ronsync21: closes by `cases` once con-ron #217 (con-leche #674) is pinned
+/-- **Every scan failure is a reject** (con-leche tasks #673, #674: `scanErrToError` is `.invalid`
+for every tag). -/
+theorem twinCls_scanErrToError (e : ConLeche.Frontend.ScanErr) : twinCls (scanErrToError e) = 1 :=
+  rfl
 
 /-- **A line that does not scan ends the twin's parse with a reject**: through `feedChunk` when a
 newline follows it, else through `applyFinalLine` on the tail, read in place or from a copy, which
