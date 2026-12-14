@@ -285,12 +285,12 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
     have h2 : ([2, c] : List Word).headD 0 = 2 := rfl
     have hT := finishFrom_scanErr fin st b i lineNo a hi hu e hse
     by_cases hc1 : c = 18446744073709551615
-    · rw [frontRunE.k_front_line.abort1 _ _ _ _ _ _ h0 h2 hc1]
+    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1]
       exact fun _ _ => hT
     by_cases hc2 : c = 18446744073709551614
-    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1 hc2]
-      exact fun _ _ => hT
     · rw [frontRunE.k_front_line.abort3 _ _ _ _ _ _ h0 h2 hc1 hc2]
+      exact fun _ _ => hT
+    · rw [frontRunE.k_front_line.abort4 _ _ _ _ _ _ h0 h2 hc1 hc2]
       exact fun _ _ => hT
   rw [hf] at hS
   obtain ⟨r, q, st', hsc, hq, hpl, hok', hres, hInv⟩ :=
@@ -301,7 +301,7 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
   have h0 : ([1, nx] : List Word).headD 0 ≠ 0 := by simp
   have h2 : ([1, nx] : List Word).headD 0 ≠ 2 := by simp
   by_cases hnx : nx = 0
-  · rw [frontRunE.k_front_line.arm2 _ _ _ _ _ _ h0 h2 hnx]
+  · rw [frontRunE.k_front_line.arm1 _ _ _ _ _ _ h0 h2 hnx]
     intro _
     have hq0 : q = 0 := by
       apply USize.toNat_inj.mp
@@ -310,9 +310,9 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
     subst hq0
     exact ⟨st', _, finishFrom_last fin st b i lineNo a r st' _ hi hu hsc hpl hrun, hInv, hK _ _ hKm hpost.grow⟩
   by_cases hle : nx ≤ i.toUInt64
-  · rw [frontRunE.k_front_line.arm3 _ _ _ _ _ _ h0 h2 hnx hle]
+  · rw [frontRunE.k_front_line.arm2 _ _ _ _ _ _ h0 h2 hnx hle]
     exact fun h => absurd h hln1
-  rw [frontRunE.k_front_line.arm4 _ _ _ _ _ _ h0 h2 hnx hle]
+  rw [frontRunE.k_front_line.arm3 _ _ _ _ _ _ h0 h2 hnx hle]
   have hq0 : q ≠ 0 := by intro h0'; apply hnx; rw [← hq, h0']; rfl
   have hiq : i < q := by rw [ConAgua.Scan.lt_toUInt64_iff, hq]; exact UInt64.not_le.mp hle
   have hnext := finishFrom_next fin st b i lineNo a r q st' _ hi hsc hq0 hiq hpl hrun

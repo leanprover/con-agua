@@ -25,8 +25,8 @@
      error: M       3  rdx = 2, class 0: any other abort (a capacity of the checker, a check the
                        twin does not make, an out-of-bounds access); claims nothing
      exhausted      3  rdx = 1: fuel, stack or region ran out
-     ok R           3  rdx = 0 and any other rax R, in decimal (1: the frontend rejected a malformed
-                       line, which con-leche reports as an error too)
+     ok R           3  rdx = 0 and any other rax R, in decimal (1: the frontend's progress guard,
+                       which no input reaches; con-leche's internal error too)
    On an abort, rax is its code: the class in bits 0-1, the reason in bits 2 and up, whose
    message M is reasons[reason] (reasons.h, generated from the twin's own messages; reason 0
    prints no message). The classes are proved (`checkerFile_accepts`): rdx = 2 with class 1 or 2

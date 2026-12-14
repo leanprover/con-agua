@@ -102,7 +102,7 @@ elab "front_agree" : tactic => do
       frontLk pc pf g
       setGoals gs.tail
 
-/-- The functions reachable from `front_run` in `checkerProg` (266). -/
+/-- The functions reachable from `front_run` in `checkerProg` (265). -/
 def frontFns : List FnName :=
   ["front_run", "front_init", "front_line", "line_rec", "intern_nanon", "name_put", "intern_zero",
    "level_put", "skip_ws", "nanon_find", "nanon_push", "nsp_find", "nsp_put", "zero_find", "zero_push",
@@ -139,7 +139,7 @@ def frontFns : List FnName :=
    "vi_recs_go", "ind_cv", "ind_caps", "ind_rules", "limbs_eq", "match_dlit", "ifl_ids", "ind_size",
    "fld_alloc", "vi_order_in", "vi_rec", "ind_rules_go", "vi_ctor", "name_rec_pre", "vi_rec_idx",
    "parse_rule_d", "ifl_find_last", "ind_pi_tele_len", "pi_sort_tele_len", "sub_rec", "sub_bit", "sub_val",
-   "newline_from", "skip_value", "key_of_member", "spell_slow", "skip_array_rest", "skip_object_rest",
+   "skip_value", "key_of_member", "spell_slow", "skip_array_rest", "skip_object_rest",
    "number_end", "key_slow", "esc_digits", "esc_eq", "skip_elements", "skip_members", "esc_next",
    "skip_after_element", "skip_after_member", "hints_word"]
 

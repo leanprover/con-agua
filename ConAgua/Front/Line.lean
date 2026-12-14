@@ -150,7 +150,7 @@ def scanLookupsFns : Prog :=
    ("scan_axiom", L.Scan.Records.scanAxiomD), ("scan_def", L.Scan.Records.scanDefD),
    ("scan_thm", L.Scan.Records.scanThmD), ("scan_opaque", L.Scan.Records.scanOpaqueD),
    ("scan_quot", L.Scan.Records.scanQuotD), ("scan_ind_decl", L.Scan.Records.scanIndD),
-   ("number_end", L.Scan.Leaves.numberEnd), ("newline_from", L.Scan.Leaves.newlineFrom),
+   ("number_end", L.Scan.Leaves.numberEnd),
    ("skip_value", L.Scan.Skip.skipValue),
    ("skip_array_rest", L.Scan.Skip.skipArrayRest), ("skip_elements", L.Scan.Skip.skipElements),
    ("skip_after_element", L.Scan.Skip.skipAfterElement),
