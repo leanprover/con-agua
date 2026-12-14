@@ -322,9 +322,9 @@ theorem allMismatchD_stops {st : StateD} {a : AState} {TN : List NIdx} {tys : Li
       obtain ⟨x3, hx3⟩ := readNames_ok a an (names_read hRN h1)
       refine StopsV.bind_ok h1 ?_
       simp only [beq_iff_eq, hne, ite_false]
-      refine .inl ⟨_, ⟨_, rfl, _, rfl⟩, ?_⟩
+      unfold StopsV
       rw [run_bind _ _ a _ hh, run_bind _ _ a _ hx2, run_bind _ _ a _ hx3, run_bind _ _ a _ hxT]
-      rfl
+      exact .inl ⟨_, ⟨_, rfl, _, rfl⟩, rfl⟩
     · exact StopsV.bind_err h1 hc
     · refine StopsV.bind_ok h1 ?_
       simp only [beq_iff_eq, hne, ite_false]
@@ -339,7 +339,7 @@ theorem allMismatchD_stops {st : StateD} {a : AState} {TN : List NIdx} {tys : Li
           rfl)
         (hbad tys[i] IndTypeRec.all (fun t => t.cv.name) "inductive type " hb)
     · rintro _ ⟨e, rfl⟩; exact .inl ⟨_, ⟨e, rfl⟩, rfl⟩
-  · rw [run_bind _ _ a _ (forIn_yield' _ a _ _ (fun _ => ((none : Option (Option String)), ())) rfl ?h1)]
+  · refine StopsV.bind_ok (forIn_yield' _ a _ _ (fun _ => ((none : Option (Option String)), ())) rfl ?h1) ?_
     case h1 =>
       intro j hj
       rw [run_bind _ _ a _ (hT _ (List.getElem_mem hj))]
@@ -371,8 +371,7 @@ theorem validateIndD_all {st : StateD} {a : AState} {tys : List IndTypeRec} {cts
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
   rw [← np1, ite_eq_left np2]
-  rw [run_bind _ _ a _ htn]
-  refine StopsV.bind he ?_
+  refine StopsV.bind_ok htn (StopsV.bind he ?_)
   rintro _ ⟨e, rfl⟩
   exact .inl ⟨_, ⟨e, rfl⟩, rfl⟩
 
@@ -393,6 +392,10 @@ def OrderFail (st : StateD) (a : AState) (cts : List IndCtorRec) (CN TN : List N
     (∀ c' (hc' : c' < c), ∃ k, CtorOK st a cts CN (LS[i][c']'(by omega)) c' (TN[i]!) np fuel k) ∧
     CtorFail st a cts CN LS[i][c] c (TN[i]!) np fuel
 
+theorem run_bind_err' {α γ : Type} {x : AM α} {a : AState} {ce : CheckError}
+    (h : x.run a = .error ce) (k : α → AM γ) : (x >>= k).run a = .error ce := by
+  simp only [StateT.run_bind, h]; rfl
+
 theorem run_bind_exG {α γ δ : Type} {x : AM α} {k : α → AM γ} {a : AState} (g : δ → γ) (P : α → Prop)
     {R : δ → Prop} (hx : ∃ y, P y ∧ x.run a = .ok (y, a))
     (hk : ∀ y, P y → ∃ z, R z ∧ (k y).run a = .ok (g z, a)) :
@@ -409,8 +412,8 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
     (hRN : NamesRead st a) (hfuel : a.store.nodeCount + 1 = fuel)
     (hcW : ∀ c ∈ cts, nPd + c.numFields < 2 ^ 64)
     (hO : OrderFail st a cts CN TN LS nPd fuel) :
-    ∃ z, (∃ w, z = Sum.inl (RecordVerdict.invalid w)) ∧
-      (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (z, a) := by
+    StopsV (ConRon.Arena.Frontend.validateIndD st tys cts rcs) a
+      (fun z => ∃ w, z = Sum.inl (RecordVerdict.invalid w)) := by
   obtain ⟨i, hi, c, hc, hpre, hpre', hfail⟩ := hO
   subst hfuel
   -- the handles the messages read back
@@ -425,11 +428,13 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
+  unfold StopsV
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hV.allR),
     run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_left hnd]
   simp only [hlen, beq_self_eq_true, ite_true]
   rw [run_bind _ _ a _ (storeFuel_run a)]
+  show StopsV _ a _
   let TS : List (List NIdx) := (List.range LS.length).map fun j => (LS[j]!).map fun _ => TN[j]!
   have hTSl : TS.map List.length = LS.map List.length := by
     apply List.ext_getElem (by simp [TS])
@@ -464,13 +469,13 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
       rw [e2, ← eT]
       simp [TS]
     rw [this]; rfl
-  refine run_bind_ex (fun b => ∃ w, b.1 = some (Sum.inl (RecordVerdict.invalid w))) ?_ ?_
+  refine StopsV.bind (P := fun b => ∃ w, b.1 = some (Sum.inl (RecordVerdict.invalid w))) ?_ ?_
   rotate_left
   · rintro ⟨r, arr⟩ ⟨w, hw⟩
     simp only at hw; subst hw
-    exact ⟨_, ⟨w, rfl⟩, rfl⟩
+    exact .inl ⟨_, ⟨w, rfl⟩, rfl⟩
   have hzl' : (TN.zip LS).length = LS.length := by simp [hzl]
-  refine forIn_done_ex _ a _ _ (fun i => ((none : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat)),
+  refine StopsV.loop' _ a _ _ (fun i => ((none : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat)),
     (ordered.take (fpos LS i)).toArray)) (by simp [fpos]) i (by rw [hzl']; exact hi) _ ?_ ?_
   · -- the types before: every constructor passes
     intro i' hi''
@@ -504,14 +509,14 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
     simp only [fpos_succ LS i' hi']
     rfl
   · simp only [List.getElem_zip]
-    refine run_bind_exG ForInStep.done
-      (fun (b : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat) × Array (IndCtorRec × NIdx) × Nat) =>
+    refine StopsV.bind
+      (P := fun (b : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat) × Array (IndCtorRec × NIdx) × Nat) =>
         ∃ w, b.1 = some (Sum.inl (RecordVerdict.invalid w))) ?_ ?_
     rotate_left
     · rintro ⟨r, arr⟩ ⟨w, hw⟩
       simp only at hw; subst hw
-      exact ⟨_, ⟨w, rfl⟩, rfl⟩
-    refine forIn_done_ex _ a _ _ (fun c => ((none : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat)),
+      exact .inl ⟨_, ⟨_, rfl, w, rfl⟩, rfl⟩
+    refine StopsV.loop' _ a _ _ (fun c => ((none : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat)),
       (ordered.take (fpos LS i + c)).toArray, c)) (by simp) c hc _ ?_ ?_
     · intro c' hc'
       have hc'' : c' < LS[i].length := by omega
@@ -536,6 +541,7 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
       · simp only [hcidx _ hci, run_bind _ _ a _ (hind _ hiw), beq_self_eq_true, ite_true,
           run_bind _ _ a _ hcty, run_bind _ _ a _ htele, hpush]; rfl
     · -- the failing constructor
+      unfold StopsV
       have hiT : i < TN.length := by omega
       have hTNi : TN[i]! = TN[i] := getElem!_pos TN i hiT
       rw [hTNi] at hfail
@@ -544,70 +550,78 @@ theorem validateIndD_orderFail {st : StateD} {a : AState} {tys : List IndTypeRec
       simp only [CtorFail, ctorIxOf] at hfail
       rcases hfail with hnone | ⟨k, hfold, hk, hfl⟩
       · simp only [hnone]
-        refine ⟨?_, ?_, ?_⟩
+        refine .inl ⟨?_, ?_, ?_⟩
         rotate_right
         rw [run_bind _ _ a _ hxn]; rfl
-        all_goals exact ⟨_, rfl⟩
+        all_goals exact ⟨_, rfl, _, rfl⟩
       have hA : cts.toArray[k]? = some cts[k] := by simp [hk]
       simp only [hfold, hA]
-      rcases hfl with ⟨ci, hci, hne⟩ | ⟨hcidx, ⟨iw, iwn, hiw, hiwn, hne⟩ | ⟨hind, cty, tele, hcty, htele, hne⟩⟩
+      rcases hfl with ⟨ci, hci, hne⟩ | ⟨hcidx, ⟨iw, iwn, hiw, hiwn, hne⟩ | ⟨iw, ce, hiw, hce, hcl⟩ |
+        ⟨hind, ⟨ce, hce, hcl⟩ | ⟨cty, tele, hcty, htele, hne⟩⟩⟩
       · simp only [hci, beq_iff_eq, hne, ite_false]
-        refine ⟨?_, ?_, ?_⟩
+        refine .inl ⟨?_, ?_, ?_⟩
         rotate_right
         rw [run_bind _ _ a _ hxn, run_bind _ _ a _ hxT]; rfl
-        all_goals exact ⟨_, rfl⟩
+        all_goals exact ⟨_, rfl, _, rfl⟩
       · obtain ⟨xi, hxi⟩ := hRN iw iwn (name_run hiwn).1
         have hci' : ∀ ci, cts[k].cidx = some ci → (ci == c) = true := fun ci h => by simp [hcidx ci h]
         rcases hci : cts[k].cidx with _ | ci
         · simp only [hiw, run_bind _ _ a _ hiwn, beq_iff_eq, hne, ite_false]
-          refine ⟨?_, ?_, ?_⟩
+          refine .inl ⟨?_, ?_, ?_⟩
           rotate_right
           rw [run_bind _ _ a _ hxn, run_bind _ _ a _ hxi, run_bind _ _ a _ hxT]; rfl
-          all_goals exact ⟨_, rfl⟩
+          all_goals exact ⟨_, rfl, _, rfl⟩
         · simp only [hci' ci hci, ite_true, hiw, run_bind _ _ a _ hiwn, beq_iff_eq, hne, ite_false]
-          refine ⟨?_, ?_, ?_⟩
+          refine .inl ⟨?_, ?_, ?_⟩
           rotate_right
           rw [run_bind _ _ a _ hxn, run_bind _ _ a _ hxi, run_bind _ _ a _ hxT]; rfl
-          all_goals exact ⟨_, rfl⟩
+          all_goals exact ⟨_, rfl, _, rfl⟩
+      · -- the `induct` does not read
+        have hci' : ∀ ci, cts[k].cidx = some ci → (ci == c) = true := fun ci h => by simp [hcidx ci h]
+        rcases hci : cts[k].cidx with _ | ci
+        · simp only [hiw, run_bind_err' hce]
+          exact .inr ⟨ce, rfl, hcl⟩
+        · simp only [hci' ci hci, ite_true, hiw, run_bind_err' hce]
+          exact .inr ⟨ce, rfl, hcl⟩
+      · -- the type does not read
+        have hci' : ∀ ci, cts[k].cidx = some ci → (ci == c) = true := fun ci h => by simp [hcidx ci h]
+        rcases hci : cts[k].cidx with _ | ci <;> rcases hiw : cts[k].induct with _ | iw
+        · simp only [run_bind_err' hce]
+          exact .inr ⟨ce, rfl, hcl⟩
+        · simp only [run_bind _ _ a _ (hind iw hiw), beq_self_eq_true, ite_true, run_bind_err' hce]
+          exact .inr ⟨ce, rfl, hcl⟩
+        · simp only [hci' ci hci, ite_true, run_bind_err' hce]
+          exact .inr ⟨ce, rfl, hcl⟩
+        · simp only [hci' ci hci, ite_true, run_bind _ _ a _ (hind iw hiw), beq_self_eq_true,
+            run_bind_err' hce]
+          exact .inr ⟨ce, rfl, hcl⟩
       · have hci' : ∀ ci, cts[k].cidx = some ci → (ci == c) = true := fun ci h => by simp [hcidx ci h]
         have hiw' : ∀ iw, cts[k].induct = some iw → (TN[i] == TN[i]) = true := fun _ _ => by simp
         have htl : (nPd + cts[k].numFields == tele) = false := by simp [hne]
         simp only [L.Arena.addWord_of_lt (hcW _ (List.getElem_mem hk)), pure_bind]
         rcases hci : cts[k].cidx with _ | ci <;> rcases hiw : cts[k].induct with _ | iw
         · simp only [run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_iff_eq, hne, ite_false]
-          refine ⟨?_, ?_, ?_⟩
+          refine .inl ⟨?_, ?_, ?_⟩
           rotate_right
           rw [run_bind _ _ a _ hxn]; rfl
-          all_goals exact ⟨_, rfl⟩
+          all_goals exact ⟨_, rfl, _, rfl⟩
         · simp only [run_bind _ _ a _ (hind iw hiw), ite_true,
             run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_iff_eq, hne, ite_false]
-          refine ⟨?_, ?_, ?_⟩
+          refine .inl ⟨?_, ?_, ?_⟩
           rotate_right
           rw [run_bind _ _ a _ hxn]; rfl
-          all_goals exact ⟨_, rfl⟩
+          all_goals exact ⟨_, rfl, _, rfl⟩
         · simp only [hci' ci hci, ite_true, run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_iff_eq, hne, ite_false]
-          refine ⟨?_, ?_, ?_⟩
+          refine .inl ⟨?_, ?_, ?_⟩
           rotate_right
           rw [run_bind _ _ a _ hxn]; rfl
-          all_goals exact ⟨_, rfl⟩
+          all_goals exact ⟨_, rfl, _, rfl⟩
         · simp only [hci' ci hci, ite_true, run_bind _ _ a _ (hind iw hiw),
             run_bind _ _ a _ hcty, run_bind _ _ a _ htele, beq_iff_eq, hne, ite_false]
-          refine ⟨?_, ?_, ?_⟩
+          refine .inl ⟨?_, ?_, ?_⟩
           rotate_right
           rw [run_bind _ _ a _ hxn]; rfl
-          all_goals exact ⟨_, rfl⟩
-
-theorem validateIndD_orderFail_cls {st : StateD} {a : AState} {tys : List IndTypeRec}
-    {cts : List IndCtorRec} {rcs : List IndRecRec} {TN : List NIdx} {TT : List EIdx}
-    {LS : List (List NIdx)} {CN : List NIdx} {nPd fuel : Nat} (hV : VPre st a tys cts rcs TN TT LS CN nPd)
-    (hnd : LS.flatten.Nodup) (hlen : LS.flatten.length = cts.length) (hzl : TN.length = LS.length)
-    (hRN : NamesRead st a) (hfuel : a.store.nodeCount + 1 = fuel)
-    (hcW : ∀ c ∈ cts, nPd + c.numFields < 2 ^ 64)
-    (hO : OrderFail st a cts CN TN LS nPd fuel) :
-    ∃ v, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl v, a) ∧
-      twinCls v.toError = 1 := by
-  obtain ⟨z, ⟨w, rfl⟩, h⟩ := validateIndD_orderFail (rcs := rcs) hV hnd hlen hzl hRN hfuel hcW hO
-  exact ⟨_, h, twinCls_invalid w⟩
+          all_goals exact ⟨_, rfl, _, rfl⟩
 
 /-- **Where `vi_order` stops**, on the memory `m` it was called from: constructor `c` of type `k`
 fails the twin's checks, every constructor before passes them (`order_ref`'s form). -/
