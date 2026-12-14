@@ -211,7 +211,7 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:437-487 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declCv : FunDecl := lfn (name, lps, type) locals (n, t, o, l) {
   n := call name_get0(name);
-  t := call expr_get(type);
+  t := call expr_get0(type);
   (o, l) := call lp_put(lps);
   return (n, t, o, l)
 }
@@ -222,7 +222,7 @@ def applyDecl : FunDecl :=
     lfn (pl, name, lps, type, value, hk, hn, flag) locals (n, t, o, l, k, q, v, z) {
   (n, t, o, l) := call decl_cv(name, lps, type);
   (k, q) := call decl_kind(pl, hk, hn, flag);
-  if k == 2 || k == 3 || k == 4 { v := call expr_get(value) } else { v := 0 };
+  if k == 2 || k == 3 || k == 4 { v := call expr_get0(value) } else { v := 0 };
   z := call decl_push(k, n, o, l, t, v, q, hn);
   return 0
 }
@@ -382,10 +382,10 @@ end specs
 (`dcvW_cv`). -/
 l_model declCv_spec (p : Prog) (hE : DeclLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
   fns [hE.decl_cv ↦ dcvW list]
-  specs [nameGet0_spec p hE.expr.front n, exprGet_spec p hE.expr n, lpPut_spec p hE b hb n]
+  specs [nameGet0_spec p hE.expr.front n, exprGet0_spec p hE.expr n, lpPut_spec p hE b hb n]
   pre [s₀.mem.arr8 IN = b]
   keep [hE.expr.no_st8]
-  grind [arena_grind] guards ["name_get0", "expr_get"]
+  grind [arena_grind] guards ["name_get0", "expr_get0"]
 
 theorem dcvW_cv {b : Array UInt8} {m m₁ : Mem} {name lps type : Word} {r : List Word}
     (h : dcvW b m name lps type = some (r, m₁)) :

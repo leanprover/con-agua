@@ -231,13 +231,13 @@ def viNparams : FunDecl := lfn (to, tn) locals (d, u) {
 }
 
 /-- `vi_map_go(o, n, sz, s, f, j)`: for the records of size `sz` at `o` from the `j`-th to the
-`n`-th, the id in word `s` looked up (`f = 0`: `name_get0`, else `expr_get`) and pushed to `IFL`. -/
+`n`-th, the id in word `s` looked up (`f = 0`: `name_get0`, else `expr_get0`) and pushed to `IFL`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:301-407 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viMapGo : FunDecl := lfn (o, n, sz, s, f, j) locals (h, u) {
   if n <= j { return 0 };
   if f == 0 { h := call name_get0(IFR.u64[o + sz * j + s]) }
-  else { h := call expr_get(IFR.u64[o + sz * j + s]) };
+  else { h := call expr_get0(IFR.u64[o + sz * j + s]) };
   h := call ifl_push(h);
   u := call vi_map_go(o, n, sz, s, f, j + 1);
   return 0
@@ -332,7 +332,7 @@ def viCtor : FunDecl := lfn (n, j, tt, np, fuel, cno, cn, co) locals (f, k, c, x
     x := call name_get0(IFR.u64[c + 9]);
     if x != tt { fail R_CONSTRUCTOR_DECLARES_INDUCT }
   };
-  t := call expr_get(IFR.u64[c + 2]);
+  t := call expr_get0(IFR.u64[c + 2]);
   x := call ind_pi_tele_len(fuel, t);
   if np + IFR.u64[c + 4] != x { fail R_CONSTRUCTOR_DECLARES_FIELDS };
   return c
@@ -494,7 +494,7 @@ written as the constant value (`CV.size` words, `RecLayout/CV.lean`) at `DIND[q]
 @[no_expose, l_impl ConRon.Arena.Frontend.parseCVD]
 def indCv : FunDecl := lfn (q, nm, lps, ty) locals (n, t, o, l) {
   n := call name_get0(nm);
-  t := call expr_get(ty);
+  t := call expr_get0(ty);
   (o, l) := call lp_put(lps);
   DIND.u64[q] := n;
   DIND.u64[q + ⟪CV.lpsOff⟫] := o + 1;
@@ -523,7 +523,7 @@ record's unused words are not written). -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseRuleD]
 def parseRuleD : FunDecl := lfn (q, rp) locals (n, e) {
   n := call name_get0(IFL.u64[rp]);
-  e := call expr_get(IFL.u64[rp + 2]);
+  e := call expr_get0(IFL.u64[rp + 2]);
   DIND.u64[q] := n; DIND.u64[q + ⟪Rule.nfields⟫] := IFL.u64[rp + 1];
   DIND.u64[q + ⟪Rule.fire⟫] := 0; DIND.u64[q + ⟪Rule.lvlsOff⟫] := 0;
   DIND.u64[q + ⟪Rule.lvlsLen⟫] := 0; DIND.u64[q + ⟪Rule.pinsOff⟫] := 0;

@@ -37,8 +37,10 @@ con-ron's `parseExprEntryD` (`proof/ConRon/Arena/Frontend/ExportC.lean:211`) int
 expression record and binds its export id. Here the expression id table is `IdTable.lean`'s table
 `EID` (66, its sparse overflow array 74), and
 
-* `expr_get(i)`, `expr_fresh(i)`, `expr_put(i, h)`: `StateD.expr` / `StateD.freshExpr` (abort where
-  the twin fails) / `IdTable.insert`;
+* `expr_get(i)`, `expr_fresh(i)`, `expr_put(i, h)`: `StateD.expr` / `StateD.freshExpr` (the twin's
+  rejects `undefined expr index`, `expression index … is already bound`) / `IdTable.insert`;
+  `expr_get0(i)` aborts with class `0` on an unbound id (the reads of the declaration and
+  inductive lines);
 * `ls_put(v)`: the universe list whose `[` is at `v`, read again from the input (the traversal of
   `itemsN`), each item a level id looked up in `LID`, the handle words appended to the pool; returns
   the slice `(top, count)`;
@@ -71,11 +73,17 @@ namespace L.Front
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:129-134 ConRon.Arena.Frontend.StateD.expr
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
-@[no_expose] def exprGet : FunDecl := tblGetG EID "esp_find" 0
+@[no_expose] def exprGet : FunDecl := tblGetG EID "esp_find" R_UNDEFINED_EXPR_INDEX
+
+/-- `expr_get` where the twin does not read the expression table at that point (an unbound id
+aborts with class `0`).
+con-ron: ConRon/Arena/Frontend/ExportC.lean:129-134 ConRon.Arena.Frontend.StateD.expr
+con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
+@[no_expose] def exprGet0 : FunDecl := tblGetG EID "esp_find" 0
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:161-164 ConRon.Arena.Frontend.StateD.freshExpr
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
-@[no_expose] def exprFresh : FunDecl := tblFreshG EID "esp_find" 0
+@[no_expose] def exprFresh : FunDecl := tblFreshG EID "esp_find" R_EXPRESSION_INDEX_IS
 
 /-- con-leche: ConLeche/Frontend/IdTable.lean:43-50 ConLeche.Frontend.IdTable.insert -/
 @[no_expose] def exprPut : FunDecl := tblPutG EID "esp_find" "esp_put"
@@ -92,7 +100,7 @@ def lsLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h, pt, pb) {
       if e <= i { CTL.u64[0] := top + cnt; return (top, cnt) };
       x := call read_nat(i, e);
       if x == 18446744073709551615 { abort R_LONG_NUMBER };
-      h := call level_get0(x);
+      h := call level_get(x);
       if len(POOL⟨pt⟩) <= pb + cnt { abort };
       POOL⟨pt⟩[pb + cnt] := h;
       cnt += 1;
@@ -426,7 +434,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeProj : FunDecl := lfn (a, c, d) locals (n, e, h) {
   if c == 18446744073709551615 { abort R_LONG_NUMBER };
-  n := call name_get0(a);
+  n := call name_get(a);
   e := call expr_get(d);
   h := call mk_proj(n, c, e);
   return h
@@ -434,7 +442,7 @@ grind_pattern [arena_grind] natDecW_top => natDecW b m c d, some (r, m')
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:193-225 ConRon.Arena.Frontend.parseExprEntryD -/
 @[no_expose] def nodeConst : FunDecl := lfn (a, c) locals (n, o, l, g, h) {
-  n := call name_get0(a);
+  n := call name_get(a);
   (o, l) := call ls_put(c);
   g := call intern_ls(o, l);
   if g >= 4294967296 { abort };
@@ -584,7 +592,7 @@ theorem hexPack_spec (p : Prog) (hp : p.lookup "hex_pack" = some hexPack) (n : N
     return h
   };
   if pl == 9 {
-    u := call level_get0(a);
+    u := call level_get(a);
     h := call intern_sort(u);
     return h
   };
@@ -634,7 +642,7 @@ def exprProg : Prog := frontProg ++
    ("lit_match_bytes", litMatchBytes), ("lit_find_bytes", litFindBytes), ("lit_push_bytes", litPushBytes),
    ("intern_lit_bytes", internLitBytes),
    ("esp_find", memoFindG (spS EID)), ("esp_put", memoPutG (spS EID)),
-   ("expr_get", exprGet), ("expr_fresh", exprFresh), ("expr_put", exprPut), ("ls_put", lsPut), ("node_bin", nodeBin),
+   ("expr_get", exprGet), ("expr_get0", exprGet0), ("expr_fresh", exprFresh), ("expr_put", exprPut), ("ls_put", lsPut), ("node_bin", nodeBin),
    ("node_let", nodeLet), ("node_proj", nodeProj), ("node_const", nodeConst),
    ("node_lit", nodeLit), ("node_lit_str", nodeLitStr), ("hex_pack", hexPack),
    ("node_lit_bytes", nodeLitBytes), ("expr_node", exprNode),
@@ -745,6 +753,7 @@ structure ExprLookups (p : Prog) : Prop where
   lit_push_bytes : p.lookup "lit_push_bytes" = some litPushBytes
   intern_lit_bytes : p.lookup "intern_lit_bytes" = some internLitBytes
   expr_get : p.lookup "expr_get" = some exprGet
+  expr_get0 : p.lookup "expr_get0" = some exprGet0
   expr_fresh : p.lookup "expr_fresh" = some exprFresh
   esp_find : p.lookup "esp_find" = some (memoFindG (spS EID))
   esp_put : p.lookup "esp_put" = some (memoPutG (spS EID))
@@ -776,6 +785,12 @@ theorem exprGet_spec (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem EID i = true ∧ r = [tblW s₀.mem EID i]; ⊤⦄ :=
   tblGetG_spec p EID "esp_find" hE.esp_find _ _ hE.expr_get n s₀ i
 
+theorem exprGet0_spec (n : Nat) (s₀ : St) (i : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "expr_get0" [i]
+    ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem EID i = true ∧ r = [tblW s₀.mem EID i]; ⊤⦄ :=
+  tblGetG_spec p EID "esp_find" hE.esp_find _ _ hE.expr_get0 n s₀ i
+
 theorem exprFresh_spec (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "expr_fresh" [i]
@@ -803,7 +818,7 @@ theorem lsLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : S
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
         L.Scan.Leaves.numEnd_spec p hE.skip_digits hE.num_end b hb64 n,
         L.Front.Fields.readNat_spec p b hE.read_nat n,
-        levelGet0_spec p hE.front n] <;> finish [NONE, St.setLoc]
+        levelGet_spec p hE.front n] <;> finish [NONE, St.setLoc]
 
 theorem lsLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b ∧ s.loc 8 = s.loc 2 >>> 40 ∧
@@ -847,9 +862,9 @@ l_model nodeLet_spec (p : Prog) (hE : ExprLookups p)
 
 l_model nodeProj_spec (p : Prog) (hE : ExprLookups p)
   fns [hE.node_proj ↦ projW]
-  specs [exprGet_spec p hE n, nameGet0_spec p hE.front n,
+  specs [exprGet_spec p hE n, nameGet_spec p hE.front n,
     mkProj_spec p hE.der_b hE.proj_find hE.proj_push hE.intern_proj hE.mk_proj n]
-  grind [arena_grind] finish [NONE] guards ["expr_get", "name_get0"]
+  grind [arena_grind] finish [NONE] guards ["expr_get", "name_get"]
 
 /-- **`node_lit`** (generated): `litW`, the decimal digits `[c, d)` into the pool, interned. -/
 l_model nodeLit_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
@@ -911,12 +926,12 @@ l_model nodeLitBytes_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
 again from the input into the pool (`ls_put`) and interned, then the constant. -/
 l_model nodeConst_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
   fns [hE.node_const ↦ constW]
-  specs [nameGet0_spec p hE.front n, lsPut_spec p hE b hb n,
+  specs [nameGet_spec p hE.front n, lsPut_spec p hE b hb n,
     internLs_spec p hE.front.lit_hash hE.front.limbs_eq hE.ls_match hE.ls_find hE.ls_push
       hE.intern_ls n,
     internConst_spec p hE.const_find hE.const_push hE.intern_const n]
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
-  grind [arena_grind] guards ["name_get0"]
+  grind [arena_grind] guards ["name_get"]
 
 /-- **`expr_node`** (generated): `nodeW`, the dispatch on the kind `pl`; the node's handle and
 the memory after. -/
@@ -929,7 +944,7 @@ l_model exprNode_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.
     (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
     (hpe : p.lookup "str_put_esc" = some strPutEsc)
   fns [hE.expr_node ↦ nodeW]
-  specs [levelGet0_spec p hE.front n,
+  specs [levelGet_spec p hE.front n,
     internBVar_spec p hE.bvar_find hE.bvar_push hE.intern_bvar n,
     internSort_spec p hE.sort_find hE.sort_push hE.intern_sort n,
     nodeBin_spec p hE n, nodeLet_spec p hE n, nodeProj_spec p hE n,
@@ -937,7 +952,7 @@ l_model exprNode_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.
     nodeLitStr_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n,
     nodeLitBytes_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n]
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
-  grind [arena_grind] finish [NONE] guards ["level_get0"]
+  grind [arena_grind] finish [NONE] guards ["level_get"]
 
 /-- **The model of `apply_expr(pl, idx, a, c, d)`.** -/
 def applyExprW (b : Array UInt8) (m : Mem) (pl idx a c d : Word) : Option Mem :=

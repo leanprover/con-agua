@@ -111,12 +111,12 @@ theorem declKind_ref (p : Prog) (m : Mem) (b : ByteArray) (st : StateD) (a : ASt
 
 /-! ## `apply_decl` -/
 
-/-- **`apply_decl`'s unified model**: `decl_cv`, `expr_get`, `decl_push` (outside the verdict
+/-- **`apply_decl`'s unified model**: `decl_cv`, `expr_get0`, `decl_push` (outside the verdict
 closure) lifted, `decl_kind` by its unified model. -/
 l_model applyDecl_specE (p : Prog) (hf : p.lookup "apply_decl" = some applyDecl)
   (hk : p.lookup "decl_kind" = some declKind)
   fns [hf ↦ applyDeclE]
-  specs [callW_spec p n "decl_cv", declKind_specE p hk n, callW_spec p n "expr_get",
+  specs [callW_spec p n "decl_cv", declKind_specE p hk n, callW_spec p n "expr_get0",
     callW_spec p n "decl_push"]
   grind [arena_grind] unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -175,11 +175,11 @@ theorem applyDecl_ref {p : Prog} (hE : DeclLookups p) {b : ByteArray} (hb : b.da
       declCvW_grow b.data m m' st hD hk5 _ _ _ _ _ hW⟩
   by_cases hk234 : r2.headD 0 = 2 ∨ r2.headD 0 = 3 ∨ r2.headD 0 = 4
   · rw [applyDeclE.k_decl_kind.arm1 _ _ _ _ _ _ _ _ _ _ hk234]
-    rcases h3 : callW p n "expr_get" [f.value] s1.mem with _ | ⟨r3, m₃⟩
-    · rw [liftE_none, applyDeclE.k_expr_get.none]; exact fun _ hk => absurd (by simp) hk
-    rw [liftE_some, applyDeclE.k_expr_get.arm1, applyDeclE.j1]
+    rcases h3 : callW p n "expr_get0" [f.value] s1.mem with _ | ⟨r3, m₃⟩
+    · rw [liftE_none, applyDeclE.k_expr_get0.none]; exact fun _ hk => absurd (by simp) hk
+    rw [liftE_some, applyDeclE.k_expr_get0.arm1, applyDeclE.j1]
     obtain ⟨s3, rfl, rfl, hok3, rfl⟩ :=
-      triple_of_callW (exprGet_spec p hE.expr n ⟨s1.mem, Locals.init []⟩ f.value) h3
+      triple_of_callW (exprGet0_spec p hE.expr n ⟨s1.mem, Locals.init []⟩ f.value) h3
     dsimp only at hok3 ⊢
     rcases h4 : callW p n "decl_push" _ s1.mem with _ | ⟨r4, m₄⟩
     · rw [liftE_none, applyDeclE.k_decl_push.none]; exact fun _ hk => absurd (by simp) hk

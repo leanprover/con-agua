@@ -99,17 +99,17 @@ end specs
 l_model cv_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
     (hb : b.size < 2 ^ 63)
   fns [hI.ind_cv ↦ cvW void]
-  specs [nameGet0_spec p hL.decl.expr.front n, exprGet_spec p hL.decl.expr n,
+  specs [nameGet0_spec p hL.decl.expr.front n, exprGet0_spec p hL.decl.expr n,
     lpPut_spec p hL.decl b hb n]
   pre [s₀.mem.arr8 IN = b]
   keep [hL.decl.expr.no_st8]
-  grind [arena_grind] guards ["name_get0", "expr_get"]
+  grind [arena_grind] guards ["name_get0", "expr_get0"]
 
 /-- **The model of `parse_rule_d(q, rp)`** (`ruleM`). -/
 l_model rule_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
   fns [hI.parse_rule_d ↦ ruleW void]
-  specs [nameGet0_spec p hL.decl.expr.front n, exprGet_spec p hL.decl.expr n]
-  grind [arena_grind] guards ["name_get0", "expr_get"]
+  specs [nameGet0_spec p hL.decl.expr.front n, exprGet0_spec p hL.decl.expr n]
+  grind [arena_grind] guards ["name_get0", "expr_get0"]
 
 /-- `cvW` in the users' shape: the two lookups, `lp_put`, the value's fields (`cvM`). -/
 theorem cvW_eq (b : Array UInt8) (m : Mem) (q nm lps ty : Word) : cvW b m q nm lps ty =
