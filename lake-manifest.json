@@ -1,7 +1,7 @@
 {"version": "1.3.0",
  "packagesDir": ".lake/packages",
  "packages":
- [{"url": "/home/joachim/p/con-ron",
+ [{"url": "https://github.com/leanprover/con-ron",
    "type": "git",
    "subDir": "proof",
    "scope": "",

@@ -70,12 +70,10 @@ namespace L.Front
 /-! ## `expr_get`, `expr_fresh`, `expr_put` -/
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:129-134 ConRon.Arena.Frontend.StateD.expr
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.StateD.expr` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def exprGet : FunDecl := tblGetG EID "esp_find"
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:161-164 ConRon.Arena.Frontend.StateD.freshExpr
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.StateD.freshExpr` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
 @[no_expose] def exprFresh : FunDecl := tblFreshG EID "esp_find"
 
