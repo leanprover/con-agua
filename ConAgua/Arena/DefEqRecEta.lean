@@ -304,21 +304,21 @@ theorem mkLam_core {p : Prog} (hp : AbsProg p) {n : Nat} {dn : NIdx → Option C
 `va` below the top. -/
 theorem appIota_at (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (k : Nat) (hk : KnotUpTo p k)
     (F : Nat) (hF : k ≤ F) (hn : k ≤ 2 ^ 62) (m : Mem) (a₀ : AState)
-    (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps) (eb mode d hd vo vn : Word)
-    (va : Array EIdx) (hs : SlotPre ⟨m, Locals.init []⟩ a₀ dn vis fe M eb mode) (hhd : HW hd)
+    (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps) (eb mode d node hd vo vn : Word)
+    (va : Array EIdx) (hs : SlotPre ⟨m, Locals.init []⟩ a₀ dn vis fe M eb mode) (hnode : HW node) (hhd : HW hd)
     (hva : SpineR m vo vn va) (hlo : vo.toNat + vn.toNat ≤ (spTop m).toNat) :
-    CoreSpec p (k + 1) "whnf_app_iota" [mode, vis, d, hd, vo, vn]
+    CoreSpec p (k + 1) "whnf_app_iota" [mode, vis, d, node, hd, vo, vn]
       (whnfAppIota (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-        (decE hd) va va.size) decOptR ⟨m, Locals.init []⟩ a₀ dn vis fe M eb ResW ∧
-    (RecEtaG p (k + 1) → CoreSpecE p (k + 1) "whnf_app_iota" [mode, vis, d, hd, vo, vn]
+        (decE node) (decE hd) va va.size) decOptR ⟨m, Locals.init []⟩ a₀ dn vis fe M eb ResW ∧
+    (RecEtaG p (k + 1) → CoreSpecE p (k + 1) "whnf_app_iota" [mode, vis, d, node, hd, vo, vn]
       (whnfAppIota (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-        (decE hd) va va.size) ⟨m, Locals.init []⟩ a₀) :=
-  ⟨RefE.coreSpec (whnfAppIotaE_spec p hq.leaf.core.appIota (k + 1) ⟨m, Locals.init []⟩ mode vis d hd vo vn)
-      (appIota_ref p hq.leaf.core hc.coreC k hk F hF hn _ a₀ dn vis fe M eb mode d hd vo vn va hs hhd
+        (decE node) (decE hd) va va.size) ⟨m, Locals.init []⟩ a₀) :=
+  ⟨RefE.coreSpec (whnfAppIotaE_spec p hq.leaf.core.appIota (k + 1) ⟨m, Locals.init []⟩ mode vis d node hd vo vn)
+      (appIota_ref p hq.leaf.core hc.coreC k hk F hF hn _ a₀ dn vis fe M eb mode d node hd vo vn va hs hnode hhd
         hva hlo),
     fun hG => RefE.coreSpecE (whnfAppIotaE_spec p hq.leaf.core.appIota (k + 1) ⟨m, Locals.init []⟩ mode
-      vis d hd vo vn) hG.nv (hG.app.mono (Nat.le_succ k))
-      (appIota_ref p hq.leaf.core hc.coreC k hk F hF hn _ a₀ dn vis fe M eb mode d hd vo vn va hs hhd
+      vis d node hd vo vn) hG.nv (hG.app.mono (Nat.le_succ k))
+      (appIota_ref p hq.leaf.core hc.coreC k hk F hF hn _ a₀ dn vis fe M eb mode d node hd vo vn va hs hnode hhd
         hva hlo)⟩
 
 /-- **`iota_rec_spine` refines `iotaRecSpine`, both outcomes** (the stack top put back): the head
@@ -348,8 +348,8 @@ theorem irs_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (h
     have hsp0 : SpineR s₀.mem 0 0 #[] := ⟨rfl, by simp, fun i hi => absurd hi (by simp),
       fun i h => absurd h (by simp)⟩
     have hA := appIota_at p hq hc k (hk.mono (by omega)) F (by omega) (by omega) s₀.mem a₀ dn vis fe M eb
-      mode d e 0 0 #[] ⟨hS, hs.mode4, hs.eb_mode⟩ he hsp0 (by simp)
-    rw [← bind_pure (whnfAppIota _ _ _ _ _ _ _)]
+      mode d e e 0 0 #[] ⟨hS, hs.mode4, hs.eb_mode⟩ he he hsp0 (by simp)
+    rw [← bind_pure (whnfAppIota _ _ _ _ _ _ _ _)]
     refine RefE.bind_callE (s₀ := ⟨s₀.mem, Locals.init []⟩) (fun _ => rfl) hA.1 (fun hG => hA.2 hG)
       fun r₂ m₂ _ h₂ => RefE.ret rfl ⟨h₂.after, ?_, by simpa [ResW] using h₂.resOk⟩
     simp only [decOptR, List.headD_cons, List.tail_cons]
@@ -373,8 +373,8 @@ theorem irs_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (h
   | zero => exact RefE.callE_zero (fun _ => rfl)
   | succ k =>
   have hA := appIota_at p hq hc k (hk.mono (by omega)) F (by omega) (by omega) m₁ a₀ dn vis fe M eb
-    mode d _ _ _ xs hs₁ hhw hxs hlo
-  rw [← bind_pure (whnfAppIota _ _ _ _ _ _ _)]
+    mode d e _ _ _ xs hs₁ he hhw hxs hlo
+  rw [← bind_pure (whnfAppIota _ _ _ _ _ _ _ _)]
   refine RefE.bind_callE (s₀ := ⟨m₁, Locals.init []⟩) (fun _ => rfl) hA.1 (fun hG => hA.2 hG)
     fun r₂ m₂ _ h₂ => ?_
   obtain ⟨-, ⟨M₂, hS₂, hK₂, hSt₂⟩, hres2, hrw2⟩ := h₂

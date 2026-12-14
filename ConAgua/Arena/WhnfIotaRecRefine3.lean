@@ -66,16 +66,16 @@ theorem at_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p)
     (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps)
-    (eb mode d c us q so sn : Word) (xs : Array EIdx) (cv : IConstantVal) (mI rP : Nat) (isK : Bool)
+    (eb mode d c us q so sn e ne : Word) (xs : Array EIdx) (cv : IConstantVal) (mI rP : Nat) (isK : Bool)
     (rules : List IRecRule) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
-    (hpre : SlotPre s₀ a₀ dn vis fe M eb mode) (hcw : HW c) (hus : HW us)
+    (hpre : SlotPre s₀ a₀ dn vis fe M eb mode) (hcw : HW c) (hus : HW us) (he : HW e)
     (hq : decCI (erecP s₀.mem) q.toNat = some (.recInfo cv mI rP isK rules))
     (hfind : fe.find? (decI c) = some (.recInfo cv mI rP isK rules))
     (hsa : SpineR s₀.mem so sn xs) (hsz' : xs.size = mI + 1)
     (hsat : so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat) :
-    RefE (MajorG p n) (irAtE p (n + 1) s₀.mem mode vis d c us q so sn)
+    RefE (MajorG p n) (irAtE p (n + 1) s₀.mem mode vis d c us q so sn e ne)
       (iotaRecAt (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c)
-        (decI us) cv mI rP isK rules xs) a₀
+        (decI us) cv mI rP isK rules (decE e) ne.toNat xs) a₀
       (CorePost decOptR dn s₀.mem vis fe M eb ResW) := by
   have hS := hpre.rel
   have hsz : xs.size = sn.toNat := hsa.size
@@ -110,7 +110,7 @@ theorem at_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     unfold decOpt; rw [ite_eq_right p0]
   rw [this]
   have hM := major_ref p hp hc hw hmtc hEI hER hEK N (hk.mono (by omega)) F (by omega) (by omega)
-    s₀ a₀ dn vis fe M eb mode d c us q so sn cv rules xs hS hpre.mode4 hpre.eb_mode hcw hus
+    s₀ a₀ dn vis fe M eb mode d c us q so sn e ne cv rules xs hS hpre.mode4 hpre.eb_mode hcw hus he
     hcv hrules ⟨_, _, _, _, hfind⟩ hsa hsat (by rw [← e2, ← hsz, hsz'])
   rw [← e2, ← e3, ← e4] at hM
   exact RefE.tail_eq (k := irAtE.k_iota_rec_major p) (G' := MajorG p N)
@@ -124,10 +124,10 @@ theorem iotaRecAt_refines' (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hw : WhnfCallees p) (hmtc : MajorToCtorOK p)
     (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p)
     (n : Nat) (hk : KnotUpTo p n) : IotaRecAtOK p (n + 1) :=
-  fun F s₀ a₀ dn vis fe M eb mode d c us q so sn xs cv mI rP isK rules hnF hn62 hpre hcw hus hq hfind
+  fun F s₀ a₀ dn vis fe M eb mode d c us q so sn e ne xs cv mI rP isK rules hnF hn62 hpre hcw hus he hq hfind
       hsa hsz hsat =>
-    RefE.coreSpec (irAtE_spec p hp.iotaRecAt hp.major (n + 1) s₀ mode vis d c us q so sn)
-      (at_ref p hp hc hw hmtc hEI hER hEK n hk F s₀ a₀ dn vis fe M eb mode d c us q so sn xs cv mI rP
-        isK rules (by omega) (by omega) hpre hcw hus hq hfind hsa hsz hsat)
+    RefE.coreSpec (irAtE_spec p hp.iotaRecAt hp.major (n + 1) s₀ mode vis d c us q so sn e ne)
+      (at_ref p hp hc hw hmtc hEI hER hEK n hk F s₀ a₀ dn vis fe M eb mode d c us q so sn e ne xs cv mI rP
+        isK rules (by omega) (by omega) hpre hcw hus he hq hfind hsa hsz hsat)
 
 end L.Arena

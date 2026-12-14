@@ -301,16 +301,19 @@ theorem stuck_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
       (erRd s₀.mem (q + CI.recIsK) != 0) rules) := by rw [hEp]; exact hci
   have hf2 : fe.find? (decI cw) = some (.recInfo cv kw.toNat (erRd s₀.mem (q + CI.recPrefix)).toNat
       (erRd s₀.mem (q + CI.recIsK) != 0) rules) := hfind'
+  have hxsz : xs.toArray.size = (r₂.tail.headD 0).toNat := by simp only [List.size_toArray, hsz]
+  rw [hxsz]
   refine RefE.bind_callE (s₀ := ⟨m₂, Locals.init []⟩) (fun _ => whnfStuckE.k_iota_rec_at.eq_1 ..)
-    (hcc.iota N (hk.mono (by omega)) F _ a₀ dn vis fe MM eb mode d cw uw q _ _ X cv _ _ _ rules (by omega)
-      (by omega) hpre hw0 hw1 hq2 hf2 hX hXs (by rw [htop2', hk1]; omega))
+    (hcc.iota N (hk.mono (by omega)) F _ a₀ dn vis fe MM eb mode d cw uw q _ _ e (r₂.tail.headD 0) X cv _ _ _
+      rules (by omega) (by omega) hpre hw0 hw1 he hq2 hf2 hX hXs (by rw [htop2', hk1]; omega))
     (fun hG => hG.iota N (hk.mono (by omega)) (hG.knot.mono (by omega)) F _ a₀ dn vis fe MM eb mode d cw uw q
-      _ _ X cv _ _ _ rules (by omega) (by omega) hpre hw0 hw1 hq2 hf2 hX hXs (by rw [htop2', hk1]; omega))
+      _ _ e (r₂.tail.headD 0) X cv _ _ _ rules (by omega) (by omega) hpre hw0 hw1 he hq2 hf2 hX hXs
+      (by rw [htop2', hk1]; omega))
     fun r₃ m₃ _ hI => ?_
   obtain ⟨-, ⟨M₃, hS₃, hK₃, hSt₃⟩, -, hrw3⟩ := hI
   generalize AM.st (iotaRecAt (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
     (decI cw) (decI uw) cv kw.toNat (erRd s₀.mem (q + CI.recPrefix)).toNat (erRd s₀.mem (q + CI.recIsK) != 0)
-    rules X) a₀ = a₃ at hS₃ ⊢
+    rules (decE e) (r₂.tail.headD 0).toNat X) a₀ = a₃ at hS₃ ⊢
   by_cases z : r₃.headD 0 = 0
   · rw [whnfStuckE.k_iota_rec_at.arm2 (hc1 := z), whnfStuckE.j1.arm1]
     have : decOptR r₃ = none := by unfold decOptR decOpt; rw [ite_eq_left z]

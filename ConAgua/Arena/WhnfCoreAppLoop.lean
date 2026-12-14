@@ -69,7 +69,7 @@ theorem whnfApp_nolam (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (d
     whnfApp mode r fe depth v hd vargs same args nodes i =
       (show AM WhnfStep from do
         let ap ← internAppRebuilt nodes[i]! same v args[i]
-        let step ← whnfAppIota mode r fe depth hd (vargs.push args[i]) (vargs.push args[i]).size
+        let step ← whnfAppIota mode r fe depth ap hd (vargs.push args[i]) (vargs.push args[i]).size
         appStepT mode r fe depth hd ap (vargs.push args[i]) (ap == nodes[i]!) args nodes i step) := by
   rw [whnfApp]
   simp only [hi, dite_true, hv, Bool.false_eq_true, ite_false]
@@ -118,16 +118,16 @@ record `q`, exactly `mI + 1` arguments). -/
 def IotaRecAtE (p : Prog) : Prop :=
   ∀ N, KnotUpTo p N → KnotUpToE p N → ∀ (F : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps)
-    (eb mode d c us q so sn : Word) (xs : Array EIdx) (cv : IConstantVal) (mI rP : Nat)
+    (eb mode d c us q so sn e ne : Word) (xs : Array EIdx) (cv : IConstantVal) (mI rP : Nat)
     (isK : Bool) (rules : List IRecRule), N ≤ F → N ≤ 2 ^ 62 →
-    SlotPre s₀ a₀ dn vis fe M eb mode → HW c → HW us →
+    SlotPre s₀ a₀ dn vis fe M eb mode → HW c → HW us → HW e →
     decCI (erecP s₀.mem) q.toNat = some (.recInfo cv mI rP isK rules) →
     fe.find? (decI c) = some (.recInfo cv mI rP isK rules) →
     SpineR s₀.mem so sn xs → xs.size = mI + 1 →
     so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat →
-    CoreSpecE p (N + 1) "iota_rec_at" [mode, vis, d, c, us, q, so, sn]
+    CoreSpecE p (N + 1) "iota_rec_at" [mode, vis, d, c, us, q, so, sn, e, ne]
       (iotaRecAt (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-        (decI c) (decI us) cv mI rP isK rules xs) s₀ a₀
+        (decI c) (decI us) cv mI rP isK rules (decE e) ne.toNat xs) s₀ a₀
 
 /-- **What the `app` arm's errors assume** at L fuel `n` (`whnf_app`, `whnf_core_app2`,
 `whnf_core_app`): the knot's slots' claims and `iota_rec_at`'s. -/
@@ -152,12 +152,12 @@ arguments; its errors are `iota_rec_at`'s (`AppG`). -/
 @[refines ConRon.Arena.whnfAppIota]
 theorem appIota_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d hd vo vn : Word) (va : Array EIdx)
-    (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hhd : HW hd) (hva : SpineR s₀.mem vo vn va)
+    (MM : ModeMaps) (eb mode d node hd vo vn : Word) (va : Array EIdx)
+    (hs : SlotPre s₀ a₀ dn vis fe MM eb mode) (hnode : HW node) (hhd : HW hd) (hva : SpineR s₀.mem vo vn va)
     (hlo : vo.toNat + vn.toNat ≤ (spTop s₀.mem).toNat) :
-    RefE (AppG p n) (whnfAppIotaE p (n + 1) s₀.mem mode vis d hd vo vn)
+    RefE (AppG p n) (whnfAppIotaE p (n + 1) s₀.mem mode vis d node hd vo vn)
       (whnfAppIota (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-        (decE hd) va va.size) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
+        (decE node) (decE hd) va va.size) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   have hS := hs.rel
   have hR := hS.arena.base
   have hW0 : HW 0 := by unfold HW; decide
@@ -257,12 +257,12 @@ theorem appIota_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn :
   erw [ite_eq_right (by simpa [erRd] using u1)]
   rw [ite_eq_right (by rw [hlen, u1]; exact fun h => h rfl)]
   have hpre : SlotPre ⟨s₀.mem, Locals.init []⟩ a₀ dn vis fe MM eb mode := ⟨hS, hs.mode4, hs.eb_mode⟩
-  rw [← bind_pure (iotaRecAt _ _ _ _ _ _ _ _ _ _ _ _)]
+  rw [hvsz, ← bind_pure (iotaRecAt _ _ _ _ _ _ _ _ _ _ _ _ _ _)]
   refine RefE.bind_callE (s₀ := ⟨s₀.mem, Locals.init []⟩) (fun _ => whnfAppIotaE.k_iota_rec_at.eq_1 ..)
-    (hcc.iota N (hk.mono (by omega)) F _ a₀ dn vis fe MM eb mode d cw uw q _ _ va cv _ _ _ rules (by omega)
-      (by omega) hpre hw0 hw1 hci hfind' hva hsz1 hlo)
+    (hcc.iota N (hk.mono (by omega)) F _ a₀ dn vis fe MM eb mode d cw uw q _ _ node vn va cv _ _ _ rules
+      (by omega) (by omega) hpre hw0 hw1 hnode hci hfind' hva hsz1 hlo)
     (fun hG => hG.iota N (hk.mono (by omega)) (hG.knot.mono (by omega)) F _ a₀ dn vis fe MM eb mode d cw uw q
-      _ _ va cv _ _ _ rules (by omega) (by omega) hpre hw0 hw1 hci hfind' hva hsz1 hlo)
+      _ _ node vn va cv _ _ _ rules (by omega) (by omega) hpre hw0 hw1 hnode hci hfind' hva hsz1 hlo)
     fun r₃ m₃ _ hI => ?_
   obtain ⟨-, hA, hres, hrw⟩ := hI
   dsimp only [whnfAppIotaE.k_iota_rec_at]
@@ -419,7 +419,7 @@ theorem appLoop_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn :
             let ap ← internAppRebuilt (decE (rdW (m.arr64 SPN) (ao + an + i))) (same != 0) (decE v)
               (decE (rdW (m.arr64 SPN) (ao + i)))
             let step ← whnfAppIota (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat
-              (decE hd) (va.push (decE (rdW (m.arr64 SPN) (ao + i))))
+              ap (decE hd) (va.push (decE (rdW (m.arr64 SPN) (ao + i))))
               (va.push (decE (rdW (m.arr64 SPN) (ao + i)))).size
             appStepT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE hd) ap
               (va.push (decE (rdW (m.arr64 SPN) (ao + i))))
@@ -493,15 +493,15 @@ theorem appLoop_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn :
           RefE.callE_zero hx
       | succ k' =>
       have hIo := appIota_ref p hp hcc k' (hk.mono (by omega)) F
-        (by omega) (by omega) ⟨m₂, Locals.init []⟩ a₁ dn vis fe MM eb mode d hd vo (vn + 1) _
-        ⟨hS₂, hmode, hebm⟩ hhd hva₂ (by rw [htop₂, hadd2]; omega)
+        (by omega) (by omega) ⟨m₂, Locals.init []⟩ a₁ dn vis fe MM eb mode d ap hd vo (vn + 1) _
+        ⟨hS₂, hmode, hebm⟩ hapW hhd hva₂ (by rw [htop₂, hadd2]; omega)
       refine RefE.bind_callE (s₀ := ⟨m₂, Locals.init []⟩)
         (x := fun c => whnfAppE.k_loop1 p (spTop m₀) (whnfAppE.k_whnf_app_iota p (k' + 1) mode vis d v
           hd vo (vn + 1) (if ap = rdW (m.arr64 SPN) (ao + an + i) then 1 else 0) ao an i (spTop m₀)
           ap c)) (fun _ => by simp only [whnfAppE.k_whnf_app_iota.eq_1, whnfAppE.k_loop1])
-        (RefE.coreSpec (whnfAppIotaE_spec p hp.appIota (k' + 1) ⟨m₂, Locals.init []⟩ mode vis d hd vo (vn + 1))
+        (RefE.coreSpec (whnfAppIotaE_spec p hp.appIota (k' + 1) ⟨m₂, Locals.init []⟩ mode vis d ap hd vo (vn + 1))
           hIo)
-        (fun hG => RefE.coreSpecE (whnfAppIotaE_spec p hp.appIota (k' + 1) ⟨m₂, Locals.init []⟩ mode vis d hd
+        (fun hG => RefE.coreSpecE (whnfAppIotaE_spec p hp.appIota (k' + 1) ⟨m₂, Locals.init []⟩ mode vis d ap hd
           vo (vn + 1)) hG.nv (hG.mono (by omega)) hIo) (fun rr m₃ _ hI => ?_)
       obtain ⟨-, ⟨M', hS₃, hK₃, hSt₃⟩, hresI, hrwI⟩ := hI
       have hva₃ : SpineR m₃ vo (vn + 1) (va.push (decE (rdW (m.arr64 SPN) (ao + i)))) :=
