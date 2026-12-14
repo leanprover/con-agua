@@ -187,7 +187,7 @@ ConLeche/Frontend/CheckerIO	parMapWorkersIO	88
 ConLeche/Frontend/CheckerIO	parWorker	26
 ConLeche/Frontend/ExportC	IndTypeRec.flags	12
 ConLeche/Frontend/ExportC	IndTypeRec.flagsPartial	8
-ConLeche/Frontend/ExportC	ScanErr.toError	7
+ConLeche/Frontend/ExportC	ScanErr.toError	6
 ConLeche/Frontend/ExportC	allMismatchF	144
 ConLeche/Frontend/ExportC	blockFlagsErr	59
 ConLeche/Frontend/ExportC	declOfF	39

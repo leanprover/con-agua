@@ -17,7 +17,7 @@ rev = "ba12834902fd19e837c97d0e5ea585d41348ee7e"
 [[require]]
 name = "con-ron"
 git = "/home/joachim/p/con-ron"
-rev = "8659440d0f8acf0e6d3c16ea4f0c46b3dc8c7248"
+rev = "ec96f76147f6ccb970aabe276bffc73bcae136a6"
 subDir = "proof"
 
 [[lean_lib]]
