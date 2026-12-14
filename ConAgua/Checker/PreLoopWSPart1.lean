@@ -183,7 +183,7 @@ open scoped Lean.Order
 
 /-! ## `builtin_prelude` -/
 
-/-- The call closure of `builtin_prelude` in `checkerProg` (278 functions). -/
+/-- The call closure of `builtin_prelude` in `checkerProg` (280 functions). -/
 def stageFns_builtin_prelude : List FnName := [
   "add_1", "add_n", "app_find", "app_push", "apply_level", "apply_nnum", "apply_nstr",
   "builtin_prelude", "bvar_find", "bvar_push", "const_find", "const_push", "ctl_sum", "decl_code",
@@ -196,14 +196,14 @@ def stageFns_builtin_prelude : List FnName := [
   "intern_lit", "intern_lit_bytes", "intern_lit_str", "intern_ls", "intern_max", "intern_nanon",
   "intern_nnum", "intern_nstr", "intern_param", "intern_proj", "intern_sort", "intern_succ",
   "intern_zero", "kara_mid", "kara_prods", "kara_sum", "lam_find", "lam_push", "letE_find",
-  "letE_push", "level_fresh", "level_get", "level_put", "lid_sp_clear", "limbs_eq", "lit_find",
-  "lit_find_bytes", "lit_find_str", "lit_hash", "lit_match", "lit_match_bytes", "lit_match_str",
-  "lit_push", "lit_push_bytes", "lit_push_str", "ls_find", "ls_match", "ls_push", "lsp_find",
-  "lsp_put", "max_find", "max_push", "mk_app", "mk_forall", "mk_lam", "mk_let", "mk_proj",
-  "mul_row", "mul_win", "mul_zeros", "name_fresh", "name_get", "name_put", "name_rec_pre",
-  "nanon_find", "nanon_push", "nat_add", "nat_mad", "nat_mul", "nat_trim", "nid_sp_clear",
-  "nnum_find", "nnum_push", "node_bin", "node_let", "node_proj", "nsp_find", "nsp_put",
-  "nstr_find", "nstr_match", "nstr_push", "param_find", "param_push", "parse_rule_d",
+  "letE_push", "level_fresh", "level_get", "level_get0", "level_put", "lid_sp_clear", "limbs_eq",
+  "lit_find", "lit_find_bytes", "lit_find_str", "lit_hash", "lit_match", "lit_match_bytes",
+  "lit_match_str", "lit_push", "lit_push_bytes", "lit_push_str", "ls_find", "ls_match", "ls_push",
+  "lsp_find", "lsp_put", "max_find", "max_push", "mk_app", "mk_forall", "mk_lam", "mk_let",
+  "mk_proj", "mul_row", "mul_win", "mul_zeros", "name_fresh", "name_get", "name_get0", "name_put",
+  "name_rec_pre", "nanon_find", "nanon_push", "nat_add", "nat_mad", "nat_mul", "nat_trim",
+  "nid_sp_clear", "nnum_find", "nnum_push", "node_bin", "node_let", "node_proj", "nsp_find",
+  "nsp_put", "nstr_find", "nstr_match", "nstr_push", "param_find", "param_push", "parse_rule_d",
   "pi_sort_tele_len", "pre_apply_decl", "pre_apply_dline", "pre_apply_expr", "pre_apply_ind",
   "pre_apply_rec", "pre_apply_str", "pre_byte_in", "pre_d_member", "pre_dec_chunk", "pre_decl_cv",
   "pre_decl_val", "pre_esc_digits", "pre_esc_eq", "pre_esc_hex", "pre_esc_next", "pre_esc_one",

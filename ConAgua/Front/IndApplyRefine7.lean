@@ -123,7 +123,7 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
     intro s hs; rw [wd_eq, _root_.L.toNat_add_of_lt _ _ (by omega)]
   obtain ⟨⟨c1, -, -⟩, c2, c3, c4, c5, c6, -⟩ := hrec
   rcases hl : lkW m NID (rdW (m.arr64 IFR) r) with _ | rnw
-  · rw [liftE_none, recE.k_name_get.none]; exact fun _ hk => absurd Err.cls_oob hk
+  · rw [liftE_none, recE.k_name_get0.none]; exact fun _ hk => absurd Err.cls_oob hk
   rw [liftE_some]
   rw [wd_eq] at hl
   have hname := (lkW_name hD a hl).1
@@ -134,7 +134,7 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
     intro R hR' e he; subst he; simpa [Err.cls] using hR'
   by_cases e8 : rdW (m.arr64 IFR) (r + 8) = np
   rotate_left
-  · rw [recE.k_name_get.abort1 p n r np tn cn tyn tyt fuel m rnw e8]
+  · rw [recE.k_name_get0.abort1 p n r np tn cn tyn tyt fuel m rnw e8]
     refine fun _ _ => ⟨by decide, _, hname, .inl fun heq => e8 ?_⟩
     rw [ix 8 (by decide)]; apply UInt64.toNat_inj.mp; simp only [show (8 : Word).toNat = 8 from rfl]
     rw [c6.1, heq]
@@ -142,7 +142,7 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
     rw [ix 8 (by decide)] at e8; rw [← c6.1]; simp only [show (8 : Word).toNat = 8 from rfl] at e8; rw [e8]
   by_cases e7 : rdW (m.arr64 IFR) (r + 7) = tn
   rotate_left
-  · rw [recE.k_name_get.abort2 p n r np tn cn tyn tyt fuel m rnw e8 e7]
+  · rw [recE.k_name_get0.abort2 p n r np tn cn tyn tyt fuel m rnw e8 e7]
     refine fun _ _ => ⟨by decide, _, hname, .inr ⟨e8', .inl fun heq => e7 ?_⟩⟩
     rw [ix 7 (by decide)]; apply UInt64.toNat_inj.mp; simp only [show (7 : Word).toNat = 7 from rfl]
     rw [c5.1, heq]
@@ -150,14 +150,14 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
     rw [ix 7 (by decide)] at e7; rw [← c5.1]; simp only [show (7 : Word).toNat = 7 from rfl] at e7; rw [e7]
   by_cases e6 : rdW (m.arr64 IFR) (r + 6) = cn
   rotate_left
-  · rw [recE.k_name_get.abort3 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
+  · rw [recE.k_name_get0.abort3 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
     refine fun _ _ => ⟨by decide, _, hname, .inr ⟨e8', .inr ⟨e7', .inl fun heq => e6 ?_⟩⟩⟩
     rw [ix 6 (by decide)]; apply UInt64.toNat_inj.mp; simp only [show (6 : Word).toNat = 6 from rfl]
     rw [c4.1, heq]
   have e6' : rc.numMinors = cn.toNat := by
     rw [ix 6 (by decide)] at e6; rw [← c4.1]; simp only [show (6 : Word).toNat = 6 from rfl] at e6; rw [e6]
   -- the indices check
-  rw [recE.k_name_get.arm1 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
+  rw [recE.k_name_get0.arm1 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
   rcases hn : nrpW m rnw with _ | ⟨f, tt⟩
   · rw [liftE_none, recE.k_name_rec_pre.none]; exact fun _ hk => absurd Err.cls_oob hk
   rw [liftE_some]

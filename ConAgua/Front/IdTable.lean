@@ -400,22 +400,24 @@ theorem tblFreshE_ok {m : Mem} {b : ArrId} {rj i w : Word} (h : tblFreshE m b rj
 `0` only on an id the table does not bind. -/
 theorem TblR.getE_rej (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
     {rj i : Word} {e : Err} (he : tblGetE m b rj i = .error e) (hc : e.cls ≠ 0) :
-    t.get? i.toNat = none := by
+    e = .abort rj ∧ t.get? i.toNat = none := by
   unfold tblGetE at he; split at he
   · cases he
   split at he
-  · exact h.fresh m b t i (by assumption)
+  · cases he; exact ⟨rfl, h.fresh m b t i (by assumption)⟩
   · cases he; exact absurd Err.cls_oob hc
 
 /-- **A rejected test is the twin's rebound index**: `tblFreshE` fails with a class other than
 `0` only on an id the table binds. -/
 theorem TblR.freshE_rej (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
     {rj i : Word} {e : Err} (he : tblFreshE m b rj i = .error e) (hc : e.cls ≠ 0) :
-    (t.get? i.toNat).isSome = true := by
+    e = .abort rj ∧ (t.get? i.toNat).isSome = true := by
   unfold tblFreshE at he; split at he
   · cases he
   split at he
-  · rename_i hb
+  · cases he
+    refine ⟨rfl, ?_⟩
+    rename_i hb
     unfold tblBound at hb
     by_cases hs : i < szW m b
     · rw [(h.dense i hs).1]; rfl

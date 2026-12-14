@@ -75,7 +75,7 @@ def lpLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
       if e <= i { DLP.u64[0] := top + cnt; return (top, cnt) };
       x := call read_nat(i, e);
       if x == 18446744073709551615 { abort R_LONG_NUMBER };
-      h := call name_get(x);
+      h := call name_get0(x);
       if len(DLP.u64) <= 1 + top + cnt { abort R_CAP_TABLE };
       DLP.u64[1 + top + cnt] := h;
       cnt += 1;
@@ -210,7 +210,7 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:437-487 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declCv : FunDecl := lfn (name, lps, type) locals (n, t, o, l) {
-  n := call name_get(name);
+  n := call name_get0(name);
   t := call expr_get(type);
   (o, l) := call lp_put(lps);
   return (n, t, o, l)
@@ -340,7 +340,7 @@ theorem lpLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : S
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
         L.Scan.Leaves.numEnd_spec p hE.expr.skip_digits hE.expr.num_end b hb64 n,
         L.Front.Fields.readNat_spec p b hE.expr.read_nat n,
-        nameGet_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
+        nameGet0_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
 
 theorem lpLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
@@ -382,10 +382,10 @@ end specs
 (`dcvW_cv`). -/
 l_model declCv_spec (p : Prog) (hE : DeclLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
   fns [hE.decl_cv ↦ dcvW list]
-  specs [nameGet_spec p hE.expr.front n, exprGet_spec p hE.expr n, lpPut_spec p hE b hb n]
+  specs [nameGet0_spec p hE.expr.front n, exprGet_spec p hE.expr n, lpPut_spec p hE b hb n]
   pre [s₀.mem.arr8 IN = b]
   keep [hE.expr.no_st8]
-  grind [arena_grind] guards ["name_get", "expr_get"]
+  grind [arena_grind] guards ["name_get0", "expr_get"]
 
 theorem dcvW_cv {b : Array UInt8} {m m₁ : Mem} {name lps type : Word} {r : List Word}
     (h : dcvW b m name lps type = some (r, m₁)) :
