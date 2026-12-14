@@ -260,7 +260,7 @@ theorem ncc_ref {p : Prog} (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe
     {c : NestCtx} {ds idx : List EIdx} (hS : StageR vis fe m a)
     (hU : UCtx dn vis fe m ctx c) (hds : decHL m dO.toNat dL.toNat = some ds)
     (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop m) (hidx : decHL m iO.toNat iL.toNat = some idx)
-    (hidxb : ∀ j < iL.toNat, iO.toNat + j < iwTop m) (hnH : H nn) (hP : PosMR m) :
+    (hidxb : ∀ j < iL.toNat, iO.toNat + j < iwTop m) (hnH : HW nn) (hP : PosMR m) :
     RefE (closedNV p _root_.L.Checker.nvFns = true) (nccE p k m ctx hp nn dO dL iO iL)
       (nccT c hp.toNat (decI nn) ds idx (pure ())) a
       (fun v _ a' => NccPost dn vis fe c a m hp nn ds idx v.2 a') := by

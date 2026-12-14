@@ -3,7 +3,6 @@ module
 import ConAgua.Arena.IWFrame
 import ConAgua.Arena.IndPosSpec.NkcW
 import ConAgua.Arena.StripTeleSpec
-public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndView
 import ConAgua.L.WordOff
 import ConAgua.Arena.Inst1Refine
@@ -31,8 +30,8 @@ local notation "V" => ConLeche.CheckMode.verified
 
 /-- A `Π` handle's view: its domain and body, decoded. -/
 theorem pos2_forall_view {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
-    {w : Word} (hS : StageR vis fe m a) (hw : H w) (h6 : tagW w = 6) (hne : eViewW m w ≠ []) :
-    ∃ d b, eViewW m w = [6, d, b, 0] ∧ H d ∧ H b ∧
+    {w : Word} (hS : StageR vis fe m a) (hw : HW w) (h6 : tagW w = 6) (hne : eViewW m w ≠ []) :
+    ∃ d b, eViewW m w = [6, d, b, 0] ∧ HW d ∧ HW b ∧
       (viewBind (decI w)).run a = .ok (some (decI d, decI b), a) ∧ (decI w : EIdx).tag = ETag.forallE := by
   obtain ⟨hvok, hew⟩ := eViewW_forall m w h6 hne
   obtain ⟨-, hty, hb⟩ := view_forall m a hS.check.arena.base w hw hvok h6

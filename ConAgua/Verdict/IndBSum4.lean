@@ -70,7 +70,7 @@ as `check_block_ctors` calls it; twin side: con-ron's `checkSumCtors_spec`'s pro
 @[refines ConRon.Arena.checkSumCtors]
 theorem scts_ref (hP : SumProg p) (hV : CcvProg p) (hcr : CrfF p) (hCS : CcvSims p dn)
     (T lo ll nP nIdx rs isP lg cvTaw : Word) (lps : List NIdx) (cvTa : IConstantVal)
-    (hT : H T) (hrs : H rs) {env₀ : ConLeche.Env} {TP : ConLeche.Name} {lpsP : List ConLeche.Name}
+    (hT : HW T) (hrs : HW rs) {env₀ : ConLeche.Env} {TP : ConLeche.Name} {lpsP : List ConLeche.Name}
     {rsP : ConLeche.Level} {cvTaP : ConLeche.ConstantVal} (hws : ConLeche.Expr.WScoped 0 cvTaP.type)
     (k : Nat) (hk : k ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (cO cL : Word) (cs : List (IConstantVal × Nat))
@@ -171,7 +171,7 @@ theorem scts_refC (hP : SumProg p) (hV : CcvProg p) (hcr : CrfF p) (hCS : CcvSim
     (T lo ll nP nIdx rs isP lg cvq cO cL : Word) (lps : List NIdx) (cvTa : IConstantVal)
     (cs : List (IConstantVal × Nat)) (TP : ConLeche.Name) (lpsP : List ConLeche.Name)
     (rsP : ConLeche.Level) (cvTaP : ConLeche.ConstantVal) (csP : List (ConLeche.ConstantVal × Nat))
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hT : H T) (hrs : H rs)
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hT : HW T) (hrs : HW rs)
     (hlps : decHL m lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop m)
     (hta : DecB (fun m => decCVp m cvq.toNat) m cvTa)
     (hcs : DecB (fun m => decPL m (decCN m) cO.toNat cL.toNat) m cs)

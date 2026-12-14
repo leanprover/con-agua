@@ -132,7 +132,7 @@ theorem romNamesToW_ok (ns : List ConLeche.Name) (hns : ns.all nameFits = true) 
     r.toNat = q.toNat + (encNames ns).length ∧ MemFrame PinA StoreC m m' ∧
     (AM.res (internNameList ns) a).length = ns.length ∧
     (∀ j, j < ns.length → (AM.res (internNameList ns) a)[j]? = some (decI (pinW m' (d.toNat + j))) ∧
-      (pinW m' (d.toNat + j)).toNat < 2 ^ 32) ∧
+      HW (pinW m' (d.toNat + j))) ∧
     (∀ i, (i < d.toNat ∨ d.toNat + ns.length ≤ i) → pinW m' i = pinW m i) := by
   induction ns with
   | nil =>

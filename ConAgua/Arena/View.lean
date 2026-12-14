@@ -84,21 +84,21 @@ theorem node_of {α : Type} [BEq α] [Hashable α] (C : ConsSch) (R : Mem → Wo
 
 end view
 
-theorem get_bvar (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 0) :
+theorem get_bvar (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 0) :
     tb.get (decE h) = (tb.bvars.node? (idxW h).toNat).map fun r => .bvar r.i := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar]
-theorem get_fvar (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 1) :
+theorem get_fvar (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 1) :
     tb.get (decE h) = (tb.fvars.node? (idxW h).toNat).map fun r => .fvar r.idx r.ty := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar]
-theorem get_sort (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 2) :
+theorem get_sort (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 2) :
     tb.get (decE h) = (tb.sorts.node? (idxW h).toNat).map fun r => .sort r.u := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort]
-theorem get_const (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 3) :
+theorem get_const (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 3) :
     tb.get (decE h) = (tb.consts.node? (idxW h).toNat).map fun r => .const r.n r.us := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort, ETag.const]
 /-- The `app` arm: the twin's `get` answers only for a wide word; a narrow word's wide index is
 `2^30` or more (`idxA_narrow`), so the index bound `hn` (from the L count check) excludes it. -/
-theorem get_app (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 4)
+theorem get_app (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 4)
     (hn : (idxA h).toNat < 2 ^ 30) :
     tb.get (decE h) = (tb.apps.node? (idxA h).toNat).map fun r => .app r.f r.a := by
   have hw : h.toNat / 2 ^ 30 % 2 = 1 := by
@@ -108,23 +108,23 @@ theorem get_app (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h =
   rw [decE_eq]
   simp [ETables.get, decI_tag h hh, hg, decI_isWide_true h hw, decI_idxA h hw, ETag.bvar,
     ETag.fvar, ETag.sort, ETag.const, ETag.app]
-theorem get_lam (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 5) :
+theorem get_lam (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 5) :
     tb.get (decE h) = (tb.lams.node? (idxW h).toNat).map fun r => .lam r.ty r.body := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort, ETag.const,
     ETag.app, ETag.lam]
-theorem get_forall (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 6) :
+theorem get_forall (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 6) :
     tb.get (decE h) = (tb.foralls.node? (idxW h).toNat).map fun r => .forallE r.ty r.body := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort, ETag.const,
     ETag.app, ETag.lam, ETag.forallE]
-theorem get_proj (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 9) :
+theorem get_proj (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 9) :
     tb.get (decE h) = (tb.projs.node? (idxW h).toNat).map fun r => .proj r.n r.i r.e := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort, ETag.const,
     ETag.app, ETag.lam, ETag.forallE, ETag.letE, ETag.lit, ETag.proj]
-theorem get_let (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 7) :
+theorem get_let (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 7) :
     tb.get (decE h) = (tb.lets.node? (idxW h).toNat).map fun r => .letE r.ty r.val r.body := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort, ETag.const,
     ETag.app, ETag.lam, ETag.forallE, ETag.letE]
-theorem get_lit (tb : ETables) (h : Word) (hh : h.toNat < 2 ^ 32) (hg : tagW h = 8) :
+theorem get_lit (tb : ETables) (h : Word) (hh : HW h) (hg : tagW h = 8) :
     tb.get (decE h) = (tb.lits.node? (idxW h).toNat).map fun r => .lit r.l := by
   simp [ETables.get, decE_tag h hh, hg, decE_idx h (narrow_of_tagW h (by rw [hg]; decide)), ETag.bvar, ETag.fvar, ETag.sort, ETag.const,
     ETag.app, ETag.lam, ETag.forallE, ETag.letE, ETag.lit]
@@ -185,7 +185,7 @@ words (`fvarRangeGo`'s `fvar` arm needs the index, unlike `bvarBoundGo`'s). -/
 theorem view_fvar_idx (hv : viewOK m h FVAR) (hg : tagW h = 1) :
     a.store.view (decE h) = some (.fvar (tfld m FVAR (tierW h) (idxW h) 0).toNat
       (decE (tfld m FVAR (tierW h) (idxW h) 1))) ∧
-    (tfld m FVAR (tierW h) (idxW h) 1).toNat < 2 ^ 32 := by
+    HW (tfld m FVAR (tierW h) (idxW h) 1) := by
   obtain ⟨k, hk, hi, hty⟩ := node_of m a h fvarCS FVRecRel (·.fvars) _ hR.fvar hv.2
   rw [hty, decE_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_fvar _ h hh hg, Tbl.node?, hk, hi]; rfl, L.Arena.idx_word_lt32 _⟩
@@ -217,8 +217,8 @@ theorem app_idx_lt (hc : idxA h < tcnt m APP (tierW h)) : (idxA h).toNat < 2 ^ 3
 theorem view_app (hv : viewOKA m h) (hg : tagW h = 4) :
     a.store.view (decE h) = some (.app (decE (tfld m APP (tierW h) (idxA h) 0))
       (decE (tfld m APP (tierW h) (idxA h) 1))) ∧
-    (tfld m APP (tierW h) (idxA h) 0).toNat < 2 ^ 32 ∧
-    (tfld m APP (tierW h) (idxA h) 1).toNat < 2 ^ 32 := by
+    HW (tfld m APP (tierW h) (idxA h) 0) ∧
+    HW (tfld m APP (tierW h) (idxA h) 1) := by
   obtain ⟨k, hk, hf, ha⟩ := node_ofI m a h appCS ARecRel (·.apps) _ hR.app (idxA h) hv.2
   rw [hf, ha, decE_word, decE_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_app _ h hh hg (app_idx_lt m a hR h hv.2), Tbl.node?, hk]; rfl,
@@ -227,8 +227,8 @@ theorem view_app (hv : viewOKA m h) (hg : tagW h = 4) :
 theorem view_lam (hv : viewOK m h LAM) (hg : tagW h = 5) :
     a.store.view (decE h) = some (.lam (decE (tfld m LAM (tierW h) (idxW h) 0))
       (decE (tfld m LAM (tierW h) (idxW h) 1))) ∧
-    (tfld m LAM (tierW h) (idxW h) 0).toNat < 2 ^ 32 ∧
-    (tfld m LAM (tierW h) (idxW h) 1).toNat < 2 ^ 32 := by
+    HW (tfld m LAM (tierW h) (idxW h) 0) ∧
+    HW (tfld m LAM (tierW h) (idxW h) 1) := by
   obtain ⟨k, hk, hf, ha⟩ := node_of m a h lamCS LaRecRel (·.lams) _ hR.lam hv.2
   rw [hf, ha, decE_word, decE_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_lam _ h hh hg, Tbl.node?, hk]; rfl, L.Arena.idx_word_lt32 _,
@@ -237,8 +237,8 @@ theorem view_lam (hv : viewOK m h LAM) (hg : tagW h = 5) :
 theorem view_forall (hv : viewOK m h FORALL) (hg : tagW h = 6) :
     a.store.view (decE h) = some (.forallE (decE (tfld m FORALL (tierW h) (idxW h) 0))
       (decE (tfld m FORALL (tierW h) (idxW h) 1))) ∧
-    (tfld m FORALL (tierW h) (idxW h) 0).toNat < 2 ^ 32 ∧
-    (tfld m FORALL (tierW h) (idxW h) 1).toNat < 2 ^ 32 := by
+    HW (tfld m FORALL (tierW h) (idxW h) 0) ∧
+    HW (tfld m FORALL (tierW h) (idxW h) 1) := by
   obtain ⟨k, hk, hf, ha⟩ := node_of m a h forallCS FaRecRel (·.foralls) _ hR.forallE hv.2
   rw [hf, ha, decE_word, decE_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_forall _ h hh hg, Tbl.node?, hk]; rfl, L.Arena.idx_word_lt32 _,
@@ -248,9 +248,9 @@ theorem view_let (hv : viewOK m h LET) (hg : tagW h = 7) :
     a.store.view (decE h) = some (.letE (decE (tfld m LET (tierW h) (idxW h) 0))
       (decE (tfld m LET (tierW h) (idxW h) 1))
       (decE (tfld m LET (tierW h) (idxW h) 2))) ∧
-    (tfld m LET (tierW h) (idxW h) 0).toNat < 2 ^ 32 ∧
-    (tfld m LET (tierW h) (idxW h) 1).toNat < 2 ^ 32 ∧
-    (tfld m LET (tierW h) (idxW h) 2).toNat < 2 ^ 32 := by
+    HW (tfld m LET (tierW h) (idxW h) 0) ∧
+    HW (tfld m LET (tierW h) (idxW h) 1) ∧
+    HW (tfld m LET (tierW h) (idxW h) 2) := by
   obtain ⟨k, hk, hf, ha, hb⟩ := node_of m a h letCS LeRecRel (·.lets) _ hR.letE hv.2
   rw [hf, ha, hb, decE_word, decE_word, decE_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_let _ h hh hg, Tbl.node?, hk]; rfl, L.Arena.idx_word_lt32 _,
@@ -260,8 +260,8 @@ theorem view_proj (hv : viewOK m h PROJ) (hg : tagW h = 9) :
     a.store.view (decE h) = some (.proj (decI (tfld m PROJ (tierW h) (idxW h) 0))
       (tfld m PROJ (tierW h) (idxW h) 1).toNat
       (decE (tfld m PROJ (tierW h) (idxW h) 2))) ∧
-    (tfld m PROJ (tierW h) (idxW h) 0).toNat < 2 ^ 32 ∧
-    (tfld m PROJ (tierW h) (idxW h) 2).toNat < 2 ^ 32 := by
+    HW (tfld m PROJ (tierW h) (idxW h) 0) ∧
+    HW (tfld m PROJ (tierW h) (idxW h) 2) := by
   obtain ⟨k, hk, hn, hi, he⟩ := node_of m a h projCS PJRecRel (·.projs) _ hR.proj hv.2
   rw [hn, hi, he, decE_word, decI_word]
   exact ⟨by rw [view_tier m a hR h hh hv.1, get_proj _ h hh hg, Tbl.node?, hk]; rfl, L.Arena.idx_word_lt32 _,

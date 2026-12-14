@@ -70,7 +70,7 @@ theorem ofNat_mul2_add1_toNat (j : Nat) (hj : j < 2 ^ 63) : (UInt64.ofNat j * 2 
 
 /-- **A push extends the accumulator.** -/
 theorem LeafR.push {m : Mem} {k : Word} {acc : List (Nat × EIdx)} (h : LeafR m k acc) (x y : Word)
-    (hl : ¬ m.len64 LVS >>> 1 ≤ k) (hy : y.toNat < 2 ^ 32) :
+    (hl : ¬ m.len64 LVS >>> 1 ≤ k) (hy : HW y) :
     LeafR (lvsPush m k x y) (k + 1) ((x.toNat, decE y) :: acc) := by
   have hl' : k.toNat < (m.arr64 LVS).size % 2 ^ 64 / 2 := by
     have := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp hl)
@@ -130,7 +130,7 @@ theorem lvsPush_frame (m : Mem) (k x y : Word) : MemFrame [LVS] [] m (lvsPush m 
 
 /-! ## `leaf_mem` -/
 
-theorem lfmW_ok (a : Array Word) (x y : Word) (hy : y.toNat < 2 ^ 32) :
+theorem lfmW_ok (a : Array Word) (x y : Word) (hy : HW y) :
     ∀ (kn : Nat) (k : Word), k.toNat = kn → kn < 2 ^ 63 →
       (∀ j, j < kn → (rdW a (UInt64.ofNat j * 2 + 1)).toNat < 2 ^ 32) →
       lfmW a x y k = if leafMem (lvsList a kn) x.toNat (decE y) then 1 else 0 := by
@@ -210,14 +210,14 @@ theorem flNodeA_run (acc : List (Nat × EIdx)) (seen : Std.HashMap EIdx Unit) (F
 def FlGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (seen : Std.HashMap EIdx Unit) (acc : List (Nat × EIdx))
     (h k c k' : Word), ArenaD m a → MemoRG flSch bmKey decU m seen → LeafR m k acc →
-    h.toNat < 2 ^ 32 → flW n m h k c = some (k', m') →
+    HW h → flW n m h k c = some (k', m') →
     ∃ acc' seen', (fvarLeavesGo acc seen c.toNat (decE h)).run a = .ok ((acc', seen'), a) ∧
       MemoRG flSch bmKey decU m' seen' ∧ LeafR m' k' acc' ∧ FlFrame m m'
 
 def FlNodeOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (seen : Std.HashMap EIdx Unit) (acc : List (Nat × EIdx))
     (h k c k' : Word), ArenaD m a → MemoRG flSch bmKey decU m seen → LeafR m k acc →
-    h.toNat < 2 ^ 32 → flNodeW n m h k c = some (k', m') →
+    HW h → flNodeW n m h k c = some (k', m') →
     ∃ acc' seen', (flNodeA acc seen c.toNat (decE h)).run a = .ok ((acc', seen'), a) ∧
       MemoRG flSch bmKey decU m' seen' ∧ LeafR m' k' acc' ∧ FlFrame m m'
 
@@ -270,7 +270,7 @@ theorem flNodeW.k_fl_go_3_eq (n : Nat) (c b : Word) (o : Option (Word × Mem)) :
 /-- Two children in a row. -/
 theorem flSeq_ok (n : Nat) (ih : FlGoOK n) (m m' : Mem) (a : AState) (seen : Std.HashMap EIdx Unit)
     (acc : List (Nat × EIdx)) (hD : ArenaD m a) (hM : MemoRG flSch bmKey decU m seen) (k : Word)
-    (hL : LeafR m k acc) (fw bw c k' : Word) (hf : fw.toNat < 2 ^ 32) (hb' : bw.toNat < 2 ^ 32)
+    (hL : LeafR m k acc) (fw bw c k' : Word) (hf : HW fw) (hb' : HW bw)
     (hb : flNodeW.k_fl_go n c bw (flW n m fw k c) = some (k', m')) :
     ∃ acc' seen', (do
         let (acc, seen) ← fvarLeavesGo acc seen c.toNat (decE fw)
@@ -436,14 +436,14 @@ theorem lsbNodeA_run (bl : List (Nat × EIdx)) (memo : Std.HashMap EIdx Bool) (F
 
 def LsbGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (memo : Std.HashMap EIdx Bool) (bl : List (Nat × EIdx)) (h k c r : Word),
-    ArenaD m a → MemoRG lsbSch bmKey decBW m memo → LeafR m k bl → h.toNat < 2 ^ 32 →
+    ArenaD m a → MemoRG lsbSch bmKey decBW m memo → LeafR m k bl → HW h →
     lsbW n m h k c = some (r, m') →
     ∃ memo', (leavesSubGo bl memo c.toNat (decE h)).run a = .ok ((r != 0, memo'), a) ∧
       MemoRG lsbSch bmKey decBW m' memo' ∧ r ≤ 1 ∧ LsbFrame m m'
 
 def LsbNodeOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (memo : Std.HashMap EIdx Bool) (bl : List (Nat × EIdx)) (h k c r : Word),
-    ArenaD m a → MemoRG lsbSch bmKey decBW m memo → LeafR m k bl → h.toNat < 2 ^ 32 →
+    ArenaD m a → MemoRG lsbSch bmKey decBW m memo → LeafR m k bl → HW h →
     lsbNodeW n m h k c = some (r, m') →
     ∃ memo', (lsbNodeA bl memo c.toNat (decE h)).run a = .ok ((r != 0, memo'), a) ∧
       MemoRG lsbSch bmKey decBW m' memo' ∧ r ≤ 1 ∧ LsbFrame m m'
@@ -519,7 +519,7 @@ theorem lsbGoOK_succ (n : Nat) (ih : LsbNodeOK n) : LsbGoOK (n + 1) := by
 
 theorem lsbAnd_ok (n : Nat) (ih : LsbGoOK n) (m m' : Mem) (a : AState) (memo : Std.HashMap EIdx Bool)
     (bl : List (Nat × EIdx)) (hD : ArenaD m a) (hM : MemoRG lsbSch bmKey decBW m memo) (k : Word)
-    (hL : LeafR m k bl) (fw bw c r : Word) (hf : fw.toNat < 2 ^ 32) (hb' : bw.toNat < 2 ^ 32)
+    (hL : LeafR m k bl) (fw bw c r : Word) (hf : HW fw) (hb' : HW bw)
     (hb : lsbNodeW.k_lsb_go n k c bw (lsbW n m fw k c) = some (r, m')) :
     ∃ memo', (do
         let (rf, memo) ← leavesSubGo bl memo c.toNat (decE fw)
@@ -663,7 +663,7 @@ abbrev LgFrame (m m' : Mem) : Prop := MemFrame [FLM, LSM, LVS] [154, 155, 156, 1
 
 /-- **The model of `leaf_guard` refines `leafGuard coreWalkFuel`.** -/
 theorem lgW_ok (n : Nat) (m m' : Mem) (a : AState) (hD : ArenaD m a) (hM : LgMemoOK m)
-    (fab base r : Word) (hfab : fab.toNat < 2 ^ 32) (hbase : base.toNat < 2 ^ 32)
+    (fab base r : Word) (hfab : HW fab) (hbase : HW base)
     (hb : lgW (n + 1) m fab base = some (r, m')) :
     (leafGuard coreWalkFuel (decE fab) (decE base)).run a = .ok (r != 0, a) ∧ LgMemoOK m' ∧ r ≤ 1 ∧
       LgFrame m m' := by

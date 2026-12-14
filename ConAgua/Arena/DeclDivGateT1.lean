@@ -97,7 +97,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 theorem ggC (hD : DmProg6 p) (hcrf : L.Ind.CrfF p) {pe : Word} {P : ConLeche.Expr} {k : Nat}
     {m m' : Mem} {a : AState} {r : List Word}
     (hcall : callW p k "ground_guards" [vis, pe] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hl1 : H pe) (hpd : denoteE a.store (decI pe) = some P)
+    (hC : StageC dn vis fe env m a) (hl1 : HW pe) (hpd : denoteE a.store (decI pe) = some P)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (groundGuards fe (decI pe)).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
       CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
@@ -226,7 +226,7 @@ con-ron's `RunsC` lemmas. -/
 theorem tpgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) {nw ty : Word}
     {nm : ConLeche.Name} {T : ConLeche.Expr} {k : Nat} {m m' : Mem} {a : AState} {r : List Word}
     (hcall : callW p k "type_pin_guard" [vis, nw, ty] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hn1 : H nw) (hl1 : H ty)
+    (hC : StageC dn vis fe env m a) (hn1 : HW nw) (hl1 : HW ty)
     (hn : denoteN a.store.ns (decI nw) = some nm) (ht : denoteE a.store (decI ty) = some T)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (typePinGuard fe (decI nw) (decI ty)).run a = .ok (x, a') ∧
@@ -473,7 +473,7 @@ type pins by their `StageR` refinements and con-ron's choice lemmas, the guards 
 theorem pgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) {ps c : Word} {ip : INatOpPinSet}
     {psP : ConLeche.NatOpPinSet} {nm : ConLeche.Name} {k : Nat} {m m' : Mem} {a : AState}
     {r : List Word} (hcall : callW p k "div_mod_pin_guard" [ps, vis, c] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hc : H c) (hP : PinSetR m ps ip)
+    (hC : StageC dn vis fe env m a) (hc : HW c) (hP : PinSetR m ps ip)
     (hps : PinSetDenote a.store ip psP) (hn : denoteN a.store.ns (decI c) = some nm)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (divModPinGuard ip fe (decI c)).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
@@ -629,7 +629,7 @@ theorem cgC (hD : DmProg5 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind
     {nm : ConLeche.Name} {v ex px : ConLeche.Expr} {hx : List ConLeche.Expr} {k : Nat} {m m' : Mem}
     {a : AState} {r : List Word}
     (hcall : callW p k "div_mod_cert_guard" [vis, c, annVal, ho, hl, eqE, proof] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hc : H c) (hann : H annVal) (heq : H eqE) (hpr : H proof)
+    (hC : StageC dn vis fe env m a) (hc : HW c) (hann : HW annVal) (heq : HW eqE) (hpr : HW proof)
     (hd : decHL m ho.toNat hl.toNat = some hyps) (hb : ho.toNat + hl.toNat ≤ iwTop m)
     (hn : denoteN a.store.ns (decI c) = some nm) (hv : denoteE a.store (decE annVal) = some v)
     (hh : Frontend.denoteEList a.store hyps = some hx) (he : denoteE a.store (decE eqE) = some ex)
@@ -842,7 +842,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 
 /-- **`div_mod_certs_guard_go` under `StageC`** (`cggo_ref`'s; con-ron's `divModCertsGuardGo_run`). -/
 theorem cggoC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hs0 : SubstC0 p vis fe)
-    (hsA : SubstCAll p vis fe) (c annVal : Word) (hc : H c) (hann : H annVal)
+    (hsA : SubstCAll p vis fe) (c annVal : Word) (hc : HW c) (hann : HW annVal)
     {nm : ConLeche.Name} {v : ConLeche.Expr} :
     ∀ (ss : List (List EIdx × EIdx)) (xs : List (List ConLeche.Expr × ConLeche.Expr))
       (proofs : List EIdx) (ps : List ConLeche.Expr) (so sl po pl : Word) (k : Nat) (m : Mem)
@@ -950,7 +950,7 @@ theorem cgsC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.In
     {psP : ConLeche.NatOpPinSet} {nm : ConLeche.Name} {v : ConLeche.Expr} {k : Nat} {m m' : Mem}
     {a : AState} {r : List Word}
     (hcall : callW p k "div_mod_certs_guard" [ps, vis, c, annVal] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hc : H c) (hann : H annVal) (hP : PinSetR m ps ip)
+    (hC : StageC dn vis fe env m a) (hc : HW c) (hann : HW annVal) (hP : PinSetR m ps ip)
     (hps : PinSetDenote a.store ip psP) (hn : denoteN a.store.ns (decI c) = some nm)
     (hv : denoteE a.store (decE annVal) = some v) (hCr : L.Stubs.CrOK m) :
     ∃ x a', (divModCertsGuard ip fe (decI c) (decE annVal)).run a = .ok (x, a') ∧

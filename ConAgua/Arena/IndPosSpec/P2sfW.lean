@@ -58,7 +58,7 @@ local notation "V" => ConLeche.CheckMode.verified
 
 theorem p2sfW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (dO dL : Word) (ds : List EIdx) (m0 : Mem) (hlen : ds.length = dL.toNat)
-    (hel : ∀ j < dL.toNat, ∃ w, (m0.arr64 IW)[dO.toNat + j]? = some w ∧ H w ∧ ds[j]? = some (decI w))
+    (hel : ∀ j < dL.toNat, ∃ w, (m0.arr64 IW)[dO.toNat + j]? = some w ∧ HW w ∧ ds[j]? = some (decI w))
     (hb : dO.toNat + dL.toNat ≤ iwTop m0) :
     ∀ (n : Nat) (m m' : Mem) (a : AState) (k f : Word) (r : List Word),
     p2sfW n m dO dL k f = some (r, m') → StageR vis fe m a → IWGrow m0 m → k.toNat ≤ dL.toNat → PosMR m →

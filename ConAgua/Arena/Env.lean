@@ -355,7 +355,7 @@ theorem nidx_word_inj {n n' : NIdx} (h : n.word.toUInt64 = n'.word.toUInt64) : n
   rw [← decI_word n, ← decI_word n', h]
 
 theorem decTbl_name {a : Nat → Option Word} {p : Nat} {t : IProjTable} (h : decTbl a p = some t) :
-    ∃ w, a (p + ProjTbl.structName.toNat) = some w ∧ w.toNat < 2 ^ 32 ∧ t.structName = decI w := by
+    ∃ w, a (p + ProjTbl.structName.toNat) = some w ∧ HW w ∧ t.structName = decI w := by
   simp only [decTbl, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
     Option.some.injEq] at h
   obtain ⟨n, hn, -, -, -, -, -, -, -, -, -, -, rfl⟩ := h
@@ -666,7 +666,7 @@ instance (m : Mem) (vis w : Word) : Decidable (ownHit m vis w) := by unfold ownH
 instance (m : Mem) (w : Word) : Decidable (baseHit m w) := by unfold baseHit; infer_instance
 
 /-- **`find?` through the rows.** -/
-theorem EnvR.find_eq (h : EnvR m vis fe) {w : Word} (hw : w.toNat < 2 ^ 32) :
+theorem EnvR.find_eq (h : EnvR m vis fe) {w : Word} (hw : HW w) :
     fe.find? (decI w) =
       if ownHit m vis w then decCI (erecP m) (ownRaw m w).2.toNat
       else if baseHit m w then decCI (erecP m) (baseRow m w).2.toNat else none := by
@@ -702,7 +702,7 @@ theorem EnvR.find_eq (h : EnvR m vis fe) {w : Word} (hw : w.toNat < 2 ^ 32) :
         · rw [ite_eq_right l, ite_eq_right (fun e => l ((sub1_lt_iff b0).mp e.2))]
 
 /-- A hit decodes. -/
-theorem EnvR.hit_dec (h : EnvR m vis fe) {w : Word} (hw : w.toNat < 2 ^ 32) :
+theorem EnvR.hit_dec (h : EnvR m vis fe) {w : Word} (hw : HW w) :
     (ownHit m vis w → ∃ ci, decCI (erecP m) (ownRaw m w).2.toNat = some ci) ∧
     (baseHit m w → ∃ ci, decCI (erecP m) (baseRow m w).2.toNat = some ci) := by
   have hn := decI_word_self (k := .name) w hw
@@ -742,7 +742,7 @@ theorem decTbl_lt {m : Mem} {p : Nat} {t : IProjTable} (h : decTbl (erecP m) p =
   omega
 
 /-- **`rawTable?` through the rows.** -/
-theorem EnvR.rawTable_eq (h : EnvR m vis fe) {t : Word} (ht : t.toNat < 2 ^ 32) :
+theorem EnvR.rawTable_eq (h : EnvR m vis fe) {t : Word} (ht : HW t) :
     fe.rawTable? (decI t) =
       if ownTbl m t ≠ 0 then decTbl (erecP m) ((ownTbl m t).toNat - 1)
       else if baseTblHit m t then decTbl (erecP m) (baseTbl m t).2.toNat else none := by
@@ -777,7 +777,7 @@ theorem EnvR.rawTable_eq (h : EnvR m vis fe) {t : Word} (ht : t.toNat < 2 ^ 32) 
     simp only [c1, ite_false, ne_eq, not_false_eq_true, ite_true, htb]
 
 /-- A base table hit decodes. -/
-theorem EnvR.tblHit_dec (h : EnvR m vis fe) {t : Word} (ht : t.toNat < 2 ^ 32) :
+theorem EnvR.tblHit_dec (h : EnvR m vis fe) {t : Word} (ht : HW t) :
     (ownTbl m t ≠ 0 → ∃ tb, decTbl (erecP m) ((ownTbl m t).toNat - 1) = some tb) ∧
     (baseTblHit m t → ∃ tb, decTbl (erecP m) (baseTbl m t).2.toNat = some tb) := by
   have hn := decI_word_self (k := .name) t ht
@@ -939,7 +939,7 @@ theorem EnvR.push (h : EnvR m vis fe) {q : Word} {ci : IConstantInfo}
 
 /-- **`popTemp`**: the own row of `w` (the newest push, counter `vis`) put back to `(c, q)`, the
 row read before that push (`prev` its decoding), and the view lowered. -/
-theorem EnvR.popTemp (h : EnvR m vis fe) {w c q : Word} (hw : w.toNat < 2 ^ 32) (ht : rowTag w ≤ 2)
+theorem EnvR.popTemp (h : EnvR m vis fe) {w c q : Word} (hw : HW w) (ht : rowTag w ≤ 2)
     (hb : rowIx w + 1 < (m.arr64 (ownArr w)).size) (hv : vis ≠ 0) (htop : (ownRaw m w).1 = vis)
     (hc32 : c.toNat < 2 ^ 32) (hcv : c ≠ 0 → c.toNat - 1 < vis.toNat - 1)
     (hcd : c ≠ 0 → ∃ ci, decCI (erecP m) q.toNat = some ci)
@@ -1377,7 +1377,7 @@ theorem envFind_spec (hg : p.lookup "env_row_get" = some envRowGetL)
 
 /-- `find?` from `env_find`'s result. -/
 theorem EnvR.find_res {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis fe) {w : Word}
-    (hw : w.toNat < 2 ^ 32) :
+    (hw : HW w) :
     fe.find? (decI w) = envFound m ((findRes m vis w).headD 0) ((findRes m vis w).tail.headD 0) ∧
       ((findRes m vis w).headD 0 ≠ 0 →
         ∃ ci, decCI (erecP m) ((findRes m vis w).tail.headD 0).toNat = some ci) := by
@@ -1396,7 +1396,7 @@ record decodes. -/
 theorem envFind_refines (hg : p.lookup "env_row_get" = some envRowGetL)
     (hb : p.lookup "base_row_get" = some baseRowGetL) (hp : p.lookup "env_find" = some envFindL)
     (n : Nat) (s₀ : St) {fe : IFEnv} (vis w : Word)
-    (hE : EnvR s₀.mem vis fe) (hw : w.toNat < 2 ^ 32) :
+    (hE : EnvR s₀.mem vis fe) (hw : HW w) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "env_find" [w, vis]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
@@ -1430,7 +1430,7 @@ theorem rawTable_spec (ho : p.lookup "tbl_own_get" = some tblOwnGetL)
 
 /-- `rawTable?` from `raw_table`'s result. -/
 theorem EnvR.rawTable_res {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis fe) {t : Word}
-    (ht : t.toNat < 2 ^ 32) :
+    (ht : HW t) :
     fe.rawTable? (decI t) = tblFound m (rawRes m t) ∧
       (rawRes m t ≠ 0 → ∃ tb, decTbl (erecP m) ((rawRes m t).toNat - 1) = some tb) := by
   have key := hE.rawTable_eq ht
@@ -1456,7 +1456,7 @@ theorem EnvR.rawTable_res {m : Mem} {vis : Word} {fe : IFEnv} (hE : EnvR m vis f
 theorem rawTable_refines (ho : p.lookup "tbl_own_get" = some tblOwnGetL)
     (hb : p.lookup "tbl_base_get" = some tblBaseGetL) (hp : p.lookup "raw_table" = some rawTableL)
     (n : Nat) (s₀ : St) {fe : IFEnv} (vis t : Word)
-    (hE : EnvR s₀.mem vis fe) (ht : t.toNat < 2 ^ 32) :
+    (hE : EnvR s₀.mem vis fe) (ht : HW t) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "raw_table" [t]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
@@ -1498,7 +1498,7 @@ theorem findTable_spec (hP : FindTableProg p) (n : Nat) (s₀ : St) (vis t : Wor
 /-- **`find_table` refines `IFEnv.findTable?`**: the result decodes to the twin's table. -/
 @[refines ConRon.Arena.IFEnv.findTable?]
 theorem findTable_refines (hP : FindTableProg p) (n : Nat) (s₀ : St) {fe : IFEnv} (vis t : Word)
-    (hE : EnvR s₀.mem vis fe) (ht : t.toNat < 2 ^ 32) :
+    (hE : EnvR s₀.mem vis fe) (ht : HW t) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "find_table" [vis, t]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
@@ -1552,7 +1552,7 @@ theorem envPopTemp_spec (hs : p.lookup "env_row_set" = some envRowSetL)
 @[refines ConRon.Arena.IFEnv.popTemp]
 theorem envPopTemp_refines (hs : p.lookup "env_row_set" = some envRowSetL)
     (hp : p.lookup "env_pop_temp" = some envPopTempL) (n : Nat) (s₀ : St) {fe : IFEnv}
-    (vis w c q : Word) (hE : EnvR s₀.mem vis fe) (hw : w.toNat < 2 ^ 32) (hv : vis ≠ 0)
+    (vis w c q : Word) (hE : EnvR s₀.mem vis fe) (hw : HW w) (hv : vis ≠ 0)
     (htop : (ownRaw s₀.mem w).1 = vis) (hc32 : c.toNat < 2 ^ 32)
     (hcv : c ≠ 0 → c.toNat - 1 < vis.toNat - 1)
     (hcd : c ≠ 0 → ∃ ci, decCI (erecP s₀.mem) q.toNat = some ci)

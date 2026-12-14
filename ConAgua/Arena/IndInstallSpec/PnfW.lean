@@ -130,7 +130,7 @@ open L.Arena
 theorem pos3_consH {p : Prog} (hP : NfsProg p) {n : Nat} {vis : Word}
     {fe : IFEnv} {a : AState} {m m' : Mem} {x o l : Word} {r : List Word} {xs : List EIdx}
     (h : callW p n "sl_cons" [x, o, l] m = some (r, m')) (hS : StageR vis fe m a)
-    (hb : o.toNat + l.toNat ≤ iwTop m) (hx : x.toNat < 2 ^ 32) (hxs : decHL m o.toNat l.toNat = some xs) :
+    (hb : o.toNat + l.toNat ≤ iwTop m) (hx : HW x) (hxs : decHL m o.toNat l.toNat = some xs) :
     StageR vis fe m' a ∧ IWGrow m m' ∧ MFr [] [] m m' ∧
       decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat = some (decI x :: xs) ∧
       (r.headD 0).toNat + (r.tail.headD 0).toNat = iwTop m' := by

@@ -238,7 +238,7 @@ theorem depsArmW_eq {p : Prog} {n : Nat} {m1 : Mem} {pi c : Word} {f : Nat → W
   simp only [UInt64.reduceToNat, Nat.reduceAdd]
 
 theorem natOpDeps_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word}
-    (hc : c.toNat < 2 ^ 32) :
+    (hc : HW c) :
     (natOpDeps (decI c)).run a = .ok ((depsW m c).map decI, a) := by
   have hd : ∀ i, 1 ≤ i → i ≤ 48 → ((decI c : NIdx) = decI (pinW m i) ↔ c = pinW m i) :=
     fun i h1 h2 => decI_inj_iff hc (pin_lt hF i h1 h2)
@@ -297,7 +297,7 @@ theorem pinRecW_get (m : Mem) (i : Nat) (h : i < (pinRecW m).length) (hi : i < 1
   all_goals first | rfl | omega
 
 theorem natOpDeps_ref (hN : NatGateProg p) (c : Word) :
-    CallRef p "nat_op_deps" [c] (fun m a => StageR vis fe m a ∧ H c) (natOpDeps (decI c))
+    CallRef p "nat_op_deps" [c] (fun m a => StageR vis fe m a ∧ HW c) (natOpDeps (decI c))
       (KeepPost vis fe (decRL (fun m => decHL m) 0)) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc⟩ hcall => ?_
   have hw := callW_model (M := fun mm => natOpDepsW p k mm c) (natOpDeps_specW p hN.lNatOpDeps k · c) hcall
@@ -318,7 +318,7 @@ theorem natOpDeps_ref (hN : NatGateProg p) (c : Word) :
 
 @[refines ConRon.Arena.natOpDeps]
 theorem natOpDeps_refines (hN : NatGateProg p) (c : Word) :
-    RefAM p "nat_op_deps" [c] (fun m a => StageR vis fe m a ∧ H c) (natOpDeps (decI c))
+    RefAM p "nat_op_deps" [c] (fun m a => StageR vis fe m a ∧ HW c) (natOpDeps (decI c))
       (KeepPost vis fe (decRL (fun m => decHL m) 0)) :=
   (natOpDeps_ref hN c).refAM
 

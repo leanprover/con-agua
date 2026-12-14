@@ -41,17 +41,17 @@ theorem RelW.sim {α : Type} {W : Mem → List Word → Option (List Word × Mem
 section sims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
 
-theorem simFvarTypeD (hS : StageR vis fe m a) {e : Word} (he : H e) :
+theorem simFvarTypeD (hS : StageR vis fe m a) {e : Word} (he : HW e) :
     RSim (ftdF m [e]) (fvarTypeD (decI e)) a (KP vis fe m decW0E) :=
   (ftdF_ok (fun _ => none) vis fe e he).sim hS
 
-theorem simGetAppArgs (hS : StageR vis fe m a) {e : Word} (he : H e) :
+theorem simGetAppArgs (hS : StageR vis fe m a) {e : Word} (he : HW e) :
     RSim (gaaF m [CWF, e]) (getAppArgs coreWalkFuel (decI e)) a
       (KP vis fe m (decRL (fun m => decHL m) 0)) := by
   have h := (gaaF_ok (fun _ => none) vis fe CWF e he).sim hS; rw [CWF_eq] at h; exact h
 
 /-- `open_pis_at_fvars_f`'s real refinement (`opfF_ok`): the walk memos kept. -/
-theorem simOpenPisF (hS : StageR vis fe m a) (hA : AbsOK m) {k e i : Word} (he : H e) :
+theorem simOpenPisF (hS : StageR vis fe m a) (hA : AbsOK m) {k e i : Word} (he : HW e) :
     RSim (opfF m [k, e, i]) (openPisAtFvarsF k.toNat (decI e) i.toNat) a
       (fun b a' x => KP vis fe m decOLE b a' x ∧ AbsOK b.2) := by
   rintro ⟨r, m'⟩ h
@@ -76,7 +76,7 @@ theorem recW_stage {vis : Word} {fe : IFEnv} {m m' : Mem}
 /-! ## `pi_binders` under the stage relation -/
 
 theorem piBW_room (n : Nat) (m m' : Mem) (a : AState) (fuel h : Word) (rs : List Word)
-    (hR : ArenaR m a) (hp : piBW n m fuel h = some (rs, m')) (hh : H h)
+    (hR : ArenaR m a) (hp : piBW n m fuel h = some (rs, m')) (hh : HW h)
     (hsz : (m.arr64 IW).size < 2 ^ 64) (hc : 200 < (m.arr64 CTL).size)
     (htop : iwTop m ≤ (m.arr64 IW).size) : iwTop m' ≤ (m'.arr64 IW).size := by
   rcases n with _ | n
@@ -109,7 +109,7 @@ theorem piBW_room (n : Nat) (m m' : Mem) (a : AState) (fuel h : Word) (rs : List
 
 /-- `pi_binders` as a simulation: the twin keeps its state, the binders a slice below the top. -/
 theorem simPiBinders {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} (n : Nat) (hS : StageR vis fe m a) {h : Word} (hh : H h) :
+    {a : AState} (n : Nat) (hS : StageR vis fe m a) {h : Word} (hh : HW h) :
     RSim (piBW n m CWF h) (ConRon.Arena.piBinders coreWalkFuel (decI h)) a
       (fun b a' x => StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧
         decHL b.2 (b.1.headD 0).toNat (b.1.tail.headD 0).toNat = some x.1 ∧

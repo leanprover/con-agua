@@ -123,6 +123,10 @@ grind_pattern [arena_grind] AM.res_bind => AM.res (x >>= f) a
 /-- An expression handle as an L word, and back. -/
 def decE (w : Word) : EIdx := ConRon.Arena.Idx.ofWord w.toUInt32
 
+/-- A handle word: an index of any kind, below `2^32`, so that `decE`/`decI` (which keep the low
+32 bits) lose nothing. An `abbrev`, so that `omega` and `decide` read it as the bound. -/
+abbrev HW (w : Word) : Prop := w.toNat < 2 ^ 32
+
 /-! ## The arena function and its L counterpart -/
 
 /-- `nat_add_lit(oa, la, ob, lb)`: add two literal slices and intern the sum, refused above the

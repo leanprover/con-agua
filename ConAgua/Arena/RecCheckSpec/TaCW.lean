@@ -229,7 +229,7 @@ theorem taMR_low {m m' : Mem} (hf : LowFr m m') {mp : Std.HashMap EIdx EIdx} (h 
 /-- **The `const` arm**: a read; the hole of a member at the walk's levels. -/
 theorem taCW_ok (n : Nat) {m m' : Mem} {no nl lvls ho hl h nn vus r : Word} {names : List NIdx}
     {holes : List EIdx} (hc : taCW n m no nl lvls ho hl h nn vus = some (r, m'))
-    (hlv : H lvls) (hn : H nn) (hvus : H vus)
+    (hlv : HW lvls) (hn : HW nn) (hvus : HW vus)
     (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hho : decHL m ho.toNat hl.toNat = some holes) (hhb : ho.toNat + hl.toNat < 2 ^ 64) :
     m' = m ∧ decE r = taConstT names (decI lvls) holes (decE h) (decI nn) (decI vus) := by
@@ -298,7 +298,7 @@ abbrev TaQ (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (m : 
 
 def TaGoOK (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (n : Nat) : Prop :=
   ∀ (m : Mem) (a : AState) (no nl lvls ho hl f h : Word) (names : List NIdx) (holes : List EIdx)
-    (mp : Std.HashMap EIdx EIdx), StageR vis fe m a → H h → H lvls →
+    (mp : Std.HashMap EIdx EIdx), StageR vis fe m a → HW h → HW lvls →
     TaIn m no nl ho hl names holes → taMR m mp →
     Sim (taGoW n m no nl lvls ho hl f h)
       (ConRon.Arena.targetAbsGo names (decI lvls) holes mp f.toNat (decE h)) a (TaQ dn fe vis m)
@@ -316,7 +316,7 @@ theorem taBin_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) 
     (h1n : K1 none = none) (h1s : ∀ a2 m1, K1 (some (a2, m1)) = K2 a2 (taGoW k m1 no nl lvls ho hl f1 y))
     (h2n : ∀ a2, K2 a2 none = none) (h2s : ∀ a2 x2 m2, K2 a2 (some (x2, m2)) = mkW m2 a2 x2)
     (names : List NIdx) (holes : List EIdx)
-    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hx : H x) (hy : H y) (hlv : H lvls)
+    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hx : HW x) (hy : HW y) (hlv : HW lvls)
     (hI : TaIn m no nl ho hl names holes) (hM : taMR m mp) :
     Sim (K1 (taGoW k m no nl lvls ho hl f1 x)) (do
         let (t2, mm) ← ConRon.Arena.targetAbsGo names (decI lvls) holes mp f1.toNat (decE x)
@@ -335,7 +335,7 @@ theorem taBin_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) 
 theorem taLet_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (k : Nat)
     (ih : TaGoOK dn fe vis k)
     (m : Mem) (a : AState) (no nl lvls ho hl f1 x y z : Word) (names : List NIdx) (holes : List EIdx)
-    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hx : H x) (hy : H y) (hz : H z) (hlv : H lvls)
+    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hx : HW x) (hy : HW y) (hz : HW z) (hlv : HW lvls)
     (hI : TaIn m no nl ho hl names holes) (hM : taMR m mp) :
     Sim (taNodeW.k_target_abs_go_7 k no nl lvls ho hl f1 y z (taGoW k m no nl lvls ho hl f1 x)) (do
         let (t2, mm) ← ConRon.Arena.targetAbsGo names (decI lvls) holes mp f1.toNat (decE x)
@@ -362,7 +362,7 @@ theorem taLet_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) 
 theorem taProj_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (k : Nat)
     (ih : TaGoOK dn fe vis k)
     (m : Mem) (a : AState) (no nl lvls ho hl f1 x y z : Word) (names : List NIdx) (holes : List EIdx)
-    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hz : H z) (hlv : H lvls)
+    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hz : HW z) (hlv : HW lvls)
     (hI : TaIn m no nl ho hl names holes) (hM : taMR m mp) :
     Sim (taNodeW.k_target_abs_go_10 x y (taGoW k m no nl lvls ho hl f1 z)) (do
         let (x2, mm) ← ConRon.Arena.targetAbsGo names (decI lvls) holes mp f1.toNat (decE z)
@@ -379,7 +379,7 @@ theorem taProj_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
 theorem taNode_arm (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (k : Nat)
     (ih : TaGoOK dn fe vis k) (vl : List Word) (v : ENodeView) (hvr : ViewR vl v) (hnv : NodeVr v)
     (m : Mem) (a : AState) (no nl lvls ho hl f1 h : Word) (names : List NIdx) (holes : List EIdx)
-    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hlv : H lvls)
+    (mp : Std.HashMap EIdx EIdx) (hS : StageR vis fe m a) (hlv : HW lvls)
     (hI : TaIn m no nl ho hl names holes) (hM : taMR m mp) :
     Sim (taNodeW (k + 1) m no nl lvls ho hl f1 (vl.headD 0) (vl.tail.headD 0) (vl.tail.tail.headD 0)
       (vl.tail.tail.tail.headD 0)) (taArm names (decI lvls) holes mp f1.toNat (decE h) v) a
@@ -439,7 +439,7 @@ theorem taGo_nodeCase (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : W
     (hF : f.toNat = F + 1) (hf0 : f ≠ 0) (vl : List Word) (v : ENodeView) (hvr : ViewR vl v)
     (hnv : NodeVr v) (hv : a.store.view (decE h) = some v) (hvle : eViewW m h = vl) (hvl : vl ≠ [])
     (hgs : vl.headD 0 = 4 ∨ vl.headD 0 = 5 ∨ vl.headD 0 = 6 ∨ vl.headD 0 = 7 ∨ vl.headD 0 = 9)
-    (hS : StageR vis fe m a) (hh : H h) (hlv : H lvls)
+    (hS : StageR vis fe m a) (hh : HW h) (hlv : HW lvls)
     (hI : TaIn m no nl ho hl names holes) (hM : taMR m mp) :
     Sim (taGoW (j + 1) m no nl lvls ho hl f h)
       (ConRon.Arena.targetAbsGo names (decI lvls) holes mp (F + 1) (decE h)) a (TaQ dn fe vis m) := by
@@ -525,7 +525,7 @@ theorem taGoOK (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (n
 theorem taAW_ok (n : Nat) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl lvls ho hl e r : Word) (names : List NIdx) (holes : List EIdx)
     (mp0 : Std.HashMap EIdx EIdx)
-    (hb : taAW n m no nl lvls ho hl e = some (r, m')) (hS : StageR vis fe m a) (he : H e) (hlv : H lvls)
+    (hb : taAW n m no nl lvls ho hl e = some (r, m')) (hS : StageR vis fe m a) (he : HW e) (hlv : HW lvls)
     (hdec : decHL m no.toNat nl.toNat = some names) (hit : no.toNat + nl.toNat ≤ iwTop m)
     (hho : decHL m ho.toNat hl.toNat = some holes) (hht : ho.toNat + hl.toNat ≤ iwTop m) (hM : taMR m mp0) :
     ∃ a' mp1, (ConRon.Arena.targetAbs names (decI lvls) holes (decE e)).run a = .ok (decE r, a') ∧

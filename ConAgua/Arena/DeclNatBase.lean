@@ -219,7 +219,7 @@ theorem pinWord_ref_aux {vis : Word} {fe : IFEnv} {α : Type}
   exact ⟨hl, x, a₀, hrun, hS, IWGrow.refl _, hd⟩
 
 /-- The level-list decoder of a result word. -/
-def decW0S (_m : Mem) (r : List Word) (e : LsIdx) : Prop := (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = e
+def decW0S (_m : Mem) (r : List Word) (e : LsIdx) : Prop := HW (r.headD 0) ∧ decI (r.headD 0) = e
 
 theorem pinWord52_ref {vis : Word} {fe : IFEnv} (p : Prog)
     (hp : p.lookup "pin_word" = some pinWordL) :
@@ -411,7 +411,7 @@ theorem sinternW_hw (m : Mem) (a : AState) (hR : SuccR m a) (u : Word) (w : Word
 
 /-- `intern_succ` under the stage relation. -/
 theorem internSucc_stage {vis : Word} {fe : IFEnv} {m m' : Mem}
-    {a : AState} {r : Word} (hS : StageR vis fe m a) (u : Word) (hu : u.toNat < 2 ^ 32)
+    {a : AState} {r : Word} (hS : StageR vis fe m a) (u : Word) (hu : HW u)
     (hI : sinternW m u = some (r, m')) :
     ∃ a', (internLNode (.succ (decI u))).run a = .ok (decI r, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' := by
@@ -474,7 +474,7 @@ structure MasterProg (p : Prog) : Prop where
 section interners
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Prog}
 
-theorem internConst_ref (hM : MasterProg p) (f x : Word) (hf : H f) (hx : H x) :
+theorem internConst_ref (hM : MasterProg p) (f x : Word) (hf : HW f) (hx : HW x) :
     CallRef p "intern_const" [f, x] (StageR vis fe)
       (internE (.const (decI f) (decI x))) (KeepPost vis fe decW0E) := by
   refine CallRef.of_triple fun n s₀ a₀ hS => ?_
@@ -483,7 +483,7 @@ theorem internConst_ref (hM : MasterProg p) (f x : Word) (hf : H f) (hx : H x) :
   obtain ⟨a', hrun, hS', hg⟩ := internConst_stage hS f x hf hx hI
   exact ⟨hl, decE (r.headD 0), a', hrun, hS', hg, L.Arena.ceinternW_hw _ _ hS.check.arena.base.const f x hf hx _ _ hI, rfl⟩
 
-theorem internFVar_ref (hM : MasterProg p) (u ty : Word) (hty : H ty) :
+theorem internFVar_ref (hM : MasterProg p) (u ty : Word) (hty : HW ty) :
     CallRef p "intern_fvar" [u, ty] (StageR vis fe)
       (internE (.fvar u.toNat (decE ty))) (KeepPost vis fe decW0E) := by
   refine CallRef.of_triple fun n s₀ a₀ hS => ?_
@@ -537,7 +537,7 @@ theorem mkProj_ref (hM : MasterProg p) (n i e : Word) :
   obtain ⟨a', hrun, hS', hg⟩ := mkProj_stage hS n i e hI
   exact ⟨hl, decE (r.headD 0), a', hrun, hS', hg, L.Arena.mkProjW_hw _ _ hS.check.arena n i e _ _ hI, rfl⟩
 
-theorem internSucc_ref (hM : MasterProg p) (u : Word) (hu : H u) :
+theorem internSucc_ref (hM : MasterProg p) (u : Word) (hu : HW u) :
     CallRef p "intern_succ" [u] (StageR vis fe)
       (internLNode (.succ (decI u))) (KeepPost vis fe decW0L) := by
   refine CallRef.of_triple fun n s₀ a₀ hS => ?_
@@ -570,7 +570,7 @@ section prims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Prog}
 
 theorem constE_ref (hM : MasterProg p) (nm : Word) :
-    CallRef p "const_e" [nm] (fun m a => StageR vis fe m a ∧ H nm) (constE (decI nm))
+    CallRef p "const_e" [nm] (fun m a => StageR vis fe m a ∧ HW nm) (constE (decI nm))
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hnm⟩ hc => ?_
   have hw := callW_model (M := fun mm => constEW p k mm nm) (constE_specW p hM.lConstE k · nm) hc
@@ -620,7 +620,7 @@ section slc
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Prog}
 
 theorem slContains_ref {k : IdxKind} (hp : p.lookup "sl_contains" = some slContains) (o l x : Word)
-    (xs : List (Idx k)) (hx : H x) :
+    (xs : List (Idx k)) (hx : HW x) :
     CallRef p "sl_contains" [o, l, x]
       (fun m a => StageR vis fe m a ∧ decHL m o.toNat l.toNat = some xs)
       (pure (xs.contains (decI x)) : AM Bool) (KeepPost vis fe decW0B) := by
@@ -650,7 +650,7 @@ def decFd (m : Mem) (r : List Word) :
   | some ci => r.headD 0 = 1 ∧ decCI (erecP m) (r.tail.headD 0).toNat = some ci
 
 theorem envFind_call {vis : Word} {fe : IFEnv} {p : Prog}
-    (hM : MasterProg p) (w : Word) (hw : H w) {n : Nat} {m m' : Mem} {r : List Word}
+    (hM : MasterProg p) (w : Word) (hw : HW w) {n : Nat} {m m' : Mem} {r : List Word}
     (hE : EnvR m vis fe) (h : callW p n "env_find" [w, vis] m = some (r, m')) :
     m' = m ∧ decFd m r (fe.find? (decI w)) := by
   obtain ⟨s', rfl, h1, -, h3⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)

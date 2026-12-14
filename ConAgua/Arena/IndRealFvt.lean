@@ -70,7 +70,7 @@ theorem StageR.frame_hi {vis : Word} {fe : IFEnv} {m m' : Mem}
 /-- A decoded `IW` handle slice, word by word. -/
 theorem decHL_word {m : Mem} {o l : Word} {xs : List EIdx} (h : decHL m o.toNat l.toNat = some xs)
     (hsz : (m.arr64 IW).size < 2 ^ 64) (i : Nat) (hi : i < l.toNat) :
-    ∃ w, rdW (m.arr64 IW) (o + i.toUInt64) = w ∧ w.toNat < 2 ^ 32 ∧
+    ∃ w, rdW (m.arr64 IW) (o + i.toUInt64) = w ∧ HW w ∧
       xs[i]? = some (decI w) := by
   have hl : xs.length = l.toNat := decHL_length m h
   have hb : o.toNat + l.toNat ≤ (m.arr64 IW).size := hslice?_bound _ _ _ _ h (by omega)
@@ -195,7 +195,7 @@ theorem ftdsGoW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEn
       (∀ j : Nat, k.toNat ≤ j → j < l.toNat →
         rdW (m.arr64 IW) (o + j.toUInt64) = rdW (m0.arr64 IW) (o + j.toUInt64)) →
       r = [q, l] ∧ ∃ ws : List Word, m' = wrIW m (q + k) ws ∧ ws.length = l.toNat - k.toNat ∧
-        (∀ w ∈ ws, w.toNat < 2 ^ 32) ∧
+        (∀ w ∈ ws, HW w) ∧
         (fvarTypeDs (xs.drop k.toNat)).run a = .ok (ws.map decI, a) := by
   have hxl : xs.length = l.toNat := decHL_length m0 hxs
   intro f
@@ -562,7 +562,7 @@ theorem gaaF_frame {m m' : Mem} {args r : List Word} (h : gaaF m args = some (r,
 /-- **`get_app_args_f`'s model refines `getAppArgs`** (replaces `IndStubs.getAppArgs_spec`):
 `get_app_args` (`getAppArgs_refinesR`), the stack slice into a fresh pool slice
 (`s2iW_wr`, `recPost_wr`, `slice_keep`), the stack top put back (`StageR.frame_hi`). -/
-theorem gaaF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (f e : Word) (he : H e) :
+theorem gaaF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (f e : Word) (he : HW e) :
     RelW gaaF [f, e] (StageR vis fe) (getAppArgs f.toNat (decI e))
       (KeepPost vis fe (decRL (fun m => decHL m) 0)) := by
   intro m m' a r h hS

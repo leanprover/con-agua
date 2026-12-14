@@ -52,10 +52,10 @@ l_model abstractPrefix_spec (p : Prog) (hp : p.lookup "abstract_prefix" = some a
 
 theorem absPrefW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (m m' : Mem) (a : AState) (k c e : Word) (r : List Word)
-    (h : absPrefW m k c e = some (r, m')) (hS : StageR vis fe m a) (he : H e)
+    (h : absPrefW m k c e = some (r, m')) (hS : StageR vis fe m a) (he : HW e)
     (_hb : c.toNat + k.toNat < 2 ^ 64) (hA : AbsOK m) :
     ∃ x a', (ConRon.Arena.abstractPrefix k.toNat c.toNat (decI e)).run a = .ok (x, a') ∧
-      StageR vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = x ∧
+      StageR vis fe m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = x ∧
       AbsOK m' := by
   rw [absPrefW] at h
   obtain ⟨⟨ra, m1⟩, ha, h⟩ := of_K h (absPrefW.k_ar_entry.none ..)
@@ -81,7 +81,7 @@ l_model abstractPrefixList_spec (p : Prog) (hap : p.lookup "abstract_prefix" = s
 theorem rcSl_step {k : IdxKind} {m : Mem} {o l : Word} {xs : List (Idx k)}
     (h : decHL m o.toNat l.toNat = some xs) (hl : l ≠ 0) (hb : o.toNat + l.toNat < 2 ^ 64) :
     ∃ x xs' w, xs = x :: xs' ∧ decHL m (o + 1).toNat (l - 1).toNat = some xs' ∧
-      rdW (m.arr64 IW) o = w ∧ w.toNat < 2 ^ 32 ∧ decI w = x ∧
+      rdW (m.arr64 IW) o = w ∧ HW w ∧ decI w = x ∧
       (o + 1).toNat = o.toNat + 1 ∧ (l - 1).toNat + 1 = l.toNat := by
   have hpos : l.toNat ≠ 0 := fun h0 => hl (UInt64.toNat_inj.mp (by simpa using h0))
   obtain ⟨c1, hc1⟩ : ∃ c1, l.toNat = c1 + 1 := ⟨l.toNat - 1, by omega⟩

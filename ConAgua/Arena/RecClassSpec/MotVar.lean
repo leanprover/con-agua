@@ -33,7 +33,7 @@ theorem classRecOf_refines (p : Prog) (hp : p.lookup "class_rec_of" = some class
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧
       (match ConRon.Arena.classRecOf rc cs t.toNat with
         | none => r = [0, 0]
-        | some nm => r.headD 0 = 1 ∧ (r.tail.headD 0).toNat < 2 ^ 32 ∧ decI (r.tail.headD 0) = nm);
+        | some nm => r.headD 0 = 1 ∧ HW (r.tail.headD 0) ∧ decI (r.tail.headD 0) = nm);
       ⊤⦄ := by
   refine triple_post (classRecOf_spec p hp n s₀ rco rcl cgo cgl t) ?_
   rintro r s' ⟨hl, hm, hw⟩
@@ -79,7 +79,7 @@ theorem classGenSlotVar_refines (p : Prog) (hpin : p.lookup "pin_word" = some pi
     ⦃fun s_ => s_ = s₀⦄ invoke p (exec p n) "class_gen_slot_var" [g, s]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.ClassGen.slotVar G s.toNat) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.ClassGen.slotVar G s.toNat) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decE (r.headD 0) = AM.res (ConRon.Arena.ClassGen.slotVar G s.toNat) a₀; ⊤⦄ := by
   refine triple_post (slotVar_spec p hpin hsf hsp his hff hfp hif hp n s₀ g s) ?_
   rintro r s' ⟨hl, hm⟩
@@ -106,7 +106,7 @@ theorem classGenMotVar_refines (p : Prog) (hpin : p.lookup "pin_word" = some pin
     ⦃fun s_ => s_ = s₀⦄ invoke p (exec p (n + 1)) "class_gen_mot_var" [g, c]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.ClassGen.motVar G c.toNat) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.ClassGen.motVar G c.toNat) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decE (r.headD 0) = AM.res (ConRon.Arena.ClassGen.motVar G c.toNat) a₀; ⊤⦄ := by
   refine triple_post (motVar_spec p hpin hsf hsp his hff hfp hif hsv hms hp n s₀ g c) ?_
   rintro r s' ⟨hl, hm⟩
@@ -120,7 +120,7 @@ refinement, under the walk memos, and `get_app_args`). -/
 theorem classGenIhParts_refines (p : Prog) (hp : p.lookup "class_gen_ih_parts" = some classGenIhParts)
     (had : AdF p) (hopf : OpfF p) (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
     (vis : Word) (fe : IFEnv)
-    (g t tele w d : Word) (G : ClassGen) (hS : StageR vis fe s₀.mem a₀) (hw : H w)
+    (g t tele w d : Word) (G : ClassGen) (hS : StageR vis fe s₀.mem a₀) (hw : HW w)
     (hcls : decAt s₀.mem (decPL s₀.mem (decTM s₀.mem)) (g.toNat + 3) = some G.cls)
     (hsz : (s₀.mem.arr64 IW).size + 5 < 2 ^ 64) (hA : AbsOK s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "class_gen_ih_parts" [g, t, tele, w, d]

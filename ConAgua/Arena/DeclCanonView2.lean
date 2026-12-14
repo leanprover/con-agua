@@ -165,7 +165,7 @@ theorem viewLs_specW (p : Prog) (hn : p.lookup "ls_node" = some lsNode)
 
 /-- **The converse of `lsNodeW_store`**: a returning `ls_node` means the twin's `viewLs` succeeds. -/
 theorem lsView_of_lsNodeW {m : Mem} {a : AState} (hR : ArenaR m a) {h : Word}
-    (hh : h.toNat < 2 ^ 32) (hne : lsNodeW m h ≠ []) :
+    (hh : HW h) (hne : lsNodeW m h ≠ []) :
     ∃ ids : List LIdx, a.store.lss.view (decI h) = some ids := by
   have hg : tagW h = 0 := Classical.byContradiction fun c => hne (by simp [lsNodeW, c])
   have hsc : ¬ (tierW h ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0) := fun c => hne (by simp [lsNodeW, hg, c])
@@ -230,7 +230,7 @@ def PoolSmall (m : Mem) : Prop := pcap m < 2 ^ 64
 
 theorem viewLsW_ok {vis : Word} {fe : IFEnv} {a : AState}
     {n : Nat} {m m' : Mem} {us : Word} {r : List Word} (h : viewLsW n m us = some (r, m'))
-    (hS : StageR vis fe m a) (hu : us.toNat < 2 ^ 32) (hP : PoolSmall m) :
+    (hS : StageR vis fe m a) (hu : HW us) (hP : PoolSmall m) :
     ∃ ids : List LIdx, (viewLs (decI us)).run a = .ok (ids, a) ∧ StageR vis fe m' a ∧
       IWGrow m m' ∧ decRL (fun m => decHL m) 0 m' r ids ∧ PoolSmall m' := by
   have hsz := hS.iw.iwSize; have hc := hS.iw.ctl

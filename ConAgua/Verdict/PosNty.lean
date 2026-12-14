@@ -108,7 +108,7 @@ structure NtyPostV (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
     (ConRon.Arena.instPisWith kk.ds tl).run a4 = .ok (some ty, a')
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
-  hw : H w
+  hw : HW w
   dec : decI w = ty
   den : ∃ tyP, denoteE a'.store ty = some tyP
   abs : AbsOK m'

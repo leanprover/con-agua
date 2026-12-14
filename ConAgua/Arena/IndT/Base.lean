@@ -66,7 +66,7 @@ variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name} 
 include hq in
 /-- `whnf_top` read through `realCall p`, as a `RSim` with `KPT`. -/
 theorem whnfT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep e : Word) (he : H e) :
+    (hS : StageT dn vis fe m a) (dep e : Word) (he : HW e) :
     RSim (realCall p n "whnf_top" [vis, dep, e] m) (whnf V fe checkFuel dep.toNat (decI e)) a
       (KPT dn vis fe m decW0E) :=
   (hq.whnfTop_sim n hn hS dep e he).rsim
@@ -74,7 +74,7 @@ theorem whnfT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
 include hq in
 /-- `infer_type_core` read through `realCall p`. -/
 theorem inferT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep e : Word) (he : H e) :
+    (hS : StageT dn vis fe m a) (dep e : Word) (he : HW e) :
     RSim (realCall p n "infer_type_core" [vis, dep, e] m)
       (inferTypeCore V fe checkFuel dep.toNat (decI e)) a (KPT dn vis fe m decW0E) :=
   (hq.inferTypeCore_sim n hn hS dep e he).rsim
@@ -82,7 +82,7 @@ theorem inferT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
 include hq in
 /-- `ensure_sort_core` read through `realCall p`. -/
 theorem ensureSortT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep t : Word) (ht : H t) :
+    (hS : StageT dn vis fe m a) (dep t : Word) (ht : HW t) :
     RSim (realCall p n "ensure_sort_core" [vis, dep, t] m)
       (ensureSortCore V fe checkFuel dep.toNat (decI t)) a (KPT dn vis fe m decW0L) :=
   (hq.ensureSortCore_sim n hn hS dep t ht).rsim
@@ -90,7 +90,7 @@ theorem ensureSortT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
 include hq in
 /-- `is_def_eq_core` read through `realCall p` (the result decoded by `decW0B`). -/
 theorem isDefEqT_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hS : StageT dn vis fe m a) (dep x y : Word) (hx : H x) (hy : H y) :
+    (hS : StageT dn vis fe m a) (dep x y : Word) (hx : HW x) (hy : HW y) :
     RSim (realCall p n "is_def_eq_core" [vis, dep, x, y] m)
       (isDefEqCore V fe checkFuel dep.toNat (decI x) (decI y)) a
       (fun b a' c => StageT dn vis fe b.2 a' ∧ IWGrow m b.2 ∧ decBool b.1 = c) :=

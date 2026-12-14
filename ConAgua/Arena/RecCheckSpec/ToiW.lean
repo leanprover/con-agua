@@ -48,7 +48,7 @@ structure ToiProg (p : Prog) : Prop where
 /-- `inst_pis_with` from a stable decoding of the arguments. -/
 theorem instW_okB {dn : NIdx → Option ConLeche.Name} {fe : IFEnv} {vis : Word} {n : Nat}
     {m m' : Mem} {a : AState} {ao al e : Word} {args : List EIdx} {r : List Word}
-    (h : instW n m ao al e = some (r, m')) (hS : StageR vis fe m a) (he : H e)
+    (h : instW n m ao al e = some (r, m')) (hS : StageR vis fe m a) (he : HW e)
     (hdec : DecB (fun m => decHL m ao.toNat al.toNat) m args) (hb : ao.toNat + al.toNat < 2 ^ 64) :
     ∃ x a', (ConRon.Arena.instPisWith args (decI e)).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' ∧ decOE m' r x := by
@@ -67,7 +67,7 @@ theorem instW_okB {dn : NIdx → Option ConLeche.Name} {fe : IFEnv} {vis : Word}
 
 /-- The words `[bsl, x]` of `target_outside_inst` denote the twin's `(index count, sort)`. -/
 def ToiR (r : List Word) (x : Nat × LIdx) : Prop :=
-  r = [r.headD 0, r.tail.headD 0] ∧ (r.headD 0).toNat = x.1 ∧ (r.tail.headD 0).toNat < 2 ^ 32 ∧
+  r = [r.headD 0, r.tail.headD 0] ∧ (r.headD 0).toNat = x.1 ∧ HW (r.tail.headD 0) ∧
     decI (r.tail.headD 0) = x.2
 
 end L.Ind

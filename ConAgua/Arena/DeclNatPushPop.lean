@@ -31,7 +31,7 @@ theorem pushPop_stage {p : Prog} (hP : EnvFlagsProg p)
     {k k' : Nat} {vis pw nw : Word} {fe : IFEnv} {a a2 : AState} {m m1 m2 m3 : Mem}
     {ci : IConstantInfo} {r1 r3 : List Word}
     (hS : StageR vis fe m a) (hci : decCI (erecP m) pw.toNat = some ci) (hnm : ci.name = decI nw)
-    (hn : nw.toNat < 2 ^ 32)
+    (hn : HW nw)
     (h1 : callW p k "env_push" [vis, pw] m = some (r1, m1))
     (hS2 : StageR (r1.headD 0) (fe.push ci) m2 a2) (hg : IWGrow m m2) (hO : ownC m2 = ownC m1)
     (h3 : callW p k' "env_pop_temp" [r1.headD 0, nw, (ownRaw m nw).1, (ownRaw m nw).2] m2 =

@@ -1146,7 +1146,7 @@ theorem natBeqLit_refinesA (n : Nat) (s₀ : St) (a₀ : AState) (hR : ArenaR s�
     (oa la ob lb t f us : Word) (ha : SliceOK s₀.mem oa la) (hb : SliceOK s₀.mem ob lb)
     (hna : Norm (vpool s₀.mem) oa.toNat la.toNat)
     (hnb : Norm (vpool s₀.mem) ob.toNat lb.toNat)
-    (ht : t.toNat < 2 ^ 32) (hf : f.toNat < 2 ^ 32) (hu : us.toNat < 2 ^ 32)
+    (ht : HW t) (hf : HW f) (hu : HW us)
     (hT : boolTrueName.run a₀ = .ok (decI t, a₀)) (hF : boolFalseName.run a₀ = .ok (decI f, a₀))
     (hE : emptyLevels.run a₀ = .ok (decI us, a₀)) :
     ⦃fun s => s = s₀⦄
@@ -1180,7 +1180,7 @@ theorem natBleLit_refinesA (n : Nat) (s₀ : St) (a₀ : AState) (hR : ArenaR s�
     (oa la ob lb t f us : Word) (ha : SliceOK s₀.mem oa la) (hb : SliceOK s₀.mem ob lb)
     (hna : Norm (vpool s₀.mem) oa.toNat la.toNat)
     (hnb : Norm (vpool s₀.mem) ob.toNat lb.toNat)
-    (ht : t.toNat < 2 ^ 32) (hf : f.toNat < 2 ^ 32) (hu : us.toNat < 2 ^ 32)
+    (ht : HW t) (hf : HW f) (hu : HW us)
     (hT : boolTrueName.run a₀ = .ok (decI t, a₀)) (hF : boolFalseName.run a₀ = .ok (decI f, a₀))
     (hE : emptyLevels.run a₀ = .ok (decI us, a₀)) :
     ⦃fun s => s = s₀⦄

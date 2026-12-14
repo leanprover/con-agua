@@ -60,7 +60,7 @@ local notation "V" => ConLeche.CheckMode.verified
 def TeleOutC (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (env : ConLeche.Env)
     (m : Mem) (r : List Word) (x : IConstantVal × LIdx) (m' : Mem) (a' : AState) : Prop :=
   StageC dn vis fe env m' a' ∧ IWGrow m m' ∧ decCVp m' (r.headD 0).toNat = some x.1 ∧
-    CVExt m' (r.headD 0).toNat ∧ H (r.tail.headD 0) ∧ decI (r.tail.headD 0) = x.2
+    CVExt m' (r.headD 0).toNat ∧ HW (r.tail.headD 0) ∧ decI (r.tail.headD 0) = x.2
 
 theorem TeleOutC.toR {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
     {env : ConLeche.Env} {m : Mem} {r : List Word} {x : IConstantVal × LIdx} {m' : Mem}

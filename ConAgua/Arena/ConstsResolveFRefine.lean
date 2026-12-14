@@ -113,7 +113,7 @@ include hp
 /-- **`env_find(w, vis)` as a call**: memory unchanged, and the word says whether `w` has a row in
 the environment. -/
 theorem envFind_callW {n : Nat} {m m' : Mem} {w : Word} {r : List Word}
-    (hE : EnvR m vis fe) (hw : w.toNat < 2 ^ 32)
+    (hE : EnvR m vis fe) (hw : HW w)
     (hc : callW p n "env_find" [w, vis] m = some (r, m')) :
     m' = m ∧ r.headD 0 = if (fe.find? (decI w)).isSome then 1 else 0 := by
   obtain ⟨s', hs', h1, -, hR⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)

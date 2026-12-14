@@ -43,7 +43,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {eb : Wo
 theorem opfV_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
     (hS : CoreS dn m a vis fe M eb) {e : Word}
     (hg : tagW e = 6) {r : List Word} (hc : callW opfP k "e_view" [e] m = some (r, m')) :
-    m' = m ∧ (r.tail.headD 0).toNat < 2 ^ 32 ∧ (r.tail.tail.headD 0).toNat < 2 ^ 32 ∧
+    m' = m ∧ HW (r.tail.headD 0) ∧ HW (r.tail.tail.headD 0) ∧
       (view (decE e)).run a = .ok (.forallE (decE (r.tail.headD 0)) (decE (r.tail.tail.headD 0)), a) := by
   obtain ⟨s', hm, hs', hne, hr⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (eView_spec opfP rfl k ⟨m, Locals.init []⟩ e) hc
@@ -63,11 +63,11 @@ theorem opfV_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
 /-- **`inst_list` under `CoreS`** (`instListOK_core`), the stack kept. -/
 theorem opfIl_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
     (hS : CoreS dn m a vis fe M eb) {e o l d : Word} {vs : Array EIdx} (hsl : SpineR m o l vs)
-    (htop : o.toNat + l.toNat ≤ (spTop m).toNat) (he : e.toNat < 2 ^ 32)
+    (htop : o.toNat + l.toNat ≤ (spTop m).toNat) (he : HW e)
     {r : List Word} (hc : callW opfP k "inst_list" [e, o, l, d] m = some (r, m')) :
     ∃ a' M', (instantiateListFast coreWalkFuel (decE e) vs d.toNat).run a = .ok (decE (r.headD 0), a') ∧
       CoreS dn m' a' vis fe M' eb ∧ KeptAll M M' eb ∧ m'.arr64 SPN = m.arr64 SPN ∧
-      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ HW (r.headD 0) := by
   have h := CoreSpec.of_callW (s₀ := ⟨m, Locals.init []⟩)
     (instListOK_core opfP_il rfl k ⟨m, Locals.init []⟩ a dn vis fe M eb e o l d vs hS he hsl htop) hc
   obtain ⟨M', hS', hK, -⟩ := h.after
@@ -78,11 +78,11 @@ theorem opfIl_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
 
 /-- **`inst_entry` under `CoreS`** (`inst1_core`), the stack kept. -/
 theorem opfI1_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
-    (hS : CoreS dn m a vis fe M eb) {e v d : Word} (he : e.toNat < 2 ^ 32) {r : List Word}
+    (hS : CoreS dn m a vis fe M eb) {e v d : Word} (he : HW e) {r : List Word}
     (hc : callW opfP k "inst_entry" [e, v, d] m = some (r, m')) :
     ∃ a' M', (instantiate1Fast coreWalkFuel (decE e) (decE v) d.toNat).run a = .ok (decE (r.headD 0), a') ∧
       CoreS dn m' a' vis fe M' eb ∧ KeptAll M M' eb ∧ m'.arr64 SPN = m.arr64 SPN ∧
-      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ HW (r.headD 0) := by
   have h := CoreSpec.of_callW (s₀ := ⟨m, Locals.init []⟩)
     (inst1_core opfP_inst rfl rfl "inst_entry" rfl k ⟨m, Locals.init []⟩ a dn vis fe M eb e v d hS he) hc
   obtain ⟨M', hS', hK, -⟩ := h.after
@@ -93,11 +93,11 @@ theorem opfI1_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
 
 /-- **`intern_fvar` under `CoreS`** (`CoreS.of_walk`), the stack kept. -/
 theorem opfFv_okC {k : Nat} {m m' : Mem} {a : AState} {M : ModeMaps}
-    (hS : CoreS dn m a vis fe M eb) {u ty : Word} (hty : ty.toNat < 2 ^ 32) {r : List Word}
+    (hS : CoreS dn m a vis fe M eb) {u ty : Word} (hty : HW ty) {r : List Word}
     (hc : callW opfP k "intern_fvar" [u, ty] m = some (r, m')) :
     ∃ a', (internE (.fvar u.toNat (decE ty))).run a = .ok (decE (r.headD 0), a') ∧
       CoreS dn m' a' vis fe M eb ∧ m'.arr64 SPN = m.arr64 SPN ∧
-      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ (r.headD 0).toNat < 2 ^ 32 := by
+      rdW (m'.arr64 CTL) 136 = rdW (m.arr64 CTL) 136 ∧ HW (r.headD 0) := by
   obtain ⟨s', hs', -, hI⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (internFVar_spec opfP rfl rfl rfl k ⟨m, Locals.init []⟩ u ty) hc
   rw [hs'] at hI
@@ -153,7 +153,7 @@ theorem spnPushW_okC {m m' : Mem} {a : AState} {M : ModeMaps} (hS : CoreS dn m a
 `(co, cn)` below the top. -/
 theorem opfGo_okC : ∀ (k : Nat) (m m' : Mem) (a : AState) (M : ModeMaps) (n e i co cn : Word)
     (acc : Array EIdx) (r : List Word), callW opfP k "opf_go" [n, e, i, co, cn] m = some (r, m') →
-    CoreS dn m a vis fe M eb → e.toNat < 2 ^ 32 → SpineR m co cn acc →
+    CoreS dn m a vis fe M eb → HW e → SpineR m co cn acc →
     rdW (m.arr64 CTL) 136 = co + cn →
     i.toNat + ((m.arr64 SPN).size - (co.toNat + cn.toNat)) < 2 ^ 64 →
     ∃ x a' M', (openPisRawGo acc n.toNat (decE e) i.toNat).run a = .ok (x, a') ∧

@@ -223,7 +223,7 @@ theorem iwN_rdW_at {m : Mem} {w : Word} {k v : Nat} (h : iwN m (w.toNat + k) = s
 /-- A handle at `IW[w + k]`, read at the word address. -/
 theorem iwH_rdW_at {m : Mem} {kk : IdxKind} {w : Word} {k : Nat} {x : Idx kk}
     (h : iwH m (w.toNat + k) = some x) (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    ∃ v, rdW (m.arr64 IW) (w + UInt64.ofNat k) = v ∧ v.toNat < 2 ^ 32 ∧ decI v = x := by
+    ∃ v, rdW (m.arr64 IW) (w + UInt64.ofNat k) = v ∧ HW v ∧ decI v = x := by
   have hlt : w.toNat + k < (m.arr64 IW).size := by
     simp only [iwH, hd?, iwA] at h
     cases hw : (m.arr64 IW)[w.toNat + k]? with

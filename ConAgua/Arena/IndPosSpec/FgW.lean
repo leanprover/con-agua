@@ -192,7 +192,7 @@ open L.Arena
 theorem GrpAt.head {m : Mem} {o : Nat} {x : NIdx × EIdx} {grp : List (NIdx × EIdx)} (h : GrpAt m o (x :: grp))
     (ho : o < 2 ^ 64) (htop : iwTop m < 2 ^ 64) :
     ∃ w c t : Word, rdW (m.arr64 IW) (UInt64.ofNat o) = w ∧ w.toNat + 1 < iwTop m ∧ rdW (m.arr64 IW) w = c ∧
-      H c ∧ decI c = x.1 ∧ rdW (m.arr64 IW) (w + 1) = t ∧ H t ∧ decI t = x.2 := by
+      HW c ∧ decI c = x.1 ∧ rdW (m.arr64 IW) (w + 1) = t ∧ HW t ∧ decI t = x.2 := by
   obtain ⟨w, c, t, h1, h2, h3, h4, h5, h6, h7, h8⟩ := h 0 (by simp)
   have e1 : (w + 1).toNat = w.toNat + 1 := L.toNat_add_of_lt _ _ (by simp; omega)
   refine ⟨w, c, t, ?_, h2, by simp [rdW, h3], h4, by simpa using h5, by simp [rdW, e1, h6], h7, by simpa using h8⟩
@@ -202,7 +202,7 @@ theorem GrpAt.head {m : Mem} {o : Nat} {x : NIdx × EIdx} {grp : List (NIdx × E
 /-- **`nest_frame_grp`**: the stack grown by the group's holes (base `hi`, each with its former's
 binder count), the group's names. -/
 theorem fgW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (hi us dO dL : Word)
-    (ds : List EIdx) (hus : H us) : ∀ (n : Nat) (m m' : Mem) (a : AState) (gO gL pO pL nO nL : Word)
+    (ds : List EIdx) (hus : HW us) : ∀ (n : Nat) (m m' : Mem) (a : AState) (gO gL pO pL nO nL : Word)
     (grp : List (NIdx × EIdx)) (accP : List NestHole) (accN : List NIdx) (r : List Word),
     fgW n m hi us dO dL gO gL pO pL nO nL = some (r, m') → StageR vis fe m a →
     DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds →
@@ -364,9 +364,9 @@ theorem fhW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) :
     obtain ⟨a1, hrun1, hS1, hg1⟩ := internFVar_stage hS hi tw htH hf
     rcases hs : snocW n m1 aO aL v with _ | ⟨r2, m2⟩ <;> rw [hs] at h; · simp [fhW.k_sl_snoc] at h
     rw [fhK2_some] at h
-    have hvH : H v := by
+    have hvH : HW v := by
       have : ¬ (4294967296 : Word).toNat ≤ v.toNat := fun h' => hvb (UInt64.le_iff_toNat_le.mpr h')
-      simp only [H]; simpa using this
+      simp only [HW]; simpa using this
     obtain ⟨hr2, hA2, hg2, -, -, ht2⟩ := snocW_decK hs hS1.iw.iwSize hS1.iw.ctl (by have := hg1.iw; omega)
       hvH (by rw [decHL_agree (RdS.of_grow hg1) (fun j hj => by omega)]; exact hA)
     have hS2 := snocW_stage hs hS1
@@ -403,7 +403,7 @@ open L.Arena
 
 /-- **`nest_cont_new_active`**: the group's keys at `(us, ds)`, appended to the accumulator. -/
 theorem caW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (us dO dL : Word)
-    (ds : List EIdx) (hus : H us) : ∀ (n : Nat) (m m' : Mem) (a : AState) (gO gL aO aL : Word)
+    (ds : List EIdx) (hus : HW us) : ∀ (n : Nat) (m m' : Mem) (a : AState) (gO gL aO aL : Word)
     (grp : List (NIdx × EIdx)) (acc : List NestKey) (r : List Word),
     caW n m us dO dL gO gL aO aL = some (r, m') → StageR vis fe m a →
     DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds →
@@ -483,7 +483,7 @@ open L.Arena
 
 theorem pos2PinW_ok {m m' : Mem} {a : AState} {i : Word} {r : List Word}
     (h : pos2PinW m i = some (r, m')) (hP : PinsR m a.pins) :
-    m' = m ∧ H (r.headD 0) ∧ (pinAt i.toNat).run a = .ok (decI (r.headD 0), a) := by
+    m' = m ∧ HW (r.headD 0) ∧ (pinAt i.toNat).run a = .ok (decI (r.headD 0), a) := by
   unfold pos2PinW at h
   by_cases h0 : pinW m 0 = 0
   · simp [h0] at h
@@ -581,7 +581,7 @@ theorem nboW_mem {p : Prog} (hg : p.lookup "env_row_get" = some envRowGetL)
 theorem nfmW_ok {vis : Word} {fe : IFEnv} {a : AState} {n : Nat}
     {p : Prog} (L : FmLook p) (hbr : p.lookup "base_row_get" = some baseRowGetL)
     {m m' : Mem} {c : Word} {r : List Word} (h : nfmW p n m vis c = some (r, m')) (hS : StageR vis fe m a)
-    (hc : H c) :
+    (hc : HW c) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
       decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat = some (nestFrameMates fe (decI c)) ∧
       (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m' := by

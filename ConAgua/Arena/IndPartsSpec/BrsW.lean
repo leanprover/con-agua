@@ -223,7 +223,7 @@ def largeOf (lps : List NIdx) (cv : IConstantVal) : Option NIdx :=
 /-- `block_shape_large`'s `(ok, elim)` against the twin's `Option`. -/
 def LargeR : Option NIdx → List Word → Prop
   | none, r => r.headD 0 = 0
-  | some e, r => r.headD 0 = 1 ∧ H (r.tail.headD 0) ∧ decI (r.tail.headD 0) = e
+  | some e, r => r.headD 0 = 1 ∧ HW (r.tail.headD 0) ∧ decI (r.tail.headD 0) = e
 
 /-- **`block_shape_large`**: the twin's eliminator choice. -/
 theorem bslW_ok {vis : Word} {fe : IFEnv} {a : AState} {n : Nat}
@@ -692,9 +692,9 @@ theorem getDW_head {m : Mem} {io il : Word} {ns : List Nat} (h : DecB (fun m => 
 theorem bsoW_sim {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
     {nP io il ty : Word} {ns : List Nat} (hS : StageR vis fe m a)
     (hns : DecB (fun m => decNL m io.toNat il.toNat) m ns) (hb : io.toNat + il.toNat ≤ iwTop m)
-    (hty : H ty) :
+    (hty : HW ty) :
     Sim (bsoW m nP io il ty) (bsoTwin nP.toNat ns (decI ty)) a
-      (fun r s m' a' => H (r.headD 0) ∧ decI (r.headD 0) = s ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
+      (fun r s m' a' => HW (r.headD 0) ∧ decI (r.headD 0) = s ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
   intro r m' e
   unfold bsoW at e
   split at e
@@ -709,7 +709,7 @@ theorem bsoW_sim {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
   refine Sim.bindK rfl (fun _ _ => by rw [bsoW.k_strip_pis]) h1 ?_
   rintro r1 x1 m1 a1 ⟨hS1, hg1, hd1⟩
   have hz : ∀ (R : List Word → LIdx → Mem → AState → Prop),
-      (∀ z, H z → R [z] (decI z) m1 a1) →
+      (∀ z, HW z → R [z] (decI z) m1 a1) →
       Sim (bsoW.k_pin_word m1 (pinWordV m1 53)) zeroLevel a1 R := by
     intro R hR r m' e
     rcases hp : pinWordV m1 53 with _ | z
@@ -746,7 +746,7 @@ theorem bsoW_sim {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
       exact ⟨u, a1, rfl, hul, hue, hS1, hg1⟩
     · rename_i h2
       have hns : ∀ u, v ≠ .sort u := fun u hu => h2 ((sort_head_iff m1 _ v hvr).mpr ⟨u, hu⟩)
-      have hzz := hz (fun r s m' a' => H (r.headD 0) ∧ decI (r.headD 0) = s ∧ StageR vis fe m' a' ∧
+      have hzz := hz (fun r s m' a' => HW (r.headD 0) ∧ decI (r.headD 0) = s ∧ StageR vis fe m' a' ∧
         IWGrow m m') (fun z hz' => ⟨hz', rfl, hS1, hg1⟩) r m' e
       cases v with
       | sort u => exact absurd rfl (hns u)
@@ -865,7 +865,7 @@ theorem tailJP_eq {X : Type} (nP : Nat) (nIdxs : List Nat) (ty : EIdx) (jp : LId
 theorem partsPack {vis : Word} {fe : IFEnv} {a : AState}
     {m m' : Mem} {q mo ml ro rl nP elim s lg ip : Word} {ms : List MemberShape} {recs : List RecShape}
     (h : posRecW m [mo, ml, ro, rl, nP, elim, s, lg, ip, 0, 0, 0] = some (q, m')) (hS : StageR vis fe m a)
-    (hmsB : PSlR decMSB ms mo ml m) (hrs : PSlR decRS recs ro rl m) (he : H elim) (hs : H s) :
+    (hmsB : PSlR decMSB ms mo ml m) (hrs : PSlR decRS recs ro rl m) (he : HW elim) (hs : HW s) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
       DecB (fun m => decBS m q.toNat) m' ⟨ms, recs, nP.toNat, decI elim, decI s, lg != 0, ip != 0, none⟩ ∧
       ShapeSl m' q := by
@@ -912,7 +912,7 @@ theorem partsPack {vis : Word} {fe : IFEnv} {a : AState}
 theorem bsealW_sim {vis : Word} {fe : IFEnv} {m : Mem}
     {a : AState} {mo ml ro2 rl2 nPd s ip lgw elimw : Word} {ms : List MemberShape} {recs : List RecShape}
     {sv : LIdx} {isProp : Bool} {lg : Option NIdx} (hS : StageR vis fe m a)
-    (hms : PSlR decMSB ms mo ml m) (hrs : PSlR decRS recs ro2 rl2 m) (hs : H s) (hsv : decI s = sv)
+    (hms : PSlR decMSB ms mo ml m) (hrs : PSlR decRS recs ro2 rl2 m) (hs : HW s) (hsv : decI s = sv)
     (hip : (ip != 0) = isProp) (hlg : LargeR lg [lgw, elimw]) :
     Sim (bsealW m mo ml ro2 rl2 nPd s ip lgw elimw)
       (match lg with
@@ -1033,7 +1033,7 @@ theorem bfW_sim {vis : Word} {fe : IFEnv} (n : Nat) {m : Mem} {a : AState}
     (hnm : DecB (fun m => decHL m no.toNat nl.toNat) m (cvTs.map (·.name))) (hnb : no.toNat + nl.toNat ≤ iwTop m)
     (hns : DecB (fun m => decNL m io.toNat ctl.toNat) m nIdxs) (hnsb : io.toNat + ctl.toNat ≤ iwTop m)
     (hl : decHL m lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop m)
-    (hs : H s) (hsv : decI s = sv) (hip : (ip != 0) = isProp) :
+    (hs : HW s) (hsv : decI s = sv) (hip : (ip != 0) = isProp) :
     Sim (bfW n m nPd cto ctl cso csl rso rsl no nl io lo ll s ip)
       (finRest nPd.toNat cvTs nIdxs lps cs (r0 :: rs) r0.1 sv isProp) a
       (fun r x m' a' => ShapeR x r m' ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
@@ -1136,7 +1136,7 @@ theorem btW_sim {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} (
   unfold btW
   rw [hw]
   refine Sim.bindK rfl (fun _ _ => by rw [btW.k_block_shape_result_sort])
-    (Q := fun r s m' a' => ((H (r.headD 0) ∧ decI (r.headD 0) = s ∧ StageR vis fe m' a' ∧ IWGrow m m') ∧
+    (Q := fun r s m' a' => ((HW (r.headD 0) ∧ decI (r.headD 0) = s ∧ StageR vis fe m' a' ∧ IWGrow m m') ∧
       (bsoTwin nPd.toNat nIdxs cvT0.type).run a = .ok (s, a')) ∧
       bsoW m nPd io ctl (erRd m (UInt64.ofNat p0 + CV.type)) = some (r, m')) ?_ ?_
   · have := bsoW_sim (nP := nPd) (ty := erRd m (UInt64.ofNat p0 + CV.type)) hS hns hnsb htyl

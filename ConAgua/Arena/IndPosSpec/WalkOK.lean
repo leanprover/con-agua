@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndDecStab
 
 @[expose] public section
@@ -30,7 +29,7 @@ variable (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
 /-- The facts every constructor walk of a frame shares. -/
 structure CtorsCtx (m : Mem) (us dO dL no nl hO hL : Word) (ds : List EIdx) (names : List NIdx)
     (holes : List EIdx) : Prop where
-  hus : H us
+  hus : HW us
   hds : DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds
   hdsb : dO.toNat + dL.toNat ≤ iwTop m
   hnames : decHL m no.toNat nl.toNat = some names

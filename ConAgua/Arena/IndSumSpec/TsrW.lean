@@ -83,7 +83,7 @@ theorem hsliceR_of_get {k : IdxKind} {R : Nat → Option Word} : ∀ (ws : List 
 
 /-- Handle words at `q, q + 1, …` decode as the handle list. -/
 theorem sumHslice_of_get {k : IdxKind} {a : Array Word} : ∀ (ws : List Word) (q : Nat),
-    (∀ j < ws.length, a[q + j]? = ws[j]?) → (∀ w ∈ ws, H w) →
+    (∀ j < ws.length, a[q + j]? = ws[j]?) → (∀ w ∈ ws, HW w) →
     (hslice? (aread a) q ws.length : Option (List (Idx k))) = some (ws.map decI)
   | [], q, _, _ => by simp [hslice?]
   | w :: ws, q, h, hw => by
@@ -92,7 +92,7 @@ theorem sumHslice_of_get {k : IdxKind} {a : Array Word} : ∀ (ws : List Word) (
     have ih := sumHslice_of_get (k := k) ws (q + 1) (fun j hj => by
       have := h (j + 1) (by simpa using hj); rw [show q + 1 + j = q + (j + 1) by omega]; simpa using this)
       (fun v hv => hw v (by simp [hv]))
-    have hw0 : H w := hw w (by simp)
+    have hw0 : HW w := hw w (by simp)
     simp [hd?, aread_apply, h0, hw0, ih]
 
 /-- **`er_from_iw` under the stage relation**: a fresh `EREC` slice holding the `IW` handle list,

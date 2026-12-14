@@ -66,7 +66,7 @@ structure FtPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) 
   grow : IWGrow m v.2
   abs : AbsOK v.2
   core : ConRon.Bridge.CoreStep env fe a a'
-  hw : H v.1
+  hw : HW v.1
   dec : decI v.1 = x
 
 

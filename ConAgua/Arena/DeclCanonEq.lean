@@ -46,12 +46,12 @@ theorem rdW_off {q k w : Word} (hR : RdOK R rd) (h : R (q.toNat + k.toNat) = som
 /-- A handle word: read at `q + k`. -/
 theorem hdW_ {kk : IdxKind} {q k : Word} {kn : Nat} {x : Idx kk} (hR : RdOK R rd)
     (hk : k.toNat = kn) (h : hd? R (q.toNat + kn) = some x) :
-    ∃ w, rd (q + k) = w ∧ w.toNat < 2 ^ 32 ∧ x = decI w := by
+    ∃ w, rd (q + k) = w ∧ HW w ∧ x = decI w := by
   obtain ⟨w, hw, hlt, rfl⟩ := hd?_some h
   exact ⟨w, rdW_off hR (by rw [hk]; exact hw), hlt, rfl⟩
 
 theorem hdW0_ (hR : RdOK R rd) {kk : IdxKind} {q : Word} {x : Idx kk} (h : hd? R q.toNat = some x) :
-    ∃ w, rd q = w ∧ w.toNat < 2 ^ 32 ∧ x = decI w := by
+    ∃ w, rd q = w ∧ HW w ∧ x = decI w := by
   obtain ⟨w, hw, hlt, rfl⟩ := hd?_some h
   exact ⟨w, L.Arena.RdOK.rd hR _ _ hw, hlt, rfl⟩
 
@@ -220,7 +220,7 @@ theorem cvFields {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R rd)
     {cv : IConstantVal} (h : decCV R q.toNat = some cv) :
     ∃ wn o l wt : Word, rd q = wn ∧ rd (q + CV.lpsOff) = o ∧ rd (q + CV.lpsLen) = l ∧
       rd (q + CV.type) = wt ∧
-      wn.toNat < 2 ^ 32 ∧ wt.toNat < 2 ^ 32 ∧ cv.name = decI wn ∧ cv.type = decI wt ∧
+      HW wn ∧ HW wt ∧ cv.name = decI wn ∧ cv.type = decI wt ∧
       hslice? R o.toNat l.toNat = some cv.levelParams := by
   obtain ⟨h1, h2, h3, -, h5, h6⟩ := decCV_rd hR h
   exact ⟨_, _, _, _, rfl, rfl, rfl, rfl, h2, h6, h1, h5, h3⟩
@@ -376,7 +376,7 @@ theorem ruleFields {R : Nat → Option Word} {rd : Word → Word} {q : Word} {x 
     (h : decRule R q.toNat = some x) :
     ∃ w0 w1 w3 w8 : Word, rd q = w0 ∧ rd (q + Rule.nfields) = w1 ∧
       rd (q + Rule.fire) = w3 ∧ rd (q + Rule.rhs) = w8 ∧
-      w0.toNat < 2 ^ 32 ∧ w8.toNat < 2 ^ 32 ∧ x.ctor = decI w0 ∧ x.nfields = w1.toNat ∧
+      HW w0 ∧ HW w8 ∧ x.ctor = decI w0 ∧ x.nfields = w1.toNat ∧
       x.rhs = decI w8 ∧
       ((w3.toNat = 0 ∧ x.fire = .plain) ∨
        (w3.toNat = 1 ∧ ∃ (ls : List LIdx) (es : List EIdx), hlist? R (q.toNat + Rule.lvlsOff.toNat) = some ls ∧

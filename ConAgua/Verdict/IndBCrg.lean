@@ -123,7 +123,7 @@ theorem cvLpsWA_mfr {n : Nat} {m m' : Mem} {q : Word} {r : List Word}
 consts-resolve site, the twin's `fail (← unresolvedConstsError …)` (`uce_errClaim_hi`). -/
 theorem crg_ref {p : Prog} (hp : CruleProg p) (hApd : ApdF p) (n : Nat) {dn : NIdx → Option ConLeche.Name}
     {visR : Word} {feR : IFEnv} {envR : ConLeche.Env} {a : AState} {m : Mem} {cvR gen : Word}
-    {cv : IConstantVal} (hC : StageC dn visR feR envR m a) (hgen : H gen)
+    {cv : IConstantVal} (hC : StageC dn visR feR envR m a) (hgen : HW gen)
     (hqd : decCV (erecP m) cvR.toNat = some cv) (hA : AbsOK m)
     {cvRP : ConLeche.ConstantVal} {genP : ConLeche.Expr}
     (hcvP : Frontend.denoteCV a.store cv = some cvRP)

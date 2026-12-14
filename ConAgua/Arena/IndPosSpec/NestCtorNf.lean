@@ -32,9 +32,9 @@ theorem nestCtorNf_refines (k : Nat) (s₀ : St) (a₀ : AState) (fe : IFEnv)
     (vis ctx po pl us dO dL cv closed : Word) (c : NestCtx) (prog : List NestHole) (ds : List EIdx)
     (cvv : IConstantVal) (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word) (hS : StageR vis fe s₀.mem a₀)
     (hc : decCtx s₀.mem ctx.toNat = some c) (hin : CtxIn s₀.mem ctx.toNat (· < iwTop s₀.mem))
-    (hs : HSl s₀.mem po.toNat pl.toNat prog) (hb : c.nP + c.names.length + pl.toNat < 2 ^ 64) (hus : H us)
+    (hs : HSl s₀.mem po.toNat pl.toNat prog) (hb : c.nP + c.names.length + pl.toNat < 2 ^ 64) (hus : HW us)
     (hds : decHL s₀.mem dO.toNat dL.toNat = some ds) (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop s₀.mem)
-    (hcl : H closed) (hcv : decCV (erecP s₀.mem) cv.toNat = some cvv) (hR : RfInv s₀.mem M G g) :
+    (hcl : HW closed) (hcv : decCV (erecP s₀.mem) cv.toNat = some cvv) (hR : RfInv s₀.mem M G g) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (k + 1)) "nest_ctor_nf" [ctx, po, pl, us, dO, dL, cv, closed]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.nestCtorNf c prog (decI us) ds cvv (decE closed)) a₀ ∧
       decNCN s'.mem (r.headD 0).toNat =

@@ -88,7 +88,7 @@ the rest of the slice. -/
 theorem outsB_cons {m : Mem} {oO oL : Word} {outs : List (List NestFieldKind × EIdx)}
     (h : OutsB m oO.toNat oL.toNat outs) (hl : oL ≠ 0) (htop : iwTop m < 2 ^ 64) :
     ∃ o os, outs = o :: os ∧ OutsB m (oO + 1).toNat (oL - 1).toNat os ∧
-      H (rdW (m.arr64 IW) (rdW (m.arr64 IW) oO + 2)) ∧
+      HW (rdW (m.arr64 IW) (rdW (m.arr64 IW) oO + 2)) ∧
       decI (rdW (m.arr64 IW) (rdW (m.arr64 IW) oO + 2)) = o.2 := by
   have hsz : ((truncM m).arr64 IW).size < 2 ^ 64 := Nat.lt_of_le_of_lt (iwA_truncM_size_le m) htop
   obtain ⟨v, y, xs', hv, hy, hxs', rfl, -, hvb⟩ := decPL_step hsz h hl
@@ -130,7 +130,7 @@ run, `fsorts_ref`), the rest by induction. -/
 theorem nfs_ref (hP : SumProg p)
     (hPos : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
       callW p k "check_struct_field_sorts_i" vs m = some (r, m') → PosMR m → PosMR m')
-    (srt hi : Word) (hs : H srt) (n : Nat) (hn : n ≤ 2 ^ 62) :
+    (srt hi : Word) (hs : HW srt) (n : Nat) (hn : n ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (cO cL oO oL : Word) (cs : List (IConstantVal × Nat))
       (outs : List (List NestFieldKind × EIdx)) (outsP : List (List ConLeche.NestFieldKind × ConLeche.Expr)),
     StageC dn vis fe env m a → AbsOK m → PosMR m →

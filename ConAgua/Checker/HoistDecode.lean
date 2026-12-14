@@ -74,7 +74,7 @@ theorem decCIs_zero {a : Array Word} {off : Nat}
   simp [decCIs] at h; exact h
 
 theorem hd?_some {k : IdxKind} {a : Array Word} {i : Nat} {x : Idx k} (h : hd? (aread a) i = some x) :
-    ∃ w, a[i]? = some w ∧ w.toNat < 2 ^ 32 ∧ x = decI w := by
+    ∃ w, a[i]? = some w ∧ HW w ∧ x = decI w := by
   simp only [hd?, Option.bind_eq_bind, Option.bind_eq_some_iff] at h
   obtain ⟨w, hw, h⟩ := h
   by_cases hl : w.toNat < 2 ^ 32
@@ -82,14 +82,14 @@ theorem hd?_some {k : IdxKind} {a : Array Word} {i : Nat} {x : Idx k} (h : hd? (
   · simp [hl] at h
 
 theorem decCV_type {a : Array Word} {q : Nat} {cv : IConstantVal} (h : decCV (aread a) q = some cv) :
-    ∃ w, a[q + CV.type.toNat]? = some w ∧ w.toNat < 2 ^ 32 ∧ cv.type = decE w := by
+    ∃ w, a[q + CV.type.toNat]? = some w ∧ HW w ∧ cv.type = decE w := by
   obtain ⟨w, hw, hl, e⟩ := hd?_some (decCV_eq_some.mp h).2.2
   exact ⟨w, hw, hl, e⟩
 
 theorem decCI_walk {a : Array Word} {p : Nat} {ci : IConstantInfo}
     (h : decCI (aread a) p = some ci) :
     ∃ cv kw w, ci.toConstantVal = cv ∧ a[p]? = some kw ∧ a[p + (CI.cv + CV.type).toNat]? = some w ∧
-      w.toNat < 2 ^ 32 ∧ cv.type = decE w ∧
+      HW w ∧ cv.type = decE w ∧
       ((kw = 5 ∧ ∃ mi rp k ow cw rules, ci = .recInfo cv mi rp k rules ∧
           a[p + CI.recRulesOff.toNat]? = some ow ∧
           a[p + CI.recRulesLen.toNat]? = some cw ∧ decRules (aread a) ow.toNat cw.toNat = some rules) ∨
@@ -108,7 +108,7 @@ theorem decCI_walk {a : Array Word} {p : Nat} {ci : IConstantInfo}
     by simpa using how, by simpa using hcw, hr⟩
 
 theorem decRule_rhs {a : Array Word} {q : Nat} {r : IRecRule} (h : decRule (aread a) q = some r) :
-    ∃ w, a[q + Rule.rhs.toNat]? = some w ∧ w.toNat < 2 ^ 32 ∧ r.rhs = decE w := by
+    ∃ w, a[q + Rule.rhs.toNat]? = some w ∧ HW w ∧ r.rhs = decE w := by
   obtain ⟨w, hw, hl, e⟩ := hd?_some (decRule_fields h).2.2
   exact ⟨w, by simpa [aread_apply] using hw, hl, by rw [e, decE_eq]⟩
 
@@ -116,7 +116,7 @@ theorem decRules_facts {a : Array Word} {off cnt : Nat} {rules : List IRecRule}
     (h : decRules (aread a) off cnt = some rules) :
     rules.length = cnt ∧ ∀ q (hq : q < rules.length),
       ∃ w, a[off + Rule.size.toNat * q + Rule.rhs.toNat]? = some w ∧
-      w.toNat < 2 ^ 32 ∧ rules[q].rhs = decE w := by
+      HW w ∧ rules[q].rhs = decE w := by
   have hl := mapM_opt_length _ _ _ h
   simp only [List.length_range] at hl
   refine ⟨hl, fun q hq => ?_⟩

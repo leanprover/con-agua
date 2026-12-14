@@ -211,7 +211,7 @@ structure SnpFe2Post (w : Word) (fe2 : IFEnv) (m m' : Mem) (r : Word) (v : EIdx)
     Prop where
   stage : StageR w fe2 m' a'
   grow : IWGrow m m'
-  hw : H r
+  hw : HW r
   dec : decE r = v
   frame : MemFrame leafA leafC m m'
   own : ownC m' = ownC m
@@ -221,7 +221,7 @@ guard, the dependencies and their storage by the leaves' refinements at the push
 stored definition's value word. -/
 theorem snpFe2_ref (hN : NatSubProg' p) (hcl : LeafClosed p) (hF2 : Fe2Closed p) {w n : Word}
     {fe2 : IFEnv} (k : Nat) {m : Mem}
-    {a : AState} (hn : H n) (hS : StageR w fe2 m a) :
+    {a : AState} (hn : HW n) (hS : StageR w fe2 m a) :
     RefE True (snpFe2E p k m w n) (checkStructuralNatPinAtFe2 fe2 (decI n)) a
       (fun v x a' => SnpFe2Post w fe2 m v.2 v.1 x a') := by
   cases k with
@@ -316,7 +316,7 @@ then the equations and their substitution (leaves) and the certificate (`cert_re
 failed certificate is the twin's `notImplemented`. -/
 theorem snp_ref (hN : SnpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) {vis pw n : Word}
     {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name} {ci : IConstantInfo} (k : Nat)
-    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : H n) (hC : StageC dn vis fe env m a)
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : HW n) (hC : StageC dn vis fe env m a)
     (henv : ConLeche.EnvWF env) (hci : decCI (erecP m) pw.toNat = some ci)
     (hname : ci.name = decI n) (hok2 : StepOK env2 (fe.push ci) a)
     (hnm : denoteN a.store.ns (decI n) = some nm) :

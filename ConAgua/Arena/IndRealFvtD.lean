@@ -122,9 +122,9 @@ theorem eViewW_head1 (m : Mem) (w : Word) (hne : eViewW m w ≠ []) (hg : tagW w
 
 
 /-- **`fvar_type_d`'s word model refines `fvarTypeD`**, the twin's state unchanged. -/
-theorem ftdW_ok (m m' : Mem) (a : AState) (hR : ArenaR m a) (e : Word) (he : H e) (r : List Word)
+theorem ftdW_ok (m m' : Mem) (a : AState) (hR : ArenaR m a) (e : Word) (he : HW e) (r : List Word)
     (h : ftdW m e = some (r, m')) :
-    m' = m ∧ (fvarTypeD (decI e)).run a = .ok (decI (r.headD 0), a) ∧ (r.headD 0).toNat < 2 ^ 32 := by
+    m' = m ∧ (fvarTypeD (decI e)).run a = .ok (decI (r.headD 0), a) ∧ HW (r.headD 0) := by
   simp only [ftdW] at h
   by_cases hf : tagW e ≠ 1
   · rw [ite_eq_left hf] at h
@@ -176,7 +176,7 @@ theorem ftdW_ok (m m' : Mem) (a : AState) (hR : ArenaR m a) (e : Word) (he : H e
 
 /-- **`fvar_type_d`'s model refines `fvarTypeD`** (replaces `IndStubs.fvarTypeD_spec`): memory and
 twin state unchanged. -/
-theorem ftdF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : H e) :
+theorem ftdF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : HW e) :
     RelW ftdF [e] (StageR vis fe) (fvarTypeD (decI e)) (KeepPost vis fe decW0E) := by
   intro m m' a r h hS
   obtain ⟨rfl, hrun, hlt⟩ := ftdW_ok m m' a hS.check.arena.base e he r (ftdF_eq h)

@@ -42,7 +42,7 @@ structure NtLook (p : Prog) : Prop where
 
 /-- **A hit of `env_find` is a `find?`** of the record it points to. -/
 theorem findRes_hit {vis : Word} {fe : IFEnv} {m : Mem} {w : Word} (hE : EnvR m vis fe)
-    (hw : w.toNat < 2 ^ 32) (h0 : (findRes m vis w).headD 0 ≠ 0) :
+    (hw : HW w) (h0 : (findRes m vis w).headD 0 ≠ 0) :
     fe.find? (decI w) = decCI (erecP m) ((findRes m vis w).tail.headD 0).toNat ∧
       ∃ ci, decCI (erecP m) ((findRes m vis w).tail.headD 0).toNat = some ci := by
   obtain ⟨h1, h2⟩ := hE.find_res hw
@@ -50,7 +50,7 @@ theorem findRes_hit {vis : Word} {fe : IFEnv} {m : Mem} {w : Word} (hE : EnvR m 
 
 /-- **A miss of `env_find`**: `find?` finds nothing. -/
 theorem findRes_miss {vis : Word} {fe : IFEnv} {m : Mem} {w : Word} (hE : EnvR m vis fe)
-    (hw : w.toNat < 2 ^ 32) (h0 : (findRes m vis w).headD 0 = 0) : fe.find? (decI w) = none := by
+    (hw : HW w) (h0 : (findRes m vis w).headD 0 = 0) : fe.find? (decI w) = none := by
   rw [(hE.find_res hw).1, envFound, ite_eq_left h0]
 
 /-- A `[cv, nF]` record at `p` denoting `x`, its pool reads in `P`, its constant below `EREC`'s top. -/

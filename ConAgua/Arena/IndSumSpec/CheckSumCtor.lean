@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndSumSpec.SumProg
 import ConAgua.Arena.IndSumSpec.FieldDomsResolve
 import ConAgua.Arena.IndSumSpec.StructCtorResidOk
@@ -36,13 +37,13 @@ theorem plSim {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} (k 
     (a : AState) (o l : Word) (lps : List NIdx) (hS : StageR vis fe m a)
     (hd : decHL m o.toNat l.toNat = some lps) (hb : o.toNat + l.toNat ≤ iwTop m) :
     Sim (plW k m o l) (paramLevels lps) a (fun r x m' a' => StageR vis fe m' a' ∧ IWGrow m m' ∧
-      H (r.headD 0) ∧ decI (r.headD 0) = x) := fun r m' e => by
+      HW (r.headD 0) ∧ decI (r.headD 0) = x) := fun r m' e => by
   obtain ⟨x, a', h1, h2⟩ := plW_ok dn vis fe k m m' a o l lps r e hS hd (hS.lt64 hb) hb
   exact ⟨x, a', h1, h2⟩
 
 /-- `intern_const` as a `Sim`. -/
 theorem ceSim {vis : Word} {fe : IFEnv} (m : Mem) (a : AState)
-    (f x : Word) (hS : StageR vis fe m a) (hf : H f) (hx : H x) :
+    (f x : Word) (hS : StageR vis fe m a) (hf : HW f) (hx : HW x) :
     Sim (ceinternW m f x) (internE (.const (decI (k := .name) f) (decI (k := .levels) x))) a
       (fun r e m' a' => e = decI r ∧ StageR vis fe m' a' ∧ IWGrow m m') := fun r m' e => by
   obtain ⟨a', h1, h2, h3⟩ := internConst_stage hS f x hf hx e
@@ -86,7 +87,7 @@ theorem checkSumCtor_eq (fe₀ fe : IFEnv) (T : NIdx) (lps : List NIdx) (nP nIdx
 
 /-- A constant's type word, read where the model reads it. -/
 theorem sumTypeWord {m : Mem} {q : Word} {cv : IConstantVal} (h : decCVp m q.toNat = some cv) :
-    ∃ w, erRd m (q + CV.type) = w ∧ H w ∧ decI w = cv.type := by
+    ∃ w, erRd m (q + CV.type) = w ∧ HW w ∧ decI w = cv.type := by
   obtain ⟨-, -, -, -, hty, hlt⟩ := decCV_rd (erRdOK m) (show decCV (erecP m) q.toNat = some cv from h)
   exact ⟨_, rfl, hlt, hty.symm⟩
 

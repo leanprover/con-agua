@@ -66,7 +66,7 @@ theorem sgW_ok (k : Nat)
     (hc : decCtx m ctx.toNat = some c) (hin : CtxIn m ctx.toNat (· < iwTop m)) (hsl : CtxSl m ctx.toNat)
     (hb : c.nP + c.names.length < 2 ^ 64) (hho : decHL m hO.toNat hL.toNat = some holes)
     (hhob : hO.toNat + hL.toNat ≤ iwTop m) (hds : decHL m dO.toNat dL.toNat = some ds)
-    (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop m) (hind : H ind) (hus : H us) (hR : RfInv m M G g)
+    (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop m) (hind : HW ind) (hus : HW us) (hR : RfInv m M G g)
     (hP : PosMR m) :
     ∃ x a', (ConRon.Arena.nestSeedOf c holes (decI ind) (decI us) ds nPc.toNat).run a = .ok (x, a') ∧
       decNK m' (r.headD 0).toNat = some x.1 ∧ (r.tail.headD 0).toNat = x.2 ∧
@@ -147,7 +147,7 @@ theorem nestSeedOf_refines (k : Nat) (s₀ : St) (a₀ : AState) (fe : IFEnv)
     (hin : CtxIn s₀.mem ctx.toNat (· < iwTop s₀.mem)) (hsl : CtxSl s₀.mem ctx.toNat)
     (hb : c.nP + c.names.length < 2 ^ 64) (hho : decHL s₀.mem hO.toNat hL.toNat = some holes)
     (hhob : hO.toNat + hL.toNat ≤ iwTop s₀.mem) (hds : decHL s₀.mem dO.toNat dL.toNat = some ds)
-    (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop s₀.mem) (hind : H ind) (hus : H us)
+    (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop s₀.mem) (hind : HW ind) (hus : HW us)
     (hR : RfInv s₀.mem M G g) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (k + 1)) "nest_seed_of" [ctx, hO, hL, ind, us, dO, dL, nPc]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.nestSeedOf c holes (decI ind) (decI us) ds nPc.toNat) a₀ ∧

@@ -53,7 +53,7 @@ theorem DmProg2.cvProg (hD : DmProg2 p) : NatCvProg p :=
   hD.toNatEqProg.toNatTyProg.toNatGuardProg.toNatLitProg.toNatCvProg
 
 theorem bct_ref (hD : DmProg6 p) (nm : Word) :
-    CallRef p "bool_ctor_typed" [vis, nm] (fun m a => StageR vis fe m a ∧ H nm)
+    CallRef p "bool_ctor_typed" [vis, nm] (fun m a => StageR vis fe m a ∧ HW nm)
       (boolCtorTyped fe (decI nm)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hn⟩ hcall => ?_
   have hw := callW_model (M := fun mq => dmBctW p (k + 1) mq vis nm)
@@ -100,7 +100,7 @@ theorem bct_ref (hD : DmProg6 p) (nm : Word) :
 
 @[refines ConRon.Arena.boolCtorTyped]
 theorem boolCtorTyped_refines (hD : DmProg6 p) (nm : Word) :
-    RefAM p "bool_ctor_typed" [vis, nm] (fun m a => StageR vis fe m a ∧ H nm)
+    RefAM p "bool_ctor_typed" [vis, nm] (fun m a => StageR vis fe m a ∧ HW nm)
       (boolCtorTyped fe (decI nm)) (KeepPost vis fe decW0B) :=
   (bct_ref hD nm).refAM
 
@@ -113,7 +113,7 @@ l_model tps_specW (p : Prog) (hp : p.lookup "type_pin_stored" = some typePinStor
     callW_spec p n "ci_to_cv"]
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
-theorem internSort_ref (hM : MasterProg p) (u : Word) (hu : H u) :
+theorem internSort_ref (hM : MasterProg p) (u : Word) (hu : HW u) :
     CallRef p "intern_sort" [u] (StageR vis fe) (internE (.sort (decI u)))
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_triple fun n s₀ a₀ hS => ?_
@@ -123,7 +123,7 @@ theorem internSort_ref (hM : MasterProg p) (u : Word) (hu : H u) :
   exact ⟨hl, decE (r.headD 0), a', hrun, hS', hg, consInternM_lt sortCS_wf hS.check.arena.base.sort hI, rfl⟩
 
 theorem tps_ref (hD : DmProg6 p) (nm : Word) :
-    CallRef p "type_pin_stored" [vis, nm] (fun m a => StageR vis fe m a ∧ H nm)
+    CallRef p "type_pin_stored" [vis, nm] (fun m a => StageR vis fe m a ∧ HW nm)
       (typePinStored fe (decI nm)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hn⟩ hcall => ?_
   have hw := callW_model (M := fun mq => dmTpsW p (k + 1) mq vis nm)
@@ -163,7 +163,7 @@ theorem tps_ref (hD : DmProg6 p) (nm : Word) :
 
 @[refines ConRon.Arena.typePinStored]
 theorem typePinStored_refines (hD : DmProg6 p) (nm : Word) :
-    RefAM p "type_pin_stored" [vis, nm] (fun m a => StageR vis fe m a ∧ H nm)
+    RefAM p "type_pin_stored" [vis, nm] (fun m a => StageR vis fe m a ∧ HW nm)
       (typePinStored fe (decI nm)) (KeepPost vis fe decW0E) :=
   (tps_ref hD nm).refAM
 

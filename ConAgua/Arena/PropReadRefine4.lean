@@ -50,7 +50,7 @@ theorem decTbl_body {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R 
     rw [Array.getD_eq_getD_getElem?]
     simp only [List.getElem?_toArray, hl, Option.getD_some, decE_eq]
   · simp only [hi, ↓reduceIte]
-    refine ⟨by unfold HW; decide, ?_⟩
+    refine ⟨by decide, ?_⟩
     have hb : ¬ i.toNat < bs.length := by
       rw [hlen]; exact fun h => hi (UInt64.lt_iff_toNat_lt.mpr h)
     rw [Array.getD_eq_getD_getElem?]

@@ -69,7 +69,7 @@ def SctsRefS (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :
     (a : AState) (T lo ll nP nIdx rs isP lg cvq cO cL : Word) (lps : List NIdx) (cvTa : IConstantVal)
     (cs : List (IConstantVal × Nat)) (TP : ConLeche.Name) (lpsP : List ConLeche.Name)
     (rsP : ConLeche.Level) (cvTaP : ConLeche.ConstantVal) (csP : List (ConLeche.ConstantVal × Nat)),
-    StageC dn vis fe env m a → ConLeche.EnvWF env → AbsOK m → H T → H rs →
+    StageC dn vis fe env m a → ConLeche.EnvWF env → AbsOK m → HW T → HW rs →
     decHL m lo.toNat ll.toNat = some lps → lo.toNat + ll.toNat ≤ iwTop m →
     DecB (fun m => decCVp m cvq.toNat) m cvTa →
     DecB (fun m => decPL m (decCN m) cO.toNat cL.toNat) m cs →

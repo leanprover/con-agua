@@ -14,7 +14,10 @@ import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.IndDecStab
 public import ConAgua.Arena.IndPartsSpec.MemberNames
 import all ConAgua.Arena.RecClass
-public import ConAgua.Arena.IndStubs
+import ConAgua.Arena.IWFrame
+import ConAgua.Arena.GrindAttr
+import ConAgua.L.GrindAttr
+import Std.Tactic.BVDecide.Normalize.BitVec
 public import ConAgua.Arena.RecClass
 public import ConAgua.Arena.Env
 import ConAgua.L.ModelGen
@@ -164,7 +167,7 @@ theorem npc_other {bs : BlockShape} {fe : IFEnv} {i : NIdx} (h : ¬ bs.memberNam
 theorem npcW_ok {vis : Word} {fe : IFEnv} {a : AState}
     {n : Nat} {m m' : Mem} {p i : Word} {r : List Word} {bs : BlockShape}
     (h : npcW n m p vis i = some (r, m')) (hS : StageR vis fe m a) (hb : BSOK m p.toNat bs)
-    (hi : H i) :
+    (hi : HW i) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
       r = [UInt64.ofNat (ConRon.Arena.classNPcOf bs fe (decI i))] ∧
       ConRon.Arena.classNPcOf bs fe (decI i) < 2 ^ 64 := by
@@ -242,7 +245,7 @@ theorem classNPcOf_refines (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
     (hb : p.lookup "base_row_get" = some baseRowGetL) (hef : p.lookup "env_find" = some envFindL)
     (hp : p.lookup "class_n_pc_of" = some classNPcOf) (n : Nat) (s₀ : St) (a₀ : AState)
     (vis : Word) (fe : IFEnv) (q i : Word) (bs : BlockShape)
-    (hS : StageR vis fe s₀.mem a₀) (hb' : BSOK s₀.mem q.toNat bs) (hi : H i) :
+    (hS : StageR vis fe s₀.mem a₀) (hb' : BSOK s₀.mem q.toNat bs) (hi : HW i) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "class_n_pc_of" [q, vis, i]
     ⦃fun r s' => LocEq s' s₀ ∧ StageR vis fe s'.mem a₀ ∧ IWGrow s₀.mem s'.mem ∧
       r = [UInt64.ofNat (ConRon.Arena.classNPcOf bs fe (decI i))]; ⊤⦄ :=

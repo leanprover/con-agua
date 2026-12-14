@@ -387,9 +387,9 @@ def KeepPost {α : Type} (vis : Word) (fe : IFEnv)
   StageR vis fe m' a ∧ IWGrow m m' ∧ dec m' r x
 
 /-- Result decoders. -/
-def decW0E (_m : Mem) (r : List Word) (e : EIdx) : Prop := (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = e
-def decW0L (_m : Mem) (r : List Word) (e : LIdx) : Prop := (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = e
-def decW0N (_m : Mem) (r : List Word) (e : NIdx) : Prop := (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = e
+def decW0E (_m : Mem) (r : List Word) (e : EIdx) : Prop := HW (r.headD 0) ∧ decI (r.headD 0) = e
+def decW0L (_m : Mem) (r : List Word) (e : LIdx) : Prop := HW (r.headD 0) ∧ decI (r.headD 0) = e
+def decW0N (_m : Mem) (r : List Word) (e : NIdx) : Prop := HW (r.headD 0) ∧ decI (r.headD 0) = e
 def decW0B (_m : Mem) (r : List Word) (b : Bool) : Prop := (r.headD 0 != 0) = b ∧ (r.headD 0).toNat ≤ 1
 def decW0Nat (_m : Mem) (r : List Word) (k : Nat) : Prop := (r.headD 0).toNat = k
 def decUnit (_m : Mem) (_r : List Word) (_u : Unit) : Prop := True

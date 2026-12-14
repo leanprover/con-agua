@@ -103,7 +103,7 @@ theorem stateOK_of_sp {a a' : AState} (h : ConRon.Bridge.StateOK a) (e : sp a' =
 twin state stays as it was, `AbsOK` holds after (the walk's memo is the core's `wscopedBFast`
 memo, `apdMR_ws`; the rest is framed). -/
 theorem apdF_simR {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} (o l e : Word) (he : H e) (lps : List NIdx) (hS : StageR vis fe m a)
+    {a : AState} (o l e : Word) (he : HW e) (lps : List NIdx) (hS : StageR vis fe m a)
     (hA : AbsOK m) (hok : ConRon.Bridge.StateOK a) (hdec : decHL m o.toNat l.toNat = some lps)
     (hks : ∃ ks, lps.mapM (denoteN a.store.lss.ls.ns) = some ks) :
     Sim (apdF m [o, l, e]) (allLevelParamsDefined lps (decI e)) a
@@ -135,7 +135,7 @@ theorem apdF_simR {vis : Word} {fe : IFEnv} {m : Mem}
 
 /-- `apdF_simR` at the program's own call (`realCall p`'s reading). -/
 theorem apdCall_simR {p : Prog} (hp : ApdF p) (k : Nat)
-    {vis : Word} {fe : IFEnv} {m : Mem} {a : AState} (o l e : Word) (he : H e) (lps : List NIdx)
+    {vis : Word} {fe : IFEnv} {m : Mem} {a : AState} (o l e : Word) (he : HW e) (lps : List NIdx)
     (hS : StageR vis fe m a) (hA : AbsOK m) (hok : ConRon.Bridge.StateOK a)
     (hdec : decHL m o.toNat l.toNat = some lps)
     (hks : ∃ ks, lps.mapM (denoteN a.store.lss.ls.ns) = some ks) :
@@ -148,7 +148,7 @@ theorem apdCall_simR {p : Prog} (hp : ApdF p) (k : Nat)
 
 /-- `has_fvar_fast` (`hffF_ok`), the twin's store, caches and pins kept. -/
 theorem hffF_simR {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} (f e : Word) (he : H e) (hS : StageR vis fe m a) :
+    {a : AState} (f e : Word) (he : HW e) (hS : StageR vis fe m a) :
     Sim (hffF m [f, e]) (hasFvarFast f.toNat (decI e)) a
       (fun r x m' a' => (StageR vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r x) ∧ sp a' = sp a) := by
   intro r m' h
@@ -158,7 +158,7 @@ theorem hffF_simR {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 
 /-- `loose_bvars_bounded_fast` (`lbbF_ok`), the twin's store, caches and pins kept. -/
 theorem lbbF_simR {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} (f k e : Word) (he : H e) (hS : StageR vis fe m a) :
+    {a : AState} (f k e : Word) (he : HW e) (hS : StageR vis fe m a) :
     Sim (lbbF m [f, k, e]) (looseBVarsBoundedFast f.toNat k.toNat (decI e)) a
       (fun r x m' a' => (StageR vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r x) ∧ sp a' = sp a) := by
   intro r m' h
@@ -168,7 +168,7 @@ theorem lbbF_simR {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 
 /-- `consts_resolve_ffast` (`constsResolveFFast_keepsSt`), the twin state kept, `AbsOK` after. -/
 theorem crfF_simR {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} (e : Word) (he : H e) (hS : StageR vis fe m a) (hA : AbsOK m) :
+    {a : AState} (e : Word) (he : HW e) (hS : StageR vis fe m a) (hA : AbsOK m) :
     Sim (crfF m [vis, e]) (constsResolveFFast fe (decI e)) a
       (fun r x m' a' => (StageR vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r x) ∧ AbsOK m' ∧
         sp a' = sp a) := by

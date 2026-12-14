@@ -85,7 +85,7 @@ theorem viewR_forall {r : List Word} {v : ENodeView} (h : ViewR r v) (h6 : r.hea
   exact ⟨_, by rw [← L.getD_two, h.2.2.2.2]⟩
 
 theorem viewR_sort {r : List Word} {v : ENodeView} (h : ViewR r v) (h2 : r.headD 0 = 2) :
-    v = .sort (decI (r.tail.headD 0)) ∧ (r.tail.headD 0).toNat < 2 ^ 32 := by
+    v = .sort (decI (r.tail.headD 0)) ∧ HW (r.tail.headD 0) := by
   have ht := viewR_head h
   rw [h2] at ht
   cases v <;> simp only [tagOf] at ht <;> (try exact absurd ht (by decide))
@@ -279,7 +279,7 @@ theorem prd_rdW (m : Mem) (x : Word) :
 /-- **`name_rec_pre` refines `viewN`, matched against `.str T "rec"`.** -/
 @[refines_part ConRon.Arena.viewN "matched against `.str T \"rec\"` (name_rec_pre)"]
 theorem nrpW_ok {m : Mem} {a : AState} (hR : ArenaR m a) (w f T : Word) (h : nrpW m w = some (f, T)) :
-    ∃ v, (viewN (decI w)).run a = .ok (v, a) ∧ (f ≠ 0 → v = .str (decI T) "rec" ∧ T.toNat < 2 ^ 32) ∧
+    ∃ v, (viewN (decI w)).run a = .ok (v, a) ∧ (f ≠ 0 → v = .str (decI T) "rec" ∧ HW T) ∧
       (f = 0 → ∀ T', v ≠ .str T' "rec") := by
   unfold nrpW at h
   split at h; cases h; rename_i hb

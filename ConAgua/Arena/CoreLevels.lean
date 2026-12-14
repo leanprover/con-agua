@@ -412,7 +412,7 @@ theorem lvlEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState
     obtain ⟨rfl, rfl⟩ := h
     have ho := encO_zero (hz ▸ hz0)
     rw [ho] at hrun
-    refine ⟨_, hrun, ⟨M, ?_, KeptAll.refl _ _, hK₁⟩, by unfold HW; decide⟩
+    refine ⟨_, hrun, ⟨M, ?_, KeptAll.refl _ _, hK₁⟩, by decide⟩
     simp only [lvlEqIns]
     exact hS₂
   · cases hs : msetG lqSch m₁ u v (z₁ - 1) with
@@ -626,7 +626,7 @@ theorem lvlsEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AStat
     obtain ⟨rfl, rfl⟩ := h
     have ho := encO_zero (hz ▸ hz0)
     rw [ho] at hrun
-    refine ⟨_, hrun, ⟨M, ?_, KeptAll.refl _ _, hK₁⟩, by unfold HW; decide⟩
+    refine ⟨_, hrun, ⟨M, ?_, KeptAll.refl _ _, hK₁⟩, by decide⟩
     simp only [lvlsEqIns]
     exact hS₂
   · cases hs : msetG lsqSch m₁ us vs (z₁ - 1) with

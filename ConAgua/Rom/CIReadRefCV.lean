@@ -38,9 +38,9 @@ theorem Holds.putER {α : Type} {SE SI : Nat → Prop} {f : Mem → Option α} {
 /-- `decCV` from its three parts: the name word at `q` (`CV.name` is offset 0), the level
 parameters' slice at `q + CV.lpsOff`, the type word at `q + CV.type`. -/
 theorem holds_decCV {m : Mem} {q : Nat} {SL SI : Nat → Prop} {n t : Word} {l : List NIdx}
-    (hn : erA m q = some n) (hnl : n.toNat < 2 ^ 32)
+    (hn : erA m q = some n) (hnl : HW n)
     (hl : Holds SL SI (fun m => (hlist? (erA m) (q + CV.lpsOff.toNat) : Option (List NIdx))) m l)
-    (ht : erA m (q + CV.type.toNat) = some t) (htl : t.toNat < 2 ^ 32) :
+    (ht : erA m (q + CV.type.toNat) = some t) (htl : HW t) :
     Holds (fun i => i = q ∨ SL i ∨ i = q + CV.type.toNat) SI (fun m => decCV (erA m) q) m
       ⟨decI n, l, decI t⟩ := by
   intro m' h1 h2

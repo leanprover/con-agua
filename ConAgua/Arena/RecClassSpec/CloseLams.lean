@@ -108,7 +108,7 @@ theorem iwN_off {m : Mem} {p k v : Nat} (h : iwN m (p + k) = some v) (hb : p + k
 
 theorem iwH_off {m : Mem} {k' : IdxKind} {p k : Nat} {x : Idx k'} (h : iwH m (p + k) = some x) (hb : p + k < 2 ^ 64) :
     (UInt64.ofNat p + UInt64.ofNat k).toNat < (m.arr64 IW).size ∧
-    ∃ w, rdW (m.arr64 IW) (UInt64.ofNat p + UInt64.ofNat k) = w ∧ w.toNat < 2 ^ 32 ∧ decI w = x := by
+    ∃ w, rdW (m.arr64 IW) (UInt64.ofNat p + UInt64.ofNat k) = w ∧ HW w ∧ decI w = x := by
   have e : UInt64.ofNat p + UInt64.ofNat k = UInt64.ofNat (p + k) := by simp [UInt64.ofNat_add]
   have hl : p + k < (m.arr64 IW).size := by
     simp only [iwH, hd?, iwA, aread_apply, aread_apply] at h
@@ -230,7 +230,7 @@ theorem findIdx_toNat (ws : List Word) (x : Word) :
 /-- A decoded `EREC` handle, read back as a memory word (`iwH_rdW`'s analogue over `EREC`). -/
 theorem erH_rdW {k : IdxKind} {m : Mem} {i : Nat} {x : Idx k} (h : hd? (erA m) i = some x)
     (hi : i < 2 ^ 64) :
-    ∃ w, erRd m (UInt64.ofNat i) = w ∧ w.toNat < 2 ^ 32 ∧ decI w = x := by
+    ∃ w, erRd m (UInt64.ofNat i) = w ∧ HW w ∧ decI w = x := by
   obtain ⟨w, hw, hl, hx⟩ := hd?_some h
   have hiw : (UInt64.ofNat i).toNat = i := by simp; omega
   exact ⟨w, L.Arena.erRd_of _ _ (by rw [hiw]; exact hw), hl, hx.symm⟩
@@ -340,10 +340,10 @@ theorem classGenBinder_spec (p : Prog) (hp : p.lookup "class_gen_binder" = some 
 
 /-- The relational lemma of `fvarTypeDW1`. -/
 theorem fvarTypeDW1_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (m m' : Mem)
-    (a : AState) (x : Word) (hx : H x) (r : List Word) (h : fvarTypeDW1 m x = some (r, m'))
+    (a : AState) (x : Word) (hx : HW x) (r : List Word) (h : fvarTypeDW1 m x = some (r, m'))
     (hS : StageR vis fe m a) :
     ∃ t a', (fvarTypeD (decI x)).run a = .ok (t, a') ∧ StageR vis fe m' a' ∧ IWGrow m m' ∧
-      (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = t := by
+      HW (r.headD 0) ∧ decI (r.headD 0) = t := by
   simp only [fvarTypeDW1] at h
   split at h
   · cases h
@@ -356,11 +356,11 @@ theorem fvarTypeDW1_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : I
 @[refines ConRon.Arena.classBinder]
 theorem classBinder_refines (p : Prog) (hp : p.lookup "class_binder" = some classBinder) (had : AdF p)
     (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (x : Word)
-    (hx : H x) (hS : StageR vis fe s₀.mem a₀) :
+    (hx : HW x) (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "class_binder" [x]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.classBinder (decI x)) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.classBinder (decI x)) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decI (r.headD 0) = AM.res (ConRon.Arena.classBinder (decI x)) a₀; ⊤⦄ := by
   refine triple_post (classBinder_spec p hp had n s₀ x) ?_
   rintro r s' ⟨hl, hm⟩
@@ -372,11 +372,11 @@ theorem classBinder_refines (p : Prog) (hp : p.lookup "class_binder" = some clas
 @[refines ConRon.Arena.ClassGen.binder]
 theorem classGenBinder_refines (p : Prog) (hp : p.lookup "class_gen_binder" = some classGenBinder)
     (had : AdF p) (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (G : ClassGen) (g x : Word) (hx : H x) (hS : StageR vis fe s₀.mem a₀) :
+    (G : ClassGen) (g x : Word) (hx : HW x) (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "class_gen_binder" [g, x]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.ClassGen.binder G (decI x)) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.ClassGen.binder G (decI x)) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decI (r.headD 0) = AM.res (ConRon.Arena.ClassGen.binder G (decI x)) a₀; ⊤⦄ := by
   refine triple_post (classGenBinder_spec p hp had n s₀ g x) ?_
   rintro r s' ⟨hl, hm⟩
@@ -398,7 +398,7 @@ theorem exprGetDW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IF
     (h : exprGetDW m o l i = some (r, m')) (hS : StageR vis fe m a)
     (hxs : decHL m o.toNat l.toNat = some xs) (hb : o.toNat + l.toNat < 2 ^ 64) :
     ∃ x a', (ConRon.Arena.exprGetD xs i.toNat).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
-      IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = x := by
+      IWGrow m m' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = x := by
   by_cases hi : i < l
   · rw [exprGetDW.arm1 _ _ _ _ hi] at h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
@@ -436,7 +436,7 @@ theorem exprGetD_refines (p : Prog) (hpf : p.lookup "bvar_find" = some bvarFind)
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "expr_get_d" [o, l, i]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.exprGetD xs i.toNat) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.exprGetD xs i.toNat) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decI (r.headD 0) = AM.res (ConRon.Arena.exprGetD xs i.toNat) a₀; ⊤⦄ := by
   refine triple_post (exprGetD_spec p hpf hpp hib hp (n + 1) s₀ o l i) ?_
   rintro r s' ⟨hl, hm⟩
@@ -491,7 +491,7 @@ theorem fvarHead_spec (p : Prog) (hp : p.lookup "fvar_head" = some fvarHead)
       finish [fvarHeadW, St.setLoc]
 
 theorem fvarHeadW_ok (vis : Word) (fe : IFEnv) (m m' : Mem)
-    (a : AState) (e : Word) (he : H e) (r : List Word) (h : fvarHeadW m e = some (r, m'))
+    (a : AState) (e : Word) (he : HW e) (r : List Word) (h : fvarHeadW m e = some (r, m'))
     (hS : StageR vis fe m a) :
     ∃ x a', (ConRon.Arena.fvarHead (decI e)).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' ∧ r = (match x with | some i => [1, UInt64.ofNat i] | none => [0, 0]) ∧
@@ -548,7 +548,7 @@ theorem fvarHeadW_ok (vis : Word) (fe : IFEnv) (m m' : Mem)
 @[refines ConRon.Arena.fvarHead]
 theorem fvarHead_refines (p : Prog) (hp : p.lookup "fvar_head" = some fvarHead)
     (hv : p.lookup "e_view" = some eView) (had : AdF p) (n : Nat) (s₀ : St) (a₀ : AState)
-    (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : H e)
+    (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : HW e)
     (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "fvar_head" [e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.fvarHead (decI e)) a₀ ∧
@@ -628,11 +628,11 @@ theorem decHL_cons_r {k : IdxKind} {m : Mem} {o l : Nat} {xs : List (Idx k)}
 
 theorem clgW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (n : Nat) :
     ∀ (m m' : Mem) (a : AState) (i k bo bl body : Word) (bs : List EIdx) (r : List Word),
-    clgW n m i k bo bl body = some (r, m') → StageR vis fe m a → H body →
+    clgW n m i k bo bl body = some (r, m') → StageR vis fe m a → HW body →
     decHL m bo.toNat bl.toNat = some bs → bo.toNat + bl.toNat < 2 ^ 64 →
     bo.toNat + bl.toNat ≤ iwTop m → k.toNat + bl.toNat < 2 ^ 64 → AbsOK m →
     ∃ x a', (ConRon.Arena.closeLamsGo i.toNat k.toNat bs (decI body)).run a = .ok (x, a') ∧
-      StageR vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = x ∧
+      StageR vis fe m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = x ∧
       AbsOK m' := by
   induction n with
   | zero => intro m m' a i k bo bl body bs r h; simp [clgW] at h
@@ -688,11 +688,11 @@ theorem clgW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (
 
 theorem closeLamsW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (m m' : Mem) (a : AState) (bo bl i body : Word) (bs : List EIdx) (r : List Word) :
-    clF m [bo, bl, i, body] = some (r, m') → StageR vis fe m a → H body →
+    clF m [bo, bl, i, body] = some (r, m') → StageR vis fe m a → HW body →
     decHL m bo.toNat bl.toNat = some bs → bo.toNat + bl.toNat < 2 ^ 64 →
     bo.toNat + bl.toNat ≤ iwTop m → i.toNat + bl.toNat < 2 ^ 64 → AbsOK m →
     ∃ x a', (ConRon.Arena.closeLams bs i.toNat (decI body)).run a = .ok (x, a') ∧
-      StageR vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = x ∧
+      StageR vis fe m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = x ∧
       AbsOK m' := by
   intro h hS hb hbs hbo hbt _ hA
   obtain ⟨n, hW⟩ := clF_W h
@@ -712,14 +712,14 @@ and the store's `mk_lam`). -/
 @[refines ConRon.Arena.closeLams]
 theorem closeLams_refines (p : Prog) (hp : ClF p) (n : Nat)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (bo bl i body : Word) (bs : List EIdx) (hS : StageR vis fe s₀.mem a₀) (hb : H body)
+    (bo bl i body : Word) (bs : List EIdx) (hS : StageR vis fe s₀.mem a₀) (hb : HW body)
     (hbs : decHL s₀.mem bo.toNat bl.toNat = some bs) (hbo : bo.toNat + bl.toNat < 2 ^ 64)
     (hbt : bo.toNat + bl.toNat ≤ iwTop s₀.mem) (hib : i.toNat + bl.toNat < 2 ^ 64)
     (hA : AbsOK s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "close_lams" [bo, bl, i, body]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.closeLams bs i.toNat (decI body)) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.closeLams bs i.toNat (decI body)) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decI (r.headD 0) = AM.res (ConRon.Arena.closeLams bs i.toNat (decI body)) a₀ ∧ AbsOK s'.mem; ⊤⦄ := by
   refine triple_post (closeLams_spec p hp n s₀ [bo, bl, i, body]) ?_
   rintro r s' ⟨hl, hm⟩
@@ -749,7 +749,7 @@ namespace L.Ind
 
 open L.Arena
 
-theorem hit_of_decCS_miss {m : Mem} {p : Nat} {cs : ClassSlot} (c cc : Word) (_hcc : cc.toNat < 2 ^ 32)
+theorem hit_of_decCS_miss {m : Mem} {p : Nat} {cs : ClassSlot} (c cc : Word) (_hcc : HW cc)
     (hp : decCS m p = some cs) (hb : p + 5 < 2 ^ 64)
     (hnot : ∀ ihs, cs ≠ .minor c.toNat (decI cc) ihs) :
     classMinorSlotHit (m.arr64 IW) (UInt64.ofNat p) c cc = some false := by
@@ -782,7 +782,7 @@ theorem hit_of_decCS_miss {m : Mem} {p : Nat} {cs : ClassSlot} (c cc : Word) (_h
       exact this
 
 theorem hit_of_decCS_hit {m : Mem} {p : Nat} {ihs : List (Nat × Nat)} (c cc : Word)
-    (hp : decCS m p = some (.minor c.toNat (decI cc) ihs)) (hcc : cc.toNat < 2 ^ 32)
+    (hp : decCS m p = some (.minor c.toNat (decI cc) ihs)) (hcc : HW cc)
     (hb : p + 5 < 2 ^ 64) :
     classMinorSlotHit (m.arr64 IW) (UInt64.ofNat p) c cc = some true ∧
     ∃ o l : Nat, rdW (m.arr64 IW) (UInt64.ofNat p + 3) = UInt64.ofNat o ∧
@@ -810,7 +810,7 @@ theorem hit_of_decCS_hit {m : Mem} {p : Nat} {ihs : List (Nat × Nat)} (c cc : W
 theorem classMinorSlotGoW_ok (n : Nat) : ∀ (m : Mem) (off rem j c cc cnt rS rOff rLen x y z w : Word)
     (sls : List ClassSlot),
     classMinorSlotGoW n m off rem j c cc cnt rS rOff rLen = some (x, y, z, w) →
-    decPL m (decCS m) (off + j).toNat rem.toNat = some sls → cc.toNat < 2 ^ 32 →
+    decPL m (decCS m) (off + j).toNat rem.toNat = some sls → HW cc →
     (m.arr64 IW).size + 5 < 2 ^ 64 → (off + j).toNat + rem.toNat < 2 ^ 64 →
     j.toNat + rem.toNat < 2 ^ 64 → cnt.toNat + rem.toNat < 2 ^ 64 →
     GoRes m (hitsFrom c.toNat (decI cc) j.toNat sls) cnt rS rOff rLen x y z w := by

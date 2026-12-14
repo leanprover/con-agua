@@ -228,7 +228,7 @@ domains' site calls `unresolved_consts_error` (`uce_errClaim_hi`). -/
 theorem crc_ref (hp : CruleProg p) (hApd : ApdF p) {visR : Word} {feR : IFEnv}
     {envR : ConLeche.Env} (henvR : ConLeche.EnvWF envR) {a : AState} (N : Nat) (hN : N ≤ 2 ^ 62)
     {m : Mem} {pO pL cvR n gen : Word} {cv : IConstantVal} {pushed : List NIdx}
-    (hC : StageC dn visR feR envR m a) (hgen : H gen)
+    (hC : StageC dn visR feR envR m a) (hgen : HW gen)
     (hqd : decCV (erecP m) cvR.toNat = some cv) (hA : AbsOK m)
     (hpu : decHL m pO.toNat pL.toNat = some pushed) (hpb : pO.toNat + pL.toNat ≤ iwTop m)
     (hma : ∃ mp, maMR m mp) {cvRP : ConLeche.ConstantVal} {genP : ConLeche.Expr}
@@ -337,7 +337,7 @@ include hq in
 theorem crule_ref (hp : CruleProg p) (hApd : ApdF p) {visR : Word} {feR : IFEnv}
     {envR : ConLeche.Env} (henvR : ConLeche.EnvWF envR) {a : AState} (N : Nat) (hN : N ≤ 2 ^ 62)
     {m : Mem} {pO pL cvR n gen : Word} {cv : IConstantVal} {pushed : List NIdx}
-    (hC : StageC dn visR feR envR m a) (hgen : H gen)
+    (hC : StageC dn visR feR envR m a) (hgen : HW gen)
     (hqd : decCV (erecP m) cvR.toNat = some cv) (hA : AbsOK m)
     (hpu : decHL m pO.toNat pL.toNat = some pushed) (hpb : pO.toNat + pL.toNat ≤ iwTop m)
     (hma : ∃ mp, maMR m mp) {cvRP : ConLeche.ConstantVal} {genP : ConLeche.Expr}
@@ -364,7 +364,7 @@ returned as built. -/
 theorem classRuleOk_refinesC (hp : CruleProg p) (hApd : ApdF p) (N : Nat) (hN : N ≤ 2 ^ 62) (s₀ : St)
     (a₀ : AState) (visR pO pL : Word) (feR : IFEnv) {envR : ConLeche.Env}
     (henvR : ConLeche.EnvWF envR) (cvR n gen : Word) (cv : IConstantVal) (pushed : List NIdx)
-    (hC : StageC dn visR feR envR s₀.mem a₀) (hgen : H gen)
+    (hC : StageC dn visR feR envR s₀.mem a₀) (hgen : HW gen)
     (hqd : decCV (erecP s₀.mem) cvR.toNat = some cv)
     (hA : AbsOK s₀.mem) (hpu : decHL s₀.mem pO.toNat pL.toNat = some pushed)
     (hpb : pO.toNat + pL.toNat ≤ iwTop s₀.mem) (hma : ∃ mp, maMR s₀.mem mp)
@@ -416,7 +416,7 @@ theorem cr1_ref (hp : CruleProg p) (hApd : ApdF p) {visR : Word} {feR : IFEnv}
     {envR : ConLeche.Env} (henvR : ConLeche.EnvWF envR) {a : AState} (N : Nat) (hN : N ≤ 2 ^ 62)
     {m : Mem} {pO pL g cvR x gen : Word} {cv : IConstantVal} {pushed : List NIdx} {G : ClassGen}
     {X : ClassCtor}
-    (hC : StageC dn visR feR envR m a) (hgen : H gen) (hcv : decCVp m cvR.toNat = some cv)
+    (hC : StageC dn visR feR envR m a) (hgen : HW gen) (hcv : decCVp m cvR.toNat = some cv)
     (hext : CVExt m cvR.toNat) (hG : DecB (fun m => decCG m g.toNat) m G)
     (hns : G.nP + G.slots.length < 2 ^ 64) (hX : DecB (fun m => decCC m x.toNat) m X)
     (hA : AbsOK m) (hpu : decHL m pO.toNat pL.toNat = some pushed) (hpb : pO.toNat + pL.toNat ≤ iwTop m)

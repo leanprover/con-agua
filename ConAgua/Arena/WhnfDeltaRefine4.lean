@@ -22,7 +22,7 @@ set_option experimental.vcgen true
 
 namespace L.Arena
 
-theorem view_nca (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem view_nca (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (c : TRec) (hv : viewOK m h c)
     (hcg : (tagW h = 0 ∧ c = BVAR) ∨ (tagW h = 1 ∧ c = FVAR) ∨ (tagW h = 2 ∧ c = SORT) ∨
       (tagW h = 5 ∧ c = LAM) ∨ (tagW h = 6 ∧ c = FORALL) ∨ (tagW h = 7 ∧ c = LET) ∨

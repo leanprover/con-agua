@@ -128,9 +128,9 @@ theorem bindRef_step (L : NbLook p) (n : Nat) (ih : NbRef p dn vis fe env n) : B
   by_cases hfvb : 4294967296 ≤ rf.headD 0
   · rw [npbE.k_intern_fvar.abort1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ hfvb]; exact RefE.of_cls0 rfl
   rw [npbE.k_intern_fvar.arm1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ hfvb]
-  have hfvH : H (rf.headD 0) := by
+  have hfvH : HW (rf.headD 0) := by
     have : ¬ (4294967296 : Word).toNat ≤ (rf.headD 0).toNat := fun e => hfvb (UInt64.le_iff_toNat_le.mpr e)
-    simp only [H]; simpa using this
+    simp only [HW]; simpa using this
   obtain ⟨a2, hrun2, hS2, hg2⟩ := internFVar_stage hS1 dep d hd hfv
   have e2 : (internFVarE dep.toNat (decI d)).run a = .ok (decI (rf.headD 0), a2) := by
     simpa [internFVarE, decE_eq] using hrun2
@@ -225,9 +225,9 @@ theorem bindRef_step (L : NbLook p) (n : Nat) (ih : NbRef p dn vis fe env n) : B
   · rw [ite_eq_left hzb]; exact RefE.of_cls0 rfl
   rw [ite_eq_right hzb]
   obtain ⟨a6, hrun6, hS6, hg6⟩ := mkForall_stage hS5 d (ra.headD 0) hmf
-  have hzH : H (rz.headD 0) := by
+  have hzH : HW (rz.headD 0) := by
     have : ¬ (4294967296 : Word).toNat ≤ (rz.headD 0).toNat := fun e => hzb (UInt64.le_iff_toNat_le.mpr e)
-    simp only [H]; simpa using this
+    simp only [HW]; simpa using this
   have e6 : (internForallEE (decI d) nb2).run a5 = .ok (decI (rz.headD 0), a6) := by
     rw [← hnb2d]; exact hrun6
   obtain ⟨p6, -⟩ := ConRon.Bridge.Inductives.internForallEE_run p5.ok

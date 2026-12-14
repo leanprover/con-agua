@@ -111,7 +111,7 @@ theorem _root_.L.Arena.TwinOK.apd {dn : NIdx → Option ConLeche.Name} {fe : IFE
 /-- **`all_level_params_defined` refines `allLevelParamsDefined` under `StageT`**: `(o, l)` an
 `IW` slice decoding to the handles `lps` whose names read back, `e` a handle. -/
 theorem apdF_okT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (o l e : Word)
-    (he : H e) (lps : List NIdx) :
+    (he : HW e) (lps : List NIdx) :
     RelW apdF [o, l, e]
       (fun m a => StageT dn vis fe m a ∧ decHL m o.toNat l.toNat = some lps ∧
         ∃ ks, lps.mapM (denoteN a.store.lss.ls.ns) = some ks)

@@ -46,9 +46,9 @@ open L.Arena
 /-! ## The `hb` walk keeps its memo at any memory -/
 
 /-- A node `e_view` reads is a handle below `2^32`. -/
-theorem eViewW_H {m : Mem} {h : Word} (hv : eViewW m h ≠ []) : H h := by
+theorem eViewW_H {m : Mem} {h : Word} (hv : eViewW m h ≠ []) : HW h := by
   refine Classical.byContradiction fun hc => hv ?_
-  have : 4294967295 < h := UInt64.lt_iff_toNat_lt.mpr (by simp only [H, Nat.not_lt] at hc; simp; omega)
+  have : 4294967295 < h := UInt64.lt_iff_toNat_lt.mpr (by simp only [HW, Nat.not_lt] at hc; simp; omega)
   simp [eViewW, this]
 
 /-- What the walk keeps: a `0`/`1` answer and a well-formed memo. -/
@@ -108,7 +108,7 @@ theorem hbGoW_keep : ∀ (n : Nat) (m m' : Mem) (f i h r : Word), hbGoW n m f i 
     generalize hv : eViewW m1 h = v at hh
     by_cases hv0 : v = []
     · subst hv0; simp [hbK2] at hh
-    have hH : H h := eViewW_H (by rw [hv]; exact hv0)
+    have hH : HW h := eViewW_H (by rw [hv]; exact hv0)
     by_cases hg0 : v.headD 0 = 0
     · rw [hbK2_bvar (hv := hv0) (hg := hg0)] at hh; obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hh)
       exact ⟨by split <;> simp, mp, hM1⟩
@@ -184,14 +184,14 @@ theorem ustW_keep {n : Nat} {m m' : Mem} {cty nP j r : Word} (h : ustW n m cty n
 /-! ## The window query keeps the `hb` memo at any memory -/
 
 /-- The insertion closing an arm keeps a well-formed memo. -/
-theorem hlbiIns_keep {m m' : Mem} {h d r r' : Word} (hh : H h) (hk : HbKeep r m)
+theorem hlbiIns_keep {m m' : Mem} {h d r r' : Word} (hh : HW h) (hk : HbKeep r m)
     (hi : hbInsW m h d r = some (r', m')) : HbKeep r' m' := by
   obtain ⟨hr, mp, hM⟩ := hk
   have hb : r = if (r == 1) then 1 else 0 := by rcases hr with rfl | rfl <;> rfl
   obtain ⟨rfl, hM', -⟩ := hbIns_ok hh hb hM hi
   exact ⟨hr, _, hM'⟩
 
-theorem hlbiK2_keep {d h r : Word} {m' : Mem} {x : Option (Word × Mem)} (hh : H h)
+theorem hlbiK2_keep {d h r : Word} {m' : Mem} {x : Option (Word × Mem)} (hh : HW h)
     (hx : ∀ r1 m1, x = some (r1, m1) → HbKeep r1 m1) (k : hlbiW.k_has_loose_bvar_in_go_2 d h x = some (r, m')) :
     HbKeep r m' := by
   rcases x with _ | ⟨r1, m1⟩
@@ -218,7 +218,7 @@ theorem hlbiW_keep : ∀ (n : Nat) (m m' : Mem) (f w d h r : Word), hlbiW n m f 
       exact ⟨.inl rfl, k1⟩
     by_cases hvn : eViewW m1 h = []
     · rw [hlbiW.k_bvar_b.abort1 (hc1 := hle) (hc2 := hvn)] at hh; cases hh
-    have hH : H h := eViewW_H hvn
+    have hH : HW h := eViewW_H hvn
     by_cases hg0 : (eViewW m1 h).headD 0 = 0
     · rw [hlbiW.k_bvar_b.arm2 (hc1 := hle) (hc2 := hvn) (hc3 := hg0)] at hh
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hh)

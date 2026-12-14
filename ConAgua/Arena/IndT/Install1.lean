@@ -49,7 +49,7 @@ local notation "V" => ConLeche.CheckMode.verified
 /-- **`open_pis_at_fvars_f`, the real call, as a `Sim`** (the stub contract's `KeepPost`, the
 twin's run, and `AbsOK` after: `opfF_ok`). -/
 theorem opfSimRA {p : Prog} (hOpf : OpfF p) {n : Nat} {vis : Word}
-    {fe : IFEnv} {k e i : Word} (he : H e) {m : Mem} {a : AState} (hS : StageR vis fe m a)
+    {fe : IFEnv} {k e i : Word} (he : HW e) {m : Mem} {a : AState} (hS : StageR vis fe m a)
     (hA : AbsOK m) :
     Sim (callW p n "open_pis_at_fvars_f" [k, e, i] m) (openPisAtFvarsF k.toNat (decI e) i.toNat) a
       (fun r x m' a' => ((StageR vis fe m' a' ∧ IWGrow m m' ∧ decOLE m' r x) ∧
@@ -61,7 +61,7 @@ theorem opfSimRA {p : Prog} (hOpf : OpfF p) {n : Nat} {vis : Word}
 
 /-- The same, from the model's run. -/
 theorem opfF_okRA {vis : Word} {fe : IFEnv} {k e i : Word}
-    (he : H e) {m m' : Mem} {a : AState} {r : List Word} (h : opfF m [k, e, i] = some (r, m'))
+    (he : HW e) {m m' : Mem} {a : AState} {r : List Word} (h : opfF m [k, e, i] = some (r, m'))
     (hS : StageR vis fe m a) (hA : AbsOK m) :
     ∃ x a', (openPisAtFvarsF k.toNat (decI e) i.toNat).run a = .ok (x, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ decOLE m' r x ∧ AbsOK m' := by
@@ -139,10 +139,10 @@ variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name} 
   {fe : IFEnv} {env : ConLeche.Env} (henv : ConLeche.EnvWF env) {m₀ m : Mem} {a₀ a : AState}
 
 /-- **`fvar_type_d`'s step** (the twin state unchanged): the opened variable's annotation. -/
-theorem ftd_step (hftd : FtdF p) {n : Nat} (hk : InsAt dn vis fe env m₀ a₀ m a) {w : Word} (hw : H w)
+theorem ftd_step (hftd : FtdF p) {n : Nat} (hk : InsAt dn vis fe env m₀ a₀ m a) {w : Word} (hw : HW w)
     {xP : ConLeche.Expr} (hxP : denoteE a.store (decI w) = some xP) :
     Sim (callW p n "fvar_type_d" [w] m) (fvarTypeD (decI w)) a
-      fun r x m' a' => InsAt dn vis fe env m a m' a' ∧ H (r.headD 0) ∧ decI (r.headD 0) = x ∧
+      fun r x m' a' => InsAt dn vis fe env m a m' a' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = x ∧
         denoteE a'.store x = some xP.fvarTypeD :=
   fun r m' hc => by
     obtain ⟨s', hs, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (ftdF_spec0 p hftd n _ [w]) hc
@@ -155,7 +155,7 @@ theorem ftd_step (hftd : FtdF p) {n : Nat} (hk : InsAt dn vis fe env m₀ a₀ m
 include hq henv in
 /-- **`is_def_eq_core`'s step** (a unified callee: its errors by the core stubs' claims). -/
 theorem idc_ref {n : Nat} (hn : n ≤ 2 ^ 62) (hk : InsAt dn vis fe env m₀ a₀ m a) {dep x y : Word}
-    {d : Nat} (hd : dep.toNat = d) {xi : EIdx} (hxi : decI x = xi) (hx : H x) (hy : H y)
+    {d : Nat} (hd : dep.toNat = d) {xi : EIdx} (hxi : decI x = xi) (hx : HW x) (hy : HW y)
     {xP yP : ConLeche.Expr} (hdx : denoteE a.store xi = some xP)
     (hdy : denoteE a.store (decI y) = some yP) (hwx : ConLeche.Expr.WScoped d xP)
     (hwy : ConLeche.Expr.WScoped d yP) :
@@ -174,7 +174,7 @@ range, the word read the element. -/
 theorem slGet_step (hg : p.lookup "sl_get" = some slGet) {n : Nat} {o l i : Word} {xs : List EIdx}
     (hd : decHL m o.toNat l.toNat = some xs) (hb : o.toNat + l.toNat < 2 ^ 64) :
     ∀ r m', callW p n "sl_get" [o, l, i] m = some (r, m') →
-      m = m' ∧ i.toNat < l.toNat ∧ H (r.headD 0) ∧ xs[i.toNat]? = some (decI (r.headD 0)) :=
+      m = m' ∧ i.toNat < l.toNat ∧ HW (r.headD 0) ∧ xs[i.toNat]? = some (decI (r.headD 0)) :=
   fun r m' hc => by
     obtain ⟨s, hs, -, hm, hgw⟩ := triple_of_callW (slGet_specW p hg n ⟨m, Locals.init []⟩ o l i) hc
     have hl : ¬ l ≤ i := fun hl' => by simp [getW, hl'] at hgw

@@ -310,7 +310,7 @@ theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hB : ByteGuardProg p) (hq : K
   rw [ite_eq_right hg0]
   have hdo : L.Arena.decOE [g, v] = some (decE v) := by simp [L.Arena.decOE, hg0]
   obtain ⟨cv', vE, hint', hfind, hdv, hvf⟩ := hval _ hdo
-  have hv : H v := hvw hg0
+  have hv : HW v := hvw hg0
   rw [hdo]
   dsimp only
   have hdv1 := ConRon.Bridge.denote_ext hdv c1.ext

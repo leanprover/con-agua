@@ -73,7 +73,7 @@ l_model pdm_spec (p : Prog) (hM : MaProg p) (hp : p.lookup "pi_doms_mention_any"
 /-- **`pi_doms_mention_any`'s model refines `piDomsMentionAny`.** -/
 theorem pdmW_sim {vis : Word} {fe : IFEnv} {no nl : Word}
     {names : List NIdx} (n : Nat) : ∀ (m : Mem) (a : AState) (f e : Word) (mp : Std.HashMap EIdx Bool),
-    StageR vis fe m a → H e → DecB (fun m => decHL m no.toNat nl.toNat) m names →
+    StageR vis fe m a → HW e → DecB (fun m => decHL m no.toNat nl.toNat) m names →
     no.toNat + nl.toNat ≤ iwTop m → maMR m mp →
     Sim (pdmW n m no nl f e) (ConRon.Arena.piDomsMentionAny names f.toNat (decE e)) a
       (fun r b m' a' => r = [if b then 1 else 0] ∧ a' = a ∧ (∃ mp', maMR m' mp') ∧
@@ -145,7 +145,7 @@ the names a handle slice below the top; any well-formed `mentions_any` memo on e
 theorem piDomsMentionAny_refines (p : Prog) (hM : MaProg p)
     (hp : p.lookup "pi_doms_mention_any" = some piDomsMentionAny) (n : Nat) (s₀ : St) (a₀ : AState)
     (vis : Word) (fe : IFEnv) (no nl f e : Word) (names : List NIdx)
-    (mp : Std.HashMap EIdx Bool) (hS : StageR vis fe s₀.mem a₀) (he : H e)
+    (mp : Std.HashMap EIdx Bool) (hS : StageR vis fe s₀.mem a₀) (he : HW e)
     (hns : DecB (fun m => decHL m no.toNat nl.toNat) s₀.mem names) (hnb : no.toNat + nl.toNat ≤ iwTop s₀.mem)
     (hmp : maMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pi_doms_mention_any" [no, nl, f, e]

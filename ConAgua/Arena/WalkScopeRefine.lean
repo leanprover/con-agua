@@ -90,7 +90,7 @@ theorem wsNodeA_run (memo : Std.HashMap (EIdx × Nat) Bool) (F d : Nat) (h : EId
 /-- What `ws_go`'s model says about the twin walk at the counter's fuel. -/
 def WsGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (memo : Std.HashMap (EIdx × Nat) Bool) (h d c r : Word),
-    ArenaD m a → MemoRG wsSch lfKey decBW m memo → h.toNat < 2 ^ 32 →
+    ArenaD m a → MemoRG wsSch lfKey decBW m memo → HW h →
     wscW n m h d c = some (r, m') →
     ∃ memo', (wscopedBGo memo c.toNat d.toNat (decE h)).run a = .ok ((r != 0, memo'), a) ∧
       MemoRG wsSch lfKey decBW m' memo' ∧ r ≤ 1 ∧ WsFrame m m'
@@ -98,7 +98,7 @@ def WsGoOK (n : Nat) : Prop :=
 /-- The same for `ws_node` and the twin's view-and-arm. -/
 def WsNodeOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (memo : Std.HashMap (EIdx × Nat) Bool) (h d c r : Word),
-    ArenaD m a → MemoRG wsSch lfKey decBW m memo → h.toNat < 2 ^ 32 →
+    ArenaD m a → MemoRG wsSch lfKey decBW m memo → HW h →
     wsNodeW n m h d c = some (r, m') →
     ∃ memo', (wsNodeA memo c.toNat d.toNat (decE h)).run a = .ok ((r != 0, memo'), a) ∧
       MemoRG wsSch lfKey decBW m' memo' ∧ r ≤ 1 ∧ WsFrame m m'
@@ -167,7 +167,7 @@ theorem wsGoOK_succ (n : Nat) (ih : WsNodeOK n) : WsGoOK (n + 1) := by
 /-- A short-circuiting pair of children (the `app` and binder arms). -/
 theorem wsAnd_ok (n : Nat) (ih : WsGoOK n) (m m' : Mem) (a : AState)
     (memo : Std.HashMap (EIdx × Nat) Bool) (hD : ArenaD m a) (hM : MemoRG wsSch lfKey decBW m memo)
-    (fw bw d c r : Word) (hf : fw.toNat < 2 ^ 32) (hb' : bw.toNat < 2 ^ 32)
+    (fw bw d c r : Word) (hf : HW fw) (hb' : HW bw)
     (hb : wsNodeW.k_ws_go n d c bw (wscW n m fw d c) = some (r, m')) :
     ∃ memo', (do
         let (rf, memo) ← wscopedBGo memo c.toNat d.toNat (decE fw)
@@ -312,7 +312,7 @@ def WsMemoOK (m : Mem) : Prop := ∃ mp : Std.HashMap (EIdx × Nat) Bool, MemoRG
 /-- **The model of `wscoped_bfast` refines `wscopedBFast coreWalkFuel`**: the twin state is
 unchanged, the memo stays well formed, and the walk wrote its memo alone. -/
 theorem wsFastW_ok (n : Nat) (m m' : Mem) (a : AState) (hD : ArenaD m a) (hM : WsMemoOK m)
-    (d e r : Word) (he : e.toNat < 2 ^ 32) (hb : wsFastW n m d e = some (r, m')) :
+    (d e r : Word) (he : HW e) (hb : wsFastW n m d e = some (r, m')) :
     (wscopedBFast coreWalkFuel d.toNat (decE e)).run a = .ok (r != 0, a) ∧ WsMemoOK m' ∧ r ≤ 1 ∧
       MemFrame [WSM] [152, 153] m m' := by
   obtain ⟨mp, hmp⟩ := hM

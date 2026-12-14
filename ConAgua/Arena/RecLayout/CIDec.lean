@@ -1,8 +1,8 @@
 module
 
-public import ConAgua.Arena.RecLayout.CVDec
 public import ConAgua.Arena.ErecRd
-public import ConAgua.Arena.WhnfBase
+public import ConAgua.Arena.ErecVocab
+import ConAgua.Arena.RecLayout.CVDec
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ variable {R : Nat → Option Word} {rd : Word → Word}
 
 /-- A handle word. -/
 theorem hd?_rd {k : IdxKind} (hR : RdOK R rd) {q f : Word} {x : Idx k}
-    (h : hd? R (q.toNat + f.toNat) = some x) : x = decI (rd (q + f)) ∧ (rd (q + f)).toNat < 2 ^ 32 := by
+    (h : hd? R (q.toNat + f.toNat) = some x) : x = decI (rd (q + f)) ∧ HW (rd (q + f)) := by
   obtain ⟨w, hw, hlt, rfl⟩ := hd?_some h
   rw [hR.at f rfl hw]; exact ⟨rfl, hlt⟩
 
@@ -60,10 +60,10 @@ theorem rd_off_toNat (hR : RdOK R rd) {q f : Word} {w : Word} (h : R (q.toNat + 
 
 /-- **A decoded `IConstantVal` at L's word addresses** `q`, `q + CV.f`. -/
 theorem decCV_rd (hR : RdOK R rd) {q : Word} {cv : IConstantVal} (h : decCV R q.toNat = some cv) :
-    cv.name = decI (rd q) ∧ (rd q).toNat < 2 ^ 32 ∧
+    cv.name = decI (rd q) ∧ HW (rd q) ∧
     hslice? R (rd (q + CV.lpsOff)).toNat (rd (q + CV.lpsLen)).toNat = some cv.levelParams ∧
     cv.levelParams.length = (rd (q + CV.lpsLen)).toNat ∧
-    cv.type = decI (rd (q + CV.type)) ∧ (rd (q + CV.type)).toNat < 2 ^ 32 := by
+    cv.type = decI (rd (q + CV.type)) ∧ HW (rd (q + CV.type)) := by
   obtain ⟨hn, hl, ht⟩ := decCV_eq_some.mp h
   obtain ⟨w, hw, hlt, hnm⟩ := hd?_some hn
   have hs := hlist?_rd hR CV.lpsLen_toNat hl
@@ -122,7 +122,7 @@ theorem decCI_thmInfo_rd (hR : RdOK R rd) {p : Word} {cv : IConstantVal}
 theorem decCI_defnInfo_rd (hR : RdOK R rd) {p : Word} {cv : IConstantVal} {v : EIdx}
     {hi : ConLeche.ReducibilityHint} (h : decCI R p.toNat = some (.defnInfo cv v hi)) :
     rd p = 1 ∧ decCV R (p.toNat + CI.cv.toNat) = some cv ∧
-    v = decI (rd (p + CI.defnValue)) ∧ (rd (p + CI.defnValue)).toNat < 2 ^ 32 ∧
+    v = decI (rd (p + CI.defnValue)) ∧ HW (rd (p + CI.defnValue)) ∧
     decHint R (p.toNat + CI.defnHint.toNat) = some hi := by
   obtain ⟨hk, hcv, hv, hh⟩ := decCI_defnInfo_iff.mp h
   obtain ⟨e1, e2⟩ := hd?_rd hR hv
@@ -140,7 +140,7 @@ theorem decCI_ctorInfo_rd (hR : RdOK R rd) {p : Word} {cv : IConstantVal} {np nf
     {fam : NIdx} (h : decCI R p.toNat = some (.ctorInfo cv np nf fam)) :
     rd p = 4 ∧ decCV R (p.toNat + CI.cv.toNat) = some cv ∧
     np = (rd (p + CI.ctorNparams)).toNat ∧ nf = (rd (p + CI.ctorNfields)).toNat ∧
-    fam = decI (rd (p + CI.ctorInduct)) ∧ (rd (p + CI.ctorInduct)).toNat < 2 ^ 32 := by
+    fam = decI (rd (p + CI.ctorInduct)) ∧ HW (rd (p + CI.ctorInduct)) := by
   obtain ⟨hk, hcv, ha, hb, hf⟩ := decCI_ctorInfo_iff.mp h
   obtain ⟨e1, e2⟩ := hd?_rd hR hf
   exact ⟨rd_kind hR hk (by decide), hcv, nat?_rd hR ha, nat?_rd hR hb, e1, e2⟩
@@ -162,7 +162,7 @@ theorem decCI_split (hR : RdOK R rd) {q : Word} {ci : IConstantInfo}
     (h : decCI R q.toNat = some ci) :
     (rd q = 1 → ∃ cv v hint, ci = .defnInfo cv v hint ∧
       decCV R (q.toNat + CI.cv.toNat) = some cv ∧
-      v = decI (rd (q + CI.defnValue)) ∧ (rd (q + CI.defnValue)).toNat < 2 ^ 32) ∧
+      v = decI (rd (q + CI.defnValue)) ∧ HW (rd (q + CI.defnValue))) ∧
     (rd q ≠ 1 → ∀ cv v hint, ci ≠ .defnInfo cv v hint) ∧
     (rd q = 3 → ∃ cv caps, ci = .indInfo cv caps ∧ decCV R (q.toNat + CI.cv.toNat) = some cv) ∧
     (rd q ≠ 3 → ∀ cv caps, ci ≠ .indInfo cv caps) ∧
@@ -190,7 +190,7 @@ theorem decCI_split (hR : RdOK R rd) {q : Word} {ci : IConstantInfo}
 theorem decCI_splitE {m : Mem} {q : Word} {ci : IConstantInfo} (h : decCI (erecP m) q.toNat = some ci) :
     (erRd m q = 1 → ∃ cv v hint, ci = .defnInfo cv v hint ∧
       decCV (erecP m) (q.toNat + CI.cv.toNat) = some cv ∧
-      v = decI (erRd m (q + CI.defnValue)) ∧ (erRd m (q + CI.defnValue)).toNat < 2 ^ 32) ∧
+      v = decI (erRd m (q + CI.defnValue)) ∧ HW (erRd m (q + CI.defnValue))) ∧
     (erRd m q ≠ 1 → ∀ cv v hint, ci ≠ .defnInfo cv v hint) ∧
     (erRd m q = 3 → ∃ cv caps, ci = .indInfo cv caps ∧
       decCV (erecP m) (q.toNat + CI.cv.toNat) = some cv) ∧
@@ -231,7 +231,7 @@ theorem decCI_ctorR (hR : RdOK R rd) {q : Word} {ci : IConstantInfo}
     (h : decCI R q.toNat = some ci) :
     (rd q = 4 → ∃ cv, ci = .ctorInfo cv (rd (q + CI.ctorNparams)).toNat
       (rd (q + CI.ctorNfields)).toNat (decI (rd (q + CI.ctorInduct))) ∧
-      (rd (q + CI.ctorInduct)).toNat < 2 ^ 32) ∧
+      HW (rd (q + CI.ctorInduct))) ∧
     (rd q ≠ 4 → ∀ cv np nf fam, ci ≠ .ctorInfo cv np nf fam) := by
   obtain ⟨wk, e, hx⟩ := decCI_cases h
   have hrd : rd q = wk := hR.rd _ _ e
@@ -270,8 +270,8 @@ theorem CVRecW.shift {a b : Nat → Option Word} {q e : Nat} {nm lo ll ty : Word
 
 /-- **A constant value's words decode** (the level-parameter slice and the two handles given). -/
 theorem decCV_of_words {a : Nat → Option Word} {q : Nat} {nm lo ll ty : Word}
-    {lps : List NIdx} (h : CVRecW a q nm lo ll ty) (hnm : nm.toNat < 2 ^ 32)
-    (hty : ty.toNat < 2 ^ 32) (hs : hslice? a lo.toNat ll.toNat = some lps) :
+    {lps : List NIdx} (h : CVRecW a q nm lo ll ty) (hnm : HW nm)
+    (hty : HW ty) (hs : hslice? a lo.toNat ll.toNat = some lps) :
     decCV a q = some ⟨decI nm, lps, decI ty⟩ := by
   have hn := h.name
   rw [CV.name_toNat, Nat.add_zero] at hn

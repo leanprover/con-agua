@@ -76,7 +76,7 @@ theorem internNAnon_stage (hS : StageR vis fe m a) (hI : nainternW m = some (r, 
     (fun _ => ⟨DerR.lvl, rfl⟩) (fun _ => ⟨rfl, rfl⟩)
     (hS.check.mode.frame hfr (by decide) (by decide))
 
-theorem internNNum_stage (hS : StageR vis fe m a) (pre u : Word) (hpre : pre.toNat < 2 ^ 32)
+theorem internNNum_stage (hS : StageR vis fe m a) (pre u : Word) (hpre : HW pre)
     (hI : nninternW m pre u = some (r, m')) :
     ∃ a', (internNNode (.num (decI pre) u.toNat)).run a = .ok (decI r, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ a'.store.view = a.store.view ∧

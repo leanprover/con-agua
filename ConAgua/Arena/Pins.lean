@@ -124,7 +124,7 @@ theorem pinAt_word {m : Mem} {a : AState} (hP : PinsR m a.pins) (i : Word)
     (h0 : 0 < (m.arr64 PINS).size) (hf : (m.arr64 PINS)[0] ≠ 0) (hi : ¬ 48 ≤ i)
     (hb : (1 + i).toNat < (m.arr64 PINS).size) :
     (pinAt i.toNat).run a = .ok (decI ((m.arr64 PINS)[(1 + i).toNat]), a) ∧
-      ((m.arr64 PINS)[(1 + i).toNat]).toNat < 2 ^ 32 := by
+      HW ((m.arr64 PINS)[(1 + i).toNat]) := by
   have hF := hP.full (pinW_zero m h0 hf)
   have hi' : i.toNat < 48 := by
     have : ¬ (48 : Word).toNat ≤ i.toNat := fun h => hi (UInt64.le_iff_toNat_le.mpr h)
@@ -138,7 +138,7 @@ theorem pinAt_word48 {m : Mem} {a : AState} (hP : PinsR m a.pins) (i : Word)
     (h0 : 0 < (m.arr64 PINS).size) (hf : (m.arr64 PINS)[0] ≠ 0) (hi : i = 48)
     (hb : 71 < (m.arr64 PINS).size) :
     (pinAt i.toNat).run a = .ok (decI ((m.arr64 PINS)[71]), a) ∧
-      ((m.arr64 PINS)[71]).toNat < 2 ^ 32 := by
+      HW ((m.arr64 PINS)[71]) := by
   have hF := hP.full (pinW_zero m h0 hf)
   subst hi
   rw [← pinW_eq m _ hb]
@@ -149,7 +149,7 @@ theorem pinAt_wordLit {m : Mem} {a : AState} (hP : PinsR m a.pins) (i : Word)
     (h0 : 0 < (m.arr64 PINS).size) (hf : (m.arr64 PINS)[0] ≠ 0) (hi : 49 ≤ i) (hi' : ¬ 63 ≤ i)
     (hb : (24 + i).toNat < (m.arr64 PINS).size) :
     (pinAt i.toNat).run a = .ok (decI ((m.arr64 PINS)[(24 + i).toNat]), a) ∧
-      ((m.arr64 PINS)[(24 + i).toNat]).toNat < 2 ^ 32 := by
+      HW ((m.arr64 PINS)[(24 + i).toNat]) := by
   have hF := hP.full (pinW_zero m h0 hf)
   have hlo : 49 ≤ i.toNat := UInt64.le_iff_toNat_le.mp hi
   have hhi : i.toNat < 63 := by
@@ -168,7 +168,7 @@ theorem pinAt_refines (p : Prog) (hp : p.lookup "pin_at" = some pinAtL) (n : Nat
     (a₀ : AState) (hP : PinsR s₀.mem a₀.pins) (i : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "pin_at" [i]
-    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ HW (r.headD 0) ∧
       (pinAt i.toNat).run a₀ = .ok (decI (r.headD 0), a₀); ⊤⦄ := by
   rw [invoke_eq _ hp]
   simp only [callFn, pinAtL]
@@ -190,7 +190,7 @@ abbrev PinSlotSpec (f : AM NIdx) (k : Nat) : Prop :=
     PinsR s₀.mem a₀.pins →
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "pin_at" [UInt64.ofNat k]
-    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+    ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧ HW (r.headD 0) ∧
       f.run a₀ = .ok (decI (r.headD 0), a₀); ⊤⦄
 
 theorem pinSlot_refines (f : AM NIdx) (k : Nat) (hf : f = pinAt k) (hk : k < 63) :

@@ -46,7 +46,7 @@ theorem structElimLevel_refines (p : Prog) (hpf1 : p.lookup "param_find" = some 
     (hp2 : p.lookup "intern_zero" = some internZero)
     (hp : p.lookup "struct_elim_level" = some structElimLevelL)
     (a₀ : AState) (n : Nat) (s₀ : St) (elim large : Word) (hR : ArenaR s₀.mem a₀)
-    (helim : elim.toNat < 2 ^ 32) :
+    (helim : HW elim) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "struct_elim_level" [elim, large]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (structElimLevel (decI elim) (large != 0)) a₀ ∧

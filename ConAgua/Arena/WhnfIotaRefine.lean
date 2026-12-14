@@ -120,7 +120,7 @@ theorem frN_at {R : Nat → Option Word} {rd : Word → Word} (hR : RdOK R rd) (
     (hget : ∀ j, j < rc.toNat → decRule R (ro.toNat + Rule.size.toNat * j) = rules[j]?) (i : Nat) (hi : i < rc.toNat)
     (hlen : rules.length = rc.toNat) :
     ∃ rl w, rules.drop i = rl :: rules.drop (i + 1) ∧ rd (ro + Rule.size * UInt64.ofNat i) = w ∧
-      w.toNat < 2 ^ 32 ∧ rl.ctor = decI w ∧ decRule R (ro + Rule.size * UInt64.ofNat i).toNat = some rl := by
+      HW w ∧ rl.ctor = decI w ∧ decRule R (ro + Rule.size * UInt64.ofNat i).toNat = some rl := by
   have hi' : (UInt64.ofNat i).toNat = i := by have := rc.toNat_lt; simp; omega
   obtain ⟨rl, hrl⟩ : ∃ rl, rules[i]? = some rl := ⟨rules[i], List.getElem?_eq_getElem (by omega)⟩
   have hdr := hget i hi
@@ -226,7 +226,7 @@ theorem decBool_true_of {r : List Word} (h : ¬ r.headD 0 = 0) : decBool r = tru
 
 /-! ## Literal views -/
 
-theorem viewLit_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem viewLit_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) :
     ∃ l, a.store.viewLit (decE h) = some l ∧ RecRel m (tierW h) (idxW h) ⟨l⟩ := by
   obtain ⟨k, hk, hkr⟩ := node_of m a h litCS RecRel (·.lits) _ hR.lit.2 hv.2
@@ -267,7 +267,7 @@ l_model ctorView_spec (p : Prog) (hp : IotaProg' p)
   finish [tierW, idxW]
 
 /-- The `viewConst` projection of a `const` handle past its view checks. -/
-theorem viewConst_cv (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem viewConst_cv (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h CONST) :
     a.store.viewConst (decE h) = some (decI (tfld m CONST (tierW h) (idxW h) 0),
       decI (tfld m CONST (tierW h) (idxW h) 1)) := by
@@ -468,7 +468,7 @@ theorem CoreS.setMemo {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASt
 
 /-- **`constTyC`'s `find; put`**: the tier across it. -/
 theorem CoreRM.setCt {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb)
-    (k1 k2 w : Word) (hk1 : k1.toNat < 2 ^ 32) (hk2 : k2.toNat < 2 ^ 32) (hw : w.toNat < 2 ^ 32)
+    (k1 k2 w : Word) (hk1 : HW k1) (hk2 : HW k2) (hw : HW w)
     (hs : msetG ctSch m k1 k2 w = some m') :
     CoreRM m' { c with constTyC := c.constTyC.insert ((decI k1 : NIdx), (decI k2 : LsIdx)) (decE w) } M eb := by
   have hf := msetG_frame ctSch (coreSch_wf _ _ (by decide) (by decide)) m m' k1 k2 w hs
@@ -495,7 +495,7 @@ theorem CoreRM.setCt {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : C
 
 /-- **`ruleBodyC`'s `find; put`**. -/
 theorem CoreRM.setRr {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb)
-    (k1 k2 w : Word) (hk : k1.toNat < 2 ^ 32) (hw : w.toNat < 2 ^ 32)
+    (k1 k2 w : Word) (hk : k1.toNat < 2 ^ 32) (hw : HW w)
     (hs : msetG rrSch m k1 k2 w = some m') :
     CoreRM m' { c with ruleBodyC := c.ruleBodyC.insert (rrKey.dk k1 k2) (decE w) } M eb := by
   have hf := msetG_frame rrSch (coreSch_wf _ _ (by decide) (by decide)) m m' k1 k2 w hs

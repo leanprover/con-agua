@@ -172,7 +172,7 @@ theorem stuck_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
   have hR := hS.arena.base
   have hdone0 : ∀ (m' : Mem), m' = s₀.mem →
       CorePost decStep dn s₀.mem vis fe MM eb ResW ([0, e], m') (.done (decE e)) a₀ := fun m' hm => by
-    subst hm; exact CorePost.ret hS (by simp [decStep]) ⟨show HW 0 by unfold HW; decide, he⟩
+    subst hm; exact CorePost.ret hS (by simp [decStep]) ⟨show HW 0 by decide, he⟩
   cases n with
   | zero =>
     by_cases g3 : tagW h ≠ 3
@@ -269,9 +269,9 @@ theorem stuck_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
       KeptAll MM M' eb → StackGrew s₀.mem m' →
       CorePost decStep dn s₀.mem vis fe MM eb ResW ([0, e], m'.set64 CTL 136 (rdW (s₀.mem.arr64 CTL) 136))
         (.done (decE e)) a' := fun m' a' M' hS' hK' hg' =>
-    (⟨⟨M', hS', hK', hg'⟩, by simp [decStep], ⟨show HW 0 by unfold HW; decide, he⟩⟩ :
+    (⟨⟨M', hS', hK', hg'⟩, by simp [decStep], ⟨show HW 0 by decide, he⟩⟩ :
       GrowPost decStep dn s₀.mem vis fe MM eb ResW ([0, e], m') (.done (decE e)) a').restore _ rfl
-        ⟨show HW 0 by unfold HW; decide, he⟩
+        ⟨show HW 0 by decide, he⟩
   have hsz := hxs.size
   simp only [List.size_toArray] at hsz
   by_cases hkk : ¬ kw < r₂.tail.headD 0
@@ -337,9 +337,9 @@ theorem stuck_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
   rw [hres2] at hr2
   refine RefE.ret (by simp only [StateT.run_bind, hr2, except_ok_bind]; rfl) ?_
   exact (⟨⟨M₃, hS₄, hK₃, (hgrow.trans hSt₃.toGrew).trans hSt4.toGrew⟩, by simp [decStep],
-      ⟨show HW 1 by unfold HW; decide, hhw2⟩⟩ :
+      ⟨show HW 1 by decide, hhw2⟩⟩ :
     GrowPost decStep dn s₀.mem vis fe MM eb ResW ([1, r₄.headD 0], m₄) _ _).restore _ rfl
-      ⟨show HW 1 by unfold HW; decide, hhw2⟩
+      ⟨show HW 1 by decide, hhw2⟩
 
 end stuck
 

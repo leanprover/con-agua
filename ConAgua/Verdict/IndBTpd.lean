@@ -103,7 +103,7 @@ include hq henv in
 (`inferC_rsim`, `isDefEqC_rsim`; their errors are the core stubs' claims). -/
 theorem pds_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {d no nl lvls ho hl pfo pfl x y : Word} {names : List NIdx} {holes pfvs : List EIdx}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hx : H x) (hy : H y) (hlv : H lvls)
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hx : HW x) (hy : HW y) (hlv : HW lvls)
     (hno : decHL m no.toNat nl.toNat = some names) (hnob : no.toNat + nl.toNat ≤ iwTop m)
     (hho : decHL m ho.toNat hl.toNat = some holes) (hhob : ho.toNat + hl.toNat ≤ iwTop m)
     (hpf : HSl0 m pfo pfl pfvs) (hP : RcMR m)
@@ -234,7 +234,7 @@ theorem pds_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
   obtain ⟨q6, hR6⟩ := ConRon.Bridge.Inductives.targetAbs_spec names (decI lvls) holes namesP lvlsP
     holesP (decE (r5.headD 0)) _ a5 a6 _ hC5.check.state ⟨(hTA.ext q.ext).ext q5.ext, hR5⟩ run6
   have hC6 := hC5.of_pstep hS6 hA6 q6
-  have hav : H av := by simp only [H]; rw [UInt64.le_iff_toNat_le] at hb6; simp at hb6; omega
+  have hav : HW av := by simp only [HW]; rw [UInt64.le_iff_toNat_le] at hb6; simp at hb6; omega
   have hg46 := hg45.trans hg6
   have q56 := q5.trans q6
   -- the canon form of `y`
@@ -261,7 +261,7 @@ theorem pds_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     holesP (decE (r7.headD 0)) _ a7 a8 _ hC7.check.state
     ⟨hTA.ext ((q.trans q56).trans q7).ext, hR7⟩ run8
   have hC8 := hC7.of_pstep hS8 hA8 q8
-  have hbv : H bv := by simp only [H]; rw [UInt64.le_iff_toNat_le] at hb8; simp at hb8; omega
+  have hbv : HW bv := by simp only [HW]; rw [UInt64.le_iff_toNat_le] at hb8; simp at hb8; omega
   have q48 := (q56.trans q7).trans q8
   have hg48 := hg47.trans hg8
   have hR6' := denote_ext hR6 (q7.trans q8).ext
@@ -301,7 +301,7 @@ theorem pde_ref (n : Nat) (hn : n ≤ 2 ^ 62) :
     {names : List NIdx} {holes pfvs as bs : List EIdx}
     {namesP : List ConLeche.Name} {lvlsP : List ConLeche.Level}
     {holesP pfvsP asP bsP : List ConLeche.Expr},
-    StageC dn vis fe env m a → AbsOK m → H lvls →
+    StageC dn vis fe env m a → AbsOK m → HW lvls →
     decHL m no.toNat nl.toNat = some names → no.toNat + nl.toNat ≤ iwTop m →
     decHL m ho.toNat hl.toNat = some holes → ho.toNat + hl.toNat ≤ iwTop m →
     HSl0 m pfo pfl pfvs → HSl0 m ao al as → HSl0 m bo bl bs → RcMR m →
@@ -380,7 +380,7 @@ knot's core calls; the inputs' denotations and scoping as con-ron's `targetParam
 theorem targetParamsDefEq_refinesC (hL : TpLook p) (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ : St)
     (a₀ : AState) (d no nl lvls ho hl pfo pfl ao al bo bl : Word)
     (names : List NIdx) (holes pfvs as bs : List EIdx) (hC : StageC dn vis fe env s₀.mem a₀)
-    (hA : AbsOK s₀.mem) (hlv : H lvls)
+    (hA : AbsOK s₀.mem) (hlv : HW lvls)
     (hno : decHL s₀.mem no.toNat nl.toNat = some names) (hnob : no.toNat + nl.toNat ≤ iwTop s₀.mem)
     (hho : decHL s₀.mem ho.toNat hl.toNat = some holes) (hhob : ho.toNat + hl.toNat ≤ iwTop s₀.mem)
     (hpf : HSl0 s₀.mem pfo pfl pfvs) (has : HSl0 s₀.mem ao al as) (hbs : HSl0 s₀.mem bo bl bs)

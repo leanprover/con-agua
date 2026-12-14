@@ -174,7 +174,7 @@ theorem divModSlot_model {p : Prog} (hpin : p.lookup "pin_at" = some pinAtL)
     exact ⟨rfl, h0, rfl⟩
 
 /-- **The twin's choice by the op `c`**: the field of `xs` at the slot `dmSlotW`. -/
-theorem dmChoose_run {γ : Type} (xs : List γ) (d : γ) {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : H c) :
+theorem dmChoose_run {γ : Type} (xs : List γ) (d : γ) {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : HW c) :
     (do
       if (decI c : NIdx) == (← natDivName) then pure (xs.getD 0 d)
       else if decI c == (← natGcdName) then pure (xs.getD 2 d)
@@ -221,19 +221,19 @@ theorem dmChoose_run {γ : Type} (xs : List γ) (d : γ) {m : Mem} {a : AState} 
   rfl
 
 /-- The twin's choice of a pin: `divModDeclPin` is the field at the slot. -/
-theorem divModDeclPin_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : H c)
+theorem divModDeclPin_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : HW c)
     (ip : INatOpPinSet) :
     (divModDeclPin ip (decI c)).run a = .ok ((pinsOf ip).getD (dmSlotW m c).toNat default, a) :=
   dmChoose_run (pinsOf ip) default hF hc
 
 /-- The twin's choice of a certificate list. -/
-theorem divModCertProofs_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : H c)
+theorem divModCertProofs_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : HW c)
     (ip : INatOpPinSet) :
     (divModCertProofs ip (decI c)).run a = .ok ((certsOf ip).getD (dmSlotW m c).toNat [], a) :=
   dmChoose_run (certsOf ip) [] hF hc
 
 /-- The twin's choice of a type-pin list. -/
-theorem divModTypePins_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : H c)
+theorem divModTypePins_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) {c : Word} (hc : HW c)
     (ip : INatOpPinSet) :
     (divModTypePins ip (decI c)).run a = .ok ((L.Rom.tpinsOf ip).getD (dmSlotW m c).toNat [], a) :=
   dmChoose_run (L.Rom.tpinsOf ip) [] hF hc
@@ -256,7 +256,7 @@ l_model divModDeclPin_specW (p : Prog) (hp : p.lookup "div_mod_decl_pin" = some 
 
 theorem divModDeclPin_ref {vis : Word} {fe : IFEnv} {p : Prog}
     (hD : DmProg1 p) (ps c : Word) (ip : INatOpPinSet) :
-    CallRef p "div_mod_decl_pin" [ps, c] (fun m a => StageR vis fe m a ∧ H c ∧ PinSetR m ps ip)
+    CallRef p "div_mod_decl_pin" [ps, c] (fun m a => StageR vis fe m a ∧ HW c ∧ PinSetR m ps ip)
       (divModDeclPin ip (decI c)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc, hP⟩ hcall => ?_
   have hw := callW_model (M := fun mm => divModDeclPinW p (k + 1) mm ps c)
@@ -284,7 +284,7 @@ l_model divModTypePins_specW (p : Prog) (hp : p.lookup "div_mod_type_pins" = som
 
 theorem divModTypePins_ref {vis : Word} {fe : IFEnv} {p : Prog}
     (hD : DmProg1 p) (ps c : Word) (ip : INatOpPinSet) :
-    CallRef p "div_mod_type_pins" [ps, c] (fun m a => StageR vis fe m a ∧ H c ∧ PinSetR m ps ip)
+    CallRef p "div_mod_type_pins" [ps, c] (fun m a => StageR vis fe m a ∧ HW c ∧ PinSetR m ps ip)
       (divModTypePins ip (decI c)) (KeepPost vis fe decTP) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc, hP⟩ hcall => ?_
   have hw := callW_model (M := fun mm => divModTypePinsW p (k + 1) mm ps c)
@@ -310,7 +310,7 @@ theorem divModTypePins_ref {vis : Word} {fe : IFEnv} {p : Prog}
 @[refines ConRon.Arena.divModTypePins]
 theorem divModTypePins_refines {vis : Word} {fe : IFEnv}
     {p : Prog} (hD : DmProg1 p) (ps c : Word) (ip : INatOpPinSet) :
-    RefAM p "div_mod_type_pins" [ps, c] (fun m a => StageR vis fe m a ∧ H c ∧ PinSetR m ps ip)
+    RefAM p "div_mod_type_pins" [ps, c] (fun m a => StageR vis fe m a ∧ HW c ∧ PinSetR m ps ip)
       (divModTypePins ip (decI c)) (KeepPost vis fe decTP) :=
   (divModTypePins_ref hD ps c ip).refAM
 
@@ -363,7 +363,7 @@ l_model divModCertProofs_specW (p : Prog) (ha : p.lookup "iw_alloc" = some iwAll
 
 theorem divModCertProofs_ref {vis : Word} {fe : IFEnv} {p : Prog}
     (hD : DmProg1 p) (ps c : Word) (ip : INatOpPinSet) :
-    CallRef p "div_mod_cert_proofs" [ps, c] (fun m a => StageR vis fe m a ∧ H c ∧ PinSetR m ps ip)
+    CallRef p "div_mod_cert_proofs" [ps, c] (fun m a => StageR vis fe m a ∧ HW c ∧ PinSetR m ps ip)
       (divModCertProofs ip (decI c))
       (KeepPost vis fe (decRL (fun m => decHL m) 0)) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc, hP⟩ hcall => ?_
@@ -394,14 +394,14 @@ theorem divModCertProofs_ref {vis : Word} {fe : IFEnv} {p : Prog}
 @[refines ConRon.Arena.divModDeclPin]
 theorem divModDeclPin_refines {vis : Word} {fe : IFEnv} {p : Prog}
     (hD : DmProg1 p) (ps c : Word) (ip : INatOpPinSet) :
-    RefAM p "div_mod_decl_pin" [ps, c] (fun m a => StageR vis fe m a ∧ H c ∧ PinSetR m ps ip)
+    RefAM p "div_mod_decl_pin" [ps, c] (fun m a => StageR vis fe m a ∧ HW c ∧ PinSetR m ps ip)
       (divModDeclPin ip (decI c)) (KeepPost vis fe decW0E) :=
   (divModDeclPin_ref hD ps c ip).refAM
 
 @[refines ConRon.Arena.divModCertProofs]
 theorem divModCertProofs_refines {vis : Word} {fe : IFEnv}
     {p : Prog} (hD : DmProg1 p) (ps c : Word) (ip : INatOpPinSet) :
-    RefAM p "div_mod_cert_proofs" [ps, c] (fun m a => StageR vis fe m a ∧ H c ∧ PinSetR m ps ip)
+    RefAM p "div_mod_cert_proofs" [ps, c] (fun m a => StageR vis fe m a ∧ HW c ∧ PinSetR m ps ip)
       (divModCertProofs ip (decI c)) (KeepPost vis fe (decRL (fun m => decHL m) 0)) :=
   (divModCertProofs_ref hD ps c ip).refAM
 

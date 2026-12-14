@@ -323,7 +323,7 @@ theorem spW_set64_ne (m : Mem) (p j v : Word) (hj : p ≠ j) :
 (`off + cnt`), so every old entry's position is untouched. -/
 theorem SpineR.push {m : Mem} {off cnt : Word} {xs : Array EIdx} (h : SpineR m off cnt xs)
     (hcap : (m.arr64 SPN).size < 2 ^ 63) (hb : off.toNat + cnt.toNat < (m.arr64 SPN).size)
-    (v : Word) (hv : v.toNat < 2 ^ 32) :
+    (v : Word) (hv : HW v) :
     SpineR (m.set64 SPN (off + cnt) v) off (cnt + 1) (xs.push (decE v)) := by
   have hsz := h.bound
   have hsize := h.size
@@ -446,7 +446,7 @@ theorem bp_ok (p : Prog) (hp : WhnfCoreProg p) (hir : InstRangeOK p) {dn : NIdx 
     obtain ⟨rfl, rfl⟩ := h
     obtain ⟨hok, hA, hres, hr⟩ := bp_inst p hir n hS ht hsi hia har hlo c1
     rw [betaPeel, dite_eq_right hni']
-    refine CoreRef.of_run (by rw [StateT.run_bind, AM.run_of_ok _ _ hok]; rfl) hA ?_ ⟨show HW (1 : Word) by unfold HW; decide, hr⟩
+    refine CoreRef.of_run (by rw [StateT.run_bind, AM.run_of_ok _ _ hok]; rfl) hA ?_ ⟨show HW (1 : Word) by decide, hr⟩
     rw [hres]; rfl
   | succ K ih =>
     intro k t i r m' hK ht hsi hia h
@@ -483,7 +483,7 @@ theorem bp_ok (p : Prog) (hp : WhnfCoreProg p) (hir : InstRangeOK p) {dn : NIdx 
         rw [decE_tag_lam_beq t ht]; simpa using h5
       rw [betaPeel, dite_eq_left hlt']
       refine CoreRef.of_run ?_ ⟨M1, hS2, hK1, hSt1.trans (StackKept.of_app_frame hfr2)⟩ rfl
-        ⟨show HW (1 : Word) by unfold HW; decide, hhw2⟩
+        ⟨show HW (1 : Word) by decide, hhw2⟩
       simp only [ht', Bool.false_eq_true, ↓reduceIte, StateT.run_bind, hrun1, except_ok_bind]
       rw [show decH r1 = decE (r1.headD 0) from rfl, hrun2]
       rfl

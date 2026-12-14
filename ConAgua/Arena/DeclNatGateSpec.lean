@@ -32,7 +32,7 @@ variable {dn : NIdx → Option ConLeche.Name} {p : Prog}
 theorem decCI_defn_val {rd : Nat → Option Word} {q : Nat}
     {cv : IConstantVal} {v : EIdx} {hint : ConLeche.ReducibilityHint}
     (h : decCI rd q = some (.defnInfo cv v hint)) :
-    ∃ w, rd q = some 1 ∧ rd (q + CI.defnValue.toNat) = some w ∧ w.toNat < 2 ^ 32 ∧ decI w = v := by
+    ∃ w, rd q = some 1 ∧ rd (q + CI.defnValue.toNat) = some w ∧ HW w ∧ decI w = v := by
   obtain ⟨hk, -, hv, -⟩ := decCI_defnInfo_iff.mp h
   obtain ⟨w0, hw0, e0⟩ := nat?_word hk
   obtain ⟨w, hw, hl, rfl⟩ := hd?_some hv

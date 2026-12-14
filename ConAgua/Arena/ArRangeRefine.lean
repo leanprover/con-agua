@@ -76,14 +76,14 @@ theorem abstractRangeGo_succ' (d k F : Nat) (h : EIdx) (c : Nat) :
 fuel `fu.toNat` (exactly: the counter is the twin's `fuel`, any L fuel). -/
 def RGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h c d k fu r : Word), ArenaA m a →
-    h.toNat < 2 ^ 32 → arW n m h c d k fu = some (r, m') →
+    HW h → arW n m h c d k fu = some (r, m') →
     ∃ a', (abstractRangeGo d.toNat k.toNat fu.toNat (decE h) c.toNat).run a = .ok (decE r, a') ∧
       ArenaA m' a'
 
 /-- The same for `ar_node` and the dispatch. -/
 def RNodeOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h c d k fu r : Word), ArenaA m a →
-    h.toNat < 2 ^ 32 → arNodeW n m h c d k fu = some (r, m') →
+    HW h → arNodeW n m h c d k fu = some (r, m') →
     ∃ a', (arNodeA d.toNat k.toNat fu.toNat (decE h) c.toNat).run a = .ok (decE r, a') ∧ ArenaA m' a'
 
 /-- The arena arm `arm` refines the L arm `armW` at `h`, under `ArenaA`. -/
@@ -94,7 +94,7 @@ def RArmRef (n : Nat) (armW : Nat → Mem → Word → Word → Word → Word �
 /-- The five arms, each at its tag. -/
 def RArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h c d k fu r : Word), ArenaA m a →
-    h.toNat < 2 ^ 32 →
+    HW h →
     (tagW h = 4 → RArmRef n arAppW (absRangeGoArmApp d.toNat k.toNat fu.toNat (decE h) c.toNat) m m' a h c d k fu r) ∧
     (tagW h = 5 → RArmRef n arLamW (absRangeGoArmBind d.toNat k.toNat fu.toNat (decE h) c.toNat) m m' a h c d k fu r) ∧
     (tagW h = 6 →
@@ -388,9 +388,9 @@ theorem arFast_run (F : Nat) (e : EIdx) (d k c : Nat) (hk : k ≠ 0) (a : AState
   cases (abstractRangeGo d k F e c).run (withAC a ∅) <;> rfl
 
 theorem arEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaA m a)
-    (e d k c r : Word) (he : e.toNat < 2 ^ 32) (hb : arEntryW n m e d k c = some (r, m')) :
+    (e d k c r : Word) (he : HW e) (hb : arEntryW n m e d k c = some (r, m')) :
     ∃ a', (abstractRangeFast coreWalkFuel (decE e) d.toNat k.toNat c.toNat).run a = .ok (decE r, a') ∧
-      ArenaA m' a' ∧ r.toNat < 2 ^ 32 := by
+      ArenaA m' a' ∧ HW r := by
   simp only [arEntryW] at hb
   by_cases hk : k = 0
   · simp only [hk, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hb
@@ -418,13 +418,13 @@ at every L fuel (the walk's counter starts at `coreWalkFuel`). -/
 @[refines ConRon.Arena.abstractRangeFast]
 theorem arEntry_refines (p : Prog) (hp : ArProg p) (hpe : p.lookup "ar_entry" = some arEntry)
     (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaA s₀.mem a₀) (e d k c : Word)
-    (he : e.toNat < 2 ^ 32) :
+    (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "ar_entry" [e, d, k, c]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (abstractRangeFast coreWalkFuel (decE e) d.toNat k.toNat c.toNat) a₀ ∧
       ArenaA s'.mem (AM.st (abstractRangeFast coreWalkFuel (decE e) d.toNat k.toNat c.toNat) a₀) ∧
       AM.res (abstractRangeFast coreWalkFuel (decE e) d.toNat k.toNat c.toNat) a₀ = decE (r.headD 0) ∧
-      (r.headD 0).toNat < 2 ^ 32; ⊤⦄ := by
+      HW (r.headD 0); ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun (arEntry_spec p hp hpe n s₀ e d k c)

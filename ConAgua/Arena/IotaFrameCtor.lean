@@ -22,7 +22,7 @@ namespace L.Ind
 open L.Arena
 
 /-- `ctorLevelsAt`'s answer: a level-list handle. -/
-def decLsH (_m : Mem) (r : List Word) (x : LsIdx) : Prop := H (r.headD 0) ∧ decI (r.headD 0) = x
+def decLsH (_m : Mem) (r : List Word) (x : LsIdx) : Prop := HW (r.headD 0) ∧ decI (r.headD 0) = x
 
 /-- **`ctor_levels_at` refines `ctorLevelsAt`**. -/
 @[refines ConRon.Arena.ctorLevelsAt]
@@ -100,7 +100,7 @@ theorem iotaBVars_loop {p : Prog} (P : IotaFrameProg p) (vis : Word) (fe : IFEnv
     by_cases hbig : 4294967296 ≤ r1.headD 0
     · rw [h1, iotaBVarsW.k_intern_bvar.abort1 _ _ _ _ _ _ _ _ hbig] at hl; cases hl
     rw [h1, iotaBVarsW.k_intern_bvar.arm1 _ _ _ _ _ _ _ _ hbig] at hl
-    have hH1 : H (r1.headD 0) := by
+    have hH1 : HW (r1.headD 0) := by
       have : ¬ (4294967296 : Nat) ≤ (r1.headD 0).toNat := hbig; show _ < _; omega
     obtain ⟨s1, rfl, -, hm⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
       (internBVar_spec (p := p) P.bvar_find P.bvar_push P.intern_bvar k _ (rP - 1 - i)) h1

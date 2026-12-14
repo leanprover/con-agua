@@ -196,7 +196,7 @@ section sims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 
 theorem rec2SimIh (n : Nat) {m : Mem} {a : AState} (hS : StageR vis fe m a) {g : Word} {G : ClassGen}
-    (hG : DecB (fun m => decCG m g.toNat) m G) (t tele : Word) {w : Word} (hw : H w) (d : Word)
+    (hG : DecB (fun m => decCG m g.toNat) m G) (t tele : Word) {w : Word} (hw : HW w) (d : Word)
     (hA : AbsOK m) :
     RSim (rec2IhF n m g t tele w d) (G.ihParts t.toNat tele.toNat (decI w) d.toNat) a
       (fun b a' x => (StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧ IhRes b.2 b.1 x) ∧ AbsOK b.2) := by
@@ -219,7 +219,7 @@ theorem i1W_sim {β γ : Type} (n : Nat) (m : Mem) (a : AState) (g t tele wso ws
     (Q : β → AState → Option γ → Prop)
     (hnone : ∀ m' a', StageR vis fe m' a' → IWGrow m m' → AbsOK m' →
       RSim (K (some ([0, 0], m'))) (pure none) a' Q)
-    (hsome : ∀ m' a' w, StageR vis fe m' a' → IWGrow m m' → H w → AbsOK m' →
+    (hsome : ∀ m' a' w, StageR vis fe m' a' → IWGrow m m' → HW w → AbsOK m' →
       RSim (K (some ([1, w], m'))) (REST (decI w)) a' Q) :
     RSim (K (i1W (n + 1) m g t tele wso wsl fvso fvsl i e)) (do
       let w ← ConRon.Arena.exprGetD ws i.toNat
@@ -525,7 +525,7 @@ theorem c2W_sim (n : Nat) (m : Mem) (a : AState) (g c d nPc fo fl ihso ihsl rao 
     (hnpc : nPc.toNat = NPC)
     (hfvs : decHL m fo.toNat fl.toNat = some fvs) (hfb : fo.toNat + fl.toNat ≤ iwTop m)
     (hihs : decHL m ihso.toNat ihsl.toNat = some ihs) (hib : ihso.toNat + ihsl.toNat ≤ iwTop m)
-    (hra : decHL m rao.toNat ral.toNat = some ra) (hrb : rao.toNat + ral.toNat ≤ iwTop m) (hcapp : H capp)
+    (hra : decHL m rao.toNat ral.toNat = some ra) (hrb : rao.toNat + ral.toNat ≤ iwTop m) (hcapp : HW capp)
     (hA : AbsOK m) :
     RSim (c2W (n + 1) m g c d nPc fo fl ihso ihsl rao ral capp) (do
       let mc ← G.motVar c.toNat
@@ -615,7 +615,7 @@ end sims
 /-- The constructor's name word, read through its record. -/
 theorem rec2CCName {m : Mem} {x : Word} {X : ClassCtor} (hX : decCC m x.toNat = some X)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    ∃ w, erRd m (rdW (m.arr64 IW) x) = w ∧ H w ∧ decI w = X.cv.name := by
+    ∃ w, erRd m (rdW (m.arr64 IW) x) = w ∧ HW w ∧ decI w = X.cv.name := by
   simp only [decCC, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at hX
   obtain ⟨q, hq, cv, hcv, nF, hnF, ks, hks, y4, hy4, y5, hy5, rfl⟩ := hX
   obtain ⟨eq, tq⟩ := rec2RdN (w := x) (k := 0) (by simpa using hq) hsz
@@ -631,7 +631,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
 theorem cW_sim (n : Nat) (m : Mem) (a : AState) (g c x d lvls ds0 dl0 nPc fo fl res ihso ihsl : Word)
     (G : ClassGen) (X : ClassCtor) (LV : LsIdx) (NPC : Nat) (DS fvs ihs : List EIdx) (hS : StageR vis fe m a)
     (hG : DecB (fun m => decCG m g.toNat) m G) (hns : G.nP + G.slots.length < 2 ^ 64)
-    (hX : DecB (fun m => decCC m x.toNat) m X) (hres : H res) (hlv : H lvls) (hlvd : decI lvls = LV)
+    (hX : DecB (fun m => decCC m x.toNat) m X) (hres : HW res) (hlv : HW lvls) (hlvd : decI lvls = LV)
     (hds : DecB (fun m => (decHL m ds0.toNat dl0.toNat : Option (List EIdx))) m DS) (hnpc : nPc.toNat = NPC)
     (hfvs : decHL m fo.toNat fl.toNat = some fvs) (hfb : fo.toNat + fl.toNat ≤ iwTop m)
     (hihs : decHL m ihso.toNat ihsl.toNat = some ihs) (hib : ihso.toNat + ihsl.toNat ≤ iwTop m)
@@ -666,7 +666,7 @@ theorem cW_sim (n : Nat) (m : Mem) (a : AState) (g c x d lvls ds0 dl0 nPc fo fl 
   by_cases hbig : 4294967296 ≤ cc
   · rw [cW.k_intern_const.abort1 (hc1 := hbig)]; exact RSim.none
   rw [cW.k_intern_const.arm1 (hc1 := hbig)]
-  have hccH : H cc := by
+  have hccH : HW cc := by
     have : ¬ (4294967296 : Word).toNat ≤ cc.toNat := fun x => hbig (UInt64.le_iff_toNat_le.mpr x)
     simp at this; exact this
   have hg12 := hg1.trans hg2

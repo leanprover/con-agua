@@ -144,7 +144,7 @@ include hcl hL in
 /-- **`lvl_eq_c` under `StageT`, the verdict word exact** (replaces `IndStubs.lvlEqStub_spec` for a
 caller carrying `StageT` and the two handles' readbacks). -/
 theorem lvlEqC_simTE (n : Nat) {m : Mem} {a : AState} (hS : StageT dn vis fe m a) (u v : Word)
-    (hu : H u) (hv : H v) (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
+    (hu : HW u) (hv : HW v) (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) :
     Sim (callW p n "lvl_eq_c" [u, v] m) (lvlEq? (decI u) (decI v)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decLvlEq m' r x) := by
@@ -164,7 +164,7 @@ include hcl hL in
 `StageT`), from lane `whnf`'s `lvlsEqC_refines`: no readback hypothesis (a returning run read both
 handles, `StoreDen.lsAll`). -/
 theorem lvlsEqC_simT (n : Nat) {m : Mem} {a : AState} (hS : StageT dn vis fe m a) (us vs : Word)
-    (hu : H us) (hv : H vs) :
+    (hu : HW us) (hv : HW vs) :
     Sim (callW p n "lvls_eq_c" [us, vs] m) (lvlsEq? (decI us) (decI vs)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decLvlEq m' r x) := by
   rcases Nat.lt_or_ge n 2 with hn | hn

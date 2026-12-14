@@ -56,7 +56,7 @@ theorem erec_nat {m : Mem} {w : Word} {c : Nat} {k : Nat} (h : nat? (erecP m) (w
 
 theorem erec_hd {m : Mem} {w : Word} {c : Nat} {k : IdxKind} {x : Idx k}
     (h : hd? (erecP m) (w.toNat + c) = some x) (hc : c < 2 ^ 64) :
-    ∃ v, erRd m (w + UInt64.ofNat c) = v ∧ v.toNat < 2 ^ 32 ∧ decI v = x := by
+    ∃ v, erRd m (w + UInt64.ofNat c) = v ∧ HW v ∧ decI v = x := by
   obtain ⟨v, hv, hlt, rfl⟩ := hd?_some h
   exact ⟨v, erec_rd hv hc, hlt, rfl⟩
 
@@ -90,7 +90,7 @@ theorem erecP_ext_grow {m m' : Mem} (hg : IWGrow m m') : ArrExt (erecP m) (erA m
 def StripOut (m : Mem) (r : List Word) (ciq : Word) (cv : IConstantVal) (nPc nF : Nat) :
     Option (List EIdx × EIdx) → Prop
   | none => r = [0, 0, 0, 0, 0]
-  | some (_, b) => ∃ w, r = [1, ciq + CI.cv, UInt64.ofNat nPc, UInt64.ofNat nF, w] ∧ w.toNat < 2 ^ 32 ∧
+  | some (_, b) => ∃ w, r = [1, ciq + CI.cv, UInt64.ofNat nPc, UInt64.ofNat nF, w] ∧ HW w ∧
       decI w = b ∧ decCV (erecP m) (ciq.toNat + CI.cv.toNat) = some cv
 
 theorem stripW_ok {fe : IFEnv} {vis : Word} {m m' : Mem}
@@ -184,7 +184,7 @@ def EntryOut (m' : Mem) (r : List Word) (ciq : Word) : Option (IConstantVal × N
       decCVp m' (ciq.toNat + CI.cv.toNat) = some cv ∧ nPc + nF < 2 ^ 64
 
 theorem entryW_ok {fe : IFEnv} {vis : Word} {m m' : Mem}
-    {a : AState} {C ciq : Word} {r : List Word} {ci : IConstantInfo} (hC : H C)
+    {a : AState} {C ciq : Word} {r : List Word} {ci : IConstantInfo} (hC : HW C)
     (h : entryW m C ciq = some (r, m')) (hS : StageR vis fe m a)
     (hci : decCI (erecP m) ciq.toNat = some ci) :
     ∃ x a', (ConRon.Arena.nestCtorEntry (decI C) ci).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
@@ -274,7 +274,7 @@ l_model nestResHead_spec (p : Prog) (hg : p.lookup "nest_res_head" = some nestRe
   grind [arena_grind] fold [tierW, idxW] finish [tierW, idxW]
 
 theorem resHeadW_ok (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (m m' : Mem) (a : AState)
-    (e : Word) (r : List Word) (he : H e) (h : resHeadW m e = some (r, m')) (hS : StageR vis fe m a) :
+    (e : Word) (r : List Word) (he : HW e) (h : resHeadW m e = some (r, m')) (hS : StageR vis fe m a) :
     ∃ a', (ConRon.Arena.nestResHead (decI e)).run a = .ok (r.headD 0 != 0, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' := by
   rw [resHeadW.arm1] at h

@@ -35,7 +35,7 @@ local notation "V" => ConLeche.CheckMode.verified
 /-- The type field of a `NestCtorNf` record decoded below the tops. -/
 theorem decNCN_ty {m : Mem} {e : Word} {nf : NestCtorNf} (h : DecB (fun m => decNCN m e.toNat) m nf)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (e + 4)) ∧ decI (rdW (m.arr64 IW) (e + 4)) = nf.ty := by
+    HW (rdW (m.arr64 IW) (e + 4)) ∧ decI (rdW (m.arr64 IW) (e + 4)) = nf.ty := by
   have h' : decNCN (truncM m) e.toNat = some nf := h
   simp only [decNCN, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h'
   obtain ⟨c, -, lv, -, ds, -, x4, h4, rfl⟩ := h'

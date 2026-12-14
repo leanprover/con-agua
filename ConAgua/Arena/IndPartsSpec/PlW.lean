@@ -35,7 +35,7 @@ theorem plW_sim {vis : Word} {fe : IFEnv} {k : Nat} {m : Mem}
     {a : AState} {o l : Word} {lps : List NIdx} (hS : StageR vis fe m a)
     (hd : decHL m o.toNat l.toNat = some lps) (ht : o.toNat + l.toNat ≤ iwTop m) :
     Sim (plW k m o l) (paramLevels lps) a
-      (fun r x m' a' => H (r.headD 0) ∧ decI (r.headD 0) = x ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
+      (fun r x m' a' => HW (r.headD 0) ∧ decI (r.headD 0) = x ∧ StageR vis fe m' a' ∧ IWGrow m m') := by
   intro r m' hm
   cases k with
   | zero => cases hm
@@ -96,7 +96,7 @@ model's prefix reaches from `m` (`AFr m m1`). -/
 def LvlHyp (c : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (m : Mem) (T : LIdx → AState → Prop) : Prop :=
   ∀ (sv : LIdx) (a1 : AState) (s z : Word) (m1 : Mem), T sv a1 → AFr m m1 → StageR vis fe m1 a1 →
-    H s → decI s = sv → pinWordV m1 53 = some z →
+    HW s → decI s = sv → pinWordV m1 53 = some z →
     Sim (c (n + 2) "lvl_eq_c" [s, z] m1) (lvlEq? sv (decI z)) a1
       (fun r x m' a' => KeepPost vis fe decLvlEq m1 m' a' r x)
 

@@ -77,7 +77,7 @@ parameters (`er_to_iw`, `cv_lps`'s reading), `inst_lp_fast` through its stub con
 twin's `fail`s, the telescope's errors `ft_ref`'s (under `WtG`). -/
 theorem toi_ref (henv : ConLeche.EnvWF env) (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {I us dso dsl : Word} {ds : List EIdx}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hI : H I) (hu : H us)
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hI : HW I) (hu : HW us)
     (hds : DecB (fun m => decHL m dso.toNat dsl.toNat) m ds) (hb : dso.toNat + dsl.toNat < 2 ^ 64) :
     RefE (WtG p) (toiE p n m vis I us dso dsl)
       (ConRon.Arena.targetOutsideInst V fe (decI I) (decI us) ds) a

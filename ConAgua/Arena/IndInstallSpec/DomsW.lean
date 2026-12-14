@@ -50,7 +50,7 @@ theorem decHL_getI {k : IdxKind} {m : Mem} {o l : Nat} {xs : List (Idx k)}
 
 theorem decHL_get' {k : IdxKind} {m : Mem} {o l : Nat} {xs : List (Idx k)}
     (h : decHL m o l = some xs) (j : Nat) (hj : j < l) (hb : o + l < 2 ^ 64) :
-    ∃ w, rdW (m.arr64 IW) (UInt64.ofNat (o + j)) = w ∧ w.toNat < 2 ^ 32 ∧
+    ∃ w, rdW (m.arr64 IW) (UInt64.ofNat (o + j)) = w ∧ HW w ∧
       xs[j]'(by rw [decHL_length m h]; exact hj) = decI w := by
   obtain ⟨w, h1, h2, h3⟩ := iwH_rdW (decHL_getI h j hj) (by omega)
   exact ⟨w, h1, h2, h3.symm⟩

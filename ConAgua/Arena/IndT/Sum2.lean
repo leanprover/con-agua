@@ -63,7 +63,7 @@ structure CtsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   stage : StageC dn vis fe env w.2 a'
   grow : IWGrow m w.2
   cv : decCVp w.2 (w.1.headD 0).toNat = some res.1
-  sort32 : (w.1.tail.headD 0).toNat < 2 ^ 32
+  sort32 : HW (w.1.tail.headD 0)
   sort : decI (w.1.tail.headD 0) = res.2
   abs : AbsOK w.2
 
@@ -153,7 +153,7 @@ theorem checkSumTele_refinesC (hP : CtProg p) (k : Nat) (s₀ : St) (a₀ : ASta
       StageC dn vis fe env s'.mem (AM.st (checkSumTele n.toNat cvTa) a₀) ∧
       IWGrow s₀.mem s'.mem ∧
       decCVp s'.mem (r.headD 0).toNat = some (AM.res (checkSumTele n.toNat cvTa) a₀).1 ∧
-      (r.tail.headD 0).toNat < 2 ^ 32 ∧
+      HW (r.tail.headD 0) ∧
       decI (r.tail.headD 0) = (AM.res (checkSumTele n.toNat cvTa) a₀).2 ∧ AbsOK s'.mem; ⊤⦄ := by
   refine triple_post (RefE.triple (ctE_spec p hP k s₀ n cvTa0)
     (ct_ref _ a₀ n cvTa0 cvTa hC hta hA hcvTaP)) fun _ _ ⟨hl, _, _, hrun, hR⟩ => ?_

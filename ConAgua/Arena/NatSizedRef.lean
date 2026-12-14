@@ -55,7 +55,7 @@ sentinel (`≥ 2^63`) the twin's failure with the matching message. A handle wor
 def NatRes (R : Mem → AState → Prop) (arm : AM (Option EIdx)) (a₀ : AState) (r : Word) (m' : Mem) :
     Prop :=
   (r.toNat < 2 ^ 63 → AM.ok arm a₀ ∧ R m' (AM.st arm a₀) ∧ AM.res arm a₀ = some (decE r) ∧
-    r.toNat < 2 ^ 32) ∧
+    HW r) ∧
   (2 ^ 63 ≤ r.toNat → arm.run a₀ = .error (natRefusal r))
 
 /-- `litNatSized` at the run's maximum: the refusal, or the intern. -/

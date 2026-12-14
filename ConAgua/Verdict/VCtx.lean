@@ -37,15 +37,15 @@ local notation "V" => ConLeche.CheckMode.verified
 `inferTypeCore_sim`, `ensureSortCore_sim`, `isDefEqCore_sim`. -/
 structure CoreStubsE (p : Prog) : Prop where
   inferTypeCore : ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep t : Word), H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep t : Word), HW t →
     ∀ e, callE p n "infer_type_core" [vis, dep, t] m = .error e →
       ErrClaim (inferTypeCore V fe checkFuel dep.toNat (decI t)) a e
   ensureSortCore : ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep t : Word), H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep t : Word), HW t →
     ∀ e, callE p n "ensure_sort_core" [vis, dep, t] m = .error e →
       ErrClaim (ensureSortCore V fe checkFuel dep.toNat (decI t)) a e
   isDefEqCore : ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep x y : Word), H x → H y →
+    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep x y : Word), HW x → HW y →
     ∀ e, callE p n "is_def_eq_core" [vis, dep, x, y] m = .error e →
       ErrClaim (isDefEqCore V fe checkFuel dep.toNat (decI x) (decI y)) a e
 

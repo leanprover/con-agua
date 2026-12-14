@@ -27,7 +27,7 @@ slot's at the verified mode (`itc_ref`'s error half). -/
 theorem inferTypeCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hK : ∀ n, KnotOK p n)
     (hKE : ∀ n, KnotOKE p n) :
     ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Ind.H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Arena.HW t →
     ∀ e, callE p n "infer_type_core" [vis, dep, t] m = .error e →
       ErrClaim (inferTypeCore V fe checkFuel dep.toNat (decI t)) a e := by
   intro n hn dn vis fe m a hS dep t ht er hc
@@ -37,14 +37,14 @@ theorem inferTypeCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hK : ∀ n, Kn
   obtain ⟨M, hC⟩ := hS.core
   exact RefE.run_err (itcE_spec p hp.inferTypeCore (k + 1) ⟨m, Locals.init []⟩ vis dep t) trivial
     (hKE k).infer (itc_ref p k (hK k).infer checkFuel ⟨m, Locals.init []⟩ a dn vis fe M dep t
-      (L.Ind.stage_fuel hn) (by omega) hC (L.Ind.hw_of_h ht)) hc
+      (L.Ind.stage_fuel hn) (by omega) hC ht) hc
 
 /-- **`ensure_sort_core`'s verdicts under `StageT`** (`CoreStubsE.ensureSortCore`):
 `ensure_sort`'s at the verified mode (`esc_ref`'s error half). -/
 theorem ensureSortCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hl : InferLeafProg p)
     (hK : ∀ n, KnotOK p n) (hKE : ∀ n, KnotOKE p n) :
     ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Ind.H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Arena.HW t →
     ∀ e, callE p n "ensure_sort_core" [vis, dep, t] m = .error e →
       ErrClaim (ensureSortCore V fe checkFuel dep.toNat (decI t)) a e := by
   intro n hn dn vis fe m a hS dep t ht er hc
@@ -55,7 +55,7 @@ theorem ensureSortCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hl : InferLea
   exact RefE.run_err (escE_spec p hp.ensureSortCore (k + 1) ⟨m, Locals.init []⟩ vis dep t) trivial
     (ensureSortSpecE_of_knot p hl k (fun j _ => hK j) (fun j _ => hKE j))
     (esc_ref p k (ensureSortSpec_of_knot p hl k (fun j _ => hK j)) checkFuel ⟨m, Locals.init []⟩ a dn
-      vis fe M dep t (L.Ind.stage_fuel hn) (by omega) hC (L.Ind.hw_of_h ht)) hc
+      vis fe M dep t (L.Ind.stage_fuel hn) (by omega) hC ht) hc
 
 /-! ## The callees' error claims -/
 

@@ -39,7 +39,7 @@ theorem fvarBClear_run (a : AState) : fvarBClear.run a = .ok ((), withFC a ∅) 
 
 /-- **`fm_put` (via `fr_set`) is `fvarBSet`.** -/
 theorem ArenaR.fmemo_set (m m' : Mem) (a : AState) (hR : ArenaR m a) (k v : Word)
-    (hk : k.toNat < 2 ^ 32) (hs : msetG frSch m k 0 v = some m') :
+    (hk : HW k) (hs : msetG frSch m k 0 v = some m') :
     ArenaR m' (withFC a (a.memos.fvarBC.insert (decE k) v.toNat)) := by
   have hf := msetG_frame frSch frSch_wf m m' k 0 v hs
   exact hR.with_memos hf (by apart) (by apart) (by
@@ -98,13 +98,13 @@ theorem coreWalkFuel_toNat : (4000000000 : Word).toNat = coreWalkFuel := rfl
 /-- What `fr_go`'s model at L fuel `n` and counter `c` says about the arena walk at `c.toNat`. -/
 def FrGoOK (n : Nat) : Prop :=
   ∀ (F : Nat) (m m' : Mem) (a : AState) (h c r : Word), (c.toNat ≤ F ∨ n ≤ F) → ArenaR m a →
-    h.toNat < 2 ^ 32 → frW n m h c = some (r, m') →
+    HW h → frW n m h c = some (r, m') →
     ∃ a', (fvarRangeGo F (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a'
 
 /-- The same for `fr_node`'s model and the arena's view-and-arm. -/
 def FrNodeOK (n : Nat) : Prop :=
   ∀ (F : Nat) (m m' : Mem) (a : AState) (h c r : Word), (c.toNat ≤ F ∨ n ≤ F) → ArenaR m a →
-    h.toNat < 2 ^ 32 → frNodeW n m h c = some (r, m') →
+    HW h → frNodeW n m h c = some (r, m') →
     ∃ a', (frNodeA F (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a'
 
 theorem frGoOK_succ (n : Nat) (ih : FrNodeOK n) : FrGoOK (n + 1) := by
@@ -147,7 +147,7 @@ theorem frGoOK_succ (n : Nat) (ih : FrNodeOK n) : FrGoOK (n + 1) := by
 
 /-- The `app` arm: two children, `max x y`. -/
 theorem frAppArm_ok (n : Nat) (ih : FrGoOK n) (F : Nat) (m m' : Mem) (a : AState)
-    (hR : ArenaR m a) (c fw aw r : Word) (hf : fw.toNat < 2 ^ 32) (ha : aw.toNat < 2 ^ 32)
+    (hR : ArenaR m a) (c fw aw r : Word) (hf : HW fw) (ha : HW aw)
     (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : frNodeW.k_fr_go n c aw (frW n m fw c) = some (r, m')) :
     ∃ a', (fvarRangeArmApp F (decE fw) (decE aw)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
@@ -162,7 +162,7 @@ theorem frAppArm_ok (n : Nat) (ih : FrGoOK n) (F : Nat) (m m' : Mem) (a : AState
 
 /-- The binder arm (`lam`, `forallE`): two children, `max x y` (no truncation). -/
 theorem frBindArm_ok (n : Nat) (ih : FrGoOK n) (F : Nat) (m m' : Mem) (a : AState)
-    (hR : ArenaR m a) (c tw bw r : Word) (ht : tw.toNat < 2 ^ 32) (hb' : bw.toNat < 2 ^ 32)
+    (hR : ArenaR m a) (c tw bw r : Word) (ht : HW tw) (hb' : HW bw)
     (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : frNodeW.k_fr_go n c bw (frW n m tw c) = some (r, m')) :
     ∃ a', (fvarRangeArmBind F (decE tw) (decE bw)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
@@ -177,8 +177,8 @@ theorem frBindArm_ok (n : Nat) (ih : FrGoOK n) (F : Nat) (m m' : Mem) (a : AStat
 
 /-- The `letE` arm: three children, `max (max x y) z` (no truncation). -/
 theorem frLetArm_ok (n : Nat) (ih : FrGoOK n) (F : Nat) (m m' : Mem) (a : AState)
-    (hR : ArenaR m a) (c tw vw bw r : Word) (ht : tw.toNat < 2 ^ 32) (hv : vw.toNat < 2 ^ 32)
-    (hb' : bw.toNat < 2 ^ 32) (hF : c.toNat ≤ F ∨ n ≤ F)
+    (hR : ArenaR m a) (c tw vw bw r : Word) (ht : HW tw) (hv : HW vw)
+    (hb' : HW bw) (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : frNodeW.k_fr_go_3 n c vw bw (frW n m tw c) = some (r, m')) :
     ∃ a', (fvarRangeArmLet F (decE tw) (decE vw) (decE bw)).run a = .ok (r.toNat, a') ∧
       ArenaR m' a' := by
@@ -301,7 +301,7 @@ theorem fvarRangeMemo_run (F : Nat) (e : EIdx) (a : AState) :
 /-- **The model of `fr_memo` refines `fvarRangeMemo` at any twin fuel `F`** with `c.toNat ≤ F` or the
 L fuel `n ≤ F` (the walk's counter or its L fuel bounds the twin's). -/
 theorem frMemoW_correctF (n F : Nat) (m m' : Mem) (a : AState) (hR : ArenaR m a)
-    (h c r : Word) (hh : h.toNat < 2 ^ 32) (hF : c.toNat ≤ F ∨ n ≤ F)
+    (h c r : Word) (hh : HW h) (hF : c.toNat ≤ F ∨ n ≤ F)
     (hb : frMemoW n m h c = some (r, m')) :
     ∃ a', (fvarRangeMemo F (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
   simp only [frMemoW] at hb
@@ -322,7 +322,7 @@ theorem frMemoW_correctF (n F : Nat) (m m' : Mem) (a : AState) (hR : ArenaR m a)
 
 /-- **The model of `fr_memo` refines `fvarRangeMemo`** at the counter's value `c.toNat`. -/
 theorem frMemoW_correct (n : Nat) (m m' : Mem) (a : AState) (hR : ArenaR m a)
-    (h c r : Word) (hh : h.toNat < 2 ^ 32) (hb : frMemoW n m h c = some (r, m')) :
+    (h c r : Word) (hh : HW h) (hb : frMemoW n m h c = some (r, m')) :
     ∃ a', (fvarRangeMemo c.toNat (decE h)).run a = .ok (r.toNat, a') ∧ ArenaR m' a' := by
   exact frMemoW_correctF n _ m m' a hR h c r hh (.inl (Nat.le_refl _)) hb
 
@@ -333,7 +333,7 @@ theorem frMemo_refines (p : Prog) (hpf : p.lookup "fm_find" = some (memoFindG fr
     (hps : p.lookup "fm_put" = some (memoPutG frSch)) (hpc : p.lookup "fm_clear" = some (memoClearG frSch))
     (hp : p.lookup "fr_go" = some frGo) (hpn : p.lookup "fr_node" = some frNode)
     (hpm : p.lookup "fr_memo" = some frMemo) (n : Nat) (s₀ : St) (a₀ : AState)
-    (hR : ArenaR s₀.mem a₀) (h c : Word) (hh : h.toNat < 2 ^ 32) :
+    (hR : ArenaR s₀.mem a₀) (h c : Word) (hh : HW h) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "fr_memo" [h, c]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (fvarRangeMemo c.toNat (decE h)) a₀ ∧

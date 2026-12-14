@@ -42,7 +42,7 @@ theorem nix_vstable : VStable hnSch (fun (_ : Mem) (w : Word) (j : Nat) => w.toN
   fun _ _ _ _ _ h => h
 
 theorem hIns_ok (m m' : Mem) (w k r : Word) (idx : Std.HashMap NIdx Nat) (hR : NixR m idx)
-    (hw : w.toNat < 2 ^ 32) (hk : k.toNat + 1 < 2 ^ 64) (h : hInsW m w k = some (r, m')) :
+    (hw : HW w) (hk : k.toNat + 1 < 2 ^ 64) (h : hInsW m w k = some (r, m')) :
     NixR m' (if idx.contains (decI w) then idx else idx.insert (decI w) k.toNat) ∧
       MemFrame [HNIX] [75, 76] m m' := by
   have hok : nmKey.ok w 0 := ⟨hw, rfl⟩
@@ -76,7 +76,7 @@ theorem hIns_ok (m m' : Mem) (w k r : Word) (idx : Std.HashMap NIdx Nat) (hR : N
     exact ⟨hR, MemFrame.refl _ _ _⟩
 
 theorem hix_decCV_name {a : Array Word} {q : Nat} {v : IConstantVal} (h : decCV (aread a) q = some v) :
-    ∃ w, a[q]? = some w ∧ w.toNat < 2 ^ 32 ∧ v.name = decI w := by
+    ∃ w, a[q]? = some w ∧ HW w ∧ v.name = decI w := by
   simp only [decCV, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
     Option.some.injEq] at h
   obtain ⟨n, hn, l, -, t, -, rfl⟩ := h
@@ -237,7 +237,7 @@ private theorem hoistIndexGo_ok' (n : Nat) (ord c : Word) (ds : Array IDeclarati
 
 /-- **`hoist_ix` is the lookup**: the position `+ 1`, or `0`. -/
 theorem hoistIx_ok (m m' : Mem) (w r : Word) (idx : Std.HashMap NIdx Nat) (hR : NixR m idx)
-    (hw : w.toNat < 2 ^ 32) (h : hIxW m w = some (r, m')) :
+    (hw : HW w) (h : hIxW m w = some (r, m')) :
     m' = m ∧ r = tgW idx[(decI w : NIdx)]? := by
   have hok : nmKey.ok w 0 := ⟨hw, rfl⟩
   by_cases h0 : mfindG hnSch m w 0 = []

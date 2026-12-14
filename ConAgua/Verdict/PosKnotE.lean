@@ -37,6 +37,6 @@ theorem whnfTop_stageE {p : Prog} (hw : p.lookup "whnf_top" = some whnfTopL)
   obtain ⟨M, hC⟩ := hS.core
   exact CoreSpecE.of_callE (s₀ := ⟨m, Locals.init []⟩)
     (whnfTop_refinesE p hw hK k (fun j _ => hKE j) hn checkFuel (stage_fuel hn) ⟨m, Locals.init []⟩ a dn vis fe M
-      dep t hC (hw_of_h ht)) hc'
+      dep t hC ht) hc'
 
 end L.Ind

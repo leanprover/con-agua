@@ -47,7 +47,7 @@ theorem memos_only_of_sp {α : Type} {op : AM α} (h : Keeps sp op) {a : AState}
 
 /-- **`has_fvar_fast` under `StageT`** (replaces `IndStubsT.hasFvarFastT_spec`). -/
 theorem hffF_okT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (f e : Word)
-    (he : H e) :
+    (he : HW e) :
     RelW hffF [f, e] (StageT dn vis fe) (hasFvarFast f.toNat (decI e)) (KeepPostT dn vis fe decW0B) :=
   fun m _ a r h hT =>
     StageT.lift_keep (A := frA) (C := frC) hT
@@ -59,7 +59,7 @@ theorem hffF_okT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) 
 /-- **`loose_bvars_bounded_fast` under `StageT`** (replaces
 `IndStubsT.looseBVarsBoundedFastT_spec`). -/
 theorem lbbF_okT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (f k e : Word)
-    (he : H e) :
+    (he : HW e) :
     RelW lbbF [f, k, e] (StageT dn vis fe) (looseBVarsBoundedFast f.toNat k.toNat (decI e))
       (KeepPostT dn vis fe decW0B) :=
   fun m _ a r h hT =>

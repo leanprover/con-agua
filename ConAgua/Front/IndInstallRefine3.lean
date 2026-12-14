@@ -51,7 +51,7 @@ theorem ruleM_recW (m : Mem) (q n nf e : Word) (hs : q.toNat + Rule.size.toNat �
 
 /-- `parse_rule_d`'s words decode as the rule. -/
 theorem ruleM_dec (m : Mem) (q n nf e : Word) (hs : q.toNat + Rule.size.toNat ≤ (m.arr64 DLP).size)
-    (hq : q.toNat + Rule.size.toNat < 2 ^ 64) (hn : n.toNat < 2 ^ 32) (he : e.toNat < 2 ^ 32)
+    (hq : q.toNat + Rule.size.toNat < 2 ^ 64) (hn : HW n) (he : HW e)
     (P : Array Word)
     (h : ∀ k, k < Rule.size.toNat → P[q.toNat + k]? = some (wd (ruleM m q n nf e) DLP (q.toNat + k))) :
     decRule (aread P) q.toNat = some ⟨decI n, nf.toNat, .plain, decI e⟩ := by

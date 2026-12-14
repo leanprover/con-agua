@@ -60,9 +60,6 @@ def decMode (w : Word) : ConLeche.CheckMode :=
 /-- The mode word's eager bit (the twin's `eager : Bool` beside `mode`, con-leche #452). -/
 def decEager (w : Word) : Bool := (w >>> 1) &&& 1 != 0
 
-/-- A handle word (an index `< 2^32` of any kind). -/
-def HW (w : Word) : Prop := w.toNat < 2 ^ 32
-
 /-- A `Bool` result word. -/
 def decBool (r : List Word) : Bool := r.headD 0 != 0
 
@@ -88,7 +85,7 @@ def spW (m : Mem) (i : Word) : Word := rdW (m.arr64 SPN) i
 structure SpineR (m : Mem) (off cnt : Word) (xs : Array EIdx) : Prop where
   size : xs.size = cnt.toNat
   bound : off.toNat + cnt.toNat ≤ (m.arr64 SPN).size
-  lt : ∀ i : Nat, i < cnt.toNat → (spW m (off + i.toUInt64)).toNat < 2 ^ 32
+  lt : ∀ i : Nat, i < cnt.toNat → HW (spW m (off + i.toUInt64))
   get : ∀ (i : Nat) (h : i < xs.size), xs[i] = decE (spW m (off + i.toUInt64))
 
 /-! ### The binder stack and the limb pool across a core run
@@ -385,12 +382,12 @@ abbrev coreLplsSch : MemoSch := ⟨54, 58⟩
 def ilKey {k : IdxKind} : MemoKey (Idx k) where
   dk k1 _ := decI k1
   ek x := (x.word.toUInt64, 0)
-  ok k1 k2 := k1.toNat < 2 ^ 32 ∧ k2 = 0
+  ok k1 k2 := HW k1 ∧ k2 = 0
   ek_dk k1 k2 h := by simp only [(word_decI _ k1 h.1).mpr rfl, h.2]
   ok_tomb k1 k2 h e := by subst e; exact absurd h.1 (by decide)
 
 /-- A level-valued memo's value relation: a handle word that denotes the entry. -/
-def VI {k : IdxKind} (_ : Mem) (w : Word) (v : Idx k) : Prop := v = decI w ∧ w.toNat < 2 ^ 32
+def VI {k : IdxKind} (_ : Mem) (w : Word) (v : Idx k) : Prop := v = decI w ∧ HW w
 
 /-- **The `instLP` walk's memos are well formed** (at some maps): `inst_lp_core` clears them on
 entry (an epoch bump, sound on a well-formed memo; the twin starts from `∅`). -/

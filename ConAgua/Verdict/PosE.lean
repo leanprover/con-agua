@@ -102,7 +102,7 @@ structure PosPost (r : List Word) (m' : Mem) (x : NestFieldKind × EIdx × NestS
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   kind : decNFK (r.headD 0) = some x.1
-  hnf : H (r.tail.headD 0)
+  hnf : HW (r.tail.headD 0)
   nf : decI (r.tail.headD 0) = x.2.1
   ns : NSB m' (r.tail.tail.headD 0) x.2.2
   pos : PosMR m'
@@ -160,7 +160,7 @@ structure OnePost (hi : Word) (r : List Word) (m' : Mem) (x : (List NestFieldKin
   grow : IWGrow m m'
   kinds : KlB m' (r.headD 0).toNat (r.tail.headD 0).toNat x.1.1
   kindsb : (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m'
-  hcl : H (r.tail.tail.headD 0)
+  hcl : HW (r.tail.tail.headD 0)
   cl : decI (r.tail.tail.headD 0) = x.1.2
   ns : NSB m' (r.tail.tail.tail.headD 0) x.2
   pos : PosMR m'
@@ -178,9 +178,9 @@ structure WalkPost (hi nF : Word) (r : List Word) (m' : Mem)
   kinds : KlB m' (r.headD 0).toNat (r.tail.headD 0).toNat x.1
   kindsb : (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m'
   klen : x.1.length = nF.toNat
-  hcur : H (r.tail.tail.headD 0)
+  hcur : HW (r.tail.tail.headD 0)
   cur : decI (r.tail.tail.headD 0) = x.2.2.1
-  hcl : H (r.tail.tail.tail.headD 0)
+  hcl : HW (r.tail.tail.tail.headD 0)
   cl : decI (r.tail.tail.tail.headD 0) = x.2.2.2.2
   ns : NSB m' (r.tail.tail.tail.tail.headD 0) x.2.2.2.1
   pos : PosMR m'
@@ -201,7 +201,7 @@ structure FieldsPost (base nF j : Word) (ks : List NestFieldKind) (nds : List EI
   kindsb : (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop m'
   doms : decHL m' (r.tail.tail.headD 0).toNat (r.tail.tail.tail.headD 0).toNat = some x.2.1
   domsb : (r.tail.tail.headD 0).toNat + (r.tail.tail.tail.headD 0).toNat ≤ iwTop m'
-  hcur : H (r.tail.tail.tail.tail.headD 0)
+  hcur : HW (r.tail.tail.tail.tail.headD 0)
   cur : decI (r.tail.tail.tail.tail.headD 0) = x.2.2.1
   ns : NSB m' (r.tail.tail.tail.tail.tail.headD 0) x.2.2.2
   kindsl : x.1.length = ks.length + nF.toNat
@@ -222,7 +222,7 @@ def PosRef (n : Nat) : Prop :=
     (NS : NestState) (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole)
     (eP : ConLeche.Expr) (nsP : ConLeche.NestState),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → H e → NSB m ns NS → PosMR m → AbsOK m →
+    WCtx dn vis fe m ctx po pl c prog → HW e → NSB m ns NS → PosMR m → AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteE a.store (decI e) = some eP → dState a.store NS = some nsP →
     ConLeche.Expr.WScoped dep.toNat eP →
@@ -236,7 +236,7 @@ def BindRef (n : Nat) : Prop :=
     (NS : NestState) (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole)
     (wP : ConLeche.Expr) (nsP : ConLeche.NestState),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → H w → tagW w = 6 → NSB m ns NS → PosMR m → AbsOK m →
+    WCtx dn vis fe m ctx po pl c prog → HW w → tagW w = 6 → NSB m ns NS → PosMR m → AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteE a.store (decI w) = some wP → dState a.store NS = some nsP →
     ConLeche.Expr.WScoped dep.toNat wP →
@@ -250,7 +250,7 @@ def AppRef (n : Nat) : Prop :=
     (NS : NestState) (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole)
     (wP : ConLeche.Expr) (nsP : ConLeche.NestState) (dep : Nat),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → hi.toNat = c.hiAt prog.length → H w → NSB m ns NS → PosMR m →
+    WCtx dn vis fe m ctx po pl c prog → hi.toNat = c.hiAt prog.length → HW w → NSB m ns NS → PosMR m →
     AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteE a.store (decI w) = some wP → dState a.store NS = some nsP → ConLeche.Expr.WScoped dep wP →
@@ -265,7 +265,7 @@ def ContRef (n : Nat) : Prop :=
     (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole) (nP : ConLeche.Name)
     (usP : List ConLeche.Level) (argsP : List ConLeche.Expr) (nsP : ConLeche.NestState) (dep : Nat),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → H nn → H us → decHL m aO.toNat aL.toNat = some args →
+    WCtx dn vis fe m ctx po pl c prog → HW nn → HW us → decHL m aO.toNat aL.toNat = some args →
     aO.toNat + aL.toNat ≤ iwTop m → NSB m ns NS → PosMR m → AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteN a.store.ns (decI nn) = some nP → denoteLs a.store.lss (decI us) = some usP →
@@ -283,9 +283,9 @@ def KeyRef (n : Nat) : Prop :=
     (usP : List ConLeche.Level) (dsP : List ConLeche.Expr) (ctyP : ConLeche.Expr)
     (nsP : ConLeche.NestState),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → H nn → H us →
+    WCtx dn vis fe m ctx po pl c prog → HW nn → HW us →
     DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds → dO.toNat + dL.toNat ≤ iwTop m →
-    H cty → NSB m ns NS → PosMR m → AbsOK m →
+    HW cty → NSB m ns NS → PosMR m → AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteN a.store.ns (decI nn) = some nP → denoteLs a.store.lss (decI us) = some usP →
     Frontend.denoteEList a.store ds = some dsP → denoteE a.store (decI cty) = some ctyP →
@@ -304,9 +304,9 @@ def NewRef (n : Nat) : Prop :=
     (usP : List ConLeche.Level) (dsP : List ConLeche.Expr) (ctyP : ConLeche.Expr)
     (nsP : ConLeche.NestState),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → H nn → H us →
+    WCtx dn vis fe m ctx po pl c prog → HW nn → HW us →
     DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds → dO.toNat + dL.toNat ≤ iwTop m →
-    H cty → NSB m ns NS → PosMR m → AbsOK m →
+    HW cty → NSB m ns NS → PosMR m → AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteN a.store.ns (decI nn) = some nP → denoteLs a.store.lss (decI us) = some usP →
     Frontend.denoteEList a.store ds = some dsP → denoteE a.store (decI cty) = some ctyP →
@@ -324,7 +324,7 @@ def FrameRef (n : Nat) : Prop :=
     (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole) (usP : List ConLeche.Level)
     (dsP : List ConLeche.Expr) (grpP : List (ConLeche.Name × ConLeche.Expr)) (nsP : ConLeche.NestState),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → hi.toNat = c.hiAt prog.length → H us →
+    WCtx dn vis fe m ctx po pl c prog → hi.toNat = c.hiAt prog.length → HW us →
     DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds → dO.toNat + dL.toNat ≤ iwTop m →
     gL.toNat = grp.length → gO.toNat + grp.length ≤ iwTop m → GrpAt m gO.toNat grp → NSB m ns NS →
     PosMR m → AbsOK m →
@@ -380,7 +380,7 @@ def WalkRef (n : Nat) : Prop :=
   ∀ (m : Mem) (a : AState) (ctx root fu po pl hi nF crest ns : Word) (c : NestCtx)
     (prog : List NestHole) (NS : NestState) (ctxP : ConLeche.NestCtx)
     (progP : List ConLeche.NestHole) (crestP : ConLeche.Expr) (nsP : ConLeche.NestState),
-    StageC dn vis fe env m a → WCtx dn vis fe m ctx po pl c prog → H crest → NSB m ns NS → PosMR m →
+    StageC dn vis fe env m a → WCtx dn vis fe m ctx po pl c prog → HW crest → NSB m ns NS → PosMR m →
     AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →
     denoteE a.store (decI crest) = some crestP → dState a.store NS = some nsP →
@@ -396,7 +396,7 @@ def FieldsRef (n : Nat) : Prop :=
     (ctxP : ConLeche.NestCtx) (progP : List ConLeche.NestHole) (curP : ConLeche.Expr)
     (nsP : ConLeche.NestState) (ndsP : List ConLeche.Expr),
     StageC dn vis fe env m a →
-    WCtx dn vis fe m ctx po pl c prog → H cur → NSB m ns NS →
+    WCtx dn vis fe m ctx po pl c prog → HW cur → NSB m ns NS →
     KlB m kO.toNat kL.toNat ks → kO.toNat + kL.toNat ≤ iwTop m →
     decHL m dO.toNat dL.toNat = some nds → dO.toNat + dL.toNat ≤ iwTop m → PosMR m → AbsOK m →
     ConLeche.NestCtxOk ctxP → dCtx a.store env.find? c = some ctxP → dProg a.store prog = some progP →

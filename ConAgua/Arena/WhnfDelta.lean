@@ -658,7 +658,7 @@ def natBinOpOfSel (w : Nat → Word) (c : Word) : Option NatBinOp :=
 /-- **`natBinOpOfName?`'s pins read**: under a filled table, the fourteen pin reads are the
 related words, and the handle comparisons are word comparisons. -/
 theorem natBinOpOfName_run {m : Mem} {a : AState} (h : PinsFull m a.pins) (c : Word)
-    (hc : c.toNat < 2 ^ 32) :
+    (hc : HW c) :
     (natBinOpOfName? (decI c)).run a = .ok (natBinOpOfSel (pinW m) c, a) := by
   have hb : ∀ i, i < 48 →
       ((decI c : NIdx) == decI (pinW m (1 + i))) = decide (c = pinW m (1 + i)) :=

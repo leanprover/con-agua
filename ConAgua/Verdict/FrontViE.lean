@@ -390,7 +390,7 @@ structure CtorPost (st : StateD) (a : AState) (cts : List IndCtorRec) (m : Mem)
 checks of the constructor fail (with the type's name handle below `2^32`). -/
 def CtorErr (st : StateD) (a : AState) (cts : List IndCtorRec) (m : Mem)
     (nn j tt np fuel cno : Word) (e : Err) : Prop :=
-  tt.toNat < 2 ^ 32 → e.cls ≠ 0 → e.cls = 1 ∧
+  HW tt → e.cls ≠ 0 → e.cls = 1 ∧
     CtorFail st a cts (islice m cno.toNat cts.length) (decI nn) j.toNat (decI tt) np.toNat fuel.toNat
 
 /-- **`vi_ctor`, both outcomes**: against the twin's constructor lookup and checks. -/
@@ -398,7 +398,7 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
     (hD : StateDR m st) {cts : List IndCtorRec} {nn j tt np fuel cno cn co : Word}
     (hCt : ListF (CtF b m) m 10 co.toNat cts) (hcn : cn.toNat = cts.length)
     (hCN : ∀ k, k < cts.length → (wd m IFL (cno.toNat + k)).toNat < 2 ^ 32)
-    (hcnb : cno.toNat + cts.length < 2 ^ 63) (hnn : nn.toNat < 2 ^ 32) (hnp : np.toNat < 10 ^ 18)
+    (hcnb : cno.toNat + cts.length < 2 ^ 63) (hnn : HW nn) (hnp : np.toNat < 10 ^ 18)
     (hco : co.toNat + 10 * cts.length < 2 ^ 63) (p : Prog) (n : Nat) :
     RefC True (viCtorE p n m nn j tt np fuel cno cn co)
       (CtorPost st a cts m nn j tt np fuel cno co) (CtorErr st a cts m nn j tt np fuel cno) := by

@@ -116,7 +116,7 @@ theorem erSliceEq_spec (p : Prog) (hp : p.lookup "er_slice_eq" = some erSliceEqL
 /-- A decoded handle slice: its length, and each element a word below `2^32`. -/
 theorem hslice?_get {k : IdxKind} {R : Nat → Option Word} {o n : Nat} {l : List (Idx k)}
     (h : hslice? R o n = some l) :
-    l.length = n ∧ ∀ j, j < n → ∃ w, R (o + j) = some w ∧ w.toNat < 2 ^ 32 ∧ l[j]? = some (decI w) := by
+    l.length = n ∧ ∀ j, j < n → ∃ w, R (o + j) = some w ∧ HW w ∧ l[j]? = some (decI w) := by
   obtain ⟨hl, hg⟩ := L.Arena.mapM_option_get _ _ _ h
   simp only [List.length_range] at hl
   refine ⟨hl, fun j hj => ?_⟩
