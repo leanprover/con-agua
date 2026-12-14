@@ -1,7 +1,6 @@
 module
 
 import ConAgua.Front.ApplyDeclRefine
-public import ConAgua.Front.Line
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConAgua.Front.ApplyExprRefine
 

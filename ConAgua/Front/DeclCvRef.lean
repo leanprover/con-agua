@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Front.ApplyExprRef
 public import ConAgua.Front.DeclIface
-import ConAgua.Front.ApplyRecRef
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.ModelGen
 import all ConAgua.Front.ApplyDecl

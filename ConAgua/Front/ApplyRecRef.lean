@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Front.Line
-public import ConAgua.Front.StateDR
 public import ConAgua.Arena.Verdict
 public import ConAgua.Checker.NoVerdictFns
 public import ConAgua.Front.FrontPreOK1

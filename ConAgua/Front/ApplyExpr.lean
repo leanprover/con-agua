@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Front.Apply
-public import ConAgua.Front.ExprIface
+public import ConAgua.Front.Fields
 public import ConAgua.Front.NatDecBig
 public import ConAgua.Front.Preserve
 public import ConAgua.Front.Unescape
