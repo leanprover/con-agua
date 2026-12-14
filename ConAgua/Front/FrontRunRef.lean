@@ -82,23 +82,56 @@ theorem finishFrom_fail (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (
       simp [hs, hq, applyLine, hp, StateT.run_bind, hv]
       rfl
 
-/-- **A line holding a string that is no `String` or a byte array literal that is no hexadecimal
-pairs ends the twin's parse with a reject**: con-leche's scan fails with the tag `badUtf8`,
-`badSurrogate` or `badByteArrayVal` (`errW` not `0`), which `scanErrToError` makes `.invalid` (through `feedChunk`: the line has a newline after it; a last line without one is read
-from a copy by the streaming driver, whose scan's error tag con-leche's lemmas do not determine,
-docs/deviations.md, D62). -/
-theorem finishFrom_scanBad (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
-    (a : AState) (hi : i < b.usize) (e : ScanErr) (hs : scanLineFwd b i = .err e)
-    (hb : ConAgua.Scan.errW e.what ≠ 0) (hn : newlineFrom b i = true) :
+/-- **A line that stands where it may not ends the twin's parse with a reject** (`applyLine`'s
+`.invalid`, con-leche task #673). -/
+theorem finishFrom_misplaced (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
+    (a : AState) (r : LineRec) (q : USize) (hi : i < b.usize) (hb : b.size < USize.size)
+    (hs : scanLineFwd b i = .ok r q) (hp : lineRecPlaced (lineNo == 0) r = false) :
     TwinFailsV (finishFrom fin st b i lineNo) a 1 := by
   have hi' : i < USize.ofNat b.size := hi
-  have hc : twinCls (scanErrToError ⟨e.offset - i.toNat, e.what⟩) = 1 := by
-    rcases e with ⟨o, t⟩
-    cases t <;> first | rfl | exact absurd rfl hb
-  refine .inr ⟨_, lineNo + 1, a, ?_, hc⟩
-  unfold finishFrom
-  rw [feedChunk, dite_eq_left hi]
-  simp [hs, hn]; rfl
+  refine .inl ⟨.invalid (lineRecMisplaced r), ?_, rfl⟩
+  by_cases hq : q = 0
+  · subst hq
+    unfold finishFrom
+    rw [feedChunk, dite_eq_left hi]
+    simp [hs, hi', finalLine_ok fin st b i lineNo r hb hs, applyFinalLine, applyLine, hp, StateT.run_bind]
+    rfl
+  · unfold finishFrom
+    rw [feedChunk, dite_eq_left hi]
+    simp [hs, hq, applyLine, hp, StateT.run_bind]
+    rfl
+
+/-- **Every scan failure is a reject** (con-leche tasks #673, #674: `scanErrToError` is `.invalid`
+for every tag). -/
+theorem twinCls_scanErrToError (e : ConLeche.Frontend.ScanErr) : twinCls (scanErrToError e) = 1 :=
+  rfl
+
+/-- **A line that does not scan ends the twin's parse with a reject**: through `feedChunk` when a
+newline follows it, else through `applyFinalLine` on the tail, read in place or from a copy, which
+fails as well (`ChunkBridge.scanLineFwd_extract_err`). -/
+theorem finishFrom_scanErr (fin : Bool) (st : StateD) (b : ByteArray) (i : USize) (lineNo : Nat)
+    (a : AState) (hi : i < b.usize) (hu : b.size < USize.size) (e : ScanErr)
+    (hs : scanLineFwd b i = .err e) :
+    TwinFailsV (finishFrom fin st b i lineNo) a 1 := by
+  have hi' : i < USize.ofNat b.size := hi
+  by_cases hn : newlineFrom b i = true
+  · refine .inr ⟨_, lineNo + 1, a, ?_, twinCls_scanErrToError ⟨e.offset - i.toNat, e.what⟩⟩
+    unfold finishFrom
+    rw [feedChunk, dite_eq_left hi]
+    simp [hs, hn]; rfl
+  · have hn' : newlineFrom b i = false := by simpa using hn
+    cases fin with
+    | false =>
+      refine .inr ⟨_, lineNo + 1, a, ?_, twinCls_scanErrToError ⟨e.offset - i.toNat, e.what⟩⟩
+      unfold finishFrom
+      rw [feedChunk, dite_eq_left hi]
+      simp [hs, hn', hi', finalLine, applyFinalLine]; rfl
+    | true =>
+      obtain ⟨e', he'⟩ := ConAgua.Front.ChunkBridge.scanLineFwd_extract_err b i hu e hs
+      refine .inr ⟨_, lineNo + 1, a, ?_, twinCls_scanErrToError ⟨e'.offset - (0 : USize).toNat, e'.what⟩⟩
+      unfold finishFrom
+      rw [feedChunk, dite_eq_left hi]
+      simp [hs, hn', hi', finalLine, applyFinalLine, he']; rfl
 
 /-- A claim at the prefixed parse state is one at the twin's own (`applyRecord_pre_run`). -/
 theorem claimR_of_pre (D : Array IDeclaration) {st : StateD} {r : LineRec} {a : AState} {e : Err}
@@ -230,32 +263,34 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
   rcases h1 : callE p n "front_line" [i.toUInt64, f] m with e1 | ⟨r1, m1⟩
   · rw [frontRunE.k_front_line.none]
     intro hG hk
-    obtain ⟨r, q, hsc, hpl, hc⟩ := RefC.run_err hs (fun e h0 h => absurd h0 h) hG.nv
+    obtain ⟨r, q, hsc, ⟨hpl, hc⟩ | ⟨hpl, hc1⟩⟩ := RefC.run_err hs (fun e h0 h => absurd h0 h) hG.nv
       ⟨⟨hG.nv, L.Front.Ind.xOfTwin D a st hI.1.2.2.2.1⟩, hG.safe⟩ hR h1 hk
-    exact finishFrom_fail fin st b i lineNo a r q hi hu hsc (hf ▸ hpl) e1.cls (claimR_of_pre D hc hk)
+    · exact finishFrom_fail fin st b i lineNo a r q hi hu hsc (hf ▸ hpl) e1.cls (claimR_of_pre D hc hk)
+    · rw [hc1]; exact finishFrom_misplaced fin st b i lineNo a r q hi hu hsc (hf ▸ hpl)
   obtain ⟨s1, hs1, -, hpost⟩ := RefC.run_ok hs hR h1
   obtain ⟨sk, hsk, hkp⟩ := triple_of_callE (Triple.keep hP.apply.decl.expr.no_st8
     (M.triple_of_run (P := fun s => s = ⟨m, Locals.init []⟩) (Q := fun _ _ => True)
       fun _ _ _ _ _ => trivial)) h1
   have hkeep : m1.arr8 IN = m.arr8 IN := by rw [← hsk]; exact hkp.2.1.arr8 IN
   rw [hs1] at hpost
-  rcases hpost.res with h0 | ⟨nx, hr, hS⟩ | ⟨c, hr, hc, hn, e, hse, hew⟩
-  · rw [frontRunE.k_front_line.arm1 _ _ _ _ _ _ (by rw [show r1 = [0, 0] from h0]; rfl)]
-    exact fun h => absurd h hln1
+  rcases hpost.res with ⟨h0, e, hse⟩ | ⟨nx, hr, hS⟩ | ⟨c, hr, e, hse⟩
+  · -- a line that does not scan: the twin rejects (`scanErrToError`)
+    rw [frontRunE.k_front_line.abort1 _ _ _ _ _ _ (by rw [show r1 = [0, 0] from h0]; rfl)]
+    exact fun _ _ => finishFrom_scanErr fin st b i lineNo a hi hu e hse
   rotate_left
-  · -- a string that is no `String`: the twin rejects (`scanErrToError`)
+  · -- a string that is no `String`, a byte array literal that is no hexadecimal pairs: the twin
+    -- rejects (`scanErrToError`)
     obtain rfl : r1 = [2, c] := hr
     have h0 : ([2, c] : List Word).headD 0 ≠ 0 := by simp
     have h2 : ([2, c] : List Word).headD 0 = 2 := rfl
-    have hT := finishFrom_scanBad fin st b i lineNo a hi e hse
-      (by rw [hew]; exact fun h => L.Scan.isBad_zero (h ▸ hc)) hn
+    have hT := finishFrom_scanErr fin st b i lineNo a hi hu e hse
     by_cases hc1 : c = 18446744073709551615
-    · rw [frontRunE.k_front_line.abort1 _ _ _ _ _ _ h0 h2 hc1]
+    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1]
       exact fun _ _ => hT
     by_cases hc2 : c = 18446744073709551614
-    · rw [frontRunE.k_front_line.abort2 _ _ _ _ _ _ h0 h2 hc1 hc2]
-      exact fun _ _ => hT
     · rw [frontRunE.k_front_line.abort3 _ _ _ _ _ _ h0 h2 hc1 hc2]
+      exact fun _ _ => hT
+    · rw [frontRunE.k_front_line.abort4 _ _ _ _ _ _ h0 h2 hc1 hc2]
       exact fun _ _ => hT
   rw [hf] at hS
   obtain ⟨r, q, st', hsc, hq, hpl, hok', hres, hInv⟩ :=
@@ -266,7 +301,7 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
   have h0 : ([1, nx] : List Word).headD 0 ≠ 0 := by simp
   have h2 : ([1, nx] : List Word).headD 0 ≠ 2 := by simp
   by_cases hnx : nx = 0
-  · rw [frontRunE.k_front_line.arm2 _ _ _ _ _ _ h0 h2 hnx]
+  · rw [frontRunE.k_front_line.arm1 _ _ _ _ _ _ h0 h2 hnx]
     intro _
     have hq0 : q = 0 := by
       apply USize.toNat_inj.mp
@@ -275,9 +310,9 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
     subst hq0
     exact ⟨st', _, finishFrom_last fin st b i lineNo a r st' _ hi hu hsc hpl hrun, hInv, hK _ _ hKm hpost.grow⟩
   by_cases hle : nx ≤ i.toUInt64
-  · rw [frontRunE.k_front_line.arm3 _ _ _ _ _ _ h0 h2 hnx hle]
+  · rw [frontRunE.k_front_line.arm2 _ _ _ _ _ _ h0 h2 hnx hle]
     exact fun h => absurd h hln1
-  rw [frontRunE.k_front_line.arm4 _ _ _ _ _ _ h0 h2 hnx hle]
+  rw [frontRunE.k_front_line.arm3 _ _ _ _ _ _ h0 h2 hnx hle]
   have hq0 : q ≠ 0 := by intro h0'; apply hnx; rw [← hq, h0']; rfl
   have hiq : i < q := by rw [ConAgua.Scan.lt_toUInt64_iff, hq]; exact UInt64.not_le.mp hle
   have hnext := finishFrom_next fin st b i lineNo a r q st' _ hi hsc hq0 hiq hpl hrun

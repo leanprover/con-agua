@@ -171,7 +171,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2139 functions, 0 of them stubs.
+2137 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -181,7 +181,7 @@ open L
 /-- The called functions with no L code yet (each aborts). -/
 def checkerStubs : List String := []
 
-/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (115; `preFn`,
+/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (114; `preFn`,
 `ConAgua/Checker/Prelude.lean`), each bound as `pre_<name>`. -/
 def preNames : List String := [
   "apply_decl",
@@ -246,7 +246,6 @@ def preNames : List String := [
   "nat_dec_big",
   "nat_dec_chunks",
   "nat_dec_split",
-  "newline_from",
   "next_member",
   "node_const",
   "node_lit",
@@ -1910,7 +1909,6 @@ def checkerProg : Prog := [
   ("nest_uniform_cs", L.Ind.nestUniformCsL),
   ("nest_uniform_ok", L.Ind.nestUniformOkL),
   ("nest_walk_stack", L.Ind.nestWalkStackL),
-  ("newline_from", L.Scan.Leaves.newlineFrom),
   ("next_member", L.Scan.Member.nextMember),
   ("nid_sp_clear", L.Checker.nidSpClear),
   ("nnum_find", L.Arena.nnumFind),
@@ -2554,7 +2552,6 @@ def checkerProg : Prog := [
   ("pre_nat_dec_big", preFn preTree (L.Front.natDecBig)),
   ("pre_nat_dec_chunks", preFn preTree (L.Front.natDecChunks)),
   ("pre_nat_dec_split", preFn preTree (L.Front.natDecSplit)),
-  ("pre_newline_from", preFn preTree (L.Scan.Leaves.newlineFrom)),
   ("pre_next_member", preFn preTree (L.Scan.Member.nextMember)),
   ("pre_node_const", preFn preTree (L.Front.nodeConst)),
   ("pre_node_lit", preFn preTree (L.Front.nodeLit)),

@@ -72,11 +72,11 @@ The checker prints one verdict line and exits with status 0 only on accept
 | exit | line | meaning |
 |---:|---|---|
 | 0 | `accept` | every declaration checked; the only accept |
-| 1 | `rejected: M` | the checker stopped where the twin fails with `invalid` (message `M`, the twin's own) |
+| 1 | `rejected: M` | the checker stopped where the twin fails with `invalid` (message `M`, the twin's own; for a line that does not scan, the checker's) |
 | 2 | `declined: M` | the checker stopped where the twin fails with `notImplemented` |
 | 3 | `error: M` | any other stop: a capacity of the checker, a check the twin does not make, a twin error the checker does not label; claims nothing |
 | 3 | `exhausted` | a resource ran out: the step budget, the stack or the memory region |
-| 3 | `ok R` | the run stopped early: `ok 1` is a line the parser did not accept |
+| 3 | `ok R` | the run stopped early: `ok 1` is the parser's progress guard, which no input reaches |
 | 3 | none | a failure of the harness itself (bad usage, a file it cannot read, no memory), with a message on stderr |
 | signal | none | a crash, for instance a page the kernel cannot supply |
 
@@ -1311,7 +1311,7 @@ sections:
 (to be fixed, or intent unclear),
 [Deliberate](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L41-L75)
 (by design, with the reason), and
-[Fixed](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L77-L111).
+[Fixed](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L77-L112).
 Each row says what the twin does, what L does, and the effect: completeness (L
 declines where the twin accepts), performance, or none. No deviation may lose
 soundness, and the theorem would not let one through: it is about the L code as

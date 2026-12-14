@@ -564,5 +564,25 @@ abbrev R_UNSUPPORTED_STRING_NOT : L.Word := 1094
 abbrev R_MODULE_A_STRING : L.Word := 1097
 /-- reject: malformed byteArrayVal literal -/
 abbrev R_MALFORMED_BYTEARRAYVAL : L.Word := 1101
+/-- reject: undefined expr index … -/
+abbrev R_UNDEFINED_EXPR_INDEX : L.Word := 1105
+/-- reject: undefined level index … -/
+abbrev R_UNDEFINED_LEVEL_INDEX : L.Word := 1109
+/-- reject: undefined name index … -/
+abbrev R_UNDEFINED_NAME_INDEX : L.Word := 1113
+/-- reject: unknown quotient kind … -/
+abbrev R_UNKNOWN_QUOTIENT_KIND : L.Word := 1117
+/-- reject: name index … is already bound -/
+abbrev R_NAME_INDEX_IS : L.Word := 1121
+/-- reject: level index … is already bound -/
+abbrev R_LEVEL_INDEX_IS : L.Word := 1125
+/-- reject: expression index … is already bound -/
+abbrev R_EXPRESSION_INDEX_IS : L.Word := 1129
+/-- reject: a meta line after the first line -/
+abbrev R_A_META_LINE : L.Word := 1133
+/-- reject: the first line is not the meta header -/
+abbrev R_THE_FIRST_LINE : L.Word := 1137
+/-- reject: a line not in the export format -/
+abbrev R_A_LINE_NOT : L.Word := 1141
 
 end L.Arena

@@ -86,6 +86,8 @@ def twin_messages():
         for m in re.finditer(r"\.(invalid|notImplemented|declined)\s*(?=\(|s!\"|\")", s):
             rest = s[m.end():]
             seg = balanced(rest, 0) if rest.startswith("(") else rest.split("\n")[0]
+            # `reboundError "name" i` is the message `name index … is already bound`
+            seg = re.sub(r'reboundError\s+"(\w+)"', r'"\1 index … is already bound"', seg)
             cls = "reject" if m.group(1) == "invalid" else "decline"
             for t in strings(seg):
                 if t.startswith("…"):  # a wrapper around another message (`{w} (line {n})`)

@@ -13,18 +13,16 @@ import all ConAgua.Scan.Leaves
 /-!
 # Linking the leaf models to con-leche's `USize`-position originals
 
-`ConAgua.Scan.Leaves`'s `skipWsN`/`skipDigitsN`/`keyEndN`/`numEndN`/`numberEndN`/`hasEscapeN`/
-`newlineFromN` are con-leche's `skipWs`/`skipDigits`/`keyEnd`/`numEnd`/`numberEnd`/`hasEscape`/
-`newlineFrom`
+`ConAgua.Scan.Leaves`'s `skipWsN`/`skipDigitsN`/`keyEndN`/`numEndN`/`numberEndN`/`hasEscapeN` are
+con-leche's `skipWs`/`skipDigits`/`keyEnd`/`numEnd`/`numberEnd`/`hasEscape`
 (`ConLeche/Frontend/Scan/Scanner.lean`) with `Nat` positions over `Array UInt8` in place of `USize`
 positions over `ByteArray`. This file proves each pair agrees, the same way `ConAgua.Scan.Link`
 does for `strClose`: `fun_induction` on the con-leche function, one guarded equation
 of the model per arm, `uget_eq` turning a `ByteArray` read into the `Array UInt8` read the model's
 hypothesis names.
 
-`hasEscape`/`newlineFrom` return `Bool`, the models `Nat` (`0`/`1`); rather than force a
-`Bool`-valued model, the two are linked by an `↔` against `= true` — `hasEscape_iff`,
-`newlineFrom_iff` — which is what every caller needs anyway (a `Bool` is tested, never compared
+`hasEscape` returns `Bool`, its model `Nat` (`0`/`1`); rather than force a
+`Bool`-valued model, the two are linked by an `↔` against `= true` — `hasEscape_iff` — which is what every caller needs anyway (a `Bool` is tested, never compared
 to `1`). `numEnd`/`numberEnd` are no loops (a call to `skip_digits` and a few comparisons, exactly as
 `L.Scan.Leaves.numEnd`'s spec proof treats them): the links rewrite the comparisons' conditions
 into the model's rather than inducting.
@@ -284,28 +282,6 @@ theorem hasEscape_iff (j e : USize) :
     simp
   | case4 j h =>
     rw [hasEscapeN_end b.data j.toNat e.toNat (usizeGe b j h64 hsize h)]
-    simp
-
-/-! ## `newline_from`
-
-Returns `Bool`; linked the same way as `has_escape`. -/
-
-include h64 hsize in
-@[refines ConLeche.Frontend.newlineFrom]
-theorem newlineFrom_iff (i : USize) :
-    newlineFrom b i = true ↔ newlineFromN b.data i.toNat = 1 := by
-  fun_induction newlineFrom b i with
-  | case1 i h ih =>
-    rw [usizeStep b i h] at ih
-    by_cases hc : b.data[i.toNat]'(usizeInBounds' b i h) = 10
-    · rw [newlineFromN_hit b.data i.toNat (usizeInBounds' b i h) hc]
-      have : (b.uget i (usizeInBounds' b i h) == 10) = true := by simpa [uget_eq] using hc
-      simp [this]
-    · rw [newlineFromN_miss b.data i.toNat (i.toNat + 1) rfl (usizeInBounds' b i h) hc]
-      have : ¬ (b.uget i (usizeInBounds' b i h) == 10) = true := by simpa [uget_eq] using hc
-      simp [this, ih]
-  | case2 i h =>
-    rw [newlineFromN_end b.data i.toNat (usizeGe b i h64 hsize h)]
     simp
 
 end ConAgua.Scan

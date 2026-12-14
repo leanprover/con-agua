@@ -164,7 +164,7 @@ def frontAllProg : Prog := L.Scan.Validator.valProg ++
   exprProg.filter (fun f => f.1 != "skip_digits" && f.1 != "num_end" && f.1 != "byte_in" &&
     f.1 != "hex_val" && f.1 != "hex4") ++
   [("front_line", frontLine), ("apply_rec", applyRec), ("apply_str", applyStr),
-   ("front_run", frontRun), ("newline_from", L.Scan.Leaves.newlineFrom),
+   ("front_run", frontRun),
    ("hints_word", hintsWord), ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),
    ("d_member", dMember), ("decl_val", declVal), ("decl_code", declCodeF),
    ("rec_decl_obj", recDeclObj), ("rec_decl_line", recDeclLine),
@@ -238,11 +238,18 @@ accepted. -/
   {\"axiom\":{\"isUnsafe\":false,\"levelParams\":[],\"name\":1,\"type\":0}}\n\
   {\"def\":{\"hints\":{\"regular\":3},\"levelParams\":[1],\"name\":1,\"safety\":\"safe\",\"type\":0,\"value\":2}}")).toOption.map
   (·.1) == some [0]
-/- A line that does not scan: its number (after the header, which must be line 0, #144). An unbound
-id: the run aborts. -/
+/- A line that does not scan, also as the last line without a newline: a reject (con-leche
+task #673). A first line that is not the header (#144): a reject. An unbound id: the run aborts. -/
+#guard match run frontAllProg 100000 "front_run" [] (frontMemOf
+  "{\"meta\":{\"x\":1}}\n{\"il\":1,\"succ\":0}\n{\"il\":2,\"succ\":}\n") with
+  | .error (.abort k) => k == R_A_LINE_NOT | _ => false
+#guard match run frontAllProg 100000 "front_run" [] (frontMemOf
+  "{\"meta\":{\"x\":1}}\n{\"il\":1,\"succ\":0}\n{\"il\":2,\"succ\":}") with
+  | .error (.abort k) => k == R_A_LINE_NOT | _ => false
+#guard match run frontAllProg 100000 "front_run" [] (frontMemOf
+  "{\"ie\":0,\"sort\":5}\n") with
+  | .error (.abort k) => k == R_THE_FIRST_LINE | _ => false
 #guard (run frontAllProg 100000 "front_run" [] (frontMemOf
-  "{\"meta\":{\"x\":1}}\n{\"il\":1,\"succ\":0}\n{\"il\":2,\"succ\":}\n")).toOption.map (·.1) == some [3]
-#guard (run frontAllProg 100000 "front_run" [] (frontMemOf
-  "{\"ie\":0,\"sort\":5}\n")).toOption.isNone
+  "{\"meta\":{\"x\":1}}\n{\"ie\":0,\"sort\":5}\n")).toOption.isNone
 
 end L.Front

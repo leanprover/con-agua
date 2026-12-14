@@ -16,11 +16,11 @@ scans it in place (`applyFinalLine st b tail`), the streaming driver scans the c
 of the bytes from the line's start (`chunkFinish`: `applyFinalLine st (b.extract tail b.size) 0`).
 
 con-leche (task #641) proves the line scanner equal to its specification on the line's bytes for
-the successes (`scanLineFwd_spec`: the record is the line's), so the two reads of a last line that
-scans agree (`scanLineFwd_extract`). For a last line that does not scan, the error tag of the copy's
-scan is not determined by con-leche's lemmas; `front_run` claims no verdict there
-(docs/deviations.md, D62), so the refinement (`DriverRefine.lean`, `finishFrom`) carries a flag for
-the read of the last line and holds for both drivers.
+the successes and the failures (`scanLineFwd_spec`: the record is the line's, or there is none), so
+the two reads of a last line agree: the same record when it scans (`scanLineFwd_extract`), a failure
+when it does not (`scanLineFwd_extract_err`; every failure is a reject, whatever its tag, con-leche
+task #673). The refinement (`DriverRefine.lean`, `finishFrom`) carries a flag for the read of the
+last line and holds for both drivers.
 -/
 
 namespace ConAgua.Front.ChunkBridge
@@ -58,5 +58,25 @@ theorem scanLineFwd_extract (b : ByteArray) (t : USize) (hb : b.size < USize.siz
       rw [hl, ht] at this
       exact nextLine_ne_zero_iff.mpr this hs.2.symm
     rw [h2, hz]
+
+/-- **A last line that does not scan in place does not scan from a copy of the bytes from its start
+either** (its error tag may differ). -/
+theorem scanLineFwd_extract_err (b : ByteArray) (t : USize) (hb : b.size < USize.size)
+    (e : ConLeche.Frontend.ScanErr) (h : scanLineFwd b t = .err e) :
+    ∃ e', scanLineFwd (b.extract t.toNat b.size) 0 = .err e' := by
+  have ht : tailAt (b.extract t.toNat b.size) 0 = tailAt b t := by
+    rw [tailAt_zero, bytes_extract_tail t hb]
+  have hl : lineRest (b.extract t.toNat b.size) 0 = lineRest b t := by
+    unfold lineRest; rw [ht]
+  have hs := scanLineFwd_spec b t
+  rw [h] at hs
+  have hs' := scanLineFwd_spec (b.extract t.toNat b.size) 0
+  cases hc : scanLineFwd (b.extract t.toNat b.size) 0 with
+  | err e' => exact ⟨e', rfl⟩
+  | ok r' j' =>
+    rw [hc] at hs'
+    simp only at hs hs'
+    rw [hl, hs] at hs'
+    cases hs'.1
 
 end ConAgua.Front.ChunkBridge

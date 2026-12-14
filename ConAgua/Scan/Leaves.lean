@@ -20,7 +20,7 @@ import ConAgua.Front.Preserve
 Translations of further leaf functions of con-ron's `crates/con-ron-core/src/frontend/scan_fast.rs`
 into `L`, each with a `Nat`-position model and a `vcgen` + `grind` spec proof in the style of
 `ConAgua.L.Examples` (see DESIGN.md, "Proof recipe"). Order and citations follow the task list:
-`is_ws`/`skip_ws` (`scan_fast.rs:96,107`), `skip_digits` (`:118`), `newline_from` (`:4072`),
+`is_ws`/`skip_ws` (`scan_fast.rs:96,107`), `skip_digits` (`:118`),
 `key_end` (`:149`), `num_end` (`:733`), `has_escape` (`:818`).
 
 Unlike `str_close`/`skip_braced` (`L.Examples`), most of these loops never return from inside the
@@ -208,75 +208,6 @@ theorem skipDigits_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
     rw [scanN_end _ _ _ _ (by omega)]; simp
 
 end skipDigits
-
-/-! ## `newline_from` (`scan_fast.rs:4072`) -/
-
-def newlineFromLoop : Stmt := lblk (k) {
-  while k < len(IN.u8) {
-    if IN.u8[k] == 10 { return 1 };
-    k += 1
-  }
-}
-
-/-- con-leche: ConLeche/Frontend/Scan/Scanner.lean:3016-3025 ConLeche.Frontend.newlineFrom -/
-@[no_expose, l_impl ConLeche.Frontend.newlineFrom]
-def newlineFrom : FunDecl := lfn (k) { ⟪newlineFromLoop⟫; return 0 }
-
-/-- The model: `1` if there is a newline at or after `i`, else `0`. -/
-def newlineFromN (b : Array UInt8) (i : Nat) : Nat :=
-  if h : i < b.size then (if b[i] = 10 then 1 else newlineFromN b (i + 1)) else 0
-termination_by b.size - i
-
-variable (b : Array UInt8) (i : Nat)
-
-theorem newlineFromN_hit (h : i < b.size) (hc : b[i] = 10) : newlineFromN b i = 1 := by
-  rw [newlineFromN]; simp [h, hc]
-theorem newlineFromN_miss (k : Nat) (hk : k = i + 1) (h : i < b.size) (hc : b[i] ≠ 10) :
-    newlineFromN b i = newlineFromN b k := by subst hk; rw [newlineFromN]; simp [h, hc]
-theorem newlineFromN_end (h : b.size ≤ i) : newlineFromN b i = 0 := by
-  rw [newlineFromN]; simp; omega
-
-grind_pattern [lang_grind] newlineFromN_hit => newlineFromN b i, b[i]
-grind_pattern [lang_grind] newlineFromN_miss => newlineFromN b i, b[i], newlineFromN b k
-grind_pattern [lang_grind] newlineFromN_end => newlineFromN b i
-
-/-- `newlineFromN` answers `0` or `1`. -/
-theorem newlineFromN_01 (b : Array UInt8) (i : Nat) : newlineFromN b i = 0 ∨ newlineFromN b i = 1 := by
-  fun_induction newlineFromN b i <;> simp_all
-
-section newlineFrom
-variable (p : Prog) (hp : p.lookup "newline_from" = some newlineFrom)
-    (b : Array UInt8) (hb : b.size < 2 ^ 64)
-include hb
-
-theorem newlineFromLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b)
-    (hi : (s₀.loc 0).toNat ≤ b.size) :
-    ⦃fun s => s = s₀⦄
-    exec p n newlineFromLoop
-    ⦃fun r s' => s'.mem = s₀.mem ∧ r ≠ .brk ∧
-      r.retOr [0] = [UInt64.ofNat (newlineFromN b (s₀.loc 0).toNat)]; ⊤⦄ := by
-  induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> grind
-  | succ n ih =>
-    rw [exec, step_while (w := newlineFromLoop) rfl]
-    sym only [lang_grind] => vcgen [step, evalE, evalC, evalArgs, setLoc, ld8, ih] <;> finish
-
-include hp in
-@[refines ConLeche.Frontend.newlineFrom]
-theorem newlineFrom_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
-    (hi : i.toNat ≤ b.size) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "newline_from" [i]
-    ⦃fun r s' => s' = s₀ ∧ r = [UInt64.ofNat (newlineFromN b i.toNat)]; ⊤⦄ := by
-  rw [invoke_eq _ hp]
-  simp only [callFn, newlineFrom]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalArgs, fun s₀ hm hi => Triple.step_exec (newlineFromLoop_spec p b hb (n + 1) s₀ hm hi)] <;> finish
-
-end newlineFrom
 
 /-! ## `key_end` (`scan_fast.rs:149`) -/
 
