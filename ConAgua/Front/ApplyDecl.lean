@@ -15,7 +15,6 @@ meta import Std.Tactic.BVDecide.Normalize.BitVec
 meta import Std.Tactic.BVDecide.Normalize.Prop
 meta import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
-import ConAgua.L.ModelGen
 
 @[expose] public section
 
@@ -49,9 +48,10 @@ The functions:
 * `apply_decl(pl, name, lps, type, value, hk, hn, flag)`: the fields of `DeclIface.lean`; in
   con-ron's order, `decl_cv` first, then `decl_kind` (its declines), the value, the push.
 
-Each spec of the callees is an equation about a named `Option` model. `decl_kind` and
-`apply_decl` have unified models and one refinement each (`declKind_ref`, `applyDecl_ref`,
-`ApplyDLineRef.lean`); the record they write is `declCvW`'s (`ApplyDeclRefine.lean`).
+`lp_put`, `decl_cv`, `decl_kind` and `apply_decl` have unified models and one refinement each
+(`lpPut_ref`, `declCv_ref`, `DeclCvRef.lean`; `declKind_ref`, `applyDecl_ref`,
+`ApplyDLineRef.lean`). `lp_put0` (an inductive block's install) and `decl_push` (outside the
+verdict closure) have `Option` models (`lpPutW`, `pushW`) and their specs here.
 -/
 
 set_option experimental.vcgen true
@@ -130,7 +130,7 @@ con-ron: ConRon/Arena/Frontend/ExportC.lean:437-487 ConRon.Arena.Frontend.proces
   return (0, 0)
 }
 
-/-- The memory after the copy loop of `lp_put`, from `i` with `cnt` written above `top`; `none`
+/-- The memory after the copy loop of `lp_put0`, from `i` with `cnt` written above `top`; `none`
 where it aborts. -/
 def lpLoopM (b : Array UInt8) (m : Mem) (top i cnt : Word) : Option Mem :=
   if h : i < UInt64.ofNat b.size then
@@ -190,7 +190,7 @@ grind_pattern [lang_grind] lpLoopM_digit => lpLoopM b m top i cnt, b[i.toNat], n
 grind_pattern [lang_grind] lpLoopM_noprog => lpLoopM b m top i cnt, b[i.toNat], numEndN b i.toNat
 grind_pattern [lang_grind] lpLoopM_other => lpLoopM b m top i cnt, b[i.toNat]
 
-/-- The model of `lp_put(v)`: the memory after. -/
+/-- The model of `lp_put0(v)`: the memory after. -/
 def lpPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
   if m.len64 DLP = 0 then none else lpLoopM b m (rdW (m.arr64 DLP) 0) (v + 1) 0
 
@@ -265,44 +265,6 @@ def applyDecl : FunDecl :=
   return 0
 }
 
-/-- The model of `decl_cv(name, lps, type)`: the memory after `lp_put`, `none` where it aborts. -/
-def cvW (b : Array UInt8) (m : Mem) (name lps type : Word) : Option Mem :=
-  if tblOK m NID name = true ∧ tblOK m EID type = true then lpPutW b m lps else none
-
-/-- After `lp_put`: the value (for kinds `2`‥`4`) and the push. -/
-def declK1 (k q n t o l hn value : Word) : Option Mem → Option Mem
-  | none => none
-  | some m₁ =>
-    if k = 2 ∨ k = 3 ∨ k = 4 then
-      (if tblOK m₁ EID value = true then pushW m₁ k n o l t (tblW m₁ EID value) q hn else none)
-    else pushW m₁ k n o l t 0 q hn
-
-@[arena_grind =] theorem declK1_none (k q n t o l hn value : Word) :
-    declK1 k q n t o l hn value none = none := rfl
-@[arena_grind =] theorem declK1_some (k q n t o l hn value : Word) (m₁ : Mem) :
-    declK1 k q n t o l hn value (some m₁) =
-      if k = 2 ∨ k = 3 ∨ k = 4 then
-        (if tblOK m₁ EID value = true then pushW m₁ k n o l t (tblW m₁ EID value) q hn else none)
-      else pushW m₁ k n o l t 0 q hn := rfl
-
-/-- The record after `decl_kind` returned `(k, q)`: `decl_cv`'s common data, the value, the push
-(what `apply_decl`'s refinement, `applyDecl_ref`, reads off the runs of its callees). -/
-def declCvW (b : Array UInt8) (m : Mem) (k q name lps type value hn : Word) : Option Mem :=
-  if tblOK m NID name = true ∧ tblOK m EID type = true then
-    declK1 k q (tblW m NID name) (tblW m EID type) (rdW (m.arr64 DLP) 0) (lsCntN b (lps + 1) 0)
-      hn value (lpPutW b m lps)
-  else none
-
-/-- `decl_cv` ran: the rest is `declK1` on its memory. -/
-theorem declCvW_of_cv {b : Array UInt8} {m m₁ : Mem} {name lps type : Word}
-    (h : cvW b m name lps type = some m₁) (k q value hn : Word) :
-    declCvW b m k q name lps type value hn = declK1 k q (tblW m NID name) (tblW m EID type)
-      (rdW (m.arr64 DLP) 0) (lsCntN b (lps + 1) 0) hn value (some m₁) := by
-  unfold cvW at h
-  split at h
-  · rename_i hok; simp only [declCvW, ite_eq_left hok, h]
-  · cases h
-
 /-! ## The program -/
 
 /-- The declaration functions with everything they call, on top of `exprProg`. -/
@@ -365,44 +327,6 @@ section specs
 variable (p : Prog) (hE : DeclLookups p)
 include hE
 
-theorem lpLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
-    ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
-    exec p n lpLoop
-    ⦃fun r s' => r ≠ .brk ∧ r.retOr [0, 0] = [s₀.loc 2, lsCntN b (s₀.loc 1) (s₀.loc 3)] ∧
-      lpLoopM b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 3) = some s'.mem; ⊤⦄ := by
-  induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> grind
-  | succ n ih =>
-    rw [exec, step_while (w := lpLoop) rfl]
-    have hb64 : b.size < 2 ^ 64 := by omega
-    sym (gen := 16) only [lang_grind, arena_grind] =>
-      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
-        L.Scan.Leaves.numEnd_spec p hE.expr.skip_digits hE.expr.num_end b hb64 n,
-        L.Front.Fields.readNat_spec p b hE.expr.read_nat n,
-        nameGet_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
-
-theorem lpLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
-    ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
-    step p (exec p n) lpLoop
-    ⦃fun r s' => r ≠ .brk ∧ r.retOr [0, 0] = [s₀.loc 2, lsCntN b (s₀.loc 1) (s₀.loc 3)] ∧
-      lpLoopM b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 3) = some s'.mem; ⊤⦄ :=
-  Triple.step_exec (lpLoop_spec p hE b hb (n + 1) s₀)
-
-theorem lpPut_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St)
-    (hm : s₀.mem.arr8 IN = b) (v : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "lp_put" [v]
-    ⦃fun r s' => LocEq s' s₀ ∧ r = [rdW (s₀.mem.arr64 DLP) 0, lsCntN b (v + 1) 0] ∧
-      lpPutW b s₀.mem v = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hE.lp_put]
-  simp only [callFn, lpPut]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
-        lpLoop_step_spec p hE b hb n] <;> finish [lpPutW]
-
 theorem lpLoop0_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
     exec p n lpLoop0
@@ -454,22 +378,5 @@ theorem declPush_spec (n : Nat) (s₀ : St) (k nm o l t v q h : Word) :
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, ld64, st64] <;> finish [pushW, recM]
 
 end specs
-
-/-- **The model of `decl_cv(name, lps, type)`** (generated): the four words and `cvW`'s memory
-(`dcvW_cv`). -/
-l_model declCv_spec (p : Prog) (hE : DeclLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
-  fns [hE.decl_cv ↦ dcvW list]
-  specs [nameGet_spec p hE.expr.front n, exprGet_spec p hE.expr n, lpPut_spec p hE b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hE.expr.no_st8]
-  grind [arena_grind] guards ["name_get", "expr_get"]
-
-theorem dcvW_cv {b : Array UInt8} {m m₁ : Mem} {name lps type : Word} {r : List Word}
-    (h : dcvW b m name lps type = some (r, m₁)) :
-    r = [tblW m NID name, tblW m EID type, rdW (m.arr64 DLP) 0, lsCntN b (lps + 1) 0] ∧
-      cvW b m name lps type = some m₁ := by
-  unfold dcvW at h; unfold cvW
-  split at h <;> (try split at h) <;> simp_all
-  cases e : lpPutW b m lps <;> simp_all [dcvW.k_lp_put]
 
 end L.Front

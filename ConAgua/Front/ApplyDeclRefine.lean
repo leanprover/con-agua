@@ -1,22 +1,20 @@
 module
 
 import ConAgua.Front.ApplyExprRefine
-public import ConAgua.Front.DeclIface
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConAgua.Front.StateDR
 
 @[expose] public section
 
 /-!
-# `apply_decl` refines con-ron's `processLineCoreD`
+# The declaration records' writes: `DLP`, `DECL`
 
-`declCvW_refines`: if the record `apply_decl` writes (`declCvW`, after `decl_kind`'s `(k, q)`)
-succeeds on fields `f` that con-leche's scanner relates to the declaration record `d` (`DeclR`,
-`DeclIface.lean`), then con-ron's
-`applyRecord st (.decl d)` is `pure (.inl st')` (no interning, no verdict), the memory after is
-related to the same arena state by `ArenaD` and to `st'` by `StateDR`: the record is appended to
-`DECL`, its universe parameter names to `DLP` (`DeclsF`, `StateDR.lean`). `apply_decl`'s
-refinement for both outcomes (`applyDecl_ref`) is in `ApplyDLineRef.lean`.
+What `lp_put`'s and `decl_push`'s writes do to `DLP` and `DECL` (`lp_fin`, `lpLoopM_facts` for
+`lp_put0`, `pushW_facts`), the declarations relation appended to (`DeclsF.push`), the twin's
+`mapM st.name` over bound names (`mapM_name`), and `decl_kind`'s ok results (`DeclKindOk`). The
+record `apply_decl` pushes refines con-ron's declaration step by `declPush_refines`
+(`DeclCvRef.lean`); `apply_decl`'s refinement for both outcomes (`applyDecl_ref`) is in
+`ApplyDLineRef.lean`.
 -/
 
 open Std.WP
@@ -25,7 +23,7 @@ open L.Arena
 open ConRon.Arena ConLeche
 open ConRon.Arena.Frontend
 open ConLeche.Frontend
-open L.Front.Fields (rdNatN NONE itemsN listN DFld itemsN_end itemsN_close itemsN_digit
+open L.Front.Fields (rdNatN NONE itemsN listN itemsN_end itemsN_close itemsN_digit
   itemsN_noprog itemsN_other)
 open ConAgua.Front.FieldsLink
 open L.Scan.Leaves (numEndN)
@@ -309,132 +307,6 @@ def declOf (k q hn : Word) (cvp : IConstantVal) (e : EIdx) : IDeclaration :=
   else if k = 4 then .opaqueDecl cvp e
   else .quotDecl (quotW q) cvp
 
-/-- **The common part**: `decl_cv` reads the name and the type, appends the universe parameter
-names and the record; con-ron's `parseCVD` is pure with the same data, and the value (kinds
-`2`‥`4`) is a bound expression. -/
-theorem cv_core (b : ByteArray) (m m' : Mem) (a₀ : AState) (st : StateD) (hA : ArenaD m a₀)
-    (hD : StateDR m st) (f : DFld) (cv : CVRec) (hcv : CVR b cv f) (k q : Word)
-    (hk : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5)
-    (h : declCvW b.data m k q f.name f.lps f.type f.value f.hn = some m') :
-    ∃ (cvp : IConstantVal) (e : EIdx), parseCVD st cv = pure cvp ∧
-      ((k = 2 ∨ k = 3 ∨ k = 4) → ∀ vv, ItemR f.value vv → getDeclD st vv = pure e) ∧
-      ArenaD m' a₀ ∧ StateDR m' { st with decls := st.decls.push (declOf k q f.hn cvp e) } := by
-  obtain ⟨hcn, hcl, hct⟩ := hcv
-  unfold declCvW at h
-  have hok : tblOK m NID f.name = true ∧ tblOK m EID f.type = true :=
-    Classical.byContradiction fun hok => by simp [hok] at h
-  simp only [hok, and_self, ↓reduceIte] at h
-  obtain ⟨hgn, hwn, hnn⟩ := tbl_read hD.names _ hok.1
-  obtain ⟨hgt, hwt, hnt⟩ := tbl_read hD.exprs _ hok.2
-  cases hP : lpPutW b.data m f.lps with
-  | none => rw [hP, declK1_none] at h; cases h
-  | some m₁ =>
-  rw [hP, declK1_some] at h
-  -- `lp_put`
-  have hDR := hD.decls
-  unfold lpPutW at hP
-  split at hP
-  · cases hP
-  rename_i hz
-  have hps := hDR.psize
-  have hptop := hDR.ptop
-  have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-  obtain ⟨F1, F2, F3, F4, F5, F6, F7⟩ := lpLoopM_facts b.data (rdW (m.arr64 DLP) 0) m (f.lps + 1) 0 m₁
-    hP (by rw [hrd]; simp; omega) hps
-  simp only [UInt64.toNat_zero, Nat.add_zero] at F1 F4 F5
-  have hxs : itemsN b.data (f.lps + 1) = listN b.data f.lps := rfl
-  rw [hxs] at F1 F5 F6
-  have hmap := mapM_name m st hD.names _ _ hcl F6
-  have hP1 : ∀ B : TieredArray, B ≠ DLP → B ≠ CTL → m₁.arr64 B = m.arr64 B := fun B hB hC =>
-    F2.1 B (by simpa using hB) hC
-  -- the value
-  let e : EIdx := decI (tblW m EID f.value)
-  let cvp : IConstantVal := ⟨decI (tblW m NID f.name), (listN b.data f.lps).map fun x =>
-    decI (tblW m NID x), decI (tblW m EID f.type)⟩
-  have hpc : parseCVD st cv = pure cvp := by
-    simp [parseCVD, StateD.name, getDeclD, StateD.expr, itemR_eq hcn hnn, itemR_eq hct hnt, hgn,
-      hgt, hmap, cvp]
-  -- the push
-  have hpush : ∃ v, pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
-      (tblW m EID f.type) v q f.hn = some m' ∧ ((k = 2 ∨ k = 3 ∨ k = 4) → v = tblW m EID f.value ∧
-        tblOK m EID f.value = true) := by
-    split at h
-    · rename_i h234
-      split at h
-      · rename_i hv
-        have hT : TblSame m m₁ EID := TblSame.of_frameD F2 (.inr (.inr rfl)) (by simp [DLP, EID])
-          (by simp [DLP, EID, spArr, NID, LID, EIDS]) (by simp) (by simp)
-        rw [tblOK_congr hT] at hv
-        exact ⟨_, by rw [tblW_congr hT] at h; exact h, fun _ => ⟨rfl, hv⟩⟩
-      · cases h
-    · rename_i h234; exact ⟨0, h, fun h' => absurd h' h234⟩
-  obtain ⟨v, hpu, hv⟩ := hpush
-  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hP1 DECL (by decide) (by decide)]; exact hDR.dsize
-  have hcnt : rdW (m₁.arr64 DECL) 0 = rdW (m.arr64 DECL) 0 := by rw [hP1 DECL (by decide) (by decide)]
-  obtain ⟨G1, G2, G3, G4, G5, w0, w1, w2, w3, w4, w5, w6, w7⟩ :=
-    pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ hcnt hpu hds
-  have hcn' : (rdW (m.arr64 DECL) 0).toNat = st.decls.size := hDR.count
-  have hm'P : m'.arr64 DLP = m₁.arr64 DLP := G1.1 DLP (by simp) (by decide)
-  have hm'D : m₁.arr64 DECL = m.arr64 DECL := hP1 DECL (by decide) (by decide)
-  refine ⟨cvp, e, hpc, fun h234 vv hvv => ?_, ?_, ?_⟩
-  · obtain ⟨-, hvok⟩ := hv h234
-    obtain ⟨hge, -, hne⟩ := tbl_read hD.exprs _ hvok
-    simp [getDeclD, StateD.expr, itemR_eq hvv hne, hge, e]
-  · -- `ArenaD`: only `DLP` and `DECL` changed
-    have hf : MemFrame [DLP, DECL] [] m m' :=
-      (F2.mono (by simp) (by simp)).trans (G1.mono (by simp) (by simp))
-    exact ⟨ArenaR.frame_ext _ _ (by simp [DLP, DECL]) (by simp) _ _ hf _ hA.base,
-      DerR.frameT hf (by simp [DLP, DECL]) hA.der⟩
-  · -- `StateDR`
-    have hf : MemFrame [DLP, DECL] [] m m' :=
-      (F2.mono (by simp) (by simp)).trans (G1.mono (by simp) (by simp))
-    have hfr : ∀ B : TieredArray, B ≠ DLP → B ≠ DECL → B ≠ CTL → m'.arr64 B = m.arr64 B :=
-      fun B h1 h2 h3 => hf.arr B (by simp [h1, h2]) h3
-    have htc : (rdW (m.arr64 DLP) 0 + lsCntN b.data (f.lps + 1) 0).toNat =
-        (rdW (m.arr64 DLP) 0).toNat + (lsCntN b.data (f.lps + 1) 0).toNat := by
-      rw [UInt64.toNat_add]; simp; omega
-    have hc1 : (rdW (m.arr64 DECL) 0 + 1).toNat = (rdW (m.arr64 DECL) 0).toNat + 1 := by
-      rw [UInt64.toNat_add]; simp; omega
-    have hP0 : (m'.arr64 DLP)[0]?.getD 0 = rdW (m.arr64 DLP) 0 + lsCntN b.data (f.lps + 1) 0 := by
-      rw [hm'P, F7]; rfl
-    have hD0 : (m'.arr64 DECL)[0]?.getD 0 = rdW (m.arr64 DECL) 0 + 1 := by rw [G4]; rfl
-    refine ⟨hD.names.frame hf (.inl rfl) (by simp [DLP, DECL, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp),
-      hD.levels.frame hf (.inr (.inl rfl)) (by simp [DLP, DECL, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp),
-      hD.exprs.frame hf (.inr (.inr rfl)) (by simp [DLP, DECL, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp), ?_,
-      by rw [hf.size, hf.size]; exact hD.ifs⟩
-    rw [hcn'] at G3
-    refine DeclsF.push _ _ _ _ _ _ hDR (by rw [G1.size, hm'D]) (by rw [hm'P, F2.size])
-      (by rw [hD0, hc1, hcn']) (by rw [← hm'D]; omega)
-      (by rw [hP0, htc, ← hrd]; omega) (by rw [hP0, htc]; omega)
-      (fun j hj0 hj => by rw [G5 j hj0 (by rw [hcn']; exact hj), hm'D])
-      (fun j hj0 hj => by rw [hm'P]; exact F4 j hj0 (by rw [hrd]; omega)) ?_
-      (fun _ _ e => by unfold declOf at e; repeat (first | (split at e; · cases e) | cases e))
-    -- the new record
-    have hlist : (sliceL (m'.arr64 DLP) (1 + (rdW (m.arr64 DLP) 0).toNat)
-        (lsCntN b.data (f.lps + 1) 0).toNat).map decI = cvp.levelParams := by
-      rw [hm'P]
-      simp only [cvp, sliceL, List.map_ofFn]
-      apply List.ext_getElem
-      · simp [F1]
-      · intro k hk1 hk2
-        simp only [List.getElem_ofFn, List.getElem_map, Function.comp]
-        rw [F5 k (by simpa [F1] using hk1)]
-        rfl
-    have hCV : CVAt (m'.arr64 DECL) (m'.arr64 DLP) st.decls.size cvp := by
-      rw [← hcn']
-      refine ⟨by rw [w1], by rw [w4], ?_, by rw [w2, w3]; exact hlist⟩
-      rw [w2, w3, hP0, htc]; exact Nat.le_refl _
-    rw [← hcn'] at hCV ⊢
-    rcases hk with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by rw [w0], hCV⟩
-    · obtain ⟨hve, -⟩ := hv (.inl rfl)
-      exact ⟨by rw [w0], hCV, by rw [w5, hve], by rw [w6, w7]⟩
-    · obtain ⟨hve, -⟩ := hv (.inr (.inl rfl))
-      exact ⟨by rw [w0], hCV, by rw [w5, hve]⟩
-    · obtain ⟨hve, -⟩ := hv (.inr (.inr rfl))
-      exact ⟨by rw [w0], hCV, by rw [w5, hve]⟩
-    · exact ⟨by rw [w0], hCV, by rw [w6]⟩
-
 /-- What `decl_kind` returns, `(k, q)`, on a successful run: the kind of the record and its hint
 word, by the line's kind `pl` (`declKind_ref`'s ok half). -/
 def DeclKindOk (pl hk hn flag k q : Word) : Prop :=
@@ -446,92 +318,5 @@ def DeclKindOk (pl hk hn flag k q : Word) : Prop :=
 theorem DeclKindOk.k5 {pl hk hn flag k q : Word} (h : DeclKindOk pl hk hn flag k q) :
     k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 := by
   rcases h with ⟨-, -, h⟩ | ⟨-, -, h, -⟩ | ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, h, -⟩ <;> simp [h]
-
-/-- **The record `apply_decl` writes refines con-ron's declaration step**: on fields `f` that
-con-leche's scanner relates to the declaration record `d` (`DeclR`), with `decl_kind`'s `(k, q)`,
-a successful `declCvW` is `applyRecord st (.decl d) = pure (.inl st')` (no interning, no verdict),
-with `ArenaD` of the same arena state and `StateDR m' st'` (the ok half of `applyDecl_ref`). -/
-theorem declCvW_refines (b : ByteArray) (m m' : Mem) (a₀ : AState) (st : StateD)
-    (hA : ArenaD m a₀) (hD : StateDR m st) (f : DFld) (d : DeclRec) (hE : DeclR b d f) {k q : Word}
-    (hks : DeclKindOk f.pl f.hk f.hn f.flag k q)
-    (h : declCvW b.data m k q f.name f.lps f.type f.value f.hn = some m') :
-    ∃ st', applyRecord st (.decl d) = pure (.inl st') ∧ ArenaD m' a₀ ∧ StateDR m' st' := by
-  have hk5 := hks.k5
-  cases d with
-  | ax cv u =>
-    obtain ⟨hpl, hcv, hfl⟩ := hE
-    obtain ⟨cvp, e, hpc, -, hA', hD'⟩ := cv_core b m m' a₀ st hA hD f cv hcv k q hk5 h
-    rcases hks with ⟨-, h0, rfl⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;>
-      (try (rw [hpl] at h1; exact absurd h1 (by decide)))
-    have hu : u = false := by cases u <;> simp_all
-    subst hu
-    refine ⟨_, ?_, hA', hD'⟩
-    simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf]
-  | defn cv v hints safety =>
-    obtain ⟨hpl, hcv, hvv, hh, hsf⟩ := hE
-    obtain ⟨cvp, e, hpc, hge, hA', hD'⟩ := cv_core b m m' a₀ st hA hD f cv hcv k q hk5 h
-    rcases hks with ⟨h1, -⟩ | ⟨-, h0, rfl, rfl, hk0, hk3, hkn⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;>
-      (try (rw [hpl] at h1; exact absurd h1 (by decide)))
-    have hs := hsf h0
-    subst hs
-    have hg := hge (.inl rfl) v hvv
-    refine ⟨_, ?_, hA', hD'⟩
-    cases hints with
-    | «abbrev» =>
-      simp only [HintsR] at hh
-      simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, hg, hintW, hh]
-    | «opaque» =>
-      simp only [HintsR] at hh
-      simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, hg, hintW, hh]
-    | regular n =>
-      obtain ⟨h3, hn⟩ := hh
-      have : f.hn ≠ NONE := fun h' => hkn ⟨h3, h'⟩
-      simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, hg, hintW, h3,
-        itemR_eq hn this]
-  | thm cv v =>
-    obtain ⟨hpl, hcv, hvv⟩ := hE
-    obtain ⟨cvp, e, hpc, hge, hA', hD'⟩ := cv_core b m m' a₀ st hA hD f cv hcv k q hk5 h
-    rcases hks with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨-, rfl⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;>
-      (try (rw [hpl] at h1; exact absurd h1 (by decide)))
-    have hg := hge (.inr (.inl rfl)) v hvv
-    refine ⟨_, ?_, hA', hD'⟩
-    simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, hg]
-  | opaq cv v u =>
-    obtain ⟨hpl, hcv, hvv, hfl⟩ := hE
-    obtain ⟨cvp, e, hpc, hge, hA', hD'⟩ := cv_core b m m' a₀ st hA hD f cv hcv k q hk5 h
-    rcases hks with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨-, h0, rfl⟩ | ⟨h1, -⟩ <;>
-      (try (rw [hpl] at h1; exact absurd h1 (by decide)))
-    have hu : u = false := by cases u <;> simp_all
-    subst hu
-    have hg := hge (.inr (.inr rfl)) v hvv
-    refine ⟨_, ?_, hA', hD'⟩
-    simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, hg]
-  | quot cv kind =>
-    obtain ⟨hpl, hcv, hq⟩ := hE
-    obtain ⟨cvp, e, hpc, -, hA', hD'⟩ := cv_core b m m' a₀ st hA hD f cv hcv k q hk5 h
-    rcases hks with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨-, rfl, rfl, hf0, hf4⟩ <;>
-      (try (rw [hpl] at h1; exact absurd h1 (by decide)))
-    obtain ⟨q1, q2, q3, q4⟩ := hq
-    refine ⟨_, ?_, hA', hD'⟩
-    have hf : f.flag = 1 ∨ f.flag = 2 ∨ f.flag = 3 ∨ f.flag = 4 := by
-      have := UInt64.le_iff_toNat_le.mp hf4
-      have h0 : f.flag.toNat ≠ 0 := fun h' => hf0 (UInt64.toNat_inj.mp (by simpa using h'))
-      have : f.flag.toNat = 1 ∨ f.flag.toNat = 2 ∨ f.flag.toNat = 3 ∨ f.flag.toNat = 4 := by
-        simp at this; omega
-      rcases this with h | h | h | h
-      · exact .inl (UInt64.toNat_inj.mp (by simpa using h))
-      · exact .inr (.inl (UInt64.toNat_inj.mp (by simpa using h)))
-      · exact .inr (.inr (.inl (UInt64.toNat_inj.mp (by simpa using h))))
-      · exact .inr (.inr (.inr (UInt64.toNat_inj.mp (by simpa using h))))
-    rcases hf with h' | h' | h' | h'
-    · rw [q1 h']; simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, quotW, h']
-    · rw [q2 h']; simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, quotW, h']
-    · rw [q3 h']; simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, quotW, h']
-    · rw [q4 h']; simp [applyRecord, applyDeclD, processLineCoreD, hpc, pushDecl, declOf, quotW, h']
-  | ind tys cts rcs =>
-    have hpl : f.pl = 25 := hE.1
-    rcases hks with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ <;>
-      (rw [hpl] at h1; exact absurd h1 (by decide))
-
 
 end L.Front

@@ -1,6 +1,6 @@
 module
 
-import ConAgua.Front.ApplyDeclRefine
+public import ConAgua.Front.DeclCvRef
 public import ConAgua.Front.Line
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConAgua.Front.ApplyExprRefine
@@ -16,7 +16,7 @@ an inductive record's block offset (word `2`) and pointer words are nonzero (`L.
 This file and the next two show what one applied line does to `DECL` and `DLP` (`DGrow`): the old
 records' words and the pool below its old top stay, and a new record (at most one) has such words.
 A name, level or expression line leaves both arrays alone (`DK`, `lineRecW_dk`, `applyExprW_dk`); a
-declaration line appends one record of table handles (`declCvW_grow`).
+declaration line appends one record of table handles (`declPush_grow`).
 -/
 
 open L.Arena
@@ -300,40 +300,24 @@ theorem applyExprW_dk (b : Array UInt8) (m m' : Mem) (pl idx a c d : Word)
   · exact DK.putK (.inr (.inr rfl)) (fun w m₁ hI => nodeW_dk hI) h
   · cases h
 
-/-- **A declaration line appends one record of table handles** (`declCvW`, the record
-`apply_decl` writes after `decl_kind`'s `(k, q)`). -/
-theorem declCvW_grow (b : Array UInt8) (m m' : Mem) (st : StateD) (hD : StateDR m st)
-    {k q : Word} (hk5 : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5) (name lps type value hn : Word)
-    (h : declCvW b m k q name lps type value hn = some m') : DGrow m m' := by
+/-- **A declaration line appends one record of table handles**: after `decl_cv` (`m` to `m₁`,
+`DeclCvPost`), the push of a record of kind `k` whose value word `v` is a 32-bit handle (the
+record `apply_decl` writes after `decl_kind`'s `(k, q)`). -/
+theorem declPush_grow (b : ByteArray) (m m₁ m' : Mem) (st : StateD) (hD : StateDR m st)
+    {k q v : Word} (hk5 : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5) (f : Fields.DFld) {r : List Word}
+    (hC : DeclCvPost b st m f r m₁)
+    (hpu : pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
+      (tblW m EID f.type) v q f.hn = some m') (hv : v.toNat < 2 ^ 32) : DGrow m m' := by
   have hk6 : k ≠ 6 := by rcases hk5 with rfl | rfl | rfl | rfl | rfl <;> decide
-  unfold declCvW at h
-  have hok : tblOK m NID name = true ∧ tblOK m EID type = true :=
-    Classical.byContradiction fun hok => by simp [hok] at h
-  simp only [hok, and_self, ↓reduceIte] at h
-  have hwn := (hD.names.read _ _ _ _ hok.1).2
-  have hwt := (hD.exprs.read _ _ _ _ hok.2).2
-  rcases hP : lpPutW b m lps with _ | m₁ <;> simp only [hP, declK1, reduceCtorEq] at h
+  have hwn := (hD.names.read _ _ _ _ hC.name).2
+  have hwt := (hD.exprs.read _ _ _ _ hC.type).2
+  obtain ⟨-, -, F2, F3, F4, -, F7, -⟩ := hC.lp
+  simp only [UInt64.toNat_zero, Nat.add_zero] at F3 F4
   have hDR := hD.decls
-  unfold lpPutW at hP
-  split at hP; cases hP
   have hps := hDR.psize
   have hptop := hDR.ptop
   have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-  obtain ⟨-, F2, -, F4, -, -, -⟩ := lpLoopM_facts b (rdW (m.arr64 DLP) 0) m (lps + 1) 0 m₁
-    hP (by rw [hrd]; simp; omega) hps
   have hm'D : m₁.arr64 DECL = m.arr64 DECL := F2.1 DECL (by decide) (by decide)
-  have hE₁ : TblR m₁ EID st.exprs :=
-    hD.exprs.frame F2 (.inr (.inr rfl)) (by simp [DLP, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp)
-  -- the push, with its value word
-  have hpush : ∃ v, pushW m₁ k (tblW m NID name) (rdW (m.arr64 DLP) 0) (lsCntN b (lps + 1) 0)
-      (tblW m EID type) v q hn = some m' ∧ v.toNat < 2 ^ 32 := by
-    split at h
-    · split at h
-      · rename_i hv
-        exact ⟨_, h, (hE₁.read _ _ _ _ hv).2⟩
-      · cases h
-    · exact ⟨0, h, by decide⟩
-  obtain ⟨v, hpu, hv⟩ := hpush
   have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hDR.dsize
   obtain ⟨G1, G2, -, G4, G5, w0, w1, -, -, w4, w5, -, -⟩ :=
     pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ rfl hpu hds
@@ -345,11 +329,8 @@ theorem declCvW_grow (b : Array UInt8) (m m' : Mem) (st : StateD) (hD : StateDR 
   have hm'P : m'.arr64 DLP = m₁.arr64 DLP := G1.1 DLP (by decide) (by decide)
   refine ⟨fun j h1 h2 => ?_, fun j h1 h2 => ?_, fun x h1 h2 => ?_, ?_⟩
   rotate_right
-  · obtain ⟨-, -, F3, -, -, -, F7⟩ := lpLoopM_facts b (rdW (m.arr64 DLP) 0) m (lps + 1) 0 m₁
-      hP (by rw [hrd]; simp; omega) hps
-    simp only [dtop, hm'P, F7, Option.getD_some]
+  · simp only [dtop, hm'P, F7, Option.getD_some]
     rw [← hrd, UInt64.toNat_add]
-    try simp only [UInt64.toNat_zero, Nat.add_zero] at F3
     omega
   · rw [G5 j h1 (by omega), hm'D]
   · rw [hm'P]; exact F4 j h1 (by simp only [dtop] at h2; rw [hrd]; omega)
@@ -358,34 +339,15 @@ theorem declCvW_grow (b : Array UInt8) (m m' : Mem) (st : StateD) (hD : StateDR 
     refine ⟨fun _ => ⟨by rw [w1]; exact hwn, by rw [w4]; exact hwt, by rw [w5]; exact hv⟩,
       fun h6 => absurd (w0.symm.trans h6) hk6⟩
 
-/-- A declaration line keeps the mode: it writes `DLP` and `DECL` only. -/
-theorem declCvW_mode (b : Array UInt8) (m m' : Mem) (st : StateD) (hD : StateDR m st)
-    (k q name lps type value hn : Word)
-    (h : declCvW b m k q name lps type value hn = some m') (hmo : ModeOK m) : ModeOK m' := by
-  unfold declCvW at h
-  have hok : tblOK m NID name = true ∧ tblOK m EID type = true :=
-    Classical.byContradiction fun hok => by simp [hok] at h
-  simp only [hok, and_self, ↓reduceIte] at h
-  rcases hP : lpPutW b m lps with _ | m₁ <;> simp only [hP, declK1, reduceCtorEq] at h
-  have hDR := hD.decls
-  unfold lpPutW at hP
-  split at hP; cases hP
-  have hps := hDR.psize
-  have hptop := hDR.ptop
-  have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-  obtain ⟨-, F2, -⟩ := lpLoopM_facts b (rdW (m.arr64 DLP) 0) m (lps + 1) 0 m₁
-    hP (by rw [hrd]; simp; omega) hps
-  have hm'D : m₁.arr64 DECL = m.arr64 DECL := F2.1 DECL (by decide) (by decide)
-  have hpush : ∃ v, pushW m₁ k (tblW m NID name) (rdW (m.arr64 DLP) 0) (lsCntN b (lps + 1) 0)
-      (tblW m EID type) v q hn = some m' := by
-    split at h
-    · split at h
-      · exact ⟨_, h⟩
-      · cases h
-    · exact ⟨0, h⟩
-  obtain ⟨v, hpu⟩ := hpush
-  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hDR.dsize
+/-- A declaration line keeps the mode: it writes `DLP` (`decl_cv`) and `DECL` (the push) only. -/
+theorem declPush_mode (b : ByteArray) (m m₁ m' : Mem) (st : StateD) (hD : StateDR m st) (f : Fields.DFld)
+    {r : List Word} (hC : DeclCvPost b st m f r m₁) {k q v : Word}
+    (hpu : pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
+      (tblW m EID f.type) v q f.hn = some m') (hmo : ModeOK m) : ModeOK m' := by
+  have hm'D : m₁.arr64 DECL = m.arr64 DECL := hC.lp.frame.1 DECL (by decide) (by decide)
+  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hD.decls.dsize
   obtain ⟨G1, -⟩ := pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ rfl hpu hds
-  exact MemFrame.modeOK G1 (by simp) (by simp) (MemFrame.modeOK F2 (by simp) (by simp) hmo)
+  exact MemFrame.modeOK G1 (by simp) (by simp)
+    (MemFrame.modeOK hC.lp.frame (by simp) (by simp) hmo)
 
 end L.Front
