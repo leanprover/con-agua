@@ -171,7 +171,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2139 functions, 0 of them stubs.
+2141 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -181,7 +181,7 @@ open L
 /-- The called functions with no L code yet (each aborts). -/
 def checkerStubs : List String := []
 
-/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (114; `preFn`,
+/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (115; `preFn`,
 `ConAgua/Checker/Prelude.lean`), each bound as `pre_<name>`. -/
 def preNames : List String := [
   "apply_decl",
@@ -238,6 +238,7 @@ def preNames : List String := [
   "key_slow",
   "line_rec",
   "lp_put",
+  "lp_put0",
   "ls_put",
   "match_dlit",
   "match_lit",
@@ -1615,6 +1616,7 @@ def checkerProg : Prog := [
   ("lp_lookup", L.Arena.lpLookup),
   ("lp_proj", L.Arena.lpProj),
   ("lp_put", L.Front.lpPut),
+  ("lp_put0", L.Front.lpPut0),
   ("lp_rb_let", L.Arena.lpRbLet),
   ("lp_substl", L.Arena.lpSubstL),
   ("lq_clear", L.Arena.memoClearG L.Arena.lqSch),
@@ -2548,6 +2550,7 @@ def checkerProg : Prog := [
   ("pre_key_slow", preFn preTree (L.Scan.Esc.keySlow)),
   ("pre_line_rec", preFn preTree (L.Front.LineRec.lineRec)),
   ("pre_lp_put", preFn preTree (L.Front.lpPut)),
+  ("pre_lp_put0", preFn preTree (L.Front.lpPut0)),
   ("pre_ls_put", preFn preTree (L.Front.lsPut)),
   ("pre_match_dlit", preFn preTree (L.Front.Fields.matchDlit)),
   ("pre_match_lit", preFn preTree (L.Scan.Lit.matchLit)),
