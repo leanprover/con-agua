@@ -85,7 +85,21 @@ None new. The fold's aborts (`k + 1` or `k + rP` wrapping a word) are capacity a
 
 ## 4. Checks (final tree)
 
-PENDING
+* `scripts/gates.sh --all` (`CON_RON` the fabfc09b build): 17 OK (`links` after re-pointing
+  `checkerProg_nv`'s anchor in OVERVIEW.md and `overview-links.sh --update`; `shake` after deleting
+  six imports of the fold's modules the build does not need). `provenance.py check --strict`:
+  1820 citations, all exact at con-ron fabfc09b, con-leche 310a937f; no marker left (22 after the
+  bump). `asm_file.py --check` current; `pins.bin` unchanged.
+* `scripts/lake build ConAgua ConAguaAsm @con-ron/ConRonBridge`: green, no warning, no `sorry`,
+  no new axiom.
+* `diff-e2e --refs` (con-leche 310a937f's tests; con-ron fabfc09b built in `_tmp/ref/con-ron-fabf`):
+  843/843 agree (477 accepted, 366 not), REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0.
+  `tests/corners`: 9 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60, as before).
+* Census: 1710/1726 targets proven (15 n/a, `maxNatSizeDefault` todo as before), 0 sorry, e2e
+  cone 100.0 %.
+* `Init` fixture `_tmp/fixtures/init/init435.ndjson` (`--jobs=1`, `instructions:u`, one run each,
+  both accept): master 204.314 G, this branch 203.120 G (−0.58 %; con-ron measured −0.52 % on
+  `Init`).
 
 ## 5. Open points
 
