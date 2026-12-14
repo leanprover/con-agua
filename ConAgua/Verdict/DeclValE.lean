@@ -10,7 +10,6 @@ import all ConAgua.Arena.DeclArms
 import all ConAgua.Arena.DeclStep
 public import ConAgua.Checker.NoVerdictFns
 import ConAgua.Arena.Verdict
-public import ConAgua.L.ErrSpec
 
 @[expose] public section
 

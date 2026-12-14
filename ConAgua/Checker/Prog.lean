@@ -171,7 +171,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2137 functions, 0 of them stubs.
+2139 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -301,7 +301,7 @@ def preNames : List String := [
 
 def preTree : NTree := nameTree preNames
 
-/-- The functions reachable from `front_run` that are not copied (159): the copies call them
+/-- The functions reachable from `front_run` that are not copied (161): the copies call them
 unrenamed (`PreSimProg`, `ConAgua/Checker/PreludeSim.lean`). -/
 def preShared : List String := [
   "add_1",
@@ -379,6 +379,7 @@ def preShared : List String := [
   "letE_push",
   "level_fresh",
   "level_get",
+  "level_get0",
   "level_put",
   "limbs_eq",
   "lit_find",
@@ -408,6 +409,7 @@ def preShared : List String := [
   "mul_zeros",
   "name_fresh",
   "name_get",
+  "name_get0",
   "name_put",
   "name_rec_pre",
   "nanon_find",
@@ -1551,6 +1553,7 @@ def checkerProg : Prog := [
   ("letE_push", L.Arena.letPush),
   ("level_fresh", L.Front.levelFresh),
   ("level_get", L.Front.levelGet),
+  ("level_get0", L.Front.levelGet0),
   ("level_put", L.Front.levelPut),
   ("levels_renaming", L.Arena.levelsRenamingL),
   ("lf_clear", L.Arena.memoClearG L.Arena.lfSch),
@@ -1729,6 +1732,7 @@ def checkerProg : Prog := [
   ("name_auto_param", L.Ind.nameAutoParamL),
   ("name_fresh", L.Front.nameFresh),
   ("name_get", L.Front.nameGet),
+  ("name_get0", L.Front.nameGet0),
   ("name_missing", L.Ind.nameMissingL),
   ("name_opt_param", L.Ind.nameOptParamL),
   ("name_out_param", L.Ind.nameOutParamL),

@@ -511,7 +511,7 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
     rw [c7.1] at g8; exact absurd g8 (by decide)
   rw [viCtorE.j1.arm1 p n tt np fuel _ m g8]
   rcases hl : lkW m NID (rdW (m.arr64 IFR) (co + 10 * k + 9)) with _ | x
-  · rw [liftE_none, viCtorE.k_name_get.none]; exact fun _ _ hk => absurd Err.cls_oob hk
+  · rw [liftE_none, viCtorE.k_name_get0.none]; exact fun _ _ hk => absurd Err.cls_oob hk
   rw [liftE_some]
   obtain ⟨hnm, hx32⟩ := lkW_name hD a hl
   rw [rd 9 (by decide)] at hnm
@@ -529,11 +529,11 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
       rw [show co.toNat + 10 * k.toNat + 9 = co.toNat + 10 * k.toNat + 8 + 1 by omega]; exact c7.2.1
   rw [hiwv] at hnm
   by_cases gt : x = tt
-  · rw [viCtorE.k_name_get.arm1 p n tt np fuel _ m x gt]
+  · rw [viCtorE.k_name_get0.arm1 p n tt np fuel _ m x gt]
     refine hJ2 fun iw' hiw' => ?_
     rw [hiw] at hiw'; cases hiw'
     rw [hnm, gt]
-  · rw [viCtorE.k_name_get.abort1 p n tt np fuel _ m x gt]
+  · rw [viCtorE.k_name_get0.abort1 p n tt np fuel _ m x gt]
     exact fun _ htt _ => ⟨by decide, .inr ⟨k.toNat, hfold, f1, .inr ⟨hcidx',
       .inl ⟨iw, _, hiw, hnm, fun he => gt (decI_inj hx32 htt he)⟩⟩⟩⟩
 
@@ -775,16 +775,16 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
       · rw [viAllGoE.j1.arm1 p n o cnt tyn tn f j _ u m₂ hu0]
         rw [wd_eq, hq0, hE₂.wdR]
         rcases hl : lkW m₂ NID (wd m₀ IFR (o.toNat + 13 * j.toNat)) with _ | x
-        · rw [liftE_none, viAllGoE.k_name_get.none]; exact fun _ hk => absurd Err.cls_oob hk
+        · rw [liftE_none, viAllGoE.k_name_get0.none]; exact fun _ hk => absurd Err.cls_oob hk
         rw [liftE_some]
         have hnm := (lkW_name (hD.frame hE₂.frame (by decide) (by decide) (by decide) (by decide) (by decide)) a hl).1
         rw [f0.1] at hnm
         have hbad : AllBad st a (islice m₀ tyn.toNat tn.toNat) (al xs[j.toNat]) (nm xs[j.toNat]) :=
           ⟨_, hAN, fun he => hu.mpr (by rw [← he]; exact hAN) hu0, _, hnm⟩
         by_cases hf : f = 0
-        · rw [viAllGoE.k_name_get.abort1 p f x hf]
+        · rw [viAllGoE.k_name_get0.abort1 p f x hf]
           exact fun _ _ => ⟨by simp [hf], j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, hbad⟩
-        · rw [viAllGoE.k_name_get.abort2 p f x hf]
+        · rw [viAllGoE.k_name_get0.abort2 p f x hf]
           exact fun _ _ => ⟨by simp [hf], j.toNat, hk, Nat.le_refl _, fun k' hk' h1 => by omega, hbad⟩
       · rw [viAllGoE.j1.arm2 p n o cnt tyn tn f j _ u m₂ hu0]
         have hok := hu.mp hu0

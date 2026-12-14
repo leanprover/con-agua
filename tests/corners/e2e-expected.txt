@@ -21,3 +21,14 @@
 # rejected). The checker exits 3 on both (D60, open): the first is INCOMPLETE until D60 is fixed.
 0 natval_escaped_digits.ndjson
 1 natval_escaped_wrong.ndjson
+# An undefined or rebound name or level index is a reject (con-leche #673; D63, fixed for name
+# and level lines by lane d63-lookups): con-leche's prop_proj.ndjson with one line inserted before
+# line 24 (a name with an unbound prefix, as `str` and as `num`; a name index bound twice; a level
+# reading an unbound level, first or second, or an unbound name; a level index bound twice).
+1 name_index_undefined.ndjson
+1 name_num_pre_undefined.ndjson
+1 name_index_rebound.ndjson
+1 level_index_undefined.ndjson
+1 level_max_second_undefined.ndjson
+1 level_param_name_undefined.ndjson
+1 level_index_rebound.ndjson

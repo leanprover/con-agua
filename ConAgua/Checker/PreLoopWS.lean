@@ -168,7 +168,7 @@ import all ConAgua.Arena.NatSized
 `check_a` (`Entry.lean`) runs the stages `cap_check`, `pb_check`, `intern_reserved_pins`,
 `builtin_prelude`, `front_run`, `prepare_prelude` and `intern_all_pins` before
 phase A's fold; the compared run's mode `4` (`check_c1`, `CompareEntry.lean`) runs the first five,
-then `cmp_stash`, which is a stage here as well. `preLoopFns` is their call closure in `checkerProg` (485 functions, computed
+then `cmp_stash`, which is a stage here as well. `preLoopFns` is their call closure in `checkerProg` (487 functions, computed
 by `scripts/preloop_ws.py`), `preLoopA` the word arrays and `preLoopC` the `CTL` words their bodies
 store into (every `CTL` index in the closure is a literal or `k + (e &&& 1)`). Per-chunk kernel
 checks as `LoopCore.lean`. Corollaries: every stage's run is a `MemFrame preLoopA preLoopC`
@@ -210,13 +210,13 @@ def preLoopFns : List FnName := [
   "intern_reserved_pins", "intern_sort", "intern_succ", "intern_zero", "iw_alloc", "kara_mid",
   "kara_prods", "kara_sum", "key_at", "key_at_g1", "key_at_g2", "key_at_g3", "key_at_g4",
   "key_at_g5", "key_at_g6", "key_end", "key_of_member", "key_slow", "lam_find", "lam_push",
-  "letE_find", "letE_push", "level_fresh", "level_get", "level_put", "lid_sp_clear", "limbs_eq",
-  "line_rec", "lit_find", "lit_find_bytes", "lit_find_str", "lit_hash", "lit_match",
+  "letE_find", "letE_push", "level_fresh", "level_get", "level_get0", "level_put", "lid_sp_clear",
+  "limbs_eq", "line_rec", "lit_find", "lit_find_bytes", "lit_find_str", "lit_hash", "lit_match",
   "lit_match_bytes", "lit_match_str", "lit_push", "lit_push_bytes", "lit_push_str", "lp_put",
   "ls_find", "ls_match", "ls_push", "ls_put", "lsp_find", "lsp_put", "match_dlit", "match_lit",
   "match_word", "max_find", "max_push", "memo_get", "memo_push", "mk_app", "mk_forall", "mk_lam",
-  "mk_let", "mk_proj", "mul_row", "mul_win", "mul_zeros", "name_fresh", "name_get", "name_put",
-  "name_rec_pre", "nanon_find", "nanon_push", "nat_add", "nat_dec", "nat_dec_big",
+  "mk_let", "mk_proj", "mul_row", "mul_win", "mul_zeros", "name_fresh", "name_get", "name_get0",
+  "name_put", "name_rec_pre", "nanon_find", "nanon_push", "nat_add", "nat_dec", "nat_dec_big",
   "nat_dec_chunks", "nat_dec_split", "nat_div_mod_names", "nat_mad", "nat_mul", "nat_op_deps",
   "nat_op_names", "nat_op_pins", "nat_op_pins_a", "nat_op_pins_b", "nat_op_pins_c",
   "nat_op_record", "nat_trim", "next_member", "nid_sp_clear", "nnum_find", "nnum_push", "node_bin",

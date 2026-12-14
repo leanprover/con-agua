@@ -231,12 +231,12 @@ def viNparams : FunDecl := lfn (to, tn) locals (d, u) {
 }
 
 /-- `vi_map_go(o, n, sz, s, f, j)`: for the records of size `sz` at `o` from the `j`-th to the
-`n`-th, the id in word `s` looked up (`f = 0`: `name_get`, else `expr_get`) and pushed to `IFL`. -/
+`n`-th, the id in word `s` looked up (`f = 0`: `name_get0`, else `expr_get`) and pushed to `IFL`. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:301-407 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viMapGo : FunDecl := lfn (o, n, sz, s, f, j) locals (h, u) {
   if n <= j { return 0 };
-  if f == 0 { h := call name_get(IFR.u64[o + sz * j + s]) }
+  if f == 0 { h := call name_get0(IFR.u64[o + sz * j + s]) }
   else { h := call expr_get(IFR.u64[o + sz * j + s]) };
   h := call ifl_push(h);
   u := call vi_map_go(o, n, sz, s, f, j + 1);
@@ -258,7 +258,7 @@ def viMap : FunDecl := lfn (o, n, sz, s, f) locals (lo, u) {
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viIdsGo : FunDecl := lfn (o, n, k) locals (h, u) {
   if n <= k { return 0 };
-  h := call name_get(IFL.u64[o + k]);
+  h := call name_get0(IFL.u64[o + k]);
   h := call ifl_push(h);
   u := call vi_ids_go(o, n, k + 1);
   return 0
@@ -310,7 +310,7 @@ def viAllGo : FunDecl := lfn (o, n, tyn, tn, f, j) locals (q, lo, u, x) {
   u := 0;
   if IFR.u64[q + 12] == tn { u := call ifl_eq(lo, tyn, tn, 0) };
   if u == 0 {
-    x := call name_get(IFR.u64[q]);
+    x := call name_get0(IFR.u64[q]);
     if f == 0 { fail R_INDUCTIVE_TYPE_LISTS };
     fail R_RECURSOR_LISTS
   };
@@ -329,7 +329,7 @@ def viCtor : FunDecl := lfn (n, j, tt, np, fuel, cno, cn, co) locals (f, k, c, x
   c := co + 10 * k;
   if IFR.u64[c + 6] != 0 { if IFR.u64[c + 7] != j { fail R_CONSTRUCTOR_DECLARES_CIDX } };
   if IFR.u64[c + 8] != 0 {
-    x := call name_get(IFR.u64[c + 9]);
+    x := call name_get0(IFR.u64[c + 9]);
     if x != tt { fail R_CONSTRUCTOR_DECLARES_INDUCT }
   };
   t := call expr_get(IFR.u64[c + 2]);
@@ -395,7 +395,7 @@ def viRecIdx : FunDecl := lfn (tt, ni, np, tn, tyn, tyt, fuel, j) locals (ok, n,
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:301-407 ConRon.Arena.Frontend.validateIndD
 @[no_expose, l_impl ConRon.Arena.Frontend.validateIndD]
 def viRec : FunDecl := lfn (r, np, tn, cn, tyn, tyt, fuel) locals (rn, f, tt, u) {
-  rn := call name_get(IFR.u64[r]);
+  rn := call name_get0(IFR.u64[r]);
   if IFR.u64[r + 8] != np { fail R_RECURSOR_DECLARES_PARAMETERS };
   if IFR.u64[r + 7] != tn { fail R_RECURSOR_DECLARES_MOTIVES };
   if IFR.u64[r + 6] != cn { fail R_RECURSOR_DECLARES_MINOR };
@@ -493,7 +493,7 @@ written as the constant value (`CV.size` words, `RecLayout/CV.lean`) at `DIND[q]
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:229-236 ConRon.Arena.Frontend.parseCVD
 @[no_expose, l_impl ConRon.Arena.Frontend.parseCVD]
 def indCv : FunDecl := lfn (q, nm, lps, ty) locals (n, t, o, l) {
-  n := call name_get(nm);
+  n := call name_get0(nm);
   t := call expr_get(ty);
   (o, l) := call lp_put(lps);
   DIND.u64[q] := n;
@@ -522,7 +522,7 @@ record's unused words are not written). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:249-253 ConRon.Arena.Frontend.parseRuleD
 @[no_expose, l_impl ConRon.Arena.Frontend.parseRuleD]
 def parseRuleD : FunDecl := lfn (q, rp) locals (n, e) {
-  n := call name_get(IFL.u64[rp]);
+  n := call name_get0(IFL.u64[rp]);
   e := call expr_get(IFL.u64[rp + 2]);
   DIND.u64[q] := n; DIND.u64[q + ⟪Rule.nfields⟫] := IFL.u64[rp + 1];
   DIND.u64[q + ⟪Rule.fire⟫] := 0; DIND.u64[q + ⟪Rule.lvlsOff⟫] := 0;
