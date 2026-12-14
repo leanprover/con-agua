@@ -324,7 +324,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
     · -- a declaration line (its placement is `apply_dline`'s)
       rw [frontLineE.j1.arm3 _ _ _ _ _ _ _ _ _ _ _ (by rw [hpl]; decide) hpl,
         frontLineE.j2.arm1 _ _ _ _ _ _ _ _ _ _ _ hpl]
-      have hR' := applyDLine_ref hP.dfields hP.apply.decl hP.apply hP.fields hP.install h64 hsize n
+      have hR' := applyDLine_ref hP.dfields hP.apply.decl hP.apply hP.fields h64 hsize n
         hm hA hD hok hloop first (p := p)
       rw [hjs] at hR'
       rcases h5 : applyDLineE p n m (s + 1) first with e5 | ⟨z, m5⟩

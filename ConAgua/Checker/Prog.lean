@@ -171,7 +171,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2141 functions, 0 of them stubs.
+2137 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -181,7 +181,7 @@ open L
 /-- The called functions with no L code yet (each aborts). -/
 def checkerStubs : List String := []
 
-/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (115; `preFn`,
+/-- The frontend functions `builtin_prelude` runs on the prelude's bytes (114; `preFn`,
 `ConAgua/Checker/Prelude.lean`), each bound as `pre_<name>`. -/
 def preNames : List String := [
   "apply_decl",
@@ -238,7 +238,6 @@ def preNames : List String := [
   "key_slow",
   "line_rec",
   "lp_put",
-  "lp_put0",
   "ls_put",
   "match_dlit",
   "match_lit",
@@ -302,7 +301,7 @@ def preNames : List String := [
 
 def preTree : NTree := nameTree preNames
 
-/-- The functions reachable from `front_run` that are not copied (161): the copies call them
+/-- The functions reachable from `front_run` that are not copied (159): the copies call them
 unrenamed (`PreSimProg`, `ConAgua/Checker/PreludeSim.lean`). -/
 def preShared : List String := [
   "add_1",
@@ -327,7 +326,6 @@ def preShared : List String := [
   "esp_put",
   "expr_fresh",
   "expr_get",
-  "expr_get0",
   "expr_put",
   "fld_alloc",
   "fld_put",
@@ -410,7 +408,6 @@ def preShared : List String := [
   "mul_zeros",
   "name_fresh",
   "name_get",
-  "name_get0",
   "name_put",
   "name_rec_pre",
   "nanon_find",
@@ -1100,7 +1097,6 @@ def checkerProg : Prog := [
   ("expr_drop_vars_list", L.Ind.exprDropVarsList),
   ("expr_fresh", L.Front.exprFresh),
   ("expr_get", L.Front.exprGet),
-  ("expr_get0", L.Front.exprGet0),
   ("expr_get_d", L.Ind.exprGetD),
   ("expr_lvl_eq", L.Ind.exprLvlEqL),
   ("expr_node", L.Front.exprNode),
@@ -1616,7 +1612,6 @@ def checkerProg : Prog := [
   ("lp_lookup", L.Arena.lpLookup),
   ("lp_proj", L.Arena.lpProj),
   ("lp_put", L.Front.lpPut),
-  ("lp_put0", L.Front.lpPut0),
   ("lp_rb_let", L.Arena.lpRbLet),
   ("lp_substl", L.Arena.lpSubstL),
   ("lq_clear", L.Arena.memoClearG L.Arena.lqSch),
@@ -1734,7 +1729,6 @@ def checkerProg : Prog := [
   ("name_auto_param", L.Ind.nameAutoParamL),
   ("name_fresh", L.Front.nameFresh),
   ("name_get", L.Front.nameGet),
-  ("name_get0", L.Front.nameGet0),
   ("name_missing", L.Ind.nameMissingL),
   ("name_opt_param", L.Ind.nameOptParamL),
   ("name_out_param", L.Ind.nameOutParamL),
@@ -2550,7 +2544,6 @@ def checkerProg : Prog := [
   ("pre_key_slow", preFn preTree (L.Scan.Esc.keySlow)),
   ("pre_line_rec", preFn preTree (L.Front.LineRec.lineRec)),
   ("pre_lp_put", preFn preTree (L.Front.lpPut)),
-  ("pre_lp_put0", preFn preTree (L.Front.lpPut0)),
   ("pre_ls_put", preFn preTree (L.Front.lsPut)),
   ("pre_match_dlit", preFn preTree (L.Front.Fields.matchDlit)),
   ("pre_match_lit", preFn preTree (L.Scan.Lit.matchLit)),

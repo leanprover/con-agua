@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Front.DeclCvRef
 public import ConAgua.Front.Line
 import ConAgua.Front.ApplyDeclRefine
 public import Std.Tactic.BVDecide.Normalize.Prop
@@ -169,55 +168,5 @@ theorem packW_dk (o l : Word) : ∀ (m : Mem) (i : Word), DK m (packW m o l i) :
   fun_induction packW m o l i with
   | case1 m i _ ih => exact (DK.tset64 _ _ _ _).trans ih
   | case2 m i _ => exact ⟨rfl, rfl⟩
-
-/-- **A declaration line appends one record of table handles**: after `decl_cv` (`m` to `m₁`,
-`DeclCvPost`), the push of a record of kind `k` whose value word `v` is a 32-bit handle (the
-record `apply_decl` writes after `decl_kind`'s `(k, q)`). -/
-theorem declPush_grow (b : ByteArray) (m m₁ m' : Mem) (st : StateD) (hD : StateDR m st)
-    {k q v : Word} (hk5 : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5) (f : Fields.DFld) {r : List Word}
-    (hC : DeclCvPost b st m f r m₁)
-    (hpu : pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
-      (tblW m EID f.type) v q f.hn = some m') (hv : v.toNat < 2 ^ 32) : DGrow m m' := by
-  have hk6 : k ≠ 6 := by rcases hk5 with rfl | rfl | rfl | rfl | rfl <;> decide
-  have hwn := (hD.names.read _ _ _ _ hC.name).2
-  have hwt := (hD.exprs.read _ _ _ _ hC.type).2
-  obtain ⟨-, -, F2, F3, F4, -, F7, -, -, -⟩ := hC.lp
-  simp only [UInt64.toNat_zero, Nat.add_zero] at F3 F4
-  have hDR := hD.decls
-  have hps := hDR.psize
-  have hptop := hDR.ptop
-  have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-  have hm'D : m₁.arr64 DECL = m.arr64 DECL := F2.1 DECL (by decide) (by decide)
-  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hDR.dsize
-  obtain ⟨G1, G2, -, G4, G5, w0, w1, -, -, w4, w5, -, -⟩ :=
-    pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ rfl hpu hds
-  have hc1 : (rdW (m₁.arr64 DECL) 0 + 1).toNat = (rdW (m₁.arr64 DECL) 0).toNat + 1 := by
-    rw [UInt64.toNat_add]; simp; omega
-  have hcnt : dcnt m = (rdW (m₁.arr64 DECL) 0).toNat := by rw [hm'D]; rfl
-  have hcnt' : dcnt m' = dcnt m + 1 := by
-    rw [show dcnt m' = (rdW (m₁.arr64 DECL) 0 + 1).toNat by unfold dcnt; rw [G4]; rfl, hc1, hcnt]
-  have hm'P : m'.arr64 DLP = m₁.arr64 DLP := G1.1 DLP (by decide) (by decide)
-  refine ⟨fun j h1 h2 => ?_, fun j h1 h2 => ?_, fun x h1 h2 => ?_, ?_⟩
-  rotate_right
-  · simp only [dtop, hm'P, F7, Option.getD_some]
-    rw [← hrd, UInt64.toNat_add]
-    omega
-  · rw [G5 j h1 (by omega), hm'D]
-  · rw [hm'P]; exact F4 j h1 (by simp only [dtop] at h2; rw [hrd]; omega)
-  · have hx : x = (rdW (m₁.arr64 DECL) 0).toNat := by omega
-    subst hx
-    refine ⟨fun _ => ⟨by rw [w1]; exact hwn, by rw [w4]; exact hwt, by rw [w5]; exact hv⟩,
-      fun h6 => absurd (w0.symm.trans h6) hk6⟩
-
-/-- A declaration line keeps the mode: it writes `DLP` (`decl_cv`) and `DECL` (the push) only. -/
-theorem declPush_mode (b : ByteArray) (m m₁ m' : Mem) (st : StateD) (hD : StateDR m st) (f : Fields.DFld)
-    {r : List Word} (hC : DeclCvPost b st m f r m₁) {k q v : Word}
-    (hpu : pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
-      (tblW m EID f.type) v q f.hn = some m') (hmo : ModeOK m) : ModeOK m' := by
-  have hm'D : m₁.arr64 DECL = m.arr64 DECL := hC.lp.frame.1 DECL (by decide) (by decide)
-  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hD.decls.dsize
-  obtain ⟨G1, -⟩ := pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ rfl hpu hds
-  exact MemFrame.modeOK G1 (by simp) (by simp)
-    (MemFrame.modeOK hC.lp.frame (by simp) (by simp) hmo)
 
 end L.Front

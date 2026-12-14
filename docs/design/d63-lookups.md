@@ -203,3 +203,31 @@ L reads them by `name_get0`/`expr_get0`/`lp_put0` (class `0`: exit 3). Measured,
 against this branch, on `prop_proj.ndjson` with one index of its inductive line replaced by `999`
 (`_tmp/d63/indfx/`): a type's universe parameter, a recursor's type, a rule's right-hand side, a
 listed constructor (the last a `validateIndD` read, stage 4): con-ron 1, checker 3 on each.
+
+Maintainer ruling (2026-12-14, "do as con-ron does"): option (a), prove the install's claims so
+that every read that fails `.invalid` in the twin rejects in L; `name_get0`, `expr_get0` and
+`lp_put0` go and D63 closes completely. With it: one model per function, as con-ron has one
+extracted model per function (§5).
+
+## 5. One model per function
+
+Stages 1–3 had left functions with an `Option` model (the ok half, proved by the old
+`*W_refines` theorems) beside the unified model (the error half). Each now has its unified model
+only, and one refinement (`RefC`) whose ok fact carries what the `Option` refinement gave. Two
+helpers did it, each in its own worktree:
+
+* name, level and expression lines (`ApplyRecRef.lean`, `ApplyExprRef.lean`): `applyNStr_ref`,
+  `applyNNum_ref`, `applyLevel_ref`, `applyStr_ref`, `applyRec_ref`; `nodeBin_ref`, `nodeLet_ref`,
+  `nodeProj_ref`, `lsPut_ref`/`lsLoopE_ref`, `nodeConst_ref`, `exprNode_ref`, `applyExpr_ref`. The
+  `Option` models (`applyNStrW` … `nodeW`, `lsLoopM`, `applyExprW`) and their `_dk` lemmas are
+  deleted; a line's `DK` is a field of its post. A callee whose `Option` spec needs a fact about
+  the caller's state (pool bounds, the input bytes) stays read through `callW_spec` and its spec
+  applied in the proof (`intern_nstr`, `intern_ls`, `str_put_esc`, `node_lit*`, `num_end`,
+  `read_nat`): listing it would add preconditions up to `front_line`.
+* declaration lines (`DeclCvRef.lean`): `lpLoopE_ref`, `lpPut_ref` (post `LpPost`: the slice, the
+  count, the frame, the handles, the twin's `mapM st.name`, the names bound, the input bytes
+  kept), `declCv_ref` (post `DeclCvPost`, `parseCVD st cv = pure (cvpOf b m f)`); `declPush_grow`,
+  `declPush_mode` (`ApplyDLineRef.lean`) on `DeclCvPost`. `cvW`, `declCvW` and their lemmas are
+  deleted.
+
+`frontLine_specE` reads `apply_rec` and `apply_expr` by their unified models (no `callE_spec`).

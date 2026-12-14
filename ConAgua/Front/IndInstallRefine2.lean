@@ -150,7 +150,7 @@ theorem rdW_wdI (m : Mem) (A : ArrId) (t w : Word) (h : t.toNat + w.toNat < 2 ^ 
   simp only [rdW, wd, L.toNat_add_of_lt t w h]
 
 /-- **`ind_type`, both outcomes**: against the twin's type constant. -/
-theorem type_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+theorem type_ref {p : Prog} (hAL : IndApplyLookups p) {b : ByteArray}
     (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
     (hm : m.arr8 IN = b.data) {t : Word} {ty : IndTypeRec} (hF : CVF b m t.toNat ty.cv)
     (hfl : wd m IFR (t.toNat + 6) = tyRecFlagsW ty) (ht : t.toNat + 7 < 2 ^ 63) :
@@ -230,7 +230,7 @@ theorem type_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p
 
 
 /-- **`ind_ctor`, both outcomes**: against the twin's constructor constant. -/
-theorem ctorR_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+theorem ctorR_ref {p : Prog} (hAL : IndApplyLookups p) {b : ByteArray}
     (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
     (hm : m.arr8 IN = b.data) {c tt : Word} {ct : IndCtorRec} (hF : CtF b m c.toNat ct)
     (hc : c.toNat + 6 < 2 ^ 63) (htt : HW tt) :

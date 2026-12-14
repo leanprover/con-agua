@@ -58,3 +58,22 @@
 1 decl_thm_value_undefined.ndjson
 1 decl_opaque_value_undefined.ndjson
 1 decl_quot_kind_unknown.ndjson
+# The same on inductive lines (D63, fixed by lane d63-lookups, stage 4): con-leche's
+# prop_proj.ndjson with one index of its inductive line replaced by an unbound one: read by the
+# validation (a type's name, type or `all`, a listed constructor, a constructor's name, type or
+# family, a recursor's name or `all`) or first by the install (a type's or recursor's universe
+# parameter, a recursor's type, a rule's constructor or right-hand side).
+1 ind_type_name_undefined.ndjson
+1 ind_type_type_undefined.ndjson
+1 ind_all_undefined.ndjson
+1 ind_ctor_listed_undefined.ndjson
+1 ind_ctor_name_undefined.ndjson
+1 ind_ctor_type_undefined.ndjson
+1 ind_ctor_induct_undefined.ndjson
+1 ind_rec_name_undefined.ndjson
+1 ind_rec_all_undefined.ndjson
+1 ind_lparam_undefined.ndjson
+1 ind_rec_lparam_undefined.ndjson
+1 ind_rec_type_undefined.ndjson
+1 ind_rule_ctor_undefined.ndjson
+1 ind_rule_rhs_undefined.ndjson

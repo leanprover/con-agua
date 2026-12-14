@@ -341,7 +341,7 @@ theorem recTailM_frame (m : Mem) (q r lo ln : Word) : MemFrame [DLP] [] m (recTa
 
 /-- **`ind_rec`, both outcomes**: against the twin's recursor constant (its rules, then its
 constant value). -/
-theorem recR_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+theorem recR_ref {p : Prog} (hAL : IndApplyLookups p) {b : ByteArray}
     (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
     (hm : m.arr8 IN = b.data) {r : Word} {rc : IndRecRec} (hF : RecF b m r.toNat rc)
     (hr : r.toNat + 13 < 2 ^ 63) (hIFL : topN m IFL < 2 ^ 62) :

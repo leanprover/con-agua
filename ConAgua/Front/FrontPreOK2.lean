@@ -96,7 +96,7 @@ structure ApplyIndPost (st : StateD) (a : AState) (tys : List IndTypeRec) (cts :
 (`installW_twin`, `installW_grow`). -/
 @[refines_part ConRon.Arena.Frontend.processLineCoreD "inductive"]
 theorem applyInd_ref {p : Prog} (hAL : IndApplyLookups p) (hFI : IndFieldLookups p)
-    (hII : IndInstallLookups p) {b : ByteArray} (h64 : System.Platform.numBits = 64)
+    {b : ByteArray} (h64 : System.Platform.numBits = 64)
     (hsize : b.size < 2 ^ 63) (n : Nat) {m : Mem} {a : AState} {st : StateD} (hm : m.arr8 IN = b.data)
     (hA : ArenaD m a) (hD : StateDR m st) (hok : ConRon.Bridge.StateOK a) {v : USize}
     {tys : List IndTypeRec} {cts : List IndCtorRec} {rcs : List IndRecRec} {e : USize}
@@ -162,7 +162,7 @@ theorem applyInd_ref {p : Prog} (hAL : IndApplyLookups p) (hFI : IndFieldLookups
   have hs2'' : (m₂.arr64 IFL).size = (m.arr64 IFL).size := by rw [hfr2.size IFL, hs1']
   have hIFR2 : topN m₂ IFR < 2 ^ 62 := by unfold topN wd; rw [hifr2]; exact hIFR1
   have hIFL2 : topN m₂ IFL < 2 ^ 62 := by have := V3.2; omega
-  have hI := install_ref hAL hII hsize n hA2 hD2 hm2 (hF.ext V2) hIFR2 hIFL2 V4 (by omega) (by omega) V7
+  have hI := install_ref hAL hsize n hA2 hD2 hm2 (hF.ext V2) hIFR2 hIFL2 V4 (by omega) (by omega) V7
     (by omega) (oo := oo) (tf := tf) (np := np)
   rcases h3 : installE p n m₂ to tn oo tf cn ro rn np with e3 | ⟨r3, m₃⟩
   · rw [h3] at hI; rw [applyIndE.k_install_ind_d.none]

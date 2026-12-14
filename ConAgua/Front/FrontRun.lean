@@ -191,14 +191,14 @@ theorem frontAllProg_expr : ExprLookups frontAllProg := by
   refine ⟨frontAllProg_front, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_,
     frontAllProg_decAgree, frontAllProg_noSt8⟩ <;> rfl
 
 theorem frontAllProg_dfields : DeclFieldLookups frontAllProg := by
   unfold DeclFieldLookups declFieldLookupsFns; repeat (first | exact ProgHas.nil | refine ProgHas.cons rfl ?_)
 
 theorem frontAllProg_decl : DeclLookups frontAllProg :=
-  ⟨frontAllProg_expr, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨frontAllProg_expr, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem frontAllProg_indFields : L.Front.Ind.IndFieldLookups frontAllProg := by
   constructor <;> first | rfl | exact frontAllProg_noSt8 | exact frontAllProg_scan.slow

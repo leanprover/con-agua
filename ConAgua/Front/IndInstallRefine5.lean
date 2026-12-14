@@ -101,7 +101,7 @@ def InstallPost (st : StateD) (a : AState) (tys : List IndTypeRec) (ordered : Li
 an ok run pushes the block (`InstallPost`); a reject is a read of the block's records failing in
 the twin (`type_ref`, `ctorR_ref`, `recR_ref` through the loops, `instGo_ref`). -/
 @[refines ConRon.Arena.Frontend.installIndD]
-theorem install_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+theorem install_ref {p : Prog} (hAL : IndApplyLookups p) {b : ByteArray}
     (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {a : AState} {st : StateD}
     (hA : ArenaD m a) (hD : StateDR m st) (hm : m.arr8 IN = b.data)
     {to tn co cn ro rn oo tf np : Word} {tys : List IndTypeRec} {cts : List IndCtorRec}
@@ -186,7 +186,7 @@ theorem install_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookup
         have := w_addmul to (UInt64.ofNat k) 13 (by decide) (by rw [hk']; omega)
         rw [hk'] at this; exact this
       rw [getElem!_eq _ _ hk]
-      exact type_ref hAL hII hb n' a hLi (hby.trans hm1) (by rw [hw]; exact ((hTy.2.2 k hk).1).congr hifr)
+      exact type_ref hAL hb n' a hLi (hby.trans hm1) (by rw [hw]; exact ((hTy.2.2 k hk).1).congr hifr)
         (by rw [hw]; have h := (hTy.2.2 k hk).2.2.2.2.2.2.2.2; simp only [wd] at h ⊢; rw [hifr]; exact h)
         (by rw [hw]; omega))
     n m₁ 0 hL1 (MemFrame.refl _ _ _) rfl (by simp) (by omega) (by omega)
@@ -227,7 +227,7 @@ theorem install_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookup
       rw [getElem!_eq _ _ hp, hok]
       dsimp only
       rw [hrd, hrdT]
-      exact ctorR_ref hAL hII hb n' a hLi (hby.trans (T0.trans hm1))
+      exact ctorR_ref hAL hb n' a hLi (hby.trans (T0.trans hm1))
         (by rw [hw']; exact (hCt.2.2 k hk).congr hifr) (by rw [hw']; omega) htt)
     n m₂ 0 T3 (MemFrame.refl _ _ _) rfl (by simp) (by rw [hbt]; omega) (by rw [hbt, hord]; omega)
   rcases h3 : instGo (fun n m j q => ctorRE p n m q (rdW (m.arr64 IFL) (tf + j)))
@@ -265,7 +265,7 @@ theorem install_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookup
         have := w_addmul ro (UInt64.ofNat k) 13 (by decide) (by rw [hk']; omega)
         rw [hk'] at this; exact this
       rw [getElem!_eq _ _ hk]
-      exact recR_ref hAL hII hb n' a hLi (hby.trans (C0.trans (T0.trans hm1)))
+      exact recR_ref hAL hb n' a hLi (hby.trans (C0.trans (T0.trans hm1)))
         (by rw [hw]; exact (hRc.2.2 k hk).congr hifr hifl) (by rw [hw]; omega)
         (by unfold topN wd; rw [hifl]; exact hIFL))
     n m₃ 0 C3 (MemFrame.refl _ _ _) rfl (by simp) (by rw [hbtc]; omega) (by rw [hbtc]; omega)
