@@ -1,8 +1,9 @@
 module
 
-public import ConAgua.Front.ApplyRecRef
-public import ConAgua.Front.ApplyExpr
 public import ConAgua.Front.ApplyExprRefine
+public import ConAgua.Arena.Verdict
+public import ConAgua.Checker.NoVerdictFns
+import ConAgua.Front.ApplyRecRef
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.ModelGen
 import all ConAgua.Front.ApplyExpr
