@@ -102,16 +102,16 @@ tests branch-free as bit masks over the tag (`657`: the tags `bvar`, `app`, `let
 `whnfCoreStuckTag` rejects; `334`: `fvar`, `sort`, `const`, `forallE`, `lit`, the stuck heads; `640`:
 `letE`, `proj`; `128`: `letE`), so the loop's model has few paths. A full stack aborts (a fixed
 capacity), and so does a top past the stack's end at entry. -/
--- con-ron: ConRon/Arena/Core.lean:3830-3838 ConRon.Arena.whnfCoreBody
--- con-ron: ConRon/Arena/Core.lean:3791-3828 ConRon.Arena.whnfCoreLoop
--- con-ron: ConRon/Arena/Core.lean:3518-3528 ConRon.Arena.isStuckHead
--- con-ron: ConRon/Arena/Core.lean:3695-3703 ConRon.Arena.whnfCoreKey
--- con-ron: ConRon/Arena/Core.lean:3711-3718 ConRon.Arena.whnfCoreCheapSafe
--- con-ron: ConRon/Arena/Core.lean:3705-3709 ConRon.Arena.whnfCoreStoresDone
--- con-ron: ConRon/Arena/Core.lean:3720-3723 ConRon.Arena.pushKey
--- con-ron: ConRon/Arena/Core.lean:3725-3730 ConRon.Arena.pushCheapKey
--- con-ron: ConRon/Arena/Core.lean:5237-5324 ConRon.Arena.coreKnot
--- con-ron: ConRon/Arena/Core.lean:3302-3316 ConRon.Arena.whnfCoreStuckTag
+-- con-ron: ConRon/Arena/Core.lean:3856-3864 ConRon.Arena.whnfCoreBody
+-- con-ron: ConRon/Arena/Core.lean:3817-3854 ConRon.Arena.whnfCoreLoop
+-- con-ron: ConRon/Arena/Core.lean:3544-3554 ConRon.Arena.isStuckHead
+-- con-ron: ConRon/Arena/Core.lean:3721-3729 ConRon.Arena.whnfCoreKey
+-- con-ron: ConRon/Arena/Core.lean:3737-3744 ConRon.Arena.whnfCoreCheapSafe
+-- con-ron: ConRon/Arena/Core.lean:3731-3735 ConRon.Arena.whnfCoreStoresDone
+-- con-ron: ConRon/Arena/Core.lean:3746-3749 ConRon.Arena.pushKey
+-- con-ron: ConRon/Arena/Core.lean:3751-3756 ConRon.Arena.pushCheapKey
+-- con-ron: ConRon/Arena/Core.lean:5263-5350 ConRon.Arena.coreKnot
+-- con-ron: ConRon/Arena/Core.lean:3328-3342 ConRon.Arena.whnfCoreStuckTag
 @[no_expose, l_impl ConRon.Arena.whnfCoreBody ConRon.Arena.whnfCoreLoop ConRon.Arena.whnfCoreStuckTag
   ConRon.Arena.isStuckHead ConRon.Arena.whnfCoreKey ConRon.Arena.whnfCoreCheapSafe
   ConRon.Arena.whnfCoreStoresDone ConRon.Arena.pushKey ConRon.Arena.pushCheapKey
@@ -128,7 +128,7 @@ def whnfCoreL : FunDecl :=
 
 /-- The `app` arm of `whnf_core_step` at a head that is not its own head normal form: the batched
 β spine. -/
--- con-ron: ConRon/Arena/Core.lean:3653-3664 ConRon.Arena.whnfCoreStepApp
+-- con-ron: ConRon/Arena/Core.lean:3679-3690 ConRon.Arena.whnfCoreStepApp
 @[no_expose, l_impl ConRon.Arena.whnfCoreStepApp]
 def whnfCoreAppL : FunDecl :=
     lfn (mode, cheap, vis, d, e) locals (top, h, so, sn, v, st, r) {
@@ -141,7 +141,7 @@ def whnfCoreAppL : FunDecl :=
 }
 
 /-- The second half of `whnf_core_app`: the reduct's spine, then the β/ι walk. -/
--- con-ron: ConRon/Arena/Core.lean:3653-3664 ConRon.Arena.whnfCoreStepApp
+-- con-ron: ConRon/Arena/Core.lean:3679-3690 ConRon.Arena.whnfCoreStepApp
 @[no_expose, l_impl ConRon.Arena.whnfCoreStepApp]
 def whnfCoreApp2L : FunDecl := lfn (mode, vis, d, v, h, so, sn) locals (top, hd, ho, hn, st, r) {
   top := CTL.u64[136];
@@ -153,8 +153,8 @@ def whnfCoreApp2L : FunDecl := lfn (mode, vis, d, v, h, so, sn) locals (top, hd,
 
 /-- The step at the spine head `h` (the loop's `getAppFn`): an application whose head is its own
 head normal form (`isStuckHead`, inline) is `whnf_stuck`'s, any other `whnf_core_app`'s. -/
--- con-ron: ConRon/Arena/Core.lean:3666-3691 ConRon.Arena.whnfCoreStep
--- con-ron: ConRon/Arena/Core.lean:3518-3528 ConRon.Arena.isStuckHead
+-- con-ron: ConRon/Arena/Core.lean:3692-3717 ConRon.Arena.whnfCoreStep
+-- con-ron: ConRon/Arena/Core.lean:3544-3554 ConRon.Arena.isStuckHead
 @[no_expose, l_impl ConRon.Arena.whnfCoreStep ConRon.Arena.isStuckHead]
 def whnfCoreStepL : FunDecl :=
     lfn (mode, cheap, vis, d, h, e) locals (g, t, i, hg, st, r) {
@@ -197,7 +197,8 @@ def whnfCoreStepL : FunDecl :=
 /-- The stuck spine `e` at head `h`: at a stored recursor at its own number of levels (the record
 `q` looked up here, once), the ι step once, at the prefix of `mI + 1` of the spine's arguments
 (pushed at the top by `get_app_args`, the top put back), else `e` itself. -/
--- con-ron: ConRon/Arena/Core.lean:3530-3560 ConRon.Arena.whnfStuck
+-- con-ron: ConRon/Arena/Core.lean:3556-3586 ConRon.Arena.whnfStuck
+-- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfStuck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfStuck]
 def whnfStuckL : FunDecl :=
     lfn (mode, vis, d, h, e) locals (t, x, c, us, f, q, lo, usl, top, ao, an, k, st, e2, e3) {
@@ -231,7 +232,8 @@ def whnfStuckL : FunDecl :=
 /-- The ι step of `whnf_app`'s loop at the application `hd vargs` (`vargs` the slice `(vo, vn)`):
 tried only at a stored recursor (the record `q` looked up here, once) at its own number of levels,
 applied to exactly `mI + 1` arguments (`vn - 1 == mI`, which does not wrap). -/
--- con-ron: ConRon/Arena/Core.lean:3390-3411 ConRon.Arena.whnfAppIota
+-- con-ron: ConRon/Arena/Core.lean:3416-3437 ConRon.Arena.whnfAppIota
+-- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfAppIota` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfAppIota]
 def whnfAppIotaL : FunDecl :=
     lfn (mode, vis, d, hd, vo, vn) locals (t, x, c, us, f, q, lo, usl, st, e2) {
@@ -255,8 +257,8 @@ def whnfAppIotaL : FunDecl :=
 
 /-- The loop's lookup: at a key, the mode's `whnfCore` memo at `e`: `(1, x)` a hit, `(0, 0)` a miss
 (`wk` in the cheap mode, `wc` otherwise, at the mode's eager bit); `(0, 0)` at a non-key. -/
--- con-ron: ConRon/Arena/Core.lean:3785-3789 ConRon.Arena.whnfCoreLookupAt
--- con-ron: ConRon/Arena/Core.lean:3779-3783 ConRon.Arena.whnfCoreLookup
+-- con-ron: ConRon/Arena/Core.lean:3811-3815 ConRon.Arena.whnfCoreLookupAt
+-- con-ron: ConRon/Arena/Core.lean:3805-3809 ConRon.Arena.whnfCoreLookup
 @[no_expose, l_impl ConRon.Arena.whnfCoreLookupAt ConRon.Arena.whnfCoreLookup]
 def whnfCoreLookupL : FunDecl := lfn (mode, key, cheap, e) locals (fd, j, dd) {
   if key == 0 { return (0, 0) };
@@ -271,8 +273,8 @@ def whnfCoreLookupL : FunDecl := lfn (mode, key, cheap, e) locals (fd, j, dd) {
 }
 
 /-- The keys `SPN[o + i, o + n)` map to `v` in the full mode's memo (`wc`, `whnfCoreSet` each). -/
--- con-ron: ConRon/Arena/Core.lean:3750-3757 ConRon.Arena.whnfCoreStoreKeys
--- con-ron: ConRon/Arena/Core.lean:3732-3739 ConRon.Arena.whnfCoreSet
+-- con-ron: ConRon/Arena/Core.lean:3776-3783 ConRon.Arena.whnfCoreStoreKeys
+-- con-ron: ConRon/Arena/Core.lean:3758-3765 ConRon.Arena.whnfCoreSet
 @[no_expose, l_impl ConRon.Arena.whnfCoreStoreKeys ConRon.Arena.whnfCoreSet]
 def whnfCoreStoreKeysL : FunDecl := lfn (mode, o, n, i, v) locals (k, fd, j, dd, u) {
   for i < n {
@@ -285,8 +287,8 @@ def whnfCoreStoreKeysL : FunDecl := lfn (mode, o, n, i, v) locals (k, fd, j, dd,
 
 /-- The cheap keys `SPN[o + i, o + n)` map to `v` in the cheap mode's memo (`wk`,
 `whnfCoreCheapSet` each). -/
--- con-ron: ConRon/Arena/Core.lean:3759-3766 ConRon.Arena.whnfCoreStoreCheapKeys
--- con-ron: ConRon/Arena/Core.lean:3741-3748 ConRon.Arena.whnfCoreCheapSet
+-- con-ron: ConRon/Arena/Core.lean:3785-3792 ConRon.Arena.whnfCoreStoreCheapKeys
+-- con-ron: ConRon/Arena/Core.lean:3767-3774 ConRon.Arena.whnfCoreCheapSet
 @[no_expose, l_impl ConRon.Arena.whnfCoreStoreCheapKeys ConRon.Arena.whnfCoreCheapSet]
 def whnfCoreStoreCheapKeysL : FunDecl := lfn (mode, o, n, i, v) locals (k, fd, j, dd, u) {
   for i < n {
@@ -298,7 +300,7 @@ def whnfCoreStoreCheapKeysL : FunDecl := lfn (mode, o, n, i, v) locals (k, fd, j
 }
 
 /-- Store a finished chain: `pend` the slice `SPN[pb, pb + pn)`, `pendC` its suffix from `pc`. -/
--- con-ron: ConRon/Arena/Core.lean:3768-3777 ConRon.Arena.whnfCoreStoreChain
+-- con-ron: ConRon/Arena/Core.lean:3794-3803 ConRon.Arena.whnfCoreStoreChain
 @[no_expose, l_impl ConRon.Arena.whnfCoreStoreChain]
 def whnfCoreStoreChainL : FunDecl := lfn (mode, cheap, pb, pn, pc, v) locals (u) {
   if cheap != 0 { return 0 };
@@ -308,8 +310,9 @@ def whnfCoreStoreChainL : FunDecl := lfn (mode, cheap, pb, pn, pc, v) locals (u)
   return 0
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3489-3514 ConRon.Arena.whnfApp
-con-ron: ConRon/Arena/Core.lean:3265-3269 ConRon.Arena.internAppRebuilt -/
+/-- con-ron: ConRon/Arena/Core.lean:3515-3540 ConRon.Arena.whnfApp
+-- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfApp` changed; re-check the L code and its proofs, then delete this line
+con-ron: ConRon/Arena/Core.lean:3291-3295 ConRon.Arena.internAppRebuilt -/
 @[no_expose, l_impl ConRon.Arena.whnfApp ConRon.Arena.internAppRebuilt]
 def whnfAppL : FunDecl :=
     lfn (mode, vis, d, v, hd, vo, vn, same, ao, an, i) locals (top, a, node, ap, st, e2, e3, t, x) {
@@ -341,7 +344,7 @@ def whnfAppL : FunDecl :=
   return (0, v)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3368-3388 ConRon.Arena.betaPeel -/
+/-- con-ron: ConRon/Arena/Core.lean:3394-3414 ConRon.Arena.betaPeel -/
 @[no_expose, l_impl ConRon.Arena.betaPeel]
 def betaPeelL : FunDecl := lfn (t, s, ao, an, i) locals (tt, x, e2, e3) {
   for i < an {
@@ -357,7 +360,7 @@ def betaPeelL : FunDecl := lfn (t, s, ao, an, i) locals (tt, x, e2, e3) {
   return (1, e2)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3640-3651 ConRon.Arena.whnfCoreStepProj -/
+/-- con-ron: ConRon/Arena/Core.lean:3666-3677 ConRon.Arena.whnfCoreStepProj -/
 @[no_expose, l_impl ConRon.Arena.whnfCoreStepProj]
 def whnfCoreStepProjL : FunDecl := lfn (mode, cheap, vis, d, e, sn, i, pe) locals (c, f, r) {
   if cheap != 0 { c := call whnf_core(mode, 1, vis, d, pe) } else { c := call whnf(mode, vis, d, pe) };
@@ -366,7 +369,7 @@ def whnfCoreStepProjL : FunDecl := lfn (mode, cheap, vis, d, e, sn, i, pe) local
   return (0, e)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
+/-- con-ron: ConRon/Arena/Core.lean:3629-3664 ConRon.Arena.reduceProjCore -/
 @[no_expose, l_impl ConRon.Arena.reduceProjCore]
 def reduceProjCoreL : FunDecl :=
     lfn (mode, vis, sn, i, c) locals (top, f, q, st, r) {
@@ -382,7 +385,7 @@ def reduceProjCoreL : FunDecl :=
 
 /-- `reduceProjCore` from the scrutinee's head on (`q` the table record): the head must be a
 constant.
-con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
+con-ron: ConRon/Arena/Core.lean:3629-3664 ConRon.Arena.reduceProjCore -/
 @[no_expose] def reduceProjHeadL : FunDecl :=
     lfn (mode, vis, e1, q, i) locals (hh, t, x, k, us, st, r) {
   hh := call get_app_fn(e1);
@@ -397,7 +400,7 @@ con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
 /-- `reduceProjCore` at a constant head `k.{us}`: the arguments (pushed on the stack), the
 level count, the shape conditions (the rule fires unguarded). The twin's `args.length = numParams +
 numFields` (`Nat`) is tested as `nf <= an && an - nf == np`, which does not wrap; then `np + i < an`.
-con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
+con-ron: ConRon/Arena/Core.lean:3629-3664 ConRon.Arena.reduceProjCore -/
 @[no_expose] def reduceProjFireL : FunDecl :=
     lfn (mode, vis, e1, q, i, k, us) locals (ao, an, lo, usl, np, nf, st, r) {
   (ao, an) := call get_app_args(e1);
@@ -413,7 +416,7 @@ con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
 
 /-- `reduceProjCore`'s fire: argument `j` of the slice `(ao, an)` (else `bvar 0`), certified at
 the verified mode.
-con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
+con-ron: ConRon/Arena/Core.lean:3629-3664 ConRon.Arena.reduceProjCore -/
 @[no_expose] def reduceProjArgL : FunDecl :=
     lfn (mode, vis, k, ao, an, j) locals (b0, arg, ok) {
   b0 := call intern_bvar(0);
@@ -424,9 +427,9 @@ con-ron: ConRon/Arena/Core.lean:3603-3638 ConRon.Arena.reduceProjCore -/
   return (0, 0)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3586-3593 ConRon.Arena.projCert
-con-ron: ConRon/Arena/Core.lean:3595-3601 ConRon.Arena.projCertAt
-con-ron: ConRon/Arena/Core.lean:3579-3584 ConRon.Arena.teleArityOk -/
+/-- con-ron: ConRon/Arena/Core.lean:3612-3619 ConRon.Arena.projCert
+con-ron: ConRon/Arena/Core.lean:3621-3627 ConRon.Arena.projCertAt
+con-ron: ConRon/Arena/Core.lean:3605-3610 ConRon.Arena.teleArityOk -/
 @[no_expose, l_impl ConRon.Arena.projCert ConRon.Arena.projCertAt ConRon.Arena.teleArityOk]
 def projCertL : FunDecl := lfn (vis, k, ao, an) locals (f, q, ok, r) {
   (f, q) := call env_find(k, vis);

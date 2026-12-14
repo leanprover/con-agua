@@ -193,7 +193,7 @@ Lane `induct`'s callers pass the walk fuel first (`abstract1_fast(fuel, e, d, k)
 `Inst1Spec.lean`), which take none (their walks count their own). -/
 
 /-- `abstract1_fast(fuel, e, d, k)`: `abs_entry(e, d, k)`. -/
--- con-ron: ConRon/Arena/ExprOps.lean:1750-1756 ConRon.Arena.abstract1Fast
+-- con-ron: ConRon/Arena/ExprOps.lean:1763-1769 ConRon.Arena.abstract1Fast
 @[no_expose] def abstract1FastA : FunDecl := lfn (f, e, d, k) locals (r) {
   r := call abs_entry(e, d, k);
   return r

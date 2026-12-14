@@ -111,8 +111,8 @@ l_model lvIntern_spec (p : Prog) (hL : LvInternProg p)
 
 /-! ## `lv_sub_int(u, ko, kc, vo, vc)`: substitute, then intern -/
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2094-2109 ConRon.Arena.substLMemoAt
-con-ron: ConRon/Arena/Core.lean:3112-3122 ConRon.Arena.substLevelsAt -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2286-2301 ConRon.Arena.substLMemoAt
+con-ron: ConRon/Arena/Core.lean:3115-3125 ConRon.Arena.substLevelsAt -/
 @[no_expose] def lvSubInt : FunDecl := lfn (u, ko, kc, vo, vc) locals (x, h) {
   CTL.u64[192] := 0;
   x := call lp_substl(u, ko, kc, vo, vc);

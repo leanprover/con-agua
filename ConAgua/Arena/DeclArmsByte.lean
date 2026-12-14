@@ -37,7 +37,7 @@ open L.Arena
 /-! ## The constructor forms -/
 
 /-- `byte_array_of_list(l)`: `ByteArray.mk (Array.mk.{0} UInt8 l)`. -/
--- con-ron: ConRon/Arena/Core.lean:1714-1726 ConRon.Arena.byteArrayOfList
+-- con-ron: ConRon/Arena/Core.lean:1717-1729 ConRon.Arena.byteArrayOfList
 @[no_expose, l_impl ConRon.Arena.byteArrayOfList]
 def byteArrayOfListL : FunDecl := lfn (l) locals (amn, amc, un, uc, am, arr, bmn, bmc, r) {
   amn := call pin_at(55);
@@ -53,7 +53,7 @@ def byteArrayOfListL : FunDecl := lfn (l) locals (amn, amc, un, uc, am, arr, bmn
 }
 
 /-- `byte_list_cons(x, l)`: `List.cons.{0} UInt8 x l`. -/
--- con-ron: ConRon/Arena/Core.lean:1728-1737 ConRon.Arena.byteListCons
+-- con-ron: ConRon/Arena/Core.lean:1731-1740 ConRon.Arena.byteListCons
 @[no_expose, l_impl ConRon.Arena.byteListCons]
 def byteListConsL : FunDecl := lfn (x, l) locals (lcn, lcc, un, uc, f1, f2, r) {
   lcn := call pin_at(9);
@@ -67,7 +67,7 @@ def byteListConsL : FunDecl := lfn (x, l) locals (lcn, lcc, un, uc, f1, f2, r) {
 }
 
 /-- `byte_list_nil()`: `List.nil.{0} UInt8`. -/
--- con-ron: ConRon/Arena/Core.lean:1739-1746 ConRon.Arena.byteListNil
+-- con-ron: ConRon/Arena/Core.lean:1742-1749 ConRon.Arena.byteListNil
 @[no_expose, l_impl ConRon.Arena.byteListNil]
 def byteListNilL : FunDecl := lfn () locals (lnn, lnc, un, uc, r) {
   lnn := call pin_at(8);
@@ -80,7 +80,7 @@ def byteListNilL : FunDecl := lfn () locals (lnn, lnc, un, uc, r) {
 
 /-- `byte_nat(x)`: a byte's number, `x.toBitVec.toFin.val`, as three projections (field 0 of
 `UInt8`, of `BitVec`, of `Fin`). -/
--- con-ron: ConRon/Arena/Core.lean:1748-1757 ConRon.Arena.byteNat
+-- con-ron: ConRon/Arena/Core.lean:1751-1760 ConRon.Arena.byteNat
 @[no_expose, l_impl ConRon.Arena.byteNat]
 def byteNatL : FunDecl := lfn (x) locals (un, p1, bv, p2, fi, r) {
   un := call pin_at(56);
@@ -97,7 +97,7 @@ def byteNatL : FunDecl := lfn (x) locals (un, p1, bv, p2, fi, r) {
 /-- `byte_eq_ctx_rest(q)`: the second half of `byteOpEquations`' `let` prefix (`Nat.zero`,
 `Nat.succ`'s name, the three byte array constructor forms over `x := IW[q]`, `l := IW[q + 1]`),
 into `IW[q + 3 ‥ q + 7]`. -/
--- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1762-1812 ConRon.Arena.byteOpEquations
 @[no_expose] def byteEqCtxRest : FunDecl :=
     lfn (q) locals (zn, z, sN, nilE, baNil, consE, baCons, baL) {
   zn := call pin_at(2);
@@ -116,7 +116,7 @@ into `IW[q + 3 ‥ q + 7]`. -/
 /-- `byte_eq_ctx(d)`: `byteOpEquations`' `let` prefix, in its order, as the 8-word `IW` record
 `[x, l, i, z, sN, baNil, baCons, baL]`: `x := fvar d : UInt8`, `l := fvar (d + 1) : List.{0}
 UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
--- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1762-1812 ConRon.Arena.byteOpEquations
 @[no_expose] def byteEqCtx : FunDecl := lfn (d) locals (un, uc, x, ln, lc, lty, l, nn, nt, i, q, u) {
   un := call pin_at(56);
   uc := call const_e(un);
@@ -136,7 +136,7 @@ UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
 
 /-- `byte_eqs_size(c, cx)`: `ByteArray.size`'s recurrences, `c ⟨⟨[]⟩⟩ = 0` and
 `c ⟨⟨x :: l⟩⟩ = succ (c ⟨⟨l⟩⟩)`. -/
--- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1762-1812 ConRon.Arena.byteOpEquations
 @[no_expose] def byteEqsSize : FunDecl := lfn (c, cx) locals (l1, l2, inner, r2, q, u) {
   l1 := call nat_ap1(c, IW.u64[cx + 5]);
   l2 := call nat_ap1(c, IW.u64[cx + 6]);
@@ -148,7 +148,7 @@ UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
 
 /-- `byte_eqs_get(c, cx)`: `ByteArray.getAsNat!`'s recurrences, `c ⟨⟨[]⟩⟩ i = 0`,
 `c ⟨⟨x :: l⟩⟩ (succ i) = c ⟨⟨l⟩⟩ i`, `c ⟨⟨x :: l⟩⟩ 0 = byteNat x`. -/
--- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1762-1812 ConRon.Arena.byteOpEquations
 @[no_expose] def byteEqsGet : FunDecl := lfn (c, cx) locals (l1, si, l2, r2, l3, r3, q, u) {
   l1 := call nat_ap2(c, IW.u64[cx + 5], IW.u64[cx + 2]);
   si := call nat_ap1(IW.u64[cx + 4], IW.u64[cx + 2]);
@@ -161,7 +161,7 @@ UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
 }
 
 /-- `byte_eqs_of_nat(c, cx)`: `UInt8.ofNat`'s recurrence, `byteNat (c i) = Nat.mod i 256`. -/
--- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1762-1812 ConRon.Arena.byteOpEquations
 @[no_expose] def byteEqsOfNat : FunDecl := lfn (c, cx) locals (oi, l1, k, mo, r1, p, q, u) {
   oi := call nat_ap1(c, IW.u64[cx + 2]);
   l1 := call byte_nat(oi);
@@ -176,7 +176,7 @@ UInt8`, `i := fvar (d + 2) : Nat`, then `byte_eq_ctx_rest`. -/
 /-- `byte_op_equations(d, c)`: `byteOpEquations d c`, the recurrences of a certified byte array
 operation over `x := fvar d : UInt8`, `l := fvar (d + 1)`, `i := fvar (d + 2)`; the empty list
 for any other name. -/
--- con-ron: ConRon/Arena/Core.lean:1759-1809 ConRon.Arena.byteOpEquations
+-- con-ron: ConRon/Arena/Core.lean:1762-1812 ConRon.Arena.byteOpEquations
 @[no_expose, l_impl ConRon.Arena.byteOpEquations]
 def byteOpEquationsL : FunDecl := lfn (d, c) locals (cx, sz, gt, on, q, l) {
   cx := call byte_eq_ctx(d);
@@ -193,7 +193,7 @@ def byteOpEquationsL : FunDecl := lfn (d, c) locals (cx, sz, gt, on, q, l) {
 
 /-- `byte_op_ty(c)`: the pinned type, `ByteArray → Nat` (`size`), `ByteArray → Nat → Nat`
 (`getAsNat!`), `Nat → UInt8` (anything else, `UInt8.ofNat`). -/
--- con-ron: ConRon/Arena/Core.lean:1811-1826 ConRon.Arena.byteOpTy
+-- con-ron: ConRon/Arena/Core.lean:1814-1829 ConRon.Arena.byteOpTy
 @[no_expose, l_impl ConRon.Arena.byteOpTy]
 def byteOpTyL : FunDecl := lfn (c) locals (sz, gt, ba, nt, bc, nn, un, r) {
   sz := call pin_at(61);
@@ -214,7 +214,7 @@ def byteOpTyL : FunDecl := lfn (c) locals (sz, gt, ba, nt, bc, nn, un, r) {
 
 /-- `byte_array_supported_rest(vis)`: `byteArraySupported`'s last four tests (`UInt8`, `List`,
 `List.nil`, `List.cons`), the cited chain's tail (the Rust's `byte_array_supported_rest`). -/
--- con-ron: ConRon/Arena/Core.lean:1828-1851 ConRon.Arena.byteArraySupported
+-- con-ron: ConRon/Arena/Core.lean:1831-1854 ConRon.Arena.byteArraySupported
 @[no_expose] def byteArraySupportedRest : FunDecl := lfn (vis) locals (n, f, q, ok) {
   n := call pin_at(56);
   (f, q) := call env_find(n, vis);
@@ -237,7 +237,7 @@ def byteOpTyL : FunDecl := lfn (c) locals (sz, gt, ba, nt, bc, nn, un, r) {
 /-- `byte_array_supported(vis)`: the `Nat` literal's support, then `ByteArray`, `ByteArray.mk`,
 `Array`, `Array.mk` at their pinned shapes, then `byte_array_supported_rest`; the cited `&&`
 chain, short-circuiting. -/
--- con-ron: ConRon/Arena/Core.lean:1828-1851 ConRon.Arena.byteArraySupported
+-- con-ron: ConRon/Arena/Core.lean:1831-1854 ConRon.Arena.byteArraySupported
 @[no_expose, l_impl ConRon.Arena.byteArraySupported]
 def byteArraySupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
   ok := call nat_lit_supported(vis);
@@ -263,7 +263,7 @@ def byteArraySupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
 }
 
 /-- `byte_lit_supported(vis)`: `byte_array_supported`, then `UInt8.ofNat` at its pinned type. -/
--- con-ron: ConRon/Arena/Core.lean:1853-1865 ConRon.Arena.byteLitSupported
+-- con-ron: ConRon/Arena/Core.lean:1856-1868 ConRon.Arena.byteLitSupported
 @[no_expose, l_impl ConRon.Arena.byteLitSupported]
 def byteLitSupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
   ok := call byte_array_supported(vis);
@@ -277,7 +277,7 @@ def byteLitSupportedL : FunDecl := lfn (vis) locals (ok, n, f, q) {
 /-- `byte_op_guard_of_nat(vis)`: `byteOpGuard`'s `UInt8.ofNat` arm: the `Nat` literal's support,
 `UInt8` at its pinned shape, `BitVec`, `Fin` and `Nat.mod` stored (`UInt8`'s gate runs before the
 three lookups, as the twin's `let u ← …`). -/
--- con-ron: ConRon/Arena/Core.lean:1867-1887 ConRon.Arena.byteOpGuard
+-- con-ron: ConRon/Arena/Core.lean:1870-1890 ConRon.Arena.byteOpGuard
 @[no_expose] def byteOpGuardOfNat : FunDecl := lfn (vis) locals (ok, n, f, q, u) {
   ok := call nat_lit_supported(vis);
   if ok == 0 { return 0 };
@@ -299,7 +299,7 @@ three lookups, as the twin's `let u ← …`). -/
 /-- `byte_op_guard(vis, c)`: **a certified byte array operation's install guard**, read after it is
 stored: `byte_array_supported` for `ByteArray.size`; that, `BitVec` and `Fin` stored for
 `ByteArray.getAsNat!`; `byte_op_guard_of_nat` for `UInt8.ofNat`. -/
--- con-ron: ConRon/Arena/Core.lean:1867-1887 ConRon.Arena.byteOpGuard
+-- con-ron: ConRon/Arena/Core.lean:1870-1890 ConRon.Arena.byteOpGuard
 @[no_expose, l_impl ConRon.Arena.byteOpGuard]
 def byteOpGuardL : FunDecl := lfn (vis, c) locals (sz, gt, b, n, f, q) {
   sz := call pin_at(61);
@@ -324,7 +324,7 @@ order: the `Nat` literal's three, then for `ByteArray.size`/`getAsNat!` the arra
 eight (`ByteArray`, `ByteArray.mk`, `Array`, `Array.mk`, `UInt8`, `List`, `List.nil`,
 `List.cons`) and for `getAsNat!` `BitVec`, `Fin`; for `UInt8.ofNat` `UInt8`, `BitVec`, `Fin`,
 `Nat.mod`. -/
--- con-ron: ConRon/Arena/Core.lean:1889-1917 ConRon.Arena.byteOpReads
+-- con-ron: ConRon/Arena/Core.lean:1892-1920 ConRon.Arena.byteOpReads
 @[no_expose, l_impl ConRon.Arena.byteOpReads]
 -- Shape note: the twin returns the list for `pinFootprintLits` to append; L pushes each name
 -- (`needs_name`), as the other footprint functions do.
@@ -358,7 +358,7 @@ def byteOpReadsL : FunDecl := lfn (c) locals (sz, gt, n, u) {
 
 /-- `byte_op_stored_ok(vis, n)`: the operation `n` stored as a level-free definition of its
 pinned type (`byte_op_ty`, interned first, as the twin's). -/
--- con-ron: ConRon/Arena/Core.lean:1919-1926 ConRon.Arena.byteOpStoredOk
+-- con-ron: ConRon/Arena/Core.lean:1922-1929 ConRon.Arena.byteOpStoredOk
 @[no_expose, l_impl ConRon.Arena.byteOpStoredOk]
 def byteOpStoredOkL : FunDecl := lfn (vis, n) locals (t, f, q, r) {
   t := call byte_op_ty(n);
@@ -370,7 +370,7 @@ def byteOpStoredOkL : FunDecl := lfn (vis, n) locals (t, f, q, r) {
 /-! ## The projection towers -/
 
 /-- `app_of_const(n, e)`: `e` is an application of the level-free constant `n`. -/
--- con-ron: ConRon/Arena/Core.lean:1928-1943 ConRon.Arena.appOfConst
+-- con-ron: ConRon/Arena/Core.lean:1931-1946 ConRon.Arena.appOfConst
 @[no_expose, l_impl ConRon.Arena.appOfConst]
 def appOfConstL : FunDecl := lfn (n, e) locals (t, i, f, el) {
   if ⟦e⟧.tag != 4 { return 0 };
@@ -384,7 +384,7 @@ def appOfConstL : FunDecl := lfn (n, e) locals (t, i, f, el) {
 
 /-- `struct_type_valued(vis, t)`: the stored structure `t` (an inductive type, kind `3`) is a
 type: its stored type ends in a sort that is not zero at every valuation. -/
--- con-ron: ConRon/Arena/Core.lean:1945-1957 ConRon.Arena.structTypeValued
+-- con-ron: ConRon/Arena/Core.lean:1948-1960 ConRon.Arena.structTypeValued
 @[no_expose, l_impl ConRon.Arena.structTypeValued]
 def structTypeValuedL : FunDecl := lfn (vis, t) locals (f, q, g, s, z) {
   (f, q) := call env_find(t, vis);
@@ -398,7 +398,7 @@ def structTypeValuedL : FunDecl := lfn (vis, t) locals (f, q, g, s, z) {
 
 /-- `field_body_ok(kind, n, e)`: the `FieldBody` `(kind, n)` applied to the field's type `e`:
 `appOfConst n e` (`kind 0`), `e == .const n []` (`kind 1`, the constant interned as the twin's). -/
--- con-ron: ConRon/Arena/Core.lean:1969-1977 ConRon.Arena.fieldBodyOk
+-- con-ron: ConRon/Arena/Core.lean:1972-1980 ConRon.Arena.fieldBodyOk
 @[no_expose, l_impl ConRon.Arena.fieldBodyOk]
 def fieldBodyOkL : FunDecl := lfn (kind, n, e) locals (r, c) {
   if kind == 0 { r := call app_of_const(n, e); return r };
@@ -409,7 +409,7 @@ def fieldBodyOkL : FunDecl := lfn (kind, n, e) locals (r, c) {
 /-- `byte_field_ok(vis, t, np, kind, n)`: field 0 of the structure `t`: a level-free table of `np`
 parameters, the field's type (the entry's body, `0` past the bodies as `getD`'s default) passing
 the `FieldBody` `(kind, n)`, and `t` type-valued. -/
--- con-ron: ConRon/Arena/Core.lean:1979-1989 ConRon.Arena.byteFieldOk
+-- con-ron: ConRon/Arena/Core.lean:1982-1992 ConRon.Arena.byteFieldOk
 @[no_expose, l_impl ConRon.Arena.byteFieldOk]
 def byteFieldOkL : FunDecl := lfn (vis, t, np, kind, n) locals (f, q, body, b, r) {
   (f, q) := call find_proj(vis, t, 0);
@@ -426,7 +426,7 @@ def byteFieldOkL : FunDecl := lfn (vis, t, np, kind, n) locals (f, q, body, b, r
 
 /-- `bit_vec_fin_ok(vis)`: the towers' last two steps: field 0 of `BitVec` (one parameter) a
 `Fin`, field 0 of `Fin` (one parameter) the type `Nat`. -/
--- con-ron: ConRon/Arena/Core.lean:1991-2001 ConRon.Arena.bitVecFinOk
+-- con-ron: ConRon/Arena/Core.lean:1994-2004 ConRon.Arena.bitVecFinOk
 @[no_expose, l_impl ConRon.Arena.bitVecFinOk]
 def bitVecFinOkL : FunDecl := lfn (vis) locals (bv, fi, b, nt, r) {
   bv := call pin_at(58);
@@ -440,7 +440,7 @@ def bitVecFinOkL : FunDecl := lfn (vis) locals (bv, fi, b, nt, r) {
 
 /-- `byte_tower_ok(vis)`: the projections `byte_nat` reads: field 0 of `UInt8` a `BitVec`, then
 `bit_vec_fin_ok`. -/
--- con-ron: ConRon/Arena/Core.lean:2003-2010 ConRon.Arena.byteTowerOk
+-- con-ron: ConRon/Arena/Core.lean:2006-2013 ConRon.Arena.byteTowerOk
 @[no_expose, l_impl ConRon.Arena.byteTowerOk]
 def byteTowerOkL : FunDecl := lfn (vis) locals (un, bv, b, r) {
   un := call pin_at(56);
@@ -453,7 +453,7 @@ def byteTowerOkL : FunDecl := lfn (vis) locals (un, bv, b, r) {
 
 /-- `char_tower_ok(vis)`: the projections a character's code point is read through: field 0 of
 `Char` the type `UInt32`, field 0 of `UInt32` a `BitVec`, then `bit_vec_fin_ok`. -/
--- con-ron: ConRon/Arena/Core.lean:2012-2022 ConRon.Arena.charTowerOk
+-- con-ron: ConRon/Arena/Core.lean:2015-2025 ConRon.Arena.charTowerOk
 @[no_expose, l_impl ConRon.Arena.charTowerOk]
 def charTowerOkL : FunDecl := lfn (vis) locals (ch, u32, b, bv, r) {
   ch := call pin_at(10);
@@ -468,7 +468,7 @@ def charTowerOkL : FunDecl := lfn (vis) locals (ch, u32, b, bv, r) {
 }
 
 /-- `char_code(c)`: a character's code point, `c.val.toBitVec.toFin.val`, as four projections. -/
--- con-ron: ConRon/Arena/Core.lean:2024-2034 ConRon.Arena.charCode
+-- con-ron: ConRon/Arena/Core.lean:2027-2037 ConRon.Arena.charCode
 @[no_expose, l_impl ConRon.Arena.charCode]
 def charCodeL : FunDecl := lfn (c) locals (ch, p1, u32, p2, bv, p3, fi, r) {
   ch := call pin_at(10);
@@ -484,7 +484,7 @@ def charCodeL : FunDecl := lfn (c) locals (ch, p1, u32, p2, bv, p3, fi, r) {
 
 /-- `byte_op_tower_ok(vis, c)`: the projections an operation's recurrences read: none for
 `ByteArray.size`, else `byte_tower_ok`. -/
--- con-ron: ConRon/Arena/Core.lean:2036-2041 ConRon.Arena.byteOpTowerOk
+-- con-ron: ConRon/Arena/Core.lean:2039-2044 ConRon.Arena.byteOpTowerOk
 @[no_expose, l_impl ConRon.Arena.byteOpTowerOk]
 def byteOpTowerOkL : FunDecl := lfn (vis, c) locals (sz, r) {
   sz := call pin_at(61);

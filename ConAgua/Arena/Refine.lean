@@ -127,8 +127,8 @@ def decE (w : Word) : EIdx := ConRon.Arena.Idx.ofWord w.toUInt32
 
 /-- `nat_add_lit(oa, la, ob, lb)`: add two literal slices and intern the sum, refused above the
 run's maximum `Nat` size (`lit_nat_sized`, the twin's `litNatSized (a + b)`). -/
--- con-ron: ConRon/Arena/Core.lean:1514-1547 ConRon.Arena.natBinOpResult
--- con-ron: ConRon/Arena/Core.lean:1455-1465 ConRon.Arena.litNatSized
+-- con-ron: ConRon/Arena/Core.lean:1517-1550 ConRon.Arena.natBinOpResult
+-- con-ron: ConRon/Arena/Core.lean:1458-1468 ConRon.Arena.litNatSized
 @[no_expose, l_impl ConRon.Arena.natBinOpResult ConRon.Arena.litNatSized]
 def natAddLit : FunDecl := lfn (oa, la, ob, lb) locals (o, l, h) {
   o := CTL.u64[0];
