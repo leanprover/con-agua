@@ -79,23 +79,6 @@ theorem trunc_get (P : Array Word) (t j : Nat) (h1 : 1 ≤ j) (h2 : j ≤ t) (hs
   rw [ite_eq_right (by omega), ite_eq_left (by omega)]
 
 
-/-- What the install reads of the front's state: the name and expression tables, `DLP`'s size and
-top. (Unlike `StateDR` it survives the writes of the block's pointers below the top.) -/
-structure LkR (m : Mem) (st : StateD) : Prop where
-  names : TblR m NID st.names
-  exprs : TblR m EID st.exprs
-  psize : (m.arr64 DLP).size < 2 ^ 63
-  ptop : topN m DLP + 1 ≤ (m.arr64 DLP).size
-
-theorem StateDR.lkR {m : Mem} {st : StateD} (h : StateDR m st) : LkR m st :=
-  ⟨h.names, h.exprs, h.decls.psize, h.decls.ptop⟩
-
-theorem LkR.frame {m m' : Mem} {st : StateD} (h : LkR m st) (hf : MemFrame [DLP] [] m m')
-    (ht : topN m' DLP + 1 ≤ (m'.arr64 DLP).size) : LkR m' st :=
-  ⟨h.names.frame hf (.inl rfl) (by simp [DLP, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp),
-    h.exprs.frame hf (.inr (.inr rfl)) (by simp [DLP, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp), by rw [hf.size]; exact h.psize,
-    ht⟩
-
 theorem lkR_name {m : Mem} {st : StateD} (hD : LkR m st) {x w : Word} (a : AState)
     (h : lkW m NID x = some w) :
     (st.name x.toNat).run a = .ok (decI w, a) ∧ HW w := by
@@ -205,36 +188,53 @@ theorem cvM_recW (m : Mem) (q n o l t : Word) (hb : q.toNat + CV.size.toNat ≤ 
   have e : q + CV.name = q := UInt64.toNat_inj.mp (by rw [fld_toNat CV.name_lt h64, CV.name_toNat, Nat.add_zero])
   rwa [e] at h
 
-/-- **`ind_cv` against `parseCVD`**: the constant value's fields at `q`, its universe
-parameters appended by `lp_put`; they decode as the twin's constant value. -/
+/-- What an ok `ind_cv` from `m` gives at `m'`: the twin's `parseCVD` succeeds, the constant value's
+fields at `q`, its universe parameters appended by `lp_put`; they decode as the twin's constant
+value. -/
+def CvPost (st : StateD) (a : AState) (cv : CVRec) (m : Mem) (q : Word) (m' : Mem) : Prop :=
+  ∃ cvp, (parseCVD st cv).run a = .ok (cvp, a) ∧ MemFrame [DLP] [] m m' ∧
+    topN m' DLP = topN m DLP + cv.levelParams.length ∧ topN m' DLP + 1 ≤ (m'.arr64 DLP).size ∧
+    (∀ i, 1 ≤ i → i < q.toNat → wd m' DLP i = wd m DLP i) ∧
+    (∀ i, q.toNat + CV.size.toNat ≤ i → i ≤ topN m DLP → wd m' DLP i = wd m DLP i) ∧
+    (∀ P : Nat → Option Word, (∀ i, (q.toNat ≤ i ∧ i < q.toNat + CV.size.toNat) ∨
+      (topN m DLP < i ∧ i ≤ topN m' DLP) → P i = some (wd m' DLP i)) → decCV P q.toNat = some cvp)
+
+/-- **`ind_cv`, both outcomes**: an ok run is `CvPost`; a reject is the twin's `parseCVD`
+failing (`decl_cv`'s reads, `declCv_ref`). -/
 @[refines_part ConRon.Arena.Frontend.parseCVD "a block's constant values (ind_cv)"]
-theorem cvW_facts {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {q nm lps ty : Word} {cv : CVRec}
+theorem cv_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+    (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
+    (hm : m.arr8 IN = b.data) {q nm lps ty : Word} {cv : CVRec}
     (hnm : nm.toNat = cv.name) (hty : ty.toNat = cv.type) (hlps : ItemsR (listN b.data lps) cv.levelParams)
-    (hq1 : 1 ≤ q.toNat) (hq : q.toNat + CV.size.toNat ≤ topN m DLP + 1)
-    (h : cvW b.data m q nm lps ty = some m') :
-    ∃ cvp, (parseCVD st cv).run a = .ok (cvp, a) ∧ MemFrame [DLP] [] m m' ∧
-      topN m' DLP = topN m DLP + cv.levelParams.length ∧ topN m' DLP + 1 ≤ (m'.arr64 DLP).size ∧
-      (∀ i, 1 ≤ i → i < q.toNat → wd m' DLP i = wd m DLP i) ∧
-      (∀ i, q.toNat + CV.size.toNat ≤ i → i ≤ topN m DLP → wd m' DLP i = wd m DLP i) ∧
-      (∀ P : Nat → Option Word, (∀ i, (q.toNat ≤ i ∧ i < q.toNat + CV.size.toNat) ∨
-        (topN m DLP < i ∧ i ≤ topN m' DLP) → P i = some (wd m' DLP i)) → decCV P q.toNat = some cvp) := by
+    (hq1 : 1 ≤ q.toNat) (hq : q.toNat + CV.size.toNat ≤ topN m DLP + 1) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (cvE p n m q nm lps ty)
+      (fun v => CvPost st a cv m q v.2) (ErrClaim (parseCVD st cv) a) := by
   have hps := hD.psize
   have hptop : topN m DLP + 1 ≤ (m.arr64 DLP).size := hD.ptop
-  rw [cvW_eq] at h
-  rcases hn : lkW m NID nm with _ | nh <;> simp only [hn, wK, reduceCtorEq] at h
-  rcases ht : lkW m EID ty with _ | th <;> simp only [ht, reduceCtorEq] at h
-  rcases hl : lpPutW b.data m lps with _ | m₁ <;> simp only [hl, mK, reduceCtorEq] at h
-  simp only [Option.some.injEq] at h
-  subst h
-  obtain ⟨n1, n2⟩ := lkR_name hD a hn
-  obtain ⟨y1, y2⟩ := lkR_expr hD a ht
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [cvE]
+  have hC := L.Front.declCv_ref p hAL.decl b hb st a n m hD hm ⟨0, nm, lps, ty, 0, 0, 0, 0⟩ cv
+    ⟨fun _ => hnm, hlps, fun _ => hty⟩
+  rcases h1 : L.Front.declCvE p n m nm lps ty with e | ⟨r, m₁⟩
+  · rw [h1] at hC; rw [cvE.k_decl_cv.none]; exact hC
+  rw [h1] at hC
+  obtain ⟨hret, hokN, hokT, hL, hpar⟩ := hC
+  dsimp only at hret hokN hokT hL hpar
+  subst hret
+  rw [cvE.k_decl_cv.arm1]
+  simp only [List.headD_cons, List.tail_cons]
+  show CvPost st a cv m q (cvM m₁ q (tblW m NID nm) (rdW (m.arr64 DLP) 0)
+    (lsCntN b.data (lps + 1) 0) (tblW m EID ty))
+  obtain ⟨n1, n2⟩ := lkR_name hD a (show lkW m NID nm = some (tblW m NID nm) by simp [lkW, hokN])
+  obtain ⟨y1, y2⟩ := lkR_expr hD a (show lkW m EID ty = some (tblW m EID ty) by simp [lkW, hokT])
   rw [hnm] at n1; rw [hty] at y1
-  unfold lpPutW at hl
-  split at hl; cases hl
+  clear hpar
+  generalize tblW m NID nm = nh at *
+  generalize tblW m EID ty = th at *
   have hrdN : (rdW (m.arr64 DLP) 0).toNat = topN m DLP := rfl
-  obtain ⟨F1, F2, F3, F4, F5, F6, F7⟩ := lpLoopM_facts b.data (rdW (m.arr64 DLP) 0) m (lps + 1) 0 m₁
-    hl (by rw [hrdN, UInt64.toNat_zero]; omega) hps
+  obtain ⟨-, F1, F2, F3, F4, F5, F7, -, F6⟩ := hL
   simp only [UInt64.toNat_zero, Nat.add_zero] at F1 F4 F5
   have hxs : itemsN b.data (lps + 1) = listN b.data lps := rfl
   rw [hxs] at F1 F5 F6

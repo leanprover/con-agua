@@ -487,15 +487,13 @@ def dindAlloc : FunDecl := lfn (n) locals (o) {
   return o
 }
 
-/-- `ind_cv(q, name, lps, type)`: `parseCVD` (name, type, universe parameters, in that order),
-written as the constant value (`CV.size` words, `RecLayout/CV.lean`) at `DIND[q]`; the universe parameters are `lp_put0`'s slice
-(`ApplyDecl.lean`, the same pool). -/
+/-- `ind_cv(q, name, lps, type)`: `parseCVD` (name, type, universe parameters, in that order:
+`decl_cv`, `ApplyDecl.lean`), written as the constant value (`CV.size` words, `RecLayout/CV.lean`)
+at `DIND[q]`; the universe parameters are `lp_put`'s slice (the same pool). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:229-236 ConRon.Arena.Frontend.parseCVD
 @[no_expose, l_impl ConRon.Arena.Frontend.parseCVD]
 def indCv : FunDecl := lfn (q, nm, lps, ty) locals (n, t, o, l) {
-  n := call name_get0(nm);
-  t := call expr_get0(ty);
-  (o, l) := call lp_put0(lps);
+  (n, t, o, l) := call decl_cv(nm, lps, ty);
   DIND.u64[q] := n;
   DIND.u64[q + ⟪CV.lpsOff⟫] := o + 1;
   DIND.u64[q + ⟪CV.lpsLen⟫] := l;
@@ -522,8 +520,8 @@ record's unused words are not written). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:249-253 ConRon.Arena.Frontend.parseRuleD
 @[no_expose, l_impl ConRon.Arena.Frontend.parseRuleD]
 def parseRuleD : FunDecl := lfn (q, rp) locals (n, e) {
-  n := call name_get0(IFL.u64[rp]);
-  e := call expr_get0(IFL.u64[rp + 2]);
+  n := call name_get(IFL.u64[rp]);
+  e := call expr_get(IFL.u64[rp + 2]);
   DIND.u64[q] := n; DIND.u64[q + ⟪Rule.nfields⟫] := IFL.u64[rp + 1];
   DIND.u64[q + ⟪Rule.fire⟫] := 0; DIND.u64[q + ⟪Rule.lvlsOff⟫] := 0;
   DIND.u64[q + ⟪Rule.lvlsLen⟫] := 0; DIND.u64[q + ⟪Rule.pinsOff⟫] := 0;

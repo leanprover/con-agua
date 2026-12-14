@@ -238,7 +238,7 @@ theorem applyDecl_ref {p : Prog} (hE : DeclLookups p) {b : ByteArray} (hb : b.da
   | succ n =>
   simp only [applyDeclE]
   -- `decl_cv`
-  have hC := declCv_ref p hE b hb st a n m hD hm f cv hcvR
+  have hC := declCv_ref p hE b hb st a n m hD.lkR hm f cv hcvR
   rcases h1 : declCvE p n m f.name f.lps f.type with e1 | ⟨r1, m₁⟩
   · -- a reject: the twin's `parseCVD` fails
     rw [h1] at hC

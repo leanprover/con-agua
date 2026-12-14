@@ -77,6 +77,24 @@ structure LpPost (b : Array UInt8) (st : StateD) (m : Mem) (top i cnt : Word) (r
   newTop : (m'.arr64 DLP)[0]? = some (top + lsCntN b i cnt)
   twin : ∀ ns, ItemsR (itemsN b i) ns →
     ns.mapM st.name = pure ((itemsN b i).map fun x => decI (tblW m NID x))
+  bound : ∀ x ∈ itemsN b i, tblOK m NID x = true
+
+/-- What `decl_cv` and the inductive install read of the front's state: the name and expression tables, `DLP`'s size and
+top. (Unlike `StateDR` it survives the writes of the block's pointers below the top.) -/
+structure LkR (m : Mem) (st : StateD) : Prop where
+  names : TblR m NID st.names
+  exprs : TblR m EID st.exprs
+  psize : (m.arr64 DLP).size < 2 ^ 63
+  ptop : ((m.arr64 DLP)[0]?.getD 0).toNat + 1 ≤ (m.arr64 DLP).size
+
+theorem StateDR.lkR {m : Mem} {st : StateD} (h : StateDR m st) : LkR m st :=
+  ⟨h.names, h.exprs, h.decls.psize, h.decls.ptop⟩
+
+theorem LkR.frame {m m' : Mem} {st : StateD} (h : LkR m st) (hf : MemFrame [DLP] [] m m')
+    (ht : ((m'.arr64 DLP)[0]?.getD 0).toNat + 1 ≤ (m'.arr64 DLP).size) : LkR m' st :=
+  ⟨h.names.frame hf (.inl rfl) (by simp [DLP, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp),
+    h.exprs.frame hf (.inr (.inr rfl)) (by simp [DLP, idArrs, NID, LID, EID, NIDS, LIDS, EIDS]) (by simp), by rw [hf.size]; exact h.psize,
+    ht⟩
 
 section lp
 variable {b : Array UInt8} {st : StateD} {m : Mem} {top i cnt : Word}
@@ -87,7 +105,7 @@ theorem LpPost.fin (hc : lsCntN b i cnt = cnt) (hi : itemsN b i = [])
     LpPost b st m top i cnt [top, cnt] (m.set64 DLP 0 (top + cnt)) := by
   obtain ⟨f1, f3, f4⟩ := lp_fin m top cnt hr
   refine ⟨by rw [hc], by simp [hc, hi], f1, by rw [hc]; exact hr, fun j hj _ => f3 j hj,
-    fun k hk => by simp [hi] at hk, by rw [hc]; exact f4, fun ns hns => ?_⟩
+    fun k hk => by simp [hi] at hk, by rw [hc]; exact f4, fun ns hns => ?_, by simp [hi]⟩
   rw [hi] at hns ⊢
   cases ns with
   | nil => rfl
@@ -111,11 +129,11 @@ theorem LpPost.step {e x : Word} {r : List Word} {m' : Mem} (hT : TblR m NID st.
   have hS : TblSame m (m.set64 DLP (1 + top + cnt) (tblW m NID x)) NID :=
     TblSame.of_eq (Mem.arr64_set64_ne _ _ _ _ _ (by decide))
       (Mem.arr64_set64_ne _ _ _ _ _ (by decide)) (Mem.arr64_set64_ne _ _ _ _ _ (by decide))
-  obtain ⟨i1, i2, i3, i4, i5, i6, i7, i8⟩ := h
+  obtain ⟨i1, i2, i3, i4, i5, i6, i7, i8, i9⟩ := h
   rw [L.Mem.size64_set64] at i4
   refine ⟨by rw [hc]; exact i1, by rw [hc, hit, i2, hc1]; simp; omega,
     (MemFrame.set64 _ _ (by decide) _ _).trans i3, by rw [hc]; exact i4, fun j hj0 hj => ?_, ?_,
-    by rw [hc]; exact i7, ?_⟩
+    by rw [hc]; exact i7, ?_, ?_⟩
   · rw [i5 j hj0 (by rw [hc1]; omega), arr_set64, htc]
     simp [show 1 + top.toNat + cnt.toNat ≠ j by omega]
   · rw [hit]
@@ -139,14 +157,19 @@ theorem LpPost.step {e x : Word} {r : List Word} {m' : Mem} (hT : TblR m NID st.
       obtain ⟨hg, -, hn⟩ := tbl_read hT x hok
       rw [List.mapM_cons, itemR_eq hU hn, i8 ns hns, (name_rd st _).1 _ hg]
       simp [tblW_congr hS]
+  · rw [hit]
+    intro y hy
+    rcases List.mem_cons.mp hy with rfl | hy
+    · exact hok
+    · rw [← tblOK_congr hS]; exact i9 y hy
 
 /-- A position with the same items and count (a byte between items skipped). -/
 theorem LpPost.congr {i' : Word} {r : List Word} {m' : Mem} (hi : itemsN b i = itemsN b i')
     (hc : lsCntN b i cnt = lsCntN b i' cnt) (h : LpPost b st m top i' cnt r m') :
     LpPost b st m top i cnt r m' := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
   exact ⟨by rw [hc]; exact h1, by rw [hc, hi]; exact h2, h3, by rw [hc]; exact h4, h5,
-    by rw [hi]; exact h6, by rw [hc]; exact h7, by rw [hi]; exact h8⟩
+    by rw [hi]; exact h6, by rw [hc]; exact h7, by rw [hi]; exact h8, by rw [hi]; exact h9⟩
 
 end lp
 
@@ -263,7 +286,7 @@ theorem lpLoopE_ref (n : Nat) : ∀ (m : Mem) (i top cnt : Word) (ns : List Nat)
 
 /-- **`lp_put`, both outcomes**: its loop's, from the list's first item, above `DLP`'s top. -/
 theorem lpPut_ref (n : Nat) (m : Mem) (v : Word) (ns : List Nat) (hm : m.arr8 IN = b)
-    (hD : StateDR m st) (hns : ItemsR (listN b v) ns) :
+    (hD : LkR m st) (hns : ItemsR (listN b v) ns) :
     RefC (closedNV p _root_.L.Checker.nvFns = true) (lpPutE p n m v)
       (fun x => LpPost b st m (rdW (m.arr64 DLP) 0) (v + 1) 0 x.1 x.2)
       (ErrClaim (ns.mapM st.name) a) := by
@@ -274,8 +297,8 @@ theorem lpPut_ref (n : Nat) (m : Mem) (v : Word) (ns : List Nat) (hm : m.arr8 IN
   split
   · exact fun _ hk => absurd rfl hk
   have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-  have hptop := hD.decls.ptop
-  exact lpLoopE_ref p hE b hb st a (n + 1) m (v + 1) _ 0 ns hm hD.names hD.decls.psize
+  have hptop := hD.ptop
+  exact lpLoopE_ref p hE b hb st a (n + 1) m (v + 1) _ 0 ns hm hD.names hD.psize
     (by rw [hrd]; simp; omega) hns
 
 end lpRef
@@ -308,7 +331,7 @@ include hE hb
 /-- **`decl_cv`, both outcomes**: on fields `f` that con-leche's scanner relates to the common data
 `cv` (`CVR`), an ok run is `DeclCvPost`; a reject is the twin's `parseCVD st cv` failing: its name
 read, its type read, then its universe parameters' reads. -/
-theorem declCv_ref (n : Nat) (m : Mem) (hD : StateDR m st) (hm : m.arr8 IN = bb.data) (f : DFld)
+theorem declCv_ref (n : Nat) (m : Mem) (hD : LkR m st) (hm : m.arr8 IN = bb.data) (f : DFld)
     (cv : CVRec) (hcv : CVR bb cv f) :
     RefC (closedNV p _root_.L.Checker.nvFns = true) (declCvE p n m f.name f.lps f.type)
       (fun x => DeclCvPost bb st m f x.1 x.2) (ErrClaim (parseCVD st cv) a) := by
