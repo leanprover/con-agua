@@ -97,7 +97,7 @@ theorem step_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n 
         (whnfCoreStep (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe (cheap != 0) d.toNat
           (decE h) (decE e)) a₀ (CorePost decStep dn s₀.mem vis fe MM eb ResW) := fun v hv hd =>
     RefE.ret (step_run_done v hv hd) (CorePost.ret hS (by simp [decStep])
-      ⟨by decide, he⟩)
+      ⟨by show HW (0 : Word); decide, he⟩)
   have vok : ∀ c : TRec, ¬ tcnt s₀.mem c (tierW e) ≤ idxW e → viewOK s₀.mem e c :=
     fun c hc => ⟨ht, by simpa using hc⟩
   by_cases g4 : tagW e = 4

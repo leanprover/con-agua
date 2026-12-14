@@ -27,7 +27,7 @@ slot's at the verified mode (`itc_ref`'s error half). -/
 theorem inferTypeCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hK : ∀ n, KnotOK p n)
     (hKE : ∀ n, KnotOKE p n) :
     ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Ind.H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Arena.HW t →
     ∀ e, callE p n "infer_type_core" [vis, dep, t] m = .error e →
       ErrClaim (inferTypeCore V fe checkFuel dep.toNat (decI t)) a e := by
   intro n hn dn vis fe m a hS dep t ht er hc
@@ -44,7 +44,7 @@ theorem inferTypeCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hK : ∀ n, Kn
 theorem ensureSortCore_refinesE (p : Prog) (hp : KnotEntryProg p) (hl : InferLeafProg p)
     (hK : ∀ n, KnotOK p n) (hKE : ∀ n, KnotOKE p n) :
     ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Ind.H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, L.Ind.StageT dn vis fe m a → ∀ (dep t : Word), L.Arena.HW t →
     ∀ e, callE p n "ensure_sort_core" [vis, dep, t] m = .error e →
       ErrClaim (ensureSortCore V fe checkFuel dep.toNat (decI t)) a e := by
   intro n hn dn vis fe m a hS dep t ht er hc

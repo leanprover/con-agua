@@ -525,7 +525,7 @@ def CrOK (m : Mem) : Prop := ∃ memo, CrR m memo
 /-- **`consts_resolve_ffast(vis, e)` refines `constsResolveFFast fe e`** under the stage relation
 (with a related walk-memo table), in the `RefAM` shape of `IndStubs.lean`'s
 `constsResolveFFast_spec`; the memo table stays related after. -/
-theorem constsResolveFFast_ref (e : Word) (he : H e) :
+theorem constsResolveFFast_ref (e : Word) (he : HW e) :
     CallRef p "consts_resolve_ffast" [vis, e] (fun m a => StageR vis fe m a ∧ CrOK m)
       (constsResolveFFast fe (decI e))
       (fun m m' a r x => KeepPost vis fe decW0B m m' a r x ∧ CrOK m') := by
@@ -563,7 +563,7 @@ theorem constsResolveFFast_ref (e : Word) (he : H e) :
 /-- **`consts_resolve_ffast(vis, e)` refines `constsResolveFFast fe e`**, as a Hoare triple
 (`RefAM`): the census link. -/
 @[refines ConRon.Arena.constsResolveFFast]
-theorem constsResolveFFast_refines (e : Word) (he : H e) :
+theorem constsResolveFFast_refines (e : Word) (he : HW e) :
     RefAM p "consts_resolve_ffast" [vis, e] (fun m a => StageR vis fe m a ∧ CrOK m)
       (constsResolveFFast fe (decI e))
       (fun m m' a r x => KeepPost vis fe decW0B m m' a r x ∧ CrOK m') :=

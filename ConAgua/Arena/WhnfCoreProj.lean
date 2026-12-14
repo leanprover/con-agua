@@ -786,7 +786,7 @@ theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCa
         unfold decEntry; rw [ite_eq_left hf]
       rw [hfx, hde]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, rfl,
-        ⟨by decide, by decide⟩⟩
+        ⟨by show HW (0 : Word); decide, by show HW (0 : Word); decide⟩⟩
     rw [ite_eq_right hf]
     obtain ⟨tbl, hdt, hfe⟩ := hc.projFound (N + 1) m₁ _ dn vis fe M₁ eb sn i r₂ m₂ hS₁ c2 hf
     have hde : decEntry (erecP m₁) (r₂.headD 0) (r₂.tail.headD 0) i.toNat =
@@ -811,7 +811,7 @@ theorem rp_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : ProjCa
   · rw [ite_eq_left (by simpa using hf1)]
     simp only [decOptR, decOpt_ne _ _ hf1]
     exact RefE.ret rfl ⟨⟨M₁, hS₁, hK₁, hSt₁⟩, by simp [decOptR, decOpt_ne],
-      ⟨by decide, hrw1.2⟩⟩
+      ⟨by show HW (1 : Word); decide, hrw1.2⟩⟩
 
 /-- **`reduce_proj_core` refines `reduceProjCore`** (`rp_ref`'s ok half). -/
 theorem reduceProjCore_refines' (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p)
@@ -858,11 +858,11 @@ theorem stepProj_ref (p : Prog) (hp : WhnfCoreProg p) (hLP : LitProjOK p) (hc : 
     · rw [ite_eq_right (by simpa using hf)]
       simp only [decOptR, hf, decOpt_zero]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, by simp [decStep],
-        ⟨by decide, he⟩⟩
+        ⟨by show HW (0 : Word); decide, he⟩⟩
     · rw [ite_eq_left (by simpa using hf)]
       simp only [decOptR, decOpt_ne _ _ hf]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, by simp [decStep],
-        ⟨by decide, hrw2.2⟩⟩
+        ⟨by show HW (1 : Word); decide, hrw2.2⟩⟩
   have hs' : SlotPre ⟨s₀.mem, Locals.init []⟩ a₀ dn vis fe MM eb mode := ⟨hs.rel, hs.mode4, hs.eb_mode⟩
   simp only [coreStepProjE]
   unfold whnfCoreStepProj

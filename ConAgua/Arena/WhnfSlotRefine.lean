@@ -73,10 +73,10 @@ theorem wstep_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
     by_cases hl : tagW (r₂.tail.headD 0) = 8
     · simp only [hl, ↓reduceIte, decide_true]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, by simp [decStep],
-        ⟨by decide, hrw₂.2⟩⟩
+        ⟨by show HW (0 : Word); decide, hrw₂.2⟩⟩
     · simp only [hl, ↓reduceIte, decide_false]
       exact RefE.ret rfl ⟨⟨M₂, hS₂, hK₁.trans hK₂, hSt₁.trans hSt₂⟩, by simp [decStep],
-        ⟨by decide, hrw₂.2⟩⟩
+        ⟨by show HW (1 : Word); decide, hrw₂.2⟩⟩
   rw [ite_eq_right hf2]
   have hnone : decOptR r₂ = none := by
     simp only [decOptR, decOpt]; rw [ite_eq_left (by simpa using hf2)]
@@ -91,13 +91,13 @@ theorem wstep_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
       simp only [decOptR, decOpt, ite_eq_right hf3]
     rw [hsome]
     exact RefE.ret rfl ⟨⟨M₃, hS₃, (hK₁.trans hK₂).trans hK₃, (hSt₁.trans hSt₂).trans hSt₃⟩,
-      by simp [decStep], ⟨by decide, hrw3.2⟩⟩
+      by simp [decStep], ⟨by show HW (1 : Word); decide, hrw3.2⟩⟩
   rw [ite_eq_right hf3]
   have hnone3 : decOptR r₃ = none := by
     simp only [decOptR, decOpt]; rw [ite_eq_left (by simpa using hf3)]
   rw [hnone3]
   exact RefE.ret rfl ⟨⟨M₃, hS₃, (hK₁.trans hK₂).trans hK₃, (hSt₁.trans hSt₂).trans hSt₃⟩,
-    by simp [decStep, decH], ⟨by decide, hrw₁⟩⟩
+    by simp [decStep, decH], ⟨by show HW (0 : Word); decide, hrw₁⟩⟩
 
 include hp hno hlp in
 /-- **The loop refines `whnfLoop`, both outcomes**, at every twin loop fuel `K ≥ k`: each

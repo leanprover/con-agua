@@ -720,7 +720,7 @@ theorem rrnW_flag {n : Nat} {m m' : Mem} {x r : Word} (h : rrnW n m x = some (r,
 the twin's state are unchanged, and the word is `1` exactly when the twin answers `true`. -/
 @[refines ConRon.Arena.reservedRecName]
 theorem reservedRecName_refines {p : Prog} (hP : RrnProg p) (_dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (x : Word) (hx : H x) :
+    (vis : Word) (fe : IFEnv) (x : Word) (hx : HW x) :
     RefAM p "reserved_rec_name" [x] (StageR vis fe) (reservedRecName (decI x))
       (KeepPost vis fe decW0B) := by
   refine CallRef.refAM (CallRef.of_succ fun k m a r m' hS hc => ?_)

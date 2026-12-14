@@ -94,10 +94,10 @@ def rrKey : MemoKey (NIdx × NIdx × LsIdx) where
   ok k1 _ := HW k1
   ek_dk k1 k2 h := by
     have h1 : HW (k2 &&& 0xFFFFFFFF) := by
-      rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+      unfold HW; rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
     have h2 : HW (k2 >>> 32) := by
       have := k2.toNat_lt
-      rw [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow]; simp; omega
+      unfold HW; rw [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow]; simp; omega
     simp only [Prod.mk.injEq, (word_decI _ k1 h).mpr rfl, (word_decI _ _ h1).mpr rfl,
       (word_decI _ _ h2).mpr rfl, true_and]
     exact lo_hi k2

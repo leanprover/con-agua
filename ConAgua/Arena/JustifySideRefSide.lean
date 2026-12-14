@@ -126,7 +126,7 @@ theorem mentionsConst_fr (p : Prog) (hv : p.lookup "e_view" = some eView)
     (hcl : p.lookup "mc_clear" = some (memoClearG mcSch))
     (hp : p.lookup "mentions_const" = some mentionsConstL) {n : Nat} {m m' : Mem} {r : List Word}
     {T e : Word} {vis : Word} {fe : IFEnv} {a : AState}
-    (hc : callW p n "mentions_const" [T, e] m = some (r, m')) (hh : L.Ind.H e) (hT : L.Ind.H T)
+    (hc : callW p n "mentions_const" [T, e] m = some (r, m')) (hh : L.Arena.HW e) (hT : L.Arena.HW T)
     (hS : StageR vis fe m a) (hM : ∃ mp, mcMR m mp) :
     (mentionsConst (decI T) (decE e)).run a = .ok (r.headD 0 != 0, a) ∧ (∃ mp, mcMR m' mp) ∧
       StageR vis fe m' a ∧ MemFrame [MCM] [mcSch.cs, mcSch.cs + 1] m m' := by
