@@ -88,3 +88,22 @@ makes L reject at the lookups that match a twin lookup one-to-one, in stages:
   stage 2). `tests/corners`: 16 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60, as before).
 * `Init` fixture `_tmp/fixtures/init/init435.ndjson` (`--jobs=1`, `instructions:u`, one run each,
   both accept): master 203.152739 G, stage 1 203.153334 G (+0.0003 %).
+
+## 2. Stage 2: expression lines
+
+### Design
+
+As stage 1. `expr_get` rejects with `R_UNDEFINED_EXPR_INDEX`, `expr_fresh` with
+`R_EXPRESSION_INDEX_IS`; the expression nodes read names and levels by the rejecting `name_get`,
+`level_get` again; `expr_get0` (class `0`) serves the declaration and inductive lines until their
+stages. `level_get0` has no reader left and is gone.
+
+* **Two generic steps** (`ApplyExprRef.lean`): `read_ref` (a `tblGetE` read against the twin's
+  read of the same index, `StateD.name`/`level`/`expr` as a `match` on the table: a reject is the
+  twin's `.invalid`, an ok read continues with the twin's value) and `fresh_ref` (the same for
+  `tblFreshE` against `freshName`/`freshLevel`/`freshExpr`). Each claim is a chain of them in the
+  twin's order, then `refC_cls0` for the lifted interning (`liftK_cls0`).
+* **`ls_put`'s loop** (`lsLoopE_ref`): by induction on the fuel, over `itemsN` (the twin's `us`):
+  a reject at an item is `st.level` failing there, the earlier items read (`List.mapM_cons`); the
+  pool writes keep the level table (`TblR.frame`) and the input.
+* `front_line` reads `apply_expr` through its run, as `apply_rec`.
