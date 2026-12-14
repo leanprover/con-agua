@@ -108,10 +108,10 @@ outcomes** (twin side: the tail of con-ron's `checkSumCtor_spec`'s proof): its c
 verdict closure lifted, the field sorts by `fsorts_ref`. -/
 theorem ctl_ref (hP : SumProg p) (hcr : CrfF p) (m : Nat) (hn : m + 1 ≤ 2 ^ 62) (m0 : Mem)
     (a : AState) (T lo ll nP nIdx rs isP lg nF cqO cqL cqB : Word) (lps : List NIdx)
-    (cq1 : List EIdx) (hC : StageC dn vis fe env m0 a) (hT : H T)
+    (cq1 : List EIdx) (hC : StageC dn vis fe env m0 a) (hT : HW T)
     (hlps : decHL m0 lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop m0)
     (hcq : decHL m0 cqO.toNat cqL.toNat = some cq1) (hcqb : cqO.toNat + cqL.toNat ≤ iwTop m0)
-    (hcqB : H cqB) (hrs : H rs) (hni : nP.toNat + nIdx.toNat < 2 ^ 64)
+    (hcqB : HW cqB) (hrs : HW rs) (hni : nP.toNat + nIdx.toNat < 2 ^ 64)
     (hnf : nP.toNat + nF.toNat < 2 ^ 64) (hA : AbsOK m0)
     {TP : ConLeche.Name} {lpsP : List ConLeche.Name} {rsP : ConLeche.Level}
     {crestP : ConLeche.Expr}
@@ -225,11 +225,11 @@ closure) lifted. -/
 theorem ctor_ref (hP : SumProg p) (hV : CcvProg p) (hcr : CrfF p) (hCS : CcvSims p dn) (m : Nat)
     (hn : m + 1 ≤ 2 ^ 62) (m0 : Mem) (a : AState)
     (T lo ll nP nIdx rs isP lg cvCw nF cvTaw : Word) (lps : List NIdx)
-    (cvC cvTa : IConstantVal) (hC : StageC dn vis fe env m0 a) (hT : H T)
+    (cvC cvTa : IConstantVal) (hC : StageC dn vis fe env m0 a) (hT : HW T)
     (hlps : decHL m0 lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop m0)
     (hcv : DecB (fun m => decCVp m cvCw.toNat) m0 cvC)
     (hta : DecB (fun m => decCVp m cvTaw.toNat) m0 cvTa)
-    (hrs : H rs) (hni : nP.toNat + nIdx.toNat < 2 ^ 64) (hnf : nP.toNat + nF.toNat < 2 ^ 64)
+    (hrs : HW rs) (hni : nP.toNat + nIdx.toNat < 2 ^ 64) (hnf : nP.toNat + nF.toNat < 2 ^ 64)
     (hA : AbsOK m0)
     {TP : ConLeche.Name} {lpsP : List ConLeche.Name} {rsP : ConLeche.Level}
     {cvCP cvTaP : ConLeche.ConstantVal}
@@ -345,11 +345,11 @@ pre-block environment is the one `checkBlockCtors` passes, its `fe₁` twice. -/
 theorem checkSumCtor_refinesC (hP : SumProg p) (hV : CcvProg p) (hcr : CrfF p) (hCS : CcvSims p dn)
     (n : Nat) (hn : n + 1 ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
     (T lo ll nP nIdx rs isP lg cvCw nF cvTaw : Word) (lps : List NIdx)
-    (cvC cvTa : IConstantVal) (hC : StageC dn vis fe env s₀.mem a₀) (hT : H T)
+    (cvC cvTa : IConstantVal) (hC : StageC dn vis fe env s₀.mem a₀) (hT : HW T)
     (hlps : decHL s₀.mem lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop s₀.mem)
     (hcv : DecB (fun m => decCVp m cvCw.toNat) s₀.mem cvC)
     (hta : DecB (fun m => decCVp m cvTaw.toNat) s₀.mem cvTa)
-    (hrs : H rs) (hni : nP.toNat + nIdx.toNat < 2 ^ 64) (hnf : nP.toNat + nF.toNat < 2 ^ 64)
+    (hrs : HW rs) (hni : nP.toNat + nIdx.toNat < 2 ^ 64) (hnf : nP.toNat + nF.toNat < 2 ^ 64)
     (hA : AbsOK s₀.mem)
     {TP : ConLeche.Name} {lpsP : List ConLeche.Name} {rsP : ConLeche.Level}
     {cvCP cvTaP : ConLeche.ConstantVal}

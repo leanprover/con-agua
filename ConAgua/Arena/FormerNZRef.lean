@@ -265,7 +265,7 @@ theorem fnz_ok {p : Prog} (hpp : PropReadProg p) (hpr : p.lookup "pi_result" = s
     obtain ⟨hS', hK'⟩ := hS1'.frame ((MemFrame.setCtl m1 192 (rdW (m.arr64 CTL) 192)).mono
       (A' := [LH]) (C' := [192]) (by simp) (by simp))
       (fun b hb => by simp at hb; subst hb; decide) (fun x hx => by simp at hx; subst hx; decide)
-    exact ⟨_, hrun true rfl, hS', hK1.trans hK', by unfold HW; decide⟩
+    exact ⟨_, hrun true rfl, hS', hK1.trans hK', by decide⟩
   · rw [fnzW.k_ls_node.arm2 _ _ _ _ _ _ _ _ _ _ hw0] at h
     simp only [List.headD_cons, List.tail_cons] at h
     have hN := nameN_rel _ hS1.nwf
@@ -291,8 +291,8 @@ theorem fnz_ok {p : Prog} (hpp : PropReadProg p) (hpr : p.lookup "pi_result" = s
       (fun b hb => by simp at hb; subst hb; decide) (fun x hx => by simp at hx; subst hx; decide)
     have hsub : ConLeche.Level.substPW ks vs (.ifAllZero ps) = PropWhen.bindZ.go (spwF ks vs) ps := rfl
     rcases hZ with ⟨hx, hpw⟩ | ⟨hx, qs, hpw, -⟩
-    · rw [hx]; exact ⟨_, hrun true (by rw [hsub, hpw]; rfl), hS3, hK1.trans hK3, by unfold HW; decide⟩
-    · rw [hx]; exact ⟨_, hrun false (by rw [hsub, hpw]; rfl), hS3, hK1.trans hK3, by unfold HW; decide⟩
+    · rw [hx]; exact ⟨_, hrun true (by rw [hsub, hpw]; rfl), hS3, hK1.trans hK3, by decide⟩
+    · rw [hx]; exact ⟨_, hrun false (by rw [hsub, hpw]; rfl), hS3, hK1.trans hK3, by decide⟩
 
 /-- **`former_never_zero_at`'s unified model** (`former_sort_loop` through its unified model, the
 other callees lifted). -/

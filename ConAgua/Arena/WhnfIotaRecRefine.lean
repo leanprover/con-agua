@@ -305,7 +305,7 @@ theorem erecPush_spec (p : Prog) (hp : p.lookup "erec_push" = some erecPushL) (k
 /-- Element `j` of a decoded handle slice. -/
 theorem hslice?_at {k : IdxKind} {a : Array Word} {o c : Nat} {l : List (Idx k)}
     (h : hslice? (aread a) o c = some l) (j : Nat) (hj : j < c) :
-    ∃ w, a[o + j]? = some w ∧ w.toNat < 2 ^ 32 ∧ l[j]? = some (decI w) := by
+    ∃ w, a[o + j]? = some w ∧ HW w ∧ l[j]? = some (decI w) := by
   obtain ⟨hl, hg⟩ := mapM_option_get _ _ _ h
   have := hg j (by simpa using hj)
   simp only [List.getElem_range] at this
@@ -316,7 +316,7 @@ theorem hslice?_at {k : IdxKind} {a : Array Word} {o c : Nat} {l : List (Idx k)}
 /-- Element `j` of a decoded handle slice (any reader). -/
 theorem hslice?_atR {k : IdxKind} {R : Nat → Option Word} {o c : Nat} {l : List (Idx k)}
     (h : hslice? R o c = some l) (j : Nat) (hj : j < c) :
-    ∃ w, R (o + j) = some w ∧ w.toNat < 2 ^ 32 ∧ l[j]? = some (decI w) := by
+    ∃ w, R (o + j) = some w ∧ HW w ∧ l[j]? = some (decI w) := by
   obtain ⟨hl, hg⟩ := mapM_option_get _ _ _ h
   have := hg j (by simpa using hj)
   simp only [List.getElem_range] at this
@@ -856,7 +856,7 @@ theorem vck_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   rw [show decO (rq.headD 0) = some (rq.headD 0 != 1) by
     unfold decO; rw [ite_eq_right q0]; split <;> grind]
   refine RefE.bind_right (L.Arena.liftFueled_some _ _ _) ?_
-  refine RefE.retIf (by simp) (by simp) (fun _ => ⟨⟨M1, hS1, hK1, hSt1⟩, rfl, by show HW (0 : Word); unfold HW; decide⟩)
+  refine RefE.retIf (by simp) (by simp) (fun _ => ⟨⟨M1, hS1, hK1, hSt1⟩, rfl, by decide⟩)
     fun q1 _ => ?_
   -- the parameters
   have hsa1 : SpineR m1 so sn args := hsa.keep hSt1.size hSt1.below hsat hspn
@@ -874,7 +874,7 @@ theorem vck_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   have hSt12 := hSt1.trans hSt2
   subst hr2
   refine RefE.retIf L.Arena.decBool_false_of (fun h => by simpa [decBool] using h)
-    (fun _ => ⟨⟨M2, hS2, hK1.trans hK2, hSt12⟩, rfl, by show HW (0 : Word); unfold HW; decide⟩) fun g0 _ => ?_
+    (fun _ => ⟨⟨M2, hS2, hK1.trans hK2, hSt12⟩, rfl, by decide⟩) fun g0 _ => ?_
   -- the constructor's type
   simp only [erRd_congr k2.1 k2.2.1]
   refine RefE.bindLift (fun _ => rfl) fun rt m3 c3 => ?_
@@ -906,7 +906,7 @@ theorem vck_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   subst hr4
   refine RefE.retIf L.Arena.decBool_false_of (fun h => by simpa [decBool] using h)
     (fun _ => ⟨⟨M4, hS4, hK1.trans (hK2.trans (hK3.trans hK4)), hSt14⟩, rfl,
-      by show HW (0 : Word); unfold HW; decide⟩) fun f0 _ => ?_
+      by decide⟩) fun f0 _ => ?_
   -- the indices
   simp only [erRd_congr k4.1 k4.2.1]
   have hsa4 : SpineR s4.mem so sn args := hsa.keep hSt14.size hSt14.below hsat hspn

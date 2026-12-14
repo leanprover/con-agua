@@ -81,7 +81,7 @@ theorem ApdEnv.of_den {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState
 /-! ## The parameter slice -/
 
 theorem hd_word {a : Array Word} {i : Nat} {x : NIdx} (h : hd? (aread a) i = some x) :
-    ∃ w, a[i]? = some w ∧ w.toNat < 2 ^ 32 ∧ decI w = x := by
+    ∃ w, a[i]? = some w ∧ HW w ∧ decI w = x := by
   unfold hd? at h
   cases e : a[i]? with
   | none => simp [e] at h
@@ -186,7 +186,7 @@ end levels
 
 theorem apd_sort_ok {m : Mem} {a : AState} (hA : ArenaR m a) (env : ApdEnv a) (n : Nat)
     (o l x r : Word) (ks : List ConLeche.Name)
-    (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks) (hx : H x) (L : ConLeche.Level)
+    (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks) (hx : HW x) (L : ConLeche.Level)
     (hL : denoteL a.store.ls (decI x) = some L) (hr : apdW IW n m x o l = some r) :
     r = if L.allParamsDefined ks then 1 else 0 := by
   have hlv : LvR (nameN a.store.lss.ls.ns) m x L := by
@@ -196,7 +196,7 @@ theorem apd_sort_ok {m : Mem} {a : AState} (hA : ArenaR m a) (env : ApdEnv a) (n
 
 theorem apd_const_ok {m : Mem} {a : AState} (hA : ArenaR m a) (env : ApdEnv a) (n : Nat)
     (o l y r : Word) (ks : List ConLeche.Name) (m1 : Mem)
-    (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks) (hy : H y) (Ls : List ConLeche.Level)
+    (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks) (hy : HW y) (Ls : List ConLeche.Level)
     (hL : denoteLs a.store.lss (decI y) = some Ls)
     (hn : apdC1 n m o l (lsNodeW m y) = some (r, m1)) :
     m1 = m ∧ r = if Ls.all (ConLeche.Level.allParamsDefined ks) then 1 else 0 := by
@@ -320,7 +320,7 @@ theorem apdTwin_node (ks : List ConLeche.Name) (memo : Std.HashMap EIdx Bool) (f
 /-- What the walk's word model says about the twin. -/
 def ApdGoOK (a : AState) (n : Nat) : Prop :=
   ∀ (m m' : Mem) (o l f h r : Word) (mp : Std.HashMap EIdx Bool) (ks : List ConLeche.Name),
-    ArenaR m a → NmsR (nameN a.store.lss.ls.ns) m IW o l ks → H h → apdMR m mp →
+    ArenaR m a → NmsR (nameN a.store.lss.ls.ns) m IW o l ks → HW h → apdMR m mp →
     apdGoW n m o l f h = some (r, m') →
     ∃ b mp', (ConRon.Arena.allLevelParamsDefinedGo ks mp f.toNat (decE h)).run a =
         .ok ((b, mp'), a) ∧ r = (if b then 1 else 0) ∧ apdMR m' mp' ∧ ApdFr m m'
@@ -331,8 +331,8 @@ variable {a : AState} (env : ApdEnv a)
 /-- The two-child shape (`app`, `lam`, `forallE`): the first child, then the second unless the
 first answered `false`. -/
 theorem apdBin_ok (n : Nat) (ih : ApdGoOK a n) (m m1 : Mem) (o l f : Word) (F : Nat) (x y r : Word)
-    (mp : Std.HashMap EIdx Bool) (ks : List ConLeche.Name) (hF1 : (f - 1).toNat = F) (hx : H x)
-    (hy : H y) (hA : ArenaR m a) (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks)
+    (mp : Std.HashMap EIdx Bool) (ks : List ConLeche.Name) (hF1 : (f - 1).toNat = F) (hx : HW x)
+    (hy : HW y) (hA : ArenaR m a) (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks)
     (hM : apdMR m mp) (hn : apdB1 n o l f y (apdGoW n m o l (f - 1) x) = some (r, m1)) :
     ∃ b₁ mp₁ m₀, (ConRon.Arena.allLevelParamsDefinedGo ks mp F (decE x)).run a =
         .ok ((b₁, mp₁), a) ∧ apdMR m₀ mp₁ ∧ ApdFr m m₀ ∧
@@ -361,7 +361,7 @@ theorem apdBin_ok (n : Nat) (ih : ApdGoOK a n) (m m1 : Mem) (o l f : Word) (F : 
 /-- The three-child shape (`letE`). -/
 theorem apdLet_ok (n : Nat) (ih : ApdGoOK a n) (m m1 : Mem) (o l f : Word) (F : Nat)
     (x y w r : Word) (mp : Std.HashMap EIdx Bool) (ks : List ConLeche.Name)
-    (hF1 : (f - 1).toNat = F) (hx : H x) (hy : H y) (hw : H w) (hA : ArenaR m a)
+    (hF1 : (f - 1).toNat = F) (hx : HW x) (hy : HW y) (hw : HW w) (hA : ArenaR m a)
     (hps : NmsR (nameN a.store.lss.ls.ns) m IW o l ks) (hM : apdMR m mp)
     (hn : apdL1 n o l f y w (apdGoW n m o l (f - 1) x) = some (r, m1)) :
     ∃ b₁ mp₁ m₀, (ConRon.Arena.allLevelParamsDefinedGo ks mp F (decE x)).run a =
@@ -408,7 +408,7 @@ theorem apdLet_ok (n : Nat) (ih : ApdGoOK a n) (m m1 : Mem) (o l f : Word) (F : 
     exact Or.inl ⟨hb, rfl, rfl⟩
 
 /-- The tail of every node: the final `put` records the answer. -/
-theorem apdFinish {m1 m2 : Mem} (h : Word) (hh : H h) (ks : List ConLeche.Name)
+theorem apdFinish {m1 m2 : Mem} (h : Word) (hh : HW h) (ks : List ConLeche.Name)
     (mp mp1 : Std.HashMap EIdx Bool) (F : Nat) (v : ENodeView) (b : Bool) (r : Word)
     (hv : a.store.view (decE h) = some v) (hmiss : mp[decE h]? = none)
     (harm : (apdArm ks mp F v).run a = .ok ((b, mp1), a)) (hr : r = if b then 1 else 0)
@@ -597,7 +597,7 @@ end step2
 theorem apdEntry_ok {vis : Word} {fe : IFEnv} {m m' : Mem}
     {a : AState} (n : Nat) (hS : StageR vis fe m a) (env : ApdEnv a) (o l e r : Word)
     (lps : List NIdx) (ks : List ConLeche.Name) (hks : lps.mapM (denoteN a.store.lss.ls.ns) = some ks)
-    (hdec : decHL m o.toNat l.toNat = some lps) (he : H e)
+    (hdec : decHL m o.toNat l.toNat = some lps) (he : HW e)
     (hM : rdW (m.arr64 CTL) apdSch.cs + 2 ≠ 0 → apdMR (mclearG apdSch m) ∅)
     (hb : apdEntryW n m o l e = some (r, m')) :
     ∃ b, (ConRon.Arena.allLevelParamsDefined lps (decE e)).run a = .ok (b, a) ∧
@@ -651,7 +651,7 @@ bounds the depth). -/
 @[refines ConRon.Arena.allLevelParamsDefinedGo]
 theorem alpdGo_refines (p : Prog) (hp : ApdProg p) (n : Nat) (s₀ : St) (a₀ : AState)
     (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (o l f h : Word)
-    (mp : Std.HashMap EIdx Bool) (ks : List ConLeche.Name) (hh : H h)
+    (mp : Std.HashMap EIdx Bool) (ks : List ConLeche.Name) (hh : HW h)
     (hS : StageR vis fe s₀.mem a₀) (env : ApdEnv a₀)
     (hps : NmsR (nameN a₀.store.lss.ls.ns) s₀.mem IW o l ks) (hM : apdMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "alpd_go" [o, l, f, h]
@@ -680,7 +680,7 @@ the twin side must provide `ApdEnv` (the name store well formed, the `sort`/`con
 `MemoRV` memo will do). The result is `0`/`1`; the stage relation and the pool's growth are kept. -/
 @[refines ConRon.Arena.allLevelParamsDefined]
 theorem allLevelParamsDefined_refines (p : Prog) (hp : ApdProg p) (_dn : NIdx → Option ConLeche.Name)
-    (vis : Word) (fe : IFEnv) (o l e : Word) (he : H e) (lps : List NIdx) :
+    (vis : Word) (fe : IFEnv) (o l e : Word) (he : HW e) (lps : List NIdx) :
     RefAM p "all_level_params_defined" [o, l, e]
       (fun m a => StageR vis fe m a ∧ decHL m o.toNat l.toNat = some lps ∧ ApdEnv a ∧
         (∃ ks, lps.mapM (denoteN a.store.lss.ls.ns) = some ks) ∧ ∃ mp0, apdMR m mp0)

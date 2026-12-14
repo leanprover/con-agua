@@ -75,7 +75,7 @@ theorem counts_iff {w5 w6 a b : Word} : (w5 = a ∧ w6 = b) ↔ (w5.toNat = a.to
 theorem fp_call {p : Prog} (h : StdProg p) {vis : Word}
     {fe : IFEnv} {a : AState} {n : Nat} {m m' : Mem} {nm k ca cb id : Word} {r : List Word}
     (hc : callW p n "find_pinned" [vis, nm, k, ca, cb, id] m = some (r, m'))
-    (hS : StageR vis fe m a) (hnm : nm.toNat < 2 ^ 32) (hk : k = 3 ∨ k = 4 ∨ k = 5)
+    (hS : StageR vis fe m a) (hnm : HW nm) (hk : k = 3 ∨ k = 4 ∨ k = 5)
     (hid : id.toNat < 7) :
     ∃ b a', (clausePT fe (decI nm) k ca cb (romPinT id.toNat)).run a = .ok (b, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r b := by

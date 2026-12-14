@@ -82,7 +82,7 @@ theorem CoreSpec.of_call1W {α : Type} [Inhabited α] {p : Prog} {n : Nat} {f : 
 /-! ## `defeqC`'s `find; put` at the eager bit -/
 
 /-- `dKeyG`'s decoding at two handle words and an eager bit. -/
-theorem dKeyG_dk (a b eb : Word) (hb : b.toNat < 2 ^ 32) (heb : eb ≤ 1) :
+theorem dKeyG_dk (a b eb : Word) (hb : HW b) (heb : eb ≤ 1) :
     dKeyG.dk a (genW b eb) = ((decE a, decE b), eb) := by
   have hg : eb.toNat < 2 ^ 32 := by rw [UInt64.le_iff_toNat_le] at heb; simp at heb; omega
   show (pairKey.dk a (genW b eb &&& 0xFFFFFFFF), genW b eb >>> 32) = _
@@ -92,7 +92,7 @@ theorem dKeyG_dk (a b eb : Word) (hb : b.toNat < 2 ^ 32) (heb : eb ≤ 1) :
 twin of `ModeR.setE`). -/
 theorem ModeR.setD {S : MemoSch} {m : Mem} {M : Std.HashMap ((EIdx × EIdx) × Word) Bool} {eb : Word}
     {t te : Std.HashMap (EIdx × EIdx) Bool} (hS : S.WF) (h : ModeR S dKeyG VB m M eb t te)
-    (heb : eb ≤ 1) (a b r : Word) (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) (m' : Mem)
+    (heb : eb ≤ 1) (a b r : Word) (ha : HW a) (hb : HW b) (m' : Mem)
     (hs : msetG S m a (genW b eb) r = some m') :
     ModeR S dKeyG VB m' (M.insert ((decE a, decE b), eb) (decB r)) eb
       (t.insert (decE a, decE b) (decB r)) te := by

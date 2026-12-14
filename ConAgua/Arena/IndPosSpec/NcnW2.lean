@@ -37,9 +37,9 @@ theorem ncnW_ok (k : Nat) (m m' : Mem) (a : AState) (ctx po pl us dO dL cv close
     (prog : List NestHole) (ds : List EIdx) (cvv : IConstantVal) (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word)
     (h : ncnW k m ctx po pl us dO dL cv closed = some (nf, m')) (hS : StageR vis fe m a)
     (hc : decCtx m ctx.toNat = some c) (hin : CtxIn m ctx.toNat (· < iwTop m)) (hs : HSl m po.toNat pl.toNat prog)
-    (hb : c.nP + c.names.length + pl.toNat < 2 ^ 64) (hus : H us)
+    (hb : c.nP + c.names.length + pl.toNat < 2 ^ 64) (hus : HW us)
     (hds : decHL m dO.toNat dL.toNat = some ds) (hdsb : ∀ j < dL.toNat, dO.toNat + j < iwTop m)
-    (hcl : H closed) (hcv : decCV (erecP m) cv.toNat = some cvv) (hR : RfInv m M G g) :
+    (hcl : HW closed) (hcv : decCV (erecP m) cv.toNat = some cvv) (hR : RfInv m M G g) :
     ∃ x a', (ConRon.Arena.nestCtorNf c prog (decI us) ds cvv (decE closed)).run a = .ok (x, a') ∧
       DecB (fun m => decNCN m nf.toNat) m' x ∧ nf.toNat + 5 ≤ iwTop m' ∧ RxPost fe vis m m' a' M G g := by
   rw [ncnW.arm1] at h

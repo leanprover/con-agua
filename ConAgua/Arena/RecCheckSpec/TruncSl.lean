@@ -42,7 +42,7 @@ local notation "V" => ConLeche.CheckMode.verified
 /-- A handle field of a record decoded in the cut pools, read at its word address. -/
 theorem truncH {k : IdxKind} {m : Mem} {w : Word} {i : Nat} {x : Idx k}
     (h : iwH (truncM m) (w.toNat + i) = some x) (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (w + UInt64.ofNat i)) ∧ decI (rdW (m.arr64 IW) (w + UInt64.ofNat i)) = x := by
+    HW (rdW (m.arr64 IW) (w + UInt64.ofNat i)) ∧ decI (rdW (m.arr64 IW) (w + UInt64.ofNat i)) = x := by
   have hi : w.toNat + i < iwTop m := by
     simp only [iwH, hd?] at h
     cases hw : iwA (truncM m) (w.toNat + i) with

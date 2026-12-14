@@ -179,7 +179,7 @@ theorem liNode_ok (op : AM LIdx) (W : Mem → Option (Word × Mem))
       AM.ok op a ∧ ArenaD m' (AM.st op a) ∧ AM.res op a = decI w ∧ MemFrame lvArrs lvCtl m m')
     (m : Mem) (a : AState) (h : Word) (m' : Mem) (hA : ArenaD m a)
     (hW : lvInternW.k_intern_zero (W m) = some (h, m')) :
-    AM.ok op a ∧ ArenaD m' (AM.st op a) ∧ AM.res op a = decI h ∧ h.toNat < 2 ^ 32 ∧
+    AM.ok op a ∧ ArenaD m' (AM.st op a) ∧ AM.res op a = decI h ∧ HW h ∧
       MemFrame lvArrs lvCtl m m' := by
   cases hI : W m with
   | none => rw [hI] at hW; simp [lvInternW.k_intern_zero] at hW
@@ -200,7 +200,7 @@ theorem node_run {op : AM LIdx} {a : AState} (ok : AM.ok op a) : op.run a = .ok 
 
 /-- **What a successful `lv_intern` gives.** -/
 def LIOk (L : Level) (m : Mem) (a : AState) (h : Word) (m' : Mem) : Prop :=
-  ∃ a', (internLevel L).run a = .ok (decI h, a') ∧ ArenaD m' a' ∧ h.toNat < 2 ^ 32 ∧
+  ∃ a', (internLevel L).run a = .ok (decI h, a') ∧ ArenaD m' a' ∧ HW h ∧
     MemFrame lvArrs lvCtl m m' ∧ LKeep a a' ∧ ViewsKept m m'
 
 set_option linter.constructorNameAsVariable false in
@@ -452,12 +452,12 @@ the handle `u`, the keys an `EREC` name slice, the values a `POOL` level slice (
 the reset memory, where the caller builds them). -/
 theorem lvSubIntW_ok (n : Nat) (m m' : Mem) (a : AState) (u ko kc vo vc h : Word) (L : Level)
     (ks : List Name) (vs : List Level) (hA : ArenaD m a) (hwf : NStoreWF a.store.lss.ls.ns)
-    (hu : u.toNat < 2 ^ 32) (hdu : denoteL a.store.ls (decI u) = some L)
+    (hu : HW u) (hdu : denoteL a.store.ls (decI u) = some L)
     (hk : NmsR (nameN a.store.lss.ls.ns) (m.set64 CTL 192 0) SPN ko kc ks)
     (hv : LvsR (nameN a.store.lss.ls.ns) (m.set64 CTL 192 0) vo vc vs)
     (hW : lvSubIntW n m u ko kc vo vc = some (h, m')) :
     ∃ a', (internLevel (Level.subst ks vs L)).run a = .ok (decI h, a') ∧ ArenaD m' a' ∧
-      h.toNat < 2 ^ 32 ∧ MemFrame (LH :: lvArrs) (192 :: lvCtl) m m' ∧ LKeep a a' := by
+      HW h ∧ MemFrame (LH :: lvArrs) (192 :: lvCtl) m m' ∧ LKeep a a' := by
   cases n with
   | zero => rw [lvSubIntW.eq_1] at hW; cases hW
   | succ n =>

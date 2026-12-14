@@ -65,7 +65,7 @@ step that keeps `AbsOK`. -/
 def OpfJ (cR : CallM) (J : Mem → Prop) (vis : Word) (fe : IFEnv) :
     Prop :=
   (∀ m m', AFr m m' → J m → J m') ∧
-  ∀ (N : Nat) (k e i : Word), H e → ∀ (m m' : Mem) (a : AState) (r : List Word),
+  ∀ (N : Nat) (k e i : Word), HW e → ∀ (m m' : Mem) (a : AState) (r : List Word),
     cR N "open_pis_at_fvars_f" [k, e, i] m = some (r, m') → StageR vis fe m a → J m →
     ∃ x a', (openPisAtFvarsF k.toNat (decI e) i.toNat).run a = .ok (x, a') ∧
       KeepPost vis fe decOLE m m' a' r x ∧ J m'
@@ -458,18 +458,18 @@ open L.Arena
 section sims
 variable {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
 
-theorem simPiResult (hS : StageR vis fe m a) {e : Word} (he : H e) :
+theorem simPiResult (hS : StageR vis fe m a) {e : Word} (he : HW e) :
     RSim (pirF m [CWF, e]) (piResult coreWalkFuel (decI e)) a (KP vis fe m decW0E) := by
   have h := (pirF_ok vis fe CWF e he).sim hS; rw [CWF_eq] at h; exact h
 
-theorem simGetAppFn (hS : StageR vis fe m a) {e : Word} (he : H e) :
+theorem simGetAppFn (hS : StageR vis fe m a) {e : Word} (he : HW e) :
     RSim (gafF m [CWF, e]) (getAppFn coreWalkFuel (decI e)) a (KP vis fe m decW0E) := by
   have h := (gafF_ok vis fe CWF e he).sim hS; rw [CWF_eq] at h; exact h
 
 /-- A reading `cR` of `open_pis_at_fvars_f` with `OpfJ` as a `RSim`: the stub contract's post and
 the invariant `J` after. -/
 theorem OpfJ.sim {cR : CallM} {J : Mem → Prop} (hO : OpfJ cR J vis fe) (N : Nat)
-    (hS : StageR vis fe m a) (hJ : J m) {k e i : Word} (he : H e) :
+    (hS : StageR vis fe m a) (hJ : J m) {k e i : Word} (he : HW e) :
     RSim (cR N "open_pis_at_fvars_f" [k, e, i] m) (openPisAtFvarsF k.toNat (decI e) i.toNat) a
       (fun b a' x => KP vis fe m decOLE b a' x ∧ J b.2) := by
   rintro ⟨r, m'⟩ h
@@ -488,7 +488,7 @@ def decFH (r : List Word) : Option Nat → Prop
   | none => r = [0, 0]
   | some i => r = [1, UInt64.ofNat i] ∧ i < 2 ^ 64
 
-theorem simFvarHead (hS : StageR vis fe m a) {e : Word} (he : H e) :
+theorem simFvarHead (hS : StageR vis fe m a) {e : Word} (he : HW e) :
     RSim (fvarHeadW m e) (ConRon.Arena.fvarHead (decI e)) a
       (fun b a' x => StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧ decFH b.1 x) := by
   rintro ⟨r, m'⟩ h
@@ -504,7 +504,7 @@ end sims
 
 theorem decHL_last {k : IdxKind} {m : Mem} {wo wl : Word} {xs : List (Idx k)}
     (h : decHL m wo.toNat wl.toNat = some xs) (hl : wl ≠ 0) (hb : wo.toNat + wl.toNat < 2 ^ 64) :
-    ∃ w, rdW (m.arr64 IW) (wo + wl - 1) = w ∧ H w ∧ xs.getLast? = some (decI w) := by
+    ∃ w, rdW (m.arr64 IW) (wo + wl - 1) = w ∧ HW w ∧ xs.getLast? = some (decI w) := by
   have hl0 : wl.toNat ≠ 0 := fun h0 => hl (UInt64.toNat_inj.mp (by simpa using h0))
   have hlen := decHL_length m h
   obtain ⟨w, h1, h2, h3⟩ := decHL_get' h (wl.toNat - 1) (by omega) (by omega)
@@ -550,7 +550,7 @@ theorem ofNat_sub_word (f : Nat) (d : Word) (hf : f < 2 ^ 64) (hd : d.toNat ≤ 
     UInt64.toNat_ofNat_of_lt' hf, UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)]
 
 theorem ih1W_sim (vis : Word) (fe : IFEnv) (n : Nat) (m : Mem)
-    (a : AState) (nP mo ml d x : Word) (motPos : List Nat) (hS : StageR vis fe m a) (hx : H x)
+    (a : AState) (nP mo ml d x : Word) (motPos : List Nat) (hS : StageR vis fe m a) (hx : HW x)
     (hmot : decNL m mo.toNat ml.toNat = some motPos) (hmt : mo.toNat + ml.toNat ≤ iwTop m) :
     RSim (ih1W n m nP mo ml d x) (ihStep nP.toNat motPos d.toNat (decI x)) a (KP vis fe m decIH) := by
   rcases n with _ | n
@@ -719,8 +719,8 @@ theorem ihsW_sim (vis : Word) (fe : IFEnv) (nP mo ml d : Word)
 theorem viewConstW {m : Mem} {a : AState} (hR : ArenaR m a) {w : Word} (hne : eViewW m w ≠ [])
     (hg : tagW w = 3) :
     (ConRon.Arena.viewConst (decE w)).run a = .ok (some (decI ((eViewW m w).tail.headD 0),
-      decI ((eViewW m w).tail.tail.headD 0)), a) ∧ H ((eViewW m w).tail.headD 0) ∧
-      H ((eViewW m w).tail.tail.headD 0) := by
+      decI ((eViewW m w).tail.tail.headD 0)), a) ∧ HW ((eViewW m w).tail.headD 0) ∧
+      HW ((eViewW m w).tail.tail.headD 0) := by
   obtain ⟨v, hv, hR'⟩ := eViewW_ok m a hR w hne
   have hhead := eViewW_head3 m w hne hg
   cases v with
@@ -743,7 +743,7 @@ theorem viewConstW {m : Mem} {a : AState} (hR : ArenaR m a) {w : Word} (hne : eV
 /-- A handle word of a fresh record, read stably. -/
 theorem rec_iwH_stab {kk : IdxKind} {m m' : Mem} {ws : List Word} {q : Word} (hq : q = rdW (m.arr64 CTL) 200)
     (hget : ∀ j < ws.length, (m'.arr64 IW)[(rdW (m.arr64 CTL) 200).toNat + j]? = ws[j]?)
-    (htop : iwTop m' = iwTop m + ws.length) (j : Nat) (hj : j < ws.length) (hw : H (ws[j]'hj)) :
+    (htop : iwTop m' = iwTop m + ws.length) (j : Nat) (hj : j < ws.length) (hw : HW (ws[j]'hj)) :
     StabD (fun m => (iwH m (q.toNat + j) : Option (Idx kk))) m' (decI (ws[j]'hj)) := by
   subst hq
   have hlt : (rdW (m.arr64 CTL) 200).toNat + j < iwTop m' := by rw [htop]; simp [iwTop]; omega
@@ -777,7 +777,7 @@ def decSlot (m' : Mem) (r : List Word) : Option ClassSlot → Prop
 
 theorem finW_sim (vis : Word) (fe : IFEnv) (n : Nat) (m : Mem)
     (a : AState) (nP mo ml d fo fl hd c : Word) (motPos : List Nat) (fvs : List EIdx)
-    (hS : StageR vis fe m a) (hH : H hd) (hfvs : decHL m fo.toNat fl.toNat = some fvs)
+    (hS : StageR vis fe m a) (hH : HW hd) (hfvs : decHL m fo.toNat fl.toNat = some fvs)
     (hft : fo.toNat + fl.toNat ≤ iwTop m) (hmot : decNL m mo.toNat ml.toNat = some motPos)
     (hmt : mo.toNat + ml.toNat ≤ iwTop m) :
     RSim (finW n m nP mo ml d fo fl hd c) (minorFin nP.toNat motPos d.toNat c.toNat fvs (decI hd)) a
@@ -878,7 +878,7 @@ theorem decSlot_pair {m : Mem} {r : List Word} {x : Option ClassSlot} (h : decSl
 
 theorem tailW_sim (vis : Word) (fe : IFEnv) (n : Nat) (m : Mem)
     (a : AState) (nP mo ml d fo fl concl c : Word) (motPos : List Nat) (fvs : List EIdx)
-    (hS : StageR vis fe m a) (hH : H concl) (hfvs : decHL m fo.toNat fl.toNat = some fvs)
+    (hS : StageR vis fe m a) (hH : HW concl) (hfvs : decHL m fo.toNat fl.toNat = some fvs)
     (hft : fo.toNat + fl.toNat ≤ iwTop m) (hmot : decNL m mo.toNat ml.toNat = some motPos)
     (hmt : mo.toNat + ml.toNat ≤ iwTop m) :
     RSim (tailW n m nP mo ml d fo fl concl c)
@@ -917,7 +917,7 @@ theorem tailW_sim (vis : Word) (fe : IFEnv) (n : Nat) (m : Mem)
 theorem minorW_sim (vis : Word) (fe : IFEnv) (cR : CallM)
     (J : Mem → Prop) (hO : OpfJ cR J vis fe) (n : Nat) (m : Mem)
     (a : AState) (nP mo ml d dom : Word) (motPos : List Nat) (hS : StageR vis fe m a) (hJ : J m)
-    (hH : H dom)
+    (hH : HW dom)
     (hmot : decNL m mo.toNat ml.toNat = some motPos) (hmt : mo.toNat + ml.toNat ≤ iwTop m) :
     RSim (minorW cR n m nP mo ml d dom) (ConRon.Arena.classReadMinor nP.toNat motPos d.toNat (decI dom)) a
       (fun b a' x => KP vis fe m decSlot b a' x ∧ J b.2) := by
@@ -1068,7 +1068,7 @@ theorem classReadSlot_spec (p : Prog) (hP : SlotProg p) (cR : CallM) (hcR : Call
 
 /-! ## Relational lemmas -/
 
-theorem tag_beq (e : Word) (hh : H e) (t : UInt32) (k : Nat) (hk : k < 16) (ht : t = UInt32.ofNat k) :
+theorem tag_beq (e : Word) (hh : HW e) (t : UInt32) (k : Nat) (hk : k < 16) (ht : t = UInt32.ofNat k) :
     (((decI e : EIdx).tag == t) = true) ↔ tagW e = UInt64.ofNat k := by
   subst ht
   have := decE_tag_eq e hh k hk
@@ -1097,7 +1097,7 @@ def slotMot (bs : BlockShape) (fe : IFEnv) (dom : EIdx) : AM (Option ClassSlot) 
     else pure none
 
 theorem slotMotW_sim (vis : Word) (fe : IFEnv) (n : Nat) (m : Mem)
-    (a : AState) (p dom : Word) (bs : BlockShape) (hS : StageR vis fe m a) (hH : H dom)
+    (a : AState) (p dom : Word) (bs : BlockShape) (hS : StageR vis fe m a) (hH : HW dom)
     (hb : BSOK m p.toNat bs) :
     RSim (slotMotW n m p vis dom) (slotMot bs fe (decI dom)) a (KP vis fe m decSlot) := by
   rcases n with _ | n
@@ -1223,7 +1223,7 @@ theorem slotMotW_afr {n : Nat} {m m' : Mem} {p vis dom : Word} {r : List Word}
 theorem slotW_sim (vis : Word) (fe : IFEnv) (cR : CallM)
     (J : Mem → Prop) (hO : OpfJ cR J vis fe) (n : Nat) (m : Mem)
     (a : AState) (p np mo ml d dom : Word) (bs : BlockShape) (motPos : List Nat)
-    (hS : StageR vis fe m a) (hJ : J m) (hH : H dom) (hb : BSOK m p.toNat bs)
+    (hS : StageR vis fe m a) (hJ : J m) (hH : HW dom) (hb : BSOK m p.toNat bs)
     (hmot : decNL m mo.toNat ml.toNat = some motPos) (hmt : mo.toNat + ml.toNat ≤ iwTop m) :
     RSim (slotW cR n m p vis np mo ml d dom)
       (ConRon.Arena.classReadSlot bs fe np.toNat motPos d.toNat (decI dom)) a
@@ -1344,11 +1344,11 @@ open L.Arena
 
 /-! ## Relational lemma -/
 
-theorem viewBindW {m : Mem} {a : AState} (hR : ArenaR m a) {w : Word} (hH : H w)
+theorem viewBindW {m : Mem} {a : AState} (hR : ArenaR m a) {w : Word} (hH : HW w)
     (hne : eViewW m w ≠ []) (hg : tagW w = 6) :
     (viewBind (decE w)).run a = .ok (some (decE ((eViewW m w).tail.headD 0),
       decE ((eViewW m w).tail.tail.headD 0)), a) ∧
-      H ((eViewW m w).tail.headD 0) ∧ H ((eViewW m w).tail.tail.headD 0) := by
+      HW ((eViewW m w).tail.headD 0) ∧ HW ((eViewW m w).tail.tail.headD 0) := by
   obtain ⟨hvok, hew⟩ := eViewW_forall m w hg hne
   obtain ⟨-, h1, h2⟩ := view_forall m a hR w hH hvok hg
   have hvb := viewBind_forall m a hR w hH hvok hg
@@ -1359,7 +1359,7 @@ theorem viewBindW {m : Mem} {a : AState} (hR : ArenaR m a) {w : Word} (hH : H w)
 section sims
 variable {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
 
-theorem simInst1 (hS : StageR vis fe m a) {e v : Word} (he : H e) :
+theorem simInst1 (hS : StageR vis fe m a) {e v : Word} (he : HW e) :
     RSim (i1F m [CWF, e, v, 0]) (instantiate1Fast coreWalkFuel (decI e) (decI v) 0)
       a (KP vis fe m decW0E) := by
   rintro ⟨r, m'⟩ hb
@@ -1393,14 +1393,14 @@ theorem slotsRest_sim (vis : Word) (fe : IFEnv) (cR : CallM)
     (J : Mem → Prop) (hO : OpfJ cR J vis fe) (p np : Word)
     (bs : BlockShape) (N : Nat)
     (ih : ∀ (m : Mem) (a : AState) (n mo ml d e : Word) (motPos : List Nat),
-      StageR vis fe m a → J m → H e → BSOK m p.toNat bs → decNL m mo.toNat ml.toNat = some motPos →
+      StageR vis fe m a → J m → HW e → BSOK m p.toNat bs → decNL m mo.toNat ml.toNat = some motPos →
       mo.toNat + ml.toNat ≤ iwTop m → d.toNat + n.toNat < 2 ^ 64 →
       RSim (slotsW cR N m p vis np n mo ml d e)
         (ConRon.Arena.classReadSlots bs fe np.toNat n.toNat motPos d.toNat (decI e)) a
         (fun b a' x => KP vis fe m decSlots b a' x ∧ J b.2))
     (m0 m2 : Mem) (a2 : AState) (n d dom body slotw mo2 ml2 : Word) (k : Nat) (motPos' : List Nat)
-    (slot : ClassSlot) (hS : StageR vis fe m2 a2) (hJ : J m2) (hg : IWGrow m0 m2) (hdom : H dom)
-    (hbody : H body)
+    (slot : ClassSlot) (hS : StageR vis fe m2 a2) (hJ : J m2) (hg : IWGrow m0 m2) (hdom : HW dom)
+    (hbody : HW body)
     (hb : BSOK m2 p.toNat bs) (hmot : decNL m2 mo2.toNat ml2.toNat = some motPos')
     (hmt : mo2.toNat + ml2.toNat ≤ iwTop m2) (hn : n.toNat = k + 1) (hd : d.toNat + n.toNat < 2 ^ 64)
     (hsl : StabD (fun m => decCS m slotw.toNat) m2 slot) :
@@ -1415,7 +1415,7 @@ theorem slotsRest_sim (vis : Word) (fe : IFEnv) (cR : CallM)
   by_cases hbig : 4294967296 ≤ fv
   · rw [nextW.k_intern_fvar.abort1 (hc1 := hbig)]; exact RSim.none
   rw [nextW.k_intern_fvar.arm1 (hc1 := hbig)]
-  have hfv : H fv := by
+  have hfv : HW fv := by
     have : ¬ (4294967296 : Word).toNat ≤ fv.toNat := fun e => hbig (UInt64.le_iff_toNat_le.mpr e)
     simp at this; exact this
   refine RSim.bind (K := nextW.k_instantiate1_fast cR N p vis np n d slotw mo2 ml2) (by rw [nextW.k_instantiate1_fast])
@@ -1455,14 +1455,14 @@ theorem slots_sims (vis : Word) (fe : IFEnv) (cR : CallM)
     (J : Mem → Prop) (hO : OpfJ cR J vis fe) (p np : Word)
     (bs : BlockShape) (N : Nat) :
     (∀ (m : Mem) (a : AState) (n mo ml d e : Word) (motPos : List Nat),
-      StageR vis fe m a → J m → H e → BSOK m p.toNat bs → decNL m mo.toNat ml.toNat = some motPos →
+      StageR vis fe m a → J m → HW e → BSOK m p.toNat bs → decNL m mo.toNat ml.toNat = some motPos →
       mo.toNat + ml.toNat ≤ iwTop m → d.toNat + n.toNat < 2 ^ 64 →
       RSim (slotsW cR N m p vis np n mo ml d e)
         (ConRon.Arena.classReadSlots bs fe np.toNat n.toNat motPos d.toNat (decI e)) a
         (fun b a' x => KP vis fe m decSlots b a' x ∧ J b.2)) ∧
     (∀ (m : Mem) (a : AState) (n mo ml d dom body slotw : Word) (motPos : List Nat) (k : Nat)
       (slot : ClassSlot),
-      StageR vis fe m a → J m → H dom → H body → BSOK m p.toNat bs →
+      StageR vis fe m a → J m → HW dom → HW body → BSOK m p.toNat bs →
       decNL m mo.toNat ml.toNat = some motPos → mo.toNat + ml.toNat ≤ iwTop m →
       n.toNat = k + 1 → d.toNat + n.toNat < 2 ^ 64 → StabD (fun m => decCS m slotw.toNat) m slot →
       RSim (nextW cR N m p vis np n mo ml d dom body slotw)

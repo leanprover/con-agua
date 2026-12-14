@@ -31,7 +31,7 @@ section subst
 variable (p : Prog) (vis : Word) (fe : IFEnv)
 
 /-- **`subst_const_all` refines `substConstAll`** at the walk fuel `4000000000`. -/
-def SubstCAll : Prop := ∀ nm r h : Word, H nm → H r → H h →
+def SubstCAll : Prop := ∀ nm r h : Word, HW nm → HW r → HW h →
   CallRef p "subst_const_all" [nm, r, 4000000000, h] (StageR vis fe)
     (substConstAll (decI nm) (decE r) coreWalkFuel (decE h)) (KeepPost vis fe decW0E)
 
@@ -43,14 +43,14 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {p : Pro
 @[refines ConRon.Arena.divModCertApplied]
 theorem divModCertApplied_refines (hD : DmProg5 p) (pr ho hl : Word) (hyps : List EIdx) :
     RefAM p "div_mod_cert_applied" [pr, ho, hl]
-      (fun m s => StageR vis fe m s ∧ H pr ∧ decHL m ho.toNat hl.toNat = some hyps ∧
+      (fun m s => StageR vis fe m s ∧ HW pr ∧ decHL m ho.toNat hl.toNat = some hyps ∧
         ho.toNat + hl.toNat ≤ iwTop m)
       (divModCertApplied (decE pr) hyps) (KeepPost vis fe decW0E) :=
   (applied_ref hD pr ho hl hyps).refAM
 
 @[refines ConRon.Arena.substConst0List]
 theorem substConst0List_refines (hD : DmProg5 p) (hs0 : SubstC0 p vis fe) (nm r o l : Word)
-    (hn : H nm) (hr : H r) (hyps : List EIdx) :
+    (hn : HW nm) (hr : HW r) (hyps : List EIdx) :
     RefAM p "subst_const0_list" [nm, r, o, l]
       (fun m s => StageR vis fe m s ∧ decHL m o.toNat l.toNat = some hyps ∧
         o.toNat + l.toNat ≤ iwTop m)

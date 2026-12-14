@@ -41,7 +41,7 @@ theorem inst1Set_run (x : EIdx × Nat) (r : EIdx) (a : AState) :
 theorem inst1Clear_run (a : AState) : inst1Clear.run a = .ok ((), withIC a ∅) := rfl
 
 theorem ArenaD.imemo_set (m m' : Mem) (a : AState) (hA : ArenaD m a) (h c v : Word)
-    (hh : h.toNat < 2 ^ 32) (hs : msetG imSch m h c v = some m') :
+    (hh : HW h) (hs : msetG imSch m h c v = some m') :
     ArenaD m' (withIC a (a.memos.inst1C.insert (decE h, c.toNat) (decE v))) := by
   have hf := msetG_frame imSch imSch_wf m m' h c v hs
   refine ⟨?_, DerR.of_store m' a _ (DerR.frameM _ _ m m' hf (by simp [IMEMO]) _ hA.der) rfl⟩
@@ -71,7 +71,7 @@ theorem viewProj_run (h : EIdx) (a : AState) :
 /-! ## The arms' probe and tail -/
 
 theorem itail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h c r : Word) (m' : Mem)
-    (hh : h.toNat < 2 ^ 32)
+    (hh : HW h)
     (hmk : ∀ r₃ m₃, mkr = some (r₃, m₃) →
       AM.ok op a₂ ∧ ArenaD m₃ (AM.st op a₂) ∧ AM.res op a₂ = decE r₃)
     (hb : instAppW.k_mk_app h c mkr = some (r, m')) :
@@ -97,7 +97,7 @@ theorem itail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h 
       simp only [StateT.run_bind, AM.run_of_ok _ _ hok, hres, except_ok_bind, inst1Set_run]; rfl
 
 theorem iprobe_ok (armW : Option (Word × Mem)) (miss : AM EIdx) (m m' : Mem) (a : AState)
-    (hA : ArenaD m a) (h c r : Word) (hh : h.toNat < 2 ^ 32)
+    (hA : ArenaD m a) (h c r : Word) (hh : HW h)
     (hhit : mfindG imSch m h c ≠ [] → (mfindG imSch m h c).headD 0 ≠ 0 →
       armW = some (rdW (m.arr64 IMEMO) ((mfindG imSch m h c).tail.headD 0 * 4 + 3), m))
     (hnone : mfindG imSch m h c = [] → armW = none)
@@ -128,7 +128,7 @@ theorem iprobe_ok (armW : Option (Word × Mem)) (miss : AM EIdx) (m m' : Mem) (a
 fuel `fu.toNat` (exactly: the counter is the twin's `fuel`; any L fuel). -/
 def IGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d v fu r : Word), ArenaD m a →
-    h.toNat < 2 ^ 32 → instW n m h d v fu = some (r, m') →
+    HW h → instW n m h d v fu = some (r, m') →
     ∃ a', (instantiate1Go (decE v) fu.toNat (decE h) d.toNat).run a = .ok (decE r, a') ∧
       ArenaD m' a'
 
@@ -140,7 +140,7 @@ def IArmRef (n : Nat) (armW : Nat → Mem → Word → Word → Word → Word �
 /-- The five arms, each at its tag. -/
 def IArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h d v fu r : Word), ArenaD m a →
-    h.toNat < 2 ^ 32 →
+    HW h →
     (tagW h = 4 →
       IArmRef n instAppW (instantiate1ArmApp (decE v) fu.toNat (decE h) d.toNat) m m' a h d v fu r) ∧
     (tagW h = 5 →
@@ -445,9 +445,9 @@ theorem instFast_run (F : Nat) (e v : EIdx) (d : Nat) (a : AState) :
   cases (instantiate1Go v F e d).run (withIC a ∅) <;> rfl
 
 theorem instEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
-    (e v d r : Word) (he : e.toNat < 2 ^ 32) (hb : instEntryW (n + 1) m e v d = some (r, m')) :
+    (e v d r : Word) (he : HW e) (hb : instEntryW (n + 1) m e v d = some (r, m')) :
     ∃ a', (instantiate1Fast coreWalkFuel (decE e) (decE v) d.toNat).run a = .ok (decE r, a') ∧
-      ArenaD m' a' ∧ r.toNat < 2 ^ 32 := by
+      ArenaD m' a' ∧ HW r := by
   have hcs : imSch.cs = 44 := rfl
   by_cases h0 : rdW (m.arr64 CTL) 44 + 2 = 0
   · simp [instEntryW, h0] at hb
@@ -472,13 +472,13 @@ L fuel (the walk's counter starts at `coreWalkFuel`). -/
 @[refines ConRon.Arena.instantiate1Fast]
 theorem instEntry_refines (p : Prog) (hp : InstProg p) (hpe : p.lookup "inst_entry" = some instEntry)
     (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaD s₀.mem a₀) (e v d : Word)
-    (he : e.toNat < 2 ^ 32) :
+    (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "inst_entry" [e, v, d]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (instantiate1Fast coreWalkFuel (decE e) (decE v) d.toNat) a₀ ∧
       ArenaD s'.mem (AM.st (instantiate1Fast coreWalkFuel (decE e) (decE v) d.toNat) a₀) ∧
       AM.res (instantiate1Fast coreWalkFuel (decE e) (decE v) d.toNat) a₀ = decE (r.headD 0) ∧
-      (r.headD 0).toNat < 2 ^ 32; ⊤⦄ := by
+      HW (r.headD 0); ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun (instEntry_spec p hp hpe (n + 1) s₀ e v d)

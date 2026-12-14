@@ -222,7 +222,7 @@ theorem typeW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD :
 /-- **`ind_ctor` against the twin's constructor constant.** -/
 theorem ctorRW_twin {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
     {c tt q : Word} {ct : IndCtorRec} (hF : CtF b m c.toNat ct) (hc : c.toNat + 6 < 2 ^ 63)
-    (htt : tt.toNat < 2 ^ 32) (h : ctorRW b.data m c tt = some (q, m')) :
+    (htt : HW tt) (h : ctorRW b.data m c tt = some (q, m')) :
     (ctT st ct (decI tt)).run a = .ok (resOf (ctT st ct (decI tt)) a, a) ∧ PExt m m' ∧
       q.toNat = topN m DLP + 1 ∧ LkR m' st ∧ RecAt m' q.toNat (resOf (ctT st ct (decI tt)) a) := by
   have hps := hD.psize

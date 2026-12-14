@@ -160,7 +160,7 @@ theorem appIota_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn :
         (decE node) (decE hd) va va.size) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   have hS := hs.rel
   have hR := hS.arena.base
-  have hW0 : HW 0 := by unfold HW; decide
+  have hW0 : HW 0 := by decide
   have hnone : ∀ (m' : Mem), m' = s₀.mem →
       CorePost decOptR dn s₀.mem vis fe MM eb ResW ([0, 0], m') none a₀ := fun m' hm => by
     subst hm; exact CorePost.ret hS (by simp [decOptR, decOpt]) ⟨hW0, hW0⟩

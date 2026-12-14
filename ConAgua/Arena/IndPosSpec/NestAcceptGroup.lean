@@ -82,7 +82,7 @@ theorem nagW.k_nest_accept_group_some {x : Option (List Word × Mem)} {r : List 
 
 /-- **`nest_accept_group` is `nestAcceptGroup`** over the decoded group and key slice. -/
 theorem nagW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (us dO dL : Word) (ds : List EIdx)
-    (hus : H us) : ∀ (n : Nat) (m m' : Mem) (a : AState) (gO gL kO kL : Word) (grp : List (NIdx × EIdx))
+    (hus : HW us) : ∀ (n : Nat) (m m' : Mem) (a : AState) (gO gL kO kL : Word) (grp : List (NIdx × EIdx))
     (keys : Array NestKey) (r : List Word),
     nagW n m us dO dL gO gL kO kL = some (r, m') → StageR vis fe m a →
     DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m ds →
@@ -183,7 +183,7 @@ decodes as the accepted keys). -/
 theorem nestAcceptGroup_refines (p : Prog) (L : NagLook p) (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (us dO dL gO gL kO kL : Word)
     (ds : List EIdx) (grp : List (NIdx × EIdx)) (keys : Array NestKey) (hS : StageR vis fe s₀.mem a₀)
-    (hus : H us) (hds : DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) s₀.mem ds)
+    (hus : HW us) (hds : DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) s₀.mem ds)
     (hgl : gL.toNat = grp.length) (hgb : gO.toNat + grp.length ≤ iwTop s₀.mem)
     (hgrp : GrpAt s₀.mem gO.toNat grp) (hks : KsB s₀.mem kO.toNat kL.toNat keys.toList)
     (hkb : kO.toNat + kL.toNat ≤ iwTop s₀.mem) :

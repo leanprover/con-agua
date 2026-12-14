@@ -116,7 +116,7 @@ theorem coreS_of_usFrame {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe :
 memo given). -/
 theorem hlbi_okC {p : Prog} (hp : HlF p) {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
     {M : ModeMaps} {eb : Word} (n : Nat) {m m' : Mem} {a : AState} {d w e : Word} {r : List Word}
-    (he : H e) (hS : CoreS dn m a vis fe M eb) (hI : IWOK m) (hM : ∃ mp, hbMR m mp)
+    (he : HW e) (hS : CoreS dn m a vis fe M eb) (hI : IWOK m) (hM : ∃ mp, hbMR m mp)
     (h : callW p n "has_loose_bvar_in" [d, w, e] m = some (r, m')) :
     ∃ b a', (hasLooseBVarIn d.toNat w.toNat (decE e)).run a = .ok (b, a') ∧
       r.headD 0 = (if b then 1 else 0) ∧ (∃ mp, hbMR m' mp) ∧ CoreS dn m' a' vis fe M eb ∧
@@ -141,7 +141,7 @@ theorem hlbi_okC {p : Prog} (hp : HlF p) {dn : NIdx → Option ConLeche.Name} {v
 the `hb` memo given). -/
 theorem hbFast_okC {p : Prog} (hp : HlF p) {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
     {M : ModeMaps} {eb : Word} (n : Nat) {m m' : Mem} {a : AState} {i e : Word} {r : List Word}
-    (he : H e) (hS : CoreS dn m a vis fe M eb) (hI : IWOK m) (hM : ∃ mp, hbMR m mp)
+    (he : HW e) (hS : CoreS dn m a vis fe M eb) (hI : IWOK m) (hM : ∃ mp, hbMR m mp)
     (h : callW p n "has_loose_b_var_b_fast" [i, e] m = some (r, m')) :
     ∃ b a', (hasLooseBVarBFast i.toNat (decE e)).run a = .ok (b, a') ∧
       r.headD 0 = (if b then 1 else 0) ∧ (∃ mp, hbMR m' mp) ∧ CoreS dn m' a' vis fe M eb ∧

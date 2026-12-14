@@ -191,7 +191,7 @@ def StkOK (m : Mem) (ws sp : Word) (c : Nat) (T : Std.HashMap Nat Nat) : Prop :=
 theorem note_ok {m m' : Mem} {a : AState} {ds : Array IDeclaration} {idx : Std.HashMap NIdx Nat}
     {ord tg ws : Word} {c : Nat} (hE : HEnv m a ds idx ord tg ws c) {T : Std.HashMap Nat Nat}
     (hT : TgtR m tg c T) (hTv : TgtV T c) {sp sp' : Word} (hS : StkOK m ws sp c T)
-    {i k : Nat} (hi : i < c) (hk : k < c) {w : Word} (hw : w.toNat < 2 ^ 32)
+    {i k : Nat} (hi : i < c) (hk : k < c) {w : Word} (hw : HW w)
     (h : hNoteW m w (UInt64.ofNat i) (UInt64.ofNat k) tg ws sp = some (sp', m')) :
     (∃ j, idx[(decI w : NIdx)]? = some j ∧ i < j ∧ j ≠ k ∧ T[j]? = none ∧
       sp'.toNat = sp.toNat + 1 ∧ MemFrame [IW] [] m m' ∧ HFr tg ws c m m' ∧
@@ -318,7 +318,7 @@ theorem notes_ok {a : AState} {ds : Array IDeclaration} {idx : Std.HashMap NIdx 
     {ord tg ws : Word} {c : Nat} {i k : Nat} (hi : i < c) (hk : k < c) :
     ∀ (ns : List Word) (m m' : Mem) (T : Std.HashMap Nat Nat) (sp sp' : Word),
     HEnv m a ds idx ord tg ws c → TgtR m tg c T → TgtV T c → StkOK m ws sp c T →
-    (∀ w ∈ ns, w.toNat < 2 ^ 32) →
+    (∀ w ∈ ns, HW w) →
     notesW m (UInt64.ofNat i) (UInt64.ofNat k) tg ws sp ns = some (sp', m') →
     ∃ (T' : Std.HashMap Nat Nat) (new : List Nat), TgtR m' tg c T' ∧ TgtV T' c ∧
       MemFrame [IW] [] m m' ∧ HFr tg ws c m m' ∧ stk m' ws sp' = stk m ws sp ++ new ∧

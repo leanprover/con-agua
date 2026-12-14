@@ -95,7 +95,7 @@ theorem ma_keep (n : Nat) :
       generalize hv : eViewW m h = v at hh
       by_cases hv0 : v = []
       · subst hv0; simp [maG1] at hh
-      have hH : H h := eViewW_H (by rw [hv]; exact hv0)
+      have hH : HW h := eViewW_H (by rw [hv]; exact hv0)
       by_cases hg : v.headD 0 = 0 ∨ v.headD 0 = 2 ∨ v.headD 0 = 8
       · rw [maG1_leaf n m no nl f h v hv0 hg] at hh
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hh); exact hM

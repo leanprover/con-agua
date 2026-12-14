@@ -118,7 +118,7 @@ theorem CoreS.readCaches {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : ASt
 
 /-! ## `residual_pw` -/
 
-theorem pr_viewSort_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem pr_viewSort_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h SORT) (hg : tagW h = 2) :
     a.store.viewSort (decE h) = some (decI (tfld m SORT (tierW h) (idxW h) 0)) := by
   have hvs := (L.Ind.view_sort_f m a hR h hh hv hg).1

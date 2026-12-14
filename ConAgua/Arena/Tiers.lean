@@ -77,7 +77,7 @@ def eKeyG : MemoKey (EIdx × Word) := genKey bmKey (fun _ _ h => by rw [h.2]; de
 def pairKey {k₁ k₂ : IdxKind} : MemoKey (Idx k₁ × Idx k₂) where
   dk k1 k2 := (decI k1, decI k2)
   ek x := (x.1.word.toUInt64, x.2.word.toUInt64)
-  ok k1 k2 := k1.toNat < 2 ^ 32 ∧ k2.toNat < 2 ^ 32
+  ok k1 k2 := HW k1 ∧ HW k2
   ek_dk k1 k2 h := by
     simp only [Prod.mk.injEq]
     exact ⟨(word_decI _ k1 h.1).mpr rfl, (word_decI _ k2 h.2).mpr rfl⟩
@@ -91,11 +91,11 @@ the second (`ctor ∣ us << 32`). -/
 def rrKey : MemoKey (NIdx × NIdx × LsIdx) where
   dk k1 k2 := (decI k1, decI (k2 &&& 0xFFFFFFFF), decI (k2 >>> 32))
   ek x := (x.1.word.toUInt64, x.2.1.word.toUInt64 ||| (x.2.2.word.toUInt64 <<< 32))
-  ok k1 _ := k1.toNat < 2 ^ 32
+  ok k1 _ := HW k1
   ek_dk k1 k2 h := by
-    have h1 : (k2 &&& 0xFFFFFFFF).toNat < 2 ^ 32 := by
+    have h1 : HW (k2 &&& 0xFFFFFFFF) := by
       rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-    have h2 : (k2 >>> 32).toNat < 2 ^ 32 := by
+    have h2 : HW (k2 >>> 32) := by
       have := k2.toNat_lt
       rw [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow]; simp; omega
     simp only [Prod.mk.injEq, (word_decI _ k1 h).mpr rfl, (word_decI _ _ h1).mpr rfl,
@@ -105,7 +105,7 @@ def rrKey : MemoKey (NIdx × NIdx × LsIdx) where
 
 /-- A handle-valued memo's value relation: the word is a handle word (below `2^32`, so the L
 code may compute with it) and denotes the entry. Independent of the memory. -/
-def VH (_ : Mem) (w : Word) (v : EIdx) : Prop := v = decE w ∧ w.toNat < 2 ^ 32
+def VH (_ : Mem) (w : Word) (v : EIdx) : Prop := v = decE w ∧ HW w
 
 /-- A `defeqC` value word: the verdict. -/
 def decB (w : Word) : Bool := w != 0
@@ -338,19 +338,19 @@ def pinW (m : Mem) (i : Nat) : Word := (m.arr64 PINS)[i]?.getD 0
 structure PinsFull (m : Mem) (p : Pins) : Prop where
   size : 87 ≤ (m.arr64 PINS).size
   names_size : p.names.size = 63
-  names_lt : ∀ i, i < 48 → (pinW m (1 + i)).toNat < 2 ^ 32
+  names_lt : ∀ i, i < 48 → HW (pinW m (1 + i))
   names : ∀ i (h : i < 48), p.names[i]'(by omega) = decI (pinW m (1 + i))
   /-- Slot `48` (`quotMkName`) is word `71`, past the reserved names. -/
-  quotMk_lt : (pinW m 71).toNat < 2 ^ 32
+  quotMk_lt : HW (pinW m 71)
   quotMk : p.names[48]'(by omega) = decI (pinW m 71)
   /-- Slots `49‥62` (the literals' names) are words `73‥86`, past the maximum `Nat` size. -/
-  lits_lt : ∀ i, i < 14 → (pinW m (73 + i)).toNat < 2 ^ 32
+  lits_lt : ∀ i, i < 14 → HW (pinW m (73 + i))
   lits : ∀ i (h : i < 14), p.names[49 + i]'(by omega) = decI (pinW m (73 + i))
-  lv_lt : (pinW m 52).toNat < 2 ^ 32 ∧ (pinW m 53).toNat < 2 ^ 32 ∧ (pinW m 54).toNat < 2 ^ 32
+  lv_lt : HW (pinW m 52) ∧ HW (pinW m 53) ∧ HW (pinW m 54)
   emptyLevels : p.emptyLevels = decI (pinW m 52)
   zeroLevel : p.zeroLevel = decI (pinW m 53)
   sortOne : p.sortOne = decI (pinW m 54)
-  reserved_lt : ∀ i, i < 16 → (pinW m (55 + i)).toNat < 2 ^ 32
+  reserved_lt : ∀ i, i < 16 → HW (pinW m (55 + i))
   reserved : p.reserved = (List.range 16).map fun i => decI (pinW m (55 + i))
   /-- The run's maximum `Nat` size in bytes (`Pins.maxNatSize`) is word `72`. -/
   maxNatSize : p.maxNatSize = (pinW m 72).toNat

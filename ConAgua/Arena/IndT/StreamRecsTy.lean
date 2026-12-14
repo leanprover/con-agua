@@ -87,8 +87,8 @@ open ConRon.Bridge.Inductives.RC (looseBVarsBoundedFast_pstep hasFvarFast_pstep)
 /-- **`stream_closed` refines `streamClosed`** (no error of its own): the bounded-variables walk,
 then the two free-variable walks, each by its `StageT` relation, `StageC` after by con-ron's
 steps. -/
-theorem sc_ref {G : Prop} {m : Mem} {a : AState} {s g : Word} (hs : H s)
-    (hg : H g) (hC : StageC dn vis fe env m a) (hA : AbsOK m) {sP gP : ConLeche.Expr}
+theorem sc_ref {G : Prop} {m : Mem} {a : AState} {s g : Word} (hs : HW s)
+    (hg : HW g) (hC : StageC dn vis fe env m a) (hA : AbsOK m) {sP gP : ConLeche.Expr}
     (hsP : denoteE a.store (decI s) = some sP) (hgP : denoteE a.store (decI g) = some gP) :
     RefE G (scE p m s g) (ConRon.Arena.streamClosed (decI s) (decI g)) a
       (fun v b a' => ScPost dn vis fe env m v.1 v.2 b a') := by
@@ -183,7 +183,7 @@ theorem rda_ref (hq : KnotStageProg p) (henv : ConLeche.EnvWF env) (N : Nat) (hN
   dsimp only
   -- the two domains
   refine RefE.bindSim (fun _ => rdaE.k_fvar_type_d.none ..)
-    (Q := fun r x m₁ a₁ => m₁ = m ∧ a₁ = a ∧ x = decI (r.headD 0) ∧ H (r.headD 0))
+    (Q := fun r x m₁ a₁ => m₁ = m ∧ a₁ = a ∧ x = decI (r.headD 0) ∧ HW (r.headD 0))
     (fun r m₁ h => by
       obtain ⟨rfl, hrun, hH⟩ := ftdW_ok m m₁ a hC.stage.check.arena.base ws hwsH r (ftdF_eq h)
       exact ⟨_, _, hrun, rfl, rfl, rfl, hH⟩)
@@ -191,7 +191,7 @@ theorem rda_ref (hq : KnotStageProg p) (henv : ConLeche.EnvWF env) (N : Nat) (hN
   subst m1 a1 x1
   rw [rdaE.k_fvar_type_d.arm1, ewg]
   refine RefE.bindSim (fun _ => rdaE.k_fvar_type_d_2.none ..)
-    (Q := fun r x m₁ a₁ => m₁ = m ∧ a₁ = a ∧ x = decI (r.headD 0) ∧ H (r.headD 0))
+    (Q := fun r x m₁ a₁ => m₁ = m ∧ a₁ = a ∧ x = decI (r.headD 0) ∧ HW (r.headD 0))
     (fun r m₁ h => by
       obtain ⟨rfl, hrun, hH⟩ := ftdW_ok m m₁ a hC.stage.check.arena.base wg hwgH r (ftdF_eq h)
       exact ⟨_, _, hrun, rfl, rfl, rfl, hH⟩)
@@ -360,7 +360,7 @@ theorem decOLE_four {m : Mem} {r : List Word} {x : Option (List EIdx × EIdx)} (
 open ConRon.Bridge.Inductives (openPisAtFvars_run PStep) in
 /-- `open_pis_at_fvars`, lifted, under `StageC`: `opa_ok` with con-ron's `openPisAtFvars_run`. -/
 theorem opa_sim (hP : StrTyProg p) (N : Nat) {m : Mem} {a : AState}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (n e : Word) (he : H e) {eP : ConLeche.Expr}
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (n e : Word) (he : HW e) {eP : ConLeche.Expr}
     (hd : denoteE a.store (decI e) = some eP) :
     Sim (callW p N "open_pis_at_fvars" [n, e, 0] m) (openPisAtFvars n.toNat (decI e) 0) a
       (fun r x m' a' => StageC dn vis fe env m' a' ∧ IWGrow m m' ∧ decOLE m' r x ∧ AbsOK m' ∧
@@ -382,7 +382,7 @@ site calls `unresolved_consts_error`, `uce_errClaim_hi`), the inference and the 
 theorem rtyc_ref (hP : StrTyProg p) (hq : KnotStageProg p) (henv : ConLeche.EnvWF env)
     (hApd : ApdF p) (hCrf : CrfF p) (N : Nat) (hN : N ≤ 2 ^ 62) {m : Mem} {a : AState}
     {lo ll n s g : Word} {lps : List NIdx} {lpsP : List ConLeche.Name} {sP gP : ConLeche.Expr}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hs : H s) (hg : H g)
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hs : HW s) (hg : HW g)
     (hl : decHL m lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop m)
     (hlps : Frontend.denoteNList a.store.ns lps = some lpsP)
     (hsP : denoteE a.store (decI s) = some sP) (hgP : denoteE a.store (decI g) = some gP) :
@@ -487,7 +487,7 @@ in `rtyc_ref`, the two inferences (`inferC_rsim`), the two definitional equaliti
 theorem ra_ref (hq : KnotStageProg p) (henv : ConLeche.EnvWF env)
     (hApd : ApdF p) (hCrf : CrfF p) (N : Nat) (hN : N ≤ 2 ^ 62) {m : Mem} {a : AState}
     {lo ll s g : Word} {lps : List NIdx} {lpsP : List ConLeche.Name} {sP gP : ConLeche.Expr}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hs : H s) (hg : H g)
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hs : HW s) (hg : HW g)
     (hl : decHL m lo.toNat ll.toNat = some lps) (hlb : lo.toNat + ll.toNat ≤ iwTop m)
     (hlps : Frontend.denoteNList a.store.ns lps = some lpsP)
     (hsP : denoteE a.store (decI s) = some sP) (hgP : denoteE a.store (decI g) = some gP) :

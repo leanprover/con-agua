@@ -272,7 +272,7 @@ slice `(o, l)`. -/
 @[refines ConRon.Arena.teleApplied]
 theorem teleApplied_ref (hX : OfListLoopProg p) :
     ∀ (tys : List EIdx) (e i o l : Word), CallRef p "tele_applied" [e, i, o, l]
-      (fun m s => StageR vis fe m s ∧ H e ∧ decHL m o.toNat l.toNat = some tys ∧
+      (fun m s => StageR vis fe m s ∧ HW e ∧ decHL m o.toNat l.toNat = some tys ∧
         o.toNat + l.toNat ≤ iwTop m ∧ i.toNat + l.toNat < 2 ^ 64)
       (teleApplied (decE e) i.toNat tys) (KeepPost vis fe decW0E) := by
   have hM := hX.toMasterProg
@@ -320,7 +320,7 @@ variable {vis : Word} {fe : IFEnv} {p : Prog}
 
 /-- `of_list_proofs_at`'s loop from proof `i` on: the substituted proofs `ys` of the rest written
 at `IW[q + i ‥ q + l)`, after the `outs` already there. -/
-theorem ofListProofsAt_loop (hsA : SubstCAll p vis fe) {c v o l q : Word} (hc : H c) (hv : H v)
+theorem ofListProofsAt_loop (hsA : SubstCAll p vis fe) {c v o l q : Word} (hc : HW c) (hv : HW v)
     {ps : List EIdx} {m0 : Mem} (hq : iwTop m0 = q.toNat) (hsl0 : L.Rom.SliceR m0 o l ps) :
     ∀ (rest : List EIdx) (n : Nat) (i : Word) (m mf : Mem) (a : AState) (outs : List EIdx),
       i.toNat + rest.length = l.toNat → ps.drop i.toNat = rest →
@@ -392,7 +392,7 @@ theorem ofListProofsAt_loop (hsA : SubstCAll p vis fe) {c v o l q : Word} (hc : 
 `EREC` slice `(o, l)`: the substituted proofs, a fresh `IW` slice. -/
 @[refines ConRon.Arena.ofListProofsAt]
 theorem ofListProofsAt_ref (hX : OfListLoopProg p) (hsA : SubstCAll p vis fe) {c v : Word}
-    (hc : H c) (hv : H v) (ps : List EIdx) (o l : Word) :
+    (hc : HW c) (hv : HW v) (ps : List EIdx) (o l : Word) :
     CallRef p "of_list_proofs_at" [c, v, o, l]
       (fun m s => StageR vis fe m s ∧ L.Rom.SliceR m o l ps)
       (ofListProofsAt (decI c) (decE v) ps) (KeepPost vis fe (decRL (fun m => decHL m) 0)) := by
@@ -425,7 +425,7 @@ end proofsAt
 theorem StmtAt.rd {m : Mem} {q : Word} {st : List EIdx × EIdx} (hI : IWOK m) (h : StmtAt m q st) :
     ∃ ho hl e : Word, rdW (m.arr64 IW) q = ho ∧ rdW (m.arr64 IW) (q + 1) = hl ∧
       rdW (m.arr64 IW) (q + 2) = e ∧ q.toNat + 3 ≤ iwTop m ∧ ho.toNat + hl.toNat ≤ iwTop m ∧
-      decHL m ho.toNat hl.toNat = some st.1 ∧ H e ∧ st.2 = decE e := by
+      decHL m ho.toNat hl.toNat = some st.1 ∧ HW e ∧ st.2 = decE e := by
   obtain ⟨ho, hl, e0, ⟨hp3, h0, h1, h2⟩, hbd, hdh, he, hst2⟩ := h
   have hsz := hI.iwSize; have hiw := hI.iw
   refine ⟨ho, hl, e0, rdW_iw_of h0 rfl, rdW_iw_of h1 (L.toNat_add_one_of_lt (by omega)),
@@ -896,7 +896,7 @@ substituted (`ofListProofsAt_ref`), the guard (`olpgC`), on `true` the attempt (
 declined variant moves on; no variant left is the twin's `fail`. -/
 theorem loopE_ref (hX : OfListLoopProg p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hsA : SubstCAll p vis fe)
-    (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : H c) (hv : H v) {nm : ConLeche.Name}
+    (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : HW c) (hv : HW v) {nm : ConLeche.Name}
     {vE : ConLeche.Expr} (hvf : vE.hasFvar = false) (ss : List (List EIdx × EIdx))
     (hiso : (iso != 0) = true ↔ nm = ConLeche.stringOfListName) :
     ∀ (ips : List INatOpPinSet) (psPs : List ConLeche.NatOpPinSet) (vo vl : Word) (k : Nat),
@@ -1036,7 +1036,7 @@ its call (`loopE_ref` on its unified model; the errors' claims under `VerdictCtx
 @[refines ConRon.Arena.checkOfListLoop]
 theorem colLoop_ref (hX : OfListLoopProg p) (hq : KnotStageProg p)
     (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) (hsA : SubstCAll p vis fe)
-    (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : H c) (hv : H v) {nm : ConLeche.Name}
+    (henv : ConLeche.EnvWF env) (c v iso so sl : Word) (hc : HW c) (hv : HW v) {nm : ConLeche.Name}
     {vE : ConLeche.Expr} (hvf : vE.hasFvar = false) (ss : List (List EIdx × EIdx)) :
     ∀ (ips : List INatOpPinSet) (psPs : List ConLeche.NatOpPinSet) (vo vl : Word) (k : Nat),
       k ≤ 2 ^ 62 → ∀ (m : Mem) (a : AState),

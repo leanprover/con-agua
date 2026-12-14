@@ -199,9 +199,9 @@ variable (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
 
 theorem tcpPW_ok (k : Nat) (m m' : Mem) (a : AState) (pfo pfl e z : Word) (pfvs : List EIdx)
     (h : tcpPW k m pfo pfl e = some (z, m')) (hS : StageR vis fe m a)
-    (hpf : decHL m pfo.toNat pfl.toNat = some pfvs) (hpb : pfo.toNat + pfl.toNat ≤ iwTop m) (he : H e)
+    (hpf : decHL m pfo.toNat pfl.toNat = some pfvs) (hpb : pfo.toNat + pfl.toNat ≤ iwTop m) (he : HW e)
     (hP : PosMR m) :
-    ∃ a', (ConRon.Arena.targetCanonParams pfvs (decE e)).run a = .ok (decE z, a') ∧ H z ∧ StageR vis fe m' a' ∧
+    ∃ a', (ConRon.Arena.targetCanonParams pfvs (decE e)).run a = .ok (decE z, a') ∧ HW z ∧ StageR vis fe m' a' ∧
       IWGrow m m' ∧ PosMR m' := by
   unfold tcpPW at h
   -- the openers' offset as recorded: `0` for an empty slice

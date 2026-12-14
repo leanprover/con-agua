@@ -128,9 +128,9 @@ theorem fieldsRef_step (n : Nat) (ih : NbRef p dn vis fe env n) : FieldsRef p dn
   · rw [nfE.k_intern_fvar.abort1 p n vis ctx fu po pl base nF j kO kL dO dL b _ _ _ r3 m2 hfvb]
     exact RefE.of_cls0 rfl
   rw [nfE.k_intern_fvar.arm1 p n vis ctx fu po pl base nF j kO kL dO dL b _ _ _ r3 m2 hfvb]
-  have hfvH : H (r3.headD 0) := by
+  have hfvH : HW (r3.headD 0) := by
     have : ¬ (4294967296 : Word).toNat ≤ (r3.headD 0).toNat := fun e => hfvb (UInt64.le_iff_toNat_le.mpr e)
-    simp only [H]; simpa using this
+    simp only [HW]; simpa using this
   obtain ⟨a2, hrun2, hS2, hg2⟩ := internFVar_stage hS1 (base + j) d hd hfv
   have e2 : (internFVarE (base.toNat + j.toNat) (decI d)).run a1 = .ok (decI (r3.headD 0), a2) := by
     simpa [internFVarE, hbj, decE_eq] using hrun2

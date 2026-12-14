@@ -325,7 +325,7 @@ theorem partsHsrc_grow {m m' : Mem} (hg : IWGrow m m') {q : Word} (hq9 : q.toNat
 theorem partsShapeWords {m m' : Mem} (hg : IWGrow m m') {q : Word} {bs : BlockShape}
     (hq : DecB (fun m => decBS m q.toNat) m bs) (hq9 : q.toNat + 9 ≤ iwTop m) :
     rdW (m'.arr64 IW) (q + 4) = UInt64.ofNat bs.nP ∧ bs.nP < 2 ^ 64 ∧
-      H (rdW (m'.arr64 IW) (q + 6)) ∧ decI (rdW (m'.arr64 IW) (q + 6)) = bs.resSort := by
+      HW (rdW (m'.arr64 IW) (q + 6)) ∧ decI (rdW (m'.arr64 IW) (q + 6)) = bs.resSort := by
   have hqt : decBS (truncM m) q.toNat = some bs := hq
   obtain ⟨-, -, hnp, -, hsort, -, -⟩ := decBS_some hqt
   have hT : iwTop m < 2 ^ 64 := (rdW (m.arr64 CTL) 200).toNat_lt

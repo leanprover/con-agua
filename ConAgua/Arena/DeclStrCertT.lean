@@ -184,7 +184,7 @@ variable {vis : Word} {fe : IFEnv} {p : Prog}
 /-- `pin_at(i)` leaves the memory alone and reads the twin's pin. -/
 theorem pinAtCallS (hpa : p.lookup "pin_at" = some pinAtL) {a : AState} {i : Word} {n : Nat}
     {m m' : Mem} {r : List Word} (hP : PinsR m a.pins) (h : callW p n "pin_at" [i] m = some (r, m')) :
-    m' = m ∧ H (r.headD 0) ∧ (pinAt i.toNat).run a = .ok (decI (r.headD 0), a) := by
+    m' = m ∧ HW (r.headD 0) ∧ (pinAt i.toNat).run a = .ok (decI (r.headD 0), a) := by
   obtain ⟨s1, hs1, hm1, -, hl1, hrun1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (pinAt_refines p hpa n _ a hP i) h
   exact ⟨by rw [← hs1, hm1], hl1, hrun1⟩
@@ -381,11 +381,11 @@ theorem defnLpFree_call (hX : StrCertProg p) {n : Nat} {m m' : Mem} {found q : W
 /-- `defn_value`'s answer: the hit flag and the value word. -/
 def decDV (r : List Word) : Option EIdx → Prop
   | none => r.headD 0 = 0
-  | some v => r.headD 0 = 1 ∧ H (r.tail.headD 0) ∧ decI (r.tail.headD 0) = v
+  | some v => r.headD 0 = 1 ∧ HW (r.tail.headD 0) ∧ decI (r.tail.headD 0) = v
 
 /-- **`defn_value(vis, c)` is the twin's `defnValue fe c`**; a read. -/
 @[refines ConRon.Arena.defnValue]
-theorem defnValue_call (hX : StrCertProg p) {n : Nat} {m m' : Mem} {c : Word} (hc : H c)
+theorem defnValue_call (hX : StrCertProg p) {n : Nat} {m m' : Mem} {c : Word} (hc : HW c)
     {r : List Word} (hE : EnvR m vis fe) (h : callW p n "defn_value" [vis, c] m = some (r, m')) :
     m' = m ∧ decDV r (defnValue fe (decI c)) := by
   cases n with
@@ -420,7 +420,7 @@ theorem defnValue_call (hX : StrCertProg p) {n : Nat} {m m' : Mem} {c : Word} (h
       obtain ⟨wv, -, hk5, hwl, hwd⟩ := decCI_defn_val hci
       have e5 : erRd m (r1.tail.headD 0 + CI.defnValue) = wv := (erRdOK m).at _ rfl hk5
       refine ⟨rfl, rfl, ?_, ?_⟩
-      · show H (erRd m (r1.tail.headD 0 + CI.defnValue)); rw [e5]; exact hwl
+      · show HW (erRd m (r1.tail.headD 0 + CI.defnValue)); rw [e5]; exact hwl
       · show decI (erRd m (r1.tail.headD 0 + CI.defnValue)) = v; rw [e5]; exact hwd
     · simp only [(erRd_of_erecP hw').1, ne_eq, hne, not_false_eq_true, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at hw
       obtain ⟨rfl, rfl⟩ := hw

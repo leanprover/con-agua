@@ -39,8 +39,8 @@ include hv hf hput hgo
 fuel `f.toNat` of the L fuel word `f`, at every exec depth `n`. -/
 @[refines ConRon.Arena.mentionsConstGo]
 theorem mentionsConstGo_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis f T h : Word) (mp : Std.HashMap EIdx Bool) (hh : H h)
-    (hT : H T) (hS : StageR vis fe s₀.mem a₀) (hM : mcMR s₀.mem mp) :
+    (fe : IFEnv) (vis f T h : Word) (mp : Std.HashMap EIdx Bool) (hh : HW h)
+    (hT : HW T) (hS : StageR vis fe s₀.mem a₀) (hM : mcMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "mentions_const_go" [f, T, h]
     ⦃fun r s' => LocEq s' s₀ ∧
       AM.ok (ConRon.Arena.mentionsConstGo (decI T) mp f.toNat (decE h)) a₀ ∧
@@ -94,8 +94,8 @@ include hv hf hput hgo hcl hp
 one memoised walk from `coreWalkFuel`, at every exec depth. -/
 @[refines ConRon.Arena.mentionsConst]
 theorem mentionsConst_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis T e : Word) (mp0 : Std.HashMap EIdx Bool) (hh : H e)
-    (hT : H T) (hS : StageR vis fe s₀.mem a₀) (hM : mcMR s₀.mem mp0) :
+    (fe : IFEnv) (vis T e : Word) (mp0 : Std.HashMap EIdx Bool) (hh : HW e)
+    (hT : HW T) (hS : StageR vis fe s₀.mem a₀) (hM : mcMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "mentions_const" [T, e]
     ⦃fun r s' => LocEq s' s₀ ∧
       AM.ok (ConRon.Arena.mentionsConst (decI T) (decE e)) a₀ ∧
@@ -141,7 +141,7 @@ include hf hput hins in
 /-- **`has_loose_b_var_b_ins` refines `hasLooseBVarBIns`**: the answer's word is recorded in the memo. -/
 @[refines ConRon.Arena.hasLooseBVarBIns]
 theorem hasLooseBVarBIns_refines (n : Nat) (s₀ : St) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv)
-    (vis : Word) (a₀ : AState) (e i r : Word) (b : Bool) (mp : Std.HashMap (EIdx × Nat) Bool) (he : H e)
+    (vis : Word) (a₀ : AState) (e i r : Word) (b : Bool) (mp : Std.HashMap (EIdx × Nat) Bool) (he : HW e)
     (hr : r = if b then 1 else 0) (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "has_loose_b_var_b_ins" [e, i, r]
     ⦃fun rr s' => LocEq s' s₀ ∧ rr.headD 0 = r ∧
@@ -160,7 +160,7 @@ include hv hf hput hins hgo hbp in
 `bvbW_stageW`). -/
 @[refines ConRon.Arena.hasLooseBVarBGo]
 theorem hasLooseBVarBGo_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis f i h : Word) (mp : Std.HashMap (EIdx × Nat) Bool) (hh : H h)
+    (fe : IFEnv) (vis f i h : Word) (mp : Std.HashMap (EIdx × Nat) Bool) (hh : HW h)
     (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "has_loose_b_var_b_go" [f, i, h]
     ⦃fun r s' => LocEq s' s₀ ∧
@@ -191,7 +191,7 @@ on entry), one memoised walk from `coreWalkFuel`. -/
 @[refines ConRon.Arena.hasLooseBVarBFast]
 theorem hasLooseBVarBFast_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
     (fe : IFEnv) (vis i e : Word) (mp0 : Std.HashMap (EIdx × Nat) Bool)
-    (hh : H e) (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp0) :
+    (hh : HW e) (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "has_loose_b_var_b_fast" [i, e]
     ⦃fun r s' => LocEq s' s₀ ∧
       AM.ok (ConRon.Arena.hasLooseBVarBFast i.toNat (decE e)) a₀ ∧

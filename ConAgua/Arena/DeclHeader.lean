@@ -84,7 +84,7 @@ theorem resFromW_miss (n : Nat) : ∀ (m : Mem) (x j : Word), j.toNat ≤ 16 →
       simpa [rdW, pinW, this] using he
 
 /-- **A miss of `reserved_contains` is a miss of `reservedBasisNames`.** -/
-theorem resContW_miss {m : Mem} {a : AState} {n : Nat} {x : Word} (hx : x.toNat < 2 ^ 32)
+theorem resContW_miss {m : Mem} {a : AState} {n : Nat} {x : Word} (hx : HW x)
     (h : resContW n m x = some 0) (hP : PinsR m a.pins) :
     ∃ l, reservedBasisNames.run a = .ok (l, a) ∧ l.contains (decI x) = false := by
   cases n with

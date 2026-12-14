@@ -85,7 +85,7 @@ theorem tmn_ref (n : Nat) (hn : n ≤ 2 ^ 62) : ∀ {m : Mem} {a : AState}
     {nfs : List NestCtorNf} {pP : ConLeche.BlockShape} {formerTysP pfvsP dsP : List ConLeche.Expr}
     {usP : List ConLeche.Level} {ctorsP : List (ConLeche.ConstantVal × Nat)}
     {nfsP : List ConLeche.NestCtorNf},
-    StageC dn vis fe env m a → AbsOK m → BSOK m q.toNat bs → H us →
+    StageC dn vis fe env m a → AbsOK m → BSOK m q.toNat bs → HW us →
     decHL m fto.toNat ftl.toNat = some formerTys → fto.toNat + ftl.toNat ≤ iwTop m →
     HSl0 m pfo pfl pfvs → HSl0 m dso dsl ds →
     DecB (fun m => decPL m (decCN m) cto.toNat ctl.toNat) m ctors → cto.toNat + ctl.toNat < 2 ^ 64 →
@@ -220,7 +220,7 @@ theorem targetMajorNfs_refinesC (hL : TmnLook p) (n : Nat) (hn : n ≤ 2 ^ 62) (
     (q fto ftl pfo pfl us dso dsl cto ctl nfo nfl : Word)
     (bs : BlockShape) (formerTys pfvs ds : List EIdx) (ctors : List (IConstantVal × Nat))
     (nfs : List NestCtorNf) (hC : StageC dn vis fe env s₀.mem a₀) (hA : AbsOK s₀.mem)
-    (hbs : BSOK s₀.mem q.toNat bs) (hus : H us)
+    (hbs : BSOK s₀.mem q.toNat bs) (hus : HW us)
     (hft : decHL s₀.mem fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop s₀.mem)
     (hpf : HSl0 s₀.mem pfo pfl pfvs) (hds : HSl0 s₀.mem dso dsl ds)

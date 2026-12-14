@@ -90,7 +90,7 @@ l_model natEqCtx_specW (p : Prog) (hp : p.lookup "nat_eq_ctx" = some natEqCtx)
 def NatCtxR (m : Mem) (r : List Word) (c : EIdx × EIdx × EIdx × NIdx × EIdx × EIdx × EIdx × EIdx) :
     Prop :=
   ∃ wx wy wz wn wsx wsy wt wf : Word, c = (decE wx, decE wy, decE wz, decI wn, decE wsx, decE wsy,
-      decE wt, decE wf) ∧ H wx ∧ H wy ∧ H wz ∧ H wn ∧ H wsx ∧ H wsy ∧ H wt ∧ H wf ∧
+      decE wt, decE wf) ∧ HW wx ∧ HW wy ∧ HW wz ∧ HW wn ∧ HW wsx ∧ HW wsy ∧ HW wt ∧ HW wf ∧
     (r.headD 0).toNat + 8 ≤ iwTop m ∧ ∀ (j : Nat) (hj : j < 8),
       iwA m ((r.headD 0).toNat + j) = some ([wx, wy, wz, wn, wsx, wsy, wt, wf][j])
 
@@ -109,7 +109,7 @@ theorem pw_of_rec {m m' : Mem} {pi : Word} (hP : PinRecAt m pi) (hI : IWOK m) (h
 
 theorem natEqCtx_ref (hN : NatSubProg' p) (pi d : Word) :
     CallRef p "nat_eq_ctx" [pi, d]
-      (fun m a => StageR vis fe m a ∧ PinRecAt m pi ∧ H d)
+      (fun m a => StageR vis fe m a ∧ PinRecAt m pi ∧ HW d)
       (natEqCtxT d.toNat) (KeepPost vis fe NatCtxR) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hP, hd⟩ hc => ?_
   have hw := callW_model (M := fun mm => natEqCtxW p (k + 1) mm pi d) (natEqCtx_specW p hN.lNatEqCtx (k + 1) · pi d) hc
@@ -119,7 +119,7 @@ theorem natEqCtx_ref (hN : NatSubProg' p) (pi d : Word) :
   -- pin words at any later memory
   have pwr : ∀ m2, IWGrow m m2 → ∀ j (hj : j < 21), pw m2 pi (UInt64.ofNat j) = (pinRecW m)[j]'(by simp [pinRecW]; omega) :=
     fun m2 hg j hj => pw_of_rec hP hI hg j hj
-  have hnames : ∀ j (hj : j < 48), H (pinW m (1 + j)) := fun j hj => hF.names_lt j hj
+  have hnames : ∀ j (hj : j < 48), HW (pinW m (1 + j)) := fun j hj => hF.names_lt j hj
   have e15 : ∀ m2, IWGrow m m2 → pw m2 pi 15 = pinW m 2 := fun m2 hg => pwr m2 hg 15 (by decide)
   have e16 : ∀ m2, IWGrow m m2 → pw m2 pi 16 = pinW m 3 := fun m2 hg => pwr m2 hg 16 (by decide)
   have e17 : ∀ m2, IWGrow m m2 → pw m2 pi 17 = pinW m 4 := fun m2 hg => pwr m2 hg 17 (by decide)
@@ -283,7 +283,7 @@ theorem decEqRL_norm {m : Mem} {r : List Word} {ps : List (EIdx × EIdx)} (h : d
 
 /-- The model's `if c = q` against the twin's `if decI c == decI q`. -/
 theorem Sim.iteH {β α : Type} {c q : Word} {e1 e2 : Option (β × Mem)} {o1 o2 : AM α} {a : AState}
-    {R : β → α → Mem → AState → Prop} (hc : H c) (hq : H q)
+    {R : β → α → Mem → AState → Prop} (hc : HW c) (hq : HW q)
     (h1 : c = q → Sim e1 o1 a R) (h2 : c ≠ q → Sim e2 o2 a R) :
     Sim (if c = q then e1 else e2) (if (decI c : NIdx) == decI q then o1 else o2) a R := by
   by_cases hd : c = q
@@ -300,8 +300,8 @@ theorem CallRef.simPairE {f : FnName} {args : List Word} {pre : Mem → AState �
 
 theorem natEqDisp_ref (hN : NatSubProg' p) (c pi cx p0 p1 p2 p3 p4 p5 p6 x y z sN sx sy bT bF : Word) :
     CallRef p "nat_eq_disp" [c, pi, cx]
-      (fun m a => StageR vis fe m a ∧ H c ∧ H p0 ∧ H p1 ∧ H p2 ∧ H p3 ∧ H p4 ∧ H p5 ∧ H p6 ∧
-        H x ∧ H y ∧ H z ∧ H sN ∧ H sx ∧ H sy ∧ H bT ∧ H bF ∧
+      (fun m a => StageR vis fe m a ∧ HW c ∧ HW p0 ∧ HW p1 ∧ HW p2 ∧ HW p3 ∧ HW p4 ∧ HW p5 ∧ HW p6 ∧
+        HW x ∧ HW y ∧ HW z ∧ HW sN ∧ HW sx ∧ HW sy ∧ HW bT ∧ HW bF ∧
         pw m pi 0 = p0 ∧ pw m pi 1 = p1 ∧ pw m pi 2 = p2 ∧ pw m pi 3 = p3 ∧ pw m pi 4 = p4 ∧
         pw m pi 5 = p5 ∧ pw m pi 6 = p6 ∧ pw m cx 0 = x ∧ pw m cx 1 = y ∧ pw m cx 2 = z ∧
         pw m cx 3 = sN ∧ pw m cx 4 = sx ∧ pw m cx 5 = sy ∧ pw m cx 6 = bT ∧ pw m cx 7 = bF)
@@ -385,7 +385,7 @@ theorem pw_of_get {m : Mem} {cx w : Word} {j : Nat} (hI : IWOK m) (hcx : cx.toNa
 
 theorem natOpEquations_ref (hN : NatSubProg' p) (d c : Word) :
     CallRef p "nat_op_equations" [d, c]
-      (fun m a => StageR vis fe m a ∧ H d ∧ H c)
+      (fun m a => StageR vis fe m a ∧ HW d ∧ HW c)
       (natOpEquations d.toNat (decI c)) (KeepPost vis fe decEqRL) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hd, hc⟩ hw => ?_
   have hw := callW_model (M := fun mm => natOpEquationsW p (k + 1) mm d c) (natOpEquations_specW p hN.toNatSubProg.toNatEqProg.lNatOpEquations (k + 1) · d c) hw
@@ -415,14 +415,14 @@ theorem natOpEquations_ref (hN : NatSubProg' p) (d c : Word) :
     have := (keepsP_natEqCtxT d.toNat).run hrun2
     exact this
   have hF2 : PinsFull m a2.pins := by rw [hp2]; exact hF0
-  have hnm : ∀ j (hj : j < 48), H (pinW m (1 + j)) := fun j hj => hF0.names_lt j hj
+  have hnm : ∀ j (hj : j < 48), HW (pinW m (1 + j)) := fun j hj => hF0.names_lt j hj
   have pwr : ∀ j (hj : j < 21), pw m2 (rp.headD 0) (UInt64.ofNat j) = (pinRecW m)[j]'(by simp [pinRecW]; omega) := by
     intro j hj
     have := pw_of_rec hP hS1.iw hg2 j hj
     rw [this]; simp only [pinRecW_pins hpins]
   have cxr : ∀ j (hj : j < 8), pw m2 (rc.headD 0) (UInt64.ofNat j) = [wx, wy, wz, wn, wsx, wsy, wt, wf][j] :=
     fun j hj => pw_of_get hS2.iw hroom hj (hget j hj)
-  have hnr : ∀ j (hj : j < 15), H (pinW m (14 + j)) := fun j hj => by
+  have hnr : ∀ j (hj : j < 15), HW (pinW m (14 + j)) := fun j hj => by
     have := hnm (13 + j) (by omega); rwa [show 1 + (13 + j) = 14 + j by omega] at this
   replace hw := ntBW_some hw; obtain ⟨rr, m3, h3, hw⟩ := hw
   simp only [Option.some.injEq, Prod.mk.injEq] at hw
@@ -450,7 +450,7 @@ theorem natOpEquations_ref (hN : NatSubProg' p) (d c : Word) :
 
 @[refines ConRon.Arena.natOpEquations]
 theorem natOpEquations_refines (hN : NatSubProg' p) (d c : Word) :
-    RefAM p "nat_op_equations" [d, c] (fun m a => StageR vis fe m a ∧ H d ∧ H c)
+    RefAM p "nat_op_equations" [d, c] (fun m a => StageR vis fe m a ∧ HW d ∧ HW c)
       (natOpEquations d.toNat (decI c)) (KeepPost vis fe decEqRL) :=
   (natOpEquations_ref hN d c).refAM
 

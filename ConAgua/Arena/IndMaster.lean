@@ -77,7 +77,7 @@ theorem internBVar_stage (hS : StageR vis fe m a) (u : Word) (hI : binternW m u 
   exact stage_of_ok hS hok hD hres (consInternM_frame bvarCS_wf hI₂)
     (by simp [tier1, ConsSch.wset, bvarCS, BREC, BSLOT]) (by simp [bvarCS]) (keeps_internE _)
 
-theorem internFVar_stage (hS : StageR vis fe m a) (u ty : Word) (hty : ty.toNat < 2 ^ 32)
+theorem internFVar_stage (hS : StageR vis fe m a) (u ty : Word) (hty : HW ty)
     (hI : fvinternW m u ty = some (r, m')) :
     ∃ a', (internE (.fvar u.toNat (decE ty))).run a = .ok (decE r, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' := by
@@ -85,7 +85,7 @@ theorem internFVar_stage (hS : StageR vis fe m a) (u ty : Word) (hty : ty.toNat 
   exact stage_of_ok hS hok hD hres (fvinternW_frame m u ty _ _ hI)
     (by simp [tier1, FVREC, FVSLOT, FVLP]) (by simp) (keeps_internE _)
 
-theorem internSort_stage (hS : StageR vis fe m a) (u : Word) (hu : u.toNat < 2 ^ 32)
+theorem internSort_stage (hS : StageR vis fe m a) (u : Word) (hu : HW u)
     (hI : sointernW m u = some (r, m')) :
     ∃ a', (internE (.sort (decI u))).run a = .ok (decE r, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' := by
@@ -183,7 +183,7 @@ theorem consW_room {n : Nat} {m m' : Mem} {x o l : Word} {r : List Word}
 theorem consW_stage {vis : Word} {fe : IFEnv} {a : AState}
     {n : Nat} {m m' : Mem} {x o l : Word} {r : List Word} {k : IdxKind} {xs : List (Idx k)}
     (h : consW n m x o l = some (r, m')) (hS : StageR vis fe m a)
-    (hsrc : o.toNat + l.toNat ≤ iwTop m) (hx : x.toNat < 2 ^ 32)
+    (hsrc : o.toNat + l.toNat ≤ iwTop m) (hx : HW x)
     (hxs : decHL m o.toNat l.toNat = some xs) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
       decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat = some (decI x :: xs) ∧
@@ -234,7 +234,7 @@ theorem stage_of_level {β : Type} [BEq β] [Hashable β] {L : Lens β LDer .lev
     hC hDk.2 hmode
   exact ⟨_, hrun', h1, h2⟩
 
-theorem internParam_stage (hS : StageR vis fe m a) (u : Word) (hu : u.toNat < 2 ^ 32)
+theorem internParam_stage (hS : StageR vis fe m a) (u : Word) (hu : HW u)
     (hI : pinternW m u = some (r, m')) :
     ∃ a', (internLNode (.param (decI u))).run a = .ok (decI r, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' := by
@@ -263,8 +263,8 @@ theorem internZero_stage (hS : StageR vis fe m a) (hI : zinternW m = some (r, m'
     (fun _ => ⟨DerR.lvl, rfl⟩)
     (hS.check.mode.frame hfr (by decide) (by decide))
 
-theorem internMax_stage (hS : StageR vis fe m a) (u v : Word) (hu : u.toNat < 2 ^ 32)
-    (hv : v.toNat < 2 ^ 32) (hI : minternW m u v = some (r, m')) :
+theorem internMax_stage (hS : StageR vis fe m a) (u v : Word) (hu : HW u)
+    (hv : HW v) (hI : minternW m u v = some (r, m')) :
     ∃ a', (internLNode (.max (decI u) (decI v))).run a = .ok (decI r, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' := by
   have hR := hS.check.arena.base
@@ -727,7 +727,7 @@ relation and decodes as `{cv with type := ty}`. -/
 theorem cvNew_stage {vis : Word} {fe : IFEnv} {a : AState}
     {m m' : Mem} {cq ty q : Word} {cv : IConstantVal}
     (h : cvNewW m (erRd m cq) (erRd m (cq + CV.lpsOff)) (erRd m (cq + CV.lpsLen)) ty = some (q, m'))
-    (hS : StageR vis fe m a) (hcv : decCVp m cq.toNat = some cv) (hty : ty.toNat < 2 ^ 32) :
+    (hS : StageR vis fe m a) (hcv : decCVp m cq.toNat = some cv) (hty : HW ty) :
     StageR vis fe m' a ∧ IWGrow m m' ∧ erOff q = erTopOf m q ∧
       erTopOf m' q = erTopOf m q + CV.size.toNat ∧
       q.toNat < 2 ^ 41 ∧ (q.toNat / 2 ^ 40 % 2 = 0 ↔ rdW (m.arr64 CTL) 1 = 0) ∧

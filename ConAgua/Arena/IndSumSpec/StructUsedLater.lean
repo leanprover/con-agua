@@ -78,7 +78,7 @@ theorem add3_toNat {nP j : Word} (h : nP.toNat + j.toNat + 1 < 2 ^ 64) :
 
 theorem ustW_ok {vis : Word} {fe : IFEnv} (n : Nat)
     (m m' : Mem) (a : AState) (cty nP j r : Word) (mp : Std.HashMap (EIdx × Nat) Bool)
-    (hsum : nP.toNat + j.toNat + 1 < 2 ^ 64) (hc : H cty)
+    (hsum : nP.toNat + j.toNat + 1 < 2 ^ 64) (hc : HW cty)
     (hS : StageR vis fe m a) (hM : hbMR m mp) (h : ustW n m cty nP j = some (r, m')) :
     ∃ b a', (structUsedLater (decI cty) nP.toNat j.toNat).run a = .ok (b, a') ∧
       r = (if b then 1 else 0) ∧ (∃ mp1, hbMR m' mp1) ∧ StageR vis fe m' a' ∧ IWGrow m m' := by
@@ -102,7 +102,7 @@ theorem ustW_ok {vis : Word} {fe : IFEnv} (n : Nat)
     obtain ⟨h1, -, hb32, hbe⟩ := hdec
     rw [ustK1_some_ne (by rw [h1]; decide)] at h
     rw [L.drop_three] at hb32 hbe
-    have hbH : H (rs.tail.tail.tail.headD 0) := hb32
+    have hbH : HW (rs.tail.tail.tail.headD 0) := hb32
     obtain ⟨b, a', hr2, hb, hM2, hS2, hg2⟩ :=
       hbFastW_ok n m1 m' a1 0 (rs.tail.tail.tail.headD 0) r mp hbH hS1 hM1 h
     refine ⟨b, a', ?_, hb, hM2, hS2, hg1.trans hg2⟩
@@ -127,7 +127,7 @@ theorem structUsedLater_refines (hcl : p.lookup "hb_clear" = some (memoClearG hb
     (hp : p.lookup "struct_used_later" = some structUsedLaterL)
     (n : Nat) (s₀ : St) (a₀ : AState) (fe : IFEnv) (vis cty nP j : Word)
     (mp : Std.HashMap (EIdx × Nat) Bool)
-    (hsum : nP.toNat + j.toNat + 1 < 2 ^ 64) (hc : H cty) (hS : StageR vis fe s₀.mem a₀)
+    (hsum : nP.toNat + j.toNat + 1 < 2 ^ 64) (hc : HW cty) (hS : StageR vis fe s₀.mem a₀)
     (hM : hbMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 2)) "struct_used_later" [cty, nP, j]
     ⦃fun r s' => LocEq s' s₀ ∧

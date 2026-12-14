@@ -26,7 +26,7 @@ open L.Arena
 /-- **What `class_minor_slot`'s scan says about the twin's hits**: their number is the count word,
 and a single hit is the slot word with the `ihs` slice. -/
 theorem cmsGo_hits (n : Nat) (m : Mem) (rd c cc : Word) (R : ClassRead) {x y z w : Word}
-    (hR : decCR m rd.toNat = some R) (hcc : cc.toNat < 2 ^ 32) (hsz : (m.arr64 IW).size + 5 < 2 ^ 64)
+    (hR : decCR m rd.toNat = some R) (hcc : HW cc) (hsz : (m.arr64 IW).size + 5 < 2 ^ 64)
     (hg : classMinorSlotGoW n m (rdW (m.arr64 IW) rd) (rdW (m.arr64 IW) (rd + 1)) 0 c cc 0 0 0 0 =
       some (x, y, z, w)) :
     x.toNat = (hitsFrom c.toNat (decI cc) 0 R.slots).length ∧

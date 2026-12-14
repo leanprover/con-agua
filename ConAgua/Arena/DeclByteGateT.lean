@@ -436,7 +436,7 @@ certificate is the twin's `notImplemented`. -/
 theorem cboEqs_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
     {vis n v : Word} {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name}
     {cv' : ConLeche.ConstantVal} {v' : ConLeche.Expr} {hint' : ConLeche.ReducibilityHint} (k : Nat)
-    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : H n) (hv : H v) (hC : StageC dn vis fe env m a)
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : HW n) (hv : HW v) (hC : StageC dn vis fe env m a)
     (henv : ConLeche.EnvWF env) (henv2 : ConLeche.EnvWF env2)
     (hfind : env2.find? nm = some (.defnInfo cv' v' hint'))
     (hnm : denoteN a.store.ns (decI n) = some nm) (hvd : denoteE a.store (decE v) = some v') :
@@ -507,7 +507,7 @@ index, which answers as `fe`), then the tower (`byteOpTowerOk_call`) and the rec
 @[refines ConRon.Arena.checkByteOp]
 theorem cbo_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) {vis pw n : Word}
     {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name} {ci : IConstantInfo} (k : Nat)
-    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : H n) (hC : StageC dn vis fe env m a)
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : HW n) (hC : StageC dn vis fe env m a)
     (henv : ConLeche.EnvWF env) (hci : decCI (erecP m) pw.toNat = some ci)
     (hname : ci.name = decI n) (hok2 : StepOK env2 (fe.push ci) a)
     (hnm : denoteN a.store.ns (decI n) = some nm) :

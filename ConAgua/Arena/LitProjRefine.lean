@@ -343,7 +343,7 @@ theorem byteLitStored_ok (p : Prog) (hp : LitProjProg p) : ByteLitStoredOK p :=
   byteLitStored_ok' hp.flags hp.byteLitStored
 
 /-- A `lit` node past the view checks: `view` and `viewLit` agree on its literal. -/
-theorem lit_views (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem lit_views (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     ∃ l, a.store.viewLit (decE h) = some l ∧ a.store.view (decE h) = some (.lit l) ∧
       RecRel m (tierW h) (idxW h) ⟨l⟩ := by
@@ -508,7 +508,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     refine CoreRef.of_run (v := some (decE (r₃.headD 0))) (hpre.trans ?_) (hm ▸ h3.after) ?_ ?_
     · simp only [hb, ↓reduceIte, StateT.run_bind, hrun3, except_ok_bind]; rfl
     · simp only [decOptR, ← h0, ← h1]; rfl
-    · unfold ResW; rw [← h0, ← h1]; exact ⟨by unfold HW; decide, h3.resOk⟩
+    · unfold ResW; rw [← h0, ← h1]; exact ⟨by decide, h3.resOk⟩
   | byteArrayVal b =>
     have hrec : ByteRec s.mem (tierW c) (idxW c) b := hrel
     simp only [hrec.1, show (2 : Word) ≠ 1 by decide, ↓reduceIte] at hW
@@ -597,6 +597,6 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     refine CoreRef.of_run (v := some (decE (r₄.headD 0))) (hpre.trans ?_) (hm ▸ h4.after) ?_ ?_
     · simp only [hb, ↓reduceIte, StateT.run_bind, hrun4, except_ok_bind]; rfl
     · simp only [decOptR, ← h0, ← h1]; rfl
-    · unfold ResW; rw [← h0, ← h1]; exact ⟨by unfold HW; decide, h4.resOk⟩
+    · unfold ResW; rw [← h0, ← h1]; exact ⟨by decide, h4.resOk⟩
 
 end L.Arena

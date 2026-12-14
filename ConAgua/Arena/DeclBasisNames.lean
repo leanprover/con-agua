@@ -69,7 +69,7 @@ theorem resFromW_01 (n : Nat) : ∀ (m : Mem) (x j : Word) (b : Word), resFromW 
     exact ih _ _ _ _ h
 
 /-- **`reserved_contains` is the twin's `reservedBasisNames.contains`**, as a word. -/
-theorem resContW_res {m : Mem} {a : AState} {n : Nat} {x b : Word} (hx : x.toNat < 2 ^ 32)
+theorem resContW_res {m : Mem} {a : AState} {n : Nat} {x b : Word} (hx : HW x)
     (h : resContW n m x = some b) (hP : PinsR m a.pins) :
     ∃ R, reservedBasisNames.run a = .ok (R, a) ∧ b = if R.contains (decI x) then 1 else 0 := by
   cases n with
@@ -100,7 +100,7 @@ theorem resContW_res {m : Mem} {a : AState} {n : Nat} {x b : Word} (hx : x.toNat
 /-! ## `basis_name_unreserved` -/
 
 theorem bnuW_ok {m m' : Mem} {a : AState} {n : Nat} {x : Word} {r : List Word}
-    (hx : x.toNat < 2 ^ 32) (hP : PinsR m a.pins) (h : basisNameUnreservedW n m x = some (r, m')) :
+    (hx : HW x) (hP : PinsR m a.pins) (h : basisNameUnreservedW n m x = some (r, m')) :
     m' = m ∧ ∃ b, (ConRon.Arena.basisNameUnreserved (decI x)).run a = .ok (b, a) ∧ (r.headD 0 ≠ 0 ↔ b = true) := by
   cases n with
   | zero => simp [basisNameUnreservedW] at h
@@ -232,7 +232,7 @@ structure BnoProg (p : Prog) : Prop where
   leaf : LeafClosed p
 
 /-- A name word: a handle below `2 ^ 32` decoding to the constant value's name. -/
-def NameW (w : Word) (cv : IConstantVal) : Prop := w.toNat < 2 ^ 32 ∧ decI w = cv.name
+def NameW (w : Word) (cv : IConstantVal) : Prop := HW w ∧ decI w = cv.name
 
 /-- **`basis_names_ok`'s arguments for the declaration `d`**: the front's kind word `k`
 (`1` axiom, `2` definition, `3` theorem, `4` opaque, `5` quotient, `6` inductive block), a

@@ -61,11 +61,11 @@ theorem selm_spec (p : Prog) (hp : p.lookup "struct_elim_level" = some structEli
 result a handle. -/
 theorem structElimLevel_stage {p : Prog} (P : SelProg p) (n : Nat) (s₀ : St) (a : AState)
     {vis : Word} {fe : IFEnv} (elim large : Word)
-    (hS : StageR vis fe s₀.mem a) (he : elim.toNat < 2 ^ 32) :
+    (hS : StageR vis fe s₀.mem a) (he : HW elim) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "struct_elim_level" [elim, large]
     ⦃fun r s' => LocEq s' s₀ ∧ ∃ a', (ConRon.Arena.structElimLevel (decI elim) (large != 0)).run a =
         .ok (decI (r.headD 0), a') ∧ StageR vis fe s'.mem a' ∧ IWGrow s₀.mem s'.mem ∧
-      (r.headD 0).toNat < 2 ^ 32; ⊤⦄ := by
+      HW (r.headD 0); ⊤⦄ := by
   rcases n with _ | n
   · exact triple_post (invoke_exec_zero p _ _ _) (fun _ _ h => h.elim)
   refine triple_post (selm_spec p P.sel n s₀ elim large) ?_

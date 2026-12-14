@@ -165,7 +165,7 @@ theorem tmt_ref {p : Prog} (hP : TmtProg p) (hIlpf : IlpfF p) (hK : KnotStagePro
     {bs : BlockShape} {pfvs ds : List EIdx} {ctors : List (IConstantVal × Nat)}
     (hC : StageC dn vis fe env m a) (hA : AbsOK m)
     (hq : DecB (fun m => decBS m pp.toNat) m bs) (hq9 : pp.toNat + 9 ≤ iwTop m)
-    (hI : H I) (hus : H us) (hds : DecB (fun m => decHL m dso.toNat dsl.toNat) m ds)
+    (hI : HW I) (hus : HW us) (hds : DecB (fun m => decHL m dso.toNat dsl.toNat) m ds)
     (hdsb : dso.toNat + dsl.toNat < 2 ^ 64)
     (hct : DecB (fun m => decPL m (decCN m) cso.toNat csl.toNat) m ctors)
     (hpf : DecB (fun m => decHL m pfo.toNat pfl.toNat) m pfvs) (hPm : PosMR m)
@@ -248,10 +248,10 @@ theorem tmo_ref {p : Prog} (hP : TmoOProg p) (hIlpf : IlpfF p) (hK : KnotStagePr
     {vis : Word} {fe : IFEnv} (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {pp pfo pfl I us ao al mno mnl : Word} {bs : BlockShape} {pfvs args : List EIdx} {ws : List Word}
     (hS : StageR vis fe m a) (hq : DecB (fun m => decBS m pp.toNat) m bs) (hq9 : pp.toNat + 9 ≤ iwTop m)
-    (hws : SlR m mno mnl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32)
+    (hws : SlR m mno mnl ws) (hwlt : ∀ w ∈ ws, HW w)
     (hwsb : ∀ i < mnl.toNat, mno.toNat + i < iwTop m) (hnames : ws.map (fun w => (decI w : NIdx)) = bs.memberNames)
     (hag : DecB (fun m => decHL m ao.toNat al.toNat) m args) (hagb : ao.toNat + al.toNat ≤ iwTop m)
-    (hpf : DecB (fun m => decHL m pfo.toNat pfl.toNat) m pfvs) (hI : H I) (hus : H us) (hPm : PosMR m)
+    (hpf : DecB (fun m => decHL m pfo.toNat pfl.toNat) m pfvs) (hI : HW I) (hus : HW us) (hPm : PosMR m)
     (hC : StageC dn vis fe env m a) (hA : AbsOK m) {pP : ConLeche.BlockShape}
     (hshP : ConRon.Bridge.Inductives.dShape a.store bs = some pP) {IP : ConLeche.Name}
     (hIP : denoteN a.store.ns (decI I) = some IP) {usP : List ConLeche.Level}
@@ -381,7 +381,7 @@ theorem tmc_ref {p : Prog} (hP : TmfProg p) (hIlpf : IlpfF p) (hK : KnotStagePro
     (hpf : DecB (fun m => decHL m pfo.toNat pfl.toNat) m pfvs)
     (hfv : DecB (fun m => decHL m fvo.toNat fvl.toNat) m fvs) (hfvb : fvo.toNat + fvl.toNat ≤ iwTop m)
     (hag : DecB (fun m => decHL m ao.toNat al.toNat) m args) (hagb : ao.toNat + al.toNat ≤ iwTop m)
-    (hx : H x) (hy : H y) (hPm : PosMR m)
+    (hx : HW x) (hy : HW y) (hPm : PosMR m)
     (hC : StageC dn vis fe env m a) (hA : AbsOK m) {pP : ConLeche.BlockShape}
     (hshP : ConRon.Bridge.Inductives.dShape a.store bs = some pP) {IP : ConLeche.Name}
     (hIP : denoteN a.store.ns (decI x) = some IP) {usP : List ConLeche.Level}
@@ -461,7 +461,7 @@ theorem tmf_ref {p : Prog} (hP : TmfProg p) (hIlpf : IlpfF p) (hK : KnotStagePro
     (hS : StageR vis fe m a) (hq : DecB (fun m => decBS m pp.toNat) m bs) (hsrc : ShapeSrc m pp)
     (hpf : DecB (fun m => decHL m pfo.toNat pfl.toNat) m pfvs)
     (hfv : DecB (fun m => decHL m fvo.toNat fvl.toNat) m fvs) (hfvb : fvo.toNat + fvl.toNat ≤ iwTop m)
-    (hmty : H mty) (hPm : PosMR m)
+    (hmty : HW mty) (hPm : PosMR m)
     (hC : StageC dn vis fe env m a) (hA : AbsOK m) {pP : ConLeche.BlockShape}
     (hshP : ConRon.Bridge.Inductives.dShape a.store bs = some pP) {mtyP : ConLeche.Expr}
     (hmtyP : denoteE a.store (decI mty) = some mtyP) :

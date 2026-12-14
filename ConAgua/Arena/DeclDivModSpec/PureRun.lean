@@ -33,7 +33,7 @@ def Rec3At (m : Mem) (p a b c : Word) : Prop :=
 /-- **A statement record** `[hyps.off, hyps.len, eq]` at `p`. -/
 def StmtAt (m : Mem) (p : Word) (st : List EIdx × EIdx) : Prop :=
   ∃ ho hl e : Word, Rec3At m p ho hl e ∧ ho.toNat + hl.toNat ≤ iwTop m ∧
-    decHL m ho.toNat hl.toNat = some st.1 ∧ H e ∧ st.2 = decE e
+    decHL m ho.toNat hl.toNat = some st.1 ∧ HW e ∧ st.2 = decE e
 
 /-- **A statement list**: the slice `(o, l)` of pointers to statement records. -/
 def StmtL (m : Mem) (o l : Nat) (ss : List (List EIdx × EIdx)) : Prop :=

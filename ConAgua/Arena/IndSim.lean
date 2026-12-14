@@ -31,7 +31,7 @@ open L.Arena
 /-- **`pin_word(53)` is `zeroLevel`** under the stage relation (the read leaves the memory). -/
 theorem pinZero_stage {vis : Word} {fe : IFEnv} {m : Mem}
     {a : AState} {z : Word} (hS : StageR vis fe m a) (hz : pinWordV m 53 = some z) :
-    zeroLevel.run a = .ok (decI z, a) ∧ H z := by
+    zeroLevel.run a = .ok (decI z, a) ∧ HW z := by
   have hpne : rdW (m.arr64 PINS) 0 ≠ 0 := by intro h0; simp [pinWordV, h0] at hz
   have hz' : z = pinW m 53 := by
     simp only [pinWordV, hpne, ite_false, Option.some.injEq] at hz; rw [← hz]; rfl

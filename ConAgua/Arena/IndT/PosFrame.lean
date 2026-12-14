@@ -49,7 +49,7 @@ family at the key (`fkc_ref`), the rest of the group; induction on the fuel. -/
 @[refines ConRon.Arena.familyKeyChecks]
 theorem fkcs_ref (hP : FkcProg p) (hIlpf : IlpfF p) (hGnv : G → closedNV p _root_.L.Checker.nvFns = true)
     (hGc : G → CoreStubsE p) (hGw : G → WhnfTopE p) (d us dO dL : Word) (ds : List EIdx)
-    (usP : List ConLeche.Level) (dsP : List ConLeche.Expr) (hlH : H us)
+    (usP : List ConLeche.Level) (dsP : List ConLeche.Expr) (hlH : HW us)
     (hwds : ∀ x ∈ dsP, ConLeche.Expr.WScoped d.toNat x) (k : Nat) (hk62 : k ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (gO gL : Word) (grp : List (NIdx × EIdx))
       (grpP : List (ConLeche.Name × ConLeche.Expr)),

@@ -172,7 +172,7 @@ theorem trustCompilerOk_eq (fe : IFEnv) (cv : IConstantVal) :
 theorem fpc_call {p : Prog} (h : TcoProg p) {vis : Word}
     {fe : IFEnv} {a : AState} {n : Nat} {m m' : Mem} {nm k id : Word} {r : List Word}
     (hc : callW p n "find_pinned_cv" [vis, nm, k, id] m = some (r, m'))
-    (hS : StageR vis fe m a) (hnm : nm.toNat < 2 ^ 32) (hk : k = 3 ∨ k = 4)
+    (hS : StageR vis fe m a) (hnm : HW nm) (hk : k = 3 ∨ k = 4)
     (hid : id.toNat < 10) :
     ∃ b a', (clauseT fe (decI nm) k (romCvT id.toNat)).run a = .ok (b, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r b := by

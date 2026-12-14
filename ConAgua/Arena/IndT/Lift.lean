@@ -125,7 +125,7 @@ open ConRon.Bridge.Inductives (infer_crun ensureSort_crun whnf_crun defeq_crun) 
 include hq henv in
 /-- `infer_type_core` read through `realCall p` under `StageC`. -/
 theorem inferC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep e : Word) (he : H e) {eP : ConLeche.Expr}
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep e : Word) (he : HW e) {eP : ConLeche.Expr}
     (hd : denoteE a.store (decI e) = some eP) (hw : ConLeche.Expr.WScoped dep.toNat eP) :
     RSim (realCall p n "infer_type_core" [vis, dep, e] m)
       (inferTypeCore V fe checkFuel dep.toNat (decI e)) a
@@ -142,7 +142,7 @@ open ConRon.Bridge.Inductives (infer_crun ensureSort_crun whnf_crun defeq_crun) 
 include hq henv in
 /-- `whnf_top` read through `realCall p` under `StageC`. -/
 theorem whnfC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep e : Word) (he : H e) {eP : ConLeche.Expr}
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep e : Word) (he : HW e) {eP : ConLeche.Expr}
     (hd : denoteE a.store (decI e) = some eP) (hw : ConLeche.Expr.WScoped dep.toNat eP) :
     RSim (realCall p n "whnf_top" [vis, dep, e] m)
       (whnf V fe checkFuel dep.toNat (decI e)) a
@@ -159,7 +159,7 @@ open ConRon.Bridge.Inductives (infer_crun ensureSort_crun whnf_crun defeq_crun) 
 include hq henv in
 /-- `ensure_sort_core` read through `realCall p` under `StageC`. -/
 theorem ensureSortC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep t : Word) (ht : H t) {tP : ConLeche.Expr}
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep t : Word) (ht : HW t) {tP : ConLeche.Expr}
     (hd : denoteE a.store (decI t) = some tP) (hw : ConLeche.Expr.WScoped dep.toNat tP) :
     RSim (realCall p n "ensure_sort_core" [vis, dep, t] m)
       (ensureSortCore V fe checkFuel dep.toNat (decI t)) a
@@ -175,7 +175,7 @@ open ConRon.Bridge.Inductives (infer_crun ensureSort_crun whnf_crun defeq_crun) 
 include hq henv in
 /-- `is_def_eq_core` read through `realCall p` under `StageC`. -/
 theorem isDefEqC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
-    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep x y : Word) (hx : H x) (hy : H y)
+    (hC : StageC dn vis fe env m a) (hA : AbsOK m) (dep x y : Word) (hx : HW x) (hy : HW y)
     {xP yP : ConLeche.Expr} (hdx : denoteE a.store (decI x) = some xP)
     (hdy : denoteE a.store (decI y) = some yP) (hwx : ConLeche.Expr.WScoped dep.toNat xP)
     (hwy : ConLeche.Expr.WScoped dep.toNat yP) :
@@ -195,7 +195,7 @@ end entriesC
 /-- **`whnf_top`'s error claim under `StageT`** (a core stub, like `CoreStubsE`'s fields). -/
 def WhnfTopE (p : Prog) : Prop :=
   ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ {dn : NIdx → Option ConLeche.Name} {vis : Word}
-    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep t : Word), H t →
+    {fe : IFEnv} {m : Mem} {a : AState}, StageT dn vis fe m a → ∀ (dep t : Word), HW t →
     ∀ e, callE p n "whnf_top" [vis, dep, t] m = .error e →
       ErrClaim (whnf V fe checkFuel dep.toNat (decI t)) a e
 

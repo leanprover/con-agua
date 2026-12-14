@@ -65,7 +65,7 @@ theorem crOf_eq (t : Nat) : ∀ (cs : List IConstantVal) (rc : List Nat),
       simp only [Option.map_map, Function.comp_def, e1, List.getD_cons_succ]
 
 theorem decCVp_name {m : Mem} {q : Nat} {cv : IConstantVal} (h : decCVp m q = some cv) :
-    ∃ w, erA m q = some w ∧ w.toNat < 2 ^ 32 ∧ decI w = cv.name := by
+    ∃ w, erA m q = some w ∧ HW w ∧ decI w = cv.name := by
   obtain ⟨w, hw, hl, he⟩ := decCV_name h
   exact ⟨w, hw, hl, he.symm⟩
 
@@ -75,7 +75,7 @@ theorem classRecOfW_ok (n : Nat) : ∀ (m : Mem) (rco rcl cgo cgl t : Word) (r :
     decPL m (decCVp m) cgo.toNat cgl.toNat = some cs → rco.toNat + rcl.toNat < 2 ^ 64 →
     cgo.toNat + cgl.toNat < 2 ^ 64 →
     (crOf t.toNat rc cs = none → r = [0, 0]) ∧
-    ∀ nm, crOf t.toNat rc cs = some nm → r.headD 0 = 1 ∧ (r.tail.headD 0).toNat < 2 ^ 32 ∧
+    ∀ nm, crOf t.toNat rc cs = some nm → r.headD 0 = 1 ∧ HW (r.tail.headD 0) ∧
       decI (r.tail.headD 0) = nm := by
   induction n with
   | zero => intro m rco rcl cgo cgl t r rc cs h; simp [classRecOfW] at h
@@ -324,7 +324,7 @@ theorem slotVarW_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFE
     (hg : iwN m g.toNat = some G.nP) (hgt : g.toNat < iwTop m) (hns : G.nP + s.toNat < 2 ^ 64)
     (h : slotVarW m g s = some (r, m')) :
     ∃ x a', (ConRon.Arena.ClassGen.slotVar G s.toNat).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
-      IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decE (r.headD 0) = x := by
+      IWGrow m m' ∧ HW (r.headD 0) ∧ decE (r.headD 0) = x := by
   rw [slotVarW.arm1] at h
   rcases hpw : pinWordW m 53 with _ | u <;> rw [hpw] at h
   · cases h
@@ -400,7 +400,7 @@ theorem motVarW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
     (hns : G.nP + G.slots.length < 2 ^ 64) (hgb : g.toNat + 9 < 2 ^ 64)
     (hsz : (m.arr64 IW).size < 2 ^ 64) (h : motVarW n m g c = some (r, m')) :
     ∃ x a', (ConRon.Arena.ClassGen.motVar G c.toNat).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
-      IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decE (r.headD 0) = x := by
+      IWGrow m m' ∧ HW (r.headD 0) ∧ decE (r.headD 0) = x := by
   obtain ⟨o, l, ho, hl, hdec⟩ := decAt_some hsl
   have ho' := iwN_off (k := 7) ho (by omega)
   have hl' := iwN_off (k := 8) (by simpa [Nat.add_assoc] using hl) (by omega)
@@ -606,7 +606,7 @@ def IhRes (m' : Mem) (r : List Word) : Option (List EIdx × List EIdx) → Prop
 
 theorem ihW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (m m' : Mem)
     (a : AState) (g t tele w d : Word) (G : ClassGen) (r : List Word) (hS : StageR vis fe m a)
-    (hw : H w) (hcls : decAt m (decPL m (decTM m)) (g.toNat + 3) = some G.cls)
+    (hw : HW w) (hcls : decAt m (decPL m (decTM m)) (g.toNat + 3) = some G.cls)
     (hsz : (m.arr64 IW).size < 2 ^ 64) (hA : AbsOK m)
     (h : ihW m g t tele w d = some (r, m')) :
     ∃ res a', (ConRon.Arena.ClassGen.ihParts G t.toNat tele.toNat (decI w) d.toNat).run a = .ok (res, a') ∧
@@ -768,7 +768,7 @@ theorem tpd_step (x d b b' : EIdx) (e : Word) (xs : List EIdx) (a a1 a2 : AState
 
 theorem pdW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (n : Nat) :
     ∀ (m m' : Mem) (a : AState) (xo xl e : Word) (r : List Word) (xs : List EIdx),
-    pdW n m xo xl e = some (r, m') → StageR vis fe m a → H e →
+    pdW n m xo xl e = some (r, m') → StageR vis fe m a → HW e →
     decHL m xo.toNat xl.toNat = some xs → xo.toNat + xl.toNat < 2 ^ 64 →
     xo.toNat + xl.toNat ≤ iwTop m →
     ∃ res a', (ConRon.Arena.targetPiDomsWith xs (decI e)).run a = .ok (res, a') ∧

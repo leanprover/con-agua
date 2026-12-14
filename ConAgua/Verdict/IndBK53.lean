@@ -74,7 +74,7 @@ theorem tkh_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {q fto ftl 
     (hC : StageC dn vis fe env m a) (hA : AbsOK m)
     (hbs : BSOK m q.toNat bs) (hft : decHL m fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop m) (hMc : DecB (fun m => decTM m Mc.toNat) m TM)
-    (hl : H leafW) (hmj : H majDom) (hP : RcMR m)
+    (hl : HW leafW) (hmj : HW majDom) (hP : RcMR m)
     {pP : ConLeche.BlockShape} {formerTysP : List ConLeche.Expr} {McP : ConLeche.TargetMajor}
     {lwP mdP : ConLeche.Expr}
     (hsh : dShape a.store bs = some pP)
@@ -202,7 +202,7 @@ theorem tk_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {q fto ftl M
     (hC : StageC dn vis fe env m a) (hA : AbsOK m)
     (hbs : BSOK m q.toNat bs) (hft : decHL m fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop m) (hMc : DecB (fun m => decTM m Mc.toNat) m TM)
-    (htl : HSl0 m teo tel tele) (hmj : H majDom) (hf : H f) (hP : RcMR m)
+    (htl : HSl0 m teo tel tele) (hmj : HW majDom) (hf : HW f) (hP : RcMR m)
     {pP : ConLeche.BlockShape} {formerTysP teleP : List ConLeche.Expr} {McP : ConLeche.TargetMajor}
     {mdP fP : ConLeche.Expr}
     (hsh : dShape a.store bs = some pP)
@@ -274,7 +274,7 @@ theorem targetK53_refinesC (L : K53Look p) (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ :
     (hft : decHL s₀.mem fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop s₀.mem)
     (hMc : DecB (fun m => decTM m Mc.toNat) s₀.mem TM) (htl : HSl0 s₀.mem teo tel tele)
-    (hmj : H majDom) (hf : H f) (hP : RcMR s₀.mem)
+    (hmj : HW majDom) (hf : HW f) (hP : RcMR s₀.mem)
     {pP : ConLeche.BlockShape} {formerTysP teleP : List ConLeche.Expr} {McP : ConLeche.TargetMajor}
     {mdP fP : ConLeche.Expr}
     (hsh : dShape a₀.store bs = some pP)

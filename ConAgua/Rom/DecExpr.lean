@@ -218,7 +218,7 @@ in any prefix `seen` of the memo's list. -/
 theorem canon_miss {mem : Mem} {a₂ a₃ : AState} {seen seen2 : List ConLeche.Expr} {m2 : EMemo}
     {e : ConLeche.Expr} {h : Word}
     (hM : MemoR mem seen2 m2) (hE : EMemoOK a₂.store m2) (hx : Ext a₂.store a₃.store)
-    (hok : StateOK a₃) (hden : denoteE a₃.store (decI h) = some e) (hh : h.toNat < 2 ^ 32)
+    (hok : StateOK a₃) (hden : denoteE a₃.store (decI h) = some e) (hh : HW h)
     (hR : RsetR mem) (hc : rsetOK mem h) (hsub : seen <+: seen2) : e ∉ seen := by
   intro he
   have he2 : e ∈ seen2 := hsub.subset he
@@ -245,7 +245,7 @@ theorem dec_child {n : Nat} (hD : DecClaim rom n) {mem : Mem} {a : AState} {pos 
     (hW : romExprW rom n mem pos = some (h, q, mem')) :
     ∃ e rest m' a', rom.drop pos.toNat = (encExprM seen e).1 ++ rest ∧ exprFits e = true ∧
       (internExprGo m e).run a = .ok ((m', decI h), a') ∧ DecInv mem' a' (encExprM seen e).2 m' ∧
-      denoteE a'.store (decI h) = some e ∧ Ext a.store a'.store ∧ h.toNat < 2 ^ 32 ∧
+      denoteE a'.store (decI h) = some e ∧ Ext a.store a'.store ∧ HW h ∧
       q.toNat = pos.toNat + (encExprM seen e).1.length ∧ MemFrame ExprA ExprC mem mem' := by
   obtain ⟨e, rest, hd, hfit⟩ := hD mem a pos seen m h q mem' inv hW
   obtain ⟨m', a', r, hR, hM, hlt, hq, hf, hs, hz⟩ :=

@@ -76,7 +76,7 @@ structure WtPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) 
   grow : IWGrow m b.2
   doms : decHL b.2 (b.1.headD 0).toNat (b.1.tail.headD 0).toNat = some x.1
   top : (b.1.headD 0).toNat + (b.1.tail.headD 0).toNat ≤ iwTop b.2
-  sort32 : (b.1.tail.tail.headD 0).toNat < 2 ^ 32
+  sort32 : HW (b.1.tail.tail.headD 0)
   sort : decI (b.1.tail.tail.headD 0) = x.2
   abs : AbsOK b.2
 
@@ -108,7 +108,7 @@ the view, `internE` of the binder's variable (`internE_run`: a `PStep`), `instan
 only); every arm the guards leave is the twin's `.invalid`. -/
 theorem wt_ref (k : Nat) (hk : k ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (i n e oo ol : Word) (out : List EIdx) {eP : ConLeche.Expr},
-    StageC dn vis fe env m a → AbsOK m → H e → i.toNat + n.toNat < 2 ^ 64 →
+    StageC dn vis fe env m a → AbsOK m → HW e → i.toNat + n.toNat < 2 ^ 64 →
     decHL m oo.toNat ol.toNat = some out → oo.toNat + ol.toNat ≤ iwTop m →
     denoteE a.store (decI e) = some eP → ConLeche.Expr.WScoped i.toNat eP →
     RefE (WtG p) (wtE p k m vis i n e oo ol) (whnfTelescope V fe i.toNat n.toNat (decI e) out) a
@@ -254,7 +254,7 @@ type's denotation and scoping as con-ron's `whnfTelescope_spec` asks): the binde
 @[refines ConRon.Arena.whnfTelescope]
 theorem whnfTelescope_refinesC (k : Nat)
     (hk : k ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (i n e oo ol : Word) (out : List EIdx)
-    (hC : StageC dn vis fe env s₀.mem a₀) (hA : AbsOK s₀.mem) (he : H e)
+    (hC : StageC dn vis fe env s₀.mem a₀) (hA : AbsOK s₀.mem) (he : HW e)
     (hin : i.toNat + n.toNat < 2 ^ 64)
     (hout : decHL s₀.mem oo.toNat ol.toNat = some out) (htop : oo.toNat + ol.toNat ≤ iwTop s₀.mem) {eP : ConLeche.Expr}
     (hdP : denoteE a₀.store (decI e) = some eP) (hwsP : ConLeche.Expr.WScoped i.toNat eP) :

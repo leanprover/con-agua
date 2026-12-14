@@ -217,7 +217,7 @@ def csSch : MemoSch := ⟨CSM, 222⟩
 def nmKey : MemoKey NIdx where
   dk k1 _ := decI k1
   ek x := (x.word.toUInt64, 0)
-  ok k1 k2 := k1.toNat < 2 ^ 32 ∧ k2 = 0
+  ok k1 k2 := HW k1 ∧ k2 = 0
   ek_dk k1 k2 h := by simp only [decI_word_self k1 h.1, h.2]
   ok_tomb k1 k2 h e := by subst e; exact absurd h.1 (by decide)
 
@@ -467,7 +467,7 @@ theorem ISolution.find?_eq (J : ISolution) (n : NIdx) :
       | none => none := rfl
 
 /-- **`ISolution.find?` in L's terms.** -/
-theorem SolR.find_eq (h : SolR m J) {w : Word} (hw : w.toNat < 2 ^ 32) :
+theorem SolR.find_eq (h : SolR m J) {w : Word} (hw : HW w) :
     J.find? (decI w) = if solHit m w then decCI (erecP m) (solRow m w).2.toNat else none := by
   have hb := h.base (decI w); rw [decI_word_self (k := .name) w hw] at hb
   rw [ISolution.find?_eq]
@@ -494,7 +494,7 @@ theorem SolR.find_eq (h : SolR m J) {w : Word} (hw : w.toNat < 2 ^ 32) :
       · rw [ite_eq_right l, ite_eq_right (fun e => l ((sub1_lt_iff b0).mp e.2))]
 
 /-- A hit decodes. -/
-theorem SolR.hit_dec (h : SolR m J) {w : Word} (hw : w.toNat < 2 ^ 32) (hh : solHit m w) :
+theorem SolR.hit_dec (h : SolR m J) {w : Word} (hw : HW w) (hh : solHit m w) :
     ∃ ci, decCI (erecP m) (solRow m w).2.toNat = some ci := by
   have hb := h.base (decI w); rw [decI_word_self (k := .name) w hw] at hb
   simp only [hh.1, ite_false] at hb
@@ -512,7 +512,7 @@ theorem ISolution.findTable?_eq (J : ISolution) (n : NIdx) :
        | none => none) else none := rfl
 
 /-- **`ISolution.findTable?` in L's terms.** -/
-theorem SolR.findTable_eq (h : SolR m J) {w : Word} (hw : w.toNat < 2 ^ 32) :
+theorem SolR.findTable_eq (h : SolR m J) {w : Word} (hw : HW w) :
     J.findTable? (decI w) =
       if solHit m w ∧ solTblHit m w then decTbl (erecP m) (solTbl m w).2.toNat else none := by
   rw [ISolution.findTable?_eq, h.find_eq hw]
@@ -545,7 +545,7 @@ theorem SolR.findTable_eq (h : SolR m J) {w : Word} (hw : w.toNat < 2 ^ 32) :
   · simp [hh]
 
 /-- A table hit decodes. -/
-theorem SolR.tbl_dec (h : SolR m J) {w : Word} (hw : w.toNat < 2 ^ 32) (hh : solTblHit m w) :
+theorem SolR.tbl_dec (h : SolR m J) {w : Word} (hw : HW w) (hh : solTblHit m w) :
     ∃ t, decTbl (erecP m) (solTbl m w).2.toNat = some t := by
   have hb := h.btbl (decI w); rw [decI_word_self (k := .name) w hw] at hb
   simp only [hh.1, ite_false] at hb
@@ -640,7 +640,7 @@ twin's constant, a miss `0`. -/
 @[refines ConRon.Arena.ISolution.find?]
 theorem solFind_refines (hg : p.lookup "sol_row_get" = some solRowGetL)
     (hp : p.lookup "sol_find" = some solFindL) (n : Nat) (s₀ : St) {J : ISolution} (w : Word)
-    (hJ : SolR s₀.mem J) (hw : w.toNat < 2 ^ 32) :
+    (hJ : SolR s₀.mem J) (hw : HW w) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "sol_find" [w]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
@@ -683,7 +683,7 @@ address plus one, decoding to the twin's table. -/
 theorem solFindTable_refines (hg : p.lookup "sol_row_get" = some solRowGetL)
     (hf : p.lookup "sol_find" = some solFindL) (ht : p.lookup "sol_tbl_get" = some solTblGetL)
     (hp : p.lookup "sol_find_table" = some solFindTableL) (n : Nat) (s₀ : St) {J : ISolution}
-    (w : Word) (hJ : SolR s₀.mem J) (hw : w.toNat < 2 ^ 32) :
+    (w : Word) (hJ : SolR s₀.mem J) (hw : HW w) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "sol_find_table" [w]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧

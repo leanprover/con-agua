@@ -668,7 +668,7 @@ theorem romLevelsW_ok (us : List ConLeche.Level) (hus : us.all levelFits = true)
     (hmo : ModeOK m) (hd : rom.drop pos.toNat = encLevels us ++ rest) (ht : (stkTop m).toNat + us.length < 2 ^ 62)
     (hc : 131 < (m.arr64 CTL).size) (hW : romLevelsW rom n m pos = some (h, q, m')) :
     AM.ok (internLevels us) a ∧ ArenaD m' (AM.st (internLevels us) a) ∧
-    AM.res (internLevels us) a = decI h ∧ h.toNat < 2 ^ 32 ∧
+    AM.res (internLevels us) a = decI h ∧ HW h ∧
     q.toNat = pos.toNat + (encLevels us).length ∧ MemFrame RomA RomC m m' ∧ stkTop m' = stkTop m := by
   cases n with
   | zero => simp [romLevelsW] at hW
@@ -778,7 +778,7 @@ theorem romLevels_refines (rom : List UInt8) (p : Prog) (hL : LevelsProg rom p) 
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "rom_levels" [pos]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internLevels us) a₀ ∧ ArenaD s'.mem (AM.st (internLevels us) a₀) ∧
-      AM.res (internLevels us) a₀ = decI (r.headD 0) ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      AM.res (internLevels us) a₀ = decI (r.headD 0) ∧ HW (r.headD 0) ∧
       (r.tail.headD 0).toNat = pos.toNat + (encLevels us).length ∧ MemFrame RomA RomC s₀.mem s'.mem ∧
       stkTop s'.mem = stkTop s₀.mem; ⊤⦄ := by
   apply M.triple_of_run

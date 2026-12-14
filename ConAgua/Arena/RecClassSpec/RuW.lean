@@ -103,7 +103,7 @@ def rec2SlotHit (c : Nat) (C : NIdx) : ClassSlot → Bool
 
 theorem fsgW_ok (n : Nat) : ∀ (m m' : Mem) (so sl j c cn : Word) (r : List Word) (slots : List ClassSlot),
     fsgW n m so sl j c cn = some (r, m') → decPL m (decCS m) so.toNat sl.toNat = some slots →
-    (m.arr64 IW).size < 2 ^ 64 → H cn → j.toNat ≤ sl.toNat →
+    (m.arr64 IW).size < 2 ^ 64 → HW cn → j.toNat ≤ sl.toNat →
     ∀ P : Nat × ClassSlot → Bool, (∀ k s', P (k, s') = rec2SlotHit c.toNat (decI cn) s') →
     m' = m ∧
       (((List.range' j.toNat (sl.toNat - j.toNat)).zip (slots.drop j.toNat)).find? P = none → r.headD 0 = 0) ∧
@@ -301,7 +301,7 @@ theorem c1W_sim {β γ : Type} (n : Nat) (m : Mem) (a : AState)
     (hws : decHL m wso.toNat wsl.toNat = some ws) (hwb : wso.toNat + wsl.toNat ≤ iwTop m)
     (hfvs : decHL m fvso.toNat fvsl.toNat = some fvs) (hfb : fvso.toNat + fvsl.toNat ≤ iwTop m)
     (hpv : decHL m pvo.toNat pvl.toNat = some pvars) (hpb : pvo.toNat + pvl.toNat ≤ iwTop m)
-    (hrl : H rlvls)
+    (hrl : HW rlvls)
     (hrc : DecB (fun m => decNL m rco.toNat rcl.toNat) m recCls) (hrcb : rco.toNat + rcl.toNat < 2 ^ 64)
     (hcg : DecB (fun m => decPL m (decCVp m) cgo.toNat cgl.toNat) m cvGs) (hcgb : cgo.toNat + cgl.toNat < 2 ^ 64)
     (hA : AbsOK m)
@@ -309,7 +309,7 @@ theorem c1W_sim {β γ : Type} (n : Nat) (m : Mem) (a : AState)
     (Q : β → AState → Option γ → Prop)
     (hnone : ∀ m' a', StageR vis fe m' a' → IWGrow m m' → AbsOK m' →
       RSim (K (some ([0, 0], m'))) (pure none) a' Q)
-    (hsome : ∀ m' a' w, StageR vis fe m' a' → IWGrow m m' → H w → AbsOK m' →
+    (hsome : ∀ m' a' w, StageR vis fe m' a' → IWGrow m m' → HW w → AbsOK m' →
       RSim (K (some ([1, w], m'))) (REST (decI w)) a' Q) :
     RSim (K (c1W (n + 1) m g t tele wso wsl fvso fvsl pvo pvl rlvls rco rcl cgo cgl i e)) (do
       let w ← ConRon.Arena.exprGetD ws i.toNat
@@ -386,7 +386,7 @@ theorem c1W_sim {β γ : Type} (n : Nat) (m : Mem) (a : AState)
   by_cases hbig : 4294967296 ≤ rc
   · rw [c1tW.k_intern_const.abort1 (hc1 := hbig)]; simp only [fcK, hK]; exact RSim.none
   rw [c1tW.k_intern_const.arm1 (hc1 := hbig)]
-  have hrcH : H rc := by
+  have hrcH : HW rc := by
     have : ¬ (4294967296 : Word).toNat ≤ rc.toNat := fun x => hbig (UInt64.le_iff_toNat_le.mpr x)
     simp at this; exact this
   have hg26 := hg25.trans hg6
@@ -443,7 +443,7 @@ end sims
 theorem cgW_sim (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (G : ClassGen) (X : ClassCtor)
     (recCls : List Nat) (cvGs : List IConstantVal) (hns : G.nP + G.slots.length < 2 ^ 64)
     (g x wso wsl fvso fvsl pvo pvl rlvls rco rcl cgo cgl e : Word) (ws fvs pvars : List EIdx) (RP : Nat)
-    (he : e.toNat = RP + X.nF) (hrl : H rlvls) (hrcb : rco.toNat + rcl.toNat < 2 ^ 64)
+    (he : e.toNat = RP + X.nF) (hrl : HW rlvls) (hrcb : rco.toNat + rcl.toNat < 2 ^ 64)
     (hcgb : cgo.toNat + cgl.toNat < 2 ^ 64) (n : Nat) :
     ∀ (m : Mem) (a : AState) (nn i : Word), StageR vis fe m a → DecB (fun m => decCG m g.toNat) m G →
     DecB (fun m => decCC m x.toNat) m X →
@@ -543,7 +543,7 @@ theorem grcW_sim (n : Nat) (m : Mem) (a : AState) (g s fo fl ihso ihsl : Word) (
   obtain ⟨hnP, -⟩ := rec2CG_get (hG.get (decCG_mono _))
   have hgt : g.toNat < iwTop m := by have := (rec2CG_parts hG).2.1; omega
   refine RSim.bind (K := grcW.k_class_gen_slot_var n g fo fl ihso ihsl) rfl (Q1 := fun b a' x =>
-    StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧ H (b.1.headD 0) ∧ decE (b.1.headD 0) = x ∧ AbsOK b.2) ?_ ?_
+    StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧ HW (b.1.headD 0) ∧ decE (b.1.headD 0) = x ∧ AbsOK b.2) ?_ ?_
   · rintro ⟨r, m'⟩ h
     obtain ⟨x, a', hrun, hS', hg', h1, h2⟩ := slotVarW_ok (fun _ => none) vis fe m m' a g s G r hS hnP hgt hs h
     exact ⟨x, a', hrun, hS', hg', h1, h2, slotVarW_afr h hA⟩
@@ -596,7 +596,7 @@ end sims
 theorem ruW_sim (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (n : Nat) (m : Mem) (a : AState)
     (g rco rcl cgo cgl rlvls c x : Word) (G : ClassGen) (X : ClassCtor) (recCls : List Nat) (cvGs : List IConstantVal)
     (hS : StageR vis fe m a) (hG : DecB (fun m => decCG m g.toNat) m G) (hns : G.nP + G.slots.length < 2 ^ 64)
-    (hX : DecB (fun m => decCC m x.toNat) m X) (hrl : H rlvls)
+    (hX : DecB (fun m => decCC m x.toNat) m X) (hrl : HW rlvls)
     (hrc : DecB (fun m => decNL m rco.toNat rcl.toNat) m recCls) (hrcb : rco.toNat + rcl.toNat < 2 ^ 64)
     (hcg : DecB (fun m => decPL m (decCVp m) cgo.toNat cgl.toNat) m cvGs) (hcgb : cgo.toNat + cgl.toNat < 2 ^ 64)
     (hA : AbsOK m) :

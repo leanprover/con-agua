@@ -137,8 +137,8 @@ theorem getAppFnL_spec (p : Prog) (hp : p.lookup "get_app_fn" = some getAppFnL) 
 walk at fuel `f.toNat` from `e` succeeds and lands on `e'`, in the SAME arena state (the walk
 reads only). -/
 theorem gafLoopW_ok (m : Mem) (a : AState) (hR : ArenaR m a) :
-    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → e.toNat < 2 ^ 32 → gafLoopW m e f = some (e', f') →
-      f' ≠ 0 → (getAppFn f.toNat (decE e)).run a = .ok (decE e', a) ∧ e'.toNat < 2 ^ 32 := by
+    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → HW e → gafLoopW m e f = some (e', f') →
+      f' ≠ 0 → (getAppFn f.toNat (decE e)).run a = .ok (decE e', a) ∧ HW e' := by
   intro N
   induction N with
   | zero =>
@@ -321,8 +321,8 @@ theorem piResultL_spec (p : Prog) (hp : p.lookup "pi_result" = some piResultL) (
 
 /-- **The loop's model refines `piResult`** (the twin-fuel correspondence, as `gafLoopW_ok`). -/
 theorem priLoopW_ok (m : Mem) (a : AState) (hR : ArenaR m a) :
-    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → e.toNat < 2 ^ 32 → priLoopW m e f = some (e', f') →
-      f' ≠ 0 → (piResult f.toNat (decE e)).run a = .ok (decE e', a) ∧ e'.toNat < 2 ^ 32 := by
+    ∀ (N : Nat) (e f e' f' : Word), f.toNat ≤ N → HW e → priLoopW m e f = some (e', f') →
+      f' ≠ 0 → (piResult f.toNat (decE e)).run a = .ok (decE e', a) ∧ HW e' := by
   intro N
   induction N with
   | zero =>
@@ -507,7 +507,7 @@ theorem peelPisL_spec (p : Prog) (hp : p.lookup "peel_pis" = some peelPisL) (n :
 /-- **The model of `peel_pis` refines `peelPis`**: by induction on (a bound on) `k.toNat`, as
 `gafLoopW_ok`. -/
 theorem peelPisW_ok (m : Mem) (a : AState) (hR : ArenaR m a) :
-    ∀ (N : Nat) (k e flag val : Word), k.toNat ≤ N → e.toNat < 2 ^ 32 →
+    ∀ (N : Nat) (k e flag val : Word), k.toNat ≤ N → HW e →
       peelPisW m k e = some (flag, val) →
       (peelPis k.toNat (decE e)).run a = .ok (decOpt flag val, a) ∧
         (flag ≠ 0 → val.toNat < 2 ^ 32) ∧ (flag = 0 → val = 0) := by

@@ -66,7 +66,7 @@ l_model srkE_spec (p : Prog) (hP : StrProg p)
 
 /-- A word the record pool decodes as a handle. -/
 theorem erRd_hd {k : IdxKind} {m : Mem} {a : Word} {x : Idx k} (h : hd? (erA m) a.toNat = some x) :
-    H (erRd m a) ∧ x = decI (erRd m a) := by
+    HW (erRd m a) ∧ x = decI (erRd m a) := by
   obtain ⟨w, hw, hl, rfl⟩ := hd?_some h
   rw [L.Arena.erRd_of _ _ hw]; exact ⟨hl, rfl⟩
 

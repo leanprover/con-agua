@@ -155,7 +155,7 @@ structure OrderInPost (st : StateD) (a : AState) (cts : List IndCtorRec) (m₀ m
 checks, `c` fails them. -/
 def OrderInFail (st : StateD) (a : AState) (cts : List IndCtorRec) (m₀ : Mem)
     (fo cno np fuel t tt jj pos : Word) (e : Err) : Prop :=
-  tt.toNat < 2 ^ 32 → e.cls ≠ 0 → e.cls = 1 ∧ ∃ c, jj.toNat ≤ c ∧ c < (wd m₀ IFR (t.toNat + 4)).toNat ∧
+  HW tt → e.cls ≠ 0 → e.cls = 1 ∧ ∃ c, jj.toNat ≤ c ∧ c < (wd m₀ IFR (t.toNat + 4)).toNat ∧
     (∀ c', jj.toNat ≤ c' → c' < c → ∃ k,
       CtorOK st a cts (islice m₀ cno.toNat cts.length)
         (decI (wd m₀ IFL (fo.toNat + pos.toNat + (c' - jj.toNat)))) c' (decI tt) np.toNat fuel.toNat k) ∧
@@ -327,7 +327,7 @@ structure OrderGoPost (st : StateD) (a : AState) (cts : List IndCtorRec) (m₀ m
 twin's checks, `c` fails them. -/
 def OrderGoFail (st : StateD) (a : AState) (cts : List IndCtorRec) (m₀ : Mem)
     (to tn tyn fo cno np fuel ti : Word) (e : Err) : Prop :=
-  (∀ k, k < tn.toNat → (wd m₀ IFL (tyn.toNat + k)).toNat < 2 ^ 32) → e.cls ≠ 0 →
+  (∀ k, k < tn.toNat → HW (wd m₀ IFL (tyn.toNat + k))) → e.cls ≠ 0 →
     e.cls = 1 ∧ ∃ k, ti.toNat ≤ k ∧ k < tn.toNat ∧ ∃ c, c < cntF m₀ to k ∧
       (∀ k', ti.toNat ≤ k' → k' < k → ∀ c', c' < cntF m₀ to k' → ∃ kk,
         CtorOK st a cts (islice m₀ cno.toNat cts.length) (decI (wd m₀ IFL (fo.toNat + psum m₀ to k' + c')))

@@ -55,7 +55,7 @@ structure OfListStmtsProg (p : Prog) : Prop extends StrStmtsProg p where
 
 /-- A pair of handle words `(r[0], r[1])`. -/
 def decW2E (_m : Mem) (r : List Word) (x : EIdx × EIdx) : Prop :=
-  H (r.headD 0) ∧ H (r.tail.headD 0) ∧ decI (r.headD 0) = x.1 ∧ decI (r.tail.headD 0) = x.2
+  HW (r.headD 0) ∧ HW (r.tail.headD 0) ∧ decI (r.headD 0) = x.1 ∧ decI (r.tail.headD 0) = x.2
 
 
 /-! ## The models (generated) -/
@@ -152,7 +152,7 @@ theorem listCharTy_ref (hX : OfListStmtsProg p) :
     (listCharTy_spec p hX.lListCharTy n _) h
   have hM := hX.toMasterProg
   have hsim : Sim (lctW p n m) listCharTy a
-      (fun w x m' a' => StageR vis fe m' a' ∧ IWGrow m m' ∧ H w ∧ decI w = x) := by
+      (fun w x m' a' => StageR vis fe m' a' ∧ IWGrow m m' ∧ HW w ∧ decI w = x) := by
     unfold lctW listCharTy
     refine Sim.ntB ((pinSlot_ref p hM.lPinAt 7 pinList rfl).simG hS (.refl m))
       fun r1 _ m1 a1 ⟨hS1, hg1, hl1, rfl⟩ => ?_
@@ -170,7 +170,7 @@ theorem listCharTy_ref (hX : OfListStmtsProg p) :
 /-- **`of_ba(bs, h)` refines `ofBA`**: `String.ofByteArray ⟨⟨bs⟩⟩ h`. -/
 @[refines ConRon.Arena.ofBA]
 theorem ofBA_ref (hX : OfListStmtsProg p) (bs h : Word) :
-    CallRef p "of_ba" [bs, h] (fun m s => StageR vis fe m s ∧ H h) (ofBA (decE bs) (decE h))
+    CallRef p "of_ba" [bs, h] (fun m s => StageR vis fe m s ∧ HW h) (ofBA (decE bs) (decE h))
       (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun j mm => ofBAW p (j + 1) mm bs h)
     (fun j s₀ => ofBA_specW p hX.lOfBA (j + 1) s₀ bs h) fun j m s ⟨hS, hh⟩ => ?_
@@ -199,7 +199,7 @@ theorem eqStr_ref (hX : OfListStmtsProg p) (x y : Word) :
 comparison. -/
 @[refines ConRon.Arena.ofListBytesEq]
 theorem ofListBytesEq_ref (hX : OfListStmtsProg p) (v : Word) :
-    CallRef p "of_list_bytes_eq" [v] (fun m s => StageR vis fe m s ∧ H v)
+    CallRef p "of_list_bytes_eq" [v] (fun m s => StageR vis fe m s ∧ HW v)
       (ofListBytesEq (decE v)) (KeepPost vis fe decW2E) := by
   refine CallRef.of_sim (M := fun j mm => ofListBytesEqW p (j + 1) mm v)
     (fun j s₀ => ofListBytesEq_specW p hX.lOfListBytesEq (j + 1) s₀ v) fun j m s ⟨hS, hv⟩ => ?_
@@ -236,7 +236,7 @@ def olCtxWords (c : OfListCtxA) : List EIdx :=
 
 /-- **The context record** at `cx`: nine handle words decoding to the twin's `OfListCtxA`. -/
 def OfListCtxR (m : Mem) (cx : Word) (c : OfListCtxA) : Prop :=
-  ∃ ws : List Word, WordsAt m cx.toNat ws ∧ (∀ w ∈ ws, H w) ∧ ws.map decI = olCtxWords c
+  ∃ ws : List Word, WordsAt m cx.toNat ws ∧ (∀ w ∈ ws, HW w) ∧ ws.map decI = olCtxWords c
 
 /-- The result word of `of_list_ctx`. -/
 def decOlCtx (m : Mem) (r : List Word) (c : OfListCtxA) : Prop := OfListCtxR m (r.headD 0) c
@@ -249,7 +249,7 @@ theorem OfListCtxR.grow {m m' : Mem} {cx : Word} {c : OfListCtxA} (h : OfListCtx
 /-- **Field `j` of the context record**, read at a word `x` pointing at it. -/
 theorem OfListCtxR.rd {m : Mem} {cx : Word} {c : OfListCtxA} (h : OfListCtxR m cx c) (j : Nat)
     (hj : j < 9) (x : Word) (hx : x.toNat = cx.toNat + j) :
-    H (rdW (m.arr64 IW) x) ∧ decI (rdW (m.arr64 IW) x) = (olCtxWords c)[j]'(by simp [olCtxWords]; omega) := by
+    HW (rdW (m.arr64 IW) x) ∧ decI (rdW (m.arr64 IW) x) = (olCtxWords c)[j]'(by simp [olCtxWords]; omega) := by
   obtain ⟨ws, hw, hH, hmap⟩ := h
   have hlen : ws.length = 9 := by simpa [olCtxWords] using congrArg List.length hmap
   rw [hw.rd (j := j) (by omega) hx]
@@ -291,10 +291,10 @@ theorem ofListCtx_split (ofl : EIdx) : ofListCtx ofl = (do
 theorem ofListCtxRest_ref (hX : OfListStmtsProg p) (q ofl l t v : Word) :
     CallRef p "of_list_ctx_rest" [q, ofl]
       (fun m s => StageR vis fe m s ∧ iwA m (q.toNat + 5) = some l ∧ iwA m (q.toNat + 6) = some t ∧
-        iwA m (q.toNat + 7) = some v ∧ H l ∧ H v ∧ q.toNat + 9 ≤ iwTop m)
+        iwA m (q.toNat + 7) = some v ∧ HW l ∧ HW v ∧ q.toNat + 9 ≤ iwTop m)
       (ofListCtxTail (decE ofl) (decI l) (decI t) (decI v))
       (fun m m' a' _ x => ∃ mX w, m' = mX.set64 IW (q + 8) w ∧ StageR vis fe mX a' ∧
-        IWGrow m mX ∧ H w ∧ decI w = x) := by
+        IWGrow m mX ∧ HW w ∧ decI w = x) := by
   refine CallRef.of_sim (M := fun j mm => ofListCtxRestW p (j + 1) mm q ofl)
     (fun j s₀ => ofListCtxRest_specW p hX.lOfListCtxRest (j + 1) s₀ q ofl)
     fun j m s ⟨hS, h5, h6, h7, hl, hv, hb⟩ => ?_
@@ -487,7 +487,7 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
     (hyps : List EIdx) :
     ∀ (n : Nat) (m : Mem) (a : AState) (r : List Word) (m' : Mem), StageR vis fe m a →
       OfListCtxR m cx c → decHL m ho.toNat hl.toNat = some hyps → ho.toNat + hl.toNat ≤ iwTop m →
-      hl.toNat ≤ 2 → H vbt → callW p n "of_list_step_tys" [cx, ho, hl, vbt] m = some (r, m') →
+      hl.toNat ≤ 2 → HW vbt → callW p n "of_list_step_tys" [cx, ho, hl, vbt] m = some (r, m') →
       StageR vis fe m' a ∧ IWGrow m m' ∧
       decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat =
         some ([c.charTy, c.listChar, c.listU8, c.validT, c.heq] ++ hyps ++ [decI vbt]) ∧
@@ -615,7 +615,7 @@ theorem ofListStepTys_fref (hX : OfListStmtsProg p) (cx ho hl vbt : Word) (c : O
 above `t` (a builder's fresh records, untouched by writes below `t`). -/
 def StmtAbove (t : Nat) (m : Mem) (q : Word) (st : List EIdx × EIdx) : Prop :=
   ∃ ho hl e : Word, Rec3At m q ho hl e ∧ t ≤ q.toNat ∧ t ≤ ho.toNat ∧
-    ho.toNat + hl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some st.1 ∧ H e ∧ st.2 = decE e
+    ho.toNat + hl.toNat ≤ iwTop m ∧ decHL m ho.toNat hl.toNat = some st.1 ∧ HW e ∧ st.2 = decE e
 
 theorem StmtAbove.toAt {t : Nat} {m : Mem} {q : Word} {st : List EIdx × EIdx}
     (h : StmtAbove t m q st) : StmtAt m q st := by
@@ -1045,7 +1045,7 @@ theorem charOfNatCertStmts_ref (hX : OfListStmtsProg p) (ofn : Word) :
 definition of `c`, a `StmtL` slice (`decStmtL`). -/
 @[refines ConRon.Arena.ofListCertStmtsAt]
 theorem ofListCertStmtsAt_ref (hX : OfListStmtsProg p) (c v : Word) :
-    CallRef p "of_list_cert_stmts_at" [c, v] (fun m s => StageR vis fe m s ∧ H c ∧ H v)
+    CallRef p "of_list_cert_stmts_at" [c, v] (fun m s => StageR vis fe m s ∧ HW c ∧ HW v)
       (ofListCertStmtsAt (decI c) (decE v)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun j mm => ofListCertStmtsAtW p (j + 1) mm c v)
     (fun j s₀ => ofListCertStmtsAt_specW p hX.lOfListCertStmtsAt (j + 1) s₀ c v)

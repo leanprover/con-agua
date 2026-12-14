@@ -124,7 +124,7 @@ record under, and what `decCI` reads (`IConstantInfo.name`, pure on the twin's s
 @[refines ConRon.Arena.IConstantInfo.name]
 theorem iConstantInfo_name_refines {a : Array Word} {p : Nat}
     {ci : IConstantInfo} (h : decCI (aread a) p = some ci) :
-    ∃ w, a[p + CI.cv.toNat]? = some w ∧ w.toNat < 2 ^ 32 ∧ ci.name = decI w := by
+    ∃ w, a[p + CI.cv.toNat]? = some w ∧ HW w ∧ ci.name = decI w := by
   simp only [decCI, Option.bind_eq_bind, Option.bind_eq_some_iff] at h
   obtain ⟨t, -, h⟩ := h
   have hcv : ∀ {q : Nat} {v : IConstantVal}, decCV (aread a) q = some v →

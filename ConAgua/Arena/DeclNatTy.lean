@@ -45,7 +45,7 @@ l_model natOpCod_specW (p : Prog) (hp : p.lookup "nat_op_cod" = some natOpCodL)
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW instances 10000
 
 theorem natOpCod_ref (hN : NatTyProg p) (c e : Word) :
-    CallRef p "nat_op_cod" [vis, c, e] (fun m a => StageR vis fe m a ∧ H c ∧ H e)
+    CallRef p "nat_op_cod" [vis, c, e] (fun m a => StageR vis fe m a ∧ HW c ∧ HW e)
       (natOpCod fe (decI c) (decI e)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc, he⟩ hcall => ?_
   have hw := callW_model (M := fun mm => natOpCodW p (k + 1) mm vis c e) (natOpCod_specW p hN.lNatOpCod (k + 1) · vis c e) hcall
@@ -66,8 +66,8 @@ theorem natOpCod_ref (hN : NatTyProg p) (c e : Word) :
   obtain ⟨hm2, -, hr2⟩ := pinAt_call hN.lPinAt (j := 20) rfl h2
   rw [hm2] at hw
   have hF := hS.check.pins.full h0
-  have hp1 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 18 (by decide)
-  have hp2 : H (r2.headD 0) := by rw [hr2]; exact hF.names_lt 19 (by decide)
+  have hp1 : HW (r1.headD 0) := by rw [hr1]; exact hF.names_lt 18 (by decide)
+  have hp2 : HW (r2.headD 0) := by rw [hr2]; exact hF.names_lt 19 (by decide)
   have e1 : (pinAt 18).run a = .ok (decI (r1.headD 0), a) := by
     have := pinAt_run hF 18 (by decide); rw [hr1]; exact this
   have e2 : (pinAt 19).run a = .ok (decI (r2.headD 0), a) := by
@@ -84,7 +84,7 @@ theorem natOpCod_ref (hN : NatTyProg p) (c e : Word) :
     rw [h3, bW_some] at hw
     obtain ⟨hm3, -, hr3⟩ := pinAt_call hN.lPinAt (j := 29) rfl h3
     rw [hm3] at hw
-    have hp3 : H (r3.headD 0) := by rw [hr3]; exact hF.names_lt 28 (by decide)
+    have hp3 : HW (r3.headD 0) := by rw [hr3]; exact hF.names_lt 28 (by decide)
     have e3 : (pinAt 28).run a = .ok (decI (r3.headD 0), a) := by
       have := pinAt_run hF 28 (by decide); rw [hr3]; exact this
     cases h4 : callW p k "const_e" [r3.headD 0] m with
@@ -181,7 +181,7 @@ theorem natOpCod_ref (hN : NatTyProg p) (c e : Word) :
     rw [h3, bW_some] at hw
     obtain ⟨hm3, -, hr3⟩ := pinAt_call hN.lPinAt (j := 2) rfl h3
     rw [hm3] at hw
-    have hp3 : H (r3.headD 0) := by rw [hr3]; exact hF.names_lt 1 (by decide)
+    have hp3 : HW (r3.headD 0) := by rw [hr3]; exact hF.names_lt 1 (by decide)
     have e3 : (pinAt 1).run a = .ok (decI (r3.headD 0), a) := by
       have := pinAt_run hF 1 (by decide); rw [hr3]; exact this
     cases h4 : callW p k "const_e" [r3.headD 0] m with
@@ -206,7 +206,7 @@ theorem natOpCod_ref (hN : NatTyProg p) (c e : Word) :
 
 @[refines ConRon.Arena.natOpCod]
 theorem natOpCod_refines (hN : NatTyProg p) (c e : Word) :
-    RefAM p "nat_op_cod" [vis, c, e] (fun m a => StageR vis fe m a ∧ H c ∧ H e)
+    RefAM p "nat_op_cod" [vis, c, e] (fun m a => StageR vis fe m a ∧ HW c ∧ HW e)
       (natOpCod fe (decI c) (decI e)) (KeepPost vis fe decW0B) :=
   (natOpCod_ref hN c e).refAM
 
@@ -219,17 +219,17 @@ l_model natOpTyPinned_specW (p : Prog) (hp : p.lookup "nat_op_ty_pinned" = some 
   grind [arena_grind] heartbeats 3200000 bind ntBW
 
 theorem viewR_forall {rv : List Word} {v : ENodeView} (h : ViewR rv v) :
-    (rv.headD 0 = 6 ∧ ∃ dom body, v = .forallE dom body ∧ H (rv.tail.headD 0) ∧
-      decE (rv.tail.headD 0) = dom ∧ H (rv.tail.tail.headD 0) ∧ decE (rv.tail.tail.headD 0) = body) ∨
+    (rv.headD 0 = 6 ∧ ∃ dom body, v = .forallE dom body ∧ HW (rv.tail.headD 0) ∧
+      decE (rv.tail.headD 0) = dom ∧ HW (rv.tail.tail.headD 0) ∧ decE (rv.tail.tail.headD 0) = body) ∨
     (rv.headD 0 ≠ 6 ∧ ∀ dom body, v ≠ .forallE dom body) := by
   cases v <;> simp only [ViewR] at h
   all_goals first
     | (left; obtain ⟨h0, h1, h2, h3, h4⟩ := h
-       refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [H])
+       refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [HW])
     | (right; refine ⟨?_, fun _ _ => by simp⟩; simp_all)
 
 theorem natOpTyPinned_ref (hN : NatTyProg p) (c ty : Word) :
-    CallRef p "nat_op_ty_pinned" [vis, c, ty] (fun m a => StageR vis fe m a ∧ H c ∧ H ty)
+    CallRef p "nat_op_ty_pinned" [vis, c, ty] (fun m a => StageR vis fe m a ∧ HW c ∧ HW ty)
       (natOpTyPinned fe (decI c) (decI ty)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hc, hty⟩ hcall => ?_
   have hw := callW_model (M := fun mm => natOpTyPinnedW p (k + 1) mm vis c ty) (natOpTyPinned_specW p hN.lNatOpTyPinned (k + 1) · vis c ty) hcall
@@ -242,7 +242,7 @@ theorem natOpTyPinned_ref (hN : NatTyProg p) (c ty : Word) :
   obtain ⟨hm1, h0, hr1⟩ := pinAt_call hN.lPinAt (j := 2) rfl h1
   rw [hm1] at hw
   have hF := hS.check.pins.full h0
-  have hp1 : H (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
+  have hp1 : HW (r1.headD 0) := by rw [hr1]; exact hF.names_lt 1 (by decide)
   have e1 : (pinAt 1).run a = .ok (decI (r1.headD 0), a) := by
     have := pinAt_run hF 1 (by decide); rw [hr1]; exact this
   cases h2 : callW p k "const_e" [r1.headD 0] m with
@@ -260,7 +260,7 @@ theorem natOpTyPinned_ref (hN : NatTyProg p) (c ty : Word) :
   obtain ⟨hm3, h02, hr3⟩ := pinAt_call hN.lPinAt (j := 14) rfl h3
   rw [hm3] at hw
   have hF2 := hS2.check.pins.full h02
-  have hp3 : H (pr.headD 0) := by rw [hr3]; exact hF2.names_lt 13 (by decide)
+  have hp3 : HW (pr.headD 0) := by rw [hr3]; exact hF2.names_lt 13 (by decide)
   have e3 : (pinAt 13).run a2 = .ok (decI (pr.headD 0), a2) := by
     have := pinAt_run hF2 13 (by decide); rw [hr3]; exact this
   have htag : ((decI ty : EIdx).tag == ETag.forallE) = decide (tagW ty = 6) := decI_tag_forallE_beq ty hty
@@ -406,7 +406,7 @@ theorem natOpTyPinned_ref (hN : NatTyProg p) (c ty : Word) :
 
 @[refines ConRon.Arena.natOpTyPinned]
 theorem natOpTyPinned_refines (hN : NatTyProg p) (c ty : Word) :
-    RefAM p "nat_op_ty_pinned" [vis, c, ty] (fun m a => StageR vis fe m a ∧ H c ∧ H ty)
+    RefAM p "nat_op_ty_pinned" [vis, c, ty] (fun m a => StageR vis fe m a ∧ HW c ∧ HW ty)
       (natOpTyPinned fe (decI c) (decI ty)) (KeepPost vis fe decW0B) :=
   (natOpTyPinned_ref hN c ty).refAM
 
@@ -419,7 +419,7 @@ l_model natOpStoredOk_specW (p : Prog) (hp : p.lookup "nat_op_stored_ok" = some 
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW instances 10000
 
 theorem natOpStoredOk_ref (hN : NatTyProg p) (w : Word) :
-    CallRef p "nat_op_stored_ok" [vis, w] (fun m a => StageR vis fe m a ∧ H w)
+    CallRef p "nat_op_stored_ok" [vis, w] (fun m a => StageR vis fe m a ∧ HW w)
       (natOpStoredOk fe (decI w)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_succ fun k m a r m' ⟨hS, hw⟩ hcall => ?_
   have hW := callW_model (M := fun mm => natOpStoredOkW p (k + 1) mm vis w) (natOpStoredOk_specW p hN.lNatOpStoredOk (k + 1) · vis w) hcall
@@ -487,7 +487,7 @@ theorem natOpStoredOk_ref (hN : NatTyProg p) (w : Word) :
 
 @[refines ConRon.Arena.natOpStoredOk]
 theorem natOpStoredOk_refines (hN : NatTyProg p) (w : Word) :
-    RefAM p "nat_op_stored_ok" [vis, w] (fun m a => StageR vis fe m a ∧ H w)
+    RefAM p "nat_op_stored_ok" [vis, w] (fun m a => StageR vis fe m a ∧ HW w)
       (natOpStoredOk fe (decI w)) (KeepPost vis fe decW0B) :=
   (natOpStoredOk_ref hN w).refAM
 

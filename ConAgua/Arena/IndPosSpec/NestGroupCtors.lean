@@ -57,7 +57,7 @@ l_model nt_spec' (p : Prog) (hl : NtLook p)
 
 end
 
-theorem ntW_ok (fe : IFEnv) (vis C : Word) (hC : H C)
+theorem ntW_ok (fe : IFEnv) (vis C : Word) (hC : HW C)
     (k : Nat) (m m' : Mem) (a : AState) (r : List Word)
     (h : ntWf (k + 1) m vis C = some (r, m')) (hS : StageR vis fe m a) :
     ∃ x a', (ConRon.Arena.nestContainer fe (decI C)).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
@@ -309,7 +309,7 @@ end census
 theorem pdoW_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis no nl lo hi : Word)
     (names : List NIdx) (k : Nat) :
     ∀ (m m' : Mem) (a : AState) (n e : Word) (r : List Word) (mp : Std.HashMap EIdx Bool),
-    pdoW k m no nl lo hi n e = some (r, m') → StageR vis fe m a → H e →
+    pdoW k m no nl lo hi n e = some (r, m') → StageR vis fe m a → HW e →
     decHL m no.toNat nl.toNat = some names → (∀ j < nl.toNat, no.toNat + j < iwTop m) →
     noMR m mp →
     ∃ b a' mp', (ConRon.Arena.piDomsOcc names lo.toNat hi.toNat n.toNat (decE e)).run a = .ok (b, a') ∧
@@ -390,7 +390,7 @@ include hl hp
 @[refines ConRon.Arena.piDomsOcc]
 theorem piDomsOcc_refines (k : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
     (fe : IFEnv) (vis no nl lo hi n e : Word) (names : List NIdx) (mp : Std.HashMap EIdx Bool)
-    (hS : StageR vis fe s₀.mem a₀) (he : H e) (hn : decHL s₀.mem no.toNat nl.toNat = some names)
+    (hS : StageR vis fe s₀.mem a₀) (he : HW e) (hn : decHL s₀.mem no.toNat nl.toNat = some names)
     (hnb : ∀ j < nl.toNat, no.toNat + j < iwTop s₀.mem) (hM : noMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p k) "pi_doms_occ" [no, nl, lo, hi, n, e]
     ⦃fun r s' => LocEq s' s₀ ∧

@@ -74,9 +74,9 @@ by the caller; the denotations as con-ron's `checkBlockAgree_specF`'s proof has 
 theorem cbao_ref (hP : AgreeProg p) (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {nP fvs0O fvs0L s0 cvTa s : Word} {cv : IConstantVal} {fvs0 : List EIdx}
     (hC : StageC dn vis fe env m a) (hA : AbsOK m)
-    (hty : (erRd m (cvTa + CV.type)).toNat < 2 ^ 32 ∧ decI (erRd m (cvTa + CV.type)) = cv.type)
+    (hty : HW (erRd m (cvTa + CV.type)) ∧ decI (erRd m (cvTa + CV.type)) = cv.type)
     (hfvs0 : decHL m fvs0O.toNat fvs0L.toNat = some fvs0)
-    (hfot : fvs0O.toNat + fvs0L.toNat ≤ iwTop m) (hs : H s) (hs0 : H s0)
+    (hfot : fvs0O.toNat + fvs0L.toNat ≤ iwTop m) (hs : HW s) (hs0 : HW s0)
     {tyP : ConLeche.Expr} {xs0 : List ConLeche.Expr} {sP s0P : ConLeche.Level}
     (htyP : denoteE a.store cv.type = some tyP) (hwx : ConLeche.Expr.WScoped 0 tyP)
     (hxs0 : Frontend.denoteEList a.store fvs0 = some xs0)

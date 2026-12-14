@@ -24,13 +24,13 @@ open L.Arena
 @[refines ConRon.Arena.iotaPartsAtBody]
 theorem iotaPartsAtBody_rel {p : Prog} (P : IotaFrameProg p) (n : Nat) (vis : Word) (fe : IFEnv)
     (cnP mI rP r lvls parO parL pdO pdL ctorBody : Word) (rl : IRecRule) (params pd : List EIdx)
-    (hb : H ctorBody) :
+    (hb : HW ctorBody) :
     RelW (fun m args => callW p n "iota_parts_at_body" args m)
       [cnP, mI, rP, r, lvls, parO, parL, pdO, pdL, ctorBody]
       (fun m a => StageR vis fe m a ∧ AbsOK m ∧ decRule (erecP m) r.toNat = some rl ∧
         decHL m parO.toNat parL.toNat = some params ∧ parO.toNat + parL.toNat ≤ iwTop m ∧
         decHL m pdO.toNat pdL.toNat = some pd ∧ pdO.toNat + pdL.toNat ≤ iwTop m ∧
-        lvls.toNat < 2 ^ 32)
+        HW lvls)
       (iotaPartsAtBody cnP.toNat mI.toNat rP.toNat rl (decI lvls) params pd (decI ctorBody))
       (fun m m' a r x => KeepPost vis fe decOIPD m m' a r x ∧ AbsOK m') := by
   intro m m' a r0 hc ⟨hS, hA, hrl, hpar, hparb, hpd, hpdb, hlv⟩

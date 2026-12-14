@@ -95,7 +95,7 @@ theorem notbig_of_lt {z : Word} (h : z.toNat < 2 ^ 32) : ¬ 4294967296 ≤ z := 
 
 theorem canonW_ok (n : Nat) : ∀ (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl us nn c v : Word) (names : List NIdx) (r : List Word),
-    canonW n m no nl us nn c v = some (r, m') → StageR vis fe m a → H c → H us → H v →
+    canonW n m no nl us nn c v = some (r, m') → StageR vis fe m a → HW c → HW us → HW v →
     decHL m no.toNat nl.toNat = some names → no.toNat + nl.toNat < 2 ^ 64 →
     nn.toNat + names.length < 2 ^ 64 →
     ∃ x a', (ConRon.Arena.nestCanonSub names (decI us) nn.toNat (decI c) (decI v)).run a = .ok (x, a') ∧
@@ -415,8 +415,8 @@ theorem maFrame_iw {m m' : Mem} (hf : MemFrame [MAM] [203] m m') : m'.arr64 IW =
 
 def MaGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (no nl f h r : Word) (ws : List Word) (mp : Std.HashMap EIdx Bool),
-    maGoW n m no nl f h = some (r, m') → ArenaR m a → H h → SlR m no nl ws →
-    (∀ w ∈ ws, w.toNat < 2 ^ 32) → maMR m mp →
+    maGoW n m no nl f h = some (r, m') → ArenaR m a → HW h → SlR m no nl ws →
+    (∀ w ∈ ws, HW w) → maMR m mp →
     ∃ b mp', (ConRon.Arena.mentionsAnyGo (ws.map (fun w => (decI w : NIdx))) mp f.toNat (decE h)).run a =
         .ok ((b, mp'), a) ∧ (r != 0) = b ∧ maMR m' mp' ∧ MemFrame [MAM] [203] m m'
 

@@ -81,12 +81,12 @@ theorem targetMajorAt_refines_hit (p : Prog) (hp : p.lookup "target_major_at" = 
 @[refines ConRon.Arena.abstractPrefix]
 theorem abstractPrefix_refines (p : Prog) (hp : p.lookup "abstract_prefix" = some abstractPrefix)
     (hab : ArF p) (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word)
-    (fe : IFEnv) (k c e : Word) (hS : StageR vis fe s₀.mem a₀) (he : H e)
+    (fe : IFEnv) (k c e : Word) (hS : StageR vis fe s₀.mem a₀) (he : HW e)
     (hb : c.toNat + k.toNat < 2 ^ 64) (hA : AbsOK s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "abstract_prefix" [k, c, e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.abstractPrefix k.toNat c.toNat (decI e)) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.abstractPrefix k.toNat c.toNat (decI e)) a₀) ∧
-      IWGrow s₀.mem s'.mem ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      IWGrow s₀.mem s'.mem ∧ HW (r.headD 0) ∧
       decI (r.headD 0) = AM.res (ConRon.Arena.abstractPrefix k.toNat c.toNat (decI e)) a₀ ∧
       AbsOK s'.mem; ⊤⦄ := by
   refine triple_post (abstractPrefix_spec p hp hab n s₀ k c e) ?_
@@ -152,7 +152,7 @@ theorem targetPiDomsWith_refines (p : Prog) (hv : p.lookup "e_view" = some eView
     (hp : p.lookup "target_pi_doms_with" = some targetPiDomsWith) (hi1 : I1Prog p) (n : Nat) (s₀ : St)
     (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (xo xl e : Word) (xs : List EIdx)
-    (hS : StageR vis fe s₀.mem a₀) (he : H e) (hxs : decHL s₀.mem xo.toNat xl.toNat = some xs)
+    (hS : StageR vis fe s₀.mem a₀) (he : HW e) (hxs : decHL s₀.mem xo.toNat xl.toNat = some xs)
     (hb : xo.toNat + xl.toNat < 2 ^ 64) (hbt : xo.toNat + xl.toNat ≤ iwTop s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "target_pi_doms_with" [xo, xl, e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.targetPiDomsWith xs (decI e)) a₀ ∧
@@ -189,7 +189,7 @@ theorem tcW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (n
     (hMb : Mp.toNat + 13 < 2 ^ 64) (hcb : c.toNat + CV.type.toNat < 2 ^ 64)
     (h : tcW cR n m Mp c = some (r, m')) :
     ∃ x a', (ConRon.Arena.targetCtorAt bigM cv).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧
-      IWGrow m m' ∧ (r.headD 0).toNat < 2 ^ 32 ∧ decI (r.headD 0) = x ∧ AFr m m' := by
+      IWGrow m m' ∧ HW (r.headD 0) ∧ decI (r.headD 0) = x ∧ AFr m m' := by
   obtain ⟨hlv, w8, h8, hmem⟩ := decTM_fields hM
   obtain ⟨-, -, htyp⟩ := (decCV_eq_some (R := erA m) (q := c.toNat)).mp hcv
   obtain ⟨wt, hwtA, hwtlt, hwtd'⟩ := hd?_some htyp

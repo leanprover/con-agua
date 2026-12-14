@@ -64,7 +64,7 @@ theorem selW_ok {α : Type} {vis : Word} {fe : IFEnv}
     (hT : ∀ w, (w = i ∨ w = j) →
       L.Rom.RomRef p f [w] (StageR vis fe) (T w.toNat) (KeepPost vis fe dec))
     (hdec : ∀ m r x, dec m r x → dec m [r.headD 0] x)
-    (h : selW p n m c k f i j = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) (hk48 : k < 48) :
+    (h : selW p n m c k f i j = some (r, m')) (hS : StageR vis fe m a) (hc : HW c) (hk48 : k < 48) :
     ∃ x a', (do let y ← pinAt k.toNat; if (decI c : NIdx) == y then T i.toNat else T j.toNat).run a =
       .ok (x, a') ∧ KeepPost vis fe dec m m' a' r x := by
   cases n with
@@ -231,7 +231,7 @@ theorem constE_stage {p : Prog} (hp : p.lookup "const_e" = some constEL)
     {vis : Word} {fe : IFEnv} {a : AState} {n : Nat}
     {m m' : Mem} {nm : Word} {r : List Word}
     (h : callW p n "const_e" [nm] m = some (r, m')) (hS : StageR vis fe m a)
-    (hnm : nm.toNat < 2 ^ 32) :
+    (hnm : HW nm) :
     ∃ a', (constE (decI nm)).run a = .ok (decE (r.headD 0), a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' := by
   cases n with
@@ -303,7 +303,7 @@ proved). -/
 @[refines ConRon.Arena.reduceCertVar]
 theorem reduceCertVar_refines (p : Prog) (hp : RcvProg p) (n : Nat) (s₀ : St) (a₀ : AState)
     (fe : IFEnv) (vis c : Word)
-    (hS : StageR vis fe s₀.mem a₀) (hc : c.toNat < 2 ^ 32) :
+    (hS : StageR vis fe s₀.mem a₀) (hc : HW c) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "reduce_cert_var" [c]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (reduceCertVar (decI c)) a₀ ∧
       StageR vis fe s'.mem (AM.st (reduceCertVar (decI c)) a₀) ∧ IWGrow s₀.mem s'.mem ∧

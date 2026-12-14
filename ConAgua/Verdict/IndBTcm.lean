@@ -100,7 +100,7 @@ parameters (L only), `paramLevels`, `targetHoles`, then `targetParamsDefEq` (`pd
 theorem tcm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     {q fto ftl pfo pfl us dso dsl lvls edso edsl : Word} {bs : BlockShape}
     {formerTys pfvs ds eds : List EIdx} (hC : StageC dn vis fe env m a) (hA : AbsOK m)
-    (hbs : BSOK m q.toNat bs) (hus : H us) (hlv : H lvls)
+    (hbs : BSOK m q.toNat bs) (hus : HW us) (hlv : HW lvls)
     (hft : decHL m fto.toNat ftl.toNat = some formerTys) (hftb : fto.toNat + ftl.toNat ≤ iwTop m)
     (hpf : HSl0 m pfo pfl pfvs) (hds : HSl0 m dso dsl ds) (heds : HSl0 m edso edsl eds)
     (hP : RcMR m)
@@ -236,7 +236,7 @@ include hq henv in
 theorem targetClassMatch_refinesC (hL : TcmLook p) (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ : St)
     (a₀ : AState) (q fto ftl pfo pfl us dso dsl lvls edso edsl : Word)
     (bs : BlockShape) (formerTys pfvs ds eds : List EIdx) (hC : StageC dn vis fe env s₀.mem a₀)
-    (hA : AbsOK s₀.mem) (hbs : BSOK s₀.mem q.toNat bs) (hus : H us) (hlv : H lvls)
+    (hA : AbsOK s₀.mem) (hbs : BSOK s₀.mem q.toNat bs) (hus : HW us) (hlv : HW lvls)
     (hft : decHL s₀.mem fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop s₀.mem)
     (hpf : HSl0 s₀.mem pfo pfl pfvs) (hds : HSl0 s₀.mem dso dsl ds)

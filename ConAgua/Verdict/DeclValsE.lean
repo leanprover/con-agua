@@ -218,7 +218,7 @@ theorem absOK_crfF' {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEn
 operations' pins) and `lit_shape_ok` (the literal types' shape gates) under `StageT`. -/
 structure CcvSims (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
   natOp : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (w : Word),
-    StageR vis fe m a → w.toNat < 2 ^ 32 →
+    StageR vis fe m a → HW w →
     Sim (callW p n "nat_op_name" [w] m) (natOpName (decI w)) a
       (fun r b m' a' => m' = m ∧ a' = a ∧ (r.headD 0 ≠ 0 ↔ b = true))
   lit : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (c : Word) (ci : IConstantInfo),
@@ -258,7 +258,7 @@ theorem ccvSims_of {p : Prog} (hp : StrLitProg p) (hcl : LitShapeClosed p)
 /-- `apdF_okT` with the twin state named: the run ends at the state it starts from
 (`apdEntry_ok`), which the value guards' message (`readName`) needs. -/
 theorem apdF_okT_keep (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (o l e : Word)
-    (he : H e) (lps : List NIdx) (a₀ : AState) :
+    (he : HW e) (lps : List NIdx) (a₀ : AState) :
     RelW apdF [o, l, e]
       (fun m a => StageT dn vis fe m a ∧ decHL m o.toNat l.toNat = some lps ∧
         (∃ ks, lps.mapM (denoteN a.store.lss.ls.ns) = some ks) ∧ a = a₀)
@@ -282,7 +282,7 @@ theorem apdF_okT_keep (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IF
 
 /-- `crfF_okT` with the twin state named: the run ends at the state it starts from
 (`constsResolveFFast_keepsSt`). -/
-theorem crfF_okT_keep (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : H e)
+theorem crfF_okT_keep (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : HW e)
     (a₀ : AState) :
     RelW crfF [vis, e] (fun m a => StageT dn vis fe m a ∧ CrMemo m ∧ a = a₀) (constsResolveFFast fe (decI e))
       (fun m m' a r x => (KeepPostT dn vis fe decW0B m m' a r x ∧ CrMemo m') ∧ a = a₀) := by
@@ -557,7 +557,7 @@ its memo carried across), the unresolved constants' error by `uce_errClaim_lo`. 
 theorem vg_ref {p : Prog} (_hP : CcvProg p) (hap : ApdF p) (hcrf : L.Ind.CrfF p)
     {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {a : AState} (n : Nat) {m : Mem}
     {q v : Word} {cv : IConstantVal} (hS : StageT dn vis fe m a)
-    (hqd : decCV (erecP m) q.toNat = some cv) (hv : v.toNat < 2 ^ 32)
+    (hqd : decCV (erecP m) q.toNat = some cv) (hv : HW v)
     (hcvd : ∃ c, Frontend.denoteCV a.store cv = some c) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (valueGuardsE p n m vis q v) (valueGuards fe cv (decI v)) a
       (fun w _ a' => CcvPost dn vis fe m w.2 a') := by
@@ -644,7 +644,7 @@ theorem checkDefnVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap
     {fe : IFEnv} {a : AState} {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {c : Word}
     {cv : IConstantVal} {wv : Word} {hint : ConLeche.ReducibilityHint} (hS : StageT dn vis fe m a)
     (hcv : decCV (erecP m) (c.toNat + CI.cv.toNat) = some cv) (hwv : erecP m (c.toNat + CI.defnValue.toNat) = some wv)
-    (hwvl : wv.toNat < 2 ^ 32)
+    (hwvl : HW wv)
     (hcvd : ∃ c, Frontend.denoteCV a.store cv = some c) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkDefnValE p n m vis c) (checkDefnVal V fe cv (decI wv) hint) a
       (fun w y a' => CcvPost dn vis fe m w.2 a' ∧ w.1 = c ∧ y = .defnInfo cv (decI wv) hint) := by
@@ -698,7 +698,7 @@ theorem checkOpaqueVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (h
     {fe : IFEnv} {a : AState} {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {c : Word}
     {cv : IConstantVal} {wv : Word} (hS : StageT dn vis fe m a)
     (hcv : decCV (erecP m) (c.toNat + CI.cv.toNat) = some cv) (hwv : erecP m (c.toNat + CI.defnValue.toNat) = some wv)
-    (hwvl : wv.toNat < 2 ^ 32)
+    (hwvl : HW wv)
     (hcvd : ∃ c, Frontend.denoteCV a.store cv = some c) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkOpaqueValE p n m vis c) (checkOpaqueVal V fe cv (decI wv)) a
       (fun w y a' => CcvPost dn vis fe m w.2 a' ∧ w.1 = c ∧ y = .axiomInfo cv) := by
@@ -754,7 +754,7 @@ theorem checkThmVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap 
     {fe : IFEnv} {a : AState} {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {c : Word}
     {cv : IConstantVal} {wv : Word} (hS : StageT dn vis fe m a)
     (hcv : decCV (erecP m) (c.toNat + CI.cv.toNat) = some cv) (hwv : erecP m (c.toNat + CI.defnValue.toNat) = some wv)
-    (hwvl : wv.toNat < 2 ^ 32)
+    (hwvl : HW wv)
     (hpre : ∃ env cP, ConLeche.EnvWF env ∧ ConRon.Bridge.CheckOK false env fe a ∧
       Frontend.denoteCV a.store cv = some cP ∧ ConLeche.Expr.WScoped 0 cP.type)
     (hCr : L.Stubs.CrOK m) :

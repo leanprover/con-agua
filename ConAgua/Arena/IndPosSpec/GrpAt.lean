@@ -26,8 +26,8 @@ open L.Arena
 /-- A group's `(name, type)` pair records at `o, o + 1, …`, their words below the top. -/
 def GrpAt (m : Mem) (o : Nat) (grp : List (NIdx × EIdx)) : Prop :=
   ∀ i (hi : i < grp.length), ∃ w c t : Word, (m.arr64 IW)[o + i]? = some w ∧ w.toNat + 1 < iwTop m ∧
-    (m.arr64 IW)[w.toNat]? = some c ∧ H c ∧ decI c = grp[i].1 ∧
-    (m.arr64 IW)[w.toNat + 1]? = some t ∧ H t ∧ decI t = grp[i].2
+    (m.arr64 IW)[w.toNat]? = some c ∧ HW c ∧ decI c = grp[i].1 ∧
+    (m.arr64 IW)[w.toNat + 1]? = some t ∧ HW t ∧ decI t = grp[i].2
 
 theorem GrpAt.grow {m m' : Mem} {o : Nat} {grp : List (NIdx × EIdx)} (h : GrpAt m o grp)
     (hb : o + grp.length ≤ iwTop m) (hg : IWGrow m m') : GrpAt m' o grp := fun i hi => by

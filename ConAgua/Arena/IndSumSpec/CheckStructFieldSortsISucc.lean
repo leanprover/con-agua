@@ -112,7 +112,7 @@ theorem sfb_leq_eq (u s : LIdx) (k : Bool → AM Unit) :
 
 /-- **A handle written right before a decoded slice** extends it at the front. -/
 theorem sumDecHL_write_front {k : IdxKind} (m : Mem) (o kk : Nat) (w v : Word) (acc : List (Idx k))
-    (hw : w.toNat = o) (hsz : o < (m.arr64 IW).size) (hv : H v)
+    (hw : w.toNat = o) (hsz : o < (m.arr64 IW).size) (hv : HW v)
     (h : decHL m (o + 1) kk = some acc) :
     decHL (m.set64 IW w v) o (kk + 1) = some (decI v :: acc) := by
   simp only [decHL, hslice?_succ] at h ⊢

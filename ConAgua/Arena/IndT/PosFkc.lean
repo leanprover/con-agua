@@ -109,7 +109,7 @@ include hq henv in
 theorem csa_ref (hP : FkcProg p) (hGc : G → CoreStubsE p) (d : Word) (n : Nat) (hn : n ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (t ao al : Word) (ds : List EIdx) (dsP : List ConLeche.Expr)
       (tP : ConLeche.Expr),
-    StageC dn vis fe env m a → AbsOK m → H t → decHL m ao.toNat al.toNat = some ds →
+    StageC dn vis fe env m a → AbsOK m → HW t → decHL m ao.toNat al.toNat = some ds →
     (al = 0 ∨ ao.toNat + al.toNat ≤ iwTop m) → denoteE a.store (decI t) = some tP →
     Frontend.denoteEList a.store ds = some dsP → ConLeche.Expr.WScoped d.toNat tP →
     (∀ x ∈ dsP, ConLeche.Expr.WScoped d.toNat x) →
@@ -128,7 +128,7 @@ theorem csa_ref (hP : FkcProg p) (hGc : G → CoreStubsE p) (d : Word) (n : Nat)
     exact RefE.ret rfl ⟨InsAt.refl hC hA, id⟩
   replace hdb : ao.toNat + al.toNat ≤ iwTop m := hdb.resolve_left hl0
   obtain ⟨w, xs, rfl, hw0, hwl, hxs⟩ := decHL_cons hds hl0 (by omega)
-  have hwH : H w := hwl
+  have hwH : HW w := hwl
   have hal1 : 1 ≤ al.toNat := Nat.pos_of_ne_zero fun h0 => hl0 (UInt64.toNat_inj.mp (by simpa using h0))
   have hb1 : (ao + 1).toNat + (al - 1).toNat ≤ iwTop m := by
     have e1 : (ao + 1).toNat = ao.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
@@ -227,7 +227,7 @@ kind the twin's failure), its level count (`view_ls_len`), `family_telescope` (`
 theorem fkc_ref (hP : FkcProg p) (hIlpf : IlpfF p) (hGnv : G → closedNV p _root_.L.Checker.nvFns = true)
     (hGc : G → CoreStubsE p) (hGw : G → WhnfTopE p) (d : Word) (k : Nat) (hk62 : k ≤ 2 ^ 62) {m : Mem}
     {a : AState} {c us dO dL : Word} {ds : List EIdx} {cP : ConLeche.Name} {usP : List ConLeche.Level}
-    {dsP : List ConLeche.Expr} (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hcH : H c) (hlH : H us)
+    {dsP : List ConLeche.Expr} (hC : StageC dn vis fe env m a) (hA : AbsOK m) (hcH : HW c) (hlH : HW us)
     (hds : decHL m dO.toNat dL.toNat = some ds) (hdsb : dL = 0 ∨ dO.toNat + dL.toNat ≤ iwTop m)
     (hcP : denoteN a.store.ns (decI c) = some cP) (husP : denoteLs a.store.lss (decI us) = some usP)
     (hdsP : Frontend.denoteEList a.store ds = some dsP) (hwds : ∀ x ∈ dsP, ConLeche.Expr.WScoped d.toNat x) :

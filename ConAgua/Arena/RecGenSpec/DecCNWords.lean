@@ -39,7 +39,7 @@ over both tiers), `nF`. -/
 theorem decCN_wordsE {m : Mem} {cA : Word} {x : IConstantVal × Nat} (h : DecB (fun m => decCN m cA.toNat) m x)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
     ∃ a : Nat, rdW (m.arr64 IW) cA = UInt64.ofNat a ∧ a + CV.type.toNat < 2 ^ 64 ∧
-      DecB (fun m => decCVp m a) m x.1 ∧ H (erRd m (UInt64.ofNat a)) ∧
+      DecB (fun m => decCVp m a) m x.1 ∧ HW (erRd m (UInt64.ofNat a)) ∧
       decI (erRd m (UInt64.ofNat a)) = x.1.name ∧
       rdW (m.arr64 IW) (cA + 1) = UInt64.ofNat x.2 ∧ x.2 < 2 ^ 64 ∧ cA.toNat + 1 < iwTop m := by
   have h' : decCN (truncM m) cA.toNat = some x := h

@@ -209,15 +209,15 @@ def DsGoOK (n : Nat) : Prop :=
 def GoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (f fu h : Word) (fm : FvMap) (mp : Std.HashMap EIdx EIdx) (r : Word)
     (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word), rxGoW n m f fu h = some (r, m') →
-    StageR vis fe m a → FMOk m f.toNat fm → H h → RfInv m M G g → Bank M g mp → g ≠ 0 →
+    StageR vis fe m a → FMOk m f.toNat fm → HW h → RfInv m M G g → Bank M g mp → g ≠ 0 →
     ∃ mp' a' M' G', (ConRon.Arena.replaceFVarsGo fm mp fu.toNat (decE h)).run a = .ok ((decE r, mp'), a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ RfInv m' M' G' g ∧ Bank M' g mp' ∧ GKeepX M M' G g ∧ G ≤ G'
 
 def RfOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (f e : Word) (fm : FvMap) (r : Word) (M : Std.HashMap (EIdx × Word) EIdx)
-    (G g : Word), rxW n m f e = some (r, m') → StageR vis fe m a → FMOk m f.toNat fm → H e →
+    (G g : Word), rxW n m f e = some (r, m') → StageR vis fe m a → FMOk m f.toNat fm → HW e →
     RfInv m M G g →
-    ∃ a', (ConRon.Arena.replaceFVars fm (decE e)).run a = .ok (decE r, a') ∧ H r ∧
+    ∃ a', (ConRon.Arena.replaceFVars fm (decE e)).run a = .ok (decE r, a') ∧ HW r ∧
       RxPost fe vis m m' a' M G g
 
 theorem nestHoleImg_succ (c : NestCtx) (prog : List NestHole) (n1 i : Nat) :
@@ -784,7 +784,7 @@ theorem GKeepX.refl (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word) : GKeepX 
 /-- One child walked, then the rest. -/
 theorem goStep {k : Nat} (hGo : GoOK fe vis k) {m m1 : Mem} {a : AState} {f f1 x x2 : Word} {fm : FvMap}
     {mp : Std.HashMap EIdx EIdx} {M : Std.HashMap (EIdx × Word) EIdx} {G gn : Word}
-    (h1 : rxGoW k m f f1 x = some (x2, m1)) (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hx : H x)
+    (h1 : rxGoW k m f f1 x = some (x2, m1)) (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hx : HW x)
     (hR : RfInv m M G gn) (hb : Bank M gn mp) (hg0 : gn ≠ 0) :
     ∃ mp1 a1, (ConRon.Arena.replaceFVarsGo fm mp f1.toNat (decE x)).run a = .ok ((decE x2, mp1), a1) ∧
       GoPost fe vis m m1 a1 M G gn mp1 := by
@@ -819,7 +819,7 @@ theorem rxBin_ok (k : Nat) (hGo : GoOK fe vis k)
       ∃ a', (iop (decE u) (decE v)).run a = .ok (decE r, a') ∧ StageR vis fe m' a' ∧ IWGrow m m')
     (hlow : ∀ (m m' : Mem) (u v r : Word), mkW m u v = some (r, m') → LowFr m m')
     (hn : K1 (rxGoW k m f f1 x) = some (r, m'))
-    (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hx : H x) (hy : H y) (hR : RfInv m M G gn)
+    (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hx : HW x) (hy : HW y) (hR : RfInv m M G gn)
     (hb : Bank M gn mp) (hg0 : gn ≠ 0) :
     ∃ mp' a', (do
         let (t2, mm) ← ConRon.Arena.replaceFVarsGo fm mp f1.toNat (decE x)
@@ -845,7 +845,7 @@ theorem rxLet_ok (k : Nat) (hGo : GoOK fe vis k)
     (m m' : Mem) (a : AState) (f f1 x y z r : Word) (fm : FvMap) (mp : Std.HashMap EIdx EIdx)
     (M : Std.HashMap (EIdx × Word) EIdx) (G gn : Word)
     (hn : rxNodeW.k_replace_fvars_go_7 k f f1 y z (rxGoW k m f f1 x) = some (r, m'))
-    (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hx : H x) (hy : H y) (hz : H z)
+    (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hx : HW x) (hy : HW y) (hz : HW z)
     (hR : RfInv m M G gn) (hb : Bank M gn mp) (hg0 : gn ≠ 0) :
     ∃ mp' a', (do
         let (t2, mm) ← ConRon.Arena.replaceFVarsGo fm mp f1.toNat (decE x)
@@ -880,7 +880,7 @@ theorem rxProj_ok (k : Nat) (hGo : GoOK fe vis k)
     (m m' : Mem) (a : AState) (f f1 x y z r : Word) (fm : FvMap) (mp : Std.HashMap EIdx EIdx)
     (M : Std.HashMap (EIdx × Word) EIdx) (G gn : Word)
     (hn : rxNodeW.k_replace_fvars_go_10 x y (rxGoW k m f f1 z) = some (r, m'))
-    (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hz : H z) (hR : RfInv m M G gn) (hb : Bank M gn mp)
+    (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hz : HW z) (hR : RfInv m M G gn) (hb : Bank M gn mp)
     (hg0 : gn ≠ 0) :
     ∃ mp' a', (do
         let (x2, mm) ← ConRon.Arena.replaceFVarsGo fm mp f1.toNat (decE z)
@@ -966,7 +966,7 @@ theorem rxGo_nodeCase (j : Nat) (ih : ∀ k, k + 1 < j + 1 → GoOK fe vis k) (m
     (F : Nat) (hF : fu.toNat = F + 1) (hf0 : fu ≠ 0) (vl : List Word) (v : ENodeView) (hvr : ViewR vl v)
     (hnv : NodeVr v) (hv : a.store.view (decE h) = some v) (hvl : vl ≠ [])
     (hgs : vl.headD 0 = 4 ∨ vl.headD 0 = 5 ∨ vl.headD 0 = 6 ∨ vl.headD 0 = 7 ∨ vl.headD 0 = 9)
-    (hvl' : eViewW m h = vl) (hgo : rxGoW (j + 1) m f fu h = some (r, m')) (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hh : H h)
+    (hvl' : eViewW m h = vl) (hgo : rxGoW (j + 1) m f fu h = some (r, m')) (hS : StageR vis fe m a) (hfm : FMOk m f.toNat fm) (hh : HW h)
     (hR : RfInv m M G gn) (hb : Bank M gn mp) (hg0 : gn ≠ 0) :
     ∃ mp' a', (ConRon.Arena.replaceFVarsGo fm mp (F + 1) (decE h)).run a = .ok ((decE r, mp'), a') ∧
       GoPost fe vis m m' a' M G gn mp' := by

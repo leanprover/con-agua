@@ -258,7 +258,7 @@ theorem decRCV_get {m : Mem} {r : List Word} {cv : IConstantVal} (h : decRCV m r
 /-- **`reduce_stored_ok(vis, c)` refines `reduceStoredOk`** at the model level. -/
 theorem rsoW_ok {p : Prog} (h : RedProg p) {vis : Word}
     {fe : IFEnv} {a : AState} {n : Nat} {m m' : Mem} {c : Word} {r : List Word}
-    (hW : rsoW p n m vis c = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) :
+    (hW : rsoW p n m vis c = some (r, m')) (hS : StageR vis fe m a) (hc : HW c) :
     ∃ b a', (reduceStoredOk fe (decI c)).run a = .ok (b, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' ∧ decW0B m' r b := by
   cases n with
@@ -319,7 +319,7 @@ theorem rsoW_ok {p : Prog} (h : RedProg p) {vis : Word}
 /-- **`reduce_stored_ok(vis, c)` refines `reduceStoredOk`** (through `rom_cv`'s refinement). -/
 @[refines ConRon.Arena.reduceStoredOk]
 theorem reduceStoredOk_refines (p : Prog) (h : RedProg p)
-    (vis : Word) (fe : IFEnv) (c : Word) (hc : c.toNat < 2 ^ 32) :
+    (vis : Word) (fe : IFEnv) (c : Word) (hc : HW c) :
     RefAM p "reduce_stored_ok" [vis, c] (StageR vis fe) (reduceStoredOk fe (decI c))
       (KeepPost vis fe decW0B) := by
   intro n s₀ a₀ hS
@@ -332,7 +332,7 @@ theorem reduceStoredOk_refines (p : Prog) (h : RedProg p)
 /-- **`reduce_elem_ok(vis, c)` refines `reduceElemOk`** at the model level. -/
 theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
     {fe : IFEnv} {a : AState} {n : Nat} {m m' : Mem} {c : Word} {r : List Word}
-    (hW : reoW p n m vis c = some (r, m')) (hS : StageR vis fe m a) (hc : c.toNat < 2 ^ 32) :
+    (hW : reoW p n m vis c = some (r, m')) (hS : StageR vis fe m a) (hc : HW c) :
     ∃ b a', (reduceElemOk fe (decI c)).run a = .ok (b, a') ∧ StageR vis fe m' a' ∧
       IWGrow m m' ∧ decW0B m' r b := by
   cases n with
@@ -485,7 +485,7 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
 /-- **`reduce_elem_ok(vis, c)` refines `reduceElemOk`** (through the ROM readers' refinements). -/
 @[refines ConRon.Arena.reduceElemOk]
 theorem reduceElemOk_refines (p : Prog) (h : RedProg p)
-    (vis : Word) (fe : IFEnv) (c : Word) (hc : c.toNat < 2 ^ 32) :
+    (vis : Word) (fe : IFEnv) (c : Word) (hc : HW c) :
     RefAM p "reduce_elem_ok" [vis, c] (StageR vis fe) (reduceElemOk fe (decI c))
       (KeepPost vis fe decW0B) := by
   intro n s₀ a₀ hS

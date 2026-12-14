@@ -84,7 +84,7 @@ variable {p : Prog}
 guard (`divModEnvGuard_refines`) at the pushed view, then the stored definition's value word. -/
 theorem cdmpFe2_ref (hD : DmProg7 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hF2 : Fe2Closed p)
     {w n : Word} {fe2 : IFEnv} (k : Nat)
-    {m : Mem} {a : AState} (hn : H n) (hS : StageR w fe2 m a) :
+    {m : Mem} {a : AState} (hn : HW n) (hS : StageR w fe2 m a) :
     RefE True (cdmpFe2E p k m w n) (checkDivModPinAtFe2 fe2 (decI n)) a
       (fun v x a' => SnpFe2Post w fe2 m v.2 v.1 x a' ∧ (L.Stubs.CrOK m → L.Stubs.CrOK v.2)) := by
   cases k with
@@ -137,7 +137,7 @@ theorem cdmp_ref (hD : CdmpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
     (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) {dn : NIdx → Option ConLeche.Name}
     {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet} {vis pw n po pl : Word}
     {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name} {ci : IConstantInfo} (k : Nat)
-    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : H n) (hC : StageC dn vis fe env m a)
+    (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} (hn : HW n) (hC : StageC dn vis fe env m a)
     (henv : ConLeche.EnvWF env) (hci : decCI (erecP m) pw.toNat = some ci)
     (hname : ci.name = decI n) (hok2 : StepOK env2 (fe.push ci) a)
     (hnm : denoteN a.store.ns (decI n) = some nm) (hI : PinsIW m po.toNat pl.toNat pins)

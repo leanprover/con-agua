@@ -86,7 +86,7 @@ theorem wantAuxFrom_succ (n0 : NIdx) (j k : Nat) :
 /-- **`block_rec_want_aux_names`' model refines the twin's `mapM` of `name_rec_i`** (the real
 `name_rec_i`, `nriF_ok`). -/
 theorem wanW_sim {vis : Word} {fe : IFEnv} (n : Nat) :
-    ∀ (m : Mem) (a : AState) (n0 j auxl : Word), H n0 → StageR vis fe m a →
+    ∀ (m : Mem) (a : AState) (n0 j auxl : Word), HW n0 → StageR vis fe m a →
     j.toNat + auxl.toNat < 2 ^ 64 →
     Sim (wanW n m n0 j auxl) (wantAuxFrom (decI n0) j.toNat auxl.toNat) a
       (fun r xs m' a' => decHL m' (r.headD 0).toNat (r.tail.headD 0).toNat = some xs ∧
@@ -154,7 +154,7 @@ theorem decRS_lt (m : Mem) (pp : Nat) (x : RecShape) (h : decRS (truncM m) pp = 
 
 /-- From `n₀` on: the wanted names, the stream's, the set test, the duplicate test. -/
 theorem tpnB_sim (p : Prog) (L : RpLook p) (n : Nat) {vis : Word}
-    {fe : IFEnv} (bs : BlockShape) (reco recl auxo auxl n0 : Word) (x : NIdx) (hn0 : H n0)
+    {fe : IFEnv} (bs : BlockShape) (reco recl auxo auxl n0 : Word) (x : NIdx) (hn0 : HW n0)
     (hx : decI n0 = x) :
     ∀ (m : Mem) (a : AState), StageR vis fe m a → PSlR0 decRS bs.recs reco recl m →
     PSlR decRS (rpAux bs) auxo auxl m →

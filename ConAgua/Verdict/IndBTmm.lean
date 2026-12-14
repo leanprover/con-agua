@@ -87,7 +87,7 @@ theorem tmm_ref (n : Nat) {m : Mem} {a : AState} {pp pfo pfl fvo fvl ao al I us 
     (hpf : DecB (fun m => decHL m pfo.toNat pfl.toNat) m pfvs)
     (hfv : DecB (fun m => decHL m fvo.toNat fvl.toNat) m fvs) (hfvb : fvo.toNat + fvl.toNat ≤ iwTop m)
     (hag : DecB (fun m => decHL m ao.toNat al.toNat) m args) (hagb : ao.toNat + al.toNat ≤ iwTop m)
-    (hI : H I) (hus : H us) (hPm : PosMR m) :
+    (hI : HW I) (hus : HW us) (hPm : PosMR m) :
     RefE (closedNV p _root_.L.Checker.nvFns = true)
       (tmmE p n m pp pfo pfl fvo fvl ao al I us t)
       (tmoMemT bs pfvs fvs args (decI I) (decI us) t.toNat) a

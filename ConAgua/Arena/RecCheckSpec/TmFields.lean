@@ -140,7 +140,7 @@ end rel
 /-- The fields of a `TargetMajor` record decoded below the tops that `target_k53_args` reads. -/
 theorem tmFields {m : Mem} {w : Word} {TM : TargetMajor} (h : DecB (fun m => decTM m w.toNat) m TM)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (w + 1)) ∧ decI (rdW (m.arr64 IW) (w + 1)) = TM.lvls ∧
+    HW (rdW (m.arr64 IW) (w + 1)) ∧ decI (rdW (m.arr64 IW) (w + 1)) = TM.lvls ∧
     HSl0 m (rdW (m.arr64 IW) (w + 2)) (rdW (m.arr64 IW) (w + 3)) TM.ds ∧
     (rdW (m.arr64 IW) (w + 4)).toNat = TM.nPc ∧
     HSl0 m (rdW (m.arr64 IW) (w + 11)) (rdW (m.arr64 IW) (w + 12)) TM.pfvs ∧ w.toNat + 12 < iwTop m := by
@@ -163,7 +163,7 @@ section rel2
 variable (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
 
 theorem noF_ok (n : Nat) {m m' : Mem} {a : AState} {no nl e r : Word} {names : List NIdx}
-    (h : noF n m no nl 0 0 e = some (r, m')) (hS : StageR vis fe m a) (he : H e)
+    (h : noF n m no nl 0 0 e = some (r, m')) (hS : StageR vis fe m a) (he : HW e)
     (hno : decHL m no.toNat nl.toNat = some names) (hnob : no.toNat + nl.toNat ≤ iwTop m) (hP : RcMR m) :
     ∃ b, (ConRon.Arena.nestOcc names 0 0 (decE e)).run a = .ok (b, a) ∧ (r != 0) = b ∧
       StageR vis fe m' a ∧ IWGrow m m' ∧ RcMR m' := by

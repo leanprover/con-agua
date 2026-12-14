@@ -229,7 +229,7 @@ theorem byteGet_fin {p : Prog} {G : Prop} {N : Nat} {st : AState} {dn : NIdx →
   simp only [reduceNatByteGetE.k_rom_lit]
   refine RefE.ret (by simp only [StateT.run_bind, hrun5]; rfl) ⟨h5.after, ?_, ?_⟩
   · simp only [decOptR]; rfl
-  · exact ⟨show HW (1 : Word) by unfold HW; decide, h5.resOk⟩
+  · exact ⟨show HW (1 : Word) by decide, h5.resOk⟩
 
 theorem rawByteLit_run_notlit (h : EIdx) (a : AState) (hg : h.tag ≠ ETag.lit) :
     (rawByteLit? h).run a = .ok (none, a) := by
@@ -323,7 +323,7 @@ theorem reduceNatByteSize_ref (n F : Nat) (hF : n ≤ F) (hn2 : n ≤ 2 ^ 62)
   refine RefE.ret (by simp only [StateT.run_bind, hrun3]; rfl) ⟨h3.after, ?_, ?_⟩
   · simp only [decOptR]
     rfl
-  · exact ⟨show HW (1 : Word) by unfold HW; decide, h3.resOk⟩
+  · exact ⟨show HW (1 : Word) by decide, h3.resOk⟩
 
 include hp in
 /-- **`reduce_nat_byte_get` refines `reduceNatByteGet`, both outcomes**: the errors are the

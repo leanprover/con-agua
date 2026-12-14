@@ -59,7 +59,7 @@ include hg hf hb hp
 /-- **`nest_block_of` refines `nestBlockOf`**: the result is the `IndCaps.all` slice of `EREC`. -/
 @[refines ConRon.Arena.nestBlockOf]
 theorem nestBlockOf_refines (n : Nat) (s₀ : St) {fe : IFEnv}
-    (vis c : Word) (hE : EnvR s₀.mem vis fe) (hc : c.toNat < 2 ^ 32) :
+    (vis c : Word) (hE : EnvR s₀.mem vis fe) (hc : HW c) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "nest_block_of" [vis, c]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
       hslice? (erA s₀.mem) (r.headD 0).toNat (r.tail.headD 0).toNat = some (nestBlockOf fe (decI c));
@@ -85,7 +85,7 @@ include hs hv hp hst had
 parameter and field counts' sum wraps, a capacity guard). -/
 @[refines ConRon.Arena.nestCtorEntry]
 theorem nestCtorEntry_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis C ciq : Word) (ci : IConstantInfo) (hC : H C)
+    (fe : IFEnv) (vis C ciq : Word) (ci : IConstantInfo) (hC : HW C)
     (hS : StageR vis fe s₀.mem a₀) (hci : decCI (erecP s₀.mem) ciq.toNat = some ci) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "nest_ctor_entry" [C, ciq]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.nestCtorEntry (decI C) ci) a₀ ∧
@@ -104,7 +104,7 @@ end census
 @[refines ConRon.Arena.nestResHead]
 theorem nestResHead_refines (p : Prog) (hg : p.lookup "nest_res_head" = some nestResHeadL) (had : AdF p) (n : Nat)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis e : Word)
-    (he : H e) (hS : StageR vis fe s₀.mem a₀) :
+    (he : HW e) (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "nest_res_head" [e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.nestResHead (decI e)) a₀ ∧
       StageR vis fe s'.mem (AM.st (ConRon.Arena.nestResHead (decI e)) a₀) ∧ IWGrow s₀.mem s'.mem ∧
@@ -128,7 +128,7 @@ include hv hp hi1
 /-- **`inst_pis_with` refines `instPisWith`** (no stub left). -/
 @[refines ConRon.Arena.instPisWith]
 theorem instPisWith_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis ao al e : Word) (args : List EIdx) (he : H e)
+    (fe : IFEnv) (vis ao al e : Word) (args : List EIdx) (he : HW e)
     (hS : StageR vis fe s₀.mem a₀) (hdec : decHL s₀.mem ao.toNat al.toNat = some args)
     (hb : ao.toNat + al.toNat < 2 ^ 64) (hit : ao.toNat + al.toNat ≤ iwTop s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "inst_pis_with" [ao, al, e]
@@ -152,7 +152,7 @@ include hct
 through `ar_entry` and the store's `mk_forall`). -/
 @[refines ConRon.Arena.closeTelescope]
 theorem closeTelescope_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis dO dl i body : Word) (ds : List EIdx) (hbody : H body)
+    (fe : IFEnv) (vis dO dl i body : Word) (ds : List EIdx) (hbody : HW body)
     (hS : StageR vis fe s₀.mem a₀) (hdec : decHL s₀.mem dO.toNat dl.toNat = some ds)
     (hb : dO.toNat + dl.toNat < 2 ^ 64) (hit : dO.toNat + dl.toNat ≤ iwTop s₀.mem)
     (hib : i.toNat + dl.toNat < 2 ^ 64) (hA : AbsOK s₀.mem) :
@@ -202,7 +202,7 @@ accumulator an `IW` slice. -/
 @[refines ConRon.Arena.nestFrameMates.go]
 theorem nestFrameMatesGo_refines (n : Nat) (s₀ : St) (c off l oO oL : Word) (block out : List NIdx)
     (hsz : (s₀.mem.arr64 IW).size < 2 ^ 64) (hc200 : 200 < (s₀.mem.arr64 CTL).size)
-    (hEs : (s₀.mem.arr64 EREC).size < 2 ^ 64) (hcH : H c)
+    (hEs : (s₀.mem.arr64 EREC).size < 2 ^ 64) (hcH : HW c)
     (hblock : hslice? (erA s₀.mem) off.toNat l.toNat = some block)
     (hout : decHL s₀.mem oO.toNat oL.toNat = some out)
     (hit : oO.toNat + oL.toNat ≤ iwTop s₀.mem) (hb : oO.toNat + oL.toNat < 2 ^ 64) :
@@ -235,7 +235,7 @@ include hc ha hcp hsn hgo hg hf hbr hbo hp
 /-- **`nest_frame_mates` refines `nestFrameMates`**. -/
 @[refines ConRon.Arena.nestFrameMates]
 theorem nestFrameMates_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis c : Word) (hcH : H c) (hS : StageR vis fe s₀.mem a₀) :
+    (fe : IFEnv) (vis c : Word) (hcH : HW c) (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "nest_frame_mates" [vis, c]
     ⦃fun r s' => LocEq s' s₀ ∧
       decHL s'.mem (r.headD 0).toNat (r.tail.headD 0).toNat =

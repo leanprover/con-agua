@@ -69,7 +69,7 @@ variables, then rewrite the applications (result `[1, e]`, or `[0, 0]` for `none
 @[refines ConRon.Arena.nestCanonCrest]
 theorem nestCanonCrest_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
     (fe : IFEnv) (vis no nl us nn cty : Word) (names : List NIdx) (hS : StageR vis fe s₀.mem a₀)
-    (hcty : H cty) (hus : H us) (hdec : decHL s₀.mem no.toNat nl.toNat = some names)
+    (hcty : HW cty) (hus : HW us) (hdec : decHL s₀.mem no.toNat nl.toNat = some names)
     (hno : no.toNat + nl.toNat < 2 ^ 64) (hit : no.toNat + nl.toNat ≤ iwTop s₀.mem)
     (hnn : nn.toNat + names.length < 2 ^ 64)
     (mp0 : Std.HashMap EIdx EIdx) (hM : rpMR s₀.mem mp0) :
@@ -103,8 +103,8 @@ variable (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
 
 theorem pcrW_ok (k : Nat) (m m' : Mem) (a : AState) (no nl us dO dL hO hL cty : Word) (r : List Word)
     (names : List NIdx) (ds holes : List EIdx) (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word)
-    (h : pcrW k m no nl us dO dL hO hL cty = some (r, m')) (hS : StageR vis fe m a) (hcty : H cty)
-    (hus : H us) (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
+    (h : pcrW k m no nl us dO dL hO hL cty = some (r, m')) (hS : StageR vis fe m a) (hcty : HW cty)
+    (hus : HW us) (hdec : decHL m no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop m) (hnn : dL.toNat + names.length < 2 ^ 64)
     (mp0 : Std.HashMap EIdx EIdx) (hMr : rpMR m mp0)
     (hds : decHL m dO.toNat dL.toNat = some ds) (hdsb : dO.toNat + dL.toNat ≤ iwTop m)
@@ -164,8 +164,8 @@ include L
 @[refines ConRon.Arena.nestCrest]
 theorem nestCrest_refines (k : Nat) (s₀ : St) (a₀ : AState) (fe : IFEnv)
     (vis no nl us dO dL hO hL cty : Word) (names : List NIdx) (ds holes : List EIdx)
-    (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word) (hS : StageR vis fe s₀.mem a₀) (hcty : H cty)
-    (hus : H us) (hdec : decHL s₀.mem no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
+    (M : Std.HashMap (EIdx × Word) EIdx) (G g : Word) (hS : StageR vis fe s₀.mem a₀) (hcty : HW cty)
+    (hus : HW us) (hdec : decHL s₀.mem no.toNat nl.toNat = some names) (hno : no.toNat + nl.toNat < 2 ^ 64)
     (hit : no.toNat + nl.toNat ≤ iwTop s₀.mem) (hnn : dL.toNat + names.length < 2 ^ 64)
     (mp0 : Std.HashMap EIdx EIdx) (hMr : rpMR s₀.mem mp0)
     (hds : decHL s₀.mem dO.toNat dL.toNat = some ds) (hdsb : dO.toNat + dL.toNat ≤ iwTop s₀.mem)
@@ -449,7 +449,7 @@ theorem nestHoleAt_nP {c : NestCtx} {prog : List NestHole} {i : Nat} {h : NestHo
 /-- A hole decoded below the top: its key's name and `ds` length as the words L reads. -/
 theorem nh_key_words {m : Mem} {p : Word} {hl : NestHole} (hd : decNH m p.toNat = some hl)
     (hin : NHIn m p.toNat (· < iwTop m)) (htop : iwTop m < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (rdW (m.arr64 IW) p)) ∧ decI (rdW (m.arr64 IW) (rdW (m.arr64 IW) p)) = hl.key.cname ∧
+    HW (rdW (m.arr64 IW) (rdW (m.arr64 IW) p)) ∧ decI (rdW (m.arr64 IW) (rdW (m.arr64 IW) p)) = hl.key.cname ∧
       (rdW (m.arr64 IW) (rdW (m.arr64 IW) p + 3)).toNat = hl.key.ds.length := by
   obtain ⟨k, hk, hK⟩ := decNH_fields hd
   have hkin := hin.key k hk
@@ -490,7 +490,7 @@ theorem decNFK_ordinary {w : Word} {x : NestFieldKind} (h : decNFK w = some x) :
       | (cases h; done)
 
 theorem u4W_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    {m0 : Mem} (ko nF cl : Word) (ks : List NestFieldKind) (hcl : H cl)
+    {m0 : Mem} (ko nF cl : Word) (ks : List NestFieldKind) (hcl : HW cl)
     (hks : decKL (truncM m0) ko.toNat nF.toNat = some ks) :
     ∀ (n : Nat) (m m' : Mem) (a : AState) (i : Word) (r : List Word),
     u4W n m ko nF cl i = some (r, m') → StageR vis fe m a → IWGrow m0 m → i.toNat ≤ nF.toNat → PosMR m →
@@ -573,7 +573,7 @@ open L.Arena
 theorem roW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     {k : Nat} {m m' : Mem} {a : AState} {ctx hi cur : Word} {c : NestCtx} {r : List Word}
     (h : roW k m ctx hi cur = some (r, m')) (hS : StageR vis fe m a) (hU : UCtx dn vis fe m ctx c)
-    (hcur : H cur) (hP : PosMR m) :
+    (hcur : HW cur) (hP : PosMR m) :
     ∃ b a', (∀ {β : Type} (K : Bool → AM β), (roK c hi.toNat (decI cur) K).run a = (K b).run a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ r.headD 0 = (if b then 1 else 0) ∧ PosMR m' := by
   cases k with

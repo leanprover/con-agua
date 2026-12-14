@@ -52,8 +52,8 @@ theorem mentionsAnyConst_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 
 theorem maConstW_ok (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl e r : Word) (ws : List Word) (mp0 : Std.HashMap EIdx Bool)
-    (hb : maConstW n m no nl e = some (r, m')) (hS : StageR vis fe m a) (hh : H e)
-    (hws : SlR m no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32) (hM : maMR m mp0) :
+    (hb : maConstW n m no nl e = some (r, m')) (hS : StageR vis fe m a) (hh : HW e)
+    (hws : SlR m no nl ws) (hwlt : ∀ w ∈ ws, HW w) (hM : maMR m mp0) :
     ∃ b, (ConRon.Arena.mentionsAnyConst (ws.map (fun w => (decI w : NIdx))) (decE e)).run a =
         .ok (b, a) ∧ (r != 0) = b ∧ maMR m' ∅ ∧ StageR vis fe m' a ∧ IWGrow m m' := by
   by_cases h0 : rdW (m.arr64 CTL) maSch.cs + 2 = 0
@@ -98,8 +98,8 @@ include hv hc hf hput hgo hnode hcl hp
 the per-call memo is any well-formed one on entry (`mp0`) and empty after. -/
 @[refines ConRon.Arena.mentionsAnyConst]
 theorem mentionsAnyConst_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis no nl e : Word) (ws : List Word) (mp0 : Std.HashMap EIdx Bool) (hh : H e)
-    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32)
+    (fe : IFEnv) (vis no nl e : Word) (ws : List Word) (mp0 : Std.HashMap EIdx Bool) (hh : HW e)
+    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, HW w)
     (hM : maMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "mentions_any_const" [no, nl, e]
     ⦃fun r s' => LocEq s' s₀ ∧
@@ -131,8 +131,8 @@ include hv hc hf hput hgo hnode
 the twin's. -/
 @[refines ConRon.Arena.nestOccGo]
 theorem nestOccGo_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis no nl lo hi f h : Word) (ws : List Word) (mp : Std.HashMap EIdx Bool) (hh : H h)
-    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32)
+    (fe : IFEnv) (vis no nl lo hi f h : Word) (ws : List Word) (mp : Std.HashMap EIdx Bool) (hh : HW h)
+    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, HW w)
     (hM : noMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "nest_occ_go" [no, nl, lo, hi, f, h]
     ⦃fun r s' => LocEq s' s₀ ∧
@@ -177,8 +177,8 @@ l_model nestOcc_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 
 theorem noConstW_ok (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (no nl lo hi e r : Word) (ws : List Word) (mp0 : Std.HashMap EIdx Bool)
-    (hb : noConstW n m no nl lo hi e = some (r, m')) (hS : StageR vis fe m a) (hh : H e)
-    (hws : SlR m no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32) (hM : noMR m mp0) :
+    (hb : noConstW n m no nl lo hi e = some (r, m')) (hS : StageR vis fe m a) (hh : HW e)
+    (hws : SlR m no nl ws) (hwlt : ∀ w ∈ ws, HW w) (hM : noMR m mp0) :
     ∃ b, (ConRon.Arena.nestOcc (ws.map (fun w => (decI w : NIdx))) lo.toNat hi.toNat (decE e)).run a =
         .ok (b, a) ∧ (r != 0) = b ∧ noMR m' ∅ ∧ StageR vis fe m' a ∧ IWGrow m m' ∧
         MFr [NOM] [204, 205] m m' := by
@@ -224,8 +224,8 @@ include hv hc hf hput hgo hnode hcl hp
 the per-call memo is any well-formed one on entry (`mp0`) and empty after. -/
 @[refines ConRon.Arena.nestOcc]
 theorem nestOcc_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis no nl lo hi e : Word) (ws : List Word) (mp0 : Std.HashMap EIdx Bool) (hh : H e)
-    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32)
+    (fe : IFEnv) (vis no nl lo hi e : Word) (ws : List Word) (mp0 : Std.HashMap EIdx Bool) (hh : HW e)
+    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, HW w)
     (hM : noMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "nest_occ" [no, nl, lo, hi, e]
     ⦃fun r s' => LocEq s' s₀ ∧
@@ -262,8 +262,8 @@ theorem memberIdxAt_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
       slFind_spec p hf n] <;> finish (gen := 20)
 
 theorem memW_ok (n : Nat) (m m' : Mem) (a : AState) (no nl lvls e : Word) (r : List Word)
-    (ws : List Word) (hA : ArenaR m a) (he : H e)
-    (hlv : H lvls) (hws : SlR m no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32)
+    (ws : List Word) (hA : ArenaR m a) (he : HW e)
+    (hlv : HW lvls) (hws : SlR m no nl ws) (hwlt : ∀ w ∈ ws, HW w)
     (hlen : ws.length < 2 ^ 64) (h : memW n m no nl lvls e = some (r, m')) :
     m' = m ∧ ∃ o, (ConRon.Arena.memberIdxAt? (ws.map (fun w => (decI w : NIdx))) (decI lvls)
       (decI e)).run a = .ok (o, a) ∧ MemIdxOut r o := by
@@ -324,8 +324,8 @@ include hv hf hp
 /-- **`member_idx_at` refines `memberIdxAt?`**. -/
 @[refines ConRon.Arena.memberIdxAt?]
 theorem memberIdxAt_refines (n : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis no nl lvls e : Word) (ws : List Word) (he : H e) (hlv : H lvls)
-    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32)
+    (fe : IFEnv) (vis no nl lvls e : Word) (ws : List Word) (he : HW e) (hlv : HW lvls)
+    (hS : StageR vis fe s₀.mem a₀) (hws : SlR s₀.mem no nl ws) (hwlt : ∀ w ∈ ws, HW w)
     (hlen : ws.length < 2 ^ 64) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "member_idx_at" [no, nl, lvls, e]
     ⦃fun r s' => LocEq s' s₀ ∧
@@ -423,11 +423,11 @@ l_model phApp_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 
 def PhOut (r : List Word) : Option (NIdx × LsIdx) → Prop
   | none => r.headD 0 = 0
-  | some (c, us) => ∃ w1 w2, r = [1, w1, w2] ∧ w1.toNat < 2 ^ 32 ∧ decI w1 = c ∧
-      w2.toNat < 2 ^ 32 ∧ decI w2 = us
+  | some (c, us) => ∃ w1 w2, r = [1, w1, w2] ∧ HW w1 ∧ decI w1 = c ∧
+      HW w2 ∧ decI w2 = us
 
 theorem phW_ok (k : Nat) : ∀ (m : Mem) (a : AState) (b e n : Word) (N : Nat) (r : List Word),
-    n.toNat = N → phW k m b e n = some r → ArenaR m a → H e → b.toNat + N < 2 ^ 64 →
+    n.toNat = N → phW k m b e n = some r → ArenaR m a → HW e → b.toNat + N < 2 ^ 64 →
     ∃ o, (ConRon.Arena.phApp? b.toNat (decI e) N).run a = .ok (o, a) ∧ PhOut r o := by
   induction k with
   | zero => intro m a b e n N r _ h; simp [phW] at h
@@ -583,7 +583,7 @@ include hv hp
 /-- **`ph_app` refines `phApp?`**: the constant applied to exactly the placeholders. -/
 @[refines ConRon.Arena.phApp?]
 theorem phApp_refines (k : Nat) (s₀ : St) (a₀ : AState) (_dn : NIdx → Option ConLeche.Name)
-    (fe : IFEnv) (vis b e n : Word) (N : Nat) (hN : n.toNat = N) (he : H e)
+    (fe : IFEnv) (vis b e n : Word) (N : Nat) (hN : n.toNat = N) (he : HW e)
     (hb : b.toNat + N < 2 ^ 64) (hS : StageR vis fe s₀.mem a₀) :
     ⦃fun s => s = s₀⦄ invoke p (exec p k) "ph_app" [b, e, n]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧

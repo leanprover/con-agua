@@ -57,7 +57,7 @@ theorem builtinAxiomName_run {m : Mem} {a : AState} (hF : PinsFull m a.pins) (n 
 leaves the memory and returns the twin's answer (`0`/`1`), which keeps the state. -/
 @[refines ConRon.Arena.builtinAxiomName]
 theorem builtinAxiomName_refines (p : Prog) (hp : p.lookup "builtin_axiom_name" = some builtinAxiomNameL)
-    (n : Nat) (s₀ : St) (a : AState) (hP : PinsR s₀.mem a.pins) (w : Word) (hw : w.toNat < 2 ^ 32) :
+    (n : Nat) (s₀ : St) (a : AState) (hP : PinsR s₀.mem a.pins) (w : Word) (hw : HW w) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "builtin_axiom_name" [w]
     ⦃fun r s' => s'.mem = s₀.mem ∧ LocEq s' s₀ ∧
       (builtinAxiomName (decI w)).run a = .ok (r.headD 0 != 0, a); ⊤⦄ :=

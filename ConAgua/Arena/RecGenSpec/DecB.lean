@@ -280,7 +280,7 @@ set_option maxHeartbeats 1000000 in
 /-- The class record's words that `target_major_nfs` reads, below the tops. -/
 theorem cnsTM_parts {m : Mem} {w : Word} {src : TargetMajor} (h : DecB (fun m => decTM m w.toNat) m src)
     (hsz : (m.arr64 IW).size < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (w + 1)) ∧ decI (rdW (m.arr64 IW) (w + 1)) = src.lvls ∧
+    HW (rdW (m.arr64 IW) (w + 1)) ∧ decI (rdW (m.arr64 IW) (w + 1)) = src.lvls ∧
     HSl0 m (rdW (m.arr64 IW) (w + 2)) (rdW (m.arr64 IW) (w + 3)) src.ds ∧
     HSl0 m (rdW (m.arr64 IW) (w + 11)) (rdW (m.arr64 IW) (w + 12)) src.pfvs ∧
     DecB (fun m' => decPL m' (decCN m') (rdW (m.arr64 IW) (w + 6)).toNat (rdW (m.arr64 IW) (w + 7)).toNat)

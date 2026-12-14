@@ -198,7 +198,7 @@ def prevD (m : Mem) (c q : Word) : Option (Option IConstantInfo) :=
 
 /-- The own row of a name handle is the twin's `idx` entry. -/
 theorem rec3PrevD {m : Mem} {vis : Word} {fe : IFEnv} (h : EnvR m vis fe) {w : Word}
-    (hw : w.toNat < 2 ^ 32) :
+    (hw : HW w) :
     prevD m (ownRaw m w).1 (ownRaw m w).2 = some (fe.idx[(decI w : NIdx)]?) := by
   have hn : (decI w : NIdx).word.toUInt64 = w := decI_word_self w hw
   have ho := h.own (decI w)

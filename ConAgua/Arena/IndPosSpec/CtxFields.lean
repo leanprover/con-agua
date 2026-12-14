@@ -164,7 +164,7 @@ theorem rd_iwN {m : Mem} {p i : Word} {v : Nat} (h : iwN m (p.toNat + i.toNat) =
 /-- A decoded handle at `p + i` is the word L reads there. -/
 theorem rd_iwH {k : IdxKind} {m : Mem} {p i : Word} {x : Idx k} (h : iwH m (p.toNat + i.toNat) = some x)
     (hb : p.toNat + i.toNat < 2 ^ 64) :
-    H (rdW (m.arr64 IW) (p + i)) ∧ decI (rdW (m.arr64 IW) (p + i)) = x := by
+    HW (rdW (m.arr64 IW) (p + i)) ∧ decI (rdW (m.arr64 IW) (p + i)) = x := by
   obtain ⟨w, hw, hl, hx⟩ := hd?_some h
   have : (p + i).toNat = p.toNat + i.toNat := by rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt hb
   simp only [iwA, aread_apply, aread_apply] at hw
@@ -178,7 +178,7 @@ def HolesAt (m : Mem) (q j : Nat) (hs : List NestHole) (P : Nat → Prop) : Prop
   ∀ i < j, ∃ w : Word, (m.arr64 IW)[q + i]? = some w ∧ decNH m w.toNat = hs[i]? ∧ NHIn m w.toNat P
 
 theorem decNK_of_words {m : Mem} {k : Nat} {c u o l : Word} {ds : List EIdx}
-    (h0 : (m.arr64 IW)[k]? = some c) (hc : H c) (h1 : (m.arr64 IW)[k + 1]? = some u) (hu : H u)
+    (h0 : (m.arr64 IW)[k]? = some c) (hc : HW c) (h1 : (m.arr64 IW)[k + 1]? = some u) (hu : HW u)
     (h2 : (m.arr64 IW)[k + 2]? = some o) (h3 : (m.arr64 IW)[k + 3]? = some l)
     (hs : decHL m o.toNat l.toNat = some ds) : decNK m k = some ⟨decI c, decI u, ds⟩ := by
   simp only [decNK, decAt, iwH, iwN, nat?, hd?, iwA, aread_apply, h0, h1, h2, h3, hc, hu, Option.map_some,
@@ -200,8 +200,8 @@ theorem ctx_fields {m : Mem} {p : Word} {c : NestCtx} (hc : decCtx m p.toNat = s
     decHL m (rdW (m.arr64 IW) (p + 7)).toNat (rdW (m.arr64 IW) (p + 8)).toNat = some c.params ∧
     (∀ j < (rdW (m.arr64 IW) (p + 8)).toNat, (rdW (m.arr64 IW) (p + 7)).toNat + j < iwTop m) ∧
     (rdW (m.arr64 IW) (p + 4)).toNat = c.nP ∧
-    H (rdW (m.arr64 IW) (p + 10)) ∧ decI (rdW (m.arr64 IW) (p + 10)) = c.lvls ∧
-    H (rdW (m.arr64 IW) (p + 9)) ∧ decI (rdW (m.arr64 IW) (p + 9)) = c.sort ∧
+    HW (rdW (m.arr64 IW) (p + 10)) ∧ decI (rdW (m.arr64 IW) (p + 10)) = c.lvls ∧
+    HW (rdW (m.arr64 IW) (p + 9)) ∧ decI (rdW (m.arr64 IW) (p + 9)) = c.sort ∧
     p.toNat + 11 ≤ iwTop m := by
   obtain ⟨hn, -, hnP, -, hpa, hso, hlv, -⟩ := decCtx_some hc
   have h10 := hin.1 10 (by omega)

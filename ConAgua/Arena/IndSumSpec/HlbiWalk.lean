@@ -109,13 +109,13 @@ theorem hlbiTwin_node (memo : Std.HashMap (EIdx × Nat) Bool) (w d fuel : Nat) (
 /-- `HlbiOK n`: the word model at depth `n` and fuel word `f` refines the twin at fuel `f.toNat`. -/
 def HlbiOK (vis : Word) (fe : IFEnv) (n : Nat) : Prop :=
   ∀ (m : Mem) (a : AState) (f w d h : Word) (mp : Std.HashMap (EIdx × Nat) Bool),
-    StageR vis fe m a → H h → hbMR m mp →
+    StageR vis fe m a → HW h → hbMR m mp →
     Sim (hlbiW n m f w d h) (ConRon.Arena.hasLooseBVarInGo mp w.toNat d.toNat f.toNat (decE h)) a
       (HbQ vis fe m)
 
 /-- The memo insertion closing every arm. -/
 theorem hlbiIns_sim {vis : Word} {fe : IFEnv} {m m1 : Mem} {a1 : AState} {h d r : Word}
-    {x : Bool × Std.HashMap (EIdx × Nat) Bool} (hh : H h) (hQ : HbQ vis fe m r x m1 a1) :
+    {x : Bool × Std.HashMap (EIdx × Nat) Bool} (hh : HW h) (hQ : HbQ vis fe m r x m1 a1) :
     Sim (hbInsW m1 h d r) (pure (ConRon.Arena.hasLooseBVarBIns (decE h) d.toNat x) :
       AM (Bool × Std.HashMap (EIdx × Nat) Bool)) a1 (HbQ vis fe m) := by
   intro r' m' hb
@@ -127,7 +127,7 @@ theorem hlbiIns_sim {vis : Word} {fe : IFEnv} {m m1 : Mem} {a1 : AState} {h d r 
 
 /-- The second call of an `or` arm and the insertion (`k_has_loose_bvar_in_go_2`). -/
 theorem hlbiSecond_ok {vis : Word} {fe : IFEnv} (n : Nat) (ih : HlbiOK vis fe n) (m m1 : Mem) (a1 : AState)
-    (f w d2 d h y : Word) (mp1 : Std.HashMap (EIdx × Nat) Bool) (hh : H h) (hy : H y)
+    (f w d2 d h y : Word) (mp1 : Std.HashMap (EIdx × Nat) Bool) (hh : HW h) (hy : HW y)
     (hS1 : StageR vis fe m1 a1) (hM1 : hbMR m1 mp1) (hg1 : IWGrow m m1) :
     Sim (hlbiW.k_has_loose_bvar_in_go_2 d h (hlbiW n m1 (f - 1) w d2 y)) (do
         let r ← ConRon.Arena.hasLooseBVarInGo mp1 w.toNat d2.toNat (f - 1).toNat (decE y)
@@ -229,7 +229,7 @@ theorem hlbiGo_step_ok {vis : Word} {fe : IFEnv} (j : Nat)
     have orArm : ∀ (m1' : Mem) (a1' : AState) (mp' : Std.HashMap (EIdx × Nat) Bool),
         StageR vis fe m1' a1' → hbMR m1' mp' → IWGrow m m1' →
         ∀ (d2 x y : Word) (K : Option (Word × Mem) → Option (Word × Mem)),
-        H x → H y → K none = none → (∀ r1 m2, r1 = 1 → K (some (r1, m2)) = hbInsW m2 h d 1) →
+        HW x → HW y → K none = none → (∀ r1 m2, r1 = 1 → K (some (r1, m2)) = hbInsW m2 h d 1) →
         (∀ r1 m2, r1 ≠ 1 → K (some (r1, m2)) =
           hlbiW.k_has_loose_bvar_in_go_2 d h (hlbiW j m2 (f - 1) w d2 y)) →
         Sim (K (hlbiW j m1' (f - 1) w d x)) (do
@@ -305,7 +305,7 @@ l_model hlbiF_spec (p : Prog) (hv : p.lookup "e_view" = some eView)
 
 theorem hlbiFW_ok {vis : Word} {fe : IFEnv} (n : Nat)
     (m m' : Mem) (a : AState) (d w e r : Word) (mp0 : Std.HashMap (EIdx × Nat) Bool)
-    (hh : H e) (hS : StageR vis fe m a) (hM : hbMR m mp0)
+    (hh : HW e) (hS : StageR vis fe m a) (hM : hbMR m mp0)
     (hm : hlbiFW n m d w e = some (r, m')) :
     ∃ b a', (ConRon.Arena.hasLooseBVarIn d.toNat w.toNat (decE e)).run a = .ok (b, a') ∧
       r = (if b then 1 else 0) ∧ (∃ mp1, hbMR m' mp1) ∧ StageR vis fe m' a' ∧ IWGrow m m' := by
@@ -343,7 +343,7 @@ include hv hf hput hins hgo hbp in
 `f.toNat` of the L fuel word `f`, at every exec depth `n`. -/
 @[refines ConRon.Arena.hasLooseBVarInGo]
 theorem hasLooseBVarInGo_refines (n : Nat) (s₀ : St) (a₀ : AState)
-    (fe : IFEnv) (vis f w d h : Word) (mp : Std.HashMap (EIdx × Nat) Bool) (hh : H h)
+    (fe : IFEnv) (vis f w d h : Word) (mp : Std.HashMap (EIdx × Nat) Bool) (hh : HW h)
     (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "has_loose_bvar_in_go" [f, w, d, h]
     ⦃fun r s' => LocEq s' s₀ ∧
@@ -365,7 +365,7 @@ memo cleared (any well-formed one on entry) and one memoised walk from `coreWalk
 @[refines ConRon.Arena.hasLooseBVarIn]
 theorem hasLooseBVarIn_refines (n : Nat) (s₀ : St) (a₀ : AState)
     (fe : IFEnv) (vis d w e : Word) (mp0 : Std.HashMap (EIdx × Nat) Bool)
-    (hh : H e) (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp0) :
+    (hh : HW e) (hS : StageR vis fe s₀.mem a₀) (hM : hbMR s₀.mem mp0) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "has_loose_bvar_in" [d, w, e]
     ⦃fun r s' => LocEq s' s₀ ∧
       AM.ok (ConRon.Arena.hasLooseBVarIn d.toNat w.toNat (decE e)) a₀ ∧

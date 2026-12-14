@@ -242,7 +242,7 @@ theorem derC {α : Type} [BEq α] [Hashable α] (A : ArrId) (m : Mem) (tb : Tbl 
 
 /-- **`der_b(h)` is the range field of the arena's derived word.** -/
 theorem derBW_ok (m : Mem) (a : AState) (hR : ArenaR m a) (hD : DerR m a) (h : Word)
-    (hh : h.toNat < 2 ^ 32) : derBW m h = bvarOfData (a.store.derived (decE h)) := by
+    (hh : HW h) : derBW m h = bvarOfData (a.store.derived (decE h)) := by
   have ht := tierW_le h
   unfold derBW
   by_cases hs : tierW h ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0
@@ -321,7 +321,7 @@ theorem derBW_ok (m : Mem) (a : AState) (hR : ArenaR m a) (hD : DerR m a) (h : W
 
 /-- **`der_f(h)` is the fvar-range field of the arena's derived word** (lane `exprops3`). -/
 theorem derFW_ok (m : Mem) (a : AState) (hR : ArenaR m a) (hD : DerR m a) (h : Word)
-    (hh : h.toNat < 2 ^ 32) : derFW m h = fvarOfData (a.store.derived (decE h)) := by
+    (hh : HW h) : derFW m h = fvarOfData (a.store.derived (decE h)) := by
   have ht := tierW_le h
   unfold derFW
   by_cases hs : tierW h ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0
@@ -409,7 +409,7 @@ theorem derT_lp_false {α : Type} [BEq α] [Hashable α] {tb : Tbl α EIdx UInt6
 `whnf4-d23`, deviation D23): `exprLPW m h = lpW (a.store.derived (decE h))`, i.e. `1` iff
 `lpOfData (derived h)`. This is the read `instLP`'s cut-off (`instLPGo`, `instLPFast`) needs. -/
 theorem derLW_ok (m : Mem) (a : AState) (hR : ArenaR m a) (hD : DerR m a) (h : Word)
-    (hh : h.toNat < 2 ^ 32) : exprLPW m h = lpW (a.store.derived (decE h)) := by
+    (hh : HW h) : exprLPW m h = lpW (a.store.derived (decE h)) := by
   have ht := tierW_le h
   unfold exprLPW
   by_cases hs : tierW h ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0

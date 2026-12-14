@@ -50,7 +50,7 @@ twin's state unchanged (`olgW_iff`, `ofListGateNames_run`). -/
 theorem ofListGateHas_sim {p : Prog}
     (hol : p.lookup "of_list_gate_has" = some L.Stubs.ofListGateHas)
     (hpin : p.lookup "pin_at" = some pinAtL) (n : Nat) {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} {w : Word} (hS : StageR vis fe m a) (hw : w.toNat < 2 ^ 32) :
+    {a : AState} {w : Word} (hS : StageR vis fe m a) (hw : HW w) :
     Sim (callW p n "of_list_gate_has" [w] m) ofListGateNames a
       (fun r gs m' a' => m' = m ∧ a' = a ∧ (r.headD 0 ≠ 0 ↔ gs.contains (decI w) = true)) := by
   intro r m' hc
@@ -75,7 +75,7 @@ gate's post. -/
 def ColgSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
   ∀ (k : Nat), k ≤ 2 ^ 62 → ∀ {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
     {vis pw n : Word} {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name}
-    {ci : IConstantInfo} {m : Mem} {a : AState}, H n → StageC dn vis fe env m a →
+    {ci : IConstantInfo} {m : Mem} {a : AState}, HW n → StageC dn vis fe env m a →
     ConLeche.EnvWF env → decCI (erecP m) pw.toNat = some ci → ci.name = decI n →
     StepOK env2 (fe.push ci) a → denoteN a.store.ns (decI n) = some nm → PinSetsR m pins →
     PinsDenote a.store pins pinsP → L.Stubs.CrOK m →
@@ -263,7 +263,7 @@ outcomes. -/
 def ColgAtSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
   ∀ (k : Nat), k ≤ 2 ^ 62 → ∀ {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
     {vo vl vis n iso ok2 g v : Word} {fe : IFEnv} {env env2 : ConLeche.Env} {nm : ConLeche.Name}
-    {m : Mem} {a : AState}, H n → (g ≠ 0 → HW v) → StageC dn vis fe env m a → ConLeche.EnvWF env →
+    {m : Mem} {a : AState}, HW n → (g ≠ 0 → HW v) → StageC dn vis fe env m a → ConLeche.EnvWF env →
     PinsIW m vo.toNat vl.toNat pins → PinsDenote a.store pins pinsP → L.Stubs.CrOK m →
     denoteN a.store.ns (decI n) = some nm →
     ((iso != 0) = true ↔ nm = ConLeche.stringOfListName) →

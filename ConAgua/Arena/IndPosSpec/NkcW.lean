@@ -40,7 +40,7 @@ open L.Arena
 
 theorem pos2_hslice_get {k : IdxKind} {a : Array Word} :
     ∀ {o n : Nat} {l : List (Idx k)}, hslice? (aread a) o n = some l →
-    l.length = n ∧ ∀ j, j < n → ∃ w, a[o + j]? = some w ∧ H w ∧ l[j]? = some (decI w)
+    l.length = n ∧ ∀ j, j < n → ∃ w, a[o + j]? = some w ∧ HW w ∧ l[j]? = some (decI w)
   | o, 0, l, h => by simp [hslice?] at h; subst h; simp
   | o, n + 1, l, h => by
     simp only [hslice?_succ, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
@@ -80,8 +80,8 @@ theorem pos2_nk_in {m : Mem} {p : Nat} {kk : NestKey} (h : DecB (fun m => decNK 
 /-- **A key decoded below the tops, as the words L reads.** -/
 theorem pos2_nk_fields {m : Mem} {key : Word} {kk : NestKey} (h : DecB (fun m => decNK m key.toNat) m kk)
     (htop : iwTop m < 2 ^ 64) :
-    H (rdW (m.arr64 IW) key) ∧ decI (rdW (m.arr64 IW) key) = kk.cname ∧
-    H (rdW (m.arr64 IW) (key + 1)) ∧ decI (rdW (m.arr64 IW) (key + 1)) = kk.lvls ∧
+    HW (rdW (m.arr64 IW) key) ∧ decI (rdW (m.arr64 IW) key) = kk.cname ∧
+    HW (rdW (m.arr64 IW) (key + 1)) ∧ decI (rdW (m.arr64 IW) (key + 1)) = kk.lvls ∧
     decHL m (rdW (m.arr64 IW) (key + 2)).toNat (rdW (m.arr64 IW) (key + 3)).toNat = some kk.ds ∧
     (∀ j < (rdW (m.arr64 IW) (key + 3)).toNat, (rdW (m.arr64 IW) (key + 2)).toNat + j < iwTop m) ∧
     key.toNat + 4 ≤ iwTop m := by
@@ -296,7 +296,7 @@ end pslice
 
 /-- A record of four words `[c, us, dO, dL]` (`rec4`) is the key `⟨c, us, ds⟩`, decoded below the
 tops when `ds`'s slice is. -/
-theorem pos2_key_rec {m' : Mem} {q c us dO dL : Word} {ds : List EIdx} (hc : H c) (hus : H us)
+theorem pos2_key_rec {m' : Mem} {q c us dO dL : Word} {ds : List EIdx} (hc : HW c) (hus : HW us)
     (hq : q.toNat + 4 ≤ iwTop m')
     (hget : ∀ j < [c, us, dO, dL].length, (m'.arr64 IW)[q.toNat + j]? = [c, us, dO, dL][j]?)
     (hds : DecB (fun m => (decHL m dO.toNat dL.toNat : Option (List EIdx))) m' ds) :

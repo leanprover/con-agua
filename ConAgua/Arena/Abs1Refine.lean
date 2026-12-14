@@ -73,7 +73,7 @@ theorem ArenaD.withAC {m : Mem} {a : AState} (hD : ArenaD m a) (mp : Std.HashMap
     DerR.of_store m a _ hD.der rfl⟩
 
 theorem ArenaA.amemo_set (m m' : Mem) (a : AState) (hA : ArenaA m a) (h c v : Word)
-    (hh : h.toNat < 2 ^ 32) (hs : msetG abSch m h c v = some m') :
+    (hh : HW h) (hs : msetG abSch m h c v = some m') :
     ArenaA m' (withAC a (a.memos.abs1C.insert (decE h, c.toNat) (decE v))) := by
   have hf := msetG_frame abSch abSch_wf m m' h c v hs
   refine ⟨ArenaD.withAC ⟨hA.1.1.frame (by decide) (by simpa using not_arenaCtl_49) hf,
@@ -209,7 +209,7 @@ theorem internBVar_A (m : Mem) (a : AState) (hA : ArenaA m a) (u r : Word) (m' :
 
 /-! ## The view of an `fvar`'s index -/
 
-theorem viewFVarIdx_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem viewFVarIdx_ok (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h FVAR) :
     a.store.viewFVarIdx (decE h) = some (tfld m FVAR (tierW h) (idxW h) 0).toNat := by
   obtain ⟨k, hk, hi, -⟩ := node_of m a h fvarCS FVRecRel (·.fvars) _ hR.fvar hv.2
@@ -380,7 +380,7 @@ theorem fvarB_run (F : Nat) (e : EIdx) (a : AState) :
 
 /-- **`ab_fvb`'s model refines `fvarB`** at the counter's fuel `f.toNat`, under `ArenaA`. -/
 theorem fvbW_ok (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaA m a)
-    (h f x : Word) (hh : h.toNat < 2 ^ 32) (hb : fvbW n m h f = some (x, m')) :
+    (h f x : Word) (hh : HW h) (hb : fvbW n m h f = some (x, m')) :
     ∃ a', (fvarB f.toNat (decE h)).run a = .ok (x.toNat, a') ∧ ArenaA m' a' := by
   obtain ⟨n, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by cases n <;> simp_all [fvbW]⟩
   have hd := derFW_ok m a hA.1.1 hA.1.2 h hh
@@ -408,7 +408,7 @@ theorem fvbW_ok (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaA m a)
 /-- **`ab_fvb(h, f)` refines the arena's `fvarB f.toNat h` under `ArenaA`.** -/
 @[refines ConRon.Arena.fvarB]
 theorem abFvb_refines (p : Prog) (hp : AbsProg p) (n : Nat) (s₀ : St)
-    (a₀ : AState) (hA : ArenaA s₀.mem a₀) (h f : Word) (hh : h.toNat < 2 ^ 32) :
+    (a₀ : AState) (hA : ArenaA s₀.mem a₀) (h f : Word) (hh : HW h) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "ab_fvb" [h, f]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (fvarB f.toNat (decE h)) a₀ ∧
@@ -425,7 +425,7 @@ theorem abFvb_refines (p : Prog) (hp : AbsProg p) (n : Nat) (s₀ : St)
 /-! ## The arms' probe, rebuild and tail -/
 
 theorem atail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h c r : Word) (m' : Mem)
-    (hh : h.toNat < 2 ^ 32)
+    (hh : HW h)
     (hmk : ∀ r₃ m₃, mkr = some (r₃, m₃) →
       AM.ok op a₂ ∧ ArenaA m₃ (AM.st op a₂) ∧ AM.res op a₂ = decE r₃)
     (hb : asetK h c mkr = some (r, m')) :
@@ -447,7 +447,7 @@ theorem atail_ok (op : AM EIdx) (mkr : Option (Word × Mem)) (a₂ : AState) (h 
       simp only [StateT.run_bind, AM.run_of_ok _ _ hok, hres, except_ok_bind, abs1Set_run]; rfl
 
 theorem aprobe_ok (armW : Option (Word × Mem)) (miss : AM EIdx) (m m' : Mem) (a : AState)
-    (hA : ArenaA m a) (h c r : Word) (hh : h.toNat < 2 ^ 32)
+    (hA : ArenaA m a) (h c r : Word) (hh : HW h)
     (hhit : mfindG abSch m h c ≠ [] → (mfindG abSch m h c).headD 0 ≠ 0 →
       armW = some (rdW (m.arr64 ABMEMO) ((mfindG abSch m h c).tail.headD 0 * 4 + 3), m))
     (hnone : mfindG abSch m h c = [] → armW = none)
@@ -548,13 +548,13 @@ theorem viewFVarIdx_run (h : EIdx) (a : AState) :
 fuel `fu.toNat` (exactly: the counter is the twin's `fuel`, any L fuel). -/
 def AGoOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h k d fu r : Word), ArenaA m a →
-    h.toNat < 2 ^ 32 → absW n m h k d fu = some (r, m') →
+    HW h → absW n m h k d fu = some (r, m') →
     ∃ a', (abstract1Go d.toNat fu.toNat (decE h) k.toNat).run a = .ok (decE r, a') ∧ ArenaA m' a'
 
 /-- The same for `ab_node` and the dispatch. -/
 def ANodeOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h k d fu r : Word), ArenaA m a →
-    h.toNat < 2 ^ 32 → absNodeW n m h k d fu = some (r, m') →
+    HW h → absNodeW n m h k d fu = some (r, m') →
     ∃ a', (absNodeA d.toNat fu.toNat (decE h) k.toNat).run a = .ok (decE r, a') ∧ ArenaA m' a'
 
 /-- The arena arm `arm` refines the L arm `armW` at `h`, under `ArenaA`. -/
@@ -565,7 +565,7 @@ def AArmRef (n : Nat) (armW : Nat → Mem → Word → Word → Word → Word �
 /-- The five arms, each at its tag. -/
 def AArmOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (h k d fu r : Word), ArenaA m a →
-    h.toNat < 2 ^ 32 →
+    HW h →
     (tagW h = 4 → AArmRef n absAppW (abstract1ArmApp d.toNat fu.toNat (decE h) k.toNat) m m' a h k d fu r) ∧
     (tagW h = 5 → AArmRef n absLamW (abstract1ArmBind d.toNat fu.toNat (decE h) k.toNat) m m' a h k d fu r) ∧
     (tagW h = 6 →
@@ -857,9 +857,9 @@ theorem absFast_run (F : Nat) (e : EIdx) (d k : Nat) (a : AState) :
   cases (abstract1Go d F e k).run (withAC a ∅) <;> rfl
 
 theorem absEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaA m a)
-    (e d k r : Word) (he : e.toNat < 2 ^ 32) (hb : absEntryW n m e d k = some (r, m')) :
+    (e d k r : Word) (he : HW e) (hb : absEntryW n m e d k = some (r, m')) :
     ∃ a', (abstract1Fast coreWalkFuel (decE e) d.toNat k.toNat).run a = .ok (decE r, a') ∧
-      ArenaA m' a' ∧ r.toNat < 2 ^ 32 := by
+      ArenaA m' a' ∧ HW r := by
   simp only [absEntryW] at hb
   have h0 : ¬ rdW (m.arr64 CTL) 48 + 2 = 0 := fun h0 => by simp [h0] at hb
   simp only [h0, ↓reduceIte] at hb
@@ -881,13 +881,13 @@ fuel (the walk's counter starts at `coreWalkFuel`). -/
 @[refines ConRon.Arena.abstract1Fast]
 theorem absEntry_refines (p : Prog) (hp : AbsProg p) (hpe : p.lookup "abs_entry" = some absEntry)
     (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaA s₀.mem a₀) (e d k : Word)
-    (he : e.toNat < 2 ^ 32) :
+    (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p (n + 1)) "abs_entry" [e, d, k]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (abstract1Fast coreWalkFuel (decE e) d.toNat k.toNat) a₀ ∧
       ArenaA s'.mem (AM.st (abstract1Fast coreWalkFuel (decE e) d.toNat k.toNat) a₀) ∧
       AM.res (abstract1Fast coreWalkFuel (decE e) d.toNat k.toNat) a₀ = decE (r.headD 0) ∧
-      (r.headD 0).toNat < 2 ^ 32; ⊤⦄ := by
+      HW (r.headD 0); ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨hloc, hI⟩ := M.of_run (P := fun s => s = s₀) hs hrun (absEntry_spec p hp hpe n s₀ e d k)

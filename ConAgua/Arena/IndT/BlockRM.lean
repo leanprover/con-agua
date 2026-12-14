@@ -194,7 +194,7 @@ theorem rf_ref (k : Nat) (hk : k ≤ 2 ^ 62) {m : Mem} {a : AState} {cvq n : Wor
   split
   · exact RefE.of_cls0 rfl
   rename_i h40
-  have hH4 : H (r4.headD 0) := by
+  have hH4 : HW (r4.headD 0) := by
     have := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp h40); simpa using this
   have hA4 : AbsOK m4 := hf4 hW1.abs
   have hT1 : iwTop s1.mem < 2 ^ 64 := (rdW (s1.mem.arr64 CTL) 200).toNat_lt
@@ -245,7 +245,7 @@ l_model dadW_spec (p : Prog) (hf : p.lookup "declined_at_definition" = some decl
 theorem pinAt_callW {p : Prog} (hp : p.lookup "pin_at" = some pinAtL) {n : Nat} {m m' : Mem}
     {a : AState} (hP : PinsR m a.pins) {i : Word} {r : List Word}
     (h : callW p n "pin_at" [i] m = some (r, m')) :
-    m' = m ∧ H (r.headD 0) ∧ (pinAt i.toNat).run a = .ok (decI (r.headD 0), a) := by
+    m' = m ∧ HW (r.headD 0) ∧ (pinAt i.toNat).run a = .ok (decI (r.headD 0), a) := by
   obtain ⟨s', hs', hm, -, hw, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (pinAt_refines p hp n _ a hP i) h
   exact ⟨hs' ▸ hm, hw, hrun⟩
@@ -255,7 +255,7 @@ theorem dadW_ok {p : Prog} (hp : p.lookup "pin_at" = some pinAtL)
     (hP : PinsR m a.pins) (hc : 200 < (m.arr64 CTL).size) (hsz : (m.arr64 IW).size < 2 ^ 64)
     {r : List Word} (h : dadW p n m = some (r, m')) :
     ∃ ws : List Word, (ConRon.Arena.declinedAtDefinition).run a = .ok (ws.map decI, a) ∧
-      SlR m' (r.headD 0) (r.tail.headD 0) ws ∧ (∀ w ∈ ws, H w) ∧ IWGrow m m' ∧
+      SlR m' (r.headD 0) (r.tail.headD 0) ws ∧ (∀ w ∈ ws, HW w) ∧ IWGrow m m' ∧
       MemFrame [IW] [200] m m' ∧ (r.headD 0).toNat + 7 = iwTop m' ∧ iwTop m' ≤ (m.arr64 IW).size := by
   rcases n with _ | n
   · simp [dadW] at h

@@ -48,7 +48,7 @@ def SnoSim (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
   ∀ (n : Nat) (vis : Word) (fe : IFEnv) (env : ConLeche.Env) (m : Mem) (a : AState)
     (ty mI rP : Word) (r : List Word) (f : IRecRuleFire) (tyP : ConLeche.Expr)
     (fP : ConLeche.RecRuleFire),
-    StageC dn vis fe env m a → AbsOK m → ConLeche.EnvWF env → ty.toNat < 2 ^ 32 →
+    StageC dn vis fe env m a → AbsOK m → ConLeche.EnvWF env → HW ty →
     denoteE a.store (decI ty) = some tyP → decFireG m r f →
     Frontend.denoteFire a.store f = some fP →
     Sim (callW p n "stream_nested_ok" [ty, mI, rP, r.headD 0, r.tail.headD 0, r.tail.tail.headD 0,

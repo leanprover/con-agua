@@ -65,7 +65,7 @@ theorem decRule_atLps {R R' : Nat → Option Word} {q q' : Nat} {rl : IRecRule}
     (hpo : ∀ v, R (q + Rule.pinsOff.toNat) = some v → po = v)
     (hpl : ∀ v, R (q + Rule.pinsLen.toNat) = some v → pl = v)
     (hlo : (∀ lv, rl.fire ≠ .levels lv) → ∀ v, R (q + Rule.lvlsOff.toNat) = some v → lo = v)
-    (hx : x.toNat < 2 ^ 32)
+    (hx : HW x)
     (hlv : ∀ lv, rl.fire = .levels lv → hslice? R' lo.toNat ll.toNat = some hs) :
     decRule R' q' = some ⟨rl.ctor, rl.nfields, fireAt rl.fire hs, decI x⟩ := by
   obtain ⟨hc0, hn0, -, hf⟩ := decRule_eq_some.mp h
@@ -217,7 +217,7 @@ slice above `m`'s top; `StageT` after. -/
 theorem fireStep {p : Prog} (hP : RulesProg p) {n : Nat} {m m' : Mem} {a : AState}
     {fo fl ko kc us : Word} {r : List Word} {lvls : List LIdx} {lpsH : List NIdx}
     {lpsT : List ConLeche.Name} {usT : List ConLeche.Level}
-    (hT : StageT dn vis fe m a) (hus : H us)
+    (hT : StageT dn vis fe m a) (hus : HW us)
     (hl : hslice? (erecP m) ko.toNat kc.toNat = some lpsH)
     (hks : lpsH.mapM (denoteN a.store.ns) = some lpsT)
     (husT : denoteLs a.store.lss (decI us) = some usT)
@@ -433,7 +433,7 @@ every reader extending `m₁` and agreeing with the memory after above `m₀`. -
 theorem rulesGo_sim {p : Prog} (hP : RulesProg p) {m₁ m₀ : Mem} {a₀ : AState}
     (h₀ : StageR vis fe m₀ a₀) (hg₁₀ : IWGrow m₁ m₀) {ko kc us : Word} {lpsH : List NIdx}
     {lpsT : List ConLeche.Name} {usT : List ConLeche.Level}
-    (hl : hslice? (erecP m₀) ko.toNat kc.toNat = some lpsH) (hus : H us) :
+    (hl : hslice? (erecP m₀) ko.toNat kc.toNat = some lpsH) (hus : HW us) :
     ∀ (k n : Nat) (m : Mem) (a : AState) (o rl d : Word) (rules : List IRecRule)
       (Rs : List ConLeche.RecRule) (res : List Word) (m' : Mem), rl.toNat = k →
     StageT dn vis fe m a → ConRon.Bridge.StateOK a → ConRon.Bridge.ReadOK a →

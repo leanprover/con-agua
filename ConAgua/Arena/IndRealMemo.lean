@@ -142,7 +142,7 @@ theorem ilSlR_of_decHL {m : Mem} {o l : Word} {xs : List EIdx} (h : decHL m o.to
 /-- **`instantiate_lift_fast` refines `instantiateLiftFast` under the stage relation and the walk
 memos**, the values the decoded `IW` slice `(o, l)`; the memos are well formed after. -/
 theorem i1lF_ok (_dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (f e o l d : Word)
-    (he : H e) (xs : List EIdx) :
+    (he : HW e) (xs : List EIdx) :
     RelW i1lF [f, e, o, l, d]
       (fun m a => StageR vis fe m a ∧ AbsOK m ∧ decHL m o.toNat l.toNat = some xs)
       (instantiateLiftFast f.toNat (decI e) xs.toArray d.toNat)

@@ -628,7 +628,7 @@ section lpok
 variable (m : Mem) (a : AState) (hR : ArenaR m a)
 include hR
 
-theorem lvlHPW_ok (u : Word) (hu : u.toNat < 2 ^ 32) :
+theorem lvlHPW_ok (u : Word) (hu : HW u) :
     lvlHPW m u = hpW (a.store.lss.ls.derived (decI u)) := by
   have ht := tierW_le u
   have hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.lss.ls.scratchOn := ConsR.flag hR.succ
@@ -705,12 +705,12 @@ theorem lvlHPW_ok (u : Word) (hu : u.toNat < 2 ^ 32) :
   simp only [n0, n1, n2, n3, n4, m1, m2, m3, m4, ite_false]
   rfl
 
-theorem lvlHPW_or (u v : Word) (hu : u.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32) :
+theorem lvlHPW_or (u v : Word) (hu : HW u) (hv : HW v) :
     lvlHPW m u ||| lvlHPW m v = b2w ((a.store.lss.ls.derived (decI u)).hasParam ||
       (a.store.lss.ls.derived (decI v)).hasParam) := by
   rw [lvlHPW_ok m a hR u hu, lvlHPW_ok m a hR v hv, hpW, hpW, b2w_or]
 
-theorem lsHPW_ok (us : Word) (hus : us.toNat < 2 ^ 32) :
+theorem lsHPW_ok (us : Word) (hus : HW us) :
     lsHPW m us = hpW (a.store.lss.derived (decI us)) := by
   have ht := tierW_le us
   have hfl : (rdW (m.arr64 CTL) 1 != 0) = a.store.lss.scratchOn := ConsR.flag hR.ls
@@ -788,8 +788,8 @@ end lpok
 @[refines_part ConRon.Arena.internE "app"]
 theorem internApp_refinesA (p : Prog) (hpf : p.lookup "app_find" = some appFind)
     (hpp : p.lookup "app_push" = some appPush) (hp : p.lookup "intern_app" = some internApp)
-    (a₀ : AState) (n : Nat) (s₀ : St) (f x : Word) (hR : ArenaR s₀.mem a₀) (hf : f.toNat < 2 ^ 32)
-    (hx : x.toNat < 2 ^ 32) :
+    (a₀ : AState) (n : Nat) (s₀ : St) (f x : Word) (hR : ArenaR s₀.mem a₀) (hf : HW f)
+    (hx : HW x) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_app" [f, x]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.app (decE f) (decE x))) a₀ ∧
@@ -807,7 +807,7 @@ theorem internApp_refinesA (p : Prog) (hpf : p.lookup "app_find" = some appFind)
 @[refines_part ConRon.Arena.internE "sort"]
 theorem internSort_refinesA (p : Prog) (hpf : p.lookup "sort_find" = some sortFind)
     (hpp : p.lookup "sort_push" = some sortPush) (hp : p.lookup "intern_sort" = some internSort)
-    (a₀ : AState) (n : Nat) (s₀ : St) (u : Word) (hR : ArenaR s₀.mem a₀) (hu : u.toNat < 2 ^ 32) :
+    (a₀ : AState) (n : Nat) (s₀ : St) (u : Word) (hR : ArenaR s₀.mem a₀) (hu : HW u) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_sort" [u]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.sort (decI u))) a₀ ∧
@@ -847,7 +847,7 @@ theorem internConst_refinesA (p : Prog) (hpf : p.lookup "const_find" = some cons
 theorem internLet_refinesA (p : Prog) (hpf : p.lookup "letE_find" = some letFind)
     (hpp : p.lookup "letE_push" = some letPush) (hp : p.lookup "intern_letE" = some internLet)
     (a₀ : AState) (n : Nat) (s₀ : St) (ty val body : Word) (hR : ArenaR s₀.mem a₀)
-    (hty : ty.toNat < 2 ^ 32) (hval : val.toNat < 2 ^ 32) (hbody : body.toNat < 2 ^ 32) :
+    (hty : HW ty) (hval : HW val) (hbody : HW body) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_letE" [ty, val, body]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.letE (decE ty) (decE val) (decE body))) a₀ ∧
@@ -903,7 +903,7 @@ theorem internZero_refinesA (p : Prog) (hpf : p.lookup "zero_find" = some zeroFi
 @[refines_part ConRon.Arena.internLNode "succ"]
 theorem internSucc_refinesA (p : Prog) (hpf : p.lookup "succ_find" = some succFind)
     (hpp : p.lookup "succ_push" = some succPush) (hp : p.lookup "intern_succ" = some internSucc)
-    (a₀ : AState) (n : Nat) (s₀ : St) (u : Word) (hR : ArenaR s₀.mem a₀) (hu : u.toNat < 2 ^ 32) :
+    (a₀ : AState) (n : Nat) (s₀ : St) (u : Word) (hR : ArenaR s₀.mem a₀) (hu : HW u) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_succ" [u]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internLNode (.succ (decI u))) a₀ ∧
@@ -922,8 +922,8 @@ theorem internSucc_refinesA (p : Prog) (hpf : p.lookup "succ_find" = some succFi
 @[refines_part ConRon.Arena.internLNode "max"]
 theorem internMax_refinesA (p : Prog) (hpf : p.lookup "max_find" = some maxFind)
     (hpp : p.lookup "max_push" = some maxPush) (hp : p.lookup "intern_max" = some internMax)
-    (a₀ : AState) (n : Nat) (s₀ : St) (u v : Word) (hR : ArenaR s₀.mem a₀) (hu : u.toNat < 2 ^ 32)
-    (hv : v.toNat < 2 ^ 32) :
+    (a₀ : AState) (n : Nat) (s₀ : St) (u v : Word) (hR : ArenaR s₀.mem a₀) (hu : HW u)
+    (hv : HW v) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_max" [u, v]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internLNode (.max (decI u) (decI v))) a₀ ∧
@@ -942,8 +942,8 @@ theorem internMax_refinesA (p : Prog) (hpf : p.lookup "max_find" = some maxFind)
 @[refines_part ConRon.Arena.internLNode "imax"]
 theorem internImax_refinesA (p : Prog) (hpf : p.lookup "imax_find" = some imaxFind)
     (hpp : p.lookup "imax_push" = some imaxPush) (hp : p.lookup "intern_imax" = some internImax)
-    (a₀ : AState) (n : Nat) (s₀ : St) (u v : Word) (hR : ArenaR s₀.mem a₀) (hu : u.toNat < 2 ^ 32)
-    (hv : v.toNat < 2 ^ 32) :
+    (a₀ : AState) (n : Nat) (s₀ : St) (u v : Word) (hR : ArenaR s₀.mem a₀) (hu : HW u)
+    (hv : HW v) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_imax" [u, v]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internLNode (.imax (decI u) (decI v))) a₀ ∧
@@ -962,7 +962,7 @@ theorem internImax_refinesA (p : Prog) (hpf : p.lookup "imax_find" = some imaxFi
 @[refines_part ConRon.Arena.internLNode "param"]
 theorem internParam_refinesA (p : Prog) (hpf : p.lookup "param_find" = some paramFind)
     (hpp : p.lookup "param_push" = some paramPush) (hp : p.lookup "intern_param" = some internParam)
-    (a₀ : AState) (n : Nat) (s₀ : St) (u : Word) (hR : ArenaR s₀.mem a₀) (hu : u.toNat < 2 ^ 32) :
+    (a₀ : AState) (n : Nat) (s₀ : St) (u : Word) (hR : ArenaR s₀.mem a₀) (hu : HW u) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_param" [u]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internLNode (.param (decI u))) a₀ ∧
@@ -1012,7 +1012,7 @@ theorem internNStr_refinesA (p : Prog) (hph : p.lookup "lit_hash" = some litHash
     (hpf : p.lookup "nstr_find" = some nsFind) (hpp : p.lookup "nstr_push" = some nsPush)
     (hp : p.lookup "intern_nstr" = some internNStr)
     (a₀ : AState) (n : Nat) (s₀ : St) (q o l : Word) (hR : ArenaR s₀.mem a₀)
-    (hqw : q.toNat < 2 ^ 32) (hq : SliceOK s₀.mem o l) (s : String)
+    (hqw : HW q) (hq : SliceOK s₀.mem o l) (s : String)
     (hk : sliceL (vpool s₀.mem) o.toNat l.toNat = strWords s) (hq0 : s₀.mem.flag = 0 → o.toNat < 2 ^ 40) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_nstr" [q, o, l]
@@ -1055,7 +1055,7 @@ theorem internNAnon_refinesA (p : Prog) (hpf : p.lookup "nanon_find" = some nano
 theorem internNNum_refinesA (p : Prog) (hpf : p.lookup "nnum_find" = some nnumFind)
     (hpp : p.lookup "nnum_push" = some nnumPush) (hp : p.lookup "intern_nnum" = some internNNum)
     (a₀ : AState) (n : Nat) (s₀ : St) (pre u : Word) (hR : ArenaR s₀.mem a₀)
-    (hpre : pre.toNat < 2 ^ 32) :
+    (hpre : HW pre) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_nnum" [pre, u]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internNNode (.num (decI pre) u.toNat)) a₀ ∧
@@ -1075,7 +1075,7 @@ theorem internNNum_refinesA (p : Prog) (hpf : p.lookup "nnum_find" = some nnumFi
 theorem internForall_refinesA (p : Prog) (hpf : p.lookup "forall_find" = some forallFind)
     (hpp : p.lookup "forall_push" = some forallPush) (hp : p.lookup "intern_forall" = some internForallL)
     (a₀ : AState) (n : Nat) (s₀ : St) (ty body : Word) (hR : ArenaR s₀.mem a₀)
-    (hty : ty.toNat < 2 ^ 32) (hbody : body.toNat < 2 ^ 32) :
+    (hty : HW ty) (hbody : HW body) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_forall" [ty, body]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.forallE (decE ty) (decE body))) a₀ ∧
@@ -1094,7 +1094,7 @@ theorem internForall_refinesA (p : Prog) (hpf : p.lookup "forall_find" = some fo
 theorem internFVar_refinesA (p : Prog) (hpf : p.lookup "fvar_find" = some fvarFind)
     (hpp : p.lookup "fvar_push" = some fvarPush) (hp : p.lookup "intern_fvar" = some internFVar)
     (a₀ : AState) (n : Nat) (s₀ : St) (u ty : Word) (hR : ArenaR s₀.mem a₀)
-    (hty : ty.toNat < 2 ^ 32) (hb : exprLPW s₀.mem ty = lpW (a₀.store.derived (decE ty))) :
+    (hty : HW ty) (hb : exprLPW s₀.mem ty = lpW (a₀.store.derived (decE ty))) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_fvar" [u, ty]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.fvar u.toNat (decE ty))) a₀ ∧
@@ -1114,7 +1114,7 @@ theorem internFVar_refinesA (p : Prog) (hpf : p.lookup "fvar_find" = some fvarFi
 theorem internLam_refinesA (p : Prog) (hpf : p.lookup "lam_find" = some lamFind)
     (hpp : p.lookup "lam_push" = some lamPush) (hp : p.lookup "intern_lam" = some internLamL)
     (a₀ : AState) (n : Nat) (s₀ : St) (ty body : Word) (hR : ArenaR s₀.mem a₀)
-    (hty : ty.toNat < 2 ^ 32) (hbody : body.toNat < 2 ^ 32) :
+    (hty : HW ty) (hbody : HW body) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_lam" [ty, body]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.lam (decE ty) (decE body))) a₀ ∧
@@ -1133,7 +1133,7 @@ theorem internLam_refinesA (p : Prog) (hpf : p.lookup "lam_find" = some lamFind)
 theorem internProj_refinesA (p : Prog) (hpf : p.lookup "proj_find" = some projFind)
     (hpp : p.lookup "proj_push" = some projPush) (hp : p.lookup "intern_proj" = some internProj)
     (a₀ : AState) (nn : Nat) (s₀ : St) (n u e : Word) (hR : ArenaR s₀.mem a₀)
-    (hn : n.toNat < 2 ^ 32) (he : e.toNat < 2 ^ 32) :
+    (hn : n.toNat < 2 ^ 32) (he : HW e) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p nn) "intern_proj" [n, u, e]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internE (.proj (decI (k := .name) n) u.toNat (decE e))) a₀ ∧

@@ -390,7 +390,7 @@ theorem StageT.of_coreFrame {A : List TieredArray} {C : List Word} {m m' : Mem} 
 
 /-- **`inst_lp_fast` refines `instLPFast` under `StageT`** (the contract
 `IndStubs.instLPFast_spec` with `StageT` for `StageR`: `CoreS` needs the twin's invariants). -/
-theorem ilpfF_okT (f o l us e : Word) (hu : H us) (he : H e) (ks : List NIdx) :
+theorem ilpfF_okT (f o l us e : Word) (hu : HW us) (he : HW e) (ks : List NIdx) :
     RelW ilpfF [f, o, l, us, e]
       (fun m a => StageT dn vis fe m a ∧ decHL m o.toNat l.toNat = some ks)
       (instLPFast f.toNat ks (decI us) (decI e)) (KeepPostT dn vis fe decW0E) := by
@@ -407,7 +407,7 @@ theorem ilpfF_okT (f o l us e : Word) (hu : H us) (he : H e) (ks : List NIdx) :
 
 /-- **The same, the walk memos `AbsOK` kept** (`I1Memo`, `CrMemo` framed; the rest from `TwinOK`
 after the call). -/
-theorem ilpfF_okTA (f o l us e : Word) (hu : H us) (he : H e) (ks : List NIdx) :
+theorem ilpfF_okTA (f o l us e : Word) (hu : HW us) (he : HW e) (ks : List NIdx) :
     RelW ilpfF [f, o, l, us, e]
       (fun m a => StageT dn vis fe m a ∧ AbsOK m ∧ decHL m o.toNat l.toNat = some ks)
       (instLPFast f.toNat ks (decI us) (decI e))

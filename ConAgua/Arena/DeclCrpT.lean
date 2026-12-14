@@ -88,7 +88,7 @@ variable {p : Prog} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEn
 /-- **`reduce_elem_ok` under `StageT`**, `CheckOK` kept, the answer con-leche's. -/
 theorem reo_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
     {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
-    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : c.toNat < 2 ^ 32) :
+    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) :
     Sim (callW p n "reduce_elem_ok" [vis, c] m) (reduceElemOk fe (decI c)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
         CheckOK false env fe a' ∧ Ext a.store a'.store ∧ x = ConLeche.reduceElemOk env nm) := by
@@ -104,7 +104,7 @@ theorem reo_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : 
 /-- **`reduce_decl_pin` under `StageT`**, `CheckOK` kept, the pin denoting con-leche's. -/
 theorem rdp_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
     {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
-    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : c.toNat < 2 ^ 32) :
+    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) :
     Sim (callW p n "reduce_decl_pin" [c] m) (reduceDeclPin (decI c)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0E m' r x ∧
         CheckOK false env fe a' ∧ Ext a.store a'.store ∧
@@ -122,7 +122,7 @@ theorem rdp_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : 
 /-- **`reduce_cert_var` under `StageT`**, `CheckOK` kept, the variable denoting con-leche's. -/
 theorem rcv_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
     {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
-    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : c.toNat < 2 ^ 32) :
+    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) :
     Sim (callW p n "reduce_cert_var" [c] m) (reduceCertVar (decI c)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ x = decE (r.headD 0) ∧
         CheckOK false env fe a' ∧ Ext a.store a'.store ∧
@@ -182,7 +182,7 @@ resolving (`crfF_okT`). -/
 theorem rpg_ref (hC : CrpProg p) (hcl : LeafClosed p) (hap : ApdF p) (hcrf : L.Ind.CrfF p)
     (hkp : CrKeep p) (n : Nat) {m : Mem} {a : AState} {c : Word} {nm : ConLeche.Name}
     (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
-    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : c.toNat < 2 ^ 32) (hCr : L.Stubs.CrOK m) :
+    (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (reducePinGuardE p n m vis c) (reducePinGuard fe (decI c)) a
       (fun w x a' => StageT dn vis fe w.2 a' ∧ IWGrow m w.2 ∧ L.Stubs.CrOK w.2 ∧
         (w.1 != 0) = x) := by
@@ -269,7 +269,7 @@ theorem crpp_ref (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (h
     {c v : Word} {nm : ConLeche.Name} {x : ConLeche.Expr}
     (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a) (henv : ConLeche.EnvWF env)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hvx : denoteE a.store (decI v) = some x)
-    (hws : ConLeche.Expr.WScoped 0 x) (hc : c.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32)
+    (hws : ConLeche.Expr.WScoped 0 x) (hc : HW c) (hv : HW v)
     (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkReducePinPreE p n m vis c v)
       (checkReducePinPre V fe (decI c) (decI v)) a
@@ -447,7 +447,7 @@ theorem crp_ref (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (ha
     (henv : ConLeche.EnvWF env) (hok2 : StepOK env2 (fe.push ci) a)
     (hci : decCI (erecP m) q.toNat = some ci) (hcn : ci.name = decI c)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hvx : denoteE a.store (decI v) = some x)
-    (hws : ConLeche.Expr.WScoped 0 x) (hc : c.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32)
+    (hws : ConLeche.Expr.WScoped 0 x) (hc : HW c) (hv : HW v)
     (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkReducePinE p n m vis q c v)
       (checkReducePin V fe ci (decI c) (decI v)) a

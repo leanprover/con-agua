@@ -36,7 +36,7 @@ include hp
 
 /-- **`consts_resolve_ffast` refines `constsResolveFFast` and keeps the twin state**: lane `tails`'
 `constsResolveFFast_ref` with the state after the run named (it is the state before). -/
-theorem constsResolveFFast_keepsSt (e : Word) (he : H e) (a₀ : AState) :
+theorem constsResolveFFast_keepsSt (e : Word) (he : HW e) (a₀ : AState) :
     CallRef p "consts_resolve_ffast" [vis, e] (fun m a => StageR vis fe m a ∧ CrOK m ∧ a = a₀)
       (constsResolveFFast fe (decI e))
       (fun m m' a r x => KeepPost vis fe decW0B m m' a r x ∧ CrOK m' ∧ a = a₀) := by
@@ -85,7 +85,7 @@ theorem crfF_of_callW {p : Prog} (hp : CrfF p) {n : Nat} {args r : List Word} {m
   callF_of_callW (by rw [← callW_agree crfP_closed (hp.agree crfPFns) n (by decide)]; exact h)
 
 /-- **`consts_resolve_ffast` under `StageT`**, the walk's memo threaded (`crfF_ok` lifted). -/
-theorem crfF_okT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : H e) :
+theorem crfF_okT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e : Word) (he : HW e) :
     RelW crfF [vis, e] (fun m a => StageT dn vis fe m a ∧ CrMemo m) (constsResolveFFast fe (decI e))
       (fun m m' a r x => KeepPostT dn vis fe decW0B m m' a r x ∧ CrMemo m') := by
   intro m m' a r h ⟨hT, hCr⟩

@@ -48,7 +48,7 @@ l_model blockHasName_specW (p : Prog) (hp : p.lookup "block_has_name" = some blo
 
 /-- **`block_has_name(o, l, n)` is the twin's `blockHasName block (decI n)`** for a block at the
 `EREC` slice `(o, l)` (`BlockAt`), a read. -/
-theorem bhnW_ok {nw : Word} (hn : H nw) :
+theorem bhnW_ok {nw : Word} (hn : HW nw) :
     ∀ (k : Nat) (m : Mem) (bo bl : Word) (block : List IConstantInfo) (r : List Word) (m' : Mem),
     BlockAt bo bl block m → blockHasNameW k m bo bl nw = some (r, m') →
     m' = m ∧ r = [if blockHasName block (decI nw) then 1 else 0] := by
@@ -119,7 +119,7 @@ section gate
 variable {p : Prog}
 
 /-- One-constant declarations' answer: the name word against `String`'s. -/
-theorem dss_one {nw sw : Word} {cv : IConstantVal} (hw : NameW nw cv) (hs : H sw) :
+theorem dss_one {nw sw : Word} {cv : IConstantVal} (hw : NameW nw cv) (hs : HW sw) :
     [if nw = sw then (1 : Word) else 0] = [if (cv.name == (decI sw : NIdx)) then 1 else 0] := by
   rw [← hw.2, decI_beq _ _ hw.1 hs]
   by_cases h : nw = sw <;> simp [h]

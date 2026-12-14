@@ -94,7 +94,7 @@ theorem arenaR_frame_iw {m m' : Mem} {a : AState} (hf : MemFrame [IW] [200] m m'
 
 theorem bchW_ok (n : Nat) (m m1 : Mem) (a : AState) (cvT : Word) (r1 : List Word)
     (hR : ArenaR m a) (h : bchW n m cvT = some (r1, m1))
-    (hty : (erRd m (cvT + CV.type)).toNat < 2 ^ 32)
+    (hty : HW (erRd m (cvT + CV.type)))
     (hsz : (m.arr64 IW).size < 2 ^ 64) (hc : 200 < (m.arr64 CTL).size) :
     ∃ bs res v, (ConRon.Arena.piBinders coreWalkFuel (decE (erRd m (cvT + CV.type)))).run a
         = .ok ((bs, res), a) ∧ r1 = [r1.headD 0, r1.getD 1 0] ∧ (r1.headD 0).toNat = bs.length ∧
@@ -346,13 +346,13 @@ theorem piBinders_refines (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
     (hc : p.lookup "iw_copy" = some iwCopy) (hv : p.lookup "e_view" = some eView)
     (hs : p.lookup "sl_cons" = some slCons) (hp : p.lookup "pi_binders" = some piBinders)
     (n : Nat) (s₀ : St) (a₀ : AState) (hR : ArenaR s₀.mem a₀) (fuel h : Word)
-    (hh : h.toNat < 2 ^ 32) (hsz : (s₀.mem.arr64 IW).size < 2 ^ 64)
+    (hh : HW h) (hsz : (s₀.mem.arr64 IW).size < 2 ^ 64)
     (hcl : 200 < (s₀.mem.arr64 CTL).size) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "pi_binders" [fuel, h]
     ⦃fun r s' => LocEq s' s₀ ∧ r = [r.headD 0, r.getD 1 0, r.getD 2 0] ∧
       (∃ bs e, (ConRon.Arena.piBinders fuel.toNat (decE h)).run a₀ = .ok ((bs, e), a₀) ∧
         decHL s'.mem (r.headD 0).toNat (r.getD 1 0).toNat = some bs ∧
-        (r.getD 2 0).toNat < 2 ^ 32 ∧ decE (r.getD 2 0) = e) ∧
+        HW (r.getD 2 0) ∧ decE (r.getD 2 0) = e) ∧
       IWGrow s₀.mem s'.mem ∧ MemFrame [IW] [200] s₀.mem s'.mem ∧
       (r.headD 0).toNat + (r.getD 1 0).toNat ≤ iwTop s'.mem; ⊤⦄ := by
   refine triple_post (piBinders_spec p ha hc hv hs hp n s₀ fuel h) ?_
@@ -367,7 +367,7 @@ theorem recTargetOf_refines (p : Prog) (hv : p.lookup "e_view" = some eView)
     (hf : p.lookup "sl_find" = some slFind) (hp : p.lookup "rec_target_of" = some recTargetOf)
     (hst : StripProg p) (had : AdF p) (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (fe : IFEnv)
     (vis no nl mI ty : Word) (names : List NIdx) (hS : StageR vis fe s₀.mem a₀)
-    (hty : ty.toNat < 2 ^ 32) (hnames : decHL s₀.mem no.toNat nl.toNat = some names)
+    (hty : HW ty) (hnames : decHL s₀.mem no.toNat nl.toNat = some names)
     (hb : no.toNat + nl.toNat < 2 ^ 64) (hbt : no.toNat + nl.toNat ≤ iwTop s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "rec_target_of" [no, nl, mI, ty]
     ⦃fun r s' => LocEq s' s₀ ∧

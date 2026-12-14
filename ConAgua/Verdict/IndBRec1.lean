@@ -155,7 +155,7 @@ structure CmsPost (m : Mem) (rd : Word) (R : ClassRead) (r : List Word) (m' : Me
 exactly one minor premise) means the twin's hit list is not a singleton. -/
 theorem cms_ref {p : Prog} (hgo : p.lookup "class_minor_slot_go" = some classMinorSlotGo) (n : Nat)
     {m : Mem} {a : AState} {rd c cc : Word} {R : ClassRead} (hR : decCR m rd.toNat = some R)
-    (hcc : cc.toNat < 2 ^ 32) (hsz : (m.arr64 IW).size + 5 < 2 ^ 64) :
+    (hcc : HW cc) (hsz : (m.arr64 IW).size + 5 < 2 ^ 64) :
     RefE (closedNV p _root_.L.Checker.nvFns = true) (classMinorSlotE p n m rd c cc)
       (ConRon.Arena.classMinorSlot R c.toNat (decI cc)) a
       (fun v y a' => CmsPost m rd R v.1 v.2 y a a') := by
@@ -207,7 +207,7 @@ ok half). -/
 theorem classMinorSlot_refines (p : Prog)
     (hgo : p.lookup "class_minor_slot_go" = some classMinorSlotGo)
     (hp : p.lookup "class_minor_slot" = some classMinorSlotL) (n : Nat) (s₀ : St) (a₀ : AState)
-    (rd c cc : Word) (R : ClassRead) (hR : decCR s₀.mem rd.toNat = some R) (hcc : cc.toNat < 2 ^ 32)
+    (rd c cc : Word) (R : ClassRead) (hR : decCR s₀.mem rd.toNat = some R) (hcc : HW cc)
     (hsz : (s₀.mem.arr64 IW).size + 5 < 2 ^ 64) :
     ⦃fun s => s = s₀⦄ invoke p (exec p (n + 1)) "class_minor_slot" [rd, c, cc]
     ⦃fun r s' => LocEq s' s₀ ∧ s'.mem = s₀.mem ∧

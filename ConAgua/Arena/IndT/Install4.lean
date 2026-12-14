@@ -87,7 +87,7 @@ theorem installWithSortSimC {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCache
     (hp : p.lookup "block_shape_with_sort" = some blockShapeWithSort) (n : Nat)
     {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env} {m : Mem}
     {a : AState} {pp s : Word} {bs : BlockShape} (hC : StageC dn vis fe env m a) (hA : AbsOK m)
-    (hq : DecB (fun m => decBS m pp.toNat) m bs) (hsrc : ShapeSrc m pp) (hs : H s)
+    (hq : DecB (fun m => decBS m pp.toNat) m bs) (hsrc : ShapeSrc m pp) (hs : HW s)
     {sP : ConLeche.Level} (hsP : denoteL a.store.ls (decI s) = some sP) :
     Sim (callW p n "block_shape_with_sort" [pp, s] m) (bs.withSort (decI s)) a
       (fun r x m' a' => StageR vis fe m' a' ∧ IWGrow m m' ∧

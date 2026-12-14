@@ -168,7 +168,7 @@ theorem slCons_dec {k : IdxKind} {m m' : Mem} {x o l : Word} {n : Nat} {xs : Lis
     (hroom : (rdW (m.arr64 CTL) 200).toNat + (l + 1).toNat ≤ (m.arr64 IW).size)
     (hsz : (m.arr64 IW).size < 2 ^ 64) (hc : 200 < (m.arr64 CTL).size)
     (hsrc : o.toNat + l.toNat ≤ (rdW (m.arr64 CTL) 200).toNat)
-    (hx : x.toNat < 2 ^ 32) (hxs : decHL m o.toNat l.toNat = some xs) :
+    (hx : HW x) (hxs : decHL m o.toNat l.toNat = some xs) :
     decHL m' (rdW (m.arr64 CTL) 200).toNat (l + 1).toNat = some (decI x :: xs) ∧
     IWGrow m m' ∧ MemFrame [IW] [200] m m' ∧ rdW (m'.arr64 CTL) 200 = rdW (m.arr64 CTL) 200 + (l + 1) := by
   generalize hq : rdW (m.arr64 CTL) 200 = q at *
@@ -314,7 +314,7 @@ theorem slCons_specW (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
 theorem consW_dec {k : IdxKind} {n : Nat} {m m' : Mem} {x o l : Word} {r : List Word} {xs : List (Idx k)}
     (h : consW n m x o l = some (r, m')) (hsz : (m.arr64 IW).size < 2 ^ 64)
     (hc : 200 < (m.arr64 CTL).size) (hsrc : o.toNat + l.toNat ≤ iwTop m)
-    (hx : x.toNat < 2 ^ 32) (hxs : decHL m o.toNat l.toNat = some xs) :
+    (hx : HW x) (hxs : decHL m o.toNat l.toNat = some xs) :
     r = [rdW (m.arr64 CTL) 200, l + 1] ∧
     decHL m' (rdW (m.arr64 CTL) 200).toNat (l + 1).toNat = some (decI x :: xs) ∧
     IWGrow m m' ∧ MemFrame [IW] [200] m m' ∧ (l + 1).toNat = l.toNat + 1 ∧

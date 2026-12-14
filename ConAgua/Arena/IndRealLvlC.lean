@@ -36,7 +36,7 @@ include hcl hL in
 /-- **`lvl_eq_c` under `StageC`** (replaces `IndStubs.lvlEqStub_spec` for a caller carrying
 `StageC`, `AbsOK` and the two handles' readbacks). -/
 theorem lvlEqC_simC (n : Nat) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a) (hA : AbsOK m)
-    (u v : Word) (hu : H u) (hv : H v) (lu lv : ConLeche.Level)
+    (u v : Word) (hu : HW u) (hv : HW v) (lu lv : ConLeche.Level)
     (hdu : denoteL a.store.ls (decI u) = some lu) (hdv : denoteL a.store.ls (decI v) = some lv) :
     Sim (callW p n "lvl_eq_c" [u, v] m) (lvlEq? (decI u) (decI v)) a
       (fun r x m' a' => StageC dn vis fe env m' a' ∧ IWGrow m m' ∧ decLvlEq m' r x ∧ AbsOK m' ∧
@@ -53,7 +53,7 @@ include hcl hL in
 carrying `StageC`, `AbsOK` and the two lists' readbacks): the verdict con-leche's
 `isEquivList`. -/
 theorem lvlsEqC_simC (n : Nat) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a)
-    (hA : AbsOK m) (us vs : Word) (hu : H us) (hv : H vs) {usP vsP : List ConLeche.Level}
+    (hA : AbsOK m) (us vs : Word) (hu : HW us) (hv : HW vs) {usP vsP : List ConLeche.Level}
     (husP : denoteLs a.store.lss (decI us) = some usP)
     (hvsP : denoteLs a.store.lss (decI vs) = some vsP) :
     Sim (callW p n "lvls_eq_c" [us, vs] m) (lvlsEq? (decI us) (decI vs)) a
@@ -75,7 +75,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 two readbacks as `PStep`s and the level heap's frame for `AbsOK`. -/
 theorem lvLeqTop_simC (p : Prog) (hL : LevelProg p) (hpt : p.lookup "lv_leq_top" = some lvLeqTop)
     (n : Nat) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a) (hA : AbsOK m) (u v : Word)
-    (hu : H u) (hv : H v) (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
+    (hu : HW u) (hv : HW v) (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) :
     Sim (callW p n "lv_leq_top" [u, v] m) (leqTopAM (decI u) (decI v)) a
       (fun r x m' a' => StageC dn vis fe env m' a' ∧ IWGrow m m' ∧ decLvlEq m' r x ∧ AbsOK m' ∧

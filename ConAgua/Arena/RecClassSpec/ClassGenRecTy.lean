@@ -70,7 +70,7 @@ theorem rec2SimMotVar {vis : Word} {fe : IFEnv} {m : Mem}
     {a : AState} (n : Nat) (hS : StageR vis fe m a) {g : Word} (c : Word) {G : ClassGen}
     (hG : DecB (fun m => decCG m g.toNat) m G) (hns : G.nP + G.slots.length < 2 ^ 64) :
     RSim (rec2MotVarF n m g c) (ConRon.Arena.ClassGen.motVar G c.toNat) a
-      (fun b a' x => StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧ H (b.1.headD 0) ∧ decE (b.1.headD 0) = x) := by
+      (fun b a' x => StageR vis fe b.2 a' ∧ IWGrow m b.2 ∧ HW (b.1.headD 0) ∧ decE (b.1.headD 0) = x) := by
   rcases n with _ | n
   · exact RSim.none
   rintro ⟨r, m'⟩ h
@@ -121,7 +121,7 @@ theorem grtW_sim (n : Nat) (m : Mem) (a : AState) (g c rP fo fl maj t : Word) (G
     (hpo : iwN m (g.toNat + 12) = some po)
     (hpre : DecB (fun m => (decHL m po rP.toNat : Option (List EIdx))) m G.pre)
     (hifs : decHL m fo.toNat fl.toNat = some ifs) (hfb : fo.toNat + fl.toNat ≤ iwTop m)
-    (hmaj : H maj) (ht : H t) (hA : AbsOK m) :
+    (hmaj : HW maj) (ht : HW t) (hA : AbsOK m) :
     RSim (grtW n m g c rP fo fl maj t) (rec2RecTyTail G c.toNat ifs (decI maj) (decI t)) a
       (fun b a' x => KP vis fe m decOE b a' x ∧ AbsOK b.2) := by
   rcases n with _ | n
@@ -233,7 +233,7 @@ theorem gtW_sim (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (
   by_cases hbig : 4294967296 ≤ t
   · rw [gtW.k_intern_fvar.abort1 (hc1 := hbig)]; exact RSim.none
   rw [gtW.k_intern_fvar.arm1 (hc1 := hbig)]
-  have htH : H t := by
+  have htH : HW t := by
     have : ¬ (4294967296 : Word).toNat ≤ t.toNat := fun x => hbig (UInt64.le_iff_toNat_le.mpr x)
     simp at this; exact this
   have hg12 := hg1.trans hg2

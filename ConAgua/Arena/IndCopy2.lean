@@ -283,7 +283,7 @@ theorem allocW_facts {m m1 : Mem} {k q : Word} (h : allocW m k = some (q, m1))
 theorem snocW_dec {n : Nat} {m m' : Mem} {o l x : Word} {r : List Word} {xs : List EIdx}
     (h : snocW n m o l x = some (r, m')) (hsz : (m.arr64 IW).size < 2 ^ 64)
     (hc : 200 < (m.arr64 CTL).size) (hsrc : o.toNat + l.toNat ≤ iwTop m)
-    (hx : x.toNat < 2 ^ 32) (hxs : decHL m o.toNat l.toNat = some xs) :
+    (hx : HW x) (hxs : decHL m o.toNat l.toNat = some xs) :
     r = [rdW (m.arr64 CTL) 200, l + 1] ∧
     decHL m' (rdW (m.arr64 CTL) 200).toNat (l + 1).toNat = some (xs ++ [decI x]) ∧
     IWGrow m m' ∧ MemFrame [IW] [200] m m' ∧ (l + 1).toNat = l.toNat + 1 ∧

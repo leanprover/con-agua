@@ -195,12 +195,12 @@ grind_pattern [store_grind] hix_hdS => hix (decI (hdS g wide t i) : Idx k)
 theorem decI_word {k : IdxKind} (x : Idx k) : decI x.word.toUInt64 = x := by
   cases x; simp [decI]
 
-theorem decI_word_self {k : IdxKind} (w : Word) (hw : w.toNat < 2 ^ 32) :
+theorem decI_word_self {k : IdxKind} (w : Word) (hw : HW w) :
     (decI w : Idx k).word.toUInt64 = w := by
   apply UInt64.toNat_inj.mp; simp [decI]; omega
 
 /-- A handle is the decoding of a word below `2^32` iff that word is the handle's. -/
-theorem word_decI {k : IdxKind} (x : Idx k) (w : Word) (hw : w.toNat < 2 ^ 32) :
+theorem word_decI {k : IdxKind} (x : Idx k) (w : Word) (hw : HW w) :
     (x.word.toUInt64 = w) = (x = decI w) := by
   cases x with | ofWord u =>
   simp only [decI, Idx.ofWord.injEq, eq_iff_iff]
@@ -208,27 +208,27 @@ theorem word_decI {k : IdxKind} (x : Idx k) (w : Word) (hw : w.toNat < 2 ^ 32) :
   · intro h; subst h; apply UInt32.toNat_inj.mp; simp
   · intro h; subst h; apply UInt64.toNat_inj.mp; simp; omega
 
-theorem decI_eq_iff {k : IdxKind} (w : Word) (hw : w.toNat < 2 ^ 32) (n : Idx k) :
+theorem decI_eq_iff {k : IdxKind} (w : Word) (hw : HW w) (n : Idx k) :
     (decI w = n) ↔ (w = n.word.toUInt64) := by
   constructor
   · rintro rfl; exact (decI_word_self w hw).symm
   · rintro rfl; exact decI_word _
 
-theorem decI_inj {k : IdxKind} {v w : Word} (hv : v.toNat < 2 ^ 32) (hw : w.toNat < 2 ^ 32)
+theorem decI_inj {k : IdxKind} {v w : Word} (hv : HW v) (hw : HW w)
     (h : (decI v : Idx k) = decI w) : v = w := by
   rw [← decI_word_self v hv, ← decI_word_self w hw, h]
 
-theorem decI_inj_iff {k : IdxKind} {v w : Word} (hv : v.toNat < 2 ^ 32) (hw : w.toNat < 2 ^ 32) :
+theorem decI_inj_iff {k : IdxKind} {v w : Word} (hv : HW v) (hw : HW w) :
     (decI v : Idx k) = decI w ↔ v = w :=
   ⟨decI_inj hv hw, fun h => h ▸ rfl⟩
 
-theorem decI_beq {k : IdxKind} (v w : Word) (hv : v.toNat < 2 ^ 32) (hw : w.toNat < 2 ^ 32) :
+theorem decI_beq {k : IdxKind} (v w : Word) (hv : HW v) (hw : HW w) :
     ((decI v : Idx k) == decI w) = decide (v = w) := by
   by_cases h : v = w
   · subst h; simp
   · simp [h, mt (decI_inj hv hw) h]
 
-theorem decI_bne {k : IdxKind} (v w : Word) (hv : v.toNat < 2 ^ 32) (hw : w.toNat < 2 ^ 32) :
+theorem decI_bne {k : IdxKind} (v w : Word) (hv : HW v) (hw : HW w) :
     ((decI v : Idx k) != decI w) = !decide (v = w) := by
   rw [bne, decI_beq v w hv hw]
 
@@ -241,7 +241,7 @@ theorem decI_mask {k : IdxKind} (w : Word) : (decI (w &&& 4294967295) : Idx k) =
 theorem decE_mask (y : Word) : decE (y &&& 4294967295) = decE y := decI_mask y
 
 /-- The tag of a decoded word (con-ron's `Idx.tag`: `app`'s for a wide word). -/
-theorem decI_tag {k : IdxKind} (h : Word) (hh : h.toNat < 2 ^ 32) :
+theorem decI_tag {k : IdxKind} (h : Word) (hh : HW h) :
     (decI h : Idx k).tag = (tagW h).toUInt32 := by
   have e := decI_word_toNat (k := k) h
   have t := tagW_toNat h
@@ -254,7 +254,7 @@ theorem decI_tag {k : IdxKind} (h : Word) (hh : h.toNat < 2 ^ 32) :
   · simp only [hw] at t ⊢
     simp [t]
 
-theorem decI_tag_eq {k : IdxKind} (h : Word) (hh : h.toNat < 2 ^ 32) (g : Nat) (hg : g < 16) :
+theorem decI_tag_eq {k : IdxKind} (h : Word) (hh : HW h) (g : Nat) (hg : g < 16) :
     ((decI h : Idx k).tag = UInt32.ofNat g) ↔ (tagW h = UInt64.ofNat g) := by
   rw [decI_tag h hh]
   have hgt := tagW_lt h hh
@@ -264,12 +264,12 @@ theorem decI_tag_eq {k : IdxKind} (h : Word) (hh : h.toNat < 2 ^ 32) (g : Nat) (
     simp [UInt64.toNat_toUInt32] at this ⊢; omega
   · intro e; rw [e]; apply UInt32.toNat_inj.mp; simp
 
-theorem decI_tag_beq {k : IdxKind} (h : Word) (hh : h.toNat < 2 ^ 32) (g : Nat) (hg : g < 16) :
+theorem decI_tag_beq {k : IdxKind} (h : Word) (hh : HW h) (g : Nat) (hg : g < 16) :
     ((decI h : Idx k).tag == UInt32.ofNat g) = decide (tagW h = UInt64.ofNat g) := by
   rw [Bool.eq_iff_iff, beq_iff_eq, decide_eq_true_iff, decI_tag_eq h hh g hg]
 
 /-- The tier bit of a handle word, at any handle kind. -/
-theorem isPersistent_decI {k : IdxKind} (w : Word) (_hw : w.toNat < 2 ^ 32) :
+theorem isPersistent_decI {k : IdxKind} (w : Word) (_hw : HW w) :
     (decI w : Idx k).isPersistent = ((w >>> 31) &&& 1 == 0) := by
   have e := decI_word_toNat (k := k) w
   have := bit31_toNat w
@@ -279,16 +279,16 @@ theorem isPersistent_decI {k : IdxKind} (w : Word) (_hw : w.toNat < 2 ^ 32) :
   simp; omega
 
 /-- The tier bit of a handle word, at expression handles (as `app`'s skip test uses it). -/
-theorem isPersistent_decE (w : Word) (hw : w.toNat < 2 ^ 32) :
+theorem isPersistent_decE (w : Word) (hw : HW w) :
     (decE w).isPersistent = ((w >>> 31) &&& 1 == 0) := by
   rw [decE_eq]; exact isPersistent_decI w hw
 
 /-- The tier bit, at any handle kind, as `tierW`. -/
-theorem decI_pers {k : IdxKind} (h : Word) (hh : h.toNat < 2 ^ 32) :
+theorem decI_pers {k : IdxKind} (h : Word) (hh : HW h) :
     (decI h : Idx k).isPersistent = (tierW h == 0) := by
   rw [isPersistent_decI h hh]; rfl
 
-theorem decE_pers (h : Word) (hh : h.toNat < 2 ^ 32) : (decE h).isPersistent = (tierW h == 0) :=
+theorem decE_pers (h : Word) (hh : HW h) : (decE h).isPersistent = (tierW h == 0) :=
   decI_pers h hh
 
 /-- The tier bit, as `tierW`, for any word: only its low 32 bits reach the handle, and bit 31 is
@@ -335,7 +335,7 @@ end hdSdec
 
 /-! ## Tags of expression handles (`decE`, the `ETag` constants) -/
 
-theorem decE_tag (h : Word) (hh : h.toNat < 2 ^ 32) : (decE h).tag = (tagW h).toUInt32 :=
+theorem decE_tag (h : Word) (hh : HW h) : (decE h).tag = (tagW h).toUInt32 :=
   decI_tag h hh
 
 theorem decE_idx (h : Word) (hn : h.toNat / 2 ^ 30 % 2 = 0) : (decE h).idxNat = (idxW h).toNat :=
@@ -344,24 +344,24 @@ theorem decE_idx (h : Word) (hn : h.toNat / 2 ^ 30 % 2 = 0) : (decE h).idxNat = 
 theorem decE_idxA (h : Word) (hw : h.toNat / 2 ^ 30 % 2 = 1) : (decE h).idxNat = (idxA h).toNat :=
   decI_idxA h hw
 
-theorem decE_tag_eq (e : Word) (hh : e.toNat < 2 ^ 32) (k : Nat) (hk : k < 16) :
+theorem decE_tag_eq (e : Word) (hh : HW e) (k : Nat) (hk : k < 16) :
     ((decE e).tag = UInt32.ofNat k) ↔ tagW e = UInt64.ofNat k := decI_tag_eq e hh k hk
 
-theorem decE_tag_beq (e : Word) (hh : e.toNat < 2 ^ 32) (k : Nat) (hk : k < 16) :
+theorem decE_tag_beq (e : Word) (hh : HW e) (k : Nat) (hk : k < 16) :
     ((decE e).tag == UInt32.ofNat k) = decide (tagW e = UInt64.ofNat k) := decI_tag_beq e hh k hk
 
 /-- The tag compared with a tag word `t`. -/
-theorem decI_tag_eqW {k : IdxKind} (b : Word) (hb : b.toNat < 2 ^ 32) (t : Word) (ht : t.toNat < 16) :
+theorem decI_tag_eqW {k : IdxKind} (b : Word) (hb : HW b) (t : Word) (ht : t.toNat < 16) :
     (decI b : Idx k).tag = t.toUInt32 ↔ tagW b = t := by
   have e := decI_tag_eq (k := k) b hb t.toNat ht
   rw [UInt64.ofNat_toNat] at e
   rw [← e]; constructor <;> intro h <;> rw [h] <;> apply UInt32.toNat_inj.mp <;> simp <;> omega
 
-theorem decE_tag_eqW (b : Word) (hb : b.toNat < 2 ^ 32) (t : Word) (ht : t.toNat < 16) :
+theorem decE_tag_eqW (b : Word) (hb : HW b) (t : Word) (ht : t.toNat < 16) :
     (decE b).tag = t.toUInt32 ↔ tagW b = t := decI_tag_eqW b hb t ht
 
 /-- The tag compared with any spelling `t` of a small numeral `k` (an `ETag` constant). -/
-theorem tag_beq_w (h : Word) (hh : h.toNat < 2 ^ 32) (k : Nat) (hk : k < 16) (t : UInt32)
+theorem tag_beq_w (h : Word) (hh : HW h) (k : Nat) (hk : k < 16) (t : UInt32)
     (ht : t = UInt32.ofNat k) (w : Word) (hw : UInt64.ofNat k = w) :
     ((decE h).tag == t) = decide (tagW h = w) := by
   rw [ht, decE_tag_beq h hh k hk, hw]
@@ -402,7 +402,7 @@ end etags
 section lists
 variable {k : IdxKind}
 
-theorem contains_map_decI {k : IdxKind} (x : Word) (hx : x.toNat < 2 ^ 32) : ∀ (ws : List Word),
+theorem contains_map_decI {k : IdxKind} (x : Word) (hx : HW x) : ∀ (ws : List Word),
     (∀ w ∈ ws, w.toNat < 2 ^ 32) → (ws.map (decI : Word → Idx k)).contains (decI x) = ws.contains x
   | [], _ => rfl
   | w :: ws, h => by
@@ -413,13 +413,13 @@ theorem contains_map_decI {k : IdxKind} (x : Word) (hx : x.toNat < 2 ^ 32) : ∀
     · simp [Ne.symm e]
 
 /-- Membership, as a proposition. -/
-theorem contains_map_decI_iff {ws : List Word} (hws : ∀ w ∈ ws, w.toNat < 2 ^ 32) {x : Word}
-    (hx : x.toNat < 2 ^ 32) :
+theorem contains_map_decI_iff {ws : List Word} (hws : ∀ w ∈ ws, HW w) {x : Word}
+    (hx : HW x) :
     (ws.map (fun w => (decI w : Idx k))).contains (decI x) = true ↔ x ∈ ws := by
   rw [contains_map_decI x hx ws hws]; simp
 
-theorem findIdx_map_decI {k : IdxKind} (x : Word) (hx : x.toNat < 2 ^ 32) :
-    ∀ ws : List Word, (∀ w ∈ ws, w.toNat < 2 ^ 32) →
+theorem findIdx_map_decI {k : IdxKind} (x : Word) (hx : HW x) :
+    ∀ ws : List Word, (∀ w ∈ ws, HW w) →
     (ws.map (decI : Word → Idx k)).findIdx? (fun p => p == decI x) = ws.findIdx? (· == x)
   | [], _ => rfl
   | w :: ws, h => by

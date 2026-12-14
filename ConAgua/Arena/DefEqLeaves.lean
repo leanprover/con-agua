@@ -110,8 +110,8 @@ theorem decBool_of' {c : Prop} [Decidable c] {r : List Word} (hr : (if c then 0 
   unfold decBool; rw [← hr]
   by_cases hc : c <;> simp only [hc, ↓reduceIte, decide_true, decide_false] <;> decide
 
-theorem hw0 : HW 0 := by unfold HW; decide
-theorem hw1 : HW 1 := by unfold HW; decide
+theorem hw0 : HW 0 := by decide
+theorem hw1 : HW 1 := by decide
 
 theorem resH_of {c : Prop} [Decidable c] {r : List Word} {x y : Word} (hx : HW x) (hy : HW y)
     (hr : (if c then x else y) = r.headD 0) : ResH r := by

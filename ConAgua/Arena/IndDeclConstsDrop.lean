@@ -56,7 +56,7 @@ l_model edv_spec {p : Prog} (hP : DropProg p)
 /-- **`expr_drop_vars` refines `exprDropVars`** (its model, from the stage relation). -/
 theorem edvW_ok (vis : Word) (fe : IFEnv) (n : Nat) :
     ∀ (m m' : Mem) (a : AState) (k e : Word) (r : List Word),
-    StageR vis fe m a → H e → edvW n m k e = some (r, m') →
+    StageR vis fe m a → HW e → edvW n m k e = some (r, m') →
     ∃ x a', (ConRon.Arena.exprDropVars k.toNat (decI e)).run a = .ok (x, a') ∧
       KeepPost vis fe decW0E m m' a' r x := by
   induction n with

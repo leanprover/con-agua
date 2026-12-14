@@ -102,7 +102,7 @@ theorem StageT.of_leaf {p : Prog} (hcl : LeafClosed p) {f : FnName} (hf : f ∈ 
 state unchanged (`bohW_iff`, `byteOpNames_run`). -/
 theorem byteOpHas_sim {p : Prog} (hbo : p.lookup "byte_op_has" = some L.Stubs.byteOpHas)
     (hpin : p.lookup "pin_at" = some pinAtL) (n : Nat) {vis : Word} {fe : IFEnv} {m : Mem}
-    {a : AState} {w : Word} (hS : StageR vis fe m a) (hw : w.toNat < 2 ^ 32) :
+    {a : AState} {w : Word} (hS : StageR vis fe m a) (hw : HW w) :
     Sim (callW p n "byte_op_has" [w] m) byteOpNames a
       (fun r bs m' a' => m' = m ∧ a' = a ∧ (r.headD 0 ≠ 0 ↔ bs.contains (decI w) = true)) := by
   intro r m' hc

@@ -18,7 +18,7 @@ open ConRon.Arena
 namespace L.Arena
 
 /-- **A checked `lit` handle views as its record's literal.** -/
-theorem lit_view_rec (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem lit_view_rec (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     ∃ l, a.store.view (decE h) = some (.lit l) ∧ RecRel m (tierW h) (idxW h) ⟨l⟩ := by
   obtain ⟨⟨l⟩, hk, hkr⟩ := node_of m a h litCS RecRel (·.lits) _ hR.lit.2 hv.2
@@ -27,7 +27,7 @@ theorem lit_view_rec (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h
   rfl
 
 /-- **The kind word picks the literal's constructor.** -/
-theorem lit_view_kind (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : h.toNat < 2 ^ 32)
+theorem lit_view_kind (m : Mem) (a : AState) (hR : ArenaR m a) (h : Word) (hh : HW h)
     (hv : viewOK m h LIT) (hg : tagW h = 8) :
     (tfld m LIT (tierW h) (idxW h) 0 = 0 →
       ∃ N, a.store.view (decE h) = some (.lit (.natVal N)) ∧ NatRec m (tierW h) (idxW h) N) ∧

@@ -103,7 +103,7 @@ variable {vis : Word} {fe : IFEnv} {p : Prog}
 /-! ### `Sim` steps for the certificate builders -/
 
 /-- `w` is the word of the index `x` (`decW0E` of a result is `DW (r.headD 0) x`). -/
-def DW {κ : IdxKind} (w : Word) (x : Idx κ) : Prop := H w ∧ decI w = x
+def DW {κ : IdxKind} (w : Word) (x : Idx κ) : Prop := HW w ∧ decI w = x
 
 theorem DW.of {κ : IdxKind} {w : Word} {x : Idx κ} (e : w = x.word.toUInt64) : DW w x :=
   e ▸ ⟨L.Arena.idx_word_lt32 x, decI_word x⟩
@@ -168,7 +168,7 @@ theorem natOne_ref (hD : DmProg2 p) :
 
 /-! ## `eq_at1` -/
 
-theorem slNew1_dec {κ : IdxKind} {m m1 : Mem} {r : List Word} {x : Word} (hR : RecPost m m1 r [x]) (hx : H x)
+theorem slNew1_dec {κ : IdxKind} {m m1 : Mem} {r : List Word} {x : Word} (hR : RecPost m m1 r [x]) (hx : HW x)
     (hr : r = [r.headD 0, 1]) :
     decHL m1 (r.headD 0).toNat (r.tail.headD 0).toNat = some [(decI x : Idx κ)] := by
   obtain ⟨hq, -, -, -, hget⟩ := hR
@@ -481,9 +481,9 @@ theorem recPost_wr2 (m : Mem) (ws1 ws2 : List Word) (k : Word)
 
 /-- `ctxWords` of the context of `decI`s. -/
 theorem ctxWords_decI (w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20 : Word)
-    (h0 : H w0) (h1 : H w1) (h2 : H w2) (h3 : H w3) (h4 : H w4) (h5 : H w5) (h6 : H w6) (h7 : H w7)
-    (h8 : H w8) (h9 : H w9) (h10 : H w10) (h11 : H w11) (h12 : H w12) (h13 : H w13) (h14 : H w14)
-    (h15 : H w15) (h16 : H w16) (h17 : H w17) (h18 : H w18) (h19 : H w19) (h20 : H w20) :
+    (h0 : HW w0) (h1 : HW w1) (h2 : HW w2) (h3 : HW w3) (h4 : HW w4) (h5 : HW w5) (h6 : HW w6) (h7 : HW w7)
+    (h8 : HW w8) (h9 : HW w9) (h10 : HW w10) (h11 : HW w11) (h12 : HW w12) (h13 : HW w13) (h14 : HW w14)
+    (h15 : HW w15) (h16 : HW w16) (h17 : HW w17) (h18 : HW w18) (h19 : HW w19) (h20 : HW w20) :
     ctxWords ⟨decI w0, decI w1, decI w2, decI w3, decI w4, decI w5, decI w6, decI w7, decI w8,
       decI w9, decI w10, decI w11, decI w12, decI w13, decI w14, decI w15, decI w16, decI w17,
       decI w18, decI w19, decI w20⟩ =
@@ -633,18 +633,18 @@ theorem certCtx_ref (hD : DmProg2 p) :
   have hrun3' : (natVar 1).run a2 = .ok (decI (r3.headD 0), a3) := hrun3
   have hrun9' : (natAp1 (decI (pinW m 4)) (decI (r4.headD 0))).run a8 = .ok (decI (r9.headD 0), a9) :=
     hrun9
-  have hw21 : H (pinW m 20) := hlt 19 (by decide)
-  have hw23 : H (pinW m 22) := hlt 21 (by decide)
-  have hw22 : H (pinW m 21) := hlt 20 (by decide)
-  have hw16 : H (pinW m 15) := hlt 14 (by decide)
-  have hw18 : H (pinW m 17) := hlt 16 (by decide)
-  have hw17 : H (pinW m 16) := hlt 15 (by decide)
-  have hw24 : H (pinW m 23) := hlt 22 (by decide)
-  have hw28 : H (pinW m 27) := hlt 26 (by decide)
-  have hw29 : H (pinW m 28) := hlt 27 (by decide)
-  have hw25 : H (pinW m 24) := hlt 23 (by decide)
-  have hw26 : H (pinW m 25) := hlt 24 (by decide)
-  have hw27 : H (pinW m 26) := hlt 25 (by decide)
+  have hw21 : HW (pinW m 20) := hlt 19 (by decide)
+  have hw23 : HW (pinW m 22) := hlt 21 (by decide)
+  have hw22 : HW (pinW m 21) := hlt 20 (by decide)
+  have hw16 : HW (pinW m 15) := hlt 14 (by decide)
+  have hw18 : HW (pinW m 17) := hlt 16 (by decide)
+  have hw17 : HW (pinW m 16) := hlt 15 (by decide)
+  have hw24 : HW (pinW m 23) := hlt 22 (by decide)
+  have hw28 : HW (pinW m 27) := hlt 26 (by decide)
+  have hw29 : HW (pinW m 28) := hlt 27 (by decide)
+  have hw25 : HW (pinW m 24) := hlt 23 (by decide)
+  have hw26 : HW (pinW m 25) := hlt 24 (by decide)
+  have hw27 : HW (pinW m 26) := hlt 25 (by decide)
   have hws := ctxWords_decI (r1.headD 0) (r2.headD 0) (r3.headD 0) (r4.headD 0) (pinW m 20) (r5.headD 0)
     (r6.headD 0) (r7.headD 0) (r8.headD 0) (r9.headD 0) (pinW m 22) (pinW m 21) (pinW m 15)
     (pinW m 17) (pinW m 16) (pinW m 23) (pinW m 27) (pinW m 28) (pinW m 24) (pinW m 25) (pinW m 26)
@@ -810,7 +810,7 @@ l_model certGuard_specW (p : Prog) (hp : p.lookup "cert_guard" = some certGuardL
   grind [arena_grind] heartbeats 1600000 bind ntBW
 
 theorem certGuard_ref (hD : DmProg2 p) (cx a b rv : Word) (cc : CertCtxA) :
-    CallRef p "cert_guard" [cx, a, b, rv] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H a ∧ H b ∧ H rv)
+    CallRef p "cert_guard" [cx, a, b, rv] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW a ∧ HW b ∧ HW rv)
       (certGuard cc (decE a) (decE b) (decE rv)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => certGuardW p (k + 1) mm cx a b rv)
     (fun k s₀ => certGuard_specW p hD.lCertGuard (k + 1) s₀ cx a b rv) fun k m s ⟨hS, hC, ha, hb, hrv⟩ => ?_
@@ -827,7 +827,7 @@ l_model certEq_specW (p : Prog) (hp : p.lookup "cert_eq" = some certEqL)
   grind [arena_grind] heartbeats 1600000 bind ntBW
 
 theorem certEq_ref (hD : DmProg2 p) (cx c rhs : Word) (cc : CertCtxA) :
-    CallRef p "cert_eq" [cx, c, rhs] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c ∧ H rhs)
+    CallRef p "cert_eq" [cx, c, rhs] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c ∧ HW rhs)
       (certEq cc (decI c) (decE rhs)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => certEqW p (k + 1) mm cx c rhs)
     (fun k s₀ => certEq_specW p hD.lCertEq (k + 1) s₀ cx c rhs) fun k m s ⟨hS, hC, hc, hrhs⟩ => ?_
@@ -844,7 +844,7 @@ l_model certHalves_specW (p : Prog) (hp : p.lookup "cert_halves" = some certHalv
   grind [arena_grind] heartbeats 1600000 bind ntBW
 
 theorem certHalves_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_halves" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_halves" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certHalves cc (decI c)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => certHalvesW p (k + 1) mm cx c)
     (fun k s₀ => certHalves_specW p hD.lCertHalves (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -858,7 +858,7 @@ theorem certHalves_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
   exact Sim.ntRet (natAp2_dw hN hS2 hG2 ⟨hc, rfl⟩ hl1 hl2) fun _ _ _ _ _ h => h
 
 theorem rec2_dec {κ : IdxKind} {m m1 : Mem} {r : List Word} {a b : Word} (hR : RecPost m m1 r [a, b])
-    (ha : H a) (hb : H b) :
+    (ha : HW a) (hb : HW b) :
     decHL m1 (r.headD 0).toNat 2 = some [(decI a : Idx κ), decI b] := by
   obtain ⟨hq, -, -, -, hget⟩ := hR
   have hq' : (r.headD 0).toNat = iwTop m := by rw [hq]; rfl
@@ -871,7 +871,7 @@ theorem rec2_dec {κ : IdxKind} {m m1 : Mem} {r : List Word} {a b : Word} (hR : 
 /-- A statement record from `rec3(o, l, e)`, given the hypothesis slice. -/
 theorem stmtAt_of_rec3 {m m1 : Mem} {r : List Word} {o l e : Word} {hyps : List EIdx}
     (hR : RecPost m m1 r [o, l, e]) (hI : IWOK m) (hb : o.toNat + l.toNat ≤ iwTop m)
-    (hd : decHL m o.toNat l.toNat = some hyps) (he : H e) :
+    (hd : decHL m o.toNat l.toNat = some hyps) (he : HW e) :
     StmtAt m1 (r.headD 0) (hyps, decE e) := by
   have hg := hR.2.1.1
   exact ⟨o, l, e, rec3At_of_post hR hI, Nat.le_trans hb hg.iw, by rw [decHL_grow hg hb]; exact hd, he, rfl⟩
@@ -930,7 +930,7 @@ l_model stmt1_specW (p : Prog) (hp : p.lookup "stmt1" = some stmt1)
   grind [arena_grind] heartbeats 1600000 bind ntBW
 
 theorem stmt1_ref (hD : DmProg2 p) (h e : Word) :
-    CallRef p "stmt1" [h, e] (fun m s => StageR vis fe m s ∧ H h ∧ H e)
+    CallRef p "stmt1" [h, e] (fun m s => StageR vis fe m s ∧ HW h ∧ HW e)
       (pure ([decE h], decE e) : AM (List EIdx × EIdx)) (KeepPost vis fe decStmt) := by
   refine CallRef.of_sim (M := fun k mq => stmt1W p (k + 1) mq h e) (fun k s₀ => stmt1_specW p hD.lStmt1 (k + 1) s₀ h e)
     fun k m s ⟨hS, hh, he⟩ => ?_
@@ -954,7 +954,7 @@ l_model certTwoEqs_specW (p : Prog) (hp : p.lookup "cert_two_eqs" = some certTwo
 
 theorem certTwoEqs_ref (hD : DmProg2 p) (cx c h1 h2 r1 r2 : Word) (cc : CertCtxA) :
     CallRef p "cert_two_eqs" [cx, c, h1, h2, r1, r2]
-      (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c ∧ H h1 ∧ H h2 ∧ H r1 ∧ H r2)
+      (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c ∧ HW h1 ∧ HW h2 ∧ HW r1 ∧ HW r2)
       (certTwoEqs cc (decI c) (decE h1) (decE h2) (decE r1) (decE r2))
       (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mq => certTwoEqsW p (k + 1) mq cx c h1 h2 r1 r2)
@@ -982,7 +982,7 @@ theorem certGuard_dw (hD : DmProg2 p) {n : Nat} {m m0 : Mem} {s : AState} {cx a 
 /-- `cert_two_eqs` at decoded arguments, the context grown from `m0`. -/
 theorem certTwoEqs_dw (hD : DmProg2 p) {n : Nat} {m m0 : Mem} {s : AState} {cx c h1 h2 r1 r2 : Word}
     {cc : CertCtxA} {h1' h2' r1' r2' : EIdx} (hS : StageR vis fe m s) (hC : CertCtxR m0 cx cc)
-    (hG : IWGrow m0 m) (hc : H c) (d1 : DW h1 h1') (d2 : DW h2 h2') (d3 : DW r1 r1') (d4 : DW r2 r2') :
+    (hG : IWGrow m0 m) (hc : HW c) (d1 : DW h1 h1') (d2 : DW h2 h2') (d3 : DW r1 r1') (d4 : DW r2 r2') :
     Sim (callW p n "cert_two_eqs" [cx, c, h1, h2, r1, r2] m) (certTwoEqs cc (decI c) h1' h2' r1' r2') s
       (KG vis fe m0 decStmtL) := by
   obtain ⟨d1, rfl⟩ := d1; obtain ⟨d2, rfl⟩ := d2; obtain ⟨d3, rfl⟩ := d3; obtain ⟨d4, rfl⟩ := d4
@@ -1011,7 +1011,7 @@ variable {vis : Word} {fe : IFEnv} {p : Prog}
 
 /-- The model's `if c = w` against the twin's `if decI c == N`, `w` the word of `N`. -/
 theorem Sim.iteW {β α : Type} {N : NIdx} {c w : Word} {e1 e2 : Option (β × Mem)} {o1 o2 : AM α}
-    {a : AState} {R : β → α → Mem → AState → Prop} (hw : w = N.word.toUInt64) (hc : H c)
+    {a : AState} {R : β → α → Mem → AState → Prop} (hw : w = N.word.toUInt64) (hc : HW c)
     (h1 : c = w → Sim e1 o1 a R) (h2 : c ≠ w → Sim e2 o2 a R) :
     Sim (if c = w then e1 else e2) (if decI c == N then o1 else o2) a R := by
   subst hw
@@ -1036,7 +1036,7 @@ l_model certLorRhs_specW (p : Prog) (hp : p.lookup "cert_lor_rhs" = some certLor
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certLorRhs_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_lor_rhs" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_lor_rhs" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certLorRhs cc (decI c)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => certLorRhsW p (k + 1) mm cx c)
     (fun k s₀ => certLorRhs_specW p hD.lCertLorRhs (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1062,7 +1062,7 @@ l_model certXorRhs_specW (p : Prog) (hp : p.lookup "cert_xor_rhs" = some certXor
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certXorRhs_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_xor_rhs" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_xor_rhs" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certXorRhs cc (decI c)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mm => certXorRhsW p (k + 1) mm cx c)
     (fun k s₀ => certXorRhs_specW p hD.lCertXorRhs (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1088,7 +1088,7 @@ l_model certGcd_specW (p : Prog) (hp : p.lookup "cert_gcd" = some certGcdL)
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certGcd_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_gcd" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_gcd" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certGcd cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certGcdW p (k + 1) mm cx c)
     (fun k s₀ => certGcd_specW p hD.lCertGcd (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1111,7 +1111,7 @@ l_model certShiftLeft_specW (p : Prog) (hp : p.lookup "cert_shift_left" = some c
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certShiftLeft_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_shift_left" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_shift_left" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certShiftLeft cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certShiftLeftW p (k + 1) mm cx c)
     (fun k s₀ => certShiftLeft_specW p hD.lCertShiftLeft (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1136,7 +1136,7 @@ l_model certShiftRight_specW (p : Prog) (hp : p.lookup "cert_shift_right" = some
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certShiftRight_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_shift_right" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_shift_right" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certShiftRight cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certShiftRightW p (k + 1) mm cx c)
     (fun k s₀ => certShiftRight_specW p hD.lCertShiftRight (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1161,7 +1161,7 @@ l_model certLand_specW (p : Prog) (hp : p.lookup "cert_land" = some certLandL)
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certLand_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_land" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_land" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certLand cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certLandW p (k + 1) mm cx c)
     (fun k s₀ => certLand_specW p hD.lCertLand (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1190,7 +1190,7 @@ l_model certLor_specW (p : Prog) (hp : p.lookup "cert_lor" = some certLorL)
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certLor_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_lor" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_lor" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certLor cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certLorW p (k + 1) mm cx c)
     (fun k s₀ => certLor_specW p hD.lCertLor (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1211,7 +1211,7 @@ l_model certXor_specW (p : Prog) (hp : p.lookup "cert_xor" = some certXorL)
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certXor_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_xor" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_xor" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certXor cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certXorW p (k + 1) mm cx c)
     (fun k s₀ => certXor_specW p hD.lCertXor (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1234,7 +1234,7 @@ l_model certRecRhs_specW (p : Prog) (hp : p.lookup "cert_rec_rhs" = some certRec
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certRecRhs_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_rec_rhs" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_rec_rhs" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certRecRhs cc (decI c)) (KeepPost vis fe decW0E) := by
   refine CallRef.of_sim (M := fun k mq => certRecRhsW p (k + 1) mq cx c)
     (fun k s₀ => certRecRhs_specW p hD.lCertRecRhs (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1259,8 +1259,8 @@ l_model certDivModEqs_specW (p : Prog) (hp : p.lookup "cert_div_mod_eqs" = some 
 
 theorem certDivModEqs_ref (hD : DmProg2 p) (cx c h1 h2 h3 h4 recRhs baseRhs : Word) (cc : CertCtxA) :
     CallRef p "cert_div_mod_eqs" [cx, c, h1, h2, h3, h4, recRhs, baseRhs]
-      (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c ∧ H h1 ∧ H h2 ∧ H h3 ∧ H h4 ∧
-        H recRhs ∧ H baseRhs)
+      (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c ∧ HW h1 ∧ HW h2 ∧ HW h3 ∧ HW h4 ∧
+        HW recRhs ∧ HW baseRhs)
       (certDivModEqs cc (decI c) (decE h1) (decE h2) (decE h3) (decE h4) (decE recRhs) (decE baseRhs))
       (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mq => certDivModEqsW p (k + 1) mq cx c h1 h2 h3 h4 recRhs baseRhs)
@@ -1294,7 +1294,7 @@ l_model certDivModGuards_specW (p : Prog) (hp : p.lookup "cert_div_mod_guards" =
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certDivModGuards_ref (hD : DmProg2 p) (cx c recRhs baseRhs : Word) (cc : CertCtxA) :
-    CallRef p "cert_div_mod_guards" [cx, c, recRhs, baseRhs] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c ∧ H recRhs ∧ H baseRhs)
+    CallRef p "cert_div_mod_guards" [cx, c, recRhs, baseRhs] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c ∧ HW recRhs ∧ HW baseRhs)
       (certDivModGuards cc (decI c) (decE recRhs) (decE baseRhs)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mm => certDivModGuardsW p (k + 1) mm cx c recRhs baseRhs)
     (fun k s₀ => certDivModGuards_specW p hD.lCertDivModGuards (k + 1) s₀ cx c recRhs baseRhs)
@@ -1320,7 +1320,7 @@ l_model certDivMod_specW (p : Prog) (hp : p.lookup "cert_div_mod" = some certDiv
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem certDivMod_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "cert_div_mod" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "cert_div_mod" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (certDivMod cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mq => certDivModW p (k + 1) mq cx c)
     (fun k s₀ => certDivMod_specW p hD.lCertDivMod (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_
@@ -1347,7 +1347,7 @@ l_model divModCertStmtsAt_specW (p : Prog) (hp : p.lookup "div_mod_cert_stmts_at
   grind [arena_grind] finish [ntBW, rdW_eq] gen 30 heartbeats 1600000 bind ntBW instances 10000
 
 theorem divModCertStmtsAt_ref (hD : DmProg2 p) (cx c : Word) (cc : CertCtxA) :
-    CallRef p "div_mod_cert_stmts_at" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ H c)
+    CallRef p "div_mod_cert_stmts_at" [cx, c] (fun m s => StageR vis fe m s ∧ CertCtxR m cx cc ∧ HW c)
       (divModCertStmtsAt cc (decI c)) (KeepPost vis fe decStmtL) := by
   refine CallRef.of_sim (M := fun k mq => divModCertStmtsAtW p (k + 1) mq cx c)
     (fun k s₀ => divModCertStmtsAt_specW p hD.lDivModCertStmtsAt (k + 1) s₀ cx c) fun k m s ⟨hS, hC, hc⟩ => ?_

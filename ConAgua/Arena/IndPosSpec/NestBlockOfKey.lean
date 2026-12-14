@@ -374,7 +374,7 @@ theorem decHL_cons_rT {k : IdxKind} {m : Mem} {o l : Nat} {xs : List (Idx k)}
 
 theorem ctgW_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (n : Nat) :
     ∀ (m m' : Mem) (a : AState) (i k dO dl body : Word) (ds : List EIdx) (r : List Word),
-    ctgW n m i k dO dl body = some (r, m') → StageR vis fe m a → H body →
+    ctgW n m i k dO dl body = some (r, m') → StageR vis fe m a → HW body →
     decHL m dO.toNat dl.toNat = some ds → dO.toNat + dl.toNat < 2 ^ 64 →
     dO.toNat + dl.toNat ≤ iwTop m → k.toNat + dl.toNat < 2 ^ 64 → AbsOK m →
     ∃ x a', (ConRon.Arena.closeTelescopeGo i.toNat k.toNat ds (decI body)).run a = .ok (x, a') ∧
@@ -433,7 +433,7 @@ theorem ctgW_ok (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word) (
 
 theorem closeW_ok (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (dO dl i body : Word) (ds : List EIdx) (r : List Word) :
-    closeF m [dO, dl, i, body] = some (r, m') → StageR vis fe m a → H body →
+    closeF m [dO, dl, i, body] = some (r, m') → StageR vis fe m a → HW body →
     decHL m dO.toNat dl.toNat = some ds → dO.toNat + dl.toNat < 2 ^ 64 →
     dO.toNat + dl.toNat ≤ iwTop m → i.toNat + dl.toNat < 2 ^ 64 → AbsOK m →
     ∃ x a', (ConRon.Arena.closeTelescope ds i.toNat (decI body)).run a = .ok (x, a') ∧ StageR vis fe m' a' ∧

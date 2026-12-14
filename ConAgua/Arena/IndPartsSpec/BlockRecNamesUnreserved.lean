@@ -51,7 +51,7 @@ l_model blockRecNamesUnreserved_spec (p : Prog)
 
 theorem decCVp_name_p {m : Mem} {q : Nat} {cv : IConstantVal} (h : decCVp m q = some cv)
     (hb : q < 2 ^ 64) :
-    (erRd m (UInt64.ofNat q)).toNat < 2 ^ 32 ∧
+    HW (erRd m (UInt64.ofNat q)) ∧
       decI (erRd m (UInt64.ofNat q)) = cv.name := by
   simp only [decCVp, decCV, bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
   obtain ⟨nm, hnm, lv, -, ty, -, hcv⟩ := h
@@ -355,7 +355,7 @@ theorem decAt_congr {m : Mem} {α : Type} (g : Nat → Nat → Option (List α))
 
 /-- **A record copied from `p` with a new sort and flag decodes as the shape `with` those**. -/
 theorem decBS_ws {m : Mem} {q p : Nat} {s f : Word} {bs : BlockShape}
-    (hp : decBS m p = some bs) (hs : s.toNat < 2 ^ 32)
+    (hp : decBS m p = some bs) (hs : HW s)
     (c0 : (m.arr64 IW)[q]? = (m.arr64 IW)[p]?) (c1 : (m.arr64 IW)[q + 1]? = (m.arr64 IW)[p + 1]?)
     (c2 : (m.arr64 IW)[q + 2]? = (m.arr64 IW)[p + 2]?) (c3 : (m.arr64 IW)[q + 3]? = (m.arr64 IW)[p + 3]?)
     (c4 : (m.arr64 IW)[q + 4]? = (m.arr64 IW)[p + 4]?) (c5 : (m.arr64 IW)[q + 5]? = (m.arr64 IW)[p + 5]?)
@@ -431,7 +431,7 @@ theorem lvlEq_prop {m : Mem} {r2 : List Word} {f : Word} {x2 : Option Bool}
 
 theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (p s : Word) (r : List Word) (bs : BlockShape)
-    (h : wsC cR n m p s = some (r, m')) (hS : StageR vis fe m a) (hs : s.toNat < 2 ^ 32)
+    (h : wsC cR n m p s = some (r, m')) (hS : StageR vis fe m a) (hs : HW s)
     (hstab : ∀ m'', IWGrow m m'' → decBS m'' p.toNat = some bs) (hp : p.toNat + 12 ≤ iwTop m)
     (hlvl : ∀ (k : Nat) (r2 : List Word) (m2 : Mem), pinW m 0 ≠ 0 →
       cR k "lvl_eq_c" [s, pinW m 53] m = some (r2, m2) →

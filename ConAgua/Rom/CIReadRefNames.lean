@@ -42,7 +42,7 @@ theorem nameCall (x : ConLeche.Name) (hx : nameFits x = true) {n : Nat} {m m' : 
     {pos : Word} {rest : List UInt8} {r : List Word} (hA : ArenaD m a) (hmo : ModeOK m)
     (hd : rom.drop pos.toNat = encName x ++ rest) (hc : callW p n "rom_name_c" [pos] m = some (r, m')) :
     ∃ a', (internName x).run a = .ok (decI (r.headD 0), a') ∧ ArenaD m' a' ∧ cp a' = cp a ∧
-      (r.headD 0).toNat < 2 ^ 32 ∧ (r.tail.headD 0).toNat = pos.toNat + (encName x).length ∧
+      HW (r.headD 0) ∧ (r.tail.headD 0).toNat = pos.toNat + (encName x).length ∧
       MemFrame StoreA StoreC m m' ∧ ModeOK m' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (triple_renameCalls (g := "rom_name") hL.ren (by decide)
@@ -58,7 +58,7 @@ theorem exprCall (e : ConLeche.Expr) (he : exprFits e = true) {n : Nat} {mem mem
     (hst : (stkTop mem).toNat < 2 ^ 61) (hcs : 131 < (mem.arr64 CTL).size)
     (hc : callW p n "rom_expr_c" [pos] mem = some (r, mem')) :
     ∃ (memo' : EMemo) (a' : AState), (internExprGo memo e).run a = .ok ((memo', decI (r.headD 0)), a') ∧
-      ArenaD mem' a' ∧ cp a' = cp a ∧ MemoR mem' (encExprM seen e).2 memo' ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      ArenaD mem' a' ∧ cp a' = cp a ∧ MemoR mem' (encExprM seen e).2 memo' ∧ HW (r.headD 0) ∧
       (r.tail.headD 0).toNat = pos.toNat + (encExprM seen e).1.length ∧ MemFrame ExprA ExprC mem mem' ∧
       stkTop mem' = stkTop mem ∧ ModeOK mem' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨mem, Locals.init []⟩)
@@ -73,7 +73,7 @@ theorem levelCall (x : ConLeche.Level) (hx : levelFits x = true) {n : Nat} {m m'
     {pos : Word} {rest : List UInt8} {r : List Word} (hA : ArenaD m a) (hmo : ModeOK m)
     (hd : rom.drop pos.toNat = encLevel x ++ rest) (hc : callW p n "rom_level_c" [pos] m = some (r, m')) :
     ∃ a', (internLevel x).run a = .ok (decI (r.headD 0), a') ∧ ArenaD m' a' ∧ cp a' = cp a ∧
-      (r.headD 0).toNat < 2 ^ 32 ∧ (r.tail.headD 0).toNat = pos.toNat + (encLevel x).length ∧
+      HW (r.headD 0) ∧ (r.tail.headD 0).toNat = pos.toNat + (encLevel x).length ∧
       MemFrame StoreA StoreC m m' ∧ ModeOK m' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (triple_renameCalls (g := "rom_level") hL.ren (by decide)

@@ -96,7 +96,7 @@ theorem tka_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     (hC : StageC dn vis fe env m a) (hA : AbsOK m)
     (hbs : BSOK m q.toNat bs) (hft : decHL m fto.toNat ftl.toNat = some formerTys)
     (hftb : fto.toNat + ftl.toNat ≤ iwTop m) (hMc : DecB (fun m => decTM m Mc.toNat) m TM)
-    (hip : H ip) (hus : H usp) (hla : HSl0 m lao lal la) (hma : HSl0 m mao mal ma) (hP : RcMR m)
+    (hip : HW ip) (hus : HW usp) (hla : HSl0 m lao lal la) (hma : HSl0 m mao mal ma) (hP : RcMR m)
     {pP : ConLeche.BlockShape} {formerTysP laP maP : List ConLeche.Expr} {McP : ConLeche.TargetMajor}
     {I'P : ConLeche.Name} {us'P : List ConLeche.Level}
     (hsh : dShape a.store bs = some pP)
@@ -176,7 +176,7 @@ theorem tka_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
   have q13 := q12.trans q3
   dsimp only [tkaE.k_intern_const]
   refine RefE.abort0 rfl fun hb4 => ?_
-  have hhd : H hd := by simp only [H]; rw [UInt64.le_iff_toNat_le] at hb4; simp at hb4; omega
+  have hhd : HW hd := by simp only [HW]; rw [UInt64.le_iff_toNat_le] at hb4; simp at hb4; omega
   have hP3 : RcMR m3 := hP2.fr (ceinternW_mfr h4)
   have hg03 := hg12.trans hg3
   have hlp := (hla.grow hg03).take (k := K)

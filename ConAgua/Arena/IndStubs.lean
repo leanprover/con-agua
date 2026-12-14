@@ -14,7 +14,7 @@ What is left: the opaque word model `stubM` (still named in a few
 models, e.g. `IndPartsSpec/BlockRecNamesUnreserved`'s `wsK2`), `RelAM`, the walk-memo predicates that
 make up `AbsOK`, and the result decoder `decLvlEq`.
 
-`H w`: a handle word (below `2^32`).
+`HW w` (`Refine.lean`): a handle word (below `2^32`).
 -/
 
 open ConRon.Arena
@@ -24,9 +24,6 @@ open scoped Lean.Order
 namespace L.Ind
 
 open L.Arena
-
-/-- A handle word. -/
-abbrev H (w : Word) : Prop := w.toNat < 2 ^ 32
 
 /-! ## The stubs as word models -/
 

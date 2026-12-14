@@ -288,7 +288,7 @@ theorem icfForall_ref (p : Prog) (hp : IotaProg4 p) (hil : InstListOK p) (N F : 
   · rw [ite_eq_left hok0]
     have hb' : b = false := by rw [hb]; simp only [decBool, hok0]; rfl
     subst hb'
-    exact RefE.ret rfl ⟨⟨M3, hS3, hK3, hSt3.toGrew⟩, rfl, by show HW (0 : Word); unfold HW; decide⟩
+    exact RefE.ret rfl ⟨⟨M3, hS3, hK3, hSt3.toGrew⟩, rfl, by decide⟩
   rw [ite_eq_right hok0]
   have hb' : b = true := by rw [hb]; simpa [decBool] using hok0
   subst hb'

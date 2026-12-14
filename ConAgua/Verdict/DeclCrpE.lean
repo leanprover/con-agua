@@ -46,7 +46,7 @@ theorem crpE_okT {p : Prog} (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafC
     (hok2 : StepOK env2 (fe.push ci) a) (hci : decCI (erecP m) q.toNat = some ci)
     (hcn : ci.name = decI c) (hnm : denoteN a.store.ns (decI c) = some nm)
     (hvx : denoteE a.store (decI v) = some x) (hws : ConLeche.Expr.WScoped 0 x)
-    (hc : c.toNat < 2 ^ 32) (hv : v.toNat < 2 ^ 32) (hCr : L.Stubs.CrOK m) {e : Err}
+    (hc : HW c) (hv : HW v) (hCr : L.Stubs.CrOK m) {e : Err}
     (hce : callE p n "check_reduce_pin" [vis, q, c, v] m = .error e) :
     ErrClaim (checkReducePin V fe ci (decI c) (decI v)) a e :=
   RefE.run_err (s₀ := ⟨m, Locals.init []⟩) (checkReducePin_specE p hC n _ vis q c v) hnv

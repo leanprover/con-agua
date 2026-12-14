@@ -32,12 +32,12 @@ namespace L.Ind
 open L.Arena
 
 theorem viewR_shape {rv : List Word} {v : ENodeView} (h : ViewR rv v) :
-    (rv.headD 0 = 3 ∧ ∃ c us, v = .const c us ∧ H (rv.tail.headD 0) ∧ decI (rv.tail.headD 0) = c ∧
-      H (rv.tail.tail.headD 0) ∧ decI (rv.tail.tail.headD 0) = us) ∨
-    (rv.headD 0 = 4 ∧ ∃ f a, v = .app f a ∧ H (rv.tail.headD 0) ∧ decE (rv.tail.headD 0) = f ∧
-      H (rv.tail.tail.headD 0) ∧ decE (rv.tail.tail.headD 0) = a) ∨
-    (rv.headD 0 = 9 ∧ ∃ sn e, v = .proj sn (rv.tail.tail.headD 0).toNat e ∧ H (rv.tail.headD 0) ∧
-      decI (rv.tail.headD 0) = sn ∧ H (rv.tail.tail.tail.headD 0) ∧
+    (rv.headD 0 = 3 ∧ ∃ c us, v = .const c us ∧ HW (rv.tail.headD 0) ∧ decI (rv.tail.headD 0) = c ∧
+      HW (rv.tail.tail.headD 0) ∧ decI (rv.tail.tail.headD 0) = us) ∨
+    (rv.headD 0 = 4 ∧ ∃ f a, v = .app f a ∧ HW (rv.tail.headD 0) ∧ decE (rv.tail.headD 0) = f ∧
+      HW (rv.tail.tail.headD 0) ∧ decE (rv.tail.tail.headD 0) = a) ∨
+    (rv.headD 0 = 9 ∧ ∃ sn e, v = .proj sn (rv.tail.tail.headD 0).toNat e ∧ HW (rv.tail.headD 0) ∧
+      decI (rv.tail.headD 0) = sn ∧ HW (rv.tail.tail.tail.headD 0) ∧
       decE (rv.tail.tail.tail.headD 0) = e) ∨
     (rv.headD 0 ≠ 3 ∧ rv.headD 0 ≠ 4 ∧ rv.headD 0 ≠ 9 ∧ (∀ c us, v ≠ .const c us) ∧
       (∀ f a, v ≠ .app f a) ∧ ∀ sn i e, v ≠ .proj sn i e) := by
@@ -45,15 +45,15 @@ theorem viewR_shape {rv : List Word} {v : ENodeView} (h : ViewR rv v) :
   case const c us =>
     left
     obtain ⟨h0, h1, h2, h3, h4⟩ := h
-    refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
+    refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [HW]
   case app f a =>
     right; left
     obtain ⟨h0, h1, h2, h3, h4⟩ := h
-    refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
+    refine ⟨h0, _, _, rfl, ?_, ?_, ?_, ?_⟩ <;> simp_all [HW]
   case proj sn i e =>
     right; right; left
     obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
-    refine ⟨h0, sn, e, ?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [H]
+    refine ⟨h0, sn, e, ?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [HW]
   all_goals
     right; right; right
     refine ⟨?_, ?_, ?_, fun _ _ => by simp, fun _ _ => by simp, fun _ _ _ => by simp⟩ <;> simp_all
@@ -93,7 +93,7 @@ theorem EqL.decNL {m : Mem} {o l : Nat} {ps : List (EIdx × EIdx)} (h : EqL m o 
 theorem eqL_cons {vis : Word} {fe : IFEnv} {a : AState} {n : Nat}
     {m m' : Mem} {x o l : Word} {r : List Word} {es : List (EIdx × EIdx)} {ea eb : Word}
     (h : consW n m x o l = some (r, m')) (hS : StageR vis fe m a)
-    (hE : EqL m o.toNat l.toNat es) (hx : RecAt m x ea eb) (hea : H ea) (heb : H eb) :
+    (hE : EqL m o.toNat l.toNat es) (hx : RecAt m x ea eb) (hea : HW ea) (heb : HW eb) :
     StageR vis fe m' a ∧ IWGrow m m' ∧
       EqL m' (r.headD 0).toNat (r.tail.headD 0).toNat ((decE ea, decE eb) :: es) := by
   obtain ⟨xs, hxs⟩ := hE.decNL
@@ -144,7 +144,7 @@ l_model sc0_specW (p : Prog) (hp : p.lookup "subst_const0" = some substConst0L)
 
 theorem sc0_ref (hN : NatSubProg p) (nm r : Word) :
     ∀ (f : Nat) (fuel : Word), fuel.toNat = f → ∀ (h : Word) (k : Nat) (m : Mem) (a : AState)
-      (res : List Word) (m' : Mem), StageR vis fe m a → H nm → H r → H h →
+      (res : List Word) (m' : Mem), StageR vis fe m a → HW nm → HW r → HW h →
       callW p k "subst_const0" [nm, r, fuel, h] m = some (res, m') →
       ∃ x a', (substConst0 (decI nm) (decE r) f (decE h)).run a = .ok (x, a') ∧
         KeepPost vis fe decW0E m m' a' res x := by
@@ -269,7 +269,7 @@ theorem sc0_ref (hN : NatSubProg p) (nm r : Word) :
 @[refines ConRon.Arena.substConst0]
 theorem substConst0_refines (hN : NatSubProg p) (nm r fuel h : Word) :
     RefAM p "subst_const0" [nm, r, fuel, h]
-      (fun m a => StageR vis fe m a ∧ H nm ∧ H r ∧ H h)
+      (fun m a => StageR vis fe m a ∧ HW nm ∧ HW r ∧ HW h)
       (substConst0 (decI nm) (decE r) fuel.toNat (decE h)) (KeepPost vis fe decW0E) :=
   CallRef.refAM (fun k m a res m' ⟨hS, hn, hr, hh⟩ hc =>
     sc0_ref hN nm r fuel.toNat fuel rfl h k m a res m' hS hn hr hh hc)
@@ -282,7 +282,7 @@ l_model pairs_specW (p : Prog) (hp : p.lookup "subst_const0_pairs" = some substC
   specs [callW_spec p n "subst_const0", callW_spec p n "subst_const0_pairs", callW_spec p n "rec2", callW_spec p n "sl_cons"]
   grind [arena_grind] finish [ntBW] gen 20 bind ntBW instances 10000
 
-theorem pairs_ref (hN : NatSubProg p) (nm r : Word) (hn : H nm) (hr : H r) :
+theorem pairs_ref (hN : NatSubProg p) (nm r : Word) (hn : HW nm) (hr : HW r) :
     ∀ (ps : List (EIdx × EIdx)) (o l : Word) (k : Nat) (m : Mem) (a : AState) (res : List Word)
       (m' : Mem), StageR vis fe m a → EqL m o.toNat l.toNat ps → o.toNat + l.toNat < 2 ^ 64 →
       callW p k "subst_const0_pairs" [nm, r, o, l] m = some (res, m') →
@@ -365,7 +365,7 @@ theorem pairs_ref (hN : NatSubProg p) (nm r : Word) (hn : H nm) (hr : H r) :
 @[refines ConRon.Arena.substConst0Pairs]
 theorem substConst0Pairs_refines (hN : NatSubProg p) (nm r o l : Word) (ps : List (EIdx × EIdx)) :
     RefAM p "subst_const0_pairs" [nm, r, o, l]
-      (fun m a => StageR vis fe m a ∧ H nm ∧ H r ∧ EqL m o.toNat l.toNat ps ∧
+      (fun m a => StageR vis fe m a ∧ HW nm ∧ HW r ∧ EqL m o.toNat l.toNat ps ∧
         o.toNat + l.toNat < 2 ^ 64)
       (substConst0Pairs (decI nm) (decE r) ps) (KeepPost vis fe decEqRL) :=
   CallRef.refAM (fun k m a res m' ⟨hS, hn, hr, hE, hb⟩ hc =>

@@ -44,7 +44,7 @@ theorem wsub1 {n : Word} (hn : n ≠ 0) : (n - 1).toNat + 1 = n.toNat := by
 
 /-- A push onto the slice's end. -/
 theorem SpineR.push' {m m' : Mem} {o c x : Word} {acc : Array EIdx} (h : SpineR m o c acc)
-    (hx : x.toNat < 2 ^ 32) (hsz : (m'.arr64 SPN).size = (m.arr64 SPN).size)
+    (hx : HW x) (hsz : (m'.arr64 SPN).size = (m.arr64 SPN).size)
     (hroom : o.toNat + c.toNat < (m.arr64 SPN).size) (hw : (m.arr64 SPN).size < 2 ^ 64)
     (hsp : ∀ w, spW m' w = if w = o + c then x else spW m w) :
     SpineR m' o (c + 1) (acc.push (decE x)) := by
@@ -69,7 +69,7 @@ theorem SpineR.push' {m m' : Mem} {o c x : Word} {acc : Array EIdx} (h : SpineR 
 
 /-- A word in front of the slice. -/
 theorem SpineR.cons' {m : Mem} {t c x : Word} {l : List EIdx} (h : SpineR m (t + 1) c l.toArray)
-    (hx : spW m t = x) (hxl : x.toNat < 2 ^ 32) (hb : t.toNat + 1 + c.toNat < 2 ^ 64) :
+    (hx : spW m t = x) (hxl : HW x) (hb : t.toNat + 1 + c.toNat < 2 ^ 64) :
     SpineR m t (c + 1) (decE x :: l).toArray := by
   have hc1 : (c + 1).toNat = c.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
   have ht1 : (t + 1).toNat = t.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
@@ -93,13 +93,13 @@ theorem SpineR.cons' {m : Mem} {t c x : Word} {l : List EIdx} (h : SpineR m (t +
 variables the slice `(t, n)`, the top `t + n`, the stack below `t` kept. -/
 def OGo (t n : Word) (m m' : Mem) (r : List Word) : Option (List EIdx × EIdx) → Prop
   | none => r.headD 0 = 0
-  | some (fvs, b) => r.headD 0 = 1 ∧ (r.tail.headD 0).toNat < 2 ^ 32 ∧ decE (r.tail.headD 0) = b ∧
+  | some (fvs, b) => r.headD 0 = 1 ∧ HW (r.tail.headD 0) ∧ decE (r.tail.headD 0) = b ∧
       rdW (m'.arr64 CTL) 136 = t + n ∧ SpineR m' t n fvs.toArray ∧
       (∀ w : Word, w.toNat < t.toNat → spW m' w = spW m w)
 
 /-- One step's `OGo`: the recursive call's from `t + 1`, the pushed word at `t`. -/
 theorem OGo.step {t n x : Word} {m m4 m5 : Mem} {r : List Word} {y : Option (List EIdx × EIdx)}
-    (hn : n ≠ 0) (h : OGo (t + 1) (n - 1) m4 m5 r y) (hx : spW m4 t = x) (hxl : x.toNat < 2 ^ 32)
+    (hn : n ≠ 0) (h : OGo (t + 1) (n - 1) m4 m5 r y) (hx : spW m4 t = x) (hxl : HW x)
     (hsz : (m5.arr64 SPN).size < 2 ^ 64) (ht : t.toNat < (m5.arr64 SPN).size)
     (hsp : ∀ w : Word, w.toNat < t.toNat → spW m4 w = spW m w) :
     OGo t n m m5 [r.headD 0, r.tail.headD 0] (y.map (fun p => (decE x :: p.1, p.2))) := by
@@ -185,7 +185,7 @@ the stack slice `(co, cn)` below the top. -/
 @[refines ConRon.Arena.openPisRawGo]
 theorem opfGo_ok : ∀ (k : Nat) (m m' : Mem) (a : AState) (n e i co cn : Word) (acc : Array EIdx)
     (r : List Word), callW opfP k "opf_go" [n, e, i, co, cn] m = some (r, m') →
-    StageR vis fe m a → AbsOK m → e.toNat < 2 ^ 32 → SpineR m co cn acc →
+    StageR vis fe m a → AbsOK m → HW e → SpineR m co cn acc →
     rdW (m.arr64 CTL) 136 = co + cn →
     i.toNat + ((m.arr64 SPN).size - (co.toNat + cn.toNat)) < 2 ^ 64 →
     ∃ x a', (openPisRawGo acc n.toNat (decE e) i.toNat).run a = .ok (x, a') ∧
@@ -266,7 +266,7 @@ top `t`. -/
 @[refines ConRon.Arena.openPisAtFvars]
 theorem opaGo_ok : ∀ (k : Nat) (m m' : Mem) (a : AState) (n e i : Word) (r : List Word),
     callW opfP k "opa_go" [n, e, i] m = some (r, m') →
-    StageR vis fe m a → AbsOK m → e.toNat < 2 ^ 32 →
+    StageR vis fe m a → AbsOK m → HW e →
     (rdW (m.arr64 CTL) 136).toNat ≤ (m.arr64 SPN).size →
     i.toNat + ((m.arr64 SPN).size - (rdW (m.arr64 CTL) 136).toNat) < 2 ^ 64 →
     ∃ x a', (openPisAtFvars n.toNat (decE e) i.toNat).run a = .ok (x, a') ∧
@@ -344,7 +344,7 @@ theorem opfF_run (n : Nat) (e : EIdx) (i : Nat) (a a1 : AState) (x1 : Option (Li
 /-- **The tail**: the stack slice `(co, n)` copied to a fresh pool slice, the top put back. -/
 theorem opfTail_ok {k : Nat} {n co b : Word} {m2 m' : Mem} {a2 : AState} {fvs : List EIdx}
     {r : List Word} (hS : StageR vis fe m2 a2) (hAb : AbsOK m2) (hsl : SpineR m2 co n fvs.toArray)
-    (hb : b.toNat < 2 ^ 32) (h : opfTail k n co b (allocW m2 n) = some (r, m')) :
+    (hb : HW b) (h : opfTail k n co b (allocW m2 n) = some (r, m')) :
     KeepPost vis fe decOLE m2 m' a2 r (some (fvs, decE b)) ∧ AbsOK m' := by
   obtain ⟨⟨q, m3⟩, ha, h⟩ := of_K h rfl; rw [opfTail_some] at h
   obtain ⟨r3, m4, c3, h⟩ := ntBW_some h
@@ -406,7 +406,7 @@ theorem opfTail_ok {k : Nat} {n co b : Word} {m2 m' : Mem} {a2 : AState} {fvs : 
 memos (replaces `IndStubs.openPisAtFvarsF_spec`; a first fvar index `≥ 2^63` aborts, deviation
 D33, so the indices do not wrap); the memos are well formed after. -/
 @[refines ConRon.Arena.openPisAtFvarsF]
-theorem opfF_ok (k e i : Word) (he : H e) :
+theorem opfF_ok (k e i : Word) (he : HW e) :
     RelW opfF [k, e, i] (fun m a => StageR vis fe m a ∧ AbsOK m)
       (openPisAtFvarsF k.toNat (decI e) i.toNat)
       (fun m m' a r x => KeepPost vis fe decOLE m m' a r x ∧ AbsOK m') := by

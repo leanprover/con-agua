@@ -862,7 +862,7 @@ theorem romNameW_ok (x : ConLeche.Name) (hx : nameFits x = true) :
     ∀ (n : Nat) (m : Mem) (a : AState) (pos : Word) (rest : List UInt8) (h q : Word) (m' : Mem),
     ArenaD m a → ModeOK m → rom.drop pos.toNat = encName x ++ rest → romNameW rom n m pos = some (h, q, m') →
     AM.ok (internName x) a ∧ ArenaD m' (AM.st (internName x) a) ∧ AM.res (internName x) a = decI h ∧
-    h.toNat < 2 ^ 32 ∧ q.toNat = pos.toNat + (encName x).length ∧ MemFrame StoreA StoreC m m' := by
+    HW h ∧ q.toNat = pos.toNat + (encName x).length ∧ MemFrame StoreA StoreC m m' := by
   induction x with
   | anonymous =>
     intro n m a pos rest h q m' hA hmo hd hW
@@ -1012,7 +1012,7 @@ theorem romName_refines (rom : List UInt8) (p : Prog) (hL : NameProg rom p) (hr 
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "rom_name" [pos]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (internName x) a₀ ∧ ArenaD s'.mem (AM.st (internName x) a₀) ∧
-      AM.res (internName x) a₀ = decI (r.headD 0) ∧ (r.headD 0).toNat < 2 ^ 32 ∧
+      AM.res (internName x) a₀ = decI (r.headD 0) ∧ HW (r.headD 0) ∧
       (r.tail.headD 0).toNat = pos.toNat + (encName x).length ∧
       MemFrame StoreA StoreC s₀.mem s'.mem; ⊤⦄ := by
   apply M.triple_of_run

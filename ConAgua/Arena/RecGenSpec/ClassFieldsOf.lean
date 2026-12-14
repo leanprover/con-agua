@@ -37,7 +37,7 @@ section sims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {m : Mem} {a : AState}
 
 /-- `pi_binders` as a simulation, with its write set. -/
-theorem rec2SimPiBinders (n : Nat) (hS : StageR vis fe m a) {h : Word} (hh : H h) :
+theorem rec2SimPiBinders (n : Nat) (hS : StageR vis fe m a) {h : Word} (hh : HW h) :
     RSim (piBW n m CWF h) (ConRon.Arena.piBinders coreWalkFuel (decI h)) a
       (fun b a' x => a' = a ∧ StageR vis fe b.2 a ∧ IWGrow m b.2 ∧ MemFrame [IW] [200] m b.2 ∧
         decHL b.2 (b.1.headD 0).toNat (b.1.tail.headD 0).toNat = some x.1) := by
@@ -170,7 +170,7 @@ theorem rec6_decCC {m m' : Mem} {q : Word} {cvw nFw ko kl tyD tyN : Word} {cv : 
     (hget : ∀ j < 6, (m'.arr64 IW)[q.toNat + j]? = [cvw, nFw, ko, kl, tyD, tyN][j]?)
     (hq : q.toNat + 6 ≤ iwTop m') (hb : b ≤ q.toNat) (hg : IWGrow m m')
     (hcv : DecB (fun m => decCVp m cvw.toNat) m cv)
-    (hks : SPLA b decCF m ko.toNat kl.toNat kinds) (hD : H tyD) (hN : H tyN) :
+    (hks : SPLA b decCF m ko.toNat kl.toNat kinds) (hD : HW tyD) (hN : HW tyN) :
     StabA b (fun m => decCC m q.toNat) m' ⟨cv, nFw.toNat, kinds, decI tyD, decI tyN⟩ := by
   intro m'' hA
   have hA0 : AgreeA b m m'' := (AgreeA.of_grow hg).trans hA

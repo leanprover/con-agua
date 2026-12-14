@@ -291,7 +291,7 @@ end ct
 class `0`). -/
 theorem cha_ref {G : Prop} (p : Prog) (hq : CtorProg p) (n : Nat) (m : Mem) (a : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps) (eb c w : Word)
-    (hS : CoreS dn m a vis fe M eb) (hc : c.toNat < 2 ^ 32) (hw : HW w) :
+    (hS : CoreS dn m a vis fe M eb) (hc : HW c) (hw : HW w) :
     RefE G (chaE p n m vis c w) (ctorHeadAgainst fe (decI c) (decE w)) a
       (CorePost decCHA dn m vis fe M eb (fun _ => True)) := by
   cases n with

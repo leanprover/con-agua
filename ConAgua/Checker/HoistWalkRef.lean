@@ -127,21 +127,21 @@ theorem hashSet_insert_get (seen : Std.HashSet EIdx) (e x : EIdx) :
   split <;> split <;> simp_all
 
 theorem seenR_hit {m : Mem} {seen : Std.HashSet EIdx} {e : Word} (hs : SeenR m seen)
-    (he : e.toNat < 2 ^ 32) (hr : mfindG hsSch m e 0 ≠ []) (hh : (mfindG hsSch m e 0).headD 0 ≠ 0) :
+    (he : HW e) (hr : mfindG hsSch m e 0 ≠ []) (hh : (mfindG hsSch m e 0).headD 0 ≠ 0) :
     seen.contains (decE e) = true := by
   have := memoRG_hit hsSch bmKey (fun _ => ()) m _ hs e 0 hr hh ⟨he, rfl⟩
   simp only [Std.HashSet.contains, Std.HashMap.contains_eq_isSome_getElem?]
   exact (Option.isSome_iff_exists).mpr ⟨_, this⟩
 
 theorem seenR_miss {m : Mem} {seen : Std.HashSet EIdx} {e : Word} (hs : SeenR m seen)
-    (he : e.toNat < 2 ^ 32) (hr : mfindG hsSch m e 0 ≠ []) (hh : (mfindG hsSch m e 0).headD 0 = 0) :
+    (he : HW e) (hr : mfindG hsSch m e 0 ≠ []) (hh : (mfindG hsSch m e 0).headD 0 = 0) :
     seen.contains (decE e) = false := by
   have := memoRG_miss hsSch bmKey (fun _ => ()) m _ hs e 0 ⟨he, rfl⟩ hr hh
   simp only [Std.HashSet.contains, Std.HashMap.contains_eq_isSome_getElem?]
   exact Option.isSome_eq_false_iff.mpr (by simpa [bmKey] using this)
 
 theorem seenR_put {m m₀ : Mem} {seen : Std.HashSet EIdx} {e : Word} (hs : SeenR m seen)
-    (he : e.toNat < 2 ^ 32) (hr : mfindG hsSch m e 0 ≠ [])
+    (he : HW e) (hr : mfindG hsSch m e 0 ≠ [])
     (hp : mputG hsSch m e 0 1 ((mfindG hsSch m e 0).headD 0) ((mfindG hsSch m e 0).tail.headD 0) =
       some m₀) :
     SeenR m₀ (seen.insert (decE e)) ∧ MemFrame [HSEEN] [73, 74] m m₀ := by
@@ -218,7 +218,7 @@ theorem wres_view {e : EIdx} {v : ENodeView} {f : ENodeView → AM (Std.HashSet 
   exact ⟨seen', ns, by rw [StateT.run_bind, view_run _ _ _ hv, except_ok_bind]; exact hx, hrest⟩
 
 /-- A note first: the name `w` pushed. -/
-theorem wres_cons {x : AM (Std.HashSet EIdx × Array NIdx)} {w : Word} (hw : w.toNat < 2 ^ 32)
+theorem wres_cons {x : AM (Std.HashSet EIdx × Array NIdx)} {w : Word} (hw : HW w)
     (hn : hNoteW m w i k tg ws sp = some (sp₁, m₁))
     (h : WRes m₁ m₂ i k tg ws sp₁ sp₂ (acc.push (decI w)) x a) :
     WRes m m₂ i k tg ws sp sp₂ acc x a := by
@@ -239,7 +239,7 @@ end wres2
 def WalkOK (n : Nat) : Prop :=
   ∀ (m m' : Mem) (a : AState) (e i k tg ws sp fu sp' : Word) (seen : Std.HashSet EIdx)
     (acc : Array NIdx),
-    ArenaR m a → e.toNat < 2 ^ 32 → SeenR m seen →
+    ArenaR m a → HW e → SeenR m seen →
     hWalkW n m e i k tg ws sp fu = some (sp', m') →
     WRes m m' i k tg ws sp sp' acc (usedConstsGo seen acc fu.toNat (decE e)) a
 
@@ -249,7 +249,7 @@ variable {n : Nat} {m m₁ m₂ : Mem} {i k tg ws sp sp₁ sp₂ fu : Word} {acc
 /-- A walk after `X`. -/
 theorem walk_then (ih : WalkOK n) {X : AM (Std.HashSet EIdx × Array NIdx)}
     {f : Std.HashSet EIdx × Array NIdx → AM (Std.HashSet EIdx × Array NIdx)} {c : Word}
-    (hA : ArenaR m a) (h1 : WRes m m₁ i k tg ws sp sp₁ acc X a) (hc : c.toNat < 2 ^ 32)
+    (hA : ArenaR m a) (h1 : WRes m m₁ i k tg ws sp sp₁ acc X a) (hc : HW c)
     (hf : ∀ s ac, f (s, ac) = usedConstsGo s ac fu.toNat (decE c))
     (hb : hWalkW n m₁ c i k tg ws sp₁ fu = some (sp₂, m₂)) :
     WRes m m₂ i k tg ws sp sp₂ acc (X >>= f) a :=
@@ -267,7 +267,7 @@ variable {n : Nat} {m m' : Mem} {e i k tg ws sp fu sp' : Word} {seen : Std.HashS
 array `R` the walks do not write (each child a function `g1`, `g2` of the array: a field). -/
 theorem two_ok (ih : WalkOK n) (R : TieredArray) (hR1 : R ≠ IW) (hR2 : R ≠ HSEEN) (hR3 : R ≠ CTL)
     (g1 g2 : Array Word → Word) (hA : ArenaR m a) (hs : SeenR m seen)
-    (h1w : (g1 (m.arr64 R)).toNat < 2 ^ 32) (h2w : (g2 (m.arr64 R)).toNat < 2 ^ 32)
+    (h1w : HW (g1 (m.arr64 R))) (h2w : HW (g2 (m.arr64 R)))
     (hf : ∀ s ac, f (s, ac) = usedConstsGo s ac fu.toNat (decE (g2 (m.arr64 R))))
     (hb : (match hWalkW n m (g1 (m.arr64 R)) i k tg ws sp fu with
       | none => none
@@ -489,7 +489,7 @@ theorem walkOK (n : Nat) : WalkOK n := by
 theorem hoistWalk_ok (n : Nat) :
     ∀ (m m' : Mem) (a : AState) (e i k tg ws sp fu sp' : Word) (seen : Std.HashSet EIdx)
       (acc : Array NIdx),
-    ArenaR m a → e.toNat < 2 ^ 32 → SeenR m seen →
+    ArenaR m a → HW e → SeenR m seen →
     hWalkW n m e i k tg ws sp fu = some (sp', m') →
     ∃ (seen' : Std.HashSet EIdx) (ns : List Word),
       (usedConstsGo seen acc fu.toNat (decE e)).run a = .ok ((seen', acc ++ (ns.map decI).toArray), a) ∧

@@ -36,7 +36,7 @@ theorem decTM_decB_of {m : Mem} {q : Nat} {a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11
     (h8 : (m.arr64 IW)[q + 8]? = some a8) (h9 : (m.arr64 IW)[q + 9]? = some a9)
     (h10 : (m.arr64 IW)[q + 10]? = some a10) (h11 : (m.arr64 IW)[q + 11]? = some a11)
     (h12 : (m.arr64 IW)[q + 12]? = some a12)
-    (hI : a0.toNat < 2 ^ 32) (hu : a1.toNat < 2 ^ 32)
+    (hI : HW a0) (hu : HW a1)
     (hds : DecB (fun m => decHL m a2.toNat a3.toNat) m ds)
     (hct : DecB (fun m => decPL m (decCN m) a6.toNat a7.toNat) m ctors)
     (hnf : DecB (fun m => decPL m (decNCN m) a9.toNat a10.toNat) m nfs)

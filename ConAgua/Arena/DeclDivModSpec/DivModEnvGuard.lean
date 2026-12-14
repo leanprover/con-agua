@@ -76,7 +76,7 @@ theorem eqStored_ref (hD : DmProg7 p) :
       unfold decW0B; simp only [List.headD_cons, hr1]; exact ⟨rfl, by decide⟩
 
 theorem eg_ref (hD : DmProg7 p) (c : Word) :
-    CallRef p "div_mod_env_guard" [vis, c] (fun m s => StageR vis fe m s ∧ H c)
+    CallRef p "div_mod_env_guard" [vis, c] (fun m s => StageR vis fe m s ∧ HW c)
       (divModEnvGuard fe (decI c)) (KeepPost vis fe decW0B) := by
   refine CallRef.of_succ fun k m s rr mm ⟨hS, hc⟩ hcall => ?_
   have hw := callW_model (M := fun mq => egW p (k + 1) mq vis c)
@@ -157,7 +157,7 @@ theorem eg_ref (hD : DmProg7 p) (c : Word) :
 
 @[refines ConRon.Arena.divModEnvGuard]
 theorem divModEnvGuard_refines (hD : DmProg7 p) (c : Word) :
-    RefAM p "div_mod_env_guard" [vis, c] (fun m s => StageR vis fe m s ∧ H c)
+    RefAM p "div_mod_env_guard" [vis, c] (fun m s => StageR vis fe m s ∧ HW c)
       (divModEnvGuard fe (decI c)) (KeepPost vis fe decW0B) :=
   (eg_ref hD c).refAM
 

@@ -1512,7 +1512,7 @@ end grow
 /-! ## The instances' keys -/
 
 /-- The key word of a handle decoded from a word below `2^32`. -/
-theorem word_decE (k : Word) (hk : k.toNat < 2 ^ 32) : (decE k).word.toUInt64 = k := by
+theorem word_decE (k : Word) (hk : HW k) : (decE k).word.toUInt64 = k := by
   have := word_decI (decE k) k hk
   rw [decE_eq] at this ⊢
   exact this.mpr rfl
@@ -1526,7 +1526,7 @@ theorem frSch_wf : frSch.WF := ⟨by decide, by decide⟩
 def bmKey : MemoKey EIdx where
   dk k1 _ := decE k1
   ek x := (x.word.toUInt64, 0)
-  ok k1 k2 := k1.toNat < 2 ^ 32 ∧ k2 = 0
+  ok k1 k2 := HW k1 ∧ k2 = 0
   ek_dk k1 k2 h := by simp only [word_decE k1 h.1, h.2]
   ok_tomb k1 k2 h e := by subst e; exact absurd h.1 (by decide)
 
@@ -1534,7 +1534,7 @@ def bmKey : MemoKey EIdx where
 def lfKey : MemoKey (EIdx × Nat) where
   dk k1 k2 := (decE k1, k2.toNat)
   ek x := (x.1.word.toUInt64, x.2.toUInt64)
-  ok k1 _ := k1.toNat < 2 ^ 32
+  ok k1 _ := HW k1
   ek_dk k1 k2 h := by simp only [word_decE k1 h, Nat.toUInt64_eq, UInt64.ofNat_toNat]
   ok_tomb k1 k2 h e := by subst e; exact absurd h (by decide)
 

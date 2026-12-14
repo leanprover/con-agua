@@ -118,7 +118,7 @@ private theorem pbSnoc_stage {vis : Word} {fe : IFEnv} {a : AState}
   rw [← htop, ← hq]; exact hroom
 
 theorem pbW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (n : Nat) :
-    ∀ (m : Mem) (a : AState) (T vo vl k i h : Word) (xs : List EIdx), StageR vis fe m a → H h →
+    ∀ (m : Mem) (a : AState) (T vo vl k i h : Word) (xs : List EIdx), StageR vis fe m a → HW h →
     i.toNat + k.toNat < 2 ^ 64 → AbsOK m → decHL m vo.toNat vl.toNat = some xs →
     vo.toNat + vl.toNat ≤ iwTop m →
     Sim (pbW n m T vo vl k i h) (structProjBodiesGo (decI T) xs.toArray k.toNat i.toNat (decI h)) a
@@ -221,7 +221,7 @@ with the walk memos `AbsOK`), the values the decoded `IW` slice `(vo, vl)`: `(0,
 @[refines ConRon.Arena.structProjBodiesGo]
 theorem structProjBodiesGo_refines (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (T vo vl k i h : Word)
-    (xs : List EIdx) (hS : StageR vis fe s₀.mem a₀) (hh : H h) (hik : i.toNat + k.toNat < 2 ^ 64)
+    (xs : List EIdx) (hS : StageR vis fe s₀.mem a₀) (hh : HW h) (hik : i.toNat + k.toNat < 2 ^ 64)
     (hA : AbsOK s₀.mem) (hxs : decHL s₀.mem vo.toNat vl.toNat = some xs)
     (hvt : vo.toNat + vl.toNat ≤ iwTop s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "struct_proj_bodies_go" [T, vo, vl, k, i, h]
@@ -263,7 +263,7 @@ l_model spbW_spec (p : Prog) (ha : p.lookup "iw_alloc" = some iwAlloc)
 
 theorem spbW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (k : Nat)
     (m m' : Mem) (a : AState) (T nP nF cty : Word) (r : List Word)
-    (h : spbW k m T nP nF cty = some (r, m')) (hS : StageR vis fe m a) (hcty : H cty)
+    (h : spbW k m T nP nF cty = some (r, m')) (hS : StageR vis fe m a) (hcty : HW cty)
     (hnP : 1 + nP.toNat < 2 ^ 64) (hnF : nF.toNat < 2 ^ 64) (hA : AbsOK m) :
     ∃ x a', (structProjBodies (decI T) nP.toNat nF.toNat (decI cty)).run a = .ok (x, a') ∧
       StageR vis fe m' a' ∧ IWGrow m m' ∧ PBDecA m' r x ∧ AbsOK m' := by
@@ -298,7 +298,7 @@ theorem spbW_ok (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (
       psAtW_stage dn vis fe k' m1 m0 a1 1 nP r0 h0 hS1 (by simpa using hnP)
     have hA0 : AbsOK m0 := psAtW_afr h0 hA1
     simp only [List.headD_cons, List.tail_cons] at h
-    have he32' : H (rs.tail.tail.tail.headD 0) := by simpa [decW0E] using he32
+    have he32' : HW (rs.tail.tail.tail.headD 0) := by simpa [decW0E] using he32
     obtain ⟨rg, m3, h3, h⟩ := kSome_inv h rfl (fun _ _ => rfl)
     obtain ⟨x, a3, hrun3, hS3, hg3, hdec3, hA3⟩ :=
       pbW_ok dn vis fe (k' + 1) m0 a2 T (r0.headD 0) (r0.tail.headD 0) nF 0 (rs.tail.tail.tail.headD 0)
@@ -358,7 +358,7 @@ include ha hc hsc hv hd hpf hpp hib hjf hjp hji hmp hap hsn hpg hgo hps hpj hp h
 @[refines ConRon.Arena.structProjBodies]
 theorem structProjBodies_refines (k : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (T nP nF cty : Word)
-    (hS : StageR vis fe s₀.mem a₀) (hcty : H cty) (hnP : 1 + nP.toNat < 2 ^ 64)
+    (hS : StageR vis fe s₀.mem a₀) (hcty : HW cty) (hnP : 1 + nP.toNat < 2 ^ 64)
     (hA : AbsOK s₀.mem) :
     ⦃fun s => s = s₀⦄ invoke p (exec p k) "struct_proj_bodies" [T, nP, nF, cty]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (structProjBodies (decI T) nP.toNat nF.toNat (decI cty)) a₀ ∧

@@ -110,7 +110,7 @@ theorem oc_spec (p : Prog) (hp : p.lookup "target_major_of_outside_occ" = some t
 
 /-- **`target_major_of_outside_occ`'s model simulates `ds.anyM (nestOcc names 0 0)`.** -/
 theorem ocW_sim {p : Prog} (hN : NoProg p) {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
-    (no nl : Word) (ws : List Word) (hwlt : ∀ w ∈ ws, w.toNat < 2 ^ 32) (n : Nat) :
+    (no nl : Word) (ws : List Word) (hwlt : ∀ w ∈ ws, HW w) (n : Nat) :
     ∀ (m : Mem) (a : AState) (o l : Word) (ds : List EIdx),
     StageR vis fe m a → SlR m no nl ws → (∀ i < nl.toNat, no.toNat + i < iwTop m) →
     decHL m o.toNat l.toNat = some ds → o.toNat + l.toNat ≤ iwTop m → PosMR m →

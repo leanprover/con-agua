@@ -31,7 +31,7 @@ related to the twin's. -/
 @[refines ConRon.Arena.targetAbsGo]
 theorem targetAbsGo_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
     (fe : IFEnv) (vis no nl lvls ho hl f h : Word) (names : List NIdx) (holes : List EIdx)
-    (mp : Std.HashMap EIdx EIdx) (hh : H h) (hlv : H lvls) (hS : StageR vis fe s₀.mem a₀)
+    (mp : Std.HashMap EIdx EIdx) (hh : HW h) (hlv : HW lvls) (hS : StageR vis fe s₀.mem a₀)
     (hdec : decHL s₀.mem no.toNat nl.toNat = some names) (hit : no.toNat + nl.toNat ≤ iwTop s₀.mem)
     (hho : decHL s₀.mem ho.toNat hl.toNat = some holes) (hht : ho.toNat + hl.toNat ≤ iwTop s₀.mem)
     (hM : taMR s₀.mem mp) :
@@ -54,7 +54,7 @@ memoised walk. -/
 @[refines ConRon.Arena.targetAbs]
 theorem targetAbs_refines (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name)
     (fe : IFEnv) (vis no nl lvls ho hl e : Word) (names : List NIdx) (holes : List EIdx)
-    (mp0 : Std.HashMap EIdx EIdx) (he : H e) (hlv : H lvls) (hS : StageR vis fe s₀.mem a₀)
+    (mp0 : Std.HashMap EIdx EIdx) (he : HW e) (hlv : HW lvls) (hS : StageR vis fe s₀.mem a₀)
     (hdec : decHL s₀.mem no.toNat nl.toNat = some names) (hit : no.toNat + nl.toNat ≤ iwTop s₀.mem)
     (hho : decHL s₀.mem ho.toNat hl.toNat = some holes) (hht : ho.toNat + hl.toNat ≤ iwTop s₀.mem)
     (hM : taMR s₀.mem mp0) :

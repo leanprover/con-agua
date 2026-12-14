@@ -171,7 +171,7 @@ theorem fam_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   rw [decMode_verified mode hm4]
   by_cases hv : mode &&& 1 ≠ 0
   · rw [ite_eq_left hv, ite_eq_left (by simpa using hv)]
-    exact RefE.ret rfl (CorePost.ret hS rfl (by show HW (1 : Word); unfold HW; decide))
+    exact RefE.ret rfl (CorePost.ret hS rfl (by decide))
   rw [ite_eq_right hv, ite_eq_right (by simpa using hv)]
   -- the stored facts (`iotaNoCert`)
   have hk4 : erRd s₀.mem ctorP = 4 := Classical.byContradiction fun h =>
@@ -203,7 +203,7 @@ theorem fam_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   by_cases g1 : r1.headD 0 ≠ 0
   · erw [irFamE.k_iota_no_cert.arm1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ g1]
     rw [ite_eq_left (hnc.mp g1)]
-    exact RefE.ret rfl (CorePost.ret hS rfl (by show HW (1 : Word); unfold HW; decide))
+    exact RefE.ret rfl (CorePost.ret hS rfl (by decide))
   erw [irFamE.k_iota_no_cert.arm2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by simpa using g1)]
   rw [ite_eq_right (fun h => g1 (hnc.mpr h))]
   -- the comparand levels
@@ -231,7 +231,7 @@ theorem fam_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   dsimp only [irFamE.k_iota_case3_at]
   subst hr3
   refine RefE.retIf L.Arena.decBool_false_of (fun h => by simpa [decBool] using h)
-    (fun _ => ⟨⟨M2, hS2, hK1.trans hK2, hSt12⟩, rfl, by show HW (1 : Word); unfold HW; decide⟩) fun g0 _ => ?_
+    (fun _ => ⟨⟨M2, hS2, hK1.trans hK2, hSt12⟩, rfl, by decide⟩) fun g0 _ => ?_
   have hsa2 := hsa.keep hSt12.size hSt12.below hsat hspn
   have hsat2 : so.toNat + sn.toNat ≤ (spTop s2.mem).toNat := by rw [hSt12.1]; exact hsat
   have hsm2 := hsm.keep hSt12.size hSt12.below (by rw [← hsmt, hmsz]; exact Nat.le_refl _) hspn
@@ -543,7 +543,7 @@ theorem SpineR.dropW {m : Mem} {off cnt : Word} {xs : Array EIdx} (h : SpineR m 
 
 /-- **One word pushed at the stack top** (`SPN[t] := v`, the top raised to `t + 1`; the top `t`
 in bounds and `CTL` word 136 present). -/
-theorem push1_ok (m : Mem) (v : Word) (hv : v.toNat < 2 ^ 32)
+theorem push1_ok (m : Mem) (v : Word) (hv : HW v)
     (hlen : ¬ m.len64 SPN ≤ spTop m) (hspn : (m.arr64 SPN).size < 2 ^ 63)
     (h136 : (136 : Word).toNat < (m.arr64 CTL).size) :
     MemFrame [SPN] [136] m ((m.set64 SPN (spTop m) v).set64 CTL 136 (spTop m + 1)) ∧
@@ -1347,7 +1347,7 @@ theorem major_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   have hSt12 := hSt1.trans hSt2
   have hpost : ∀ (a : AState), CoreAfter dn s₀.mem m2 a vis fe MM eb →
       CorePost decOptR dn s₀.mem vis fe MM eb ResW ([0, 0], m2) none a :=
-    fun a h => ⟨h, rfl, ⟨by show HW (0 : Word); unfold HW; decide, by show HW (0 : Word); unfold HW; decide⟩⟩
+    fun a h => ⟨h, rfl, ⟨by decide, by decide⟩⟩
   obtain ⟨hlen, hw1, hw2, hw3, hq⟩ := hr1
   by_cases v0 : rm.headD 0 = 0
   · rw [ite_eq_left v0]

@@ -543,7 +543,7 @@ theorem ue_eViewW_lit {m : Mem} {h : Word} (hne : eViewW m h ≠ []) (h8 : (eVie
     all_goals first | (simp at h8; done) | exact g8 ‹_›
 
 /-- **`has_str_lit_go`'s model is the pure walk** at the twin fuel `f.toNat`. -/
-theorem hslW_pure (a : AState) : ∀ (n : Nat) (m : Mem) (f h r : Word), ArenaR m a → H h →
+theorem hslW_pure (a : AState) : ∀ (n : Nat) (m : Mem) (f h r : Word), ArenaR m a → HW h →
     hslW n m f h = some r → hslP a.store f.toNat (decE h) = some (r != 0) := by
   intro n
   induction n with
@@ -637,14 +637,14 @@ theorem hslW_pure (a : AState) : ∀ (n : Nat) (m : Mem) (f h r : Word), ArenaR 
               rw [hslW.k_has_str_lit_go_3.arm2 n f _ m r2 e2'] at hW
               rw [ih m _ _ r hA hz hW]; simp [ueOrS, e1', e2']
 
-theorem ue_beq_ite (x T : Word) (hx : H x) (hT : H T) :
+theorem ue_beq_ite (x T : Word) (hx : HW x) (hT : HW T) :
     ((if x = T then (1 : Word) else 0) != 0) = ((decI x : NIdx) == decI T) := by
   rw [decI_beq x T hx hT]
   by_cases e : x = T <;> simp [e]
 
 /-- **`ue_mentions_go`'s model is the pure walk** at the twin fuel `f.toNat`. -/
-theorem umW_pure (a : AState) (T : Word) (hT : H T) : ∀ (n : Nat) (m : Mem) (f h r : Word),
-    ArenaR m a → H h → umW n m f T h = some r →
+theorem umW_pure (a : AState) (T : Word) (hT : HW T) : ∀ (n : Nat) (m : Mem) (f h r : Word),
+    ArenaR m a → HW h → umW n m f T h = some r →
     umP a.store (decI T) f.toNat (decE h) = some (r != 0) := by
   intro n
   induction n with
@@ -745,7 +745,7 @@ state unchanged. -/
 theorem hsl_callE {p : Prog} (hv : p.lookup "e_view" = some eView)
     (hp : p.lookup "has_str_lit_go" = some hasStrLitGoL) {n : Nat} {m m' : Mem} {a : AState}
     {f h : Word} {r : List Word} (hc : callE p n "has_str_lit_go" [f, h] m = .ok (r, m'))
-    (hA : ArenaR m a) (hh : H h) :
+    (hA : ArenaR m a) (hh : HW h) :
     m' = m ∧ ∃ mp', (hasStrLitGo {} f.toNat (decE h)).run a = .ok ((r.headD 0 != 0, mp'), a) := by
   obtain ⟨s', hs', -, hm, hW⟩ := triple_of_callE (hasStrLitGo_spec p hv hp n ⟨m, Locals.init []⟩ f h) hc
   refine ⟨hs'.symm.trans hm, ?_⟩
@@ -758,7 +758,7 @@ theorem hsl_callE {p : Prog} (hv : p.lookup "e_view" = some eView)
 theorem um_callE {p : Prog} (hv : p.lookup "e_view" = some eView)
     (hp : p.lookup "ue_mentions_go" = some ueMentionsGoL) {n : Nat} {m m' : Mem} {a : AState}
     {f T h : Word} {r : List Word} (hc : callE p n "ue_mentions_go" [f, T, h] m = .ok (r, m'))
-    (hA : ArenaR m a) (hh : H h) (hT : H T) :
+    (hA : ArenaR m a) (hh : HW h) (hT : HW T) :
     m' = m ∧ ∃ mp', (ConRon.Arena.mentionsConstGo (decI T) {} f.toNat (decE h)).run a =
       .ok ((r.headD 0 != 0, mp'), a) := by
   obtain ⟨s', hs', -, hm, hW⟩ :=
@@ -818,7 +818,7 @@ theorem unresolvedConstsError_run {a : AState} {T : NIdx} {b : Bool} {mp : Std.H
 /-- **The `sorryAx` test and the verdict** (`uceE.j1`, the twin's `unresolvedConstsError`). -/
 theorem uce_rest {p : Prog} (hU : UceProg p)
     {n : Nat} {m : Mem} {a : AState} {e w : Word} {er : Err} (hA : ArenaR m a)
-    (hF : PinsFull m a.pins) (he : H e) (hc : uceE.j1 p n e w m = .error er) (hk : er.cls ≠ 0)
+    (hF : PinsFull m a.pins) (he : HW e) (hc : uceE.j1 p n e w m = .error er) (hk : er.cls ≠ 0)
     (wh : String) :
     ∃ ce, (unresolvedConstsError wh (decE e)).run a = .ok (ce, a) ∧ twinCls ce = er.cls := by
   rw [uceE.j1] at hc
@@ -835,7 +835,7 @@ theorem uce_rest {p : Prog} (hU : UceProg p)
   obtain ⟨rfl, hm1⟩ := hW1
   have hm1' : m1 = m := hs1 ▸ hm1.symm
   subst hm1'
-  have hT : H (rdW (m1.arr64 PINS) (1 + 12)) := by
+  have hT : HW (rdW (m1.arr64 PINS) (1 + 12)) := by
     have := hF.names_lt 12 (by decide); rwa [pinW_rdW m1 (1 + 12) (1 + 12) rfl] at this
   simp only [List.headD_cons] at hc
   cases h2 : callW p n "ue_mentions_go" [CWF, rdW (m1.arr64 PINS) (1 + 12), e] m1 with
@@ -890,7 +890,7 @@ never returns (no ok fact is needed); a failure of class `1`/`2` aborts with the
 verdict the twin computes from the related state (for any `where_`: the class does not depend on
 it). Its callees are outside the verdict closure; its program (`UceProg`) is its `G`. -/
 theorem uce_ref {p : Prog} {n : Nat} {m : Mem} {a : AState} {vis : Word} {fe : IFEnv} {e w : Word}
-    (hA : ArenaR m a) (hF : PinsFull m a.pins) (he : H e)
+    (hA : ArenaR m a) (hF : PinsFull m a.pins) (he : HW e)
     (hS : w ≤ 1 → ∃ dn M eb, CoreS dn m a vis fe M eb) (wh : String) :
     RefC (UceProg p) (uceE p n m vis e w) (fun _ => True) (UceClaim (uceT fe wh w (decE e)) a) := by
   rcases hW : uceE p n m vis e w with er | v
@@ -941,7 +941,7 @@ theorem uce_ref {p : Prog} {n : Nat} {m : Mem} {a : AState} {vis : Word} {fe : I
 /-- `uce_ref`'s claim from a failing call. -/
 theorem uce_claim {p : Prog} (hU : UceProg p) (hnv : closedNV p L.Checker.nvFns = true) {n : Nat}
     {m : Mem} {a : AState} {vis : Word} {fe : IFEnv} {e w : Word} {er : Err} (hA : ArenaR m a)
-    (hF : PinsFull m a.pins) (he : H e) (hS : w ≤ 1 → ∃ dn M eb, CoreS dn m a vis fe M eb)
+    (hF : PinsFull m a.pins) (he : HW e) (hS : w ≤ 1 → ∃ dn M eb, CoreS dn m a vis fe M eb)
     (hc : callE p n "unresolved_consts_error" [vis, e, w] m = .error er) (wh : String) :
     UceClaim (uceT fe wh w (decE e)) a er :=
   RefC.run_err (s₀ := ⟨m, Locals.init []⟩) (unresolvedConstsErr_specE p hU.uce n _ vis e w)
@@ -952,7 +952,7 @@ theorem uce_claim {p : Prog} (hU : UceProg p) (hnv : closedNV p L.Checker.nvFns 
 /-- **The site `fail (← unresolvedConstsError where_ e)`** (`w ≥ 2`) as an error claim. -/
 theorem uce_errClaim_hi {α : Type} {p : Prog} (hU : UceProg p)
     (hnv : closedNV p L.Checker.nvFns = true) {n : Nat} {m : Mem} {a : AState} {vis e w : Word}
-    {er : Err} (hA : ArenaR m a) (hF : PinsFull m a.pins) (he : H e) (hw : ¬ w ≤ 1)
+    {er : Err} (hA : ArenaR m a) (hF : PinsFull m a.pins) (he : HW e) (hw : ¬ w ≤ 1)
     (hc : callE p n "unresolved_consts_error" [vis, e, w] m = .error er) (wh : String) :
     ErrClaim (unresolvedConstsError wh (decE e) >>= fun ce => (ConRon.Arena.fail ce : AM α)) a er :=
   fun hk => by
@@ -968,7 +968,7 @@ an error claim. -/
 theorem uce_errClaim_lo {α : Type} {p : Prog} (hU : UceProg p)
     (hnv : closedNV p L.Checker.nvFns = true) {n : Nat} {m : Mem} {a : AState}
     {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {M : ModeMaps} {eb : Word}
-    {e w : Word} {er : Err} (hS : CoreS dn m a vis fe M eb) (he : H e) (hw : w ≤ 1)
+    {e w : Word} {er : Err} (hS : CoreS dn m a vis fe M eb) (he : HW e) (hw : w ≤ 1)
     (hc : callE p n "unresolved_consts_error" [vis, e, w] m = .error er) (wh : String) :
     ErrClaim (unresolvedConstsErrorL fe.strLit wh (decE e) >>= fun ce =>
       (ConRon.Arena.fail ce : AM α)) a er :=
