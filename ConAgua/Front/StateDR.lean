@@ -18,13 +18,12 @@ public import Std.Tactic.BVDecide.Normalize.Prop
 (`IdTable.lean`'s `TblR`: a dense array plus a sparse overflow, every handle word below `2^32`, as
 the stores' refinements require); the declarations are `DECL`/`DLP` (`DeclsF`).
 
-The theorems (`frontInit_refines`, `applyNStr_refines`, `applyNNum_refines`, `applyLevel_refines`)
-are triples of the shape of `internNStr_refinesA` (`ArenaRel.lean`): from `ArenaR` and `StateDR`,
-the twin's operation succeeds and both relations hold of the final memory and the twin's final
-arena state / result. `strPut_spec`: the pool grows by the input bytes, both relations carried.
-
-The L side is the model equation of each spec (`applyNStrW … = some m'`); the proofs here are by
-hand: the model's cases, the store's `*intern_correct`, the frames.
+`frontInit_refines` is a triple of the shape of `internNStr_refinesA` (`ArenaRel.lean`): from
+`ArenaR` and `StateDR`, the twin's `StateD.init` succeeds and both relations hold of the final memory
+and the twin's final arena state. The pieces of the name and level entries' refinements are here too
+(each interning under `ArenaD` with its frame, `StateDR.putName`/`putLevel`/`putExpr`, the `nstr`
+hit); the refinements themselves, one per function for both outcomes, are in `ApplyRecRef.lean` and
+`ApplyExprRef.lean`.
 -/
 
 open Std.WP
