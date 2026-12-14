@@ -135,3 +135,71 @@ stages. `level_get0` has no reader left and is gone.
   `tests/corners`: 26 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60).
 * `init435` (`--jobs=1`, `instructions:u`, one run, accept): 203.165556 G (master before the lane
   203.152739 G: +0.006 %).
+
+## 3. Stage 3: declaration lines
+
+### Design
+
+* `decl_cv` reads by the rejecting `name_get`, `expr_get` and `lp_put` (its loop by `name_get`),
+  in `parseCVD`'s order; `apply_decl`'s value read by `expr_get`. The install of an inductive
+  block (`ind_cv`) needs `lp_put`'s loop with the class-`0` read until its stage: `lp_put0`
+  (`lpLoop0`), the same model (`lpPutW`), so `ind_cv`'s proofs only change the spec's name
+  (`lpPut0_spec`).
+* **The unknown quotient kind**: `decl_kind` (`pl == 24`) rejects flag `0` with
+  `R_UNKNOWN_QUOTIENT_KIND` (flag `5`, an escaped spelling, stays class `0`: D3). Its claim needs
+  the scanner's converse, as the definitions' `safety` (`SafeLink`): `DeclQuotR` (`FrontE.lean`), a
+  `quot` record whose kind con-leche reads as one of the four kinds does not get flag `0`;
+  `QuotLink b` (`LineRef.lean`) on every declaration line, proved for every input by `quotLink`
+  (`Verdict/FrontQuotE.lean`, a helper's: `strCode_kind`, `quot_loop'`, `quotEntry_link'`,
+  `declLine_quot`, as `FrontSafeE.lean`'s). `FrontLineG`, `FrontRunG`, `ApplyDLineG`,
+  `ApplyDeclG`, `DeclKindG` carry it beside `safe`; `frontRun_errClaim` proves it itself (no new
+  argument for its three callers).
+* `apply_decl` reads `decl_cv` through its run (`callE`, `declCv_ref` through `RefC.run_err`,
+  `claimR_of_parseCVD`: `processLineCoreD` reads the common data first) and the value by its
+  unified model (`valueFail_run`: a `safe` definition, a theorem, an opaque that is not `unsafe`,
+  the common data read, then `getDeclD` fails; the tables after `decl_cv` by `cvW_frame`).
+  `applyDecl_ref` takes `f.pl ≠ 25` (`apply_dline` calls it only there); `applyDecl_specE`,
+  `applyDLine_specE`, `frontLine_specE` take `ExprLookups p` (for `exprGet_specE`).
+
+### Changes (stage 3)
+
+* `ApplyDecl.lean`: `lpLoop`/`declCv`/`applyDecl` read by the rejecting getters; `lpLoop0`,
+  `lpPut0`, their specs; `decl_kind`'s quotient-kind reject; `DeclLookups.lp_put0`.
+* `DeclCvRef.lean` (new): the unified models of `lp_put` (loop) and `decl_cv`; `lpLoopE_ref`,
+  `lpPut_ref`, `declCv_ref`.
+* `ApplyDLineRef.lean`: `quotUnknown_run`, the quotient-kind arm of `declKind_ref`,
+  `claimR_of_parseCVD`, `cvW_frame`, `valueFail_run`, `applyDecl_ref` rewritten for the two new
+  error sources.
+* `FrontE.lean` (`DeclQuotR`), `LineRef.lean` (`QuotLink`), `Verdict/FrontQuotE.lean` (new).
+* `IndApply.lean`: `ind_cv` calls `lp_put0`; `IndApplySpec2`: `lpPut0_spec`.
+* Generated: `nvFns` (out: `decl_cv`, `lp_put`, `pre_decl_cv`, `pre_lp_put`; in: `lp_put0`,
+  `pre_lp_put0`), the program, `checker.s`. `frontFns` gains `lp_put0` (273).
+* Fixtures (`tests/corners`, `prop_proj.ndjson` with one declaration line appended): `decl_*`
+  (name, type, universe parameter, three values, quotient kind), con-ron 1 on each, this branch 1.
+
+### Checks (stage 3)
+
+* `scripts/gates.sh`: 17 OK (after two imports for `shake`).
+* `diff-e2e --refs`: 843/843 agree, REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0.
+  `tests/corners`: 33 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60).
+* `init435` (`--jobs=1`, `instructions:u`, one run, accept): 203.165521 G (lane start
+  203.152739 G: +0.006 %).
+
+## 4. The install of an inductive block: the plan's premise does not hold
+
+The ronsync21 plan (§5) kept the install path (`install_ind_d`, `inst_*`, `ind_cv`,
+`parse_rule_d`) on class-`0` reads because "the twin's `installIndD` re-reads what `validateIndD`
+read, which cannot fail after it". It reads more than that. `installIndD` (con-ron
+`ExportC.lean`) calls `parseCVD` on every type, constructor and recursor record and `parseRuleD` on
+every rule; `validateIndD` read only the types' and constructors' names and types, the `all`
+lists, the listed constructors, the constructors' `induct`, and (not for a nested block) the
+recursors' names. First reads at install, each `.invalid` on an unbound index in the twin:
+
+* every record's universe parameter names (`levelParams.mapM StateD.name`);
+* a recursor's type (`getDeclD`), and its name in a nested block;
+* every rule's constructor name and right-hand side (`parseRuleD`).
+
+L reads them by `name_get0`/`expr_get0`/`lp_put0` (class `0`: exit 3). Measured, con-ron ec96f761
+against this branch, on `prop_proj.ndjson` with one index of its inductive line replaced by `999`
+(`_tmp/d63/indfx/`): a type's universe parameter, a recursor's type, a rule's right-hand side, a
+listed constructor (the last a `validateIndD` read, stage 4): con-ron 1, checker 3 on each.

@@ -47,3 +47,14 @@
 1 expr_proj_name_undefined.ndjson
 1 expr_proj_struct_undefined.ndjson
 1 expr_index_rebound.ndjson
+# The same on declaration lines (D63, fixed for declaration lines by lane d63-lookups, stage 3):
+# con-leche's prop_proj.ndjson with one declaration line appended that reads an unbound name (its
+# own, a universe parameter's), an unbound expression (its type, a definition's, a theorem's or an
+# opaque's value), or names an unknown quotient kind.
+1 decl_name_undefined.ndjson
+1 decl_type_undefined.ndjson
+1 decl_lparam_undefined.ndjson
+1 decl_def_value_undefined.ndjson
+1 decl_thm_value_undefined.ndjson
+1 decl_opaque_value_undefined.ndjson
+1 decl_quot_kind_unknown.ndjson

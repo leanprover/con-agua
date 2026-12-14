@@ -62,6 +62,13 @@ an escaped spelling of `safe` has flag `2`, where `decl_kind` aborts with class 
 def DeclSafeR (d : DeclRec) (f : DFld) : Prop :=
   ∀ cv v h s, d = .defn cv v h s → s = "safe" → f.flag ≠ 0
 
+/-- The scanner's quotient-kind converse, the half `DeclR`'s `QuotR` does not state: a `quot`
+record whose kind con-leche reads as one of the four kinds does not have `flag = 0` (flag `0` is
+another string without an escape, where `decl_kind` rejects as the twin does; an escaped spelling
+has flag `5`, where `decl_kind` aborts with class `0`). -/
+def DeclQuotR (d : DeclRec) (f : DFld) : Prop :=
+  ∀ cv k, d = .quot cv k → (k = "type" ∨ k = "ctor" ∨ k = "lift" ∨ k = "ind") → f.flag ≠ 0
+
 /-! ### The three decline sites of `decl_kind`: the twin's record verdicts -/
 
 theorem axUnsafe_run (st : StateD) (a : AState) (cv : CVRec) (cvp : IConstantVal)

@@ -4,6 +4,7 @@ public import ConAgua.Front.FrontPreOK
 public import ConAgua.Front.DriverRefine
 public import ConAgua.Checker.FrontProg
 import ConAgua.Verdict.FrontValidE
+import ConAgua.Verdict.FrontQuotE
 import ConAgua.Final.TwinVerdict
 import all ConAgua.Front.Driver
 
@@ -199,10 +200,11 @@ theorem lineStep_ok (D : Array IDeclaration) (b : ByteArray) {m m' : Mem} {i : U
 /-! ## The driver -/
 
 /-- What the driver's error arms assume: the lifted callees' closure and the scanner's `safety`
-converse on the input (the twin's name reads, `XV`, come from the invariant: `xOfTwin`). -/
+and quotient-kind converses on the input (the twin's name reads, `XV`, come from the invariant: `xOfTwin`). -/
 structure FrontRunG (p : Prog) (b : ByteArray) : Prop where
   nv : closedNV p _root_.L.Checker.nvFns = true
   safe : SafeLink b
+  quot : QuotLink b
 
 section loop
 variable {p : Prog} (hP : LineLookups p) (D : Array IDeclaration) (b : ByteArray)
@@ -259,12 +261,12 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
     have := ln.toNat_lt; omega
   have hR := frontLine_ref hP h64 hsize n hm hI.1.2.1 hI.1.2.2.1 hI.1.2.2.2.1.1 hI.1.2.2.2.2 i hiN f
   have hs := frontLine_specE p hP.front_line hP.apply_dline hP.apply_ind hP.apply.decl.apply_decl
-    hP.apply.decl.decl_kind n ⟨m, Locals.init []⟩ i.toUInt64 f
+    hP.apply.decl.decl_kind hP.apply.decl.expr n ⟨m, Locals.init []⟩ i.toUInt64 f
   rcases h1 : callE p n "front_line" [i.toUInt64, f] m with e1 | ⟨r1, m1⟩
   · rw [frontRunE.k_front_line.none]
     intro hG hk
     obtain ⟨r, q, hsc, ⟨hpl, hc⟩ | ⟨hpl, hc1⟩⟩ := RefC.run_err hs (fun e h0 h => absurd h0 h) hG.nv
-      ⟨⟨hG.nv, L.Front.Ind.xOfTwin D a st hI.1.2.2.2.1⟩, hG.safe⟩ hR h1 hk
+      ⟨⟨hG.nv, L.Front.Ind.xOfTwin D a st hI.1.2.2.2.1⟩, hG.safe, hG.quot⟩ hR h1 hk
     · exact finishFrom_fail fin st b i lineNo a r q hi hu hsc (hf ▸ hpl) e1.cls (claimR_of_pre D hc hk)
     · rw [hc1]; exact finishFrom_misplaced fin st b i lineNo a r q hi hu hsc (hf ▸ hpl)
   obtain ⟨s1, hs1, -, hpost⟩ := RefC.run_ok hs hR h1
@@ -495,7 +497,7 @@ theorem frontRun_errClaim (fin : Bool) (D : Array IDeclaration) (b : ByteArray)
     {e : Err} (he : callE L.Checker.checkerProg n "front_run" [] m = .error e) :
     ErrClaimV (parseFin fin b) a₀ e :=
   RefC.run_err (frontRun_specE frontAllProg rfl n ⟨m, Locals.init []⟩) (fun _ h0 h => absurd h0 h)
-    L.Front.Ind.frontAllProg_nv ⟨L.Front.Ind.frontAllProg_nv, hSL⟩
+    L.Front.Ind.frontAllProg_nv ⟨L.Front.Ind.frontAllProg_nv, hSL, quotLink h64 b hsize⟩
     (frontRun_ref frontAllProg_line D b h64 hsize fin rfl n h₀)
     (by rw [callE_frontAll (by decide) n [] m]; exact he)
 

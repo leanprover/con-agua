@@ -58,6 +58,13 @@ def SafeLink (b : ByteArray) : Prop :=
     scanLineLoop b j true 0 0 .absent = .ok r e → (declLineN b.data j.toUInt64).pl ≠ 0 → r = .decl d →
       DeclSafeR d (declLineN b.data j.toUInt64)
 
+/-- The scanner's quotient-kind converse on the declaration lines of `b` (`DeclQuotR`, which
+`decl_kind`'s claim takes), as `SafeLink`. -/
+def QuotLink (b : ByteArray) : Prop :=
+  ∀ (j : USize) (r : LineRec) (e : USize) (d : DeclRec),
+    scanLineLoop b j true 0 0 .absent = .ok r e → (declLineN b.data j.toUInt64).pl ≠ 0 → r = .decl d →
+      DeclQuotR d (declLineN b.data j.toUInt64)
+
 /-- The lookups of a line: the scanner, the name and level steps, the expression and declaration
 lines. -/
 structure LineLookups (p : Prog) : Prop extends DLineLookups p where
@@ -80,10 +87,11 @@ l_model frontLine_specE (p : Prog) (hf : p.lookup "front_line" = some frontLine)
   (hdl : p.lookup "apply_dline" = some applyDLine)
   (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd)
   (hd : p.lookup "apply_decl" = some applyDecl) (hk : p.lookup "decl_kind" = some declKind)
+  (hE : ExprLookups p)
   fns [hf ↦ frontLineE]
   specs [callW_spec p n "skip_ws", callW_spec p n "line_rec",
     callE_spec p n "apply_rec",
-    callE_spec p n "apply_expr", applyDLine_specE p hdl hi hd hk n]
+    callE_spec p n "apply_expr", applyDLine_specE p hdl hi hd hk hE n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE] heartbeats 1000000
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -169,10 +177,11 @@ end scan
 /-! ## The refinement -/
 
 /-- What `front_line`'s error arms assume: `apply_dline`'s (`ApplyIndG`) and the scanner's
-`safety` converse on the input (`SafeLink`). -/
+`safety` and quotient-kind converses on the input (`SafeLink`, `QuotLink`). -/
 structure FrontLineG (p : Prog) (b : ByteArray) (st : StateD) (a : AState) : Prop where
   ind : L.Front.Ind.ApplyIndG p st a
   safe : SafeLink b
+  quot : QuotLink b
 
 /-- **A failing line's claim**: con-leche's scan reads a record at `i`, and either it stands where
 it may (`lineRecPlaced first`) and con-ron's `applyLine` fails on it with the error's class, in the
@@ -321,7 +330,8 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
       · rw [h5] at hR'; rw [frontLineE.k_apply_dline.none]
         intro hG hk
         obtain ⟨⟨d, hrd⟩, hC⟩ := hR' ⟨hG.ind, fun h0 d hd => by
-          rw [← hjs]; exact hG.safe j r e' d hloop (by rw [hjs]; exact h0) hd⟩ hk
+          rw [← hjs]; exact hG.safe j r e' d hloop (by rw [hjs]; exact h0) hd, fun h0 d hd => by
+          rw [← hjs]; exact hG.quot j r e' d hloop (by rw [hjs]; exact h0) hd⟩ hk
         subst hrd
         rcases hC with ⟨hf0, hC⟩ | ⟨hf0, hc⟩
         · exact ⟨_, q', hsc, .inl ⟨by subst hf0; rfl, hC⟩⟩
@@ -431,7 +441,7 @@ theorem frontLine_refines {p : Prog} (hP : LineLookups p) (b : ByteArray)
     invoke p (exec p n) "front_line" [i.toUInt64, first]
     ⦃fun r s' => ∀ nx, r = [1, nx] → LineStep b i (first != 0) nx st a₀ s'.mem; ⊤⦄ :=
   triple_post (RefC.triple (frontLine_specE p hP.front_line hP.apply_dline hP.apply_ind
-      hP.apply.decl.apply_decl hP.apply.decl.decl_kind n s₀ i.toUInt64 first)
+      hP.apply.decl.apply_decl hP.apply.decl.decl_kind hP.apply.decl.expr n s₀ i.toUInt64 first)
     (frontLine_ref hP h64 hsize n hm hR hD hok hmode i hi first)) fun r _ ⟨_, h⟩ nx hr => by
     subst hr
     rcases h.res with ⟨h0, -⟩ | ⟨nx', h1, hS⟩ | ⟨c, h1, -⟩

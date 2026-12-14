@@ -100,7 +100,7 @@ l_model cv_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (
     (hb : b.size < 2 ^ 63)
   fns [hI.ind_cv ↦ cvW void]
   specs [nameGet0_spec p hL.decl.expr.front n, exprGet0_spec p hL.decl.expr n,
-    lpPut_spec p hL.decl b hb n]
+    lpPut0_spec p hL.decl b hb n]
   pre [s₀.mem.arr8 IN = b]
   keep [hL.decl.expr.no_st8]
   grind [arena_grind] guards ["name_get0", "expr_get0"]

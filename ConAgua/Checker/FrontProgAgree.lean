@@ -12,7 +12,7 @@ public meta import ConAgua.Front.FrontRun
 /-!
 # `checkerProg` agrees with `frontAllProg` on what `front_run` reaches (lane `pipeline`)
 
-The 272 functions reachable from `front_run` in `checkerProg` (`frontFns`): each is bound in
+The 273 functions reachable from `front_run` in `checkerProg` (`frontFns`): each is bound in
 `checkerProg` as in `L.Front.frontAllProg`, one lookup each, by position (`front_agree`, below). `frontAllProg` binds three more functions that `checkerProg` does not
 (`validate`, `str_put`, `apply_ind_line`: nothing reachable from `check` calls them), so the
 lookup bundles of `frontRun_refines` do not hold at `checkerProg`; `FrontProg.lean` transfers the
@@ -102,7 +102,7 @@ elab "front_agree" : tactic => do
       frontLk pc pf g
       setGoals gs.tail
 
-/-- The functions reachable from `front_run` in `checkerProg` (272). -/
+/-- The functions reachable from `front_run` in `checkerProg` (273). -/
 def frontFns : List FnName :=
   ["front_run", "front_init", "front_line", "line_rec", "intern_nanon", "name_put", "intern_zero",
    "level_put", "skip_ws", "nanon_find", "nanon_push", "nsp_find", "nsp_put", "zero_find", "zero_push",
@@ -125,7 +125,7 @@ def frontFns : List FnName :=
    "expr_get", "expr_get0", "mk_app", "mk_lam", "mk_forall", "mk_let", "mk_proj", "ls_put", "intern_ls", "intern_const",
    "nat_dec", "intern_lit", "intern_lit_str", "rec_decl_obj", "decl_code", "if_reset", "ifr_alloc",
    "ind_obj", "vi_unsafe", "vi_flags_go", "vi_nparams", "vi_map", "vi_listed", "ifl_nodup", "vi_tail", "dind_alloc",
-   "inst_types", "inst_ctors", "inst_recs", "decl_push", "lp_put", "hex_val", "hints_num", "scan_rules",
+   "inst_types", "inst_ctors", "inst_recs", "decl_push", "lp_put", "lp_put0", "hex_val", "hints_num", "scan_rules",
    "esc_sur", "lit_hash", "nstr_find", "nstr_push", "der_b", "intern_app", "intern_lam", "intern_forall",
    "intern_letE", "intern_proj", "ls_find", "ls_push", "const_find", "const_push", "dec_chunk", "nat_mad",
    "nat_dec_chunks", "nat_dec_split", "nat_dec_big", "nat_mul", "mul_zeros", "mul_row", "sub_row",
