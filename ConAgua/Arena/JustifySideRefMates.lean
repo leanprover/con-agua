@@ -274,7 +274,7 @@ def nmP (P : Array Word) (bo j : Nat) : Word := rdN P ((rdN P (bo + j)).toNat + 
 
 theorem block_names_dec {P : Array Word} {t : Nat} : ∀ (k bo : Nat) (block : List IConstantInfo),
     decCIs (trunc P t) bo k = some block → 0 < bo → (∀ j < k, rdN P (bo + j) ≠ 0) →
-    block.length = k ∧ ∀ j (hj : j < k), ∃ h : j < block.length,
+    block.length = k ∧ ∀ j, j < k → ∃ h : j < block.length,
       (decI (nmP P bo j) : NIdx) = block[j].name ∧ HW (nmP P bo j) ∧
       (rdN P (bo + j)).toNat + CI.cv.toNat < P.size ∧ bo + j < P.size := by
   intro k
