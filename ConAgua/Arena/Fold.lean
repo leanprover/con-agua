@@ -4,7 +4,6 @@ meta import ConAgua.L.Semantics
 meta import ConAgua.Arena.Store
 public import ConAgua.Arena.FoldL
 import all ConAgua.Arena.FoldL
-public import ConAgua.Arena.Lift
 public import ConAgua.Arena.ExprViewOk
 import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr

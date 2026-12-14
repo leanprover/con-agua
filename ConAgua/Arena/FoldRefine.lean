@@ -6,10 +6,7 @@ public import ConAgua.Arena.WriteSets
 import ConAgua.Arena.DerRel
 import ConAgua.Arena.AddWord
 public import Std.Tactic.BVDecide.Normalize.Prop
-import ConAgua.Arena.View
 import ConAgua.Arena.IndView
-import ConAgua.Arena.SimLib
-public import ConAgua.Arena.DerRelBase
 public import ConRon.Arena.ExprOps
 import ConRon.Bridge.Rel
 import ConAgua.L.WordOff

@@ -2,9 +2,7 @@ module
 
 public import ConAgua.Arena.WhnfIota
 import all ConAgua.Arena.WhnfIota
-public import ConAgua.Arena.View
 import ConAgua.Arena.SimLib
-import ConAgua.L.ModelGen
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 public import Std.Tactic.BVDecide.Normalize.BitVec
