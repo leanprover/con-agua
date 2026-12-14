@@ -5,7 +5,6 @@ import ConAgua.L.ModelGen
 public import ConAgua.Front.IndAlloc
 public import ConAgua.Arena.IndView
 public import ConAgua.Front.ApplyDecl
-public import ConAgua.Front.ApplyRecRef
 public import ConAgua.Front.ApplyExprRef
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.GrindAttr

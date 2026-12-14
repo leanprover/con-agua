@@ -5,7 +5,6 @@ public import ConAgua.Front.IndApplyRefine3
 import ConAgua.Checker.NoVerdictTree
 import all ConAgua.Front.IndApplyRefine3
 import ConAgua.L.ModelGen
-public import ConAgua.Checker.NoVerdictFns
 import all ConAgua.Front.IndApply
 import ConAgua.L.WordOff
 

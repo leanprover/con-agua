@@ -7,12 +7,9 @@ import ConAgua.Front.IndInstallRefine5
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Front.IndApplyRefine
-import ConAgua.Front.IndInstallRefine3
-import ConAgua.Front.IndInstallRefine4
 public import ConAgua.Front.IndApplySpec2
 public import ConAgua.Front.IndFieldsSpec
 import all ConAgua.Front.IndApply
-import ConAgua.L.WordOff
 
 @[expose] public section
 
