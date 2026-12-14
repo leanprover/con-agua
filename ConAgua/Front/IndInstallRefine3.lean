@@ -157,7 +157,7 @@ theorem rule_ref (p : Prog) {G : Prop} {m : Mem} {st : StateD} (a : AState) (hD 
 
 /-- What an ok `ind_rules_go` from `m` gives at `m'`: the pool written only in the rules' slice from
 the `j`-th on, each of those rules the twin's. -/
-abbrev RulesGoPost (st : StateD) (a : AState) (lo o : Word) (rules : List RuleRec) (m : Mem)
+abbrev RulesGoPost (st : StateD) (a : AState) (lo : Word) (rules : List RuleRec) (m : Mem)
     (j : Word) (m' : Mem) : Prop :=
   MemFrame [DLP] [] m m' ∧
     (∀ i, (i < lo.toNat + Rule.size.toNat * j.toNat ∨ lo.toNat + Rule.size.toNat * rules.length ≤ i) →
@@ -177,7 +177,7 @@ theorem rulesGo_ref (p : Prog) {G : Prop} {st : StateD} (a : AState) {lo o l : W
       (∀ k (hk : k < rules.length), RuleF m (o.toNat + 3 * k) rules[k]) →
       lo.toNat + Rule.size.toNat * rules.length ≤ (m.arr64 DLP).size → 1 ≤ lo.toNat →
       j.toNat ≤ rules.length →
-      RefC G (rulesGoE p n m lo o l j) (fun v => RulesGoPost st a lo o rules m j v.2)
+      RefC G (rulesGoE p n m lo o l j) (fun v => RulesGoPost st a lo rules m j v.2)
         (ErrClaim ((rules.drop j.toNat).mapM (ConRon.Arena.Frontend.parseRuleD st)) a)
   | 0, _, _, _, _, _, _, _ => by
     simp only [rulesGoE.eq_def]; exact fun _ hk => absurd Err.cls_outOfFuel hk
@@ -403,7 +403,7 @@ theorem recR_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p
   have ht3 : topN m₃ DLP = topN m DLP + CI.recSize.toNat + Rule.size.toNat * rc.rules.length := by
     rw [Q5, ht1]
   have hs3 : (m₃.arr64 DLP).size = (m.arr64 DLP).size := by rw [Q2.size DLP, hs1]
-  have hC := cv_ref hAL hII hb n a Q6 (by rw [Q2.bytes, Pq.bytes]; exact hm) n0.1 y0.1 l0 (by omega)
+  have hC := cv_ref hAL hb n a Q6 (by rw [Q2.bytes, Pq.bytes]; exact hm) n0.1 y0.1 l0 (by omega)
     (by rw [hq1, ht3]; omega) (q := q1 + CI.cv) (cv := rc.cv)
   rcases h3 : cvE p n m₃ (q1 + CI.cv) (wd m IFR r.toNat) (wd m IFR (r.toNat + 1)) (wd m IFR (r.toNat + 2))
     with e | ⟨u, m₄⟩

@@ -223,6 +223,7 @@ ConAgua/Checker/PrepProgChecker.lean	public import ConAgua.Checker.PrepProgHoist
 ConAgua/Checker/RomProg0.lean	public import ConAgua.Arena.LevelIntern	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Checker/RomProg0.lean	public import ConAgua.Arena.LevelSubstLP	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Final/Statement.lean	public import ConAgua.Final.Load	# the build needs it: re-exports the final theorem's L-level vocabulary (ACCEPT, loadMem, moved to Final/Load.lean) to the importers of Statement
+ConAgua/Front/ApplyExpr.lean	public import ConAgua.Front.ExprIface	# the build needs it: ApplyDecl reaches itemsN, rdNatN, NONE only through this re-export (lane d63-lookups, s12: the ls_put model that used them here is gone)
 ConAgua/Front/Driver.lean	public import ConAgua.Arena.Pool	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
 ConAgua/Front/IndAlloc.lean	public import ConAgua.L.Examples	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Front/IndApply.lean	public import ConAgua.Front.ApplyDecl	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it

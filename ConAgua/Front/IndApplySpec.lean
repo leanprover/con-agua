@@ -132,7 +132,7 @@ l_model iflEq_spec (p : Prog) (hL : IndApplyLookups p)
 
 /-! ## `validateIndD`'s loops: models -/
 
-/-- A table lookup (`name_get0`, `expr_get0`): the handle word of a bound id. -/
+/-- An ok table lookup (`name_get`, `expr_get`): the handle word of a bound id. -/
 def lkW (m : Mem) (b : ArrId) (x : Word) : Option Word :=
   if tblOK m b x = true then some (tblW m b x) else none
 

@@ -261,8 +261,8 @@ theorem loop_ref (fin : Bool) (K : Mem → Prop) (hK : ∀ m m', K m → DGrow m
     have := ln.toNat_lt; omega
   have hR := frontLine_ref hP h64 hsize n hm hI.1.2.1 hI.1.2.2.1 hI.1.2.2.2.1.1 hI.1.2.2.2.2 i hiN f
   have hs := frontLine_specE p hP.front_line hP.apply_dline hP.apply_ind hP.apply.decl hP.apply
-    hP.install n
-    ⟨m, Locals.init []⟩ i.toUInt64 f
+    hP.install hP.apply.decl.expr hP.apply_nstr hP.apply_nnum hP.apply_level
+    hP.apply_str hP.apply_rec n ⟨m, Locals.init []⟩ i.toUInt64 f
   rcases h1 : callE p n "front_line" [i.toUInt64, f] m with e1 | ⟨r1, m1⟩
   · rw [frontRunE.k_front_line.none]
     intro hG hk

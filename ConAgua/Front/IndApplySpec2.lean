@@ -18,7 +18,8 @@ import ConAgua.Checker.NoVerdictTree
 
 The models of the install functions (`IndApply.lean`): the constant records are allocated in
 `DLP`'s pool (`allocW m DLP`, `dind_alloc` is `ifl_alloc`'s code on `DIND = DLP`), a constant's
-universe parameters by `lp_put` (`lpPutW`), the block pushed by `decl_push` (`pushW`).
+common data read by `decl_cv` (`declCvE`: name, type, universe parameters by `lp_put`), the block
+pushed by `decl_push` (`pushW`).
 -/
 
 set_option experimental.vcgen true

@@ -195,7 +195,7 @@ theorem lkW_congr {m m' : Mem} {B : ArrId} (h : TblSame m m' B) (x : Word) :
     lkW m' B x = lkW m B x := by
   unfold lkW; rw [tblOK_congr h, tblW_congr h]
 
-/-- The lookup of `vi_map_go`: `name_get0` (`f = 0`) or `expr_get0`. -/
+/-- The ok lookup of `vi_map_go`: `name_get` (`f = 0`) or `expr_get`. -/
 def mapLk (m : Mem) (f x : Word) : Option Word := if f = 0 then lkW m NID x else lkW m EID x
 
 /-- `vi_map_go`'s lookup, both outcomes: `name_get` (`f = 0`) or `expr_get`. -/

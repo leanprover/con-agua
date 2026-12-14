@@ -168,7 +168,7 @@ def frontAllProg : Prog := L.Scan.Validator.valProg ++
    ("hints_word", hintsWord), ("match_dlit", matchDlit), ("str_code", strCode), ("hints_val", hintsVal),
    ("d_member", dMember), ("decl_val", declVal), ("decl_code", declCodeF),
    ("rec_decl_obj", recDeclObj), ("rec_decl_line", recDeclLine),
-   ("lp_put", lpPut), ("lp_put0", lpPut0), ("decl_kind", declKind), ("decl_push", declPush), ("decl_cv", declCv),
+   ("lp_put", lpPut), ("decl_kind", declKind), ("decl_push", declPush), ("decl_cv", declCv),
    ("apply_decl", applyDecl), ("apply_dline", applyDLine)] ++
   L.Front.Ind.indFieldsFns ++ L.Front.Ind.indApplyFns ++ L.Arena.levelProg ++ [("e_view", L.Ind.eView)]
 

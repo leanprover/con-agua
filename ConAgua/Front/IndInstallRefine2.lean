@@ -184,7 +184,7 @@ theorem type_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   rw [r0, r1, r2]
   have hq1 : (q1 + CI.cv).toNat = q1.toNat + CI.cv.toNat := L.toNat_add_of_lt _ _ (by omega)
-  have hC := cv_ref hAL hII hb n a hL1 (by rw [Mem.arr8_set64_apply, P1.bytes]; exact hm) n0.1 y0.1
+  have hC := cv_ref hAL hb n a hL1 (by rw [Mem.arr8_set64_apply, P1.bytes]; exact hm) n0.1 y0.1
     l0 (by omega) (by rw [hq1, ht1]; omega) (cv := ty.cv) (q := q1 + CI.cv)
   rcases h2 : cvE p n (m₁.set64 DLP q1 3) (q1 + CI.cv) (wd m IFR t.toNat) (wd m IFR (t.toNat + 1))
       (wd m IFR (t.toNat + 2)) with e | ⟨u, m₂⟩
@@ -264,7 +264,7 @@ theorem ctorR_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups 
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   rw [r0, r1, r2]
   have hq1 : (q1 + CI.cv).toNat = q1.toNat + CI.cv.toNat := L.toNat_add_of_lt _ _ (by omega)
-  have hC := cv_ref hAL hII hb n a hL1 (by rw [Mem.arr8_set64_apply, P1.bytes]; exact hm) n0.1 y0.1
+  have hC := cv_ref hAL hb n a hL1 (by rw [Mem.arr8_set64_apply, P1.bytes]; exact hm) n0.1 y0.1
     l0 (by omega) (by rw [hq1, ht1]; omega) (cv := ct.cv) (q := q1 + CI.cv)
   rcases h2 : cvE p n (m₁.set64 DLP q1 4) (q1 + CI.cv) (wd m IFR c.toNat) (wd m IFR (c.toNat + 1))
       (wd m IFR (c.toNat + 2)) with e | ⟨u, m₂⟩

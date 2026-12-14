@@ -210,7 +210,7 @@ def CvPost (st : StateD) (a : AState) (cv : CVRec) (m : Mem) (q : Word) (m' : Me
 /-- **`ind_cv`, both outcomes**: an ok run is `CvPost`; a reject is the twin's `parseCVD`
 failing (`decl_cv`'s reads, `declCv_ref`). -/
 @[refines_part ConRon.Arena.Frontend.parseCVD "a block's constant values (ind_cv)"]
-theorem cv_ref {p : Prog} (hAL : IndApplyLookups p) (hII : IndInstallLookups p) {b : ByteArray}
+theorem cv_ref {p : Prog} (hAL : IndApplyLookups p) {b : ByteArray}
     (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
     (hm : m.arr8 IN = b.data) {q nm lps ty : Word} {cv : CVRec}
     (hnm : nm.toNat = cv.name) (hty : ty.toNat = cv.type) (hlps : ItemsR (listN b.data lps) cv.levelParams)

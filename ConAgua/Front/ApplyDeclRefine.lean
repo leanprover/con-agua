@@ -9,8 +9,7 @@ public import ConAgua.Front.StateDR
 /-!
 # The declaration records' writes: `DLP`, `DECL`
 
-What `lp_put`'s and `decl_push`'s writes do to `DLP` and `DECL` (`lp_fin`, `lpLoopM_facts` for
-`lp_put0`, `pushW_facts`), the declarations relation appended to (`DeclsF.push`), the twin's
+What `lp_put`'s and `decl_push`'s writes do to `DLP` and `DECL` (`lp_fin`, `pushW_facts`), the declarations relation appended to (`DeclsF.push`), the twin's
 `mapM st.name` over bound names (`mapM_name`), and `decl_kind`'s ok results (`DeclKindOk`). The
 record `apply_decl` pushes refines con-ron's declaration step by `declPush_refines`
 (`DeclCvRef.lean`); `apply_decl`'s refinement for both outcomes (`applyDecl_ref`) is in
@@ -58,82 +57,6 @@ theorem lp_fin (m : Mem) (top cnt : Word) (hr : 1 + top.toNat + cnt.toNat ≤ (m
   refine ⟨MemFrame.set64 _ _ (by decide) _ _, fun j hj => ?_, ?_⟩
   · rw [arr_set64, ite_eq_right (fun h => by simp at h; omega)]
   · rw [arr_set64, ite_eq_left ⟨by simp, by omega⟩]
-
-theorem lpLoopM_facts (b : Array UInt8) (top : Word) : ∀ (m : Mem) (i cnt : Word) (m' : Mem),
-    lpLoopM b m top i cnt = some m' →
-    1 + top.toNat + cnt.toNat ≤ (m.arr64 DLP).size → (m.arr64 DLP).size < 2 ^ 63 →
-    (lsCntN b i cnt).toNat = cnt.toNat + (itemsN b i).length ∧
-    MemFrame [DLP] [] m m' ∧
-    1 + top.toNat + (lsCntN b i cnt).toNat ≤ (m.arr64 DLP).size ∧
-    (∀ j, 0 < j → j < 1 + top.toNat + cnt.toNat → (m'.arr64 DLP)[j]? = (m.arr64 DLP)[j]?) ∧
-    (∀ k (hk : k < (itemsN b i).length),
-      (m'.arr64 DLP)[1 + top.toNat + cnt.toNat + k]? = some (tblW m NID (itemsN b i)[k])) ∧
-    (∀ x ∈ itemsN b i, tblOK m NID x = true) ∧
-    (m'.arr64 DLP)[0]? = some (top + lsCntN b i cnt) := by
-  intro m i cnt
-  fun_induction lpLoopM b m top i cnt with
-  | case1 m i cnt h1 h2 =>
-    intro m' h hr hs
-    cases h
-    obtain ⟨f1, f3, f4⟩ := lp_fin m top cnt hr
-    rw [lsCntN_close _ _ _ h1 h2, itemsN_close _ _ h1 h2]
-    exact ⟨by simp, f1, hr, fun j hj _ => f3 j hj, fun k hk => by simp at hk, by simp, f4⟩
-  | case2 m i cnt h1 h2 h3 h4 h5 => intro m' h; cases h
-  | case3 m i cnt h1 h2 h3 h4 h5 h6 ih =>
-    intro m' h hr hs
-    obtain ⟨hok, hlt⟩ := h6
-    have hlen : (m.len64 DLP).toNat = (m.arr64 DLP).size := by
-      simp only [Mem.len64]; exact toNat_ofNat_size _ hs
-    have htc : (1 + top + cnt).toNat = 1 + top.toNat + cnt.toNat := by
-      rw [UInt64.toNat_add, UInt64.toNat_add]; simp; omega
-    have hlt' := UInt64.lt_iff_toNat_lt.mp hlt
-    rw [hlen, htc] at hlt'
-    have hc1 : (cnt + 1).toNat = cnt.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
-    have hP : ∀ B : TieredArray, B ≠ DLP →
-        (m.set64 DLP (1 + top + cnt) (tblW m NID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))))).arr64 B =
-          m.arr64 B := fun B hB => Mem.arr64_set64_ne _ _ _ _ _ hB
-    obtain ⟨i1, i2, i3, i4, i5, i6, i7⟩ := ih m' h
-      (by rw [L.Mem.size64_set64, hc1]; omega) (by rw [L.Mem.size64_set64]; exact hs)
-    rw [lsCntN_digit _ _ _ h1 h2 h3 h4, itemsN_digit _ _ h1 h2 h3 h4]
-    rw [L.Mem.size64_set64] at i3
-    refine ⟨by rw [i1, hc1]; simp; omega, (MemFrame.set64 _ _ (by decide) _ _).trans i2, i3,
-      fun j hj0 hj => ?_, fun k hk => ?_, ?_, i7⟩
-    · rw [i4 j hj0 (by rw [hc1]; omega), arr_set64, htc]
-      simp [show 1 + top.toNat + cnt.toNat ≠ j by omega]
-    · cases k with
-      | zero =>
-        simp only [Nat.add_zero, List.getElem_cons_zero]
-        rw [i4 _ (by omega) (by rw [hc1]; omega), arr_set64, htc]
-        simp; omega
-      | succ k =>
-        simp only [List.getElem_cons_succ]
-        have := i5 k (by simpa using hk)
-        rw [hc1, tblW_congr (TblSame.of_eq (hP NID (by decide)) (hP _ (by decide)) (hP CTL (by decide)))] at this
-        rw [← this]; congr 1; omega
-    · intro x hx
-      simp only [List.mem_cons] at hx
-      rcases hx with rfl | hx
-      · exact hok
-      · rw [← tblOK_congr (TblSame.of_eq (hP NID (by decide)) (hP _ (by decide)) (hP CTL (by decide)))]; exact i6 x hx
-  | case4 m i cnt h1 h2 h3 h4 h5 h6 => intro m' h; cases h
-  | case5 m i cnt h1 h2 h3 h4 =>
-    intro m' h hr hs
-    cases h
-    obtain ⟨f1, f3, f4⟩ := lp_fin m top cnt hr
-    rw [lsCntN_noprog _ _ _ h1 h2 h3 h4, itemsN_noprog _ _ h1 h2 h3 h4]
-    exact ⟨by simp, f1, hr, fun j hj _ => f3 j hj, fun k hk => by simp at hk, by simp, f4⟩
-  | case6 m i cnt h1 h2 h3 ih =>
-    intro m' h hr hs
-    rw [lsCntN_other _ _ _ h1 h2 h3, itemsN_other _ _ h1 h2 h3]
-    exact ih m' h hr hs
-  | case7 m i cnt h1 =>
-    intro m' h hr hs
-    cases h
-    obtain ⟨f1, f3, f4⟩ := lp_fin m top cnt hr
-    rw [lsCntN_end _ _ _ h1, itemsN_end _ _ h1]
-    exact ⟨by simp, f1, hr, fun j hj _ => f3 j hj, fun k hk => by simp at hk, by simp, f4⟩
-
-/-! ## `decl_push` -/
 
 theorem MemFrame.ofRecM (m : Mem) (x k n o l t v q h : Word) :
     MemFrame [DECL] [] m (L.Front.recM m x k n o l t v q h) := by
