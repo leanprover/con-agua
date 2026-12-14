@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.RecLayout.CVDec
 public import ConAgua.Arena.ErecRd
 public import ConAgua.Arena.ErecVocab
 import ConAgua.Arena.RecLayout.CVDec
