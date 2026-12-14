@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Front.ApplyRecRef
 public import ConAgua.Front.ApplyExpr
+public import ConAgua.Front.ApplyExprRefine
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.ModelGen
 import all ConAgua.Front.ApplyExpr
@@ -360,6 +361,143 @@ theorem lsLoopE_ref (n : Nat) : ∀ (m : Mem) (i top cnt pt pb : Word) (us : Lis
     rw [itemsN_other b i hlt' h93 hd] at hus
     exact ih m (i + 1) top cnt pt pb us hm hT hus
 
+/-- **`ls_put`'s failures**: its loop's, from the list's first item. -/
+theorem lsPut_ref (n : Nat) (m : Mem) (c : Word) (us : List Nat) (hm : m.arr8 IN = b)
+    (hT : TblR m LID st.levels) (hus : ItemsR (listN b c) us) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (lsPutE p n m c) (fun _ => True)
+      (ErrClaim (us.mapM st.level) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [lsPutE]
+  split
+  · exact fun _ hk => absurd rfl hk
+  exact lsLoopE_ref p hE b hb st a (n + 1) m (c + 1) _ 0 _ _ us hm hT hus
+
+/-- **`node_const`'s failures**: its name read, then its universe list's (`ls_put`), as the
+twin's. -/
+theorem nodeConst_ref (n : Nat) (m : Mem) (hD : StateDR m st) (hm : m.arr8 IN = b) (x c : Word)
+    (X : Nat) (hx : ItemR x X) (us : List Nat) (hus : ItemsR (listN b c) us)
+    (mk : NIdx → List LIdx → AM EIdx) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (nodeConstE p n m x c) (fun _ => True)
+      (ErrClaim (st.name X >>= fun nm => us.mapM st.level >>= fun ls => mk nm ls) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [nodeConstE]
+  refine read_ref hD.names hx rfl _ (name_rd st X).1 (name_rd st X).2
+    (nodeConstE.k_name_get.none p n c m) fun w _ _ => ?_
+  simp only [nodeConstE.k_name_get]
+  have hL := lsPut_ref p hE b hb st a n m c us hm hD.levels hus
+  rcases h : lsPutE p n m c with e | ⟨r, m₁⟩
+  · rw [h] at hL; rw [nodeConstE.k_ls_put.none]; exact fun hG => ErrClaim.bind_left (hL hG)
+  simp only [nodeConstE.k_ls_put]
+  refine refC_cls0 fun e he => ?_
+  rcases h2 : liftE (callW p n "intern_ls" [r.headD 0, r.tail.headD 0] m₁) with e2 | ⟨r2, m₂⟩
+  · rw [h2, nodeConstE.k_intern_ls.none] at he; cases he; exact liftE_cls0 h2
+  rw [h2] at he
+  simp only [nodeConstE.k_intern_ls] at he
+  split at he
+  · cases he; rfl
+  exact liftK_cls0 (nodeConstE.k_intern_const.none p) (fun v e h => by
+    simp [nodeConstE.k_intern_const] at h) _ e he
+
 end ls
+
+section node
+variable (p : Prog) (hE : ExprLookups p) (bb : ByteArray) (hb : bb.size < 2 ^ 63) (st : StateD)
+  (a : AState)
+include hE hb
+
+/-- **`expr_node`'s failures**: on fields `f` that con-leche's scanner relates to the expression
+record `r` (`ExprR`), a reject is the twin's node (`exprOp`) failing at its first read that
+misses. -/
+theorem exprNode_ref (n : Nat) (m : Mem) (hD : StateDR m st) (hm : m.arr8 IN = bb.data) (f : Fld)
+    (r : ExprRec) (hR : ExprR bb r f) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (exprNodeE p n m f.pl f.a f.c f.d)
+      (fun _ => True) (ErrClaim (exprOp st r) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [exprNodeE]
+  have hb' : bb.data.size < 2 ^ 63 := hb
+  have lift : ∀ {β : Type} (T : AM β) (o : Option (List Word × Mem)),
+      RefC (closedNV p _root_.L.Checker.nvFns = true) (exprNodeE.k_intern_bvar p (liftE o))
+        (fun _ => True) (ErrClaim T a) :=
+    fun _ o => refC_cls0 (liftK_cls0 (exprNodeE.k_intern_bvar.none p) (fun v e h => by
+      simp [exprNodeE.k_intern_bvar] at h) o)
+  cases r with
+  | bvar k =>
+    obtain ⟨hp, -⟩ := hR
+    simp only [hp, ↓reduceIte]
+    split
+    · exact fun _ hk => absurd (by decide) hk
+    · exact lift _ _
+  | sort u =>
+    obtain ⟨hp, hx⟩ := hR
+    simp only [hp, ↓reduceIte]
+    exact read_ref hD.levels hx rfl _ (level_rd st u).1 (level_rd st u).2
+      (exprNodeE.k_level_get.none p n m) fun w _ _ => by
+        simp only [exprNodeE.k_level_get]; exact lift _ _
+  | app fn x =>
+    obtain ⟨hp, hx, hy⟩ := hR
+    simp only [hp, ↓reduceIte, true_or]
+    exact nodeBin_ref p n hD a _ _ _ _ _ hx hy _
+  | lam nm bi ty bd =>
+    obtain ⟨hp, hx, hy⟩ := hR
+    simp only [hp, ↓reduceIte, true_or, or_true]
+    exact nodeBin_ref p n hD a _ _ _ _ _ hx hy _
+  | forallE nm bi ty bd =>
+    obtain ⟨hp, hx, hy⟩ := hR
+    simp only [hp, ↓reduceIte, or_true]
+    exact nodeBin_ref p n hD a _ _ _ _ _ hx hy _
+  | letE nm ty vl bd nd =>
+    obtain ⟨hp, hx, hy, hz⟩ := hR
+    simp only [hp, ↓reduceIte]
+    exact nodeLet_ref p n hD a _ _ _ _ _ _ hx hy hz _
+  | proj tn ix s =>
+    obtain ⟨hp, hx, -, hz⟩ := hR
+    simp only [hp, ↓reduceIte]
+    exact nodeProj_ref p n hD a _ _ _ _ _ hx hz _
+  | const nm us =>
+    obtain ⟨hp, hx, hus⟩ := hR
+    simp only [hp, ↓reduceIte]
+    exact nodeConst_ref p hE bb.data hb' st a n m hD hm _ _ _ hx us hus _
+  | natVal k =>
+    rcases hR with ⟨hp, -⟩ | hp
+    · simp only [hp, ↓reduceIte]; exact lift _ _
+    · simp only [hp]; exact fun _ hk => absurd rfl hk
+  | strVal s =>
+    obtain ⟨hp, -⟩ := hR
+    simp only [hp, ↓reduceIte]; exact lift _ _
+  | byteArrayVal s =>
+    obtain ⟨hp, -⟩ := hR
+    simp only [hp, ↓reduceIte]; exact lift _ _
+
+/-- **`apply_expr`'s failures**: on fields `f` that con-leche's scanner relates to the expression
+record `r` and an index word read for `i`, a reject is the twin's `parseExprEntryD st i r`
+failing: its index test, then its node's first read that misses. -/
+theorem applyExpr_ref (n : Nat) (m : Mem) (hD : StateDR m st) (hm : m.arr8 IN = bb.data) (f : Fld)
+    (i : Nat) (r : ExprRec) (hI : ItemR f.idx i) (hR : ExprR bb r f) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (applyExprE p n m f.pl f.idx f.a f.c f.d)
+      (fun _ => True) (ErrClaim (parseExprEntryD st i r) a) := by
+  cases n with
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | succ n =>
+  simp only [applyExprE]
+  rw [parseExprEntryD_eq]
+  refine fresh_ref hD.exprs hI rfl _ (expr_fr st i).1 (expr_fr st i).2
+    (applyExprE.k_expr_fresh.none p n f.pl f.idx f.a f.c f.d m) fun w _ _ => ?_
+  simp only [applyExprE.k_expr_fresh]
+  have hN := exprNode_ref p hE bb hb st a n m hD hm f r hR
+  rcases h : exprNodeE p n m f.pl f.a f.c f.d with e | ⟨h', m₁⟩
+  · rw [h] at hN; rw [applyExprE.k_expr_node.none]; exact fun hG => ErrClaim.bind_left (hN hG)
+  simp only [applyExprE.k_expr_node]
+  split
+  · exact fun _ hk => absurd rfl hk
+  exact refC_cls0 (liftK_cls0 (applyExprE.k_expr_put.none p) (fun v e h => by
+    simp [applyExprE.k_expr_put] at h) _)
+
+end node
 
 end L.Front
