@@ -825,7 +825,7 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
           (erRd s₀.mem (recP + CI.recPrefix))).toNat).toArray ++
         margs.extract (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat margs.size := by
       rw [iotaValsAt_eq, hp_eq, hq_eq]
-      simp only [Array.toArray_toList, Array.length_toList]
+      simp only [Array.toArray_toList]
       congr 2
       apply Array.ext'
       simp only [Array.toList_extract, List.extract, Nat.sub_zero, List.drop_zero]
@@ -930,7 +930,7 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
           (erRd s₀.mem (recP + CI.recPrefix))).toNat).toArray ++
         margs.extract (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat margs.size := by
       rw [iotaVals_eq, hp_eq, hq_eq]
-      simp only [Array.toArray_toList, Array.length_toList]
+      simp only [Array.toArray_toList]
       congr 1
       apply Array.ext'
       simp only [Array.toList_extract, List.extract, Nat.sub_zero, List.drop_zero]

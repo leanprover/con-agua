@@ -55,8 +55,6 @@ def erecPushLoop : Stmt := lblk (o, c, k, so, j) {
 on the stack: the slice's offset is the old top, the top is raised past it. Nothing for `k ≠ 1` (a
 plain rule has no pins). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def erecPushL : FunDecl := lfn (o, c, k) locals (so, j) {
   if k != 1 { return 0 };
   so := CTL.u64[136];
@@ -79,8 +77,6 @@ against the major's leading `cnP` arguments (`defEqList`; `cnP` the stored const
 count, `ctorP + CI.ctorNparams`). A nested rule's pins are copied to the stack first; the
 top is raised over the comparand slice (it lies below it already) and put back at the end. -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def iotaRecCmpL : FunDecl := lfn (mode, vis, d, us, recP, so, ctorP, rl, mo)
     locals (top, pvo, ao, an, x, ok) {
   top := CTL.u64[136];
@@ -99,8 +95,6 @@ comparands (`lvls_eq_c`; `0`, the twin's fuel exhaustion, is a decline: `abort`)
 (`iota_rec_cmp`), its telescope at the full grade (`iota_certs_full`), the indices
 (`iota_index_ok`; the twin's `(args.take mI).drop rP`: the slice from `so + min rP mI`). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def iotaRecVckL : FunDecl := lfn (mode, vis, d, us, recP, so, usj, ctorP, rl, mo, mn, cmpL)
     locals (lok, ok, tyC) {
   lok := call lvls_eq_c(usj, cmpL);
@@ -124,8 +118,6 @@ comparands (`lvls_eq_c`; `0`, the twin's fuel exhaustion, is a decline: `abort`)
 (`iota_no_cert` at the rule's comparand level count, `rec_fire_level_count`) or outside case 3;
 else `iota_rec_vck`. -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def iotaRecFamL : FunDecl := lfn (mode, vis, d, us, recP, so, usj, ctorP, rl, mo, mn)
     locals (lc, nc, cmpL, c3, r) {
   if mode & 1 != 0 { return 1 };
@@ -168,8 +160,6 @@ rule's folded body (`rule_body_at`) with `pn`, the leading `rP` arguments (the t
 `rP + nfields` binders (`lam_body`, a binder count past `2^64` aborts), level-instantiated
 (`inst_lp`), unmemoized, with the leading arguments and the fields (`iotaVals`). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Core.lean:3195-3201 ConRon.Arena.iotaVals
 -- con-ron: ConRon/Arena/Core.lean:3203-3209 ConRon.Arena.iotaValsAt
 @[no_expose] def iotaRecFire2L : FunDecl := lfn (mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn, e, ne)
@@ -212,8 +202,6 @@ rule's folded body (`rule_body_at`) with `pn`, the leading `rP` arguments (the t
 
 /-- The major's arguments on the stack, the fire, the top put back. -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def iotaRecFireL : FunDecl := lfn (mode, vis, d, c, us, recP, so, usj, ctorP, rl, major, e, ne)
     locals (top, mo, mn, r1, r2) {
   top := CTL.u64[136];
@@ -226,8 +214,6 @@ rule's folded body (`rule_body_at`) with `pn`, the leading `rP` arguments (the t
 /-- The major premise prepared and classified (`prepare_major`'s view `[t, major, cj, usj, ctorP]`),
 a stored constructor with a rule. -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def iotaRecMajorL : FunDecl := lfn (mode, vis, d, c, us, recP, so, sn, e, ne)
     locals (b0, t, major, cj, usj, ctorP, rf, rl, r1, r2) {
   b0 := call intern_bvar(0);

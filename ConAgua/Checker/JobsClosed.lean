@@ -71,6 +71,7 @@ import all ConAgua.Arena.LevelSubst
 import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.LevelZero
+import all ConAgua.Arena.FoldL
 import all ConAgua.Arena.LiftL
 import all ConAgua.Arena.LsStore
 import all ConAgua.Arena.MaxStore
@@ -498,7 +499,8 @@ def cdFns : List FnName :=
    "str_pin_guard", "str_pin_guard_go", "str_table_ok", "string_of_byte_array_ty_ok",
    "string_of_list_ok", "struct_type_valued", "tele_applied", "uint8_of_nat_ty_ok",
    "uint8_ty_ok", "utf8_byte", "utf8_encode_stored", "utf8_geq", "utf8_leq",
-   "utf8_range_bytes", "utf8_range_hyps", "utf8_ranges", "utf8_u"]
+   "utf8_range_bytes", "utf8_range_hyps", "utf8_ranges", "utf8_u", "drop_args", "fold_entry",
+   "fold_go", "fold_app", "fold_lam", "fold_forall", "fold_let", "fold_proj", "prefix_node_b"]
 
 names_tree cdTree : cdFns
 

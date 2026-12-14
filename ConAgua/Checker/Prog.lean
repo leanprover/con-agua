@@ -27,6 +27,7 @@ public import ConAgua.Arena.Env
 public import ConAgua.Arena.ExprMk
 public import ConAgua.Arena.FVarRange
 public import ConAgua.Arena.FVarStore
+public import ConAgua.Arena.FoldL
 public import ConAgua.Arena.ForallStore
 public import ConAgua.Arena.Freeze
 public import ConAgua.Arena.FreezeCmp
@@ -170,7 +171,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2130 functions, 0 of them stubs.
+2139 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -1043,6 +1044,7 @@ def checkerProg : Prog := [
   ("dp_clear", L.Arena.memoClearG L.Ind.dpSch),
   ("dp_find", L.Arena.memoFindG L.Ind.dpSch),
   ("dp_put", L.Arena.memoPutG L.Ind.dpSch),
+  ("drop_args", L.Arena.dropArgsL),
   ("e_view", L.Ind.eView),
   ("eid_sp_clear", L.Checker.eidSpClear),
   ("eidx_copy_upto", L.Arena.eidxCopyUptoL),
@@ -1124,6 +1126,13 @@ def checkerProg : Prog := [
   ("fm_clear", L.Arena.memoClearG L.Arena.frSch),
   ("fm_find", L.Arena.memoFindG L.Arena.frSch),
   ("fm_put", L.Arena.memoPutG L.Arena.frSch),
+  ("fold_app", L.Arena.foldApp),
+  ("fold_entry", L.Arena.foldEntry),
+  ("fold_forall", L.Arena.foldForall),
+  ("fold_go", L.Arena.foldGo),
+  ("fold_lam", L.Arena.foldLam),
+  ("fold_let", L.Arena.foldLet),
+  ("fold_proj", L.Arena.foldProj),
   ("forall_find", L.Arena.forallFind),
   ("forall_presize", L.Checker.forallPresizeL),
   ("forall_push", L.Arena.forallPush),
@@ -1991,6 +2000,7 @@ def checkerProg : Prog := [
   ("pow2_at_least", L.Checker.pow2AtLeastL),
   ("pow_nat", L.Arena.powNatL),
   ("pow_refused", L.Arena.powRefusedL),
+  ("prefix_node_b", L.Arena.prefixNodeBL),
   ("prep_back", L.Checker.prepBackL),
   ("prep_back_rec", L.Checker.prepBackRecL),
   ("prep_copy", L.Checker.prepCopyL),

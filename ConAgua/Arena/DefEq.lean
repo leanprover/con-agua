@@ -1288,7 +1288,6 @@ def recEtaPartialL : FunDecl := lfn (vis, e) locals (hh, t, i, c, f, q, mi, k, n
 arguments: the empty slice at `0` (split off for the proofs: `head_and_args`'s empty slice at the
 top needs the top in bounds). -/
 -- con-ron: ConRon/Arena/Core.lean:3439-3446 ConRon.Arena.iotaRecSpine
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecSpine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaRecSpine]
 def iotaRecSpineL : FunDecl := lfn (mode, vis, d, e) locals (top, h, o, n, st, e2) {
   if ⟦e⟧.tag != 4 {

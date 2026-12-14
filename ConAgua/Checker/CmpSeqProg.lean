@@ -74,6 +74,7 @@ import all ConAgua.Arena.LevelSubst
 import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.LevelZero
+import all ConAgua.Arena.FoldL
 import all ConAgua.Arena.LiftL
 import all ConAgua.Arena.LsStore
 import all ConAgua.Arena.MaxStore

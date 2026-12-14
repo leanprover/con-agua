@@ -198,7 +198,6 @@ def whnfCoreStepL : FunDecl :=
 `q` looked up here, once), the ι step once, at the prefix of `mI + 1` of the spine's arguments
 (pushed at the top by `get_app_args`, the top put back), else `e` itself. -/
 -- con-ron: ConRon/Arena/Core.lean:3556-3586 ConRon.Arena.whnfStuck
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfStuck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfStuck]
 def whnfStuckL : FunDecl :=
     lfn (mode, vis, d, h, e) locals (t, x, c, us, f, q, lo, usl, top, ao, an, k, st, e2, e3) {
@@ -234,7 +233,6 @@ node `node` that `whnf_app` built for it, whose prefix the reduct reuses):
 tried only at a stored recursor (the record `q` looked up here, once) at its own number of levels,
 applied to exactly `mI + 1` arguments (`vn - 1 == mI`, which does not wrap). -/
 -- con-ron: ConRon/Arena/Core.lean:3416-3437 ConRon.Arena.whnfAppIota
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfAppIota` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfAppIota]
 def whnfAppIotaL : FunDecl :=
     lfn (mode, vis, d, node, hd, vo, vn) locals (t, x, c, us, f, q, lo, usl, st, e2) {
@@ -312,7 +310,6 @@ def whnfCoreStoreChainL : FunDecl := lfn (mode, cheap, pb, pn, pc, v) locals (u)
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:3515-3540 ConRon.Arena.whnfApp
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.whnfApp` changed; re-check the L code and its proofs, then delete this line
 con-ron: ConRon/Arena/Core.lean:3291-3295 ConRon.Arena.internAppRebuilt -/
 @[no_expose, l_impl ConRon.Arena.whnfApp ConRon.Arena.internAppRebuilt]
 def whnfAppL : FunDecl :=

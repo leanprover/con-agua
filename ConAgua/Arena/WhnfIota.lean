@@ -814,8 +814,6 @@ the redex's `mI + 1` arguments, the stack slice `(so, sn)`, a prefix of the spin
 arguments; its first `rP` arguments are the induction hypotheses' prefix node the reduct reuses,
 con-leche task #670): the recursor's telescope (`peel_pis`), then the rest, split into small functions (`WhnfIotaRec.lean`, from `iota_rec_major` on). -/
 -- con-ron: ConRon/Arena/Core.lean:3211-3285 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since 7f99e241 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 7f99e241 — below `ConRon.Arena.iotaRecAt`, `ConRon.Arena.dropArgs`, `ConRon.Arena.iotaValsAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaRecAt]
 def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn, e, ne) locals (pf, pr, r1, r2) {
   (pf, pr) := call peel_pis(sn, EREC⦃q + ⟪CI.cv + CV.type⟫⦄);
