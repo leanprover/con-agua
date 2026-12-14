@@ -5,8 +5,6 @@ public import ConAgua.Front.IndApplySpec3
 public import ConAgua.Front.FieldsDeclSpec
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Front.FieldsDeclLink
-public import ConAgua.Front.DeclCvRef
-public import ConAgua.Front.ApplyDeclRefine
 import all ConAgua.Front.ApplyDecl
 import all ConAgua.Front.IndApply
 import all ConAgua.Front.Line
@@ -24,9 +22,9 @@ line's record verdict (`VerdictClaimR`), as `apply_ind`'s (`applyInd_ref`, `Fron
   failing one is con-ron's decline of the line (an unsafe axiom or opaque, a definition that is not
   `safe`) or its failure (an unknown quotient kind).
 * `applyDecl_ref`: an ok `apply_decl` is the twin's declaration step with the record appended
-  (`ApplyDeclPost`: `declCvW_refines`, `declCvW_grow`, `declCvW_mode`); a failing one is
-  `decl_cv`'s claim (`declCv_ref`: `parseCVD` fails), `decl_kind`'s, the twin's `parseCVD` having
-  run (`decl_cv` first, `cvW_parse'`), or the value's read (`getDeclD` fails).
+  (`ApplyDeclPost`: `declPush_refines`, `declPush_grow`, `declPush_mode`); a failing one is
+  `decl_cv`'s (`declCv_ref`: `parseCVD` fails), `decl_kind`'s, the twin's `parseCVD` having run
+  (`decl_cv` first, `DeclCvPost`), or the value's read (`getDeclD` fails).
 -/
 
 open Std.WP
@@ -40,6 +38,59 @@ open L.Front.Fields (DFld NONE declLineN DeclFieldLookups recDeclLine_spec)
 set_option experimental.vcgen true
 
 namespace L.Front
+
+/-! ## A declaration line's push -/
+
+/-- **A declaration line appends one record of table handles**: after `decl_cv` (`m` to `m₁`,
+`DeclCvPost`), the push of a record of kind `k` whose value word `v` is a 32-bit handle (the
+record `apply_decl` writes after `decl_kind`'s `(k, q)`). -/
+theorem declPush_grow (b : ByteArray) (m m₁ m' : Mem) (st : StateD) (hD : StateDR m st)
+    {k q v : Word} (hk5 : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5) (f : Fields.DFld) {r : List Word}
+    (hC : DeclCvPost b st m f r m₁)
+    (hpu : pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
+      (tblW m EID f.type) v q f.hn = some m') (hv : v.toNat < 2 ^ 32) : DGrow m m' := by
+  have hk6 : k ≠ 6 := by rcases hk5 with rfl | rfl | rfl | rfl | rfl <;> decide
+  have hwn := (hD.names.read _ _ _ _ hC.name).2
+  have hwt := (hD.exprs.read _ _ _ _ hC.type).2
+  obtain ⟨-, -, F2, F3, F4, -, F7, -, -, -⟩ := hC.lp
+  simp only [UInt64.toNat_zero, Nat.add_zero] at F3 F4
+  have hDR := hD.decls
+  have hps := hDR.psize
+  have hptop := hDR.ptop
+  have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
+  have hm'D : m₁.arr64 DECL = m.arr64 DECL := F2.1 DECL (by decide) (by decide)
+  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hDR.dsize
+  obtain ⟨G1, G2, -, G4, G5, w0, w1, -, -, w4, w5, -, -⟩ :=
+    pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ rfl hpu hds
+  have hc1 : (rdW (m₁.arr64 DECL) 0 + 1).toNat = (rdW (m₁.arr64 DECL) 0).toNat + 1 := by
+    rw [UInt64.toNat_add]; simp; omega
+  have hcnt : dcnt m = (rdW (m₁.arr64 DECL) 0).toNat := by rw [hm'D]; rfl
+  have hcnt' : dcnt m' = dcnt m + 1 := by
+    rw [show dcnt m' = (rdW (m₁.arr64 DECL) 0 + 1).toNat by unfold dcnt; rw [G4]; rfl, hc1, hcnt]
+  have hm'P : m'.arr64 DLP = m₁.arr64 DLP := G1.1 DLP (by decide) (by decide)
+  refine ⟨fun j h1 h2 => ?_, fun j h1 h2 => ?_, fun x h1 h2 => ?_, ?_⟩
+  rotate_right
+  · simp only [dtop, hm'P, F7, Option.getD_some]
+    rw [← hrd, UInt64.toNat_add]
+    omega
+  · rw [G5 j h1 (by omega), hm'D]
+  · rw [hm'P]; exact F4 j h1 (by simp only [dtop] at h2; rw [hrd]; omega)
+  · have hx : x = (rdW (m₁.arr64 DECL) 0).toNat := by omega
+    subst hx
+    refine ⟨fun _ => ⟨by rw [w1]; exact hwn, by rw [w4]; exact hwt, by rw [w5]; exact hv⟩,
+      fun h6 => absurd (w0.symm.trans h6) hk6⟩
+
+/-- A declaration line keeps the mode: it writes `DLP` (`decl_cv`) and `DECL` (the push) only. -/
+theorem declPush_mode (b : ByteArray) (m m₁ m' : Mem) (st : StateD) (hD : StateDR m st) (f : Fields.DFld)
+    {r : List Word} (hC : DeclCvPost b st m f r m₁) {k q v : Word}
+    (hpu : pushW m₁ k (tblW m NID f.name) (rdW (m.arr64 DLP) 0) (lsCntN b.data (f.lps + 1) 0)
+      (tblW m EID f.type) v q f.hn = some m') (hmo : ModeOK m) : ModeOK m' := by
+  have hm'D : m₁.arr64 DECL = m.arr64 DECL := hC.lp.frame.1 DECL (by decide) (by decide)
+  have hds : (m₁.arr64 DECL).size < 2 ^ 63 := by rw [hm'D]; exact hD.decls.dsize
+  obtain ⟨G1, -⟩ := pushW_facts m₁ m' _ _ _ _ _ _ _ _ _ rfl hpu hds
+  exact MemFrame.modeOK G1 (by simp) (by simp)
+    (MemFrame.modeOK hC.lp.frame (by simp) (by simp) hmo)
+
 
 /-! ## `decl_kind` -/
 
@@ -136,13 +187,11 @@ theorem declKind_ref (p : Prog) (m : Mem) (b : ByteArray) (st : StateD) (a : ASt
 
 /-! ## `apply_decl` -/
 
-/-- **`apply_decl`'s unified model**: `decl_cv` through its run (`callE`: its ok half is the
-`Option` model's, `declCv_spec`, its error half `declCv_ref`'s), `decl_kind` and the value's read
-by their unified models, `decl_push` (outside the verdict closure) lifted. -/
-l_model applyDecl_specE (p : Prog) (hf : p.lookup "apply_decl" = some applyDecl)
-  (hk : p.lookup "decl_kind" = some declKind) (hE : ExprLookups p)
-  fns [hf ↦ applyDeclE]
-  specs [callE_spec p n "decl_cv", declKind_specE p hk n, exprGet_specE p hE n,
+/-- **`apply_decl`'s unified model**: `decl_cv`, `decl_kind` and the value's read by their unified
+models, `decl_push` (outside the verdict closure) lifted. -/
+l_model applyDecl_specE (p : Prog) (hE : DeclLookups p)
+  fns [hE.apply_decl ↦ applyDeclE]
+  specs [declCv_specE p hE n, declKind_specE p hE.decl_kind n, exprGet_specE p hE.expr n,
     callW_spec p n "decl_push"]
   grind [arena_grind] unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -168,22 +217,6 @@ theorem claimR_of_parseCVD {st : StateD} {a : AState} {d : DeclRec} {cv : CVRec}
     VerdictClaimR (applyRecord st (.decl d)) a e := fun hk => by
   cases d <;> simp only [declCv?, Option.some.injEq, reduceCtorEq] at hcv <;> subst hcv
   all_goals exact .inl (ErrClaim.bind_left h hk)
-
-/-- `decl_cv`'s memory: only `DLP` written (`lp_put`). -/
-theorem cvW_frame {b : Array UInt8} {m m₁ : Mem} {st : StateD} (hD : StateDR m st)
-    {name lps type : Word} (h : cvW b m name lps type = some m₁) : MemFrame [DLP] [] m m₁ := by
-  unfold cvW at h
-  split at h
-  · unfold lpPutW at h
-    split at h
-    · cases h
-    rename_i hz
-    have hps := hD.decls.psize
-    have hptop := hD.decls.ptop
-    have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-    exact (lpLoopM_facts b (rdW (m.arr64 DLP) 0) m (lps + 1) 0 m₁ h (by rw [hrd]; simp; omega)
-      hps).2.1
-  · cases h
 
 /-- **A declaration's value read that misses is the line's failure**: kinds `2`‥`4` (a `safe`
 definition, a theorem, an opaque that is not `unsafe`), the common data read, the value unbound. -/
@@ -237,7 +270,7 @@ theorem valueFail_run {b : ByteArray} {st : StateD} {a : AState} {d : DeclRec} {
 `f` that con-leche's scanner relates to the record `d` (`DeclR`, not `inductive`), `decl_cv` is
 con-ron's `parseCVD` (`declCv_ref`), `decl_kind` its declines and its quotient-kind reject
 (`declKind_ref`), the value's read `getDeclD`, and the record pushed its declaration
-(`declCvW_refines`); a failure of class `≠ 0` is the line's record verdict. -/
+(`declPush_refines`); a failure of class `≠ 0` is the line's record verdict. -/
 @[refines_part ConRon.Arena.Frontend.processLineCoreD "axiom, def, thm, opaque, quot"]
 theorem applyDecl_ref {p : Prog} (hE : DeclLookups p) {b : ByteArray} (hb : b.data.size < 2 ^ 63)
     (n : Nat) {m : Mem} {a : AState} {st : StateD} (hm : m.arr8 IN = b.data) (hA : ArenaD m a)
@@ -258,66 +291,66 @@ theorem applyDecl_ref {p : Prog} (hE : DeclLookups p) {b : ByteArray} (hb : b.da
   | succ n =>
   simp only [applyDeclE]
   -- `decl_cv`
-  rcases h1 : callE p n "decl_cv" [f.name, f.lps, f.type] m with e1 | ⟨r1, m₁⟩
+  have hC := declCv_ref p hE b hb st a n m hD.lkR hm f cv hcvR
+  rcases h1 : declCvE p n m f.name f.lps f.type with e1 | ⟨r1, m₁⟩
   · -- a reject: the twin's `parseCVD` fails
+    rw [h1] at hC
     rw [applyDeclE.k_decl_cv.none]
-    intro hG hk
-    exact claimR_of_parseCVD hdc (RefC.run_err (s₀ := ⟨m, Locals.init []⟩)
-      (declCv_specE p hE n ⟨m, Locals.init []⟩ f.name f.lps f.type)
-      (fun _ h => ErrClaim.of_cls0 h) hG.nv hG.nv
-      (declCv_ref p hE b hb st a n m hD hm f cv hcvR) h1) hk
+    exact fun hG => claimR_of_parseCVD hdc (hC hG.nv)
+  rw [h1] at hC
+  replace hC : DeclCvPost b st m f r1 m₁ := hC
+  obtain rfl := hC.ret
   rw [applyDeclE.k_decl_cv.arm1]
-  obtain ⟨s1, rfl, -, hW⟩ :=
-    triple_of_callW (declCv_spec p hE b.data hb n ⟨m, Locals.init []⟩ f.name f.lps f.type hm)
-      (callW_of_callE h1)
-  obtain ⟨rfl, hcw⟩ := dcvW_cv hW
-  have hP := cvW_parse' b m s1.mem st hD f d hR hcw
+  have hP : ∀ cv', declCv? d = some cv' → ∃ cvp, parseCVD st cv' = pure cvp := fun cv' h' => by
+    rw [hdc] at h'; cases h'; exact ⟨_, hC.parse cv hcvR⟩
   -- `decl_kind`
-  have hK := declKind_ref p s1.mem b st a f d
-  rcases h2 : declKindE p s1.mem f.pl f.hk f.hn f.flag with e2 | ⟨r2, m₂⟩
+  have hK := declKind_ref p m₁ b st a f d
+  rcases h2 : declKindE p m₁ f.pl f.hk f.hn f.flag with e2 | ⟨r2, m₂⟩
   · rw [applyDeclE.k_decl_kind.none]
     rw [h2] at hK
     exact fun hG => hK ⟨hR, hG.safe, hG.quot, hP⟩
   rw [h2] at hK
-  obtain ⟨rfl, hks⟩ := hK
-  dsimp only at hks hcw
+  obtain ⟨hm₂, hks⟩ := hK
+  dsimp only at hm₂ hks
+  subst m₂
   have hk5 := hks.k5
-  have hcv := declCvW_of_cv hcw (r2.headD 0) (r2.tail.headD 0) f.value f.hn
-  -- the value and the push: `declCvW`'s record
-  have fin : ∀ m', declCvW b.data m (r2.headD 0) (r2.tail.headD 0) f.name f.lps f.type f.value f.hn =
-      some m' → ApplyDeclPost st a d m m' := fun m' hW => by
-    obtain ⟨st', hp, hA', hD'⟩ := declCvW_refines b m m' a st hA hD f d hR hks hW
-    exact ⟨⟨st', by rw [hp]; rfl, hD'⟩, hA', declCvW_mode b.data m m' st hD _ _ _ _ _ _ _ hW,
-      declCvW_grow b.data m m' st hD hk5 _ _ _ _ _ hW⟩
+  have hT := hD.exprs.frame hC.lp.frame (.inr (.inr rfl))
+    (by intro x hx; simp at hx; subst hx; decide) (by simp)
+  -- the value and the push: `declPush_refines`' record
+  have fin : ∀ v m', pushW m₁ (r2.headD 0) (tblW m NID f.name) (rdW (m.arr64 DLP) 0)
+      (lsCntN b.data (f.lps + 1) 0) (tblW m EID f.type) v (r2.tail.headD 0) f.hn = some m' →
+      ((r2.headD 0 = 2 ∨ r2.headD 0 = 3 ∨ r2.headD 0 = 4) →
+        tblOK m₁ EID f.value = true ∧ v = tblW m₁ EID f.value) → v.toNat < 2 ^ 32 →
+      ApplyDeclPost st a d m m' := fun v m' hpu hv hv32 => by
+    obtain ⟨st', hp, hA', hD'⟩ := declPush_refines b m m₁ m' a st hA hD f d hR hC hks hpu hv
+    exact ⟨⟨st', by rw [hp]; rfl, hD'⟩, hA', declPush_mode b m m₁ m' st hD f hC hpu,
+      declPush_grow b m m₁ m' st hD hk5 f hC hpu hv32⟩
   by_cases hk234 : r2.headD 0 = 2 ∨ r2.headD 0 = 3 ∨ r2.headD 0 = 4
   · rw [applyDeclE.k_decl_kind.arm1 _ _ _ _ _ _ _ _ _ _ hk234]
-    rcases h3 : tblGetE s1.mem EID R_UNDEFINED_EXPR_INDEX f.value with e3 | w
+    rcases h3 : tblGetE m₁ EID R_UNDEFINED_EXPR_INDEX f.value with e3 | w
     · -- a reject: the value's read misses
       rw [applyDeclE.k_expr_get.none]
       intro _ hk
-      have hT := hD.exprs.frame (cvW_frame hD hcw) (.inr (.inr rfl))
-        (by intro x hx; simp at hx; subst hx; decide) (by simp)
-      obtain ⟨rfl, hg, hne⟩ := hT.getE_rej s1.mem EID st.exprs h3 hk
-      obtain ⟨cvp, hpc⟩ := hP cv hdc
-      have hpc' : ∀ cv', declCv? d = some cv' → parseCVD st cv' = pure cvp := by
-        intro cv' h'; rw [hdc] at h'; cases h'; exact hpc
+      obtain ⟨rfl, hg, hne⟩ := hT.getE_rej m₁ EID st.exprs h3 hk
+      have hpc' : ∀ cv', declCv? d = some cv' → parseCVD st cv' = pure (cvpOf b m f) := by
+        intro cv' h'; rw [hdc] at h'; cases h'; exact hC.parse cv hcvR
       obtain ⟨s, hs⟩ := valueFail_run hR hks hk234 hpc' hne hg
       exact .inl ⟨_, hs, rfl⟩
     obtain ⟨hok3, rfl⟩ := tblGetE_ok h3
     rw [applyDeclE.k_expr_get.arm1, applyDeclE.j1]
-    rcases h4 : callW p n "decl_push" _ s1.mem with _ | ⟨r4, m₄⟩
+    rcases h4 : callW p n "decl_push" _ m₁ with _ | ⟨r4, m₄⟩
     · rw [liftE_none, applyDeclE.k_decl_push.none]; exact fun _ hk => absurd (by simp) hk
     rw [liftE_some, applyDeclE.k_decl_push.arm1]
     obtain ⟨s4, rfl, -, hp4⟩ :=
-      triple_of_callW (declPush_spec p hE n ⟨s1.mem, Locals.init []⟩ _ _ _ _ _ _ _ _) h4
-    exact fin _ (by rw [hcv, declK1_some, ite_eq_left hk234, ite_eq_left hok3]; exact hp4)
+      triple_of_callW (declPush_spec p hE n ⟨m₁, Locals.init []⟩ _ _ _ _ _ _ _ _) h4
+    exact fin _ _ hp4 (fun _ => ⟨hok3, rfl⟩) (hT.read _ _ _ _ hok3).2
   · rw [applyDeclE.k_decl_kind.arm2 _ _ _ _ _ _ _ _ _ _ hk234, applyDeclE.j1]
-    rcases h4 : callW p n "decl_push" _ s1.mem with _ | ⟨r4, m₄⟩
+    rcases h4 : callW p n "decl_push" _ m₁ with _ | ⟨r4, m₄⟩
     · rw [liftE_none, applyDeclE.k_decl_push.none]; exact fun _ hk => absurd (by simp) hk
     rw [liftE_some, applyDeclE.k_decl_push.arm1]
     obtain ⟨s4, rfl, -, hp4⟩ :=
-      triple_of_callW (declPush_spec p hE n ⟨s1.mem, Locals.init []⟩ _ _ _ _ _ _ _ _) h4
-    exact fin _ (by rw [hcv, declK1_some, ite_eq_right hk234]; exact hp4)
+      triple_of_callW (declPush_spec p hE n ⟨m₁, Locals.init []⟩ _ _ _ _ _ _ _ _) h4
+    exact fin _ _ hp4 (fun h => absurd h hk234) (by decide)
 
 /-! ## `apply_dline` -/
 
@@ -330,11 +363,11 @@ structure DLineLookups (p : Prog) : Prop extends L.Front.Ind.IndLineLookups p wh
 /-- **`apply_dline`'s unified model**: `rec_decl_line` (outside the verdict closure) lifted,
 `apply_ind` and `apply_decl` by their unified models. -/
 l_model applyDLine_specE (p : Prog) (hf : p.lookup "apply_dline" = some applyDLine)
-  (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd)
-  (hd : p.lookup "apply_decl" = some applyDecl) (hk : p.lookup "decl_kind" = some declKind)
-  (hE : ExprLookups p)
+  (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd) (hE : DeclLookups p)
+  (hAL : L.Front.Ind.IndApplyLookups p) (hII : L.Front.Ind.IndInstallLookups p)
   fns [hf ↦ applyDLineE]
-  specs [callW_spec p n "rec_decl_line", L.Front.Ind.applyInd_specE p hi n, applyDecl_specE p hd hk hE n]
+  specs [callW_spec p n "rec_decl_line", L.Front.Ind.applyInd_specE p hi hAL hII n,
+    applyDecl_specE p hE n]
   grind [arena_grind] unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- What `apply_dline`'s error arms assume: `apply_ind`'s (`ApplyIndG`: the no-verdict closure,
@@ -365,7 +398,7 @@ record is con-leche's (`declLine_link`); as the first line it is misplaced, a re
 `apply_decl`'s (`applyDecl_ref`). -/
 theorem applyDLine_ref {p : Prog} (hF : DeclFieldLookups p) (hDL : DeclLookups p)
     (hAL : L.Front.Ind.IndApplyLookups p) (hFI : L.Front.Ind.IndFieldLookups p)
-    (hII : L.Front.Ind.IndInstallLookups p) {b : ByteArray} (h64 : System.Platform.numBits = 64)
+    {b : ByteArray} (h64 : System.Platform.numBits = 64)
     (hsize : b.size < 2 ^ 63) (n : Nat) {m : Mem} {a : AState} {st : StateD}
     (hm : m.arr8 IN = b.data) (hA : ArenaD m a) (hD : StateDR m st) (hok : ConRon.Bridge.StateOK a)
     {j : USize} {r : LineRec} {e' : USize} (hloop : scanLineLoop b j true 0 0 .absent = .ok r e')
@@ -404,7 +437,7 @@ theorem applyDLine_ref {p : Prog} (hF : DeclFieldLookups p) (hDL : DeclLookups p
     | ind tys cts rcs =>
       obtain ⟨-, v, hv, e'', hscan⟩ := hX
       simp only [DFld.enc, List.headD_cons, List.tail_cons, hv]
-      have hI := L.Front.Ind.applyInd_ref hAL hFI hII h64 hsize n hm hA hD hok hscan
+      have hI := L.Front.Ind.applyInd_ref hAL hFI h64 hsize n hm hA hD hok hscan
       rcases h2 : L.Front.Ind.applyIndE p n m v.toUInt64 with e2 | ⟨z, m₂⟩
       · rw [h2] at hI; exact fun hG _ => ⟨⟨_, rfl⟩, .inl ⟨hf0, hI hG.ind⟩⟩
       rw [h2] at hI

@@ -43,7 +43,7 @@ l_model viNparams_specE (p : Prog) (hL : IndApplyLookups p)
 
 l_model rec_specE (p : Prog) (hL : IndApplyLookups p)
   fns [hL.vi_rec ↦ recE]
-  specs [nameGetL_spec p hL n, nrp_spec p hL n, recIdx_specE p hL n]
+  specs [nameGet_specE p hL.decl.expr.front n, nrp_spec p hL n, recIdx_specE p hL n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -70,12 +70,13 @@ def RecOK (st : StateD) (a : AState) (TN : List NIdx) (TT : List EIdx) (nPd nTyp
         ∃ o, (piSortTeleLen? fuel TT[j]).run a = .ok (o, a) ∧ ∀ k, o = some k → nPd + rc.numIndices = k
 
 
-/-- **One recursor record fails the twin's checks**: its name is bound, and the first of its
-checks that fails is the parameter count, the motive count, the minor count, or (named `T.rec`) the indices at some type named `T`, the earlier types of that
-loop passing. -/
+/-- **One recursor record fails the twin's checks**: its name does not read (a reject in the
+monad), or it is bound and the first of its checks that fails is the parameter count, the motive
+count, the minor count, or (named `T.rec`) the indices at some type named `T`, the earlier types
+of that loop passing. -/
 def RecFail (st : StateD) (a : AState) (TN : List NIdx) (TT : List EIdx) (nPd nTypes nCtors : Nat)
     (fuel : Nat) (rc : IndRecRec) : Prop :=
-  ∃ rn, (st.name rc.cv.name).run a = .ok (rn, a) ∧
+  (∃ ce, (st.name rc.cv.name).run a = .error ce ∧ twinCls ce = 1) ∨ ∃ rn, (st.name rc.cv.name).run a = .ok (rn, a) ∧
     (rc.numParams ≠ nPd ∨ rc.numParams = nPd ∧ (rc.numMotives ≠ nTypes ∨ rc.numMotives = nTypes ∧
       (rc.numMinors ≠ nCtors ∨ rc.numMinors = nCtors ∧
         ∃ T, (viewN rn).run a = .ok (.str T "rec", a) ∧
@@ -122,9 +123,15 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
   have ix : ∀ s : Word, s.toNat ≤ 10 → rdW (m.arr64 IFR) (r + s) = wd m IFR (r.toNat + s.toNat) := by
     intro s hs; rw [wd_eq, _root_.L.toNat_add_of_lt _ _ (by omega)]
   obtain ⟨⟨c1, -, -⟩, c2, c3, c4, c5, c6, -⟩ := hrec
-  rcases hl : lkW m NID (rdW (m.arr64 IFR) r) with _ | rnw
-  · rw [liftE_none, recE.k_name_get0.none]; exact fun _ hk => absurd Err.cls_oob hk
-  rw [liftE_some]
+  rcases hle : tblGetE m NID R_UNDEFINED_NAME_INDEX (rdW (m.arr64 IFR) r) with e | rnw
+  · -- the record's name does not read
+    rw [recE.k_name_get.none]
+    intro _ hk
+    obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names hle hk
+    rw [wd_eq, c1.1] at hg
+    exact ⟨rfl, .inl ⟨_, by simp [StateD.name, hg]; rfl, rfl⟩⟩
+  have hl : lkW m NID (rdW (m.arr64 IFR) r) = some rnw := by
+    obtain ⟨hok, rfl⟩ := tblGetE_ok hle; simp [lkW, hok]
   rw [wd_eq] at hl
   have hname := (lkW_name hD a hl).1
   rw [c1.1] at hname
@@ -134,30 +141,30 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
     intro R hR' e he; subst he; simpa [Err.cls] using hR'
   by_cases e8 : rdW (m.arr64 IFR) (r + 8) = np
   rotate_left
-  · rw [recE.k_name_get0.abort1 p n r np tn cn tyn tyt fuel m rnw e8]
-    refine fun _ _ => ⟨by decide, _, hname, .inl fun heq => e8 ?_⟩
+  · rw [recE.k_name_get.abort1 p n r np tn cn tyn tyt fuel m rnw e8]
+    refine fun _ _ => ⟨by decide, .inr ⟨_, hname, .inl fun heq => e8 ?_⟩⟩
     rw [ix 8 (by decide)]; apply UInt64.toNat_inj.mp; simp only [show (8 : Word).toNat = 8 from rfl]
     rw [c6.1, heq]
   have e8' : rc.numParams = np.toNat := by
     rw [ix 8 (by decide)] at e8; rw [← c6.1]; simp only [show (8 : Word).toNat = 8 from rfl] at e8; rw [e8]
   by_cases e7 : rdW (m.arr64 IFR) (r + 7) = tn
   rotate_left
-  · rw [recE.k_name_get0.abort2 p n r np tn cn tyn tyt fuel m rnw e8 e7]
-    refine fun _ _ => ⟨by decide, _, hname, .inr ⟨e8', .inl fun heq => e7 ?_⟩⟩
+  · rw [recE.k_name_get.abort2 p n r np tn cn tyn tyt fuel m rnw e8 e7]
+    refine fun _ _ => ⟨by decide, .inr ⟨_, hname, .inr ⟨e8', .inl fun heq => e7 ?_⟩⟩⟩
     rw [ix 7 (by decide)]; apply UInt64.toNat_inj.mp; simp only [show (7 : Word).toNat = 7 from rfl]
     rw [c5.1, heq]
   have e7' : rc.numMotives = tn.toNat := by
     rw [ix 7 (by decide)] at e7; rw [← c5.1]; simp only [show (7 : Word).toNat = 7 from rfl] at e7; rw [e7]
   by_cases e6 : rdW (m.arr64 IFR) (r + 6) = cn
   rotate_left
-  · rw [recE.k_name_get0.abort3 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
-    refine fun _ _ => ⟨by decide, _, hname, .inr ⟨e8', .inr ⟨e7', .inl fun heq => e6 ?_⟩⟩⟩
+  · rw [recE.k_name_get.abort3 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
+    refine fun _ _ => ⟨by decide, .inr ⟨_, hname, .inr ⟨e8', .inr ⟨e7', .inl fun heq => e6 ?_⟩⟩⟩⟩
     rw [ix 6 (by decide)]; apply UInt64.toNat_inj.mp; simp only [show (6 : Word).toNat = 6 from rfl]
     rw [c4.1, heq]
   have e6' : rc.numMinors = cn.toNat := by
     rw [ix 6 (by decide)] at e6; rw [← c4.1]; simp only [show (6 : Word).toNat = 6 from rfl] at e6; rw [e6]
   -- the indices check
-  rw [recE.k_name_get0.arm1 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
+  rw [recE.k_name_get.arm1 p n r np tn cn tyn tyt fuel m rnw e8 e7 e6]
   rcases hn : nrpW m rnw with _ | ⟨f, tt⟩
   · rw [liftE_none, recE.k_name_rec_pre.none]; exact fun _ hk => absurd Err.cls_oob hk
   rw [liftE_some]
@@ -176,9 +183,9 @@ theorem rec_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Arena
     obtain ⟨he, k, -, k2, k3, k4, x, k5, k6⟩ := hi trivial hk
     rw [e5, c3.1] at k4 k6
     rw [hvs] at hv
-    refine ⟨by rw [he]; decide, _, hname, .inr ⟨e8', .inr ⟨e7', .inr ⟨e6', _, hv, k,
+    refine ⟨by rw [he]; decide, .inr ⟨_, hname, .inr ⟨e8', .inr ⟨e7', .inr ⟨e6', _, hv, k,
       by rw [islice_length]; exact k2, by rw [islice_length]; exact k2, fun j' hj' hT' => ?_,
-      by rw [islice_get, k3], x, by rw [islice_get]; exact k5, k6⟩⟩⟩⟩
+      by rw [islice_get, k3], x, by rw [islice_get]; exact k5, k6⟩⟩⟩⟩⟩
     rw [islice_get] at hT' ⊢
     have hw : wd m IFL (tyn.toNat + j') = tt := decI_inj (hTN j' (by omega)) htt hT'
     exact k4 j' (Nat.zero_le _) hj' hw

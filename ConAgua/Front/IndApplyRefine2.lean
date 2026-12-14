@@ -195,113 +195,178 @@ theorem lkW_congr {m m' : Mem} {B : ArrId} (h : TblSame m m' B) (x : Word) :
     lkW m' B x = lkW m B x := by
   unfold lkW; rw [tblOK_congr h, tblW_congr h]
 
-/-- The lookup of `vi_map_go`: `name_get0` (`f = 0`) or `expr_get0`. -/
+/-- The ok lookup of `vi_map_go`: `name_get` (`f = 0`) or `expr_get`. -/
 def mapLk (m : Mem) (f x : Word) : Option Word := if f = 0 then lkW m NID x else lkW m EID x
 
-/-- `vi_map_go`'s step past the bound: both lookups go on in `mapGoW.k_name_get0`. -/
-theorem mapGoW_step (n : Nat) (m : Mem) (o l sz s f j : Word) (hlj : ¬ l ≤ j) :
-    mapGoW (n + 1) m o l sz s f j =
-      mapGoW.k_name_get0 n o l sz s f j m (mapLk m f (rdW (m.arr64 IFR) (o + sz * j + s))) := by
+/-- `vi_map_go`'s lookup, both outcomes: `name_get` (`f = 0`) or `expr_get`. -/
+def mapLkE (m : Mem) (f x : Word) : Except Err Word :=
+  if f = 0 then tblGetE m NID R_UNDEFINED_NAME_INDEX x else tblGetE m EID R_UNDEFINED_EXPR_INDEX x
+
+theorem mapLkE_ok {m : Mem} {f x w : Word} (h : mapLkE m f x = .ok w) : mapLk m f x = some w := by
+  unfold mapLkE at h; unfold mapLk
+  split at h
+  · rename_i hf; obtain ⟨hok, rfl⟩ := tblGetE_ok h; simp [hf, lkW, hok]
+  · rename_i hf; obtain ⟨hok, rfl⟩ := tblGetE_ok h; simp [hf, lkW, hok]
+
+/-- `vi_map_go`'s step past the bound: both lookups go on in `viMapGoE.k_name_get`. -/
+theorem viMapGoE_step (p : Prog) (n : Nat) (m : Mem) (o l sz s f j : Word) (hlj : ¬ l ≤ j) :
+    viMapGoE p (n + 1) m o l sz s f j =
+      viMapGoE.k_name_get p n o l sz s f j m (mapLkE m f (rdW (m.arr64 IFR) (o + sz * j + s))) := by
   by_cases hf : f = 0
-  · rw [mapGoW.arm2 _ _ _ _ _ _ _ _ hlj hf, mapLk, ite_eq_left hf]
-  · rw [mapGoW.arm3 _ _ _ _ _ _ _ _ hlj hf, mapLk, ite_eq_right hf]
+  · rw [viMapGoE.arm2 _ _ _ _ _ _ _ _ _ hlj hf, mapLkE, ite_eq_left hf]
+  · rw [viMapGoE.arm3 _ _ _ _ _ _ _ _ _ hlj hf, mapLkE, ite_eq_right hf]
 
 theorem mapLk_ext {m m' : Mem} (h : IExt m m') (f x : Word) : mapLk m' f x = mapLk m f x := by
   simp only [mapLk, lkW_congr (h.tbl NID (.inl rfl)),
     lkW_congr (h.tbl EID (.inr (.inr rfl)))]
 
+theorem mapLkE_ext {m m' : Mem} (h : IExt m m') (f x : Word) : mapLkE m' f x = mapLkE m f x := by
+  simp only [mapLkE, tblGetE_congr (h.tbl NID (.inl rfl)),
+    tblGetE_congr (h.tbl EID (.inr (.inr rfl)))]
+
 /-! ## `vi_map_go`, `vi_ids_go`, `vi_listed_go` -/
 
-/-- **`vi_map_go`**: the lookups of the records `j ‥ l` pushed in order. -/
-theorem mapGoW_facts : ∀ (n : Nat) (m m' : Mem) (o l sz s f j : Word),
-    mapGoW n m o l sz s f j = some m' → TopOK m → j ≤ l →
-    IExt m m' ∧ TopOK m' ∧ topN m' IFL = topN m IFL + (l.toNat - j.toNat) ∧
-    ∀ k : Nat, j.toNat ≤ k → k < l.toNat →
-      mapLk m f (rdW (m.arr64 IFR) (o + sz * UInt64.ofNat k + s)) =
-        some (wd m' IFL (topN m IFL + 1 + (k - j.toNat))) := by
+/-- **`vi_map_go`, both outcomes**: an ok run pushed the lookups of the records `j ‥ l` in order;
+a failure of class `≠ 0` is the twin's `mapM` of its lookup `look` failing on the records from
+`j` on (`hlk`: an ok lookup is the twin's; `hfl`: a rejected one is the twin's failure). -/
+theorem viMapGo_ref {G : Prop} {α : Type} {kd : IdxKind} (p : Prog) (a : AState) (xs : List α)
+    (ids : α → Nat) (look : Nat → AM (Idx kd)) {m₀ : Mem} {o l sz s f : Word}
+    (hlen : l.toNat = xs.length)
+    (hid : ∀ k (hk : k < xs.length), (rdW (m₀.arr64 IFR) (o + sz * UInt64.ofNat k + s)).toNat = ids xs[k])
+    (hlk : ∀ x w, mapLk m₀ f x = some w → (look x.toNat).run a = .ok (decI w, a))
+    (hfl : ∀ x e, mapLkE m₀ f x = .error e → e.cls ≠ 0 →
+      ∃ ce, (look x.toNat).run a = .error ce ∧ twinCls ce = e.cls) :
+    ∀ (n : Nat) (m : Mem) (j : Word), IExt m₀ m → TopOK m → j ≤ l →
+    RefC G (viMapGoE p n m o l sz s f j)
+      (fun v => IExt m v.2 ∧ TopOK v.2 ∧ topN v.2 IFL = topN m IFL + (l.toNat - j.toNat) ∧
+        ∀ k : Nat, j.toNat ≤ k → k < l.toNat →
+          mapLk m f (rdW (m.arr64 IFR) (o + sz * UInt64.ofNat k + s)) =
+            some (wd v.2 IFL (topN m IFL + 1 + (k - j.toNat))))
+      (ErrClaim ((xs.drop j.toNat).mapM fun x => look (ids x)) a) := by
   intro n
   induction n with
-  | zero => intro m m' o l sz s f j h; simp [mapGoW] at h
+  | zero => intro m j _ _ _; simp only [viMapGoE.eq_def]; exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n ih =>
-    intro m m' o l sz s f j h hT hjl
+    intro m j hE hT hjl
     by_cases hlj : l ≤ j
-    · rw [mapGoW.arm1 _ _ _ _ _ _ _ _ hlj] at h
-      cases h
+    · rw [viMapGoE.arm1 _ _ _ _ _ _ _ _ _ hlj]
       have : j = l := by
         apply UInt64.toNat_inj.mp
         have := UInt64.le_iff_toNat_le.mp hjl; have := UInt64.le_iff_toNat_le.mp hlj; omega
       subst this
       exact ⟨IExt.refl _, hT, by simp, fun k h1 h2 => by omega⟩
     have hjl' : j < l := UInt64.not_le.mp hlj
-    rw [mapGoW_step _ _ _ _ _ _ _ _ hlj] at h
-    cases hk : mapLk m f (rdW (m.arr64 IFR) (o + sz * j + s)) with
-    | none => rw [hk, mapGoW.k_name_get0.none] at h; cases h
-    | some w =>
-    rw [hk] at h
-    simp only [mapGoW.k_name_get0, mapGoW.j1] at h
-    rcases hp : pushLW m w with _ | ⟨o1, m₁⟩ <;> simp only [hp, mapGoW.k_ifl_push, reduceCtorEq] at h
-    rcases hr : mapGoW n m₁ o l sz s f (j + 1) with _ | m'' <;>
-      simp only [hr, mapGoW.k_vi_map_go, reduceCtorEq, Option.some.injEq] at h
-    subst h
-    obtain ⟨x1, x2, x3, x4⟩ := pushLW_ok hT hp
-    have hj1 := L.toNat_add_one_of_word_lt j l hjl'
-    obtain ⟨y1, y2, y3, y4⟩ := ih m₁ _ o l sz s f (j + 1) hr x2
-      (UInt64.le_iff_toNat_le.mpr (by rw [hj1]; exact UInt64.lt_iff_toNat_lt.mp hjl'))
     have hjn := UInt64.lt_iff_toNat_lt.mp hjl'
+    have hj1 := L.toNat_add_one_of_word_lt j l hjl'
+    have hjx : j.toNat < xs.length := by omega
+    rw [viMapGoE_step _ _ _ _ _ _ _ _ _ hlj]
+    have hidj : (rdW (m.arr64 IFR) (o + sz * j + s)).toNat = ids xs[j.toNat] := by
+      rw [hE.ifr, ← hid j.toNat hjx, L.ofNat_toNat]
+    rcases hk : mapLkE m f (rdW (m.arr64 IFR) (o + sz * j + s)) with e | w
+    · rw [viMapGoE.k_name_get.none]
+      intro _ hc
+      rw [mapLkE_ext hE] at hk
+      obtain ⟨ce, hce, hcl⟩ := hfl _ e hk hc
+      rw [hidj] at hce
+      rw [List.drop_eq_getElem_cons hjx, List.mapM_cons]
+      exact ErrClaim.bind_left (fun _ => ⟨ce, hce, hcl⟩) hc
+    have hkw := mapLkE_ok hk
+    rw [viMapGoE.k_name_get.arm1, viMapGoE.j1.eq_def]
+    rcases hp : pushLW m w with _ | ⟨o1, m₁⟩
+    · rw [liftE_none, viMapGoE.k_ifl_push.none]; exact fun _ hc => absurd Err.cls_oob hc
+    rw [liftE_some, viMapGoE.k_ifl_push.arm1]
+    obtain ⟨x1, x2, x3, x4⟩ := pushLW_ok hT hp
+    have hR := ih m₁ (j + 1) (hE.trans x1) x2
+      (UInt64.le_iff_toNat_le.mpr (by rw [hj1]; exact hjn))
+    rcases hr : viMapGoE p n m₁ o l sz s f (j + 1) with e | ⟨u', m''⟩
+    · rw [hr] at hR
+      rw [viMapGoE.k_vi_map_go.none]
+      intro hG hc
+      have hl := hlk _ _ (by rw [← mapLk_ext hE]; exact hkw)
+      rw [hidj] at hl
+      rw [List.drop_eq_getElem_cons hjx, List.mapM_cons]
+      refine ErrClaim.bind_right hl ?_ hc
+      rw [hj1] at hR
+      exact ErrClaim.bind_left (hR hG)
+    rw [hr] at hR
+    rw [viMapGoE.k_vi_map_go.arm1]
+    obtain ⟨y1, y2, y3, y4⟩ := hR
     refine ⟨x1.trans y1, y2, by rw [y3, x3, hj1]; omega, fun k h1 h2 => ?_⟩
     by_cases hkj : k = j.toNat
     · subst hkj
-      rw [L.ofNat_toNat, hk, Nat.sub_self, Nat.add_zero, ← x4, y1.keep _ (by omega) (by omega)]
+      rw [L.ofNat_toNat, hkw, Nat.sub_self, Nat.add_zero, ← x4, y1.keep _ (by omega) (by omega)]
     · have := y4 k (by rw [hj1]; omega) h2
       rw [mapLk_ext x1, x1.ifr, x3, hj1] at this
       rw [this]
       congr 2; omega
 
-/-- **`vi_ids_go`**: the names of `IFL[o + k ‥ o + l)` pushed in order. -/
-theorem idsGoW_facts : ∀ (n : Nat) (m m' : Mem) (o l k : Word),
-    idsGoW n m o l k = some m' → TopOK m → k ≤ l → o.toNat + l.toNat ≤ topN m IFL + 1 →
-    IExt m m' ∧ TopOK m' ∧ topN m' IFL = topN m IFL + (l.toNat - k.toNat) ∧
-    ∀ c : Nat, k.toNat ≤ c → c < l.toNat →
-      lkW m NID (wd m IFL (o.toNat + c)) = some (wd m' IFL (topN m IFL + 1 + (c - k.toNat))) := by
+/-- **`vi_ids_go`, both outcomes**: an ok run pushed the names of `IFL[o + k ‥ o + l)` in order;
+a failure of class `≠ 0` is the twin's `mapM st.name` of those ids (`ns`) failing from `k` on. -/
+theorem viIdsGo_ref {G : Prop} (p : Prog) {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
+    {o l : Word} (ns : List Nat) (ho : 1 ≤ o.toNat) (hlen : l.toNat = ns.length)
+    (hns : ∀ c (hc : c < ns.length), (wd m₀ IFL (o.toNat + c)).toNat = ns[c]) :
+    ∀ (n : Nat) (m : Mem) (k : Word), IExt m₀ m → TopOK m → k ≤ l → o.toNat + l.toNat ≤ topN m₀ IFL + 1 →
+    RefC G (viIdsGoE p n m o l k)
+      (fun v => IExt m v.2 ∧ TopOK v.2 ∧ topN v.2 IFL = topN m IFL + (l.toNat - k.toNat) ∧
+        ∀ c : Nat, k.toNat ≤ c → c < l.toNat →
+          lkW m NID (wd m IFL (o.toNat + c)) = some (wd v.2 IFL (topN m IFL + 1 + (c - k.toNat))))
+      (ErrClaim ((ns.drop k.toNat).mapM st.name) a) := by
   intro n
   induction n with
-  | zero => intro m m' o l k h; simp [idsGoW] at h
+  | zero => intro m k _ _ _ _; simp only [viIdsGoE.eq_def]; exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n ih =>
-    intro m m' o l k h hT hkl hol
-    simp only [idsGoW] at h
-    split at h
-    · rename_i hlk
-      cases h
+    intro m k hE hT hkl hol
+    by_cases hlk : l ≤ k
+    · rw [viIdsGoE.arm1 _ _ _ _ _ _ hlk]
       have : k = l := by
         apply UInt64.toNat_inj.mp
         have := UInt64.le_iff_toNat_le.mp hkl; have := UInt64.le_iff_toNat_le.mp hlk; omega
       subst this
       exact ⟨IExt.refl _, hT, by simp, fun c h1 h2 => by omega⟩
-    rename_i hlk
     have hkl' : k < l := UInt64.not_le.mp hlk
     have hkn := UInt64.lt_iff_toNat_lt.mp hkl'
-    have hok : (o + k).toNat = o.toNat + k.toNat := L.toNat_add_of_lt _ _ (by have := hT.1; have := hT.2; omega)
-    cases hk : lkW m NID (rdW (m.arr64 IFL) (o + k)) with
-    | none => rw [hk, idsGoW.k_name_get0.none] at h; cases h
-    | some w =>
-    rw [hk, idsGoW.k_name_get0.arm1] at h
-    rcases hp : pushLW m w with _ | ⟨o1, m₁⟩ <;> rw [hp] at h
-    · rw [idsGoW.k_ifl_push.none] at h; cases h
-    rw [idsGoW.k_ifl_push.arm1] at h
-    rcases hq : idsGoW n m₁ o l (k + 1) with _ | m₂ <;> rw [hq] at h
-    · rw [idsGoW.k_vi_ids_go.none] at h; cases h
-    rw [idsGoW.k_vi_ids_go.arm1] at h
-    cases h
-    have h := hq
-    obtain ⟨x1, x2, x3, x4⟩ := pushLW_ok hT hp
     have hk1 := L.toNat_add_one_of_word_lt k l hkl'
-    obtain ⟨y1, y2, y3, y4⟩ := ih m₁ m' o l (k + 1) h x2
-      (UInt64.le_iff_toNat_le.mpr (by rw [hk1]; exact hkn)) (by rw [x3]; omega)
+    have htop := hE.top
+    have hok : (o + k).toNat = o.toNat + k.toNat := L.toNat_add_of_lt _ _ (by have := hT.1; have := hT.2; omega)
+    have hkx : k.toNat < ns.length := by omega
+    have hidk : (rdW (m.arr64 IFL) (o + k)).toNat = ns[k.toNat] := by
+      rw [wd_eq, hok, hE.keep _ (by omega) (by omega), hns _ hkx]
+    rw [viIdsGoE.arm2 _ _ _ _ _ _ hlk]
+    rcases hg : tblGetE m NID R_UNDEFINED_NAME_INDEX (rdW (m.arr64 IFL) (o + k)) with e | w
+    · rw [viIdsGoE.k_name_get.none]
+      intro _ hc
+      rw [tblGetE_congr (hE.tbl NID (.inl rfl))] at hg
+      obtain ⟨rfl, hnone, -⟩ := hD.names.getE_rej m₀ NID st.names hg hc
+      rw [hidk] at hnone
+      rw [List.drop_eq_getElem_cons hkx, List.mapM_cons]
+      exact ErrClaim.bind_left (fun _ => ⟨_, by simp [StateD.name, hnone]; rfl, rfl⟩) hc
+    obtain ⟨hokg, rfl⟩ := tblGetE_ok hg
+    have hkw : lkW m NID (rdW (m.arr64 IFL) (o + k)) = some (tblW m NID (rdW (m.arr64 IFL) (o + k))) := by
+      simp [lkW, hokg]
+    rw [viIdsGoE.k_name_get.arm1]
+    rcases hp : pushLW m (tblW m NID (rdW (m.arr64 IFL) (o + k))) with _ | ⟨o1, m₁⟩
+    · rw [liftE_none, viIdsGoE.k_ifl_push.none]; exact fun _ hc => absurd Err.cls_oob hc
+    rw [liftE_some, viIdsGoE.k_ifl_push.arm1]
+    obtain ⟨x1, x2, x3, x4⟩ := pushLW_ok hT hp
+    have hR := ih m₁ (k + 1) (hE.trans x1) x2 (UInt64.le_iff_toNat_le.mpr (by rw [hk1]; exact hkn)) hol
+    rcases hr : viIdsGoE p n m₁ o l (k + 1) with e | ⟨u', m''⟩
+    · rw [hr] at hR
+      rw [viIdsGoE.k_vi_ids_go.none]
+      intro hG hc
+      have hl := (lkW_name hD a (by rw [← lkW_congr (hE.tbl NID (.inl rfl))]; exact hkw)).1
+      rw [hidk] at hl
+      rw [List.drop_eq_getElem_cons hkx, List.mapM_cons]
+      refine ErrClaim.bind_right hl ?_ hc
+      rw [hk1] at hR
+      exact ErrClaim.bind_left (hR hG)
+    rw [hr] at hR
+    rw [viIdsGoE.k_vi_ids_go.arm1]
+    obtain ⟨y1, y2, y3, y4⟩ := hR
     refine ⟨x1.trans y1, y2, by rw [y3, x3, hk1]; omega, fun c h1 h2 => ?_⟩
     by_cases hck : c = k.toNat
     · subst hck
-      rw [wd_eq, hok] at hk
-      rw [hk, Nat.sub_self, Nat.add_zero, ← x4, y1.keep _ (by omega) (by omega)]
+      rw [wd_eq, hok] at hkw x4
+      rw [hkw, Nat.sub_self, Nat.add_zero, ← x4, y1.keep _ (by omega) (by omega)]
     · have := y4 c (by rw [hk1]; omega) h2
       rw [lkW_congr (x1.tbl NID (.inl rfl)),
         x1.keep _ (by omega) (by omega), x3, hk1] at this
@@ -396,28 +461,39 @@ theorem islice_get {k : IdxKind} (m : Mem) (o l c : Nat) (hc : c < (islice (k :=
 
 /-! ## `vi_map`: the twin's `mapM` of lookups -/
 
-/-- **`vi_map` is a twin `mapM` of lookups**: on a list `xs` whose ids are the records' words, a
-lookup `look` that the model's lookup answers (`hlk`), the twin's `mapM` returns the handles the
-model pushed, the slice `(lo, l)`. -/
-theorem mapW_twin {α : Type} {kd : IdxKind} {n : Nat} {m m' : Mem} {o l sz s f lo l' : Word} (hT : TopOK m)
-    (h : mapW n m o l sz s f = some (lo, l', m')) (a : AState) (xs : List α) (ids : α → Nat)
+/-- **`vi_map`, both outcomes**: on a list `xs` whose ids are the records' words and a lookup
+`look` that the model's lookup answers (`hlk`, `hfl`), an ok run is the twin's `mapM` returning the
+handles the model pushed, the slice `(lo, l)`; a failure of class `≠ 0` is that `mapM` failing. -/
+theorem viMap_ref {G : Prop} {α : Type} {kd : IdxKind} (p : Prog) {n : Nat} {m : Mem}
+    {o l sz s f : Word} (hT : TopOK m) (a : AState) (xs : List α) (ids : α → Nat)
     (look : Nat → AM (Idx kd)) (hlen : l.toNat = xs.length)
     (hid : ∀ k (hk : k < xs.length), (rdW (m.arr64 IFR) (o + sz * UInt64.ofNat k + s)).toNat = ids xs[k])
-    (hlk : ∀ x w, mapLk m f x = some w → (look x.toNat).run a = .ok (decI w, a) ∧ HW w) :
-    (xs.mapM fun x => look (ids x)).run a = .ok (islice (k := kd) m' lo.toNat xs.length, a) ∧
-      IExt m m' ∧ TopOK m' ∧ l' = l ∧ lo.toNat = topN m IFL + 1 ∧ topN m' IFL = topN m IFL + xs.length ∧
-      ∀ c, c < xs.length → (wd m' IFL (lo.toNat + c)).toNat < 2 ^ 32 := by
+    (hlk : ∀ x w, mapLk m f x = some w → (look x.toNat).run a = .ok (decI w, a) ∧ HW w)
+    (hfl : ∀ x e, mapLkE m f x = .error e → e.cls ≠ 0 →
+      ∃ ce, (look x.toNat).run a = .error ce ∧ twinCls ce = e.cls) :
+    RefC G (viMapE p n m o l sz s f)
+      (fun v => (xs.mapM fun x => look (ids x)).run a =
+          .ok (islice (k := kd) v.2.2 v.1.toNat xs.length, a) ∧
+        IExt m v.2.2 ∧ TopOK v.2.2 ∧ v.2.1 = l ∧ v.1.toNat = topN m IFL + 1 ∧
+        topN v.2.2 IFL = topN m IFL + xs.length ∧
+        ∀ c, c < xs.length → (wd v.2.2 IFL (v.1.toNat + c)).toNat < 2 ^ 32)
+      (ErrClaim (xs.mapM fun x => look (ids x)) a) := by
   cases n with
-  | zero => simp [mapW] at h
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
-  rw [mapW.arm1] at h
-  rcases ha : allocW m IFL 0 with _ | ⟨lo', m₁⟩ <;> simp only [ha, mapW.k_ifl_alloc, reduceCtorEq] at h
-  rcases hg : mapGoW n m₁ o l sz s f 0 with _ | m₂ <;> simp only [hg, mapW.k_vi_map_go, reduceCtorEq] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl, rfl⟩ := h
+  rw [viMapE.arm1]
+  rcases ha : allocW m IFL 0 with _ | ⟨lo', m₁⟩
+  · rw [liftE_none]; simp only [viMapE.k_ifl_alloc]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some]; simp only [viMapE.k_ifl_alloc]
   obtain ⟨a1, a2, a3, a4⟩ := allocW_ok hT ha
   simp only [show (0 : Word).toNat = 0 from rfl, Nat.add_zero] at a4
-  obtain ⟨g1, g2, g3, g4⟩ := mapGoW_facts n m₁ _ o l sz s f 0 hg a2 (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+  have hR := viMapGo_ref (G := G) p a xs ids look (m₀ := m) hlen hid (fun x w h => (hlk x w h).1)
+    hfl n m₁ 0 a1 a2 (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+  rcases hg : viMapGoE p n m₁ o l sz s f 0 with e | ⟨u, m₂⟩
+  · rw [hg] at hR; simp only [viMapE.k_vi_map_go]
+    exact fun hG => by simpa using hR hG
+  rw [hg] at hR; simp only [viMapE.k_vi_map_go]
+  obtain ⟨g1, g2, g3, g4⟩ := hR
   simp only [show (0 : Word).toNat = 0 from rfl, Nat.sub_zero] at g3
   have hw : ∀ c (hc : c < xs.length),
       (look (ids xs[c])).run a = .ok (decI (wd m₂ IFL (lo'.toNat + c)), a) ∧

@@ -1,16 +1,14 @@
 module
 
 public import ConAgua.Arena.Verdict
-import ConAgua.Front.ApplyDeclRefine
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConLeche.Frontend.ExportC
 public import ConLeche.Frontend.Scan.Records
-import ConAgua.Front.ApplyExprRefine
 public import ConAgua.Front.DeclIface
-public import ConAgua.Front.StateDR
+public import ConRon.Arena.Frontend.ExportC
 
 @[expose] public section
 
@@ -18,8 +16,8 @@ public import ConAgua.Front.StateDR
 # The claim of a frontend step with a record verdict; `decl_kind`'s declines (lane `verdicts-b`,
 helpers `c5`, `fr`)
 
-`VerdictClaimR`/`VerdictClaimL`, the scanner's `safety` converse (`DeclSafeR`), the twin's runs at
-`decl_kind`'s declines and `decl_cv`'s `parseCVD`: what the refinements of `decl_kind`,
+`VerdictClaimR`/`VerdictClaimL`, the scanner's `safety` and quotient-kind converses (`DeclSafeR`,
+`DeclQuotR`), the twin's runs at `decl_kind`'s declines: what the refinements of `decl_kind`,
 `apply_decl`, `apply_dline` (`Front/ApplyDLineRef.lean`) and `apply_ind` read.
 -/
 
@@ -88,43 +86,5 @@ theorem opaqUnsafe_run (st : StateD) (a : AState) (cv : CVRec) (cvp : IConstantV
     (applyRecord st (.decl (.opaq cv v true))).run a =
       .ok (.inr (.declined "unsafe opaque declaration"), a) := by
   simp [ConRon.Arena.Frontend.applyRecord, ConRon.Arena.Frontend.applyDeclD, ConRon.Arena.Frontend.processLineCoreD, hpc]; rfl
-
-/-! ## `apply_decl`: the declines after the common data (con-ron's `parseCVD` first) -/
-
-/-- `decl_cv` ran (`cvW`): con-ron's `parseCVD` of the record's common data succeeds. -/
-theorem cvW_parse (b : ByteArray) (m m₁ : Mem) (st : StateD) (hD : StateDR m st) (f : DFld)
-    (cv : CVRec) (hcv : CVR b cv f) (h : cvW b.data m f.name f.lps f.type = some m₁) :
-    ∃ cvp, parseCVD st cv = pure cvp := by
-  obtain ⟨hcn, hcl, hct⟩ := hcv
-  unfold cvW at h
-  have hok : tblOK m NID f.name = true ∧ tblOK m EID f.type = true :=
-    Classical.byContradiction fun hok => by simp [hok] at h
-  simp only [hok, and_self, ↓reduceIte] at h
-  obtain ⟨hgn, -, hnn⟩ := tbl_read hD.names _ hok.1
-  obtain ⟨hgt, -, hnt⟩ := tbl_read hD.exprs _ hok.2
-  have hDR := hD.decls
-  unfold lpPutW at h
-  split at h
-  · cases h
-  rename_i hz
-  have hps := hDR.psize
-  have hptop := hDR.ptop
-  have hrd : rdW (m.arr64 DLP) 0 = (m.arr64 DLP)[0]?.getD 0 := rfl
-  obtain ⟨-, -, -, -, -, F6, -⟩ := lpLoopM_facts b.data (rdW (m.arr64 DLP) 0) m (f.lps + 1) 0 m₁
-    h (by rw [hrd]; simp; omega) hps
-  have hxs : Fields.itemsN b.data (f.lps + 1) = Fields.listN b.data f.lps := rfl
-  rw [hxs] at F6
-  have hmap := mapM_name m st hD.names _ _ hcl F6
-  refine ⟨⟨decI (tblW m NID f.name), (Fields.listN b.data f.lps).map fun x => decI (tblW m NID x),
-    decI (tblW m EID f.type)⟩, ?_⟩
-  simp [parseCVD, ConRon.Arena.Frontend.StateD.name, getDeclD, ConRon.Arena.Frontend.StateD.expr,
-    itemR_eq hcn hnn, itemR_eq hct hnt, hgn, hgt, hmap]
-
-theorem cvW_parse' (b : ByteArray) (m m₁ : Mem) (st : StateD) (hD : StateDR m st) (f : DFld)
-    (d : DeclRec) (hR : DeclR b d f) (h : cvW b.data m f.name f.lps f.type = some m₁) :
-    ∀ cv, declCv? d = some cv → ∃ cvp, parseCVD st cv = pure cvp := by
-  intro cv hcv
-  cases d <;> simp only [declCv?, Option.some.injEq, reduceCtorEq] at hcv <;> subst hcv
-  all_goals exact cvW_parse b m m₁ st hD f _ hR.2.1 h
 
 end L.Front

@@ -8,6 +8,8 @@ import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 import ConAgua.L.ModelGen
 import all ConAgua.Front.IndApply
+public import ConAgua.Front.DeclCvRef
+import ConAgua.Checker.NoVerdictTree
 
 @[expose] public section
 
@@ -16,7 +18,8 @@ import all ConAgua.Front.IndApply
 
 The models of the install functions (`IndApply.lean`): the constant records are allocated in
 `DLP`'s pool (`allocW m DLP`, `dind_alloc` is `ifl_alloc`'s code on `DIND = DLP`), a constant's
-universe parameters by `lp_put` (`lpPutW`), the block pushed by `decl_push` (`pushW`).
+common data read by `decl_cv` (`declCvE`: name, type, universe parameters by `lp_put`), the block
+pushed by `decl_push` (`pushW`).
 -/
 
 set_option experimental.vcgen true
@@ -93,38 +96,25 @@ theorem dindAlloc_spec (n : Nat) (s₀ : St) (k : Word) :
 
 end specs
 
-/-! ## Generated models -/
+/-! ## Generated models
 
-/-- **The model of `ind_cv(q, nm, lps, ty)`** (`cvM`). -/
-l_model cv_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.ind_cv ↦ cvW void]
-  specs [nameGet0_spec p hL.decl.expr.front n, exprGet0_spec p hL.decl.expr n,
-    lpPut0_spec p hL.decl b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
-  grind [arena_grind] guards ["name_get0", "expr_get0"]
+One unified model per function: the reads (`decl_cv`'s, `name_get`'s, `expr_get`'s) by their
+unified models, the allocations, the capabilities and the push by their word models. -/
+
+/-- **The model of `ind_cv(q, nm, lps, ty)`**: `decl_cv`'s words, then the value's fields
+(`cvM`). -/
+l_model cv_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.ind_cv ↦ cvE]
+  specs [L.Front.declCv_specE p hL.decl n]
+  grind [arena_grind]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `parse_rule_d(q, rp)`** (`ruleM`). -/
-l_model rule_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
-  fns [hI.parse_rule_d ↦ ruleW void]
-  specs [nameGet0_spec p hL.decl.expr.front n, exprGet0_spec p hL.decl.expr n]
-  grind [arena_grind] guards ["name_get0", "expr_get0"]
-
-/-- `cvW` in the users' shape: the two lookups, `lp_put`, the value's fields (`cvM`). -/
-theorem cvW_eq (b : Array UInt8) (m : Mem) (q nm lps ty : Word) : cvW b m q nm lps ty =
-    wK (fun nh => wK (fun th => mK (fun m₁ =>
-      some (cvM m₁ q nh (rdW (m.arr64 DLP) 0) (lsCntN b (lps + 1) 0) th)) (lpPutW b m lps))
-      (lkW m EID ty)) (lkW m NID nm) := by
-  unfold cvW; simp only [lkW]
-  split <;> (try split) <;> simp_all [wK] <;> cases lpPutW b m lps <;> rfl
-
-/-- `ruleW` in the users' shape: the two lookups, the rule's fields (`ruleM`). -/
-theorem ruleW_eq (m : Mem) (q rp : Word) : ruleW m q rp =
-    wK (fun nh => wK (fun eh => some (ruleM m q nh (rdW (m.arr64 IFL) (rp + 1)) eh))
-      (lkW m EID (rdW (m.arr64 IFL) (rp + 2)))) (lkW m NID (rdW (m.arr64 IFL) rp)) := by
-  unfold ruleW; simp only [lkW]
-  split <;> (try split) <;> simp_all [wK] <;> rfl
+l_model rule_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.parse_rule_d ↦ ruleE]
+  specs [nameGet_specE p hL.decl.expr.front n, exprGet_specE p hL.decl.expr n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `ind_caps(q, f)`** (`capsM`). -/
 l_model caps_spec (p : Prog) (hI : IndInstallLookups p)
@@ -135,92 +125,67 @@ l_model caps_spec (p : Prog) (hI : IndInstallLookups p)
 theorem capsW_eq (m : Mem) (q f : Word) : capsW m q f = some (capsM m q f) := rfl
 
 /-- **The model of `ind_rules_go(lo, o, l, j)`.** -/
-l_model rulesGo_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
-  fns [hI.ind_rules_go ↦ rulesGoW void]
-  specs [rule_spec p hL hI n]
+l_model rulesGo_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.ind_rules_go ↦ rulesGoE]
+  specs [rule_specE p hL hI n]
   grind [arena_grind]
-
-theorem rulesGoW.k_ind_rules_go_id (x : Option Mem) : rulesGoW.k_ind_rules_go x = x := by cases x <;> rfl
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `ind_rules(o, l)`**: the slice `(lo, l)`. -/
-l_model rules_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
-  fns [hI.ind_rules ↦ rulesW tuple]
-  specs [dindAlloc_spec p hI n, rulesGo_spec p hL hI n]
+l_model rules_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.ind_rules ↦ rulesE tuple]
+  specs [dindAlloc_spec p hI n, rulesGo_specE p hL hI n]
   grind [arena_grind]
-
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `ind_type(t)`**: the record's pointer. -/
-l_model type_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.ind_type ↦ typeW]
-  specs [dindAlloc_spec p hI n, cv_spec p hL hI b hb n, caps_spec p hI n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
-  grind [arena_grind]
+l_model type_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.ind_type ↦ typeE]
+  specs [dindAlloc_spec p hI n, cv_specE p hL hI n, caps_spec p hI n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `ind_ctor(c)`**: the record's pointer. -/
-l_model ctorR_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.ind_ctor ↦ ctorRW]
-  specs [dindAlloc_spec p hI n, cv_spec p hL hI b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
-  grind [arena_grind]
+l_model ctorR_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.ind_ctor ↦ ctorRE]
+  specs [dindAlloc_spec p hI n, cv_specE p hL hI n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `ind_rec(r)`**: the record's pointer. -/
-l_model recR_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.ind_rec ↦ recRW]
-  specs [dindAlloc_spec p hI n, rules_spec p hL hI n, cv_spec p hL hI b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
-  grind [arena_grind]
-
+l_model recR_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.ind_rec ↦ recRE]
+  specs [dindAlloc_spec p hI n, rules_specE p hL hI n, cv_specE p hL hI n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `inst_types(bo, to, tn, j)`.** -/
-l_model instTypes_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.inst_types ↦ instTypesW void]
-  specs [type_spec p hL hI b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
+l_model instTypes_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.inst_types ↦ instTypesE]
+  specs [type_specE p hL hI n]
   grind [arena_grind]
-
-theorem instTypesW.k_inst_types_id (b : Array UInt8) (x : Option Mem) : instTypesW.k_inst_types b x = x := by cases x <;> rfl
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `inst_ctors(bo, oo, on, j)`.** -/
-l_model instCtors_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.inst_ctors ↦ instCtorsW void]
-  specs [ctorR_spec p hL hI b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
-  grind [arena_grind]
-
-theorem instCtorsW.k_inst_ctors_id (b : Array UInt8) (x : Option Mem) : instCtorsW.k_inst_ctors b x = x := by cases x <;> rfl
+l_model instCtors_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.inst_ctors ↦ instCtorsE]
+  specs [ctorR_specE p hL hI n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `inst_recs(bo, ro, rn, j)`.** -/
-l_model instRecs_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.inst_recs ↦ instRecsW void]
-  specs [recR_spec p hL hI b hb n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
+l_model instRecs_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.inst_recs ↦ instRecsE]
+  specs [recR_specE p hL hI n]
   grind [arena_grind]
-
-theorem instRecsW.k_inst_recs_id (b : Array UInt8) (x : Option Mem) : instRecsW.k_inst_recs b x = x := by cases x <;> rfl
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- **The model of `install_ind_d(to, tn, oo, on, ro, rn, np)`.** -/
-l_model install_spec (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p) (b : Array UInt8)
-    (hb : b.size < 2 ^ 63)
-  fns [hI.install_ind_d ↦ installW void]
-  specs [dindAlloc_spec p hI n, instTypes_spec p hL hI b hb n, instCtors_spec p hL hI b hb n,
-    instRecs_spec p hL hI b hb n, declPush_spec p hL.decl n]
-  pre [s₀.mem.arr8 IN = b]
-  keep [hL.decl.expr.no_st8]
+l_model install_specE (p : Prog) (hL : IndApplyLookups p) (hI : IndInstallLookups p)
+  fns [hI.install_ind_d ↦ installE]
+  specs [dindAlloc_spec p hI n, instTypes_specE p hL hI n, instCtors_specE p hL hI n,
+    instRecs_specE p hL hI n, declPush_spec p hL.decl n]
   grind [arena_grind]
-
-theorem installW.k_decl_push_id (b : Array UInt8) (x : Option Mem) : installW.k_decl_push b x = x := by
-  cases x <;> rfl
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 end L.Front.Ind

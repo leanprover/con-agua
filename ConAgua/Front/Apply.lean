@@ -42,8 +42,7 @@ array with its size in `CTL`, and a memo-library table for the ids past it.
 
 The functions:
 * `name_get(i)`, `level_get(i)`: the handle of a bound id (`StateD.name`/`level`), the twin's
-  reject `undefined … index` if unset; `name_get0(i)` aborts with class `0`
-  there instead (the reads the twin does not make at that point: an inductive block's install).
+  reject `undefined … index` if unset.
 * `name_fresh(i)`, `level_fresh(i)`: the twin's reject `… index … is already bound` if the id is
   bound (`StateD.freshName`/`freshLevel`).
 * `name_put(i, h)`, `level_put(i, h)`: bind the id (`IdTable.insert`).
@@ -55,8 +54,9 @@ The functions:
 * `str_put(vs, ve)`: copies the input bytes `[vs, ve)` to the pool top, one byte per word (the
   name `str` table's `strWords`), and returns the slice `(o, l)`.
 
-Each spec's post is an equation about a named model (`applyNStrW`, …, `putW`); the facts about the
-models (`putW`'s frame and contents) and the refinement are in `StateDR.lean`.
+`front_init`'s spec is an equation about its model (`frontInitW`; its refinement in `StateDR.lean`).
+`apply_nstr`, `apply_nnum` and `apply_level` have one unified model each, refined for both outcomes
+in `ApplyRecRef.lean`.
 -/
 
 set_option experimental.vcgen true
@@ -72,12 +72,6 @@ namespace L.Front
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:115-120 ConRon.Arena.Frontend.StateD.name
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def nameGet : FunDecl := tblGetG NID "nsp_find" R_UNDEFINED_NAME_INDEX
-
-/-- `name_get` where the twin does not read the name table at that point (an unbound id aborts
-with class `0`).
-con-ron: ConRon/Arena/Frontend/ExportC.lean:115-120 ConRon.Arena.Frontend.StateD.name
-con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
-@[no_expose] def nameGet0 : FunDecl := tblGetG NID "nsp_find" 0
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:122-127 ConRon.Arena.Frontend.StateD.level
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
@@ -134,12 +128,6 @@ def applyNStr : FunDecl := lfn (i, pre, o, l) locals (q, z, h) {
   return 0
 }
 
-/-- The model of `apply_nstr`. -/
-def applyNStrW (m : Mem) (i pre o l : Word) : Option Mem :=
-  if tblOK m NID pre = true ∧ tblFresh m NID i = true then
-    putK NID i (nsinternW m (tblW m NID pre) o l)
-  else none
-
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:168-180 ConRon.Arena.Frontend.parseNameEntryD -/
 @[no_expose, l_impl ConRon.Arena.Frontend.parseNameEntryD]
 def applyNNum : FunDecl := lfn (i, pre, x) locals (q, z, h) {
@@ -150,12 +138,6 @@ def applyNNum : FunDecl := lfn (i, pre, x) locals (q, z, h) {
   z := call name_put(i, h);
   return 0
 }
-
-/-- The model of `apply_nnum`. -/
-def applyNNumW (m : Mem) (i pre x : Word) : Option Mem :=
-  if tblOK m NID pre = true ∧ tblFresh m NID i = true then
-    putK NID i (nninternW m (tblW m NID pre) x)
-  else none
 
 /-! ## `apply_level(i, k, a, c)` -/
 
@@ -182,24 +164,6 @@ def applyLevel : FunDecl := lfn (i, k, a, c) locals (u, v, h, z) {
   z := call level_put(i, h);
   return 0
 }
-
-/-- The interning of `apply_level`, per kind `k`. -/
-def levelW (m : Mem) (k a c : Word) : Option (Word × Mem) :=
-  if k = 1 then
-    if tblOK m LID a = true then sinternW m (tblW m LID a) else none
-  else if k = 2 then
-    if tblOK m LID a = true ∧ tblOK m LID c = true then minternW m (tblW m LID a) (tblW m LID c)
-    else none
-  else if k = 3 then
-    if tblOK m LID a = true ∧ tblOK m LID c = true then iminternW m (tblW m LID a) (tblW m LID c)
-    else none
-  else if k = 4 then
-    if tblOK m NID a = true then pinternW m (tblW m NID a) else none
-  else none
-
-/-- The model of `apply_level`. -/
-def applyLevelW (m : Mem) (i k a c : Word) : Option Mem :=
-  if tblFresh m LID i = true then putK LID i (levelW m k a c) else none
 
 /-! ## `str_put(vs, ve)` -/
 
@@ -242,7 +206,7 @@ def frontProg : Prog :=
    ("param_find", paramFind), ("param_push", paramPush), ("intern_param", internParam),
    ("nsp_find", memoFindG (spS NID)), ("nsp_put", memoPutG (spS NID)),
    ("lsp_find", memoFindG (spS LID)), ("lsp_put", memoPutG (spS LID)),
-   ("name_get", nameGet), ("level_get", levelGet), ("name_get0", nameGet0),
+   ("name_get", nameGet), ("level_get", levelGet),
    ("name_fresh", nameFresh),
    ("level_fresh", levelFresh), ("name_put", namePut), ("level_put", levelPut),
    ("front_init", frontInit), ("apply_nstr", applyNStr),
@@ -295,7 +259,7 @@ id aborts. -/
 #guard (frontRuns frontMem [("front_init", []), ("apply_nnum", [300, 0, 1]),
   ("apply_nnum", [300, 0, 2])]).isNone
 #guard (frontRuns frontMem [("front_init", []), ("name_get", [300])]).isNone
-/- The rejects: a rebound name or level id, an unbound one (`name_get0`: class `0`). -/
+/- The rejects: a rebound name or level id, an unbound one. -/
 #guard frontAbort frontMem [("front_init", []), ("apply_nnum", [0, 0, 1])] == some R_NAME_INDEX_IS
 #guard frontAbort frontMem [("front_init", []), ("apply_nnum", [1, 2, 1])] ==
   some R_UNDEFINED_NAME_INDEX
@@ -305,7 +269,6 @@ id aborts. -/
   some R_UNDEFINED_LEVEL_INDEX
 #guard frontAbort frontMem [("front_init", []), ("apply_level", [1, 4, 7, 0])] ==
   some R_UNDEFINED_NAME_INDEX
-#guard frontAbort frontMem [("front_init", []), ("name_get0", [300])] == some 0
 /- `str_put` past the input's end aborts. -/
 #guard (frontRuns frontMem [("str_put", [3, 6])]).isNone
 
@@ -342,7 +305,6 @@ structure FrontLookups (p : Prog) : Prop where
   intern_param : p.lookup "intern_param" = some internParam
   name_get : p.lookup "name_get" = some nameGet
   level_get : p.lookup "level_get" = some levelGet
-  name_get0 : p.lookup "name_get0" = some nameGet0
   name_fresh : p.lookup "name_fresh" = some nameFresh
   level_fresh : p.lookup "level_fresh" = some levelFresh
   nsp_find : p.lookup "nsp_find" = some (memoFindG (spS NID))
@@ -361,30 +323,6 @@ theorem nameGet_spec (n : Nat) (s₀ : St) (i : Word) :
     invoke p (exec p n) "name_get" [i]
     ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem NID i = true ∧ r = [tblW s₀.mem NID i]; ⊤⦄ :=
   tblGetG_spec p NID "nsp_find" hL.nsp_find _ _ hL.name_get n s₀ i
-
-theorem levelGet_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "level_get" [i]
-    ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem LID i = true ∧ r = [tblW s₀.mem LID i]; ⊤⦄ :=
-  tblGetG_spec p LID "lsp_find" hL.lsp_find _ _ hL.level_get n s₀ i
-
-theorem nameGet0_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "name_get0" [i]
-    ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem NID i = true ∧ r = [tblW s₀.mem NID i]; ⊤⦄ :=
-  tblGetG_spec p NID "nsp_find" hL.nsp_find _ _ hL.name_get0 n s₀ i
-
-theorem nameFresh_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "name_fresh" [i]
-    ⦃fun _ s' => s' = s₀ ∧ tblFresh s₀.mem NID i = true; ⊤⦄ :=
-  tblFreshG_spec p NID "nsp_find" hL.nsp_find _ _ hL.name_fresh n s₀ i
-
-theorem levelFresh_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "level_fresh" [i]
-    ⦃fun _ s' => s' = s₀ ∧ tblFresh s₀.mem LID i = true; ⊤⦄ :=
-  tblFreshG_spec p LID "lsp_find" hL.lsp_find _ _ hL.level_fresh n s₀ i
 
 theorem namePut_spec (n : Nat) (s₀ : St) (i h : Word) :
     ⦃fun s => s = s₀⦄
@@ -413,59 +351,6 @@ theorem frontInit_spec (hp : p.lookup "front_init" = some frontInit) (n : Nat) (
         internZero_spec p hL.zero_find hL.zero_push hL.intern_zero n,
         namePut_spec p hL n, levelPut_spec p hL n] <;>
       finish [frontInitW]
-
-theorem applyNStr_spec (hp : p.lookup "apply_nstr" = some applyNStr) (n : Nat) (s₀ : St)
-    (i pre o l : Word) (hs : pcap s₀.mem < 2 ^ 64)
-    (hb : o.toNat + l.toNat ≤ pcap s₀.mem) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "apply_nstr" [i, pre, o, l]
-    ⦃fun _ s' => LocEq s' s₀ ∧ applyNStrW s₀.mem i pre o l = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hp]
-  simp only [callFn, applyNStr]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, st64,
-        nameGet_spec p hL n, nameFresh_spec p hL n, namePut_spec p hL n,
-        internNStr_spec p hL.lit_hash hL.limbs_eq hL.nstr_match hL.nstr_find hL.nstr_push
-          hL.intern_nstr n] <;>
-      finish [applyNStrW, St.setLoc]
-
-theorem applyNNum_spec (hp : p.lookup "apply_nnum" = some applyNNum) (n : Nat) (s₀ : St)
-    (i pre x : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "apply_nnum" [i, pre, x]
-    ⦃fun _ s' => LocEq s' s₀ ∧ applyNNumW s₀.mem i pre x = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hp]
-  simp only [callFn, applyNNum]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, st64,
-        nameGet_spec p hL n, nameFresh_spec p hL n, namePut_spec p hL n,
-        internNNum_spec p hL.nnum_find hL.nnum_push hL.intern_nnum n] <;>
-      finish [applyNNumW, St.setLoc]
-
-theorem applyLevel_spec (hp : p.lookup "apply_level" = some applyLevel) (n : Nat) (s₀ : St)
-    (i k a c : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "apply_level" [i, k, a, c]
-    ⦃fun _ s' => LocEq s' s₀ ∧ applyLevelW s₀.mem i k a c = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hp]
-  simp only [callFn, applyLevel]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, st64,
-        nameGet_spec p hL n, levelGet_spec p hL n, levelFresh_spec p hL n, levelPut_spec p hL n,
-        internSucc_spec p hL.succ_find hL.succ_push hL.intern_succ n,
-        internMax_spec p hL.max_find hL.max_push hL.intern_max n,
-        internImax_spec p hL.imax_find hL.imax_push hL.intern_imax n,
-        internParam_spec p hL.param_find hL.param_push hL.intern_param n] <;>
-      finish [applyLevelW, levelW, St.setLoc]
 
 end specs
 

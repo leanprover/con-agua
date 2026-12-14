@@ -39,8 +39,6 @@ expression record and binds its export id. Here the expression id table is `IdTa
 
 * `expr_get(i)`, `expr_fresh(i)`, `expr_put(i, h)`: `StateD.expr` / `StateD.freshExpr` (the twin's
   rejects `undefined expr index`, `expression index … is already bound`) / `IdTable.insert`;
-  `expr_get0(i)` aborts with class `0` on an unbound id (the reads of the declaration and
-  inductive lines);
 * `ls_put(v)`: the universe list whose `[` is at `v`, read again from the input (the traversal of
   `itemsN`), each item a level id looked up in `LID`, the handle words appended to the pool; returns
   the slice `(top, count)`;
@@ -52,8 +50,9 @@ expression record and binds its export id. Here the expression id table is `IdTa
 * `apply_expr(pl, idx, a, c, d)`: `expr_fresh(idx)`, `expr_node`, the handle `< 2^32`,
   `expr_put(idx, h)`.
 
-Each spec is an equation about a named `Option` model, as in `Apply.lean`; the refinement is in
-`ApplyExprRefine.lean`.
+The literal nodes (`node_lit`, `node_lit_str`, `node_lit_bytes`, outside the verdict closure) have
+generated `Option` models (`litW`, `litStrW`, `litBytesW`); `ls_put`, the other nodes, `expr_node`
+and `apply_expr` have one unified model each, refined for both outcomes in `ApplyExprRef.lean`.
 -/
 
 set_option experimental.vcgen true
@@ -74,12 +73,6 @@ namespace L.Front
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:129-134 ConRon.Arena.Frontend.StateD.expr
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def exprGet : FunDecl := tblGetG EID "esp_find" R_UNDEFINED_EXPR_INDEX
-
-/-- `expr_get` where the twin does not read the expression table at that point (an unbound id
-aborts with class `0`).
-con-ron: ConRon/Arena/Frontend/ExportC.lean:129-134 ConRon.Arena.Frontend.StateD.expr
-con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
-@[no_expose] def exprGet0 : FunDecl := tblGetG EID "esp_find" 0
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:161-164 ConRon.Arena.Frontend.StateD.freshExpr
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
@@ -140,31 +133,6 @@ decreasing_by
       | (rw [UInt64.lt_iff_toNat_lt] at hj; omega)
       | (have := L.Scan.toNat_add_one_of_lt_ofNat h; omega)
 
-/-- The memory after the copy loop of `ls_put`, from `i` with `cnt` written above `top`; `none`
-where it aborts (an item past 18 digits, an unbound level id, a full pool). -/
-def lsLoopM (b : Array UInt8) (m : Mem) (top i cnt : Word) : Option Mem :=
-  if h : i < UInt64.ofNat b.size then
-    if byteW b i = 93 then some (m.set64 CTL 0 (top + cnt))
-    else if (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45 then
-      if hj : i < UInt64.ofNat (numEndN b i.toNat) then
-        if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
-        else if tblOK m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
-            (top &&& (1099511627775 : Word)) + cnt < m.len64 (tierA POOL (top >>> 40)) then
-          lsLoopM b (m.set64 (tierA POOL (top >>> 40)) ((top &&& 1099511627775) + cnt)
-            (tblW m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))))) top
-            (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
-        else none
-      else some (m.set64 CTL 0 (top + cnt))
-    else lsLoopM b m top (i + 1) cnt
-  else some (m.set64 CTL 0 (top + cnt))
-termination_by b.size - i.toNat
-decreasing_by
-  all_goals
-    have := L.Scan.lt_of_lt_ofNat h
-    first
-      | (rw [UInt64.lt_iff_toNat_lt] at hj; omega)
-      | (have := L.Scan.toNat_add_one_of_lt_ofNat h; omega)
-
 section lsArms
 variable (b : Array UInt8) (m : Mem) (top i cnt : Word)
 
@@ -184,30 +152,6 @@ theorem lsCntN_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
     (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lsCntN b i cnt = lsCntN b (i + 1) cnt := by
   rw [lsCntN, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 
-theorem lsLoopM_end (h : ¬ i < UInt64.ofNat b.size) :
-    lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
-  rw [lsLoopM, dite_eq_right h]
-theorem lsLoopM_close (h : i < UInt64.ofNat b.size) (hc : byteW b i = 93) :
-    lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
-  rw [lsLoopM, dite_eq_left h, ite_eq_left hc]
-theorem lsLoopM_digit (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : i < UInt64.ofNat (numEndN b i.toNat)) :
-    lsLoopM b m top i cnt =
-      if rdNatN b i (UInt64.ofNat (numEndN b i.toNat)) = NONE then none
-      else if tblOK m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))) = true ∧
-          (top &&& (1099511627775 : Word)) + cnt < m.len64 (tierA POOL (top >>> 40)) then
-        lsLoopM b (m.set64 (tierA POOL (top >>> 40)) ((top &&& 1099511627775) + cnt)
-          (tblW m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))))) top
-          (UInt64.ofNat (numEndN b i.toNat)) (cnt + 1)
-      else none := by
-  rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_left he]
-theorem lsLoopM_noprog (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : (48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45) (he : ¬ i < UInt64.ofNat (numEndN b i.toNat)) :
-    lsLoopM b m top i cnt = some (m.set64 CTL 0 (top + cnt)) := by
-  rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_left hd, dite_eq_right he]
-theorem lsLoopM_other (h : i < UInt64.ofNat b.size) (hc : byteW b i ≠ 93)
-    (hd : ¬ ((48 ≤ byteW b i ∧ byteW b i ≤ 57) ∨ byteW b i = 45)) : lsLoopM b m top i cnt = lsLoopM b m top (i + 1) cnt := by
-  rw [lsLoopM, dite_eq_left h, ite_eq_right hc, ite_eq_right hd]
 end lsArms
 
 grind_pattern [lang_grind] lsCntN_end => lsCntN b i cnt
@@ -215,143 +159,7 @@ grind_pattern [lang_grind] lsCntN_close => lsCntN b i cnt, b[i.toNat]
 grind_pattern [lang_grind] lsCntN_digit => lsCntN b i cnt, b[i.toNat], numEndN b i.toNat
 grind_pattern [lang_grind] lsCntN_noprog => lsCntN b i cnt, b[i.toNat], numEndN b i.toNat
 grind_pattern [lang_grind] lsCntN_other => lsCntN b i cnt, b[i.toNat]
-grind_pattern [lang_grind] lsLoopM_end => lsLoopM b m top i cnt
-grind_pattern [lang_grind] lsLoopM_close => lsLoopM b m top i cnt, b[i.toNat]
-grind_pattern [lang_grind] lsLoopM_digit => lsLoopM b m top i cnt, b[i.toNat], numEndN b i.toNat
-grind_pattern [lang_grind] lsLoopM_noprog => lsLoopM b m top i cnt, b[i.toNat], numEndN b i.toNat
-grind_pattern [lang_grind] lsLoopM_other => lsLoopM b m top i cnt, b[i.toNat]
-
-/-- The model of `ls_put(v)`: the memory after. -/
-def lsPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
-  if m.len64 (tierA POOL (m.top >>> 40)) < (m.top &&& 1099511627775) then none
-  else lsLoopM b m m.top (v + 1) 0
-
-/-- The length of the slice `ls_put(v)` returns. -/
-def lsPutL (b : Array UInt8) (v : Word) : Word := lsCntN b (v + 1) 0
-
-/-! ## What `ls_put` writes -/
-
-/-- **The copy loop of `ls_put`**: it appends the handles of the items to the pool above
-`top + cnt` (in the top's tier, inside its array), leaves the pool below alone, sets the top after
-them, and changes nothing else. -/
-theorem lsLoopM_facts (b : Array UInt8) (top : Word) (ht : top.toNat < 2 ^ 41) :
-    ∀ (m : Mem) (i cnt : Word) (m' : Mem),
-    lsLoopM b m top i cnt = some m' →
-    (top &&& 1099511627775).toNat + cnt.toNat ≤ (m.arr64 (tierA POOL (top >>> 40))).size →
-    (m.arr64 (tierA POOL (top >>> 40))).size < 2 ^ 40 →
-    (lsCntN b i cnt).toNat = cnt.toNat + (itemsN b i).length ∧ pcap m' = pcap m ∧
-    (top &&& 1099511627775).toNat + (lsCntN b i cnt).toNat ≤ (m.arr64 (tierA POOL (top >>> 40))).size ∧
-    (∀ j, j < top.toNat + cnt.toNat → (vpool m')[j]? = (vpool m)[j]?) ∧
-    (∀ k (hk : k < (itemsN b i).length), (vpool m')[top.toNat + cnt.toNat + k]? =
-        some (tblW m LID (itemsN b i)[k])) ∧
-    (∀ x ∈ itemsN b i, tblOK m LID x = true) ∧
-    (0 < (m.arr64 CTL).size → m'.top = top + lsCntN b i cnt ∧
-      PFrame (m.set64 CTL 0 m'.top) m') := by
-  have hI := tag_idx_lt top
-  have hsp := tag_split top
-  have htr := tag_tier_le top ht
-  intro m i cnt
-  fun_induction lsLoopM b m top i cnt with
-  | case1 m i cnt h1 h2 =>
-    intro m' h hr hs
-    cases h
-    rw [lsCntN_close _ _ _ h1 h2, itemsN_close _ _ h1 h2]
-    refine ⟨by simp, pcap_set64 _ _ _ _, hr, fun j _ => by
-      rw [vpool_set64_ne _ _ _ _ (by decide)], fun k hk => by simp at hk, by simp,
-      fun hc => ⟨Mem.top_set64 _ _ hc, by rw [Mem.top_set64 _ _ hc]; exact PFrame.refl _⟩⟩
-  | case2 m i cnt h1 h2 h3 h4 h5 => intro m' h; cases h
-  | case3 m i cnt h1 h2 h3 h4 h5 h6 ih =>
-    intro m' h hr hs
-    obtain ⟨hok, hlt⟩ := h6
-    have hlen : (m.len64 (tierA POOL (top >>> 40))).toNat = (m.arr64 (tierA POOL (top >>> 40))).size := by
-      simp only [Mem.len64]; exact UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
-    have hIc : ((top &&& 1099511627775) + cnt).toNat = (top &&& 1099511627775).toNat + cnt.toNat := by
-      rw [UInt64.toNat_add]; omega
-    have hlt' := UInt64.lt_iff_toNat_lt.mp hlt
-    rw [hlen, hIc] at hlt'
-    have htc : (top + cnt).toNat = top.toNat + cnt.toNat := by
-      rw [UInt64.toNat_add]; omega
-    have hc1 : (cnt + 1).toNat = cnt.toNat + 1 := by rw [UInt64.toNat_add]; simp; omega
-    have hP : ∀ B : TieredArray, B ≠ ↑POOL ∧ B ≠ POOL1 →
-        (m.set64 (tierA POOL (top >>> 40)) ((top &&& 1099511627775) + cnt)
-          (tblW m LID (rdNatN b i (UInt64.ofNat (numEndN b i.toNat))))).arr64 B =
-          m.arr64 B := fun B hB => arr64_set64_tier_ne _ _ _ _ _ hB
-    have hst : ∀ v, vpool (m.set64 (tierA POOL (top >>> 40)) ((top &&& 1099511627775) + cnt) v) =
-        (vpool m).set! (top.toNat + cnt.toNat) v := fun v => by
-      rw [vpool_stidx m top cnt v ht (by rw [hIc]; exact hlt') (by omega) (by omega), htc]
-    obtain ⟨i1, i3, i4, i5, i6, i7, i8⟩ := ih m' h
-      (by rw [Mem.size_arr64_set64, hc1]; omega) (by rw [Mem.size_arr64_set64]; exact hs)
-    rw [lsCntN_digit _ _ _ h1 h2 h3 h4, itemsN_digit _ _ h1 h2 h3 h4]
-    rw [Mem.size_arr64_set64] at i4
-    rw [pcap_set64] at i3
-    refine ⟨by rw [i1, hc1]; simp; omega, i3, i4, fun j hj => ?_, fun k hk => ?_, ?_, fun hc => ?_⟩
-    · rw [i5 j (by rw [hc1]; omega), hst, Array.set!_eq_setIfInBounds,
-        Array.getElem?_setIfInBounds]
-      simp [show top.toNat + cnt.toNat ≠ j by omega]
-    · cases k with
-      | zero =>
-        simp only [Nat.add_zero, List.getElem_cons_zero]
-        rw [i5 _ (by rw [hc1]; omega), hst, Array.set!_eq_setIfInBounds,
-          Array.getElem?_setIfInBounds]
-        have : top.toNat + cnt.toNat < 2 ^ 41 := by omega
-        simp [vpool_size, this]
-      | succ k =>
-        simp only [List.getElem_cons_succ]
-        have := i6 k (by simpa using hk)
-        rw [hc1, tblW_congr (TblSame.of_eq (hP LID (by decide)) (hP _ (by decide)) (hP CTL (by decide)))] at this
-        rw [← this]; congr 1; omega
-    · intro x hx
-      simp only [List.mem_cons] at hx
-      rcases hx with rfl | hx
-      · exact hok
-      · rw [← tblOK_congr (TblSame.of_eq (hP LID (by decide)) (hP _ (by decide)) (hP CTL (by decide)))]; exact i7 x hx
-    · obtain ⟨i2, i8⟩ := i8 (by rw [hP CTL (by decide)]; exact hc)
-      refine ⟨i2, PFrame.trans ?_ i8⟩
-      exact PFrame.set64_both _ _ _ (PFrame.set64 _ _ _ (PFrame.refl _)) (by decide) (by decide)
-  | case4 m i cnt h1 h2 h3 h4 h5 h6 => intro m' h; cases h
-  | case5 m i cnt h1 h2 h3 h4 =>
-    intro m' h hr hs
-    cases h
-    rw [lsCntN_noprog _ _ _ h1 h2 h3 h4, itemsN_noprog _ _ h1 h2 h3 h4]
-    refine ⟨by simp, pcap_set64 _ _ _ _, hr, fun j _ => by
-      rw [vpool_set64_ne _ _ _ _ (by decide)], fun k hk => by simp at hk, by simp,
-      fun hc => ⟨Mem.top_set64 _ _ hc, by rw [Mem.top_set64 _ _ hc]; exact PFrame.refl _⟩⟩
-  | case6 m i cnt h1 h2 h3 ih =>
-    intro m' h hr hs
-    rw [lsCntN_other _ _ _ h1 h2 h3, itemsN_other _ _ h1 h2 h3]
-    exact ih m' h hr hs
-  | case7 m i cnt h1 =>
-    intro m' h hr hs
-    cases h
-    rw [lsCntN_end _ _ _ h1, itemsN_end _ _ h1]
-    refine ⟨by simp, pcap_set64 _ _ _ _, hr, fun j _ => by
-      rw [vpool_set64_ne _ _ _ _ (by decide)], fun k hk => by simp at hk, by simp,
-      fun hc => ⟨Mem.top_set64 _ _ hc, by rw [Mem.top_set64 _ _ hc]; exact PFrame.refl _⟩⟩
-
-/-- `ls_put`'s slice fits in the pool after it (what `intern_ls` needs). -/
-theorem lsPut_room (b : Array UInt8) (m m' : Mem) (v : Word) (h : lsPutW b m v = some m')
-    (hs : pcap m < 2 ^ 63) (ht : m.top.toNat ≤ pcap m) :
-    pcap m' < 2 ^ 64 ∧ m.top.toNat + (lsPutL b v).toNat ≤ pcap m' := by
-  unfold lsPutW at h
-  split at h
-  · cases h
-  rename_i hle
-  have hp := pcap_eq m (by omega)
-  have ht41 : m.top.toNat < 2 ^ 41 := by omega
-  have hsz := pcap_tier m (m.top >>> 40) (by omega)
-  have hsp := tag_split m.top
-  have htr := tag_tier_le m.top ht41
-  have hlen : (m.len64 (tierA POOL (m.top >>> 40))).toNat = (m.arr64 (tierA POOL (m.top >>> 40))).size := by
-    simp only [Mem.len64]; exact UInt64.toNat_ofNat_of_lt' (by simp [UInt64.size]; omega)
-  have ht' : (m.top &&& 1099511627775).toNat ≤ (m.arr64 (tierA POOL (m.top >>> 40))).size := by
-    have := UInt64.not_lt.mp hle; rw [UInt64.le_iff_toNat_le, hlen] at this; exact this
-  obtain ⟨-, h3, h4, -⟩ := lsLoopM_facts b m.top ht41 m _ 0 m' h (by simpa using ht') hsz
-  refine ⟨by omega, ?_⟩
-  simp only [lsPutL]
-  omega
-grind_pattern [arena_grind] lsPut_room => lsPutW b m v, some m'
-
-/-- The length checks of `node_lit`/`node_lit_str`/`apply_str` on a slice `(o, l)` at an address
+/-- The length checks of `node_lit`/`node_lit_str` on a slice `(o, l)` at an address
 of a tier: the slice lies below `pcap` (what the stores' `intern_*` need). -/
 theorem slice_room (m : Mem) (o l : Word) (hs : pcap m < 2 ^ 64) (ho : o.toNat ≤ pcap m)
     (h1 : ¬ m.len64 (tierA POOL (o >>> 40)) < o - (o >>> 40) <<< 40)
@@ -642,7 +450,7 @@ def exprProg : Prog := frontProg ++
    ("lit_match_bytes", litMatchBytes), ("lit_find_bytes", litFindBytes), ("lit_push_bytes", litPushBytes),
    ("intern_lit_bytes", internLitBytes),
    ("esp_find", memoFindG (spS EID)), ("esp_put", memoPutG (spS EID)),
-   ("expr_get", exprGet), ("expr_get0", exprGet0), ("expr_fresh", exprFresh), ("expr_put", exprPut), ("ls_put", lsPut), ("node_bin", nodeBin),
+   ("expr_get", exprGet), ("expr_fresh", exprFresh), ("expr_put", exprPut), ("ls_put", lsPut), ("node_bin", nodeBin),
    ("node_let", nodeLet), ("node_proj", nodeProj), ("node_const", nodeConst),
    ("node_lit", nodeLit), ("node_lit_str", nodeLitStr), ("hex_pack", hexPack),
    ("node_lit_bytes", nodeLitBytes), ("expr_node", exprNode),
@@ -753,7 +561,6 @@ structure ExprLookups (p : Prog) : Prop where
   lit_push_bytes : p.lookup "lit_push_bytes" = some litPushBytes
   intern_lit_bytes : p.lookup "intern_lit_bytes" = some internLitBytes
   expr_get : p.lookup "expr_get" = some exprGet
-  expr_get0 : p.lookup "expr_get0" = some exprGet0
   expr_fresh : p.lookup "expr_fresh" = some exprFresh
   esp_find : p.lookup "esp_find" = some (memoFindG (spS EID))
   esp_put : p.lookup "esp_put" = some (memoPutG (spS EID))
@@ -785,86 +592,13 @@ theorem exprGet_spec (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem EID i = true ∧ r = [tblW s₀.mem EID i]; ⊤⦄ :=
   tblGetG_spec p EID "esp_find" hE.esp_find _ _ hE.expr_get n s₀ i
 
-theorem exprGet0_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "expr_get0" [i]
-    ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem EID i = true ∧ r = [tblW s₀.mem EID i]; ⊤⦄ :=
-  tblGetG_spec p EID "esp_find" hE.esp_find _ _ hE.expr_get0 n s₀ i
-
-theorem exprFresh_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "expr_fresh" [i]
-    ⦃fun _ s' => s' = s₀ ∧ tblFresh s₀.mem EID i = true; ⊤⦄ :=
-  tblFreshG_spec p EID "esp_find" hE.esp_find _ _ hE.expr_fresh n s₀ i
-
 theorem exprPut_spec (n : Nat) (s₀ : St) (i h : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "expr_put" [i, h]
     ⦃fun _ s' => LocEq s' s₀ ∧ tblPutW s₀.mem EID i h = some s'.mem; ⊤⦄ :=
   tblPutG_spec p EID "esp_find" "esp_put" hE.esp_find hE.esp_put _ hE.expr_put n s₀ i h
 
-theorem lsLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
-    ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b ∧ s.loc 8 = s.loc 2 >>> 40 ∧
-      s.loc 9 = s.loc 2 &&& 1099511627775⦄
-    exec p n lsLoop
-    ⦃fun r s' => r ≠ .brk ∧ r.retOr [0, 0] = [s₀.loc 2, lsCntN b (s₀.loc 1) (s₀.loc 3)] ∧
-      lsLoopM b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 3) = some s'.mem; ⊤⦄ := by
-  induction n generalizing s₀ with
-  | zero => vcgen [exec] <;> grind
-  | succ n ih =>
-    rw [exec, step_while (w := lsLoop) rfl]
-    have hb64 : b.size < 2 ^ 64 := by omega
-    sym (gen := 16) only [lang_grind, arena_grind] =>
-      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
-        L.Scan.Leaves.numEnd_spec p hE.skip_digits hE.num_end b hb64 n,
-        L.Front.Fields.readNat_spec p b hE.read_nat n,
-        levelGet_spec p hE.front n] <;> finish [NONE, St.setLoc]
-
-theorem lsLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
-    ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b ∧ s.loc 8 = s.loc 2 >>> 40 ∧
-      s.loc 9 = s.loc 2 &&& 1099511627775⦄
-    step p (exec p n) lsLoop
-    ⦃fun r s' => r ≠ .brk ∧ r.retOr [0, 0] = [s₀.loc 2, lsCntN b (s₀.loc 1) (s₀.loc 3)] ∧
-      lsLoopM b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 3) = some s'.mem; ⊤⦄ :=
-  Triple.step_exec (lsLoop_spec p hE b hb (n + 1) s₀)
-
-theorem lsPut_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St)
-    (hm : s₀.mem.arr8 IN = b) (v : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "ls_put" [v]
-    ⦃fun r s' => LocEq s' s₀ ∧ r = [s₀.mem.top, lsPutL b v] ∧ lsPutW b s₀.mem v = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hE.ls_put]
-  simp only [callFn, lsPut]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
-        lsLoop_step_spec p hE b hb n] <;> finish [lsPutW, lsPutL, top_rdW]
-
 end specs
-
-/-- **`node_bin`, `node_let`, `node_proj`** (generated): `binW`, `letW`, `projW`; each table lookup
-(`expr_get`, `name_get`) is a guard of the model (`guards`). -/
-l_model nodeBin_spec (p : Prog) (hE : ExprLookups p)
-  fns [hE.node_bin ↦ binW]
-  specs [exprGet_spec p hE n,
-    mkApp_spec p hE.der_b hE.app_find hE.app_push hE.intern_app hE.mk_app n,
-    mkLam_spec p hE.der_b hE.lam_find hE.lam_push hE.intern_lam hE.mk_lam n,
-    mkForall_spec p hE.der_b hE.forall_find hE.forall_push hE.intern_forall hE.mk_forall n]
-  grind [arena_grind] guards ["expr_get"]
-
-l_model nodeLet_spec (p : Prog) (hE : ExprLookups p)
-  fns [hE.node_let ↦ letW]
-  specs [exprGet_spec p hE n,
-    mkLet_spec p hE.der_b hE.letE_find hE.letE_push hE.intern_letE hE.mk_let n]
-  grind [arena_grind] guards ["expr_get"]
-
-l_model nodeProj_spec (p : Prog) (hE : ExprLookups p)
-  fns [hE.node_proj ↦ projW]
-  specs [exprGet_spec p hE n, nameGet_spec p hE.front n,
-    mkProj_spec p hE.der_b hE.proj_find hE.proj_push hE.intern_proj hE.mk_proj n]
-  grind [arena_grind] finish [NONE] guards ["expr_get", "name_get"]
 
 /-- **`node_lit`** (generated): `litW`, the decimal digits `[c, d)` into the pool, interned. -/
 l_model nodeLit_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
@@ -921,69 +655,5 @@ l_model nodeLitBytes_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8)
   pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
   keep [hE.no_st8]
   grind [arena_grind] finish [Keep.size]
-
-/-- **`node_const`** (generated): `constW`, the name looked up (a guard), the universe list read
-again from the input into the pool (`ls_put`) and interned, then the constant. -/
-l_model nodeConst_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
-  fns [hE.node_const ↦ constW]
-  specs [nameGet_spec p hE.front n, lsPut_spec p hE b hb n,
-    internLs_spec p hE.front.lit_hash hE.front.limbs_eq hE.ls_match hE.ls_find hE.ls_push
-      hE.intern_ls n,
-    internConst_spec p hE.const_find hE.const_push hE.intern_const n]
-  pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
-  grind [arena_grind] guards ["name_get"]
-
-/-- **`expr_node`** (generated): `nodeW`, the dispatch on the kind `pl`; the node's handle and
-the memory after. -/
-l_model exprNode_spec (p : Prog) (hE : ExprLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
-    (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
-    (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
-    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
-    (hpsu : p.lookup "esc_sur" = some L.Front.Unescape.escSur)
-    (hpo : p.lookup "esc_one" = some L.Front.Unescape.escOne)
-    (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
-    (hpe : p.lookup "str_put_esc" = some strPutEsc)
-  fns [hE.expr_node ↦ nodeW]
-  specs [levelGet_spec p hE.front n,
-    internBVar_spec p hE.bvar_find hE.bvar_push hE.intern_bvar n,
-    internSort_spec p hE.sort_find hE.sort_push hE.intern_sort n,
-    nodeBin_spec p hE n, nodeLet_spec p hE n, nodeProj_spec p hE n,
-    nodeConst_spec p hE b hb n, nodeLit_spec p hE b n,
-    nodeLitStr_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n,
-    nodeLitBytes_spec p hE b hpb hph hp4 hpsu hpo hpu hpe n]
-  pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
-  grind [arena_grind] finish [NONE] guards ["level_get"]
-
-/-- **The model of `apply_expr(pl, idx, a, c, d)`.** -/
-def applyExprW (b : Array UInt8) (m : Mem) (pl idx a c d : Word) : Option Mem :=
-  if tblFresh m EID idx = true then putK EID idx (nodeW b m pl a c d) else none
-
-section specs3
-variable (p : Prog) (hE : ExprLookups p)
-include hE
-
-theorem applyExpr_spec (b : Array UInt8) (hb : b.size < 2 ^ 63)
-    (hpb : p.lookup "byte_in" = some L.Scan.Str.byteIn)
-    (hph : p.lookup "hex_val" = some L.Scan.Str.hexVal)
-    (hp4 : p.lookup "hex4" = some L.Scan.Str.hex4)
-    (hpsu : p.lookup "esc_sur" = some L.Front.Unescape.escSur)
-    (hpo : p.lookup "esc_one" = some L.Front.Unescape.escOne)
-    (hpu : p.lookup "utf8_put" = some L.Front.Unescape.utf8Put)
-    (hpe : p.lookup "str_put_esc" = some strPutEsc) (n : Nat) (s₀ : St)
-    (hm : s₀.mem.arr8 IN = b) (hps : pcap s₀.mem < 2 ^ 63) (htop : s₀.mem.top.toNat ≤ pcap s₀.mem) (pl idx a c d : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "apply_expr" [pl, idx, a, c, d]
-    ⦃fun _ s' => LocEq s' s₀ ∧ applyExprW b s₀.mem pl idx a c d = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hE.apply_expr]
-  simp only [callFn, applyExpr]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        exprFresh_spec p hE n, exprPut_spec p hE n, exprNode_spec p hE b hb hpb hph hp4 hpsu hpo hpu hpe n] <;>
-      finish [applyExprW]
-
-end specs3
 
 end L.Front

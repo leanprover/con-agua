@@ -5,6 +5,8 @@ import ConAgua.L.ModelGen
 public import ConAgua.Front.IndAlloc
 public import ConAgua.Arena.IndView
 public import ConAgua.Front.ApplyDecl
+public import ConAgua.Front.ApplyExprRef
+import ConAgua.Checker.NoVerdictTree
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LdRd
 import ConAgua.L.GrindAttr
@@ -129,7 +131,7 @@ l_model iflEq_spec (p : Prog) (hL : IndApplyLookups p)
 
 /-! ## `validateIndD`'s loops: models -/
 
-/-- A table lookup (`name_get0`, `expr_get0`): the handle word of a bound id. -/
+/-- An ok table lookup (`name_get`, `expr_get`): the handle word of a bound id. -/
 def lkW (m : Mem) (b : ArrId) (x : Word) : Option Word :=
   if tblOK m b x = true then some (tblW m b x) else none
 
@@ -169,42 +171,24 @@ def allocK {α : Type} (rest : Word → Mem → Option α) : Option (Word × Mem
 @[arena_grind =] theorem allocK_some {α : Type} (rest : Word → Mem → Option α) (o : Word) (m : Mem) :
     allocK rest (some (o, m)) = rest o m := rfl
 
-theorem nameGetL_spec (p : Prog) (hL : IndApplyLookups p) (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p n) "name_get0" [i]
-    ⦃fun r s' => s' = s₀ ∧ lkW s₀.mem NID i = some (r.headD 0); ⊤⦄ := by
-  apply M.triple_of_run
-  intro s r s' hs hrun
-  obtain ⟨h1, h2, h3⟩ := M.of_run (P := fun s => s = s₀) hs hrun
-    (nameGet0_spec p hL.decl.expr.front n s₀ i)
-  refine ⟨h1, ?_⟩
-  subst h3; subst h1
-  simp [lkW, h2]
+l_model viMapGo_specE (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.vi_map_go ↦ viMapGoE]
+  specs [nameGet_specE p hL.decl.expr.front n, exprGet_specE p hL.decl.expr n,
+    iflPush_spec p hL.ifl_alloc hL.ifl_push n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-theorem exprGetL_spec (p : Prog) (hL : IndApplyLookups p) (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄ invoke p (exec p n) "expr_get0" [i]
-    ⦃fun r s' => s' = s₀ ∧ lkW s₀.mem EID i = some (r.headD 0); ⊤⦄ := by
-  apply M.triple_of_run
-  intro s r s' hs hrun
-  obtain ⟨h1, h2, h3⟩ := M.of_run (P := fun s => s = s₀) hs hrun
-    (exprGet0_spec p hL.decl.expr n s₀ i)
-  refine ⟨h1, ?_⟩
-  subst h3; subst h1
-  simp [lkW, h2]
+l_model viMap_specE (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.vi_map ↦ viMapE tuple]
+  specs [iflAlloc_spec p hL.ifl_alloc n, viMapGo_specE p hL n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-l_model mapGo_spec (p : Prog) (hL : IndApplyLookups p)
-  fns [hL.vi_map_go ↦ mapGoW void]
-  specs [nameGetL_spec p hL n, exprGetL_spec p hL n, iflPush_spec p hL.ifl_alloc hL.ifl_push n]
-  grind [arena_grind] extra [ld64_rd_spec]
-
-l_model map_spec (p : Prog) (hL : IndApplyLookups p)
-  fns [hL.vi_map ↦ mapW tuple]
-  specs [iflAlloc_spec p hL.ifl_alloc n, mapGo_spec p hL n]
-  grind [arena_grind]
-
-l_model idsGo_spec (p : Prog) (hL : IndApplyLookups p)
-  fns [hL.vi_ids_go ↦ idsGoW void]
-  specs [nameGetL_spec p hL n, iflPush_spec p hL.ifl_alloc hL.ifl_push n]
-  grind [arena_grind]
+l_model viIdsGo_specE (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.vi_ids_go ↦ viIdsGoE]
+  specs [nameGet_specE p hL.decl.expr.front n, iflPush_spec p hL.ifl_alloc hL.ifl_push n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- After a call that returns only its memory: the rest. -/
 def mK {α : Type} (rest : Mem → Option α) : Option Mem → Option α
@@ -215,15 +199,17 @@ def mK {α : Type} (rest : Mem → Option α) : Option Mem → Option α
 @[arena_grind =] theorem mK_some {α : Type} (rest : Mem → Option α) (m : Mem) :
     mK rest (some m) = rest m := rfl
 
-l_model listedGo_spec (p : Prog) (hL : IndApplyLookups p)
-  fns [hL.vi_listed_go ↦ listedGoW void]
-  specs [idsGo_spec p hL n]
-  grind [arena_grind]
+l_model viListedGo_specE (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.vi_listed_go ↦ viListedGoE]
+  specs [viIdsGo_specE p hL n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-l_model listed_spec (p : Prog) (hL : IndApplyLookups p)
-  fns [hL.vi_listed ↦ listedW tuple]
-  specs [iflAlloc_spec p hL.ifl_alloc n, listedGo_spec p hL n]
-  grind [arena_grind] extra [ld64_rd_spec]
+l_model viListed_specE (p : Prog) (hL : IndApplyLookups p)
+  fns [hL.vi_listed ↦ viListedE tuple]
+  specs [iflAlloc_spec p hL.ifl_alloc n, viListedGo_specE p hL n]
+  grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
+  unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- After a call that returns a word: the rest. -/
 def wK {α : Type} (rest : Word → Option α) : Option Word → Option α

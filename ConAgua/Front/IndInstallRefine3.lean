@@ -91,84 +91,138 @@ theorem w_addmulW (lo c j : Word) (h : lo.toNat + c.toNat * j.toNat < 2 ^ 64) :
   rw [UInt64.toNat_add, UInt64.toNat_mul, Nat.mod_eq_of_lt (a := c.toNat * j.toNat) (by omega)]
   omega
 
-/-- **`parse_rule_d` against `parseRuleD`.** -/
+/-- What an ok `parse_rule_d` from `m` gives at `m'`: the twin's `parseRuleD` runs, the rule's
+words at `q`, the rest of the pool kept. -/
+abbrev RulePost (st : StateD) (a : AState) (ru : RuleRec) (m : Mem) (q : Word) (m' : Mem) : Prop :=
+  (ConRon.Arena.Frontend.parseRuleD st ru).run a = .ok (resOf (ConRon.Arena.Frontend.parseRuleD st ru) a, a) ∧ MemFrame [DLP] [] m m' ∧
+    (∀ j, (j < q.toNat ∨ q.toNat + Rule.size.toNat ≤ j) → wd m' DLP j = wd m DLP j) ∧
+    (∀ P : Array Word, (∀ k, k < Rule.size.toNat → P[q.toNat + k]? = some (wd m' DLP (q.toNat + k))) →
+      decRule (aread P) q.toNat = some (resOf (ConRon.Arena.Frontend.parseRuleD st ru) a)) ∧
+    m'.arr8 IN = m.arr8 IN
+
+/-- **`parse_rule_d`, both outcomes**: against `parseRuleD` (its constructor name read, then its
+right-hand side's). -/
 @[refines ConRon.Arena.Frontend.parseRuleD]
-theorem ruleW_twin {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st) {q rp : Word} {ru : RuleRec}
+theorem rule_ref (p : Prog) {G : Prop} {m : Mem} {st : StateD} (a : AState) (hD : LkR m st) {q rp : Word} {ru : RuleRec}
     (hR : RuleF m rp.toNat ru) (hrp : rp.toNat + 3 < 2 ^ 63)
-    (hs : q.toNat + Rule.size.toNat ≤ (m.arr64 DLP).size) (hq : q.toNat + Rule.size.toNat < 2 ^ 64)
-    (h : ruleW m q rp = some m') :
-    (ConRon.Arena.Frontend.parseRuleD st ru).run a = .ok (resOf (ConRon.Arena.Frontend.parseRuleD st ru) a, a) ∧ MemFrame [DLP] [] m m' ∧
-      (∀ j, (j < q.toNat ∨ q.toNat + Rule.size.toNat ≤ j) → wd m' DLP j = wd m DLP j) ∧
-      (∀ P : Array Word, (∀ k, k < Rule.size.toNat → P[q.toNat + k]? = some (wd m' DLP (q.toNat + k))) →
-        decRule (aread P) q.toNat = some (resOf (ConRon.Arena.Frontend.parseRuleD st ru) a)) := by
+    (hs : q.toNat + Rule.size.toNat ≤ (m.arr64 DLP).size) (hq : q.toNat + Rule.size.toNat < 2 ^ 64) :
+    RefC G (ruleE p m q rp) (fun v => RulePost st a ru m q v.2)
+      (ErrClaim (ConRon.Arena.Frontend.parseRuleD st ru) a) := by
   obtain ⟨n0, f0, e0⟩ := hR
-  rw [ruleW_eq] at h
   have r0 : rdW (m.arr64 IFL) rp = wd m IFL rp.toNat := rfl
   have r1 : rdW (m.arr64 IFL) (rp + 1) = wd m IFL (rp.toNat + 1) := by
     rw [rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   have r2 : rdW (m.arr64 IFL) (rp + 2) = wd m IFL (rp.toNat + 2) := by
     rw [rdW_wdI _ _ _ _ (by simp; omega)]; rfl
-  rw [r0, r1, r2] at h
-  rcases hn : lkW m NID (wd m IFL rp.toNat) with _ | nh <;> simp only [hn, wK, reduceCtorEq] at h
-  rcases he : lkW m EID (wd m IFL (rp.toNat + 2)) with _ | eh <;> simp only [he, reduceCtorEq] at h
-  simp only [Option.some.injEq] at h
-  subst h
-  obtain ⟨n1, n2⟩ := lkR_name hD a hn
-  obtain ⟨y1, y2⟩ := lkR_expr hD a he
-  rw [n0.1] at n1; rw [e0.1] at y1
+  have hpr : ConRon.Arena.Frontend.parseRuleD st ru = (st.name ru.ctor >>= fun c =>
+      getDeclD st ru.rhs >>= fun e => pure (IRecRule.mk c ru.nfields .plain e)) := rfl
+  simp only [ruleE]
+  rw [r0]
+  rcases h1 : tblGetE m NID R_UNDEFINED_NAME_INDEX (wd m IFL rp.toNat) with e | nh
+  · rw [ruleE.k_name_get.none]
+    intro _ hk
+    obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names h1 hk
+    rw [n0.1] at hg
+    rw [hpr]
+    exact ErrClaim.bind_left (fun _ => ⟨_, by simp [StateD.name, hg]; rfl, rfl⟩) hk
+  obtain ⟨hokN, rfl⟩ := tblGetE_ok h1
+  rw [ruleE.k_name_get.arm1]
+  obtain ⟨n1, n2⟩ := lkR_name hD a (show lkW m NID (wd m IFL rp.toNat) = some (tblW m NID (wd m IFL rp.toNat)) by simp [lkW, hokN])
+  rw [n0.1] at n1
+  rw [r2]
+  rcases h2 : tblGetE m EID R_UNDEFINED_EXPR_INDEX (wd m IFL (rp.toNat + 2)) with e | eh
+  · rw [ruleE.k_expr_get.none]
+    intro _ hk
+    obtain ⟨rfl, hg, -⟩ := hD.exprs.getE_rej m EID st.exprs h2 hk
+    rw [e0.1] at hg
+    rw [hpr]
+    exact ErrClaim.bind_right n1 (ErrClaim.bind_left
+      (fun _ => ⟨_, by simp [getDeclD, StateD.expr, hg]; rfl, rfl⟩)) hk
+  obtain ⟨hokE, rfl⟩ := tblGetE_ok h2
+  rw [ruleE.k_expr_get.arm1, RefC_ok]
+  obtain ⟨y1, y2⟩ := lkR_expr hD a (show lkW m EID (wd m IFL (rp.toNat + 2)) = some (tblW m EID (wd m IFL (rp.toNat + 2))) by simp [lkW, hokE])
+  rw [e0.1] at y1
+  simp only [Mem.arr64_set64_ne _ _ _ _ _ (show (IFL : TieredArray) ≠ DIND by decide), r1]
+  clear h1 h2
+  generalize tblW m NID (wd m IFL rp.toNat) = nh at *
+  generalize tblW m EID (wd m IFL (rp.toNat + 2)) = eh at *
+  show RulePost st a ru m q (ruleM m q nh (wd m IFL (rp.toNat + 1)) eh)
   have hrun : (ConRon.Arena.Frontend.parseRuleD st ru).run a =
       .ok (⟨decI nh, ru.nfields, .plain, decE eh⟩, a) := by
     unfold ConRon.Arena.Frontend.parseRuleD; rw [run_bind _ _ a _ n1, run_bind _ _ a _ y1]; rfl
+  unfold RulePost
   rw [resOf_eq hrun]
-  refine ⟨hrun, ruleM_frame _ _ _ _ _, fun j hj => ruleM_out _ _ _ _ _ hq j hj, fun P hP => ?_⟩
+  refine ⟨hrun, ruleM_frame _ _ _ _ _, fun j hj => ruleM_out _ _ _ _ _ hq j hj, fun P hP => ?_, rfl⟩
   rw [ruleM_dec m q _ _ _ hs hq n2 y2 P hP, f0.1, decE_eq]
 
-/-- **`ind_rules_go`**: the rules from the `j`-th on. -/
-theorem rulesGoW_twin {st : StateD} (a : AState) {lo o l : Word} {rules : List RuleRec}
+/-- What an ok `ind_rules_go` from `m` gives at `m'`: the pool written only in the rules' slice from
+the `j`-th on, each of those rules the twin's. -/
+abbrev RulesGoPost (st : StateD) (a : AState) (lo : Word) (rules : List RuleRec) (m : Mem)
+    (j : Word) (m' : Mem) : Prop :=
+  MemFrame [DLP] [] m m' ∧
+    (∀ i, (i < lo.toNat + Rule.size.toNat * j.toNat ∨ lo.toNat + Rule.size.toNat * rules.length ≤ i) →
+      wd m' DLP i = wd m DLP i) ∧
+    (∀ k (hk : k < rules.length), j.toNat ≤ k →
+      (ConRon.Arena.Frontend.parseRuleD st rules[k]).run a = .ok (resOf (ConRon.Arena.Frontend.parseRuleD st rules[k]) a, a) ∧
+      ∀ P : Array Word, (∀ i, i < Rule.size.toNat →
+          P[lo.toNat + Rule.size.toNat * k + i]? = some (wd m' DLP (lo.toNat + Rule.size.toNat * k + i))) →
+        decRule (aread P) (lo.toNat + Rule.size.toNat * k) = some (resOf (ConRon.Arena.Frontend.parseRuleD st rules[k]) a)) ∧
+    m'.arr8 IN = m.arr8 IN
+
+/-- **`ind_rules_go`, both outcomes**: the rules from the `j`-th on; a reject is the twin's `mapM`
+of `parseRuleD` failing on them. -/
+theorem rulesGo_ref (p : Prog) {G : Prop} {st : StateD} (a : AState) {lo o l : Word} {rules : List RuleRec}
     (hl : l.toNat = rules.length) (ho : o.toNat + 3 * rules.length < 2 ^ 63) :
-    ∀ n (m m' : Mem) (j : Word), LkR m st →
+    ∀ n (m : Mem) (j : Word), LkR m st →
       (∀ k (hk : k < rules.length), RuleF m (o.toNat + 3 * k) rules[k]) →
       lo.toNat + Rule.size.toNat * rules.length ≤ (m.arr64 DLP).size → 1 ≤ lo.toNat →
-      j.toNat ≤ rules.length → rulesGoW n m lo o l j = some m' →
-      MemFrame [DLP] [] m m' ∧
-      (∀ i, (i < lo.toNat + Rule.size.toNat * j.toNat ∨ lo.toNat + Rule.size.toNat * rules.length ≤ i) →
-        wd m' DLP i = wd m DLP i) ∧
-      ∀ k (hk : k < rules.length), j.toNat ≤ k →
-        (ConRon.Arena.Frontend.parseRuleD st rules[k]).run a = .ok (resOf (ConRon.Arena.Frontend.parseRuleD st rules[k]) a, a) ∧
-        ∀ P : Array Word, (∀ i, i < Rule.size.toNat →
-            P[lo.toNat + Rule.size.toNat * k + i]? = some (wd m' DLP (lo.toNat + Rule.size.toNat * k + i))) →
-          decRule (aread P) (lo.toNat + Rule.size.toNat * k) = some (resOf (ConRon.Arena.Frontend.parseRuleD st rules[k]) a)
-  | 0, _, _, _, _, _, _, _, _, h => by simp [rulesGoW] at h
-  | n + 1, m, m', j, hL, hRF, hlo, hlo1, hj, h => by
+      j.toNat ≤ rules.length →
+      RefC G (rulesGoE p n m lo o l j) (fun v => RulesGoPost st a lo rules m j v.2)
+        (ErrClaim ((rules.drop j.toNat).mapM (ConRon.Arena.Frontend.parseRuleD st)) a)
+  | 0, _, _, _, _, _, _, _ => by
+    simp only [rulesGoE.eq_def]; exact fun _ hk => absurd Err.cls_outOfFuel hk
+  | n + 1, m, j, hL, hRF, hlo, hlo1, hj => by
     have hps := hL.psize
     by_cases hlj : l ≤ j
-    · rw [rulesGoW.arm1 (hc1 := hlj)] at h
-      cases h
+    · rw [rulesGoE.arm1 (hc1 := hlj)]
       have : rules.length ≤ j.toNat := by rw [← hl]; exact UInt64.le_iff_toNat_le.mp hlj
-      exact ⟨MemFrame.refl _ _ _, fun _ _ => rfl, fun k hk hk' => by omega⟩
-    rw [rulesGoW.arm2 (hc1 := hlj)] at h
+      exact ⟨MemFrame.refl _ _ _, fun _ _ => rfl, fun k hk hk' => by omega, rfl⟩
+    rw [rulesGoE.arm2 (hc1 := hlj)]
     have hjl : j.toNat < rules.length := by
       rw [← hl]; exact Classical.byContradiction fun h' => hlj (UInt64.le_iff_toNat_le.mpr (by omega))
-    rcases h1 : ruleW m (lo + Rule.size * j) (o + 3 * j) with _ | m₁ <;>
-      simp only [h1, rulesGoW.k_parse_rule_d.none, rulesGoW.k_parse_rule_d.arm1, rulesGoW.k_ind_rules_go_id,
-        reduceCtorEq] at h
     have hS : Rule.size.toNat * j.toNat + Rule.size.toNat ≤ Rule.size.toNat * rules.length := by
       rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hjl
     have hw1 : (lo + Rule.size * j).toNat = lo.toNat + Rule.size.toNat * j.toNat :=
       w_addmulW lo Rule.size j (by omega)
     have hw3 : (o + 3 * j).toNat = o.toNat + 3 * j.toNat := w_addmul o j 3 (by decide) (by omega)
-    obtain ⟨R1, R2, R3, R4⟩ := ruleW_twin a hL (by rw [hw3]; exact hRF _ hjl) (by omega)
-      (by rw [hw1]; omega) (by rw [hw1]; omega) h1
+    have hR1 := rule_ref p (G := G) a hL (by rw [hw3]; exact hRF _ hjl) (by omega)
+      (by rw [hw1]; omega) (by rw [hw1]; omega) (q := lo + Rule.size * j) (rp := o + 3 * j)
+    have hdrop : rules.drop j.toNat = rules[j.toNat] :: rules.drop (j.toNat + 1) :=
+      List.drop_eq_getElem_cons hjl
+    rcases h1 : ruleE p m (lo + Rule.size * j) (o + 3 * j) with e | ⟨u, m₁⟩
+    · rw [h1] at hR1; rw [rulesGoE.k_parse_rule_d.none]
+      intro hG hk; rw [hdrop, List.mapM_cons]; exact ErrClaim.bind_left (hR1 hG) hk
+    rw [h1] at hR1
+    obtain ⟨R1, R2, R3, R4, R5⟩ := hR1
+    rw [rulesGoE.k_parse_rule_d.arm1]
     rw [hw1] at R3 R4
     have hj1 : (j + 1).toNat = j.toNat + 1 := L.toNat_add_of_lt _ _ (by simp; omega)
     have hL1 : LkR m₁ st := hL.frame R2 (by
       unfold topN; rw [R3 0 (.inl (by omega)), R2.size DLP]; exact hL.ptop)
     have hifl : m₁.arr64 IFL = m.arr64 IFL := R2.1 IFL (by decide) (by decide)
-    obtain ⟨I1, I2, I3⟩ := rulesGoW_twin a hl ho n m₁ m' (j + 1) hL1
-      (fun k hk => (hRF k hk).congr hifl) (by rw [R2.size DLP]; exact hlo) hlo1 (by omega) h
+    have hI := rulesGo_ref p (G := G) a hl ho n m₁ (j + 1) hL1
+      (fun k hk => (hRF k hk).congr hifl) (by rw [R2.size DLP]; exact hlo) hlo1 (by omega)
+    rcases h2 : rulesGoE p n m₁ lo o l (j + 1) with e | ⟨u', m'⟩
+    · rw [h2] at hI; rw [rulesGoE.k_ind_rules_go.none]
+      intro hG hk; rw [hdrop, List.mapM_cons]
+      refine ErrClaim.bind_right R1 (ErrClaim.bind_left ?_) hk
+      rw [← hj1]; exact hI hG
+    rw [h2] at hI
+    obtain ⟨I1, I2, I3, I4⟩ := hI
+    rw [rulesGoE.k_ind_rules_go.arm1]
     rw [hj1, Nat.mul_succ] at I2
     rw [hj1] at I3
-    refine ⟨R2.trans I1, fun i hi => ?_, fun k hk hk' => ?_⟩
+    refine ⟨R2.trans I1, fun i hi => ?_, fun k hk hk' => ?_, I4.trans R5⟩
     · rw [I2 i (by omega), R3 i (by omega)]
     · by_cases hkj : k = j.toNat
       · subst hkj
@@ -176,33 +230,38 @@ theorem rulesGoW_twin {st : StateD} (a : AState) {lo o l : Word} {rules : List R
         rw [hP i hi, I2 _ (by omega)]
       · exact I3 k hk (by omega)
 
-/-- **`ind_rules` against the twin's rules**: a fresh slice of 11-word rules. -/
-theorem rulesW_twin {n : Nat} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {o l lo ln : Word} {rules : List RuleRec} (hl : l.toNat = rules.length)
+/-- What an ok `ind_rules` from `m` gives (slice `(lo, ln)`, memory `m'`): the twin's rules, a fresh
+slice of 11-word rules. -/
+abbrev RulesPost (st : StateD) (a : AState) (l : Word) (rules : List RuleRec) (m : Mem) (lo ln : Word)
+    (m' : Mem) : Prop :=
+  (rules.mapM (ConRon.Arena.Frontend.parseRuleD st)).run a = .ok (rules.map (fun ru => resOf (ConRon.Arena.Frontend.parseRuleD st ru) a), a) ∧
+    PExt m m' ∧ lo.toNat = topN m DLP + 1 ∧ ln = l ∧
+    topN m' DLP = topN m DLP + Rule.size.toNat * rules.length ∧ LkR m' st ∧
+    ∀ P : Array Word, (∀ i, lo.toNat ≤ i → i < lo.toNat + Rule.size.toNat * rules.length →
+      P[i]? = some (wd m' DLP i)) →
+      decRules (aread P) lo.toNat ln.toNat = some (rules.map (fun ru => resOf (ConRon.Arena.Frontend.parseRuleD st ru) a))
+
+/-- **`ind_rules`, both outcomes**: against the twin's rules (`mapM parseRuleD`). -/
+theorem rules_ref (p : Prog) {G : Prop} {n : Nat} {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
+    {o l : Word} {rules : List RuleRec} (hl : l.toNat = rules.length)
     (hRF : ∀ k (hk : k < rules.length), RuleF m (o.toNat + 3 * k) rules[k])
-    (ho : o.toNat + 3 * rules.length < 2 ^ 63) (h : rulesW n m o l = some (lo, ln, m')) :
-    (rules.mapM (ConRon.Arena.Frontend.parseRuleD st)).run a = .ok (rules.map (fun ru => resOf (ConRon.Arena.Frontend.parseRuleD st ru) a), a) ∧
-      PExt m m' ∧ lo.toNat = topN m DLP + 1 ∧ ln = l ∧
-      topN m' DLP = topN m DLP + Rule.size.toNat * rules.length ∧ LkR m' st ∧
-      ∀ P : Array Word, (∀ i, lo.toNat ≤ i → i < lo.toNat + Rule.size.toNat * rules.length →
-        P[i]? = some (wd m' DLP i)) →
-        decRules (aread P) lo.toNat ln.toNat = some (rules.map (fun ru => resOf (ConRon.Arena.Frontend.parseRuleD st ru) a)) := by
+    (ho : o.toNat + 3 * rules.length < 2 ^ 63) :
+    RefC G (rulesE p n m o l) (fun v => RulesPost st a l rules m v.1 v.2.1 v.2.2)
+      (ErrClaim (rules.mapM (ConRon.Arena.Frontend.parseRuleD st)) a) := by
   have hps := hD.psize
   have hpt := hD.ptop
   cases n with
-  | zero => simp [rulesW] at h
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
+  simp only [rulesE]
   by_cases hbig : 4294967296 ≤ l
-  · rw [rulesW.abort1 (hc1 := hbig)] at h; cases h
-  rw [rulesW.arm1 (hc1 := hbig)] at h
+  · rw [ite_eq_left hbig]; exact fun _ hk => absurd (by decide) hk
+  rw [ite_eq_right hbig]
   have hl32 : l.toNat < 2 ^ 32 := Classical.byContradiction fun h' =>
     hbig (UInt64.le_iff_toNat_le.mpr (by simp; omega))
-  rcases h1 : allocW m DLP (Rule.size * l) with _ | ⟨lo1, m₁⟩ <;>
-    simp only [h1, rulesW.k_dind_alloc.none, rulesW.k_dind_alloc.arm1, reduceCtorEq] at h
-  rcases h2 : rulesGoW n m₁ lo1 o l 0 with _ | m₂ <;>
-    simp only [h2, rulesW.k_ind_rules_go.none, rulesW.k_ind_rules_go.arm1, reduceCtorEq] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl, rfl⟩ := h
+  rcases h1 : allocW m DLP (Rule.size * l) with _ | ⟨lo1, m₁⟩
+  · rw [liftE_none, rulesE.k_dind_alloc.none]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some, rulesE.k_dind_alloc.arm1]
   have h11 : (Rule.size * l).toNat = Rule.size.toNat * rules.length := by
     have : Rule.size.toNat * l.toNat ≤ 64 * l.toNat := Nat.mul_le_mul_right _ Rule.size_le
     rw [UInt64.toNat_mul, Nat.mod_eq_of_lt (by omega), hl]
@@ -211,8 +270,15 @@ theorem rulesW_twin {n : Nat} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR 
   have hs1 : (m₁.arr64 DLP).size = (m.arr64 DLP).size := P1.size DLP
   have hL1 : LkR m₁ st := hD.frame P1.frame (by rw [P3, hs1]; omega)
   have hifl : m₁.arr64 IFL = m.arr64 IFL := P1.other IFL (by decide) (by decide)
-  obtain ⟨I1, I2, I3⟩ := rulesGoW_twin a hl ho n m₁ m₂ 0 hL1 (fun k hk => (hRF k hk).congr hifl)
-    (by rw [hs1]; omega) (by omega) (by simp) h2
+  have hI := rulesGo_ref p (G := G) a hl ho n m₁ 0 hL1 (fun k hk => (hRF k hk).congr hifl)
+    (by rw [hs1]; omega) (by omega) (by simp) (lo := lo1)
+  rcases h2 : rulesGoE p n m₁ lo1 o l 0 with e | ⟨u, m₂⟩
+  · rw [h2] at hI; rw [rulesE.k_ind_rules_go.none]
+    intro hG hk; have := hI hG hk; simpa using this
+  rw [h2] at hI
+  rw [rulesE.k_ind_rules_go.arm1, RefC_ok]
+  dsimp only
+  obtain ⟨I1, I2, I3, I4⟩ := hI
   simp only [UInt64.toNat_zero, Nat.mul_zero, Nat.add_zero] at I2 I3
   have ht2 : topN m₂ DLP = topN m DLP + Rule.size.toNat * rules.length := by
     unfold topN; rw [I2 0 (.inl (by omega))]; exact P3
@@ -220,8 +286,8 @@ theorem rulesW_twin {n : Nat} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR 
     intro ru hru
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hru
     exact (I3 k hk (Nat.zero_le _)).1
-  refine ⟨mapM_run _ _ a rules hrun, ⟨P1.frame.trans I1, by omega, fun i h1 h2 => ?_⟩, P2, rfl, ht2,
-    hL1.frame I1 (by rw [ht2, I1.size DLP, hs1]; omega), fun P hP => ?_⟩
+  refine ⟨mapM_run _ _ a rules hrun, ⟨P1.frame.trans I1, by omega, fun i h1 h2 => ?_, I4.trans P1.bytes⟩,
+    P2, rfl, ht2, hL1.frame I1 (by rw [ht2, I1.size DLP, hs1]; omega), fun P hP => ?_⟩
   · rw [I2 i (.inl (by omega)), P1.keep i h1 h2]
   · unfold decRules
     rw [hl]
@@ -273,26 +339,32 @@ theorem recTailM_frame (m : Mem) (q r lo ln : Word) : MemFrame [DLP] [] m (recTa
   refine MemFrame.trans ?_ (MemFrame.set64 _ DLP (by decide) _ _)
   exact MemFrame.set64 _ DLP (by decide) _ _
 
-/-- **`ind_rec` against the twin's recursor constant.** -/
-theorem recRW_twin {n : Nat} {b : ByteArray} {m m' : Mem} {st : StateD} (a : AState) (hD : LkR m st)
-    {r q : Word} {rc : IndRecRec} (hF : RecF b m r.toNat rc) (hr : r.toNat + 13 < 2 ^ 63)
-    (hIFL : topN m IFL < 2 ^ 62) (h : recRW b.data n m r = some (q, m')) :
-    (recT st rc).run a = .ok (resOf (recT st rc) a, a) ∧ PExt m m' ∧ q.toNat = topN m DLP + 1 ∧
-      LkR m' st ∧ RecAt m' q.toNat (resOf (recT st rc) a) := by
+/-- **`ind_rec`, both outcomes**: against the twin's recursor constant (its rules, then its
+constant value). -/
+theorem recR_ref {p : Prog} (hAL : IndApplyLookups p) {b : ByteArray}
+    (hb : b.size < 2 ^ 63) (n : Nat) {m : Mem} {st : StateD} (a : AState) (hD : LkR m st)
+    (hm : m.arr8 IN = b.data) {r : Word} {rc : IndRecRec} (hF : RecF b m r.toNat rc)
+    (hr : r.toNat + 13 < 2 ^ 63) (hIFL : topN m IFL < 2 ^ 62) :
+    RefC (closedNV p _root_.L.Checker.nvFns = true) (recRE p n m r)
+      (fun v => InstPost (recT st rc) st a m v.1 v.2) (ErrClaim (recT st rc) a) := by
   have hps := hD.psize
   have hpt := hD.ptop
   obtain ⟨cvF, fK, fI, fMi, fMo, fP, fL, fO1, fO2, fR, -⟩ := hF
   obtain ⟨n0, l0, y0⟩ := cvF
   cases n with
-  | zero => simp [recRW] at h
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
-  rw [recRW.arm1] at h
+  simp only [recRE]
   obtain ⟨l1, l2, l3, l4, l5, l6, l7, l8⟩ := rec_layout
   have := CV.size_pos; have := Rule.size_pos
-  rcases h1 : allocW m DLP CI.recSize with _ | ⟨q1, m₁⟩ <;> rw [h1] at h
-  · rw [recRW.k_dind_alloc.none] at h; cases h
-  rw [recRW.k_dind_alloc.arm1] at h
-  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)] at h
+  rcases h1 : allocW m DLP CI.recSize with _ | ⟨q1, m₁⟩
+  · rw [liftE_none, recRE.k_dind_alloc.none]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some, recRE.k_dind_alloc.arm1]
+  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)]
+  have hpr : recT st rc = (rc.rules.mapM (ConRon.Arena.Frontend.parseRuleD st) >>= fun rules =>
+      parseCVD st rc.cv >>= fun cv => pure (IConstantInfo.recInfo cv
+        (rc.numParams + rc.numMotives + rc.numMinors + rc.numIndices)
+        (rc.numParams + rc.numMotives + rc.numMinors) rc.k rules)) := rfl
   obtain ⟨P1, P2, P3, P4, P5⟩ := allocP_facts hps hpt h1
   have hifr : m₁.arr64 IFR = m.arr64 IFR := P1.other IFR (by decide) (by decide)
   have hifl : m₁.arr64 IFL = m.arr64 IFL := P1.other IFL (by decide) (by decide)
@@ -306,12 +378,18 @@ theorem recRW_twin {n : Nat} {b : ByteArray} {m m' : Mem} {st : StateD} (a : ASt
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   have r10 : rdW (m₁.arr64 IFR) (r + 10) = wd m IFR (r.toNat + 10) := by
     rw [hifr, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
-  rw [r9, r10] at h
-  rcases h2 : rulesW n (m₁.set64 DLP q1 5) (wd m IFR (r.toNat + 9)) (wd m IFR (r.toNat + 10)) with _ | ⟨lo, ln, m₃⟩ <;>
-    simp only [h2, recRW.k_ind_rules.none, recRW.k_ind_rules.arm1, reduceCtorEq] at h
+  rw [r9, r10]
   have hifl1 : (m₁.set64 DLP q1 5).arr64 IFL = m.arr64 IFL := Pq.other IFL (by decide) (by decide)
-  obtain ⟨Q1, Q2, Q3, Q4, Q5, Q6, Q7⟩ := rulesW_twin a hL1 fL (fun k hk => (fR k hk).congr hifl1)
-    (by omega) h2
+  have hQ := rules_ref p (G := closedNV p _root_.L.Checker.nvFns = true) (n := n) a hL1 fL
+    (fun k hk => (fR k hk).congr hifl1) (by omega)
+  rcases h2 : rulesE p n (m₁.set64 DLP q1 5) (wd m IFR (r.toNat + 9)) (wd m IFR (r.toNat + 10))
+    with e | ⟨lo, ln, m₃⟩
+  · rw [h2] at hQ; rw [recRE.k_ind_rules.none]
+    intro hG hk; rw [hpr]; exact ErrClaim.bind_left (hQ hG) hk
+  rw [h2] at hQ
+  rw [recRE.k_ind_rules.arm1]
+  obtain ⟨Q1, Q2, Q3, Q4, Q5, Q6, Q7⟩ := hQ
+  dsimp only at Q4
   subst Q4
   have hifr3 : m₃.arr64 IFR = m.arr64 IFR := by
     rw [Q2.other IFR (by decide) (by decide), Pq.other IFR (by decide) (by decide)]
@@ -320,18 +398,23 @@ theorem recRW_twin {n : Nat} {b : ByteArray} {m m' : Mem} {st : StateD} (a : ASt
     rw [hifr3, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
   have s2 : rdW (m₃.arr64 IFR) (r + 2) = wd m IFR (r.toNat + 2) := by
     rw [hifr3, rdW_wdI _ _ _ _ (by simp; omega)]; rfl
-  rw [s0, s1, s2] at h
-  rcases h3 : cvW b.data m₃ (q1 + CI.cv) (wd m IFR r.toNat) (wd m IFR (r.toNat + 1)) (wd m IFR (r.toNat + 2)) with _ | m₄ <;>
-    simp only [h3, recRW.k_ind_cv.none, recRW.k_ind_cv.arm1, reduceCtorEq] at h
-  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)] at h
-  replace h : some (q1, recTailM m₄ q1 r lo (wd m IFR (r.toNat + 10))) = some (q, m') := h
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+  rw [s0, s1, s2]
   have hq1 : (q1 + CI.cv).toNat = q1.toNat + CI.cv.toNat := L.toNat_add_of_lt _ _ (by omega)
   have ht3 : topN m₃ DLP = topN m DLP + CI.recSize.toNat + Rule.size.toNat * rc.rules.length := by
     rw [Q5, ht1]
   have hs3 : (m₃.arr64 DLP).size = (m.arr64 DLP).size := by rw [Q2.size DLP, hs1]
-  obtain ⟨cvp, C1, C2, C3, C3', C4, C5, C6⟩ :=
-    cvW_facts a Q6 n0.1 y0.1 l0 (by omega) (by rw [hq1, ht3]; omega) h3
+  have hC := cv_ref hAL hb n a Q6 (by rw [Q2.bytes, Pq.bytes]; exact hm) n0.1 y0.1 l0 (by omega)
+    (by rw [hq1, ht3]; omega) (q := q1 + CI.cv) (cv := rc.cv)
+  rcases h3 : cvE p n m₃ (q1 + CI.cv) (wd m IFR r.toNat) (wd m IFR (r.toNat + 1)) (wd m IFR (r.toNat + 2))
+    with e | ⟨u, m₄⟩
+  · rw [h3] at hC; rw [recRE.k_ind_cv.none]
+    intro hG hk; rw [hpr]; exact ErrClaim.bind_right Q1 (ErrClaim.bind_left (hC hG)) hk
+  rw [h3] at hC
+  obtain ⟨cvp, C1, C2, C2b, C3, C3', C4, C5, C6⟩ := hC
+  rw [recRE.k_ind_cv.arm1, RefC_ok]
+  simp only [DIND, Mem.arr64_set64_ne _ _ _ _ _ (show (IFR : TieredArray) ≠ DLP by decide)]
+  show InstPost (recT st rc) st a m q1 (recTailM m₄ q1 r lo (wd m IFR (r.toNat + 10)))
+  unfold InstPost
   have hrun : (recT st rc).run a = .ok (.recInfo cvp (rc.numParams + rc.numMotives + rc.numMinors + rc.numIndices)
       (rc.numParams + rc.numMotives + rc.numMinors) rc.k (rc.rules.map fun ru =>
         resOf (ConRon.Arena.Frontend.parseRuleD st ru) a), a) := by
@@ -349,7 +432,8 @@ theorem recRW_twin {n : Nat} {b : ByteArray} {m m' : Mem} {st : StateD} (a : ASt
   have hfr := Pq.frame.trans (Q2.frame.trans (C2.trans (recTailM_frame m₄ q1 r lo (wd m IFR (r.toNat + 10)))))
   have hsz5 : ((recTailM m₄ q1 r lo (wd m IFR (r.toNat + 10))).arr64 DLP).size = (m.arr64 DLP).size := by
     rw [(recTailM_frame m₄ q1 r lo _).size DLP, hs4]
-  refine ⟨hrun, ⟨hfr, by rw [ht5, ht4]; omega, fun i h1 h2 => ?_⟩, P2, ?_, ?_⟩
+  refine ⟨hrun, ⟨hfr, by rw [ht5, ht4]; omega, fun i h1 h2 => ?_,
+    C2b.trans (Q2.bytes.trans Pq.bytes)⟩, P2, ?_, ?_⟩
   · rw [hc0 i (by omega), C4 i h1 (by omega), Q2.keep i h1 (by omega), Pq.keep i h1 h2]
   · exact hD.frame hfr (by rw [ht5, hsz5, ← hs4]; exact C3')
   · intro P hP

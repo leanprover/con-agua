@@ -488,6 +488,14 @@ theorem tblW_congr {m m' : Mem} {b : ArrId} (h : TblSame m m' b) (i : Word) :
     tblW m' b i = tblW m b i := by
   unfold tblW; rw [spF_congr h, szW_congr h, h.d]; simp only [mvG, spS, h.s]
 
+theorem tblFresh_congr {m m' : Mem} {b : ArrId} (h : TblSame m m' b) (i : Word) :
+    tblFresh m' b i = tblFresh m b i := by
+  unfold tblFresh; rw [spF_congr h, szW_congr h]
+
+theorem tblGetE_congr {m m' : Mem} {b : ArrId} (h : TblSame m m' b) (rj i : Word) :
+    tblGetE m' b rj i = tblGetE m b rj i := by
+  unfold tblGetE; rw [tblOK_congr h, tblW_congr h, tblFresh_congr h]
+
 /-- **The relation survives a writer of other arrays and `CTL` words.** -/
 theorem TblR.frameD {A : List TieredArray} {C : List Word} {m m' : Mem} {b : ArrId}
     {t : ConLeche.Frontend.IdTable (Idx k)} (h : TblR m b t) (hf : MemFrame A C m m')

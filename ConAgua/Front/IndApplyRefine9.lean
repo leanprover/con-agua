@@ -89,8 +89,8 @@ l_model viTail_specE (p : Prog) (hL : IndApplyLookups p)
 
 l_model validate_specE (p : Prog) (hL : IndApplyLookups p)
   fns [hL.validate_ind_d ↦ validateE]
-  specs [viUnsafe_specE p hL.vi_unsafe n, viFlagsGo_specE p hL.vi_flags_go n, viNparams_specE p hL n, map_spec p hL n, viAllGo_specE p hL n,
-    listed_spec p hL n,
+  specs [viUnsafe_specE p hL.vi_unsafe n, viFlagsGo_specE p hL.vi_flags_go n, viNparams_specE p hL n, viMap_specE p hL n, viAllGo_specE p hL n,
+    viListed_specE p hL n,
     nodup_spec p hL n, viTail_specE p hL n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE]
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -161,6 +161,83 @@ structure ValidatePost (st : StateD) (a : AState) (tys : List IndTypeRec) (cts :
   offT : 1 ≤ (v.1.tail.headD 0).toNat
   roomT : (v.1.tail.headD 0).toNat + cts.length ≤ topN v.2 IFL + 1
   np : (v.1.tail.tail.headD 0).toNat < 10 ^ 18
+
+/-! ## The validation's reads that miss: the twin's `mapM`s fail -/
+
+/-- `vi_map`'s rejected name read is the twin's `StateD.name` failing. -/
+theorem mapLkE_name_fail {m : Mem} {st : StateD} (hD : StateDR m st) (a : AState) :
+    ∀ x e, mapLkE m 0 x = .error e → e.cls ≠ 0 →
+      ∃ ce, (st.name x.toNat).run a = .error ce ∧ twinCls ce = e.cls := by
+  intro x e he hk
+  simp only [mapLkE, ↓reduceIte] at he
+  obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names he hk
+  exact ⟨_, by simp [StateD.name, hg]; rfl, rfl⟩
+
+/-- `vi_map`'s rejected expression read is the twin's `getDeclD` failing. -/
+theorem mapLkE_expr_fail {m : Mem} {st : StateD} (hD : StateDR m st) (a : AState) :
+    ∀ x e, mapLkE m 1 x = .error e → e.cls ≠ 0 →
+      ∃ ce, (getDeclD st x.toNat).run a = .error ce ∧ twinCls ce = e.cls := by
+  intro x e he hk
+  simp only [mapLkE, show (1 : Word) ≠ 0 by decide, ↓reduceIte] at he
+  obtain ⟨rfl, hg, -⟩ := hD.exprs.getE_rej m EID st.exprs he hk
+  exact ⟨_, by simp [getDeclD, StateD.expr, hg]; rfl, rfl⟩
+
+section prefixErr
+variable {st : StateD} {a : AState} {tys : List IndTypeRec} {cts : List IndCtorRec}
+  {rcs : List IndRecRec} {nPd : Nat} {ce : CheckError}
+  (hsafe : (tys.any fun x => x.isUnsafe) = false) (hfl : blockFlagsErrD tys = none)
+  (np1 : nPd = (tys.map fun x => x.numParams).head?.getD 0)
+  (np2 : ((tys.map fun x => x.numParams).all fun x => x == nPd) = true)
+include hsafe hfl np1 np2
+
+theorem validateIndD_tnErr (h : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .error ce) :
+    (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .error ce := by
+  unfold ConRon.Arena.Frontend.validateIndD
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
+  rw [← np1, ite_eq_left np2]
+  exact run_bind_err' h _
+
+theorem validateIndD_ttErr {TN : List NIdx}
+    (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
+    (hT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a))
+    (hR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a))
+    (h : (tys.mapM fun t : IndTypeRec => getDeclD st t.cv.type).run a = .error ce) :
+    (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .error ce := by
+  unfold ConRon.Arena.Frontend.validateIndD
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
+  rw [← np1, ite_eq_left np2]
+  rw [run_bind _ _ a _ htn, run_bind _ _ a _ (allMismatchD_none hT hR)]
+  exact run_bind_err' h _
+
+theorem validateIndD_lsErr {TN : List NIdx} {TT : List EIdx}
+    (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
+    (hT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a))
+    (hR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a))
+    (htt : (tys.mapM fun t : IndTypeRec => getDeclD st t.cv.type).run a = .ok (TT, a))
+    (h : (tys.mapM fun t : IndTypeRec => t.ctors.mapM st.name).run a = .error ce) :
+    (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .error ce := by
+  unfold ConRon.Arena.Frontend.validateIndD
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
+  rw [← np1, ite_eq_left np2]
+  rw [run_bind _ _ a _ htn, run_bind _ _ a _ (allMismatchD_none hT hR), run_bind _ _ a _ htt]
+  exact run_bind_err' h _
+
+theorem validateIndD_cnErr {TN : List NIdx} {TT : List EIdx} {LS : List (List NIdx)}
+    (htn : (tys.mapM fun t : IndTypeRec => st.name t.cv.name).run a = .ok (TN, a))
+    (hT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (TN, a))
+    (hR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a))
+    (htt : (tys.mapM fun t : IndTypeRec => getDeclD st t.cv.type).run a = .ok (TT, a))
+    (hls : (tys.mapM fun t : IndTypeRec => t.ctors.mapM st.name).run a = .ok (LS, a))
+    (h : (cts.mapM fun c : IndCtorRec => st.name c.cv.name).run a = .error ce) :
+    (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .error ce := by
+  unfold ConRon.Arena.Frontend.validateIndD
+  simp only [hsafe, hfl, Bool.false_eq_true, ite_false]
+  rw [← np1, ite_eq_left np2]
+  rw [run_bind _ _ a _ htn, run_bind _ _ a _ (allMismatchD_none hT hR), run_bind _ _ a _ htt,
+    run_bind _ _ a _ hls]
+  exact run_bind_err' h _
+
+end prefixErr
 
 /-- **`validate_ind_d`, both outcomes**: on the records of an inductive line (`IndFR`), the
 model's ok value is `validateIndD`'s success (`ValidatePost`), its error (of class `≠ 0`, at the
@@ -254,16 +331,23 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     intro s hs k hk
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
     rw [wd_eq, widx _ _ _ _ (by rw [hk']; simp; omega), hk']; rfl
-  rcases h3 : mapW n m to tn 13 0 0 with _ | ⟨tyn, x1, m₁⟩
-  · rw [liftE_none, validateE.k_vi_map.none]; exact fun _ hk => absurd Err.cls_oob hk
-  rw [liftE_some, validateE.k_vi_map.arm1]
-  obtain ⟨t1, t2, t3, -, t5, t6, t7⟩ := mapW_twin hT h3 a tys (fun t => t.cv.name) st.name
+  have hM1 := viMap_ref (G := XV st a) (n := n) (o := to) (l := tn) (sz := 13) (s := 0) (f := 0) p hT a tys (fun t => t.cv.name) st.name
     (by rw [hTn])
     (fun k hk => by
       have := hidT 0 (by decide) k hk
       simp only [Nat.add_zero, show (0 : Word).toNat = 0 from rfl] at this
       rw [this]; exact (hTy.2.2 k hk).1.1.1)
-    (fun x w hw => lkW_name hD a (by simpa [mapLk] using hw))
+    (fun x w hw => lkW_name hD a (by simpa [mapLk] using hw)) (mapLkE_name_fail hD a)
+  rcases h3 : viMapE p n m to tn 13 0 0 with e3 | ⟨tyn, x1, m₁⟩
+  · rw [h3] at hM1
+    rw [validateE.k_vi_map.none]
+    intro hX hk
+    obtain ⟨ce, hce, hc⟩ := hM1 hX hk
+    exact .inl ⟨ce, validateIndD_tnErr hsafe hflags np1 np2 hce, hc⟩
+  rw [h3] at hM1
+  rw [validateE.k_vi_map.arm1]
+  obtain ⟨t1, t2, t3, -, t5, t6, t7⟩ := hM1
+  dsimp only at t1 t2 t3 t5 t6 t7
   have hD₁ : StateDR m₁ st := hD.frame t2.frame (by decide) (by decide) (by decide) (by decide) (by decide)
   -- the block's `all` lists: the type records, then the recursor records
   have hTNw₁ : ∀ i, i < tn.toNat → (wd m₁ IFL (tyn.toNat + i)).toNat < 2 ^ 32 :=
@@ -278,9 +362,8 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   · rw [validateE.k_vi_all_go.none]
     intro hX hk
     obtain ⟨he, k, hk', -, hpre, hb⟩ := hA1 trivial hk
-    obtain ⟨w, hw⟩ := validateIndD_all (cts := cts) (rcs := rcs) hsafe hflags np1 np2 (by simpa using t1)
-      (.inl ⟨k, hk', fun j hj => hpre j hj (Nat.zero_le _), hb⟩) hX.1
-    exact .inr ⟨_, a, hw, by rw [twinCls_invalid, he]; decide⟩
+    exact claimL_of_stops (validateIndD_all (cts := cts) (rcs := rcs) hsafe hflags np1 np2
+      (by simpa using t1) (.inl ⟨k, hk', fun j hj => hpre j hj (Nat.zero_le _), hb⟩) hX.1) he
   rw [validateE.k_vi_all_go.arm1]
   obtain ⟨ea1, ea2, ea3⟩ := hA1
   have hallT : ∀ t ∈ tys, (t.all.mapM st.name).run a = .ok (islice m₁ tyn.toNat tys.length, a) :=
@@ -297,9 +380,8 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   · rw [validateE.k_vi_all_go_2.none]
     intro hX hk
     obtain ⟨he, k, hk', -, hpre, hb⟩ := hA2 trivial hk
-    obtain ⟨w, hw⟩ := validateIndD_all (cts := cts) (rcs := rcs) hsafe hflags np1 np2 (by simpa using t1)
-      (.inr ⟨hallT, k, hk', fun j hj => hpre j hj (Nat.zero_le _), hb⟩) hX.1
-    exact .inr ⟨_, a, hw, by rw [twinCls_invalid, he]; decide⟩
+    exact claimL_of_stops (validateIndD_all (cts := cts) (rcs := rcs) hsafe hflags np1 np2
+      (by simpa using t1) (.inr ⟨hallT, k, hk', fun j hj => hpre j hj (Nat.zero_le _), hb⟩) hX.1) he
   rw [validateE.k_vi_all_go_2.arm1]
   obtain ⟨eb1, eb2, eb3⟩ := hA2
   have hallR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (islice m₁ tyn.toNat tys.length, a) :=
@@ -310,39 +392,62 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
   have htopb : topN m₁ IFL ≤ topN mb IFL := (ea1.trans eb1).top
   have hDb : StateDR mb st := hD.frame tb.frame (by decide) (by decide) (by decide) (by decide) (by decide)
   -- the type types
-  rcases h4 : mapW n mb to tn 13 2 1 with _ | ⟨tyt, x2, m₂⟩
-  · rw [liftE_none, validateE.k_vi_map_2.none]; exact fun _ hk => absurd Err.cls_oob hk
-  rw [liftE_some, validateE.k_vi_map_2.arm1]
-  obtain ⟨u1, u2₀, u3, -, u5, u6, u7⟩ := mapW_twin eb2 h4 a tys (fun t => t.cv.type) (getDeclD st)
+  have hM2 := viMap_ref (G := XV st a) (n := n) (o := to) (l := tn) (sz := 13) (s := 2) (f := 1) p eb2 a tys (fun t => t.cv.type) (getDeclD st)
     (by rw [hTn])
     (fun k hk => by
       have := hidT 2 (by decide) k hk
       rw [tb.ifr, this]; exact (hTy.2.2 k hk).1.2.2.1)
     (fun x w hw => by
       have := lkW_expr hDb a (by simpa [mapLk] using hw)
-      rw [decE_eq] at this; exact this)
+      rw [decE_eq] at this; exact this) (mapLkE_expr_fail hDb a)
+  rcases h4 : viMapE p n mb to tn 13 2 1 with e4 | ⟨tyt, x2, m₂⟩
+  · rw [h4] at hM2
+    rw [validateE.k_vi_map_2.none]
+    intro hX hk
+    obtain ⟨ce, hce, hc⟩ := hM2 hX hk
+    exact .inl ⟨ce, validateIndD_ttErr hsafe hflags np1 np2 (by simpa using t1) hallT hallR hce, hc⟩
+  rw [h4] at hM2
+  rw [validateE.k_vi_map_2.arm1]
+  obtain ⟨u1, u2₀, u3, -, u5, u6, u7⟩ := hM2
+  dsimp only at u1 u2₀ u3 u5 u6 u7
   have u2 : IExt m₁ m₂ := ea1.trans (eb1.trans u2₀)
   have e12 := t2.trans u2
   have hD₂ : StateDR m₂ st := hD.frame e12.frame (by decide) (by decide) (by decide) (by decide) (by decide)
   -- the listed constructor names
-  rcases h5 : listedW n m₂ to tn with _ | ⟨fo, x, m₃⟩
-  · rw [liftE_none, validateE.k_vi_listed.none]; exact fun _ hk => absurd Err.cls_oob hk
-  rw [liftE_some, validateE.k_vi_listed.arm1]
-  obtain ⟨LS, l1, l2, l3, l4, l5, l6, l7, l8, l9⟩ := listedW_twin hD a tys to tn
-    (fun k hk => hTy.2.2 k hk) hTn (by omega) h5 e12 u3
+  have hL5 := viListed_ref hD a tys to tn (fun k hk => hTy.2.2 k hk) hTn (by omega)
+    (G := XV st a) p (n := n) e12 u3
+  rcases h5 : viListedE p n m₂ to tn with e5 | ⟨fo, x, m₃⟩
+  · rw [h5] at hL5
+    rw [validateE.k_vi_listed.none]
+    intro hX hk
+    obtain ⟨ce, hce, hc⟩ := hL5 hX hk
+    exact .inl ⟨ce, validateIndD_lsErr hsafe hflags np1 np2 (by simpa using t1) hallT hallR
+      (by simpa using u1) hce, hc⟩
+  rw [h5] at hL5
+  rw [validateE.k_vi_listed.arm1]
+  obtain ⟨LS, l1, l2, l3, l4, l5, l6, l7, l8, l9⟩ := hL5
+  dsimp only at l1 l2 l3 l4 l5 l6 l7 l8 l9
   have e13 := e12.trans l2
   have hD₃ : StateDR m₃ st := hD.frame e13.frame (by decide) (by decide) (by decide) (by decide) (by decide)
   -- the constructor records' names
-  rcases h6 : mapW n m₃ co cn 10 0 0 with _ | ⟨cno, x3, m₄⟩
-  · rw [liftE_none, validateE.k_vi_map_3.none]; exact fun _ hk => absurd Err.cls_oob hk
-  rw [liftE_some, validateE.k_vi_map_3.arm1]
-  obtain ⟨v1, v2, v3, -, v5, v6, v7⟩ := mapW_twin l3 h6 a cts (fun c => c.cv.name) st.name
+  have hM3 := viMap_ref (G := XV st a) (n := n) (o := co) (l := cn) (sz := 10) (s := 0) (f := 0) p l3 a cts (fun c => c.cv.name) st.name
     (by rw [hCn])
     (fun k hk => by
       have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
       rw [e13.ifr, wd_eq, widx _ _ _ _ (by rw [hk']; simp; omega), hk']
       exact (hCt.2.2 k hk).1.1.1)
-    (fun x w hw => lkW_name hD₃ a (by simpa [mapLk] using hw))
+    (fun x w hw => lkW_name hD₃ a (by simpa [mapLk] using hw)) (mapLkE_name_fail hD₃ a)
+  rcases h6 : viMapE p n m₃ co cn 10 0 0 with e6 | ⟨cno, x3, m₄⟩
+  · rw [h6] at hM3
+    rw [validateE.k_vi_map_3.none]
+    intro hX hk
+    obtain ⟨ce, hce, hc⟩ := hM3 hX hk
+    exact .inl ⟨ce, validateIndD_cnErr hsafe hflags np1 np2 (by simpa using t1) hallT hallR
+      (by simpa using u1) l1 hce, hc⟩
+  rw [h6] at hM3
+  rw [validateE.k_vi_map_3.arm1]
+  obtain ⟨v1, v2, v3, -, v5, v6, v7⟩ := hM3
+  dsimp only at v1 v2 v3 v5 v6 v7
   have e14 := e13.trans v2
   have hkeep34 : ∀ c, c < LS.flatten.length → wd m₄ IFL (fo.toNat + c) = wd m₃ IFL (fo.toNat + c) :=
     fun c hc => v2.keep _ (by omega) (by omega)
@@ -437,8 +542,7 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
         rw [((u2.trans (l2.trans v2)).keep _ (by omega) (by omega))]; rw [hTn] at hk; exact t7 k hk) hk
     have hO := orderFail_of_W (LS := LS) (TN := islice (k := .name) m₁ tyn.toNat tys.length) hOW
       (by rw [hLSl, hTn]) (fun i hi => hps4 i (by omega)) hcntL hnnL hTNL rfl
-    obtain ⟨v, hv, hc⟩ := validateIndD_orderFail_cls (rcs := rcs) hVP hnd hflen hzl hX.1 hfuel.symm hcW hO
-    exact .inr ⟨v, a, hv, by rw [hc, hc1]⟩
+    exact claimL_of_stops (validateIndD_orderFail (rcs := rcs) hVP hnd hflen hzl hX.1 hfuel.symm hcW hO) hc1
   rw [viTailE.k_vi_order.arm1]
   obtain ⟨o1, o1T, o2, o3, o4, o5, o6⟩ := hor
   dsimp only at o1 o1T o2 o3 o4 o5 o6
@@ -505,9 +609,8 @@ theorem validate_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : 
     obtain ⟨hc1, hany, hRF⟩ := hrs trivial hk
     rw [hTN, hTT, hTn, hCn] at hRF
     rw [← ordListP_length m₅ oo.toNat tf.toNat co.toNat cts cts.length] at hRF
-    obtain ⟨w, hw⟩ := validateIndD_recsFail (hV [] (fun r hr => by simp at hr)
-      (fun r hr => by split at hr <;> simp at hr)) hany hRF hX.2.1 hX.2.2 hallR hrW
-    exact .inr ⟨_, a, hw, by rw [twinCls_invalid, hc1]⟩
+    exact claimL_of_stops (validateIndD_recsFail (hV [] (fun r hr => by simp at hr)
+      (fun r hr => by split at hr <;> simp at hr)) hany hRF hX.2.1 hX.2.2 hallR hrW) hc1
   rw [viTailE.k_vi_recs.arm1, validateE.k_vi_tail.arm1]
   obtain ⟨hm7, hrecs⟩ := hrs
   dsimp only at hm7
