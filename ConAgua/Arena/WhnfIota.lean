@@ -941,7 +941,7 @@ def LooseBVarsBoundedFastOK (p : Prog) : Prop :=
 hypotheses' prefix fold, con-leche task #670; `rule_body_at`'s walk). -/
 def FoldPrefixOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb r us rP e k : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW e →
+    (MM : ModeMaps) (eb r us rP e k : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW r → HW us → HW e →
     CoreSpec p n "fold_entry" [r, us, rP, e, k, 4000000000]
       (foldPrefixFast coreWalkFuel (decI r) (decI us) rP.toNat (decE e) k.toNat) decH s₀ a₀ dn vis fe
       MM eb

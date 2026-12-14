@@ -514,6 +514,14 @@ theorem iotaVals_eq (args : Array EIdx) (p : Nat) (margs : Array EIdx) (q : Nat)
   rw [eidxCopyUpto_eq args p _ 0 #[] rfl, eidxCopyUpto_eq margs margs.size _ q _ rfl]
   simp
 
+/-- **The values of a folded ι reduct**: the prefix node, then `iotaVals`'. -/
+theorem iotaValsAt_eq (pn : EIdx) (args : Array EIdx) (p : Nat) (margs : Array EIdx) (q : Nat) :
+    iotaValsAt pn args p margs q =
+      #[pn] ++ args.extract 0 (min p args.size) ++ margs.extract q margs.size := by
+  unfold iotaValsAt
+  rw [eidxCopyUpto_eq args p _ 0 #[pn] rfl, eidxCopyUpto_eq margs margs.size _ q _ rfl]
+  simp
+
 /-- A tail of a slice. -/
 theorem SpineR.dropW {m : Mem} {off cnt : Word} {xs : Array EIdx} (h : SpineR m off cnt xs) (c : Word)
     (hc : c ≤ cnt) (hspn : (m.arr64 SPN).size < 2 ^ 63) : SpineR m (off + c) (cnt - c) (xs.extract c.toNat xs.size) := by
@@ -533,13 +541,44 @@ theorem SpineR.dropW {m : Mem} {off cnt : Word} {xs : Array EIdx} (h : SpineR m 
     congr 2
     apply UInt64.toNat_inj.mp; simp [UInt64.toNat_add]; omega
 
+/-- **One word pushed at the stack top** (`SPN[t] := v`, the top raised to `t + 1`; the top `t`
+in bounds and `CTL` word 136 present). -/
+theorem push1_ok (m : Mem) (v : Word) (hv : v.toNat < 2 ^ 32)
+    (hlen : ¬ m.len64 SPN ≤ spTop m) (hspn : (m.arr64 SPN).size < 2 ^ 63)
+    (h136 : (136 : Word).toNat < (m.arr64 CTL).size) :
+    MemFrame [SPN] [136] m ((m.set64 SPN (spTop m) v).set64 CTL 136 (spTop m + 1)) ∧
+      StackGrew m ((m.set64 SPN (spTop m) v).set64 CTL 136 (spTop m + 1)) ∧
+      spTop ((m.set64 SPN (spTop m) v).set64 CTL 136 (spTop m + 1)) = spTop m + 1 ∧
+      SpineR ((m.set64 SPN (spTop m) v).set64 CTL 136 (spTop m + 1)) (spTop m) 1 #[decE v] := by
+  have hbd : (spTop m).toNat < (m.arr64 SPN).size := by
+    have h : ¬ UInt64.ofNat (m.arr64 SPN).size ≤ spTop m := hlen
+    rw [UInt64.le_iff_toNat_le, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)] at h
+    omega
+  have hfr := spnCtl_frame m (spTop m) v (spTop m + 1)
+  have htop : spTop ((m.set64 SPN (spTop m) v).set64 CTL 136 (spTop m + 1)) = spTop m + 1 := by
+    unfold spTop
+    rw [rdW_set64, ite_eq_left ⟨rfl, rfl, by rw [L.Mem.size64_set64]; exact h136⟩]
+  have hlt1 : (spTop m + 1).toNat = (spTop m).toNat + 1 := by
+    rw [UInt64.toNat_add]; have : (1 : Word).toNat = 1 := rfl; omega
+  have h0 : SpineR m (spTop m) 0 #[] :=
+    ⟨rfl, by simp; omega, fun i hi => by simp at hi, fun i hi => by simp at hi⟩
+  have hp := (h0.push hspn (by simpa using hbd) v hv).setCtl 136 (spTop m + 1)
+  simp only [UInt64.add_zero, UInt64.zero_add, List.push_toArray, List.nil_append] at hp
+  refine ⟨hfr, StackGrew.of_spnFrame hfr ?_ ?_, htop, hp⟩
+  · rw [htop, UInt64.le_iff_toNat_le, hlt1]; omega
+  · intro i hi
+    rw [spW_setCtl, spW_set64_ne _ _ _ _ (fun h => by rw [h] at hi; exact absurd hi (UInt64.lt_irrefl _))]
+
 /-- **`iota_rec_fire2`'s model, both outcomes** (generated; `iota_rec_fam` through its run,
 `rule_body_at`, `mk_app_n`, `mk_app_n_from` lifted). -/
 l_model fire2E_spec (p : Prog) (hp : p.lookup "iota_rec_fire2" = some iotaRecFire2L)
   fns [hp ↦ fire2E list]
-  specs [callW_spec p n "rule_body_at", callW_spec p n "eidx_copy_upto", callW_spec p n "inst_list"]
-  grind [arena_grind] fold [rpLen] extra [ld64_rdW_specE, ld64_rdW_specT] unified
+  specs [callW_spec p n "drop_args", callW_spec p n "loose_bvars_bounded_fast", callW_spec p n "rule_body_at",
+    callW_spec p n "lam_body", callW_spec p n "inst_lp", callW_spec p n "eidx_copy_upto",
+    callW_spec p n "inst_list"]
+  grind [arena_grind] fold [rpLen, ixLen] extra [ld64_rdW_specE, ld64_rdW_specT] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
+
 
 theorem decOptR_some_rec (r : List Word) (h1 : r.headD 0 = 1) : decOptR r = some (decE (r.tail.headD 0)) := by
   unfold decOptR decOpt; rw [ite_eq_right (by rw [h1]; decide)]
@@ -557,10 +596,10 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hw : WhnfCallees p) (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p)
     (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl mo mn sn : Word) (lps : List NIdx)
+    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl mo mn sn e ne : Word) (lps : List NIdx)
     (rule : IRecRule) (cvj : IConstantVal) (np nf : Nat) (args margs : Array EIdx)
     (hS : CoreS dn s₀.mem a₀ vis fe MM eb) (hm4 : mode < 4) (hebm : eb = (mode >>> 1) &&& 1)
-    (hcw : HW c) (hus : HW us) (husj : HW usj)
+    (hcw : HW c) (hus : HW us) (husj : HW usj) (he : HW e)
     (hlps : hslice? (erecP s₀.mem) (erRd s₀.mem (recP + (CI.cv + CV.lpsOff))).toNat
       (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))).toNat = some lps)
     (hrule : decRule (erecP s₀.mem) rl.toNat = some rule)
@@ -569,10 +608,10 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hsa : SpineR s₀.mem so sn args) (hsat : so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat)
     (hmI : (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat)
     (hsm : SpineR s₀.mem mo mn margs) (hsmt : mo + mn = spTop s₀.mem) :
-    RefE (FamG p n) (fire2E p (n + 1) s₀.mem mode vis d c us recP so usj ctorP rl mo mn)
+    RefE (FamG p n) (fire2E p (n + 1) s₀.mem mode vis d c us recP so usj ctorP rl mo mn e ne)
       (iotaRecFire2T (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (erRd s₀.mem (recP + CI.recIsK) != 0) fam
         (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat np lps
-        (decI us) args.toList (decI usj) cvj rule margs.toList) a₀
+        (decI us) args.toList (decI usj) cvj rule margs.toList (decE e) ne.toNat) a₀
       (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   simp only [fire2E]
   have hspn := hS.spn
@@ -602,7 +641,7 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   have hres0 : RefE (FamG p n) (.ok ([0, 0], s₀.mem) : Except Err (List Word × Mem))
       (iotaRecFire2T (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c)
         (erRd s₀.mem (recP + CI.recIsK) != 0) fam (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat np lps (decI us) args.toList (decI usj) cvj
-        rule margs.toList) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) ∨
+        rule margs.toList (decE e) ne.toNat) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) ∨
       margs.toList.length = np + rule.nfields := by
     by_cases h : margs.toList.length = np + rule.nfields
     · exact .inr h
@@ -621,7 +660,6 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   have hcpm : np ≤ mn.toNat := by omega
   unfold iotaRecFire2T
   rw [ite_eq_left hlen]
-  simp only
   cases n with
   | zero => exact RefE.callE_zero (fun _ => rfl)
   | succ N =>
@@ -640,137 +678,287 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (fun _ => ⟨⟨M1, hS1, hK1, hSt1⟩, (L.Arena.decOptR_none rfl).symm, by show ResW [0, 0]; unfold ResW HW; decide⟩)
     fun g0 _ => ?_
   simp only [erRd_congr k1.1 k1.2.1]
-  -- the binder count
-  refine RefE.abort0 (by decide) fun hnov => ?_
-  have hnov' : ¬ erRd s₀.mem (recP + CI.recPrefix) + erRd s₀.mem (rl + Rule.nfields) <
-      erRd s₀.mem (recP + CI.recPrefix) := hnov
-  have hk : (erRd s₀.mem (recP + CI.recPrefix) + erRd s₀.mem (rl + Rule.nfields)).toNat =
-      (erRd s₀.mem (recP + CI.recPrefix)).toNat + rule.nfields := by
-    rw [hnfw]
-    have := UInt64.not_lt.mp hnov'
-    rw [UInt64.toNat_add]
-    have h2 := UInt64.le_iff_toNat_le.mp this
-    rw [UInt64.toNat_add] at h2
-    have := (erRd s₀.mem (rl + Rule.nfields)).toNat_lt
-    have := (erRd s₀.mem (recP + CI.recPrefix)).toNat_lt
-    by_cases hw : (erRd s₀.mem (recP + CI.recPrefix)).toNat + (erRd s₀.mem (rl + Rule.nfields)).toNat < 2 ^ 64
-    · rw [Nat.mod_eq_of_lt hw]
-    · exfalso; rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h2; omega
-  -- the body
-  refine RefE.bindLift (fun _ => rfl) fun rr m2 c2 => ?_
-  obtain ⟨ok2, ⟨M2, hS2, hK2, hSt2⟩, res2, hr2⟩ := CoreSpec.of_callW
-    (ruleBodyAt_refines' p hp.toIotaProg' hw.instLP (N + 1) ⟨s1.mem, Locals.init []⟩ _ dn vis fe M1 eb c (erRd s₀.mem rl)
-      (erRd s₀.mem (recP + (CI.cv + CV.lpsOff))) (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))) (erRd s₀.mem (rl + Rule.rhs))
-      _ us lps hS1 hcw hctw hrhsw hus (by rw [k1.2.2.2]; exact hlps)) c2
-  have hrhs' : (decE (erRd s₀.mem (rl + Rule.rhs)) : EIdx) = rule.rhs := hrhs.symm
-  rw [← hctor, hrhs', hk] at ok2 res2 hS2
-  have hrun2' := AM.run_of_ok _ _ ok2
-  rw [res2] at hrun2'
-  simp only [decH] at hrun2'
-  have hSt12 := hSt1.trans hSt2
-  refine ⟨_, _, hrun2', ?_⟩
-  dsimp only [fire2E.k_rule_body_at]
-  have k12 := erecKeep_trans (hER.all (by simp [iotaKeptFns]) c2) k1
-  simp only [erRd_congr k12.1 k12.2.1]
-  -- the leading arguments
-  have hsa2 : SpineR m2 so sn args := hsa.keep hSt12.size hSt12.below hsat hspn
-  have hspn2 : (m2.arr64 SPN).size < 2 ^ 63 := by rw [hSt12.size]; exact hspn
-  have hrpl := rpLen_toNat (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))
-  have hxa := SpineR.take hsa2 (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix)))
-    (by rw [hrpl]; omega)
-  have hsat2 : so.toNat + sn.toNat ≤ (spTop m2).toNat := by rw [hSt12.1]; exact hsat
-  refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun rx m3 c3 => ?_
-  obtain ⟨hfr3, hg3, -, htop3, hy3⟩ := callW_eidxCopy p hp.copy (N + 1) m2 so _ _ hxa
-    (by rw [hrpl]; omega) hspn2 rx m3 c3
-  dsimp only [fire2E.k_eidx_copy_upto]
-  -- the fields
-  have hS3 := hS2.frame_stk hfr3 (by simp) (by simp)
-  have hsm2 : SpineR m2 mo mn margs :=
-    hsm.keep hSt12.size hSt12.below (by rw [← hsmt]; have := hsm.bound; omega) hspn
-  have hsm3 : SpineR m3 mo mn margs := hsm2.keep hg3.size hg3.below
-    (by rw [hSt12.1, ← hsmt]; have := hsm.bound; omega) hspn2
-  have hspn3 : (m3.arr64 SPN).size < 2 ^ 63 := by rw [hg3.size]; exact hspn2
+  unfold iotaRecReductT
+  replace hSt1 : StackKept s₀.mem s1.mem := hSt1
+  have hspn1 : (s1.mem.arr64 SPN).size < 2 ^ 63 := by rw [hSt1.size]; exact hspn
+  -- the prefix node
+  refine RefE.bindLift (fun _ => rfl) fun rd md cd => ?_
+  obtain ⟨hmd, hrund, hwd⟩ := callW_dropArgs p hp.toIotaProg' (N + 1) s1.mem a1 hS1.arena.base _ e he rd md cd
+  subst hmd
+  rw [ixLen_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by have := ne.toNat_lt; omega)] at hrund
+  refine ⟨_, _, hrund, ?_⟩
+  dsimp only [fire2E.k_drop_args]
+  -- the closedness test
+  refine RefE.bindLift (fun _ => rfl) fun rb mb cb => ?_
+  obtain ⟨okb, ⟨Mb, hSb, hKb, hStb⟩, resb, -⟩ := CoreSpec.of_callW
+    (hc.looseBVarsBoundedFast (N + 1) ⟨s1.mem, Locals.init []⟩ a1 dn vis fe M1 eb 0 (rd.headD 0) hS1 hwd) cb
+  have hrunb := AM.run_of_ok _ _ okb
+  rw [resb] at hrunb
+  refine ⟨_, _, hrunb, ?_⟩
+  dsimp only [fire2E.k_loose_bvars_bounded_fast]
+  have kb := erecKeep_trans (hER.all (by simp [iotaKeptFns]) cb) k1
+  simp only [erRd_congr kb.1 kb.2.1]
+  have hSt1b := hSt1.trans hStb
+  have hspnb : (mb.arr64 SPN).size < 2 ^ 63 := by rw [hSt1b.size]; exact hspn
+  have hsab : SpineR mb so sn args := hsa.keep hSt1b.size hSt1b.below hsat hspn
+  have hsatb : so.toNat + sn.toNat ≤ (spTop mb).toNat := by rw [hSt1b.1]; exact hsat
+  have hsmb : SpineR mb mo mn margs :=
+    hsm.keep hSt1b.size hSt1b.below (by rw [← hsmt]; have := hsm.bound; omega) hspn
   have hcp : erRd s₀.mem (ctorP + CI.ctorNparams) ≤ mn := UInt64.not_lt.mp l1
-  have hdr := hsm3.dropW (erRd s₀.mem (ctorP + CI.ctorNparams)) hcp hspn3
-  have hsrc4 : (mo + erRd s₀.mem (ctorP + CI.ctorNparams)).toNat +
-      (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat ≤ (spTop m3).toNat := by
-    have hb := hsm.bound
-    have e1 := UInt64.le_iff_toNat_le.mp hg3.top
-    rw [hSt12.1] at e1
-    simp only at e1
-    have hcp' := UInt64.le_iff_toNat_le.mp hcp
-    have hmm : (mo + mn).toNat = mo.toNat + mn.toNat := by
-      rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
-    have hmc : (mo + erRd s₀.mem (ctorP + CI.ctorNparams)).toNat =
-        mo.toNat + (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
-      rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
-    rw [hmc, UInt64.toNat_sub_of_le _ _ hcp]
-    have := congrArg UInt64.toNat hsmt; rw [hmm] at this
-    omega
-  refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun ry m4 c4 => ?_
-  obtain ⟨hfr4, hg4, -, htop4, hy4⟩ := callW_eidxCopy p hp.copy (N + 1) m3 _ _ _ hdr hsrc4 hspn3 ry m4 c4
-  dsimp only [fire2E.k_eidx_copy_upto_2]
-  have hS4 := hS3.frame_stk hfr4 (by simp) (by simp)
-  -- the substitution
-  have hspn4 : (m4.arr64 SPN).size < 2 ^ 63 := by rw [hg4.size]; exact hspn3
-  have hb3 := hy3.bound
-  have h23 : (spTop m3).toNat = (spTop m2).toNat +
+  have hrpl := rpLen_toNat (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))
+  have hp_eq : (if (erRd s₀.mem (recP + CI.recPrefix)).toNat < args.toList.length then
+        (erRd s₀.mem (recP + CI.recPrefix)).toNat else args.toList.length) =
       (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))).toNat := by
-    rw [htop3, UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
-  have hy3' := hy3.keep hg4.size hg4.below (by omega) hspn3
-  have happ := SpineR.append hy3' (by rw [← htop3]; exact hy4) hspn4
-  have hb4 := hy4.bound
-  have h34 : (spTop m4).toNat = (spTop m3).toNat +
-      (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
-    rw [htop4, UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
-  have hcnt : (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix)) +
-      (mn - erRd s₀.mem (ctorP + CI.ctorNparams))).toNat =
-      (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))).toNat +
-        (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
-    rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
-  -- the twin's values are the copied slices
-  have hvals : iotaVals args.toList.toArray
-      (if (erRd s₀.mem (recP + CI.recPrefix)).toNat < args.toList.length then
-        (erRd s₀.mem (recP + CI.recPrefix)).toNat else args.toList.length)
-      margs.toList.toArray (if np < margs.toList.length then np else margs.toList.length) =
-      (args.toList.take (rpLen (erRd s₀.mem (recP + CI.recMajor))
-        (erRd s₀.mem (recP + CI.recPrefix))).toNat).toArray ++
-      margs.extract (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat margs.size := by
-    rw [iotaVals_eq]
     have hsz := hsa.size
-    have hq : (if np < margs.toList.length then np else margs.toList.length) =
-        (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
-      rw [← hcpw]; split <;> simp_all; omega
-    rw [hq]
-    simp only [Array.toArray_toList, Array.length_toList]
-    congr 1
-    apply Array.ext'
-    simp only [Array.toList_extract, List.extract, Nat.sub_zero, List.drop_zero]
-    congr 1
-    rw [hrpl]; split <;> omega
-  rw [hvals]
-  refine RefE.bindLift (fun _ => rfl) fun rz m5 c5 => ?_
-  obtain ⟨ok5, ⟨M5, hS5, hK5, hSt5⟩, res5, hr5⟩ := CoreSpec.of_callW
-    (hw.instList (N + 1) ⟨m4, Locals.init []⟩ _ dn vis fe M2 eb (rr.headD 0) (spTop m2) _ 0 _ hS4 hr2 happ
-      (by show _ ≤ (spTop m4).toNat; rw [hcnt]; omega)) c5
-  have hrun5 := AM.run_of_ok _ _ ok5
-  rw [res5] at hrun5
-  refine ⟨_, _, hrun5, ?_⟩
-  dsimp only [fire2E.k_inst_list]
-  have hg25 : StackGrew m2 m5 := (hg3.trans hg4).trans hSt5.toGrew
-  refine RefE.ret rfl ⟨⟨M5, hS5.frame_stk (MemFrame.setCtl _ _ _) (by simp) (by simp), hK1.trans (hK2.trans hK5),
-    hSt12.trans (StackKept.restoreG' hg25)⟩, ?_, ?_⟩
-  · rw [decOptR_some_rec _ rfl]; rfl
-  · show ResW [1, rz.headD 0]; unfold ResW HW; exact ⟨by simp, hr5⟩
+    rw [hrpl]; simp only [Array.length_toList]; split <;> omega
+  have hq_eq : (if np < margs.toList.length then np else margs.toList.length) =
+      (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+    rw [← hcpw]; split <;> simp_all; omega
+  have hrhs' : (decE (erRd s₀.mem (rl + Rule.rhs)) : EIdx) = rule.rhs := hrhs.symm
+  have hst0 : 1 ≤ (spTop s₀.mem).toNat := by have := hsa.size; omega
+  have htopS : (spTop s₀.mem).toNat = mo.toNat + mn.toNat := by
+    have := congrArg UInt64.toNat hsmt; have := hsm.bound; have := hS.spn
+    rw [UInt64.toNat_add, Nat.mod_eq_of_lt (by omega)] at *; omega
+  refine RefE.split (fun h => by simpa [decBool] using h) (fun h => by simpa [decBool] using h)
+    (fun hb _ => ?_) (fun hb _ => ?_)
+  · -- the folded body
+    refine RefE.bindLift (fun _ => rfl) fun rr m2 c2 => ?_
+    obtain ⟨ok2, ⟨M2, hS2, hK2, hSt2⟩, res2, hr2⟩ := CoreSpec.of_callW
+      (ruleBodyAt_refines' p hp.toIotaProg' hw.instLP hc.foldPrefix (N + 1) ⟨mb, Locals.init []⟩ _ dn vis fe Mb
+        eb c (erRd s₀.mem rl) (erRd s₀.mem (recP + (CI.cv + CV.lpsOff)))
+        (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))) (erRd s₀.mem (rl + Rule.rhs))
+        (erRd s₀.mem (recP + CI.recPrefix)) (erRd s₀.mem (rl + Rule.nfields)) us lps hSb hcw hctw hrhsw
+        hus (by rw [kb.2.2.2]; exact hlps)) c2
+    rw [← hctor, hrhs', ← hnfw] at ok2 res2 hS2
+    have hrun2 := AM.run_of_ok _ _ ok2
+    rw [res2] at hrun2
+    simp only [decH] at hrun2
+    refine ⟨_, _, hrun2, ?_⟩
+    dsimp only [fire2E.k_rule_body_at]
+    have k2 := erecKeep_trans (hER.all (by simp [iotaKeptFns]) c2) kb
+    simp only [erRd_congr k2.1 k2.2.1]
+    have hSt12 := hSt1b.trans hSt2
+    have hspn2 : (m2.arr64 SPN).size < 2 ^ 63 := by rw [hSt12.size]; exact hspn
+    -- the prefix node pushed
+    refine RefE.abort0 (by decide) fun hlen => ?_
+    have h136 : (136 : Word).toNat < (m2.arr64 CTL).size := by
+      refine Classical.byContradiction fun hc => ?_
+      have h0 : spTop m2 = 0 := by
+        unfold spTop rdW; rw [Array.getElem?_eq_none (by omega)]; rfl
+      have := congrArg UInt64.toNat (hSt12.1.symm.trans h0)
+      simp at this; omega
+    obtain ⟨hfrP, hgP, htopP, hpn⟩ := push1_ok m2 (rd.headD 0) hwd hlen hspn2 h136
+    rw [show rdW (m2.arr64 CTL) 136 = spTop m2 from rfl]
+    generalize hmP : (m2.set64 SPN (spTop m2) (rd.headD 0)).set64 CTL 136 (spTop m2 + 1) = mP at hfrP hgP htopP hpn ⊢
+    have hspP : (mP.arr64 SPN).size < 2 ^ 63 := by rw [hgP.size]; exact hspn2
+    have hSP := hS2.frame_stk hfrP (by simp) (by simp)
+    have hsa2 : SpineR mP so sn args :=
+      (hsab.keep hSt2.size hSt2.below hsatb hspnb).keep hgP.size hgP.below
+        (by rw [hSt12.1]; exact hsat) hspn2
+    have hxa := SpineR.take hsa2 (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix)))
+      (by rw [hrpl]; omega)
+    have hP1 : (spTop mP).toNat = (spTop m2).toNat + 1 := by
+      rw [htopP, UInt64.toNat_add]
+      have : (spTop m2).toNat < 2 ^ 63 := by rw [hSt12.1]; have := hsm.bound; have := hS.spn; omega
+      simp; omega
+    have e12 : (spTop m2).toNat = (spTop s₀.mem).toNat := congrArg UInt64.toNat hSt12.1
+    refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun rx m3 c3 => ?_
+    obtain ⟨hfr3, hg3, -, htop3, hy3⟩ := callW_eidxCopy p hp.copy (N + 1) mP so _ _ hxa
+      (by rw [hrpl]; omega) hspP rx m3 c3
+    dsimp only [fire2E.k_eidx_copy_upto]
+    have hS3 := hSP.frame_stk hfr3 (by simp) (by simp)
+    -- the fields
+    have hsm3 : SpineR m3 mo mn margs :=
+      ((hsmb.keep hSt2.size hSt2.below (by rw [hSt1b.1]; omega)
+        hspnb).keep hgP.size hgP.below (by rw [hSt12.1, ← hsmt]; have := hsm.bound; omega) hspn2).keep
+        hg3.size hg3.below (by rw [htopP, UInt64.toNat_add, hSt12.1, ← hsmt]; have := hsm.bound; simp; omega)
+        hspP
+    have hspn3 : (m3.arr64 SPN).size < 2 ^ 63 := by rw [hg3.size]; exact hspP
+    have hdr := hsm3.dropW (erRd s₀.mem (ctorP + CI.ctorNparams)) hcp hspn3
+    have hsrc4 : (mo + erRd s₀.mem (ctorP + CI.ctorNparams)).toNat +
+        (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat ≤ (spTop m3).toNat := by
+      have hb := hsm.bound
+      have e1 := UInt64.le_iff_toNat_le.mp hg3.top
+      have e2 := UInt64.le_iff_toNat_le.mp hgP.top
+      rw [hSt12.1] at e2
+      have hcp' := UInt64.le_iff_toNat_le.mp hcp
+      have hmm : (mo + mn).toNat = mo.toNat + mn.toNat := by
+        rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+      have hmc : (mo + erRd s₀.mem (ctorP + CI.ctorNparams)).toNat =
+          mo.toNat + (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+        rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+      rw [hmc, UInt64.toNat_sub_of_le _ _ hcp]
+      have := congrArg UInt64.toNat hsmt; rw [hmm] at this
+      omega
+    refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun ry m4 c4 => ?_
+    obtain ⟨hfr4, hg4, -, htop4, hy4⟩ := callW_eidxCopy p hp.copy (N + 1) m3 _ _ _ hdr hsrc4 hspn3 ry m4 c4
+    dsimp only [fire2E.k_eidx_copy_upto_2]
+    have hS4 := hS3.frame_stk hfr4 (by simp) (by simp)
+    have hspn4 : (m4.arr64 SPN).size < 2 ^ 63 := by rw [hg4.size]; exact hspn3
+    -- the values: the prefix node, the leading arguments, the fields
+    have hb3 := hy3.bound
+    have hb4 := hy4.bound
+    have h23 : (spTop m3).toNat = (spTop mP).toNat +
+        (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))).toNat := by
+      rw [htop3, UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+    have h34 : (spTop m4).toNat = (spTop m3).toNat +
+        (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+      rw [htop4, UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+    have hpn4 := (hpn.keep hg3.size hg3.below (by rw [hP1]; simp) hspP).keep hg4.size hg4.below
+      (by simp; omega) hspn3
+    have hy3' := hy3.keep hg4.size hg4.below (by omega) hspn3
+    have happ1 := SpineR.append hpn4 (by rw [← htopP]; exact hy3') hspn4
+    have happ := SpineR.append happ1 (by
+      have : spTop m2 + (1 + rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))) =
+          spTop m3 := by rw [htop3, htopP, UInt64.add_assoc]
+      rw [this]; exact hy4) hspn4
+    have hcnt : (1 + rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix)) +
+        (mn - erRd s₀.mem (ctorP + CI.ctorNparams))).toNat =
+        1 + (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))).toNat +
+          (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+      rw [UInt64.toNat_add, UInt64.toNat_add]; simp; omega
+    have hvals : iotaValsAt (decE (rd.headD 0)) args.toList.toArray
+        (if (erRd s₀.mem (recP + CI.recPrefix)).toNat < args.toList.length then
+          (erRd s₀.mem (recP + CI.recPrefix)).toNat else args.toList.length)
+        margs.toList.toArray (if np < margs.toList.length then np else margs.toList.length) =
+        #[decE (rd.headD 0)] ++ (args.toList.take (rpLen (erRd s₀.mem (recP + CI.recMajor))
+          (erRd s₀.mem (recP + CI.recPrefix))).toNat).toArray ++
+        margs.extract (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat margs.size := by
+      rw [iotaValsAt_eq, hp_eq, hq_eq]
+      simp only [Array.toArray_toList, Array.length_toList]
+      congr 2
+      apply Array.ext'
+      simp only [Array.toList_extract, List.extract, Nat.sub_zero, List.drop_zero]
+      congr 1
+      rw [hrpl]; have := hsa.size; omega
+    rw [hvals]
+    refine RefE.bindLift (fun _ => rfl) fun rz m5 c5 => ?_
+    obtain ⟨ok5, ⟨M5, hS5, hK5, hSt5⟩, res5, hr5⟩ := CoreSpec.of_callW
+      (hw.instList (N + 1) ⟨m4, Locals.init []⟩ _ dn vis fe M2 eb (rr.headD 0) (spTop m2) _ 0 _ hS4 hr2 happ
+        (by show _ ≤ (spTop m4).toNat; rw [hcnt]; omega)) c5
+    have hrun5 := AM.run_of_ok _ _ ok5
+    rw [res5] at hrun5
+    refine ⟨_, _, hrun5, ?_⟩
+    dsimp only [fire2E.k_inst_list]
+    have hg25 : StackGrew m2 m5 := ((hgP.trans hg3).trans hg4).trans hSt5.toGrew
+    refine RefE.ret rfl ⟨⟨M5, hS5.frame_stk (MemFrame.setCtl _ _ _) (by simp) (by simp),
+      hK1.trans (hKb.trans (hK2.trans hK5)), hSt12.trans (StackKept.restoreG' hg25)⟩, ?_, ?_⟩
+    · rw [decOptR_some_rec _ rfl]; rfl
+    · show ResW [1, rz.headD 0]; unfold ResW HW; exact ⟨by simp, hr5⟩
+  · -- the rule's own body
+    refine RefE.abort0 (by decide) fun hnov => ?_
+    have hnov' : ¬ erRd s₀.mem (recP + CI.recPrefix) + erRd s₀.mem (rl + Rule.nfields) <
+        erRd s₀.mem (recP + CI.recPrefix) := hnov
+    have hk : (erRd s₀.mem (recP + CI.recPrefix) + erRd s₀.mem (rl + Rule.nfields)).toNat =
+        (erRd s₀.mem (recP + CI.recPrefix)).toNat + rule.nfields := by
+      rw [hnfw]; exact L.toNat_add_of_not_lt hnov'
+    refine RefE.bindLift (fun _ => rfl) fun rl2 ml cl => ?_
+    obtain ⟨hml, hrunl, hwl⟩ := callW_lamBody p hp.toIotaProg' (N + 1) mb _ hSb.arena.base _ _ hrhsw rl2 ml cl
+    subst ml
+    rw [hk, hrhs'] at hrunl
+    refine ⟨_, _, hrunl, ?_⟩
+    dsimp only [fire2E.k_lam_body]
+    simp only [erRd_congr kb.1 kb.2.1]
+    refine RefE.bindLift (fun _ => rfl) fun ri m2 c2 => ?_
+    obtain ⟨ok2, ⟨M2, hS2, hK2, hSt2⟩, res2, hr2⟩ := CoreSpec.of_callW
+      (hw.instLP (N + 1) ⟨mb, Locals.init []⟩ _ dn vis fe Mb eb (erRd s₀.mem (recP + (CI.cv + CV.lpsOff)))
+        (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))) us (rl2.headD 0) lps hSb hwl hus
+        (by rw [kb.2.2.2]; exact hlps)) c2
+    have hrun2 := AM.run_of_ok _ _ ok2
+    rw [res2] at hrun2
+    simp only [decH] at hrun2
+    refine ⟨_, _, hrun2, ?_⟩
+    dsimp only [fire2E.k_inst_lp]
+    have k2 := erecKeep_trans (hER.all (by simp [iotaKeptFns]) c2) kb
+    simp only [erRd_congr k2.1 k2.2.1]
+    have hSt12 := hSt1b.trans hSt2
+    have hsa2 : SpineR m2 so sn args := hsab.keep hSt2.size hSt2.below hsatb hspnb
+    have hspn2 : (m2.arr64 SPN).size < 2 ^ 63 := by rw [hSt12.size]; exact hspn
+    have hxa := SpineR.take hsa2 (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix)))
+      (by rw [hrpl]; omega)
+    have hsat2 : so.toNat + sn.toNat ≤ (spTop m2).toNat := by rw [hSt12.1]; exact hsat
+    refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun rx m3 c3 => ?_
+    obtain ⟨hfr3, hg3, -, htop3, hy3⟩ := callW_eidxCopy p hp.copy (N + 1) m2 so _ _ hxa
+      (by rw [hrpl]; omega) hspn2 rx m3 c3
+    dsimp only [fire2E.k_eidx_copy_upto_3]
+    have hS3 := hS2.frame_stk hfr3 (by simp) (by simp)
+    have hsm2 : SpineR m2 mo mn margs :=
+      hsmb.keep hSt2.size hSt2.below (by rw [hSt1b.1]; omega) hspnb
+    have hsm3 : SpineR m3 mo mn margs := hsm2.keep hg3.size hg3.below
+      (by rw [hSt12.1, ← hsmt]; have := hsm.bound; omega) hspn2
+    have hspn3 : (m3.arr64 SPN).size < 2 ^ 63 := by rw [hg3.size]; exact hspn2
+    have hdr := hsm3.dropW (erRd s₀.mem (ctorP + CI.ctorNparams)) hcp hspn3
+    have hsrc4 : (mo + erRd s₀.mem (ctorP + CI.ctorNparams)).toNat +
+        (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat ≤ (spTop m3).toNat := by
+      have hb := hsm.bound
+      have e1 := UInt64.le_iff_toNat_le.mp hg3.top
+      rw [hSt12.1] at e1
+      have hcp' := UInt64.le_iff_toNat_le.mp hcp
+      have hmm : (mo + mn).toNat = mo.toNat + mn.toNat := by
+        rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+      have hmc : (mo + erRd s₀.mem (ctorP + CI.ctorNparams)).toNat =
+          mo.toNat + (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+        rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+      rw [hmc, UInt64.toNat_sub_of_le _ _ hcp]
+      have := congrArg UInt64.toNat hsmt; rw [hmm] at this
+      omega
+    refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun ry m4 c4 => ?_
+    obtain ⟨hfr4, hg4, -, htop4, hy4⟩ := callW_eidxCopy p hp.copy (N + 1) m3 _ _ _ hdr hsrc4 hspn3 ry m4 c4
+    dsimp only [fire2E.k_eidx_copy_upto_4]
+    have hS4 := hS3.frame_stk hfr4 (by simp) (by simp)
+    have hspn4 : (m4.arr64 SPN).size < 2 ^ 63 := by rw [hg4.size]; exact hspn3
+    have hb3 := hy3.bound
+    have h23 : (spTop m3).toNat = (spTop m2).toNat +
+        (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))).toNat := by
+      rw [htop3, UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+    have hy3' := hy3.keep hg4.size hg4.below (by omega) hspn3
+    have happ := SpineR.append hy3' (by rw [← htop3]; exact hy4) hspn4
+    have hb4 := hy4.bound
+    have h34 : (spTop m4).toNat = (spTop m3).toNat +
+        (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+      rw [htop4, UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+    have hcnt : (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix)) +
+        (mn - erRd s₀.mem (ctorP + CI.ctorNparams))).toNat =
+        (rpLen (erRd s₀.mem (recP + CI.recMajor)) (erRd s₀.mem (recP + CI.recPrefix))).toNat +
+          (mn - erRd s₀.mem (ctorP + CI.ctorNparams)).toNat := by
+      rw [UInt64.toNat_add]; exact Nat.mod_eq_of_lt (by omega)
+    have hvals : iotaVals args.toList.toArray
+        (if (erRd s₀.mem (recP + CI.recPrefix)).toNat < args.toList.length then
+          (erRd s₀.mem (recP + CI.recPrefix)).toNat else args.toList.length)
+        margs.toList.toArray (if np < margs.toList.length then np else margs.toList.length) =
+        (args.toList.take (rpLen (erRd s₀.mem (recP + CI.recMajor))
+          (erRd s₀.mem (recP + CI.recPrefix))).toNat).toArray ++
+        margs.extract (erRd s₀.mem (ctorP + CI.ctorNparams)).toNat margs.size := by
+      rw [iotaVals_eq, hp_eq, hq_eq]
+      simp only [Array.toArray_toList, Array.length_toList]
+      congr 1
+      apply Array.ext'
+      simp only [Array.toList_extract, List.extract, Nat.sub_zero, List.drop_zero]
+      congr 1
+      rw [hrpl]; have := hsa.size; omega
+    rw [hvals]
+    refine RefE.bindLift (fun _ => rfl) fun rz m5 c5 => ?_
+    obtain ⟨ok5, ⟨M5, hS5, hK5, hSt5⟩, res5, hr5⟩ := CoreSpec.of_callW
+      (hw.instList (N + 1) ⟨m4, Locals.init []⟩ _ dn vis fe M2 eb (ri.headD 0) (spTop m2) _ 0 _ hS4 hr2 happ
+        (by show _ ≤ (spTop m4).toNat; rw [hcnt]; omega)) c5
+    have hrun5 := AM.run_of_ok _ _ ok5
+    rw [res5] at hrun5
+    refine ⟨_, _, hrun5, ?_⟩
+    dsimp only [fire2E.k_inst_list]
+    have hg25 : StackGrew m2 m5 := (hg3.trans hg4).trans hSt5.toGrew
+    refine RefE.ret rfl ⟨⟨M5, hS5.frame_stk (MemFrame.setCtl _ _ _) (by simp) (by simp),
+      hK1.trans (hKb.trans (hK2.trans hK5)), hSt12.trans (StackKept.restoreG' hg25)⟩, ?_, ?_⟩
+    · rw [decOptR_some_rec _ rfl]; rfl
+    · show ResW [1, rz.headD 0]; unfold ResW HW; exact ⟨by simp, hr5⟩
 
 /-- **`iota_rec_fire2` refines the fire past the major's arguments** (`fire2_ref`'s ok half). -/
 theorem iotaRecFire2_refines' (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hw : WhnfCallees p) (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p) :
     ∀ (n : Nat), KnotUpTo p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
     ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl mo mn sn : Word) (lps : List NIdx)
+    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl mo mn sn e ne : Word) (lps : List NIdx)
     (rule : IRecRule) (cvj : IConstantVal) (np nf : Nat) (fam : NIdx) (args margs : Array EIdx),
-    CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW c → HW us → HW usj →
+    CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW c → HW us → HW usj → HW e →
     hslice? (erecP s₀.mem) (erRd s₀.mem (recP + (CI.cv + CV.lpsOff))).toNat
       (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))).toNat = some lps →
     decRule (erecP s₀.mem) rl.toNat = some rule →
@@ -779,16 +967,16 @@ theorem iotaRecFire2_refines' (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees
     SpineR s₀.mem so sn args → so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat →
     (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat →
     SpineR s₀.mem mo mn margs → mo + mn = spTop s₀.mem →
-    CoreSpec p (n + 1) "iota_rec_fire2" [mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn]
+    CoreSpec p (n + 1) "iota_rec_fire2" [mode, vis, d, c, us, recP, so, usj, ctorP, rl, mo, mn, e, ne]
       (iotaRecFire2T (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (erRd s₀.mem (recP + CI.recIsK) != 0) fam
         (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat np lps
-        (decI us) args.toList (decI usj) cvj rule margs.toList) decOptR s₀ a₀ dn vis fe MM eb ResW :=
-  fun n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so usj ctorP rl mo mn sn lps rule cvj np nf _fam
-      args margs hS hm4 hebm hcw hus husj hlps hrule hci hfe hsa hsat hmI hsm hsmt =>
-    RefE.coreSpec (fire2E_spec p hp.fire2 (n + 1) s₀ mode vis d c us recP so usj ctorP rl mo mn)
+        (decI us) args.toList (decI usj) cvj rule margs.toList (decE e) ne.toNat) decOptR s₀ a₀ dn vis fe MM eb ResW :=
+  fun n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so usj ctorP rl mo mn sn e ne lps rule cvj np nf _fam
+      args margs hS hm4 hebm hcw hus husj he hlps hrule hci hfe hsa hsat hmI hsm hsmt =>
+    RefE.coreSpec (fire2E_spec p hp.fire2 (n + 1) s₀ mode vis d c us recP so usj ctorP rl mo mn e ne)
       (fire2_ref p hp hc hw hEI hER hEK n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so usj
-        ctorP rl mo mn sn lps rule cvj np nf args margs hS hm4 hebm hcw hus husj hlps hrule hci hfe hsa
-        hsat hmI hsm hsmt)
+        ctorP rl mo mn sn e ne lps rule cvj np nf args margs hS hm4 hebm hcw hus husj he hlps hrule hci hfe
+        hsa hsat hmI hsm hsmt)
 
 /-! ## `iota_rec_fire(mode, vis, d, c, us, recP, so, usj, ctorP, rl, major)` -/
 
@@ -798,10 +986,10 @@ theorem fire_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hw : WhnfCallees p) (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p)
     (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl major sn : Word) (lps : List NIdx)
+    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl major sn e ne : Word) (lps : List NIdx)
     (rule : IRecRule) (cvj : IConstantVal) (np nf : Nat) (args : Array EIdx)
     (hS : CoreS dn s₀.mem a₀ vis fe MM eb) (hm4 : mode < 4) (hebm : eb = (mode >>> 1) &&& 1)
-    (hcw : HW c) (hus : HW us) (husj : HW usj) (hmaj : HW major)
+    (hcw : HW c) (hus : HW us) (husj : HW usj) (hmaj : HW major) (he : HW e)
     (hlps : hslice? (erecP s₀.mem) (erRd s₀.mem (recP + (CI.cv + CV.lpsOff))).toNat
       (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))).toNat = some lps)
     (hrule : decRule (erecP s₀.mem) rl.toNat = some rule)
@@ -809,10 +997,10 @@ theorem fire_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hfe : FireEnv fe lps rule cvj)
     (hsa : SpineR s₀.mem so sn args) (hsat : so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat)
     (hmI : (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat) :
-    RefE (FamG p n) (irFireE p (n + 1) s₀.mem mode vis d c us recP so usj ctorP rl major)
+    RefE (FamG p n) (irFireE p (n + 1) s₀.mem mode vis d c us recP so usj ctorP rl major e ne)
       (iotaRecFireT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (erRd s₀.mem (recP + CI.recIsK) != 0) fam
         (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat np lps
-        (decI us) args.toList (decE major) (decI usj) cvj rule) a₀
+        (decI us) args.toList (decE major) (decI usj) cvj rule (decE e) ne.toNat) a₀
       (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   simp only [irFireE]
   have hspn := hS.spn
@@ -840,12 +1028,12 @@ theorem fire_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   -- the fire
   have h := fire2_ref p hp hc hw hEI hER hEK N (hk.mono (by omega)) F (by omega) (by omega)
     ⟨m1, Locals.init []⟩ a₀ dn vis fe MM eb mode d c us recP so usj ctorP rl (ra.headD 0)
-    (ra.tail.headD 0) sn lps rule cvj np nf args xs.toArray hS1 hm4 hebm hcw hus husj
+    (ra.tail.headD 0) sn e ne lps rule cvj np nf args xs.toArray hS1 hm4 hebm hcw hus husj he
   rw [k1.2.2.1, k1.2.2.2] at h
-  rw [← bind_pure (iotaRecFire2T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)]
+  rw [← bind_pure (iotaRecFire2T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)]
   refine RefE.bindRun (s₀ := ⟨m1, Locals.init []⟩) (fun _ => rfl)
     (fire2E_spec p hp.fire2 (N + 1) ⟨m1, Locals.init []⟩ mode vis d c us recP so usj ctorP rl (ra.headD 0)
-      (ra.tail.headD 0)) (fun hG => hG.nv) (fun hG => hG.mono (by omega))
+      (ra.tail.headD 0) e ne) (fun hG => hG.nv) (fun hG => hG.mono (by omega))
     (h hlps hrule hci hfe hsa1 hsat1 hmI hxs hsm1) fun rf s2 _ a2 _ _ _ hP => ?_
   obtain ⟨M2, hS2, hK2, hSt2⟩ := hP.after
   exact RefE.ret rfl ⟨⟨M2, hS2.frame_stk (MemFrame.setCtl _ _ _) (by simp) (by simp), hK2,
@@ -856,10 +1044,10 @@ theorem iotaRecFire_refines' (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees 
     (hw : WhnfCallees p) (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p) :
     ∀ (n : Nat), KnotUpTo p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
     ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl major sn : Word) (lps : List NIdx)
+    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl major sn e ne : Word) (lps : List NIdx)
     (rule : IRecRule) (cvj : IConstantVal) (np nf : Nat) (fam : NIdx) (args : Array EIdx),
     CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW c → HW us → HW usj →
-    HW major →
+    HW major → HW e →
     hslice? (erecP s₀.mem) (erRd s₀.mem (recP + (CI.cv + CV.lpsOff))).toNat
       (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))).toNat = some lps →
     decRule (erecP s₀.mem) rl.toNat = some rule →
@@ -867,16 +1055,16 @@ theorem iotaRecFire_refines' (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees 
     FireEnv fe lps rule cvj →
     SpineR s₀.mem so sn args → so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat →
     (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat →
-    CoreSpec p (n + 1) "iota_rec_fire" [mode, vis, d, c, us, recP, so, usj, ctorP, rl, major]
+    CoreSpec p (n + 1) "iota_rec_fire" [mode, vis, d, c, us, recP, so, usj, ctorP, rl, major, e, ne]
       (iotaRecFireT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (erRd s₀.mem (recP + CI.recIsK) != 0) fam
         (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat np lps
-        (decI us) args.toList (decE major) (decI usj) cvj rule) decOptR s₀ a₀ dn vis fe MM eb
+        (decI us) args.toList (decE major) (decI usj) cvj rule (decE e) ne.toNat) decOptR s₀ a₀ dn vis fe MM eb
       ResW :=
-  fun n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so usj ctorP rl major sn lps rule cvj np
-      nf _fam args hS hm4 hebm hcw hus husj hmaj hlps hrule hci hfe hsa hsat hmI =>
-    RefE.coreSpec (irFireE_spec p hp.fire (n + 1) s₀ mode vis d c us recP so usj ctorP rl major)
+  fun n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so usj ctorP rl major sn e ne lps rule cvj np
+      nf _fam args hS hm4 hebm hcw hus husj hmaj he hlps hrule hci hfe hsa hsat hmI =>
+    RefE.coreSpec (irFireE_spec p hp.fire (n + 1) s₀ mode vis d c us recP so usj ctorP rl major e ne)
       (fire_ref p hp hc hw hEI hER hEK n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so usj
-        ctorP rl major sn lps rule cvj np nf args hS hm4 hebm hcw hus husj hmaj hlps hrule hci hfe hsa
+        ctorP rl major sn e ne lps rule cvj np nf args hS hm4 hebm hcw hus husj hmaj he hlps hrule hci hfe hsa
         hsat hmI)
 
 /-! ## `env_find` and `intern_bvar` as runs -/
@@ -975,10 +1163,10 @@ def PrepareMajorE (p : Prog) : Prop :=
 def IotaRecFireE (p : Prog) : Prop :=
   ∀ (N : Nat), KnotUpTo p N → KnotUpToE p N → ∀ (F : Nat), N ≤ F → N ≤ 2 ^ 62 →
     ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl major sn : Word) (lps : List NIdx)
+    (MM : ModeMaps) (eb mode d c us recP so usj ctorP rl major sn e ne : Word) (lps : List NIdx)
     (rule : IRecRule) (cvj : IConstantVal) (np nf : Nat) (fam : NIdx) (args : Array EIdx),
     CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW c → HW us → HW usj →
-    HW major →
+    HW major → HW e →
     hslice? (erecP s₀.mem) (erRd s₀.mem (recP + (CI.cv + CV.lpsOff))).toNat
       (erRd s₀.mem (recP + (CI.cv + CV.lpsLen))).toNat = some lps →
     decRule (erecP s₀.mem) rl.toNat = some rule →
@@ -986,11 +1174,11 @@ def IotaRecFireE (p : Prog) : Prop :=
     FireEnv fe lps rule cvj →
     SpineR s₀.mem so sn args → so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat →
     (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat →
-    CoreSpecE p (N + 1) "iota_rec_fire" [mode, vis, d, c, us, recP, so, usj, ctorP, rl, major]
+    CoreSpecE p (N + 1) "iota_rec_fire" [mode, vis, d, c, us, recP, so, usj, ctorP, rl, major, e, ne]
       (iotaRecFireT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c)
         (erRd s₀.mem (recP + CI.recIsK) != 0) fam
         (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat np lps
-        (decI us) args.toList (decE major) (decI usj) cvj rule) s₀ a₀
+        (decI us) args.toList (decE major) (decI usj) cvj rule (decE e) ne.toNat) s₀ a₀
 
 /-! ## A constructor view is the environment's -/
 
@@ -1097,19 +1285,19 @@ theorem major_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p)
     (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
     (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so sn : Word) (cv : IConstantVal) (rules : List IRecRule)
+    (MM : ModeMaps) (eb mode d c us recP so sn e ne : Word) (cv : IConstantVal) (rules : List IRecRule)
     (xs : Array EIdx) (hS : CoreS dn s₀.mem a₀ vis fe MM eb) (hm4 : mode < 4)
-    (hebm : eb = (mode >>> 1) &&& 1) (hcw : HW c) (hus : HW us)
+    (hebm : eb = (mode >>> 1) &&& 1) (hcw : HW c) (hus : HW us) (he : HW e)
     (hcv : decCV (erecP s₀.mem) (recP.toNat + CI.cv.toNat) = some cv)
     (hrules : decRules (erecP s₀.mem) (erRd s₀.mem (recP + CI.recRulesOff)).toNat
       (erRd s₀.mem (recP + CI.recRulesLen)).toNat = some rules)
     (hrecF : ∃ cr mI rP isK, fe.find? cr = some (.recInfo cv mI rP isK rules))
     (hsa : SpineR s₀.mem so sn xs) (hsat : so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat)
     (hmI : (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat) :
-    RefE (MajorG p n) (irMajorE p (n + 1) s₀.mem mode vis d c us recP so sn)
+    RefE (MajorG p n) (irMajorE p (n + 1) s₀.mem mode vis d c us recP so sn e ne)
       (iotaRecMajorT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (decI us)
         cv (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat
-        (erRd s₀.mem (recP + CI.recIsK) != 0) rules xs.toList) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
+        (erRd s₀.mem (recP + CI.recIsK) != 0) rules xs.toList (decE e) ne.toNat) a₀ (CorePost decOptR dn s₀.mem vis fe MM eb ResW) := by
   simp only [irMajorE]
   have hspn := hS.spn
   obtain ⟨-, -, hlps, -, -, -⟩ := decCV_rd_ci (erRdOK s₀.mem) hcv
@@ -1210,18 +1398,18 @@ theorem major_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   have hsat2 : so.toNat + sn.toNat ≤ (spTop m2).toNat := by rw [hSt12.1]; exact hsat
   -- the fire
   rcases c6 : callE p (N + 1) "iota_rec_fire" [mode, vis, d, c, us, recP, so, rm.tail.tail.tail.headD 0,
-      rm.tail.tail.tail.tail.headD 0, rr.tail.headD 0, rm.tail.headD 0] m2 with e6 | ⟨rf, m7⟩
+      rm.tail.tail.tail.tail.headD 0, rr.tail.headD 0, rm.tail.headD 0, e, ne] m2 with e6 | ⟨rf, m7⟩
   · intro hG
     have h := hG.fire N (hk.mono (by omega)) (hG.knot.mono (by omega)) F (by omega) (by omega)
       ⟨m2, Locals.init []⟩ _ dn vis fe M2 eb mode d c us recP so (rm.tail.tail.tail.headD 0)
-      (rm.tail.tail.tail.tail.headD 0) (rr.tail.headD 0) (rm.tail.headD 0) sn cv.levelParams rule cvj cnP
-      cnF ind xs hS2 hm4 hebm hcw hus hw3 hw1
+      (rm.tail.tail.tail.tail.headD 0) (rr.tail.headD 0) (rm.tail.headD 0) sn e ne cv.levelParams rule cvj cnP
+      cnF ind xs hS2 hm4 hebm hcw hus hw3 hw1 he
     rw [k2.2.2.1, k2.2.2.2] at h
     exact CoreSpecE.of_callE (h hlps hdr hci hfe hsa2 hsat2 hmI) c6
   have hfi := iotaRecFire_refines' p hp hc hw hEI hER hEK N (hk.mono (by omega)) F (by omega)
     (by omega) ⟨m2, Locals.init []⟩ _ dn vis fe M2 eb mode d c us recP so (rm.tail.tail.tail.headD 0)
-    (rm.tail.tail.tail.tail.headD 0) (rr.tail.headD 0) (rm.tail.headD 0) sn cv.levelParams rule cvj cnP cnF
-    ind xs hS2 hm4 hebm hcw hus hw3 hw1
+    (rm.tail.tail.tail.tail.headD 0) (rr.tail.headD 0) (rm.tail.headD 0) sn e ne cv.levelParams rule cvj cnP cnF
+    ind xs hS2 hm4 hebm hcw hus hw3 hw1 he
   rw [k2.2.2.1, k2.2.2.2] at hfi
   obtain ⟨hrun6, ⟨M6, hS6, hK6, hSt6⟩, hr6⟩ := CoreSpec.run (hfi hlps hdr hci hfe hsa2 hsat2 hmI)
     (callW_of_callE c6)
@@ -1236,23 +1424,23 @@ theorem iotaRecMajor_refines' (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees
     (hEI : ErecKeptInst p) (hER : ErecKeptRec p) (hEK : ErecKeptKnot p) :
     ∀ (n : Nat), KnotUpTo p n → ∀ (F : Nat), n ≤ F → n ≤ 2 ^ 62 →
     ∀ (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (MM : ModeMaps) (eb mode d c us recP so sn : Word) (cv : IConstantVal) (rules : List IRecRule)
+    (MM : ModeMaps) (eb mode d c us recP so sn e ne : Word) (cv : IConstantVal) (rules : List IRecRule)
     (xs : Array EIdx),
-    CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW c → HW us →
+    CoreS dn s₀.mem a₀ vis fe MM eb → mode < 4 → eb = (mode >>> 1) &&& 1 → HW c → HW us → HW e →
     decCV (erecP s₀.mem) (recP.toNat + CI.cv.toNat) = some cv →
     decRules (erecP s₀.mem) (erRd s₀.mem (recP + CI.recRulesOff)).toNat
       (erRd s₀.mem (recP + CI.recRulesLen)).toNat = some rules →
     (∃ cr mI rP isK, fe.find? cr = some (.recInfo cv mI rP isK rules)) →
     SpineR s₀.mem so sn xs → so.toNat + sn.toNat ≤ (spTop s₀.mem).toNat →
     (erRd s₀.mem (recP + CI.recMajor)).toNat + 1 = sn.toNat →
-    CoreSpec p (n + 1) "iota_rec_major" [mode, vis, d, c, us, recP, so, sn]
+    CoreSpec p (n + 1) "iota_rec_major" [mode, vis, d, c, us, recP, so, sn, e, ne]
       (iotaRecMajorT (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decI c) (decI us)
         cv (erRd s₀.mem (recP + CI.recMajor)).toNat (erRd s₀.mem (recP + CI.recPrefix)).toNat
-        (erRd s₀.mem (recP + CI.recIsK) != 0) rules xs.toList) decOptR s₀ a₀ dn vis fe MM eb ResW :=
-  fun n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so sn cv rules xs hS hm4 hebm hcw hus hcv
+        (erRd s₀.mem (recP + CI.recIsK) != 0) rules xs.toList (decE e) ne.toNat) decOptR s₀ a₀ dn vis fe MM eb ResW :=
+  fun n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us recP so sn e ne cv rules xs hS hm4 hebm hcw hus he hcv
       hrules hrecF hsa hsat hmI =>
-    RefE.coreSpec (irMajorE_spec p hp.major (n + 1) s₀ mode vis d c us recP so sn)
+    RefE.coreSpec (irMajorE_spec p hp.major (n + 1) s₀ mode vis d c us recP so sn e ne)
       (major_ref p hp hc hw hmtc hEI hER hEK n hk F hnF hn62 s₀ a₀ dn vis fe MM eb mode d c us
-        recP so sn cv rules xs hS hm4 hebm hcw hus hcv hrules hrecF hsa hsat hmI)
+        recP so sn e ne cv rules xs hS hm4 hebm hcw hus he hcv hrules hrecF hsa hsat hmI)
 
 end L.Arena

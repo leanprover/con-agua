@@ -90,38 +90,55 @@ def iotaRecFamT (isK : Bool) (induct : NIdx) (mI rP cnP : Nat) (lps : List NIdx)
       iotaRecVckT r fe depth mI rP cnP lps us args usj cvj rl margs cmpL
     else pure true
 
-/-- The fire past the major's arguments: the rule's body under its binders, the leading arguments
-and the fields substituted (`iotaVals`). -/
+/-- The reduct past the certificate family (con-leche task #670): the redex's prefix node (the spine
+`e`, `ne` arguments, with its last `ne - rP` dropped); if it is closed, the rule's folded body with
+the prefix node, the leading arguments and the fields substituted (`iotaValsAt`); else the rule's
+own body, level-instantiated, with `iotaVals`. -/
+def iotaRecReductT (c : NIdx) (rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (args : List EIdx)
+    (rl : IRecRule) (margs : List EIdx) (e : EIdx) (ne : Nat) : AM (Option EIdx) := do
+  let pn ← dropArgs (ne - rP) e
+  if ← looseBVarsBoundedFast coreWalkFuel 0 pn then do
+    let body ← ruleBodyAt c rl.ctor lps rl.rhs rP rl.nfields us
+    let p := if rP < args.length then rP else args.length
+    let q := if cnP < margs.length then cnP else margs.length
+    let x ← instantiateListFast coreWalkFuel body
+      (iotaValsAt pn args.toArray p margs.toArray q) 0
+    pure (some x)
+  else do
+    let b ← lamBody (rP + rl.nfields) rl.rhs
+    let body ← instLPFast coreWalkFuel lps us b
+    let p := if rP < args.length then rP else args.length
+    let q := if cnP < margs.length then cnP else margs.length
+    let x ← instantiateListFast coreWalkFuel body
+      (iotaVals args.toArray p margs.toArray q) 0
+    pure (some x)
+
+/-- The fire past the major's arguments: the count, the certificate family, the reduct. -/
 def iotaRecFire2T (c : NIdx) (isK : Bool) (induct : NIdx) (mI rP cnP : Nat) (lps : List NIdx)
     (us : LsIdx) (args : List EIdx) (usj : LsIdx) (cvj : IConstantVal) (rl : IRecRule)
-    (margs : List EIdx) : AM (Option EIdx) :=
+    (margs : List EIdx) (e : EIdx) (ne : Nat) : AM (Option EIdx) :=
   if margs.length = cnP + rl.nfields then do
     let fam ← iotaRecFamT mode r fe depth isK induct mI rP cnP lps us args usj cvj rl margs
-    if fam then do
-      let body ← ruleBodyAt c rl.ctor lps rl.rhs (rP + rl.nfields) us
-      let p := if rP < args.length then rP else args.length
-      let q := if cnP < margs.length then cnP else margs.length
-      let x ← instantiateListFast coreWalkFuel body (iotaVals args.toArray p margs.toArray q) 0
-      pure (some x)
+    if fam then iotaRecReductT c rP cnP lps us args rl margs e ne
     else pure none
   else pure none
 
 /-- The major's arguments, then the fire. -/
 def iotaRecFireT (c : NIdx) (isK : Bool) (induct : NIdx) (mI rP cnP : Nat) (lps : List NIdx)
     (us : LsIdx) (args : List EIdx) (major : EIdx) (usj : LsIdx) (cvj : IConstantVal)
-    (rl : IRecRule) : AM (Option EIdx) := do
+    (rl : IRecRule) (e : EIdx) (ne : Nat) : AM (Option EIdx) := do
   let margs ← getAppArgs coreWalkFuel major
-  iotaRecFire2T mode r fe depth c isK induct mI rP cnP lps us args usj cvj rl margs
+  iotaRecFire2T mode r fe depth c isK induct mI rP cnP lps us args usj cvj rl margs e ne
 
 /-- The major's preparation and view (`prepareMajor`), the rule. -/
 def iotaRecMajorT (c : NIdx) (us : LsIdx) (cv : IConstantVal) (mI rP : Nat) (isK : Bool)
-    (rules : List IRecRule) (args : List EIdx) : AM (Option EIdx) := do
+    (rules : List IRecRule) (args : List EIdx) (e : EIdx) (ne : Nat) : AM (Option EIdx) := do
   let b0 ← internE (.bvar 0)
   match ← prepareMajor mode r fe depth c isK rules (args.getD mI b0) with
   | .ctor major cj usj cvj cnP _ induct =>
     match findRule rules cj with
     | some rl =>
-      iotaRecFireT mode r fe depth c isK induct mI rP cnP cv.levelParams us args major usj cvj rl
+      iotaRecFireT mode r fe depth c isK induct mI rP cnP cv.levelParams us args major usj cvj rl e ne
     | none => pure none
   | .stuck _ => pure none
 
@@ -131,11 +148,11 @@ theorem ite_bind {m : Type → Type} [Monad m] {α β : Type} (c : Prop) [Decida
 
 /-- **The twin, put back together**: the recursor's telescope, then the major's block. -/
 theorem iotaRecAt_eq (c : NIdx) (us : LsIdx) (cv : IConstantVal) (mI rP : Nat) (isK : Bool)
-    (rules : List IRecRule) (sargs : Array EIdx) :
-    iotaRecAt mode r fe depth c us cv mI rP isK rules sargs = (do
+    (rules : List IRecRule) (e : EIdx) (ne : Nat) (sargs : Array EIdx) :
+    iotaRecAt mode r fe depth c us cv mI rP isK rules e ne sargs = (do
       match ← peelPis (mI + 1) cv.type with
       | none => pure none
-      | some _ => iotaRecMajorT mode r fe depth c us cv mI rP isK rules sargs.toList) := by
+      | some _ => iotaRecMajorT mode r fe depth c us cv mI rP isK rules sargs.toList e ne) := by
   rw [iotaRecAt]
   congr 1; funext x
   rcases x with _ | x
@@ -147,7 +164,7 @@ theorem iotaRecAt_eq (c : NIdx) (us : LsIdx) (cv : IConstantVal) (mI rP : Nat) (
       cases findRule rules cj with
       | none => rfl
       | some rl =>
-        simp only [iotaRecFireT, iotaRecFire2T]
+        simp only [iotaRecFireT, iotaRecFire2T, iotaRecReductT]
         congr 1; funext margs
         by_cases hlen : margs.length = cnP + rl.nfields
         · simp only [hlen, ↓reduceIte, iotaRecFamT, iotaRecVckT]
