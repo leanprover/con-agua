@@ -231,3 +231,60 @@ helpers did it, each in its own worktree:
   deleted.
 
 `frontLine_specE` reads `apply_rec` and `apply_expr` by their unified models (no `callE_spec`).
+
+## 6. Stage 4: inductive lines
+
+### Design
+
+* **The validation** (`validate_ind_d`): `vi_map_go`, `vi_ids_go`, `vi_all_go`, `vi_ctor` and
+  `vi_rec` read by `name_get`/`expr_get`. `vi_map(_go)`, `vi_ids_go` and `vi_listed(_go)` get
+  unified models and one refinement each (`viMap_ref`, `viIdsGo_ref`, `viListed_ref`): the error
+  half is the twin's `mapM` of its read failing from the current record on. The failure
+  descriptions carry a read failure as one more first-failing check: `CtorFail` (the family's name,
+  the constructor's type), `AllStop` (an `all` list's name, the record's own name), `RecFail` (the
+  recursor's name). The twin-side lemmas (`validateIndD_orderFail`, `validateIndD_all`,
+  `validateIndD_recsFail`) conclude `StopsV` (`FrontOrderE.lean`): the twin returns the record
+  verdict, or fails in the monad with class `1`; `claimL_of_stops` turns either into the line's
+  claim. The `mapM`s of the prefix fail at the read that misses (`validateIndD_tnErr`, `_ttErr`,
+  `_lsErr`, `_cnErr`).
+* **The install** (`install_ind_d`): `ind_cv` calls `decl_cv` (the declaration lines' common data:
+  name, type, universe parameters, `parseCVD`'s order) and writes its four words; `parse_rule_d`
+  reads by `name_get`/`expr_get`. Every install function has a unified model (`IndApplySpec2`:
+  `cvE`, `ruleE`, `rulesGoE`, `rulesE`, `typeE`, `ctorRE`, `recRE`, `instTypesE`,
+  `instCtorsE`, `instRecsE`, `installE`; `dind_alloc`, `ind_caps` and `decl_push` keep their word
+  models) and one refinement (`cv_ref`, `rule_ref`, `rulesGo_ref`, `rules_ref`, `type_ref`,
+  `ctorR_ref`, `recR_ref`, `instGo_ref`, `install_ref`): the ok half is what the `Option`
+  refinement gave (`InstPost`, `InstallPost`, the latter with `DGrow`, so `installW_grow` goes),
+  the error half `ErrClaim` of the twin's computation (`parseCVD`, `parseRuleD`, the `mapM`s,
+  `installIndD`). `installIndD`'s recursor arm is `recT` once its `addWord`s are known not to
+  overflow (`hRe`). `apply_ind` reads `install_ind_d` by its unified model; its failure is
+  `processLineCoreD`'s after `validateIndD` accepted.
+* `decl_cv`'s refinement takes `LkR` (the tables and `DLP`'s size and top, moved to
+  `DeclCvRef.lean`) instead of `StateDR`, so the install's pool writes below the top do not lose
+  it; `LpPost` gains `bound` (the names read are bound) and `bytes` (the input bytes kept), `PExt`
+  `bytes`: `decl_cv` needs the input bytes at every record.
+* `name_get0`, `expr_get0`, `lp_put0` (with `lpLoop0`, `lpLoopM`, `lpPutW`, `lpLoopM_facts`)
+  are deleted; nothing reads a table with a class-`0` miss any more. D63 moves to Fixed.
+
+### Changes (stage 4)
+
+* `IndApply.lean`: the rejecting reads; `ind_cv` by `decl_cv`.
+* `IndApplySpec.lean`, `IndApplySpec2.lean`: the unified models; `IndApplyRefine2/3/7/9.lean`,
+  `Verdict/FrontViE.lean`, `FrontOrderE.lean`, `FrontRecsE.lean`: the validation's refinements and
+  twin lemmas; `IndInstallRefine{,2,3,4,5}.lean`: the install's; `FrontPreOK2.lean`:
+  `applyInd_specE`, `applyInd_ref`.
+* `apply_ind`'s, `apply_dline`'s and `front_line`'s specs take `IndApplyLookups` and
+  `IndInstallLookups`; `declPush_grow`/`declPush_mode` moved to `ApplyDLineRef.lean` (an import
+  cycle through `FrontPreOK1`).
+* `nvFns` (1765 names), `frontFns` (270), the program, `checker.s` regenerated.
+* Fixtures (`tests/corners`, `prop_proj.ndjson` with one index of its inductive line unbound): 14
+  `ind_*`, every read of `validateIndD` and `installIndD`; con-ron 1 and this branch 1 on each.
+
+### Checks (stage 4)
+
+* `scripts/gates.sh`: 17 OK (after the `shake` imports).
+* `diff-e2e --refs` (con-ron ec96f761): 843/843 agree, REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0.
+  `tests/corners`: 47 agree (the 14 `ind_*` among them), 1 INCOMPLETE (`natval_escaped_digits`,
+  D60).
+* `init435` (`--jobs=1`, `instructions:u`, one run, accept): 203.165571 G (stage 3 203.165521 G;
+  lane start 203.152739 G: +0.006 %).
