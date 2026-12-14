@@ -311,8 +311,10 @@ structure DLineLookups (p : Prog) : Prop extends L.Front.Ind.IndLineLookups p wh
 `apply_ind` and `apply_decl` by their unified models. -/
 l_model applyDLine_specE (p : Prog) (hf : p.lookup "apply_dline" = some applyDLine)
   (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd) (hE : DeclLookups p)
+  (hAL : L.Front.Ind.IndApplyLookups p) (hII : L.Front.Ind.IndInstallLookups p)
   fns [hf ↦ applyDLineE]
-  specs [callW_spec p n "rec_decl_line", L.Front.Ind.applyInd_specE p hi n, applyDecl_specE p hE n]
+  specs [callW_spec p n "rec_decl_line", L.Front.Ind.applyInd_specE p hi hAL hII n,
+    applyDecl_specE p hE n]
   grind [arena_grind] unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 /-- What `apply_dline`'s error arms assume: `apply_ind`'s (`ApplyIndG`: the no-verdict closure,

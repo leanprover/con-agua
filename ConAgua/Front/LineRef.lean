@@ -86,10 +86,11 @@ the `Option` models', `applyRec_spec`, `applyExpr_spec`, their error halves `app
 l_model frontLine_specE (p : Prog) (hf : p.lookup "front_line" = some frontLine)
   (hdl : p.lookup "apply_dline" = some applyDLine)
   (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd) (hE : DeclLookups p)
+  (hAL : L.Front.Ind.IndApplyLookups p) (hII : L.Front.Ind.IndInstallLookups p)
   fns [hf ↦ frontLineE]
   specs [callW_spec p n "skip_ws", callW_spec p n "line_rec",
     callE_spec p n "apply_rec",
-    callE_spec p n "apply_expr", applyDLine_specE p hdl hi hE n]
+    callE_spec p n "apply_expr", applyDLine_specE p hdl hi hE hAL hII n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE] heartbeats 1000000
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
@@ -439,7 +440,7 @@ theorem frontLine_refines {p : Prog} (hP : LineLookups p) (b : ByteArray)
     invoke p (exec p n) "front_line" [i.toUInt64, first]
     ⦃fun r s' => ∀ nx, r = [1, nx] → LineStep b i (first != 0) nx st a₀ s'.mem; ⊤⦄ :=
   triple_post (RefC.triple (frontLine_specE p hP.front_line hP.apply_dline hP.apply_ind
-      hP.apply.decl n s₀ i.toUInt64 first)
+      hP.apply.decl hP.apply hP.install n s₀ i.toUInt64 first)
     (frontLine_ref hP h64 hsize n hm hR hD hok hmode i hi first)) fun r _ ⟨_, h⟩ nx hr => by
     subst hr
     rcases h.res with ⟨h0, -⟩ | ⟨nx', h1, hS⟩ | ⟨c, h1, -⟩
