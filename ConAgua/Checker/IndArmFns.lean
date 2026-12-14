@@ -145,7 +145,8 @@ def armPosFns : List FnName :=
    "whnf_core_step", "whnf_core_step_proj", "whnf_core_store_chain", "whnf_core_store_cheap_keys",
    "whnf_core_store_keys", "whnf_loop", "whnf_step", "whnf_stuck", "wk_find", "wk_put", "ws_clear",
    "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n",
-   "zero_push"]
+   "zero_push", "drop_args", "fold_entry", "fold_go", "fold_app", "fold_lam", "fold_forall",
+   "fold_let", "fold_proj", "prefix_node_b", "lf_clear", "lf_find", "lf_put"]
 
 /-- `tailCallees`, closed under calls but for the leaf `struct_used_later`. -/
 def armHbFns : List FnName :=
@@ -307,7 +308,9 @@ def armHbFns : List FnName :=
    "whnf_core_lookup_at", "whnf_core_step", "whnf_core_step_proj", "whnf_core_store_chain",
    "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop", "whnf_step", "whnf_stuck",
    "whnf_telescope", "whnf_top", "wk_clear", "wk_find", "wk_put", "ws_clear", "ws_find", "ws_go",
-   "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n", "zero_push"]
+   "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n", "zero_push", "drop_args",
+   "fold_entry", "fold_go", "fold_app", "fold_lam", "fold_forall", "fold_let", "fold_proj",
+   "prefix_node_b", "lf_clear", "lf_find", "lf_put"]
 
 /-- `tailRcCallees`, `grcRcCallees`, `block_shape_member_ctors` and `check_block_tail_stream`, closed under calls but for the leaf `struct_used_later`. -/
 def armRcFns : List FnName :=
@@ -464,7 +467,8 @@ def armRcFns : List FnName :=
    "whnf_core_store_chain", "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop",
    "whnf_step", "whnf_stuck", "whnf_telescope", "whnf_top", "wk_clear", "wk_find", "wk_put",
    "ws_clear", "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find",
-   "zero_n", "zero_push"]
+   "zero_n", "zero_push", "drop_args", "fold_entry", "fold_go", "fold_app", "fold_lam",
+   "fold_forall", "fold_let", "fold_proj", "prefix_node_b"]
 
 /-- `blockTaCallees`, closed under calls. -/
 def armTaFns : List FnName :=
@@ -628,7 +632,8 @@ def armTaFns : List FnName :=
    "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop", "whnf_step", "whnf_stuck",
    "whnf_telescope", "whnf_top", "whnf_walk_fuel", "wk_clear", "wk_find", "wk_put", "ws_clear",
    "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n",
-   "zero_push"]
+   "zero_push", "drop_args", "fold_entry", "fold_go", "fold_app", "fold_lam", "fold_forall",
+   "fold_let", "fold_proj", "prefix_node_b", "lf_clear", "lf_find", "lf_put"]
 
 /-- `cidFrameCallees`, closed under calls. -/
 def armCidFns : List FnName :=
@@ -899,7 +904,8 @@ def armMaFns : List FnName :=
    "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop", "whnf_step", "whnf_stuck",
    "whnf_telescope", "whnf_top", "whnf_walk_fuel", "wk_clear", "wk_find", "wk_put", "ws_clear",
    "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n",
-   "zero_push"]
+   "zero_push", "drop_args", "fold_entry", "fold_go", "fold_app", "fold_lam", "fold_forall",
+   "fold_let", "fold_proj", "prefix_node_b"]
 
 /-- `check_block`, closed under calls. -/
 def armMcFns : List FnName :=
@@ -1124,7 +1130,8 @@ def armMcFns : List FnName :=
    "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop", "whnf_step", "whnf_stuck",
    "whnf_telescope", "whnf_top", "whnf_walk_fuel", "wk_clear", "wk_find", "wk_put", "ws_clear",
    "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n",
-   "zero_push"]
+   "zero_push", "drop_args", "fold_entry", "fold_go", "fold_app", "fold_lam", "fold_forall",
+   "fold_let", "fold_proj", "prefix_node_b"]
 
 /-- The `AbsKeep` callees of the arm whose closure leaves the walk memos alone (`armAbsEasy`) and `cons_block_recs_temp`, closed under calls. -/
 def armAbsFns : List FnName :=
@@ -1294,6 +1301,8 @@ def armOwnFns : List FnName :=
    "whnf_core_app2", "whnf_core_lookup_at", "whnf_core_step", "whnf_core_step_proj",
    "whnf_core_store_chain", "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop",
    "whnf_step", "whnf_stuck", "wk_clear", "wk_find", "wk_put", "ws_clear", "ws_find", "ws_go",
-   "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n", "zero_push"]
+   "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find", "zero_n", "zero_push", "drop_args",
+   "fold_entry", "fold_go", "fold_app", "fold_lam", "fold_forall", "fold_let", "fold_proj",
+   "prefix_node_b"]
 
 end L.Checker

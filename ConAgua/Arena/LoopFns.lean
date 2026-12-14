@@ -12,7 +12,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 
 `loopFns`: every function the jobs (`check_jobs`: `record_job`, `check_decl`)
 reach in the checker's program (the bracket, the arms, the core, the stage), as a literal computed from
-`checkerProg`'s call graph (1609 names; the decided check in `ConAgua/Checker/LoopAll.lean`
+`checkerProg`'s call graph (1618 names; the decided check in `ConAgua/Checker/LoopAll.lean`
 fails if a callee is missing, then recompute it). No function of it writes the pin table or a
 byte array, and every `CTL` word it writes is below 1024 (`LoopClosed`): a step of the loop keeps
 the pin table, so the pin flag, and every array's size.
@@ -144,18 +144,19 @@ def loopFns : List FnName :=
    "div_mod_cert_applied", "div_mod_cert_guard", "div_mod_cert_proofs", "div_mod_cert_stmts",
    "div_mod_cert_stmts_at", "div_mod_certs_guard", "div_mod_certs_guard_go", "div_mod_decl_pin",
    "div_mod_env_guard", "div_mod_pin_guard", "div_mod_slot", "div_mod_type_pins", "div_modk",
-   "div_norm", "div_recip", "div_submul", "dlp_copy", "dp_clear", "dp_find", "dp_put", "e_view",
-   "eidx_copy_upto", "ek_copy", "ensure_sort", "ensure_sort_core", "entry_needs", "env_find",
-   "env_pop_temp", "env_push", "env_push_table", "env_row_get", "env_row_set", "env_set_flags",
-   "eq_at1", "eq_stored", "eq_str", "er_copy", "er_copy_er", "er_from_iw", "er_from_iw_go",
-   "er_put_ci", "er_sl_at", "er_sl_eq", "er_slice_eq", "er_to_iw", "erase_each", "erase_fvar_tys",
-   "erec_alloc", "erec_ci", "erec_push", "erec_put", "eta_cert", "eta_cert_body", "eta_cert_ty",
-   "eta_ctor_partial", "eta_ctor_partial_fam", "eta_ctor_shape", "eta_fab_args", "eta_projs",
-   "eta_rescue_table", "expr_drop_vars", "expr_drop_vars_list", "expr_get_d", "expr_lvl_eq",
-   "expr_view_ok", "fab_scope_ok", "family_key_check", "family_key_checks", "family_telescope",
-   "field_body_ok", "field_doms_resolve", "find_pinned", "find_pinned_cv", "find_proj",
-   "find_rule", "find_table", "fire_levels_at", "fl_clear", "fl_find", "fl_go", "fl_node",
-   "fl_put", "flush_caches", "fm_clear", "fm_find", "fm_put", "forall_find", "forall_push",
+   "div_norm", "div_recip", "div_submul", "dlp_copy", "dp_clear", "dp_find", "dp_put", "drop_args",
+   "e_view", "eidx_copy_upto", "ek_copy", "ensure_sort", "ensure_sort_core", "entry_needs",
+   "env_find", "env_pop_temp", "env_push", "env_push_table", "env_row_get", "env_row_set",
+   "env_set_flags", "eq_at1", "eq_stored", "eq_str", "er_copy", "er_copy_er", "er_from_iw",
+   "er_from_iw_go", "er_put_ci", "er_sl_at", "er_sl_eq", "er_slice_eq", "er_to_iw", "erase_each",
+   "erase_fvar_tys", "erec_alloc", "erec_ci", "erec_push", "erec_put", "eta_cert", "eta_cert_body",
+   "eta_cert_ty", "eta_ctor_partial", "eta_ctor_partial_fam", "eta_ctor_shape", "eta_fab_args",
+   "eta_projs", "eta_rescue_table", "expr_drop_vars", "expr_drop_vars_list", "expr_get_d",
+   "expr_lvl_eq", "expr_view_ok", "fab_scope_ok", "family_key_check", "family_key_checks",
+   "family_telescope", "field_body_ok", "field_doms_resolve", "find_pinned", "find_pinned_cv",
+   "find_proj", "find_rule", "find_table", "fire_levels_at", "fl_clear", "fl_find", "fl_go",
+   "fl_node", "fl_put", "flush_caches", "fm_clear", "fm_find", "fm_put", "fold_app", "fold_entry",
+   "fold_forall", "fold_go", "fold_lam", "fold_let", "fold_proj", "forall_find", "forall_push",
    "former_def_headed", "former_never_zero", "former_never_zero_at", "former_res_sort",
    "former_sort_loop", "former_z", "formers_lps_ok", "fr_go", "fr_memo", "fr_node", "from_le",
    "fv_map_at", "fvar_b", "fvar_find", "fvar_head", "fvar_push", "fvar_type_d", "fvar_type_ds",
@@ -267,7 +268,7 @@ def loopFns : List FnName :=
    "pi_sort_tele_len", "pi_tele", "pin_agrees", "pin_at", "pin_copies_ok", "pin_copy_ok",
    "pin_footprint", "pin_footprint_lits", "pin_footprint_nat", "pin_footprint_reduce", "pin_found",
    "pin_link_go", "pin_link_ok", "pin_list_ok", "pin_range_has", "pin_word", "pool_copy",
-   "pool_room", "pow_nat", "pow_refused", "prepare_major", "prepare_major_proof",
+   "pool_room", "pow_nat", "pow_refused", "prefix_node_b", "prepare_major", "prepare_major_proof",
    "prepare_major_whnf", "proj_cert", "proj_find", "proj_guard_fast", "proj_guard_row",
    "proj_guard_rows", "proj_guard_rows_at", "proj_guard_rows_go", "proj_guard_sort",
    "proj_members_from", "proj_push", "proj_table_ok", "proj_type_at", "proof_irrel",

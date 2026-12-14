@@ -30,6 +30,7 @@ import all ConAgua.Arena.Env
 import all ConAgua.Arena.ExprMk
 import all ConAgua.Arena.FVarRange
 import all ConAgua.Arena.FVarStore
+import all ConAgua.Arena.FoldL
 import all ConAgua.Arena.ForallStore
 import all ConAgua.Arena.Freeze
 import all ConAgua.Arena.FreezeCmp

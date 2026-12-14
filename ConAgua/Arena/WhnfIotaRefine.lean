@@ -598,11 +598,73 @@ theorem lamBody_refines (p : Prog) (hp : IotaProg' p) (n : Nat) (s₀ : St) (a�
   obtain ⟨hm, hrun, hw⟩ := lbW_ok s₀.mem a₀ hS.arena.base k.toNat (n + 1) k e 0 r s'.mem (by simp) he hW
   exact CoreRef.of_pure hS hrun hm rfl (by unfold ResH; exact hw)
 
+/-- **`drop_args`'s model `daW`** (generated): its loop `daW.loop1`. -/
+l_model dropArgs_spec (p : Prog) (hp : IotaProg' p)
+  fns [hp.dropArgs ↦ daW list]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [ld64_rd_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  finish [tierW, idxW]
+
+/-- **The `drop_args` loop refines `dropArgs`**, by induction on the count left (`k - i`):
+read-only. -/
+theorem daW_ok (m : Mem) (a : AState) (hR : ArenaR m a) :
+    ∀ (K n : Nat) (k e i : Word) (r : List Word) (m' : Mem), k.toNat - i.toNat = K → HW e →
+      daW.loop1 n m k e i = some (r, m') →
+      m' = m ∧ (dropArgs K (decE e)).run a = .ok (decE (r.headD 0), a) ∧ HW (r.headD 0) := by
+  intro K
+  induction K with
+  | zero =>
+    intro n k e i r m' hK he h
+    have hni : ¬ i < k := fun hl => by have : i.toNat < k.toNat := hl; omega
+    cases n with
+    | zero => simp [daW.loop1] at h
+    | succ n =>
+      rw [daW.loop1.arm3 n m k e i hni] at h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+      exact ⟨rfl, rfl, he⟩
+  | succ K ih =>
+    intro n k e i r m' hK he h
+    have hlt : i < k := by have : i.toNat < k.toNat := by omega
+                           exact this
+    cases n with
+    | zero => simp [daW.loop1] at h
+    | succ n =>
+    by_cases h4 : tagW e ≠ 4
+    · rw [daW.loop1.arm1 n m k e i hlt h4] at h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+      refine ⟨rfl, ?_, he⟩
+      simp only [dropArgs, decE_tag_app_beq e he, h4, decide_false, Bool.false_eq_true, ↓reduceIte]; rfl
+    have h4' : tagW e = 4 := by simpa using h4
+    by_cases hv1 : tierW e ≠ 0 ∧ rdW (m.arr64 CTL) 1 = 0
+    · rw [daW.loop1.abort1 n m k e i hlt h4' hv1] at h; cases h
+    by_cases hv2 : tcnt m APP (tierW e) ≤ idxA e
+    · rw [daW.loop1.abort2 n m k e i hlt h4' hv1 hv2] at h; cases h
+    rw [daW.loop1.arm2 n m k e i hlt h4' hv1 hv2] at h
+    have hva := viewApp_ok m a hR e he ⟨hv1, UInt64.not_le.mp hv2⟩
+    have hf := (view_app m a hR e he ⟨hv1, UInt64.not_le.mp hv2⟩ h4').2.1
+    obtain ⟨hm, hrun, hw⟩ := ih n k _ (i + 1) r m' (by have := uint64_succ_toNat k i hlt; omega) hf h
+    refine ⟨hm, ?_, hw⟩
+    simp only [dropArgs, decE_tag_app_beq e he, h4', decide_true, ↓reduceIte, StateT.run_bind, viewApp_run,
+      hva, except_ok_bind]
+    exact hrun
+
+/-- **`drop_args` as a run**: the memory and the state unchanged. -/
+theorem callW_dropArgs (p : Prog) (hp : IotaProg' p) (n : Nat) (m : Mem) (a : AState) (hR : ArenaR m a)
+    (k e : Word) (he : HW e) (r : List Word) (m' : Mem) (h : callW p n "drop_args" [k, e] m = some (r, m')) :
+    m' = m ∧ (dropArgs k.toNat (decE e)).run a = .ok (decE (r.headD 0), a) ∧ HW (r.headD 0) := by
+  obtain ⟨t, ht, -, hW⟩ := triple_of_callW (dropArgs_spec p hp n ⟨m, Locals.init []⟩ k e) h
+  rw [ht] at hW
+  cases n with
+  | zero => simp [daW] at hW
+  | succ n =>
+    simp only [daW] at hW
+    exact daW_ok m a hR k.toNat (n + 1) k e 0 r m' (by simp) he hW
+
 /-- **`rule_body_at`'s model `rraW`** (generated), `inst_lp` through its run. -/
 l_model ruleBodyAt_spec (p : Prog) (hp : IotaProg' p)
   fns [hp.ruleBodyAt ↦ rraW]
   specs [memoFindG_spec rrSch p _ hp.rrf n, memoPutG_spec rrSch p _ hp.rrp n, callW_spec p n "lam_body",
-    callW_spec p n "inst_lp"]
+    callW_spec p n "inst_lp", callW_spec p n "fold_entry"]
   grind [arena_grind] finish [mvG]
 
 theorem constTyAt_run_hit (cv : IConstantVal) (us : LsIdx) (a : AState) (r : EIdx)
@@ -662,28 +724,30 @@ theorem constTyAt_refines' (p : Prog) (hp : IotaProg' p) (hlp : InstLPOK p) :
   · simp only [decH]; rw [← hr]
   · unfold ResH HW; rw [← hr]; exact hwv
 
-theorem ruleBodyAt_run_hit (rec ctor : NIdx) (lps : List NIdx) (rhs : EIdx) (k : Nat) (us : LsIdx)
+theorem ruleBodyAt_run_hit (rec ctor : NIdx) (lps : List NIdx) (rhs : EIdx) (rP nf : Nat) (us : LsIdx)
     (a : AState) (r : EIdx) (h : a.caches.ruleBodyC[(rec, ctor, us)]? = some r) :
-    (ruleBodyAt rec ctor lps rhs k us).run a = .ok (r, a) := by
+    (ruleBodyAt rec ctor lps rhs rP nf us).run a = .ok (r, a) := by
   simp [ruleBodyAt, h, StateT.run_bind, StateT.run_get]; rfl
 
-theorem ruleBodyAt_run_miss (rec ctor : NIdx) (lps : List NIdx) (rhs : EIdx) (k : Nat) (us : LsIdx)
-    (a a₁ : AState) (b r : EIdx) (h : a.caches.ruleBodyC[(rec, ctor, us)]? = none)
-    (hb : (lamBody k rhs).run a = .ok (b, a))
-    (hi : (instLPFast coreWalkFuel lps us b).run a = .ok (r, a₁)) :
-    (ruleBodyAt rec ctor lps rhs k us).run a = .ok (r, { a₁ with caches := { a₁.caches with
-      ruleBodyC := a₁.caches.ruleBodyC.insert (rec, ctor, us) r } }) := by
-  simp [ruleBodyAt, h, StateT.run_bind, StateT.run_get, hb, except_ok_bind, hi]
+theorem ruleBodyAt_run_miss (rec ctor : NIdx) (lps : List NIdx) (rhs : EIdx) (rP nf : Nat) (us : LsIdx)
+    (a a₁ a₂ : AState) (b i r : EIdx) (h : a.caches.ruleBodyC[(rec, ctor, us)]? = none)
+    (hb : (lamBody (rP + nf) rhs).run a = .ok (b, a))
+    (hi : (instLPFast coreWalkFuel lps us b).run a = .ok (i, a₁))
+    (hf : (foldPrefixFast coreWalkFuel rec us rP i nf).run a₁ = .ok (r, a₂)) :
+    (ruleBodyAt rec ctor lps rhs rP nf us).run a = .ok (r, { a₂ with caches := { a₂.caches with
+      ruleBodyC := a₂.caches.ruleBodyC.insert (rec, ctor, us) r } }) := by
+  simp [ruleBodyAt, h, StateT.run_bind, StateT.run_get, hb, except_ok_bind, hi, hf]
   rfl
 
-/-- **`rule_body_at` refines `ruleBodyAt`** (`inst_lp` as the hypothesis `InstLPOK`). -/
-theorem ruleBodyAt_refines' (p : Prog) (hp : IotaProg' p) (hlp : InstLPOK p) :
+/-- **`rule_body_at` refines `ruleBodyAt`** (`inst_lp` and `fold_entry` as the hypotheses
+`InstLPOK`, `FoldPrefixOK`). -/
+theorem ruleBodyAt_refines' (p : Prog) (hp : IotaProg' p) (hlp : InstLPOK p) (hfo : FoldPrefixOK p) :
     RuleBodyAtOK p := by
-  intro n s₀ a₀ dn vis fe MM eb rec ctor po pl rhs k us lps hS hrec hctor hrhs hus hlps
+  intro n s₀ a₀ dn vis fe MM eb rec ctor po pl rhs rP nf us lps hS hrec hctor hrhs hus hlps
   cases n with
   | zero => exact invoke_zero_triple
   | succ n =>
-  refine triple_post (ruleBodyAt_spec p hp (n + 1) s₀ rec ctor po pl rhs k us) fun r s' ⟨hloc, hW⟩ => ⟨hloc,
+  refine triple_post (ruleBodyAt_spec p hp (n + 1) s₀ rec ctor po pl rhs rP nf us) fun r s' ⟨hloc, hW⟩ => ⟨hloc,
     ?_⟩
   have hdk := rrKey_dk rec ctor us hctor hus
   rw [rraW.eq_2] at hW
@@ -694,41 +758,53 @@ theorem ruleBodyAt_refines' (p : Prog) (hp : IotaProg' p) (hlp : InstLPOK p) :
   · rw [ite_eq_left h1] at hW
     obtain ⟨hr, hm⟩ := Prod.mk.inj (Option.some.inj hW)
     obtain ⟨hv, hv32⟩ := hf.1 h1
-    have hrun1 := ruleBodyAt_run_hit (decI rec) (decI ctor) lps (decE rhs) k.toNat (decI us) a₀ _ hv
+    have hrun1 := ruleBodyAt_run_hit (decI rec) (decI ctor) lps (decE rhs) rP.toNat nf.toNat (decI us) a₀ _ hv
     refine CoreRef.of_pure hS hrun1 hm.symm ?_ ?_
     · simp only [decH]; rw [← hr]; rfl
     · unfold ResH HW; rw [← hr]; exact hv32
   rw [ite_eq_right h1] at hW
   have hmiss := hf.2 (by simpa using h1)
-  rcases hc0 : callW p n "lam_body" [k, rhs] s₀.mem with _ | ⟨rb, mb⟩ <;>
+  by_cases hov : rP + nf < rP
+  · rw [ite_eq_left hov] at hW; cases hW
+  rw [ite_eq_right hov] at hW
+  have hk : (rP + nf).toNat = rP.toNat + nf.toNat := L.toNat_add_of_not_lt hov
+  rcases hc0 : callW p n "lam_body" [rP + nf, rhs] s₀.mem with _ | ⟨rb, mb⟩ <;>
     simp only [hc0, rraW.k_lam_body.none, rraW.k_lam_body.eq_2, reduceCtorEq] at hW
-  obtain ⟨hmb, hrunb, hwb⟩ := callW_lamBody p hp n s₀.mem a₀ hS.arena.base k rhs hrhs rb mb hc0
+  obtain ⟨hmb, hrunb, hwb⟩ := callW_lamBody p hp n s₀.mem a₀ hS.arena.base _ rhs hrhs rb mb hc0
+  rw [hk] at hrunb
   subst hmb
   rcases hc : callW p n "inst_lp" [po, pl, us, rb.headD 0] s₀.mem with _ | ⟨r₁, m₁⟩ <;>
     simp only [hc, rraW.k_inst_lp.none, rraW.k_inst_lp.eq_2, reduceCtorEq] at hW
   obtain ⟨hok, ⟨M', hS₁, hK, hSt⟩, hres, hr₁⟩ :=
     CoreSpec.of_callW (hlp n s₀ a₀ dn vis fe MM eb po pl us (rb.headD 0) lps hS hwb hus hlps) hc
   have hrunI := AM.run_of_ok _ _ hok
-  have hrun2 := ruleBodyAt_run_miss (decI rec) (decI ctor) lps (decE rhs) k.toNat (decI us) a₀ _ _ _ hmiss
-    hrunb hrunI
-  rw [hres] at hrun2
+  rw [hres] at hrunI
+  rcases hcf : callW p n "fold_entry" [rec, us, rP, r₁.headD 0, nf, 4000000000] m₁ with _ | ⟨r₂, m₂⟩ <;>
+    simp only [hcf, rraW.k_fold_entry.none, rraW.k_fold_entry.eq_2, reduceCtorEq] at hW
+  obtain ⟨hokF, ⟨M₂, hS₂, hK₂, hSt₂⟩, hresF, hr₂⟩ :=
+    CoreSpec.of_callW (hfo n ⟨m₁, Locals.init []⟩ _ dn vis fe M' eb rec us rP (r₁.headD 0) nf hS₁ hrec hus hr₁) hcf
+  have hrunF := AM.run_of_ok _ _ hokF
+  rw [hresF] at hrunF
+  have hrun2 := ruleBodyAt_run_miss (decI rec) (decI ctor) lps (decE rhs) rP.toNat nf.toNat (decI us) a₀ _ _ _ _ _
+    hmiss hrunb hrunI hrunF
+  simp only [decH] at hrun2
   obtain ⟨h2, hW⟩ := of_ite_none hW
-  cases hp : mputG rrSch m₁ rec (ctor ||| (us <<< 32)) (r₁.headD 0)
-      ((mfindG rrSch m₁ rec (ctor ||| (us <<< 32))).headD 0)
-      ((mfindG rrSch m₁ rec (ctor ||| (us <<< 32))).tail.headD 0) with
+  cases hp : mputG rrSch m₂ rec (ctor ||| (us <<< 32)) (r₂.headD 0)
+      ((mfindG rrSch m₂ rec (ctor ||| (us <<< 32))).headD 0)
+      ((mfindG rrSch m₂ rec (ctor ||| (us <<< 32))).tail.headD 0) with
   | none => rw [hp, rraW.k_rr_put.none] at hW; cases hW
-  | some m₂ =>
+  | some m₃ =>
   rw [hp, rraW.k_rr_put.arm1] at hW
   obtain ⟨hr, hm⟩ := Prod.mk.inj (Option.some.inj hW)
-  have hs : msetG rrSch m₁ rec (ctor ||| (us <<< 32)) (r₁.headD 0) = some m₂ := by
+  have hs : msetG rrSch m₂ rec (ctor ||| (us <<< 32)) (r₂.headD 0) = some m₃ := by
     rw [msetG_eq _ _ _ _ _ h2]; exact hp
-  have hwv : HW (r₁.headD 0) := hr₁
-  have hcore := hS₁.core.setRr rec (ctor ||| (us <<< 32)) (r₁.headD 0) hrec hwv hs
+  have hwv : HW (r₂.headD 0) := hr₂
+  have hcore := hS₂.core.setRr rec (ctor ||| (us <<< 32)) (r₂.headD 0) hrec hwv hs
   rw [hdk] at hcore
-  obtain ⟨hS₂, hSt₂⟩ := CoreS.setMemo rrSch _ hS₁
+  obtain ⟨hS₃, hSt₃⟩ := CoreS.setMemo rrSch _ hS₂
     (msetG_frame rrSch (coreSch_wf _ _ (by decide) (by decide)) _ _ _ _ _ hs)
     (by decide) (by decide) (by decide) (by decide) hcore rfl rfl
-  refine CoreRef.of_run hrun2 (hm ▸ ⟨M', hS₂, hK, hSt.trans hSt₂⟩) ?_ ?_
+  refine CoreRef.of_run hrun2 (hm ▸ ⟨M₂, hS₃, hK.trans hK₂, (hSt.trans hSt₂).trans hSt₃⟩) ?_ ?_
   · simp only [decH]; rw [← hr]
   · unfold ResH HW; rw [← hr]; exact hwv
 

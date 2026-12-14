@@ -139,6 +139,7 @@ theorem constTyAt_refines : ConstTyAtOK p := KnotAllProg.constTy hq
 include hq in
 @[refines ConRon.Arena.ruleBodyAt]
 theorem ruleBodyAt_refines : RuleBodyAtOK p := ruleBodyAt_refines' p hq.body.iota hq.instLP
+  hq.walks.foldPrefixOK
 
 include hq in
 @[refines ConRon.Arena.instSpinePins]

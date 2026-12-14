@@ -8,12 +8,14 @@ public import ConAgua.Arena.BvarBRefine
 public import ConAgua.Arena.Inst1Refine
 public import ConAgua.Arena.WriteSets
 public import ConAgua.Arena.WhnfIota
+public import ConAgua.Arena.FoldL
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import Std.WP.Tactic
 import ConAgua.Arena.DerRel
 import ConAgua.Arena.FVarRangeRefine
+import ConAgua.Arena.FoldRefine
 import Std.WP.Triple.SpecLemmas
 
 @[expose] public section
@@ -205,6 +207,27 @@ theorem keepsW_arFast (F : Nat) (e : EIdx) (d k c : Nat) :
   unfold abstractRangeFast
   keepsL_auto [] using keepsW_arGo d k F
   all_goals first | exact keepsW_abs1Clear cplW_blind | exact keepsW_arGo _ _ _ _ _
+
+theorem keepsW_pnb (r : NIdx) (us : LsIdx) : ∀ m k e, Keeps cpl (prefixNodeB r us m k e) := by
+  intro m
+  induction m with
+  | zero => intro k e; rw [prefixNodeB]; keepsL_auto [] using Keeps.pure
+  | succ m ih => intro k e; rw [prefixNodeB]; keepsL_auto [] using ih
+
+theorem keepsW_foldGo (r : NIdx) (us : LsIdx) (rP F : Nat) : ∀ h k, Keeps cpl (foldPrefixGo r us rP F h k) := by
+  induction F with
+  | zero => intro h k; rw [foldPrefixGo_zero]; exact Keeps.fail _
+  | succ F ih =>
+    intro h k; rw [foldPrefixGo_succ]
+    keepsL_auto [foldArmApp, foldArmLam, foldArmForallE, foldArmLet, foldArmProj] using ih
+    all_goals
+      first | exact keeps_liftGet _ | exact keeps_liftSet cplW_blind _ _ | exact keepsW_pnb r us _ _ _
+
+theorem keepsW_foldFast (F : Nat) (r : NIdx) (us : LsIdx) (rP : Nat) (e : EIdx) (k : Nat) :
+    Keeps cpl (foldPrefixFast F r us rP e k) := by
+  unfold foldPrefixFast
+  exact Keeps.bind (keeps_liftClear cplW_blind) fun _ => Keeps.bind (keepsW_foldGo r us rP F e k)
+    fun _ => Keeps.bind (keeps_liftClear cplW_blind) fun _ => Keeps.pure _
 
 /-! ## `CoreS` across a walk -/
 
@@ -498,6 +521,29 @@ theorem lbb_core (hp : BvbProg p) : LooseBVarsBoundedFastOK p := by
   have h1 : (1 : Word).toNat = 1 := rfl
   omega
 
+/-- **`fold_entry(r, us, rP, e, k, 4·10⁹)` under `CoreS`** (`IotaCallees`' `FoldPrefixOK`): the
+fold writes the lift walk's set (`liftA`, `liftC`, `FoldProg.closed`), its memo `liftC` is part of
+`ArenaD`, which `foldEntry_refines` gives back. -/
+theorem foldPrefix_core (hp : FoldProg p) : FoldPrefixOK p := by
+  intro n s₀ a₀ dn vis fe M eb r us rP e k hS hr hus hE
+  cases n with
+  | zero => exact L.Arena.CoreSpec.zero (hp.get "fold_entry") _ _ _ _ _ _ _ _ _ _ _
+  | succ n =>
+  unfold CoreSpec
+  apply L.M.triple_of_run
+  intro s x s' hs hrun
+  obtain ⟨hloc, hok, hD', hres, hw⟩ := L.M.of_run (P := fun s => s = s₀) hs hrun
+    (foldEntry_refines p hp n s₀ a₀ hS.arena r us rP e k 4000000000 hE hr hus)
+  obtain ⟨hf, -⟩ := L.M.of_run (P := fun s => s = s₀) hs hrun
+    (invoke_memFrame hp.closed (n + 1) (by decide) _ s₀)
+  subst hs
+  rw [coreWalkFuel_toNat] at hok hD' hres
+  have hk := Keeps.run (keepsW_foldFast coreWalkFuel (decI r) (decI us) rP.toNat (decE e) k.toNat)
+    (AM.run_of_ok _ _ hok)
+  obtain ⟨hS', hSt⟩ := hS.of_walk hD' hk hf (lt64A_of_all rfl) (lt64_of_all rfl)
+    (hS.memos.frame hf (by decide) (by decide))
+  exact ⟨hloc, hok, ⟨M, hS', KeptAll.refl _ _, hSt⟩, hres, hw⟩
+
 /-- `fvbW_ok` (`Abs1Refine.lean`) without the abstraction memo: `ab_fvb` under `ArenaD`. -/
 theorem fvbW_okD (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
     (h f x : Word) (hh : h.toNat < 2 ^ 32) (hb : fvbW n m h f = some (x, m')) :
@@ -629,6 +675,8 @@ structure CoreWalkProg (p : Prog) : Prop where
   ar : ArProg p
   are : p.lookup "ar_entry" = some arEntry
   hf : p.lookup "has_fvar" = some hasFvarL
+  /-- The ι hypotheses' prefix fold (`fold_entry`, `FoldL.lean`) and its callees. -/
+  fold : FoldProg p
 
 theorem CoreWalkProg.instListOK (hp : CoreWalkProg p) : InstListOK p := instListOK_core hp.il hp.ile
 theorem CoreWalkProg.instRangeOK (hp : CoreWalkProg p) : InstRangeOK p := instRangeOK_core hp.il hp.ile
@@ -640,6 +688,8 @@ theorem CoreWalkProg.inst1OK (hp : CoreWalkProg p) : Inst1OK p :=
   inst1_wrap hp.inst hp.ie hp.le hp.i1
 
 theorem CoreWalkProg.lbbOK (hp : CoreWalkProg p) : LooseBVarsBoundedFastOK p := lbb_core hp.bvb
+
+theorem CoreWalkProg.foldPrefixOK (hp : CoreWalkProg p) : FoldPrefixOK p := foldPrefix_core hp.fold
 
 end bridges
 

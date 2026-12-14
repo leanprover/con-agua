@@ -250,7 +250,8 @@ def imFns : List FnName :=
    "whnf_core_store_chain", "whnf_core_store_cheap_keys", "whnf_core_store_keys", "whnf_loop",
    "whnf_step", "whnf_stuck", "whnf_telescope", "whnf_top", "wk_clear", "wk_find", "wk_put",
    "ws_clear", "ws_find", "ws_go", "ws_node", "ws_put", "wscoped_bfast", "xor_n", "zero_find",
-   "zero_n", "zero_push"]
+   "zero_n", "zero_push", "drop_args", "fold_entry", "fold_go", "fold_app", "fold_lam",
+   "fold_forall", "fold_let", "fold_proj", "prefix_node_b", "lf_find", "lf_put"]
 
 /-- `imFns` as a tree of name codes. -/
 names_tree imTree : imFns

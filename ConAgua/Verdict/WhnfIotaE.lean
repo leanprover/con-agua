@@ -29,11 +29,11 @@ include hp hc hw hmtc hEI hER hEK hnv hPM hF in
 /-- **`IotaRecAtE`**: `iota_rec_at`'s verdicts are `iota_rec_major`'s
 (`at_ref`'s error half). -/
 theorem iotaRecAtE_of : IotaRecAtE p :=
-  fun N hk hkE F s₀ a₀ dn vis fe M eb mode d c us q so sn xs cv mI rP isK rules hnF hn62 hpre hcw hus
-      hq hfind hsa hsz hsat =>
-    RefE.coreSpecE (irAtE_spec p hp.iotaRecAt hp.major (N + 1) s₀ mode vis d c us q so sn) hnv
+  fun N hk hkE F s₀ a₀ dn vis fe M eb mode d c us q so sn e ne xs cv mI rP isK rules hnF hn62 hpre hcw
+      hus he hq hfind hsa hsz hsat =>
+    RefE.coreSpecE (irAtE_spec p hp.iotaRecAt hp.major (N + 1) s₀ mode vis d c us q so sn e ne) hnv
       ⟨hkE, hnv, hPM, hF⟩ (at_ref p hp hc hw hmtc hEI hER hEK N hk F s₀ a₀ dn vis fe M eb mode d c us q
-        so sn xs cv mI rP isK rules hnF hn62 hpre hcw hus hq hfind hsa hsz hsat)
+        so sn e ne xs cv mI rP isK rules hnF hn62 hpre hcw hus he hq hfind hsa hsz hsat)
 
 end iotaTop
 

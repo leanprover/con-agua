@@ -1171,9 +1171,10 @@ ConRon/Arena/Core	iotaCertsFull	16
 ConRon/Arena/Core	iotaCertsFullAux	59
 ConRon/Arena/Core	iotaIndexOk	56
 ConRon/Arena/Core	iotaNoCert	11
-ConRon/Arena/Core	iotaRecAt	259
+ConRon/Arena/Core	iotaRecAt	290
 ConRon/Arena/Core	iotaRecSpine	19
 ConRon/Arena/Core	iotaVals	5
+ConRon/Arena/Core	iotaValsAt	7
 ConRon/Arena/Core	isDefEqCore	12
 ConRon/Arena/Core	isEagerReduce	27
 ConRon/Arena/Core	isNatSuccApp	23
@@ -1272,7 +1273,7 @@ ConRon/Arena/Core	reduceProjCore	78
 ConRon/Arena/Core	reservedBasisNames	3
 ConRon/Arena/Core	reservedRecBool	24
 ConRon/Arena/Core	reservedRecName	30
-ConRon/Arena/Core	ruleBodyAt	34
+ConRon/Arena/Core	ruleBodyAt	38
 ConRon/Arena/Core	rulesNeverZero	13
 ConRon/Arena/Core	sameConstHeads	44
 ConRon/Arena/Core	shiftLeftGuard	11
@@ -1307,7 +1308,7 @@ ConRon/Arena/Core	unitLikeStruct	20
 ConRon/Arena/Core	unknownConstError	12
 ConRon/Arena/Core	whnf	11
 ConRon/Arena/Core	whnfApp	51
-ConRon/Arena/Core	whnfAppIota	47
+ConRon/Arena/Core	whnfAppIota	48
 ConRon/Arena/Core	whnfBody	29
 ConRon/Arena/Core	whnfCoreBody	22
 ConRon/Arena/Core	whnfCoreCheapSafe	14
@@ -1328,7 +1329,7 @@ ConRon/Arena/Core	whnfCoreStuckTag	14
 ConRon/Arena/Core	whnfLoop	28
 ConRon/Arena/Core	whnfSet	3
 ConRon/Arena/Core	whnfStep	28
-ConRon/Arena/Core	whnfStuck	60
+ConRon/Arena/Core	whnfStuck	61
 ConRon/Arena/Core	zeroLevel	3
 ConRon/Arena/CoreState	Caches.constTyC	3
 ConRon/Arena/CoreState	Caches.defeqC	3
@@ -1414,7 +1415,10 @@ ConRon/Arena/ExprOps	binderPair?	20
 ConRon/Arena/ExprOps	bvarB	9
 ConRon/Arena/ExprOps	bvarBoundGo	69
 ConRon/Arena/ExprOps	bvarBoundMemo	15
+ConRon/Arena/ExprOps	dropArgs	12
 ConRon/Arena/ExprOps	eidxCopyUpto	9
+ConRon/Arena/ExprOps	foldPrefixFast	19
+ConRon/Arena/ExprOps	foldPrefixGo	135
 ConRon/Arena/ExprOps	fvarB	9
 ConRon/Arena/ExprOps	fvarLeavesFast	12
 ConRon/Arena/ExprOps	fvarLeavesGo	74
@@ -1453,6 +1457,7 @@ ConRon/Arena/ExprOps	liftLooseBVarsGo	129
 ConRon/Arena/ExprOps	looseBVarsBoundedFast	12
 ConRon/Arena/ExprOps	mkAppN	24
 ConRon/Arena/ExprOps	piResult	14
+ConRon/Arena/ExprOps	prefixNodeB	38
 ConRon/Arena/ExprOps	stripLams	23
 ConRon/Arena/ExprOps	stripPis	23
 ConRon/Arena/ExprOps	substLMemoAt	24

@@ -188,7 +188,7 @@ include hq in
 theorem KnotAllProg.iotaC : IotaCallees p :=
   ⟨hq.walks.iotaInst1OK, findProj_refines p hq.projp,
     recFireLevelsOK_of p hq.ls,
-    wscoped_core hq.ws, hq.walks.lbbOK, leafGuard_core hq.lg,
+    wscoped_core hq.ws, hq.walks.lbbOK, hq.walks.foldPrefixOK, leafGuard_core hq.lg,
     fun n s₀ a₀ dn vis fe MM eb h hS hh => litToCtorIfNat_refines p hq.delta n s₀ a₀ dn vis fe MM eb h hS hh,
     majorIsProof_refines' p hq.m2c.toIotaProg' hq.body.stuck (KnotAllProg.defeq hq) coreDen_of hq.lvc⟩
 

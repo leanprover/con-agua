@@ -692,7 +692,7 @@ def iotaKeptFns : List FnName :=
    "inst_spine", "get_app_args", "get_app_fn", "rule_body_at", "lam_body", "mk_app_n", "mk_app_n_from",
    "erec_push", "stack_cover", "eidx_copy_upto", "intern_bvar", "env_find", "find_rule", "ls_node",
    "peel_pis", "iota_rec_cmp", "iota_rec_vck", "iota_rec_fam", "iota_rec_fire2", "iota_rec_fire",
-   "iota_rec_major", "ctor_family", "former_never_zero_at"]
+   "iota_rec_major", "ctor_family", "former_never_zero_at", "drop_args", "loose_bvars_bounded_fast"]
 
 set_option maxRecDepth 8192 in
 theorem iotaKeptFns_core : ∀ f ∈ iotaKeptFns, f ∈ coreFns := by decide

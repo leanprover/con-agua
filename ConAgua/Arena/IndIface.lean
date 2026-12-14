@@ -862,7 +862,7 @@ def slNodup : FunDecl := lfn (o, l) locals (b, r) {
 
 /-- `reserved_contains(n)`: `(← reservedBasisNames).contains n` (the 16 reserved names,
 `PINS[55‥70]`). -/
--- con-ron: ConRon/Arena/Core.lean:2325-2329 ConRon.Arena.reservedBasisNames
+-- con-ron: ConRon/Arena/Core.lean:2328-2332 ConRon.Arena.reservedBasisNames
 @[no_expose] def reservedContains : FunDecl := lfn (n) locals (r) {
   if PINS.u64[0] == 0 { abort };
   r := call reserved_from(n, 0);
@@ -870,7 +870,7 @@ def slNodup : FunDecl := lfn (o, l) locals (b, r) {
 }
 
 /-- `reserved_from(n, j)`: `n` among `PINS[55 + j‥70]`. -/
--- con-ron: ConRon/Arena/Core.lean:2325-2329 ConRon.Arena.reservedBasisNames
+-- con-ron: ConRon/Arena/Core.lean:2328-2332 ConRon.Arena.reservedBasisNames
 @[no_expose] def reservedFrom : FunDecl := lfn (n, j) locals (r) {
   if 16 <= j { return 0 };
   if PINS.u64[55 + j] == n { return 1 };
@@ -887,7 +887,7 @@ def slNodup : FunDecl := lfn (o, l) locals (b, r) {
 
 /-- `lvl_eq_fueled(u, v)`: `liftFueled (← lvlEq? u v)`: `none` declines. -/
 -- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq?
--- con-ron: ConRon/Arena/Core.lean:355-360 ConRon.Arena.liftFueled
+-- con-ron: ConRon/Arena/Core.lean:358-363 ConRon.Arena.liftFueled
 @[no_expose] def lvlEqFueled : FunDecl := lfn (u, v) locals (r) {
   r := call lvl_eq_c(u, v);
   if r == 0 { fail R_RESOURCE_LIMIT_FUEL };
