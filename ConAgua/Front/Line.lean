@@ -47,6 +47,7 @@ open L.Front.Unescape (strPutEscW strPutEsc_specW escSur escOne utf8Put strPutEs
 namespace L.Front
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine -/
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:510-516 ConRon.Arena.Frontend.lineRecPlaced
 @[no_expose, l_impl ConRon.Arena.Frontend.applyLine ConRon.Arena.Frontend.lineRecPlaced]
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2993-3014 ConLeche.Frontend.scanLineFwd
@@ -76,6 +77,7 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
 /-- A declaration line: its fields, applied (an inductive block by `apply_ind` at its value's
 position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def applyDLine : FunDecl := lfn (j) locals (pl, nm, lps, ty, vl, hk, hn, fl, z) {
   (pl, nm, lps, ty, vl, hk, hn, fl) := call rec_decl_line(j);
   if pl == 0 { abort };
@@ -89,6 +91,7 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 
 /-- A name or level line with fields `(pl, idx, a, c, d)`, applied. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def applyRec : FunDecl := lfn (pl, idx, a, c, d) locals (z) {
   if pl == 0 { abort };
   if pl == 7 { return 0 };
@@ -110,6 +113,7 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 the name node existed already (the `nstr` counts `CTL[36]`, `CTL[37]` unchanged) the slice is
 dropped again (the top back to `o`), as the twin drops the string it interned. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def applyStr : FunDecl := lfn (idx, a, c, d) locals (z, o, l, n0, n1) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);

@@ -67,18 +67,22 @@ namespace L.Front
 /-! ## `name_get`, `level_get`, `name_fresh`, `level_fresh`, `name_put`, `level_put` -/
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:115-120 ConRon.Arena.Frontend.StateD.name
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.StateD.name` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def nameGet : FunDecl := tblGetG NID "nsp_find"
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:122-127 ConRon.Arena.Frontend.StateD.level
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.StateD.level` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def levelGet : FunDecl := tblGetG LID "lsp_find"
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:149-154 ConRon.Arena.Frontend.StateD.freshName
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.StateD.freshName` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
 @[no_expose] def nameFresh : FunDecl := tblFreshG NID "nsp_find"
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:156-159 ConRon.Arena.Frontend.StateD.freshLevel
+-- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.StateD.freshLevel` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
 @[no_expose] def levelFresh : FunDecl := tblFreshG LID "lsp_find"
 

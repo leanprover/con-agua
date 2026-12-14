@@ -10,7 +10,7 @@ ConLeche/Driver/CheckMain	ConLeche.CheckError.exitCode	16
 ConLeche/Driver/CheckMain	Input.label	4
 ConLeche/Driver/CheckMain	checkMainG	201
 ConLeche/Driver/CheckMain	checkOleansG	42
-ConLeche/Driver/CheckMain	diagLine	96
+ConLeche/Driver/CheckMain	diagLine	97
 ConLeche/Driver/CheckMain	oleanJobRun	49
 ConLeche/Driver/CheckMain	usedOf	6
 ConLeche/Driver/CheckMain	verdictG	65
@@ -187,7 +187,7 @@ ConLeche/Frontend/CheckerIO	parMapWorkersIO	88
 ConLeche/Frontend/CheckerIO	parWorker	26
 ConLeche/Frontend/ExportC	IndTypeRec.flags	12
 ConLeche/Frontend/ExportC	IndTypeRec.flagsPartial	8
-ConLeche/Frontend/ExportC	ScanErr.toError	9
+ConLeche/Frontend/ExportC	ScanErr.toError	7
 ConLeche/Frontend/ExportC	allMismatchF	144
 ConLeche/Frontend/ExportC	blockFlagsErr	59
 ConLeche/Frontend/ExportC	declOfF	39
