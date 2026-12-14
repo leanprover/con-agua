@@ -249711,7 +249711,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 72(%rsp)
 movq $961, %rbx
 cmpq $0, 32(%rsp)
@@ -249813,7 +249813,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 88(%rsp)
 movq $169, %rbx
 movq 88(%rsp), %rax
@@ -249830,7 +249830,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get0
+call ca_f_expr_get
 movq %rax, 96(%rsp)
 movq 32(%rsp), %rdi
 movq 96(%rsp), %r8
@@ -249936,7 +249936,7 @@ movq 984(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 24(%rsp)
 movq 24(%rsp), %rdi
 subq $1, %r14
@@ -250178,7 +250178,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 48(%rsp)
 jmp .Lca_vi_map_go_21X
 .Lca_vi_map_go_21E:
@@ -250192,7 +250192,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get0
+call ca_f_expr_get
 movq %rax, 48(%rsp)
 .Lca_vi_map_go_21X:
 movq 48(%rsp), %rdi
@@ -250754,7 +250754,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 56(%rsp)
 movq $425, %rbx
 movq (%rsp), %rax
