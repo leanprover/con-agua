@@ -222,14 +222,14 @@ theorem applyNStr_ref (i pre o l : Word) (nr : NameRec)
   rcases h1 : tblGetE m NID R_UNDEFINED_NAME_INDEX pre with e1 | q
   · rw [applyNStrE.k_name_get.none]
     intro _ hk
-    obtain ⟨rfl, hg⟩ := hD.names.getE_rej m NID st.names h1 hk
+    obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names h1 hk
     exact nameEntry_undef st a _ _ nr hnr hg
   obtain ⟨hok, -⟩ := tblGetE_ok h1
   simp only [applyNStrE.k_name_get]
   rcases h2 : tblFreshE m NID R_NAME_INDEX_IS i with e2 | z
   · rw [applyNStrE.k_name_fresh.none]
     intro _ hk
-    obtain ⟨rfl, hb⟩ := hD.names.freshE_rej m NID st.names h2 hk
+    obtain ⟨rfl, hb, -⟩ := hD.names.freshE_rej m NID st.names h2 hk
     exact nameEntry_rebound st a _ _ nr hnr (by rw [(hD.names.read m NID st.names pre hok).1]; rfl) hb
   simp only [applyNStrE.k_name_fresh]
   refine refC_cls0 fun e he => ?_
@@ -254,14 +254,14 @@ theorem applyNNum_ref (i pre x : Word) (nr : NameRec)
   rcases h1 : tblGetE m NID R_UNDEFINED_NAME_INDEX pre with e1 | q
   · rw [applyNNumE.k_name_get.none]
     intro _ hk
-    obtain ⟨rfl, hg⟩ := hD.names.getE_rej m NID st.names h1 hk
+    obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names h1 hk
     exact nameEntry_undef st a _ _ nr hnr hg
   obtain ⟨hok, -⟩ := tblGetE_ok h1
   simp only [applyNNumE.k_name_get]
   rcases h2 : tblFreshE m NID R_NAME_INDEX_IS i with e2 | z
   · rw [applyNNumE.k_name_fresh.none]
     intro _ hk
-    obtain ⟨rfl, hb⟩ := hD.names.freshE_rej m NID st.names h2 hk
+    obtain ⟨rfl, hb, -⟩ := hD.names.freshE_rej m NID st.names h2 hk
     exact nameEntry_rebound st a _ _ nr hnr (by rw [(hD.names.read m NID st.names pre hok).1]; rfl) hb
   simp only [applyNNumE.k_name_fresh]
   refine refC_cls0 fun e he => ?_
@@ -300,7 +300,7 @@ theorem applyLevel_ref (i k a' c : Word) :
   rcases h1 : tblFreshE m LID R_LEVEL_INDEX_IS i with e1 | z
   · rw [applyLevelE.k_level_fresh.none]
     intro _ hk
-    obtain ⟨rfl, hb⟩ := hD.levels.freshE_rej m LID st.levels h1 hk
+    obtain ⟨rfl, hb, -⟩ := hD.levels.freshE_rej m LID st.levels h1 hk
     exact levelEntry_rebound st a _ _ hb
   have hI := hD.levels.fresh m LID st.levels i (tblFreshE_ok h1)
   simp only [applyLevelE.k_level_fresh]
@@ -311,9 +311,9 @@ theorem applyLevel_ref (i k a' c : Word) :
       (e.cls = 1 ∧ (b' = LID → st.levels.get? x.toNat = none) ∧ (b' = NID → st.names.get? x.toNat = none)) := by
     intro k' rj b' x e hb he hk
     rcases hb with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · obtain ⟨rfl, hg⟩ := hD.levels.getE_rej m LID st.levels he hk
+    · obtain ⟨rfl, hg, -⟩ := hD.levels.getE_rej m LID st.levels he hk
       exact ⟨rfl, fun _ => hg, fun h => absurd h (by decide)⟩
-    · obtain ⟨rfl, hg⟩ := hD.names.getE_rej m NID st.names he hk
+    · obtain ⟨rfl, hg, -⟩ := hD.names.getE_rej m NID st.names he hk
       exact ⟨rfl, fun h => absurd h (by decide), fun _ => hg⟩
   by_cases k1 : k = 1
   · simp only [k1, ↓reduceIte]

@@ -382,6 +382,19 @@ theorem TblR.fresh (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k))
   rw [hg i hs]
   exact memoRV_miss (spS b) idKey hVR m sp hR i 0 ⟨ht, rfl⟩ hr hh
 
+/-- A bound id is not `NONE` (`TOMB`). -/
+theorem tblOK_ne_tomb {m : Mem} {b : ArrId} (i : Word) (hok : tblOK m b i = true) : i ≠ TOMB := by
+  unfold tblOK at hok
+  by_cases hs : i < szW m b
+  · exact ne_tomb_of_lt hs
+  · simp only [hs, ↓reduceIte, Bool.and_eq_true, bne_iff_ne] at hok; exact hok.1.1
+
+/-- An unbound id is not `NONE` (`TOMB`). -/
+theorem tblFresh_ne_tomb {m : Mem} {b : ArrId} (i : Word) (hf : tblFresh m b i = true) :
+    i ≠ TOMB := by
+  unfold tblFresh at hf
+  simp only [Bool.and_eq_true, bne_iff_ne] at hf; exact hf.1.1.2
+
 /-! ### The unified models' outcomes -/
 
 theorem tblGetE_ok {m : Mem} {b : ArrId} {rj i w : Word} (h : tblGetE m b rj i = .ok w) :
@@ -400,45 +413,31 @@ theorem tblFreshE_ok {m : Mem} {b : ArrId} {rj i w : Word} (h : tblFreshE m b rj
 `0` only on an id the table does not bind. -/
 theorem TblR.getE_rej (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
     {rj i : Word} {e : Err} (he : tblGetE m b rj i = .error e) (hc : e.cls ≠ 0) :
-    e = .abort rj ∧ t.get? i.toNat = none := by
+    e = .abort rj ∧ t.get? i.toNat = none ∧ i ≠ TOMB := by
   unfold tblGetE at he; split at he
   · cases he
   split at he
-  · cases he; exact ⟨rfl, h.fresh m b t i (by assumption)⟩
+  · cases he; rename_i hf; exact ⟨rfl, h.fresh m b t i hf, tblFresh_ne_tomb i hf⟩
   · cases he; exact absurd Err.cls_oob hc
 
 /-- **A rejected test is the twin's rebound index**: `tblFreshE` fails with a class other than
 `0` only on an id the table binds. -/
 theorem TblR.freshE_rej (m : Mem) (b : ArrId) (t : ConLeche.Frontend.IdTable (Idx k)) (h : TblR m b t)
     {rj i : Word} {e : Err} (he : tblFreshE m b rj i = .error e) (hc : e.cls ≠ 0) :
-    e = .abort rj ∧ (t.get? i.toNat).isSome = true := by
+    e = .abort rj ∧ (t.get? i.toNat).isSome = true ∧ i ≠ TOMB := by
   unfold tblFreshE at he; split at he
   · cases he
   split at he
   · cases he
-    refine ⟨rfl, ?_⟩
     rename_i hb
     unfold tblBound at hb
     by_cases hs : i < szW m b
-    · rw [(h.dense i hs).1]; rfl
+    · exact ⟨rfl, by rw [(h.dense i hs).1]; rfl, ne_tomb_of_lt hs⟩
     · have hok : tblOK m b i = true := by
         simp only [hs, decide_false, Bool.false_or] at hb
         unfold tblOK; simp only [hs, ↓reduceIte]; exact hb
-      rw [(h.read m b t i hok).1]; rfl
+      exact ⟨rfl, by rw [(h.read m b t i hok).1]; rfl, tblOK_ne_tomb i hok⟩
   · cases he; exact absurd Err.cls_oob hc
-
-/-- A bound id is not `NONE` (`TOMB`). -/
-theorem tblOK_ne_tomb {m : Mem} {b : ArrId} (i : Word) (hok : tblOK m b i = true) : i ≠ TOMB := by
-  unfold tblOK at hok
-  by_cases hs : i < szW m b
-  · exact ne_tomb_of_lt hs
-  · simp only [hs, ↓reduceIte, Bool.and_eq_true, bne_iff_ne] at hok; exact hok.1.1
-
-/-- An unbound id is not `NONE` (`TOMB`). -/
-theorem tblFresh_ne_tomb {m : Mem} {b : ArrId} (i : Word) (hf : tblFresh m b i = true) :
-    i ≠ TOMB := by
-  unfold tblFresh at hf
-  simp only [Bool.and_eq_true, bne_iff_ne] at hf; exact hf.1.1.2
 
 /-- What `tblOK`, `tblW`, `tblFresh` read of table `b`. -/
 structure TblSame (m m' : Mem) (b : ArrId) : Prop where

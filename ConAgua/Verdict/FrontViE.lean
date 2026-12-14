@@ -479,8 +479,8 @@ theorem ctor_ref {b : ByteArray} {m : Mem} {a : AState} {st : StateD} (hR : Aren
     intro hind
     rw [viCtorE.j2.arm1]
     rcases ht : lkW m EID (rdW (m.arr64 IFR) (co + 10 * k + 2)) with _ | t
-    · rw [liftE_none, viCtorE.k_expr_get.none]; exact fun _ _ hk => absurd Err.cls_oob hk
-    rw [liftE_some, viCtorE.k_expr_get.arm1]
+    · rw [liftE_none, viCtorE.k_expr_get0.none]; exact fun _ _ hk => absurd Err.cls_oob hk
+    rw [liftE_some, viCtorE.k_expr_get0.arm1]
     have hexp := (lkW_expr hD a ht).1
     rw [rd 2 (by decide)] at hexp
     simp only [show (2 : Word).toNat = 2 from rfl] at hexp

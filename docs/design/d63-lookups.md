@@ -88,3 +88,50 @@ makes L reject at the lookups that match a twin lookup one-to-one, in stages:
   stage 2). `tests/corners`: 16 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60, as before).
 * `Init` fixture `_tmp/fixtures/init/init435.ndjson` (`--jobs=1`, `instructions:u`, one run each,
   both accept): master 203.152739 G, stage 1 203.153334 G (+0.0003 %).
+
+## 2. Stage 2: expression lines
+
+### Design
+
+As stage 1. `expr_get` rejects with `R_UNDEFINED_EXPR_INDEX`, `expr_fresh` with
+`R_EXPRESSION_INDEX_IS`; the expression nodes read names and levels by the rejecting `name_get`,
+`level_get` again; `expr_get0` (class `0`) serves the declaration and inductive lines until their
+stages. `level_get0` has no reader left and is gone.
+
+* **Two generic steps** (`ApplyExprRef.lean`): `read_ref` (a `tblGetE` read against the twin's
+  read of the same index, `StateD.name`/`level`/`expr` as a `match` on the table: a reject is the
+  twin's `.invalid`, an ok read continues with the twin's value) and `fresh_ref` (the same for
+  `tblFreshE` against `freshName`/`freshLevel`/`freshExpr`). Each claim is a chain of them in the
+  twin's order, then `refC_cls0` for the lifted interning (`liftK_cls0`).
+* **`ls_put`'s loop** (`lsLoopE_ref`): by induction on the fuel, over `itemsN` (the twin's `us`):
+  a reject at an item is `st.level` failing there, the earlier items read (`List.mapM_cons`); the
+  pool writes keep the level table (`TblR.frame`) and the input.
+* `front_line` reads `apply_expr` through its run, as `apply_rec`.
+
+### Changes (stage 2)
+
+* `ApplyExpr.lean`: `expr_get`, `expr_fresh` reject; `expr_get0` (class `0`) in `exprProg` and
+  `ExprLookups`; `ls_put`, `node_proj`, `node_const` and `expr_node`'s `sort` read by `name_get`,
+  `level_get` again. `ApplyDecl.lean` (`decl_cv`, the value), `IndApply.lean` (`vi_map_go`,
+  `vi_ctor`, `ind_cv`, `parse_rule_d`) and their proofs (`ApplyDLineRef`, `IndApplySpec`,
+  `IndApplySpec2`, `FrontViE`) move to `expr_get0`. `level_get0` is deleted.
+* `ApplyExprRef.lean` (new): the unified specs of `expr_get`, `expr_fresh`; the unified models of
+  `node_bin`, `node_let`, `node_proj`, `ls_put` (its loop `lsPutE.loop1`), `node_const`,
+  `expr_node`, `apply_expr`; `read_ref`, `fresh_ref`, `liftK_cls0`; the claims `nodeBin_ref`,
+  `nodeLet_ref`, `nodeProj_ref`, `lsLoopE_ref`, `lsPut_ref`, `nodeConst_ref`, `exprNode_ref`
+  (by `ExprR`, against `exprOp`), `applyExpr_ref` (against `parseExprEntryD_eq`).
+* `LineRef.lean`: `apply_expr` through `callE_spec`; the expression arm's error by
+  `applyExpr_ref`.
+* `TblR.getE_rej`/`freshE_rej` also give `i ≠ TOMB` (the index word is the record's id).
+* `FrontRun.lean`: `frontAllProg_expr` gains the `expr_get0` field; `frontFns` gains `expr_get0`,
+  loses `level_get0` (272).
+* Fixtures (`tests/corners`): ten expression lines (`expr_*`), con-ron 1 on each, this branch 1.
+
+### Checks (stage 2)
+
+* `scripts/gates.sh`: 17 OK (after `ApplyExprRef`'s imports for `shake`).
+* `diff-e2e --refs`: 843/843 agree, REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0;
+  `rounds_forward_ref` exits 1 now (`rejected: undefined expr index …`), as con-leche expects.
+  `tests/corners`: 26 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60).
+* `init435` (`--jobs=1`, `instructions:u`, one run, accept): 203.165556 G (master before the lane
+  203.152739 G: +0.006 %).

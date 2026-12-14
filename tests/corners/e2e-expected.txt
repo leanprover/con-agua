@@ -32,3 +32,18 @@
 1 level_max_second_undefined.ndjson
 1 level_param_name_undefined.ndjson
 1 level_index_rebound.ndjson
+# The same on expression lines (D63, fixed for expression lines by lane d63-lookups, stage 2):
+# an application, a lambda-expression or a let-expression reading an unbound expression (first
+# or last read), a sort reading an unbound level, a constant reading an unbound name or level
+# (its second universe), a projection reading an unbound name or structure, an expression index
+# bound twice.
+1 expr_index_undefined.ndjson
+1 expr_app_fn_undefined.ndjson
+1 expr_lam_body_undefined.ndjson
+1 expr_let_body_undefined.ndjson
+1 expr_sort_level_undefined.ndjson
+1 expr_const_name_undefined.ndjson
+1 expr_const_level_undefined.ndjson
+1 expr_proj_name_undefined.ndjson
+1 expr_proj_struct_undefined.ndjson
+1 expr_index_rebound.ndjson
