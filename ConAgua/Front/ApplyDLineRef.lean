@@ -220,27 +220,33 @@ structure ApplyDLineG (p : Prog) (b : ByteArray) (st : StateD) (a : AState) (j :
   safe : (declLineN b.data j).pl ≠ 0 → ∀ d, r = .decl d → DeclSafeR d (declLineN b.data j)
 
 /-- What a successful `apply_dline` from `m` gives at `m'`: con-ron's `applyLine` accepts the record
-(the state `a` unchanged) at a related state, the arena kept, the mode kept, one record appended. -/
-structure ApplyDLinePost (st : StateD) (a : AState) (r : LineRec) (m m' : Mem) : Prop where
+(the state `a` unchanged) at a related state, the arena kept, the mode kept, one record appended;
+the line is not the first. -/
+structure ApplyDLinePost (st : StateD) (a : AState) (r : LineRec) (first : Word) (m m' : Mem) : Prop where
   twin : ∃ st', (applyRecord st r).run a = .ok (.inl st', a) ∧ StateDR m' st'
   arena : ArenaD m' a
   mode : ModeOK m → ModeOK m'
   grow : DGrow m m'
   /-- The line is a declaration record. -/
   decl : ∃ d, r = .decl d
+  /-- It is not the first line. -/
+  notFirst : first = 0
 
 /-- **`apply_dline` refines con-ron's `applyLine` on a declaration line, both outcomes**: the
-record is con-leche's (`declLine_link`); an inductive block is `apply_ind`'s (`applyInd_ref`), any
-other declaration `apply_decl`'s (`applyDecl_ref`). -/
+record is con-leche's (`declLine_link`); as the first line it is misplaced, a reject (`applyLine`'s
+`.invalid`); an inductive block is `apply_ind`'s (`applyInd_ref`), any other declaration
+`apply_decl`'s (`applyDecl_ref`). -/
 theorem applyDLine_ref {p : Prog} (hF : DeclFieldLookups p) (hDL : DeclLookups p)
     (hAL : L.Front.Ind.IndApplyLookups p) (hFI : L.Front.Ind.IndFieldLookups p)
     (hII : L.Front.Ind.IndInstallLookups p) {b : ByteArray} (h64 : System.Platform.numBits = 64)
     (hsize : b.size < 2 ^ 63) (n : Nat) {m : Mem} {a : AState} {st : StateD}
     (hm : m.arr8 IN = b.data) (hA : ArenaD m a) (hD : StateDR m st) (hok : ConRon.Bridge.StateOK a)
-    {j : USize} {r : LineRec} {e' : USize} (hloop : scanLineLoop b j true 0 0 .absent = .ok r e') :
-    RefC (ApplyDLineG p b st a j.toUInt64 r) (applyDLineE p n m j.toUInt64)
-      (fun x => ApplyDLinePost st a r m x.2)
-      (fun e => e.cls ≠ 0 → (∃ d, r = .decl d) ∧ VerdictClaimR (applyRecord st r) a e) := by
+    {j : USize} {r : LineRec} {e' : USize} (hloop : scanLineLoop b j true 0 0 .absent = .ok r e')
+    (first : Word) :
+    RefC (ApplyDLineG p b st a j.toUInt64 r) (applyDLineE p n m j.toUInt64 first)
+      (fun x => ApplyDLinePost st a r first m x.2)
+      (fun e => e.cls ≠ 0 → (∃ d, r = .decl d) ∧
+        ((first = 0 ∧ VerdictClaimR (applyRecord st r) a e) ∨ (first ≠ 0 ∧ e.cls = 1))) := by
   cases n with
   | zero => simp only [applyDLineE, RefC_error]; exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
@@ -254,14 +260,18 @@ theorem applyDLine_ref {p : Prog} (hF : DeclFieldLookups p) (hDL : DeclLookups p
   dsimp only
   generalize hf : declLineN b.data j.toUInt64 = f
   by_cases h0 : f.pl = 0
-  · rw [applyDLineE.k_rec_decl_line.abort1 _ _ _ _ (by simpa [DFld.enc] using h0)]
+  · rw [applyDLineE.k_rec_decl_line.abort1 _ _ _ _ _ (by simpa [DFld.enc] using h0)]
     exact fun _ hk => absurd (by decide) hk
   have hX : DRecR b r f := by
     rw [← hf]; exact declLine_link b h64 hsize j true 0 0 .absent DFld.none r e' hloop trivial
       (by show (declLineN b.data j.toUInt64).pl ≠ 0; rw [hf]; exact h0)
   rcases r with _ | _ | _ | d | _ | _ <;> simp only [DRecR] at hX
+  by_cases hf0 : first = 0
+  rotate_left
+  · rw [applyDLineE.k_rec_decl_line.abort2 _ _ _ _ _ (by simpa [DFld.enc] using h0) hf0]
+    exact fun _ _ => ⟨⟨d, rfl⟩, .inr ⟨hf0, by decide⟩⟩
   by_cases h25 : f.pl = 25
-  · rw [applyDLineE.k_rec_decl_line.arm1 _ _ _ _ (by simpa [DFld.enc] using h0)
+  · rw [applyDLineE.k_rec_decl_line.arm1 _ _ _ _ _ (by simpa [DFld.enc] using h0) hf0
       (by simpa [DFld.enc] using h25)]
     cases d with
     | ind tys cts rcs =>
@@ -269,22 +279,22 @@ theorem applyDLine_ref {p : Prog} (hF : DeclFieldLookups p) (hDL : DeclLookups p
       simp only [DFld.enc, List.headD_cons, List.tail_cons, hv]
       have hI := L.Front.Ind.applyInd_ref hAL hFI hII h64 hsize n hm hA hD hok hscan
       rcases h2 : L.Front.Ind.applyIndE p n m v.toUInt64 with e2 | ⟨z, m₂⟩
-      · rw [h2] at hI; exact fun hG _ => ⟨⟨_, rfl⟩, hI hG.ind⟩
+      · rw [h2] at hI; exact fun hG _ => ⟨⟨_, rfl⟩, .inl ⟨hf0, hI hG.ind⟩⟩
       rw [h2] at hI
-      exact ⟨hI.twin, hI.arena, hI.mode, hI.grow, ⟨_, rfl⟩⟩
+      exact ⟨hI.twin, hI.arena, hI.mode, hI.grow, ⟨_, rfl⟩, hf0⟩
     | ax _ _ => exact absurd (hX.1.symm.trans h25) (by decide)
     | defn _ _ _ _ => exact absurd (hX.1.symm.trans h25) (by decide)
     | thm _ _ => exact absurd (hX.1.symm.trans h25) (by decide)
     | opaq _ _ _ => exact absurd (hX.1.symm.trans h25) (by decide)
     | quot _ _ => exact absurd (hX.1.symm.trans h25) (by decide)
-  rw [applyDLineE.k_rec_decl_line.arm2 _ _ _ _ (by simpa [DFld.enc] using h0)
+  rw [applyDLineE.k_rec_decl_line.arm2 _ _ _ _ _ (by simpa [DFld.enc] using h0) hf0
     (by simpa [DFld.enc] using h25)]
   simp only [DFld.enc, List.headD_cons, List.tail_cons]
   have hR := applyDecl_ref hDL hsize n hm hA hD hX (p := p) (a := a)
   rcases h2 : applyDeclE p n m f.pl f.name f.lps f.type f.value f.hk f.hn f.flag with e2 | ⟨z, m₂⟩
   · rw [h2] at hR
-    exact fun hG _ => ⟨⟨d, rfl⟩, hR ⟨hG.ind.nv, by rw [← hf]; exact hG.safe (by rw [hf]; exact h0) d rfl⟩⟩
+    exact fun hG _ => ⟨⟨d, rfl⟩, .inl ⟨hf0, hR ⟨hG.ind.nv, by rw [← hf]; exact hG.safe (by rw [hf]; exact h0) d rfl⟩⟩⟩
   rw [h2] at hR
-  exact ⟨hR.twin, hR.arena, hR.mode, hR.grow, ⟨d, rfl⟩⟩
+  exact ⟨hR.twin, hR.arena, hR.mode, hR.grow, ⟨d, rfl⟩, hf0⟩
 
 end L.Front

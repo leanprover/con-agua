@@ -19,12 +19,14 @@ public import ConAgua.Layout
 
 `front_run()` is `front_init()` and then `front_line(i)` from `i = 0` while `i` is inside the
 input, as con-ron's `parseBytes` runs `feedChunk` over a whole buffer and then `applyFinalLine` on
-the tail: `0` when every line applied, else the number of the first line that did not scan (a
-line `front_line` cannot apply aborts the run). A line with a string that is no `String`, or with a
-byte array literal that is no hexadecimal pairs, aborts with a reject, as the twin's `scanErrToError`
-makes that failure `.invalid`. A last line without a newline is applied by
-`front_line` itself (its `next` is `0`), where `feedChunk` leaves it as the tail and
-`applyFinalLine` applies it.
+the tail: `0` when every line applied (a line `front_line` cannot apply aborts the run). A line that
+does not scan aborts with a reject, as the twin's `scanErrToError` makes every scan failure
+`.invalid` (con-leche task #673): with its own message for a string that is no `String` and a byte
+array literal that is no hexadecimal pairs, else `R_A_LINE_NOT`. A line that scans to a position at
+or before its own start returns its number: the progress guard of `feedChunk`, the twin's
+`.internal`, which no input reaches. A last line without a newline is applied by `front_line`
+itself (its `next` is `0`), where `feedChunk` leaves it as the tail and `applyFinalLine` applies it
+(read in place or from a copy: the same verdict, `ChunkBridge.lean`).
 
 Its model and refinement, both outcomes, are `frontRunE` and `frontRun_ref`
 (`ConAgua.Front.FrontRunRef`).
@@ -37,7 +39,7 @@ open scoped Lean.Order
 
 namespace L.Front
 
-open L.Arena (POOL R_STRING_IS_NOT R_STRING_ESCAPES_A R_MALFORMED_BYTEARRAYVAL)
+open L.Arena (POOL R_STRING_IS_NOT R_STRING_ESCAPES_A R_MALFORMED_BYTEARRAYVAL R_A_LINE_NOT)
 
 def runLoop : Stmt := lblk (i, ok, nx, ln, f) {
   while i < len(IN0.u8) {
@@ -45,7 +47,7 @@ def runLoop : Stmt := lblk (i, ok, nx, ln, f) {
     if ln == 0 { f := 1 };
     (ok, nx) := call front_line(i, f);
     ln += 1;
-    if ok == 0 { return ln };
+    if ok == 0 { abort R_A_LINE_NOT };
     if ok == 2 {
       if nx == 18446744073709551615 { abort R_STRING_IS_NOT };
       if nx == 18446744073709551614 { abort R_STRING_ESCAPES_A };
@@ -59,7 +61,6 @@ def runLoop : Stmt := lblk (i, ok, nx, ln, f) {
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:625-638 ConRon.Arena.Frontend.parseBytes -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:559-570 ConRon.Arena.Frontend.scanErrToError
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.scanErrToError` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:584-613 ConRon.Arena.Frontend.feedChunk
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:572-582 ConRon.Arena.Frontend.applyFinalLine
 @[no_expose, l_impl ConRon.Arena.Frontend.parseBytes ConRon.Arena.Frontend.feedChunk

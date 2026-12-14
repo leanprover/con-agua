@@ -21,11 +21,12 @@ import Std.WP.Triple.SpecLemmas
 `ConAgua.Front.LineRec`): it validates the line and reads its record's fields in one pass, then
 applies the record to the parse state if it stands where it may (`lineRecPlaced`: the `meta`
 header only as the first line, every other record never there; a misplaced
-line aborts, the twin's `.internal` failure): a name or level line by `apply_rec` (`apply_nstr`,
+line aborts with a reject, the twin's `.invalid` failure): a name or level line by `apply_rec` (`apply_nstr`,
 `apply_nnum`, `apply_level`, `ConAgua.Front.Apply`), an expression line by `apply_expr`, a
 declaration or inductive line by `apply_dline` (below). It returns `(0, 0)` for a line that does
 not scan, `(2, c)` for one that holds a string that is no `String` or a byte array literal that is
-no hexadecimal pairs (`c` the code, `badUtf8W`, `badSurW` or `badHexW`) and has a newline after it, `(1, next)` otherwise (`next` after the line's newline, `0` at the end of the input). The
+no hexadecimal pairs (`c` the code, `badUtf8W`, `badSurW` or `badHexW`), `(1, next)` otherwise
+(`next` after the line's newline, `0` at the end of the input). The
 `meta` header changes nothing. A number of more than 18 digits aborts
 (`docs/deviations.md`, D2), as does a full pool or table.
 
@@ -47,7 +48,6 @@ open L.Front.Unescape (strPutEscW strPutEsc_specW escSur escOne utf8Put strPutEs
 namespace L.Front
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine -/
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:510-516 ConRon.Arena.Frontend.lineRecPlaced
 @[no_expose, l_impl ConRon.Arena.Frontend.applyLine ConRon.Arena.Frontend.lineRecPlaced]
 -- con-leche: ConLeche/Frontend/Scan/Scanner.lean:2993-3014 ConLeche.Frontend.scanLineFwd
@@ -56,31 +56,27 @@ def frontLine : FunDecl := lfn (i, first) locals (ok, nx, s, pl, idx, a, c, d, j
   if !(s < len(IN.u8) && IN.u8[s] == 123) { return (0, 0) };
   (j, pl, idx, a, c, d) := call line_rec(s + 1);
   if j == 0 { return (0, 0) };
-  if 18446744073709551613 <= j {
-    -- a last line with no newline is read twice by the twin's chunked parse (`chunkFinish`):
-    -- no claim there (docs/deviations.md, D62)
-    q := call newline_from(i);
-    if q == 0 { return (0, 0) };
-    return (2, j)
-  };
+  if 18446744073709551613 <= j { return (2, j) };
   q := call skip_ws(j);
   if q < len(IN.u8) && IN.u8[q] == 10 { nx := q + 1 }
   else if len(IN.u8) <= q { nx := 0 }
   else { return (0, 0) };
-  if pl == 7 { if first == 0 { abort } } else { if first != 0 { abort } };
-  if pl == 0 { ok := call apply_dline(s + 1) }
+  if pl == 7 { if first == 0 { abort R_A_META_LINE } }
+  else if pl != 0 { if first != 0 { abort R_THE_FIRST_LINE } };
+  if pl == 0 { ok := call apply_dline(s + 1, first) }
   else if pl <= 7 { ok := call apply_rec(pl, idx, a, c, d) }
   else { ok := call apply_expr(pl, idx, a, c, d) };
   return (1, nx)
 }
 
 /-- A declaration line: its fields, applied (an inductive block by `apply_ind` at its value's
-position `nm`, `IndApply.lean`; a line that does not read aborts). -/
+position `nm`, `IndApply.lean`; a line that does not read aborts); as the first line (`first`) it
+stands where it may not and aborts with a reject (the twin's `lineRecMisplaced`). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
-@[no_expose] def applyDLine : FunDecl := lfn (j) locals (pl, nm, lps, ty, vl, hk, hn, fl, z) {
+@[no_expose] def applyDLine : FunDecl := lfn (j, first) locals (pl, nm, lps, ty, vl, hk, hn, fl, z) {
   (pl, nm, lps, ty, vl, hk, hn, fl) := call rec_decl_line(j);
   if pl == 0 { abort };
+  if first != 0 { abort R_THE_FIRST_LINE };
   if pl == 25 {
     z := call apply_ind(nm);
     return 0
@@ -91,7 +87,6 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 
 /-- A name or level line with fields `(pl, idx, a, c, d)`, applied. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def applyRec : FunDecl := lfn (pl, idx, a, c, d) locals (z) {
   if pl == 0 { abort };
   if pl == 7 { return 0 };
@@ -113,7 +108,6 @@ position `nm`, `IndApply.lean`; a line that does not read aborts). -/
 the name node existed already (the `nstr` counts `CTL[36]`, `CTL[37]` unchanged) the slice is
 dropped again (the top back to `o`), as the twin drops the string it interned. -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:524-530 ConRon.Arena.Frontend.applyLine
--- con-ron: CHANGED since fabfc09b — `ConRon.Arena.Frontend.applyLine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def applyStr : FunDecl := lfn (idx, a, c, d) locals (z, o, l, n0, n1) {
   if c == 0 { abort };
   (o, l) := call str_put_esc(c, d);

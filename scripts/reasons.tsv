@@ -277,3 +277,16 @@ R_UNSUPPORTED_STRING_NO	decline	unsupported String: no pin variant's UTF-8 certi
 R_UNSUPPORTED_STRING_NOT	decline	unsupported String: not the structure String.ofByteArray (toByteArray : ByteArray) (isValidUTF8 : toByteArray.IsValidUTF8)
 R_MODULE_A_STRING	reject	module …: a string in its .olean is not UTF-8
 R_MALFORMED_BYTEARRAYVAL	reject	malformed byteArrayVal literal
+R_EXPRESSION_2	reject	expression
+R_LEVEL_2	reject	level
+R_NAME_2	reject	name
+R_UNDEFINED_EXPR_INDEX	reject	undefined expr index …
+R_UNDEFINED_LEVEL_INDEX	reject	undefined level index …
+R_UNDEFINED_NAME_INDEX	reject	undefined name index …
+R_UNKNOWN_QUOTIENT_KIND	reject	unknown quotient kind …
+R_NAME_INDEX_IS	reject	name index … is already bound
+R_LEVEL_INDEX_IS	reject	level index … is already bound
+R_EXPRESSION_INDEX_IS	reject	expression index … is already bound
+R_A_META_LINE	reject	a meta line after the first line
+R_THE_FIRST_LINE	reject	the first line is not the meta header
+R_A_LINE_NOT	reject	a line not in the export format
