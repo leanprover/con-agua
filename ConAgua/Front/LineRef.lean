@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Front.LineRefine
 public import ConAgua.Front.ApplyDLineRef
-import ConAgua.Front.ApplyRecRef
+public import ConAgua.Front.ApplyRecRef
 import ConAgua.Front.ApplyExprRef
 import ConAgua.Front.LineRecLink
 public import ConAgua.Scan.LineLink
@@ -87,10 +87,12 @@ l_model frontLine_specE (p : Prog) (hf : p.lookup "front_line" = some frontLine)
   (hdl : p.lookup "apply_dline" = some applyDLine)
   (hi : p.lookup "apply_ind" = some L.Front.Ind.applyInd)
   (hd : p.lookup "apply_decl" = some applyDecl) (hk : p.lookup "decl_kind" = some declKind)
-  (hE : ExprLookups p)
+  (hE : ExprLookups p) (hpn : p.lookup "apply_nstr" = some applyNStr)
+  (hpu : p.lookup "apply_nnum" = some applyNNum) (hpl : p.lookup "apply_level" = some applyLevel)
+  (hpt : p.lookup "apply_str" = some applyStr) (hpr : p.lookup "apply_rec" = some applyRec)
   fns [hf ↦ frontLineE]
   specs [callW_spec p n "skip_ws", callW_spec p n "line_rec",
-    callE_spec p n "apply_rec",
+    applyRec_specE p hE.front hpn hpu hpl hpt hpr n,
     callE_spec p n "apply_expr", applyDLine_specE p hdl hi hd hk hE n]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE] heartbeats 1000000
   unified nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -362,23 +364,20 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
           exact mis _ (by decide) (by rw [recR_misplaced hRr]; simp [hp, hf0])
       intro hfp
       rw [frontLineE.j2.arm2 _ _ _ _ _ _ _ _ _ _ _ hpl hp7]
-      rcases h5 : callE p n "apply_rec" [R.f.pl, R.f.idx, R.f.a, R.f.c, R.f.d] m with e5 | ⟨r5, m5⟩
+      have hRf := applyRec_ref p hP.apply.decl.expr.front n hD hA hmode hP.scan b h64 hsize hm R.f r
+        hRec
+      rcases h5 : applyRecE p n m R.f.pl R.f.idx R.f.a R.f.c R.f.d with e5 | ⟨z, m5⟩
       · -- a reject: the twin's `applyRecord` fails on the record
-        rw [frontLineE.k_apply_rec.none]
+        rw [h5] at hRf; rw [frontLineE.k_apply_dline.none]
         intro hG hk
-        have hC := RefC.run_err (s₀ := ⟨m, Locals.init []⟩)
-          (applyRec_specE p hP.apply.decl.expr.front hP.apply_nstr hP.apply_nnum hP.apply_level
-            hP.apply_str hP.apply_rec n ⟨m, Locals.init []⟩ R.f.pl R.f.idx R.f.a R.f.c R.f.d)
-          (fun _ h => ErrClaim.of_cls0 h) hG.ind.nv hG.ind.nv
-          (applyRec_ref p n hD a hP.scan b h64 hsize hm hA.base.lit.1 R.f r hRec) h5
-        exact ⟨r, q', hsc, .inl ⟨recR_placed hRr _ hfp, fun hk' => .inl (hC hk')⟩⟩
-      rw [frontLineE.k_apply_rec.arm1, frontLineE.j3.arm1]
-      obtain ⟨s5, rfl, -, hW⟩ := triple_of_callW (applyRec_spec p hP.scan hP.apply.decl.expr.front
-        hP.apply_nstr hP.apply_nnum hP.apply_level hP.apply_rec hP.apply_str hP.apply.decl.expr b.data
-        n ⟨m, Locals.init []⟩ hm hA.base.lit.1.cap hA.base.lit.1.top _ _ _ _ _) (callW_of_callE h5)
-      obtain ⟨st', h1, h2, h3, h4, h5⟩ :=
-        lineRecW_refines b h64 hsize m _ hm a st hA hD hmode R.f r hRec hW
-      exact done _ st' (recR_placed hRr _ hfp) h1 h2 h3 h4 (lineRecW_dk _ _ _ _ _ _ _ _ hW).grow h5
+        exact ⟨r, q', hsc, .inl ⟨recR_placed hRr _ hfp, fun hk' => .inl (hRf hG.ind.nv hk')⟩⟩
+      rw [h5] at hRf
+      obtain ⟨y, a', hrun, hPost⟩ := hRf
+      rw [frontLineE.k_apply_dline.arm1, frontLineE.j3.arm1]
+      rcases y with st' | v
+      · exact done _ st' (recR_placed hRr _ hfp) (by simp [AM.ok, hrun]) (by simp [AM.res, hrun])
+          (by simp only [AM.st, hrun]; exact hPost.arena) hPost.state hPost.dk.grow hPost.mode
+      · exact hPost.state.elim
     · -- an expression line
       have hfe : exprLineN b.data j.toUInt64 = R.f := by rw [hjs, hF.2 hp7]
       have hX := exprLineN_link b h64 hsize j r e' hloop (by rw [hfe]; exact hpl)
@@ -394,7 +393,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
       obtain ⟨hI, hE⟩ := hX
       rcases h5 : callE p n "apply_expr" [R.f.pl, R.f.idx, R.f.a, R.f.c, R.f.d] m with e5 | ⟨r5, m5⟩
       · -- a reject: the twin's `parseExprEntryD` fails on the record
-        rw [frontLineE.k_apply_rec.none]
+        rw [frontLineE.k_apply_expr.none]
         intro hG hk
         have hC := RefC.run_err (s₀ := ⟨m, Locals.init []⟩)
           (applyExpr_specE p hP.apply.decl.expr n ⟨m, Locals.init []⟩ R.f.pl R.f.idx R.f.a R.f.c
@@ -403,7 +402,7 @@ theorem frontLine_ref {p : Prog} (hP : LineLookups p) {b : ByteArray}
           (applyExpr_ref p hP.apply.decl.expr b hsize st a n m hD hm R.f k er hI hE) h5
         have hpe : lineRecPlaced (first != 0) (.expr k er) = true := by subst hf0; rfl
         exact ⟨_, q', hsc, .inl ⟨hpe, fun hk' => .inl (ErrClaim.bind_left hC hk')⟩⟩
-      rw [frontLineE.k_apply_rec.arm1, frontLineE.j3.arm1]
+      rw [frontLineE.k_apply_expr.arm1, frontLineE.j3.arm1]
       obtain ⟨s5, rfl, -, hW⟩ := triple_of_callW (applyExpr_spec p hP.apply.decl.expr b.data hsize
         (hP.scan.get "byte_in") (hP.scan.get "hex_val") (hP.scan.get "hex4")
         (hP.scan.get "esc_sur") (hP.scan.get "esc_one") (hP.scan.get "utf8_put")
@@ -441,7 +440,8 @@ theorem frontLine_refines {p : Prog} (hP : LineLookups p) (b : ByteArray)
     invoke p (exec p n) "front_line" [i.toUInt64, first]
     ⦃fun r s' => ∀ nx, r = [1, nx] → LineStep b i (first != 0) nx st a₀ s'.mem; ⊤⦄ :=
   triple_post (RefC.triple (frontLine_specE p hP.front_line hP.apply_dline hP.apply_ind
-      hP.apply.decl.apply_decl hP.apply.decl.decl_kind hP.apply.decl.expr n s₀ i.toUInt64 first)
+      hP.apply.decl.apply_decl hP.apply.decl.decl_kind hP.apply.decl.expr hP.apply_nstr hP.apply_nnum hP.apply_level hP.apply_str
+      hP.apply_rec n s₀ i.toUInt64 first)
     (frontLine_ref hP h64 hsize n hm hR hD hok hmode i hi first)) fun r _ ⟨_, h⟩ nx hr => by
     subst hr
     rcases h.res with ⟨h0, -⟩ | ⟨nx', h1, hS⟩ | ⟨c, h1, -⟩
