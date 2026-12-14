@@ -20,11 +20,16 @@ import all ConAgua.Front.Line
 
 The name and level tables' reads and tests reject as the twin's `StateD.name`/`level` and
 `freshName`/`freshLevel` do (`name_get`, `level_get`, `name_fresh`, `level_fresh`: an undefined or
-rebound index is `.invalid`). Each function of a name or level line has a unified model
-(`docs/design/unifiede.md`) and an error claim (`RefC`, its ok half the model's own: the ok
-refinements are the `Option` models' of `StateDR.lean` and `LineRefine.lean`, through the run):
-a failure of class `≠ 0` is the twin's `parseNameEntryD`/`parseLevelEntryD` failing, its index
+rebound index is `.invalid`). Each function of a name or level line has one model, a unified one
+(`docs/design/unifiede.md`), and one refinement for both outcomes (`RefE`): an ok run is the twin's
+ok run with the memory related to its states after (`EntryPost`, `NStrPost`, `RecPost`), a failure
+of class `≠ 0` is the twin's `parseNameEntryD`/`parseLevelEntryD`/`applyRecord` failing, its index
 lookups in the twin's order.
+
+A callee outside the verdict closure is lifted by its `Option` model (`nninternW`, `tblPutW`, …);
+where that spec needs a fact of the caller's state (the slice of `intern_nstr` in the pool, the input
+bytes of `str_put_esc`) it is read through its run (`callW`) and the refinement applies the spec
+(`triple_of_callW`), so that the callers' models need no precondition.
 -/
 
 open Std.WP
@@ -90,7 +95,7 @@ end specs
 /-! ## The unified models -/
 
 /-- **`apply_nstr`'s unified model**: the reads and tests by their unified models, the interning
-and the put (outside the verdict closure) lifted. -/
+(through its run) and the put (by its `Option` model) lifted. -/
 l_model applyNStr_specE (p : Prog) (hL : FrontLookups p)
     (hp : p.lookup "apply_nstr" = some applyNStr)
   fns [hp ↦ applyNStrE]

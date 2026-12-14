@@ -18,9 +18,13 @@ import all ConAgua.Front.ApplyExpr
 The expression table's read and test reject as the twin's `StateD.expr` and `freshExpr` do
 (`expr_get`, `expr_fresh`: an undefined or rebound index is `.invalid`), and an expression line
 reads names and levels by the rejecting `name_get` and `level_get` (`ApplyRecRef.lean`). Each
-function of an expression line that reads a table has a unified model and an error claim (`RefC`,
-its ok half `True`: the ok refinement is `applyExprW_refines`'s, through the run): a failure of
-class `≠ 0` is the twin's `parseExprEntryD` failing, its lookups in the twin's order (`exprOp`).
+function of an expression line that reads a table has one model, a unified one, and one refinement
+for both outcomes (`RefE`): an ok run is the twin's ok run with the memory related to its states
+after (`NodePost`, `LsPost`, `EntryPost`), a failure of class `≠ 0` is the twin's `parseExprEntryD`
+failing, its lookups in the twin's order (`exprOp`). Callees outside the verdict closure are lifted
+by their `Option` models (`mkAppW`, `ceinternW`, `tblPutW`, …), or, where the spec needs a fact of
+the caller's state (`intern_ls`, the literals, `num_end`, `read_nat`), read through their runs
+(`callW`) and their specs applied in the refinement.
 -/
 
 open Std.WP
@@ -68,7 +72,7 @@ end specs
 /-! ## The unified models -/
 
 /-- **`node_bin`'s unified model**: the reads by their unified models, the node's interning
-(outside the verdict closure) lifted. -/
+(outside the verdict closure) by its `Option` model. -/
 l_model nodeBin_specE (p : Prog) (hE : ExprLookups p)
   fns [hE.node_bin ↦ nodeBinE]
   specs [exprGet_specE p hE n,

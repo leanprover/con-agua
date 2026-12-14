@@ -30,8 +30,8 @@ no hexadecimal pairs (`c` the code, `badUtf8W`, `badSurW` or `badHexW`), `(1, ne
 `meta` header changes nothing. A number of more than 18 digits aborts
 (`docs/deviations.md`, D2), as does a full pool or table.
 
-The models here are the name and level steps' (`lineRecW` with `apply_rec`'s spec; `applyStrW`
-with `apply_str`'s, generated); `front_line`'s own model is generated and refined in `LineRef.lean`
+The name and level steps (`apply_rec`, `apply_str`) have unified models, refined for both outcomes
+in `ApplyRecRef.lean`; `front_line`'s own model is generated and refined in `LineRef.lean`
 (`frontLine_ref`).
 -/
 
@@ -200,68 +200,5 @@ theorem ScanLookups.slow {p : Prog} (h : ScanLookups p) : ProgHas p L.Scan.SlowO
   refine ProgHas.cons (h.get "skip_members") ?_
   refine ProgHas.cons (h.get "skip_after_member") ?_
   exact ProgHas.nil
-
-/-- **The model of `apply_str`** (generated): `applyStrW`, the body `[c, d)` unescaped into the
-pool (`str_put_esc`, its slice at the old top) and applied (`apply_nstr`), the top back to the
-slice's start on a hit. -/
-l_model applyStr_spec (p : Prog) (hS : ScanLookups p) (hL : FrontLookups p)
-    (hpn : p.lookup "apply_nstr" = some applyNStr) (hpt : p.lookup "apply_str" = some applyStr)
-    (hE : ExprLookups p) (b : Array UInt8)
-  fns [hpt ↦ applyStrW void]
-  specs [strPutEsc_specW p b (hS.get "byte_in") (hS.get "hex_val") (hS.get "hex4")
-      (hS.get "esc_sur") (hS.get "esc_one") (hS.get "utf8_put") (hS.get "str_put_esc") n,
-    applyNStr_spec p hL hpn n]
-  pre [s₀.mem.arr8 IN = b ∧ pcap s₀.mem < 2 ^ 63 ∧ s₀.mem.top.toNat ≤ pcap s₀.mem]
-  keep [hE.no_st8]
-  grind [arena_grind] finish [Keep.size]
-
-/-- `apply_str`'s drop of the slice: the top back to `o` when the `nstr` counts are still `n0`,
-`n1` (the name node existed). -/
-def strDropW (o n0 n1 : Word) (m : Mem) : Mem :=
-  if rdW (m.arr64 CTL) 36 = n0 ∧ rdW (m.arr64 CTL) 37 = n1 then m.set64 CTL 0 o else m
-
-/-- `apply_str`'s tail after `apply_nstr`: the drop. -/
-theorem applyStrW_kn (b : Array UInt8) (o n0 n1 : Word) (x : Option Mem) :
-    applyStrW.k_apply_nstr b o n0 n1 x = x.map (strDropW o n0 n1) := by
-  cases x with
-  | none => rfl
-  | some m => simp only [applyStrW.k_apply_nstr, strDropW, Option.map_some]; split <;> rfl
-
-/-- A name or level line with fields `f`, applied. -/
-def lineRecW (b : Array UInt8) (m : Mem) (pl idx a c d : Word) : Option Mem :=
-  if pl = 0 then none
-  else if pl = 7 then some m
-  else if idx = NONE ∨ a = NONE then none
-  else if pl = 1 then applyStrW b m idx a c d
-  else if c = NONE ∧ (pl = 2 ∨ pl = 4 ∨ pl = 5) then none
-  else if pl = 2 then applyNNumW m idx a c
-  else applyLevelW m idx (pl - 2) a c
-
-section spec
-variable (p : Prog) (hS : ScanLookups p) (hL : FrontLookups p)
-  (hpn : p.lookup "apply_nstr" = some applyNStr) (hpu : p.lookup "apply_nnum" = some applyNNum)
-  (hpl : p.lookup "apply_level" = some applyLevel)
-  (hpr : p.lookup "apply_rec" = some applyRec) (hpt : p.lookup "apply_str" = some applyStr)
-  (hE : ExprLookups p)
-  (b : Array UInt8)
-include hS hL hpn hpu hpl hpr hpt hE
-
-theorem applyRec_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (hpool : pcap s₀.mem < 2 ^ 63)
-    (htop : s₀.mem.top.toNat ≤ pcap s₀.mem)
-    (pl idx a c d : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "apply_rec" [pl, idx, a, c, d]
-    ⦃fun _ s' => LocEq s' s₀ ∧ lineRecW b s₀.mem pl idx a c d = some s'.mem; ⊤⦄ := by
-  rw [invoke_eq _ hpr]
-  simp only [callFn, applyRec]
-  cases n with
-  | zero => vcgen [exec] <;> grind
-  | succ n =>
-    sym only [lang_grind, arena_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
-        applyStr_spec p hS hL hpn hpt hE b n,
-        applyNNum_spec p hL hpu n, applyLevel_spec p hL hpl n] <;> finish [lineRecW, NONE]
-
-end spec
 
 end L.Front
