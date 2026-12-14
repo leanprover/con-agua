@@ -72,6 +72,12 @@ theorem DK.tset64 (m : Mem) (t i v : Word) : DK m (m.set64 (tierA POOL t) i v) :
 theorem DK.ofAbove {m m' : Mem} (h : Above64 m m') : DK m m' :=
   DK.ofFrame h (not_low_tier _ (by simp [DECL])) (not_low_tier _ (by simp [DLP]))
 
+theorem DK.putK {b : ArrId} (hb : TblIx b) {i : Word} {x : Option (Word × Mem)} {m m' : Mem}
+    (hx : ∀ w m₁, x = some (w, m₁) → DK m m₁) (h : putK b i x = some m') : DK m m' := by
+  obtain ⟨w, m₁, h1, -, hp⟩ := putK_eq h
+  refine (hx w m₁ h1).trans (DK.ofFrame (tblPutW_frame hb hp) ?_ ?_) <;>
+    rcases hb with rfl | rfl | rfl <;> decide
+
 section loops
 variable (b : Array UInt8)
 
