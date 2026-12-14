@@ -488,14 +488,14 @@ def dindAlloc : FunDecl := lfn (n) locals (o) {
 }
 
 /-- `ind_cv(q, name, lps, type)`: `parseCVD` (name, type, universe parameters, in that order),
-written as the constant value (`CV.size` words, `RecLayout/CV.lean`) at `DIND[q]`; the universe parameters are `lp_put`'s slice
+written as the constant value (`CV.size` words, `RecLayout/CV.lean`) at `DIND[q]`; the universe parameters are `lp_put0`'s slice
 (`ApplyDecl.lean`, the same pool). -/
 -- con-ron: ConRon/Arena/Frontend/ExportC.lean:229-236 ConRon.Arena.Frontend.parseCVD
 @[no_expose, l_impl ConRon.Arena.Frontend.parseCVD]
 def indCv : FunDecl := lfn (q, nm, lps, ty) locals (n, t, o, l) {
   n := call name_get0(nm);
   t := call expr_get0(ty);
-  (o, l) := call lp_put(lps);
+  (o, l) := call lp_put0(lps);
   DIND.u64[q] := n;
   DIND.u64[q + ⟪CV.lpsOff⟫] := o + 1;
   DIND.u64[q + ⟪CV.lpsLen⟫] := l;

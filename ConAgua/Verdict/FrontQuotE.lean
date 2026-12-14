@@ -127,10 +127,7 @@ open L.Scan.Utf8 (byteW)
 open L.Scan.Member
 open L.Scan.Member (nextMemberN)
 
-/-- **The quotient-kind converse**: a `quot` record whose kind con-leche reads as one of the four
-kinds does not have flag `0`. -/
-def DeclQuotR (d : DeclRec) (f : DFld) : Prop :=
-  ∀ cv k, d = .quot cv k → (k = "type" ∨ k = "ctor" ∨ k = "lift" ∨ k = "ind") → f.flag ≠ 0
+open L.Front (DeclQuotR)
 
 /-- `QuotLR` and the quotient-kind converse. -/
 def QuotLR' (b : ByteArray) (seen : UInt32) (st : String × List Nat × Nat × Nat) (f : DFld) : Prop :=
@@ -352,13 +349,7 @@ namespace L.Front
 open ConAgua.Front.FieldsLink ConLeche.Frontend L.Front.Fields
 open L.Scan.Line (scanLineLoop)
 
-/-- **The quotient-kind converse on the declaration lines of `b`**: what `rec_decl_line` reads at
-a line con-leche's loop reads as a declaration record satisfies `DeclQuotR`. -/
-def QuotLink (b : ByteArray) : Prop :=
-  ∀ (j : USize) (r : LineRec) (e : USize) (d : DeclRec),
-    scanLineLoop b j true 0 0 .absent = .ok r e → (declLineN b.data j.toUInt64).pl ≠ 0 → r = .decl d →
-      DeclQuotR d (declLineN b.data j.toUInt64)
-
+/-- **The scanner's quotient-kind converse holds on every input** (`QuotLink`, `LineRef.lean`). -/
 theorem quotLink (h64 : System.Platform.numBits = 64) (b : ByteArray) (hsize : b.size < 2 ^ 63) :
     QuotLink b := by
   intro j r e d h h0 hr

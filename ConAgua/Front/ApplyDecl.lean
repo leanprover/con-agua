@@ -35,11 +35,14 @@ is unchanged. Here the declarations are two word arrays:
 
 The functions:
 * `lp_put(v)`: the universe parameter list whose `[` is at `v`, read again from the input (the
-  traversal of `itemsN`, as `ls_put`), each item a name id looked up in `NID`, the handle words
-  appended to `DLP`; returns the slice `(top, count)`.
-* `decl_kind(pl, hk, hn, flag)`: the record kind and its hint word, or `abort` where con-ron
-  declines (an unsafe axiom or opaque, a definition whose safety is not `safe`), fails (an unknown
-  quotient kind) or where the record is not applied here (`inductive`, a string with an escape).
+  traversal of `itemsN`, as `ls_put`), each item a name id looked up in `NID` (`name_get`: an
+  unbound one is the twin's reject), the handle words appended to `DLP`; returns the slice
+  `(top, count)`. `lp_put0(v)` reads by `name_get0` (class `0`), for an inductive block's
+  install.
+* `decl_kind(pl, hk, hn, flag)`: the record kind and its hint word, or `fail` where con-ron
+  declines (an unsafe axiom or opaque, a definition whose safety is not `safe`) or fails (an
+  unknown quotient kind), `abort` where the record is not applied here (`inductive`, a string
+  with an escape).
 * `decl_push(k, n, o, l, t, v, q, h)`: appends a record.
 * `decl_cv(name, lps, type)`: con-ron's `parseCVD`, the name and type handles and the universe
   parameters' slice (`lp_put`).
@@ -75,7 +78,7 @@ def lpLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
       if e <= i { DLP.u64[0] := top + cnt; return (top, cnt) };
       x := call read_nat(i, e);
       if x == 18446744073709551615 { abort R_LONG_NUMBER };
-      h := call name_get0(x);
+      h := call name_get(x);
       if len(DLP.u64) <= 1 + top + cnt { abort R_CAP_TABLE };
       DLP.u64[1 + top + cnt] := h;
       cnt += 1;
@@ -92,6 +95,38 @@ def lpLoop : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
   top := DLP.u64[0];
   i := v + 1;
   ⟪lpLoop⟫;
+  return (0, 0)
+}
+
+def lpLoop0 : Stmt := lblk (v, i, top, cnt, c, e, x, h) {
+  while 0 == 0 {
+    if len(IN.u8) <= i { DLP.u64[0] := top + cnt; return (top, cnt) };
+    c := IN.u8[i];
+    if c == 93 { DLP.u64[0] := top + cnt; return (top, cnt) };
+    if (48 <= c && c <= 57) || c == 45 {
+      e := call num_end(i);
+      if e <= i { DLP.u64[0] := top + cnt; return (top, cnt) };
+      x := call read_nat(i, e);
+      if x == 18446744073709551615 { abort R_LONG_NUMBER };
+      h := call name_get0(x);
+      if len(DLP.u64) <= 1 + top + cnt { abort R_CAP_TABLE };
+      DLP.u64[1 + top + cnt] := h;
+      cnt += 1;
+      i := e
+    } else {
+      i += 1
+    }
+  }
+}
+
+/-- `lp_put` where the twin does not read the universe parameter names at that point (an unbound
+name aborts with class `0`): an inductive block's install (`ind_cv`).
+con-ron: ConRon/Arena/Frontend/ExportC.lean:437-487 ConRon.Arena.Frontend.processLineCoreD -/
+@[no_expose] def lpPut0 : FunDecl := lfn (v) locals (i, top, cnt, c, e, x, h) {
+  if len(DLP.u64) == 0 { abort };
+  top := DLP.u64[0];
+  i := v + 1;
+  ⟪lpLoop0⟫;
   return (0, 0)
 }
 
@@ -172,7 +207,10 @@ def lpPutW (b : Array UInt8) (m : Mem) (v : Word) : Option Mem :=
   };
   if pl == 22 { return (3, 0) };
   if pl == 23 { if flag != 0 { if flag == 1 { fail R_UNSAFE_OPAQUE_DECLARATION }; abort }; return (4, 0) };
-  if pl == 24 { if flag == 5 { abort R_ESCAPED_STRING }; if flag == 0 || 4 < flag { abort }; return (5, flag) };
+  if pl == 24 {
+    if flag == 5 { abort R_ESCAPED_STRING }; if flag == 0 { fail R_UNKNOWN_QUOTIENT_KIND }; if 4 < flag { abort };
+    return (5, flag)
+  };
   abort
 }
 
@@ -210,8 +248,8 @@ def pushW (m : Mem) (k n o l t v q h : Word) : Option Mem :=
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:437-487 ConRon.Arena.Frontend.processLineCoreD -/
 @[no_expose] def declCv : FunDecl := lfn (name, lps, type) locals (n, t, o, l) {
-  n := call name_get0(name);
-  t := call expr_get0(type);
+  n := call name_get(name);
+  t := call expr_get(type);
   (o, l) := call lp_put(lps);
   return (n, t, o, l)
 }
@@ -222,7 +260,7 @@ def applyDecl : FunDecl :=
     lfn (pl, name, lps, type, value, hk, hn, flag) locals (n, t, o, l, k, q, v, z) {
   (n, t, o, l) := call decl_cv(name, lps, type);
   (k, q) := call decl_kind(pl, hk, hn, flag);
-  if k == 2 || k == 3 || k == 4 { v := call expr_get0(value) } else { v := 0 };
+  if k == 2 || k == 3 || k == 4 { v := call expr_get(value) } else { v := 0 };
   z := call decl_push(k, n, o, l, t, v, q, hn);
   return 0
 }
@@ -269,7 +307,7 @@ theorem declCvW_of_cv {b : Array UInt8} {m m₁ : Mem} {name lps type : Word}
 
 /-- The declaration functions with everything they call, on top of `exprProg`. -/
 def declProg : Prog := exprProg ++
-  [("lp_put", lpPut), ("decl_kind", declKind), ("decl_push", declPush), ("decl_cv", declCv),
+  [("lp_put", lpPut), ("lp_put0", lpPut0), ("decl_kind", declKind), ("decl_push", declPush), ("decl_cv", declCv),
    ("apply_decl", applyDecl)]
 
 /-- Every word array of the front end's layout (`POOL`‥`Front.EIDS`) 128 words (all zero), the input `[0, 1]`. -/
@@ -317,6 +355,7 @@ universe parameter words. -/
 structure DeclLookups (p : Prog) : Prop where
   expr : ExprLookups p
   lp_put : p.lookup "lp_put" = some lpPut
+  lp_put0 : p.lookup "lp_put0" = some lpPut0
   decl_kind : p.lookup "decl_kind" = some declKind
   decl_push : p.lookup "decl_push" = some declPush
   decl_cv : p.lookup "decl_cv" = some declCv
@@ -340,7 +379,7 @@ theorem lpLoop_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : S
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
         L.Scan.Leaves.numEnd_spec p hE.expr.skip_digits hE.expr.num_end b hb64 n,
         L.Front.Fields.readNat_spec p b hE.expr.read_nat n,
-        nameGet0_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
+        nameGet_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
 
 theorem lpLoop_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
     ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
@@ -364,6 +403,44 @@ theorem lpPut_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St
       vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
         lpLoop_step_spec p hE b hb n] <;> finish [lpPutW]
 
+theorem lpLoop0_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
+    ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
+    exec p n lpLoop0
+    ⦃fun r s' => r ≠ .brk ∧ r.retOr [0, 0] = [s₀.loc 2, lsCntN b (s₀.loc 1) (s₀.loc 3)] ∧
+      lpLoopM b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 3) = some s'.mem; ⊤⦄ := by
+  induction n generalizing s₀ with
+  | zero => vcgen [exec] <;> grind
+  | succ n ih =>
+    rw [exec, step_while (w := lpLoop0) rfl]
+    have hb64 : b.size < 2 ^ 64 := by omega
+    sym (gen := 16) only [lang_grind, arena_grind] =>
+      vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, ld64, st64, ih,
+        L.Scan.Leaves.numEnd_spec p hE.expr.skip_digits hE.expr.num_end b hb64 n,
+        L.Front.Fields.readNat_spec p b hE.expr.read_nat n,
+        nameGet0_spec p hE.expr.front n] <;> finish [NONE, St.setLoc]
+
+theorem lpLoop0_step_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St) :
+    ⦃fun s => s = s₀ ∧ s.mem.arr8 IN = b⦄
+    step p (exec p n) lpLoop0
+    ⦃fun r s' => r ≠ .brk ∧ r.retOr [0, 0] = [s₀.loc 2, lsCntN b (s₀.loc 1) (s₀.loc 3)] ∧
+      lpLoopM b s₀.mem (s₀.loc 2) (s₀.loc 1) (s₀.loc 3) = some s'.mem; ⊤⦄ :=
+  Triple.step_exec (lpLoop0_spec p hE b hb (n + 1) s₀)
+
+theorem lpPut0_spec (b : Array UInt8) (hb : b.size < 2 ^ 63) (n : Nat) (s₀ : St)
+    (hm : s₀.mem.arr8 IN = b) (v : Word) :
+    ⦃fun s => s = s₀⦄
+    invoke p (exec p n) "lp_put0" [v]
+    ⦃fun r s' => LocEq s' s₀ ∧ r = [rdW (s₀.mem.arr64 DLP) 0, lsCntN b (v + 1) 0] ∧
+      lpPutW b s₀.mem v = some s'.mem; ⊤⦄ := by
+  rw [invoke_eq _ hE.lp_put0]
+  simp only [callFn, lpPut0]
+  cases n with
+  | zero => vcgen [exec] <;> grind
+  | succ n =>
+    sym only [lang_grind, arena_grind] =>
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
+        lpLoop0_step_spec p hE b hb n] <;> finish [lpPutW]
+
 theorem declPush_spec (n : Nat) (s₀ : St) (k nm o l t v q h : Word) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "decl_push" [k, nm, o, l, t, v, q, h]
@@ -382,10 +459,10 @@ end specs
 (`dcvW_cv`). -/
 l_model declCv_spec (p : Prog) (hE : DeclLookups p) (b : Array UInt8) (hb : b.size < 2 ^ 63)
   fns [hE.decl_cv ↦ dcvW list]
-  specs [nameGet0_spec p hE.expr.front n, exprGet0_spec p hE.expr n, lpPut_spec p hE b hb n]
+  specs [nameGet_spec p hE.expr.front n, exprGet_spec p hE.expr n, lpPut_spec p hE b hb n]
   pre [s₀.mem.arr8 IN = b]
   keep [hE.expr.no_st8]
-  grind [arena_grind] guards ["name_get0", "expr_get0"]
+  grind [arena_grind] guards ["name_get", "expr_get"]
 
 theorem dcvW_cv {b : Array UInt8} {m m₁ : Mem} {name lps type : Word} {r : List Word}
     (h : dcvW b m name lps type = some (r, m₁)) :

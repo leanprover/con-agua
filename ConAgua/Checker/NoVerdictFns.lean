@@ -181,7 +181,7 @@ def nvFns : List L.FnName :=
    "lit_match_str", "lit_name_at", "lit_nat_sized", "lit_needs", "lit_proj", "lit_push",
    "lit_push_bytes", "lit_push_str", "lit_shape_ok", "lit_to_ctor_if_nat", "lits_stored",
    "loose_bvars_bounded_fast", "lp_app", "lp_forall", "lp_fvar", "lp_go", "lp_lam", "lp_let",
-   "lp_let_tail", "lp_lookup", "lp_proj", "lp_put", "lp_rb_let", "lp_substl", "lq_clear",
+   "lp_let_tail", "lp_lookup", "lp_proj", "lp_put", "lp_put0", "lp_rb_let", "lp_substl", "lq_clear",
    "lq_find", "lq_put", "ls_find", "ls_match", "ls_node", "ls_push", "lsb_clear", "lsb_find",
    "lsb_go", "lsb_node", "lsb_put", "lsp_find", "lsp_put", "lsq_clear", "lsq_find", "lsq_put",
    "lv_always_zero", "lv_apd", "lv_cases", "lv_cases_at", "lv_comb", "lv_dist1", "lv_dist2",

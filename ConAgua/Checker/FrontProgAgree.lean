@@ -125,7 +125,7 @@ def frontFns : List FnName :=
    "expr_get", "expr_get0", "mk_app", "mk_lam", "mk_forall", "mk_let", "mk_proj", "ls_put", "intern_ls", "intern_const",
    "nat_dec", "intern_lit", "intern_lit_str", "rec_decl_obj", "decl_code", "if_reset", "ifr_alloc",
    "ind_obj", "vi_unsafe", "vi_flags_go", "vi_nparams", "vi_map", "vi_listed", "ifl_nodup", "vi_tail", "dind_alloc",
-   "inst_types", "inst_ctors", "inst_recs", "decl_push", "lp_put", "hex_val", "hints_num", "scan_rules",
+   "inst_types", "inst_ctors", "inst_recs", "decl_push", "lp_put", "lp_put0", "hex_val", "hints_num", "scan_rules",
    "esc_sur", "lit_hash", "nstr_find", "nstr_push", "der_b", "intern_app", "intern_lam", "intern_forall",
    "intern_letE", "intern_proj", "ls_find", "ls_push", "const_find", "const_push", "dec_chunk", "nat_mad",
    "nat_dec_chunks", "nat_dec_split", "nat_dec_big", "nat_mul", "mul_zeros", "mul_row", "sub_row",
