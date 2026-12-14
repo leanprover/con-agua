@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndRealSpine
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr

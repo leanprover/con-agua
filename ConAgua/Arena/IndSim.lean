@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.IndPosSpec.MatesW
-public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.SimLib
 
 @[expose] public section

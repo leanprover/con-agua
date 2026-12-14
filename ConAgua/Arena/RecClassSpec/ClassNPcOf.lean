@@ -14,7 +14,10 @@ import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.IndDecStab
 public import ConAgua.Arena.IndPartsSpec.MemberNames
 import all ConAgua.Arena.RecClass
-public import ConAgua.Arena.IndStubs
+import ConAgua.Arena.IWFrame
+import ConAgua.Arena.GrindAttr
+import ConAgua.L.GrindAttr
+import Std.Tactic.BVDecide.Normalize.BitVec
 public import ConAgua.Arena.RecClass
 public import ConAgua.Arena.Env
 import ConAgua.L.ModelGen

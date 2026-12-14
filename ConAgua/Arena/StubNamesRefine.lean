@@ -12,7 +12,8 @@ public import ConAgua.Arena.DeclHeader
 public import ConAgua.Arena.SimLib
 import all ConAgua.Arena.StubNames
 public import ConAgua.Arena.StubNames
-public import ConAgua.Arena.IndStubs
+import ConAgua.Arena.IWFrame
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 @[expose] public section
 

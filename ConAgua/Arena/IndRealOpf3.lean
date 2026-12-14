@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 import ConAgua.Arena.IndRealOpf2
 import ConAgua.Arena.DeclNatCv
 import ConAgua.Arena.IndRealAbs

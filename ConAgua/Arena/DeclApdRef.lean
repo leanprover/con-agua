@@ -1,7 +1,9 @@
 module
 
 public import ConAgua.Arena.DeclApdSpec
-public import ConAgua.Arena.IndStubs
+import ConAgua.Arena.IWFrame
+public import ConAgua.Arena.StoreDen
+public import ConAgua.Arena.LevelArena
 import Std.Tactic.BVDecide.Normalize.Bool
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic

@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 import ConAgua.Arena.IndRealAbs
 public import ConAgua.Arena.WalkLiftRefine
 import ConAgua.Arena.CoreWalks

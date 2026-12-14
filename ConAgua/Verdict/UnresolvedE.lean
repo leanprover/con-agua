@@ -10,7 +10,6 @@ import ConAgua.L.ModelGen
 import ConAgua.Arena.DefEqLeaves
 import ConAgua.Arena.LitView
 import ConAgua.Checker.NoVerdictTree
-public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndView
 public import ConAgua.Arena.Verdict
 public import ConAgua.Checker.NoVerdictFns

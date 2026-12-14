@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 import ConAgua.Arena.IndRealMemoCr
 public import ConAgua.Arena.IndSumSpec.StructProjArgP
 import ConAgua.Arena.IndInstallSpec.DomsW

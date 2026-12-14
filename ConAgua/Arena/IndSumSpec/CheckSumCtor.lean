@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndSumSpec.SumProg
 import ConAgua.Arena.IndSumSpec.FieldDomsResolve
 import ConAgua.Arena.IndSumSpec.StructCtorResidOk

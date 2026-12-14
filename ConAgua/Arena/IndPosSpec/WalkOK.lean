@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndDecStab
 
 @[expose] public section

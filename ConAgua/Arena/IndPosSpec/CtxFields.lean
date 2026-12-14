@@ -1,7 +1,6 @@
 module
 
 import ConAgua.Arena.IndPosSpec.NestKeyMap
-public import ConAgua.Arena.IndStubs
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 public import Std.Tactic.BVDecide.Normalize.Prop

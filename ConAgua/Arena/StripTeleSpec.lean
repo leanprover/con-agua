@@ -4,7 +4,8 @@ public import ConAgua.Arena.IndView
 import ConAgua.Arena.IndMaster
 public import ConAgua.Arena.StripTele
 public import ConAgua.L.ProgHas
-public import ConAgua.Arena.IndStubs
+public import ConAgua.Arena.WhnfBase
+import ConAgua.Arena.IWFrame
 import ConAgua.Front.Preserve
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr

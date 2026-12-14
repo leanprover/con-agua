@@ -10,7 +10,8 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.WP.Tactic
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.IndPos
-public import ConAgua.Arena.IndStubs
+import ConAgua.Arena.IWFrame
+import ConAgua.Arena.View
 public import ConAgua.Arena.IndView
 import all ConAgua.Arena.IndPos
 import all ConAgua.Arena.IndPos2

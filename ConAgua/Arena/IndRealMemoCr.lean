@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 public import ConAgua.Arena.IndRealCrF
 import ConAgua.Arena.ConstsResolveFRefine2
 import ConAgua.Arena.IndReal

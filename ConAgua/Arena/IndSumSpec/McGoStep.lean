@@ -4,7 +4,10 @@ import ConAgua.Arena.LdRd
 import ConAgua.L.ModelGen
 public import ConAgua.Arena.IndPosSpec.NodeV
 public import ConAgua.Arena.BvarBRefine
-public import ConAgua.Arena.IndStubs
+public import ConAgua.Arena.HbMemoRel
+import ConAgua.Arena.IWFrame
+import ConAgua.Scan.Common
+import ConAgua.Front.Preserve
 public import ConAgua.Arena.IndView
 public import ConAgua.Arena.IndSum
 import ConAgua.Arena.GrindAttr

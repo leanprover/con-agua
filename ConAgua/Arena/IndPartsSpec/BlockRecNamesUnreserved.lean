@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Arena.IndStubs
 import ConAgua.L.VcSubst
 public import ConAgua.Arena.IndCallM
 public import ConAgua.Arena.IndDecStab
