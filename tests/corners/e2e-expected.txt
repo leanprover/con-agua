@@ -12,8 +12,8 @@
 1 hints_lone_surrogate.ndjson
 1 natval_bad_utf8.ndjson
 1 natval_lone_surrogate.ndjson
-# A bad string on the last line: with a newline after it a reject; with none con-leche rejects too,
-# the checker exits 3 (D62, accepted by ruling): its claim needs the newline.
+# A bad string on the last line: a reject, with a newline after it or without one (D62, fixed by
+# ronsync21: the copy the streaming driver scans fails as the line in place does).
 1 last_line_bad_string_newline.ndjson
 1 last_line_bad_string_no_newline.ndjson
 # `natVal` digits written with escapes (con-leche #641 decodes them): con-leche's nat_divmod_ok.ndjson
