@@ -1,14 +1,12 @@
 module
 
 public import ConAgua.Arena.Verdict
-import ConAgua.Front.ApplyDeclRefine
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConLeche.Frontend.ExportC
 public import ConLeche.Frontend.Scan.Records
-import ConAgua.Front.ApplyExprRefine
 public import ConAgua.Front.DeclIface
 public import ConAgua.Front.StateDR
 

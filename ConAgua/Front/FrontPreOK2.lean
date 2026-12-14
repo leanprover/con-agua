@@ -6,7 +6,6 @@ import ConAgua.Front.IndFieldsLink3
 import ConAgua.Front.IndInstallRefine5
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Checker.NoVerdictTree
-import ConAgua.Front.ApplyDeclRefine
 import ConAgua.Front.IndApplyRefine
 import ConAgua.Front.IndInstallRefine3
 import ConAgua.Front.IndInstallRefine4

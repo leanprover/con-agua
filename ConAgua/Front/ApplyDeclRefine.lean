@@ -1,7 +1,6 @@
 module
 
 import ConAgua.Front.ApplyExprRefine
-public import ConAgua.Front.DeclIface
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConAgua.Front.StateDR
 
@@ -24,7 +23,7 @@ open L.Arena
 open ConRon.Arena ConLeche
 open ConRon.Arena.Frontend
 open ConLeche.Frontend
-open L.Front.Fields (rdNatN NONE itemsN listN DFld itemsN_end itemsN_close itemsN_digit
+open L.Front.Fields (rdNatN NONE itemsN listN itemsN_end itemsN_close itemsN_digit
   itemsN_noprog itemsN_other)
 open ConAgua.Front.FieldsLink
 open L.Scan.Leaves (numEndN)

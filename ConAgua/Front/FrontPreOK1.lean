@@ -1,6 +1,5 @@
 module
 
-import ConAgua.Front.ApplyDeclRefine
 public import ConAgua.Front.DeclCvRef
 public import ConAgua.Front.Line
 public import Std.Tactic.BVDecide.Normalize.Prop

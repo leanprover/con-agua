@@ -5,8 +5,6 @@ public import ConAgua.Front.IndApplySpec3
 public import ConAgua.Front.FieldsDeclSpec
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Front.FieldsDeclLink
-public import ConAgua.Front.DeclCvRef
-public import ConAgua.Front.ApplyDeclRefine
 import all ConAgua.Front.ApplyDecl
 import all ConAgua.Front.IndApply
 import all ConAgua.Front.Line
