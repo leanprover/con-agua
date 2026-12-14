@@ -3,6 +3,7 @@ module
 public import ConAgua.Verdict.FrontE
 public import ConRon.Bridge.Frontend.Lines
 public import ConAgua.Front.IndValidTwin
+public import ConAgua.Verdict.FrontOrderE
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 public import ConAgua.L.ModelGen
@@ -95,6 +96,10 @@ theorem forIn_done_exR {α β : Type} (f : α → β → AM (ForInStep β)) (a :
   obtain ⟨z, h1, b, rfl, h2⟩ := hd
   exact ⟨b, forIn_doneR' f a xs init S h0 j hj b h h1, h2⟩
 
+theorem exSwap {β : Type} {x : AM β} {a : AState} {Q : β → Prop}
+    (h : ∃ z, x.run a = .ok (z, a) ∧ Q z) : ∃ z, Q z ∧ x.run a = .ok (z, a) := by
+  obtain ⟨z, h1, h2⟩ := h; exact ⟨z, h2, h1⟩
+
 theorem exInv_of {α : Type} {X : AM (RecordVerdict ⊕ α)} {a : AState}
     (h : ∃ z, X.run a = .ok (z, a) ∧ ∃ w, z = .inl (.invalid w)) :
     ∃ w, X.run a = .ok (.inl (.invalid w), a) := by
@@ -108,15 +113,14 @@ set_option hygiene false in
 /-- The recursor loop of `validateIndD`, stopping at the failing record. -/
 macro "recsfail_tac" : tactic => `(tactic| (
   rw [hnest, ite_eq_right Bool.false_ne_true]
-  obtain ⟨j, hj, hpre, rn, hrn, hfc⟩ := hF
-  apply exInv_of
-  refine run_bind_exR (P := LoopInv) ?_ ?_
+  obtain ⟨j, hj, hpre, hfc0⟩ := hF
+  refine StopsV.bind (P := LoopInv) ?_ ?_
   rotate_left
   · rintro ⟨o, u⟩ ⟨w, hw⟩
     try simp only at hw
     subst hw
-    exact ⟨_, rfl, w, rfl⟩
-  refine forIn_done_exR _ a _ _
+    exact .inl ⟨_, ⟨w, rfl⟩, rfl⟩
+  refine StopsV.loop' _ a _ _
     (fun _ => ((none : Option (RecordVerdict ⊕ List (IndCtorRec × NIdx) × Nat)), ())) rfl j hj _ ?rstep ?rdone
   case rstep =>
     intro j hj
@@ -157,6 +161,11 @@ macro "recsfail_tac" : tactic => `(tactic| (
       · rfl
   case rdone =>
     try simp only []
+    unfold StopsV
+    rcases hfc0 with ⟨ce, hce, hcl⟩ | ⟨rn, hrn, hfc⟩
+    · exact .inr ⟨ce, run_bind_err' hce _, hcl⟩
+    left
+    apply exSwap
     rw [run_bind _ _ a _ hrn]
     obtain ⟨xr, hxr⟩ := hRN _ _ hrn
     rcases hfc with hp | ⟨hp, hm | ⟨hm, hn | ⟨hn, T, hv, jj, hjj, hjj', hpre2, hT, kk, hk2, hne⟩⟩⟩
@@ -209,11 +218,12 @@ theorem validateIndD_recsFail {st : StateD} {a : AState} {tys : List IndTypeRec}
     (hRN : NamesReadR st a) (hRV : ViewReadR a)
     (hAR : ∀ r ∈ rcs, (r.all.mapM st.name).run a = .ok (TN, a))
     (hrW : ∀ r ∈ rcs, nPd + r.numIndices < 2 ^ 64) :
-    ∃ w, (ConRon.Arena.Frontend.validateIndD st tys cts rcs).run a = .ok (.inl (.invalid w), a) := by
-
+    StopsV (ConRon.Arena.Frontend.validateIndD st tys cts rcs) a
+      (fun z => ∃ w, z = .inl (.invalid w)) := by
   unfold ConRon.Arena.Frontend.validateIndD
   simp only [hV.safe, hV.flags, Bool.false_eq_true, ite_false]
   rw [← hV.np1, ite_eq_left hV.np2]
+  unfold StopsV
   rw [run_bind _ _ a _ hV.tn, run_bind _ _ a _ (allMismatchD_none hV.allT hAR),
     run_bind _ _ a _ hV.tt, run_bind _ _ a _ hV.ls, run_bind _ _ a _ hV.cn]
   rw [ite_eq_left hV.nodup]
@@ -260,6 +270,7 @@ theorem validateIndD_recsFail {st : StateD} {a : AState} {tys : List IndTypeRec}
   have htk : ordered.take (fpos LS LS.length) = ordered := by
     rw [fpos_full, hV.flen, ← hV.ordlen, List.take_length]
   simp only [hzl, htk]
+  show StopsV _ a _
   recsfail_tac
 
 end L.Front.Ind

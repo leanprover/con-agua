@@ -760,7 +760,7 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
     (htyn : 1 ≤ tyn.toNat) (htyb : tyn.toNat + tn.toNat ≤ topN m₀ IFL + 1)
     (hTNw : ∀ i, i < tn.toNat → (wd m₀ IFL (tyn.toNat + i)).toNat < 2 ^ 32) (p : Prog) (f : Word) :
     ∀ n (m : Mem) (j : Word), IExt m₀ m → TopOK m →
-      RefC (closedNV p _root_.L.Checker.nvFns = true) (viAllGoE p n m o cnt tyn tn f j)
+      RefC True (viAllGoE p n m o cnt tyn tn f j)
         (AllGoPost st a xs al (islice m₀ tyn.toNat tn.toNat) m j)
         (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) j) := by
   intro n
@@ -791,7 +791,7 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
     have r12 : rdW (m₁.arr64 IFR) (o + 13 * j + 12) = wd m₀ IFR (o.toNat + 13 * j.toNat + 12) := by
       rw [wd_eq, hq 12 (by decide), hE₁.wdR]; rfl
     rw [r11, r12]
-    have hI := viIdsGo_ref (G := closedNV p _root_.L.Checker.nvFns = true) p hD a (al xs[j.toNat])
+    have hI := viIdsGo_ref (G := True) p hD a (al xs[j.toNat])
       n1 f12 (fun c hc => (n3 c hc).1) n m₁ 0 hE₁ a2 (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
       (by rw [f12]; exact n2)
     rcases hg : viIdsGoE p n m₁ (wd m₀ IFR (o.toNat + 13 * j.toNat + 11))
@@ -833,7 +833,7 @@ theorem allGo_ref {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : AState)
     -- the rest, given the comparison's outcome `u`
     have hrest : ∀ u : Word, (u ≠ 0 ↔ ((al xs[j.toNat]).mapM st.name).run a =
           .ok (islice m₀ tyn.toNat tn.toNat, a)) →
-        RefC (closedNV p _root_.L.Checker.nvFns = true) (viAllGoE.j1 p n o cnt tyn tn f j (o + 13 * j) u m₂)
+        RefC True (viAllGoE.j1 p n o cnt tyn tn f j (o + 13 * j) u m₂)
           (AllGoPost st a xs al (islice m₀ tyn.toNat tn.toNat) m j)
           (AllGoErr st a xs al nm (islice m₀ tyn.toNat tn.toNat) j) := by
       intro u hu
