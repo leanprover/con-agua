@@ -107,3 +107,31 @@ stages. `level_get0` has no reader left and is gone.
   a reject at an item is `st.level` failing there, the earlier items read (`List.mapM_cons`); the
   pool writes keep the level table (`TblR.frame`) and the input.
 * `front_line` reads `apply_expr` through its run, as `apply_rec`.
+
+### Changes (stage 2)
+
+* `ApplyExpr.lean`: `expr_get`, `expr_fresh` reject; `expr_get0` (class `0`) in `exprProg` and
+  `ExprLookups`; `ls_put`, `node_proj`, `node_const` and `expr_node`'s `sort` read by `name_get`,
+  `level_get` again. `ApplyDecl.lean` (`decl_cv`, the value), `IndApply.lean` (`vi_map_go`,
+  `vi_ctor`, `ind_cv`, `parse_rule_d`) and their proofs (`ApplyDLineRef`, `IndApplySpec`,
+  `IndApplySpec2`, `FrontViE`) move to `expr_get0`. `level_get0` is deleted.
+* `ApplyExprRef.lean` (new): the unified specs of `expr_get`, `expr_fresh`; the unified models of
+  `node_bin`, `node_let`, `node_proj`, `ls_put` (its loop `lsPutE.loop1`), `node_const`,
+  `expr_node`, `apply_expr`; `read_ref`, `fresh_ref`, `liftK_cls0`; the claims `nodeBin_ref`,
+  `nodeLet_ref`, `nodeProj_ref`, `lsLoopE_ref`, `lsPut_ref`, `nodeConst_ref`, `exprNode_ref`
+  (by `ExprR`, against `exprOp`), `applyExpr_ref` (against `parseExprEntryD_eq`).
+* `LineRef.lean`: `apply_expr` through `callE_spec`; the expression arm's error by
+  `applyExpr_ref`.
+* `TblR.getE_rej`/`freshE_rej` also give `i ≠ TOMB` (the index word is the record's id).
+* `FrontRun.lean`: `frontAllProg_expr` gains the `expr_get0` field; `frontFns` gains `expr_get0`,
+  loses `level_get0` (272).
+* Fixtures (`tests/corners`): ten expression lines (`expr_*`), con-ron 1 on each, this branch 1.
+
+### Checks (stage 2)
+
+* `scripts/gates.sh`: 17 OK (after `ApplyExprRef`'s imports for `shake`).
+* `diff-e2e --refs`: 843/843 agree, REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0;
+  `rounds_forward_ref` exits 1 now (`rejected: undefined expr index …`), as con-leche expects.
+  `tests/corners`: 26 agree, 1 INCOMPLETE (`natval_escaped_digits`, D60).
+* `init435` (`--jobs=1`, `instructions:u`, one run, accept): 203.165556 G (master before the lane
+  203.152739 G: +0.006 %).
