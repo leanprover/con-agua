@@ -48,27 +48,30 @@ variable {b : ByteArray} {m₀ : Mem} {st : StateD} (hD : StateDR m₀ st) (a : 
   (hlen : tn.toNat = tys.length) (hbnd : to.toNat + 13 * tys.length < 2 ^ 63)
 include hD hF hlen hbnd
 
-theorem listedGoW_twin : ∀ (n : Nat) (m m' : Mem) (j : Word), listedGoW n m to tn j = some m' →
-    IExt m₀ m → TopOK m → j ≤ tn →
-    ∃ L : List (List NIdx), ((tys.drop j.toNat).mapM fun t : ConLeche.Frontend.IndTypeRec => t.ctors.mapM st.name).run a = .ok (L, a) ∧
-      IExt m m' ∧ TopOK m' ∧ topN m' IFL = topN m IFL + L.flatten.length ∧
-      L.flatten = islice m' (topN m IFL + 1) L.flatten.length ∧
-      (∀ c, c < L.flatten.length → (wd m' IFL (topN m IFL + 1 + c)).toNat < 2 ^ 32) ∧
-      L.map List.length = (tys.drop j.toNat).map fun t : ConLeche.Frontend.IndTypeRec => t.ctors.length := by
+/-- **`vi_listed_go`, both outcomes**: from type record `j` on, an ok run is the twin's `mapM` of
+the constructor lists (each `mapM st.name`), pushed in order; a failure of class `≠ 0` is that
+`mapM` failing. -/
+theorem viListedGo_ref {G : Prop} (p : Prog) : ∀ (n : Nat) (m : Mem) (j : Word), IExt m₀ m → TopOK m →
+    j ≤ tn →
+    RefC G (viListedGoE p n m to tn j)
+      (fun v => ∃ L : List (List NIdx), ((tys.drop j.toNat).mapM fun t : ConLeche.Frontend.IndTypeRec =>
+          t.ctors.mapM st.name).run a = .ok (L, a) ∧
+        IExt m v.2 ∧ TopOK v.2 ∧ topN v.2 IFL = topN m IFL + L.flatten.length ∧
+        L.flatten = islice v.2 (topN m IFL + 1) L.flatten.length ∧
+        (∀ c, c < L.flatten.length → (wd v.2 IFL (topN m IFL + 1 + c)).toNat < 2 ^ 32) ∧
+        L.map List.length = (tys.drop j.toNat).map fun t : ConLeche.Frontend.IndTypeRec => t.ctors.length)
+      (ErrClaim ((tys.drop j.toNat).mapM fun t : ConLeche.Frontend.IndTypeRec => t.ctors.mapM st.name) a) := by
   intro n
   induction n with
-  | zero => intro m m' j h; simp [listedGoW] at h
+  | zero => intro m j _ _ _; simp only [viListedGoE.eq_def]; exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n ih =>
-    intro m m' j h hE hT hj
-    simp only [listedGoW] at h
-    split at h
-    · rename_i htj
-      cases h
+    intro m j hE hT hj
+    by_cases htj : tn ≤ j
+    · rw [viListedGoE.arm1 _ _ _ _ _ _ htj]
       have : j.toNat = tys.length := by
         have := UInt64.le_iff_toNat_le.mp hj; have := UInt64.le_iff_toNat_le.mp htj; omega
-      refine ⟨[], by rw [this, List.drop_length]; rfl, IExt.refl _, hT, by simp, by simp [islice],
+      exact ⟨[], by rw [this, List.drop_length]; rfl, IExt.refl _, hT, by simp, by simp [islice],
         by simp, by rw [this, List.drop_length]; rfl⟩
-    rename_i htj
     have hjt : j < tn := UInt64.not_le.mp htj
     have hjn := UInt64.lt_iff_toNat_lt.mp hjt
     have hk : j.toNat < tys.length := by omega
@@ -77,23 +80,25 @@ theorem listedGoW_twin : ∀ (n : Nat) (m m' : Mem) (j : Word), listedGoW n m to
       widx _ _ _ _ (by simp; omega)
     have hi4 : (to + 13 * j + 4).toNat = to.toNat + 13 * j.toNat + 4 :=
       widx _ _ _ _ (by simp; omega)
-    rcases hg : idsGoW n m (rdW (m.arr64 IFR) (to + 13 * j + 3)) (rdW (m.arr64 IFR) (to + 13 * j + 4)) 0 with _ | m₁ <;> rw [hg] at h
-    · rw [listedGoW.k_vi_ids_go.none] at h; cases h
-    rw [listedGoW.k_vi_ids_go.arm1] at h
-    rcases hq : listedGoW n m₁ to tn (j + 1) with _ | m₂ <;> rw [hq] at h
-    · rw [listedGoW.k_vi_listed_go.none] at h; cases h
-    rw [listedGoW.k_vi_listed_go.arm1] at h
-    cases h
-    have h := hq
-    rw [wd_eq, wd_eq, hi3, hi4, hE.wdR, hE.wdR] at hg
+    rw [viListedGoE.arm2 _ _ _ _ _ _ htj]
+    rw [wd_eq, wd_eq, hi3, hi4, hE.wdR, hE.wdR]
     have hnums' := hnums.ext hE
     obtain ⟨n1, n2, n3⟩ := hnums'
-    obtain ⟨i1, i2, i3, i4⟩ := idsGoW_facts n m m₁ _ _ 0 hg hT (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
-      (by rw [hc4]; exact n2)
+    obtain ⟨m1, m2, m3⟩ := hnums
+    have hI := viIdsGo_ref (G := G) p hD a tys[j.toNat].ctors m1 hc4
+      (fun c hc => (m3 c hc).1) n m 0 hE hT (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+      (by rw [hc4]; exact m2)
+    rcases hg : viIdsGoE p n m (wd m₀ IFR (to.toNat + 13 * j.toNat + 3))
+      (wd m₀ IFR (to.toNat + 13 * j.toNat + 4)) 0 with e | ⟨u, m₁⟩
+    · rw [hg] at hI
+      rw [viListedGoE.k_vi_ids_go.none]
+      intro hG hc
+      rw [List.drop_eq_getElem_cons hk, List.mapM_cons]
+      exact ErrClaim.bind_left (by simpa using hI hG) hc
+    rw [hg] at hI
+    obtain ⟨i1, i2, i3, i4⟩ := hI
     simp only [show (0 : Word).toNat = 0 from rfl, Nat.sub_zero, hc4] at i3 i4
     have hj1 := _root_.L.toNat_add_one_of_word_lt j tn hjt
-    obtain ⟨L, lr, le, lt, ltop, lfl, lb, llen⟩ := ih m₁ m' (j + 1) h (hE.trans i1) i2
-      (UInt64.le_iff_toNat_le.mpr (by rw [hj1]; exact hjn))
     have hl0 : (tys[j.toNat].ctors.mapM st.name).run a =
         .ok (islice m₁ (topN m IFL + 1) tys[j.toNat].ctors.length, a) := by
       refine mapM_run_idx _ a _ _ (islice_length _ _ _) (fun c hc => ?_)
@@ -102,6 +107,18 @@ theorem listedGoW_twin : ∀ (n : Nat) (m m' : Mem) (j : Word), listedGoW n m to
       have hn := n3 c hc
       rw [← hn.1]
       exact (lkW_name hD a (by rw [← lkW_congr (hE.tbl NID (.inl rfl))]; exact this)).1
+    rw [viListedGoE.k_vi_ids_go.arm1]
+    have hR := ih m₁ (j + 1) (hE.trans i1) i2 (UInt64.le_iff_toNat_le.mpr (by rw [hj1]; exact hjn))
+    rcases hq : viListedGoE p n m₁ to tn (j + 1) with e | ⟨u', m'⟩
+    · rw [hq] at hR
+      rw [viListedGoE.k_vi_listed_go.none]
+      intro hG hc
+      rw [hj1] at hR
+      rw [List.drop_eq_getElem_cons hk, List.mapM_cons]
+      exact ErrClaim.bind_right hl0 (ErrClaim.bind_left (hR hG)) hc
+    rw [hq] at hR
+    rw [viListedGoE.k_vi_listed_go.arm1]
+    obtain ⟨L, lr, le, lt, ltop, lfl, lb, llen⟩ := hR
     refine ⟨islice m₁ (topN m IFL + 1) tys[j.toNat].ctors.length :: L, ?_, i1.trans le, lt, ?_, ?_, ?_, ?_⟩
     · rw [hj1] at lr
       rw [List.drop_eq_getElem_cons hk, List.mapM_cons, run_bind _ _ a _ hl0, run_bind _ _ a _ lr]
@@ -128,26 +145,33 @@ theorem listedGoW_twin : ∀ (n : Nat) (m m' : Mem) (j : Word), listedGoW n m to
     · rw [List.drop_eq_getElem_cons hk, List.map_cons, List.map_cons, islice_length, llen, hj1]
 
 include hD hF hlen hbnd in
-/-- **`vi_listed` is the twin's `listed`**: its flattening is the slice `(fo, x)` the model pushed. -/
-theorem listedW_twin {n : Nat} {m m' : Mem} {fo x : Word} (h : listedW n m to tn = some (fo, x, m'))
-    (hE : IExt m₀ m) (hT : TopOK m) :
-    ∃ L : List (List NIdx), (tys.mapM fun t : ConLeche.Frontend.IndTypeRec => t.ctors.mapM st.name).run a = .ok (L, a) ∧
-      IExt m m' ∧ TopOK m' ∧ fo.toNat = topN m IFL + 1 ∧ x.toNat = L.flatten.length ∧
-      topN m' IFL = topN m IFL + L.flatten.length ∧ L.flatten = islice m' fo.toNat L.flatten.length ∧
-      (∀ c, c < L.flatten.length → (wd m' IFL (fo.toNat + c)).toNat < 2 ^ 32) ∧
-      L.map List.length = tys.map fun t : ConLeche.Frontend.IndTypeRec => t.ctors.length := by
+/-- **`vi_listed`, both outcomes**: an ok run is the twin's `listed`, its flattening the slice
+`(fo, x)` the model pushed; a failure of class `≠ 0` is the twin's `listed` failing. -/
+theorem viListed_ref {G : Prop} (p : Prog) {n : Nat} {m : Mem} (hE : IExt m₀ m) (hT : TopOK m) :
+    RefC G (viListedE p n m to tn)
+      (fun v => ∃ L : List (List NIdx), (tys.mapM fun t : ConLeche.Frontend.IndTypeRec =>
+          t.ctors.mapM st.name).run a = .ok (L, a) ∧
+        IExt m v.2.2 ∧ TopOK v.2.2 ∧ v.1.toNat = topN m IFL + 1 ∧ v.2.1.toNat = L.flatten.length ∧
+        topN v.2.2 IFL = topN m IFL + L.flatten.length ∧ L.flatten = islice v.2.2 v.1.toNat L.flatten.length ∧
+        (∀ c, c < L.flatten.length → (wd v.2.2 IFL (v.1.toNat + c)).toNat < 2 ^ 32) ∧
+        L.map List.length = tys.map fun t : ConLeche.Frontend.IndTypeRec => t.ctors.length)
+      (ErrClaim (tys.mapM fun t : ConLeche.Frontend.IndTypeRec => t.ctors.mapM st.name) a) := by
   cases n with
-  | zero => simp [listedW] at h
+  | zero => exact fun _ hk => absurd Err.cls_outOfFuel hk
   | succ n =>
-  rw [listedW.arm1] at h
-  rcases ha : allocW m IFL 0 with _ | ⟨lo, m₁⟩ <;> simp only [ha, listedW.k_ifl_alloc, reduceCtorEq] at h
-  rcases hg : listedGoW n m₁ to tn 0 with _ | m₂ <;> simp only [hg, listedW.k_vi_listed_go, reduceCtorEq] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl, rfl⟩ := h
+  rw [viListedE.arm1]
+  rcases ha : allocW m IFL 0 with _ | ⟨lo, m₁⟩
+  · rw [liftE_none]; simp only [viListedE.k_ifl_alloc]; exact fun _ hk => absurd Err.cls_oob hk
+  rw [liftE_some]; simp only [viListedE.k_ifl_alloc]
   obtain ⟨a1, a2, a3, a4⟩ := allocW_ok hT ha
   simp only [show (0 : Word).toNat = 0 from rfl, Nat.add_zero] at a4
-  obtain ⟨L, l1, l2, l3, l4, l5, l6, l7⟩ := listedGoW_twin hD a tys to tn hF hlen hbnd n m₁ _ 0 hg
-    (hE.trans a1) a2 (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+  have hR := viListedGo_ref hD a tys to tn hF hlen hbnd (G := G) p n m₁ 0 (hE.trans a1) a2
+    (UInt64.le_iff_toNat_le.mpr (Nat.zero_le _))
+  rcases hg : viListedGoE p n m₁ to tn 0 with e | ⟨u, m₂⟩
+  · rw [hg] at hR; simp only [viListedE.k_vi_listed_go]
+    exact fun hG => by simpa using hR hG
+  rw [hg] at hR; simp only [viListedE.k_vi_listed_go]
+  obtain ⟨L, l1, l2, l3, l4, l5, l6, l7⟩ := hR
   simp only [show (0 : Word).toNat = 0 from rfl, List.drop_zero] at l1 l7
   have hlt := l3.1
   have htop := l3.2
@@ -159,6 +183,7 @@ theorem listedW_twin {n : Nat} {m m' : Mem} {fo x : Word} (h : listedW n m to tn
     rw [e0]; show topN m₂ IFL = _; rw [l4, a4]
   have hlo : lo.toNat ≤ (rdW (m₂.arr64 IFL) 0 + 1).toNat := by
     rw [_root_.L.toNat_add_of_lt _ _ (by simp; omega)]; simp; omega
+  dsimp only
   rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr hlo),
     _root_.L.toNat_add_of_lt _ _ (by simp; omega), hw, a3]
   simp only [UInt64.toNat_one]; omega
