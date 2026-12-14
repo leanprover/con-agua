@@ -27043,7 +27043,7 @@ jne .Lca_apply_decl_221E
 movq 32(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 112(%rsp)
 jmp .Lca_apply_decl_221X
 .Lca_apply_decl_221E:
@@ -78917,7 +78917,7 @@ movq %rax, 24(%rsp)
 movq 16(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 32(%rsp)
 movq 8(%rsp), %rdi
 subq $1, %r14
@@ -90343,9 +90343,10 @@ cmpq $112, %rax
 jb ca_exhausted
 subq $40, %rsp
 movq %rdi, (%rsp)
+movq $1129, %rbx
 movq 30272(%r15), %rax
 cmpq (%rsp), %rax
-ja ca_error
+ja ca_abort
 cmpq $-1, (%rsp)
 je ca_error
 movq (%rsp), %rdi
@@ -90356,8 +90357,9 @@ call ca_f_esp_find
 movq %rax, 8(%rsp)
 movq %rdi, 16(%rsp)
 movq %r8, 24(%rsp)
+movq $1129, %rbx
 cmpq $0, 8(%rsp)
-jne ca_error
+jne ca_abort
 movq $0, %rax
 jmp .Lca_expr_fresh_0R
 .Lca_expr_fresh_0Z:
@@ -90394,8 +90396,9 @@ call ca_f_esp_find
 movq %rax, 8(%rsp)
 movq %rdi, 16(%rsp)
 movq %r8, 24(%rsp)
+movq $1105, %rbx
 cmpq $0, 8(%rsp)
-je ca_error
+je ca_abort
 movq 16(%rsp), %rax
 shlq $2, %rax
 addq $3, %rax
@@ -90407,6 +90410,50 @@ jmp .Lca_expr_get_0R
 .Lca_expr_get_0Z:
 movq $0, %rax
 .Lca_expr_get_0R:
+addq $40, %rsp
+ret
+ca_f_expr_get0:
+movq %rsp, %rax
+subq 8(%r15), %rax
+cmpq $112, %rax
+jb ca_exhausted
+subq $40, %rsp
+movq %rdi, (%rsp)
+movq 30272(%r15), %rax
+cmpq (%rsp), %rax
+jbe .Lca_expr_get0_1E
+movq (%rsp), %rax
+cmpq 4232(%r15), %rax
+jae ca_error
+movq 952(%r15), %rcx
+movl (%rcx,%rax,4), %eax
+jmp .Lca_expr_get0_0R
+jmp .Lca_expr_get0_1X
+.Lca_expr_get0_1E:
+.Lca_expr_get0_1X:
+cmpq $-1, (%rsp)
+je ca_error
+movq (%rsp), %rdi
+movq $0, %r8
+subq $1, %r14
+jb ca_exhausted
+call ca_f_esp_find
+movq %rax, 8(%rsp)
+movq %rdi, 16(%rsp)
+movq %r8, 24(%rsp)
+cmpq $0, 8(%rsp)
+je ca_error
+movq 16(%rsp), %rax
+shlq $2, %rax
+addq $3, %rax
+cmpq 2648(%r15), %rax
+jae ca_error
+movq 1008(%r15), %rcx
+movq (%rcx,%rax,8), %rax
+jmp .Lca_expr_get0_0R
+.Lca_expr_get0_0Z:
+movq $0, %rax
+.Lca_expr_get0_0R:
 addq $40, %rsp
 ret
 ca_f_expr_get_d:
@@ -90742,7 +90789,7 @@ jne .Lca_expr_node_21E
 movq 8(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_level_get0
+call ca_f_level_get
 movq %rax, 32(%rsp)
 movq 32(%rsp), %rdi
 subq $1, %r14
@@ -118070,7 +118117,7 @@ movq %rax, 32(%rsp)
 movq 24(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 40(%rsp)
 movq 16(%rsp), %rdi
 subq $1, %r14
@@ -140538,50 +140585,6 @@ movq $0, %rax
 .Lca_level_get_0R:
 addq $40, %rsp
 ret
-ca_f_level_get0:
-movq %rsp, %rax
-subq 8(%r15), %rax
-cmpq $112, %rax
-jb ca_exhausted
-subq $40, %rsp
-movq %rdi, (%rsp)
-movq 30264(%r15), %rax
-cmpq (%rsp), %rax
-jbe .Lca_level_get0_1E
-movq (%rsp), %rax
-cmpq 4224(%r15), %rax
-jae ca_error
-movq 944(%r15), %rcx
-movl (%rcx,%rax,4), %eax
-jmp .Lca_level_get0_0R
-jmp .Lca_level_get0_1X
-.Lca_level_get0_1E:
-.Lca_level_get0_1X:
-cmpq $-1, (%rsp)
-je ca_error
-movq (%rsp), %rdi
-movq $0, %r8
-subq $1, %r14
-jb ca_exhausted
-call ca_f_lsp_find
-movq %rax, 8(%rsp)
-movq %rdi, 16(%rsp)
-movq %r8, 24(%rsp)
-cmpq $0, 8(%rsp)
-je ca_error
-movq 16(%rsp), %rax
-shlq $2, %rax
-addq $3, %rax
-cmpq 2640(%r15), %rax
-jae ca_error
-movq 1000(%r15), %rcx
-movq (%rcx,%rax,8), %rax
-jmp .Lca_level_get0_0R
-.Lca_level_get0_0Z:
-movq $0, %rax
-.Lca_level_get0_0R:
-addq $40, %rsp
-ret
 ca_f_level_put:
 movq %rsp, %rax
 subq 8(%r15), %rax
@@ -152551,7 +152554,7 @@ je ca_abort
 movq 48(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_level_get0
+call ca_f_level_get
 movq %rax, 56(%rsp)
 movq 64(%rsp), %rax
 andq $1, %rax
@@ -184285,7 +184288,7 @@ movq %r8, 8(%rsp)
 movq (%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 16(%rsp)
 movq 8(%rsp), %rdi
 subq $1, %r14
@@ -184522,7 +184525,7 @@ je ca_abort
 movq (%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 24(%rsp)
 movq 16(%rsp), %rdi
 subq $1, %r14
@@ -194956,7 +194959,7 @@ movq 984(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 24(%rsp)
 movq 16(%rsp), %rax
 movq (%rsp), %rcx
@@ -249703,7 +249706,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 96(%rsp)
 movq 32(%rsp), %rdi
 movq 96(%rsp), %r8
@@ -250065,7 +250068,7 @@ movq 976(%r15), %rax
 movq (%rax,%rdi,8), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 48(%rsp)
 .Lca_vi_map_go_21X:
 movq 48(%rsp), %rdi
@@ -256197,7 +256200,7 @@ jne .Lca_pre_apply_decl_221E
 movq 32(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 112(%rsp)
 jmp .Lca_pre_apply_decl_221X
 .Lca_pre_apply_decl_221E:
@@ -257092,7 +257095,7 @@ movq %rax, 24(%rsp)
 movq 16(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 32(%rsp)
 movq 8(%rsp), %rdi
 subq $1, %r14
@@ -257963,7 +257966,7 @@ jne .Lca_pre_expr_node_21E
 movq 8(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_level_get0
+call ca_f_level_get
 movq %rax, 32(%rsp)
 movq 32(%rsp), %rdi
 subq $1, %r14
@@ -259295,7 +259298,7 @@ movq %rax, 32(%rsp)
 movq 24(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_expr_get
+call ca_f_expr_get0
 movq %rax, 40(%rsp)
 movq 16(%rsp), %rdi
 subq $1, %r14
@@ -265081,7 +265084,7 @@ je ca_abort
 movq 48(%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_level_get0
+call ca_f_level_get
 movq %rax, 56(%rsp)
 movq 64(%rsp), %rax
 andq $1, %rax
@@ -265955,7 +265958,7 @@ movq %r8, 8(%rsp)
 movq (%rsp), %rdi
 subq $1, %r14
 jb ca_exhausted
-call ca_f_name_get0
+call ca_f_name_get
 movq %rax, 16(%rsp)
 movq 8(%rsp), %rdi
 subq $1, %r14

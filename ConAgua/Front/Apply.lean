@@ -42,7 +42,7 @@ array with its size in `CTL`, and a memo-library table for the ids past it.
 
 The functions:
 * `name_get(i)`, `level_get(i)`: the handle of a bound id (`StateD.name`/`level`), the twin's
-  reject `undefined … index` if unset; `name_get0(i)`, `level_get0(i)` abort with class `0`
+  reject `undefined … index` if unset; `name_get0(i)` aborts with class `0`
   there instead (the reads the twin does not make at that point: an inductive block's install).
 * `name_fresh(i)`, `level_fresh(i)`: the twin's reject `… index … is already bound` if the id is
   bound (`StateD.freshName`/`freshLevel`).
@@ -82,12 +82,6 @@ con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:122-127 ConRon.Arena.Frontend.StateD.level
 con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
 @[no_expose] def levelGet : FunDecl := tblGetG LID "lsp_find" R_UNDEFINED_LEVEL_INDEX
-
-/-- `level_get` where the twin does not read the level table at that point (an unbound id aborts
-with class `0`).
-con-ron: ConRon/Arena/Frontend/ExportC.lean:122-127 ConRon.Arena.Frontend.StateD.level
-con-leche: ConLeche/Frontend/IdTable.lean:39-41 ConLeche.Frontend.IdTable.get? -/
-@[no_expose] def levelGet0 : FunDecl := tblGetG LID "lsp_find" 0
 
 /-- con-ron: ConRon/Arena/Frontend/ExportC.lean:149-154 ConRon.Arena.Frontend.StateD.freshName
 con-leche: ConLeche/Frontend/IdTable.lean:56-65 ConLeche.Frontend.IdTable.bound -/
@@ -249,7 +243,7 @@ def frontProg : Prog :=
    ("nsp_find", memoFindG (spS NID)), ("nsp_put", memoPutG (spS NID)),
    ("lsp_find", memoFindG (spS LID)), ("lsp_put", memoPutG (spS LID)),
    ("name_get", nameGet), ("level_get", levelGet), ("name_get0", nameGet0),
-   ("level_get0", levelGet0), ("name_fresh", nameFresh),
+   ("name_fresh", nameFresh),
    ("level_fresh", levelFresh), ("name_put", namePut), ("level_put", levelPut),
    ("front_init", frontInit), ("apply_nstr", applyNStr),
    ("apply_nnum", applyNNum), ("apply_level", applyLevel), ("str_put", strPut)]
@@ -301,7 +295,7 @@ id aborts. -/
 #guard (frontRuns frontMem [("front_init", []), ("apply_nnum", [300, 0, 1]),
   ("apply_nnum", [300, 0, 2])]).isNone
 #guard (frontRuns frontMem [("front_init", []), ("name_get", [300])]).isNone
-/- The rejects: a rebound name or level id, an unbound one (`name_get0`, `level_get0`: class `0`). -/
+/- The rejects: a rebound name or level id, an unbound one (`name_get0`: class `0`). -/
 #guard frontAbort frontMem [("front_init", []), ("apply_nnum", [0, 0, 1])] == some R_NAME_INDEX_IS
 #guard frontAbort frontMem [("front_init", []), ("apply_nnum", [1, 2, 1])] ==
   some R_UNDEFINED_NAME_INDEX
@@ -312,7 +306,6 @@ id aborts. -/
 #guard frontAbort frontMem [("front_init", []), ("apply_level", [1, 4, 7, 0])] ==
   some R_UNDEFINED_NAME_INDEX
 #guard frontAbort frontMem [("front_init", []), ("name_get0", [300])] == some 0
-#guard frontAbort frontMem [("front_init", []), ("level_get0", [300])] == some 0
 /- `str_put` past the input's end aborts. -/
 #guard (frontRuns frontMem [("str_put", [3, 6])]).isNone
 
@@ -350,7 +343,6 @@ structure FrontLookups (p : Prog) : Prop where
   name_get : p.lookup "name_get" = some nameGet
   level_get : p.lookup "level_get" = some levelGet
   name_get0 : p.lookup "name_get0" = some nameGet0
-  level_get0 : p.lookup "level_get0" = some levelGet0
   name_fresh : p.lookup "name_fresh" = some nameFresh
   level_fresh : p.lookup "level_fresh" = some levelFresh
   nsp_find : p.lookup "nsp_find" = some (memoFindG (spS NID))
@@ -381,12 +373,6 @@ theorem nameGet0_spec (n : Nat) (s₀ : St) (i : Word) :
     invoke p (exec p n) "name_get0" [i]
     ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem NID i = true ∧ r = [tblW s₀.mem NID i]; ⊤⦄ :=
   tblGetG_spec p NID "nsp_find" hL.nsp_find _ _ hL.name_get0 n s₀ i
-
-theorem levelGet0_spec (n : Nat) (s₀ : St) (i : Word) :
-    ⦃fun s => s = s₀⦄
-    invoke p (exec p n) "level_get0" [i]
-    ⦃fun r s' => s' = s₀ ∧ tblOK s₀.mem LID i = true ∧ r = [tblW s₀.mem LID i]; ⊤⦄ :=
-  tblGetG_spec p LID "lsp_find" hL.lsp_find _ _ hL.level_get0 n s₀ i
 
 theorem nameFresh_spec (n : Nat) (s₀ : St) (i : Word) :
     ⦃fun s => s = s₀⦄
