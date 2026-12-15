@@ -846,7 +846,7 @@ theorem utf8Encode_hex (l : List Char) :
     ((∀ x ∈ l.utf8Encode.data.toList, HexN x.toNat) ↔ (∀ ch ∈ l, HexN ch.toNat)) ∧
       ((∀ ch ∈ l, HexN ch.toNat) → l.utf8Encode.size = l.length) := by
   induction l with
-  | nil => simp [List.utf8Encode]
+  | nil => simp [List.utf8Encode_eq_toByteArray]
   | cons ch l ih =>
     rw [List.utf8Encode_cons, List.utf8Encode_singleton]
     have hc := utf8EncodeChar_hex ch

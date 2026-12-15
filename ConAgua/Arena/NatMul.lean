@@ -524,7 +524,7 @@ theorem mrowLoop_spec (n : Nat) (s₀ : St) (h : MRowInv P0 C s₀) :
       Nat.reduceEqDiff, reduceIte] at *)
     all_goals first
       | (with_reducible apply mrow_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 /-- `mul_row`'s carry ripple. -/
 def MCarryInv (P0 : Array Word) (C : Nat) (s : St) : Prop :=
@@ -556,7 +556,7 @@ theorem mcarryLoop_spec (n : Nat) (s₀ : St) (h : MCarryInv P0 C s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq, bne_iff_ne, ne_eq] at *)
     all_goals first
       | (with_reducible apply carry_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, Off.mono, off_split]
+      | grind [arena_grind, lang_grind, Off.mono, off_split]
 
 theorem mrowLoop_step_spec (n : Nat) (s₀ : St) (h : MRowInv P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) mrowLoop ⦃fun r s' => MRowPost P0 C s₀ r s'; ⊤⦄ :=
@@ -599,7 +599,7 @@ theorem srowLoop_spec (n : Nat) (s₀ : St) (h : SRowInv P0 C s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply srow_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, sbb_inl_le]
+      | grind [arena_grind, lang_grind, sbb_inl_le]
 
 /-- `sub_row`'s borrow ripple. -/
 def SBorrowInv (P0 : Array Word) (C : Nat) (s : St) : Prop :=
@@ -631,7 +631,7 @@ theorem sborrowLoop_spec (n : Nat) (s₀ : St) (h : SBorrowInv P0 C s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq, bne_iff_ne, ne_eq] at *)
     all_goals first
       | (with_reducible apply borrow_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, Off.mono, off_split]
+      | grind [arena_grind, lang_grind, Off.mono, off_split]
 
 theorem srowLoop_step_spec (n : Nat) (s₀ : St) (h : SRowInv P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) srowLoop ⦃fun r s' => SRowPost P0 C s₀ r s'; ⊤⦄ :=
@@ -698,7 +698,7 @@ theorem zerosLoop_spec (n : Nat) (s₀ : St) (h : ZerosInv P0 C s₀) :
     all_goals first
       | (with_reducible apply zeros_step_goal <;> grind [pcap_eq])
       | (with_reducible apply zeros_off_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 theorem zerosLoop_step_spec (n : Nat) (s₀ : St) (h : ZerosInv P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) zerosLoop ⦃fun r s' => ZerosPost P0 C s₀ r s'; ⊤⦄ :=
@@ -738,7 +738,7 @@ theorem mulRow_spec (hp : p.lookup "mul_row" = some mulRow) (n : Nat) (s₀ : St
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 set_option maxHeartbeats 2000000 in
 /-- `sub_row(o, w, oa, la)`: `P[o, o + w) -= a` in place (`a` off the window). -/
@@ -768,7 +768,7 @@ theorem subRow_spec (hp : p.lookup "sub_row" = some subRow) (n : Nat) (s₀ : St
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 set_option maxHeartbeats 2000000 in
 /-- `mul_zeros(o, w)`: `P[o, o + w) := 0`. -/
@@ -792,7 +792,7 @@ theorem mulZeros_spec (hp : p.lookup "mul_zeros" = some mulZeros) (n : Nat) (s�
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 /-- A window pass at an offset inside a larger window, lifted to that window. -/
 theorem off_lift (p q : Array Word) (o k w X : Nat) (hk : k ≤ w)
@@ -905,7 +905,7 @@ theorem rowsLoop_spec (hpr : p.lookup "mul_row" = some mulRow) (n : Nat) (s₀ :
     all_goals (try and_intros)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons, Cmp.eval,
       BinOp.eval, Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, Off.trans, Off.pv_disj]
+    all_goals grind [arena_grind, lang_grind, Off.trans, Off.pv_disj]
 
 theorem rowsLoop_step_spec (hpr : p.lookup "mul_row" = some mulRow) (n : Nat) (s₀ : St)
     (h : RowsInv P0 C s₀) :
@@ -1047,7 +1047,7 @@ theorem karaProds_step (n : Nat) (ih : MulWinSpec p n) : KaraProdsSpec p (n + 1)
   all_goals (try and_intros)
   all_goals first
     | (with_reducible apply kp_frame <;> first | (with_reducible assumption) | omega)
-    | grind (splits := 4) [arena_grind, lang_grind, winop_grind]
+    | grind [arena_grind, lang_grind, winop_grind]
 
 /-- The spec of `kara_mid` at fuel `n` (`K = khalf la`, `a = a0 + a1 B^K`, `b = b0 + b1 B^K`). -/
 def KaraMidSpec (n : Nat) : Prop := ∀ (s₀ : St) (oa la ob lb sc : Word),
@@ -1102,7 +1102,7 @@ theorem karaMid_step (n : Nat) (ihw : MulWinSpec p n) (ihp : KaraProdsSpec p n) 
   all_goals first
     | (with_reducible apply kmid_frame <;> first | (with_reducible assumption) | omega)
     | omega
-    | grind (splits := 4) [arena_grind, lang_grind, winop_grind]
+    | grind [arena_grind, lang_grind, winop_grind]
 
 /-- The halving step's frame: the two halves' windows lie in the whole window. -/
 theorem halve_frame (p0 p1 p2 : Array Word) (o w s a b : Nat) (h1 : OffB p1 p0 o w s)
@@ -1204,7 +1204,7 @@ theorem mulWin_step (n : Nat) (ihw : MulWinSpec p n) (ihm : KaraMidSpec p n) :
     | (with_reducible apply halve_val <;> first | (with_reducible assumption) | grind)
     | (with_reducible apply kara_frame <;> first | (with_reducible assumption) | grind)
     | (with_reducible apply kara_val <;> first | (with_reducible assumption) | grind)
-    | grind (splits := 4) [arena_grind, lang_grind, winop_grind]
+    | grind [arena_grind, lang_grind, winop_grind]
 
 end rec
 
@@ -1283,12 +1283,12 @@ theorem natMul_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
     all_goals (try simp only [LocEq] at *)
     all_goals (try simp_all only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval,
-      reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero])
+      reduceIte, Nat.reduceEqDiff])
     all_goals split_clear_locs
     all_goals (try and_intros)
     all_goals (try have hag := nm_agree _ _ _ _ _ _ s₀.mem.top.toNat (by with_reducible assumption) (by with_reducible assumption) (by grind [Mem.top_eq]) (by grind [Mem.top_eq]))
     all_goals first
-      | (grind (splits := 20) [arena_grind, lang_grind, winop_grind, Mem.top_eq]; done)
+      | (grind [arena_grind, lang_grind, winop_grind, Mem.top_eq]; done)
       | (trace_state; sorry)
 
 end mulFn

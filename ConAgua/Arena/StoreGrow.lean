@@ -56,7 +56,7 @@ theorem zero8_rd (sa : TieredArray) (k : Word) (m : Mem) (x : Word) (hk : k.toNa
   have hx : ∀ y : Word, (y = x) = (y.toNat = x.toNat) := fun y => by
     simp [UInt64.toNat_inj]
   simp only [hx, e1, e2, e3, e4, e5, e6, e7]
-  grind (splits := 20)
+  grind
 
 /-- **The zero loop** zeroes the `8 e` words from `x` (no wrap) and changes no other word. -/
 theorem kzeroW_rd (sa : TieredArray) : ∀ (e : Nat) (x : Word) (m : Mem), x.toNat + 8 * e < 2 ^ 64 →

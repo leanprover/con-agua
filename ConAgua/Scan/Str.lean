@@ -615,7 +615,7 @@ theorem hex4_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Word)
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
         List.getD_cons_succ, Cmp.eval, BinOp.eval, beq_iff_eq] at *
-    all_goals grind (splits := 40) [lang_grind, hex4N]
+    all_goals grind [lang_grind, hex4N]
 
 end hex4
 
@@ -640,7 +640,7 @@ theorem uNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e v : Wo
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
         List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.and_eq_true, Bool.or_eq_true,
         beq_iff_eq] at *
-    all_goals grind (splits := 40) [lang_grind, uNextN]
+    all_goals grind [lang_grind, uNextN]
 
 /- `unescapeLoop_spec`: as for `hex4`, the calls of one `\u` iteration need a generation
 limit above `grind`'s default. -/

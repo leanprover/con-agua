@@ -147,15 +147,15 @@ theorem cmpStash_spec (p : Prog) (hp : p.lookup "cmp_stash" = some cmpStashL) (h
     all_goals (try simp only [L.St.setLoc_mem,
       St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, BinOp.eval] at *)
     case vc1 => grind [lang_grind]
-    all_goals rename_i hD0 hlt _ h240 _ _ _ hb1 hb2 _ hok hm
+    all_goals rename_i hD0 hlt _ h240 _ _ _ _ hb1 hb2 _ hok hm
     all_goals simp only [ite_true] at hb1 hb2 hok hm
     all_goals obtain ⟨eN, eM⟩ := stash_eqs s₀.mem (by simpa using hD0) (by simpa [L.St.setLoc_mem] using h240)
     case vc2 =>
       have hD0' : 0 < (s₀.mem.arr64 DECL).size := by simpa using hD0
-      simp only [UInt64.toNat_zero, Nat.zero_add] at hb1 hb2
+      simp only [Nat.zero_add] at hb1 hb2
       refine ⟨by rw [rdW_eq _ 0 0 rfl hD0']; simp at hlt; exact UInt64.lt_iff_toNat_lt.mp hlt,
         by rw [eN]; exact hb1, by rw [eN]; exact hb2, by rw [eM (by simpa [L.St.setLoc_mem] using h240)]; exact hok⟩
-    case vc3 => rw [hm, stashM, eM (by simpa [L.St.setLoc_mem] using h240)]; rfl
+    case vc3 => rw [hm, stashM, eM (by simpa [L.St.setLoc_mem] using h240)]
 
 /-! ## `cmp_restore()` -/
 
@@ -186,7 +186,7 @@ theorem cmpRestore_spec (p : Prog) (hp : p.lookup "cmp_restore" = some cmpRestor
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, BinOp.eval] at *)
     case vc1 => grind [lang_grind]
     all_goals rename_i hD0 hlt _ _ _ hb1 hb2
-    all_goals simp only [ite_true, UInt64.toNat_zero, Nat.zero_add] at hb1 hb2
+    all_goals simp only [ite_true, Nat.zero_add] at hb1 hb2
     all_goals have hD0' : 0 < (s₀.mem.arr64 CDECL).size := by simpa using hD0
     all_goals have eN := restoreN_eq s₀.mem hD0'
     case vc2 =>

@@ -371,7 +371,9 @@ theorem powRefused_spec (p : Prog) (hz : p.lookup "size_bytes" = some sizeBytesL
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, sizeBytes_spec p hz n]
+    -- `-simp`: vcgen's simplification evaluates the literal index `(72 : Word).toNat` to `72`,
+    -- and `getElem_rdW` reads the load at `x.toNat`
+    vcgen -simp [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, sizeBytes_spec p hz n]
     all_goals (try simp only [Cmp.eval, BinOp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, LocEq, Sig.retVal, Sig.retOr] at *)
     all_goals (try simp only [Locals.init_cons_zero, Locals.init_cons_succ, St.setLocs_cons,
@@ -401,7 +403,9 @@ theorem shiftLeftRefused_spec (p : Prog) (hz : p.lookup "size_bytes" = some size
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, sizeBytes_spec p hz n]
+    -- `-simp`: vcgen's simplification evaluates the literal index `(72 : Word).toNat` to `72`,
+    -- and `getElem_rdW` reads the load at `x.toNat`
+    vcgen -simp [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, sizeBytes_spec p hz n]
     all_goals vc_subst
     all_goals (try simp only [BinOp.eval] at *)
     case vc3 s₂ hb hloc hmem hs =>

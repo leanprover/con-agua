@@ -270,7 +270,6 @@ theorem ld64_sim {a : TieredArray} (ha : S a = true) (i : Word) : Sim S S8 (ld64
   unfold ld64
   refine Sim.get_bind fun s₁ s₂ h => ?_
   have e := h.1.1 a ha
-  dsimp only
   revert e
   generalize s₁.mem.arr64 a = A₁
   generalize s₂.mem.arr64 a = A₂
@@ -281,7 +280,6 @@ theorem ld8_sim {a : ArrId} (ha : S8 a = true) (i : Word) : Sim S S8 (ld8 a i) :
   unfold ld8
   refine Sim.get_bind fun s₁ s₂ h => ?_
   have e := h.1.2.1 a ha
-  dsimp only
   revert e
   generalize s₁.mem.arr8 a = A₁
   generalize s₂.mem.arr8 a = A₂
@@ -291,7 +289,6 @@ theorem ld8_sim {a : ArrId} (ha : S8 a = true) (i : Word) : Sim S S8 (ld8 a i) :
 theorem ld8x8_sim {b : BSrc} (hb : b.rdOk S8 = true) (i : Word) : Sim S S8 (ld8x8 b i) := by
   unfold ld8x8
   refine Sim.get_bind fun s₁ s₂ h => ?_
-  dsimp only
   rw [h.1.src8 hb]
   generalize s₂.mem.src8 b = B
   exact Sim.ite (fun _ => Sim.pure _) (fun _ => Sim.throw _) s₁ s₂ h
@@ -310,7 +307,6 @@ theorem ld32_sim {a : TieredArray} (ha : S a = true) (i : Word) : Sim S S8 (ld32
   unfold ld32
   refine Sim.get_bind fun s₁ s₂ h => ?_
   have e := h.1.1 a ha
-  dsimp only
   revert e
   generalize s₁.mem.arr64 a = A₁
   generalize s₂.mem.arr64 a = A₂
@@ -542,7 +538,6 @@ theorem step_sim (hp : readsIn p S S8 fs = true) {k : Stmt → M Sig} (hk : KSim
     intro hr; simp only [Stmt.rdOk, Bool.and_eq_true] at hr; rw [step]
     refine Sim.bind (evalE_sim i hr.1.2) fun vi => Sim.bind (evalE_sim e hr.2) fun ve =>
       Sim.get_bind fun s₁ s₂ h => ?_
-    dsimp only
     rw [h.1.src8 hr.1.1]
     generalize s₂.mem.src8 b = B
     exact Sim.ite (fun _ => Sim.bind (Sim.modify fun _ _ h => h.setLoc x _) fun _ => Sim.pure _)

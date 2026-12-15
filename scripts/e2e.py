@@ -417,7 +417,10 @@ def write_conron_pins(path, n):
     with open(src, "w") as fh:
         fh.write("import ConRon.Dump.Pins\n"
                  f"#eval IO.FS.writeFile \"{path}\" (ConRon.Dump.dumpPins (ConLeche.natOpPinSets.take {n}))\n")
-    r = lake("env", "lean", src, check=False)
+    # `lake lean`, not `lake env lean`: the pins' literal hash is con-leche's `natHash`, an
+    # `@[extern]` of the runtime's `static inline` hash whose code is only in the precompiled
+    # `ConLecheNative` library, which `lake lean` loads for the file's imports (con-leche #675)
+    r = lake("lean", src, check=False)
     os.remove(src)
     if r.returncode != 0:
         sys.exit(f"writing the con-ron pins failed:\n{(r.stdout + r.stderr)[-4000:]}")

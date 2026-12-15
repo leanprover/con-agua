@@ -711,7 +711,7 @@ theorem keyAtG1_spec (hp : p.lookup "key_at_g1" = some keyAtG1) (n : Nat) (s₀ 
     all_goals subst_vars
     all_goals first
       | (simp only [keyAtG1N, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, keyAtG1N]
+      | grind [lang_grind, keyAtG1N]
 
 attribute [local lang_grind] keyAtG2N in
 theorem keyAtG2_spec (hp : p.lookup "key_at_g2" = some keyAtG2) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i kl c : Word) :
@@ -737,7 +737,7 @@ theorem keyAtG2_spec (hp : p.lookup "key_at_g2" = some keyAtG2) (n : Nat) (s₀ 
     all_goals subst_vars
     all_goals first
       | (simp only [keyAtG2N, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, keyAtG2N]
+      | grind [lang_grind, keyAtG2N]
 
 attribute [local lang_grind] keyAtG3N in
 theorem keyAtG3_spec (hp : p.lookup "key_at_g3" = some keyAtG3) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i kl c : Word) :
@@ -758,7 +758,7 @@ theorem keyAtG3_spec (hp : p.lookup "key_at_g3" = some keyAtG3) (n : Nat) (s₀ 
     all_goals subst_vars
     all_goals first
       | (simp only [keyAtG3N, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, keyAtG3N]
+      | grind [lang_grind, keyAtG3N]
 
 attribute [local lang_grind] keyAtG4N in
 theorem keyAtG4_spec (hp : p.lookup "key_at_g4" = some keyAtG4) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i kl c : Word) :
@@ -779,7 +779,7 @@ theorem keyAtG4_spec (hp : p.lookup "key_at_g4" = some keyAtG4) (n : Nat) (s₀ 
     all_goals subst_vars
     all_goals first
       | (simp only [keyAtG4N, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, keyAtG4N]
+      | grind [lang_grind, keyAtG4N]
 
 attribute [local lang_grind] keyAtG5N in
 theorem keyAtG5_spec (hp : p.lookup "key_at_g5" = some keyAtG5) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i kl c : Word) :
@@ -800,7 +800,7 @@ theorem keyAtG5_spec (hp : p.lookup "key_at_g5" = some keyAtG5) (n : Nat) (s₀ 
     all_goals subst_vars
     all_goals first
       | (simp only [keyAtG5N, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, keyAtG5N]
+      | grind [lang_grind, keyAtG5N]
 
 attribute [local lang_grind] keyAtG6N in
 theorem keyAtG6_spec (hp : p.lookup "key_at_g6" = some keyAtG6) (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i kl c : Word) :
@@ -821,7 +821,7 @@ theorem keyAtG6_spec (hp : p.lookup "key_at_g6" = some keyAtG6) (n : Nat) (s₀ 
     all_goals subst_vars
     all_goals first
       | (simp only [keyAtG6N, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, keyAtG6N]
+      | grind [lang_grind, keyAtG6N]
 
 end keyAtGroups
 

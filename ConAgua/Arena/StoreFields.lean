@@ -448,15 +448,17 @@ NNUM⟨t⟩.count }`. -/
 def nameCnt (m : Mem) (g t : Word) : Word :=
   if g = 0 then tcnt m NANON t else if g = 1 then tcnt m NSTR t else tcnt m NNUM t
 
-/-- The checked read of a field, as `vcgen` sees it after `evalE_tld`: `oob` out of bounds. -/
+/-- The checked read of a field, as `vcgen` sees it after `evalE_tld`: `oob` out of bounds. (The
+state is read by a bind, as in `L.ld64`: `vcgen` would keep a `let` as a local definition.) -/
 def tld (R : TRec) (t i f : Word) : M Word := do
-  let m := (← get).mem
-  if (R.ad i f).toNat < (m.arr64 (tierA R.arr t)).size then return tfld m R t i f else throw .oob
+  let s ← get
+  if (R.ad i f).toNat < (s.mem.arr64 (tierA R.arr t)).size then return tfld s.mem R t i f
+  else throw .oob
 
 /-- The checked read of a node count. -/
 def tcntM (R : TRec) (t : Word) : M Word := do
-  let m := (← get).mem
-  if (R.ca + t).toNat < (m.arr64 CTL).size then return tcnt m R t else throw .oob
+  let s ← get
+  if (R.ca + t).toNat < (s.mem.arr64 CTL).size then return tcnt s.mem R t else throw .oob
 
 /-! ## Evaluation -/
 

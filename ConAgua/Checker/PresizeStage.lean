@@ -74,7 +74,7 @@ theorem presizeTables_spec (p : Prog) (hp : p.lookup "presize_tables" = some pre
       (consPresize_spec p lamCS "lam_presize" hl k · ·),
       (consPresize_spec p forallCS "forall_presize" hf k · ·)] <;> vc_subst
     all_goals (simp only [L.St.setLocs_mem, LocEq] at *)
-    rename_i m5 m4 m3 m2 m1 m0
+    rename_i m5 _ _ _ _ _ m4 m3 m2 m1 m0
     rw [m0, m1, m2, m3, m4, m5]
     exact ⟨_, _, _, rfl⟩
 

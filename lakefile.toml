@@ -17,7 +17,7 @@ rev = "ba12834902fd19e837c97d0e5ea585d41348ee7e"
 [[require]]
 name = "con-ron"
 git = "https://github.com/leanprover/con-ron"
-rev = "ec96f76147f6ccb970aabe276bffc73bcae136a6"
+rev = "f902c7760ff8f4a63d711d8427ba6b10401630da"
 subDir = "proof"
 
 [[lean_lib]]

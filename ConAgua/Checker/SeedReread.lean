@@ -152,7 +152,7 @@ theorem seedReread_bnd (p : Prog) (hp : p.lookup "seed_reread" = some seedReread
     all_goals simp only [Cmp.eval] at *
     all_goals (try simp only [L.Mem.size64_set64, size_copy64, arr64_copy64_ne _ _ _ _ _ _
       (show (CTLF : TieredArray) ≠ CTL by decide), Mem.arr64_set64_ne _ _ _ _ _
-      (show (CTLF : TieredArray) ≠ CTL by decide), show UInt64.toNat 224 = 224 from rfl] at *)
+      (show (CTLF : TieredArray) ≠ CTL by decide)] at *)
     all_goals first
       | assumption
       | (intro _; exact ⟨by assumption, by assumption⟩)
@@ -170,7 +170,9 @@ theorem seedReread_spec (p : Prog) (hp : p.lookup "seed_reread" = some seedRerea
   cases n with
   | zero => vcgen [exec] <;> grind
   | succ n =>
-    vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr]
+    -- `-simp`: vcgen's simplification evaluates the literal indices `(128 : Word).toNat` to `128`,
+    -- and `getElem_rdW` reads the loads at `i.toNat`
+    vcgen -simp [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr]
     all_goals vc_subst
     all_goals simp only [Cmp.eval] at *
     case vc1 | vc4 => simp only [LocEq]

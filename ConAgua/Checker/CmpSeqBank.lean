@@ -33,6 +33,12 @@ theorem cq_getElem_rdW (a : Array Word) (x : Word) (h : x.toNat < a.size) : a[x.
 theorem cq_getElem_rdW0 (a : Array Word) (h : 0 < a.size) : a[0] = rdW a 0 := by
   simp [rdW, h]
 
+/-- `cq_getElem_rdW` at a literal index, as `vcgen` leaves it (it evaluates `(6 : Word).toNat`). -/
+theorem cq_getElem_rdW_lit (a : Array Word) (n : Nat) (h : n < a.size) (hn : n < 2 ^ 64) :
+    a[n] = rdW a (OfNat.ofNat n) := by
+  have e : (OfNat.ofNat n : Word) = UInt64.ofNat n := rfl
+  simp [e, rdW, h, UInt64.toNat_ofNat_of_lt' hn]
+
 theorem cq_toNat_18 {a : Word} (h : ¬ 576460752303423488 ≤ a) :
     (1 + 8 * a).toNat = 1 + 8 * a.toNat ∧ a.toNat < 2 ^ 59 := by
   have := UInt64.lt_iff_toNat_lt.mp (UInt64.not_le.mp h)
@@ -137,7 +143,7 @@ theorem cqBankS_spec (p : Prog) (hp : p.lookup "cq_bank_s" = some cqBankSL) (hP 
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr,
       (h1 ·), (h2 ·), (h3 ·), (h4 ·), (h5 ·), (h6 ·)] <;> vc_subst
     all_goals clear h1 h2 h3 h4 h5 h6
-    all_goals rename_i rs1 t1 c1 rs2 t2 c2 rs3 t3 c3 rs4 t4 c4 rs5 t5 c5 t6 c6 d0 d1 q1 q2 d2 d3 l0 l1 q3 q4 d4 _ _ _ _ _ k1a k1b k2a k2b k3a k3b k4a k4b k5a k5b k6a k6b o2 o3 o4 o5 o6 e2 r2 e3 r3 e4 r4 e5 r5 e6 r6 _ o1 e1 r1
+    all_goals rename_i rs1 t1 c1 rs2 t2 c2 rs3 t3 c3 rs4 t4 c4 rs5 t5 c5 t6 c6 d0 d1 q1 q2 d2 d3 l0 l1 q3 q4 d4 _ _ _ _ _ _ k1a k1b k2a k2b k3a k3b k4a k4b k5a k5b k6a k6b o1 o2 o3 o4 o5 o6 e1 r1 e2 r2 e3 r3 e4 r4 e5 r5 e6 r6
     all_goals simp only [L.reduceLoc, L.St.setLocs_mem] at o1 e1 r1 o2 e2 r2 o3 e3 r3 o4 e4 r4 o5 e5 r5 o6 e6 r6
     all_goals have H1 : t1.mem.set64 CCTL 0 (rs1.headD 0) = cqRowStep EIXA SIXA 34 0 s₀.mem := by simp only [cqRowStep, e1, r1]
     all_goals have H2 : t2.mem.set64 CCTL 1 (rs2.headD 0) = cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s₀.mem) := by simp only [e2, r2, H1, cqRowStep]
@@ -146,7 +152,7 @@ theorem cqBankS_spec (p : Prog) (hp : p.lookup "cq_bank_s" = some cqBankSL) (hP 
     all_goals have H5 : t5.mem.set64 CCTL 4 (rs5.headD 0) = cqRowStep EIXN SIXN 38 4 (cqRowStep TIXS STXS 36 3 (cqRowStep EIXS SIXS 36 2 (cqRowStep TIXA STXA 34 1 (cqRowStep EIXA SIXA 34 0 s₀.mem)))) := by simp only [e5, r5, H4, cqRowStep]
     all_goals have HM : t6.mem.set64 CCTL 5 (rs.headD 0) = cqRowsS s₀.mem := by simp only [e6, r6, H5, cqRowStep, cqRowsS]
     all_goals have hsz : ∀ b, ((cqRowsS s₀.mem).arr64 b).size = (s₀.mem.arr64 b).size := by intro b; simp only [cqRowsS, cqRowStep, cqRowsM, xchgM_size, L.Mem.size64_set64]
-    all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem, Cmp.eval, BinOp.eval, UInt64.toNat_zero, Nat.zero_add, decide_eq_true_eq] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
+    all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem, Cmp.eval, BinOp.eval, Nat.zero_add, decide_eq_true_eq] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
     all_goals simp only [HM] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
     all_goals simp only [size_copy64, L.Mem.size64_set64, cq_getElem_rdW0, cqBankSM] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
     all_goals simp (disch := decide) only [arr64_copy64_ne, Mem.arr64_set64_ne] at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
@@ -156,7 +162,7 @@ theorem cqBankS_spec (p : Prog) (hp : p.lookup "cq_bank_s" = some cqBankSL) (hP 
       rw [← H5, ← H4, ← H3, ← H2, ← H1]
       refine ⟨o1, o2, o3, o4, o5, o6, ?_⟩
       have := hsz CCTL
-      rw [this] at d4; simp at d4; omega
+      rw [this] at d4; omega
     all_goals generalize cqRowsS s₀.mem = M at d0 d1 q1 q2 d2 k1a k1b k2a k2b d3 k3a k3b k4a k4b l0 l1 q3 q4 d4 k5a k5b k6a k6b ⊢
     case vc4 | vc8 | vc12 | vc16 =>
       simp (disch := decide) only [cqTailS, cqDeclA, cqDlpA, cqMax, q1, q3, ite_true, ite_false,
@@ -206,7 +212,7 @@ theorem cqBankC_spec (p : Prog) (hp : p.lookup "cq_bank_c" = some cqBankCL) (hP 
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr,
       (h1 · ·), (h2 · ·), (h3 · ·), (h4 · ·), (h5 · ·), (h6 · ·)] <;> vc_subst
     all_goals clear h1 h2 h3 h4 h5 h6
-    all_goals rename_i rs1 t1 c1 rs2 t2 c2 rs3 t3 c3 rs4 t4 c4 rs5 t5 c5 t6 c6 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e2 _ e3 _ e4 _ e5 _ e6 g0 _ _ _ e1
+    all_goals rename_i g0 rs1 t1 c1 rs2 t2 c2 rs3 t3 c3 rs4 t4 c4 rs5 t5 c5 t6 c6 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e1 _ e2 _ e3 _ e4 _ e5 _ e6
     case vc1 => simp only [LocEq]
     all_goals simp only [L.reduceLoc, L.St.setLoc_mem, L.St.setLocs_mem] at e1 e2 e3 e4 e5 e6 ⊢
     all_goals have hC : ∀ (X : Mem) (d s : TieredArray) (j : Nat), d ≠ CCTL → s ≠ CCTL →
@@ -216,6 +222,7 @@ theorem cqBankC_spec (p : Prog) (hp : p.lookup "cq_bank_c" = some cqBankCL) (hP 
     all_goals simp only [e6, e5, e4, e3, e2, e1] at c1 c2 c3 c4 c5 c6 ⊢
     all_goals simp (disch := decide) only [hC] at c1 c2 c3 c4 c5 c6 ⊢
     all_goals simp (disch := (simp only [UInt64.toNat_ofNat]; omega)) only [cq_getElem_rdW]
+    all_goals simp (disch := omega) only [cq_getElem_rdW_lit]
     simp (disch := decide) only [hC, arr64_copy64_ne]
     simp (disch := decide) only [cqBankCM, cqRowsC]
 

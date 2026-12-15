@@ -303,7 +303,7 @@ theorem escNext_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (j e : Wo
     all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil,
         St.setLocs_cons, List.headD_cons, List.tail_cons, Locals.init, List.getD_cons_zero,
         List.getD_cons_succ, Cmp.eval, BinOp.eval, Bool.or_eq_true, beq_iff_eq] at *
-    all_goals grind (splits := 40) [lang_grind, escNextN]
+    all_goals grind [lang_grind, escNextN]
 
 include hpb hph hp4 hpn in
 theorem escEqLoop_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) :

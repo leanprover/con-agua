@@ -57,7 +57,7 @@ theorem cq_of_run {α : Type} {prog : M α} {s s' : St} {a : α} {P : St → Pro
     {Q : α → St → Prop} {E : Err → Prop} (hp : P s) (h : prog.run s = .ok (a, s'))
     (hwp : ⦃fun s => P s⦄ prog ⦃fun r s'' => Q r s''; E⦄) : Q a s' := by
   have hs := hwp.le_wp s hp
-  rw [Std.WP.StateT.wp_apply_eq, h] at hs
+  rw [Std.WP.StateT.wp_apply_eq, h, Std.WP.Except.wp_apply_eq, Lean.Order.pushExcept_ok] at hs
   exact hs
 
 /-- **`check`'s dispatch to modes `8` and `9`**: with the mode word `8` (resp. `9`), `check` is

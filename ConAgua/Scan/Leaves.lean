@@ -533,9 +533,8 @@ theorem numberEnd_spec (n : Nat) (s₀ : St)
       intro k hk; simp [Array.getD, hk]
     have hgetD' : ∀ (k : Nat), b.size ≤ k → b.getD k 0 = 0 := by
       intro k hk; simp [Array.getD]; omega
-    -- the minus doubles `intEndN`'s case splits (its two tests, at `i` or `i + 1`)
     sym only [lang_grind] =>
-      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, skipDigits_spec p hp1 b hb n] <;> finish (splits := 16) [St.setLoc]
+      vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld8, skipDigits_spec p hp1 b hb n] <;> finish [St.setLoc]
 
 end numberEnd
 

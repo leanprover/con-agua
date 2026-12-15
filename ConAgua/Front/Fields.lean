@@ -680,7 +680,7 @@ theorem readNat_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (v e : Wo
       List.getD_cons_zero, List.getD_cons_succ, List.getD_nil, Cmp.eval, BinOp.eval, Mem.src8, Mem.len8, hm,
       Bool.and_eq_true, decide_eq_true_eq, Nat.reduceEqDiff, ↓reduceIte] at *
     all_goals subst_vars
-    all_goals (try rw [rdNatN_short _ _ _ (by grind) ‹¬v + 18 < e›])
+    all_goals (try rw [rdNatN_short _ _ _ (by grind) ‹¬_ + 18 < e›])
     all_goals (try rw [rdNatF_out _ _ _ _ ‹_›])
     all_goals (try rw [rdNatF_far _ _ _ _ ‹_› ‹_› ‹_›])
     all_goals first

@@ -308,7 +308,9 @@ theorem idxConstsLoop_spec (hg : p.lookup "base_row_get" = some baseRowGetL)
         rw [h1] at hlt; have : ¬ (s.loc 2).toNat < l.toNat := hlt; omega
       exact ⟨rfl, by rw [hl, ← this]; exact h3⟩)
     (fun k' s₁ => by
-      vcgen [step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
+      -- `-simp`: the arms match the hypotheses against the goal's named constants (`EREC`, `IW`,
+      -- `CI.cv + CV.name`), which vcgen's simplification would evaluate in the hypotheses only
+      vcgen -simp [step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
         baseRowGet_spec p hg k', baseRowSet_spec p hs k', st64] <;> vc_subst
       all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
         St.setLocs_nil, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq, LoopPost_normal] at *
@@ -316,7 +318,7 @@ theorem idxConstsLoop_spec (hg : p.lookup "base_row_get" = some baseRowGetL)
       all_goals simp (config := { decide := true }) only [ite_true, ite_false, List.headD_cons, List.tail_cons,
         decide_eq_true_eq, LocEq] at *
       case vc1 =>
-        rename_i hlt hI _ hm1 _ hnx hloc1 hc0 htag htier hloc2 hix hmem
+        rename_i hlt hI hm1 _ hnx hloc1 hc0 hmem hloc2 htag htier hix
         have e1 := congrFun hloc1; have e2 := congrFun hloc2
         simp only [St.setLoc_loc] at e1 e2
         simp only [e1, e2, ite_true, hm1] at htag htier hix hmem ⊢
@@ -400,14 +402,15 @@ theorem idxTablesLoop_spec (hg : p.lookup "tbl_base_get" = some tblBaseGetL)
         rw [h1] at hlt; have : ¬ (s.loc 3).toNat < l.toNat := hlt; omega
       exact ⟨rfl, by rw [hl, ← this]; exact h4⟩)
     (fun k' s₁ => by
-      vcgen [step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
+      -- `-simp`: as in `idxConstsLoop_spec`
+      vcgen -simp [step, L.evalC_spec, L.evalE_spec, evalArgs, setLoc, setLocs,
         tblBaseGet_spec p hg k', tblBaseSet_spec p hs k', st64] <;> vc_subst
       all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, L.St.setLoc_mem, St.setLocs_cons,
         St.setLocs_nil, Cmp.eval, BinOp.eval, rd64_rdWC, beq_iff_eq, LoopPost_normal] at *
       all_goals subst_vars
       all_goals simp (config := { decide := true }) only [ite_true, ite_false, List.headD_cons, List.tail_cons, LocEq] at *
       case vc1 =>
-        rename_i hlt hm1 _ hI hloc1 hc0 htag htier hloc2 hix hmem
+        rename_i hlt hm1 _ hI hloc1 hc0 hmem hloc2 htag htier hix
         have e1 := congrFun hloc1; have e2 := congrFun hloc2
         simp only [St.setLoc_loc] at e1 e2
         simp only [e1, e2, ite_true, hm1] at htag htier hix hmem ⊢
@@ -463,7 +466,7 @@ theorem idxTables_spec (hp : p.lookup "idx_tables" = some idxTablesL)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalArgs, setLoc, idxTablesLoop_step_spec p hg hs (I := I) hL hl hsz hr n] <;> vc_subst
-    all_goals simp only [St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ,
+    all_goals simp -failIfUnchanged only [St.setLoc_loc, L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ,
       Sig.retVal, LocEq, ite_true] at *
     all_goals first
       | decide

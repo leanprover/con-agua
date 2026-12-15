@@ -688,27 +688,27 @@ theorem ktopBody_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀
     Expr.pval, Cond.pval, decide_eq_true_eq, rd64_rdWC, mkOf_setLoc] at *)
   all_goals (try simp (disch := decide) only [St.setLoc_loc, Nat.add_left_cancel_iff, Nat.reduceEqDiff,
     self_eq_addlit, zero_eq_addlit, ↓reduceIte] at *)
-  case vc3 =>
-    rename_i hz _ _ _
+  case vc2 =>
+    rename_i hz _ _
     exact keepT_of C s₀ _ _ _ hz
-  case vc4 =>
-    rename_i hz _ _ _
+  case vc3 =>
+    rename_i hz _ _
     rw [hz (gO C + 2) (by omega) (by omega) (by omega) (by omega) (by omega)]
     simp only [show (gO C + 2 = gO C + 8) = False by simp, ↓reduceIte]
-  case vc5 =>
-    rename_i hm _ hc
+  case vc4 =>
+    rename_i hc _ hm _
     rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hm
-  case vc6 =>
-    rename_i hr hc
+  case vc5 =>
+    rename_i hc _ _ hr
     rw [ktopS_live _ _ _ _ _ _ _ _ _ hc]; exact hr
-  case vc7 =>
+  case vc6 =>
     exact keepT_of C s₀ _ (rdW (s₀.mem.arr64 (tierA C.sa (s₀.loc 0)))
       (s₀.loc (gO C + 4) + (s₀.loc (gO C + 2) - 1)) &&& VMASK) (s₀.loc (gO C + 2) - 1)
       (fun z _ _ _ _ _ => by simp only [St.setLoc_loc])
-  case vc9 =>
+  case vc8 =>
     rename_i hc
     rw [ktopS_dead _ _ _ _ _ _ _ _ _ hc]
-  case vc10 =>
+  case vc9 =>
     rename_i hc
     rw [ktopS_dead _ _ _ _ _ _ _ _ _ hc]
 
@@ -754,11 +754,11 @@ theorem ktopL_spec (p : Prog) (C : ConsSch) (hO : ConsOK p C) (n : Nat) (s₀ : 
   vcgen [step, evalE_spec, evalC_spec, ktopBody_spec p C hO n, ih]
   all_goals vc_subst
   all_goals (try simp (disch := decide) only [Cmp.eval, Expr.pval, Cond.pval, bne_iff_ne, ne_eq] at *)
-  case vc2 =>
+  case vc1 =>
     exact (ktopW_cons C s₀ _ _ (by grind) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›).1
-  case vc3 =>
+  case vc2 =>
     exact (ktopW_cons C s₀ _ _ (by grind) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›).2.1
-  case vc4 =>
+  case vc3 =>
     exact (ktopW_cons C s₀ _ _ (by grind) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›).2.2
   all_goals first
     | exact ⟨fun _ _ => rfl, rfl, rfl, rfl, rfl⟩

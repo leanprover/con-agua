@@ -396,7 +396,7 @@ pin-data generator, the layout of memory, the capacities.
 ### 2.5 Building the proof
 
 One Lean toolchain,
-[`v4.36.0`](https://github.com/leanprover/con-agua/blob/master/lean-toolchain#L1)
+[`v4.37.0`](https://github.com/leanprover/con-agua/blob/master/lean-toolchain#L1)
 (from `elan`), for everything: the proofs, Kraken (a Lake dependency, pinned by
 [rev](https://github.com/leanprover/con-agua/blob/master/lakefile.toml#L9-L12)),
 and con-ron and con-leche (Lake dependencies).

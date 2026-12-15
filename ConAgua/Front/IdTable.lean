@@ -729,8 +729,8 @@ theorem setHalf32_eq_dnSet (w i h : Word) : setHalf32 w i h = dnSet w i h := by
 /-- The 32-bit load of dense entry `i` (tier 0 of the untiered table), as `dnW`. -/
 theorem ld32_dn (b : ArrId) (i : Word) :
     L.ld32 (tierA b 0) i = (do
-      let m := (← get).mem
-      if (i >>> 1).toNat < (m.arr64 b).size then return dnW (m.arr64 b) i else throw .oob) := by
+      let s ← get
+      if (i >>> 1).toNat < (s.mem.arr64 b).size then return dnW (s.mem.arr64 b) i else throw .oob) := by
   have e : tierA b 0 = (b : TieredArray) := rfl
   simp only [L.ld32, e, shr1_eq_div2]
   congr 1; funext s

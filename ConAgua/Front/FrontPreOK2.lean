@@ -168,7 +168,6 @@ theorem applyInd_ref {p : Prog} (hAL : IndApplyLookups p) (hFI : IndFieldLookups
     refine .inl ⟨ce, ?_, hc⟩
     show (processLineCoreD st (.ind tys cts rcs)).run a = _
     unfold processLineCoreD
-    simp only []
     rw [run_bind _ _ a _ V1]
     simp only []
     exact run_bind_err' hce _
@@ -182,7 +181,6 @@ theorem applyInd_ref {p : Prog} (hAL : IndApplyLookups p) (hFI : IndFieldLookups
     (MemFrame.modeOK hfr2 (by decide) (by decide) (MemFrame.modeOK hfr1 (by simp) (by simp) hmo)),
     DGrow.ofDK hk I5⟩
   unfold processLineCoreD
-  simp only []
   rw [run_bind _ _ a _ V1]
   simp only []
   rw [run_bind _ _ a _ I1]

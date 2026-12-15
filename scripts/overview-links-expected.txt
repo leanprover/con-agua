@@ -11,7 +11,7 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "ec96f76147f6ccb970aabe276bffc73bcae136a6"
+    20  rev = "f902c7760ff8f4a63d711d8427ba6b10401630da"
     21  subDir = "proof"
 
 == main.c#L1-L44
@@ -632,7 +632,7 @@
     34    | .error e, s => s.regs.rdx = 2 ∧ s.regs.rax = e.code
 
 == lean-toolchain#L1
-     1  leanprover/lean4:v4.36.0
+     1  leanprover/lean4:v4.37.0
 
 == lakefile.toml#L9-L12
      9  [[require]]
@@ -1172,14 +1172,14 @@
     57    deriving Repr, DecidableEq, Inhabited
 
 == ConAgua/L/Semantics.lean#L448-L455
-   448  /-- The interpreter with `n` units of fuel. -/
-   449  def exec (p : Prog) : Nat → Stmt → M Sig
-   450    | 0, _ => throw .outOfFuel
-   451    | n + 1, s => step p (exec p n) s
-   452  
-   453  /-- Run function `f` of `p` on memory `m`: its results and the final memory. -/
-   454  def run (p : Prog) (fuel : Nat) (f : FnName) (vs : List Word) (m : Mem) : Except Err (List Word × Mem) :=
-   455    ((invoke p (exec p fuel) f vs).run { mem := m, loc := Locals.init [] }).map fun (r, s) => (r, s.mem)
+   448      return .normal
+   449  
+   450  /-- The interpreter with `n` units of fuel. -/
+   451  def exec (p : Prog) : Nat → Stmt → M Sig
+   452    | 0, _ => throw .outOfFuel
+   453    | n + 1, s => step p (exec p n) s
+   454  
+   455  /-- Run function `f` of `p` on memory `m`: its results and the final memory. -/
 
 == ConAgua/L/Semantics.lean#L25-L34
     25  /-- The memory: byte arrays by name (`ArrId`), word arrays by (array, tier) (`TieredArray`), and the
@@ -1828,11 +1828,11 @@
     31  callee's spec for its caller's `vcgen`.
 
 == ConAgua/L/Agree.lean#L600-L604
-   600  /-- **Non-interference for `L.run`.** -/
-   601  theorem run_agree {p : Prog} {S : TieredArray → Bool} {S8 : ArrId → Bool} {fs : List FnName}
-   602      (hp : readsIn p S S8 fs = true) {f : FnName} (hf : f ∈ fs) (n : Nat) (vs : List Word)
-   603      {m₁ m₂ : Mem} (hm : Agree S S8 m₁ m₂) :
-   604      RunAgree S S8 (run p n f vs m₁) (run p n f vs m₂) := by
+   600    have := invoke_agree hp hf n vs (s₁ := { mem := m₁, loc := Locals.init [] })
+   601      (s₂ := { mem := m₂, loc := Locals.init [] }) hm rfl
+   602    unfold run
+   603    revert this
+   604    cases (invoke p (exec p n) f vs).run { mem := m₁, loc := Locals.init [] } <;>
 
 == ConAgua/L/Agree.lean#L7-L31
      7  /-!

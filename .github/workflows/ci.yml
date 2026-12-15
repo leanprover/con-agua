@@ -244,7 +244,7 @@ jobs:
         run: make
 
       - name: make check
-        run: make check PRELUDE=_tmp/ref/con-leche/pins/leanprover-lean4-v4.36.0.prelude.ndjson
+        run: make check PRELUDE=_tmp/ref/con-leche/pins/leanprover-lean4-v4.37.0.prelude.ndjson
 
       - name: scripts/diff-e2e.py (sequential)
         run: |

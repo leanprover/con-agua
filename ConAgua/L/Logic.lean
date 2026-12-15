@@ -157,7 +157,7 @@ theorem M.of_run {α : Type} {prog : M α} {s s' : St} {a : α} {P : St → Prop
     {Q : α → St → Prop} (hp : P s) (h : prog.run s = .ok (a, s'))
     (hwp : ⦃fun s => P s⦄ prog ⦃fun r s'' => Q r s''; ⊤⦄) : Q a s' := by
   have hs := hwp.le_wp s hp
-  rw [Std.WP.StateT.wp_apply_eq, h] at hs
+  rw [Std.WP.StateT.wp_apply_eq, h, Std.WP.Except.wp_apply_eq, Lean.Order.pushExcept_ok] at hs
   exact hs
 
 /-- From a statement about every successful run to a partial-correctness triple. -/
@@ -165,10 +165,10 @@ theorem M.triple_of_run {α : Type} {prog : M α} {P : St → Prop} {Q : α → 
     (h : ∀ (s : St) (a : α) (s' : St), P s → prog.run s = .ok (a, s') → Q a s') :
     ⦃fun s => P s⦄ prog ⦃fun r s'' => Q r s''; ⊤⦄ := by
   refine ⟨fun s hp => ?_⟩
-  rw [Std.WP.StateT.wp_apply_eq]
+  rw [Std.WP.StateT.wp_apply_eq, Std.WP.Except.wp_apply_eq]
   cases hr : prog.run s with
-  | error e => change (⊤ : Err → Prop) e; simp
-  | ok p => exact h s p.1 p.2 hp hr
+  | error e => rw [Lean.Order.pushExcept_error, Lean.Order.top_apply, Lean.Order.top_prop_eq]; trivial
+  | ok p => rw [Lean.Order.pushExcept_ok]; exact h s p.1 p.2 hp hr
 
 /-- One iteration of a loop named by a constant `w`. -/
 theorem step_while {p : Prog} {k : Stmt → M Sig} {w : Stmt} {c : Cond} {s : Stmt}

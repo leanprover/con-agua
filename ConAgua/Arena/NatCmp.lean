@@ -98,8 +98,7 @@ theorem cmpLoop_spec (n : Nat) (s₀ : St) (h : CmpInv (vpool s₀.mem) (pcap s�
     rw [exec, step_while (w := cmpLoop) rfl]
     sym only [lang_grind, arena_grind, natcmp_grind] =>
       vcgen [step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, ih] <;>
-      -- the `pv_succ`/`pv_succ_lt` instances' index side conditions are case splits
-      finish (splits := 20) [CmpInv]
+      finish [CmpInv]
 
 theorem cmpLoop_step_spec (n : Nat) (s₀ : St) (h : CmpInv (vpool s₀.mem) (pcap s₀.mem) s₀) :
     ⦃fun s => s = s₀⦄

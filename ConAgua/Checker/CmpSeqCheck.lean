@@ -56,7 +56,7 @@ theorem checkBS_spec {p : Prog} (hp : p.lookup "check_bs" = some checkBSL) (n : 
   all_goals clear hB hC hF hJ hp
   all_goals subst_vars
   all_goals simp_all only [L.St.setLocs_mem, cqSM, Cmp.eval, decide_eq_true_eq,
-    cq_getElem_rdW, LocEq, Err.cls, true_or, not_false_eq_true]
+    cq_getElem_rdW0, LocEq, Err.cls, true_or, not_false_eq_true]
   all_goals first | rfl | exact Or.inl rfl | exact ⟨_, rfl⟩ | exact Or.inr (by simp) | fail
 /-- The memory `check_bc` runs the challenge's jobs on: its view restored, caches flushed. -/
 def cqCM (m : Mem) : Mem := flushMem (cqCtlCM (cqBankCM m))
@@ -86,7 +86,7 @@ theorem checkBC_spec {p : Prog} (hp : p.lookup "check_bc" = some checkBCL) (n : 
   all_goals clear hB hC hF hJ hp
   all_goals subst_vars
   all_goals simp_all only [L.St.setLocs_mem, cqCM, Cmp.eval, decide_eq_true_eq,
-    cq_getElem_rdW, LocEq, Err.cls, true_or, not_false_eq_true]
+    cq_getElem_rdW0, LocEq, Err.cls, true_or, not_false_eq_true]
   all_goals first | rfl | exact Or.inl rfl | exact ⟨_, rfl⟩ | exact Or.inr (by simp)
 
 end L.Checker
