@@ -102,7 +102,7 @@ theorem skipWs_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : Word)
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
     all_goals vc_subst
-    all_goals (simp_all +zetaDelta [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr,
+    all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr,
       Nat.mod_eq_of_lt hb])
     rename_i h
     have : b.size ≤ i.toNat := by
@@ -200,7 +200,7 @@ theorem skipDigits_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (i : W
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc]
     all_goals vc_subst
-    all_goals (simp_all +zetaDelta [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr,
+    all_goals (simp_all [Mem.src8, Mem.len8, St.setLoc, Cmp.eval, Locals.init, Sig.retVal, Sig.retOr,
       Nat.mod_eq_of_lt hb])
     rename_i h
     have : b.size ≤ i.toNat := by

@@ -95,7 +95,7 @@ theorem evalE_spec (e : Expr) (s₀ : St) :
   | glob g => vcgen [evalE] <;> grind [Expr.pval]
   | ld64t a t i iht ihi => vcgen [evalE, ld64, iht, ihi] <;> grind [Expr.pval, rd64_of_lt]
   | len64t a t ih => vcgen [evalE, ih] <;> grind [Expr.pval]
-  | ld8x8 b i ih => vcgen [evalE, ld8x8, ih] <;> simp_all +zetaDelta [Expr.pval]
+  | ld8x8 b i ih => vcgen [evalE, ld8x8, ih] <;> simp_all [Expr.pval]
   | ld32t a t i iht ihi =>
     vcgen [evalE, ld32, iht, ihi] <;> grind [Expr.pval, rd32_of_lt]
   | ld32h a t i hi iht ihi => vcgen [evalE, ld64, iht, ihi] <;> grind [Expr.pval, rd64_of_lt]

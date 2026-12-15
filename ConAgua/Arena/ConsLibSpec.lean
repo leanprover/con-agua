@@ -519,7 +519,7 @@ theorem consInternG_sk_x (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
       consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
-    all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
+    all_goals (simp -failIfUnchanged only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
       List.map_append, map_hOpt] at *)
@@ -561,7 +561,7 @@ theorem consInternG_sk_nx (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
       consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
-    all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
+    all_goals (simp -failIfUnchanged only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
       List.map_append, map_hOpt] at *)
@@ -603,7 +603,7 @@ theorem consInternG_nsk_x (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
       consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
-    all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
+    all_goals (simp -failIfUnchanged only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
       List.map_append, map_hOpt] at *)
@@ -644,7 +644,7 @@ theorem consInternG_nsk_nx (p : Prog) (C : ConsSch) (hO : ConsOK p C)
   | succ n =>
     vcgen [exec, step, evalE_spec, evalC_spec, evalArgs_spec, setLoc, setLocs, hO.ihash_spec n,
       consFindG_specV p C hO.match_ hml hpf n, consPushG_specV p C hO hpp n] <;> vc_subst
-    all_goals (simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
+    all_goals (simp -failIfUnchanged only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, BinOp.eval, Cmp.eval,
       Expr.pval, Cond.pval, rd64_rdWC, List.map_cons, map_keyArgs,
       List.map_append, map_hOpt] at *)

@@ -228,15 +228,17 @@ termination_by e - i
 
 /-- Byte `i` of byte array `a`, zero-extended; `oob` out of bounds. (A `dite` rather than an
 `Option`: the verification condition then holds the bound and the element `arr[i.toNat]`
-directly, which is the shape the load proofs are written against.) -/
+directly, which is the shape the load proofs are written against.) The loads read the state by a
+bind, never by a `let`: since v4.37.0 an equation lemma keeps a body's `let` as a `have`, which
+`vcgen` turns into a local definition that `grind` and `omega` do not see through. -/
 def ld8 (a : ArrId) (i : Word) : M Word := do
-  let m := (← get).mem
-  if h : i.toNat < (m.arr8 a).size then return (m.arr8 a)[i.toNat].toUInt64 else throw .oob
+  let s ← get
+  if h : i.toNat < (s.mem.arr8 a).size then return (s.mem.arr8 a)[i.toNat].toUInt64 else throw .oob
 
 /-- Word `i` of word array `a`; `oob` out of bounds. -/
 def ld64 (a : TieredArray) (i : Word) : M Word := do
-  let m := (← get).mem
-  if h : i.toNat < (m.arr64 a).size then return (m.arr64 a)[i.toNat] else throw .oob
+  let s ← get
+  if h : i.toNat < (s.mem.arr64 a).size then return (s.mem.arr64 a)[i.toNat] else throw .oob
 
 /-- Byte `i` of the constant byte string `d`, zero-extended; `oob` out of bounds. -/
 def ldc (d : List UInt8) (i : Word) : M Word :=
@@ -244,13 +246,13 @@ def ldc (d : List UInt8) (i : Word) : M Word :=
 
 /-- The little-endian word at byte `i` of `s`; `oob` unless `i + 8` bytes exist. -/
 def ld8x8 (s : BSrc) (i : Word) : M Word := do
-  let b := (← get).mem.src8 s
-  if i.toNat + 8 ≤ b.size then return le64 b i.toNat else throw .oob
+  let st ← get
+  if i.toNat + 8 ≤ (st.mem.src8 s).size then return le64 (st.mem.src8 s) i.toNat else throw .oob
 
 /-- 32-bit element `i` of word array `a`, zero-extended; `oob` unless word `i / 2` exists. -/
 def ld32 (a : TieredArray) (i : Word) : M Word := do
-  let m := (← get).mem
-  if h : (i / 2).toNat < (m.arr64 a).size then return half32 (m.arr64 a)[(i / 2).toNat] i
+  let s ← get
+  if h : (i / 2).toNat < (s.mem.arr64 a).size then return half32 (s.mem.arr64 a)[(i / 2).toNat] i
   else throw .oob
 
 /-- Store the low 32 bits of `v` at 32-bit element `i` of word array `a`; `oob` unless word
@@ -433,9 +435,9 @@ def step (p : Prog) (k : Stmt → M Sig) : Stmt → M Sig
   | .scan8 x s i e c => do
     let vi ← evalE i
     let ve ← evalE e
-    let b := (← get).mem.src8 s
-    if vi ≤ ve ∧ ve.toNat ≤ b.size then
-      setLoc x (UInt64.ofNat (scanN b c vi.toNat ve.toNat))
+    let st ← get
+    if vi ≤ ve ∧ ve.toNat ≤ (st.mem.src8 s).size then
+      setLoc x (UInt64.ofNat (scanN (st.mem.src8 s) c vi.toNat ve.toNat))
       return .normal
     else throw .oob
   | .st32t a t i e => do
