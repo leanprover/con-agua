@@ -138,6 +138,7 @@ ConAgua/Arena/IotaFrameMotive.lean	public import ConAgua.Arena.IotaFrameRef	# th
 ConAgua/Arena/IotaFrameParts.lean	public import ConAgua.Arena.IotaFrameMajor	# the build needs it: the chain of the ι proof modules (the L syntax and the previous module's names reach it only through this import; ronsync8)
 ConAgua/Arena/IotaRel.lean	public import ConAgua.Arena.IotaFrame	# the build needs it: the L syntax and the callees' module reach it only through this import (ronsync8)
 ConAgua/Arena/IotaRelRefN.lean	public import ConAgua.Arena.IotaRelRef	# the build needs it: the chain of the ι proof modules (the L syntax and the previous module's names reach it only through this import; ronsync8)
+ConAgua/Arena/JustifySideRefSide.lean	public import ConAgua.Arena.IndRealFvt	# the build needs it: a name reached only through this import (shake cannot see the use; v4.37.0's shake proposes it, deleting it broke the build in the sync ronsync22)
 ConAgua/Arena/KnotSlot.lean	public import ConAgua.Arena.SimLib	# needed: the build fails without it (`of_ite_none`, which WhnfDeltaSlot.lean reached through WhnfDelta before); the tool names it unused
 ConAgua/Arena/LevelHeap.lean	public import ConAgua.L.Notation	# the build needs it: re-exports the L notation to LevelSubstL and the other level modules (the module's own use now comes through ConAgua.L.ModelGen)
 ConAgua/Arena/LevelInternRef.lean	public import ConAgua.Arena.Rom	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
@@ -231,6 +232,8 @@ ConAgua/Front/IndApply.lean	public import ConAgua.Front.IndFields	# the build ne
 ConAgua/Front/IndFields.lean	public import ConAgua.Front.Apply	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
 ConAgua/Front/LineRefine.lean	import ConAgua.Scan.LineLink	# `open ConAgua.Scan.LineLink` needs the namespace
 ConAgua/Front/NatDec.lean	public import ConAgua.Front.Fields	# the build needs it: the array names moved to ConAgua.Layout, its other names (L notation, the stores) still come through it
+ConAgua/L/GKeep.lean	import ConAgua.L.LocNF	# the build needs it: a name reached only through this import (shake cannot see the use; v4.37.0's shake proposes it, deleting it broke the build in the sync ronsync22)
+ConAgua/L/InlineCorrect.lean	import ConAgua.L.LocNF	# the build needs it: a name reached only through this import (shake cannot see the use; v4.37.0's shake proposes it, deleting it broke the build in the sync ronsync22)
 ConAgua/L/Logic.lean	public import ConAgua.L.Semantics	# a re-export: the module's importers name its declarations through it (its own last direct use was a duplicate that lane dedup2 deleted)
 ConAgua/Rom/CIReadRefBase.lean	public import ConAgua.Arena.IndMaster	# the build needs it: allocW (IndCopy) comes through it
 ConAgua/Rom/CIReadRefW.lean	public import ConAgua.Arena.LdRd	# the build needs it (vcgen [ld64_rd_spec]: a name the tactic reads; the proof term does not keep it)
