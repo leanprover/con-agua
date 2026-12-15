@@ -532,7 +532,7 @@ theorem addNLoop_spec (n : Nat) (s₀ : St) (h : AddNInv P0 C c0 s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply addn_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, adc_inl_le]
+      | grind [arena_grind, lang_grind, adc_inl_le]
 
 theorem addNLoop_step_spec (n : Nat) (s₀ : St) (h : AddNInv P0 C c0 s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) addNLoop ⦃fun r s' => AddNPost P0 C c0 s₀ r s'; ⊤⦄ :=
@@ -567,7 +567,7 @@ theorem addN_spec (hp : p.lookup "add_n" = some addN) (n : Nat) (s₀ : St) (o o
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end addn
 
@@ -717,7 +717,7 @@ theorem add1Loop_spec (n : Nat) (s₀ : St) (h : Add1Inv P0 C c0 s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply add1_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, evalW_le]
+      | grind [arena_grind, lang_grind, evalW_le]
 
 theorem add1Loop_step_spec (n : Nat) (s₀ : St) (h : Add1Inv P0 C c0 s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) add1Loop ⦃fun r s' => Add1Post P0 C c0 s₀ r s'; ⊤⦄ :=
@@ -749,7 +749,7 @@ theorem add1_spec (hp : p.lookup "add_1" = some add1) (n : Nat) (s₀ : St) (o o
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end add1
 
@@ -799,7 +799,7 @@ theorem subNLoop_spec (n : Nat) (s₀ : St) (h : SubNInv P0 C c0 s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply subn_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, sbb_inl_le]
+      | grind [arena_grind, lang_grind, sbb_inl_le]
 
 theorem subNLoop_step_spec (n : Nat) (s₀ : St) (h : SubNInv P0 C c0 s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) subNLoop ⦃fun r s' => SubNPost P0 C c0 s₀ r s'; ⊤⦄ :=
@@ -833,7 +833,7 @@ theorem subN_spec (hp : p.lookup "sub_n" = some subN) (n : Nat) (s₀ : St) (o o
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end subn
 
@@ -879,7 +879,7 @@ theorem sub1Loop_spec (n : Nat) (s₀ : St) (h : Sub1Inv P0 C c0 s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply sub1_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind, evalW_le]
+      | grind [arena_grind, lang_grind, evalW_le]
 
 theorem sub1Loop_step_spec (n : Nat) (s₀ : St) (h : Sub1Inv P0 C c0 s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) sub1Loop ⦃fun r s' => Sub1Post P0 C c0 s₀ r s'; ⊤⦄ :=
@@ -911,7 +911,7 @@ theorem sub1_spec (hp : p.lookup "sub_1" = some sub1) (n : Nat) (s₀ : St) (o o
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end sub1
 
@@ -1015,7 +1015,7 @@ theorem bitNLoop_spec (op : BinOp) (n : Nat) (s₀ : St) (h : BitNInv op P0 C s�
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply bitn_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 theorem bitNLoop_step_spec (op : BinOp) (n : Nat) (s₀ : St) (h : BitNInv op P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) (bitNLoop op) ⦃fun r s' => BitNPost op P0 C s₀ r s'; ⊤⦄ :=
@@ -1049,7 +1049,7 @@ theorem bitN_spec (op : BinOp) (f : FnName) (hp : p.lookup f = some (bitNG op)) 
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval.eq_4, BinOp.eval.eq_8,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq, bwv]
+    all_goals grind [arena_grind, lang_grind, LocEq, bwv]
 
 end bitn
 
@@ -1092,7 +1092,7 @@ theorem copyNLoop_spec (n : Nat) (s₀ : St) (h : CopyNInv P0 C s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply copyn_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 theorem copyNLoop_step_spec (n : Nat) (s₀ : St) (h : CopyNInv P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) copyNLoop ⦃fun r s' => CopyNPost P0 C s₀ r s'; ⊤⦄ :=
@@ -1123,7 +1123,7 @@ theorem copyN_spec (hp : p.lookup "copy_n" = some copyN) (n : Nat) (s₀ : St) (
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end copyn
 
@@ -1248,7 +1248,7 @@ theorem shlNLoop_spec (n : Nat) (s₀ : St) (h : ShlNInv P0 C c0 s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
       | (with_reducible apply shln_step_goal <;> grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 theorem shlNLoop_step_spec (n : Nat) (s₀ : St) (h : ShlNInv P0 C c0 s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) shlNLoop ⦃fun r s' => ShlNPost P0 C c0 s₀ r s'; ⊤⦄ :=
@@ -1282,7 +1282,7 @@ theorem shlN_spec (hp : p.lookup "shl_n" = some shlN) (n : Nat) (s₀ : St) (o o
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end shln
 
@@ -1349,7 +1349,7 @@ theorem shrNLoop_spec (n : Nat) (s₀ : St) (h : ShrNInv P0 C L0 s₀) :
       | (with_reducible apply shrn_x
          case hoff => exact hO
          all_goals grind [pcap_eq])
-      | grind (splits := 8) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 theorem shrNLoop_step_spec (n : Nat) (s₀ : St) (h : ShrNInv P0 C L0 s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) shrNLoop ⦃fun r s' => ShrNPost P0 C L0 s₀ r s'; ⊤⦄ :=
@@ -1391,7 +1391,7 @@ theorem zeroNLoop_spec (n : Nat) (s₀ : St) (h : ZeroNInv P0 C s₀) :
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, Cmp.eval, BinOp.eval, Mem.size64_set64,
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals first
-      | grind (splits := 8) [arena_grind, lang_grind, win_lt, st_win]
+      | grind [arena_grind, lang_grind, win_lt, st_win]
 
 theorem zeroNLoop_step_spec (n : Nat) (s₀ : St) (h : ZeroNInv P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) zeroNLoop ⦃fun r s' => ZeroNPost P0 C s₀ r s'; ⊤⦄ :=
@@ -1433,7 +1433,7 @@ theorem shrN_spec (hp : p.lookup "shr_n" = some shrN) (n : Nat) (s₀ : St) (o o
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 /-- `zero_n(o, k)`: `P[o, o + k) := 0`. -/
 theorem zeroN_spec (hp : p.lookup "zero_n" = some zeroN) (n : Nat) (s₀ : St) (o k : Word)
@@ -1457,7 +1457,7 @@ theorem zeroN_spec (hp : p.lookup "zero_n" = some zeroN) (n : Nat) (s₀ : St) (
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval,
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
-    all_goals grind (splits := 8) [arena_grind, lang_grind, LocEq]
+    all_goals grind [arena_grind, lang_grind, LocEq]
 
 end shiftFns
 

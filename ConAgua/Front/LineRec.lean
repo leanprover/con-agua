@@ -825,7 +825,7 @@ theorem lrArmIdx_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, beq_iff_eq, bne_iff_ne, ne_eq,
       Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrIdx, idxCode,
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrIdx, idxCode,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none natF in
@@ -844,7 +844,7 @@ theorem lrArmNat_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrNat, natF,
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrNat, natF,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -863,7 +863,7 @@ theorem lrArmList_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrList, Sig.retOr]
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrList, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none nameF in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hes hpkm hpss in
@@ -880,7 +880,7 @@ theorem lrArmName_spec (n : Nat) (s₁ : St) :
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrName, nameF,
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrName, nameF,
     Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -902,7 +902,7 @@ theorem lrArmExpr_spec (n : Nat) (s₁ : St) :
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons, Cmp.eval, Bool.or_eq_true,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr,
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr,
     IsBad, badSurW, badHexW, LRS.bad, lrExpr, exprF, exprMask, objFld, Obj.enc, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -927,7 +927,7 @@ theorem lrArmLit_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, L.Scan.Key.rd8_byteW, L.St.setLoc_mem, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [natFast, lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrLit, litEnd,
+  all_goals grind [natFast, lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrLit, litEnd,
     lineVal, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -955,7 +955,7 @@ theorem lrArmDecl_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval,
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrDecl, lineVal,
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, lrDecl, lineVal,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -974,7 +974,7 @@ theorem lrArmMeta_spec (n : Nat) (s₁ : St) :
   all_goals simp only [Cond.pval, Expr.pval, L.rd8, St.setLoc_loc, St.setLocs_nil, St.setLocs_cons,
       List.headD_cons, List.tail_cons, Cmp.eval, Bool.not_eq_true',
       beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq, Nat.reduceEqDiff, reduceIte] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrMeta, metaN, byteW,
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, L.Scan.Line.lineStr, lrMeta, metaN, byteW,
     Sig.retOr]
 
 attribute [local lang_grind] LRS.fail Fld.none in
@@ -997,7 +997,7 @@ theorem lrDisp_spec (n : Nat) (s₁ : St) :
   all_goals subst_vars
   all_goals try rfl
   all_goals simp only [Cond.pval, Expr.pval, Cmp.eval, Bool.or_eq_true, beq_iff_eq] at *
-  all_goals grind (splits := 40) [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, Sig.retOr]
+  all_goals grind [lang_grind, LRArmPost, lrStepS, lrStepN, lrStepD, strEndN, L.Scan.Line.lineStr, IsBad, badSurW, badHexW, LRS.bad, Sig.retOr]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hsk hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hes hpkm hpss in
@@ -1022,7 +1022,7 @@ theorem lrLoop_spec (n : Nat) (s₀ : St) :
         St.setLocs_cons, List.headD_cons, List.tail_cons, Cmp.eval, BinOp.eval, Bool.and_eq_true,
         Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, Nat.reduceEqDiff, reduceIte, LRArmPost,
         lrStepS] at *
-    all_goals grind (splits := 40) [lang_grind, Sig.retOr, LRS.bad]
+    all_goals grind [lang_grind, Sig.retOr, LRS.bad]
 
 attribute [local lang_grind] LRS.fail LRS.enc Fld.none lineRecEntryN in
 include hpw hpd hpk hpn hpa1 hpa2 hpa3 hpa4 hpa5 hpa6 hpa hpv hpm hps hpmw hpi hpl hpml hpbo hpc hpu8 hpbi hphv hp4 hpux hpue hpsc hpe hpt hprn hpsb hpsv hpsr hprp hpq hsk hphn hpho hph hp_rule hp_rules hp_indRec hp_indRecs hp_indType hp_indTypes hp_indCtor hp_indCtors hp_axiomD hp_defD hp_thmD hp_opaqueD hp_quotD hp_indD hplr hes hpkm hpss in

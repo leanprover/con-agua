@@ -541,7 +541,7 @@ theorem d1Loop_spec (n : Nat) (s₀ : St) (h : D1Inv Pg C b0 s₀) :
       Cmp.eval, BinOp.eval, Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals (try and_intros)
     all_goals first
-      | (grind (splits := 20) [arena_grind, lang_grind]; done)
+      | (grind [arena_grind, lang_grind]; done)
       | (apply d1_step_goal Pg C b0 _ _ h <;> grind)
 
 include hp2 in
@@ -635,7 +635,7 @@ theorem dcpLoop_spec (n : Nat) (s₀ : St) (h : DcpInv Pg C s₀) :
       Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals (try and_intros)
     all_goals first
-      | (grind (splits := 20) [arena_grind, lang_grind]; done)
+      | (grind [arena_grind, lang_grind]; done)
       | (apply dcp_step_goal Pg C _ h <;> grind)
 
 theorem dcpLoop_step_spec (n : Nat) (s₀ : St) (h : DcpInv Pg C s₀) :
@@ -882,7 +882,7 @@ theorem dkLoop_spec (hpN : p.lookup "add_n" = some addN)
       Cmp.eval, BinOp.eval, Nat.reduceEqDiff, reduceIte, decide_eq_true_eq] at *)
     all_goals (try and_intros)
     all_goals first
-      | (grind (splits := 20) [arena_grind, lang_grind]; done)
+      | (grind [arena_grind, lang_grind]; done)
       | (apply dk_pre_goal Pg C _ h <;> grind)
       | apply dk_same_goal Pg C _ _ _ h
       | apply dk_rem_goal Pg C _ _ _ h
@@ -1082,7 +1082,7 @@ theorem divMod1_spec (n : Nat) (s₀ : St) (oa la ob : Word) (hok : PoolOK s₀.
     all_goals (try exact Agree.refl _ _)
     all_goals (try exact True.intro)
     all_goals (try exact Nat.dvd_zero _)
-    all_goals (try (grind (splits := 20) [arena_grind, lang_grind]; done))
+    all_goals (try (grind [arena_grind, lang_grind]; done))
     all_goals (try (rw [shl_mul _ _ (by grind) (by grind)]; exact Nat.dvd_mul_left _ _))
     all_goals first
       | (apply d1_quot_goal <;> grind)
@@ -1312,7 +1312,7 @@ theorem divModK_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
     all_goals (try exact True.intro)
     all_goals (try exact Same.zero _ _ _ _)
     all_goals first
-      | (grind (splits := 20) [arena_grind, lang_grind]; done)
+      | (grind [arena_grind, lang_grind]; done)
       | apply kd_val
       | apply kd_pos
       | apply kd_ge
@@ -1323,11 +1323,11 @@ theorem divModK_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
       | apply kfin_q
       | apply kfin_r
       | skip
-    all_goals (try (grind (splits := 20) [arena_grind, lang_grind]; done))
-    all_goals (try (grind (splits := 20) [arena_grind, lang_grind, kd_val, kd_pos]; done))
+    all_goals (try (grind [arena_grind, lang_grind]; done))
+    all_goals (try (grind [arena_grind, lang_grind, kd_val, kd_pos]; done))
     all_goals (try simp only [KBase])
     all_goals (try and_intros)
-    all_goals grind (splits := 20) [arena_grind, lang_grind]
+    all_goals grind [arena_grind, lang_grind]
 
 set_option maxHeartbeats 4000000 in
 include hf in

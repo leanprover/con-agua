@@ -450,7 +450,7 @@ theorem der_pushZ_A (hT : BinTbl R S D k) (hsel : R = AREC ∧ S = ASLOT ∧ D =
       simp (config := {decide := true}) only [CTL, ADER, LADER, FADER, APP, LAM, FORALL, BVAR,
         FVAR, LET, PROJ, SORT, CONST, UInt64.add_zero, ite_false, ite_true, true_and, false_and,
         and_false, and_true, tcnt, tfld, pcol, TRec.ad, TRec.wd, TRec.ex, L.tierA_zero, L.tierA_one] at * <;>
-      grind (splits := 24)
+      grind
 
 set_option linter.unusedSimpArgs false in
 theorem der_pushZ_LA (hT : BinTbl R S D k) (hsel : R = LAREC ∧ S = LASLOT ∧ D = LADER ∧ k = 28)
@@ -526,7 +526,7 @@ theorem der_pushZ_LA (hT : BinTbl R S D k) (hsel : R = LAREC ∧ S = LASLOT ∧ 
       simp (config := {decide := true}) only [CTL, ADER, LADER, FADER, APP, LAM, FORALL, BVAR,
         FVAR, LET, PROJ, SORT, CONST, UInt64.add_zero, ite_false, ite_true, true_and, false_and,
         and_false, and_true, tcnt, tfld, pcol, TRec.ad, TRec.wd, TRec.ex, L.tierA_zero, L.tierA_one] at * <;>
-      grind (splits := 24)
+      grind
 
 set_option linter.unusedSimpArgs false in
 theorem der_pushZ_FA (hT : BinTbl R S D k) (hsel : R = FAREC ∧ S = FASLOT ∧ D = FADER ∧ k = 30)
@@ -602,7 +602,7 @@ theorem der_pushZ_FA (hT : BinTbl R S D k) (hsel : R = FAREC ∧ S = FASLOT ∧ 
       simp (config := {decide := true}) only [CTL, ADER, LADER, FADER, APP, LAM, FORALL, BVAR,
         FVAR, LET, PROJ, SORT, CONST, UInt64.add_zero, ite_false, ite_true, true_and, false_and,
         and_false, and_true, tcnt, tfld, pcol, TRec.ad, TRec.wd, TRec.ex, L.tierA_zero, L.tierA_one] at * <;>
-      grind (splits := 24)
+      grind
 
 /-- **The append, with the new slot zeroed, changes none of `der_b`'s three reads**, for every
 handle: a handle other than the new node reads what it read before (another tier's array, or

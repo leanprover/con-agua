@@ -349,7 +349,7 @@ theorem dsmLoop_spec (n : Nat) (s₀ : St) (h : DSmInv P0 C s₀) :
     all_goals (try and_intros)
     all_goals first
       | (with_reducible apply dsm_step_goal <;> grind)
-      | grind (splits := 20) [arena_grind, lang_grind]
+      | grind [arena_grind, lang_grind]
 
 theorem dsmLoop_step_spec (n : Nat) (s₀ : St) (h : DSmInv P0 C s₀) :
     ⦃fun s => s = s₀⦄ step p (exec p n) dsmLoop ⦃fun r s' => DSmPost P0 C s₀ r s'; ⊤⦄ :=
@@ -380,8 +380,8 @@ theorem divSubmul_spec (hp : p.lookup "div_submul" = some divSubmul) (n : Nat) (
     all_goals (try subst_vars)
     all_goals (try and_intros)
     all_goals first
-      | (grind (splits := 20) [arena_grind, lang_grind]; done)
-      | (apply dsm_top_goal <;> grind (splits := 20) [arena_grind, lang_grind])
+      | (grind [arena_grind, lang_grind]; done)
+      | (apply dsm_top_goal <;> grind [arena_grind, lang_grind])
 
 end submul
 

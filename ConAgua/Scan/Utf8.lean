@@ -142,7 +142,7 @@ theorem utf8Char_spec (n : Nat) (s₀ : St) (hm : s₀.mem.arr8 IN = b) (k e : W
     all_goals subst_vars
     all_goals first
       | (simp only [utf8CharN, Sig.retVal, Sig.retOr, *, reduceIte]; done)
-      | grind (splits := 40) [lang_grind, utf8CharN]
+      | grind [lang_grind, utf8CharN]
 
 end utf8Char
 

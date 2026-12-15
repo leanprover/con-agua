@@ -241,7 +241,7 @@ theorem subCore_spec (n : Nat) (s₀ : St) (h : SubCorePre s₀) :
   all_goals split_clear_locs
   all_goals (try and_intros)
   all_goals first
-    | (grind (splits := 10) [arena_grind, lang_grind, Norm]; done)
+    | (grind [arena_grind, lang_grind, Norm]; done)
     | (with_reducible apply sub_core_ok
        case h2 => with_reducible assumption
        case h1 => with_reducible assumption
@@ -305,7 +305,7 @@ theorem natSub_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
       reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
     all_goals (try and_intros)
     all_goals first
-      | (grind (splits := 10) [arena_grind, lang_grind, Mem.top_eq, vpool_ctl, Norm]; done)
+      | (grind [arena_grind, lang_grind, Mem.top_eq, vpool_ctl, Norm]; done)
       | (with_reducible apply grows_ctl
          case hroom =>
            first
