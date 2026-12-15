@@ -64,7 +64,7 @@ theorem M.of_run_err {α : Type} {prog : M α} {s : St} {e : Err} {P : St → Pr
     {Q : α → St → Prop} {E : Err → Prop} (hp : P s) (h : prog.run s = .error e)
     (hwp : ⦃fun s => P s⦄ prog ⦃fun r s'' => Q r s''; E⦄) : E e := by
   have hs := hwp.le_wp s hp
-  rw [Std.WP.StateT.wp_apply_eq, h] at hs
+  rw [Std.WP.StateT.wp_apply_eq, h, Std.WP.Except.wp_apply_eq, Lean.Order.pushExcept_error] at hs
   exact hs
 
 /-- From statements about every run, ok and erroring, to a triple. -/
@@ -74,17 +74,17 @@ theorem M.triple_of_run' {α : Type} {prog : M α} {P : St → Prop} {Q : α →
     (he : ∀ (s : St) (e : Err), P s → prog.run s = .error e → E e) :
     ⦃fun s => P s⦄ prog ⦃fun r s'' => Q r s''; E⦄ := by
   refine ⟨fun s hp => ?_⟩
-  rw [Std.WP.StateT.wp_apply_eq]
+  rw [Std.WP.StateT.wp_apply_eq, Std.WP.Except.wp_apply_eq]
   cases hr : prog.run s with
-  | error e => exact he s e hp hr
-  | ok p => exact h s p.1 p.2 hp hr
+  | error e => rw [Lean.Order.pushExcept_error]; exact he s e hp hr
+  | ok p => rw [Lean.Order.pushExcept_ok]; exact h s p.1 p.2 hp hr
 
 /-- From a triple to a statement about every successful run (any exceptional post). -/
 theorem M.of_run' {α : Type} {prog : M α} {s s' : St} {a : α} {P : St → Prop}
     {Q : α → St → Prop} {E : Err → Prop} (hp : P s) (h : prog.run s = .ok (a, s'))
     (hwp : ⦃fun s => P s⦄ prog ⦃fun r s'' => Q r s''; E⦄) : Q a s' := by
   have hs := hwp.le_wp s hp
-  rw [Std.WP.StateT.wp_apply_eq, h] at hs
+  rw [Std.WP.StateT.wp_apply_eq, h, Std.WP.Except.wp_apply_eq, Lean.Order.pushExcept_ok] at hs
   exact hs
 
 /-- **The conjunction rule**: an ok spec (exceptional post `⊤`) and an error spec (ok post `⊤`)
