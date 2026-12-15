@@ -38,12 +38,63 @@ con-ron's arena), so no L code changed and no citation is stale.
 
 ## 2. The toolchain's fallout
 
-PLACEHOLDER
+No statement changed; 58 files of `ConAgua/` (proofs, plus the state reads below), about 220
+lines each way.
 
-## 3. Checks
+* **Equation lemmas keep a body's `let` as a `have`**, and `vcgen` turns it into a local definition
+  (`m : Mem := s.mem`) that `grind`, `omega` and the proofs' `simp` sets do not see through. The
+  loads of the semantics (`ld8`, `ld64`, `ld32`, `ld8x8`, `scan8`'s arm of `step`) and the arena's
+  `tld`/`tcntM` read the state by a bind (`let s ← get`) instead of `let m := (← get).mem`: the same
+  functions, now in the shape v4.36.0's equation lemmas presented. `IdTable.ld32_dn` restates its
+  right side the same way. The `dsimp only`s that zeta-reduced those lets became idle and went
+  (`DefAssignSim`, `Agree`, `GKeep`).
+* **`wp` of an `Except`** no longer reduces by `rfl`: `M.of_run`, `M.triple_of_run`, the error
+  variants in `ErrSpec`, `AM.of_triple` (`InstLPRef`), `cq_of_run` rewrite with
+  `Std.WP.Except.wp_apply_eq` and `Lean.Order.pushExcept_{ok,error}` (con-ron's `AM.of_run`).
+* **`vcgen` simplifies** (new `simp` option, on by default): it substitutes the precondition
+  `s = s₀` itself (the five `all_goals subst s` workarounds went), splits a callee's conjunctive
+  post (the `obtain` of `seed_reread`'s post in the three thread proofs went), closes trivial VCs
+  (VC numbers shift), introduces hypotheses in program order, and evaluates ground terms in
+  hypotheses (`(72 : Word).toNat` → `72`, `CI.cv + CV.name` → `1`). Positional `case vcN x y`
+  and `rename_i` lists were remapped (by matching each old hypothesis to the new one of the most
+  similar type: `_tmp/ronsync22/bin/remap.py`); where a proof matched hypotheses against the
+  goal's unevaluated constants, `vcgen -simp` with a comment (`NatSizedRef` ×2, `IndexLoops` ×2,
+  `SeedReread`), or a literal-index variant of the read lemma (`CmpSeqBank.cq_getElem_rdW_lit`,
+  `cq_getElem_rdW0` in `CmpSeqCheck`). Program binders named `v`, `s` now shadow a theorem's own
+  (`Fields.readNat_spec`: `‹¬_ + 18 < e›`).
+* **`vc_subst` is still needed** (without it, 25 errors in `ConsLibSpecGrow` alone): its header now
+  says so; recheck at the next toolchain move.
+* **`grind (splits := n)` is ignored** (deprecated for `branches`): all 91 arguments dropped, with
+  their two comments, as con-ron did. Where a `first` relied on a bounded `grind` failing fast
+  before a specific alternative (`NatShr.shrCore_spec`), the specific alternatives go first.
+* `List.utf8Encode`: `EscLink` uses `List.utf8Encode_eq_toByteArray`. Smaller: idle `simp`s get
+  `-failIfUnchanged` (`ConsLibSpec`, `IndexLoops`), unused simp arguments dropped (linter),
+  `WhnfIotaRefine2` tolerates a goal `simp_all` already split.
+* **Shake**: v4.37.0's `lake shake` proposes three imports the build needs
+  (`JustifySideRefSide`, `GKeep`, `InlineCorrect`): allowlisted with that reason.
+* **Scripts**: `e2e.py`'s con-ron pin writer runs `lake lean`, not `lake env lean`: the pins'
+  literal hash is con-leche's `natHash`, whose code is only in the precompiled `ConLecheNative`
+  library (con-leche #675), which `lake lean` loads.
+* `checker.s`: the ROM's prelude bytes (the meta line names v4.37.0 and its githash), 22 words;
+  `pins.bin` unchanged. OVERVIEW names v4.37.0; link expectations updated.
 
-PLACEHOLDER
+## 3. Checks (final tree)
+
+* `scripts/gates.sh --all` (`CON_RON` the f902c776 build in `_tmp/ref/con-ron-f902`): 17 OK.
+  `provenance.py check --strict`: 1819 citations, all exact at con-ron f902c776, con-leche
+  0516f9bb; no marker. `asm_file.py --check` ok (both parsers agree, 273 599 directives).
+* `scripts/lake build ConAgua ConAguaAsm @con-ron/ConRonBridge`: green, no warning, no `sorry`, the
+  axiom guards unchanged; every `lean_exe` and `@con-ron/con-ron-lean` link; `make check` ok.
+* `diff-e2e --refs` (con-leche 0516f9bb's tests): 843/843 agree (477 accepted, 366 not), REFDIFF 0,
+  UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0. `tests/corners`: 47 agree, 1 INCOMPLETE
+  (`natval_escaped_digits`, D60, as before).
+* Census: 1707/1723 targets proven (1 todo, 15 n/a; master 1710/1726), 0 sorry, e2e cone 100.0 %.
+* `Init` fixture `init435.ndjson` (`--jobs=1`, `instructions:u`, one run each, both accept): master
+  203 165 597 671, this branch 203 165 569 809 (−0.00001 %).
 
 ## 4. Open points
 
-PLACEHOLDER
+* Push con-ron f902c776, con-leche 0516f9bb and nomeata/aeneas 76ec5642 (branch `con-ron`), then
+  PLAN.md step 5: `lake env true` in the main tree, the shared-cache refresh, and the con-ron build
+  copy to `_tmp/ref/con-ron-integrate/target/release/con-ron` (from `_tmp/ref/con-ron-f902`).
+* `vc_subst`: recheck at the next toolchain move.
