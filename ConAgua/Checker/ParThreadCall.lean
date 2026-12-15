@@ -211,9 +211,6 @@ theorem checkB_thr (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = some
     all_goals first
       | (simp_all (config := { decide := true }) [Mem.arr64]; done)
       | skip
-    -- v4.36.0: `seed_reread`'s postcondition stays a conjunction; split it, else the search for
-    -- `‹St.mem _ = rereadMem _›` below (not finding it) hits maxRecDepth, which `first` does not catch
-    all_goals (try obtain ⟨-, hrr, -⟩ := ‹LocEq _ _ ∧ St.mem _ = rereadMem _ ∧ _›)
     all_goals first
       | (obtain ⟨-, hfx, hm⟩ := ‹LocEq _ _ ∧ FlushOK _ ∧ _›
          first
