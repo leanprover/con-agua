@@ -146,8 +146,6 @@ theorem checkB_thrQ (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = som
     have hFl := flushCaches_spec checkerProg L.Checker.checkerProg_flushProg n
     have hRR := seedReread_spec checkerProg (by chk_lk) n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · ·), (hFl ·), (hRR ·)]
-    -- toolchain workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
-    all_goals subst s
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc,
       L.Locals.init_nil, Cmp.eval,
       reduceIte, beq_iff_eq, decide_eq_true_eq] at *)

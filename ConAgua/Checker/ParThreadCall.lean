@@ -204,8 +204,6 @@ theorem checkB_thr (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = some
     have hFl := flushCaches_spec checkerProg L.Checker.checkerProg_flushProg n
     have hRR := seedReread_spec checkerProg (by chk_lk) n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · ·), (hFl ·), (hRR ·)]
-    -- toolchain workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
-    all_goals subst s
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc,
       L.Locals.init_nil, Cmp.eval,
       reduceIte, beq_iff_eq, decide_eq_true_eq] at *)
@@ -353,8 +351,6 @@ theorem checkB_ctlT (n : Nat) (s₀ : St) :
     obtain ⟨F, hF1, -, hcl⟩ := checkerProg_jobsW
     have hJ := fun (x y : Word) => invoke_memFrame hcl n hF1 [x, y]
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · · ·), (hFl ·), (hRR ·)]
-    -- toolchain workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
-    all_goals subst s
     all_goals
       obtain ⟨-, hr, hb⟩ := ‹LocEq _ _ ∧ _ = rereadMem _ ∧ _›
       obtain ⟨-, -, hf⟩ := ‹LocEq _ _ ∧ FlushOK _ ∧ _›
