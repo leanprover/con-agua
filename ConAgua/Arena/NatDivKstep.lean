@@ -239,7 +239,7 @@ theorem kEst_spec (T B : Nat) (n : Nat) (s₀ : St) (hs : pcap s₀.mem < 2 ^ 64
     have hB := kest_Bpos _ _ _ _ hd hd0
     have hU := kest_words _ _ _ _ B hs hw hlb hs63 (by rw [← hd]; exact UInt64.toNat_lt _) hT
   · exact kest_max _ _ hB hT
-  · rename_i hr hq
+  · rename_i hq hr
     rw [hU] at hq
     rw [hd] at hq hr hd0
     exact kest_q _ _ _ _ _ _ _ (Nat.two_pow_pos _) hd0 rfl hq hr

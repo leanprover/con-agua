@@ -534,7 +534,7 @@ theorem escRun_spec (n : Nat) (s₀ : St) :
   vcgen [step, evalE, evalC, evalArgs, setLoc, warr]
   all_goals vc_subst
   all_goals (simp_all [Mem.src8, St.setLoc, Cmp.eval, BinOp.eval, Mem.copy8w_arr8])
-  rename_i h1 h2 _ h0 _ _ _ _ _ hp
+  rename_i h1 h2 _ _ h0 _ _ _ _ hp
   have h1' := UInt64.le_iff_toNat_le.mp h1
   have h2' := UInt64.le_iff_toNat_le.mp h2
   rw [UInt64.toNat_sub_of_le _ _ h1] at h2'

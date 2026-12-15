@@ -278,7 +278,7 @@ theorem litHash_spec (hp : p.lookup "lit_hash" = some litHash) (n : Nat) (s₀ :
     · obtain ⟨h1, h2⟩ := hash_start s₀.mem o l
       exact ⟨h1, ‹_ ≤ 2 ^ 40›, trivial, Nat.zero_le _, h2⟩
     · assumption
-    · rename_i h2 _ _ _ _ _ _ _ h1; rw [h2, h1]
+    · rename_i h2 _ _ _ _ h1; rw [h2, h1]
     · exact ‹St.loc _ 3 = _›
 
 end hash

@@ -235,14 +235,12 @@ variable {N : Var → Prop} {D : List Var}
 theorem ld64_rsim (a : TieredArray) (i : Word) : DaSim (DaAg N D) (fun _ => DaAg N D) (ld64 a i) := by
   unfold ld64
   refine DaSim.get_bind fun s₁ s₂ h => ?_
-  dsimp only
   rw [h.1]
   exact DaSim.dite_pure s₁ s₂ h
 
 theorem ld32_rsim (a : TieredArray) (i : Word) : DaSim (DaAg N D) (fun _ => DaAg N D) (ld32 a i) := by
   unfold ld32
   refine DaSim.get_bind fun s₁ s₂ h => ?_
-  dsimp only
   rw [h.1]
   exact DaSim.dite_pure s₁ s₂ h
 
@@ -259,14 +257,12 @@ theorem st32_rsim (a : TieredArray) (i v : Word) : DaSim (DaAg N D) (fun _ => Da
 theorem ld8_rsim (a : ArrId) (i : Word) : DaSim (DaAg N D) (fun _ => DaAg N D) (ld8 a i) := by
   unfold ld8
   refine DaSim.get_bind fun s₁ s₂ h => ?_
-  dsimp only
   rw [h.1]
   exact DaSim.dite_pure s₁ s₂ h
 
 theorem ld8x8_rsim (b : BSrc) (i : Word) : DaSim (DaAg N D) (fun _ => DaAg N D) (ld8x8 b i) := by
   unfold ld8x8
   refine DaSim.get_bind fun s₁ s₂ h => ?_
-  dsimp only
   rw [h.1]
   exact DaSim.ite (fun _ => DaSim.pure _ fun _ _ h => h) (fun _ => DaSim.throw _) s₁ s₂ h
 
@@ -590,7 +586,6 @@ theorem step_rsim {k : Stmt → M Sig} (hk : DaKSim N k) : DaKSim N (step p k) :
     have hr := (rdA_ok hR).1
     refine DaSim.bind (evalE_rsim i hr.left) fun vi => DaSim.bind (evalE_rsim e hr.right) fun ve =>
       DaSim.get_bind fun s₁ s₂ h => ?_
-    dsimp only
     rw [h.1]
     exact DaSim.ite (fun _ => DaSim.bind (DaSim.modify (Q := fun _ => DaAg N (insV x D)) fun _ _ h => h.setLoc x _)
         fun _ => DaSim.pure _ fun _ _ h =>

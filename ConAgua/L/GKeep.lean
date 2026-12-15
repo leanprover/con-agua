@@ -334,7 +334,6 @@ theorem step_keepsG (hp : globsIn p G fs = true) {k : Stmt → M Sig} (hk : KKee
     intro _; rw [step]
     exact KeepsG.bind (evalE_keepsG i) fun _ => KeepsG.bind (evalE_keepsG e) fun _ =>
       KeepsG.get_bind fun s => by
-        dsimp only
         refine KeepsG.ite ?_ (KeepsG.throw _) s
         exact KeepsG.bind (KeepsG.modify fun _ _ _ => rfl) fun _ => KeepsG.pure _
   | st32t a t i e =>

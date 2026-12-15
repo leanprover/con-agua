@@ -267,7 +267,6 @@ theorem shrCore_spec (n : Nat) (s₀ : St) (h : ShrCorePre s₀) :
   all_goals split_clear_locs
   all_goals (try and_intros)
   all_goals first
-    | (grind [arena_grind, lang_grind]; done)
     | (with_reducible apply shr_core_goal
        case h1 => with_reducible assumption
        case e1 => with_reducible assumption
@@ -275,6 +274,7 @@ theorem shrCore_spec (n : Nat) (s₀ : St) (h : ShrCorePre s₀) :
     | (with_reducible apply shr_core_agree
        case h1 => with_reducible assumption
        all_goals grind)
+    | (grind [arena_grind, lang_grind]; done)
 
 end shrCoreSec
 
