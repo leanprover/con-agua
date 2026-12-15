@@ -972,7 +972,6 @@ ConLeche/Kernel/Level	subst.go	9
 ConLeche/Kernel/Level	substPW	3
 ConLeche/Kernel/Level	zeroWhereZero	11
 ConLeche/Kernel/Level	zeronessOf	13
-ConLeche/Kernel/MixHash	mixHash32	8
 ConLeche/Kernel/Name	Display.Acc	3
 ConLeche/Kernel/Name	Display.Acc.chars	3
 ConLeche/Kernel/Name	Display.Acc.component	11
