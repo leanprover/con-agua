@@ -436,8 +436,7 @@ theorem natLand_spec (hpa : p.lookup "nat_land" = some natLand) (hpn : p.lookup 
     all_goals (try simp only [LocEq, AndCorePre, AndCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval.eq_1,
-      BinOp.eval.eq_2, BinOp.eval.eq_4, BinOp.eval.eq_8, Cmp.eval, reduceIte, Nat.reduceEqDiff,
-      UInt64.toNat_zero, Sig.retVal, Sig.retOr] at *)
+      BinOp.eval.eq_2, BinOp.eval.eq_4, BinOp.eval.eq_8, Cmp.eval, reduceIte, Nat.reduceEqDiff, Sig.retVal, Sig.retOr] at *)
     all_goals split_clear_locs
     all_goals (try and_intros)
     all_goals first
@@ -501,8 +500,7 @@ theorem natBitG_spec (op : BinOp) (g fn : FnName) (hfa : ∀ x, BinOp.eval op x 
     all_goals (try simp only [LocEq, BitCorePre, BitCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval.eq_1,
-      BinOp.eval.eq_2, BinOp.eval.eq_4, BinOp.eval.eq_8, Cmp.eval, reduceIte, Nat.reduceEqDiff,
-      UInt64.toNat_zero, Sig.retVal, Sig.retOr] at *)
+      BinOp.eval.eq_2, BinOp.eval.eq_4, BinOp.eval.eq_8, Cmp.eval, reduceIte, Nat.reduceEqDiff, Sig.retVal, Sig.retOr] at *)
     all_goals split_clear_locs
     all_goals (try and_intros)
     all_goals first

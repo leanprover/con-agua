@@ -1283,7 +1283,7 @@ theorem natMul_spec (n : Nat) (s₀ : St) (oa la ob lb : Word) (hok : PoolOK s�
     all_goals (try simp only [LocEq] at *)
     all_goals (try simp_all only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval,
-      reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero])
+      reduceIte, Nat.reduceEqDiff])
     all_goals split_clear_locs
     all_goals (try and_intros)
     all_goals (try have hag := nm_agree _ _ _ _ _ _ s₀.mem.top.toNat (by with_reducible assumption) (by with_reducible assumption) (by grind [Mem.top_eq]) (by grind [Mem.top_eq]))

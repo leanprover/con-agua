@@ -384,7 +384,7 @@ theorem natAdd_spec (n : Nat) (sâ‚€ : St) (oa la ob lb : Word) (hok : PoolOK sâ‚
     all_goals (try simp only [LocEq, AddCorePre, AddCorePost] at *)
     all_goals (try simp only [St.setLoc_loc, L.St.setLoc_mem, St.setLocs_nil, St.setLocs_cons,
       L.Locals.init_nil, Locals.init_cons_zero, Locals.init_cons_succ, BinOp.eval, Cmp.eval,
-      reduceIte, Nat.reduceEqDiff, UInt64.toNat_zero] at *)
+      reduceIte, Nat.reduceEqDiff] at *)
     all_goals split_clear_locs
     all_goals (try and_intros)
     all_goals first
