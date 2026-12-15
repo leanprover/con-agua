@@ -589,7 +589,7 @@ theorem instSpinePins_spec (p : Prog) (hp : p.lookup "inst_spine_pins" = some in
     L.St.setLoc_mem, Locals.init_cons_zero, Locals.init_cons_succ, Sig.retVal,
     Sig.retOr, rdW, CTL] <;>
   (have h136 : 136 < (s₀.mem.arr64 CTL).size := by assumption
-   refine ⟨h136, ?_⟩
+   try refine ⟨h136, ?_⟩
    first
    | (rw [show ispLen an rP = rP from ite_eq_left (of_decide_eq_true (by assumption))]; simp_all [SPN])
    | (rw [show ispLen an rP = an from ite_eq_right (fun h => absurd (decide_eq_true h) (by simp_all))]
