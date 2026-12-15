@@ -5,9 +5,10 @@ public meta import Lean
 public section
 
 /-!
-# `vc_subst`: a v4.36.0 workaround, the verification conditions of `vcgen` in substituted form
+# `vc_subst`: a toolchain workaround, the verification conditions of `vcgen` in substituted form
 
-**A toolchain workaround; it should go at the next toolchain move.** Lean v4.36.0's `vcgen`
+**A toolchain workaround (v4.36.0, still needed on v4.37.0); recheck it at every toolchain move:
+without it, ronsync22 measured 25 errors in `ConsLibSpecGrow` alone.** Lean v4.36.0's `vcgen`
 predates the substitution of a precondition `s = s₀` and the splitting of a callee's post
 `s' = s ∧ r = …` that later nightlies do (con-agua's proofs were written on nightly-2026-10-20,
 which does both). On v4.36.0 they stay hypotheses of the verification condition (`h : s = s₀`,

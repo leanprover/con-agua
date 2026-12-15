@@ -60,10 +60,10 @@ theorem cmpSStash_spec (p : Prog) (hp : p.lookup "cmp_sstash" = some cmpSStashL)
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr] <;> vc_subst
-    all_goals simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, BinOp.eval, UInt64.toNat_zero,
+    all_goals simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, BinOp.eval,
       Locals.init, ite_true, ite_false, Nat.reduceEqDiff, Nat.zero_add, size_copy64] at *
     case vc1 => grind [lang_grind]
-    all_goals rename_i hD0 _ _ hL0 hlt h1a h1b h2a h2b h3a h3b h4a h4b
+    all_goals rename_i hD0 hlt _ _ hL0 h1a h1b h2a h2b h3a h3b h4a h4b
     all_goals have hD0' : 0 < (s₀.mem.arr64 DECL).size := by simpa using hD0
     all_goals have hL0' : 0 < (s₀.mem.arr64 DLP).size := by simpa [L.St.setLoc_mem] using hL0
     all_goals have e1 : sstN1 s₀.mem = (1 : Word) + (8 : Word) * (s₀.mem.arr64 DECL)[0] := by
@@ -75,7 +75,7 @@ theorem cmpSStash_spec (p : Prog) (hp : p.lookup "cmp_sstash" = some cmpSStashL)
       refine ⟨by rw [rdW_eq _ 0 0 rfl hD0']; simp at hlt; exact UInt64.lt_iff_toNat_lt.mp hlt,
         by rw [e1]; exact h1a, by rw [e1]; exact h1b, by rw [e2]; exact h2a, by rw [e2]; exact h2b,
         by rw [e3]; exact h3a, by rw [e3]; exact h3b, by simpa using h4a, by simpa using h4b⟩
-    case vc3 => rw [sstashM, e1, e2, e3]; rfl
+    case vc3 => rw [sstashM, e1, e2, e3]
 
 /-- The larger of two words. -/
 def wmax (a b : Word) : Word := if a < b then b else a
@@ -94,7 +94,7 @@ theorem cmpExt_spec (p : Prog) (hp : p.lookup "cmp_ext" = some cmpExtL) (n : Nat
   | zero => vcgen [exec] <;> grind
   | succ n =>
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64, st64, warr]
-    all_goals simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, UInt64.toNat_zero,
+    all_goals simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval,
       Locals.init, ite_true] at *
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc, St.setLoc_mem] at *)
     all_goals (try simp only [Locals.get_set] at *)

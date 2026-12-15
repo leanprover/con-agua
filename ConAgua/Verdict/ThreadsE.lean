@@ -212,7 +212,7 @@ theorem checkB_thrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) 
     have hFl := flushCaches_specNV n
     have hRR := seedReread_specNV n
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, setG, ld64, warr, (hJ · ·), (hFl ·), (hRR ·)]
-    -- v4.36.0 workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
+    -- toolchain workaround (cf. `ConAgua.L.VcSubst`): `vcgen` leaves the precondition `s = s₀` unsubstituted
     all_goals subst s
     all_goals (try simp only [L.St.setLoc_mem, St.setLoc_loc,
       L.Locals.init_nil, Cmp.eval,

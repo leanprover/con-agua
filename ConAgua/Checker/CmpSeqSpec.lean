@@ -192,7 +192,7 @@ theorem cqSwapRows_spec (p : Prog) {f : FnName} {d s : ArrId} {ca : Word}
     all_goals simp only [L.St.setLoc_mem, St.setLoc_loc, Cmp.eval, BinOp.eval,
       Locals.init, ite_true, Nat.reduceEqDiff, ite_false, decide_eq_true_eq] at *
     case vc1 => rfl
-    all_goals rename_i hc hlt h0 h1 h2 h3 _
+    all_goals rename_i hc _ hlt h0 h1 h2 h3
     all_goals have e : rdW (s₀.mem.arr64 CTL) ca = (s₀.mem.arr64 CTL)[ca.toNat] := rdW_eq _ _ _ rfl hc
     case vc2 => exact rfl
     case vc3 =>
