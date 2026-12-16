@@ -132,9 +132,8 @@ theorem spineHead_run {p : Prog} (hp : SpineDProg p) {n : Nat} {m m' : Mem} {a�
 def spineCmpT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (n : NIdx) (us : LsIdx) (n' : NIdx)
     (us' : LsIdx) (aa bb : List EIdx) : AM Bool :=
   if n = n' ∧ aa.length = bb.length then do
-    match ← lvlsEq? us us' with
-    | some true => defEqList r fe depth aa.reverse bb.reverse
-    | _ => pure false
+    if ← lvlsEq? us us' then defEqList r fe depth aa.reverse bb.reverse
+    else pure false
   else pure false
 
 /-- **`spine_cmp`'s model, both outcomes** (generated; `lvls_eq_c` lifted, `defeq_list_rev` by its
@@ -159,22 +158,6 @@ theorem lvlsEqC_one (p : Prog) (hp : LvlCacheProg p) (u v : Word) (m m' : Mem) (
       L.Ind.invoke_exec0 p "lvls_eq_rec"] <;> grind
   obtain ⟨_, _, hf⟩ := triple_of_callW h hc
   exact hf
-
-theorem decO_two {w : Word} (h : 2 ≤ w) : decO w = some true := by
-  unfold decO
-  have h0 : w ≠ 0 := fun e => by subst e; revert h; decide
-  have h1 : w ≠ 1 := fun e => by subst e; revert h; decide
-  simp [h0, h1]
-
-theorem decO_lt_two {w : Word} (h : ¬ 2 ≤ w) : decO w ≠ some true := by
-  have : w = 0 ∨ w = 1 := by
-    have : w.toNat < 2 := by
-      have : ¬ (2 : Word).toNat ≤ w.toNat := fun h' => h (UInt64.le_iff_toNat_le.mpr h')
-      simp at this; omega
-    rcases (show w.toNat = 0 ∨ w.toNat = 1 by omega) with e | e
-    · exact .inl (UInt64.toNat_inj.mp (by simpa using e))
-    · exact .inr (UInt64.toNat_inj.mp (by simpa using e))
-  rcases this with rfl | rfl <;> decide
 
 /-- **`spine_cmp` refines `spineCmpT`, both outcomes**, on two slices below the stack top: the
 errors are `defeq_list_rev`'s (the `defeq` slot's). -/
@@ -222,16 +205,10 @@ theorem spc_ref (p : Prog) (hp : SpineDProg p) (n : Nat) (hk : KnotUpTo p n) (F 
   refine RefE.bind_callW (fun _ => spcE.k_lvls_eq_c.none ..) (lvlsEqC_refines p hp.quick.lv n₂ s₀ a₀
     dn vis fe M eb hS us us₂ hus hus₂)
     fun rz m₁ _ e₁ => RefE.after_core (w := id) e₁ fun M₁ hS₁ hst₁ => ?_
-  by_cases h2 : 2 ≤ rz.headD 0
-  case neg =>
-    rw [spcE.k_lvls_eq_c.arm2 (hc1 := h2), spcE.j1]
-    have hne := decO_lt_two h2
-    generalize decO (rz.headD 0) = o at hne
-    rcases o with _ | ⟨_ | _⟩
-    · exact RefE.ret rfl (CorePost.ret hS₁ rfl resH_zero)
-    · exact RefE.ret rfl (CorePost.ret hS₁ rfl resH_zero)
-    · exact absurd rfl hne
-  rw [spcE.k_lvls_eq_c.arm1 (hc1 := h2), decO_two h2]
+  by_cases h2 : rz.headD 0 = 0
+  · rw [spcE.k_lvls_eq_c.arm2 (hc1 := h2), spcE.j1, show decB (rz.headD 0) = false by simp only [decB, h2, bne_self_eq_false]]
+    exact RefE.ret rfl (CorePost.ret hS₁ rfl resH_zero)
+  rw [spcE.k_lvls_eq_c.arm1 (hc1 := h2), show decB (rz.headD 0) = true by simp only [decB, bne_iff_ne, ne_eq, h2, not_false_eq_true]]
   have H := defeqListRev_ref p (n₂ + 1) (hk.mono (by omega)) F (by omega) (by omega)
     ⟨m₁, Locals.init []⟩ _ dn vis fe M₁ eb mode d ao an bo bn ⟨hS₁, hs.mode4, hs.eb_mode⟩ xs ys
     (hx.keep hst₁.size hst₁.below hxt hS.spn) (hy.keep hst₁.size hst₁.below hyt hS.spn)
@@ -335,7 +312,6 @@ theorem defeqSpine_eq (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) :
     · simp only [bind_assoc]
       congr 1; funext v'
       cases v' <;> simp only [pure_bind]
-      rfl
     · simp only [pure_bind]
   · simp only [pure_bind]
 

@@ -54,13 +54,14 @@ def armText : Prog :=
 
 /-- The functions the theorem arm reaches. -/
 def thmArmFns : List FnName :=
-  ["check_decl_thm", "erec_ci", "erec_alloc", "dlp_copy", "check_constant_val", "env_find", "env_row_get", "reserved_contains", "reserved_from",
-   "cv_lps", "er_to_iw", "iw_alloc", "er_copy", "sl_nodup", "sl_contains",
-   "loose_bvars_bounded_fast", "has_fvar_fast", "all_level_params_defined", "consts_resolve_ffast",
-   "infer_type_core", "ensure_sort_core", "check_thm_val", "pin_word", "lvl_eq_fueled", "lvl_eq_c",
-   "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lv_simp", "lh_mk", "lv_comb",
-   "lv_leq", "lv_rest", "lv_imax", "lv_cases", "lv_cases_at", "lv_subsimp", "lv_subst",
-   "lv_imax_l", "lv_dist1", "lv_dist2", "lv_imax_r", "lq_put", "is_def_eq_core", "env_push", "env_row_set"]
+  ["check_decl_thm", "erec_ci", "erec_alloc", "dlp_copy", "check_constant_val", "env_find",
+   "env_row_get", "reserved_contains", "reserved_from", "cv_lps", "er_to_iw", "iw_alloc",
+   "er_copy", "sl_nodup", "sl_contains", "loose_bvars_bounded_fast", "has_fvar_fast",
+   "all_level_params_defined", "consts_resolve_ffast", "infer_type_core", "ensure_sort_core",
+   "check_thm_val", "pin_word", "lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv",
+   "lv_eq", "lv_node", "lh_mk", "lg_add_const", "lg_add_guard", "lg_has", "lg_sub",
+   "lg_sub_cons", "lv_norm", "pc_all", "pc_any", "pc_le", "lq_put", "is_def_eq_core",
+   "env_push", "env_row_set"]
 
 /-- The functions the opaque arm reaches beyond the theorem arm's. -/
 def opqArmFns : List FnName :=

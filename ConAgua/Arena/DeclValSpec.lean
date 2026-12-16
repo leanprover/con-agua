@@ -37,7 +37,6 @@ structure ValProg (p : Prog) : Prop where
   dv : p.lookup "check_defn_val" = some checkDefnValL
   tv : p.lookup "check_thm_val" = some checkThmValL
   ov : p.lookup "check_opaque_val" = some checkOpaqueValL
-  lef : p.lookup "lvl_eq_fueled" = some lvlEqFueled
   cvg : CvgProg p
   rcp : RecProg p
 

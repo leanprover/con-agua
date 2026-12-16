@@ -248,11 +248,9 @@ theorem keeps_stP_lvlEq? (u v : LIdx) : Keeps stDenP (lvlEq? u v) := by
   split
   · exact Keeps.pure _
   · refine Keeps.bind (keeps_stP_readLevelM _) fun _ => Keeps.bind (keeps_stP_readLevelM _) fun _ => ?_
-    split
-    · unfold Keeps; intro a r a' h
-      simp only [StateT.run_bind, StateT.run_get, StateT.run_set, StateT.run_pure, pure_bind] at h
-      cases h; rfl
-    · exact Keeps.pure _
+    unfold Keeps; intro a r a' h
+    simp only [StateT.run_bind, StateT.run_get, StateT.run_set, StateT.run_pure, pure_bind] at h
+    cases h; rfl
 theorem keeps_stP_zeroLevel : Keeps stDenP zeroLevel := by
   unfold zeroLevel; prim_keeps pinZeroLevel
 theorem Keeps.noLss_of_stP {α : Type} {op : AM α} (h : Keeps stDenP op) : Keeps noLss op :=

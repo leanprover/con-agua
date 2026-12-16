@@ -8,7 +8,6 @@ import all ConAgua.Arena.IndInstall
 import all ConAgua.Arena.IndStream
 import ConAgua.Arena.RefWalk
 public import ConAgua.Arena.IndT.TailRef
-public import ConAgua.Arena.LevelSimp
 
 @[expose] public section
 

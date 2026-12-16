@@ -17,7 +17,7 @@ rev = "ba12834902fd19e837c97d0e5ea585d41348ee7e"
 [[require]]
 name = "con-ron"
 git = "https://github.com/leanprover/con-ron"
-rev = "f902c7760ff8f4a63d711d8427ba6b10401630da"
+rev = "91712d9df7ab38c856fe26a3e525c642a01aa999"
 subDir = "proof"
 
 [[lean_lib]]
@@ -55,7 +55,7 @@ globs = ["ConAgua", "ConAgua.L.ModelGenTest", "ConAgua.Arena.IndPartsSpec.+", "C
   "ConAgua.Arena.NNumStore", "ConAgua.Arena.NNumRefine",
   "ConAgua.Arena.FVarStore", "ConAgua.Arena.FVarRefine",
   "ConAgua.Arena.ProjStore", "ConAgua.Arena.ProjRefine",
-  "ConAgua.Arena.LevelGrindAttr", "ConAgua.Arena.LevelHeap", "ConAgua.Arena.LevelHeapRel", "ConAgua.Arena.LevelSimp", "ConAgua.Arena.LevelSimpRel", "ConAgua.Arena.LevelSubst", "ConAgua.Arena.LevelLeq", "ConAgua.Arena.LevelLeqSpec", "ConAgua.Arena.LevelLeqRel", "ConAgua.Arena.LevelEquiv", "ConAgua.Arena.LevelEquivRel", "ConAgua.Arena.LevelArena", "ConAgua.Arena.LevelApd", "ConAgua.Arena.LevelZero", "ConAgua.Arena.LevelSubstL",
+  "ConAgua.Arena.LevelGrindAttr", "ConAgua.Arena.LevelHeap", "ConAgua.Arena.LevelHeapRel", "ConAgua.Arena.LevelNz", "ConAgua.Arena.LevelNzRel", "ConAgua.Arena.LevelNorm", "ConAgua.Arena.LevelNormRel", "ConAgua.Arena.LevelEquiv", "ConAgua.Arena.LevelEquivRel", "ConAgua.Arena.LevelArena", "ConAgua.Arena.LevelApd", "ConAgua.Arena.LevelZero", "ConAgua.Arena.LevelSubstL",
   "ConAgua.Arena.Frame", "ConAgua.Arena.ArenaRel", "ConAgua.Arena.Scratch", "ConAgua.Arena.ScratchRefine", "ConAgua.Arena.MemoBank", "ConAgua.Arena.MemoTree", "ConAgua.Arena.NatArms",
   "ConAgua.Arena.WriteSets", "ConAgua.Arena.Keeps", "ConAgua.Arena.Tiers",
   "ConAgua.Arena.EnvRec", "ConAgua.Arena.Pins", "ConAgua.Arena.PinsNatOp", "ConAgua.Arena.Env", "ConAgua.Arena.CoreCaches", "ConAgua.Arena.CoreRefine",

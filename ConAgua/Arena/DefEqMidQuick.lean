@@ -109,7 +109,7 @@ def quickPairT (mode : ConLeche.CheckMode) (r : CoreFnsA) (depth : Nat) (a b : E
     AM (Option Bool) := do
   match ← view a, ← view b with
   | .sort u, .sort v => do
-    let ok ← liftFueled "level comparison" (← lvlEq? u v)
+    let ok ← lvlEq? u v
     pure (some ok)
   | .lit l₁, .lit l₂ => pure (some (l₁ == l₂))
   | .forallE ty₁ body₁, .forallE ty₂ body₂ => do
@@ -134,8 +134,7 @@ variable (mode : ConLeche.CheckMode) (r : CoreFnsA) (depth : Nat) (a b : EIdx) (
 theorem quickPairT_sort (u v : LIdx) (ha : s.store.view a = some (.sort u))
     (hb : s.store.view b = some (.sort v)) :
     (quickPairT mode r depth a b).run s = (do
-      let o ← lvlEq? u v
-      let ok ← liftFueled "level comparison" o
+      let ok ← lvlEq? u v
       pure (some ok) : AM (Option Bool)).run s := by
   simp only [quickPairT, StateT.run_bind, view_run _ _ _ ha, view_run _ _ _ hb, except_ok_bind]
 
@@ -184,17 +183,8 @@ l_model qsE_spec (p : Prog) (hf : p.lookup "quick_sort" = some quickSortL)
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
-theorem decO_ne_zero {w : Word} (h : w ≠ 0) : decO w = some ((w - 1) != 0) := by
-  unfold decO
-  by_cases h1 : w = 1
-  · subst h1; rfl
-  · simp only [h, h1, ↓reduceIte, Option.some.injEq]
-    have : w - 1 ≠ 0 := fun h' => h1 (by
-      have := congrArg (· + 1) h'; simpa using this)
-    simp [this]
-
-/-- **`quick_sort` refines `quickDefEq`'s sort arm, both outcomes**: its one error is its own
-decline, `lvl_eq_c`'s `0` (out of level fuel), as the twin's `liftFueled "level comparison"`. -/
+/-- **`quick_sort` refines `quickDefEq`'s sort arm, both outcomes** (it has no error of its
+own). -/
 theorem qs_ref (p : Prog) (hp : QuickProg p) (hsd : StoreDenotes) (n : Nat) (s₀ : St)
     (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps)
     (eb : Word) (mode : ConLeche.CheckMode) (r : CoreFnsA) (depth : Nat) (a b : Word)
@@ -224,21 +214,7 @@ theorem qs_ref (p : Prog) (hp : QuickProg p) (hsd : StoreDenotes) (n : Nat) (s�
   refine RefE.bind_callW (fun _ => rfl) (lvlEqC_refines p hp.lv n₂ s₀ a₀ dn vis fe M eb hS _ _ hwa hwb lu lv
     hdu hdv) fun rz m₃ _ e₃ => RefE.after_core (w := id) e₃ fun M₃ hS₃ _ => ?_
   dsimp only [qsE.k_lvl_eq_c]
-  by_cases hz : rz.headD 0 = 0
-  · -- the decline: `lvl_eq_c` ran out of fuel, the twin's `liftFueled` fails
-    rw [ite_eq_left hz, show decO (rz.headD 0) = none by unfold decO; rw [ite_eq_left hz]]
-    exact fun _ => ErrClaim.bind_left (ErrClaim.fail _ _ rfl)
-  rw [ite_eq_right hz, decO_ne_zero hz]
-  have h3 := e₃.resOk
-  unfold ResH HW at h3
-  have hres : HW (rz.headD 0 - 1) := by
-    unfold HW
-    generalize rz.headD 0 = z at h3 hz ⊢
-    have hz' : z.toNat ≠ 0 := fun h' => hz (UInt64.toNat_inj.mp (by simpa using h'))
-    rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by rw [UInt64.toNat_one]; omega)),
-      UInt64.toNat_one]
-    omega
-  exact RefE.ret rfl (CorePost.ret hS₃ rfl hres)
+  exact RefE.ret rfl (CorePost.ret hS₃ rfl e₃.resOk)
 
 /-! ## `quick_binders` -/
 

@@ -286,7 +286,7 @@ def checkBlockAgreeOne : FunDecl := lfn (vis, nP, fvs0O, fvs0L, s0, cvTa, s) loc
   if fvsL != fvs0L { fail R_PARAMETERS_OF_ALL };
   (domsO, domsL) := call fvar_type_ds(fvs0O, fvs0L);
   u := call check_block_doms_at(vis, 0, fvsO, fvsL, domsO, domsL, nP);
-  eq := call lvl_eq_fueled(s, s0);
+  eq := call lvl_eq_c(s, s0);
   if eq == 0 { fail R_MUTUALLY_INDUCTIVE_TYPES }
 }
 
@@ -517,7 +517,7 @@ def checkBlockPositivity : FunDecl := lfn (vis, p) locals
   nsEmpty := call check_block_positivity_init();
   (outsO, outsL, nsPtr) := call nest_root(vis, ctx, hO, hL, caOff, caLen, nsEmpty, 0, 0);
   z := call pin_word(53);
-  isProp := call lvl_eq_true(IW.u64[ctx + 9], z);
+  isProp := call lvl_eq_c(IW.u64[ctx + 9], z);
   u2 := call check_abs_ctor_sorts_all(vis, ctx, isProp, caOff, caLen, outsO, outsL);
   return (outsO, outsL, nsPtr)
 }

@@ -106,7 +106,7 @@ def piHalfT (r : CoreFnsA) (depth : Nat) (x : EIdx) (k : Bool → AM Bool) : AM 
     match ← view hh with
     | .sort uT => do
       let z ← zeroLevel
-      let ok ← liftFueled "level comparison" (← lvlEq? uT z)
+      let ok ← lvlEq? uT z
       k ok
     | _ => pure false
   else pure false
@@ -124,7 +124,7 @@ def piHalfA (r : CoreFnsA) (depth : Nat) (x : EIdx) : AM (Option Bool) := do
     match ← view hh with
     | .sort uT => do
       let z ← zeroLevel
-      let ok ← liftFueled "level comparison" (← lvlEq? uT z)
+      let ok ← lvlEq? uT z
       pure (some ok)
     | _ => pure none
   else pure none
@@ -280,6 +280,9 @@ theorem isNatSuccApp_refines (p : Prog) (hp : IotaProg4 p) (n : Nat) (s₀ : St)
       simp only [a1, a2, decide_true, decide_false, Bool.and_false]; rfl
     · simp only [a1, decide_false, Bool.false_and]; rfl
 
+/-- The answer of `proof_irrel_half`: `0` no sort, `1` a sort other than `Prop`, `2` `Prop`. -/
+def decPih (w : Word) : Option Bool := if w = 0 then none else if w = 1 then some false else some true
+
 /-- **What `proof_irrel_half`'s errors claim from**: the knot's error half up to `n`, `pin_word`
 and `lvl_eq_c` outside the verdict closure. -/
 structure PihG (p : Prog) (n : Nat) : Prop where
@@ -288,14 +291,14 @@ structure PihG (p : Prog) (n : Nat) : Prop where
   lvl : ∀ k args m e, callE p k "lvl_eq_c" args m = .error e → e.cls = 0
 
 /-- **`proof_irrel_half` refines `piHalfA`, both outcomes**: the slots by the knot, the sort's
-level comparison by `lvl_eq_c` (out of fuel the twin's `liftFueled` fails). -/
+level comparison by `lvl_eq_c`. -/
 theorem pih_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hknot : KnotUpTo p n)
     (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (eb mode d x : Word) (hm4 : mode < 4) (hebm : eb = (mode >>> 1) &&& 1) (hx : HW x)
     (m : Mem) (a : AState) (M : ModeMaps) (hS : CoreS dn m a vis fe M eb) :
     RefE (PihG p n) (pihE p (n + 1) m mode vis d x)
       (piHalfA (coreKnot (decMode mode) (decEager mode) fe id F) d.toNat (decE x)) a
-      (fun v y a' => CorePost (fun r => decO (r.headD 0)) dn m vis fe M eb ResH v y a') := by
+      (fun v y a' => CorePost (fun r => decPih (r.headD 0)) dn m vis fe M eb ResH v y a') := by
   simp only [pihE]
   unfold piHalfA
   have hK := hknot n (Nat.le_refl _)
@@ -367,16 +370,14 @@ theorem pih_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hknot 
     (lvlEqC_refines p hp.lvl n' ⟨m3, Locals.init []⟩ a3 dn vis fe M3 eb hS3 uw (r4.headD 0)
       hn32 hz32 lu lz hdu hdz) (callW_of_callE c5)
   refine RefE.bind_right hrunL ?_
-  by_cases hw0 : r5.headD 0 = 0
+  by_cases hw0 : r5.headD 0 ≠ 0
   · rw [ite_eq_left hw0]
-    have hdo : decO (r5.headD 0) = none := by rw [hw0]; rfl
-    rw [hdo]
-    exact RefE.bind_left fun _ => ErrClaim.fail _ _ rfl
+    exact RefE.ret rfl ⟨hA5, by revert hw0; generalize r5.headD 0 = w; intro hw0; simp [decPih, decB, hw0],
+      by unfold ResH HW; simp⟩
   rw [ite_eq_right hw0]
-  obtain ⟨y, hy⟩ : ∃ y, decO (r5.headD 0) = some y := by
-    unfold decO; simp only [hw0, ↓reduceIte]; split <;> exact ⟨_, rfl⟩
-  rw [hy]
-  exact RefE.ret rfl ⟨hA5, (by show some y = decO (r5.headD 0); exact hy.symm), hr5⟩
+  simp only [ne_eq, Decidable.not_not] at hw0
+  exact RefE.ret rfl ⟨hA5, by revert hw0; generalize r5.headD 0 = w; intro hw0; simp [decPih, decB, hw0],
+    by unfold ResH HW; simp⟩
 
 theorem PihG.mono {p : Prog} {n n' : Nat} (h : PihG p n) (hn : n' ≤ n) : PihG p n' :=
   ⟨h.knot.mono hn, h.pin, h.lvl⟩
@@ -397,7 +398,7 @@ theorem pirr_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hk : 
   refine RefE.bindE (fun _ => rfl) (fun hG => hG.mono (Nat.le_succ n'))
     (pih_ref p hp hld n' F (hk.mono (Nat.le_succ n')) (by omega) (by omega) dn vis fe eb mode d a hm4 hebm
       ha m a₀ M hS) fun ⟨ra, m1⟩ ya a1 _ hRa => ?_
-  have hya : ya = decO (ra.headD 0) := hRa.res
+  have hya : ya = decPih (ra.headD 0) := hRa.res
   dsimp only [pirrE.k_proof_irrel_half]
   by_cases hwa : ra.headD 0 = 0
   · rw [ite_eq_left hwa, hya, hwa]
@@ -405,7 +406,7 @@ theorem pirr_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hk : 
   rw [ite_eq_right hwa]
   obtain ⟨M1, hS1, hK1, hSt1⟩ := hRa.after
   have hx : ya = some (decide (ra.headD 0 ≠ 1)) := by
-    rw [hya]; unfold decO; by_cases h1 : ra.headD 0 = 1
+    rw [hya]; unfold decPih; by_cases h1 : ra.headD 0 = 1
     · rw [ite_eq_right hwa, ite_eq_left h1, h1]; rfl
     · rw [ite_eq_right hwa, ite_eq_right h1, decide_eq_true h1]
   rw [hx]
@@ -414,7 +415,7 @@ theorem pirr_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hk : 
   refine RefE.bindE (fun _ => rfl) (fun hG => hG.mono (Nat.le_succ n'))
     (pih_ref p hp hld n' F (hk.mono (Nat.le_succ n')) (by omega) (by omega) dn vis fe eb mode d b hm4 hebm
       hb m1 a1 M1 hS1) fun ⟨rb, m2⟩ yb a2 _ hRb => ?_
-  have hyb : yb = decO (rb.headD 0) := hRb.res
+  have hyb : yb = decPih (rb.headD 0) := hRb.res
   have hCA := CoreAfter.comp hK1 hSt1 hRb.after
   dsimp only [pirrE.k_proof_irrel_half_2]
   by_cases hwb : rb.headD 0 = 0
@@ -422,14 +423,14 @@ theorem pirr_ref (p : Prog) (hp : IotaProg4 p) (hld : LvlDen) (n F : Nat) (hk : 
     exact RefE.ret rfl ⟨hCA, rfl, by show HW (0 : Word); decide⟩
   rw [ite_eq_right hwb]
   refine RefE.ret (y := (yb.map (decide (ra.headD 0 ≠ 1) && ·)).getD false) ?_ ⟨hCA, ?_, ?_⟩
-  · rw [hyb]; unfold decO; rw [ite_eq_right hwb]
+  · rw [hyb]; unfold decPih; rw [ite_eq_right hwb]
     by_cases h2 : rb.headD 0 = 1
     · rw [ite_eq_left h2]; rfl
     · rw [ite_eq_right h2]; rfl
   · show _ = (_ != 0); rw [hyb]
     generalize ra.headD 0 = va at *
     generalize rb.headD 0 = vb at *
-    by_cases h1 : va = 1 <;> by_cases h2 : vb = 1 <;> simp [decO, h1, h2, hwb]
+    by_cases h1 : va = 1 <;> by_cases h2 : vb = 1 <;> simp [decPih, h1, h2, hwb]
   · show HW _
     unfold HW
     generalize ra.headD 0 = va

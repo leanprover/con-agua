@@ -46,14 +46,14 @@ def exprLvlEqL : FunDecl := lfn (a, b, fu) locals
     (ga, a1, a2, a3) := call e_view(a);
     (gb, b1, b2, b3) := call e_view(b);
     z := call lvl_eq(a1, b1);
-    return u64(z == 2)
+    return z
   };
   if g == 3 {
     (ga, a1, a2, a3) := call e_view(a);
     (gb, b1, b2, b3) := call e_view(b);
     if a1 != b1 { return 0 };
     z := call lvls_eq(a2, b2);
-    return u64(z == 2)
+    return z
   };
   if g == 4 || g == 5 || g == 6 {
     (ga, a1, a2, a3) := call e_view(a);

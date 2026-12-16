@@ -73,7 +73,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 /-- **`lv_leq_top` under `StageC`** (replaces `IndStubs.lvLeqTopStub_spec` for a caller carrying
 `StageC`, `AbsOK` and the two handles' readbacks): `IndTwin.lvLeqTop_simT`'s proof with the twin's
 two readbacks as `PStep`s and the level heap's frame for `AbsOK`. -/
-theorem lvLeqTop_simC (p : Prog) (hL : LevelProg p) (hpt : p.lookup "lv_leq_top" = some lvLeqTop)
+theorem lvLeqTop_simC (p : Prog) (hL : NormProg p) (hpt : p.lookup "lv_leq_top" = some lvLeqTop)
     (n : Nat) {m : Mem} {a : AState} (hC : StageC dn vis fe env m a) (hA : AbsOK m) (u v : Word)
     (hu : HW u) (hv : HW v) (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) :
@@ -103,9 +103,7 @@ theorem lvLeqTop_simC (p : Prog) (hL : LevelProg p) (hpt : p.lookup "lv_leq_top"
   refine ⟨ConLeche.Level.leq lu lv, _, ?_, StageC.of_pstep hC hT'.stage hA' hs, hg, ?_, hA', hs, rfl⟩
   · simp only [leqTopAM, StateT.run_bind, h1, except_ok_bind, h2]; rfl
   · show r.headD 0 = _
-    rw [hz]; cases ConLeche.Level.leq lu lv with
-    | none => rfl
-    | some b => cases b <;> rfl
+    rw [hz]; rfl
 
 end
 

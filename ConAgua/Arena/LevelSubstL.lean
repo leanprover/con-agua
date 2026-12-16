@@ -2,11 +2,9 @@ module
 
 meta import ConAgua.L.Semantics
 public import ConAgua.Arena.LevelZero
-public import ConAgua.Arena.LevelSubst
 import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LevelGrindAttr
-import ConAgua.Arena.LevelSimpRel
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -40,6 +38,30 @@ open scoped Lean.Order
 
 namespace L.Arena
 
+/-- After the first children of a `succ`: allocate the `succ` node. -/
+def succK : Option (Word × Mem) → Option (Word × Mem)
+  | none => none
+  | some (x, m₁) => lhMkW m₁ 1 x 0
+
+theorem succK_some (x : Word) (m₁ : Mem) : succK (some (x, m₁)) = lhMkW m₁ 1 x 0 := rfl
+
+attribute [level_grind =] succK_some
+
+theorem succK_inv {o : Option (Word × Mem)} {x : Word} {m' : Mem} (h : succK o = some (x, m')) :
+    ∃ y m₁, o = some (y, m₁) ∧ lhMkW m₁ 1 y 0 = some (x, m') := by
+  cases o with
+  | none => simp [succK] at h
+  | some v => exact ⟨v.1, v.2, rfl, h⟩
+
+/-- After both children of a `max`/`imax` (`g`): allocate. -/
+def subK₂ (g x : Word) : Option (Word × Mem) → Option (Word × Mem)
+  | none => none
+  | some (y, m₂) => lhMkW m₂ g x y
+
+theorem subK₂_some (g x y : Word) (m₁ : Mem) : subK₂ g x (some (y, m₁)) = lhMkW m₁ g x y := rfl
+
+grind_pattern [level_grind] subK₂_some => subK₂ g x (some (y, m₁))
+
 /-- The key reads of `lv_lookup` (`KA⦃ko⦄`, tagged) and `lp_lookup` (`KA.u64[ko]`, plain). -/
 abbrev keyT (A : ArrId) (m : Mem) (x : Word) : Word := trd m A x
 abbrev keyA (A : ArrId) (m : Mem) (x : Word) : Word := rdW (m.arr64 A) x
@@ -68,7 +90,7 @@ theorem lookupW_next (n : Nat) (m : Mem) (ko kc vo vc w : Word) (h : ¬ (kc = 0 
 
 /-- `lv_lookup` with its keys in a tiered array read at tagged addresses (`KA⦃ko⦄`: the keys
 are an `EREC` slice, a job's records in tier 1). -/
--- con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst
+-- con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst
 @[no_expose] def lvLookupTG : FunDecl := lfn (ko, kc, vo, vc, w) locals (f, v) {
   if kc == 0 || vc == 0 { return (0, 0) };
   if KA⦃ko⦄ == w { return (1, VA⦃vo⦄) };
@@ -117,8 +139,8 @@ theorem slK_some : slK KR VA n ko kc vo vc g b (some (x, m₁)) =
     subK₂ g x (substLW KR VA n m₁ b ko kc vo vc) := by rw [slK]
 end arms
 
-/-- con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst
-con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst.go -/
+/-- con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst
+con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst.go -/
 @[no_expose, l_impl ConLeche.Level.subst ConLeche.Level.subst.go]
 def lvSubstL : FunDecl := lfn (l, ko, kc, vo, vc) locals (g, a, b, x, y, f, v) {
   (g, a, b) := call lv_node(l);
@@ -171,7 +193,7 @@ theorem spK_zero : spK KR VA PA n po pc ko kc vo vc (some (0, m₁)) =
     spwW KR VA PA n m₁ (po + 1) (pc - 1) ko kc vo vc := by rw [spK]; simp
 end arms2
 
-/-- con-leche: ConLeche/Kernel/Level.lean:215-221 ConLeche.Level.substPW -/
+/-- con-leche: ConLeche/Kernel/Level.lean:188-194 ConLeche.Level.substPW -/
 @[no_expose] def lvSpwG : FunDecl := lfn (po, pc, ko, kc, vo, vc) locals (f, v, x, w) {
   if pc == 0 { return 0 };
   w := PA.u64[po];
@@ -188,7 +210,7 @@ def substPWW (n : Nat) (m : Mem) (kd po pc ko kc vo vc : Word) : Option (Word ×
   | 0 => none
   | n + 1 => if kd = 0 then some (1, m) else spwW KR VA PA n m po pc ko kc vo vc
 
-/-- con-leche: ConLeche/Kernel/Level.lean:215-221 ConLeche.Level.substPW -/
+/-- con-leche: ConLeche/Kernel/Level.lean:188-194 ConLeche.Level.substPW -/
 @[no_expose, l_impl ConLeche.Level.substPW]
 def lvSubstPW : FunDecl := lfn (kd, po, pc, ko, kc, vo, vc) locals (x) {
   if kd == 0 { return 1 };

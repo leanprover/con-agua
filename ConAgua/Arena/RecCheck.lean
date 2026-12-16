@@ -239,12 +239,12 @@ def targetParamsDefEq : FunDecl := lfn (vis, d, no, nl, lvls, ho, hl, pfo, pfl, 
 
 /-- **`target_class_match`**: levels up to `lvls_eq_c` (the cached `lvlsEq?`, as the twin), then
 per-component parameter defeq over the recursor prefix `pfvs` with the member holes on top. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:208-223 ConRon.Arena.targetClassMatch
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:208-222 ConRon.Arena.targetClassMatch
 @[no_expose, l_impl ConRon.Arena.targetClassMatch]
 def targetClassMatch : FunDecl := lfn (vis, p, fto, ftl, pfo, pfl, us, dso, dsl, lvls, edso, edsl)
     locals (e, mno, mnl, lpso, lpsl, blvls, ho, hl, d, r) {
   e := call lvls_eq_c(us, lvls);
-  if e != 2 { return 0 };
+  if e == 0 { return 0 };
   (mno, mnl) := call block_shape_member_names(p);
   (lpso, lpsl) := call block_shape_lps(p);
   blvls := call param_levels(lpso, lpsl);
@@ -256,7 +256,7 @@ def targetClassMatch : FunDecl := lfn (vis, p, fto, ftl, pfo, pfl, us, dso, dsl,
 }
 
 /-- Does any of `ctors` carry the constructor name `name`? -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:225-241 ConRon.Arena.targetMajorNfs
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:224-240 ConRon.Arena.targetMajorNfs
 @[no_expose, l_impl ConRon.Arena.targetMajorNfs]
 def ctorsHaveName : FunDecl := lfn (co, cl, name) locals (ce, r) {
   if cl == 0 { return 0 };
@@ -269,7 +269,7 @@ def ctorsHaveName : FunDecl := lfn (co, cl, name) locals (ce, r) {
 /-- **`target_major_nfs`**: the walk's recorded constructor normal forms matching this class, as the
 twin's recursion: the tail first (so the class-match calls fire from the last entry to the first),
 each kept entry consed onto the kept tail (`sl_cons`, D18). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:225-241 ConRon.Arena.targetMajorNfs
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:224-240 ConRon.Arena.targetMajorNfs
 @[no_expose, l_impl ConRon.Arena.targetMajorNfs]
 def targetMajorNfs : FunDecl := lfn (vis, p, fto, ftl, pfo, pfl, us, dso, dsl, cto, ctl, nfo, nfl)
     locals (ro, rl, eptr, has, keep, qo, ql) {
@@ -286,7 +286,7 @@ def targetMajorNfs : FunDecl := lfn (vis, p, fto, ftl, pfo, pfl, us, dso, dsl, c
 }
 
 /-- **`target_ctors_of`**: a stored inductive's constructors and parameter count. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:243-248 ConRon.Arena.targetCtorsOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:242-247 ConRon.Arena.targetCtorsOf
 @[no_expose, l_impl ConRon.Arena.targetCtorsOf]
 def targetCtorsOf : FunDecl := lfn (vis, I) locals (ok, nPc, cso, csl) {
   (ok, nPc, cso, csl) := call nest_container(vis, I);
@@ -295,7 +295,7 @@ def targetCtorsOf : FunDecl := lfn (vis, I) locals (ok, nPc, cso, csl) {
 
 /-- **`target_outside_inst`**: an OUTSIDE major's instantiated type former (at its telescope,
 `family_telescope`): its index count and result sort. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:250-270 ConRon.Arena.targetOutsideInst
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:249-269 ConRon.Arena.targetOutsideInst
 @[no_expose, l_impl ConRon.Arena.targetOutsideInst]
 def targetOutsideInst : FunDecl := lfn (vis, I, us, dso, dsl)
     locals (f, q, kind, tyI, tl, ok, ty, bso, bsl, body, g, x, y, z, lo, ll) {
@@ -316,7 +316,7 @@ def targetOutsideInst : FunDecl := lfn (vis, I, us, dso, dsl)
 
 /-- `target_major_of`'s MEMBER branch: the member at the block's levels and parameters, its
 constructors the member's own (`ms.ctors`). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfMember : FunDecl := lfn (p, pfo, pfl, fvo, fvl, args_o, args_l, I, us, t)
     locals (mo, ml, ms, nidx, ctor_o, ctor_l, nP, lpso, lpsl, blvls, al2, fl2, eq1, eq2, r) {
@@ -344,7 +344,7 @@ def targetMajorOfMember : FunDecl := lfn (p, pfo, pfl, fvo, fvl, args_o, args_l,
 
 /-- `target_major_of`'s OUTSIDE branch: the closedness test over the instantiation's
 parameters (`ds.allM`, stopping at the first failure). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutsideClosed : FunDecl := lfn (dso, dsl, nP) locals (x, bb, fb, r) {
   if dsl == 0 { return 1 };
@@ -359,7 +359,7 @@ def targetMajorOfOutsideClosed : FunDecl := lfn (dso, dsl, nP) locals (x, bb, fb
 
 /-- `target_major_of`'s OUTSIDE branch: does any parameter occur as a member or hole
 (`ds.anyM`, stopping at the first hit; a self-recursion). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutsideOcc : FunDecl := lfn (mno, mnl, dso, dsl) locals (b, r) {
   if dsl == 0 { return 0 };
@@ -371,21 +371,20 @@ def targetMajorOfOutsideOcc : FunDecl := lfn (mno, mnl, dso, dsl) locals (b, r) 
 
 /-- `target_major_of`'s OUTSIDE branch, after the parameter checks: the instantiation's index
 count and sort, in the block's universe (Q1), the record. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutsideTail : FunDecl := lfn (vis, p, pfo, pfl, I, us, dso, dsl, cso, csl)
     locals (nidx, sI, e, r) {
   (nidx, sI) := call target_outside_inst(vis, I, us, dso, dsl);
   e := call lvl_eq_c(sI, IW.u64[p + 6]);
-  if e == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  if e != 2 { fail R_TARGET_REC_THE_RECURSOR_S_MAJOR_LIVES };
+  if e == 0 { fail R_TARGET_REC_THE_RECURSOR_S_MAJOR_LIVES };
   r := call mk_target_major(I, us, dso, dsl, dsl, nidx, cso, csl, 0, 0, 0, pfo, pfl);
   return r
 }
 
 /-- `target_major_of`'s OUTSIDE branch: not `Quot`, a stored inductive, parameters closed and
 occurring, in the block's universe (Q1). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutside : FunDecl := lfn (vis, p, pfo, pfl, I, us, args_o, args_l, mno, mnl)
     locals (qq, ok3, nPc, cso, csl, cl, r) {
@@ -403,7 +402,7 @@ def targetMajorOfOutside : FunDecl := lfn (vis, p, pfo, pfl, I, us, args_o, args
 }
 
 /-- `target_major_of` after the head's `const` view: the member or the outside branch. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfConst : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, args_o, args_l, x, y)
     locals (mno, mnl, ok2, t, r) {
@@ -419,7 +418,7 @@ def targetMajorOfConst : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, args_o, arg
 
 /-- **`target_major_of`**: a recursor's major, resolved from its opened type — a MEMBER, or an
 OUTSIDE stored inductive (a nested block's container). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:274-337 ConRon.Arena.targetMajorOf
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOf : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, mty)
     locals (args_o, args_l, hd, tag, g, x, y, z, r) {
@@ -435,7 +434,7 @@ def targetMajorOf : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, mty)
 /-! ## The pins at a resolved major -/
 
 /-- **`target_pin_tys`**: an outside major's parameters, typed at the rule prefix, in order. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:339-347 ConRon.Arena.targetPinTys
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:338-346 ConRon.Arena.targetPinTys
 @[no_expose, l_impl ConRon.Arena.targetPinTys]
 def targetPinTys : FunDecl := lfn (vis, d, xo, xl) locals (u) {
   if xl == 0 { skip }
@@ -447,7 +446,7 @@ def targetPinTys : FunDecl := lfn (vis, d, xo, xl) locals (u) {
 
 /-- **`target_major_pins`**: nothing at a member; an outside major's parameters, and the family at
 the key `I.{us} D⃗` (`family_key_check`), typed at the rule prefix. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:349-360 ConRon.Arena.targetMajorPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:348-359 ConRon.Arena.targetMajorPins
 @[no_expose, l_impl ConRon.Arena.targetMajorPins]
 def targetMajorPins : FunDecl := lfn (vis, rP, M) locals (mem, u) {
   mem := IW.u64[M + 8];
@@ -462,7 +461,7 @@ def targetMajorPins : FunDecl := lfn (vis, rP, M) locals (mem, u) {
 
 /-- Split the block's recursors into its own (`tgt < k`) and the auxiliary ones: the twin's two
 `filter`s, a self-recursion consing each recursor onto its side's slice (`sl_cons`, D18). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def blockRecSplitOwnAux : FunDecl := lfn (reco, recl, k) locals (oo, ol, ao, al, rc, qo, ql) {
   if recl == 0 { return (0, 0, 0, 0) };
@@ -478,7 +477,7 @@ def blockRecSplitOwnAux : FunDecl := lfn (reco, recl, k) locals (oo, ol, ao, al,
 
 /-- The wanted auxiliary names `n₀.rec_{j+1} … n₀.rec_{j+auxl}`, interned in order (the twin's
 `mapM` over `List.range`), a self-recursion consing each name (`sl_cons`, D18). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def blockRecWantAuxNames : FunDecl := lfn (n0, j, auxl) locals (nm, ro, rl, qo, ql) {
   if auxl == 0 { return (0, 0) };
@@ -490,7 +489,7 @@ def blockRecWantAuxNames : FunDecl := lfn (n0, j, auxl) locals (nm, ro, rl, qo, 
 
 /-- `ptr_names_copy(d, s, l)`: `IW[d + j] := EREC[IW[IW[s + j]]]` for `j < l`, recursively (the
 constants' names of a slice of pointers whose word `0` is a constant pointer). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def ptrNamesCopy : FunDecl := lfn (d, s, l) locals (ptr, cv, u) {
   if l == 0 { return 0 };
@@ -503,7 +502,7 @@ def ptrNamesCopy : FunDecl := lfn (d, s, l) locals (ptr, cv, u) {
 
 /-- The constants' names of a slice of pointers whose word `0` is a constant pointer (a
 `RecShape`'s `cvR`, or a `(cv, nF)` constructor entry). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def ptrListNames : FunDecl := lfn (o, l) locals (go, u) {
   go := call iw_alloc(l);
@@ -512,7 +511,7 @@ def ptrListNames : FunDecl := lfn (o, l) locals (go, u) {
 }
 
 /-- The name pins: `n₀`, the auxiliary names as a set, no two recursors sharing a name. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def targetRecPinsNames : FunDecl := lfn (mo, k, reco, recl, auxo, auxl)
     locals (n0, ms0, cvt0, wo, wl, go, gl, ok, nodupo, nodupl) {
@@ -529,7 +528,7 @@ def targetRecPinsNames : FunDecl := lfn (mo, k, reco, recl, auxo, auxl)
 
 /-- The constructor grouping pin: the block splits, with `k` formers, as many rules as
 recursors, and the same constructors in the same order. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def targetRecPinsSplit : FunDecl := lfn (p, k, recl, blocko, blockl)
     locals (ok, q, cvtsl, rsl, cso, csl, aco, acl, an_o, an_l, cn_o, cn_l) {
@@ -550,7 +549,7 @@ def targetRecPinsSplit : FunDecl := lfn (p, k, recl, blocko, blockl)
 
 /-- **`target_rec_pins`**: level parameters, reserved names, the member/auxiliary recursor name
 pins, no shared names, and the constructor grouping against the stream. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose, l_impl ConRon.Arena.targetRecPins]
 def targetRecPins : FunDecl := lfn (p, blocko, blockl)
     locals (ok, reco, recl, k, owno, ownl, auxo, auxl, mo) {
@@ -575,7 +574,7 @@ def targetRecPins : FunDecl := lfn (p, blocko, blockl)
 
 /-- **`target_ctor_at`**: a member's constructor type as stored, an outside inductive's
 instantiated at the major's levels. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:403-410 ConRon.Arena.targetCtorAt
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:402-409 ConRon.Arena.targetCtorAt
 @[no_expose, l_impl ConRon.Arena.targetCtorAt]
 def targetCtorAt : FunDecl := lfn (M, c) locals (mem, r, lo, ll, us) {
   mem := IW.u64[M + 8];
@@ -588,7 +587,7 @@ def targetCtorAt : FunDecl := lfn (M, c) locals (mem, r, lo, ll, us) {
 
 /-- Erase the free-variable annotations of every element of a slice, in order: the twin's `mapM`
 as a self-recursion, each result consed onto the rest's slice (`sl_cons`, D18). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:412-452 ConRon.Arena.targetK53
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:411-451 ConRon.Arena.targetK53
 @[no_expose, l_impl ConRon.Arena.targetK53]
 def eraseEach : FunDecl := lfn (o, l) locals (v, ro, rl, qo, ql) {
   if l == 0 { return (0, 0) };
@@ -600,7 +599,7 @@ def eraseEach : FunDecl := lfn (o, l) locals (v, ro, rl, qo, ql) {
 
 /-- `target_k53`'s telescope check: the stripped domains and the recorded telescope agree up to
 erased annotations. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:412-452 ConRon.Arena.targetK53
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:411-451 ConRon.Arena.targetK53
 @[no_expose, l_impl ConRon.Arena.targetK53]
 def targetK53Tele : FunDecl := lfn (bso, bsl, teo, tel) locals (ewo, ewl, eto, etl, r) {
   (ewo, ewl) := call erase_each(bso, bsl);
@@ -611,7 +610,7 @@ def targetK53Tele : FunDecl := lfn (bso, bsl, teo, tel) locals (ewo, ewl, eto, e
 
 /-- `target_k53`'s head check: both leaf and major domain are constant applications of the same
 head, of equal arity. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:412-452 ConRon.Arena.targetK53
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:411-451 ConRon.Arena.targetK53
 @[no_expose, l_impl ConRon.Arena.targetK53]
 def targetK53Heads : FunDecl := lfn (vis, p, fto, ftl, Mc, leafW, majDom)
     locals (lh, mh, ltag, mtag, g, x, y, z, ip, usp, ii, lao, lal, mao, mal, r) {
@@ -636,7 +635,7 @@ def targetK53Heads : FunDecl := lfn (vis, p, fto, ftl, Mc, leafW, majDom)
 
 /-- `target_k53`'s argument check: the indices (past `Mc.nPc`) erase equal, the class the leaf's
 parameters name is a member occurrence, and it matches the callee's class. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:412-452 ConRon.Arena.targetK53
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:411-451 ConRon.Arena.targetK53
 @[no_expose, l_impl ConRon.Arena.targetK53]
 def targetK53Args : FunDecl := lfn (vis, p, fto, ftl, Mc, ip, usp, lao, lal, mao, mal)
     locals (nPc, ld_o, ld_l, md_o, md_l, leo, lel, meo, mel, r, lpl, hd, app, mno, mnl, occ) {
@@ -660,7 +659,7 @@ def targetK53Args : FunDecl := lfn (vis, p, fto, ftl, Mc, ip, usp, lao, lal, mao
 }
 
 /-- **`target_k53`**: K.53′ at one recorded field. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:412-452 ConRon.Arena.targetK53
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:411-451 ConRon.Arena.targetK53
 @[no_expose, l_impl ConRon.Arena.targetK53]
 def targetK53 : FunDecl := lfn (vis, p, fto, ftl, Mc, teo, tel, majDom, f) locals (ok, bso, bsl, leafW, r) {
   (ok, bso, bsl, leafW) := call strip_pis(tel, f);
@@ -673,7 +672,7 @@ def targetK53 : FunDecl := lfn (vis, p, fto, ftl, Mc, teo, tel, majDom, f) local
 
 /-- **`target_pi_doms_with`**: the domains of the first `|xs|` `∀` binders, each instantiated at
 the earlier `xs`; `(0, 0, 0)` when `e` runs out of binders first. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:454-469 ConRon.Arena.targetPiDomsWith
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:453-468 ConRon.Arena.targetPiDomsWith
 @[no_expose, l_impl ConRon.Arena.targetPiDomsWith]
 def targetPiDomsWith : FunDecl := lfn (xo, xl, e) locals (tag, g, d, b, z, xj, cur, ok, ro, rl, qo, ql) {
   if xl == 0 { return (1, 0, 0) };
@@ -692,7 +691,7 @@ def targetPiDomsWith : FunDecl := lfn (xo, xl, e) locals (tag, g, d, b, z, xj, c
 
 /-- **`abstract_prefix`**: the free variables `0 … k-1` closed at cursor `c` (`fvar i` becomes
 `bvar (c + k - 1 - i)`), in one `ar_entry` (`abstractRangeFast`) pass. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:473-478 ConRon.Arena.abstractPrefix
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:472-477 ConRon.Arena.abstractPrefix
 @[no_expose, l_impl ConRon.Arena.abstractPrefix]
 def abstractPrefix : FunDecl := lfn (k, c, e) locals (r) {
   r := call ar_entry(e, 0, k, c);
@@ -700,7 +699,7 @@ def abstractPrefix : FunDecl := lfn (k, c, e) locals (r) {
 }
 
 /-- **`abstract_prefix_list`**: `ds.map (abstractPrefix rP)`, in order. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:480-488 ConRon.Arena.abstractPrefixList
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:479-487 ConRon.Arena.abstractPrefixList
 @[no_expose, l_impl ConRon.Arena.abstractPrefixList]
 def abstractPrefixList : FunDecl := lfn (rP, dso, dsl) locals (x, qo, ql, ro, rl) {
   if dsl == 0 { return (0, 0) };
@@ -713,7 +712,7 @@ def abstractPrefixList : FunDecl := lfn (rP, dso, dsl) locals (x, qo, ql, ro, rl
 /-- **`aux_rule_fire`**: the firing mode of a rule at an OUTSIDE major — `.nested` at the class's
 levels and its parameters closed over the rule prefix. Result: `(1, lvls.off, lvls.len, pins.off,
 pins.len)` (kind `1` nested). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:490-498 ConRon.Arena.auxRuleFire
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:489-497 ConRon.Arena.auxRuleFire
 @[no_expose, l_impl ConRon.Arena.auxRuleFire]
 def auxRuleFire : FunDecl := lfn (M, rP) locals (lo, ll, po, pl) {
   (lo, ll) := call view_ls(IW.u64[M + 1]);
@@ -724,7 +723,7 @@ def auxRuleFire : FunDecl := lfn (M, rP) locals (lo, ll, po, pl) {
 /-- **`rec_k_expected(p, M)`**: the K flag a recursor of this block has (official's `is_K_target`):
 member `0`'s `isK` (`block_shape_flags_at`, mask bit `2`), the recursor's major a member, with one
 constructor and no fields; an outside major's recursor is never K. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:508-515 ConRon.Arena.recKExpected
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:507-514 ConRon.Arena.recKExpected
 @[no_expose, l_impl ConRon.Arena.recKExpected]
 def recKExpected : FunDecl := lfn (p, M) locals (c, f) {
   if IW.u64[M + 8] == 0 { return 0 };
@@ -737,7 +736,7 @@ def recKExpected : FunDecl := lfn (p, M) locals (c, f) {
 /-- **`rule_out_all(out.off, out.len)`**: `ruleOutAll`, the generated recursors without rules or
 constructors to compare — each triple `[cv, M, rhss]` rebuilt as a fresh `[cv, M', 0, 0]`, `M'` a
 fresh copy of `M` with `ctors := []` (consed on the way out, as `map`). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:500-506 ConRon.Arena.ruleOutAll
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:499-505 ConRon.Arena.ruleOutAll
 @[no_expose, l_impl ConRon.Arena.ruleOutAll]
 def ruleOutAll : FunDecl := lfn (o, l) locals (trip, M, M2, t2, ro, rl) {
   if l == 0 { return (0, 0) };
@@ -754,7 +753,7 @@ def ruleOutAll : FunDecl := lfn (o, l) locals (trip, M, M2, t2, ro, rl) {
 
 /-- `block_nested_bit_go(reco, recl, k)`: some recursor's major is not a member
 (`recs.any (fun rc => !(rc.tgt < k))`), a self-recursion. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:517-521 ConRon.Arena.blockNestedBit
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:516-520 ConRon.Arena.blockNestedBit
 @[no_expose, l_impl ConRon.Arena.blockNestedBit]
 def blockNestedBitGo : FunDecl := lfn (reco, recl, k) locals (r) {
   if recl == 0 { return 0 };
@@ -765,7 +764,7 @@ def blockNestedBitGo : FunDecl := lfn (reco, recl, k) locals (r) {
 
 /-- **`block_nested_bit`**: some field kind is not flat, or some recursor's major is not a
 member. -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:517-521 ConRon.Arena.blockNestedBit
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:516-520 ConRon.Arena.blockNestedBit
 @[no_expose, l_impl ConRon.Arena.blockNestedBit]
 def blockNestedBit : FunDecl := lfn (p, ko, kl) locals (flat, r) {
   flat := call nest_kinds_flat(ko, kl);

@@ -85,7 +85,7 @@ def LvlsEqCH (p : Prog) : Prop :=
     (M : ModeMaps) (eb us vs : Word), CoreS dn s₀.mem a₀ vis fe M eb → HW us → HW vs →
     (∃ lu, denoteLs a₀.store.lss (decI us) = some lu) →
     (∃ lv, denoteLs a₀.store.lss (decI vs) = some lv) →
-    CoreSpec p n "lvls_eq_c" [us, vs] (lvlsEq? (decI us) (decI vs)) (fun r => decO (r.headD 0))
+    CoreSpec p n "lvls_eq_c" [us, vs] (lvlsEq? (decI us) (decI vs)) (fun r => decB (r.headD 0))
       s₀ a₀ dn vis fe M eb
 
 

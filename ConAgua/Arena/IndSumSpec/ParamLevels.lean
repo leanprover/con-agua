@@ -126,7 +126,7 @@ def tmoOutT (mode : CheckMode) (fe : IFEnv) (p : BlockShape) (pfvs args : List E
               generates no such auxiliary recursor: `elim_nested_inductive`, \
               `is_nested`)")
           let (nIdx, sI) ← targetOutsideInst mode fe I us ds
-          unless ← liftFueled "level comparison" (← lvlEq? sI p.resSort) do
+          unless ← lvlEq? sI p.resSort do
             fail (.invalid "target rec: the recursor's major lives in another \
               universe than the block (Q1)")
           pure { ind := I, lvls := us, ds := ds, nPc := nPc, nIdx := nIdx,
@@ -136,7 +136,7 @@ def tmoOutT (mode : CheckMode) (fe : IFEnv) (p : BlockShape) (pfvs args : List E
 def tmoTailT (mode : CheckMode) (fe : IFEnv) (p : BlockShape) (pfvs ds : List EIdx) (nPc : Nat)
     (ctors : List (IConstantVal × Nat)) (I : NIdx) (us : LsIdx) : AM TargetMajor := do
   let (nIdx, sI) ← targetOutsideInst mode fe I us ds
-  unless ← liftFueled "level comparison" (← lvlEq? sI p.resSort) do
+  unless ← lvlEq? sI p.resSort do
     fail (.invalid "target rec: the recursor's major lives in another \
       universe than the block (Q1)")
   pure { ind := I, lvls := us, ds := ds, nPc := nPc, nIdx := nIdx,

@@ -568,7 +568,7 @@ it is proved from a word model that keeps the errors (`l_model … unified`:
 through the twin's `bind` and at a reject or decline site the L guard is the
 twin's failure condition. Functions whose call closure aborts only with class
 `0` (1479 of 1790) claim nothing, by a check of the program text
-([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L244-L245)).
+([`checkerProg_nv`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Checker/NoVerdictClosed.lean#L243-L244)).
 
 ### 4.5 The composition
 
@@ -632,7 +632,7 @@ records: one job each, the second half, which entry 2 runs. `check` itself only 
 entry stubs write (§9); a zero region leaves it `0`, and then `check` aborts.
 
 A function closer to the data, which decodes a level-list handle
-([L](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L137-L142),
+([L](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L135-L140),
 [the twin's `viewLs`](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Monad.lean#L504-L510)):
 
 ```
@@ -937,17 +937,17 @@ Where L's representation differs from con-ron's beyond layout, it is listed in
 Take `lvl_eq`, the uncached core of the twin's `lvlEq?`:
 
 1. **The L code**, with its citation and census tag
-   ([`lvlEqL`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L108-L118)).
+   ([`lvlEqL`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L105-L116)).
 2. **A word model and a spec.** The model `lvlEqW` is the L code as a Lean
    function on `Mem` and words, `none` where L aborts; the spec says a run of
    the function is the model. Both are generated from the `lfn` by `l_model`,
    which also proves the spec (`vcgen`, then `grind` over the model's
    equations)
-   ([`lvlEq_spec`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L120-L125)).
+   ([`lvlEq_spec`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelEquiv.lean#L118-L123)).
 3. **The refinement**: under the arena relation, a model that returns `z`
    gives a twin run of `lvlEq? u v` that succeeds with the result `z` encodes,
    and the relation holds again
-   ([`lvlEq_refines`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelArena.lean#L266-L271),
+   ([`lvlEq_refines`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Arena/LevelArena.lean#L262-L267),
    against [the twin](https://github.com/leanprover/con-ron/blob/4c451831e1beb52d175bb545ce9102571d1ccadf/proof/ConRon/Arena/Core.lean#L168-L185)).
 
 The split keeps `vcgen` away from the twin's monad and the twin's proofs away
@@ -1311,7 +1311,7 @@ sections:
 (to be fixed, or intent unclear),
 [Deliberate](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L40-L74)
 (by design, with the reason), and
-[Fixed](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L76-L112).
+[Fixed](https://github.com/leanprover/con-agua/blob/master/docs/deviations.md#L76-L113).
 Each row says what the twin does, what L does, and the effect: completeness (L
 declines where the twin accepts), performance, or none. No deviation may lose
 soundness, and the theorem would not let one through: it is about the L code as

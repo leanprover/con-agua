@@ -15,13 +15,12 @@ import Std.WP.Triple.SpecLemmas
 # The level-verdict caches in front of the level algorithms
 
 con-ron caches `Level.isEquiv`'s verdict at a pair of level handles (`lvlEqC`) and
-`Level.isEquivList`'s at a pair of level-list handles (`lvlsEqC`); a `none` (con-leche's fuel
-exhaustion) is not cached (`Arena/Core.lean:135`, `:154`). Lane `levels`' `lvl_eq`/`lvls_eq`
+`Level.isEquivList`'s at a pair of level-list handles (`lvlsEqC`). Lane `levels`' `lvl_eq`/`lvls_eq`
 run the algorithm; here the caches go in front of them, so that L does no more work than the
 twin (every con-ron cache is mirrored in L):
 
-* `lvl_eq_c(u, v)`: probe `lq` (array 105, `CoreCaches.lean`); a hit answers its verdict (as
-  `encO`: `1` false, `2` true); a miss runs `lvl_eq` and records a `some` answer.
+* `lvl_eq_c(u, v)`: probe `lq` (array 105, `CoreCaches.lean`); a hit answers its verdict (`1`
+  true, `0` false); a miss runs `lvl_eq` and records its answer.
 * `lvls_eq_c(us, vs)`: the same with `lsq` (array 106) and `lvls_eq`.
 
 The models `lvlEqCW`/`lvlsEqCW` follow the code; the refinements combine lane `levels`'
@@ -38,62 +37,51 @@ set_option experimental.vcgen true
 
 namespace L.Arena
 
-/-- The answer word of a level comparison, decoded (`encO`'s inverse). -/
-def decO (w : Word) : Option Bool := if w = 0 then none else if w = 1 then some false else some true
-
-theorem decO_encO (o : Option Bool) : decO (encO o) = o := by
-  cases o with
-  | none => rfl
-  | some b => cases b <;> rfl
-
 /-! ## The L code -/
 
-/-- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq? -/
+/-- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq? -/
 @[no_expose, l_impl ConRon.Arena.lvlEq?]
 def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
   (fd, j, d) := call lq_find(u, v);
-  if fd != 0 { return u64(LQ.u64[j * 4 + 3] != 0) + 1 };
+  if fd != 0 { return u64(LQ.u64[j * 4 + 3] != 0) };
   z := call lvl_eq_rec(u, v);
   return z
 }
 
-/-- A miss of `lvl_eq_c`: run the algorithm, record a `some` answer. -/
--- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq?
+/-- A miss of `lvl_eq_c`: run the algorithm, record its answer. -/
+-- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
 @[no_expose] def lvlEqRecL : FunDecl := lfn (u, v) locals (fd, j, d, z, x) {
   z := call lvl_eq(u, v);
-  if z == 0 { return 0 };
   (fd, j, d) := call lq_find(u, v);
-  x := call lq_put(u, v, z - 1, fd, j);
+  x := call lq_put(u, v, z, fd, j);
   return z
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:193-210 ConRon.Arena.lvlsEq? -/
+/-- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq? -/
 @[no_expose, l_impl ConRon.Arena.lvlsEq?]
 def lvlsEqCL : FunDecl := lfn (us, vs) locals (fd, j, d, z) {
   (fd, j, d) := call lsq_find(us, vs);
-  if fd != 0 { return u64(LSQ.u64[j * 4 + 3] != 0) + 1 };
+  if fd != 0 { return u64(LSQ.u64[j * 4 + 3] != 0) };
   z := call lvls_eq_rec(us, vs);
   return z
 }
 
 /-- A miss of `lvls_eq_c`. -/
--- con-ron: ConRon/Arena/Core.lean:193-210 ConRon.Arena.lvlsEq?
+-- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq?
 @[no_expose] def lvlsEqRecL : FunDecl := lfn (us, vs) locals (fd, j, d, z, x) {
   z := call lvls_eq(us, vs);
-  if z == 0 { return 0 };
   (fd, j, d) := call lsq_find(us, vs);
-  x := call lsq_put(us, vs, z - 1, fd, j);
+  x := call lsq_put(us, vs, z, fd, j);
   return z
 }
 
 /-! ## The models -/
 
-/-- Record a `some` answer `z` at `(u, v)` in memo `S`. -/
+/-- Record the answer `z` at `(u, v)` in memo `S`. -/
 def rcdK (S : MemoSch) (u v : Word) : Option (Word × Mem) → Option (Word × Mem)
   | none => none
   | some (z, m₁) =>
-    if z = 0 then some (0, m₁) else
-    match msetG S m₁ u v (z - 1) with
+    match msetG S m₁ u v z with
     | none => none
     | some m₂ => some (z, m₂)
 
@@ -101,19 +89,19 @@ def rcdK (S : MemoSch) (u v : Word) : Option (Word × Mem) → Option (Word × M
 def lvlEqCW (n : Nat) (m : Mem) (u v : Word) : Option (Word × Mem) :=
   if mfindG lqSch m u v = [] then none
   else if (mfindG lqSch m u v).headD 0 ≠ 0 then
-    some ((if mvG lqSch m ((mfindG lqSch m u v).tail.headD 0) ≠ 0 then 1 else 0) + 1, m)
+    some (if mvG lqSch m ((mfindG lqSch m u v).tail.headD 0) ≠ 0 then 1 else 0, m)
   else rcdK lqSch u v (lvlEqW n m u v)
 
 /-- The model of `lvls_eq_c`. -/
 def lvlsEqCW (n : Nat) (m : Mem) (us vs : Word) : Option (Word × Mem) :=
   if mfindG lsqSch m us vs = [] then none
   else if (mfindG lsqSch m us vs).headD 0 ≠ 0 then
-    some ((if mvG lsqSch m ((mfindG lsqSch m us vs).tail.headD 0) ≠ 0 then 1 else 0) + 1, m)
+    some (if mvG lsqSch m ((mfindG lsqSch m us vs).tail.headD 0) ≠ 0 then 1 else 0, m)
   else rcdK lsqSch us vs (lvlsEqW n m us vs)
 
 /-- What the cached comparisons need of a program. -/
 structure LvlCacheProg (p : Prog) : Prop where
-  lev : LevelProg p
+  lev : NormProg p
   equiv : p.lookup "lv_equiv" = some lvEquiv
   equivs : p.lookup "lv_equivs" = some lvEquivs
   lsnode : p.lookup "ls_node" = some lsNode
@@ -134,7 +122,7 @@ variable (p : Prog) (hp : LvlCacheProg p)
 theorem lvlEqCW_hit (n : Nat) (m : Mem) (u v : Word) (h0 : mfindG lqSch m u v ≠ [])
     (h1 : (mfindG lqSch m u v).headD 0 ≠ 0) :
     lvlEqCW n m u v =
-      some ((if mvG lqSch m ((mfindG lqSch m u v).tail.headD 0) ≠ 0 then 1 else 0) + 1, m) := by
+      some (if mvG lqSch m ((mfindG lqSch m u v).tail.headD 0) ≠ 0 then 1 else 0, m) := by
   unfold lvlEqCW; rw [ite_eq_right h0, ite_eq_left h1]
 
 theorem lvlEqCW_miss (n : Nat) (m : Mem) (u v : Word) (h0 : mfindG lqSch m u v ≠ [])
@@ -145,7 +133,7 @@ theorem lvlEqCW_miss (n : Nat) (m : Mem) (u v : Word) (h0 : mfindG lqSch m u v �
 theorem lvlsEqCW_hit (n : Nat) (m : Mem) (u v : Word) (h0 : mfindG lsqSch m u v ≠ [])
     (h1 : (mfindG lsqSch m u v).headD 0 ≠ 0) :
     lvlsEqCW n m u v =
-      some ((if mvG lsqSch m ((mfindG lsqSch m u v).tail.headD 0) ≠ 0 then 1 else 0) + 1, m) := by
+      some (if mvG lsqSch m ((mfindG lsqSch m u v).tail.headD 0) ≠ 0 then 1 else 0, m) := by
   unfold lvlsEqCW; rw [ite_eq_right h0, ite_eq_left h1]
 
 theorem lvlsEqCW_miss (n : Nat) (m : Mem) (u v : Word) (h0 : mfindG lsqSch m u v ≠ [])
@@ -153,12 +141,9 @@ theorem lvlsEqCW_miss (n : Nat) (m : Mem) (u v : Word) (h0 : mfindG lsqSch m u v
     lvlsEqCW n m u v = rcdK lsqSch u v (lvlsEqW n m u v) := by
   unfold lvlsEqCW; rw [ite_eq_right h0, ite_eq_right (by simp only [ne_eq, Decidable.not_not]; exact h1)]
 
-theorem rcdK_zero (S : MemoSch) (u v z : Word) (m₁ : Mem) (hz : z = 0) :
-    rcdK S u v (some (z, m₁)) = some (0, m₁) := by simp [rcdK, hz]
-
-theorem rcdK_ne (S : MemoSch) (u v z : Word) (m₁ m₂ : Mem) (hz : ¬ z = 0)
-    (hs : msetG S m₁ u v (z - 1) = some m₂) : rcdK S u v (some (z, m₁)) = some (z, m₂) := by
-  simp [rcdK, hz, hs]
+theorem rcdK_set (S : MemoSch) (u v z : Word) (m₁ m₂ : Mem)
+    (hs : msetG S m₁ u v z = some m₂) : rcdK S u v (some (z, m₁)) = some (z, m₂) := by
+  simp [rcdK, hs]
 
 include hp in
 theorem lvlEqRec_spec (n : Nat) (s₀ : St) (u v : Word) :
@@ -170,7 +155,7 @@ theorem lvlEqRec_spec (n : Nat) (s₀ : St) (u v : Word) :
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
       memoFindG_spec lqSch p _ hp.lqf n, memoPutG_spec lqSch p _ hp.lqp n,
       lvlEq_spec p hp.lev hp.equiv hp.lvleq n] <;>
-    finish [rcdK_zero, rcdK_ne, St.setLoc]
+    finish [rcdK_set, St.setLoc]
 
 include hp in
 theorem lvlsEqRec_spec (n : Nat) (s₀ : St) (us vs : Word) :
@@ -183,7 +168,7 @@ theorem lvlsEqRec_spec (n : Nat) (s₀ : St) (us vs : Word) :
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs,
       memoFindG_spec lsqSch p _ hp.lsqf n, memoPutG_spec lsqSch p _ hp.lsqp n,
       lvlsEq_spec p hp.lev hp.equiv hp.equivs hp.lsnode hp.lvlseq n] <;>
-    finish [rcdK_zero, rcdK_ne, St.setLoc]
+    finish [rcdK_set, St.setLoc]
 
 include hp in
 theorem lvlEqC_spec (n : Nat) (s₀ : St) (u v : Word) :
@@ -236,31 +221,23 @@ theorem readLevelM_run' (a : AState) (h : LIdx) (l : Level) (hd : denoteL a.stor
       · rename_i hb; cases e'; rw [← eq_of_beq hb]; exact hd
       · exact hc _ _ e'
 
-/-- The verdict table after a miss. -/
-def lvlEqIns (t : Std.HashMap (LIdx × LIdx) Bool) (u v : LIdx) : Option Bool →
-    Std.HashMap (LIdx × LIdx) Bool
-  | some r => t.insert (u, v) r
-  | none => t
-
 /-- **`lvlEq?` on a miss**: `isEquiv` of the readbacks; `readLC` and `lvlEqC` change. -/
 theorem lvlEq?_miss (a : AState) (u v : LIdx) (lu lv : Level)
     (hu : denoteL a.store.ls u = some lu) (hv : denoteL a.store.ls v = some lv)
     (hc : ReadLCOK a) (hm : a.caches.lvlEqC[(u, v)]? = none) :
     ∃ X, (lvlEq? u v).run a = .ok (Level.isEquiv lu lv, { a with caches := { a.caches with
-        readLC := X, lvlEqC := lvlEqIns a.caches.lvlEqC u v (Level.isEquiv lu lv) } }) ∧
+        readLC := X, lvlEqC := a.caches.lvlEqC.insert (u, v) (Level.isEquiv lu lv) } }) ∧
       ReadLCOK { a with caches := { a.caches with readLC := X } } := by
   obtain ⟨X₁, h₁, hc₁⟩ := readLevelM_run' a u lu hu hc
   obtain ⟨X₂, h₂, hc₂⟩ := readLevelM_run' { a with caches := { a.caches with readLC := X₁ } } v lv
     hv hc₁
   refine ⟨X₂, ?_, by simpa using hc₂⟩
   simp only [lvlEq?]
-  cases eq : Level.isEquiv lu lv with
-  | none => simp [hm, StateT.run_bind, h₁, except_ok_bind, h₂, eq, lvlEqIns]; rfl
-  | some r => simp [hm, StateT.run_bind, h₁, except_ok_bind, h₂, eq, lvlEqIns]; rfl
+  simp [hm, StateT.run_bind, h₁, except_ok_bind, h₂]; rfl
 
 /-- **`lvlEq?` on a hit**: the cached verdict, nothing changes. -/
 theorem lvlEq?_hit (a : AState) (u v : LIdx) (r : Bool) (hm : a.caches.lvlEqC[(u, v)]? = some r) :
-    (lvlEq? u v).run a = .ok (some r, a) := by
+    (lvlEq? u v).run a = .ok (r, a) := by
   simp [lvlEq?, hm]; rfl
 
 end L.Arena
@@ -340,21 +317,16 @@ namespace L.Arena
 
 open ConLeche
 
-theorem encO_zero {o : Option Bool} (h : encO o = 0) : o = none := by
-  cases o with
-  | none => rfl
-  | some b => cases b <;> simp [encO] at h
+theorem decB_hit (w : Word) : decB (if w ≠ 0 then 1 else 0) = decB w := by
+  by_cases h : w = 0 <;> simp [h, decB]
 
-theorem encO_pred (r : Bool) : decB (encO (some r) - 1) = r := by
-  cases r <;> rfl
-
-theorem decO_hit (w : Word) : decO ((if w ≠ 0 then 1 else 0) + 1) = some (decB w) := by
-  by_cases h : w = 0 <;> simp [h, decO, decB]
-
-theorem hw_hit (w : Word) : HW ((if w ≠ 0 then 1 else 0) + 1) := by
+theorem hw_hit (w : Word) : HW (if w ≠ 0 then 1 else 0) := by
   unfold HW; split <;> decide
 
-theorem hw_encO (r : Bool) : HW (encO (some r)) := by
+theorem decB_b2w (r : Bool) : decB (b2w r) = r := by
+  cases r <;> rfl
+
+theorem hw_b2w (r : Bool) : HW (b2w r) := by
   unfold HW; cases r <;> decide
 
 /-- **The model of `lvl_eq_c` refines `lvlEq?`** under `CoreS`, at handles whose readbacks are
@@ -363,7 +335,7 @@ theorem lvlEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState
     {fe : IFEnv} {M : ModeMaps} {eb : Word} (hS : CoreS dn m a vis fe M eb) (n : Nat) (u v : Word)
     (hu : HW u) (hv : HW v) (lu lv : Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) (z : Word) (h : lvlEqCW n m u v = some (z, m')) :
-    ∃ a', (lvlEq? (decI u) (decI v)).run a = .ok (decO z, a') ∧
+    ∃ a', (lvlEq? (decI u) (decI v)).run a = .ok (decB z, a') ∧
       CoreAfter dn m m' a' vis fe M eb ∧ HW z := by
   unfold lvlEqCW at h
   by_cases h0 : mfindG lqSch m u v = []
@@ -374,7 +346,7 @@ theorem lvlEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
     have hit := memoRG_hit lqSch pairKey decB m _ hS.core.lq u v h0 h1 ⟨hu, hv⟩
-    exact ⟨a, by rw [lvlEq?_hit a _ _ _ hit, decO_hit], ⟨M, hS, KeptAll.refl _ _,
+    exact ⟨a, by rw [lvlEq?_hit a _ _ _ hit, decB_hit], ⟨M, hS, KeptAll.refl _ _,
       StackKept.refl _⟩, hw_hit _⟩
   rw [ite_eq_right h1] at h
   have miss := memoRG_miss lqSch pairKey decB m _ hS.core.lq u v ⟨hu, hv⟩ h0
@@ -406,30 +378,17 @@ theorem lvlEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState
       hS₁.pins,
       hS₁.env, hrl, fun h l e => hS₁.readLs h l e, hS₁.nwf, hS₁.erec, hS₁.spn, hS₁.memos, hS₁.bstk,
       hS₁.den.caches rfl rfl rfl, hS₁.mode, hS₁.iw⟩
-  by_cases hz0 : z₁ = 0
-  · rw [rcdK_zero _ _ _ _ _ hz0] at h
-    simp only [Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    have ho := encO_zero (hz ▸ hz0)
-    rw [ho] at hrun
-    refine ⟨_, hrun, ⟨M, ?_, KeptAll.refl _ _, hK₁⟩, by decide⟩
-    simp only [lvlEqIns]
-    exact hS₂
-  · cases hs : msetG lqSch m₁ u v (z₁ - 1) with
-    | none => simp [rcdK, hz0, hs] at h
-    | some m₂ =>
-    rw [rcdK_ne _ _ _ _ _ _ hz0 hs] at h
-    simp only [Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    obtain ⟨hS₃, hK₃⟩ := hS₂.set_lq u v (z₁ - 1) hu hv hs
-    cases eo : Level.isEquiv lu lv with
-    | none => rw [eo] at hz; exact absurd hz hz0
-    | some r =>
-    rw [eo] at hz hrun
-    subst hz
-    refine ⟨_, by rw [hrun, decO_encO], ⟨M, ?_, KeptAll.refl _ _, hK₁.trans hK₃⟩, hw_encO _⟩
-    rw [encO_pred] at hS₃
-    simpa [lvlEqIns] using hS₃
+  cases hs : msetG lqSch m₁ u v z₁ with
+  | none => simp [rcdK, hs] at h
+  | some m₂ =>
+  rw [rcdK_set _ _ _ _ _ _ hs] at h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  obtain ⟨hS₃, hK₃⟩ := hS₂.set_lq u v z₁ hu hv hs
+  subst hz
+  refine ⟨_, by rw [hrun, decB_b2w], ⟨M, ?_, KeptAll.refl _ _, hK₁.trans hK₃⟩, hw_b2w _⟩
+  rw [decB_b2w] at hS₃
+  simpa using hS₃
 
 /-- **`lvl_eq_c` refines con-ron's `lvlEq?`** (the verdict cache in front of lane `levels`'
 `lvl_eq`), under `CoreS`, at level handles whose readbacks are defined. -/
@@ -438,7 +397,7 @@ theorem lvlEqC_refines (p : Prog) (hp : LvlCacheProg p) (n : Nat) (s₀ : St) (a
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps) (eb : Word)
     (hS : CoreS dn s₀.mem a₀ vis fe M eb) (u v : Word) (hu : HW u) (hv : HW v) (lu lv : Level)
     (hdu : denoteL a₀.store.ls (decI u) = some lu) (hdv : denoteL a₀.store.ls (decI v) = some lv) :
-    CoreSpec p (n + 2) "lvl_eq_c" [u, v] (lvlEq? (decI u) (decI v)) (fun r => decO (r.headD 0))
+    CoreSpec p (n + 2) "lvl_eq_c" [u, v] (lvlEq? (decI u) (decI v)) (fun r => decB (r.headD 0))
       s₀ a₀ dn vis fe M eb := by
   apply L.M.triple_of_run
   intro s r s' hs hrun
@@ -480,28 +439,21 @@ theorem readLevelsM_run' (a : AState) (h : LsIdx) (ls : List Level)
       · exact hc _ _ e'
 
 /-- The list-verdict table after a miss. -/
-def lvlsEqIns (t : Std.HashMap (LsIdx × LsIdx) Bool) (u v : LsIdx) : Option Bool →
-    Std.HashMap (LsIdx × LsIdx) Bool
-  | some r => t.insert (u, v) r
-  | none => t
-
 theorem lvlsEq?_miss (a : AState) (us vs : LsIdx) (lu lv : List Level)
     (hu : denoteLs a.store.lss us = some lu) (hv : denoteLs a.store.lss vs = some lv)
     (hc : ReadLsCOK a) (hm : a.caches.lvlsEqC[(us, vs)]? = none) :
     ∃ X, (lvlsEq? us vs).run a = .ok (Level.isEquivList lu lv, { a with caches := { a.caches with
-        readLsC := X, lvlsEqC := lvlsEqIns a.caches.lvlsEqC us vs (Level.isEquivList lu lv) } }) ∧
+        readLsC := X, lvlsEqC := a.caches.lvlsEqC.insert (us, vs) (Level.isEquivList lu lv) } }) ∧
       ReadLsCOK { a with caches := { a.caches with readLsC := X } } := by
   obtain ⟨X₁, h₁, hc₁⟩ := readLevelsM_run' a us lu hu hc
   obtain ⟨X₂, h₂, hc₂⟩ := readLevelsM_run' { a with caches := { a.caches with readLsC := X₁ } } vs
     lv hv hc₁
   refine ⟨X₂, ?_, by simpa using hc₂⟩
   simp only [lvlsEq?]
-  cases eq : Level.isEquivList lu lv with
-  | none => simp [hm, StateT.run_bind, h₁, except_ok_bind, h₂, eq, lvlsEqIns]; rfl
-  | some r => simp [hm, StateT.run_bind, h₁, except_ok_bind, h₂, eq, lvlsEqIns]; rfl
+  simp [hm, StateT.run_bind, h₁, except_ok_bind, h₂]; rfl
 
 theorem lvlsEq?_hit (a : AState) (us vs : LsIdx) (r : Bool)
-    (hm : a.caches.lvlsEqC[(us, vs)]? = some r) : (lvlsEq? us vs).run a = .ok (some r, a) := by
+    (hm : a.caches.lvlsEqC[(us, vs)]? = some r) : (lvlsEq? us vs).run a = .ok (r, a) := by
   simp [lvlsEq?, hm]; rfl
 
 /-- A `find; put` of `lvlsEqC` keeps the relation. -/
@@ -559,7 +511,7 @@ theorem CoreS.set_lsq {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASt
 theorem lvlsEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState} {vis : Word}
     {fe : IFEnv} {M : ModeMaps} {eb : Word} (hS : CoreS dn m a vis fe M eb) (n : Nat)
     (us vs : Word) (hu : HW us) (hv : HW vs) (z : Word) (h : lvlsEqCW n m us vs = some (z, m')) :
-    ∃ a', (lvlsEq? (decI us) (decI vs)).run a = .ok (decO z, a') ∧
+    ∃ a', (lvlsEq? (decI us) (decI vs)).run a = .ok (decB z, a') ∧
       CoreAfter dn m m' a' vis fe M eb ∧ HW z := by
   unfold lvlsEqCW at h
   by_cases h0 : mfindG lsqSch m us vs = []
@@ -570,7 +522,7 @@ theorem lvlsEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AStat
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
     have hit := memoRG_hit lsqSch pairKey decB m _ hS.core.lsq us vs h0 h1 ⟨hu, hv⟩
-    exact ⟨a, by rw [lvlsEq?_hit a _ _ _ hit, decO_hit], ⟨M, hS, KeptAll.refl _ _,
+    exact ⟨a, by rw [lvlsEq?_hit a _ _ _ hit, decB_hit], ⟨M, hS, KeptAll.refl _ _,
       StackKept.refl _⟩, hw_hit _⟩
   rw [ite_eq_right h1] at h
   have miss := memoRG_miss lsqSch pairKey decB m _ hS.core.lsq us vs ⟨hu, hv⟩ h0
@@ -620,30 +572,17 @@ theorem lvlsEqCW_ok {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AStat
       hS₁.core.readLsC X, hS₁.pins, hS₁.env, fun h l e => hS₁.readL h l e, hrl, hS₁.nwf,
       hS₁.erec, hS₁.spn, hS₁.memos, hS₁.bstk,
       hS₁.den.caches rfl rfl rfl, hS₁.mode, hS₁.iw⟩
-  by_cases hz0 : z₁ = 0
-  · rw [rcdK_zero _ _ _ _ _ hz0] at h
-    simp only [Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    have ho := encO_zero (hz ▸ hz0)
-    rw [ho] at hrun
-    refine ⟨_, hrun, ⟨M, ?_, KeptAll.refl _ _, hK₁⟩, by decide⟩
-    simp only [lvlsEqIns]
-    exact hS₂
-  · cases hs : msetG lsqSch m₁ us vs (z₁ - 1) with
-    | none => simp [rcdK, hz0, hs] at h
-    | some m₂ =>
-    rw [rcdK_ne _ _ _ _ _ _ hz0 hs] at h
-    simp only [Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    obtain ⟨hS₃, hK₃⟩ := hS₂.set_lsq us vs (z₁ - 1) hu hv hs
-    cases eo : Level.isEquivList lu lv with
-    | none => rw [eo] at hz; exact absurd hz hz0
-    | some r =>
-    rw [eo] at hz hrun
-    subst hz
-    refine ⟨_, by rw [hrun, decO_encO], ⟨M, ?_, KeptAll.refl _ _, hK₁.trans hK₃⟩, hw_encO _⟩
-    rw [encO_pred] at hS₃
-    simpa [lvlsEqIns] using hS₃
+  cases hs : msetG lsqSch m₁ us vs z₁ with
+  | none => simp [rcdK, hs] at h
+  | some m₂ =>
+  rw [rcdK_set _ _ _ _ _ _ hs] at h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  obtain ⟨hS₃, hK₃⟩ := hS₂.set_lsq us vs z₁ hu hv hs
+  subst hz
+  refine ⟨_, by rw [hrun, decB_b2w], ⟨M, ?_, KeptAll.refl _ _, hK₁.trans hK₃⟩, hw_b2w _⟩
+  rw [decB_b2w] at hS₃
+  simpa using hS₃
 
 /-- **`lvls_eq_c` refines con-ron's `lvlsEq?`** (the verdict cache in front of `lvls_eq`). -/
 @[refines ConRon.Arena.lvlsEq?]
@@ -651,7 +590,7 @@ theorem lvlsEqC_refines (p : Prog) (hp : LvlCacheProg p) (n : Nat) (s₀ : St) (
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps) (eb : Word)
     (hS : CoreS dn s₀.mem a₀ vis fe M eb) (us vs : Word) (hu : HW us) (hv : HW vs) :
     CoreSpec p (n + 2) "lvls_eq_c" [us, vs] (lvlsEq? (decI us) (decI vs))
-      (fun r => decO (r.headD 0)) s₀ a₀ dn vis fe M eb := by
+      (fun r => decB (r.headD 0)) s₀ a₀ dn vis fe M eb := by
   apply L.M.triple_of_run
   intro s r s' hs hrun
   obtain ⟨hloc, hI⟩ := L.M.of_run (P := fun s => s = s₀) hs hrun (lvlsEqC_spec p hp n s₀ us vs)

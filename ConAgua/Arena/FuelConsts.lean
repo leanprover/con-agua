@@ -18,14 +18,11 @@ The twin threads two fuel constants (`ConRon/Arena/Core.lean`); L has no functio
   every twin fuel at least the L fuel, so at `checkFuel` (`checkFuel_ge`, as `IndTwin.lean`'s
   `stage_fuel`).
 
-Two more twin definitions with no L function of their own, by the L facts the checker uses:
+One more twin definition with no L function of its own, by the L fact the checker uses:
 
 * `reservedBasisNames` (`pinReserved`): L keeps the list as the pin table's words `PINS[55‥70]`
   (read by `reserved_contains`); under a filled table they decode to it
   (`reservedBasisNames_words`).
-* `liftFueled`: every L level comparison returns only when the twin's fueled comparison gives
-  `some`, where `liftFueled` is that value (`liftFueled_some`); at `none` the twin declines and L
-  aborts.
 -/
 
 namespace L.Arena
@@ -47,10 +44,5 @@ theorem checkFuel_ge {n : Nat} (hn : n < 2 ^ 62) : n ≤ checkFuel := by
 theorem reservedBasisNames_words {m : Mem} {a : AState} (hP : PinsR m a.pins) (h0 : pinW m 0 ≠ 0) :
     reservedBasisNames.run a = .ok ((List.range 16).map fun i => decI (pinW m (55 + i)), a) :=
   pinReserved_run (hP.full h0)
-
-/-- **`liftFueled` at a returned comparison is that comparison**, the state unchanged. -/
-@[refines ConRon.Arena.liftFueled]
-theorem liftFueled_some {α : Type} (what : String) (x : α) (a : AState) :
-    (liftFueled what (some x)).run a = .ok (x, a) := rfl
 
 end L.Arena

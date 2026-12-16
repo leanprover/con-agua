@@ -62,12 +62,11 @@ def cvgProg : Prog :=
 
 /-- The functions `check_value_group` reaches. -/
 def cvgFns : List FnName :=
-  ["iw_reset", "infer_type_core", "ensure_sort_core", "pin_word", "lvl_eq_c",
-   "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lv_simp", "lh_mk", "lv_comb",
-   "lv_leq", "lv_rest", "lv_imax", "lv_cases", "lv_cases_at", "lv_subsimp", "lv_subst", "lv_imax_l",
-   "lv_dist1", "lv_dist2", "lv_imax_r", "lq_put", "cv_lps", "er_to_iw",
-   "iw_alloc", "er_copy", "loose_bvars_bounded_fast", "has_fvar_fast", "all_level_params_defined",
-   "consts_resolve_ffast", "is_def_eq_core"]
+  ["iw_reset", "infer_type_core", "ensure_sort_core", "pin_word", "lvl_eq_c", "lq_find",
+   "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lh_mk", "lg_add_const",
+   "lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "lv_norm", "pc_all", "pc_any", "pc_le",
+   "lq_put", "cv_lps", "er_to_iw", "iw_alloc", "er_copy", "loose_bvars_bounded_fast",
+   "has_fvar_fast", "all_level_params_defined", "consts_resolve_ffast", "is_def_eq_core"]
 
 /-- **The callees the declaration texts do not fix** (lane `loopt2`): real code in the checker's
 program, stubs in the texts (`cvgProg`, `ivProg`, `armText`): the core's entry points, the walks,

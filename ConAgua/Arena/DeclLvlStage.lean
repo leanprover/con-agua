@@ -6,9 +6,9 @@ import all ConAgua.Arena.DeclStep
 import all ConAgua.Arena.IndIface
 import all ConAgua.Arena.LevelEquiv
 import all ConAgua.Arena.LevelHeap
-import all ConAgua.Arena.LevelLeq
-import all ConAgua.Arena.LevelSimp
-import all ConAgua.Arena.LevelSubst
+import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelNz
+import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.MemoLib
 import all ConAgua.Arena.Pins
 
@@ -78,9 +78,9 @@ def lvlC : List Word := stepC.filter fun x => x ≠ 129 ∧ x ≠ 130 ∧ x ≠ 
 
 /-- The functions `lvl_eq_c` reaches. -/
 def lvlFns : List FnName :=
-  ["lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lv_simp",
-   "lh_mk", "lv_comb", "lv_leq", "lv_rest", "lv_imax", "lv_cases", "lv_cases_at", "lv_subsimp",
-   "lv_subst", "lv_imax_l", "lv_dist1", "lv_dist2", "lv_imax_r", "lq_put"]
+  ["lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lv_norm",
+   "lh_mk", "lg_add_const", "lg_add_guard", "lg_has", "pc_all", "pc_any", "pc_le", "lg_sub",
+   "lg_sub_cons", "lq_put"]
 
 theorem lvlText_closed : closedA cvgProg lvlA lvlC lvlFns = true := by decide +kernel
 

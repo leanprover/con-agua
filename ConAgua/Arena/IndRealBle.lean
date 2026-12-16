@@ -3,7 +3,7 @@ module
 public import ConRon.Bridge.Inductives.Records
 import ConAgua.Arena.IndT.Lift
 import ConAgua.Arena.IndInstallSpec.InstallIwB
-import ConAgua.Arena.LevelSimpRel
+import ConAgua.Arena.LevelNzRel
 import ConRon.Bridge.Inductives.BlockRec
 public import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr

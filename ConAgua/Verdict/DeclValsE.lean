@@ -20,7 +20,7 @@ import ConRon.Bridge.Core.Walks.Cached
 import all ConAgua.Arena.DeclArms
 public import ConAgua.Verdict.DeclValE
 public import ConAgua.Verdict.VCtx
-import ConAgua.Verdict.LefRef
+import ConAgua.Verdict.LvlEqRef
 public import ConAgua.Arena.CrOKFrame
 public import ConAgua.Arena.IndRealApdT
 public import ConAgua.Arena.KnotEntry
@@ -746,7 +746,7 @@ theorem checkOpaqueVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (h
 
 
 /-- **`check_thm_val(vis, c)` refines `checkThmVal`, both outcomes**, under `StageT`: the type's
-sort compared with the zero level (`lvl_eq_fueled`, `lef_ref`), the value's guards (`vg_ref`), its
+sort compared with the zero level (`lvl_eq_c`, `RefE.bindLvlEqE`), the value's guards (`vg_ref`), its
 type against the declared one; the record `c` returned, unpushed. The parameters' names read back
 at the guards because the prefix only extends the store (`thmPrefix_ext`). -/
 theorem checkThmVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap : ApdF p)
@@ -807,15 +807,12 @@ theorem checkThmVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap 
   obtain ⟨lz, hdz⟩ : ∃ l, denoteL _ _ = some l := ⟨_, hS2.twin.den.zero⟩
   rw [hF.zeroLevel] at hdz
   -- the comparison
-  rw [← hx2, lefT_bind]
-  refine RefE.bindRun (s₀ := ⟨m2, Locals.init []⟩) (fun _ => checkThmValE.k_lvl_eq_fueled.none ..)
-    (lefE_spec p hP.val.lef n ⟨m2, Locals.init []⟩ (r2.headD 0) (pinW m2 53)) (fun _ => trivial)
+  rw [← hx2]
+  refine RefE.bindLvlEqE hq.closed hL n hS2 hx2l hF.lv_lt.2.1 hdu hdz
     (fun hG => fun n args m e h => callE_nv hG.nv (L.Checker.nv_mem (by decide +kernel)) n args m h)
-    (lef_ref hq.closed hL n hS2 hx2l hF.lv_lt.2.1 hdu hdz)
-    fun r4 s4 b4 a4 h4 _ _ ⟨hrun4, hr4, hS4, hg4, hmfr4, _⟩ => ?_
-  dsimp only at hS4 hg4 hr4
+    (fun _ => checkThmValE.k_lvl_eq_c.none ..) fun r4 m4 b4 a4 h4 ⟨hrun4, hr4, hS4, hg4, hmfr4, _⟩ => ?_
   have hCr4 := hkp.call (im_mem _ rfl) (callW_of_callE h4) hCr2
-  rw [checkThmValE.k_lvl_eq_fueled.eq_2]
+  rw [checkThmValE.k_lvl_eq_c.eq_2]
   -- the type is not a proposition
   refine RefE.guard rfl (fun hb4 => by cases b4; rfl; exact absurd hr4 (by rw [hb4]; decide))
     (fun hb => by subst hb; simpa using hr4) fun _ hb => ?_
@@ -830,8 +827,8 @@ theorem checkThmVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap 
     exact ⟨_, ConRon.Bridge.denoteCV_ext hcvd hx02⟩
   have hg14 := hg1.trans (hg2.trans hg4)
   -- the value's guards
-  refine RefE.bindRun (s₀ := ⟨s4.mem, Locals.init []⟩) (fun _ => checkThmValE.k_value_guards.none ..)
-    (valueGuards_specE p hP n ⟨s4.mem, Locals.init []⟩ vis (c + CI.cv) wv) (fun hG => hG.nv) id
+  refine RefE.bindRun (s₀ := ⟨m4, Locals.init []⟩) (fun _ => checkThmValE.k_value_guards.none ..)
+    (valueGuards_specE p hP n ⟨m4, Locals.init []⟩ vis (c + CI.cv) wv) (fun hG => hG.nv) id
     (vg_ref hP hap hcrf n hS4 (by rw [e1]; exact ArrExt.decCV (L.Ind.IWGrow.ext hg14) hcv)
       hwvl hcvd4 hCr4)
     fun r5 s5 y5 a5 _ _ _ hP5 => ?_

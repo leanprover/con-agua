@@ -111,7 +111,7 @@ theorem SpineR.drop {m : Mem} {off cnt : Word} {xs : Array EIdx} (h : SpineR m o
 /-- **`structEtaCertWith` after its pure conditions**, copied (`ep`/`nf` the caps' counts). -/
 def setTailT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (b : EIdx) (us : LsIdx) (T : NIdx)
     (us' : LsIdx) (ep nf : Nat) (aargs targs : List EIdx) : AM Bool := do
-  if ← liftFueled "level comparison" (← lvlsEq? us us') then do
+  if ← lvlsEq? us us' then do
     if ← defEqList r fe depth (aargs.take ep) targs then do
       let projs ← etaProjs T b nf
       defEqList r fe depth (aargs.drop ep) projs
@@ -290,15 +290,11 @@ theorem sect_ref (p : Prog) (hi : IotaProg' p) (hc : StuckCallees p)
   unfold setTailT
   refine RefE.bind_growK (w := id) h₁ (fun M₁ hS₁ _ => ?_)
   dsimp only [sectE.k_lvls_eq_c]
-  -- the decline: `lvls_eq_c` ran out of fuel, the twin's `liftFueled` fails
-  refine RefE.guardOpt rfl (fun z0 => ite_eq_left z0) (fun h => by unfold decO at h; grind)
-    fun v hv h0 => ?_
-  by_cases h1 : r₁.headD 0 = 1
-  · rw [decO, ite_eq_right h0, ite_eq_left h1] at hv; cases hv
-    rw [ite_eq_left h1]
+  by_cases h1 : r₁.headD 0 = 0
+  · rw [ite_eq_left h1, show decB (r₁.headD 0) = false by simp only [decB, h1, bne_self_eq_false]]
     exact RefE.ret rfl (GrowPost.of_core (CorePost.ret hS₁ rfl hw0))
-  rw [decO, ite_eq_right h0, ite_eq_right h1] at hv; cases hv
-  rw [ite_eq_right h1]
+  rw [ite_eq_right h1, show decB (r₁.headD 0) = true by
+    simp only [decB, bne_iff_ne, ne_eq, h1, not_false_eq_true]]
   simp only [↓reduceIte]
   obtain ⟨tk, htk⟩ : ∃ tk, tk = (if an < ep then an else ep) := ⟨_, rfl⟩
   have hj : (if an < ep then sectE.j1 p n mode vis d b T ao an to tn nf an m₁

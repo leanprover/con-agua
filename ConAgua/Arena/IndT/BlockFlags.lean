@@ -3,7 +3,7 @@ module
 public import ConAgua.Arena.IndT.BlockFlagsModels
 import ConAgua.Arena.IndPartsSpec.RbFlags
 import ConAgua.Arena.IndInstallSpec.PosFreeMfr
-import ConAgua.Arena.LevelSimpRel
+import ConAgua.Arena.LevelNzRel
 import ConAgua.Arena.RefWalk
 import ConRon.Bridge.Inductives.StreamRecs
 import ConRon.Bridge.Inductives.BlockTail

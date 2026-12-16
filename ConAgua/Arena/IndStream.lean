@@ -34,7 +34,7 @@ open L.Arena
 /-- `open_pis_at_fvars(n, e, i)`: `openPisAtFvars n e i`, as `(1, fvs.off, n, body)` (the free
 variables an `IW` slice, in binder order) or `(0, 0, 0, 0)` (`opa_go` pushes them on `SPN`, read
 back and popped; a first index `i ≥ 2^63` a capacity abort, D33). -/
--- con-ron: ConRon/Arena/Core.lean:3967-3983 ConRon.Arena.openPisAtFvars
+-- con-ron: ConRon/Arena/Core.lean:3955-3971 ConRon.Arena.openPisAtFvars
 @[no_expose, l_impl ConRon.Arena.openPisAtFvars]
 def openPisAtFvarsL : FunDecl := lfn (n, e, i) locals (co, ok, b, q, u) {
   if i >> 63 != 0 { abort };
@@ -227,7 +227,7 @@ def streamRulesShapeL : FunDecl := lfn (ro, rl, co, cl) locals (c, u) {
 /-- `rule_binds(rP, ro)`: the rule record `ro`'s right-hand side has at least `rP + nfields`
 manifest `λ`s (`strip_lams`; its domains' `IW` words are left allocated, as its other callers do).
 The count must fit a word (a capacity). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:523-531 ConRon.Arena.ruleBinds
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:522-530 ConRon.Arena.ruleBinds
 @[no_expose, l_impl ConRon.Arena.ruleBinds]
 def ruleBindsL : FunDecl := lfn (rP, ro) locals (k, ok, bo, bl, body) {
   k := rP + EREC⦃ro + ⟪Rule.nfields⟫⦄;

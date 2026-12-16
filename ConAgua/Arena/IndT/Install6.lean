@@ -109,7 +109,7 @@ theorem iao_ref (hsum : SumProg p) (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : 
   -- `check_struct_field_sorts_i`
   rcases n with _ | k
   · exact RefE.callE_zero (fun _ => rfl)
-  have hR := fsorts_ref hq henv hLC hLT hsum.hg hsum.hpw hsum.het hsum.hcn (k + 1) (by omega) m1 a1 isP 0
+  have hR := fsorts_ref hq henv hLC hLT hsum.hg hsum.hpw hsum.hcn (k + 1) (by omega) m1 a1 isP 0
     (rdW (m.arr64 IW) (ctx + 9)) hi _ _ 0 0 nF m1 fvs [] xsP k1.stage k1.abs (IWGrow.refl _) hfd hfb
     (by simp [decHL, hslice?]) (by simp) hs32 ⟨sortP, by rw [hse]; exact ConRon.Bridge.denoteL_ext hsP p1.ext⟩
     (by rw [← L.toNat_add_of_not_lt hov]; exact UInt64.toNat_lt _) hxs

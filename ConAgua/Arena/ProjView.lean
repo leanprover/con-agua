@@ -144,11 +144,11 @@ theorem pinZeroLevel_store {a a' : AState} {z : LIdx} (h : pinZeroLevel.run a = 
       Except.bind, pure, Except.pure, hr, ConRon.Arena.fail, throwThe,
       MonadExceptOf.throw, StateT.lift] at h
 
-theorem lvlEq?_store' {u v : LIdx} {a a' : AState} {o : Option Bool}
+theorem lvlEq?_store' {u v : LIdx} {a a' : AState} {o : Bool}
     (h : (lvlEq? u v).run a = .ok (o, a')) : a'.store = a.store := by
   cases hm : a.caches.lvlEqC[(u, v)]? with
   | some r =>
-    have : (lvlEq? u v).run a = .ok (some r, a) := by simp [lvlEq?, hm]; rfl
+    have : (lvlEq? u v).run a = .ok (r, a) := by simp [lvlEq?, hm]; rfl
     rw [this] at h; cases h; rfl
   | none =>
     simp only [lvlEq?] at h
@@ -163,11 +163,9 @@ theorem lvlEq?_store' {u v : LIdx} {a a' : AState} {o : Option Bool}
       | ok q =>
         simp only [L.Arena.except_ok_bind, h2] at h
         have hs := (readLevelM_store h2).trans (readLevelM_store h1)
-        split at h
-        · simp [set, StateT.set, bind, StateT.bind, Except.bind,
-            pure, StateT.pure, Except.pure, StateT.run] at h
-          obtain ⟨-, rfl⟩ := h
-          exact hs
-        · cases h; exact hs
+        simp [set, StateT.set, bind, Except.bind,
+          pure, StateT.pure, Except.pure, StateT.run] at h
+        obtain ⟨-, rfl⟩ := h
+        exact hs
 
 end L.Arena

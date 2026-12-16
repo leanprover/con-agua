@@ -168,7 +168,6 @@ theorem checkThmVal_ret {mode : ConLeche.CheckMode} {fe : IFEnv} {cv : IConstant
   obtain ⟨_, _, -, hr⟩ := AM.bind_ok hr
   obtain ⟨_, _, -, hr⟩ := AM.bind_ok hr
   obtain ⟨_, _, -, hr⟩ := AM.bind_ok hr
-  obtain ⟨_, _, -, hr⟩ := AM.bind_ok hr
   rcases AM.ite_ok hr with ⟨-, hr⟩ | ⟨-, hr⟩
   rotate_left
   · obtain ⟨_, _, h1, -⟩ := AM.bind_ok hr; exact (AM.fail_ok h1).elim

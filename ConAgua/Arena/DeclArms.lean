@@ -141,7 +141,7 @@ def checkThmValL : FunDecl := lfn (vis, p) locals (v, t, st, u, zr, e, z, vt, d)
   st := call infer_type_core(vis, 0, t);
   u := call ensure_sort_core(vis, 0, st);
   zr := call pin_word(53);
-  e := call lvl_eq_fueled(u, zr);
+  e := call lvl_eq_c(u, zr);
   if e == 0 { fail R_TYPE_OF_THEOREM };
   z := call value_guards(vis, p + ⟪CI.cv⟫, v);
   vt := call infer_type_core(vis, 0, v);

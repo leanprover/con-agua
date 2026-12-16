@@ -45,7 +45,6 @@ structure SumProg (p : Prog) : Prop where
   hfdr : p.lookup "field_doms_resolve" = some fieldDomsResolveL
   hiar : p.lookup "idx_args_resolve" = some idxArgsResolveL
   hpw : p.lookup "pin_word" = some pinWordL
-  het : p.lookup "lvl_eq_true" = some lvlEqTrue
   hcn : p.lookup "sl_contains" = some slContains
   hfsb : p.lookup "check_field_sort_bound" = some checkFieldSortBoundL
   hcfs : p.lookup "check_struct_field_sorts_i" = some checkStructFieldSortsIL

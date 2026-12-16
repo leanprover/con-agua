@@ -62,23 +62,15 @@ theorem sfbT_cstep {env : ConLeche.Env} {fe : IFEnv} {isProp large : Bool} {s : 
     have c5 : CoreStep env fe a s5 := (readLevelM_pstep hok.state k5).toCore hok
     obtain ⟨ls, s6, k6, z6⟩ := AM.bind_ok z5
     have c6 : CoreStep env fe s5 s6 := (readLevelM_pstep c5.ok.state k6).toCore c5.ok
-    obtain ⟨b, s7, k7, z7⟩ := AM.bind_ok z6
     cases hleq : ConLeche.Level.leq lu ls with
-    | none =>
-      rw [hleq] at k7; simp only [ConRon.Arena.liftFueled] at k7
-      exact absurd k7 (fun h => AM.fail_ok h)
-    | some bb =>
-    rw [hleq] at k7; simp only [ConRon.Arena.liftFueled] at k7
-    obtain ⟨rfl, rfl⟩ := AM.pure_ok k7
-    cases b with
     | false =>
-      simp only [Bool.false_eq_true, ite_false] at z7
+      simp only [hleq, Bool.false_eq_true, ite_false] at z6
       first
-        | exact absurd z7 (fun h => AM.fail_ok h)
-        | (obtain ⟨_, _, k, _⟩ := AM.bind_ok z7; exact absurd k (fun h => AM.fail_ok h))
+        | exact absurd z6 (fun h => AM.fail_ok h)
+        | (obtain ⟨_, _, k, _⟩ := AM.bind_ok z6; exact absurd k (fun h => AM.fail_ok h))
     | true =>
-      simp only [ite_true] at z7
-      obtain ⟨-, rfl⟩ := AM.pure_ok z7
+      simp only [hleq, ite_true] at z6
+      obtain ⟨-, rfl⟩ := AM.pure_ok z6
       exact c5.trans c6
   | true =>
     cases large with
@@ -105,11 +97,17 @@ theorem sfbT_cstep {env : ConLeche.Env} {fe : IFEnv} {isProp large : Bool} {s : 
           | exact absurd z6 (fun h => AM.fail_ok h)
           | (obtain ⟨_, _, k, _⟩ := AM.bind_ok z6; exact absurd k (fun h => AM.fail_ok h))
 
+/-- `sfbT`'s comparison as `lv_leq_top`'s twin (`leqTopAM`), then the rest. -/
+theorem sfb_leq_eq (u s : LIdx) (k : Bool → AM Unit) :
+    (do let lu ← readLevelM u; let ls ← readLevelM s; k (ConLeche.Level.leq lu ls)) =
+      (leqTopAM u s >>= k) := by
+  simp only [leqTopAM, bind_assoc, pure_bind]
+
 /-- **The model of `check_field_sort_bound`, both outcomes**: its four callees (outside the
 verdict closure) through their runs, lifted. -/
 l_model cfbE_spec (p : Prog) (hf : p.lookup "check_field_sort_bound" = some checkFieldSortBoundL)
   fns [hf ↦ cfbE]
-  specs [callW_spec p n "lv_leq_top", callW_spec p n "pin_word", callW_spec p n "lvl_eq_true",
+  specs [callW_spec p n "lv_leq_top", callW_spec p n "pin_word", callW_spec p n "lvl_eq_c",
     callW_spec p n "sl_contains"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
@@ -124,12 +122,12 @@ structure CfbPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   abs : AbsOK m'
 
 /-- **`check_field_sort_bound` refines the twin's universe bound `sfbT`, both outcomes**: its
-callees (`lv_leq_top`, `pin_word`, `lvl_eq_true`, `sl_contains`) are outside the verdict closure,
+callees (`lv_leq_top`, `pin_word`, `lvl_eq_c`, `sl_contains`) are outside the verdict closure,
 so its errors are its own rejects (`G` is `True`); `lvLeqTop_simC`, `lvlEqC_simC` for the stub
 contracts. -/
 theorem cfb_ref {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCacheProg p)
     (hLT : p.lookup "lv_leq_top" = some lvLeqTop) (hpw : p.lookup "pin_word" = some pinWordL)
-    (het : p.lookup "lvl_eq_true" = some lvlEqTrue) (hc : p.lookup "sl_contains" = some slContains)
+    (hc : p.lookup "sl_contains" = some slContains)
     {dn : NIdx → Option ConLeche.Name} {vis : Word}
     {fe : IFEnv} {env : ConLeche.Env} (n : Nat) (m : Mem)
     (a : AState) (isProp large s io il fv u : Word) (idxArgs : List EIdx)
@@ -147,16 +145,16 @@ theorem cfb_ref {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCacheProg p)
   by_cases hp : isProp = 0
   · rw [cfbE.arm1 p n m isProp large s io il fv u hp]
     simp only [sfbT, hp, bne_self_eq_false, Bool.not_false, ite_true]
-    rw [sfb_leq_eq]
+    rw [sfb_leq_eq _ _ (fun b => if b = true then pure () else
+      ConRon.Arena.fail (.invalid "a constructor field lives in a larger universe than its inductive type"))]
     refine RefE.bindSim (fun _ => rfl) (lvLeqTop_simC p hLC.lev hLT n hC hA u s hu hs lu sP hdu hsP)
       fun r x m1 a' _ _ ⟨hC1, hg1, hx, hA1, _⟩ => ?_
     dsimp only [cfbE.k_lv_leq_top]
-    rcases x with _ | _ | _ <;> simp only [decLvlEq] at hx
-    · exact RefE.abortAt hx fun _ => ErrClaim.bind_left (ErrClaim.fail _ _ (by decide))
-    · refine RefE.pass (by rw [hx]; decide) (RefE.abortAt (by rw [hx]; decide) fun _ => ?_)
+    cases x <;> simp only [decLvlEq] at hx
+    · refine RefE.abortAt (by rw [hx]; decide) fun _ => ?_
       exact ErrClaim.congr (T' := ConRon.Arena.fail (.invalid "a constructor field lives in a larger universe than its inductive type"))
         rfl (ErrClaim.fail _ _ (by decide))
-    · refine RefE.pass (by rw [hx]; decide) (RefE.pass (by rw [hx]; decide) ?_)
+    · refine RefE.pass (by rw [hx]; decide) ?_
       rw [cfbE.j1.arm1]
       exact RefE.ret rfl ⟨hC1.stage, hg1, hA1⟩
   have hp' : (isProp != 0) = true := by simpa using hp
@@ -183,41 +181,27 @@ theorem cfb_ref {p : Prog} (hcl : CoreStageClosed p) (hLC : LvlCacheProg p)
   refine ⟨_, _, hrun0, ?_⟩
   dsimp only [cfbE.k_pin_word]
   rw [hmm]
-  -- `lvl_eq_true`
+  -- `lvl_eq_c`
   refine RefE.bindLift (fun _ => rfl) fun rq mq h2 => ?_
-  obtain ⟨s2, hs2, -, hW2⟩ := triple_of_callW (eqTrue_specC p het (realCall p) (realCall_spec p) n
-    ⟨m, Locals.init []⟩ u (rz.headD 0)) h2
-  simp only at hW2
-  cases n with
-  | zero => simp [eqTrueC] at hW2
-  | succ n' =>
-  rw [eqTrueC_succ] at hW2
-  rcases he' : realCall p n' "lvl_eq_c" [u, rz.headD 0] m with _ | ⟨r1, m1⟩
-  · rw [he'] at hW2; simp [eqTrueK] at hW2
-  rw [he', eqTrueK_some] at hW2
-  simp only [Option.some.injEq, Prod.mk.injEq] at hW2
-  obtain ⟨hreq, hm2⟩ := hW2
   obtain ⟨x, a1, hrun1, hC1, hg1, hx, hA1, -⟩ :=
-    lvlEqC_simC p hcl hLC n' hC hA u (rz.headD 0) hu hz lu lz hdu hdz r1 m1 he'
+    lvlEqC_simC p hcl hLC n hC hA u (rz.headD 0) hu hz lu lz hdu hdz rq mq h2
   refine ⟨_, _, hrun1, ?_⟩
-  have hmq : mq = m1 := by rw [← hs2, ← hm2]
-  subst hmq
-  dsimp only [cfbE.k_lvl_eq_true]
+  dsimp only [cfbE.k_lvl_eq_c]
   have hS1 := hC1.stage
   have hidx1 : decHL mq io.toNat il.toNat = some idxArgs := by
     rw [decHL_grow hg1 hib]; exact hidx
   -- `sl_contains` (L only)
   refine RefE.onlySim (fun _ => rfl) (fun r3 m3 h3 => triple_of_callW
-    (slContains_spec p hc (n' + 1) ⟨mq, Locals.init []⟩ io il fv) h3) fun r3 m3 ⟨s3, hs3, _, hm3, hW3⟩ => ?_
+    (slContains_spec p hc n ⟨mq, Locals.init []⟩ io il fv) h3) fun r3 m3 ⟨s3, hs3, _, hm3, hW3⟩ => ?_
   simp only at hW3 hm3
   obtain ⟨ws, hws, hwsd, hwlt⟩ := slR_of_decHL mq _ _ idxArgs hidx1 (hS1.lt64 (by have := hg1.iw; omega))
   simp only [UInt64.ofNat_toNat] at hws
-  have hct := containsW_ok (n' + 1) _ _ _ _ _ _ hws hW3
+  have hct := containsW_ok n _ _ _ _ _ _ hws hW3
   have hm3' : m3 = mq := by rw [← hs3, hm3]
   subst hm3'
   dsimp only [cfbE.k_sl_contains, cfbE.j1]
-  have hq3 : rq.headD 0 = 0 ↔ x ≠ some true := by
-    simp only [decLvlEq] at hx; rw [← hreq, hx]; rcases x with _ | _ | _ <;> simp
+  have hq3 : rq.headD 0 = 0 ↔ x ≠ true := by
+    simp only [decLvlEq] at hx; rw [hx]; cases x <;> simp
   have hr3 : r3.headD 0 = 0 ↔ ws.contains fv = false := by rw [hct]; cases ws.contains fv <;> simp
   rw [hwsd, contains_map_decI fv hfv ws hwlt]
   refine RefE.guardIf (by decide) (fun hg => ?_) (fun hb => ?_) fun _ _ => RefE.ret rfl ⟨hS1, hg1, hA1⟩
@@ -257,7 +241,7 @@ error by `CoreStubsE`), `ensureSortCore` (`ensureSortC_rsim`; likewise), the uni
 (`cfb_ref`, `sfbT_cstep`), the write (L only), the recursion at the
 extended store. -/
 theorem fsorts_ref (hg : p.lookup "sl_get" = some slGet) (hpw : p.lookup "pin_word" = some pinWordL)
-    (het : p.lookup "lvl_eq_true" = some lvlEqTrue) (hc : p.lookup "sl_contains" = some slContains) (n : Nat) (hn : n ≤ 2 ^ 62) :
+    (hc : p.lookup "sl_contains" = some slContains) (n : Nat) (hn : n ≤ 2 ^ 62) :
     ∀ (m : Mem) (a : AState) (isProp large s nP fo fl io il j : Word) (m0 : Mem)
       (fvs idxArgs : List EIdx) (fvsP : List ConLeche.Expr),
     StageC dn vis fe env m a → AbsOK m → IWGrow m0 m →
@@ -342,7 +326,7 @@ theorem fsorts_ref (hg : p.lookup "sl_get" = some slGet) (hpw : p.lookup "pin_wo
   have hidx3 : decHL m3 io.toNat il.toNat = some idxArgs := by rw [decHL_grow hg03 hib]; exact hidx
   obtain ⟨sP, hsP0⟩ := hsP
   -- `check_field_sort_bound`
-  refine RefE.bindE (fun _ => fsortsE.k_check_field_sort_bound.none ..) (fun _ => trivial) (cfb_ref hq.closed hLC hLT hpw het hc n m3 a3 isProp
+  refine RefE.bindE (fun _ => fsortsE.k_check_field_sort_bound.none ..) (fun _ => trivial) (cfb_ref hq.closed hLC hLT hpw hc n m3 a3 isProp
     large s io il w (ru.headD 0) idxArgs hC3 hA3 hu1 hs hwl hidx3 (by have := hg03.iw; omega) hdu
     (ConRon.Bridge.denoteL_ext hsP0 (c2.ext.trans c3.ext))) fun ⟨r5, m4⟩ x4 a4 hrun4 ⟨hS4, hg4, hA4⟩ => ?_
   dsimp only at hS4 hg4 hA4
@@ -368,7 +352,7 @@ include hq henv hLC hLT in
 @[refines ConRon.Arena.checkStructFieldSortsI]
 theorem checkStructFieldSortsI_refinesC (hg : p.lookup "sl_get" = some slGet)
     (hpw : p.lookup "pin_word" = some pinWordL)
-    (het : p.lookup "lvl_eq_true" = some lvlEqTrue) (hc : p.lookup "sl_contains" = some slContains)
+    (hc : p.lookup "sl_contains" = some slContains)
     (hb : p.lookup "check_field_sort_bound" = some checkFieldSortBoundL)
     (hp : p.lookup "check_struct_field_sorts_i" = some checkStructFieldSortsIL) (hftd : FtdF p)
     (n : Nat) (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState)
@@ -390,7 +374,7 @@ theorem checkStructFieldSortsI_refinesC (hg : p.lookup "sl_get" = some slGet)
         (decI s) nP.toNat fvs idxArgs nW.toNat) a₀) ∧
       IWGrow s₀.mem s'.mem ∧ AbsOK s'.mem; ⊤⦄ :=
   triple_post (RefE.triple (fsortsE_spec p hp hftd hb n s₀ vis isProp large s nP fo fl io il nW)
-      (fsorts_ref hq henv hLC hLT hg hpw het hc n hn _ a₀ isProp large s nP fo fl io il nW s₀.mem fvs
+      (fsorts_ref hq henv hLC hLT hg hpw hc n hn _ a₀ isProp large s nP fo fl io il nW s₀.mem fvs
         idxArgs fvsP hC hA (IWGrow.refl _) hfvs hfb hidx hib hs ⟨sP, hsP⟩ hnj hfP hws))
       fun _ _ ⟨hl, _, _, hrun, hR⟩ => by
     obtain ⟨hok, hst, -⟩ := AM.of_run_ok _ _ _ _ hrun

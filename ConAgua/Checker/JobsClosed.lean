@@ -64,10 +64,9 @@ import all ConAgua.Arena.LevelApd
 import all ConAgua.Arena.LevelEquiv
 import all ConAgua.Arena.LevelHeap
 import all ConAgua.Arena.LevelIntern
-import all ConAgua.Arena.LevelLeq
-import all ConAgua.Arena.LevelSimp
+import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelNz
 import all ConAgua.Arena.LevelStore
-import all ConAgua.Arena.LevelSubst
 import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.LevelSubstLP
 import all ConAgua.Arena.LevelZero
@@ -358,11 +357,11 @@ def cdFns : List FnName :=
     "lp_lam", "lp_let", "lp_let_tail", "lp_lookup", "lp_proj", "lp_rb_let", "lp_substl", "lq_clear",
     "lq_find", "lq_put", "ls_find", "ls_match", "ls_node", "ls_push", "lsb_clear", "lsb_find",
     "lsb_go", "lsb_node", "lsb_put", "lsq_clear", "lsq_find", "lsq_put", "lv_always_zero", "lv_apd",
-    "lv_cases", "lv_cases_at", "lv_comb", "lv_dist1", "lv_dist2", "lv_eq", "lv_equiv", "lv_equivs",
-    "lv_imax", "lv_imax_l", "lv_imax_r", "lv_intern", "lv_leq", "lv_leq_top", "lv_lookup", "lv_mem",
-    "lv_never", "lv_node", "lv_nz", "lv_rest", "lv_simp", "lv_spw", "lv_sub_int", "lv_subsimp",
-    "lv_subst", "lv_zero", "lv_zero_where_zero", "lvl_eq", "lvl_eq_c", "lvl_eq_fueled",
-    "lvl_eq_rec", "lvl_eq_true", "lvls_eq", "lvls_eq_c", "lvls_eq_rec", "m2c_arms", "m2c_check", "m2c_const_view", "m2c_ctor", "m2c_eta", "m2c_eta2", "m2c_head",
+    "lv_eq", "lv_equiv", "lv_equivs",
+    "lv_intern", "lg_add_const", "lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "lv_norm", "pc_all", "pc_any", "pc_le", "lv_leq_top", "lv_lookup", "lv_mem",
+    "lv_never", "lv_node", "lv_nz", "lv_spw", "lv_sub_int", "lv_subsimp",
+    "lv_zero", "lv_zero_where_zero", "lvl_eq", "lvl_eq_c", "lvl_eq_fueled",
+    "lvl_eq_rec", "lvls_eq", "lvls_eq_c", "lvls_eq_rec", "m2c_arms", "m2c_check", "m2c_const_view", "m2c_ctor", "m2c_eta", "m2c_eta2", "m2c_head",
     "m2c_k", "m2c_k2", "m2c_pre", "ma_clear", "ma_find", "ma_put", "mul_row", "sub_row", "mul_zeros", "kara_sum", "kara_prods", "kara_mid", "mul_win", "major_to_ctor", "major_to_ctor_rescue", "ctor_view", "prepare_major_whnf", "is_nat_succ_app",
     "matches_pin", "max_find", "max_push", "member_ctors_copy", "member_field_copy",
     "member_idx_at", "member_names_copy", "memo_get", "memo_push", "mentions_any_const",

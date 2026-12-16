@@ -191,7 +191,7 @@ theorem ctl_ref (hP : SumProg p) (hcr : CrfF p) (m : Nat) (hn : m + 1 ≤ 2 ^ 62
         (ConRon.Bridge.denoteEList_ext k58.core.ext _ _ hargsP) nP.toNat
       have k08 := k1.trans k18
       rw [← bind_pure (checkStructFieldSortsI _ _ _ _ _ _ _ _ _)]
-      refine RefE.bindE (fun _ => rfl) id (fsorts_ref hq henv hLC hLT hP.hg hP.hpw hP.het hP.hcn (m' + 1) (by omega)
+      refine RefE.bindE (fun _ => rfl) id (fsorts_ref hq henv hLC hLT hP.hg hP.hpw hP.hcn (m' + 1) (by omega)
         m8 a8 isP lg rs nP _ _ _ _ nF m8 xl1 (args.drop nP.toNat) xfvsP k8.stage k8.abs (IWGrow.refl _)
         (k18.decHL hxl hxlb)
         (k18.top hxlb) (k8.decHL hdrop (by rw [hao', halp]; have := k7.grow.iw; omega))

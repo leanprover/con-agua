@@ -59,10 +59,9 @@ public import ConAgua.Arena.LevelApd
 public import ConAgua.Arena.LevelEquiv
 public import ConAgua.Arena.LevelHeap
 public import ConAgua.Arena.LevelIntern
-public import ConAgua.Arena.LevelLeq
-public import ConAgua.Arena.LevelSimp
+public import ConAgua.Arena.LevelNorm
+public import ConAgua.Arena.LevelNz
 public import ConAgua.Arena.LevelStore
-public import ConAgua.Arena.LevelSubst
 public import ConAgua.Arena.LevelSubstL
 public import ConAgua.Arena.LevelSubstLP
 public import ConAgua.Arena.LevelZero
@@ -171,7 +170,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2137 functions, 0 of them stubs.
+2131 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -1556,6 +1555,11 @@ def checkerProg : Prog := [
   ("lf_clear", L.Arena.memoClearG L.Arena.lfSch),
   ("lf_find", L.Arena.memoFindG L.Arena.lfSch),
   ("lf_put", L.Arena.memoPutG L.Arena.lfSch),
+  ("lg_add_const", L.Arena.lgAddConst),
+  ("lg_add_guard", L.Arena.lgAddGuard),
+  ("lg_has", L.Arena.lgHas),
+  ("lg_sub", L.Arena.lgSub),
+  ("lg_sub_cons", L.Arena.lgSubCons),
   ("lh_contains", L.Arena.lhContains),
   ("lh_mk", L.Arena.lhMk),
   ("lh_push", L.Arena.lhPush),
@@ -1634,38 +1638,24 @@ def checkerProg : Prog := [
   ("lsq_put", L.Arena.memoPutG L.Arena.lsqSch),
   ("lv_always_zero", L.Arena.lvAlwaysZero),
   ("lv_apd", L.Arena.lvApd),
-  ("lv_cases", L.Arena.lvCases),
-  ("lv_cases_at", L.Arena.lvCasesAt),
-  ("lv_comb", L.Arena.lvComb),
-  ("lv_dist1", L.Arena.lvDist1),
-  ("lv_dist2", L.Arena.lvDist2),
   ("lv_eq", L.Arena.lvEq),
   ("lv_equiv", L.Arena.lvEquiv),
   ("lv_equivs", L.Arena.lvEquivs),
-  ("lv_imax", L.Arena.lvImax),
-  ("lv_imax_l", L.Arena.lvImaxL),
-  ("lv_imax_r", L.Arena.lvImaxR),
   ("lv_intern", L.Arena.lvIntern),
-  ("lv_leq", L.Arena.lvLeq),
   ("lv_leq_top", L.Arena.lvLeqTop),
   ("lv_lookup", L.Arena.lvLookupTG L.Arena.EREC L.Arena.POOL),
   ("lv_mem", L.Arena.lvMemG L.Ind.IW),
   ("lv_never", L.Arena.lvNever),
   ("lv_node", L.Arena.lvNode),
+  ("lv_norm", L.Arena.lvNorm),
   ("lv_nz", L.Arena.lvNz),
-  ("lv_rest", L.Arena.lvRest),
-  ("lv_simp", L.Arena.lvSimp),
   ("lv_spw", L.Arena.lvSpwG L.Arena.LH),
   ("lv_sub_int", L.Arena.lvSubInt),
-  ("lv_subsimp", L.Arena.lvSubsimp),
-  ("lv_subst", L.Arena.lvSubst),
   ("lv_zero", L.Arena.lvZero),
   ("lv_zero_where_zero", L.Arena.lvZeroWhereZero),
   ("lvl_eq", L.Arena.lvlEqL),
   ("lvl_eq_c", L.Arena.lvlEqCL),
-  ("lvl_eq_fueled", L.Ind.lvlEqFueled),
   ("lvl_eq_rec", L.Arena.lvlEqRecL),
-  ("lvl_eq_true", L.Ind.lvlEqTrue),
   ("lvls_eq", L.Arena.lvlsEqL),
   ("lvls_eq_c", L.Arena.lvlsEqCL),
   ("lvls_eq_rec", L.Arena.lvlsEqRecL),
@@ -1968,6 +1958,9 @@ def checkerProg : Prog := [
   ("params_ann_eq", L.Ind.paramsAnnEqL),
   ("parse_rule_d", L.Front.Ind.parseRuleD),
   ("pb_check", L.Rom.pbCheck),
+  ("pc_all", L.Arena.pcAll),
+  ("pc_any", L.Arena.pcAny),
+  ("pc_le", L.Arena.pcLe),
   ("peel_pis", L.Arena.peelPisL),
   ("peel_pis_w", L.Arena.peelPisWL),
   ("ph_app", L.Ind.phApp),

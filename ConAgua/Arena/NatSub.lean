@@ -50,7 +50,7 @@ def subCore : Stmt := lblk (oa, la, ob, lb, top, n, c, pt, pb) {
 /-- `sub_n` over `b`'s limbs, `sub_1` over the rest of `a`; a borrow out means `a < b` and the
 result is `0`. If `b` is longer than `a`, it is trimmed first (the inputs need not be normalised):
 still longer, `a < b`. The passes are leaves (`NatLeaf.lean`).
-con-ron: ConRon/Arena/Core.lean:1517-1550 ConRon.Arena.natBinOpResult -/
+con-ron: ConRon/Arena/Core.lean:1505-1538 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natSub : FunDecl := lfn (oa, la, ob, lb) locals (top, n, c, pt, pb) {
   top := CTL.u64[0];
