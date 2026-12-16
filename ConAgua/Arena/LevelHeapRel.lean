@@ -298,6 +298,22 @@ theorem lhMkW_ext {g a b r : Word} (h : lhMkW m g a b = some (r, m')) :
         intro e; have := congrArg UInt64.toNat e; rw [ek 1 (by decide)] at this; simp at this
       simp [n21, n20, n10]
 
+/-- An allocation of a `succ`, `max`, `imax` node denotes the level built. -/
+theorem mk_succ {a x : Word} {l : Level} (h : lhMkW m 1 a 0 = some (x, m'))
+    (ha : LvR N m a l) : HeapExt m m' ∧ LvR N m' x (.succ l) := by
+  obtain ⟨he, hv, -⟩ := lhMkW_ext h
+  exact ⟨he, .succ hv (ha.mono he)⟩
+
+theorem mk_max {a b x : Word} {l r : Level} (h : lhMkW m 2 a b = some (x, m'))
+    (ha : LvR N m a l) (hb : LvR N m b r) : HeapExt m m' ∧ LvR N m' x (.max l r) := by
+  obtain ⟨he, hv, -⟩ := lhMkW_ext h
+  exact ⟨he, .max hv (ha.mono he) (hb.mono he)⟩
+
+theorem mk_imax {a b x : Word} {l r : Level} (h : lhMkW m 3 a b = some (x, m'))
+    (ha : LvR N m a l) (hb : LvR N m b r) : HeapExt m m' ∧ LvR N m' x (.imax l r) := by
+  obtain ⟨he, hv, -⟩ := lhMkW_ext h
+  exact ⟨he, .imax hv (ha.mono he) (hb.mono he)⟩
+
 /-! ## `lv_eq` is structural equality -/
 
 theorem lvEqW_zz (n : Nat) (x : Word) (h : lvEqW n m 0 0 = some x) : x = 1 := by

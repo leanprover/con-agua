@@ -525,11 +525,9 @@ def iotaIndexOkL : FunDecl := lfn (mode, vis, d, mI, rP, cnP, tyCtor, mo, mn, xo
 
 /-- One side of `proof_irrel`: infer the type's type at the io grade, head-normalize, and compare a
 `Sort`'s level with zero. Result `0`: not a sort; `1`: a sort that is not `Prop`; `2`: `Prop`
-(callers test `!= 1`, which the cache decoder `decO` reads the same as `== 2`).
-`lvl_eq_c`'s answer word is `0` none (a decline, `abort`), `1` false, `2` true. The comparison is the
-CACHED `lvl_eq_c` (the twin's `lvlEq?` consults and fills the verdict cache). -/
+(from `lvl_eq_c`'s answer). The comparison is the CACHED `lvl_eq_c` (the twin's `lvlEq?`
+consults and fills the verdict cache). -/
 -- con-ron: ConRon/Arena/Core.lean:2240-2265 ConRon.Arena.proofIrrel
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.proofIrrel` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def proofIrrelHalfL : FunDecl := lfn (mode, vis, d, x)
     locals (ta, tta, hh, t, i, uT, z, ok) {
   ta := call infer_io(mode, vis, d, x);
@@ -540,14 +538,13 @@ CACHED `lvl_eq_c` (the twin's `lvlEq?` consults and fills the verdict cache). -/
   uT := SORT⟨t, i⟩.u;
   z := call pin_word(53);
   ok := call lvl_eq_c(uT, z);
-  if ok == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  return ok
+  if ok != 0 { return 2 };
+  return 1
 }
 
 /-- con-leche: `Core.lean:298-320` `proofIrrel` — proof irrelevance: both sides' types' sorts are
 `Prop` (two `proof_irrel_half`s; the second only if the first is a sort, as the twin). -/
 -- con-ron: ConRon/Arena/Core.lean:2240-2265 ConRon.Arena.proofIrrel
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.proofIrrel` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.proofIrrel]
 def proofIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (ra, rb) {
   ra := call proof_irrel_half(mode, vis, d, a);
@@ -816,7 +813,6 @@ the redex's `mI + 1` arguments, the stack slice `(so, sn)`, a prefix of the spin
 arguments; its first `rP` arguments are the induction hypotheses' prefix node the reduct reuses,
 con-leche task #670): the recursor's telescope (`peel_pis`), then the rest, split into small functions (`WhnfIotaRec.lean`, from `iota_rec_major` on). -/
 -- con-ron: ConRon/Arena/Core.lean:3199-3273 ConRon.Arena.iotaRecAt
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.iotaRecAt` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.iotaRecAt]
 def iotaRecAtL : FunDecl := lfn (mode, vis, d, c, us, q, so, sn, e, ne) locals (pf, pr, r1, r2) {
   (pf, pr) := call peel_pis(sn, EREC⦃q + ⟪CI.cv + CV.type⟫⦄);

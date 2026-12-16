@@ -142,7 +142,7 @@ verdict closure) lifted. -/
 l_model cbiE_spec (p : Prog) (hP : IndsProg p)
   fns [hP.inds ↦ cbiE]
   specs [cbtE_spec p hP.bTele n, cbtsE_spec p hP.bTele hP.bTeles n,
-    cbagE_spec p hP.agreeP.agree hP.agreeP.one hP.agreeP.lvl n, callW_spec p n "block_shape_with_sort",
+    cbagE_spec p hP.agreeP.agree hP.agreeP.one n, callW_spec p n "block_shape_with_sort",
     callW_spec p n "block_shape_declared", callW_spec p n "cons_block_inds"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified

@@ -2,7 +2,7 @@ module
 
 import ConAgua.Arena.IndPosSpec.NestContParamsClosed
 import ConAgua.Arena.IndPosSpec.GgW2
-public import ConAgua.Verdict.LefRef
+public import ConAgua.Verdict.LvlEqRef
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -79,7 +79,7 @@ l_model ntyE_spec (p : Prog) (hL : NtyLook p)
 l_model nitE_spec (p : Prog) (hL : NitLook p)
   fns [hL.hp ↦ nitE]
   specs [ntyE_spec p hL.ty n, piBinders_spec p hL.ty.ha hL.hc2 hL.ty.hv hL.hs hL.hpb n, eView_spec p hL.ty.hv n,
-    nestOccAny_spec p hL.no hL.hoa n, lefE_spec p hL.hlf n]
+    nestOccAny_spec p hL.no hL.hoa n, callW_spec p n "lvl_eq_c"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]

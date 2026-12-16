@@ -2,7 +2,7 @@ module
 
 import ConRon.Bridge.Inductives.SumInstall
 import ConAgua.Arena.IndT.Install1
-public import ConAgua.Verdict.LefRef
+public import ConAgua.Verdict.LvlEqRef
 public import ConAgua.Arena.IndInstallSpec.IagW
 import ConRon.Bridge.Inductives.BlockInstall
 import ConAgua.Arena.IndInstallSpec.DomsW
@@ -23,10 +23,10 @@ import ConAgua.L.WordOff
 # `check_block_agree_one`: one model and one refinement for both outcomes
 
 `cbaoE` (`l_model … unified`): `open_pis_at_fvars_f` and `fvar_type_ds` (outside the verdict
-closure) through their `Option` models, `check_block_doms_at` through its run, `lvl_eq_fueled`
-through its unified model `lefE`. `cbao_ref` refines `agreeBodyAM` for both outcomes: the
+closure) through their `Option` models, `check_block_doms_at` through its run, `lvl_eq_c`
+lifted. `cbao_ref` refines `agreeBodyAM` for both outcomes: the
 unopened member telescope and a length mismatch are the twin's rejects, `check_block_doms_at`'s
-errors by `cbda_ref`, `lvl_eq_fueled`'s by `lef_ref`, a `false` universe comparison the twin's
+errors by `cbda_ref`, `lvl_eq_c` by `RefE.bindLvlEq`, a `false` universe comparison the twin's
 reject.
 -/
 
@@ -45,11 +45,10 @@ local notation "V" => ConLeche.CheckMode.verified
 
 /-- **`check_block_agree_one`'s model, both outcomes**: `open_pis_at_fvars_f` and `fvar_type_ds`
 (outside the verdict closure) through their `Option` models, `check_block_doms_at` through its
-run, `lvl_eq_fueled` through `lefE`. -/
+run, `lvl_eq_c` lifted. -/
 l_model cbaoE_spec (p : Prog) (hf : p.lookup "check_block_agree_one" = some checkBlockAgreeOne)
-  (hl : p.lookup "lvl_eq_fueled" = some lvlEqFueled)
   fns [hf ↦ cbaoE]
-  specs [callW_spec p n "open_pis_at_fvars_f", callW_spec p n "fvar_type_ds", lefE_spec p hl n]
+  specs [callW_spec p n "open_pis_at_fvars_f", callW_spec p n "fvar_type_ds", callW_spec p n "lvl_eq_c"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specT, ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -167,15 +166,12 @@ theorem cbao_ref (hP : AgreeProg p) (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a :
     ConRon.Bridge.CoreSpec.of_core henv 0 fvs x2 xs1 (xs0.map ConLeche.Expr.fvarTypeD) hc ht
     nP.toNat a2 a3 u3 hC2.check ⟨hxs1', hdoms⟩ hrun3
   have hx03 := p1.ext.trans (p2.ext.trans c3.ext)
-  -- `lvl_eq_fueled`
-  rw [lefT_bind]
-  refine RefE.bindE (fun _ => rfl)
-    (fun hG n args m e h => callE_nv hG.nv (_root_.L.Checker.nv_mem (by decide +kernel)) n args m h)
-    (lef_ref (p := p) hq.closed hLC n hC3.stageT hs hs0 (ConRon.Bridge.denoteL_ext hsP hx03)
-      (ConRon.Bridge.denoteL_ext hs0P hx03)) fun ⟨w, m4⟩ b a4 _ hL => ?_
+  -- `lvl_eq_c`
+  refine RefE.bindLvlEq hq.closed hLC n hC3.stageT hs hs0 (ConRon.Bridge.denoteL_ext hsP hx03)
+    (ConRon.Bridge.denoteL_ext hs0P hx03) (fun _ => rfl) fun r4 m4 b a4 _ hL => ?_
   obtain ⟨hC4, hA4, -⟩ := hL.stageC env hC3 hA3
-  have hbre : w = if b then 1 else 0 := hL.res
-  dsimp only [cbaoE.k_lvl_eq_fueled]
+  have hbre : r4.headD 0 = if b then 1 else 0 := hL.res
+  dsimp only [cbaoE.k_lvl_eq_c]
   refine RefE.guardIf rfl (fun h => by cases b <;> grind) (fun h => by grind) fun _ hb => ?_
   subst hb
   obtain ⟨c4, -⟩ := ConRon.Bridge.Inductives.lvlEq?_crun hC3.check

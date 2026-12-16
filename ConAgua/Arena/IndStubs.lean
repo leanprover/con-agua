@@ -97,9 +97,9 @@ def RelAM {α : Type} (f : FnName) (args : List Word) (pre : Mem → AState → 
 section masterSpecs
 variable (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
 
-/-- Result decoder of `lvl_eq`: `0` for `none`, `1` for `some false`, `2` for `some true`. -/
-def decLvlEq (_m : Mem) (r : List Word) (x : Option Bool) : Prop :=
-  r.headD 0 = (match x with | none => 0 | some false => 1 | some true => 2)
+/-- Result decoder of `lvl_eq`: `1` for `true`, `0` for `false`. -/
+def decLvlEq (_m : Mem) (r : List Word) (x : Bool) : Prop :=
+  r.headD 0 = (if x then 1 else 0)
 
 end masterSpecs
 

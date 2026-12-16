@@ -1,6 +1,6 @@
 module
 
-public import ConAgua.Arena.IndInstallSpec.LvlEqFueledSpecC
+public import ConAgua.Arena.IndInstallSpec.AgreeBodyAM
 public import ConAgua.Arena.IndRealSpine
 public import ConAgua.Arena.GrindAttr
 public import ConAgua.Arena.IndGrindAttr
@@ -42,7 +42,6 @@ theorem installAgree_cons (fe : IFEnv) (nP : Nat) (cvTa₀ cvTa : IConstantVal) 
 /-- The lookups of `check_block_agree`. -/
 structure AgreeProg (p : Prog) : Prop where
   doms : p.lookup "check_block_doms_at" = some checkBlockDomsAt
-  lvl : p.lookup "lvl_eq_fueled" = some lvlEqFueled
   one : p.lookup "check_block_agree_one" = some checkBlockAgreeOne
   agree : p.lookup "check_block_agree" = some checkBlockAgree
   ad : AdF p

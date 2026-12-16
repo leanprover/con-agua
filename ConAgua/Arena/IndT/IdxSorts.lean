@@ -173,7 +173,7 @@ theorem iis_ref (hP : IdxProg p) (pp : Word) (bs : BlockShape) {bsP : ConLeche.B
   have hxsd := ConRon.Bridge.Inductives.denoteEList_drop hxs bs.nP
   have hsP1 := ConRon.Bridge.denoteL_ext hsP p1.ext
   -- `check_struct_field_sorts_i` (through its run)
-  have hR2 := fsorts_ref hq henv hLC hLT hP.sum.hg hP.sum.hpw hP.sum.het hP.sum.hcn n (by omega) m1 a1 1 0
+  have hR2 := fsorts_ref hq henv hLC hLT hP.sum.hg hP.sum.hpw hP.sum.hcn n (by omega) m1 a1 1 0
     (rdW (m.arr64 IW) (pp + 6)) (UInt64.ofNat bs.nP) _ _ 0 0 (UInt64.ofNat msh.nIdx) m1 (fvs.drop bs.nP) []
     _ hC1 hA1 (IWGrow.refl m1) hdT hbT (by simp [decHL, hslice?]) (by simp) hrs32 ⟨_, by rw [hrse]; exact hsP1⟩
     (by rw [← L.toNat_add_of_not_lt hov]; exact UInt64.toNat_lt _) hxsd hxPos

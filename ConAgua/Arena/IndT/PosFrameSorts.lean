@@ -223,7 +223,7 @@ theorem nfs_ref (hP : SumProg p)
   obtain ⟨sP, hsP0⟩ := hsP
   have hsP1 := ConRon.Bridge.denoteL_ext hsP0 p1.ext
   -- `check_struct_field_sorts_i` (through its run)
-  have hR2 := fsorts_ref hq henv hLC hLT hP.hg hP.hpw hP.het hP.hcn n (by omega) m1 a1 0 0 srt hi
+  have hR2 := fsorts_ref hq henv hLC hLT hP.hg hP.hpw hP.hcn n (by omega) m1 a1 0 0 srt hi
     (r1.tail.headD 0) (r1.tail.tail.headD 0) 0 0 (rdW (m.arr64 IW) (w + 1)) m1 fvs [] xsP hC1 hA1
     (IWGrow.refl m1) hfd hfb (by simp [decHL, hslice?]) (by simp) hs ⟨_, hsP1⟩ (by rw [hnFw]; exact hhn) hxs
     (by rw [hnFw]; exact hws1)

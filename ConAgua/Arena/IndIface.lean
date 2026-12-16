@@ -878,24 +878,6 @@ def slNodup : FunDecl := lfn (o, l) locals (b, r) {
   return r
 }
 
-/-- `lvl_eq_true(u, v)`: `lvlEq? u v == some true` as `0`/`1`. -/
--- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
-@[no_expose] def lvlEqTrue : FunDecl := lfn (u, v) locals (r) {
-  r := call lvl_eq_c(u, v);
-  return u64(r == 2)
-}
-
-/-- `lvl_eq_fueled(u, v)`: `liftFueled (← lvlEq? u v)`: `none` declines. -/
--- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlEq?` changed; re-check the L code and its proofs, then delete this line
--- con-ron: ConRon/Arena/Core.lean:358-363 ConRon.Arena.liftFueled
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.liftFueled` is gone upstream; re-check the L code and its proofs, then delete this line
-@[no_expose] def lvlEqFueled : FunDecl := lfn (u, v) locals (r) {
-  r := call lvl_eq_c(u, v);
-  if r == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  return u64(r == 2)
-}
-
 /-- **`e_view(h)`: the twin's `view h`**, as `(tag, x, y, z)`: `bvar i` `(0, i)`, `fvar i ty`
 `(1, i, ty)`, `sort u` `(2, u)`, `const n us` `(3, n, us)`, `app f a` `(4, f, a)`, `lam ty b`
 `(5, ty, b)`, `forallE ty b` `(6, ty, b)`, `letE t v b` `(7, t, v, b)`, `lit` `(8)`, `proj s i e`
@@ -971,7 +953,7 @@ def libFns : Prog :=
    ("sl_get", slGet), ("sl_getd", slGetD), ("sl_set_eq", slSetEq),
    ("rec2", rec2), ("rec3", rec3), ("rec4", rec4), ("rec5", rec5), ("rec6", rec6), ("rec7", rec7),
    ("cv_new", cvNew), ("cv_lps", cvLps), ("reserved_contains", reservedContains),
-   ("lvl_eq_true", lvlEqTrue), ("lvl_eq_fueled", lvlEqFueled), ("e_view", eView),
+   ("e_view", eView),
    ("view_ls", viewLsL), ("view_ls_len", viewLsLenL)]
 
 /-! ## The stubs: callees owned by other lanes
@@ -1030,7 +1012,7 @@ def stubFns : Prog :=
 for closure (`Prog.wf`) on its own: `env_find(w, vis)`, `env_push(vis, q)`,
 `env_pop_temp(vis, w, c, q)`, `env_row_get(w)`, `flush_caches()`, `pin_at(i)`, `pin_word(k)`,
 `lvl_eq(u, v)`, `lvls_eq(us, vs)`, `lv_nz(l)` (`isNeverZero`, a level pointer), `lv_leq_top(l, r)`
-(`Level.leq`, `Option Bool`), `intern_bvar(i)`, `intern_sort(u)`, `intern_const(n, us)`,
+(`Level.leq`), `intern_bvar(i)`, `intern_sort(u)`, `intern_const(n, us)`,
 `intern_fvar(i, ty)`, `mk_app(f, a)`, `mk_lam(t, b)`, `mk_forall(t, b)`, `mk_let(t, v, b)`,
 `mk_proj(n, i, e)`, `intern_param(n)`, `intern_zero()`, `intern_max(u, v)`, `intern_nanon()`,
 `bvar_b(fuel, e)` (lane `exprops4`'s `bvarBL`, a stub until lane `indproofs2`),

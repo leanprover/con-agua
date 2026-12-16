@@ -128,7 +128,7 @@ abbrev withRL (a : AState) (X : Std.HashMap LIdx ConLeche.Level) : AState :=
   { a with caches := { a.caches with readLC := X } }
 
 /-- **`lvl_eq(u, v)` against the twin's two readbacks**: at handles whose readbacks are defined, a
-returning run answers `encO (isEquiv lu lv)`, the twin reads both levels (only `readLC` changes),
+returning run answers `b2w (isEquiv lu lv)`, the twin reads both levels (only `readLC` changes),
 the stage is kept, and con-ron's invariant holds after. -/
 theorem lvlEq_step (hL : LvlCacheProg p) {n : Nat} {m m' : Mem} {a : AState} {r : List Word}
     (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a) {u v : Word}
@@ -136,7 +136,7 @@ theorem lvlEq_step (hL : LvlCacheProg p) {n : Nat} {m m' : Mem} {a : AState} {r 
     (hdv : denoteL a.store.ls (decI v) = some lv)
     (hc : callW p n "lvl_eq" [u, v] m = some (r, m')) :
     ∃ a1 a2, (readLevelM (decI u)).run a = .ok (lu, a1) ∧ (readLevelM (decI v)).run a1 = .ok (lv, a2) ∧
-      r.headD 0 = encO (ConLeche.Level.isEquiv lu lv) ∧ StageR vis feR m' a2 ∧ IWGrow m m' ∧
+      r.headD 0 = b2w (ConLeche.Level.isEquiv lu lv) ∧ StageR vis feR m' a2 ∧ IWGrow m m' ∧
       ConRon.Bridge.CoreStep env fe a a2 := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (lvlEq_spec p hL.lev hL.equiv hL.lvleq n _ u v) hc
@@ -180,7 +180,7 @@ theorem lvlsEq_step (hL : LvlCacheProg p) {n : Nat} {m m' : Mem} {a : AState} {r
     (hdu : denoteLs a.store.lss (decI us) = some lu) (hdv : denoteLs a.store.lss (decI vs) = some lv)
     (hc : callW p n "lvls_eq" [us, vs] m = some (r, m')) :
     ∃ a1 a2, (readLevelsM (decI us)).run a = .ok (lu, a1) ∧ (readLevelsM (decI vs)).run a1 = .ok (lv, a2) ∧
-      r.headD 0 = encO (ConLeche.Level.isEquivList lu lv) ∧ StageR vis feR m' a2 ∧ IWGrow m m' ∧
+      r.headD 0 = b2w (ConLeche.Level.isEquivList lu lv) ∧ StageR vis feR m' a2 ∧ IWGrow m m' ∧
       ConRon.Bridge.CoreStep env fe a a2 := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (lvlsEq_spec p hL.lev hL.equiv hL.equivs hL.lsnode hL.lvlseq n _ us vs) hc
@@ -303,9 +303,9 @@ theorem irVR_proj {r : List Word} {v : ENodeView} (hr : ViewR r v) (h : r.headD 
   rw [L.getD_one] at h1 h2; rw [L.getD_two] at h3; rw [L.getD_three] at h5 h6
   exact ⟨by rw [h2, h3, h6], h1, h5⟩
 
-theorem decW0B_enc (m : Mem) (o : Option Bool) :
-    decW0B m [if encO o = 2 then 1 else 0] (o == some true) := by
-  rcases o with _ | _ | _ <;> simp [decW0B, encO]
+theorem decW0B_enc (m : Mem) {r : List Word} (o : Bool) (h : r.headD 0 = b2w o) :
+    decW0B m r o := by
+  rw [decW0B, h]; cases o <;> simp [b2w]
 
 theorem irOfNat2 : UInt64.ofNat 2 = 2 := rfl
 theorem irOfNat3 : UInt64.ofNat 3 = 3 := rfl
@@ -373,7 +373,7 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
       have es : (Idx.tag (decE x) == ETag.sort) = true := by
         rw [show ETag.sort = UInt32.ofNat 2 from rfl, decE_tag_beq x hx 2 (by decide)]; simp [h2]
-      refine ⟨lu.isEquiv lv == some true, a2, ?_, hS3, hg3, ?_, hc3⟩
+      refine ⟨lu.isEquiv lv, a2, ?_, hS3, hg3, ?_, hc3⟩
       · simp only [e1, e2, es, ite_true, Bool.false_eq_true, ite_false]
         rw [StateT.run_bind, viewSort_run', irViewSort (by rw [decE_tag x hx, h2]; rfl) hv1,
           except_ok_bind, StateT.run_bind, viewSort_run',
@@ -381,7 +381,7 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
         dsimp only
         rw [StateT.run_bind, h1, except_ok_bind, StateT.run_bind, h2', except_ok_bind]
         rfl
-      · rw [h3]; exact decW0B_enc _ _
+      · exact decW0B_enc _ _ h3
     have tb := irTagB x hx
     have es : (Idx.tag (decE x) == ETag.sort) = false := by
       rw [tb ETag.sort 2 rfl (by decide)]; simpa using h2
@@ -428,7 +428,7 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
       obtain ⟨a1, a2, h1, h2', h3', hS3, hg3, hc3⟩ := lvlsEq_step hL hS hok hu1 hu2 hd1 hd2 c3
       rw [c3, exprLvlEqW.k_lvl_eq.arm1] at hW
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
-      refine ⟨ConLeche.Level.isEquivList ls1 ls2 == some true, a2, ?_, hS3, hg3, by rw [h3']; exact decW0B_enc _ _, hc3⟩
+      refine ⟨ConLeche.Level.isEquivList ls1 ls2, a2, ?_, hS3, hg3, decW0B_enc _ _ h3', hc3⟩
       simp only [e1, e2, es, ec, ite_true, Bool.false_eq_true, ite_false]
       rw [StateT.run_bind, hpre, except_ok_bind, StateT.run_bind, hpre', except_ok_bind]
       dsimp only
@@ -471,11 +471,11 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
         have hb3 : b3 = true := by rw [← hd3.1]; exact bne_iff_ne.mpr hz
         subst hb3
         rcases c4 : exprLvlEqW p n m3 (r1.tail.tail.headD 0) (r2.tail.tail.headD 0) (fu - 1) with _ | ⟨r4, m4⟩
-        · rw [c4, exprLvlEqW.k_expr_lvl_eq_2.none] at hW; cases hW
+        · rw [c4, exprLvlEqW.k_lvl_eq.none] at hW; cases hW
         obtain ⟨b4, a4, h4r, hS4, hg4, hd4, hc4⟩ :=
           exprLvlEq_run hev hL n _ _ _ _ _ _ _ c4 hS3 hc3.ok hb1 hb2
         rw [hk1] at h4r
-        rw [c4, exprLvlEqW.k_expr_lvl_eq_2.arm1] at hW
+        rw [c4, exprLvlEqW.k_lvl_eq.arm1] at hW
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
         exact ⟨b4, a4, by simpa using h4r, hS4, hg3.trans hg4, hd4, hc3.trans hc4⟩
       refine ⟨b, a', ?_, hpost⟩
@@ -529,42 +529,42 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
         viewLet_run', irViewLet hv2, except_ok_bind]
       dsimp only
       rcases c3 : exprLvlEqW p n m (r1.tail.headD 0) (r2.tail.headD 0) (fu - 1) with _ | ⟨r3, m3⟩
-      · rw [c3, exprLvlEqW.k_expr_lvl_eq_3.eq_1] at hW; cases hW
+      · rw [c3, exprLvlEqW.k_expr_lvl_eq_2.eq_1] at hW; cases hW
       obtain ⟨b3, a3, h3r, hS3, hg3, hd3, hc3⟩ := exprLvlEq_run hev hL n _ _ _ _ _ _ _ c3 hS hok ha1 ha2
       rw [hk1] at h3r
       rw [StateT.run_bind, h3r, except_ok_bind]
       by_cases hz : r3.headD 0 = 0
-      · rw [c3, exprLvlEqW.k_expr_lvl_eq_3.arm1 _ _ _ _ _ _ _ _ _ hz] at hW
+      · rw [c3, exprLvlEqW.k_expr_lvl_eq_2.arm1 _ _ _ _ _ _ _ _ _ hz] at hW
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
         have hb3 : b3 = false := by have := hd3.1; rw [hz] at this; simpa using this.symm
         subst hb3
         exact ⟨false, a3, rfl, hS3, hg3, by simp [decW0B], hc3⟩
-      rw [c3, exprLvlEqW.k_expr_lvl_eq_3.arm2 _ _ _ _ _ _ _ _ _ hz] at hW
+      rw [c3, exprLvlEqW.k_expr_lvl_eq_2.arm2 _ _ _ _ _ _ _ _ _ hz] at hW
       have hb3 : b3 = true := by rw [← hd3.1]; exact bne_iff_ne.mpr hz
       subst hb3
       rcases c4 : exprLvlEqW p n m3 (r1.tail.tail.headD 0) (r2.tail.tail.headD 0) (fu - 1) with _ | ⟨r4, m4⟩
-      · rw [c4, exprLvlEqW.k_expr_lvl_eq_4.none] at hW; cases hW
+      · rw [c4, exprLvlEqW.k_expr_lvl_eq_3.none] at hW; cases hW
       obtain ⟨b4, a4, h4r, hS4, hg4, hd4, hc4⟩ :=
         exprLvlEq_run hev hL n _ _ _ _ _ _ _ c4 hS3 hc3.ok hb1 hb2
       rw [hk1] at h4r
       simp only [ite_true]
       rw [StateT.run_bind, h4r, except_ok_bind]
       by_cases hz4 : r4.headD 0 = 0
-      · rw [c4, exprLvlEqW.k_expr_lvl_eq_4.eq_2, ite_eq_left hz4] at hW
+      · rw [c4, exprLvlEqW.k_expr_lvl_eq_3.eq_2, ite_eq_left hz4] at hW
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
         have hb4 : b4 = false := by have := hd4.1; rw [hz4] at this; simpa using this.symm
         subst hb4
         exact ⟨false, a4, rfl, hS4, hg3.trans hg4, by simp [decW0B], hc3.trans hc4⟩
-      rw [c4, exprLvlEqW.k_expr_lvl_eq_4.eq_2, ite_eq_right hz4] at hW
+      rw [c4, exprLvlEqW.k_expr_lvl_eq_3.eq_2, ite_eq_right hz4] at hW
       have hb4 : b4 = true := by rw [← hd4.1]; exact bne_iff_ne.mpr hz4
       subst hb4
       rcases c5 : exprLvlEqW p n m4 (r1.tail.tail.tail.headD 0) (r2.tail.tail.tail.headD 0) (fu - 1)
         with _ | ⟨r5, m5⟩
-      · rw [c5, exprLvlEqW.k_expr_lvl_eq_2.none] at hW; cases hW
+      · rw [c5, exprLvlEqW.k_lvl_eq.none] at hW; cases hW
       obtain ⟨b5, a5, h5r, hS5, hg5, hd5, hc5⟩ :=
         exprLvlEq_run hev hL n _ _ _ _ _ _ _ c5 hS4 hc4.ok hc1 hc2
       rw [hk1] at h5r
-      rw [c5, exprLvlEqW.k_expr_lvl_eq_2.arm1] at hW
+      rw [c5, exprLvlEqW.k_lvl_eq.arm1] at hW
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
       exact ⟨b5, a5, by simpa using h5r, hS5, hg3.trans (hg4.trans hg5), hd5,
         hc3.trans (hc4.trans hc5)⟩
@@ -610,11 +610,11 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
       have heq2 : r1.tail.tail.headD 0 = r2.tail.tail.headD 0 := Classical.not_not.mp hne2
       rcases c5 : exprLvlEqW p n m (r1.tail.tail.tail.headD 0) (r2.tail.tail.tail.headD 0) (fu - 1)
         with _ | ⟨r5, m5⟩
-      · rw [c5, exprLvlEqW.k_expr_lvl_eq_2.none] at hW; cases hW
+      · rw [c5, exprLvlEqW.k_lvl_eq.none] at hW; cases hW
       obtain ⟨b5, a5, h5r, hS5, hg5, hd5, hc5⟩ :=
         exprLvlEq_run hev hL n _ _ _ _ _ _ _ c5 hS hok hc1 hc2
       rw [hk1] at h5r
-      rw [c5, exprLvlEqW.k_expr_lvl_eq_2.arm1] at hW
+      rw [c5, exprLvlEqW.k_lvl_eq.arm1] at hW
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
       refine ⟨b5, a5, ?_, hS5, hg5, hd5, hc5⟩
       simp only [heq1, heq2, beq_self_eq_true, ite_true]; exact h5r

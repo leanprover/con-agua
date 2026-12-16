@@ -36,7 +36,7 @@ open L.Ind
 /-! ## `check_thm_val(vis, c)` -/
 
 /-- **The model of `check_thm_val`, both outcomes**: `pin_word`, `env_push` (outside the verdict
-closure) through their `Option` models; the core stubs and `lvl_eq_fueled`
+closure) through their `Option` models; the core stubs and `lvl_eq_c`
 through their runs. -/
 l_model checkThmVal_specE (p : Prog) (hV : ValProg p)
   fns [hV.tv ↦ checkThmValE]

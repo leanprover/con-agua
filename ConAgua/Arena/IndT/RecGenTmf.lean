@@ -157,8 +157,7 @@ end TmAt
 
 /-- **`target_major_of_outside_tail` refines `tmoTailT`, both outcomes** (the real `inst_lp_fast`
 and `lvl_eq_c`): `toi_ref`, then con-ron's `targetOutsideInst_spec` (a core step) gives `StageC`
-and the instance's sort's readback, so `lvlEqC_simC` applies to `lvl_eq_c`; its two rejects are
-the twin's `liftFueled` decline and the universe fail. -/
+and the instance's sort's readback, so `lvlEqC_simC` applies to `lvl_eq_c`; its reject is the universe fail. -/
 theorem tmt_ref {p : Prog} (hP : TmtProg p) (hIlpf : IlpfF p) (hK : KnotStageProg p) (hF : FtProg p)
     (hLC : LvlCacheProg p) {env : ConLeche.Env} (henv : ConLeche.EnvWF env) {dn : NIdx → Option ConLeche.Name}
     {vis : Word} {fe : IFEnv} (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {pp pfo pfl I us dso dsl cso csl : Word}
@@ -203,13 +202,12 @@ theorem tmt_ref {p : Prog} (hP : TmtProg p) (hIlpf : IlpfF p) (hK : KnotStagePro
   refine ⟨_, _, hrunl, ?_⟩
   dsimp only [tmtE.k_lvl_eq_c]
   simp only [decLvlEq] at hx
-  rcases xl with _ | _ | _
-  · exact RefE.abortAt hx fun _ => ErrClaim.bind_left (ErrClaim.fail _ _ (by decide))
-  · refine RefE.pass (by rw [hx]; decide) (RefE.abortAt (by rw [hx]; decide) fun _ => ?_)
-    simp only [liftFueled, pure_bind, Bool.false_eq_true, ite_false]
+  cases xl
+  · refine RefE.abortAt (by rw [hx]; decide) fun _ => ?_
+    simp only [Bool.false_eq_true, ite_false]
     exact ErrClaim.bind_left (ErrClaim.fail _ _ (by decide))
-  refine RefE.pass (by rw [hx]; decide) (RefE.pass (by rw [hx]; decide) ?_)
-  simp only [liftFueled, pure_bind, ite_true]
+  refine RefE.pass (by rw [hx]; decide) ?_
+  simp only [ite_true]
   have hP2 : PosMR m2 := hP1.fr (MFr.of_frame (run_memFrame hK.closed.lvl (by decide) (run_of_callW h2)).1
     coreStageA_stage coreStageC_stage)
   refine RefE.onlySim (fun _ => rfl) (fun _ _ h => h) fun r4 m4 e4 => ?_

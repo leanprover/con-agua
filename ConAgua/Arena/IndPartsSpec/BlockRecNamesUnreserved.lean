@@ -217,14 +217,14 @@ def wsK2 (p s : Word) : Option (List Word × Mem) → Option (List Word × Mem)
   | some (r2, m2) =>
     match allocW m2 12 with
     | none => none
-    | some (q, m3) => some ([q], wsWrites m3 q p s (if r2.headD 0 = 2 then 1 else 0))
+    | some (q, m3) => some ([q], wsWrites m3 q p s (r2.headD 0))
 end
 
 section arms
 variable (n : Nat) (m m1 m2 : Mem) (p s : Word) (r1 r2 : List Word)
 theorem wsK2_some : wsK2 p s (some (r2, m2)) = (match allocW m2 12 with
     | none => none
-    | some (q, m3) => some ([q], wsWrites m3 q p s (if r2.headD 0 = 2 then 1 else 0))) := rfl
+    | some (q, m3) => some ([q], wsWrites m3 q p s (r2.headD 0))) := rfl
 end arms
 
 grind_pattern [ind_grind] wsK2_some => wsK2 p s (some (r2, m2))
@@ -414,21 +414,10 @@ theorem stage_frame_iw {vis : Word} {fe : IFEnv} {m m' : Mem}
     (htop : iwTop m' ≤ (m.arr64 IW).size) : StageR vis fe m' a :=
   ⟨CheckR.frame_iw hf hS.check, IWOK.of_iw hf hS.iw (by rw [hf.size IW]; exact htop)⟩
 
-/-- The flag `withSort` computes from the verdict. -/
-def isPropOf (x : Option Bool) : Bool :=
-  match x with
-  | some true => true
-  | some false => false
-  | none => false
-
-theorem lvlEq_prop {m : Mem} {r2 : List Word} {f : Word} {x2 : Option Bool}
-    (hf : (if r2.headD 0 = 2 then (1 : Word) else 0) = f) (h : decLvlEq m r2 x2) :
-    (f != 0) = isPropOf x2 := by
+theorem lvlEq_prop {m : Mem} {r2 : List Word} {f : Word} {x2 : Bool}
+    (hf : r2.headD 0 = f) (h : decLvlEq m r2 x2) : (f != 0) = x2 := by
   unfold decLvlEq at h
-  revert h hf
-  cases x2 with
-  | none => intro hf h; simp only at h; rw [← hf, h]; decide
-  | some b => cases b <;> (intro hf h; simp only at h; rw [← hf, h]; decide)
+  rw [← hf, h]; cases x2 <;> decide
 
 theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (vis : Word)
     (m m' : Mem) (a : AState) (p s : Word) (r : List Word) (bs : BlockShape)
@@ -478,7 +467,7 @@ theorem wsC_ok (cR : CallM) (n : Nat) (_dn : NIdx → Option ConLeche.Name) (fe 
   have hqs : q.toNat + 12 ≤ ((allocMem m2 12).arr64 IW).size := by
     rw [hIW3]; simpa using hroom
   have hsz3 : ((allocMem m2 12).arr64 IW).size < 2 ^ 64 := by rw [hIW3]; exact hIsz2
-  generalize hf : (if r2.headD 0 = 2 then (1 : Word) else 0) = f
+  generalize hf : r2.headD 0 = f
   have hWs := wsWrites_get (allocMem m2 12) q p s f hpq hqs hsz3
   have hfr : MemFrame [IW] [] (allocMem m2 12) (wsWrites (allocMem m2 12) q p s f) :=
     wsWrites_frame _ _ _ _ _

@@ -73,7 +73,6 @@ smono_derive ConRon.Arena.pinZeroLevel
 smono_derive ConRon.Arena.zeroLevel
 smono_derive ConRon.Arena.readLevelM
 smono_derive ConRon.Arena.lvlEq?
-smono_derive ConRon.Arena.liftFueled
 smono_derive ConRon.Arena.proofIrrel
 smono_derive ConRon.Arena.pinAt
 smono_derive ConRon.Arena.viewSort

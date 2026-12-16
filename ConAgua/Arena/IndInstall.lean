@@ -278,7 +278,6 @@ def checkBlockDomsAt : FunDecl := lfn (vis, off, fvsO, fvsL, domsO, domsL, j) lo
 agreements against member 0's — the parameter domains (`check_block_doms_at`) and the result
 sort. -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:154-173 ConRon.Arena.checkBlockAgree
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkBlockAgree` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlockAgree]
 def checkBlockAgreeOne : FunDecl := lfn (vis, nP, fvs0O, fvs0L, s0, cvTa, s) locals
     (ok, fvsO, fvsL, body, domsO, domsL, u, eq) {
@@ -287,7 +286,7 @@ def checkBlockAgreeOne : FunDecl := lfn (vis, nP, fvs0O, fvs0L, s0, cvTa, s) loc
   if fvsL != fvs0L { fail R_PARAMETERS_OF_ALL };
   (domsO, domsL) := call fvar_type_ds(fvs0O, fvs0L);
   u := call check_block_doms_at(vis, 0, fvsO, fvsL, domsO, domsL, nP);
-  eq := call lvl_eq_fueled(s, s0);
+  eq := call lvl_eq_c(s, s0);
   if eq == 0 { fail R_MUTUALLY_INDUCTIVE_TYPES }
 }
 
@@ -298,7 +297,6 @@ does (lane `indproofs`: round 1 opened it always and aborted on `ok0 = 0` where 
 succeeds; lane `indproofs2`: round 2 opened it once, where the twin's state after the second
 opening differs). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:154-173 ConRon.Arena.checkBlockAgree
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkBlockAgree` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlockAgree]
 def checkBlockAgree : FunDecl := lfn (vis, nP, cvTa0, s0, restO, restL) locals
     (ok0, fvs0O, fvs0L, body0, rp, u) {
@@ -498,7 +496,6 @@ def nestOutKinds : FunDecl := lfn (o, l) locals () {
 
 /-- `check_block_positivity_init()`: `{}`, a fresh all-zero `NestState` (three empty lists). -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:285-301 ConRon.Arena.checkBlockPositivity
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkBlockPositivity` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlockPositivity]
 def checkBlockPositivityInit : FunDecl := lfn () locals (q) {
   q := call iw_alloc(6);
@@ -511,7 +508,6 @@ def checkBlockPositivityInit : FunDecl := lfn () locals (q) {
 (`p.memberCtors`), at the walk's context; returns the root frame's outputs and the walk's
 state. -/
 -- con-ron: ConRon/Arena/Inductives/BlockInstall.lean:285-301 ConRon.Arena.checkBlockPositivity
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkBlockPositivity` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkBlockPositivity]
 def checkBlockPositivity : FunDecl := lfn (vis, p) locals
     (ctx, hO, hL, caOff, caLen, u, nsEmpty, outsO, outsL, nsPtr, z, isProp, u2) {
@@ -521,7 +517,7 @@ def checkBlockPositivity : FunDecl := lfn (vis, p) locals
   nsEmpty := call check_block_positivity_init();
   (outsO, outsL, nsPtr) := call nest_root(vis, ctx, hO, hL, caOff, caLen, nsEmpty, 0, 0);
   z := call pin_word(53);
-  isProp := call lvl_eq_true(IW.u64[ctx + 9], z);
+  isProp := call lvl_eq_c(IW.u64[ctx + 9], z);
   u2 := call check_abs_ctor_sorts_all(vis, ctx, isProp, caOff, caLen, outsO, outsL);
   return (outsO, outsL, nsPtr)
 }

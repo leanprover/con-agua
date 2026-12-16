@@ -206,7 +206,7 @@ def ReadLCOK (a : AState) : Prop :=
 
 /-- The verdict cache holds verdicts (at the pair asked). -/
 def LvlEqCOK (a : AState) (u v : LIdx) (lu lv : Level) : Prop :=
-  ∀ r, a.caches.lvlEqC[(u, v)]? = some r → Level.isEquiv lu lv = some r
+  ∀ r, a.caches.lvlEqC[(u, v)]? = some r → Level.isEquiv lu lv = r
 
 theorem readLevelM_run (a : AState) (h : LIdx) (l : Level) (hd : denoteL a.store.ls h = some l)
     (hc : ReadLCOK a) :
@@ -238,12 +238,8 @@ theorem lvlEq?_run (a : AState) (u v : LIdx) (lu lv : Level) (hu : denoteL a.sto
   | none =>
     obtain ⟨c₁, h₁, hc₁⟩ := readLevelM_run a u lu hu hc
     obtain ⟨c₂, h₂, -⟩ := readLevelM_run { a with caches := c₁ } v lv hv hc₁
-    cases eq : Level.isEquiv lu lv with
-    | none =>
-      exact ⟨c₂, by simp [e, StateT.run_bind, h₁, except_ok_bind, h₂, eq]; rfl⟩
-    | some r =>
-      exact ⟨{ c₂ with lvlEqC := c₂.lvlEqC.insert (u, v) r },
-        by simp [e, StateT.run_bind, h₁, except_ok_bind, h₂, eq]; rfl⟩
+    exact ⟨{ c₂ with lvlEqC := c₂.lvlEqC.insert (u, v) (Level.isEquiv lu lv) },
+      by simp [e, StateT.run_bind, h₁, except_ok_bind, h₂]; rfl⟩
 
 /-! ## `lvl_eq` refines `lvlEq?` -/
 
@@ -268,7 +264,7 @@ theorem lvlEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
     (hu : denoteL a.store.ls u = some lu) (hv : denoteL a.store.ls v = some lv)
     (hc : ReadLCOK a) (he : LvlEqCOK a u v lu lv) (n : Nat) (z : Word)
     (h : lvlEqW n m u.word.toUInt64 v.word.toUInt64 = some (z, m')) :
-    ∃ o a', (lvlEq? u v).run a = .ok (o, a') ∧ z = encO o ∧ ArenaR m' a' := by
+    ∃ o a', (lvlEq? u v).run a = .ok (o, a') ∧ z = b2w o ∧ ArenaR m' a' := by
   cases n with
   | zero => simp [lvlEqW] at h
   | succ n =>
@@ -408,7 +404,7 @@ def ReadLsCOK (a : AState) : Prop :=
 
 /-- The verdict cache of lists holds verdicts (at the pair asked). -/
 def LvlsEqCOK (a : AState) (us vs : LsIdx) (lu lv : List Level) : Prop :=
-  ∀ r, a.caches.lvlsEqC[(us, vs)]? = some r → Level.isEquivList lu lv = some r
+  ∀ r, a.caches.lvlsEqC[(us, vs)]? = some r → Level.isEquivList lu lv = r
 
 theorem readLevelsM_run (a : AState) (h : LsIdx) (ls : List Level)
     (hd : denoteLs a.store.lss h = some ls) (hc : ReadLsCOK a) :
@@ -439,12 +435,8 @@ theorem lvlsEq?_run (a : AState) (us vs : LsIdx) (lu lv : List Level)
   | none =>
     obtain ⟨c₁, h₁, hc₁⟩ := readLevelsM_run a us lu hu hc
     obtain ⟨c₂, h₂, -⟩ := readLevelsM_run { a with caches := c₁ } vs lv hv hc₁
-    cases eq : Level.isEquivList lu lv with
-    | none =>
-      exact ⟨c₂, by simp [e, StateT.run_bind, h₁, except_ok_bind, h₂, eq]; rfl⟩
-    | some r =>
-      exact ⟨{ c₂ with lvlsEqC := c₂.lvlsEqC.insert (us, vs) r },
-        by simp [e, StateT.run_bind, h₁, except_ok_bind, h₂, eq]; rfl⟩
+    exact ⟨{ c₂ with lvlsEqC := c₂.lvlsEqC.insert (us, vs) (Level.isEquivList lu lv) },
+      by simp [e, StateT.run_bind, h₁, except_ok_bind, h₂]; rfl⟩
 
 /-- The list readback, from the list's view and the elements' readbacks. -/
 theorem denoteLs_view (a : AState) (h : LsIdx) (ls : List Level)
@@ -462,7 +454,7 @@ theorem lvlsEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
     (hu : denoteLs a.store.lss us = some lu) (hv : denoteLs a.store.lss vs = some lv)
     (hc : ReadLsCOK a) (he : LvlsEqCOK a us vs lu lv) (n : Nat) (z : Word)
     (h : lvlsEqW n m us.word.toUInt64 vs.word.toUInt64 = some (z, m')) :
-    ∃ o a', (lvlsEq? us vs).run a = .ok (o, a') ∧ z = encO o ∧ ArenaR m' a' := by
+    ∃ o a', (lvlsEq? us vs).run a = .ok (o, a') ∧ z = b2w o ∧ ArenaR m' a' := by
   cases n with
   | zero => simp [lvlsEqW] at h
   | succ n =>

@@ -778,11 +778,7 @@ def finJP (nP : Nat) (cvTs : List IConstantVal) (nIdxs : List Nat) (lps : List N
     (cs : List (IConstantVal × Nat × Nat)) (rs : List (IConstantVal × Nat × Nat × Bool × List IRecRule))
     (cvR0 : IConstantVal) (s : LIdx) : AM (Except CheckError BlockShape) := do
   let z ← zeroLevel
-  let eq ← lvlEq? s z
-  let isProp : Bool := match eq with
-    | some true => true
-    | some false => false
-    | none => false
+  let isProp ← lvlEq? s z
   let ctors : List (IConstantVal × Nat) := cs.map fun c => (c.1, c.2.2)
   let lvls ← paramLevels lps
   let groups ← ConRon.Arena.blockGroups (cvTs.map (·.name)) lvls nP cvTs.length ctors
@@ -997,8 +993,8 @@ theorem finJP_eq (nP : Nat) (cvTs : List IConstantVal) (nIdxs : List Nat) (lps :
     (cvR0 : IConstantVal) (s : LIdx) :
     finJP nP cvTs nIdxs lps cs rs cvR0 s = (do
       let z ← zeroLevel
-      let eq ← lvlEq? s z
-      finRest nP cvTs nIdxs lps cs rs cvR0 s (isPropOf eq)) := by
+      let isProp ← lvlEq? s z
+      finRest nP cvTs nIdxs lps cs rs cvR0 s isProp) := by
   unfold finJP finRest; congr 1
 
 theorem partsMapM_length {α β : Type} (f : α → AM β) : ∀ (l : List α) (a a' : AState) (ys : List β),

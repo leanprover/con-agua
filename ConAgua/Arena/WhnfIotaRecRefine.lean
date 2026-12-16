@@ -53,7 +53,7 @@ def iotaRecCmpT (cnP : Nat) (rl : IRecRule) (lps : List NIdx) (us : LsIdx) (args
 /-- The checks past `iotaCase3At` (the twin's text). -/
 def iotaRecVckT (mI rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (args : List EIdx) (usj : LsIdx)
     (cvj : IConstantVal) (rl : IRecRule) (margs : List EIdx) (cmpL : LsIdx) : AM Bool := do
-  if ← liftFueled "level comparison" (← lvlsEq? usj cmpL) then do
+  if ← lvlsEq? usj cmpL then do
     let cmpA ← recFireArgs rl cnP lps us args rP
     if ← defEqList r fe depth (margs.take cnP) cmpA then do
       let tyC ← constTyAt cvj usj
@@ -67,7 +67,7 @@ def iotaRecVckT (mI rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (args : List EI
 theorem iotaRecVckT_eq (mI rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (args : List EIdx)
     (usj : LsIdx) (cvj : IConstantVal) (rl : IRecRule) (margs : List EIdx) (cmpL : LsIdx) :
     iotaRecVckT r fe depth mI rP cnP lps us args usj cvj rl margs cmpL = (do
-      if ← liftFueled "level comparison" (← lvlsEq? usj cmpL) then do
+      if ← lvlsEq? usj cmpL then do
         if ← iotaRecCmpT r fe depth cnP rl lps us args rP margs then do
           let tyC ← constTyAt cvj usj
           if ← iotaCertsFull r fe depth tyC margs then
@@ -176,7 +176,7 @@ theorem iotaRecAt_eq (c : NIdx) (us : LsIdx) (cv : IConstantVal) (mI rP : Nat) (
               congr 1; funext cmpL; congr 1; funext c3
               split
               · simp only [bind_assoc]
-                congr 1; funext l1; congr 1; funext l2
+                congr 1; funext l1
                 split
                 · simp only [bind_assoc]
                   congr 1; funext cmpA; congr 1; funext d1
@@ -848,15 +848,7 @@ theorem vck_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
   have k1 := hER.all (by simp [iotaKeptFns]) c1
   refine ⟨_, _, hrun1, ?_⟩
   dsimp only [vckE.k_lvls_eq_c]
-  by_cases q0 : rq.headD 0 = 0
-  · refine RefE.abortAt q0 fun _ => ?_
-    rw [show decO (rq.headD 0) = none by rw [q0]; rfl]
-    exact ErrClaim.bind_left (ErrClaim.fail _ _ rfl)
-  refine RefE.pass q0 ?_
-  rw [show decO (rq.headD 0) = some (rq.headD 0 != 1) by
-    unfold decO; rw [ite_eq_right q0]; split <;> grind]
-  refine RefE.bind_right (L.Arena.liftFueled_some _ _ _) ?_
-  refine RefE.retIf (by simp) (by simp) (fun _ => ⟨⟨M1, hS1, hK1, hSt1⟩, rfl, by show HW (0 : Word); decide⟩)
+  refine RefE.retIf (by simp [decB]) (by simp [decB]) (fun _ => ⟨⟨M1, hS1, hK1, hSt1⟩, rfl, by show HW (0 : Word); decide⟩)
     fun q1 _ => ?_
   -- the parameters
   have hsa1 : SpineR m1 so sn args := hsa.keep hSt1.size hSt1.below hsat hspn

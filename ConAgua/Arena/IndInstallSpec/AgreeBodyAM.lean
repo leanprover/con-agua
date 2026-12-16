@@ -10,7 +10,7 @@ public import ConAgua.L.Examples
 @[expose] public section
 
 /-!
-# LvlEqFueledSpecC
+# AgreeBodyAM
 
 `agreeBodyAM`.
 -/
@@ -38,7 +38,7 @@ def agreeBodyAM (fe : IFEnv) (nP : Nat) (fvs0 : List EIdx) (cvTa : IConstantVal)
     fail (.invalid "parameters of all inductive datatypes must match")
   let doms ← fvarTypeDs fvs0
   ConRon.Arena.checkBlockDomsAt V fe 0 tq.1 doms nP
-  unless ← liftFueled "level comparison" (← lvlEq? s s₀) do
+  unless ← lvlEq? s s₀ do
     fail (.invalid "mutually inductive types must live in the same universe")
 
 end L.Ind

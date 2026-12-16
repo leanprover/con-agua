@@ -41,7 +41,7 @@ import ConAgua.Arena.IndInstallSpec.DomsW
 `BkSt` (its twin side as con-ron's `checkBlockPositivity_spec`): the walk's context by
 `block_nest_ctx`'s contract (`BncRefS`), the members' constructors (`block_shape_member_ctors`,
 `mctorsW_dec`, with their slices' bounds from `ShapeSl`), `nest_uniform` (`nu_ref`), the fresh
-state (L only), `nest_root` (`nrt_ref`, the walk by `nbRef_all`), `pin_word(53)`, `lvl_eq_true`
+state (L only), `nest_root` (`nrt_ref`, the walk by `nbRef_all`), `pin_word(53)`, `lvl_eq_c`
 (`lvlEqC_simC`), the fields' universes (`iaa_ref`). `posRefS_of`: `PosRefS` through the call;
 `checkBlockPositivity_refinesC` its ok half as a triple.
 -/
@@ -68,7 +68,7 @@ l_model cbpE_spec (p : Prog) (hP : PosBlkProg p)
   fns [hP.cbp ↦ cbpE list]
   specs [callW_spec p n "block_nest_ctx", nuE_spec p hP.nu hP.nuCs hP.nuP n,
     callW_spec p n "check_block_positivity_init", nrtE_spec p hP.rs n, callW_spec p n "pin_word",
-    callW_spec p n "lvl_eq_true", callW_spec p n "check_block_positivity_nfs"]
+    callW_spec p n "lvl_eq_c", callW_spec p n "check_block_positivity_nfs"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
@@ -97,7 +97,7 @@ include hq hIlpf henv hOpf hLC hLT hApd in
 (con-ron's `checkBlockPositivity_spec`'s preconditions), its `block_nest_ctx` call by its contract
 (`BncRefS`): the members' constructors (`mctorsW_dec`, with their bounds from `ShapeSl`),
 `nest_uniform` (`nu_ref`), the fresh state (L only), `nest_root` (`nrt_ref`, the walk's refinements
-by `nbRef_all`), `pin_word(53)`, `lvl_eq_true`, the fields' universes (`iaa_ref`). -/
+by `nbRef_all`), `pin_word(53)`, `lvl_eq_c`, the fields' universes (`iaa_ref`). -/
 theorem cbp_ref (hP : PosBlkProg p) (hMc : McLook p) (hF : FtProg p) (hFk : FkcProg p) (hWt : WhnfTopE p)
     (hbnc : BncRefS (VerdictCtxU p) p dn) (hk : ∀ f ∈ posKeepCalleesC, AbsKeep p f)
     (hPos : ∀ {k : Nat} {vs : List Word} {m m' : Mem} {r : List Word},
@@ -231,21 +231,9 @@ theorem cbp_ref (hP : PosBlkProg p) (hMc : McLook p) (hF : FtProg p) (hFk : FkcP
   obtain ⟨-, hz⟩ := ConRon.Bridge.Inductives.zeroLevel_run hC5.check.pins hrunz
   refine ⟨_, _, hrunz, ?_⟩
   rw [cbpE.k_pin_word.arm1]
-  -- `lvl_eq_true`
+  -- `lvl_eq_c`
   obtain ⟨huH, hue⟩ := installCtxWord9 (hc1.grow (decCtx_mono _) hg15) hS5.iw.iwSize
-  refine RefE.bindLift (fun _ => cbpE.k_lvl_eq_true.none ..) fun r7 m7 h7 => ?_
-  obtain ⟨s7, rfl, -, he7⟩ := triple_of_callW (s₀ := ⟨m5, Locals.init []⟩)
-    (eqTrue_specC p hP.eqt (realCall p) (realCall_spec p) n _ _ _) h7
-  simp only at he7
-  rcases n with _ | n
-  · simp [eqTrueC] at he7
-  rw [eqTrueC_succ] at he7
-  rcases hs7 : realCall p n "lvl_eq_c" [rdW (m5.arr64 IW) (r1.headD 0 + 9), r6.headD 0] m5 with _ | ⟨r7', m7'⟩ <;>
-    rw [hs7] at he7
-  · simp [eqTrueK] at he7
-  rw [eqTrueK_some] at he7
-  obtain ⟨hr7, hm7⟩ := Prod.mk.inj (Option.some.inj he7)
-  subst hm7
+  refine RefE.bindLift (fun _ => cbpE.k_lvl_eq_c.none ..) fun r7 m7 h7 => ?_
   obtain ⟨namesP, lpsP, paramsP, sortP, formersP, hceq, -, -, -, hsort, -, -⟩ :=
     ConRon.Bridge.Inductives.dCtx_inv hctx
   have hfind : ctxP.find? = env.find? := by rw [hceq]
@@ -254,31 +242,30 @@ theorem cbp_ref (hP : PosBlkProg p) (hMc : McLook p) (hF : FtProg p) (hFk : FkcP
       some ctxP.sort := by
     rw [hue, hceq]; exact ConRon.Bridge.denoteL_ext hsort hx15
   obtain ⟨y, a7, hrun7, hC7, hg7, hy7, hA7, -⟩ :=
-    lvlEqC_simC p hq.closed hLC n hC5 hA5 _ _ huH hzH _ _ hsort' hz r7' s7.mem hs7
+    lvlEqC_simC p hq.closed hLC n hC5 hA5 _ _ huH hzH _ _ hsort' hz r7 m7 h7
   have hS7 := hC7.stage
-  have hP7 : PosMR s7.mem := hP5.ofCore hq.closed (by decide) hs7
+  have hP7 : PosMR m7 := hP5.ofCore hq.closed (by decide) h7
   obtain ⟨c6, -⟩ := ConRon.Bridge.Inductives.lvlEq?_crun hC5.check hsort' hz hrun7
-  have hb7 : (r7.headD 0 != 0) = (y == some true) := by
-    rw [← hr7]
+  have hb7 : (r7.headD 0 != 0) = y := by
     simp only [decLvlEq] at hy7
-    rcases y with _ | _ | _ <;> simp_all
+    rw [hy7]; cases y <;> rfl
   rw [hue] at hrun7
   refine ⟨_, _, hrun7, ?_⟩
-  rw [cbpE.k_lvl_eq_true.arm1]
+  rw [cbpE.k_lvl_eq_c.arm1]
   -- the fields' universes at the holes
   have hg17 := hg15.trans hg7
-  have hOb7 : (r5.headD 0).toNat + (r5.tail.headD 0).toNat ≤ iwTop s7.mem := Nat.le_trans hOb5 hg7.iw
+  have hOb7 : (r5.headD 0).toNat + (r5.tail.headD 0).toNat ≤ iwTop m7 := Nat.le_trans hOb5 hg7.iw
   have hx17 := hx15.trans c6.ext
   have hiaa := iaa_ref hq henv hOpf hLC hLT hApd hP.abs (r1.headD 0) (r7.headD 0) c
-    (y == some true) hb7 hhi1 (n + 1) (by omega) s7.mem a7 caO caL (r5.headD 0) (r5.tail.headD 0) bs.memberCtors
+    y hb7 hhi1 n (by omega) m7 a7 caO caL (r5.headD 0) (r5.tail.headD 0) bs.memberCtors
     outs bsP.memberCtors outsP hC7 hA7 (hc1.grow (decCtx_mono _) hg17)
     ((pos3_cns hcss2).grow decCNS_mono (hg24.trans (hg5.trans hg7)))
     ⟨hO5.grow hg7, Or.inr hOb7⟩ (by rw [hfind]; exact ConRon.Bridge.Inductives.dCtx_ext _ hx17 _ _ hctx)
     (ConRon.Bridge.Inductives.dCtors_ext.list (c1.ext.trans hx17) _ _ hcssP)
     (ConRon.Bridge.Inductives.dOutss_ext c6.ext _ _ houts) hwN
-  have hsI := iaaE_spec p hP.abs.one hP.abs.abs hP.abs.all (n + 1) ⟨s7.mem, Locals.init []⟩ vis (r1.headD 0)
+  have hsI := iaaE_spec p hP.abs.one hP.abs.abs hP.abs.all n ⟨m7, Locals.init []⟩ vis (r1.headD 0)
     (r7.headD 0) caO caL (r5.headD 0) (r5.tail.headD 0)
-  refine RefE.bindRun (s₀ := ⟨s7.mem, Locals.init []⟩) (fun _ => cbpE.k_check_abs_ctor_sorts_all.none ..) hsI
+  refine RefE.bindRun (s₀ := ⟨m7, Locals.init []⟩) (fun _ => cbpE.k_check_abs_ctor_sorts_all.none ..) hsI
     (fun hG => hG.nv) (fun hG => hG.toVerdictCtx) hiaa fun r8 s8 u8 a8 h8 _ hrun8 ⟨hC8, hg8, hA8, _⟩ => ?_
   rw [cbpE.k_check_abs_ctor_sorts_all.arm1]
   have hP8 : PosMR s8.mem := hPos (callW_of_callE h8) hP7

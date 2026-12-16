@@ -11,10 +11,10 @@ import ConAgua.Arena.WhnfIotaRecRefine
 # `lvl_eq_c`, `lvls_eq_c` under `StageT` with the exact verdict word (lane `indproofs4`, helper `lvl`)
 
 The stub contracts `IndStubs.lvlEqStub_spec` and `RecCheckSpec/TcmLook.lvlsEqStub_spec` decode the verdict
-by `decLvlEq` (the word is exactly `0`, `1` or `2`), what the stage's callers test (`r == 2`). Lane
+by `decLvlEq` (the word is exactly `1` or `0`), what the stage's callers test. Lane
 `whnf`'s refinements (`lvlEqC_refines`, `lvlsEqC_refines`, through `IndTwin.lvlEqC_simT`) state the
-verdict as `decO r` only. `lvlEqCW_enc`, `lvlsEqCW_enc`: the word is one of the three (a cache hit
-returns `1` or `2`, a miss the encoded verdict of `lv_equiv`/`lv_equivs`, lane `levels`' `equivW_ok`).
+verdict as `decB r` only. `lvlEqCW_enc`, `lvlsEqCW_enc`: the word is one of the two (a cache hit
+returns `1` or `0`, a miss the verdict of `lv_equiv`/`lv_equivs`, `equivW_ok`).
 With them, `lvlEqC_simTE`, `lvlsEqC_simT`: the two calls as `Sim`s under `StageT` with `decLvlEq`
 (replacing the two contracts for a caller carrying `StageT`; `lv_leq_top`'s is `IndTwin.lvLeqTop_simT`).
 -/
@@ -30,37 +30,34 @@ namespace L.Ind
 open L.Arena
 
 theorem rcdK_res {S : MemoSch} {u v z z₁ : Word} {m₁ m' : Mem}
-    (h : rcdK S u v (some (z₁, m₁)) = some (z, m')) : z = 0 ∨ z = z₁ := by
+    (h : rcdK S u v (some (z₁, m₁)) = some (z, m')) : z = z₁ := by
   simp only [rcdK] at h
   split at h
-  · simp only [Option.some.injEq, Prod.mk.injEq] at h; exact .inl h.1.symm
-  · split at h
-    · cases h
-    · simp only [Option.some.injEq, Prod.mk.injEq] at h; exact .inr h.1.symm
+  · cases h
+  · simp only [Option.some.injEq, Prod.mk.injEq] at h; exact h.1.symm
 
-theorem encO_three (o : Option Bool) : encO o = 0 ∨ encO o = 1 ∨ encO o = 2 := by
-  rcases o with _ | _ | _ <;> simp [encO]
+theorem b2w_two (o : Bool) : b2w o = 0 ∨ b2w o = 1 := by
+  cases o <;> simp [b2w]
 
-theorem hit_three (c : Prop) [Decidable c] :
-    ((if c then 1 else 0) + 1 : Word) = 0 ∨ ((if c then 1 else 0) + 1 : Word) = 1 ∨
-      ((if c then 1 else 0) + 1 : Word) = 2 := by
+theorem hit_two (c : Prop) [Decidable c] :
+    ((if c then 1 else 0 : Word)) = 0 ∨ ((if c then 1 else 0 : Word)) = 1 := by
   by_cases h : c <;> simp [h]
 
-/-- **`decLvlEq` from `decO`** at a word that is `0`, `1` or `2`. -/
-theorem decLvlEq_of_decO {m : Mem} {r : List Word} {x : Option Bool} (hd : decO (r.headD 0) = x)
-    (h3 : r.headD 0 = 0 ∨ r.headD 0 = 1 ∨ r.headD 0 = 2) : decLvlEq m r x := by
+/-- **`decLvlEq` from `decB`** at a word that is `0` or `1`. -/
+theorem decLvlEq_of_decB {m : Mem} {r : List Word} {x : Bool} (hd : decB (r.headD 0) = x)
+    (h2 : r.headD 0 = 0 ∨ r.headD 0 = 1) : decLvlEq m r x := by
   unfold decLvlEq
-  rcases h3 with h | h | h <;> rw [h] at hd ⊢ <;> subst hd <;> decide
+  rcases h2 with h | h <;> rw [h] at hd ⊢ <;> subst hd <;> decide
 
 section enc
 variable {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : AState} {vis : Word} {fe : IFEnv}
   {M : ModeMaps} {eb : Word}
 
-/-- **`lvl_eq_c`'s word is `0`, `1` or `2`.** -/
+/-- **`lvl_eq_c`'s word is `0` or `1`.** -/
 theorem lvlEqCW_enc (hS : CoreS dn m a vis fe M eb) (n : Nat) (u v : Word) (hu : HW u) (hv : HW v)
     (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) (z : Word) (h : lvlEqCW n m u v = some (z, m')) :
-    z = 0 ∨ z = 1 ∨ z = 2 := by
+    z = 0 ∨ z = 1 := by
   unfold lvlEqCW at h
   by_cases h0 : mfindG lqSch m u v = []
   · simp [h0] at h
@@ -68,7 +65,7 @@ theorem lvlEqCW_enc (hS : CoreS dn m a vis fe M eb) (n : Nat) (u v : Word) (hu :
   by_cases h1 : (mfindG lqSch m u v).headD 0 ≠ 0
   · rw [ite_eq_left h1] at h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-    exact hit_three _
+    exact hit_two _
   rw [ite_eq_right h1] at h
   rcases hl : lvlEqW n m u v with _ | ⟨z₁, m₁⟩
   · simp [hl, rcdK] at h
@@ -84,13 +81,11 @@ theorem lvlEqCW_enc (hS : CoreS dn m a vis fe M eb) (n : Nat) (u v : Word) (hu :
   have hr' := denoteL_lvR hR₀ (decI v) lv hdv
   rw [hwu] at hl'; rw [hwv] at hr'
   obtain ⟨-, hz⟩ := equivW_ok (nameN_rel _ hS.nwf) n _ _ _ _ _ _ _ hl' hr' hl
-  rcases rcdK_res h with rfl | rfl
-  · exact .inl rfl
-  · rw [hz]; exact encO_three _
+  rw [rcdK_res h, hz]; exact b2w_two _
 
-/-- **`lvls_eq_c`'s word is `0`, `1` or `2`.** -/
+/-- **`lvls_eq_c`'s word is `0` or `1`.** -/
 theorem lvlsEqCW_enc (hS : CoreS dn m a vis fe M eb) (n : Nat) (us vs : Word) (hu : HW us)
-    (hv : HW vs) (z : Word) (h : lvlsEqCW n m us vs = some (z, m')) : z = 0 ∨ z = 1 ∨ z = 2 := by
+    (hv : HW vs) (z : Word) (h : lvlsEqCW n m us vs = some (z, m')) : z = 0 ∨ z = 1 := by
   unfold lvlsEqCW at h
   by_cases h0 : mfindG lsqSch m us vs = []
   · simp [h0] at h
@@ -98,7 +93,7 @@ theorem lvlsEqCW_enc (hS : CoreS dn m a vis fe M eb) (n : Nat) (us vs : Word) (h
   by_cases h1 : (mfindG lsqSch m us vs).headD 0 ≠ 0
   · rw [ite_eq_left h1] at h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
-    exact hit_three _
+    exact hit_two _
   rw [ite_eq_right h1] at h
   rcases hl : lvlsEqW n m us vs with _ | ⟨z₁, m₁⟩
   · simp [hl, rcdK] at h
@@ -130,9 +125,7 @@ theorem lvlsEqCW_enc (hS : CoreS dn m a vis fe M eb) (n : Nat) (us vs : Word) (h
   have hl₁ := lvsR_of_slice hR₀ ids₁ lu _ _ (by rw [hpoolv]; exact s₁) (by omega) hd₁
   have hl₂ := lvsR_of_slice hR₀ ids₂ lv _ _ (by rw [hpoolv]; exact s₂) (by omega) hd₂
   obtain ⟨-, hz⟩ := equivsW_ok (nameN_rel _ hS.nwf) n _ _ _ _ _ _ _ _ _ hl₁ hl₂ hl
-  rcases rcdK_res h with rfl | rfl
-  · exact .inl rfl
-  · rw [hz]; exact encO_three _
+  rw [rcdK_res h, hz]; exact b2w_two _
 
 end enc
 
@@ -151,7 +144,7 @@ theorem lvlEqC_simTE (n : Nat) {m : Mem} {a : AState} (hS : StageT dn vis fe m a
   intro r m' e
   obtain ⟨x, a', hrun, hT', hg, hd, -⟩ :=
     lvlEqC_simT p hcl hL hL.c n hS u v hu hv lu lv hdu hdv r m' e
-  refine ⟨x, a', hrun, hT', hg, decLvlEq_of_decO hd ?_⟩
+  refine ⟨x, a', hrun, hT', hg, decLvlEq_of_decB hd ?_⟩
   rcases Nat.lt_or_ge n 2 with hn | hn
   · rw [lvlEqC_small p hL.c n hn] at e; cases e
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
@@ -173,7 +166,7 @@ theorem lvlsEqC_simT (n : Nat) {m : Mem} {a : AState} (hS : StageT dn vis fe m a
   intro r m' e
   obtain ⟨x, a', hrun, hT', hg, hd, -⟩ := StageT.sim_core hcl (by decide) hS
     (fun s₀ M hC => lvlsEqC_refines p hL k s₀ a dn vis fe M 0 hC us vs hu hv) r m' e
-  refine ⟨x, a', hrun, hT', hg, decLvlEq_of_decO hd ?_⟩
+  refine ⟨x, a', hrun, hT', hg, decLvlEq_of_decB hd ?_⟩
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (lvlsEqC_spec p hL k _ us vs) e
   obtain ⟨M, hC⟩ := hS.core
   exact lvlsEqCW_enc hC k us vs hu hv _ hW

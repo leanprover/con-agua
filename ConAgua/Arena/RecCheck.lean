@@ -240,12 +240,11 @@ def targetParamsDefEq : FunDecl := lfn (vis, d, no, nl, lvls, ho, hl, pfo, pfl, 
 /-- **`target_class_match`**: levels up to `lvls_eq_c` (the cached `lvlsEq?`, as the twin), then
 per-component parameter defeq over the recursor prefix `pfvs` with the member holes on top. -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:208-222 ConRon.Arena.targetClassMatch
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetClassMatch` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetClassMatch]
 def targetClassMatch : FunDecl := lfn (vis, p, fto, ftl, pfo, pfl, us, dso, dsl, lvls, edso, edsl)
     locals (e, mno, mnl, lpso, lpsl, blvls, ho, hl, d, r) {
   e := call lvls_eq_c(us, lvls);
-  if e != 2 { return 0 };
+  if e == 0 { return 0 };
   (mno, mnl) := call block_shape_member_names(p);
   (lpso, lpsl) := call block_shape_lps(p);
   blvls := call param_levels(lpso, lpsl);
@@ -318,7 +317,6 @@ def targetOutsideInst : FunDecl := lfn (vis, I, us, dso, dsl)
 /-- `target_major_of`'s MEMBER branch: the member at the block's levels and parameters, its
 constructors the member's own (`ms.ctors`). -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfMember : FunDecl := lfn (p, pfo, pfl, fvo, fvl, args_o, args_l, I, us, t)
     locals (mo, ml, ms, nidx, ctor_o, ctor_l, nP, lpso, lpsl, blvls, al2, fl2, eq1, eq2, r) {
@@ -347,7 +345,6 @@ def targetMajorOfMember : FunDecl := lfn (p, pfo, pfl, fvo, fvl, args_o, args_l,
 /-- `target_major_of`'s OUTSIDE branch: the closedness test over the instantiation's
 parameters (`ds.allM`, stopping at the first failure). -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutsideClosed : FunDecl := lfn (dso, dsl, nP) locals (x, bb, fb, r) {
   if dsl == 0 { return 1 };
@@ -363,7 +360,6 @@ def targetMajorOfOutsideClosed : FunDecl := lfn (dso, dsl, nP) locals (x, bb, fb
 /-- `target_major_of`'s OUTSIDE branch: does any parameter occur as a member or hole
 (`ds.anyM`, stopping at the first hit; a self-recursion). -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutsideOcc : FunDecl := lfn (mno, mnl, dso, dsl) locals (b, r) {
   if dsl == 0 { return 0 };
@@ -376,14 +372,12 @@ def targetMajorOfOutsideOcc : FunDecl := lfn (mno, mnl, dso, dsl) locals (b, r) 
 /-- `target_major_of`'s OUTSIDE branch, after the parameter checks: the instantiation's index
 count and sort, in the block's universe (Q1), the record. -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutsideTail : FunDecl := lfn (vis, p, pfo, pfl, I, us, dso, dsl, cso, csl)
     locals (nidx, sI, e, r) {
   (nidx, sI) := call target_outside_inst(vis, I, us, dso, dsl);
   e := call lvl_eq_c(sI, IW.u64[p + 6]);
-  if e == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  if e != 2 { fail R_TARGET_REC_THE_RECURSOR_S_MAJOR_LIVES };
+  if e == 0 { fail R_TARGET_REC_THE_RECURSOR_S_MAJOR_LIVES };
   r := call mk_target_major(I, us, dso, dsl, dsl, nidx, cso, csl, 0, 0, 0, pfo, pfl);
   return r
 }
@@ -391,7 +385,6 @@ def targetMajorOfOutsideTail : FunDecl := lfn (vis, p, pfo, pfl, I, us, dso, dsl
 /-- `target_major_of`'s OUTSIDE branch: not `Quot`, a stored inductive, parameters closed and
 occurring, in the block's universe (Q1). -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfOutside : FunDecl := lfn (vis, p, pfo, pfl, I, us, args_o, args_l, mno, mnl)
     locals (qq, ok3, nPc, cso, csl, cl, r) {
@@ -410,7 +403,6 @@ def targetMajorOfOutside : FunDecl := lfn (vis, p, pfo, pfl, I, us, args_o, args
 
 /-- `target_major_of` after the head's `const` view: the member or the outside branch. -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOfConst : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, args_o, args_l, x, y)
     locals (mno, mnl, ok2, t, r) {
@@ -427,7 +419,6 @@ def targetMajorOfConst : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, args_o, arg
 /-- **`target_major_of`**: a recursor's major, resolved from its opened type — a MEMBER, or an
 OUTSIDE stored inductive (a nested block's container). -/
 -- con-ron: ConRon/Arena/Inductives/RecCheck.lean:273-336 ConRon.Arena.targetMajorOf
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.targetMajorOf` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.targetMajorOf]
 def targetMajorOf : FunDecl := lfn (vis, p, pfo, pfl, fvo, fvl, mty)
     locals (args_o, args_l, hd, tag, g, x, y, z, r) {

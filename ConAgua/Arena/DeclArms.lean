@@ -134,7 +134,6 @@ def checkDefnValL : FunDecl := lfn (vis, p) locals (v, t, z, vt, d) {
 /-- `check_thm_val(vis, p)`: `checkThmVal`: the type a proposition, the value's guards and type;
 returns the record (stored by its statement). -/
 -- con-ron: ConRon/Arena/DeclCheck.lean:1655-1673 ConRon.Arena.checkThmVal
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkThmVal` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkThmVal]
 def checkThmValL : FunDecl := lfn (vis, p) locals (v, t, st, u, zr, e, z, vt, d) {
   v := EREC⦃p + ⟪CI.defnValue⟫⦄;
@@ -142,7 +141,7 @@ def checkThmValL : FunDecl := lfn (vis, p) locals (v, t, st, u, zr, e, z, vt, d)
   st := call infer_type_core(vis, 0, t);
   u := call ensure_sort_core(vis, 0, st);
   zr := call pin_word(53);
-  e := call lvl_eq_fueled(u, zr);
+  e := call lvl_eq_c(u, zr);
   if e == 0 { fail R_TYPE_OF_THEOREM };
   z := call value_guards(vis, p + ⟪CI.cv⟫, v);
   vt := call infer_type_core(vis, 0, v);

@@ -97,7 +97,7 @@ theorem sut_ref (p : Prog) (hq : StuckProg p) (n : Nat) (hk : KnotUpTo p n) (F :
 /-! ## `is_prop_type`, `unit_like_shape(_at)`, the unit-like recursion -/
 
 /-- **`is_prop_type` refines `isPropType`, both outcomes**: the errors are the `infer_io` and
-`whnf` slots' and the level comparison's out-of-fuel decline. Of the callees it needs only the
+`whnf` slots'. Of the callees it needs only the
 store's readback (`CoreDen`) and the level cache (`major_is_proof`'s proof has no `StuckCallees`). -/
 theorem ipt_ref' (p : Prog) (hq : StuckProg p) (hden₀ : CoreDen) (hlvc : LvlCacheProg p) (n : Nat)
     (hk : KnotUpTo p n)
@@ -155,23 +155,11 @@ theorem ipt_ref' (p : Prog) (hq : StuckProg p) (hden₀ : CoreDen) (hlvc : LvlCa
   · rw [callW_zero, liftE_none]; exact RefE.of_cls0 (by simp)
   · exact RefE.onlySim (Q := fun _ _ => False) (fun _ => rfl)
       (fun _ _ c3 => lvlEqC_one p hlvc _ _ _ _ _ c3) fun _ _ h => h.elim
+  rw [← bind_pure (lvlEq? _ _)]
   refine RefE.bind_callW (fun _ => rfl) (lvlEqC_refines p hlvc n₂ ⟨m₂, Locals.init []⟩ _ dn vis fe M₂ eb
     hS₂ _ _ hu hz lu .zero hdu hdz) fun rz m₅ _ e₅ => RefE.after_core (w := id) e₅ fun M₅ hS₅ _ => ?_
   dsimp only [iptE.k_lvl_eq_c]
-  by_cases hzz : rz.headD 0 = 0
-  · rw [ite_eq_left hzz, show decO (rz.headD 0) = none by unfold decO; rw [ite_eq_left hzz]]
-    exact fun _ => ErrClaim.fail _ _ rfl
-  rw [ite_eq_right hzz, decO_ne_zero hzz]
-  have h3 := e₅.resOk
-  unfold ResH HW at h3
-  have hres : HW (rz.headD 0 - 1) := by
-    unfold HW
-    generalize rz.headD 0 = z at h3 hzz ⊢
-    have hz' : z.toNat ≠ 0 := fun h' => hzz (UInt64.toNat_inj.mp (by simpa using h'))
-    rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by rw [UInt64.toNat_one]; omega)),
-      UInt64.toNat_one]
-    omega
-  exact RefE.ret rfl (CorePost.ret hS₅ rfl hres)
+  exact RefE.ret rfl (CorePost.ret hS₅ rfl e₅.resOk)
 
 /-- `ipt_ref'` under `StuckCallees`. -/
 theorem ipt_ref (p : Prog) (hq : StuckProg p) (hc : StuckCallees p) (n : Nat) (hk : KnotUpTo p n)

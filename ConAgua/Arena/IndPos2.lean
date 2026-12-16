@@ -185,7 +185,6 @@ def familyKeyChecksL : FunDecl := lfn (vis, d, us, dO, dL, gO, gL) locals (u) {
 constant found, its level count checked, its type at its telescope (`family_telescope`) binding
 the parameters). -/
 -- con-ron: ConRon/Arena/Inductives/Positivity.lean:842-880 ConRon.Arena.nestInstType
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.nestInstType` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.nestInstType]
 def nestInstTypeTyL : FunDecl := lfn (vis, key) locals
     (found, q, kind, cvC, nl, tyC, ok2, bo, bl, bdy, lo, ll, ok3, ty) {
@@ -208,7 +207,6 @@ def nestInstTypeTyL : FunDecl := lfn (vis, key) locals
 
 /-- `nest_inst_type(vis, ctx, hi, key)`: the index count and the container's type at the key. -/
 -- con-ron: ConRon/Arena/Inductives/Positivity.lean:842-880 ConRon.Arena.nestInstType
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.nestInstType` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.nestInstType]
 def nestInstTypeL : FunDecl := lfn (vis, ctx, hi, key) locals
     (ty, bo, bl, res, g, s, zz1, zz2, occ, ok) {
@@ -218,7 +216,7 @@ def nestInstTypeL : FunDecl := lfn (vis, ctx, hi, key) locals
   if g != 2 { fail R_NESTED_POSITIVITY_INVALID_NESTED_INDUCTIVE_DATATYPE_ITS };
   occ := call nest_occ_any(IW.u64[ctx], IW.u64[ctx + 1], IW.u64[ctx + 4], hi, bo, bl);
   if occ != 0 { fail R_NESTED_POSITIVITY_A };
-  ok := call lvl_eq_fueled(s, IW.u64[ctx + 9]);
+  ok := call lvl_eq_c(s, IW.u64[ctx + 9]);
   if ok == 0 { fail R_NESTED_POSITIVITY_MUTUALLY };
   return (bl, ty)
 }

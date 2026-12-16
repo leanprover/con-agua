@@ -60,7 +60,7 @@ theorem ds_const (n n' : NIdx) (us us' : LsIdx) (hva : st.store.view a = some (.
     (hvb : st.store.view b = some (.const n' us')) :
     (defeqStuck mode r fe depth a b).run st =
       (if n = n' then (do
-          if ← liftFueled "level comparison" (← lvlsEq? us us') then pure true
+          if ← lvlsEq? us us' then pure true
           else stuckIrrel mode r fe depth a b)
         else stuckIrrel mode r fe depth a b).run st := by
   simp only [defeqStuck, StateT.run_bind, view_run _ _ _ hva, view_run _ _ _ hvb, except_ok_bind]
@@ -140,8 +140,7 @@ theorem ite_ite_neg {α : Type} {c d : Prop} [Decidable c] [Decidable d] {x y : 
   · rw [ite_eq_left hc, ite_eq_right (fun hd => h ⟨hc, hd⟩)]
   · rw [ite_eq_right hc]
 
-/-- **`stuck_rest` refines `defeqStuck`, both outcomes**, past its application arm: the errors are `eta_cert`'s, `stuck_irrel`'s and the level comparison's decline (out of
-level fuel, as the twin's `liftFueled`). -/
+/-- **`stuck_rest` refines `defeqStuck`, both outcomes**, past its application arm: the errors are `eta_cert`'s and `stuck_irrel`'s. -/
 theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCallees p)
     (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (M : ModeMaps)
@@ -193,15 +192,12 @@ theorem dr_ref (p : Prog) (hq : StuckProg p) (hi : IotaProg' p) (hc : StuckCalle
         (by rw [hd2']; exact (hc.den _ _ _ _ _ _ _ hS).constLs _ _ _ hvb))
         fun r₁ m₁ _ h₁ => RefE.after_core (w := id) h₁ fun M₁ hS₁ _ => ?_
       dsimp only [drE.k_lvls_eq_c]
-      -- the decline: `lvls_eq_c` ran out of fuel, the twin's `liftFueled` fails
-      refine RefE.guardOpt rfl (fun z0 => ite_eq_left z0) (fun h => by unfold decO at h; grind)
-        fun v hv z0 => ?_
-      by_cases z1 : r₁.headD 0 = 1
-      · rw [decO, ite_eq_right z0, ite_eq_left z1] at hv; cases hv
-        rw [ite_eq_right (fun h => h z1)]
+      by_cases z0 : r₁.headD 0 = 0
+      · rw [show decB (r₁.headD 0) = false by simp only [decB, z0, bne_self_eq_false]]
+        rw [ite_eq_right (fun h => h z0)]
         exact hirr _ m₁ M₁ hS₁
-      · rw [decO, ite_eq_right z0, ite_eq_right z1] at hv; cases hv
-        rw [ite_eq_left z1]
+      · rw [show decB (r₁.headD 0) = true by simp only [decB, bne_iff_ne, ne_eq, z0, not_false_eq_true]]
+        rw [ite_eq_left z0]
         exact RefE.ret rfl (CorePost.ret hS₁ rfl L.Arena.hw1)
     · rw [ite_eq_right e]
       rw [ite_eq_right (fun h => e (decI_inj hw1 hw1' h))]

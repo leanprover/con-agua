@@ -129,23 +129,20 @@ theorem tcm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     fun r1 o1 m1 a1 h1 _ ⟨hC1, hg1, hd1, hA1, c1, _⟩ => ?_
   have hS1 := hC1.stage
   have hP1 := hP.ofCore hq.closed (by decide) h1
-  by_cases hne : r1.headD 0 ≠ 2
+  simp only [decLvlEq] at hd1
+  by_cases hne : r1.headD 0 = 0
   · rw [tcmE.k_lvls_eq_c.arm1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ hne]
     refine RefE.ret (y := false) ?_ ⟨rfl, hC1, hg1, hP1, hA1⟩
-    simp only [decLvlEq] at hd1
-    rcases o1 with _ | _ | _
+    cases o1
     · rfl
-    · rfl
-    · exact absurd hd1 hne
-  rw [tcmE.k_lvls_eq_c.arm2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by simpa using hne)]
-  have ho1 : o1 = some true := by
-    simp only [decLvlEq] at hd1
-    rcases o1 with _ | _ | _
-    · exfalso; apply hne; simp only at hd1; rw [hd1]; decide
-    · exfalso; apply hne; simp only at hd1; rw [hd1]; decide
+    · simp only [ite_true] at hd1; rw [hd1] at hne; exact absurd hne (by decide)
+  rw [tcmE.k_lvls_eq_c.arm2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ hne]
+  have ho1 : o1 = true := by
+    cases o1
+    · simp only [Bool.false_eq_true, ite_false] at hd1; exact absurd hd1 hne
     · rfl
   subst ho1
-  simp only []
+  simp only [ite_true]
   have hsz := hS1.iw.iwSize
   have hbs1 := hbs.grow hg1
   -- `block_shape_member_names`

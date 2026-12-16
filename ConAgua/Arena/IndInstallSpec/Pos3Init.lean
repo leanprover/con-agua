@@ -42,7 +42,6 @@ structure PosBlkProg (p : Prog) : Prop where
   init : p.lookup "check_block_positivity_init" = some checkBlockPositivityInit
   rs : RsLook p
   pin : p.lookup "pin_word" = some pinWordL
-  eqt : p.lookup "lvl_eq_true" = some lvlEqTrue
   abs : AbsProg p
   nfs : NfsProg p
   cbp : p.lookup "check_block_positivity" = some checkBlockPositivity

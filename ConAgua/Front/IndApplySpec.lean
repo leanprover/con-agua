@@ -39,7 +39,7 @@ namespace L.Front.Ind
 /-- Every function the apply step calls, at its name in `p`. -/
 structure IndApplyLookups (p : Prog) : Prop where
   decl : DeclLookups p
-  level : L.Arena.LevelProg p
+  level : L.Arena.NormProg p
   e_view : p.lookup "e_view" = some L.Ind.eView
   lv_equiv : p.lookup "lv_equiv" = some lvEquiv
   ifl_alloc : p.lookup "ifl_alloc" = some iflAlloc

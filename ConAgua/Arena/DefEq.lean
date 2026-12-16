@@ -73,7 +73,6 @@ def isEagerReduceL : FunDecl := lfn (h) locals (t, i, f, g, er) {
 views): the same kind, the same length, the same limbs/bytes (`limbs_eq` on the pool slices;
 `Nat` literals are trimmed, so equal values have equal slices). -/
 -- con-ron: ConRon/Arena/Core.lean:4798-4824 ConRon.Arena.quickDefEq
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.quickDefEq` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def litEqL : FunDecl := lfn (a, b) locals (ta, xa, tb, xb, la, lb, r) {
   (ta, xa) := node LIT⟦a⟧;
@@ -159,7 +158,6 @@ def erSliceEqLoop : Stmt := lblk (o1, n1, o2, n2, i) {
 /-- `er_slice_eq(o1, n1, o2, n2)`: two `EREC` slices of handles are the same list (the twin's
 `cvc.levelParams = cvT.levelParams`). -/
 -- con-ron: ConRon/Arena/Core.lean:2383-2432 ConRon.Arena.structEtaCertWith
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.structEtaCertWith` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.structEtaCertWith]
 def erSliceEqL : FunDecl := lfn (o1, n1, o2, n2) locals (i) {
   if n1 != n2 { return 0 };
@@ -205,7 +203,6 @@ def defeqListRevLoop : Stmt := lblk (mode, vis, d, ao, an, bo, bn, i, j, ok) {
 /-- `defeq_list_rev(mode, vis, d, ao, an, bo, bn)`: `defEqList` on the two REVERSED slices (from
 the last pair to the first), `defeqSpine`'s order. -/
 -- con-ron: ConRon/Arena/Core.lean:4688-4713 ConRon.Arena.defeqSpine
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqSpine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def defeqListRevL : FunDecl := lfn (mode, vis, d, ao, an, bo, bn) locals (i, j, ok) {
   i := an;
@@ -216,7 +213,6 @@ def defeqListRevL : FunDecl := lfn (mode, vis, d, ao, an, bo, bn) locals (i, j, 
 
 /-- The constant head of a spine: `(1, n, us)`, or `(0, 0, 0)` when the head is not a constant. -/
 -- con-ron: ConRon/Arena/Core.lean:4688-4713 ConRon.Arena.defeqSpine
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqSpine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def spineHeadL : FunDecl := lfn (e) locals (hh, g, n, us, x) {
   hh := call get_app_fn(e);
@@ -228,7 +224,6 @@ def spineHeadL : FunDecl := lfn (e) locals (hh, g, n, us, x) {
 /-- `defeqSpine` past the two heads: the arguments, the names and lengths, the levels, the
 reversed argument lists. -/
 -- con-ron: ConRon/Arena/Core.lean:4688-4713 ConRon.Arena.defeqSpine
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqSpine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def defeqSpine2L : FunDecl :=
     lfn (mode, vis, d, a, b, n, us, n2, us2) locals (top, ao, an, bo, bn, r) {
@@ -240,16 +235,14 @@ def defeqSpine2L : FunDecl :=
   return r
 }
 
-/-- `defeqSpine`'s comparison on the argument slices (`some true` is any answer word `≥ 2`, as
-`decO` reads it). -/
+/-- `defeqSpine`'s comparison on the argument slices. -/
 -- con-ron: ConRon/Arena/Core.lean:4688-4713 ConRon.Arena.defeqSpine
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqSpine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def spineCmpL : FunDecl :=
     lfn (mode, vis, d, n, us, n2, us2, ao, an, bo, bn) locals (z, r) {
   if n == n2 && an == bn {
     z := call lvls_eq_c(us, us2);
-    if 2 <= z {
+    if z != 0 {
       r := call defeq_list_rev(mode, vis, d, ao, an, bo, bn);
       return r
     }
@@ -258,7 +251,6 @@ def spineCmpL : FunDecl :=
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:4688-4713 ConRon.Arena.defeqSpine -/
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqSpine` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def defeqSpineL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (fa, n, us, fb, n2, us2, r) {
@@ -365,21 +357,18 @@ def defeqBindersL : FunDecl := lfn (mode, vis, lam, fuel, d, fo, k, ty1, body1, 
 
 /-- `quickDefEq`'s sort pair: the two levels compared (`lvl_eq_c`; `none` aborts). -/
 -- con-ron: ConRon/Arena/Core.lean:4798-4824 ConRon.Arena.quickDefEq
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.quickDefEq` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def quickSortL : FunDecl := lfn (a, b) locals (g, u, v, x, y, z) {
   (g, u, x, y) := call e_view(a);
   (g, v, x, y) := call e_view(b);
   z := call lvl_eq_c(u, v);
-  if z == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  return z - 1
+  return z
 }
 
 /-- `quickDefEq`'s `∀` (`lam = 0`) and `λ` (`lam = 1`) pairs: binder-telescope congruence
 (`defeq_binders` at `bindersFuel`, `2^62`, from an empty variable slice at the stack top; the top
 put back; a top beyond the stack array aborts, a defensive check). -/
 -- con-ron: ConRon/Arena/Core.lean:4798-4824 ConRon.Arena.quickDefEq
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.quickDefEq` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def quickBindersL : FunDecl := lfn (mode, vis, lam, d, a, b) locals (g, x1, y1, x2, y2, z, so, r) {
   (g, x1, y1, z) := call e_view(a);
@@ -392,7 +381,6 @@ def quickBindersL : FunDecl := lfn (mode, vis, lam, d, a, b) locals (g, x1, y1, 
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:4798-4824 ConRon.Arena.quickDefEq -/
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.quickDefEq` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def quickDefeqL : FunDecl := lfn (mode, vis, d, a, b) locals (g, r) {
   if a == b { return (1, 1) };
@@ -743,7 +731,6 @@ def defeqProjPairL : FunDecl := lfn (mode, vis, d, a, b) locals (t, i, s, x1, x2
 /-! ## Proof irrelevance, η, the stuck fallbacks -/
 
 /-- con-ron: ConRon/Arena/Core.lean:2267-2298 ConRon.Arena.propIrrel -/
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.propIrrel` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.propIrrel]
 def propIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (na, nb, ia, ib, r) {
   na := call not_proof_fast(vis, a);
@@ -823,13 +810,11 @@ def etaCtorShapeL : FunDecl := lfn (vis, a) locals (top, hh, t, i, f, p, ao, an,
 /-- The η certificate's level comparison and the two spine comparisons (`ep` the parameters, `nf`
 the fields; split off for the proofs). Leaves the projections' slice on the stack. -/
 -- con-ron: ConRon/Arena/Core.lean:2383-2432 ConRon.Arena.structEtaCertWith
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.structEtaCertWith` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.structEtaCertWith]
 def structEtaCertTailL : FunDecl :=
     lfn (mode, vis, d, b, us, T, us2, ao, an, to, tn, ep, nf) locals (z, tk, ok, po, pn) {
   z := call lvls_eq_c(us, us2);
-  if z == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  if z == 1 { return 0 };
+  if z == 0 { return 0 };
   tk := ep;
   if an < tk { tk := an };
   ok := call defeq_lst(mode, vis, d, ao, tk, to, tn);
@@ -845,7 +830,6 @@ def structEtaCertTailL : FunDecl :=
 list's length, the level parameters. Every record word is read before the first call, and the
 twin's pure tests (`er_slice_eq`, the level list's length) run before the tests. -/
 -- con-ron: ConRon/Arena/Core.lean:2383-2432 ConRon.Arena.structEtaCertWith
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.structEtaCertWith` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.structEtaCertWith]
 def structEtaCertGoL : FunDecl :=
     lfn (mode, vis, d, b, us, c, p, T, q, tq, us2, ao, an, to, tn)
@@ -873,7 +857,6 @@ def structEtaCertGoL : FunDecl :=
 table (none: `false`) and spine, then the keys (split off for the proofs). Leaves its slices on
 the stack. -/
 -- con-ron: ConRon/Arena/Core.lean:2383-2432 ConRon.Arena.structEtaCertWith
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.structEtaCertWith` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.structEtaCertWith]
 def structEtaCertWtbL : FunDecl :=
     lfn (mode, vis, d, b, us, c, p, ao, an, wtb) locals (hh, t, i, T, us2, f, q, tq, to, tn, r) {
@@ -893,7 +876,6 @@ def structEtaCertWtbL : FunDecl :=
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:2383-2432 ConRon.Arena.structEtaCertWith -/
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.structEtaCertWith` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.structEtaCertWith]
 def structEtaCertWithL : FunDecl :=
     lfn (mode, vis, d, a, b, wtb) locals (top, hh, t, i, c, us, f, p, ao, an, nf, r) {
@@ -1102,7 +1084,6 @@ def structEtaCertL : FunDecl := lfn (mode, vis, d, a, b) locals (s, f, k, r) {
 /-- **Is a proposition**: `T`'s io-inferred type head-normalises to a sort equivalent to `Prop`
 (the zero level is pin word 53; `lvl_eq_c`'s `0` is the twin's fuel failure). -/
 -- con-ron: ConRon/Arena/Core.lean:2648-2661 ConRon.Arena.isPropType
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.isPropType` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.isPropType]
 def isPropTypeL : FunDecl := lfn (mode, vis, d, T) locals (tt, w, g, u, x, y, z, e) {
   tt := call infer_io(mode, vis, d, T);
@@ -1111,8 +1092,7 @@ def isPropTypeL : FunDecl := lfn (mode, vis, d, T) locals (tt, w, g, u, x, y, z,
   (g, u, x, y) := call e_view(w);
   z := call pin_word(53);
   e := call lvl_eq_c(u, z);
-  if e == 0 { fail R_RESOURCE_LIMIT_FUEL };
-  return e - 1
+  return e
 }
 
 /-- **The field loop of `is_unit_like`**: each of the `n` field binders of `tele` has a
@@ -1390,7 +1370,6 @@ def stuckIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (r) {
 /-- `defeqStuck`'s application arm, its congruence (split off for the proofs): `1` when the heads
 and the spines agree pairwise; the top put back. -/
 -- con-ron: ConRon/Arena/Core.lean:5068-5107 ConRon.Arena.defeqStuck
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqStuck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def stuckAppCongL : FunDecl := lfn (mode, vis, d, a, b) locals (top, ao, an, bo, bn, fa, fb, ok) {
   top := CTL.u64[136];
@@ -1409,7 +1388,6 @@ def stuckAppCongL : FunDecl := lfn (mode, vis, d, a, b) locals (top, ao, an, bo,
 
 /-- `defeqStuck`'s application arm: spine-wise congruence, else the stuck fallbacks. -/
 -- con-ron: ConRon/Arena/Core.lean:5068-5107 ConRon.Arena.defeqStuck
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqStuck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def stuckAppL : FunDecl := lfn (mode, vis, d, a, b) locals (ok, r) {
   ok := call stuck_app_cong(mode, vis, d, a, b);
@@ -1421,7 +1399,6 @@ def stuckAppL : FunDecl := lfn (mode, vis, d, a, b) locals (ok, r) {
 /-- `defeqStuck`'s free-variable, constant and λ arms and the fallback, by the two views' words
 (split off for the proofs). -/
 -- con-ron: ConRon/Arena/Core.lean:5068-5107 ConRon.Arena.defeqStuck
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqStuck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def stuckRestL : FunDecl :=
     lfn (mode, vis, d, a, b, ga, a1, a2, gb, b1, b2) locals (z, ok, r) {
@@ -1436,8 +1413,7 @@ def stuckRestL : FunDecl :=
     if gb == 3 {
       if a1 == b1 {
         z := call lvls_eq_c(a2, b2);
-        if z == 0 { fail R_RESOURCE_LIMIT_FUEL };
-        if z != 1 { return 1 }
+        if z != 0 { return 1 }
       };
       r := call stuck_irrel(mode, vis, d, a, b);
       return r
@@ -1462,7 +1438,6 @@ def stuckRestL : FunDecl :=
 /-- The tags tested one at a time (no `&&` chains: the proof's paths); the twin's pairs are
 disjoint, so grouping by `a`'s tag keeps its match order.
 con-ron: ConRon/Arena/Core.lean:5068-5107 ConRon.Arena.defeqStuck -/
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.defeqStuck` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def defeqStuckL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (ga, a1, a2, a3, gb, b1, b2, b3, r) {

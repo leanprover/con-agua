@@ -2,11 +2,11 @@ module
 
 meta import ConAgua.L.Semantics
 public import ConAgua.Arena.LevelZero
-public import ConAgua.Arena.LevelSubst
+public import ConAgua.Arena.LevelHeap
 import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LevelGrindAttr
-import ConAgua.Arena.LevelSimpRel
+import ConAgua.Arena.LevelHeapRel
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
@@ -39,6 +39,30 @@ open Std.WP
 open scoped Lean.Order
 
 namespace L.Arena
+
+/-- After the first children of a `succ`: allocate the `succ` node. -/
+def succK : Option (Word × Mem) → Option (Word × Mem)
+  | none => none
+  | some (x, m₁) => lhMkW m₁ 1 x 0
+
+theorem succK_some (x : Word) (m₁ : Mem) : succK (some (x, m₁)) = lhMkW m₁ 1 x 0 := rfl
+
+attribute [level_grind =] succK_some
+
+theorem succK_inv {o : Option (Word × Mem)} {x : Word} {m' : Mem} (h : succK o = some (x, m')) :
+    ∃ y m₁, o = some (y, m₁) ∧ lhMkW m₁ 1 y 0 = some (x, m') := by
+  cases o with
+  | none => simp [succK] at h
+  | some v => exact ⟨v.1, v.2, rfl, h⟩
+
+/-- After both children of a `max`/`imax` (`g`): allocate. -/
+def subK₂ (g x : Word) : Option (Word × Mem) → Option (Word × Mem)
+  | none => none
+  | some (y, m₂) => lhMkW m₂ g x y
+
+theorem subK₂_some (g x y : Word) (m₁ : Mem) : subK₂ g x (some (y, m₁)) = lhMkW m₁ g x y := rfl
+
+grind_pattern [level_grind] subK₂_some => subK₂ g x (some (y, m₁))
 
 /-- The key reads of `lv_lookup` (`KA⦃ko⦄`, tagged) and `lp_lookup` (`KA.u64[ko]`, plain). -/
 abbrev keyT (A : ArrId) (m : Mem) (x : Word) : Word := trd m A x

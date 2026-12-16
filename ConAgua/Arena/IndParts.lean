@@ -220,12 +220,10 @@ def blockShapeMajorIdxAt : FunDecl := lfn (p, r) locals (off, l, rc) {
 /-- `block_shape_with_sort(p, s)`: `BlockShape.withSort`, a fresh 12-word record (values are immutable once
 built) with `resSort := s` and `isProp` recomputed (`lvlEq? s zeroLevel`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:243-249 ConRon.Arena.BlockShape.withSort
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.BlockShape.withSort` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.BlockShape.withSort]
-def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, eq, isProp, q) {
+def blockShapeWithSort : FunDecl := lfn (p, s) locals (z, isProp, q) {
   z := call pin_word(53);
-  eq := call lvl_eq_c(s, z);
-  isProp := u64(eq == 2);
+  isProp := call lvl_eq_c(s, z);
   q := call iw_alloc(12);
   IW.u64[q] := IW.u64[p];
   IW.u64[q + 1] := IW.u64[p + 1];
@@ -642,7 +640,6 @@ def blockMemberCounts : FunDecl := lfn (nPd, k, nC, no, nl, ro, rl, cto, ctl) lo
 
 /-- `block_shape_names_of(cto, ctl)`: the former `cv` pointers' names (`cvTs.map (·.name)`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeNamesOf : FunDecl := lfn (cto, ctl) locals (o, l) {
   if ctl == 0 { return (0, 0) };
@@ -653,7 +650,6 @@ def blockShapeNamesOf : FunDecl := lfn (cto, ctl) locals (o, l) {
 
 /-- `formers_lps_ok(cto, ctl, lo, ll)`: `cvTs.all fun c => c.levelParams == lps`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def formersLpsOk : FunDecl := lfn (cto, ctl, lo, ll) locals (cv, plo, pll, eqv, r) {
   if ctl == 0 { return 1 };
@@ -667,7 +663,6 @@ def formersLpsOk : FunDecl := lfn (cto, ctl, lo, ll) locals (cv, plo, pll, eqv, 
 
 /-- `ctors_params_ok(nP, cso, csl)`: `cs.all fun c => c.2.1 == nP`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def ctorsParamsOk : FunDecl := lfn (nP, cso, csl) locals (r) {
   if csl == 0 { return 1 };
@@ -678,7 +673,6 @@ def ctorsParamsOk : FunDecl := lfn (nP, cso, csl) locals (r) {
 
 /-- `ctors_lps_ok(cso, csl, lo, ll)`: `cs.all fun c => c.1.levelParams == lps`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def ctorsLpsOk : FunDecl := lfn (cso, csl, lo, ll) locals (cv, plo, pll, eqv, r) {
   if csl == 0 { return 1 };
@@ -693,7 +687,6 @@ def ctorsLpsOk : FunDecl := lfn (cso, csl, lo, ll) locals (cv, plo, pll, eqv, r)
 /-- The result sort: the sort at the end of `nP + nIdxs[0]` leading `∀`s off `cvT0.type`, else
 `zeroLevel` (the install's whnf loop replaces the placeholder). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeResultSort : FunDecl := lfn (nP, io, il, ty) locals (h0, ok, bo, bl, body, g, x, y, z, s) {
   h0 := call sl_getd(io, il, 0, 0);
@@ -708,7 +701,6 @@ def blockShapeResultSort : FunDecl := lfn (nP, io, il, ty) locals (h0, ok, bo, b
 
 /-- `cs.map fun c => (c.1, c.2.2)`: the constructors, as `[cv, nF]` (dropping each's own `nP`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeCtorsOf : FunDecl := lfn (cso, csl) locals (c, o, l, e) {
   if csl == 0 { return (0, 0) };
@@ -723,7 +715,6 @@ def blockShapeCtorsOf : FunDecl := lfn (cso, csl) locals (c, o, l, e) {
 ctors.len, declared]` with `declared := cvT` (a group is a pointer to a `[off, len]` header; its
 fields are inlined here). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeMembersOf : FunDecl := lfn (cto, ctl, io, go) locals (o, l, hdr, ms) {
   if ctl == 0 { return (0, 0) };
@@ -738,7 +729,6 @@ def blockShapeMembersOf : FunDecl := lfn (cto, ctl, io, go) locals (o, l, hdr, m
 rules.len, isK]`, `decRS`'s order; the rules the record's `EREC` slice, not copied) per element,
 `tgt` by `rec_target_of`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeRecsOf : FunDecl := lfn (no, nl, ro, rl) locals (e, tgt, rc, o, l) {
   if rl == 0 { return (0, 0) };
@@ -754,7 +744,6 @@ def blockShapeRecsOf : FunDecl := lfn (no, nl, ro, rl) locals (e, tgt, rc, o, l)
 /-- `cvR0.levelParams` as `elim :: relps` with `relps == lps` and `elim ∉ lps`: `(1, elim)`;
 anything else (including no level parameters at all): `(0, 0)`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeLarge : FunDecl := lfn (cvR0, lo, ll) locals (off, cnt, elim, rlo, rll, eqv, has) {
   off := EREC⦃cvR0 + ⟪CV.lpsOff⟫⦄;
@@ -772,7 +761,6 @@ def blockShapeLarge : FunDecl := lfn (cvR0, lo, ll) locals (off, cnt, elim, rlo,
 /-- The final 12-word `BlockShape` record: the words in order, the declared flags `(hf, fo, fl)`
 (`hf = 0`: the twin's `flags := none`, as `block_shape_seal` builds it). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp, hf, fo, fl) locals (q) {
   q := call iw_alloc(12);
@@ -793,7 +781,6 @@ def blockShapePack : FunDecl := lfn (mo, ml, ro, rl, nP, elim, s, large, isProp,
 
 /-- `block_shape_seal`: which eliminator, then the record (split off `read_block_at`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeSeal : FunDecl := lfn (mo, ml, ro2, rl2, nPd, s, isProp, largeOk, elim) locals (e, q) {
   if largeOk != 0 {
@@ -809,7 +796,6 @@ def blockShapeSeal : FunDecl := lfn (mo, ml, ro2, rl2, nPd, s, isProp, largeOk, 
 the members and recursors, which eliminator, the record (lane `indproofs2`: split off
 `read_block_at`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeFin : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl, no, nl, io, lo, ll, s, isProp)
     locals (cvR0, cof, cl2, lvls, go, gl, mo, ml, ro2, rl2, largeOk, elim, ok, q) {
@@ -827,14 +813,12 @@ def blockShapeFin : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl, no, nl, i
 /-- `block_shape_tail`: the result sort and `isProp`, then `block_shape_fin` (split off
 `read_block_at`). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def blockShapeTail : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl, no, nl, io, il, lo, ll)
-    locals (s, z, eq, isProp, ok, q) {
+    locals (s, z, isProp, ok, q) {
   s := call block_shape_result_sort(nPd, io, il, EREC⦃IW.u64[cto] + ⟪CV.type⟫⦄);
   z := call pin_word(53);
-  eq := call lvl_eq_c(s, z);
-  isProp := u64(eq == 2);
+  isProp := call lvl_eq_c(s, z);
   (ok, q) := call block_shape_fin(nPd, cto, ctl, cso, csl, rso, rsl, no, nl, io, lo, ll, s, isProp);
   return (ok, q)
 }
@@ -845,7 +829,6 @@ counts, the universe and parameter declarations (the formers' level parameters, 
 parameter counts, the constructors' level parameters; each cited `all`, its failure's reason),
 then `block_shape_tail` (the Rust's `read_block_at`, from the counts on). -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def readBlockAt : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl)
     locals (cvT0, no, nl, e, io, il, lo, ll, b, ok, q) {
@@ -871,7 +854,6 @@ def readBlockAt : FunDecl := lfn (nPd, cto, ctl, cso, csl, rso, rsl)
 at `.ok q`): split the block; its records out of order, no formers, or no recursors (the twin's
 `cvT0 :: _, (cvR0, _, _, _) :: _` match) are the three structural reasons; else `read_block_at`. -/
 -- con-ron: ConRon/Arena/Inductives/BlockShape.lean:441-508 ConRon.Arena.readBlockShape
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.readBlockShape` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.readBlockShape]
 def readBlockShape : FunDecl := lfn (nPd, off, l) locals (ok, q, cto, ctl, cso, csl, rso, rsl, e, r) {
   (ok, q) := call block_split(off, l);

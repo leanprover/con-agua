@@ -21,10 +21,10 @@ import all ConAgua.Arena.LamStore
 import all ConAgua.Arena.LetStore
 import all ConAgua.Arena.LevelEquiv
 import all ConAgua.Arena.LevelHeap
-import all ConAgua.Arena.LevelLeq
-import all ConAgua.Arena.LevelSimp
+import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelNz
 import all ConAgua.Arena.LevelStore
-import all ConAgua.Arena.LevelSubst
+import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.LsStore
 import all ConAgua.Arena.MaxStore
 import all ConAgua.Arena.MemoLib

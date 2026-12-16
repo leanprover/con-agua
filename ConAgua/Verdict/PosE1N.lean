@@ -23,8 +23,7 @@ import ConAgua.L.WordOff
 # `nest_inst_type`: one refinement for both outcomes
 
 `nit_ref` on the unified model `nitE` (`PosE1M.lean`): `nest_inst_type_ty` by `nty_ref`, `pi_binders`,
-`e_view` and `nest_occ_any` lifted, the level comparison by `lef_ref` (its error assumption
-`NVAt p "lvl_eq_c"` from the no-verdict closure).
+`e_view` and `nest_occ_any` lifted, the level comparison by `RefE.bindLvlEq`.
 -/
 
 open ConRon.Arena
@@ -54,7 +53,7 @@ structure NitPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   abs : AbsOK m'
 
 /-- **`nest_inst_type` refines `nestInstType`, both outcomes**, under `StageC`: `nest_inst_type_ty`
-(`nty_ref`), `pi_binders`, `e_view` and `nest_occ_any` (lifted), the level comparison (`lef_ref`,
+(`nty_ref`), `pi_binders`, `e_view` and `nest_occ_any` (lifted), the level comparison (`RefE.bindLvlEq`,
 under `StageC` with the context's and key's denotations). -/
 theorem nit_ref {p : Prog} (L : NitLook p) (hcl : CoreStageClosed p) (hIlpf : IlpfF p) (hLC : LvlCacheProg p)
     (hq : KnotStageProg p) (hF : FtProg p)
@@ -142,11 +141,9 @@ theorem nit_ref {p : Prog} (L : NitLook p) (hcl : CoreStageClosed p) (hIlpf : Il
   have hud' : decI ((eViewW m2 (rs.getD 2 0)).tail.headD 0) = u := by rw [← _root_.L.getD_one]; exact hud
   rw [← hud'] at hsL
   rw [← hud', ← hsd]
-  -- `lvl_eq_fueled`
-  rw [lefT_bind]
-  refine RefE.bindE (fun _ => rfl) (fun hG => nvAt_of hG.nv (_root_.L.Checker.nv_mem (by decide +kernel)))
-    (lef_ref hcl hLC k hC3.stageT huH' hsH hsL hdv) fun ⟨w4, m4⟩ b' a6 _ hRp => ?_
-  dsimp only [nitE.k_lvl_eq_fueled]
+  -- `lvl_eq_c`
+  refine RefE.bindLvlEq hcl hLC k hC3.stageT huH' hsH hsL hdv (fun _ => rfl) fun r4 m4 b' a6 _ hRp => ?_
+  dsimp only [nitE.k_lvl_eq_c]
   have hres := hRp.res
   refine RefE.guardIf (by decide) (fun h => by cases b'; rfl; exact absurd (hres.symm.trans h) (by decide))
     (fun hb => by subst hb; exact hres) fun _ _ => ?_

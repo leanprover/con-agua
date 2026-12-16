@@ -66,7 +66,6 @@ structure NitLook (p : Prog) : Prop where
   hs : p.lookup "sl_cons" = some slCons
   hpb : p.lookup "pi_binders" = some piBinders
   hoa : p.lookup "nest_occ_any" = some nestOccAnyL
-  hlf : p.lookup "lvl_eq_fueled" = some lvlEqFueled
   hp : p.lookup "nest_inst_type" = some nestInstTypeL
 
 end L.Ind

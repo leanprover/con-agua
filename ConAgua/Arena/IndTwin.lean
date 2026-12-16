@@ -107,9 +107,9 @@ theorem mem_stageCoreFns {f : FnName}
 
 /-- `lvl_eq_c`'s call closure (it reaches no leaf). -/
 def lvlCoreFns : List FnName :=
-  ["lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lv_simp", "lh_mk",
-   "lv_comb", "lv_leq", "lv_rest", "lv_imax", "lv_cases", "lv_cases_at", "lv_subsimp", "lv_subst",
-   "lv_imax_l", "lv_dist1", "lv_dist2", "lv_imax_r", "lq_put"]
+  ["lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lh_mk",
+   "lg_add_const", "lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "lv_norm", "pc_all",
+   "pc_any", "pc_le", "lq_put"]
 
 /-- **The program hypothesis**: no function the stage's core entry points reach writes the pools,
 their tops or the pins, but the two leaves (decided for the checker's program,
@@ -499,7 +499,7 @@ theorem lvlEqC_simT (hL : LvlCacheProg p) (hpc : p.lookup "lvl_eq_c" = some lvlE
     (lu lv : ConLeche.Level) (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv) :
     Sim (callW p n "lvl_eq_c" [u, v] m) (lvlEq? (decI u) (decI v)) a
-      (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decO (r.headD 0) = x ∧ HW (r.headD 0)) := by
+      (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decB (r.headD 0) = x ∧ HW (r.headD 0)) := by
   rcases Nat.lt_or_ge n 2 with hn | hn
   · intro r m' h; rw [lvlEqC_small p hpc n hn] at h; cases h
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
@@ -528,7 +528,7 @@ theorem StageT.of_heap {m m' : Mem} {a a' : AState} {M : ModeMaps} (hT : StageT 
     by simp only [pinW, hP]; exact hT.flag⟩, IWGrow.of_keep hf (by decide) (by decide)⟩
 
 /-- The twin side of `lv_leq_top`: the two readbacks, then `Level.leq`. -/
-def leqTopAM (u v : LIdx) : AM (Option Bool) := do
+def leqTopAM (u v : LIdx) : AM Bool := do
   let lu ← readLevelM u
   let lv ← readLevelM v
   pure (ConLeche.Level.leq lu lv)

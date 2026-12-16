@@ -101,7 +101,6 @@ every field's domain has a sort over the opened constructor telescope, under off
 universe bound unless the family is propositional; the fields from the last to the first (field
 `j - 1`, then the fields below it), as the twin's recursion. -/
 -- con-ron: ConRon/Arena/Inductives/StructInstall.lean:72-95 ConRon.Arena.checkStructFieldSortsI
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkStructFieldSortsI` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructFieldSortsI]
 def checkStructFieldSortsIL : FunDecl :=
   lfn (vis, isProp, large, s, nP, fvsOff, fvsLen, idxOff, idxLen, j)
@@ -122,17 +121,15 @@ in `check_struct_field_sorts_i_go`: `u ≤ s` unless the family is propositional
 elimination) `u` is zero or `fv` is an index argument; aborts otherwise (lane `indproofs2`: split
 off for the proof). -/
 -- con-ron: ConRon/Arena/Inductives/StructInstall.lean:72-95 ConRon.Arena.checkStructFieldSortsI
--- con-ron: CHANGED since f902c776 — `ConRon.Arena.checkStructFieldSortsI` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.checkStructFieldSortsI]
 def checkFieldSortBoundL : FunDecl :=
   lfn (isProp, large, s, idxOff, idxLen, fv, u) locals (r, z, eq, ct) {
   if isProp == 0 {
     r := call lv_leq_top(u, s);
-    if r == 0 { fail R_RESOURCE_LIMIT_FUEL };
-    if r != 2 { fail R_A_CONSTRUCTOR_FIELD }
+    if r == 0 { fail R_A_CONSTRUCTOR_FIELD }
   } else if large != 0 {
     z := call pin_word(53);
-    eq := call lvl_eq_true(u, z);
+    eq := call lvl_eq_c(u, z);
     ct := call sl_contains(idxOff, idxLen, fv);
     if eq == 0 && ct == 0 { fail R_DIRECT_SUM_LARGE }
   };
