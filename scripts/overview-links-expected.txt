@@ -11,7 +11,7 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "f902c7760ff8f4a63d711d8427ba6b10401630da"
+    20  rev = "91712d9df7ab38c856fe26a3e525c642a01aa999"
     21  subDir = "proof"
 
 == main.c#L1-L44
@@ -771,9 +771,9 @@
    248    | .ok v => ∃ y a', T.run a = .ok (y, a') ∧ R v y a'
    249    | .error e => G → ErrClaim T a e
 
-== ConAgua/Checker/NoVerdictClosed.lean#L244-L245
-   244  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
-   245    closedNV_of_all nvTree.eq checkerProg_nvChk
+== ConAgua/Checker/NoVerdictClosed.lean#L243-L244
+   243  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
+   244    closedNV_of_all nvTree.eq checkerProg_nvChk
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
@@ -836,13 +836,13 @@
    132    return 9223372036854775808 + cnt
    133  }
 
-== ConAgua/Arena/LevelEquiv.lean#L137-L142
-   137  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
-   138  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
-   139    if ⟦h⟧.tag != 0 { abort };
-   140    (t, i) := node LVLS⟦h⟧;
-   141    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
-   142  }
+== ConAgua/Arena/LevelEquiv.lean#L135-L140
+   135  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
+   136  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
+   137    if ⟦h⟧.tag != 0 { abort };
+   138    (t, i) := node LVLS⟦h⟧;
+   139    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
+   140  }
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
@@ -1673,34 +1673,35 @@
     29    let l := Tab.ofArrs (checkerArrays.ids .byte) (checkerWordRows.map fun d => (d.id, d.tiered)) t.rom t.nres t.ng
     30    { l with mins := checkerArrays.mins, tbl := checkerArrays.tblArr.map fun x => (x.1, l.tblBase) }
 
-== ConAgua/Arena/LevelEquiv.lean#L108-L118
-   108  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
-   109  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
-   110  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
-   111  `lvlEq_refines`). -/
-   112  -- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq?
-   113  @[no_expose, l_impl ConRon.Arena.lvlEq?]
-   114  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
-   115    CTL.u64[192] := 0;
-   116    z := call lv_equiv(u, v);
-   117    return z
-   118  }
+== ConAgua/Arena/LevelEquiv.lean#L105-L116
+   105  
+   106  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
+   107  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
+   108  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
+   109  `lvlEq_refines`). -/
+   110  -- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+   111  @[no_expose, l_impl ConRon.Arena.lvlEq?]
+   112  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
+   113    CTL.u64[192] := 0;
+   114    z := call lv_equiv(u, v);
+   115    return z
+   116  }
 
-== ConAgua/Arena/LevelEquiv.lean#L120-L125
-   120  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
-   121  l_model lvlEq_spec (p : Prog) (hp : LevelProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
-   122      (hpl : p.lookup "lvl_eq" = some lvlEqL)
-   123    fns [hpl ↦ lvlEqW]
-   124    specs [lvEquiv_spec p hp hpe n]
-   125    grind [arena_grind, level_grind]
+== ConAgua/Arena/LevelEquiv.lean#L118-L123
+   118  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
+   119  l_model lvlEq_spec (p : Prog) (hp : NormProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
+   120      (hpl : p.lookup "lvl_eq" = some lvlEqL)
+   121    fns [hpl ↦ lvlEqW]
+   122    specs [lvEquiv_spec p hp hpe n]
+   123    grind [arena_grind, level_grind]
 
-== ConAgua/Arena/LevelArena.lean#L266-L271
-   266  theorem lvlEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
-   267      (hwf : NStoreWF a.store.lss.ls.ns) (u v : LIdx) (lu lv : Level)
-   268      (hu : denoteL a.store.ls u = some lu) (hv : denoteL a.store.ls v = some lv)
-   269      (hc : ReadLCOK a) (he : LvlEqCOK a u v lu lv) (n : Nat) (z : Word)
-   270      (h : lvlEqW n m u.word.toUInt64 v.word.toUInt64 = some (z, m')) :
-   271      ∃ o a', (lvlEq? u v).run a = .ok (o, a') ∧ z = encO o ∧ ArenaR m' a' := by
+== ConAgua/Arena/LevelArena.lean#L262-L267
+   262  theorem lvlEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
+   263      (hwf : NStoreWF a.store.lss.ls.ns) (u v : LIdx) (lu lv : Level)
+   264      (hu : denoteL a.store.ls u = some lu) (hv : denoteL a.store.ls v = some lv)
+   265      (hc : ReadLCOK a) (he : LvlEqCOK a u v lu lv) (n : Nat) (z : Word)
+   266      (h : lvlEqW n m u.word.toUInt64 v.word.toUInt64 = some (z, m')) :
+   267      ∃ o a', (lvlEq? u v).run a = .ok (o, a') ∧ z = b2w o ∧ ArenaR m' a' := by
 
 == ConAgua/L/ModelGen.lean#L12-L65
     12  /-!
@@ -2460,7 +2461,7 @@
     44  | D60 | `Front/LineRec.lean` `line_rec` (`lrArmLit`: payload `18`), `Front/ApplyExpr.lean` `expr_node` | con-leche's `scanQuotedNat` (task #641) reads a `natVal` digit string written with escapes by decoding it (`scanString`, `decimalValue?`) | Stage B validates it as con-leche does (`spell_slow`, `esc_digits`), but the single pass marks such a literal payload `18`, which `expr_node` does not apply (`abort`, class 0) | completeness (exit 3 where the twin accepts; lean4export never escapes digits, no fixture has one) | ronsync13 | accepted by maintainer ruling (2026-12-02): lean4export never escapes digits, and requiring ASCII digits in the schema would cut across the JSON/schema split, so the divergence stays. If it is ever closed: decode the digits into the limb pool and apply them: an L function `nat_dec_esc(c, d)` (`esc_next` digit by digit, `nat_mad(top, n, 10, digit)` and the carry limb, as `nat_dec_chunks`' loop), `node_lit` at payload `18`, its value against `decimalValue?` of `decN` (`NatDecLink`'s `madW_val`/`dec_step` pattern with `EscLink`'s walk), `ExprR`'s `natVal` case `18` with that relation, `ApplyExprRefine`'s arm. Not done in ronsync13: estimated larger than the rest of that sync (≈ 500 lines of new proof, the program tables and closure lists). Fixtures: `natval_escaped_digits` (con-leche 0), `natval_escaped_wrong` (1), `docs/design/ronsync13.md` §4 |
     45  | D9 | `Front/IdTable.lean` `tbl_put` | `IdTable.insert` pushes at the frontier without bound (`Array.push` reallocates) | the dense array stops at its fixed capacity; later ids go to the sparse memo (aborting at its 3/4 load) | none within capacity (the capacity rule) | – | by design: the capacity rule (a full array aborts by design) |
     46  | D13 | DESIGN.md (`readLC`/`readNC`/`readLsC`) | readback caches | not mirrored: L never reads back (the level algorithms work on handles) | none | – | by design: L works on handles and never reads back |
-    47  | D14 | `lv_equiv`, DESIGN.md (levels) | con-leche's `leq` simplifies again | simplifies each side once (proved equal) | none | – | by design: proved equal; simplifying once suffices |
+    47  | D64 | `Arena/LevelNorm.lean` (`lv_norm`, `pc_le`, `pc_any`, `pc_all`) | con-ron keeps a guard and the piece list as `Vec`s in the reverse order of con-leche's `List`s (pushes for conses) | the guard and piece lists are heap cells in con-leche's order (a cell in front is a cons); `subsetNames h (x :: g)` without building the cell, as con-ron | none | – | by design: every reader is order-blind; L follows the cited con-leche text |
     48  | D15 | DESIGN.md (lane `induct`); ROADMAP §3(b) | every `CheckMode`, `checkFuel` | the `.verified` mode only, no `checkFuel` | none | – | by design: only the `.verified` mode is checked |
     49  | D16 | the abort sites (`fail R`, `ConAgua/Arena/Reasons.lean`) | each `fail` has its kind (`invalid`, `notImplemented`, `internal`, `native`) and message | an abort carries a class (reject, decline, other) and a reason: the twin's reject/decline sites are labelled with the twin's message; class 0 (exit 3) at every capacity or defensive check (an unresolved constant decides its kind as the twin does, `unresolved_consts_error`: a string literal before `String` or a use of `sorryAx` declines, anything else rejects; its two walks, `has_str_lit_go` and `ue_mentions_go`, drop the twin's memo so the error path writes nothing: the same answer, but exponential time on a heavily shared term, error path only) | completeness of the verdict only: L says `error` where the twin rejects or declines | – | by design: the classes are proved (a reject or decline is the twin's, the final theorems); the messages are not part of the theorem |
     50  | D17 | Stage B `validate` / `scan_string` (DESIGN.md, lane `stageb`) | `feed_chunk` asks `newline_from`; con-leche decodes a whole string, then checks UTF-8 | does not ask (same error, same line); checks each raw run between escapes (proved equivalent) | none | – | by design: proved equivalent |
@@ -2489,44 +2490,45 @@
     73  | D56 | `main.c` (`worker`), `Checker/Entry.lean` `check_b` (re-reads the phase's seed words), `Checker/CmpSeqEntry.lean` | the challenge's pool starts from fresh workers of the challenge's index state | a worker continues from its solution jobs to its challenge jobs on the same region (threaded: one worker region per thread; sequential: the in-place run), its memory as the solution's jobs left it (`TwinComparesAcceptsPooled`, `TwinComparesAccepts`) | none on verdicts (a worker state after accepted jobs is a worker state of the index state: `WorkerOK`) | compare2 | by design: no second worker region per thread (the region's size stays the flat mode's, so the thread count is not halved) and no reset between the phases |
     74  | D57 | `Checker/CompareEntry.lean` `cmp_sstash` (`SDECL`, `SFIRSTS`, `SDLP`, `SCTL`), `Checker/CmpSeqEntry.lean` `check_bs`/`check_bc` (`CFIRSTS`, `CDLP`, `CCTL`) | the solution's and the challenge's records, firsts and index are separate values | the solution's records, firsts, declaration pool and seed words are copied once into stash arrays before the challenge's preparation overwrites them; the sequential run exchanges the challenge's index rows with the solution's in place (`cq_xchg_*`) while the solution's jobs run, and exchanges them back, and keeps the challenge's records, firsts and pool aside (`CDECL` …) | performance (memory: one copy of the solution's records and firsts; sequential: one of the challenge's records, firsts and pool) | compare2 | by design: L's store arrays are fixed globals, one per role (`DECL`, `FIRSTS`, `DLP`, `EIX*`, `TIX*`), which the challenge's preparation and index build reuse; the copies keep both phases' views in one image |
 
-== docs/deviations.md#L76-L112
+== docs/deviations.md#L76-L113
     76  ## Fixed
     77  
-    78  - **D63** (fixed by lane d63-lookups): an undefined name, level or expression index is a reject wherever the twin reads it, as con-ron's `.invalid` (con-leche task #673): the name, level and expression lines (`name_get`, `level_get`, `expr_get`, `name_fresh`, `level_fresh`, `expr_fresh`), the declaration lines (`decl_cv`, `lp_put`; an unknown quotient kind too), and the inductive lines: `validate_ind_d`'s reads (`vi_map_go`, `vi_ids_go`, `vi_all_go`, `vi_ctor`, `vi_rec`) and `install_ind_d`'s (`ind_cv` through `decl_cv`, `parse_rule_d`). The class-`0` readers `name_get0`, `expr_get0` and `lp_put0` are gone; each of these functions has one unified model and one refinement for both outcomes (`docs/design/d63-lookups.md`).
-    79  - **D62** (fixed by lane ronsync21): a last line with no newline after it that does not scan is a reject, as the twin's, whichever way the streaming driver reads it: con-leche's `scanLineFwd_spec` determines the failures as well as the successes by the line's bytes, so the copy the streaming driver scans (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`) fails exactly when the line in place does (`ChunkBridge.scanLineFwd_extract_err`), and every scan failure is `.invalid` whatever its tag (con-leche tasks #673, #674). `front_line` no longer asks `newline_from` (deleted).
-    80  - **D61** (fixed by lane ronsync13): a `binderInfo`, `hints` or `natVal` written as a string that is no `String` is a reject, as the twin's: `spell_slow` passes `scan_string`'s code, the binder records (`smask` 1) and the `def` record (`smask` 18) end with it (`armStr` over the scanner), the line's `lam`, `forallE` and `natVal` keys are string keys (`lineStr`), `sub_rec` passes a binder's, and `line_rec` the three; the links are in `resW` form (`spellSlow_link`, `scanBinderInfo_link`, `scanHints_link`, `scanQuotedNat_agree`).
-    81  - **D59** (fixed by lane d59-strings): a line holding a string that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject, as the twin's `scanErrToError`: the scanners carry con-leche's `badUtf8`/`badSurrogate` as two codes above every position (`badUtf8W`, `badSurW`, `Scan/Common.lean`) from `scan_string` through the record loops (`objN`'s string keys), the line (`lineN`, `line_rec`) to `front_line`, and `front_run` aborts with `R_STRING_IS_NOT`/`R_STRING_ESCAPES_A`; since ronsync18 (con-leche task #667) a `byteArrayVal` literal that is no lowercase hexadecimal pairs (`badByteArrayVal`) is a third code, `badHexW` (`spell_slow`'s kind 3), and `R_MALFORMED_BYTEARRAYVAL`; since ronsync21 (con-leche tasks #673, #674) every other scan failure is a reject too (`R_A_LINE_NOT`).
-    82  - **D51** (fixed by lane compare2): `--compare` takes `--jobs=N` (before or after `--compare`), as con-ron: entry 1 `ca_start_ac` freezes one store image with two headers and the threads run both phases' jobs in one pool over it (`ca_check_b`, D54, D56), covered by `checkerFile_compare_threads_accept` and `checkerFile_compare_threads_verdict` under `ThreadsRun bC (some bS) pb` (`Final/CmpThreads.lean`).
-    83  - **D58** (fixed by lane cmpfollow): `apply_str` (`Front/Line.lean`) drops a `str` name line's unescaped string again when its name node existed (the `nstr` counts unchanged: the pool top back to the slice's start), as the twin frees the `String` it interned; a compared run's second file no longer leaves its 10.6 MiB of name strings dead in `POOL` (a single file never hits: a node's key is its prefix and its string).
-    84  - **D52** (fixed by lane compare2): the solution's jobs no longer read a copy of the frozen arrays on a separate worker region: the threads read one store image through two headers (header S, header C), the sequential run checks both phases in place (D53, D57).
-    85  - **D19** (fixed by lane ronsync2, the twin bump to con-ron `01ecb31c`): an inductive's capabilities no longer carry `sortZ` (con-leche task #480: the never-zero facts are computed at use), so the ROM reader interns no `PropWhen` name.
-    86  - **D40** (fixed by lane d40): the `replace_fvars` memo (`rfSch`, banked per call) kept its entries for the whole run (`rf_clear` was never called); now the outermost `replace_fvars` (caller's generation `0`) clears it on return, where the twin drops its per-call map (docs/design/d40.md).
-    87  - **D4** (fixed by lane consync, helper consync-pins): con-ron ed864140 retired `orElseAttempt` (its task #129): an error inside a pin-variant attempt is the run's error in the twin too, and L's loop is the twin's boolean decision loop (`check_div_mod_pin_loop`); the attempt flag `ATT` and the `fail R` class masking are gone.
-    88  - **D21, D22, D29** (fixed by lane consync, the twin bump to con-ron `ed864140`): the projection tables left the constants (con-leche task #362): no reserved table name is interned any more (`proj_table_name` is gone; tables are keyed on the structure name in the environment's table component, `find_table`), and no constant is a projection table (the ROM reader has no kind `6` to refuse).
-    89  - **D39** (fixed by lane epochwrap): `scratch_reset` aborted after `2^30` resets (the slot base `B = CTL[62]` at `2^62`); now at `B ≥ 2^62` it vacates the 19 scratch slot tables (the growth's zero loop `kzeroLs`) and restarts `B` at `0`, as con-ron's `HashMap2::clear` at `EPOCH_MAX` (docs/design/epochwrap.md).
-    90  - **D35** (fixed by lane tierswitch): every store keeps one word array per tier (tier `t` of array `a` is the word array `tierA a t`, `ld64t`/`st64t`): records `ra⟨t⟩[i * w + f]`, slot tables `sa⟨t⟩` (one KSTP formula per tier array), derived and level-parameter columns `col⟨t⟩[i]`, as con-ron's per-tier `Tbl`s (docs/design/tierswitch.md).
-    91  - **D1** (fixed by decls3 landing 4 and lane integrate): `and_pin_ok`'s inductive arm landed (kind `6`) and `rom_and_pin` got L code, so the real `And` block is accepted.
-    92  - **F1** (fixed by lane twinaudit): id tables dense + sparse (`IdTable`); ids past the end no longer abort (`e2e/rounds_huge_gaps`).
-    93  - **F2** (fixed by lane front2): strings with escapes (`Unescape.lean`, `str_put_esc`).
-    94  - **F3** (fixed by lane strlit): `strVal` lines.
-    95  - **F4** (fixed by `nat_dec`, `ApplyExpr.lean`): `natVal` past 18 digits.
-    96  - **F5** (fixed by lane front2): expression and declaration lines.
-    97  - **F6** (fixed by lanes indproofs/indproofs2, landing 6): inductive lines in the front.
-    98  - **F7** (fixed by lane romload): pin data as an input.
-    99  - **F8** (fixed by lane decls): the readback's `EMemo` mirrored with back references.
-   100  - **F9** (fixed by lane decls3): uncached `lvl_eq` in lane induct's code, now `lvl_eq_c`.
-   101  - **F10** (fixed by lane whnf): the eager mode-memo take/put banks, via the eager key bit.
-   102  - **F11** (fixed by lane libs): dropping the scratch tier cost O(capacity); epoch slots.
-   103  - **F12** (fixed in place by lanes indproofs, decls2, indproofs2): `sl_get` out of range, `check_block_agree` on an empty rest, `pin_in` on an empty table, `class_read` wrapping.
-   104  - **F13** (fixed by lane whnf2): uncached `lvls_eq` in `iota_rec_at`, now `lvls_eq_c`.
-   105  - **F14** (fixed by lane indproofs2): uncached `lvls_eq` in `target_class_match` (was D7), now `lvls_eq_c`.
-   106  - **F15** (fixed by helper whnf4-d23): D23, `lp_go`/`inst_lp_core` could not cut off at a parameter-free node (L's derived words kept only the two ranges), so the walk descended into parameter-free subterms and `inst_lp_core` read `ls_node(us)` for a parameter-free `e`. Now the level-parameter bit is mirrored per node (`LpCol.lean`: bit 30 of the five `XDER` words; columns 55‥61 for `succ`/`max`/`imax`/level lists/`sort`/`const`/`fvar`, written when the node is pushed; `ArenaR`'s `*Hp`/`*Lp` fields, `DerR`'s `bvP`/`zlP`), read by `der_b`'s third result (`derLW_ok`), and `lp_go`/`inst_lp_core` test it first, as `instLPGo`/`instLPFast`.
-   107  - **F16** (fixed by lane defeq2): D25, `lvl_live` checked `imax` arguments with `lv_node` (a level read before a knot call was not known to read back after it). Now `PoolGrew.lvl` (the level tables only grow) rides in `CoreAfter` and `lvl_den_later` reads the level back; L mirrors the twin again.
-   108  - **F17** (lane slotgrow): the cons tables (`SLOT` … `NNSLOT`) were fixed at their whole array and `X_push` aborted at 3/4 load; now they grow like con-ron's `HashMap2` (double and rehash, here at 1/2 load from 8 slots per tier, `SlotGrow.lean`), so a large slot array no longer costs memory or page faults up front.
-   109  - **D18/D24** (`hoist_ok`, fixed by lane front3): the ground hoist `hoistNatOpGround` in L (`Checker/Hoist.lean`); `prepare_prelude` reorders instead of aborting (`e2e/natop_order`, `natop_before_ble`).
-   110  - **F18** (lane memlay): the cons tables and the memos grew at load 1/2 (no row had recorded it); now at 3/4, con-ron's `HashMap2` load factor (`LOAD_NUM/LOAD_DEN`).
-   111  - **D5** (fixed by lane harness): the harness loaded a 1-variant pin buffer; the binary now embeds `pins.bin` = `romgen pins.bin 3`, all three of con-leche's `natOpPinSets` variants, as con-ron embeds them (18 more e2e accepts, none lost); four since con-leche #578 (`romgen pins.bin 4`, lane ronsync5).
-   112  - **D41** (retired by lane scanfast-p3): `fast_line`, a recogniser of lean4export's canonical byte form tried before the generic scanner, coupled the checker to the exporter's exact output; the single pass `line_rec` (`Front/LineRec.lean`) reads each line once, in any member order and spacing, as con-ron's `scan_line_loop` does.
+    78  - **D14** (fixed by lane ronsync23): con-leche's level comparison no longer simplifies (con-leche #677: the guarded normal form); `lv_equiv` computes both normal forms once, as `isEquiv`'s two `let`s.
+    79  - **D63** (fixed by lane d63-lookups): an undefined name, level or expression index is a reject wherever the twin reads it, as con-ron's `.invalid` (con-leche task #673): the name, level and expression lines (`name_get`, `level_get`, `expr_get`, `name_fresh`, `level_fresh`, `expr_fresh`), the declaration lines (`decl_cv`, `lp_put`; an unknown quotient kind too), and the inductive lines: `validate_ind_d`'s reads (`vi_map_go`, `vi_ids_go`, `vi_all_go`, `vi_ctor`, `vi_rec`) and `install_ind_d`'s (`ind_cv` through `decl_cv`, `parse_rule_d`). The class-`0` readers `name_get0`, `expr_get0` and `lp_put0` are gone; each of these functions has one unified model and one refinement for both outcomes (`docs/design/d63-lookups.md`).
+    80  - **D62** (fixed by lane ronsync21): a last line with no newline after it that does not scan is a reject, as the twin's, whichever way the streaming driver reads it: con-leche's `scanLineFwd_spec` determines the failures as well as the successes by the line's bytes, so the copy the streaming driver scans (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`) fails exactly when the line in place does (`ChunkBridge.scanLineFwd_extract_err`), and every scan failure is `.invalid` whatever its tag (con-leche tasks #673, #674). `front_line` no longer asks `newline_from` (deleted).
+    81  - **D61** (fixed by lane ronsync13): a `binderInfo`, `hints` or `natVal` written as a string that is no `String` is a reject, as the twin's: `spell_slow` passes `scan_string`'s code, the binder records (`smask` 1) and the `def` record (`smask` 18) end with it (`armStr` over the scanner), the line's `lam`, `forallE` and `natVal` keys are string keys (`lineStr`), `sub_rec` passes a binder's, and `line_rec` the three; the links are in `resW` form (`spellSlow_link`, `scanBinderInfo_link`, `scanHints_link`, `scanQuotedNat_agree`).
+    82  - **D59** (fixed by lane d59-strings): a line holding a string that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject, as the twin's `scanErrToError`: the scanners carry con-leche's `badUtf8`/`badSurrogate` as two codes above every position (`badUtf8W`, `badSurW`, `Scan/Common.lean`) from `scan_string` through the record loops (`objN`'s string keys), the line (`lineN`, `line_rec`) to `front_line`, and `front_run` aborts with `R_STRING_IS_NOT`/`R_STRING_ESCAPES_A`; since ronsync18 (con-leche task #667) a `byteArrayVal` literal that is no lowercase hexadecimal pairs (`badByteArrayVal`) is a third code, `badHexW` (`spell_slow`'s kind 3), and `R_MALFORMED_BYTEARRAYVAL`; since ronsync21 (con-leche tasks #673, #674) every other scan failure is a reject too (`R_A_LINE_NOT`).
+    83  - **D51** (fixed by lane compare2): `--compare` takes `--jobs=N` (before or after `--compare`), as con-ron: entry 1 `ca_start_ac` freezes one store image with two headers and the threads run both phases' jobs in one pool over it (`ca_check_b`, D54, D56), covered by `checkerFile_compare_threads_accept` and `checkerFile_compare_threads_verdict` under `ThreadsRun bC (some bS) pb` (`Final/CmpThreads.lean`).
+    84  - **D58** (fixed by lane cmpfollow): `apply_str` (`Front/Line.lean`) drops a `str` name line's unescaped string again when its name node existed (the `nstr` counts unchanged: the pool top back to the slice's start), as the twin frees the `String` it interned; a compared run's second file no longer leaves its 10.6 MiB of name strings dead in `POOL` (a single file never hits: a node's key is its prefix and its string).
+    85  - **D52** (fixed by lane compare2): the solution's jobs no longer read a copy of the frozen arrays on a separate worker region: the threads read one store image through two headers (header S, header C), the sequential run checks both phases in place (D53, D57).
+    86  - **D19** (fixed by lane ronsync2, the twin bump to con-ron `01ecb31c`): an inductive's capabilities no longer carry `sortZ` (con-leche task #480: the never-zero facts are computed at use), so the ROM reader interns no `PropWhen` name.
+    87  - **D40** (fixed by lane d40): the `replace_fvars` memo (`rfSch`, banked per call) kept its entries for the whole run (`rf_clear` was never called); now the outermost `replace_fvars` (caller's generation `0`) clears it on return, where the twin drops its per-call map (docs/design/d40.md).
+    88  - **D4** (fixed by lane consync, helper consync-pins): con-ron ed864140 retired `orElseAttempt` (its task #129): an error inside a pin-variant attempt is the run's error in the twin too, and L's loop is the twin's boolean decision loop (`check_div_mod_pin_loop`); the attempt flag `ATT` and the `fail R` class masking are gone.
+    89  - **D21, D22, D29** (fixed by lane consync, the twin bump to con-ron `ed864140`): the projection tables left the constants (con-leche task #362): no reserved table name is interned any more (`proj_table_name` is gone; tables are keyed on the structure name in the environment's table component, `find_table`), and no constant is a projection table (the ROM reader has no kind `6` to refuse).
+    90  - **D39** (fixed by lane epochwrap): `scratch_reset` aborted after `2^30` resets (the slot base `B = CTL[62]` at `2^62`); now at `B ≥ 2^62` it vacates the 19 scratch slot tables (the growth's zero loop `kzeroLs`) and restarts `B` at `0`, as con-ron's `HashMap2::clear` at `EPOCH_MAX` (docs/design/epochwrap.md).
+    91  - **D35** (fixed by lane tierswitch): every store keeps one word array per tier (tier `t` of array `a` is the word array `tierA a t`, `ld64t`/`st64t`): records `ra⟨t⟩[i * w + f]`, slot tables `sa⟨t⟩` (one KSTP formula per tier array), derived and level-parameter columns `col⟨t⟩[i]`, as con-ron's per-tier `Tbl`s (docs/design/tierswitch.md).
+    92  - **D1** (fixed by decls3 landing 4 and lane integrate): `and_pin_ok`'s inductive arm landed (kind `6`) and `rom_and_pin` got L code, so the real `And` block is accepted.
+    93  - **F1** (fixed by lane twinaudit): id tables dense + sparse (`IdTable`); ids past the end no longer abort (`e2e/rounds_huge_gaps`).
+    94  - **F2** (fixed by lane front2): strings with escapes (`Unescape.lean`, `str_put_esc`).
+    95  - **F3** (fixed by lane strlit): `strVal` lines.
+    96  - **F4** (fixed by `nat_dec`, `ApplyExpr.lean`): `natVal` past 18 digits.
+    97  - **F5** (fixed by lane front2): expression and declaration lines.
+    98  - **F6** (fixed by lanes indproofs/indproofs2, landing 6): inductive lines in the front.
+    99  - **F7** (fixed by lane romload): pin data as an input.
+   100  - **F8** (fixed by lane decls): the readback's `EMemo` mirrored with back references.
+   101  - **F9** (fixed by lane decls3): uncached `lvl_eq` in lane induct's code, now `lvl_eq_c`.
+   102  - **F10** (fixed by lane whnf): the eager mode-memo take/put banks, via the eager key bit.
+   103  - **F11** (fixed by lane libs): dropping the scratch tier cost O(capacity); epoch slots.
+   104  - **F12** (fixed in place by lanes indproofs, decls2, indproofs2): `sl_get` out of range, `check_block_agree` on an empty rest, `pin_in` on an empty table, `class_read` wrapping.
+   105  - **F13** (fixed by lane whnf2): uncached `lvls_eq` in `iota_rec_at`, now `lvls_eq_c`.
+   106  - **F14** (fixed by lane indproofs2): uncached `lvls_eq` in `target_class_match` (was D7), now `lvls_eq_c`.
+   107  - **F15** (fixed by helper whnf4-d23): D23, `lp_go`/`inst_lp_core` could not cut off at a parameter-free node (L's derived words kept only the two ranges), so the walk descended into parameter-free subterms and `inst_lp_core` read `ls_node(us)` for a parameter-free `e`. Now the level-parameter bit is mirrored per node (`LpCol.lean`: bit 30 of the five `XDER` words; columns 55‥61 for `succ`/`max`/`imax`/level lists/`sort`/`const`/`fvar`, written when the node is pushed; `ArenaR`'s `*Hp`/`*Lp` fields, `DerR`'s `bvP`/`zlP`), read by `der_b`'s third result (`derLW_ok`), and `lp_go`/`inst_lp_core` test it first, as `instLPGo`/`instLPFast`.
+   108  - **F16** (fixed by lane defeq2): D25, `lvl_live` checked `imax` arguments with `lv_node` (a level read before a knot call was not known to read back after it). Now `PoolGrew.lvl` (the level tables only grow) rides in `CoreAfter` and `lvl_den_later` reads the level back; L mirrors the twin again.
+   109  - **F17** (lane slotgrow): the cons tables (`SLOT` … `NNSLOT`) were fixed at their whole array and `X_push` aborted at 3/4 load; now they grow like con-ron's `HashMap2` (double and rehash, here at 1/2 load from 8 slots per tier, `SlotGrow.lean`), so a large slot array no longer costs memory or page faults up front.
+   110  - **D18/D24** (`hoist_ok`, fixed by lane front3): the ground hoist `hoistNatOpGround` in L (`Checker/Hoist.lean`); `prepare_prelude` reorders instead of aborting (`e2e/natop_order`, `natop_before_ble`).
+   111  - **F18** (lane memlay): the cons tables and the memos grew at load 1/2 (no row had recorded it); now at 3/4, con-ron's `HashMap2` load factor (`LOAD_NUM/LOAD_DEN`).
+   112  - **D5** (fixed by lane harness): the harness loaded a 1-variant pin buffer; the binary now embeds `pins.bin` = `romgen pins.bin 3`, all three of con-leche's `natOpPinSets` variants, as con-ron embeds them (18 more e2e accepts, none lost); four since con-leche #578 (`romgen pins.bin 4`, lane ronsync5).
+   113  - **D41** (retired by lane scanfast-p3): `fast_line`, a recogniser of lean4export's canonical byte form tried before the generic scanner, coupled the checker to the exporter's exact output; the single pass `line_rec` (`Front/LineRec.lean`) reads each line once, in any member order and spacing, as con-ron's `scan_line_loop` does.
 
 == scripts/e2e.py#L2-L25
      2  """End-to-end differential testing of the L checker (lane `e2e`, DESIGN.md "End-to-end runs").
