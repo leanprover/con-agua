@@ -326,8 +326,7 @@ theorem checkC2_of_stages {p : Prog} (hp : p.lookup "check_c2" = some checkC2L)
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
       (h5 n hn' ·), (h6 n hn' ·), (h7 n hn' ·), (h8 n hn' · ·)]
     all_goals (try simp only [Sig.retVal, Sig.retOr, L.St.setLoc_mem, List.headD_cons,
-      St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, BinOp.eval, ite_true, ite_false, Nat.reduceEqDiff,
-      UInt64.toNat_zero, bne_iff_ne, ne_eq, Decidable.not_not] at *)
+      St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, BinOp.eval, ite_true, ite_false, Nat.reduceEqDiff, bne_iff_ne, ne_eq, Decidable.not_not] at *)
     all_goals clear h5 h6 h7 h8 hp
     -- gen/ematch raised as in `checkA_of_stages`
     all_goals grind (gen := 30) (ematch := 40) [lang_grind, Locals.init_cons_zero]

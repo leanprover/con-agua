@@ -86,8 +86,7 @@ theorem checkC3_of_stages {p : Prog} (hp : p.lookup "check_c3" = some checkC3L)
       (h1 n hn' · ·), (h2 n hn' ·), (cmpExt_spec p hce n ·), (h3 n hn' ·), (h4 n hn' · ·), (h5 n hn' · ·), (h6 n hn' · ·),
       (parCompact_spec hpc hfz n · · ·), (cmpHdrS_spec hhs (hfz 0 (by rw [frozen_length]; decide)) hfs n · ·)]
     all_goals (try simp only [Sig.retVal, Sig.retOr, L.St.setLoc_mem, List.headD_cons,
-      St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, BinOp.eval, ite_true,
-      UInt64.toNat_zero] at *)
+      St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, BinOp.eval, ite_true] at *)
     all_goals clear h0 h1 h2 h3 h4 h5 h6 hfz hp hpc hhs hfs hce
     all_goals (try simp only [SOLC] at *)
     all_goals grind (gen := 30) (ematch := 40) [lang_grind, Locals.init_cons_zero, PostC3, PostPC, cntAt_self]

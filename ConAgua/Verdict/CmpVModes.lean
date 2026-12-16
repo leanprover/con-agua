@@ -148,8 +148,7 @@ theorem checkC2_err_of_stages {p : Prog} (hp : p.lookup "check_c2" = some checkC
       (e5 n hn' ·), (nv_at hnv hm6 n [] ·), (nv_at hnv hm7 n [] ·),
       (fun v s => nv_at hnv hm9 n [v] s)]
     all_goals (try simp only [L.St.setLoc_mem,
-      St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, ite_true,
-      UInt64.toNat_zero, bne_iff_ne, ne_eq, Decidable.not_not] at *)
+      St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, ite_true, bne_iff_ne, ne_eq, Decidable.not_not] at *)
     all_goals clear e5 hp
     all_goals grind (gen := 30) (ematch := 40) [lang_grind, Locals.init_cons_zero]
 
