@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.IndCallM
 public import ConAgua.Arena.IndPosSpec.NestBlockOfKey
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.IndGrindAttr

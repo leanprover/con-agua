@@ -8,7 +8,6 @@ import ConAgua.Verdict.PosNty
 import ConAgua.Arena.IndRealAbsPos
 import ConAgua.Arena.IndPosSpec.FgW
 import ConAgua.Arena.RefWalk
-import ConAgua.Checker.NoVerdictTree
 import ConRon.Bridge.Inductives.Positivity
 import ConRon.Bridge.Specs
 public import ConAgua.Arena.IndPosSpec.NkFields

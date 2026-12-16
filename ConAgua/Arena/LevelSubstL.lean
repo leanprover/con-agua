@@ -2,11 +2,9 @@ module
 
 meta import ConAgua.L.Semantics
 public import ConAgua.Arena.LevelZero
-public import ConAgua.Arena.LevelHeap
 import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LevelGrindAttr
-import ConAgua.Arena.LevelHeapRel
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop

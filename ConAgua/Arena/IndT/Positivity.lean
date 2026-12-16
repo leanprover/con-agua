@@ -14,7 +14,6 @@ import ConAgua.Arena.IndPosSpec.Grow
 import ConAgua.Arena.IndRealAbsPos
 import ConAgua.Arena.IndRealLvlC
 import ConAgua.Arena.IndSim
-import ConAgua.Arena.IndSumSpec.CheckStructFieldSortsISucc
 import ConAgua.Arena.IndT.PosFields
 import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree

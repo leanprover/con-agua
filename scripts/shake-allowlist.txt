@@ -109,7 +109,6 @@ ConAgua/Arena/IndSumSpec/TsrW.lean	import ConAgua.Arena.RecLayout.CIDec	# the bu
 ConAgua/Arena/IndSumSpec/TsrW.lean	import ConAgua.L.WordOff	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndT/BlockFlagsModels.lean	import ConAgua.Arena.RefWalk	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndT/BlockFlagsModels.lean	public import ConAgua.Arena.IndT.TailRef	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
-ConAgua/Arena/IndT/BlockFlagsModels.lean	public import ConAgua.Arena.LevelSimp	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndT/KeepC.lean	public import ConAgua.Arena.Reasons	# a constant the module uses (an auxiliary realized in several modules: the tool names another copy)
 ConAgua/Arena/IndT/PosFrameSorts.lean	import ConAgua.Arena.IndPosSpec.CtxFields	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
 ConAgua/Arena/IndT/PosFrameSorts.lean	import ConAgua.Arena.IndPosSpec.UCtx	# the build needs it: a name reached only through this import (shake cannot see the use; deleting the module's proposed imports broke the build in the sync ronsync14)
@@ -254,3 +253,4 @@ ConAgua/Verdict/KnotAllE.lean	public import ConAgua.Checker.LoopDecl	# names `pr
 ConAgua/Verdict/KnotAllE.lean	public import ConAgua.Checker.LoopDeclArm	# names `prog_bundle [...]` reads
 ConAgua/Verdict/PosE3Fm.lean	public import ConAgua.Arena.Verdict	# the build needs it (a name the tool does not attribute: a command reads it, or an auxiliary realized in several modules)
 ConAgua/Verdict/WhnfModels6E.lean	public import ConAgua.Arena.FormerNZRef	# the build needs it: the generated unified models name `liftE`, `callE` and `nvFns` through it (deleting it broke the build in the sync ronsync19)
+ConAgua/Verdict/PosE1M.lean	public import ConAgua.Verdict.LvlEqRef	# the build needs it: a name reached only through this import (shake cannot see the use; deleting it broke the build in the sync ronsync23)
