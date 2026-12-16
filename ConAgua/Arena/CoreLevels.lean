@@ -48,7 +48,8 @@ theorem decO_encO (o : Option Bool) : decO (encO o) = o := by
 
 /-! ## The L code -/
 
-/-- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq? -/
+/-- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq? -/
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlEq?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lvlEq?]
 def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
   (fd, j, d) := call lq_find(u, v);
@@ -58,7 +59,8 @@ def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
 }
 
 /-- A miss of `lvl_eq_c`: run the algorithm, record a `some` answer. -/
--- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq?
+-- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlEq?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def lvlEqRecL : FunDecl := lfn (u, v) locals (fd, j, d, z, x) {
   z := call lvl_eq(u, v);
   if z == 0 { return 0 };
@@ -67,7 +69,8 @@ def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
   return z
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:193-210 ConRon.Arena.lvlsEq? -/
+/-- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq? -/
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlsEq?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lvlsEq?]
 def lvlsEqCL : FunDecl := lfn (us, vs) locals (fd, j, d, z) {
   (fd, j, d) := call lsq_find(us, vs);
@@ -77,7 +80,8 @@ def lvlsEqCL : FunDecl := lfn (us, vs) locals (fd, j, d, z) {
 }
 
 /-- A miss of `lvls_eq_c`. -/
--- con-ron: ConRon/Arena/Core.lean:193-210 ConRon.Arena.lvlsEq?
+-- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq?
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlsEq?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def lvlsEqRecL : FunDecl := lfn (us, vs) locals (fd, j, d, z, x) {
   z := call lvls_eq(us, vs);
   if z == 0 { return 0 };

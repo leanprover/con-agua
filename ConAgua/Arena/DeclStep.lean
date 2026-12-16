@@ -128,7 +128,7 @@ so that the copy reads only what `IndDeclAt`'s cut pool (`trunc`, word `0` clear
 
 /-- `block_has_name(o, l, n)`: a record of the `EREC` slice of record pointers `(o, l)` is named
 `n`. -/
--- con-ron: ConRon/Arena/Core.lean:909-913 ConRon.Arena.blockHasName
+-- con-ron: ConRon/Arena/Core.lean:897-901 ConRon.Arena.blockHasName
 @[no_expose, l_impl ConRon.Arena.blockHasName]
 def blockHasNameL : FunDecl := lfn (o, l, n) locals (r) {
   if l == 0 { return 0 };
@@ -140,7 +140,7 @@ def blockHasNameL : FunDecl := lfn (o, l, n) locals (r) {
 /-- `decl_stores_string(i, bo, bl)`: does `DECL` record `i` store a constant named `String`: an
 inductive block's (the `EREC` slice `(bo, bl)`) by its records' names, a quotient record never,
 any other kind by its name. -/
--- con-ron: ConRon/Arena/Core.lean:915-926 ConRon.Arena.declStoresString
+-- con-ron: ConRon/Arena/Core.lean:903-914 ConRon.Arena.declStoresString
 @[no_expose, l_impl ConRon.Arena.declStoresString]
 def declStoresStringL : FunDecl := lfn (i, bo, bl) locals (k, sn, r) {
   sn := call pin_at(5);
@@ -151,7 +151,7 @@ def declStoresStringL : FunDecl := lfn (i, bo, bl) locals (k, sn, r) {
 }
 
 /-- `str_gate_ok(vis)`: `String`'s table (`str_table_ok`) and the layer's string-literal flag. -/
--- con-ron: ConRon/Arena/Core.lean:900-907 ConRon.Arena.strGateOk
+-- con-ron: ConRon/Arena/Core.lean:888-895 ConRon.Arena.strGateOk
 @[no_expose, l_impl ConRon.Arena.strGateOk]
 def strGateOkL : FunDecl := lfn (vis) locals (t) {
   t := call str_table_ok(vis);

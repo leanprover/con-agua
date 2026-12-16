@@ -35,6 +35,7 @@ open L.Arena
 /-- `expr_lvl_eq(a, b, fu)`: `a` and `b` the same handle, or the same node with each `Sort` and
 constant at equivalent levels and its parts so related; `1`/`0`. -/
 -- con-ron: ConRon/Arena/Inductives/IotaRead.lean:276-326 ConRon.Arena.lvlEq
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlEq` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lvlEq]
 def exprLvlEqL : FunDecl := lfn (a, b, fu) locals
     (g, ga, a1, a2, a3, gb, b1, b2, b3, z) {

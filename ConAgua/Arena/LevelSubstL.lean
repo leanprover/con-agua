@@ -68,7 +68,7 @@ theorem lookupW_next (n : Nat) (m : Mem) (ko kc vo vc w : Word) (h : ¬ (kc = 0 
 
 /-- `lv_lookup` with its keys in a tiered array read at tagged addresses (`KA⦃ko⦄`: the keys
 are an `EREC` slice, a job's records in tier 1). -/
--- con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst
+-- con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst
 @[no_expose] def lvLookupTG : FunDecl := lfn (ko, kc, vo, vc, w) locals (f, v) {
   if kc == 0 || vc == 0 { return (0, 0) };
   if KA⦃ko⦄ == w { return (1, VA⦃vo⦄) };
@@ -117,8 +117,8 @@ theorem slK_some : slK KR VA n ko kc vo vc g b (some (x, m₁)) =
     subK₂ g x (substLW KR VA n m₁ b ko kc vo vc) := by rw [slK]
 end arms
 
-/-- con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst
-con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst.go -/
+/-- con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst
+con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst.go -/
 @[no_expose, l_impl ConLeche.Level.subst ConLeche.Level.subst.go]
 def lvSubstL : FunDecl := lfn (l, ko, kc, vo, vc) locals (g, a, b, x, y, f, v) {
   (g, a, b) := call lv_node(l);
@@ -171,7 +171,7 @@ theorem spK_zero : spK KR VA PA n po pc ko kc vo vc (some (0, m₁)) =
     spwW KR VA PA n m₁ (po + 1) (pc - 1) ko kc vo vc := by rw [spK]; simp
 end arms2
 
-/-- con-leche: ConLeche/Kernel/Level.lean:215-221 ConLeche.Level.substPW -/
+/-- con-leche: ConLeche/Kernel/Level.lean:188-194 ConLeche.Level.substPW -/
 @[no_expose] def lvSpwG : FunDecl := lfn (po, pc, ko, kc, vo, vc) locals (f, v, x, w) {
   if pc == 0 { return 0 };
   w := PA.u64[po];
@@ -188,7 +188,7 @@ def substPWW (n : Nat) (m : Mem) (kd po pc ko kc vo vc : Word) : Option (Word ×
   | 0 => none
   | n + 1 => if kd = 0 then some (1, m) else spwW KR VA PA n m po pc ko kc vo vc
 
-/-- con-leche: ConLeche/Kernel/Level.lean:215-221 ConLeche.Level.substPW -/
+/-- con-leche: ConLeche/Kernel/Level.lean:188-194 ConLeche.Level.substPW -/
 @[no_expose, l_impl ConLeche.Level.substPW]
 def lvSubstPW : FunDecl := lfn (kd, po, pc, ko, kc, vo, vc) locals (x) {
   if kd == 0 { return 1 };

@@ -64,7 +64,7 @@ def gcdLoop : Stmt := lblk (oa, la, ob, lb) {
   }
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:1517-1550 ConRon.Arena.natBinOpResult -/
+/-- con-ron: ConRon/Arena/Core.lean:1505-1538 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natGcd : FunDecl := lfn (oa, la, ob, lb) {
   ⟪gcdLoop⟫;

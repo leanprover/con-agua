@@ -44,6 +44,7 @@ namespace L.Arena
 /-! ## The L code -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:86-93 ConLeche.Level.leqCore -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.leqCore` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.leqCore]
 def lvLeq : FunDecl := lfn (f, l, r, d) locals (g, a, b, h, c, e, x) {
   if f == 0 { return 0 };
@@ -56,6 +57,7 @@ def lvLeq : FunDecl := lfn (f, l, r, d) locals (g, a, b, h, c, e, x) {
 }
 
 /-- con-leche: ConLeche/Kernel/Level.lean:95-113 ConLeche.Level.rest -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.rest` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.rest]
 def lvRest : FunDecl := lfn (f, l, r, d) locals (g, a, b, h, c, e, x) {
   (g, a, b) := call lv_node(l);
@@ -86,6 +88,7 @@ def lvRest : FunDecl := lfn (f, l, r, d) locals (g, a, b, h, c, e, x) {
 }
 
 /-- con-leche: ConLeche/Kernel/Level.lean:115-125 ConLeche.Level.imaxRules -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.imaxRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.imaxRules]
 def lvImax : FunDecl := lfn (f, l, r, d) locals (g, a, b, h, c, e, i, j, k, x) {
   (g, a, b) := call lv_node(l);
@@ -103,6 +106,7 @@ def lvImax : FunDecl := lfn (f, l, r, d) locals (g, a, b, h, c, e, i, j, k, x) {
 }
 
 /-- con-leche: ConLeche/Kernel/Level.lean:115-125 ConLeche.Level.imaxRules -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.imaxRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.imaxRules]
 def lvImaxL : FunDecl := lfn (f, l, r, d) locals (g, a, b, i, j, k, x) {
   (g, a, b) := call lv_node(l);
@@ -116,6 +120,7 @@ def lvImaxL : FunDecl := lfn (f, l, r, d) locals (g, a, b, i, j, k, x) {
 }
 
 /-- con-leche: ConLeche/Kernel/Level.lean:115-125 ConLeche.Level.imaxRules -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.imaxRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.imaxRules]
 def lvImaxR : FunDecl := lfn (f, l, r, d) locals (h, c, e, i, j, k, x) {
   (h, c, e) := call lv_node(r);
@@ -128,6 +133,7 @@ def lvImaxR : FunDecl := lfn (f, l, r, d) locals (h, c, e, i, j, k, x) {
 }
 
 /-- con-leche: ConLeche/Kernel/Level.lean:127-135 ConLeche.Level.byCases -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.byCases` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.byCases]
 def lvCases : FunDecl := lfn (f, p, l, r, d) locals (z, x) {
   z := call lh_mk(0, 0, 0);
@@ -140,6 +146,7 @@ def lvCases : FunDecl := lfn (f, p, l, r, d) locals (z, x) {
 }
 
 /-- con-leche: ConLeche/Kernel/Level.lean:127-135 ConLeche.Level.byCases -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.byCases` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.byCases]
 def lvCasesAt : FunDecl := lfn (f, p, l, r, d, v) locals (x, y) {
   x := call lv_subsimp(l, p, v);

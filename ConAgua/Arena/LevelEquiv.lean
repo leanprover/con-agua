@@ -42,8 +42,11 @@ namespace L.Arena
 
 /-! ## `lv_leq_top(l, r)`: `leq` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:144-146 ConLeche.Level.leq
+/-- con-leche: ConLeche/Kernel/Level.lean:131-134 ConLeche.Level.leq
+-- con-leche: CHANGED since 0516f9bb — below `ConLeche.Level.leq`, `ConLeche.Level.norm`, `ConLeche.Level.normLe` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.leq` changed; re-check the L code and its proofs, then delete this line
 con-leche: ConLeche/Kernel/Level.lean:139-142 ConLeche.Level.defaultFuel -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.defaultFuel` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.leq ConLeche.Level.defaultFuel]
 def lvLeqTop : FunDecl := lfn (l, r) locals (x, y) {
   x := call lv_simp(l);
@@ -54,7 +57,9 @@ def lvLeqTop : FunDecl := lfn (l, r) locals (x, y) {
 
 /-! ## `lv_equiv(l, r)`: `isEquiv` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:148-167 ConLeche.Level.isEquiv -/
+/-- con-leche: ConLeche/Kernel/Level.lean:136-141 ConLeche.Level.isEquiv -/
+-- con-leche: CHANGED since 0516f9bb — below `ConLeche.Level.isEquiv`, `ConLeche.Level.norm`, `ConLeche.Level.normLe` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.isEquiv` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.isEquiv]
 def lvEquiv : FunDecl := lfn (l, r) locals (x, y, z) {
   z := call lv_eq(l, r);
@@ -71,7 +76,8 @@ def lvEquiv : FunDecl := lfn (l, r) locals (x, y, z) {
 
 /-! ## `lv_equivs(a, n, b, k)`: `isEquivList` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:169-175 ConLeche.Level.isEquivList -/
+/-- con-leche: ConLeche/Kernel/Level.lean:143-148 ConLeche.Level.isEquivList -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.isEquivList` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.isEquivList]
 def lvEquivs : FunDecl := lfn (a, n, b, k) locals (z) {
   if n == 0 || k == 0 { if n == k { return 2 }; return 1 };
@@ -109,7 +115,8 @@ l_model lvEquivs_spec (p : Prog) (hp : LevelProg p) (hpe : p.lookup "lv_equiv" =
 fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
 function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
 `lvlEq_refines`). -/
--- con-ron: ConRon/Arena/Core.lean:174-191 ConRon.Arena.lvlEq?
+-- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlEq?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lvlEq?]
 def lvlEqL : FunDecl := lfn (u, v) locals (z) {
   CTL.u64[192] := 0;
@@ -157,7 +164,8 @@ theorem lsNode_spec (p : Prog) (hp : p.lookup "ls_node" = some lsNode) (n : Nat)
 
 /-- con-ron's `lvlsEq?` (`Arena/Core.lean:155`) on two level-list handles: `isEquivList` on their
 slices, on a fresh heap; the verdict cache `lvlsEqC` is not represented (as for `lvl_eq`). -/
--- con-ron: ConRon/Arena/Core.lean:193-210 ConRon.Arena.lvlsEq?
+-- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq?
+-- con-ron: CHANGED since f902c776 — `ConRon.Arena.lvlsEq?` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lvlsEq?]
 def lvlsEqL : FunDecl := lfn (us, vs) locals (a, n, b, k, z) {
   (a, n) := call ls_node(us);

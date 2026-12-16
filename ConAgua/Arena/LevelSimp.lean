@@ -51,6 +51,7 @@ attribute [level_grind =] succK_some
 /-! ## `lv_comb(l, r)`: `combining` -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:62-67 ConLeche.Level.combining -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.combining` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.combining]
 def lvComb : FunDecl := lfn (l, r) locals (g, a, b, h, c, d, x) {
   (g, a, b) := call lv_node(l);
@@ -76,6 +77,7 @@ l_model lvComb_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
 /-! ## `lv_simp(p)`: `simplify` -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:69-82 ConLeche.Level.simplify -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.simplify` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.simplify]
 def lvSimp : FunDecl := lfn (p) locals (g, a, b, x, y, h, c, d) {
   (g, a, b) := call lv_node(p);
@@ -104,7 +106,7 @@ l_model lvSimp_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
 
 /-! ## `lv_nz(p)`: `isNeverZero` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:51-60 ConLeche.Level.isNeverZero -/
+/-- con-leche: ConLeche/Kernel/Level.lean:40-49 ConLeche.Level.isNeverZero -/
 @[no_expose, l_impl ConLeche.Level.isNeverZero]
 def lvNz : FunDecl := lfn (p) locals (g, a, b, x) {
   (g, a, b) := call lv_node(p);

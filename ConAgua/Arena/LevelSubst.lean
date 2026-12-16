@@ -44,8 +44,8 @@ theorem subK₂_some (g x y : Word) (m₁ : Mem) : subK₂ g x (some (y, m₁)) 
 
 grind_pattern [level_grind] subK₂_some => subK₂ g x (some (y, m₁))
 
-/-- con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst
-con-leche: ConLeche/Kernel/Level.lean:31-42 ConLeche.Level.subst.go -/
+/-- con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst
+con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst.go -/
 @[no_expose, l_impl ConLeche.Level.subst ConLeche.Level.subst.go]
 def lvSubst : FunDecl := lfn (l, k, v) locals (g, a, b, x, y) {
   (g, a, b) := call lv_node(l);
@@ -68,6 +68,7 @@ l_model lvSubst_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
 /-! ## `lv_subsimp(l, k, v)`: `simplify (subst [k] [v] l)` -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:127-135 ConLeche.Level.byCases -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.byCases` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def lvSubsimp : FunDecl := lfn (l, k, v) locals (x) {
   x := call lv_subst(l, k, v);
   x := call lv_simp(x);
@@ -86,6 +87,7 @@ l_model lvSubsimp_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
 /-! ## `lv_dist1(a, k, b)`: `max (imax a k) b` -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:115-125 ConLeche.Level.imaxRules -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.imaxRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def lvDist1 : FunDecl := lfn (a, k, b) locals (x) {
   x := call lh_mk(3, a, k);
   x := call lh_mk(2, x, b);
@@ -102,6 +104,7 @@ l_model lvDist1_spec (p : Prog) (hpm : p.lookup "lh_mk" = some lhMk)
 /-! ## `lv_dist2(a, j, k)`: `simplify (max (imax a j) (imax a k))` -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:115-125 ConLeche.Level.imaxRules -/
+-- con-leche: CHANGED since 0516f9bb — `ConLeche.Level.imaxRules` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose] def lvDist2 : FunDecl := lfn (a, j, k) locals (x, y) {
   x := call lh_mk(3, a, j);
   y := call lh_mk(3, a, k);

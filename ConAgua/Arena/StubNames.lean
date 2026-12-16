@@ -38,8 +38,8 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 /-! ## `reserved_rec_name(n)` -/
 
 /-- `pin_range_has(n, k, hi)`: `n` is one of the pins `k ‥ hi - 1` (`pin_at`, in order). -/
--- con-ron: ConRon/Arena/Core.lean:1296-1302 ConRon.Arena.natOpNames
--- con-ron: ConRon/Arena/Core.lean:1304-1310 ConRon.Arena.natDivModNames
+-- con-ron: ConRon/Arena/Core.lean:1284-1290 ConRon.Arena.natOpNames
+-- con-ron: ConRon/Arena/Core.lean:1292-1298 ConRon.Arena.natDivModNames
 @[no_expose] def pinRangeHas : FunDecl := lfn (n, k, hi) locals (w, r) {
   if hi <= k { return 0 };
   w := call pin_at(k);
@@ -52,7 +52,7 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 `String`, `String.ofByteArray`, `List`, `List.nil`, `List.cons`, `ByteArray`, `ByteArray.mk`,
 `Array`, `Array.mk`, `UInt8`, `UInt8.ofNat` (slots 1, 2, 3, 5, 52, 7, 8, 9, 54, 56‥60), all read
 first, as the twin builds its list. -/
--- con-ron: ConRon/Arena/Core.lean:2334-2356 ConRon.Arena.litGuardNames
+-- con-ron: ConRon/Arena/Core.lean:2322-2344 ConRon.Arena.litGuardNames
 @[no_expose, l_impl ConRon.Arena.litGuardNames]
 def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o, q, u) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
@@ -66,7 +66,7 @@ def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o,
 
 /-- `byte_op_has(n)`: `(← byteOpNames).contains n`: the pins `ByteArray.size`,
 `ByteArray.getAsNat!`, `UInt8.ofNat` (slots 64, 65, 60), all read first. -/
--- con-ron: ConRon/Arena/Core.lean:1320-1327 ConRon.Arena.byteOpNames
+-- con-ron: ConRon/Arena/Core.lean:1308-1315 ConRon.Arena.byteOpNames
 @[no_expose, l_impl ConRon.Arena.byteOpNames]
 def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
   a := call pin_at(61); b := call pin_at(62); c := call pin_at(57);
@@ -76,7 +76,7 @@ def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
 
 /-- `of_list_gate_has(n)`: `(← ofListGateNames).contains n`: the pins `String.ofList`,
 `Char.ofNat` (slots 6, 12), both read first. -/
--- con-ron: ConRon/Arena/Core.lean:1049-1055 ConRon.Arena.ofListGateNames
+-- con-ron: ConRon/Arena/Core.lean:1037-1043 ConRon.Arena.ofListGateNames
 @[no_expose, l_impl ConRon.Arena.ofListGateNames]
 def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
   a := call pin_at(6); b := call pin_at(11);
@@ -87,7 +87,7 @@ def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
 /-- `nat_op_name(n)`: one of the certified operations' names (`natOpNames`, pins 14‥20, then
 `natDivModNames`, pins 21‥28, then `byteOpNames`, then `ofListGateNames`): only a definition may
 take one. -/
--- con-ron: ConRon/Arena/Core.lean:1329-1342 ConRon.Arena.natOpName
+-- con-ron: ConRon/Arena/Core.lean:1317-1330 ConRon.Arena.natOpName
 @[no_expose, l_impl ConRon.Arena.natOpName]
 def natOpNameL : FunDecl := lfn (n) locals (r) {
   r := call pin_range_has(n, 13, 20);
@@ -102,7 +102,7 @@ def natOpNameL : FunDecl := lfn (n) locals (r) {
 
 /-- `reserved_rec_bool(n)`: `Bool` and its two constructors (pins 29, 30, 31), each read only when
 the chain reaches it. -/
--- con-ron: ConRon/Arena/Core.lean:2358-2368 ConRon.Arena.reservedRecBool
+-- con-ron: ConRon/Arena/Core.lean:2346-2356 ConRon.Arena.reservedRecBool
 @[no_expose, l_impl ConRon.Arena.reservedRecBool]
 def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
   b := call pin_at(28);
@@ -113,7 +113,7 @@ def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
   return u64(n == b)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:2370-2393 ConRon.Arena.reservedRecName -/
+/-- con-ron: ConRon/Arena/Core.lean:2358-2381 ConRon.Arena.reservedRecName -/
 @[no_expose, l_impl ConRon.Arena.reservedRecName]
 def reservedRecNameL : FunDecl := lfn (n) locals (r) {
   r := call lit_guard_has(n);
@@ -143,7 +143,7 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
 }
 
 /-- `name_rec(n)`: the name `n.rec`. -/
--- con-ron: ConRon/Arena/Inductives/BlockShape.lean:392-400 ConRon.Arena.blockRecNameSetOk
+-- con-ron: ConRon/Arena/Inductives/BlockShape.lean:388-396 ConRon.Arena.blockRecNameSetOk
 @[no_expose] def nameRecL : FunDecl := lfn (n) locals (o, s, pt, pb) {
   o := call pool_room(3);
   pt := ⦃o⦄.tier;
@@ -169,7 +169,7 @@ def reservedRecNameL : FunDecl := lfn (n) locals (r) {
 }
 
 /-- `name_rec_i(n, i)`: the name `n.rec_i` (`i` in decimal). -/
--- con-ron: ConRon/Arena/Inductives/RecCheck.lean:364-399 ConRon.Arena.targetRecPins
+-- con-ron: ConRon/Arena/Inductives/RecCheck.lean:363-398 ConRon.Arena.targetRecPins
 @[no_expose] def nameRecIL : FunDecl := lfn (n, i) locals (k, o, j, x, q, s, pt, pb) {
   k := call dec_len(i);
   o := call pool_room(k + 4);
