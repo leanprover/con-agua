@@ -60,9 +60,11 @@ import all ConAgua.Arena.LamStore
 import all ConAgua.Arena.LetStore
 import all ConAgua.Arena.LevelApd
 import all ConAgua.Arena.LevelEquiv
+import all ConAgua.Arena.LevelFlat
 import all ConAgua.Arena.LevelHeap
 import all ConAgua.Arena.LevelIntern
 import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelNormGo
 import all ConAgua.Arena.LevelNz
 import all ConAgua.Arena.LevelStore
 import all ConAgua.Arena.LevelSubstL
@@ -142,7 +144,6 @@ import all ConAgua.Front.ApplyDecl
 import all ConAgua.Front.ApplyExpr
 import all ConAgua.Front.Driver
 import all ConAgua.Front.Fields
-import all ConAgua.Front.FieldsDecl
 import all ConAgua.Front.IdTable
 import all ConAgua.Front.IndApply
 import all ConAgua.Front.IndFields
