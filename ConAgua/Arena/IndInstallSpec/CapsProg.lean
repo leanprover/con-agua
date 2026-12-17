@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Arena.DeclRec
 public import ConAgua.Arena.WhnfIota
-public import ConAgua.Arena.LevelZero
 
 @[expose] public section
 

@@ -4,7 +4,6 @@ import ConAgua.Arena.CoreWalks
 public import ConAgua.Arena.InstLP
 public import Std.Tactic.BVDecide.Normalize.Prop
 import ConAgua.Arena.DerRel
-public import ConAgua.Arena.LevelApd
 import ConAgua.L.WordOff
 
 @[expose] public section

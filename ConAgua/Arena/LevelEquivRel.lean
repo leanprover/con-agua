@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.LevelEquiv
 public import ConAgua.Arena.LevelNormGoRel
+import ConAgua.Arena.LevelFlatRel
 import ConAgua.Census.Attr
 import ConAgua.Arena.StoreRel
 

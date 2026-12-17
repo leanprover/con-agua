@@ -3,7 +3,6 @@ module
 meta import ConAgua.L.Semantics
 public import ConAgua.Arena.LevelNorm
 public import ConAgua.Arena.LevelFlat
-public import ConAgua.Arena.SlotGrow
 import ConAgua.Census.Attr
 import ConAgua.Arena.LevelGrindAttr
 import ConAgua.L.GrindAttr

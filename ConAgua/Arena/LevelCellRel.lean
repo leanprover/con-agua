@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Arena.LevelHeapRel
-public import ConAgua.Arena.LpCol
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 

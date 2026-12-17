@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.LevelNorm
 public import ConAgua.Arena.LevelCellRel
+public import ConAgua.Arena.LpCol
 public import ConAgua.Arena.LevelNFSpec
 -- `import all`: the proofs unfold `pieceEval`, `evalList`, `Holds` and `listLe`, which
 -- `ConLeche.Verify.Level` does not expose.

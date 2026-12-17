@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.LevelFlat
 public import ConAgua.Arena.LevelCellRel
+public import ConAgua.Arena.LpCol
 public import ConLeche.Verify.Level
 import ConAgua.Census.Attr
 -- `import all`: the proofs unfold `evalFlat`, `evalList`, `pieceEval` and `Holds`, which
