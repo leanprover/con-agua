@@ -55,13 +55,17 @@ def armText : Prog :=
 /-- The functions the theorem arm reaches. -/
 def thmArmFns : List FnName :=
   ["check_decl_thm", "erec_ci", "erec_alloc", "dlp_copy", "check_constant_val", "env_find",
-   "env_row_get", "reserved_contains", "reserved_from", "cv_lps", "er_to_iw", "iw_alloc",
-   "er_copy", "sl_nodup", "sl_contains", "loose_bvars_bounded_fast", "has_fvar_fast",
+   "env_row_get", "reserved_contains", "reserved_from", "cv_lps", "er_to_iw", "iw_alloc", "er_copy",
+   "sl_nodup", "sl_contains", "loose_bvars_bounded_fast", "has_fvar_fast",
    "all_level_params_defined", "consts_resolve_ffast", "infer_type_core", "ensure_sort_core",
-   "check_thm_val", "pin_word", "lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv",
-   "lv_eq", "lv_node", "lh_mk", "lg_add_const", "lg_add_guard", "lg_has", "lg_sub",
-   "lg_sub_cons", "lv_norm", "pc_all", "pc_any", "pc_le", "lq_put", "is_def_eq_core",
-   "env_push", "env_row_set"]
+   "check_thm_val", "pin_word", "lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq",
+   "lv_node", "lh_mk", "lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "pc_le", "lq_put",
+   "is_def_eq_core", "env_push", "env_row_set", "flat", "fl_succ", "fl_add1", "fl_union", "fl_ins",
+   "fl_prune", "fl_const", "fl_above", "fl_drop", "fl_any_off", "fl_beq", "fl_to_level", "add_off",
+   "equiv_nf", "lv_always_zero", "lv_zero", "lh_push", "is_simple", "norm_go", "nf_union", "nf_ins",
+   "nf_key_is", "lg_eq", "nf_succ", "nf_add1", "nf_imax", "nf_conds", "cd_add", "cd_any_in",
+   "cd_without", "nf_imax_go", "nf_extend", "lg_union", "lg_erase", "mm_find", "mm_put", "nf_min",
+   "nf_undom", "nf_keyeq", "nf_all_in", "nf_has"]
 
 /-- The functions the opaque arm reaches beyond the theorem arm's. -/
 def opqArmFns : List FnName :=

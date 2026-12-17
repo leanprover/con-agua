@@ -37,12 +37,39 @@ theorem checkerProg_cvgOwn0 : ∀ f ∈ cvgOwn0, checkerProg.lookup f = cvgProg.
 
 /-- `cvgFns` but `openFns`, part 1. -/
 def cvgOwn1 : List FnName :=
-  ["lg_add_const", "lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "lv_norm", "pc_all",
-   "pc_any", "pc_le"]
+  ["lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "pc_le", "flat", "fl_succ", "fl_add1",
+   "fl_union", "fl_ins", "fl_prune", "fl_const"]
 
 set_option maxRecDepth 100000 in
 theorem checkerProg_cvgOwn1 : ∀ f ∈ cvgOwn1, checkerProg.lookup f = cvgProg.lookup f :=
-  List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩⟩⟩⟩
+  List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
+
+/-- `cvgFns` but `openFns`, part 3. -/
+def cvgOwn3 : List FnName :=
+  ["fl_above", "fl_drop", "fl_any_off", "fl_beq", "fl_to_level", "add_off", "equiv_nf",
+   "lv_always_zero", "lv_zero", "lh_push", "is_simple", "norm_go"]
+
+set_option maxRecDepth 100000 in
+theorem checkerProg_cvgOwn3 : ∀ f ∈ cvgOwn3, checkerProg.lookup f = cvgProg.lookup f :=
+  List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
+
+/-- `cvgFns` but `openFns`, part 4. -/
+def cvgOwn4 : List FnName :=
+  ["nf_union", "nf_ins", "nf_key_is", "lg_eq", "nf_succ", "nf_add1", "nf_imax", "nf_conds",
+   "cd_add", "cd_any_in", "cd_without", "nf_imax_go"]
+
+set_option maxRecDepth 100000 in
+theorem checkerProg_cvgOwn4 : ∀ f ∈ cvgOwn4, checkerProg.lookup f = cvgProg.lookup f :=
+  List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
+
+/-- `cvgFns` but `openFns`, part 5. -/
+def cvgOwn5 : List FnName :=
+  ["nf_extend", "lg_union", "lg_erase", "mm_find", "mm_put", "nf_min", "nf_undom", "nf_keyeq",
+   "nf_all_in", "nf_has"]
+
+set_option maxRecDepth 100000 in
+theorem checkerProg_cvgOwn5 : ∀ f ∈ cvgOwn5, checkerProg.lookup f = cvgProg.lookup f :=
+  List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), List.forall_mem_cons.2 ⟨lk_agree rfl (by chk_lk), fun _ h => absurd h List.not_mem_nil⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 
 /-- `cvgFns` but `openFns`, part 2. -/
 def cvgOwn2 : List FnName :=
@@ -54,12 +81,16 @@ theorem checkerProg_cvgOwn2 : ∀ f ∈ cvgOwn2, checkerProg.lookup f = cvgProg.
 
 set_option maxRecDepth 100000 in
 theorem cvgOwn_of : ∀ f ∈ cvgFns, f ∉ openFns →
-    f ∈ cvgOwn0 ++ (cvgOwn1 ++ cvgOwn2) := by
+    f ∈ cvgOwn0 ++ (cvgOwn1 ++ (cvgOwn2 ++ (cvgOwn3 ++ (cvgOwn4 ++ cvgOwn5)))) := by
   decide +kernel
 
 theorem checkerProg_cvgAgree : ∀ f ∈ cvgFns, f ∉ openFns → checkerProg.lookup f = cvgProg.lookup f :=
   fun f hf ho => (List.mem_append.1 (cvgOwn_of f hf ho)).elim (checkerProg_cvgOwn0 f) fun h =>
-    (List.mem_append.1 h).elim (checkerProg_cvgOwn1 f) (checkerProg_cvgOwn2 f)
+    (List.mem_append.1 h).elim (checkerProg_cvgOwn1 f) fun h =>
+    (List.mem_append.1 h).elim (checkerProg_cvgOwn2 f) fun h =>
+    (List.mem_append.1 h).elim (checkerProg_cvgOwn3 f) fun h =>
+    (List.mem_append.1 h).elim (checkerProg_cvgOwn4 f) fun h =>
+    checkerProg_cvgOwn5 f h
 
 /-- `ivFns` but `openFns`, part 0. -/
 def ivOwn0 : List FnName :=

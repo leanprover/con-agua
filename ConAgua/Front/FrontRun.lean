@@ -22,6 +22,9 @@ import all ConAgua.Arena.LetStore
 import all ConAgua.Arena.LevelEquiv
 import all ConAgua.Arena.LevelHeap
 import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelFlat
+import all ConAgua.Arena.LevelNormGo
+import all ConAgua.Arena.LevelZero
 import all ConAgua.Arena.LevelNz
 import all ConAgua.Arena.LevelStore
 import all ConAgua.Arena.LevelSubstL
@@ -206,7 +209,7 @@ theorem frontAllProg_indFields : L.Front.Ind.IndFieldLookups frontAllProg := by
 theorem frontAllProg_indApply : L.Front.Ind.IndApplyLookups frontAllProg := by
   constructor
   · exact frontAllProg_decl
-  · constructor <;> rfl
+  · repeat' (first | rfl | constructor)
   all_goals rfl
 
 theorem frontAllProg_indInstall : L.Front.Ind.IndInstallLookups frontAllProg := by

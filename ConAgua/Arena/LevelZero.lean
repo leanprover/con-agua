@@ -6,6 +6,7 @@ import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LevelGrindAttr
 import ConAgua.L.GrindAttr
+import ConAgua.L.ModelGen
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -112,7 +113,7 @@ grind_pattern [level_grind] zeroW_m => zeroW (n + 1) m l
 grind_pattern [level_grind] zK_ne => zK n b (some (x, m₁))
 grind_pattern [level_grind] zK_zero => zK n b (some (0, m₁))
 
-/-- con-leche: ConLeche/Kernel/Level.lean:160-170 ConLeche.Level.zeronessOf -/
+/-- con-leche: ConLeche/Kernel/Level.lean:292-302 ConLeche.Level.zeronessOf -/
 @[no_expose, l_impl ConLeche.Level.zeronessOf]
 def lvZero : FunDecl := lfn (l) locals (g, a, b, x) {
   (g, a, b) := call lv_node(l);
@@ -321,7 +322,7 @@ Each runs `lv_zero` above the current heap top and puts the top back (`lv_zero_c
 }
 
 /-- `lv_always_zero(l)`: `Level.isAlwaysZero l`, the datum `ifAllZero []`. -/
--- con-leche: ConLeche/Kernel/Level.lean:172-177 ConLeche.Level.isAlwaysZero
+-- con-leche: ConLeche/Kernel/Level.lean:304-309 ConLeche.Level.isAlwaysZero
 @[no_expose, l_impl ConLeche.Level.isAlwaysZero]
 def lvAlwaysZero : FunDecl := lfn (l) locals (t0, z, t1) {
   t0 := CTL.u64[192];
@@ -330,6 +331,14 @@ def lvAlwaysZero : FunDecl := lfn (l) locals (t0, z, t1) {
   CTL.u64[192] := t0;
   return u64(z == 0) & u64(t1 == t0)
 }
+
+/-- **`lv_always_zero` is its model `azW`** (generated): `lv_zero`, the heap top put back. -/
+l_model lvAlwaysZero_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
+  (hpp : p.lookup "lh_push" = some lhPush) (hpz : p.lookup "lv_zero" = some lvZero)
+  (hp : p.lookup "lv_always_zero" = some lvAlwaysZero)
+  fns [hp ↦ azW]
+  specs [lvZero_spec p hpn hpp hpz n]
+  grind [arena_grind, level_grind]
 
 /-- `lh_contains(o, e, w)`: the heap words `[o, e)` contain `w`. -/
 -- con-ron: none — `List.contains` on a heap slice (L plumbing for the twin's list value)
@@ -344,7 +353,7 @@ def lvAlwaysZero : FunDecl := lfn (l) locals (t0, z, t1) {
 
 /-- `lv_zero_where_zero(s, u)`: `Level.zeroWhereZero s u`: `s` never zero, or `u` an `ifAllZero`
 whose parameters are all among `s`'s. -/
--- con-leche: ConLeche/Kernel/Level.lean:179-186 ConLeche.Level.zeroWhereZero
+-- con-leche: ConLeche/Kernel/Level.lean:433-440 ConLeche.Level.zeroWhereZero
 @[no_expose, l_impl ConLeche.Level.zeroWhereZero]
 def lvZeroWhereZero : FunDecl := lfn (s, u) locals (t0, zs, t1, zu, t2, j, c) {
   t0 := CTL.u64[192];

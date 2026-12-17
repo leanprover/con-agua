@@ -43,7 +43,7 @@ open L.Arena L.Ind
 
 /-- `lv_zero_caps(l)`: `(0, 0, 0)` for `never`, `(1, off, len)` for `ifAllZero` with the
 parameter names at `EREC[off ‥ off + len)`. -/
--- con-leche: ConLeche/Kernel/Level.lean:160-170 ConLeche.Level.zeronessOf
+-- con-leche: ConLeche/Kernel/Level.lean:292-302 ConLeche.Level.zeronessOf
 -- con-ron: ConRon/Arena/Core.lean:439-447 ConRon.Arena.formerZ
 @[no_expose] def lvZeroCapsL : FunDecl := lfn (l) locals (t0, z, n, q, u) {
   t0 := CTL.u64[192];

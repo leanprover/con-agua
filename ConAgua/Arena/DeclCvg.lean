@@ -63,10 +63,15 @@ def cvgProg : Prog :=
 /-- The functions `check_value_group` reaches. -/
 def cvgFns : List FnName :=
   ["iw_reset", "infer_type_core", "ensure_sort_core", "pin_word", "lvl_eq_c", "lq_find",
-   "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lh_mk", "lg_add_const",
-   "lg_add_guard", "lg_has", "lg_sub", "lg_sub_cons", "lv_norm", "pc_all", "pc_any", "pc_le",
-   "lq_put", "cv_lps", "er_to_iw", "iw_alloc", "er_copy", "loose_bvars_bounded_fast",
-   "has_fvar_fast", "all_level_params_defined", "consts_resolve_ffast", "is_def_eq_core"]
+   "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lh_mk", "lg_add_guard", "lg_has",
+   "lg_sub", "lg_sub_cons", "pc_le", "lq_put", "cv_lps", "er_to_iw", "iw_alloc", "er_copy",
+   "loose_bvars_bounded_fast", "has_fvar_fast", "all_level_params_defined", "consts_resolve_ffast",
+   "is_def_eq_core", "flat", "fl_succ", "fl_add1", "fl_union", "fl_ins", "fl_prune", "fl_const",
+   "fl_above", "fl_drop", "fl_any_off", "fl_beq", "fl_to_level", "add_off", "equiv_nf",
+   "lv_always_zero", "lv_zero", "lh_push", "is_simple", "norm_go", "nf_union", "nf_ins",
+   "nf_key_is", "lg_eq", "nf_succ", "nf_add1", "nf_imax", "nf_conds", "cd_add", "cd_any_in",
+   "cd_without", "nf_imax_go", "nf_extend", "lg_union", "lg_erase", "mm_find", "mm_put", "nf_min",
+   "nf_undom", "nf_keyeq", "nf_all_in", "nf_has"]
 
 /-- **The callees the declaration texts do not fix** (lane `loopt2`): real code in the checker's
 program, stubs in the texts (`cvgProg`, `ivProg`, `armText`): the core's entry points, the walks,

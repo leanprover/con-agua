@@ -57,9 +57,11 @@ public import ConAgua.Arena.LamStore
 public import ConAgua.Arena.LetStore
 public import ConAgua.Arena.LevelApd
 public import ConAgua.Arena.LevelEquiv
+public import ConAgua.Arena.LevelFlat
 public import ConAgua.Arena.LevelHeap
 public import ConAgua.Arena.LevelIntern
 public import ConAgua.Arena.LevelNorm
+public import ConAgua.Arena.LevelNormGo
 public import ConAgua.Arena.LevelNz
 public import ConAgua.Arena.LevelStore
 public import ConAgua.Arena.LevelSubstL
@@ -170,7 +172,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2131 functions, 0 of them stubs.
+2173 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -483,6 +485,7 @@ def checkerProg : Prog := [
   ("abstract_prefix_list", L.Ind.abstractPrefixList),
   ("add_1", L.Arena.add1),
   ("add_n", L.Arena.addN),
+  ("add_off", L.Arena.addOff),
   ("all_level_params_defined", L.Ind.allLevelParamsDefinedL),
   ("alpd_go", L.Ind.alpdGo),
   ("alpd_ls", L.Ind.alpdLs),
@@ -678,6 +681,9 @@ def checkerProg : Prog := [
   ("caps_eq_a", L.Ind.capsEqA),
   ("caps_eq_b", L.Ind.capsEqB),
   ("caps_eq_c", L.Ind.capsEqC),
+  ("cd_add", L.Arena.cdAdd),
+  ("cd_any_in", L.Arena.cdAnyIn),
+  ("cd_without", L.Arena.cdWithout),
   ("cert_ctx", L.Ind.certCtxL),
   ("cert_ctx_main", L.Ind.certCtxMainL),
   ("cert_ctx_pins", L.Ind.certCtxPinsL),
@@ -1060,6 +1066,7 @@ def checkerProg : Prog := [
   ("eq_at1", L.Ind.eqAt1L),
   ("eq_stored", L.Ind.eqStoredL),
   ("eq_str", L.Ind.eqStrL),
+  ("equiv_nf", L.Arena.equivNF),
   ("er_copy", L.Ind.erCopy),
   ("er_copy_er", L.Ind.erCopyEr),
   ("er_from_iw", L.Ind.erFromIw),
@@ -1113,11 +1120,25 @@ def checkerProg : Prog := [
   ("find_rule", L.Arena.findRuleL),
   ("find_table", L.Arena.findTableL),
   ("fire_levels_at", L.Ind.fireLevelsAt),
+  ("fl_above", L.Arena.flAbove),
+  ("fl_add1", L.Arena.flAdd1),
+  ("fl_any_le", L.Arena.flAnyLe),
+  ("fl_any_off", L.Arena.flAnyOff),
+  ("fl_beq", L.Arena.flBeq),
   ("fl_clear", L.Arena.memoClearG L.Arena.flSch),
+  ("fl_const", L.Arena.flConst),
+  ("fl_drop", L.Arena.flDrop),
   ("fl_find", L.Arena.memoFindG L.Arena.flSch),
   ("fl_go", L.Arena.flGo),
+  ("fl_ins", L.Arena.flIns),
+  ("fl_le", L.Arena.flLe),
   ("fl_node", L.Arena.flNode),
+  ("fl_prune", L.Arena.flPrune),
   ("fl_put", L.Arena.memoPutG L.Arena.flSch),
+  ("fl_succ", L.Arena.flSucc),
+  ("fl_to_level", L.Arena.flToLevel),
+  ("fl_union", L.Arena.flUnion),
+  ("flat", L.Arena.flatL),
   ("fld_alloc", L.Front.Ind.fldAlloc),
   ("fld_put", L.Front.Ind.fldPut),
   ("flush_caches", L.Arena.flushCachesL),
@@ -1501,6 +1522,7 @@ def checkerProg : Prog := [
   ("is_nat_zero", L.Arena.isNatZeroL),
   ("is_proof_fast", L.Arena.isProofFastL),
   ("is_prop_type", L.Arena.isPropTypeL),
+  ("is_simple", L.Arena.isSimpleL),
   ("is_stmt_kind", L.Arena.isStmtKindL),
   ("is_valid_utf8_ty_ok", L.Ind.isValidUTF8TyOkL),
   ("iw_alloc", L.Ind.iwAlloc),
@@ -1546,6 +1568,7 @@ def checkerProg : Prog := [
   ("lds_unfold2", L.Arena.ldsUnfold2L),
   ("leaf_guard", L.Arena.leafGuardL),
   ("leaf_mem", L.Arena.leafMemL),
+  ("leq_nf", L.Arena.leqNF),
   ("letE_find", L.Arena.letFind),
   ("letE_push", L.Arena.letPush),
   ("level_fresh", L.Front.levelFresh),
@@ -1555,11 +1578,13 @@ def checkerProg : Prog := [
   ("lf_clear", L.Arena.memoClearG L.Arena.lfSch),
   ("lf_find", L.Arena.memoFindG L.Arena.lfSch),
   ("lf_put", L.Arena.memoPutG L.Arena.lfSch),
-  ("lg_add_const", L.Arena.lgAddConst),
   ("lg_add_guard", L.Arena.lgAddGuard),
+  ("lg_eq", L.Arena.lgEq),
+  ("lg_erase", L.Arena.lgErase),
   ("lg_has", L.Arena.lgHas),
   ("lg_sub", L.Arena.lgSub),
   ("lg_sub_cons", L.Arena.lgSubCons),
+  ("lg_union", L.Arena.lgUnion),
   ("lh_contains", L.Arena.lhContains),
   ("lh_mk", L.Arena.lhMk),
   ("lh_push", L.Arena.lhPush),
@@ -1647,7 +1672,6 @@ def checkerProg : Prog := [
   ("lv_mem", L.Arena.lvMemG L.Ind.IW),
   ("lv_never", L.Arena.lvNever),
   ("lv_node", L.Arena.lvNode),
-  ("lv_norm", L.Arena.lvNorm),
   ("lv_nz", L.Arena.lvNz),
   ("lv_spw", L.Arena.lvSpwG L.Arena.LH),
   ("lv_sub_int", L.Arena.lvSubInt),
@@ -1712,6 +1736,8 @@ def checkerProg : Prog := [
   ("mk_let", L.Arena.mkLet),
   ("mk_proj", L.Arena.mkProj),
   ("mk_target_major", L.Ind.mkTargetMajor),
+  ("mm_find", L.Arena.mmFind),
+  ("mm_put", L.Arena.mmPut),
   ("mul_row", L.Arena.mulRow),
   ("mul_win", L.Arena.mulWin),
   ("mul_zeros", L.Arena.mulZeros),
@@ -1900,6 +1926,20 @@ def checkerProg : Prog := [
   ("nest_uniform_ok", L.Ind.nestUniformOkL),
   ("nest_walk_stack", L.Ind.nestWalkStackL),
   ("next_member", L.Scan.Member.nextMember),
+  ("nf_add1", L.Arena.nfAdd1),
+  ("nf_all_in", L.Arena.nfAllIn),
+  ("nf_conds", L.Arena.nfConds),
+  ("nf_extend", L.Arena.nfExtend),
+  ("nf_has", L.Arena.nfHas),
+  ("nf_imax", L.Arena.nfImax),
+  ("nf_imax_go", L.Arena.nfImaxGo),
+  ("nf_ins", L.Arena.nfIns),
+  ("nf_key_is", L.Arena.nfKeyIs),
+  ("nf_keyeq", L.Arena.nfKeyEq),
+  ("nf_min", L.Arena.nfMin),
+  ("nf_succ", L.Arena.nfSucc),
+  ("nf_undom", L.Arena.nfUndom),
+  ("nf_union", L.Arena.nfUnion),
   ("nid_sp_clear", L.Checker.nidSpClear),
   ("nnum_find", L.Arena.nnumFind),
   ("nnum_push", L.Arena.nnumPush),
@@ -1913,6 +1953,7 @@ def checkerProg : Prog := [
   ("node_lit_bytes", L.Front.nodeLitBytes),
   ("node_lit_str", L.Front.nodeLitStr),
   ("node_proj", L.Front.nodeProj),
+  ("norm_go", L.Arena.normGo),
   ("not_proof_fast", L.Arena.notProofFastL),
   ("nsp_find", L.Arena.memoFindG (L.Front.spS L.Front.NID)),
   ("nsp_put", L.Arena.memoPutG (L.Front.spS L.Front.NID)),
@@ -2215,6 +2256,7 @@ def checkerProg : Prog := [
   ("shr_n", L.Arena.shrN),
   ("side_record", L.Arena.sideRecordL),
   ("side_records", L.Arena.sideRecordsL),
+  ("simple_le", L.Arena.simpleLeL),
   ("size_bytes", L.Arena.sizeBytesL),
   ("skip_after_element", L.Scan.Skip.skipAfterElement),
   ("skip_after_member", L.Scan.Skip.skipAfterMember),
@@ -2346,6 +2388,8 @@ def checkerProg : Prog := [
   ("subst_pw_at", L.Arena.substPWAtL),
   ("succ_find", L.Arena.succFind),
   ("succ_push", L.Arena.succPush),
+  ("sv_base", L.Arena.svBase),
+  ("sv_k", L.Arena.svK),
   ("ta_clear", L.Arena.memoClearG L.Ind.taSch),
   ("ta_find", L.Arena.memoFindG L.Ind.taSch),
   ("ta_put", L.Arena.memoPutG L.Ind.taSch),

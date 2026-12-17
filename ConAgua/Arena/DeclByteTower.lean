@@ -2,7 +2,6 @@ module
 
 public import ConAgua.Arena.DeclByteGuard
 public import ConAgua.Arena.WhnfProjRefine
-public import ConAgua.Arena.LevelZero
 import ConAgua.Arena.WhnfProjRefine2
 import ConAgua.Arena.ProjGuardRef
 import ConAgua.Arena.IndPartsSpec.RecTW

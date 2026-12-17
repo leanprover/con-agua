@@ -37,7 +37,7 @@ open scoped Lean.Order
 namespace L.Arena
 
 /-- `lv_lookup` with the keys on the spine stack and the values in the limb pool.
-con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst -/
+con-leche: ConLeche/Kernel/Level.lean:22-33 ConLeche.Level.subst -/
 @[no_expose] def lpLookup : FunDecl := lfn (ko, kc, vo, vc, w) locals (f, v) {
   if kc == 0 || vc == 0 { return (0, 0) };
   if SPN.u64[ko] == w { return (1, POOL⦃vo⦄) };
@@ -46,8 +46,8 @@ con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst -/
 }
 
 /-- `lv_substl` over `lp_lookup`.
-con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst
-con-leche: ConLeche/Kernel/Level.lean:20-31 ConLeche.Level.subst.go -/
+con-leche: ConLeche/Kernel/Level.lean:22-33 ConLeche.Level.subst
+con-leche: ConLeche/Kernel/Level.lean:22-33 ConLeche.Level.subst.go -/
 @[no_expose] def lpSubstL : FunDecl := lfn (l, ko, kc, vo, vc) locals (g, a, b, x, y, f, v) {
   (g, a, b) := call lv_node(l);
   if g == 0 { return l };

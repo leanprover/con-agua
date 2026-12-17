@@ -11,7 +11,7 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "91712d9df7ab38c856fe26a3e525c642a01aa999"
+    20  rev = "12d181e6125fc2fdd794f52151a4e35f85aea0b8"
     21  subDir = "proof"
 
 == main.c#L1-L44
@@ -771,9 +771,9 @@
    248    | .ok v => ∃ y a', T.run a = .ok (y, a') ∧ R v y a'
    249    | .error e => G → ErrClaim T a e
 
-== ConAgua/Checker/NoVerdictClosed.lean#L243-L244
-   243  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
-   244    closedNV_of_all nvTree.eq checkerProg_nvChk
+== ConAgua/Checker/NoVerdictClosed.lean#L245-L246
+   245  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
+   246    closedNV_of_all nvTree.eq checkerProg_nvChk
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
@@ -836,13 +836,13 @@
    132    return 9223372036854775808 + cnt
    133  }
 
-== ConAgua/Arena/LevelEquiv.lean#L135-L140
-   135  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
-   136  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
-   137    if ⟦h⟧.tag != 0 { abort };
-   138    (t, i) := node LVLS⟦h⟧;
-   139    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
-   140  }
+== ConAgua/Arena/LevelEquiv.lean#L199-L204
+   199  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
+   200  @[no_expose] def lsNode : FunDecl := lfn (h) locals (t, i) {
+   201    if ⟦h⟧.tag != 0 { abort };
+   202    (t, i) := node LVLS⟦h⟧;
+   203    return (LVLS⟨t, i⟩.o, LVLS⟨t, i⟩.l)
+   204  }
 
 == ConAgua/L/Syntax.lean#L118-L148
    118  /-- Word expressions. Reading an array can fail (out of bounds); nothing else can. -/
@@ -1673,27 +1673,27 @@
     29    let l := Tab.ofArrs (checkerArrays.ids .byte) (checkerWordRows.map fun d => (d.id, d.tiered)) t.rom t.nres t.ng
     30    { l with mins := checkerArrays.mins, tbl := checkerArrays.tblArr.map fun x => (x.1, l.tblBase) }
 
-== ConAgua/Arena/LevelEquiv.lean#L105-L116
-   105  
-   106  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
-   107  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
-   108  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
-   109  `lvlEq_refines`). -/
-   110  -- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
-   111  @[no_expose, l_impl ConRon.Arena.lvlEq?]
-   112  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
-   113    CTL.u64[192] := 0;
-   114    z := call lv_equiv(u, v);
-   115    return z
-   116  }
+== ConAgua/Arena/LevelEquiv.lean#L170-L181
+   170  /-- con-ron's `lvlEq?` (`Arena/Core.lean:129`) on two level handles: the level algorithm on a
+   171  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
+   172  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
+   173  `lvlEq_refines`). -/
+   174  -- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+   175  @[no_expose, l_impl ConRon.Arena.lvlEq?]
+   176  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
+   177    CTL.u64[192] := 0;
+   178    z := call lv_equiv(u, v);
+   179    return z
+   180  }
+   181  
 
-== ConAgua/Arena/LevelEquiv.lean#L118-L123
-   118  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
-   119  l_model lvlEq_spec (p : Prog) (hp : NormProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
-   120      (hpl : p.lookup "lvl_eq" = some lvlEqL)
-   121    fns [hpl ↦ lvlEqW]
-   122    specs [lvEquiv_spec p hp hpe n]
-   123    grind [arena_grind, level_grind]
+== ConAgua/Arena/LevelEquiv.lean#L182-L187
+   182  /-- **`lvl_eq`** (generated): `lvlEqW`, the heap reset, then `lv_equiv`. -/
+   183  l_model lvlEq_spec (p : Prog) (hp : NormProg p) (hpe : p.lookup "lv_equiv" = some lvEquiv)
+   184      (hpl : p.lookup "lvl_eq" = some lvlEqL)
+   185    fns [hpl ↦ lvlEqW]
+   186    specs [lvEquiv_spec p hp hpe n]
+   187    grind [arena_grind, level_grind]
 
 == ConAgua/Arena/LevelArena.lean#L262-L267
    262  theorem lvlEq_refines {m m' : Mem} {a : AState} (hR : ArenaR m a)
@@ -2461,7 +2461,7 @@
     44  | D60 | `Front/LineRec.lean` `line_rec` (`lrArmLit`: payload `18`), `Front/ApplyExpr.lean` `expr_node` | con-leche's `scanQuotedNat` (task #641) reads a `natVal` digit string written with escapes by decoding it (`scanString`, `decimalValue?`) | Stage B validates it as con-leche does (`spell_slow`, `esc_digits`), but the single pass marks such a literal payload `18`, which `expr_node` does not apply (`abort`, class 0) | completeness (exit 3 where the twin accepts; lean4export never escapes digits, no fixture has one) | ronsync13 | accepted by maintainer ruling (2026-12-02): lean4export never escapes digits, and requiring ASCII digits in the schema would cut across the JSON/schema split, so the divergence stays. If it is ever closed: decode the digits into the limb pool and apply them: an L function `nat_dec_esc(c, d)` (`esc_next` digit by digit, `nat_mad(top, n, 10, digit)` and the carry limb, as `nat_dec_chunks`' loop), `node_lit` at payload `18`, its value against `decimalValue?` of `decN` (`NatDecLink`'s `madW_val`/`dec_step` pattern with `EscLink`'s walk), `ExprR`'s `natVal` case `18` with that relation, `ApplyExprRefine`'s arm. Not done in ronsync13: estimated larger than the rest of that sync (≈ 500 lines of new proof, the program tables and closure lists). Fixtures: `natval_escaped_digits` (con-leche 0), `natval_escaped_wrong` (1), `docs/design/ronsync13.md` §4 |
     45  | D9 | `Front/IdTable.lean` `tbl_put` | `IdTable.insert` pushes at the frontier without bound (`Array.push` reallocates) | the dense array stops at its fixed capacity; later ids go to the sparse memo (aborting at its 3/4 load) | none within capacity (the capacity rule) | – | by design: the capacity rule (a full array aborts by design) |
     46  | D13 | DESIGN.md (`readLC`/`readNC`/`readLsC`) | readback caches | not mirrored: L never reads back (the level algorithms work on handles) | none | – | by design: L works on handles and never reads back |
-    47  | D64 | `Arena/LevelNorm.lean` (`lv_norm`, `pc_le`, `pc_any`, `pc_all`) | con-ron keeps a guard and the piece list as `Vec`s in the reverse order of con-leche's `List`s (pushes for conses) | the guard and piece lists are heap cells in con-leche's order (a cell in front is a cons); `subsetNames h (x :: g)` without building the cell, as con-ron | none | – | by design: every reader is order-blind; L follows the cited con-leche text |
+    47  | D64 | `Arena/LevelNorm.lean`, `LevelNormGo.lean`, `LevelFlat.lean` (`nf_ins`, `lg_union`, `norm_go`, `mm_find`/`mm_put`, `fl_ins`) | con-ron's port of con-leche #678 (its porting ruling's free choices): the normal form a `Vec<Piece>` with set-guards (a new key pushed last), the memo a `ron::HashMap<Level, Vec<Piece>>` keyed by the level (hash, then structure), the cheap stage ordered by the port's hash | the same association list with set-guards, as heap cells (a new key last; a guard union conses the missing names); the memo a persistent binary trie on the heap keyed by the level pointer (branching on `l * golden`; the store interns its levels, so its equal levels are one pointer; a heap-built level misses and is recomputed); the cheap stage ordered by the base pointer's word | none on the verdicts (each stage is proved against `Level.eval`, the normal-form stage complete); a memo miss on equal levels at two pointers costs a recomputation | – | by design: the porting ruling leaves the map, the guard encoding, the memo and the piece order to the port |
     48  | D15 | DESIGN.md (lane `induct`); ROADMAP §3(b) | every `CheckMode`, `checkFuel` | the `.verified` mode only, no `checkFuel` | none | – | by design: only the `.verified` mode is checked |
     49  | D16 | the abort sites (`fail R`, `ConAgua/Arena/Reasons.lean`) | each `fail` has its kind (`invalid`, `notImplemented`, `internal`, `native`) and message | an abort carries a class (reject, decline, other) and a reason: the twin's reject/decline sites are labelled with the twin's message; class 0 (exit 3) at every capacity or defensive check (an unresolved constant decides its kind as the twin does, `unresolved_consts_error`: a string literal before `String` or a use of `sorryAx` declines, anything else rejects; its two walks, `has_str_lit_go` and `ue_mentions_go`, drop the twin's memo so the error path writes nothing: the same answer, but exponential time on a heavily shared term, error path only) | completeness of the verdict only: L says `error` where the twin rejects or declines | – | by design: the classes are proved (a reject or decline is the twin's, the final theorems); the messages are not part of the theorem |
     50  | D17 | Stage B `validate` / `scan_string` (DESIGN.md, lane `stageb`) | `feed_chunk` asks `newline_from`; con-leche decodes a whole string, then checks UTF-8 | does not ask (same error, same line); checks each raw run between escapes (proved equivalent) | none | – | by design: proved equivalent |

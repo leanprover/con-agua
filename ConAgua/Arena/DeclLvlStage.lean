@@ -7,6 +7,9 @@ import all ConAgua.Arena.IndIface
 import all ConAgua.Arena.LevelEquiv
 import all ConAgua.Arena.LevelHeap
 import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelFlat
+import all ConAgua.Arena.LevelNormGo
+import all ConAgua.Arena.LevelZero
 import all ConAgua.Arena.LevelNz
 import all ConAgua.Arena.LevelSubstL
 import all ConAgua.Arena.MemoLib
@@ -78,9 +81,14 @@ def lvlC : List Word := stepC.filter fun x => x ≠ 129 ∧ x ≠ 130 ∧ x ≠ 
 
 /-- The functions `lvl_eq_c` reaches. -/
 def lvlFns : List FnName :=
-  ["lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lv_norm",
-   "lh_mk", "lg_add_const", "lg_add_guard", "lg_has", "pc_all", "pc_any", "pc_le", "lg_sub",
-   "lg_sub_cons", "lq_put"]
+  ["lvl_eq_c", "lq_find", "lvl_eq_rec", "lvl_eq", "lv_equiv", "lv_eq", "lv_node", "lh_mk",
+   "lg_add_guard", "lg_has", "pc_le", "lg_sub", "lg_sub_cons", "lq_put", "flat", "fl_succ",
+   "fl_add1", "fl_union", "fl_ins", "fl_prune", "fl_const", "fl_above", "fl_drop", "fl_any_off",
+   "fl_beq", "fl_to_level", "add_off", "equiv_nf", "lv_always_zero", "lv_zero", "lh_push",
+   "is_simple", "norm_go", "nf_union", "nf_ins", "nf_key_is", "lg_eq", "nf_succ", "nf_add1",
+   "nf_imax", "nf_conds", "cd_add", "cd_any_in", "cd_without", "nf_imax_go", "nf_extend",
+   "lg_union", "lg_erase", "mm_find", "mm_put", "nf_min", "nf_undom", "nf_keyeq", "nf_all_in",
+   "nf_has"]
 
 theorem lvlText_closed : closedA cvgProg lvlA lvlC lvlFns = true := by decide +kernel
 
