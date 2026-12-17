@@ -6,6 +6,7 @@ import ConAgua.Census.Attr
 import ConAgua.Arena.GrindAttr
 import ConAgua.Arena.LevelGrindAttr
 import ConAgua.L.GrindAttr
+import ConAgua.L.ModelGen
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
@@ -330,6 +331,14 @@ def lvAlwaysZero : FunDecl := lfn (l) locals (t0, z, t1) {
   CTL.u64[192] := t0;
   return u64(z == 0) & u64(t1 == t0)
 }
+
+/-- **`lv_always_zero` is its model `azW`** (generated): `lv_zero`, the heap top put back. -/
+l_model lvAlwaysZero_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
+  (hpp : p.lookup "lh_push" = some lhPush) (hpz : p.lookup "lv_zero" = some lvZero)
+  (hp : p.lookup "lv_always_zero" = some lvAlwaysZero)
+  fns [hp ↦ azW]
+  specs [lvZero_spec p hpn hpp hpz n]
+  grind [arena_grind, level_grind]
 
 /-- `lh_contains(o, e, w)`: the heap words `[o, e)` contain `w`. -/
 -- con-ron: none — `List.contains` on a heap slice (L plumbing for the twin's list value)

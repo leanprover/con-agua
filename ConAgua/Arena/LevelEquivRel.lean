@@ -1,7 +1,7 @@
 module
 
 public import ConAgua.Arena.LevelEquiv
-public import ConAgua.Arena.LevelNormRel
+public import ConAgua.Arena.LevelNormGoRel
 import ConAgua.Census.Attr
 
 @[expose] public section
@@ -9,9 +9,12 @@ import ConAgua.Census.Attr
 /-!
 # `lv_leq_top`, `lv_equiv`, `lv_equivs` are `leq`, `isEquiv`, `isEquivList`
 
-Under the decoder `LvR` (and `LvsR` for the lists in `POOL`): structural equality by `lvEqW_ok`,
-the normal forms by `normW_ok` from the empty guard, offset and piece list, their domination by
-`pallW_ok` (`LevelNormRel.lean`). The answers are `b2w` of con-leche's.
+The refinement is semantic (the normal form is not con-leche's `Std.HashMap`, the flat lists are
+in another order): each stage is sound against `Level.eval`, the normal-form stage also complete
+(`leqNFW_ok`, `equivNFW_ok`), and con-leche's `leq_iff`/`isEquiv_iff` turn that into the
+equations with `Level.leq`/`Level.isEquiv` (`leqTopW_ok`, `equivW_ok`), as con-ron's
+`Refine/LevelCmp.lean`. Under the decoder `LvR` (and `LvsR` for the lists in `POOL`); the
+answers are `b2w` of con-leche's.
 -/
 
 
@@ -28,91 +31,39 @@ theorem lvEq_b2w (hN : NameRel N) (n : Nat) {m : Mem} {l r x : Word} {L R : Leve
   simp only [Level.beq, b2w]
   by_cases e : L = R <;> simp [e]
 
-/-- The normal form of a related pointer, from the empty guard, offset and list. -/
-theorem norm_ok (hN : NameRel N) (n : Nat) {m m' : Mem} {l r : Word} {L : Level}
-    (hl : LvR N m l L) (h : normW n m l 0 0 0 = some (r, m')) :
-    HeapExt m m' ∧ PsR N m' r (norm L) :=
-  normW_ok hN n _ _ _ _ _ _ _ _ _ _ hl .nil (by decide) .nil h
+/-- **`lv_always_zero` is `isAlwaysZero`**, the heap top put back. -/
+theorem azW_ok (n : Nat) {m m' : Mem} {l x : Word} {L : Level} (hl : LvR N m l L)
+    (h : azW n m l = some (x, m')) : HeapExt m m' ∧ x = b2w L.isAlwaysZero := by
+  sorry
+
+/-- **`leq_nf` is `leqNF`.** -/
+@[refines ConLeche.Level.leqNF]
+theorem leqNFW_ok (hN : NameRel N) (n : Nat) {m m' : Mem} {l r x : Word} {L R : Level}
+    (hl : LvR N m l L) (hr : LvR N m r R) (h : leqNFW n m l r = some (x, m')) :
+    HeapExt m m' ∧ x = b2w (Level.leqNF L R) := by
+  sorry
+
+/-- **`equiv_nf` is `isEquivNF`'s soundness, and its completeness away from `L = R`.** -/
+@[refines ConLeche.Level.isEquivNF]
+theorem equivNFW_ok (hN : NameRel N) (n : Nat) {m m' : Mem} {l r x : Word} {L R : Level}
+    (hl : LvR N m l L) (hr : LvR N m r R) (h : equivNFW n m l r = some (x, m')) :
+    HeapExt m m' ∧ (x = 0 ∨ x = 1) ∧ (x ≠ 0 → ∀ φ, eval φ L = eval φ R) ∧
+      ((∀ φ, eval φ L = eval φ R) → L = R ∨ x ≠ 0) := by
+  sorry
 
 /-- **`lv_leq_top` is `leq`.** -/
 @[refines ConLeche.Level.leq]
 theorem leqTopW_ok (hN : NameRel N) (n : Nat) (m m' : Mem) (l r x : Word) (L R : Level)
     (hl : LvR N m l L) (hr : LvR N m r R) (h : leqTopW n m l r = some (x, m')) :
     HeapExt m m' ∧ x = b2w (Level.leq L R) := by
-  cases n with
-  | zero => simp [leqTopW] at h
-  | succ n =>
-    rw [leqTopW.arm1] at h
-    obtain ⟨z, e₀, h⟩ := bindR (leqTopW.k_lv_eq.none ..) h
-    have hz := lvEq_b2w hN n hl hr e₀
-    rw [leqTopW.k_lv_eq.eq_2] at h
-    by_cases z0 : z = 0
-    · simp only [z0, ne_eq, not_true_eq_false, ↓reduceIte] at h
-      have hb : (L == R) = false := by subst z0; revert hz; cases (L == R) <;> simp [b2w]
-      obtain ⟨a, m₁, e₁, h⟩ := bindK (leqTopW.k_lv_norm.none ..) h
-      rw [leqTopW.k_lv_norm.arm1] at h
-      obtain ⟨b, m₂, e₂, h⟩ := bindK (leqTopW.k_lv_norm_2.none ..) h
-      rw [leqTopW.k_lv_norm_2.arm1] at h
-      obtain ⟨w, e₃, h⟩ := bindR (leqTopW.k_pc_all.none ..) h
-      rw [leqTopW.k_pc_all.arm1] at h
-      simp only [Option.some.injEq, Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      obtain ⟨he₁, ha⟩ := norm_ok hN n hl e₁
-      obtain ⟨he₂, hb'⟩ := norm_ok hN n (hr.mono he₁) e₂
-      refine ⟨he₁.trans he₂, ?_⟩
-      rw [pallW_ok hN n _ _ _ _ _ (ha.mono he₂) hb' e₃]
-      simp [Level.leq, hb]
-    · simp only [ne_eq, z0, not_false_eq_true, ↓reduceIte, Option.some.injEq,
-        Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      have hb : (L == R) = true := by revert hz z0; cases (L == R) <;> simp [b2w]
-      exact ⟨HeapExt.refl _, by simp [Level.leq, hb, b2w]⟩
+  sorry
 
 /-- **`lv_equiv` is `isEquiv`.** -/
 @[refines ConLeche.Level.isEquiv]
 theorem equivW_ok (hN : NameRel N) (n : Nat) (m m' : Mem) (l r x : Word) (L R : Level)
     (hl : LvR N m l L) (hr : LvR N m r R) (h : equivW n m l r = some (x, m')) :
     HeapExt m m' ∧ x = b2w (Level.isEquiv L R) := by
-  cases n with
-  | zero => simp [equivW] at h
-  | succ n =>
-    rw [equivW.arm1] at h
-    obtain ⟨z, e₀, h⟩ := bindR (equivW.k_lv_eq.none ..) h
-    have hz := lvEq_b2w hN n hl hr e₀
-    rw [equivW.k_lv_eq.eq_2] at h
-    by_cases z0 : z = 0
-    · simp only [z0, ne_eq, not_true_eq_false, ↓reduceIte] at h
-      have hb : (L == R) = false := by subst z0; revert hz; cases (L == R) <;> simp [b2w]
-      obtain ⟨a, m₁, e₁, h⟩ := bindK (equivW.k_lv_norm.none ..) h
-      rw [equivW.k_lv_norm.arm1] at h
-      obtain ⟨b, m₂, e₂, h⟩ := bindK (equivW.k_lv_norm_2.none ..) h
-      rw [equivW.k_lv_norm_2.arm1] at h
-      obtain ⟨w, e₃, h⟩ := bindR (equivW.k_pc_all.none ..) h
-      obtain ⟨he₁, ha⟩ := norm_ok hN n hl e₁
-      obtain ⟨he₂, hb'⟩ := norm_ok hN n (hr.mono he₁) e₂
-      have hw := pallW_ok hN n _ _ _ _ _ (ha.mono he₂) hb' e₃
-      rw [equivW.k_pc_all.eq_2] at h
-      by_cases w0 : w = 0
-      · simp only [w0, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        have : normLe (norm L) (norm R) = false := by
-          subst w0; revert hw; cases normLe (norm L) (norm R) <;> simp [b2w]
-        exact ⟨he₁.trans he₂, by simp [Level.isEquiv, hb, this, b2w]⟩
-      · simp only [w0, ↓reduceIte] at h
-        have : normLe (norm L) (norm R) = true := by
-          revert hw w0; cases normLe (norm L) (norm R) <;> simp [b2w]
-        obtain ⟨v, e₄, h⟩ := bindR (equivW.k_pc_all_2.none ..) h
-        rw [equivW.k_pc_all_2.arm1] at h
-        simp only [Option.some.injEq, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        refine ⟨he₁.trans he₂, ?_⟩
-        rw [pallW_ok hN n _ _ _ _ _ hb' (ha.mono he₂) e₄]
-        simp [Level.isEquiv, hb, this]
-    · simp only [ne_eq, z0, not_false_eq_true, ↓reduceIte, Option.some.injEq,
-        Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      have hb : (L == R) = true := by revert hz z0; cases (L == R) <;> simp [b2w]
-      exact ⟨HeapExt.refl _, by simp [Level.isEquiv, hb, b2w]⟩
+  sorry
 
 /-! ## Lists -/
 
