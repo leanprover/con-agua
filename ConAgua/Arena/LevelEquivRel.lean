@@ -32,9 +32,6 @@ theorem lvEq_b2w (hN : NameRel N) (n : Nat) {m : Mem} {l r x : Word} {L R : Leve
   simp only [Level.beq, b2w]
   by_cases e : L = R <;> simp [e]
 
-theorem b2w_ne_zero {a : Bool} : b2w a ≠ 0 ↔ a = true := by
-  cases a <;> simp [b2w]
-
 /-- The heap top put back after a run that only grew the heap: still `HeapExt`. -/
 theorem HeapExt.reset_top {m m₁ : Mem} (he : HeapExt m m₁) :
     HeapExt m (m₁.set64 CTL 192 (htop m)) := by
