@@ -68,20 +68,32 @@ the normal-form stage complete, and con-leche's `leq_iff`/`isEquiv_iff`/`leqNF_i
   form (con-ron's abstract `canon_abs` and its lemmas, ported onto `KeyEq`/`NFOK`).
 * `LevelEquivRel.lean`: `azW_ok`, `leqNFW_ok`, `equivNFW_ok`, `leqTopW_ok`, `equivW_ok`.
 
-Proofs about level code: about +3 700 lines (10 files, 4 730 lines with the L code), −800.
+The level files (L code and proofs, 15 files): +4 094 / −564 lines.
 
 **Generated data and lists**: the program (2173 functions, 0 stubs; 2 gone, 44 new), the call
 closures, `checker.s`; the hand-kept function lists that name level functions follow the new
 closures (`LoopDeclAgree`'s `cvgOwn` chunks: 1, 3, 4, 5); the modules whose closure checks
 unfold the level functions `import all` the three new L modules.
 
+Census links: `mm_find`/`mm_put` and their refinements name `normGo` (`Memo` is a type, not a
+census target); their citations still name `Memo`.
+
 **Deviations**: D64 rewritten (representation only: association list with set-guards as
 con-ron, a pointer-keyed heap trie for the memo, the flat order by pointer word).
 
 ## 3. Checks
 
-* Verdicts (`diff-e2e`, con-leche e3f386af's tests): 847/847 agree (484 accepted, 363 not);
-  the new fixtures `level_dup_chain`, `level_dag_tower` accept.
+* `scripts/gates.sh --all` (`CON_RON` the 12d181e6 build in `_tmp/ref/con-ron-12d1`): 17 OK.
+  Every one of the 127 Lean files the sync changed was elaborated in this worktree with the shared
+  cache kept out (`LAKE_COLD=1`), no warning. `provenance.py check --strict`: 1854 citations, all
+  exact at con-ron 12d181e6, con-leche e3f386af; no marker left. `bump-con-ron.sh --check` ok,
+  `asm_file.py` both parsers agree (`pins.bin` unchanged), `make check` ok. No `sorry`, no axiom.
+* `diff-e2e --refs` (con-leche e3f386af's tests): 847/847 agree (484 accepted, 363 not), REFDIFF 0,
+  UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0. `tests/corners`: 47 agree, 1 INCOMPLETE
+  (`natval_escaped_digits`, D60, as before). No verdict changes.
+* Census: 1734/1750 targets proven (15 n/a, 1 todo `maxNatSizeDefault` as before), 0 sorry, e2e
+  cone 100.0 %.
+* The new fixtures `level_dup_chain`, `level_dag_tower` accept.
 * Performance (`instructions:u`, one run each, both accept):
 
   | input | master 442741fd1 | this branch |
