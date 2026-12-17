@@ -49,7 +49,8 @@ namespace L.Arena
 /-! ## The memo -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:194-196 ConLeche.Level.Memo -/
-@[no_expose, l_impl ConLeche.Level.Memo]
+-- con-leche: ConLeche/Kernel/Level.lean:201-247 ConLeche.Level.normGo
+@[no_expose, l_impl ConLeche.Level.normGo]
 def mmFind : FunDecl := lfn (t, key, h) locals (k, v, kids, l, r, e, z) {
   if t == 0 { return 0 };
   (k, v, kids) := call lv_node(t);
@@ -68,7 +69,8 @@ l_model mmFind_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
 /-- con-leche: ConLeche/Kernel/Level.lean:194-196 ConLeche.Level.Memo -/
-@[no_expose, l_impl ConLeche.Level.Memo]
+-- con-leche: ConLeche/Kernel/Level.lean:201-247 ConLeche.Level.normGo
+@[no_expose, l_impl ConLeche.Level.normGo]
 def mmPut : FunDecl := lfn (t, key, v, h) locals (k, w, kids, l, r, e, z) {
   if t == 0 {
     kids := call lh_mk(0, 0, 0);

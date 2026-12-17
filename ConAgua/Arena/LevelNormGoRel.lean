@@ -60,7 +60,7 @@ theorem MmR.mono (he : HeapExt m m') {t : Word} (h : MmR N m t) : MmR N m' t := 
   | node hc hk he' _ _ ih1 ih2 => exact .node (hc.mono he) (hk.mono he) (he'.mono he) ih1 ih2
 
 /-- **`mm_find`**: a hit is an entry for the key. -/
-@[refines_part ConLeche.Level.Memo "probe"]
+@[refines_part ConLeche.Level.normGo "memo probe"]
 theorem mmFindW_ok (n : Nat) : ∀ {t key h f : Word}, MmR N m t → mmFindW n m t key h = some f →
     f = 0 ∨ ∃ v kids, Cell m f key v kids ∧ EntOK N m key v := by
   induction n with
@@ -82,7 +82,7 @@ theorem mmFindW_ok (n : Nat) : ∀ {t key h f : Word}, MmR N m t → mmFindW n m
         · exact ih hr e
 
 /-- **`mm_put`**: the trie with one more entry. -/
-@[refines_part ConLeche.Level.Memo "insert"]
+@[refines_part ConLeche.Level.normGo "memo insert"]
 theorem mmPutW_ok (n : Nat) : ∀ {m m' : Mem} {t key v h r : Word}, MmR N m t → EntOK N m key v →
     mmPutW n m t key v h = some (r, m') → HeapExt m m' ∧ MmR N m' r := by
   induction n with
