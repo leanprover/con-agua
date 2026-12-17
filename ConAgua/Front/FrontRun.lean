@@ -22,6 +22,9 @@ import all ConAgua.Arena.LetStore
 import all ConAgua.Arena.LevelEquiv
 import all ConAgua.Arena.LevelHeap
 import all ConAgua.Arena.LevelNorm
+import all ConAgua.Arena.LevelFlat
+import all ConAgua.Arena.LevelNormGo
+import all ConAgua.Arena.LevelZero
 import all ConAgua.Arena.LevelNz
 import all ConAgua.Arena.LevelStore
 import all ConAgua.Arena.LevelSubstL

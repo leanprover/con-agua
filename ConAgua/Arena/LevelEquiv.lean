@@ -107,7 +107,7 @@ def lvEquiv : FunDecl := lfn (l, r) locals (a, b, z) {
 structure NormProg (p : Prog) : Prop where
   flat : FlatProg p
   go : NormGoProg p
-  canon : CanonProg p
+  canon : NfCanonProg p
   push : p.lookup "lh_push" = some lhPush
   zero : p.lookup "lv_zero" = some lvZero
   az : p.lookup "lv_always_zero" = some lvAlwaysZero

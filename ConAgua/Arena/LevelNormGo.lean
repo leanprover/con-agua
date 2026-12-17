@@ -246,7 +246,7 @@ def nfAllIn : FunDecl := lfn (a, b) locals (pa, ga, nx, z) {
 }
 
 /-- The functions of the canonical form, by name. -/
-structure CanonProg (p : Prog) : Prop where
+structure NfCanonProg (p : Prog) : Prop where
   ops : NormOpsProg p
   keyeq : p.lookup "nf_keyeq" = some nfKeyEq
   undom : p.lookup "nf_undom" = some nfUndom
@@ -255,20 +255,20 @@ structure CanonProg (p : Prog) : Prop where
   allin : p.lookup "nf_all_in" = some nfAllIn
 
 /-- **`nf_min` is its model `minW`** (generated). -/
-l_model nfMin_spec (p : Prog) (hp : CanonProg p)
+l_model nfMin_spec (p : Prog) (hp : NfCanonProg p)
   fns [hp.min ↦ minW]
   specs [lvNode_spec p hp.ops.ins.node n, lhMk_spec p hp.ops.ins.alloc n,
     nfUndom_spec p hp.ops hp.keyeq hp.undom n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
 /-- **`nf_has` is its model `nfHasW`** (generated). -/
-l_model nfHas_spec (p : Prog) (hp : CanonProg p)
+l_model nfHas_spec (p : Prog) (hp : NfCanonProg p)
   fns [hp.has ↦ nfHasW ro]
   specs [lvNode_spec p hp.ops.ins.node n, nfKeyEq_spec p hp.ops.ins hp.keyeq n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
 /-- **`nf_all_in` is its model `allInW`** (generated). -/
-l_model nfAllIn_spec (p : Prog) (hp : CanonProg p)
+l_model nfAllIn_spec (p : Prog) (hp : NfCanonProg p)
   fns [hp.allin ↦ allInW ro]
   specs [lvNode_spec p hp.ops.ins.node n, nfHas_spec p hp n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
