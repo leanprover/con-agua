@@ -1,6 +1,8 @@
 module
 
 public import ConLeche.Verify.Level
+-- `import all`: the proofs unfold `pieceEval`, `evalList`, `Holds` and `listLe`, which
+-- `ConLeche.Verify.Level` does not expose.
 import all ConLeche.Verify.Level
 
 @[expose] public section
