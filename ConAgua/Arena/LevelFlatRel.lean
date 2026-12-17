@@ -4,6 +4,8 @@ public import ConAgua.Arena.LevelFlat
 public import ConAgua.Arena.LevelCellRel
 public import ConLeche.Verify.Level
 import ConAgua.Census.Attr
+-- `import all`: the proofs unfold `evalFlat`, `evalList`, `pieceEval` and `Holds`, which
+-- `ConLeche.Verify.Level` does not expose.
 import all ConLeche.Verify.Level
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
