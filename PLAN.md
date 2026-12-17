@@ -235,7 +235,7 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
      the report's numbers, markers before and after.
   5. **After landing** (the coordinator, once the sync is on master): `lake env true` in the main
      tree (checks the new revisions out in the shared `.lake/packages`, no build), refresh the shared Lake
-     cache with `CACHE_RESET_ANYWAY=1 _tmp/cache-reset.sh` (builds master, keeps only master's
+     cache with `scripts/cache-reset.sh` (builds master, keeps only master's
      entries; a sync obsoletes most of the old ones), and copy the sync's con-ron build to the
      scripts' default `_tmp/ref/con-ron-integrate/target/release/con-ron`.
   Never bump the toolchain and the twin in the same step.
