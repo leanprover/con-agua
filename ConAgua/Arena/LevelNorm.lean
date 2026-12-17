@@ -53,6 +53,7 @@ namespace L.Arena
 /-! ## Guards -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:88-90 ConLeche.Level.addGuard -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.addGuard` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.addGuard]
 def lgHas : FunDecl := lfn (g, x) locals (a, b, c) {
   if g == 0 { return 0 };
@@ -69,7 +70,7 @@ l_model lgHas_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:81-82 ConLeche.Level.subsetNames -/
+/-- con-leche: ConLeche/Kernel/Level.lean:122-123 ConLeche.Level.subsetNames -/
 @[no_expose, l_impl ConLeche.Level.subsetNames]
 def lgSub : FunDecl := lfn (h, g) locals (a, b, c) {
   if h == 0 { return 1 };
@@ -88,6 +89,7 @@ l_model lgSub_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
 /-- con-leche: ConLeche/Kernel/Level.lean:120-126 ConLeche.Level.Guarded.le -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.Guarded.le` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.Guarded.le]
 def lgSubCons : FunDecl := lfn (h, x, g) locals (a, b, c) {
   if h == 0 { return 1 };
@@ -108,6 +110,7 @@ l_model lgSubCons_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
 /-- con-leche: ConLeche/Kernel/Level.lean:88-90 ConLeche.Level.addGuard -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.addGuard` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.addGuard]
 def lgAddGuard : FunDecl := lfn (x, g) locals (c) {
   c := call lg_has(g, x);
@@ -127,6 +130,7 @@ l_model lgAddGuard_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
 /-! ## The normal form -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:84-86 ConLeche.Level.addConst -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.addConst` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.addConst]
 def lgAddConst : FunDecl := lfn (g, k, acc) locals (t) {
   if k == 0 { return acc };
@@ -143,7 +147,10 @@ l_model lgAddConst_spec (p : Prog) (hpm : p.lookup "lh_mk" = some lhMk)
   grind [level_grind]
 
 /-- con-leche: ConLeche/Kernel/Level.lean:100-115 ConLeche.Level.normAux
-con-leche: ConLeche/Kernel/Level.lean:117-118 ConLeche.Level.norm -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.normAux` is gone upstream; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 65745f48 — below `ConLeche.Level.norm`, `ConLeche.Level.CNF`, `ConLeche.Level.Memo.empty`, `ConLeche.Level.NF.canon`, `ConLeche.Level.normGo` changed; re-check the L code and its proofs, then delete this line
+con-leche: ConLeche/Kernel/Level.lean:276-277 ConLeche.Level.norm -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.norm` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.normAux ConLeche.Level.norm]
 def lvNorm : FunDecl := lfn (l, g, k, acc) locals (t, a, b, h, c, d, x, y) {
   (t, a, b) := call lv_node(l);
@@ -206,6 +213,7 @@ l_model lvNorm_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
 /-! ## Domination -/
 
 /-- con-leche: ConLeche/Kernel/Level.lean:120-126 ConLeche.Level.Guarded.le -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.Guarded.le` is gone upstream; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.Guarded.le]
 def pcLe : FunDecl := lfn (t, u) locals (pt, gt, nt, kt, xt, ot, pu, gu, ku, xu, ou, z) {
   (pt, gt, nt) := call lv_node(t);
@@ -239,7 +247,9 @@ l_model pcLe_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
     lgSubCons_spec p hpn hph hpc n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:128-129 ConLeche.Level.normLe -/
+/-- con-leche: ConLeche/Kernel/Level.lean:279-280 ConLeche.Level.normLe -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.normLe` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 65745f48 — below `ConLeche.Level.normLe`, `ConLeche.Level.NF`, `ConLeche.Level.pieceLe` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.normLe]
 def pcAny : FunDecl := lfn (t, b) locals (a, c, d, z) {
   if b == 0 { return 0 };
@@ -250,7 +260,9 @@ def pcAny : FunDecl := lfn (t, b) locals (a, c, d, z) {
   return z
 }
 
-/-- con-leche: ConLeche/Kernel/Level.lean:128-129 ConLeche.Level.normLe -/
+/-- con-leche: ConLeche/Kernel/Level.lean:279-280 ConLeche.Level.normLe -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.normLe` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 65745f48 — below `ConLeche.Level.normLe`, `ConLeche.Level.NF`, `ConLeche.Level.pieceLe` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.normLe]
 def pcAll : FunDecl := lfn (a, b) locals (p, g, n, z) {
   if a == 0 { return 1 };

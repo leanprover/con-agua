@@ -112,7 +112,7 @@ grind_pattern [level_grind] zeroW_m => zeroW (n + 1) m l
 grind_pattern [level_grind] zK_ne => zK n b (some (x, m₁))
 grind_pattern [level_grind] zK_zero => zK n b (some (0, m₁))
 
-/-- con-leche: ConLeche/Kernel/Level.lean:160-170 ConLeche.Level.zeronessOf -/
+/-- con-leche: ConLeche/Kernel/Level.lean:292-302 ConLeche.Level.zeronessOf -/
 @[no_expose, l_impl ConLeche.Level.zeronessOf]
 def lvZero : FunDecl := lfn (l) locals (g, a, b, x) {
   (g, a, b) := call lv_node(l);
@@ -321,7 +321,7 @@ Each runs `lv_zero` above the current heap top and puts the top back (`lv_zero_c
 }
 
 /-- `lv_always_zero(l)`: `Level.isAlwaysZero l`, the datum `ifAllZero []`. -/
--- con-leche: ConLeche/Kernel/Level.lean:172-177 ConLeche.Level.isAlwaysZero
+-- con-leche: ConLeche/Kernel/Level.lean:304-309 ConLeche.Level.isAlwaysZero
 @[no_expose, l_impl ConLeche.Level.isAlwaysZero]
 def lvAlwaysZero : FunDecl := lfn (l) locals (t0, z, t1) {
   t0 := CTL.u64[192];
@@ -344,7 +344,7 @@ def lvAlwaysZero : FunDecl := lfn (l) locals (t0, z, t1) {
 
 /-- `lv_zero_where_zero(s, u)`: `Level.zeroWhereZero s u`: `s` never zero, or `u` an `ifAllZero`
 whose parameters are all among `s`'s. -/
--- con-leche: ConLeche/Kernel/Level.lean:179-186 ConLeche.Level.zeroWhereZero
+-- con-leche: ConLeche/Kernel/Level.lean:433-440 ConLeche.Level.zeroWhereZero
 @[no_expose, l_impl ConLeche.Level.zeroWhereZero]
 def lvZeroWhereZero : FunDecl := lfn (s, u) locals (t0, zs, t1, zu, t2, j, c) {
   t0 := CTL.u64[192];

@@ -40,7 +40,9 @@ namespace L.Arena
 
 /-! ## `lv_leq_top(l, r)`: `leq` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:131-134 ConLeche.Level.leq -/
+/-- con-leche: ConLeche/Kernel/Level.lean:402-406 ConLeche.Level.leq -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.leq` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 65745f48 — below `ConLeche.Level.leq`, `ConLeche.Level.flat`, `ConLeche.Level.flatLe`, `ConLeche.Level.leqNF` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.leq]
 def lvLeqTop : FunDecl := lfn (l, r) locals (a, b, z) {
   z := call lv_eq(l, r);
@@ -53,7 +55,9 @@ def lvLeqTop : FunDecl := lfn (l, r) locals (a, b, z) {
 
 /-! ## `lv_equiv(l, r)`: `isEquiv` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:136-141 ConLeche.Level.isEquiv -/
+/-- con-leche: ConLeche/Kernel/Level.lean:418-424 ConLeche.Level.isEquiv -/
+-- con-leche: CHANGED since 65745f48 — `ConLeche.Level.isEquiv` changed; re-check the L code and its proofs, then delete this line
+-- con-leche: CHANGED since 65745f48 — below `ConLeche.Level.isEquiv`, `ConLeche.Level.flat`, `ConLeche.Level.isEquivNF` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConLeche.Level.isEquiv]
 def lvEquiv : FunDecl := lfn (l, r) locals (a, b, z) {
   z := call lv_eq(l, r);
@@ -68,7 +72,7 @@ def lvEquiv : FunDecl := lfn (l, r) locals (a, b, z) {
 
 /-! ## `lv_equivs(a, n, b, k)`: `isEquivList` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:143-148 ConLeche.Level.isEquivList -/
+/-- con-leche: ConLeche/Kernel/Level.lean:426-431 ConLeche.Level.isEquivList -/
 @[no_expose, l_impl ConLeche.Level.isEquivList]
 def lvEquivs : FunDecl := lfn (a, n, b, k) locals (z) {
   if n == 0 || k == 0 { return u64(n == k) };

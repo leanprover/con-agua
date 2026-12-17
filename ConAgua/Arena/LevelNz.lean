@@ -30,7 +30,7 @@ namespace L.Arena
 
 /-! ## `lv_nz(p)`: `isNeverZero` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:40-49 ConLeche.Level.isNeverZero -/
+/-- con-leche: ConLeche/Kernel/Level.lean:42-51 ConLeche.Level.isNeverZero -/
 @[no_expose, l_impl ConLeche.Level.isNeverZero]
 def lvNz : FunDecl := lfn (p) locals (g, a, b, x) {
   (g, a, b) := call lv_node(p);
