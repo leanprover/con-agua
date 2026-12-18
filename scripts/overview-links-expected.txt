@@ -11,7 +11,7 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "9cadf6316ab53beb9f78f63ce70fd4071158ee57"
+    20  rev = "204009c7a601a060ccbbfb5c823013f36bf48591"
     21  subDir = "proof"
 
 == main.c#L1-L44
@@ -2183,8 +2183,8 @@
      7    (`ConAguaAsm/Checker.lean`), and the kernel checks that it is the compiler's output,
      8    `checkerFile_eq` in `ConAgua/Checker/AsmFileEq.lean`). Regenerate after every change to the
      9    checker's L code (`ConAgua/Checker/Prog.lean`), the compiler or the stub.
-    10  * `pins.bin`: the pin data `main.c` embeds, written by `romgen pins.bin 5`
-    11    (`ConAgua/Rom/Gen.lean`): the checker's startup data and all of con-leche's `natOpPinSets` (5
+    10  * `pins.bin`: the pin data `main.c` embeds, written by `romgen pins.bin 6`
+    11    (`ConAgua/Rom/Gen.lean`): the checker's startup data and all of con-leche's `natOpPinSets` (6
     12    variants, the set con-ron embeds). Not trusted either: the theorems hold for every pin buffer.
     13    Regenerate after a change to the startup data or a twin bump.
     14  
