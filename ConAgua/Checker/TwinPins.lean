@@ -25,7 +25,7 @@ open ConRon.Arena ConRon.Arena.Frontend
 section pins
 open ConLeche ConRon.Bridge
 
-/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-923 ConRon.Bridge.internAllPins_run — **the same walk**,
+/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-924 ConRon.Bridge.internAllPins_run — **the same walk**,
 from the state with the configuration written, split after its first block (`Eq`'s): the first block one scratch-agnostic step, the rest of the
 basis and the pinned names one more, ending in the pin sets, which extend the store and leave the
 pin table. -/
@@ -108,7 +108,7 @@ theorem internAllPins_steps {ps : List NatOpPinSet} {r : List INatOpPinSet}
     internPinSets_run a29.ok (by rw [a29.scratch, b1.scratch]; exact hoff) w33
   exact ⟨u0, _, ⟨_, q0⟩, b1, a29, hx', hpe⟩
 
-/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-923 ConRon.Bridge.internAllPins_run — the conjunct
+/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-924 ConRon.Bridge.internAllPins_run — the conjunct
 that lemma does not export: `internAllPins` only writes the configuration to the pin table (it
 builds the pin SETS, its result). -/
 theorem internAllPins_pins {ps : List NatOpPinSet} {r : List INatOpPinSet}

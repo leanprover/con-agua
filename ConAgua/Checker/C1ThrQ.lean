@@ -45,7 +45,7 @@ variable (pins dn ds I a₀) in
 /-- **`RecStep` keeping `Q`.** -/
 def RecStepQ (p : Prog) (J : Option ISolution := none) : Prop :=
   ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < ds.size), JobRel pins dn ds J I a₀ r a → Q r →
-    RecCall p k r r' → (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
+    RecCall p k r r' → (∃ env, FoldOK ConAgua.lim env (I.view k) (AM.st enterScratch a)) →
     ∃ a', recordJob VM pins J I k ds[k] a = .ok ((), a') ∧ JobRel pins dn ds J I a₀ r' a' ∧ Q r'
 
 variable {Q}
@@ -57,7 +57,7 @@ theorem checkJobs_thrTQ (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" =
     (hS : RecStepQ Q pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (hQf : ∀ (X : Mem) g, Q X → FlushOK X → Q ⟨(flushMem X).bytes, (flushMem X).words, g⟩) (hds : ds.size < 2 ^ 63)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (x y : Word) :
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (x y : Word) :
     ⦃fun s => x = j ∧ y = j + 1 ∧ s.mem.glob INIT ≠ 0 ∧ ∃ Y, FlushOK Y ∧ s.mem = flushMem Y ∧
       ThrAtQ Q pins dn ds I a₀ bs Y a J⦄
     invoke checkerProg (exec checkerProg n) "check_jobs" [x, y]
@@ -121,7 +121,7 @@ theorem checkB_thrQ (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = som
     (hS : RecStepQ Q pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (hQf : ∀ (X : Mem) g, Q X → FlushOK X → Q ⟨(flushMem X).bytes, (flushMem X).words, g⟩) (hds : ds.size < 2 ^ 63)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
     (hR : ThrAtQ Q pins dn ds I a₀ bs (seedMem s₀.mem) a J)
     (hlo : s₀.mem.glob PLO = j) (hhi : s₀.mem.glob PHI = j + 1) :
     ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "check_b" []
@@ -175,7 +175,7 @@ theorem checkThrQ (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = some 
     (hS : RecStepQ Q pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (hQf : ∀ (X : Mem) g, Q X → FlushOK X → Q ⟨(flushMem X).bytes, (flushMem X).words, g⟩) (hds : ds.size < 2 ^ 63)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
     (hmode : s₀.mem.glob MODE = 2) (hR : ThrAtQ Q pins dn ds I a₀ bs (seedMem s₀.mem) a J)
     (hlo : s₀.mem.glob PLO = j) (hhi : s₀.mem.glob PHI = j + 1) :
     ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "check" []
@@ -205,7 +205,7 @@ theorem runThrQ (hck : (Prog.subPB bs checkerProg).lookup "check_jobs" = some ch
     (hS : RecStepQ Q pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (hQf : ∀ (X : Mem) g, Q X → FlushOK X → Q ⟨(flushMem X).bytes, (flushMem X).words, g⟩) (hds : ds.size < 2 ^ 63)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (w : Mem)
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (w : Mem)
     (hmode : w.glob MODE = 2) (hR : ThrAtQ Q pins dn ds I a₀ bs (seedMem w) a J)
     (hlo : w.glob PLO = j) (hhi : w.glob PHI = j + 1) {rs : List Word} {w' : Mem}
     (hrun : L.run checkerProg n "check" [] w = .ok (rs, w')) :

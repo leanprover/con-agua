@@ -37,7 +37,7 @@ theorem checkBlock_refinesC {G : Prop} {p : Prog} {dn : NIdx → Option ConLeche
     {m m' : Mem} {a a₀ : AState} {r : List Word} {bs : BlockShape} {bsP : ConLeche.BlockShape}
     {block : List IConstantInfo} {blockP : List ConLeche.ConstantInfo}
     (h : callW p n "check_block" [vis, bO, bL, p0] m = some (r, m'))
-    (hC : StageC dn vis fe env m a) (hfold : ConRon.Bridge.FoldOK env fe a₀)
+    (hC : StageC dn vis fe env m a) (hfold : ConRon.Bridge.FoldOK ConAgua.lim env fe a₀)
     (hx : ConRon.Arena.Ext a₀.store a.store)
     (hq : DecB (fun m => decBS m p0.toNat) m bs) (hsl : ShapeSl m p0)
     (hblk : DecB (fun m => decEBlk dn m bO.toNat bL.toNat) m block) (hbb : bO.toNat + bL.toNat < 2 ^ 64)

@@ -108,7 +108,7 @@ structure CrestPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEn
   dec : decI w = crest
   pos : PosMR m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   den : ∃ crestP, denoteE a'.store crest = some crestP ∧ ConLeche.Expr.WScoped hi.toNat crestP
 
 section crest

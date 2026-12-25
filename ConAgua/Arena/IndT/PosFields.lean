@@ -186,7 +186,7 @@ theorem fieldsRef_step (n : Nat) (ih : NbRef p dn vis fe env n) : FieldsRef p dn
   have hA5 : AbsOK m5 := snocW_afr hs2' (snocW_afr hs1 (i1F_afr hin (fvinternW_afr hfv hA1)))
   have p23 := p2.trans p3
   have hC5 : StageC dn vis fe env m5 a3 := hC1.of_pstep hS5 hA5 p23
-  have c3 : ConRon.Bridge.CoreStep env fe a a3 := c1.trans (p23.toCore hC1.check)
+  have c3 : ConRon.Bridge.CoreStep ConAgua.lim env fe a a3 := c1.trans (p23.toCore hC1.check)
   have hx13 := c1.ext.trans p23.ext
   -- the rest of the fields
   have hbj1 : (base + j + 1).toNat = base.toNat + j.toNat + 1 := by rw [_root_.L.toNat_add_one_of_ne _ hov1, hbj]

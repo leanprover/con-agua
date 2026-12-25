@@ -75,7 +75,7 @@ structure CftPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   grow : IWGrow m v.2
   abs : AbsOK v.2
   dec : decW0E v.2 [v.1] x
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 section cft
 variable {p : Prog} (hq : KnotStageProg p) (hP : CftProg p) (hF : FtProg p) (hIlpf : IlpfF p)

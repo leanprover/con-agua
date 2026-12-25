@@ -63,7 +63,7 @@ theorem StagesOut.cmp {bC bS : ByteArray} {sA : AState} {pre : PreludeIx} {sB : 
     (hE : internAllPins pins ConAgua.config sD = .ok (ipins, sE)) : StagesOut sE dsS ipins pins := by
   have hP := PinsPre.cmp h
   obtain ⟨⟨hA, hB, hC⟩, hCS, hD⟩ := h
-  obtain ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, -, -, _rcC, _rcS, _preC, -, -, -, -, hden, -⟩ :=
+  obtain ⟨hoff, hdrv, hpp, hal, hlim, hpdn, hpps, hpd, -, -, _rcC, _rcS, _preC, -, -, -, -, hden, -⟩ :=
     stagesC_frame (chunksC := [bC]) (chunksS := [bS]) hA hB hC hCS hD hE
   have hok0 : StateOK (AState.init EStore.empty) := ⟨EStore.empty_wf⟩
   obtain ⟨-, -, -, -, -, -, hcA⟩ := internReservedPins_run hok0 rfl hA
@@ -72,7 +72,7 @@ theorem StagesOut.cmp {bC bS : ByteArray} {sA : AState} {pre : PreludeIx} {sB : 
   obtain ⟨hcCS, -⟩ := (keeps_parseChunks [bS]).run hCS
   obtain ⟨hcD, -⟩ := (keeps_preparePrelude pre rS.decls).run hD
   obtain ⟨-, -, -, -, -, -, -, hcE, -⟩ := internAllPins_run hP.ok hP.pins hP.pers hP.off hE
-  refine ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, ⟨_, hden⟩, by rw [hcE, hcD, hcCS, hcC, hcB, hcA], ?_,
+  refine ⟨hoff, hdrv, hpp, hal, hlim, hpdn, hpps, hpd, ⟨_, hden⟩, by rw [hcE, hcD, hcCS, hcC, hcB, hcA], ?_,
     internAllPins_u hP.ok hP.pins hP.off hE⟩
   have hpre := builtinPreludeE_front hB
   have hrs := parseChunks_front hCS

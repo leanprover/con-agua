@@ -88,14 +88,14 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
     (ho : StagesOut sE ds ipins pins) (hidx : buildIndex ds sE = .ok (.ok I, sF))
     {σ : Type} (Rel : σ → AState → Prop) (Call : Nat → σ → σ → Prop) :
     ∃ (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration),
-      StateOK sF ∧ (ConRon.Bridge.RecordSpec false ipins pinsP) ∧ PersPinSets ipins ∧
+      StateOK sF ∧ JobSpec ipins pinsP none sF ∧ PersPinSets ipins ∧
       (∀ x ∈ ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl sF.store x = some d) ∧
       PinsDenote sF.store ipins pinsP ∧
       ((∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < ds.size), Rel r a → Call k r r' →
-        (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
+        (∃ env, FoldOK ConAgua.lim env (I.view k) (AM.st enterScratch a)) →
         ∃ a', recordJob VM ipins none I k ds[k] a = .ok ((), a') ∧ Rel r' a') →
       PoolHyps (pins := ipins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
-        (s₁ := sF) Rel Call) := by
+        (s₁ := sF) (J := none) (S := none) Rel Call) := by
   have hoff := ho.off
   have hst := ho.drv
   have hpp := ho.pp
@@ -112,11 +112,11 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
     fun i hi => by
       obtain ⟨hi', h⟩ := hget i (by simpa using hi)
       exact ⟨hi', Frontend.denoteDecl_ext hx (by simpa using h)⟩
-  have hrec : RecordSpec false ipins pins :=
-    recordSpec (CoreSpec.of_core) ConRon.Bridge.Inductives.indSpec_of_bridge
+  have hrec : RecordSpec ConAgua.config.toCheckConfig ipins pins none none :=
+    recordSpec rfl CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge
   have hPD := PinsDenote.mono hx ipins pins hipins
-  refine ⟨pins, _, hst'.state, hrec, hpps, fun x hx'' => ⟨hpd x hx'', ?_⟩, hPD, fun hstep =>
-    { hrec := hrec, hpush := kernelPushes _ _, hpp := hpps,
+  refine ⟨pins, _, hst'.state, .none hrec, hpps, fun x hx'' => ⟨hpd x hx'', ?_⟩, hPD, fun hstep =>
+    { hrec := hrec, hpp := hpps, hlim := by rw [hp']; exact ho.lim, hsol := trivial,
       hpinsOK := hst.pins.pmono hpp hx' hp', hpersPins := hpp.mono hp', hal := by rw [hp']; exact ho.al, hpins := hPD,
       hpd := hpd, hlen := by simpa using hlen, hden := hden', hI := hI, hpI := hpI,
       hstep := hstep }⟩
@@ -128,14 +128,14 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
 theorem poolHyps_of_phaseA {b : ByteArray} (PA : PhaseA b) {σ : Type} (Rel : σ → AState → Prop)
     (Call : Nat → σ → σ → Prop) :
     ∃ (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration),
-      StateOK PA.sF ∧ (ConRon.Bridge.RecordSpec false PA.ipins pinsP) ∧ PersPinSets PA.ipins ∧
+      StateOK PA.sF ∧ JobSpec PA.ipins pinsP none PA.sF ∧ PersPinSets PA.ipins ∧
       (∀ x ∈ PA.ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl PA.sF.store x = some d) ∧
       PinsDenote PA.sF.store PA.ipins pinsP ∧
       ((∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < PA.ds.size), Rel r a → Call k r r' →
-        (∃ env, FoldOK env (PA.I.view k) (AM.st enterScratch a)) →
+        (∃ env, FoldOK ConAgua.lim env (PA.I.view k) (AM.st enterScratch a)) →
         ∃ a', recordJob VM PA.ipins none PA.I k PA.ds[k] a = .ok ((), a') ∧ Rel r' a') →
       PoolHyps (pins := PA.ipins) (pinsP := pinsP) (ds := PA.ds) (dsP := dsP) (I := PA.I)
-        (s₁ := PA.sF) Rel Call) :=
+        (s₁ := PA.sF) (J := none) (S := none) Rel Call) :=
   poolHyps_of_out PA.out PA.idx Rel Call
 
 /-! ## The jobs on the sequential driver's memory -/
@@ -219,10 +219,10 @@ theorem checkJobs_seqO {b pb : ByteArray}
   have H := hH (recCall_stepE (J := none) hJP hFD hLD hdn hpp hds hden hPD hrec (fun h => absurd h (by simp)))
   have hJ : JobR ipins (dnOf sE.store) ds none I s₂.mem { sF with caches := Caches.empty } :=
     hJ0.setGlob _
-  obtain ⟨-, hacc⟩ := pool_twin H hst [(s₂.mem, List.range ds.size)]
+  have hacc := pool_twin H [(s₂.mem, sF.worker, List.range ds.size)]
     (fun t ht => by
       rw [List.mem_singleton] at ht; subst ht
-      exact ⟨_, ⟨hJ, PExt.of_ext (Ext.refl _), rfl⟩, sameEnter_worker.symm⟩)
+      exact ⟨⟨_, ⟨hJ, PExt.of_ext (Ext.refl _), rfl⟩, sameEnter_worker.symm⟩, WorkerOK.start hst⟩)
     (fun t ht => by rw [List.mem_singleton] at ht; subst ht; rw [List.range_eq_range']; exact hch)
     (fun t ht => by rw [List.mem_singleton] at ht; subst ht; exact List.pairwise_lt_range)
     (fun t ht k hk => by rw [List.mem_singleton] at ht; subst ht; exact List.mem_range.mp hk)

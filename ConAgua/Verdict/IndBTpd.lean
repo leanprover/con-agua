@@ -83,7 +83,7 @@ structure TpdPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
 structure PdsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (env : ConLeche.Env)
     (m : Mem) (a : AState) (r : Word) (m' : Mem) (c : Bool) (a' : AState) : Prop
     extends TpdPost dn vis fe env m r m' c a' where
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 /-- The recursor check's memos across a core call (its `has_loose_bvar_b` memo by the core's own
 claim, the others by its frame). -/
@@ -265,7 +265,7 @@ theorem pds_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
   have q48 := (q56.trans q7).trans q8
   have hg48 := hg47.trans hg8
   have hR6' := denote_ext hR6 (q7.trans q8).ext
-  have c48 : CoreStep env fe a a8 := (q.trans q48).toCore hC.check
+  have c48 : CoreStep ConAgua.lim env fe a a8 := (q.trans q48).toCore hC.check
   refine RefE.split (fun he => by rw [he]; simp) (fun h => decI_inj hav hbv (by simpa [decE_eq] using h))
     (fun he _ => by subst he; exact RefE.ret rfl ⟨⟨rfl, hC8, hg48, hP8, hA8⟩, c48⟩) fun he _ => ?_
   -- the knot: `infer_type_core` twice, then `is_def_eq_core`

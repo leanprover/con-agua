@@ -65,7 +65,7 @@ structure RcAt (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (e
   abs : AbsOK m
   rc : RcMR m
   grow : IWGrow m₀ m
-  core : ConRon.Bridge.CoreStep env fe a₀ a
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ a
 
 namespace RcAt
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
@@ -85,7 +85,7 @@ theorem pstep (h : StageC dn vis fe env m₀ a₀) (hS : StageR vis fe m a) (hA 
 
 /-- A core step. -/
 theorem cstep (h : StageC dn vis fe env m₀ a₀) (hS : StageR vis fe m a) (hA : AbsOK m) (hP : RcMR m)
-    (hg : IWGrow m₀ m) (hc : ConRon.Bridge.CoreStep env fe a₀ a) : RcAt dn vis fe env m₀ a₀ m a :=
+    (hg : IWGrow m₀ m) (hc : ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ a) : RcAt dn vis fe env m₀ a₀ m a :=
   ⟨h.of_check hS hA hc.ok hc.ext, hA, hP, hg, hc⟩
 
 end RcAt

@@ -140,7 +140,7 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hB : ByteGuar
     (hcall : callW p k "of_list_env_ok" [vis, iso, ok2] m = some (r, m'))
     (hC : StageC dn vis fe env m a) :
     ∃ x a', (ofListEnvOk fe (iso != 0) (ok2 != 0)).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   cases k with
   | zero => rw [callW_zero] at hcall; cases hcall
   | succ k =>
@@ -172,7 +172,7 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hB : ByteGuar
   obtain ⟨hck3, he3, hpi3, -⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hrun3
     (ConRon.Bridge.Core.charTyOk_spec a _ _ hC.check
       (ConRon.Bridge.optCI_of_ienv hC.check.state hC.check.ienv dch))
-  have c3 : CoreStep env fe a a3 := ⟨hck3, he3, hpi3⟩
+  have c3 : CoreStep ConAgua.lim env fe a a3 := ⟨hck3, he3, hpi3⟩
   have hC3 := StageC.of_T hT3 hck3
   unfold ofListEnvOk
   simp only [StateT.run_bind, q1, L.Arena.except_ok_bind, hrun3]
@@ -190,7 +190,7 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hB : ByteGuar
     (fun _ _ _ hS h => charTowerOk_call hX.bt hS h) r4 m4 h4
   obtain ⟨hck4, he4, hpi4, -⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a3) rfl hrun4
     (ConRon.Bridge.Core.charTowerOk_spec a3 hck3)
-  have c4 : CoreStep env fe a a4 := c3.trans ⟨hck4, he4, hpi4⟩
+  have c4 : CoreStep ConAgua.lim env fe a a4 := c3.trans ⟨hck4, he4, hpi4⟩
   have hC4 := StageC.of_T hT4 hck4
   have hg4' : IWGrow m m4 := hg3.trans hg4
   simp only [StateT.run_bind, hrun4, L.Arena.except_ok_bind]
@@ -317,7 +317,7 @@ theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hB : ByteGuardProg p) (hq : K
   have hnm1 := ConRon.Bridge.denoteN_ext hnm c1.ext
   -- the statements and the loop, from past the bytes
   have tail : ∀ {m2 : Mem} {a2 : AState}, StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 →
-      IWGrow m m2 → CoreStep env fe a a2 →
+      IWGrow m m2 → CoreStep ConAgua.lim env fe a a2 →
       RefE (VerdictCtx p) (colgAtE.j1 p k vo vl vis n iso v m2)
         (do
           let stmts ← ofListCertStmtsAt (decI n) (decE v)
@@ -378,7 +378,7 @@ theorem colgAt_ref {p : Prog} (hX : ColgAtProg p) (hB : ByteGuardProg p) (hq : K
     fun r3 m3 x3 a3 h3 hrun3 ⟨hT3, hg3, hd3⟩ => ?_
   have hCr3 := hkp.call (im_mem _ rfl) (callW_of_callE h3) hCr2
   obtain ⟨hck3, hx3, hp3, -⟩ := defeq_check henv hC2.check hdl hdr hw1 hw2 hrun3
-  have c3 : CoreStep env fe a2 a3 := ⟨hck3, hx3, hp3⟩
+  have c3 : CoreStep ConAgua.lim env fe a2 a3 := ⟨hck3, hx3, hp3⟩
   have hC3 := L.Ind.StageC.of_T hT3 hck3
   rw [colgAtE.k_is_def_eq_core.eq_2]
   refine RefE.split (d := (!x3) = true) (fun z => by rw [← hd3, decBool_false_of z]; rfl)

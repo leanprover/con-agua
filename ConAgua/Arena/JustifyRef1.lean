@@ -16,9 +16,9 @@ import all ConAgua.Arena.Justify
 /-!
 # The justification's comparisons refine the twin's (lane compare, helper compare-cone)
 
-`levels_renaming`, `same_cv_up_to_levels`, `tbl_eq`/`tbl_beq_p`, `is_stmt_kind`, `copy_b`,
-`refines_b` against `levelsRenaming`, `sameCvUpToLevels`, `tableBeqP`,
-`IConstantInfo.isStmtKind`, `copyB`, `refinesB`, under `StageT` (the job's stage relation with
+`levels_renaming`, `same_statement`, `tbl_eq`/`tbl_beq_p`, `is_stmt_kind`, `copy_of`,
+`refines` against `levelsRenaming`, `sameStatement`, `tableBeqP`,
+`IConstantInfo.isStmtKind`, `copyOf`, `refines`, under `StageT` (the job's stage relation with
 the twin's invariants), in the shape of `pinCopyOk_sim` (`PinListRef.lean`): the generated model
 walked callee by callee, each callee by its refinement (`cvLps_sim`, `slNodup_refines`,
 `ciEqB_ok`, the pin at new names `CiAtLpsSim`).
@@ -37,12 +37,12 @@ module's functions. -/
 structure JfCmpProg (p : Prog) : Prop where
   pl : PinListLProg p
   lr : p.lookup "levels_renaming" = some levelsRenamingL
-  sc : p.lookup "same_cv_up_to_levels" = some sameCvUpToLevelsL
+  sc : p.lookup "same_statement" = some sameStatementL
   te : p.lookup "tbl_eq" = some tblEqL
   tb : p.lookup "tbl_beq_p" = some tblBeqPL
   sk : p.lookup "is_stmt_kind" = some isStmtKindL
-  cb : p.lookup "copy_b" = some copyBL
-  rb : p.lookup "refines_b" = some refinesBL
+  cb : p.lookup "copy_of" = some copyOfL
+  rb : p.lookup "refines" = some refinesL
   rf : p.lookup "reserved_from" = some reservedFrom
   rc : p.lookup "reserved_contains" = some reservedContains
   pa : p.lookup "pin_at" = some pinAtL
@@ -320,53 +320,53 @@ theorem isStmtKind_ok (hP : JfCmpProg p) {n : Nat} {m m' : Mem} {x : Word} {r : 
   have hle : erRd m x ≤ 2 ↔ ciKindQ ci ≤ 2 := by rw [UInt64.le_iff_toNat_le, hk]; rfl
   cases ci <;> simp_all [ciKindQ, IConstantInfo.isStmtKind]
 
-/-- **`copy_b(d, c)` refines `copyB ci' ci`** (`d` the solution's record, `c` the input's): the
+/-- **`copy_of(d, c)` refines `copyOf ci' ci`** (`d` the solution's record, `c` the input's): the
 level-parameter slices compared (`er_sl_eq`), at equal ones the records (`ci_eq`); else a
 statement kind (`is_stmt_kind`) at an unreserved name (`reserved_contains`), a renaming
 (`levels_renaming`), and the solution's at the input's names (`ci_at_lps`) compared. -/
-theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Word}
+theorem copyOf_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Word}
     {ci' ci : IConstantInfo} {C' C : ConLeche.ConstantInfo}
     (hT : StageT dn vis fe m a) (hok : ConRon.Bridge.StateOK a) (hr : ConRon.Bridge.ReadOK a)
     (hd : decCI (erecP m) d.toNat = some ci') (hc : decCI (erecP m) c.toNat = some ci)
     (hdd : Frontend.denoteCI a.store ci' = some C') (hdc : Frontend.denoteCI a.store ci = some C) :
-    Sim (callW p n "copy_b" [d, c] m) (ConRon.Arena.copyB ci' ci) a
+    Sim (callW p n "copy_of" [d, c] m) (ConRon.Arena.copyOf ci' ci) a
       (fun r b m' a' => CmpPost dn vis fe m a r b m' a') := by
   have hK := hP.pl.canon
   intro r m' h
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (copyB_specW p hP.cb n _ d c) h
+    (copyOf_specW p hP.cb n _ d c) h
   cases n with
-  | zero => simp [copyBW] at hW
+  | zero => simp [copyOfW] at hW
   | succ n =>
-  rw [copyBW.arm1] at hW
+  rw [copyOfW.arm1] at hW
   obtain ⟨hnd, hnde, hsld, -, -⟩ := decCV_rd_ci (erRdOK m) (decCI_cv hd)
   obtain ⟨-, -, hslc, -, -⟩ := decCV_rd_ci (erRdOK m) (decCI_cv hc)
   -- `er_sl_eq` of the two level-parameter slices
   cases h1 : callW p n "er_sl_eq" [erRd m (c + (CI.cv + CV.lpsOff)), erRd m (c + (CI.cv + CV.lpsLen)),
       erRd m (d + (CI.cv + CV.lpsOff)), erRd m (d + (CI.cv + CV.lpsLen))] m with
-  | none => rw [h1] at hW; simp [copyBW.k_er_sl_eq] at hW
+  | none => rw [h1] at hW; simp [copyOfW.k_er_sl_eq] at hW
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
   obtain ⟨s1, rfl, -, hm1, hb1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (erSlEq_spec p hK n _ _ _ _ _) h1
-  rw [h1] at hW; simp only [copyBW.k_er_sl_eq] at hW
+  rw [h1] at hW; simp only [copyOfW.k_er_sl_eq] at hW
   rw [erSlEqB_ok (erRdOK m) hslc hsld] at hb1
   simp only at hm1
   subst hm1
   by_cases heq : ci.toConstantVal.levelParams = ci'.toConstantVal.levelParams
   · rw [ite_eq_left (by rw [hb1]; simp [heq])] at hW
     cases h2 : callW p n "ci_eq" [c, d] s1.mem with
-    | none => rw [h2] at hW; simp [copyBW.k_ci_eq] at hW
+    | none => rw [h2] at hW; simp [copyOfW.k_ci_eq] at hW
     | some x2 =>
     obtain ⟨r2, m2⟩ := x2
     obtain ⟨s2, rfl, -, hm2, hb2⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
       (ciEq_spec' p hK n _ _ _) h2
-    rw [h2] at hW; simp only [copyBW.k_ci_eq, Option.some.injEq, Prod.mk.injEq] at hW
+    rw [h2] at hW; simp only [copyOfW.k_ci_eq, Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨rfl, e⟩ := hW
     simp only at hm2
     rw [ciEqB_ok (erRdOK _) hc hd] at hb2
     refine ⟨decide (ci = ci'), a, ?_, ?_⟩
-    · simp only [ConRon.Arena.copyB, heq, beq_self_eq_true, ↓reduceIte]
+    · simp only [ConRon.Arena.copyOf, heq, beq_self_eq_true, ↓reduceIte]
       rfl
     · rw [← e, hm2]
       refine ⟨hT, IWGrow.refl _, hok, hr, Ext.refl _, ?_⟩
@@ -377,11 +377,11 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
     simpa using heq
   -- `is_stmt_kind(d)`
   cases h2 : callW p n "is_stmt_kind" [d] s1.mem with
-  | none => rw [h2] at hW; simp [copyBW.k_is_stmt_kind] at hW
+  | none => rw [h2] at hW; simp [copyOfW.k_is_stmt_kind] at hW
   | some x2 =>
   obtain ⟨r2, m2⟩ := x2
   obtain ⟨rfl, hk2⟩ := isStmtKind_ok hP hd h2
-  rw [h2] at hW; simp only [copyBW.k_is_stmt_kind] at hW
+  rw [h2] at hW; simp only [copyOfW.k_is_stmt_kind] at hW
   by_cases hk : r2.headD 0 = 0
   · rw [ite_eq_left hk] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
@@ -389,13 +389,13 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
     have hk' : ci'.isStmtKind = false := by
       rw [hk] at hk2; simpa using hk2
     refine ⟨false, a, ?_, ?_⟩
-    · simp only [ConRon.Arena.copyB, hne, hk', Bool.false_eq_true, ↓reduceIte]; rfl
+    · simp only [ConRon.Arena.copyOf, hne, hk', Bool.false_eq_true, ↓reduceIte]; rfl
     · rw [← e]; exact ⟨hT, IWGrow.refl _, hok, hr, Ext.refl _, by simp⟩
   rw [ite_eq_right hk] at hW
   have hk' : ci'.isStmtKind = true := hk2.mp hk
   -- `reserved_contains(name)`
   cases h3 : callW p n "reserved_contains" [erRd s1.mem (d + (CI.cv + CV.name))] s1.mem with
-  | none => rw [h3] at hW; simp [copyBW.k_reserved_contains] at hW
+  | none => rw [h3] at hW; simp [copyOfW.k_reserved_contains] at hW
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
   obtain ⟨s3, rfl, -, hW3⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
@@ -404,7 +404,7 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
   simp only at hm3 hW3
   obtain ⟨R, hR, hb3⟩ := resContW_res hnd hW3 hT.stage.check.pins.toPinsR
   rw [← hnde] at hb3
-  rw [h3] at hW; simp only [copyBW.k_reserved_contains] at hW
+  rw [h3] at hW; simp only [copyOfW.k_reserved_contains] at hW
   rw [hm3] at hW
   have hcopy : ∀ b a', (do
       let rs ← reservedBasisNames
@@ -413,9 +413,9 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
         let r ← ci'.atLps ci.toConstantVal.levelParams
         pure (r == ci)
       else pure false : AM Bool).run a = .ok (b, a') →
-      (ConRon.Arena.copyB ci' ci).run a = .ok (b, a') := by
+      (ConRon.Arena.copyOf ci' ci).run a = .ok (b, a') := by
     intro b a' h0
-    simp only [ConRon.Arena.copyB, hne, hk', Bool.false_eq_true, ↓reduceIte]
+    simp only [ConRon.Arena.copyOf, hne, hk', Bool.false_eq_true, ↓reduceIte]
     exact h0
   by_cases hrs : r3.headD 0 ≠ 0
   · rw [ite_eq_left hrs] at hW
@@ -436,11 +436,11 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
     · rw [hb3, hn] at hrs; simp at hrs
   -- `levels_renaming(d + CI.cv, c + CI.cv)`
   cases h4 : callW p n "levels_renaming" [d + CI.cv, c + CI.cv] s1.mem with
-  | none => rw [h4] at hW; simp [copyBW.k_levels_renaming] at hW
+  | none => rw [h4] at hW; simp [copyOfW.k_levels_renaming] at hW
   | some x4 =>
   obtain ⟨r4, m4⟩ := x4
   obtain ⟨hT4, hg4, he4, hrd4, hb4⟩ := levelsRenaming_ok hP hT hd hc h4
-  rw [h4] at hW; simp only [copyBW.k_levels_renaming] at hW
+  rw [h4] at hW; simp only [copyOfW.k_levels_renaming] at hW
   by_cases hz : r4.headD 0 = 0
   · rw [ite_eq_left hz] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
@@ -460,10 +460,10 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
   rw [hrd4, hrd4] at hW
   cases h5 : callW p n "ci_at_lps" [d, erRd s1.mem (c + (CI.cv + CV.lpsOff)),
       erRd s1.mem (c + (CI.cv + CV.lpsLen))] m4 with
-  | none => rw [h5] at hW; simp [copyBW.k_ci_at_lps] at hW
+  | none => rw [h5] at hW; simp [copyOfW.k_ci_at_lps] at hW
   | some x5 =>
   obtain ⟨r5, m5⟩ := x5
-  rw [h5] at hW; simp only [copyBW.k_ci_at_lps] at hW
+  rw [h5] at hW; simp only [copyOfW.k_ci_at_lps] at hW
   have hps := (ConRon.Bridge.denoteCV_inv (ConRon.Bridge.denoteCI_toConstantVal hdc)).2.1
   obtain ⟨x, a5, hrun5, hT5, hg5, hx5⟩ :=
     (ciAtLpsSim_of hP.pl.basis.rules.toCiProg (rulesAtSim_of hP.pl.basis.rules)).ci n vis fe m4 a
@@ -472,12 +472,12 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
   obtain ⟨hst5, -⟩ := ConRon.Bridge.IConstantInfo.atLps_run hok hr hdd hps hrun5
   -- `ci_eq(x, c)`
   cases h6 : callW p n "ci_eq" [r5.headD 0, c] m5 with
-  | none => rw [h6] at hW; simp [copyBW.k_ci_eq] at hW
+  | none => rw [h6] at hW; simp [copyOfW.k_ci_eq] at hW
   | some x6 =>
   obtain ⟨r6, m6⟩ := x6
   obtain ⟨s6, rfl, -, hm6, hb6⟩ := triple_of_callW (s₀ := ⟨m5, Locals.init []⟩)
     (ciEq_spec' p hK n _ _ _) h6
-  rw [h6] at hW; simp only [copyBW.k_ci_eq, Option.some.injEq, Prod.mk.injEq] at hW
+  rw [h6] at hW; simp only [copyOfW.k_ci_eq, Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨rfl, e⟩ := hW
   simp only at hm6
   have hc5 : decCI (erecP m5) c.toNat = some ci := ArrExt.decCI hg5.ext (by rw [he4]; exact hc)
@@ -491,38 +491,38 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
     simp only [List.headD_cons, hb6]
     by_cases h : x = ci <;> simp [h]
 
-/-- **`refines_b(c, d)` refines `refinesB ci ci'`** (`c` the input's record, `d` the solution's): a
-copy (`copy_b`), or the input's an axiom (kind word `0`) and the solution's a statement kind
+/-- **`refines(c, d)` refines `refines ci ci'`** (`c` the input's record, `d` the solution's): a
+copy (`copy_of`), or the input's an axiom (kind word `0`) and the solution's a statement kind
 (`is_stmt_kind`) not at a compiler-trust name (pin slots `43`, `44`, the twin's `reduceOpNames`),
 whose statement as a fresh axiom record (`ccv_rec`'s stores) the input copies. -/
-theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : Word}
+theorem refines_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : Word}
     {ci ci' : IConstantInfo} {C C' : ConLeche.ConstantInfo}
     (hT : StageT dn vis fe m a) (hok : ConRon.Bridge.StateOK a) (hr : ConRon.Bridge.ReadOK a)
     (hc : decCI (erecP m) c.toNat = some ci) (hd : decCI (erecP m) d.toNat = some ci')
     (hdc : Frontend.denoteCI a.store ci = some C) (hdd : Frontend.denoteCI a.store ci' = some C') :
-    Sim (callW p n "refines_b" [c, d] m) (ConRon.Arena.refinesB ci ci') a
+    Sim (callW p n "refines" [c, d] m) (ConRon.Arena.refines ci ci') a
       (fun r b m' a' => CmpPost dn vis fe m a r b m' a') := by
   intro r m' h
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (refinesB_specW p hP.rb n _ c d) h
+    (refines_specW p hP.rb n _ c d) h
   cases n with
-  | zero => simp [refinesBW] at hW
+  | zero => simp [refinesW] at hW
   | succ n =>
-  simp only [refinesBW] at hW
-  -- `copy_b(d, c)`
-  cases h1 : callW p n "copy_b" [d, c] m with
-  | none => rw [h1] at hW; simp [refinesBW.k_copy_b] at hW
+  simp only [refinesW] at hW
+  -- `copy_of(d, c)`
+  cases h1 : callW p n "copy_of" [d, c] m with
+  | none => rw [h1] at hW; simp [refinesW.k_copy_of] at hW
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
-  obtain ⟨b1, a1, hrun1, hT1, hg1, hok1, hr1, hx1, hb1⟩ := copyB_sim hP n hT hok hr hd hc hdd hdc r1 m1 h1
-  rw [h1] at hW; simp only [refinesBW.k_copy_b] at hW
+  obtain ⟨b1, a1, hrun1, hT1, hg1, hok1, hr1, hx1, hb1⟩ := copyOf_sim hP n hT hok hr hd hc hdd hdc r1 m1 h1
+  rw [h1] at hW; simp only [refinesW.k_copy_of] at hW
   by_cases h0 : r1.headD 0 ≠ 0
   · rw [ite_eq_left h0] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨rfl, e⟩ := hW
     have hb : b1 = true := hb1.mp h0
     refine ⟨true, a1, ?_, ?_⟩
-    · simp only [ConRon.Arena.refinesB, StateT.run_bind, hrun1, except_ok_bind, hb, ↓reduceIte]; rfl
+    · simp only [ConRon.Arena.refines, StateT.run_bind, hrun1, except_ok_bind, hb, ↓reduceIte]; rfl
     · rw [← e]; exact ⟨hT1, hg1, hok1, hr1, hx1, by simp⟩
   rw [ite_eq_right h0] at hW
   have hb : b1 = false := by
@@ -531,15 +531,15 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
     · exact absurd (hb1.mpr hq) h0
   have hc1 : decCI (erecP m1) c.toNat = some ci := ArrExt.decCI hg1.ext hc
   have hd1 : decCI (erecP m1) d.toNat = some ci' := ArrExt.decCI hg1.ext hd
-  have hrun1' : (ConRon.Arena.refinesB ci ci').run a = (match ci with
+  have hrun1' : (ConRon.Arena.refines ci ci').run a = (match ci with
       | .axiomInfo _ =>
         if ci'.isStmtKind = true then
           (do let rs ← reduceOpNames
               if rs.contains ci'.toConstantVal.name = true then pure false
-              else ConRon.Arena.copyB (.axiomInfo ci'.toConstantVal) ci : AM Bool)
+              else ConRon.Arena.copyOf (.axiomInfo ci'.toConstantVal) ci : AM Bool)
         else pure false
       | _ => pure false : AM Bool).run a1 := by
-    simp only [ConRon.Arena.refinesB, StateT.run_bind, hrun1, except_ok_bind, hb,
+    simp only [ConRon.Arena.refines, StateT.run_bind, hrun1, except_ok_bind, hb,
       Bool.false_eq_true, ↓reduceIte]
     cases ci <;> rfl
   have hk := kindW hc1
@@ -559,12 +559,12 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   simp only at hrun1'
   -- `is_stmt_kind(d)`
   cases h2 : callW p n "is_stmt_kind" [d] m1 with
-  | none => rw [h2] at hW; simp [refinesBW.k_is_stmt_kind] at hW
+  | none => rw [h2] at hW; simp [refinesW.k_is_stmt_kind] at hW
   | some x2 =>
   obtain ⟨r2, m2⟩ := x2
   obtain ⟨e2, hk2⟩ := isStmtKind_ok hP hd1 h2
   subst m2
-  rw [h2] at hW; simp only [refinesBW.k_is_stmt_kind] at hW
+  rw [h2] at hW; simp only [refinesW.k_is_stmt_kind] at hW
   by_cases hz : r2.headD 0 = 0
   · rw [ite_eq_left hz] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
@@ -581,22 +581,22 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   obtain ⟨hnw, hnde, -, -, -⟩ := decCV_rd_ci (erRdOK m1) (decCI_cv hd1)
   -- `pin_at(42)`, `pin_at(43)`
   cases h3 : callW p n "pin_at" [42] m1 with
-  | none => rw [h3] at hW; simp [refinesBW.k_pin_at] at hW
+  | none => rw [h3] at hW; simp [refinesW.k_pin_at] at hW
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
   obtain ⟨s3, rfl, -, hW3⟩ := triple_of_callW (s₀ := ⟨m1, Locals.init []⟩) (pinAt_specW p hP.pa n _ 42) h3
-  rw [h3] at hW; simp only [refinesBW.k_pin_at] at hW
+  rw [h3] at hW; simp only [refinesW.k_pin_at] at hW
   simp only [pinAtW, hT1.flag, ↓reduceIte] at hW3
   have e43 : rdW (m1.arr64 PINS) (1 + 42) = pinW m1 43 := rfl
   rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW3
   simp only [Option.some.injEq, Prod.mk.injEq] at hW3
   obtain ⟨rfl, e3⟩ := hW3
   cases h4 : callW p n "pin_at" [43] s3.mem with
-  | none => rw [h4] at hW; simp [refinesBW.k_pin_at_2] at hW
+  | none => rw [h4] at hW; simp [refinesW.k_pin_at_2] at hW
   | some x4 =>
   obtain ⟨r4, m4⟩ := x4
   obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨s3.mem, Locals.init []⟩) (pinAt_specW p hP.pa n _ 43) h4
-  rw [h4] at hW; simp only [refinesBW.k_pin_at_2] at hW
+  rw [h4] at hW; simp only [refinesW.k_pin_at_2] at hW
   rw [← e3] at hW4
   simp only [pinAtW, hT1.flag, ↓reduceIte] at hW4
   rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)] at hW4
@@ -629,46 +629,46 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   have hq : (d + CI.cv).toNat = d.toNat + CI.cv.toNat := off_add_toNat rfl (erecP_lt64 hw0)
   have hqd : decCV (erecP m1) (d + CI.cv).toNat = some ci'.toConstantVal := by rw [hq]; exact hcv1
   cases h5 : callW p n "erec_alloc" [CI.axiomSize] m1 with
-  | none => rw [h5] at hW; simp [refinesBW.k_erec_alloc] at hW
+  | none => rw [h5] at hW; simp [refinesW.k_erec_alloc] at hW
   | some x5 =>
   obtain ⟨r5, m5⟩ := x5
-  rw [h5] at hW; simp only [refinesBW.k_erec_alloc] at hW
+  rw [h5] at hW; simp only [refinesW.k_erec_alloc] at hW
   cases h6 : callW p n "erec_put" [r5.headD 0, 0] m5 with
-  | none => rw [h6] at hW; simp [refinesBW.k_erec_put] at hW
+  | none => rw [h6] at hW; simp [refinesW.k_erec_put] at hW
   | some x6 =>
   obtain ⟨r6, m6⟩ := x6
-  rw [h6] at hW; simp only [refinesBW.k_erec_put] at hW
+  rw [h6] at hW; simp only [refinesW.k_erec_put] at hW
   cases h7 : callW p n "erec_put" [r5.headD 0 + (CI.cv + CV.name), erRd m1 (d + (CI.cv + CV.name))] m6 with
-  | none => rw [h7] at hW; simp [refinesBW.k_erec_put_2] at hW
+  | none => rw [h7] at hW; simp [refinesW.k_erec_put_2] at hW
   | some x7 =>
   obtain ⟨r7, m7⟩ := x7
-  rw [h7] at hW; simp only [refinesBW.k_erec_put_2] at hW
+  rw [h7] at hW; simp only [refinesW.k_erec_put_2] at hW
   cases h8 : callW p n "erec_put" [r5.headD 0 + (CI.cv + CV.lpsOff), erRd m7 (d + (CI.cv + CV.lpsOff))] m7 with
-  | none => rw [h8] at hW; simp [refinesBW.k_erec_put_3] at hW
+  | none => rw [h8] at hW; simp [refinesW.k_erec_put_3] at hW
   | some x8 =>
   obtain ⟨r8, m8⟩ := x8
-  rw [h8] at hW; simp only [refinesBW.k_erec_put_3] at hW
+  rw [h8] at hW; simp only [refinesW.k_erec_put_3] at hW
   cases h9 : callW p n "erec_put" [r5.headD 0 + (CI.cv + CV.lpsLen), erRd m8 (d + (CI.cv + CV.lpsLen))] m8 with
-  | none => rw [h9] at hW; simp [refinesBW.k_erec_put_4] at hW
+  | none => rw [h9] at hW; simp [refinesW.k_erec_put_4] at hW
   | some x9 =>
   obtain ⟨r9, m9⟩ := x9
-  rw [h9] at hW; simp only [refinesBW.k_erec_put_4] at hW
+  rw [h9] at hW; simp only [refinesW.k_erec_put_4] at hW
   cases h10 : callW p n "erec_put" [r5.headD 0 + (CI.cv + CV.type), erRd m1 (d + (CI.cv + CV.type))] m9 with
-  | none => rw [h10] at hW; simp [refinesBW.k_erec_put_5] at hW
+  | none => rw [h10] at hW; simp [refinesW.k_erec_put_5] at hW
   | some x10 =>
   obtain ⟨r10, m10⟩ := x10
-  rw [h10] at hW; simp only [refinesBW.k_erec_put_5] at hW
+  rw [h10] at hW; simp only [refinesW.k_erec_put_5] at hW
   have h8' := h8; rw [show d + (CI.cv + CV.lpsOff) = d + CI.cv + CV.lpsOff from (UInt64.add_assoc _ _ _).symm] at h8'
   have h9' := h9; rw [show d + (CI.cv + CV.lpsLen) = d + CI.cv + CV.lpsLen from (UInt64.add_assoc _ _ _).symm] at h9'
   obtain ⟨hT10, hg10, -, hx10⟩ := ccv_rec hP.rcp hT1 hqd
     (by rw [show (CI.cv + CV.name : Word) = CI.cv by decide]) (by rw [UInt64.add_assoc])
     h5 h6 h7 h8' h9' h10
-  -- `copy_b(x, c)`
-  cases h11 : callW p n "copy_b" [r5.headD 0, c] m10 with
-  | none => rw [h11] at hW; simp [refinesBW.k_copy_b_2] at hW
+  -- `copy_of(x, c)`
+  cases h11 : callW p n "copy_of" [r5.headD 0, c] m10 with
+  | none => rw [h11] at hW; simp [refinesW.k_copy_of_2] at hW
   | some x11 =>
   obtain ⟨r11, m11⟩ := x11
-  rw [h11] at hW; simp only [refinesBW.k_copy_b_2, Option.some.injEq, Prod.mk.injEq] at hW
+  rw [h11] at hW; simp only [refinesW.k_copy_of_2, Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨rfl, e⟩ := hW
   have hcv' := ConRon.Bridge.denoteCI_toConstantVal hdd
   have hda : Frontend.denoteCI a1.store (.axiomInfo ci'.toConstantVal) =
@@ -677,31 +677,31 @@ theorem refinesB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {c d : 
   have hc10 : decCI (erecP m10) c.toNat = some (.axiomInfo cv0) :=
     ArrExt.decCI hg10.ext (ArrExt.decCI hg1.ext hc)
   obtain ⟨b11, a11, hrun11, hT11, hg11, hok11, hr11, hx11, hb11⟩ :=
-    copyB_sim hP n hT10 hok1 hr1 hx10 hc10 hda (ConRon.Bridge.denoteCI_ext hdc hx1) r11 m11 h11
+    copyOf_sim hP n hT10 hok1 hr1 hx10 hc10 hda (ConRon.Bridge.denoteCI_ext hdc hx1) r11 m11 h11
   refine ⟨b11, a11, by rw [hrun1']; exact hrun11, ?_⟩
   rw [← e]
   exact ⟨hT11, hg1.trans (hg10.trans hg11), hok11, hr11, hx1.trans hx11, by simpa using hb11⟩
-/-- **`same_cv_up_to_levels(x + CI.cv, y + CI.cv)` refines `sameCvUpToLevels cv cv'`** (`x` the
+/-- **`same_statement(x + CI.cv, y + CI.cv)` refines `sameStatement cv cv'`** (`x` the
 input's record, `y` the solution's): the slices compared (`er_sl_eq`), at equal ones the values
 (`cv_eq`); else a renaming (`levels_renaming`) and the solution's at the input's names (`cv_at_lps`
 into a fresh value) compared. -/
-theorem sameCv_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {x y : Word}
+theorem sameStatement_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {x y : Word}
     {cx cy : IConstantInfo} {C C' : ConLeche.ConstantInfo}
     (hT : StageT dn vis fe m a) (hok : ConRon.Bridge.StateOK a) (hr : ConRon.Bridge.ReadOK a)
     (hx : decCI (erecP m) x.toNat = some cx) (hy : decCI (erecP m) y.toNat = some cy)
     (hdx : Frontend.denoteCI a.store cx = some C) (hdy : Frontend.denoteCI a.store cy = some C') :
-    Sim (callW p n "same_cv_up_to_levels" [x + CI.cv, y + CI.cv] m)
-      (ConRon.Arena.sameCvUpToLevels cx.toConstantVal cy.toConstantVal) a
+    Sim (callW p n "same_statement" [x + CI.cv, y + CI.cv] m)
+      (ConRon.Arena.sameStatement cx.toConstantVal cy.toConstantVal) a
       (fun r b m' a' => CmpPost dn vis fe m a r b m' a') := by
   have hK := hP.pl.canon
   have hQ := hP.pl.basis.rules.toQuotAtProg
   intro r m' h
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (sameCvUpToLevels_specW p hP.sc n _ (x + CI.cv) (y + CI.cv)) h
+    (sameStatement_specW p hP.sc n _ (x + CI.cv) (y + CI.cv)) h
   cases n with
-  | zero => simp [sameCvUpToLevelsW] at hW
+  | zero => simp [sameStatementW] at hW
   | succ n =>
-  simp only [sameCvUpToLevelsW] at hW
+  simp only [sameStatementW] at hW
   have hcx := decCI_cv hx
   have hcy := decCI_cv hy
   obtain ⟨wx, hwx, -, -⟩ := decCV_name hcx
@@ -712,35 +712,35 @@ theorem sameCv_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {x y : Wo
   obtain ⟨-, ox, lx, -, -, ex1, ex2, -, -, -, -, -, hslx⟩ := cvFields (erRdOK m) hcx
   obtain ⟨-, oy, ly, -, -, ey1, ey2, -, -, -, -, -, hsly⟩ := cvFields (erRdOK m) hcy
   rw [← ex1, ← ex2] at hslx; rw [← ey1, ← ey2] at hsly
-  have hrunT := fun b a' (hb : (ConRon.Arena.sameCvUpToLevels cx.toConstantVal cy.toConstantVal).run a = .ok (b, a')) =>
-    ConRon.Bridge.sameCvUpToLevels_run hok hr (ConRon.Bridge.denoteCI_toConstantVal hdx)
+  have hrunT := fun b a' (hb : (ConRon.Arena.sameStatement cx.toConstantVal cy.toConstantVal).run a = .ok (b, a')) =>
+    ConRon.Bridge.sameStatement_run hok hr (ConRon.Bridge.denoteCI_toConstantVal hdx)
       (ConRon.Bridge.denoteCI_toConstantVal hdy) hb
   cases h1 : callW p n "er_sl_eq" [erRd m (x + CI.cv + CV.lpsOff), erRd m (x + CI.cv + CV.lpsLen),
       erRd m (y + CI.cv + CV.lpsOff), erRd m (y + CI.cv + CV.lpsLen)] m with
-  | none => rw [h1] at hW; simp [sameCvUpToLevelsW.k_er_sl_eq] at hW
+  | none => rw [h1] at hW; simp [sameStatementW.k_er_sl_eq] at hW
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
   obtain ⟨s1, rfl, -, hm1, hb1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (erSlEq_spec p hK n _ _ _ _ _) h1
-  rw [h1] at hW; simp only [sameCvUpToLevelsW.k_er_sl_eq] at hW
+  rw [h1] at hW; simp only [sameStatementW.k_er_sl_eq] at hW
   rw [erSlEqB_ok (erRdOK m) hslx hsly] at hb1
   simp only at hm1
   subst hm1
   by_cases heq : cx.toConstantVal.levelParams = cy.toConstantVal.levelParams
   · rw [ite_eq_left (by rw [hb1]; simp [heq])] at hW
     cases h2 : callW p n "cv_eq" [x + CI.cv, y + CI.cv] s1.mem with
-    | none => rw [h2] at hW; simp [sameCvUpToLevelsW.k_cv_eq] at hW
+    | none => rw [h2] at hW; simp [sameStatementW.k_cv_eq] at hW
     | some x2 =>
     obtain ⟨r2, m2⟩ := x2
     obtain ⟨s2, rfl, -, hm2, hb2⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
       (cvEq_spec' p hK n _ _ _) h2
-    rw [h2] at hW; simp only [sameCvUpToLevelsW.k_cv_eq, Option.some.injEq, Prod.mk.injEq] at hW
+    rw [h2] at hW; simp only [sameStatementW.k_cv_eq, Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨rfl, e⟩ := hW
     simp only at hm2
     rw [cvEqB_ok (erRdOK _) hcx hcy] at hb2
-    have hrun : (ConRon.Arena.sameCvUpToLevels cx.toConstantVal cy.toConstantVal).run a =
+    have hrun : (ConRon.Arena.sameStatement cx.toConstantVal cy.toConstantVal).run a =
         .ok (decide (cx.toConstantVal = cy.toConstantVal), a) := by
-      simp only [ConRon.Arena.sameCvUpToLevels, heq, beq_self_eq_true, ↓reduceIte]; rfl
+      simp only [ConRon.Arena.sameStatement, heq, beq_self_eq_true, ↓reduceIte]; rfl
     refine ⟨_, a, hrun, ?_⟩
     rw [← e, hm2]
     refine ⟨hT, IWGrow.refl _, hok, hr, Ext.refl _, ?_⟩
@@ -750,11 +750,11 @@ theorem sameCv_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {x y : Wo
   have hne : (cx.toConstantVal.levelParams == cy.toConstantVal.levelParams) = false := by simpa using heq
   -- `levels_renaming`
   cases h2 : callW p n "levels_renaming" [x + CI.cv, y + CI.cv] s1.mem with
-  | none => rw [h2] at hW; simp [sameCvUpToLevelsW.k_levels_renaming] at hW
+  | none => rw [h2] at hW; simp [sameStatementW.k_levels_renaming] at hW
   | some x2 =>
   obtain ⟨r2, m2⟩ := x2
   obtain ⟨hT2, hg2, he2, hrd2, hb2⟩ := levelsRenaming_ok hP hT hx hy h2
-  rw [h2] at hW; simp only [sameCvUpToLevelsW.k_levels_renaming] at hW
+  rw [h2] at hW; simp only [sameStatementW.k_levels_renaming] at hW
   by_cases hz : r2.headD 0 = 0
   · rw [ite_eq_left hz] at hW
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
@@ -764,16 +764,16 @@ theorem sameCv_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {x y : Wo
       · rfl
       · exact absurd (hb2.mpr hn) (by rw [hz]; simp)
     refine ⟨false, a, ?_, ?_⟩
-    · simp only [ConRon.Arena.sameCvUpToLevels, hne, hlr, Bool.false_eq_true, ↓reduceIte]; rfl
+    · simp only [ConRon.Arena.sameStatement, hne, hlr, Bool.false_eq_true, ↓reduceIte]; rfl
     · rw [← e]; exact ⟨hT2, hg2, hok, hr, Ext.refl _, by simp⟩
   rw [ite_eq_right hz] at hW
   have hlr := hb2.mp hz
   -- `erec_alloc(CV.size)`
   cases h3 : callW p n "erec_alloc" [CV.size] m2 with
-  | none => rw [h3] at hW; simp [sameCvUpToLevelsW.k_erec_alloc] at hW
+  | none => rw [h3] at hW; simp [sameStatementW.k_erec_alloc] at hW
   | some x3 =>
   obtain ⟨r3, m3⟩ := x3
-  rw [h3] at hW; simp only [sameCvUpToLevelsW.k_erec_alloc] at hW
+  rw [h3] at hW; simp only [sameStatementW.k_erec_alloc] at hW
   have hA := callW_erecAlloc hQ.erAlloc h3
   have hqf3 := callW_quotFrame hQ.quot (by decide) h3
   obtain ⟨hT3, hg3, hoff, htop, hr41⟩ := erAlloc_stageT hA hT2
@@ -785,29 +785,29 @@ theorem sameCv_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {x y : Wo
   have hps := (ConRon.Bridge.denoteCV_inv (ConRon.Bridge.denoteCI_toConstantVal hdx)).2.1
   cases h4 : callW p n "cv_at_lps" [r3.headD 0, y + CI.cv, erRd m3 (x + CI.cv + CV.lpsOff),
       erRd m3 (x + CI.cv + CV.lpsLen)] m3 with
-  | none => rw [h4] at hW; simp [sameCvUpToLevelsW.k_cv_at_lps] at hW
+  | none => rw [h4] at hW; simp [sameStatementW.k_cv_at_lps] at hW
   | some x4 =>
   obtain ⟨r4, m4⟩ := x4
-  rw [h4] at hW; simp only [sameCvUpToLevelsW.k_cv_at_lps] at hW
+  rw [h4] at hW; simp only [sameStatementW.k_cv_at_lps] at hW
   obtain ⟨cv', a4, hrun4, hT4, hg4, -, hdec4, -, -, -, -⟩ :=
     cvAtLps_sim hQ n hT2.stage hT3 hok hqf3 hg3 (d := r3.headD 0) (c := y)
       (by rw [hoff]; exact Nat.le_refl _) (by rw [htop, hoff]; exact Nat.le_refl _) hr41 hcy3 hsl hps r4 m4 h4
   -- `cv_eq(d, x + CI.cv)`
   cases h5 : callW p n "cv_eq" [r3.headD 0, x + CI.cv] m4 with
-  | none => rw [h5] at hW; simp [sameCvUpToLevelsW.k_cv_eq] at hW
+  | none => rw [h5] at hW; simp [sameStatementW.k_cv_eq] at hW
   | some x5 =>
   obtain ⟨r5, m5⟩ := x5
   obtain ⟨s5, rfl, -, hm5, hb5⟩ := triple_of_callW (s₀ := ⟨m4, Locals.init []⟩)
     (cvEq_spec' p hK n _ _ _) h5
-  rw [h5] at hW; simp only [sameCvUpToLevelsW.k_cv_eq, Option.some.injEq, Prod.mk.injEq] at hW
+  rw [h5] at hW; simp only [sameStatementW.k_cv_eq, Option.some.injEq, Prod.mk.injEq] at hW
   obtain ⟨rfl, e⟩ := hW
   simp only at hm5
   have hcx4 : decCV (erecP m4) (x + CI.cv).toNat = some cx.toConstantVal :=
     ArrExt.decCV hg4.ext hcx2
   rw [cvEqB_ok (erRdOK _) hdec4 hcx4] at hb5
-  have hrun : (ConRon.Arena.sameCvUpToLevels cx.toConstantVal cy.toConstantVal).run a =
+  have hrun : (ConRon.Arena.sameStatement cx.toConstantVal cy.toConstantVal).run a =
       .ok (decide (cv' = cx.toConstantVal), a4) := by
-    simp only [ConRon.Arena.sameCvUpToLevels, hne, hlr, Bool.false_eq_true, ↓reduceIte,
+    simp only [ConRon.Arena.sameStatement, hne, hlr, Bool.false_eq_true, ↓reduceIte,
       StateT.run_bind, hrun4, except_ok_bind]
     rfl
   obtain ⟨hst, -⟩ := hrunT _ _ hrun

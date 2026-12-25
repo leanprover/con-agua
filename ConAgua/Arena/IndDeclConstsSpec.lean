@@ -40,7 +40,7 @@ structure DeclTwin (dn : NIdx → Option ConLeche.Name) (fe : IFEnv) (m : Mem) (
   twin : TwinOK dn m a fe
   pin : pinW m 0 ≠ 0
   abs : AbsOK m
-  chk : ∃ env, ConRon.Bridge.CheckOK false env fe a
+  chk : ∃ env, ConRon.Bridge.CheckOK ConAgua.lim env fe a
 
 /-- The pre-condition of both: the stage relation, the record `i` the declaration `d` (an
 inductive block of the front's shape), the twin state's invariant, the inductive memos. -/

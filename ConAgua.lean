@@ -138,8 +138,6 @@ public import ConAgua.Final.CompareTwinSeq
 public import ConAgua.Final.CompareTwinThr
 public import ConAgua.Final.CmpChain
 public import ConAgua.Checker.CompareChain6
-public import ConAgua.Checker.CmpThreadsPool
-public import ConAgua.Arena.C1Pool
 public import ConAgua.Checker.CmpThreadsC
 public import ConAgua.Checker.CmpSPhase
 public import ConAgua.Checker.CmpSPhaseT
@@ -179,6 +177,5 @@ public import ConAgua.Checker.CompareChain6C
 public import ConAgua.Checker.CompareChain6R
 public import ConAgua.Checker.CompareChain6B
 public import ConAgua.Checker.CompareChain6Run
-public import ConAgua.Arena.PoolJobsJ
 public import ConAgua.Checker.CompareChain6J
 public import ConAgua.Final.CmpChainC

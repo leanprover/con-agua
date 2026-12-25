@@ -1,7 +1,6 @@
 module
 
 public import ConAgua.Checker.C1Back
-public import ConAgua.Arena.C1Pool
 public import ConAgua.Final.CpThreads
 import ConAgua.Checker.CmpThreadsC
 import ConAgua.Checker.CmpSPhaseT
@@ -32,7 +31,7 @@ over header C on the region as they left it.
   `sI.worker`, ending in a worker state where the thread's region is the solution's jobs' relation
   with `c1Q` (what the solution's jobs keep), and the twin's pool of the solution's jobs.
 * `c1Thr_accepts`: then the switch (`c1_thrBack`) and the challenge's phase from each thread's end
-  (`pool_twinJW`): `TwinComparesAcceptsPooled`.
+  (`pool_twin`): `TwinComparesAcceptsPooled`.
 -/
 
 open ConRon.Arena ConRon.Bridge
@@ -117,7 +116,7 @@ theorem c1Thr_accepts {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : Phas
       (recCall_stepX (J := none) hJP hoS.front hLD hdn hpp (by omega) hden hPD hrec
         (fun h => absurd h (by simp)) X₀)
   have hstepS : ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < PS.dsS.size), RelS r a → CallS k r r' →
-      (∃ env, FoldOK env (PS.IS.view k) (AM.st enterScratch a)) →
+      (∃ env, FoldOK ConAgua.lim env (PS.IS.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob VM PS.ipins none PS.IS k PS.dsS[k] a = .ok ((), a') ∧ RelS r' a' := by
     intro k r r' a hk hR ⟨n, rs, hn, hrun, hkept⟩ hfo
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
@@ -141,41 +140,43 @@ theorem c1Thr_accepts {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : Phas
     refine ⟨X₀, ⟨_, ⟨hJR0, PExt.of_ext (Ext.refl _), rfl⟩, ?_⟩, ⟨MemFrame.refl _ _ _, fun _ _ h => h⟩, hPB0,
       csFirst_hdrView hBS r j hz hI0⟩
     exact ⟨by simp [AState.worker, estore_dropScratch_self hwf hoff], rfl, rfl⟩
-  let thsE : List (Mem × List Nat × Mem) := ths.map fun t => (t.1, t.2.1.map (·.1.toNat), runsEnd t.1 t.2.1)
-  have hinc' : ∀ t ∈ thsE, t.2.1.Pairwise (· < ·) := by
+  let thsE : List (Mem × AState × List Nat × Mem) := ths.map fun t => (t.1, a'.worker, t.2.1.map (·.1.toNat), runsEnd t.1 t.2.1)
+  have hinc' : ∀ t ∈ thsE, t.2.2.1.Pairwise (· < ·) := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     have := hincS t₀ ht₀
     rw [List.pairwise_map] at this ⊢
     exact this.imp fun h => UInt64.lt_iff_toNat_lt.mp h
-  have hrange : ∀ t ∈ thsE, ∀ k ∈ t.2.1, k < PS.dsS.size := by
+  have hrange : ∀ t ∈ thsE, ∀ k ∈ t.2.2.1, k < PS.dsS.size := by
     intro t ht k hk'
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     obtain ⟨c', hc, rfl⟩ := List.mem_map.mp hk'
     have := (hth t₀ ht₀).2.2.2.1 c' hc
     rw [UInt64.lt_iff_toNat_lt, hk] at this
     exact this
-  have hcov' : ∀ k < PS.dsS.size, ∃ t ∈ thsE, k ∈ t.2.1 := by
+  have hcov' : ∀ k < PS.dsS.size, ∃ t ∈ thsE, k ∈ t.2.2.1 := by
     intro k hk'
     have hk64 : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
     obtain ⟨t, ht, c', hc, hcj⟩ := hcovS (UInt64.ofNat k) (by rw [UInt64.lt_iff_toNat_lt, hk, hk64]; exact hk')
     exact ⟨_, List.mem_map_of_mem ht, List.mem_map.mpr ⟨c', hc, by rw [hcj, hk64]⟩⟩
-  have hE := pool_twinE H hst thsE
+  have hE := pool_twinE H thsE
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
-      exact hstart0 _ (hth t₀ ht₀).1 (hth t₀ ht₀).2.1)
+      exact ⟨hstart0 _ (hth t₀ ht₀).1 (hth t₀ ht₀).2.1, WorkerOK.start hst⟩)
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
       exact threadRuns_chainE B _ _ (hth t₀ ht₀).2.2.1) hinc' hrange hcov'
+  have hsE : ∀ t ∈ thsE, t.2.1 = a'.worker := fun t ht => by
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp ht; rfl
   have hPS : PoolJobs VM PS.ipins none PS.IS PS.dsS a' :=
-    ⟨thsE.map (·.2.1),
-      fun k hk' => by obtain ⟨t, ht, hkt⟩ := hcov' k hk'; exact ⟨t.2.1, List.mem_map_of_mem ht, hkt⟩,
+    ⟨thsE.map (·.2.2.1),
+      fun k hk' => by obtain ⟨t, ht, hkt⟩ := hcov' k hk'; exact ⟨t.2.2.1, List.mem_map_of_mem ht, hkt⟩,
       fun w hw k hkw => by obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw; exact hrange t ht k hkw,
       fun w hw => by obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw; exact hinc' t ht,
       fun w hw => by
         obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw
         obtain ⟨a'', hl, -⟩ := hE t ht
-        exact ⟨a'', hl⟩⟩
+        exact ⟨a'', hsE t ht ▸ hl⟩⟩
   -- the challenge's phase
   let J := solutionOf PS.IS res
   obtain ⟨hdfC, hindC⟩ := checkerCdG_proved pb PS.ipins (dnOf sG.store) res.toArray hpb hpre hinj
@@ -188,13 +189,13 @@ theorem c1Thr_accepts {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : Phas
     ∀ j, ThrAt PS.ipins (dnOf sG.store) res.toArray I a₀ pb.data.toList (L.Checker.seedMem (bufMem BC r j)) a (some J)
   let CallC : Nat → Mem → Mem → Prop := fun k r r' => ∃ n rs, n ≤ 2 ^ 62 ∧
     L.run checkerProg n "check" [] (bufMem BC r (UInt64.ofNat k)) = .ok (rs, r') ∧ BufKept BC r'
-  obtain ⟨pinsPC, dsPC, dsSPC, matesU, hstC, hspec, hppC, hdenC, hPDC, hHC⟩ :=
+  obtain ⟨pinsPC, dsPC, SC, hstC, hspec, hppC, hdenC, hPDC, hHC⟩ :=
     poolHypsJ_ofPI h.phase hI hPS RelC CallC
   have hRSC : RecStep PS.ipins (dnOf sG.store) res.toArray I a₀ (Prog.subPB pb.data.toList checkerProg) (some J) :=
     recCall_stepE (J := some J) hJPC ho.front (declsLpsDn_dnOf ho.pd ho.den) hdn hppC (by omega) hdenC hPDC
       hspec (fun _ => checkerProg_crsSpecPB pb.data.toList hr hpre hcdC)
   have hstepC : ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < res.toArray.size), RelC r a → CallC k r r' →
-      (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
+      (∃ env, FoldOK ConAgua.lim env (I.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob VM PS.ipins (some J) I k res.toArray[k] a = .ok ((), a') ∧ RelC r' a' := by
     intro k r r' a hk hR ⟨n, rs, hn, hrun, hkept⟩ hfo
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
@@ -205,7 +206,7 @@ theorem c1Thr_accepts {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : Phas
     rw [← e]; simp only [hk'] at hrj ⊢; exact hrj
   have HC := hHC hstepC
   have hKIC := indexKeysIn_of hJM9.arena.base HC.hI HC.hpI
-  have hSK : SolKeysIn m9 J := solKeysIn_of hJM9.arena.base HC.hIS HC.hpIS HC.hmates
+  have hSK : SolKeysIn m9 J := solKeysIn_of hJM9.arena.base HC.hsol
   have hJRC := JobM.fresh (hJM9.truncJ hoff hKIC (.inr (F6.extOK hF h6)) (fun J' e => by cases e; exact ⟨hSK, (F6.ext hF h6).1⟩)) hwf hoff
   -- each thread's worker state after its solution calls
   have hW : ∀ t : Mem × List (Word × Nat × Mem) × List (Word × Nat × Mem), ∃ w : AState, t ∈ ths →
@@ -235,7 +236,7 @@ theorem c1Thr_accepts {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : Phas
     have hk64 : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
     obtain ⟨t, ht, c', hc, hcj⟩ := hcovC (UInt64.ofNat k) (by rw [UInt64.lt_iff_toNat_lt, hcnt, hk64]; exact hk')
     exact ⟨_, List.mem_map_of_mem ht, List.mem_map.mpr ⟨c', hc, by rw [hcj, hk64]⟩⟩
-  have hacc := pool_twinJW HC thsC
+  have hacc := pool_twin HC thsC
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
       exact ⟨fun j => c1_thrBack hV.frame hext hBS hBC hJRC.toJobM j ((hWf t₀ ht₀).2.1 j), (hWf t₀ ht₀).2.2⟩)

@@ -133,8 +133,14 @@ theorem checkerFile_compare_threads_model (V : Type w) [ConLeche.SetTheory V] [H
     (hcode : Code checkerFile k0) (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
     (hR : ThreadsRun bC (some bS) pb dm₀ ra₀ st₀ B ths) :
-    ∃ (rcC : ConLeche.Frontend.ParseResultD),
-      ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
+    ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
+      (rcC rcS : ConLeche.Frontend.ParseResultD) (envS envC : ConLeche.Env),
+      ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧ ConLeche.Frontend.parseChunks [bS] = .ok rcS ∧
+      ConLeche.checkDeclsPure config.toCheckConfig pins
+        (ConLeche.Frontend.preparePrelude preC rcS.decls).toList = .ok envS ∧
+      ConLeche.checkChallengePure config.toCheckConfig pins
+        (ConLeche.Frontend.preparePrelude preC rcS.decls).toList
+        (ConLeche.Frontend.preparePrelude preC rcC.decls).toList = .ok envC ∧
       ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rcC.decls.toList) :=
   twinComparesAcceptsPooled_model V
     (checkerFile_compare_threads_accept k0 hcode bC bS pb h64 dm₀ ra₀ st₀ B ths hR)

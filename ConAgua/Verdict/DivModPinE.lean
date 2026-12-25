@@ -117,7 +117,7 @@ theorem loop_ref (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (h
     rw [hpsw]
     -- the next variant, from a state a declined variant left
     have next : ∀ (m2 : Mem) (a2 : AState) (tr : List String),
-        StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 → IWGrow m m2 → CoreStep env fe a a2 →
+        StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 → IWGrow m m2 → CoreStep ConAgua.lim env fe a a2 →
         RefE (CoreStubsE p) (checkDivModPinLoopE.j1 p k vis c value po pl m2)
           (checkDivModPinLoop V fe (decI c) (decE value) rest tr) a2
           (fun w _ a' => PinPost dn vis fe env m a w.2 a') := by

@@ -151,10 +151,12 @@ def natLitSupportedL : FunDecl :=
 }
 
 /-- `lit_to_ctor_if_nat(vis, h)`: a `Nat`-literal major premise, converted to constructor form one
-layer (`lit_to_ctor_if_nat`'s cheap tag test, as the twin's does, so no bound check is paid for a
+layer; one above the run's maximum size (`nat_size_refused` of its limb count, the twin's
+`refuseBigNat`) rejects (`lit_to_ctor_if_nat`'s cheap tag test, as the twin's does, so no bound check is paid for a
 non-`lit` handle). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:576-584 ConRon.Arena.litToCtorIfNat
-@[no_expose, l_impl ConRon.Arena.litToCtorIfNat]
+-- con-ron: ConRon/Arena/CoreDefs.lean:606-620 ConRon.Arena.litToCtorIfNat
+-- con-ron: ConRon/Arena/CoreDefs.lean:588-593 ConRon.Arena.refuseBigNat
+@[no_expose, l_impl ConRon.Arena.litToCtorIfNat ConRon.Arena.refuseBigNat]
 def litToCtorIfNatL : FunDecl :=
   lfn (vis, h) locals (tag, t, i, k, o, cnt, r) {
   tag := ⟦h⟧.tag;
@@ -165,6 +167,8 @@ def litToCtorIfNatL : FunDecl :=
   if CTL.u64[160] == 0 { return h };
   o := LIT⟨t, i⟩.o;
   cnt := LIT⟨t, i⟩.l;
+  r := call nat_size_refused(cnt);
+  if r != 0 { fail R_THE_KERNEL_REFUSED };
   r := call nat_lit_to_ctor(o, cnt);
   return r
 }
@@ -176,7 +180,7 @@ unconditional), so every one of the ten tags gets its own bound check; only `lit
 further. A handle with a tag above `9` is no node (the twin's `view` fails on it): the last arm is
 `proj` only, `abort` otherwise (whnf-delta2: added, so that the L code refines the twin on every
 handle word; before, the last arm answered "no match" for the tags `10`‥`15` too). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:586-596 ConRon.Arena.rawNatLit?
+-- con-ron: ConRon/Arena/CoreDefs.lean:622-632 ConRon.Arena.rawNatLit?
 @[no_expose, l_impl ConRon.Arena.rawNatLit?]
 def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
   tag := ⟦h⟧.tag;
@@ -214,7 +218,7 @@ def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
 `NatArms.lean`), `0` for none: fourteen comparisons in the twin's order. The pin table read inline
 (`PINS.u64[14 + k]` for the operation of code `k`) rather than fourteen `pin_at` calls: the same
 values, one bound check instead of fourteen. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1970-1988 ConRon.Arena.natBinOpOfName?
+-- con-ron: ConRon/Arena/CoreDefs.lean:1994-2012 ConRon.Arena.natBinOpOfName?
 @[no_expose, l_impl ConRon.Arena.natBinOpOfName?]
 def natBinOpOfNameL : FunDecl := lfn (c) locals () {
   if PINS.u64[0] == 0 { abort };
@@ -381,7 +385,7 @@ constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-l
 slice length) as a `Nat` literal, where its support is stored (`byte_lit_stored`, read after the
 literal test). -/
 -- con-ron: ConRon/Arena/Core.lean:226-241 ConRon.Arena.reduceNatByteSize
--- con-ron: ConRon/Arena/CoreDefs.lean:1953-1962 ConRon.Arena.rawByteLit?
+-- con-ron: ConRon/Arena/CoreDefs.lean:1977-1986 ConRon.Arena.rawByteLit?
 @[no_expose, l_impl ConRon.Arena.reduceNatByteSize ConRon.Arena.rawByteLit?]
 def reduceNatByteSizeL : FunDecl :=
   lfn (mode, vis, d, b) locals (w, t, i, l, ok, r) {
@@ -402,8 +406,8 @@ to a `Nat` literal `i`; the guard after both literal tests; the byte at `i` (`0`
 `byteGetAsNat`) as a `Nat` literal. The index's limbs are normalised, so a literal of two limbs or
 more is at least `2 ^ 64`, past every slice; one of no limbs is `0`. -/
 -- con-ron: ConRon/Arena/Core.lean:243-261 ConRon.Arena.reduceNatByteGet
--- con-ron: ConRon/Arena/CoreDefs.lean:1964-1968 ConRon.Arena.byteGetAsNat
--- con-ron: ConRon/Arena/CoreDefs.lean:1953-1962 ConRon.Arena.rawByteLit?
+-- con-ron: ConRon/Arena/CoreDefs.lean:1988-1992 ConRon.Arena.byteGetAsNat
+-- con-ron: ConRon/Arena/CoreDefs.lean:1977-1986 ConRon.Arena.rawByteLit?
 @[no_expose, l_impl ConRon.Arena.reduceNatByteGet ConRon.Arena.byteGetAsNat ConRon.Arena.rawByteLit?]
 def reduceNatByteGetL : FunDecl :=
   lfn (mode, vis, d, a, b) locals (wa, t, i, o, l, wb, fl, o2, c2, ok, ix, v, r) {
@@ -512,7 +516,7 @@ def reduceNatL : FunDecl :=
 /-- `whnf_step(mode, vis, d, e)`: one iteration of the reduction loop (`decStep`): head-normalize
 without delta, try literal acceleration, unfold one definition. A literal the acceleration computed
 is the answer at once (`(0, e2)`: done); any other reduct (a `Bool` constructor) continues. -/
--- con-ron: ConRon/Arena/Core.lean:2737-2755 ConRon.Arena.whnfStep
+-- con-ron: ConRon/Arena/Core.lean:2739-2757 ConRon.Arena.whnfStep
 @[no_expose, l_impl ConRon.Arena.whnfStep]
 def whnfStepL : FunDecl := lfn (mode, vis, d, e) locals (e1, fl, e2, fl2, e3) {
   e1 := call whnf_core(mode, 0, vis, d, e);
@@ -538,7 +542,7 @@ def whnfLoopB : Stmt := lblk (mode, vis, d, e, fl, x) {
 /-- `whnf_loop(mode, vis, d, e)`: the reduction loop, iterating `whnf_step` on its own (effectively
 unbounded, `2^62`) step budget — an uncounted L `while` (the convention: the twin's loop fuels are
 not counted in L, since an L `while` already costs L fuel per iteration). -/
--- con-ron: ConRon/Arena/Core.lean:2768-2771 ConRon.Arena.whnfBody
+-- con-ron: ConRon/Arena/Core.lean:2770-2773 ConRon.Arena.whnfBody
 @[no_expose, l_impl ConRon.Arena.whnfBody]
 def whnfLoopL : FunDecl := lfn (mode, vis, d, e) locals (fl, x) {
   ⟪whnfLoopB⟫;
@@ -588,6 +592,8 @@ structure WhnfDeltaProg (p : Prog) : Prop where
   constE : p.lookup "const_e" = some constEL
   natLitToCtor : p.lookup "nat_lit_to_ctor" = some natLitToCtorL
   natSuccLit : p.lookup "nat_succ_lit" = some natSuccLitL
+  sizeBytes : p.lookup "size_bytes" = some sizeBytesL
+  natSizeRefused : p.lookup "nat_size_refused" = some natSizeRefusedL
   litToCtorIfNat : p.lookup "lit_to_ctor_if_nat" = some litToCtorIfNatL
   unfoldDefinition : p.lookup "unfold_definition" = some unfoldDefinitionL
   unfoldDefnAt : p.lookup "unfold_defn_at" = some unfoldDefnAtL

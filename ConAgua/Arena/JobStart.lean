@@ -109,7 +109,7 @@ theorem recCall_stepE {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPin
     (hPD : PinsDenote a₀.store pins pinsP) (hrec : JobSpec pins pinsP J a₀)
     (hcrs : CrsFor pins dn ds p J) :
     ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < ds.size), JobRel pins dn ds J I a₀ r a →
-      RecCall p k r r' → (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
+      RecCall p k r r' → (∃ env, FoldOK ConAgua.lim env (I.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob V pins J I k ds[k] a = .ok ((), a') ∧ JobRel pins dn ds J I a₀ r' a' := by
   intro k r r' a hk ⟨a₁, hJ, hS⟩ hc hF
   rw [← hS.st] at hF

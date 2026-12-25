@@ -86,7 +86,7 @@ l_model nok_spec (p : Prog) (hp : p.lookup "nest_out_kinds" = some L.Ind.nestOut
 the store's extension. -/
 theorem StageC.ofView {dn : NIdx → Option ConLeche.Name} {vis vis' : Word} {fe fe' : IFEnv}
     {env env' : ConLeche.Env} {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m a)
-    (hS : StageR vis' fe' m' a') (hA : AbsOK m') (hck : ConRon.Bridge.CheckOK false env' fe' a')
+    (hS : StageR vis' fe' m' a') (hA : AbsOK m') (hck : ConRon.Bridge.CheckOK ConAgua.lim env' fe' a')
     (hx : ConRon.Arena.Ext a.store a'.store) : StageC dn vis' fe' env' m' a' :=
   ⟨hS, hck,
     ⟨hA.wk.2.1, hA.wk.2.2.1, hA.wk.2.2.2.1, hA.coreMemos,
@@ -245,7 +245,7 @@ theorem flushRefR (hF : FlushProg p) (hGnv : G → closedNV p _root_.L.Checker.n
     {n : Nat} {vis vis₀ : Word} {fe fe₀ : IFEnv} {env env₀ : ConLeche.Env} {m m₀ : Mem}
     {a a₀ : AState} (h0 : StageC dn vis₀ fe₀ env₀ m₀ a₀) (hx : ConRon.Arena.Ext a₀.store a.store)
     (hS : StageR vis fe m a) (hI : IndMemos m) (hA : AbsOK m)
-    (hR : ConRon.Bridge.Inductives.ReadOK env fe a) :
+    (hR : ConRon.Bridge.Inductives.ReadOK ConAgua.lim env fe a) :
     RefE G (callE p n "flush_caches" [] m) ConRon.Arena.flushCaches a
       (fun rm _ a' => BkGo dn vis fe env m a rm.2 a') := by
   rcases c : callE p n "flush_caches" [] m with e | ⟨r, m'⟩
@@ -357,7 +357,7 @@ theorem pass_ref (R : PassRefs G p dn) (hGnv : G → closedNV p _root_.L.Checker
   obtain ⟨hms1, -⟩ := ConRon.Bridge.Inductives.dShape_inv hsh1
   -- the flush entering the formers' index
   refine RefE.bindE (fun _ => icpE.k_flush_caches.none ..) id
-    (flushRefR R.look.flush hGnv hB.c c1.ext hS1 hI1 hA1 ⟨c1.ok.state, c1.ok.pins, hrel1.ifenv⟩)
+    (flushRefR R.look.flush hGnv hB.c c1.ext hS1 hI1 hA1 ⟨c1.ok.state, c1.ok.pins, hrel1.ifenv, c1.ok.limit⟩)
     fun ⟨r2, m2⟩ _ a2 _ h2 => ?_
   rw [icpE.k_flush_caches.arm1]
   have x12 := h2.inst.ext

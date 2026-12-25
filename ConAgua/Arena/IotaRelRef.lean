@@ -16,7 +16,7 @@ import ConRon.Bridge.Core.Walks.PropRead
 
 Each L function of `IotaRel.lean` against its twin (`ConRon/Arena/Inductives/IotaRead.lean`). The
 statements are runs: a returning L run (its generated model) from `StageR vis feR` (the L view of
-the index `feR` the function reads) and con-ron's invariant `CheckOK false env fe` (the twin's
+the index `feR` the function reads) and con-ron's invariant `CheckOK ConAgua.lim env fe` (the twin's
 caches and store, at the entry index `fe`) is the twin's `.ok` run, the stage kept, the pool
 grown, the results decoding the twin's, and a `CoreStep` (the invariant after, the store grown).
 
@@ -131,13 +131,13 @@ abbrev withRL (a : AState) (X : Std.HashMap LIdx ConLeche.Level) : AState :=
 returning run answers `b2w (isEquiv lu lv)`, the twin reads both levels (only `readLC` changes),
 the stage is kept, and con-ron's invariant holds after. -/
 theorem lvlEq_step (hL : LvlCacheProg p) {n : Nat} {m m' : Mem} {a : AState} {r : List Word}
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a) {u v : Word}
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) {u v : Word}
     (hu : HW u) (hv : HW v) {lu lv : ConLeche.Level} (hdu : denoteL a.store.ls (decI u) = some lu)
     (hdv : denoteL a.store.ls (decI v) = some lv)
     (hc : callW p n "lvl_eq" [u, v] m = some (r, m')) :
     ∃ a1 a2, (readLevelM (decI u)).run a = .ok (lu, a1) ∧ (readLevelM (decI v)).run a1 = .ok (lv, a2) ∧
       r.headD 0 = b2w (ConLeche.Level.isEquiv lu lv) ∧ StageR vis feR m' a2 ∧ IWGrow m m' ∧
-      ConRon.Bridge.CoreStep env fe a a2 := by
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a a2 := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (lvlEq_spec p hL.lev hL.equiv hL.lvleq n _ u v) hc
   rcases n with _ | n
@@ -175,13 +175,13 @@ theorem StageR.withReadLsC {m : Mem} {a : AState} (hS : StageR vis feR m a)
 
 /-- **`lvls_eq(us, vs)` against the twin's two list readbacks** (`lvl_eq_step` for lists). -/
 theorem lvlsEq_step (hL : LvlCacheProg p) {n : Nat} {m m' : Mem} {a : AState} {r : List Word}
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a) {us vs : Word}
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) {us vs : Word}
     (hu : HW us) (hv : HW vs) {lu lv : List ConLeche.Level}
     (hdu : denoteLs a.store.lss (decI us) = some lu) (hdv : denoteLs a.store.lss (decI vs) = some lv)
     (hc : callW p n "lvls_eq" [us, vs] m = some (r, m')) :
     ∃ a1 a2, (readLevelsM (decI us)).run a = .ok (lu, a1) ∧ (readLevelsM (decI vs)).run a1 = .ok (lv, a2) ∧
       r.headD 0 = b2w (ConLeche.Level.isEquivList lu lv) ∧ StageR vis feR m' a2 ∧ IWGrow m m' ∧
-      ConRon.Bridge.CoreStep env fe a a2 := by
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a a2 := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (lvlsEq_spec p hL.lev hL.equiv hL.equivs hL.lsnode hL.lvlseq n _ us vs) hc
   rcases n with _ | n
@@ -323,9 +323,9 @@ theorem irTagB (x : Word) (hx : HW x) (t : UInt32) (k : Nat) (ht : t = UInt32.of
 theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg p) :
     ∀ (n : Nat) (m m' : Mem) (a : AState) (x y fu : Word) (r : List Word),
       exprLvlEqW p n m x y fu = some (r, m') → StageR vis feR m a →
-      ConRon.Bridge.CheckOK false env fe a → HW x → HW y →
+      ConRon.Bridge.CheckOK ConAgua.lim env fe a → HW x → HW y →
       ∃ b a', (lvlEq fu.toNat (decE x) (decE y)).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧
-        IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a'
+        IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   | 0, m, m', a, x, y, fu, r, hW, _, _, _, _ => by rw [exprLvlEqW.eq_1] at hW; cases hW
   | n + 1, m, m', a, x, y, fu, r, hW, hS, hok, hx, hy => by
     by_cases hf0 : fu = 0
@@ -459,7 +459,7 @@ theorem exprLvlEq_run (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg 
           let z ← lvlEq k (decE (r1.tail.headD 0)) (decE (r2.tail.headD 0))
           if z = true then lvlEq k (decE (r1.tail.tail.headD 0)) (decE (r2.tail.tail.headD 0))
           else pure false : AM Bool).run a = .ok (b, a') ∧
-          StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+          StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
         rw [StateT.run_bind, h3r, except_ok_bind]
         by_cases hz : r3.headD 0 = 0
         · rw [c3, exprLvlEqW.k_expr_lvl_eq.arm1 _ _ _ _ _ _ _ hz] at hW
@@ -631,9 +631,9 @@ theorem exprLvlEq_rel (hf : p.lookup "expr_lvl_eq" = some exprLvlEqL)
     (hev : p.lookup "e_view" = some eView) (hL : LvlCacheProg p) {n : Nat} {m m' : Mem}
     {a : AState} {x y fu : Word} {r : List Word}
     (hc : callW p n "expr_lvl_eq" [x, y, fu] m = some (r, m')) (hS : StageR vis feR m a)
-    (hok : ConRon.Bridge.CheckOK false env fe a) (hx : HW x) (hy : HW y) :
+    (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) (hx : HW x) (hy : HW y) :
     ∃ b a', (lvlEq fu.toNat (decE x) (decE y)).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧
-      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (exprLvlEq_specW p hf n _ x y fu) hc
   exact exprLvlEq_run hev hL n _ _ _ _ _ _ _ hW hS hok hx hy

@@ -16,7 +16,6 @@ import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreRefine
 import ConAgua.Checker.NoVerdictTree
 import ConAgua.Front.Preserve
-public import ConAgua.Checker.NoVerdictFns
 import all ConAgua.Arena.WhnfIota
 import ConAgua.L.WordOff
 

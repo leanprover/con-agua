@@ -446,7 +446,7 @@ theorem pgoC (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hkp : CrKeep p) :
       decHL m po.toNat pl.toNat = some sps → po.toNat + pl.toNat ≤ iwTop m →
       ConRon.Bridge.StmtsDenote a.store ss xs → Frontend.denoteEList a.store sps = some Ps →
       ∃ x a', (ofListPinGuardGo fe ss sps).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-        CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+        CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   intro ss
   induction ss with
   | nil =>
@@ -538,7 +538,7 @@ theorem olpgC (hX : OfListLoopProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
     (hP : PinSetR m ps ip) (hps : PinSetDenote a.store ip psP)
     (hiso : (iso != 0) = true ↔ nm = ConLeche.stringOfListName) :
     ∃ x a', (ofListPinGuard fe (iso != 0) ss ip sps).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   cases k with
   | zero => rw [callW_zero] at hcall; cases hcall
   | succ k =>
@@ -742,7 +742,7 @@ theorem tc_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStageProg
     subst hx5
     rw [hlen] at hrun5
     obtain ⟨hck5, hx5', hp5, tpx, htp5, hwstp, -⟩ := infer_check henv hC2.check hap hwsA hrun5
-    have c5 : CoreStep env fe a2 a5 := ⟨hck5, hx5', hp5⟩
+    have c5 : CoreStep ConAgua.lim env fe a2 a5 := ⟨hck5, hx5', hp5⟩
     have hC5 := L.Ind.StageC.of_T hT5 hck5
     have c05 := c02.trans c5
     have hG5 : IWGrow m m5 := hG2.trans hg5
@@ -757,7 +757,7 @@ theorem tc_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStageProg
     rw [hlen] at hrun7
     obtain ⟨hck7, hx7', hp7, -⟩ := defeq_check henv hC5.check htp5
       (ConRon.Bridge.denote_ext hsd2 c05.ext) hwstp hwsC hrun7
-    have c7 : CoreStep env fe a5 a7 := ⟨hck7, hx7', hp7⟩
+    have c7 : CoreStep ConAgua.lim env fe a5 a7 := ⟨hck7, hx7', hp7⟩
     have hC7 := L.Ind.StageC.of_T hT7 hck7
     have c07 := c05.trans c7
     have hG7 : IWGrow m m7 := hG5.trans hg7
@@ -802,7 +802,7 @@ theorem coa_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStagePro
   have hws := ConLeche.ofListCertStmtsAt_wscopedB (c := nm) hvf
   -- the certificates, from a state past the type pins (and the pin)
   have certs : ∀ (m2 : Mem) (a2 : AState), StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 →
-      IWGrow m m2 → CoreStep env fe a a2 →
+      IWGrow m m2 → CoreStep ConAgua.lim env fe a a2 →
       RefE (CoreStubsE p) (checkTeleCertsE p k m2 vis so sl po pl) (checkTeleCerts V fe ss sps) a2
         (fun v x a' => DmPost dn vis fe env m a v.1 v.2 x a') := by
     intro m2 a2 hC2 hCr2 hg2 c2
@@ -848,7 +848,7 @@ theorem coa_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStagePro
   have hCr3 := hkp.call (im_mem _ rfl) h3 hR2.cr
   obtain ⟨hck3, hx3, hp3, hue3⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a2) rfl hrun3
     (ConRon.Bridge.Core.utf8EncodeStored_spec a2 hR2.stage.check)
-  have c3 : CoreStep env fe a2 a3 := ⟨hck3, hx3, hp3⟩
+  have c3 : CoreStep ConAgua.lim env fe a2 a3 := ⟨hck3, hx3, hp3⟩
   have hC3 := StageC.of_core hR2.stage hS3 (callW_leafFrame hcl (leaf_mem _ (by decide)) h3) c3
   have hG3 : IWGrow m m3 := hR2.grow.trans hg3
   have c03 := hR2.core.trans c3
@@ -871,7 +871,7 @@ theorem coa_ref (hX : OfListLoopProg p) (hcrf : L.Ind.CrfF p) (hq : KnotStagePro
   have hCr4 := hkp.call (im_mem _ rfl) (callW_of_callE h4) hCr3
   obtain ⟨hck4, hx4', hp4, -⟩ := defeq_check henv hC3.check hue3 hps3.ofListPin (ConRon.Bridge.utf8EncodeStored_wscoped henv)
     (ConLeche.Expr.WScoped.of_not_hasFvar (hpcl hnm)) hrun4
-  have c4 : CoreStep env fe a3 a4 := ⟨hck4, hx4', hp4⟩
+  have c4 : CoreStep ConAgua.lim env fe a3 a4 := ⟨hck4, hx4', hp4⟩
   have hC4 := L.Ind.StageC.of_T hT4 hck4
   have hG4 : IWGrow m m4 := hG3.trans hg4
   rw [checkOfListCertsAtE.k_is_def_eq_core.eq_2]
@@ -959,7 +959,7 @@ theorem loopE_ref (hX : OfListLoopProg p) (hq : KnotStageProg p)
     rw [hpsw]
     -- the next variant, from a state a declined variant left
     have next : ∀ (m2 : Mem) (a2 : AState),
-        StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 → IWGrow m m2 → CoreStep env fe a a2 →
+        StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 → IWGrow m m2 → CoreStep ConAgua.lim env fe a a2 →
         RefE (CoreStubsE p) (checkOfListLoopE.j1 p k vis c v iso so sl vo vl m2)
           (checkOfListLoop V fe (decI c) (decE v) (iso != 0) ss rest) a2
           (fun w _ a' => PinPost dn vis fe env m a w.2 a') := by

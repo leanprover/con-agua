@@ -13,6 +13,10 @@ import ConAgua.Arena.PinsNatOp
 import ConAgua.Arena.WhnfCoreProj
 import ConAgua.Arena.WhnfCoreRefine
 import ConAgua.L.ModelGen
+import ConAgua.Checker.NoVerdictTree
+public import ConAgua.Checker.NoVerdictFns
+public import ConAgua.Arena.RefECore
+import ConAgua.Arena.RefWalk
 import Std.WP.Triple.SpecLemmas
 public import ConAgua.Arena.StoreDenIntern
 import all ConAgua.Arena.WhnfDelta
@@ -617,14 +621,14 @@ end refs11
 /-! ## `lit_to_ctor_if_nat` -/
 
 
-/-- The model of `lit_to_ctor_if_nat`. -/
-l_model litToCtorIfNat_spec (p : Prog) (hp : WhnfDeltaProg p)
-  fns [hp.litToCtorIfNat ↦ litToCtorIfNatW ]
-  specs [callW_spec p n "nat_lit_to_ctor"]
+/-- **`lit_to_ctor_if_nat`'s model, both outcomes**: the size test and the conversion (outside the
+verdict closure) lifted. -/
+l_model lcE_spec (p : Prog) (hf : p.lookup "lit_to_ctor_if_nat" = some litToCtorIfNatL)
+  fns [hf ↦ lcE list]
+  specs [callW_spec p n "nat_size_refused", callW_spec p n "nat_lit_to_ctor"]
   grind [arena_grind] fold [tierW, idxW]
-  extra [evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
-  finish [tierW, idxW] gen 30
-
+  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] finish [tierW, idxW] unified
+  nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]
 
 theorem litToCtor_run_notlit (fe : IFEnv) (a : AState) (h : Word) (hh : HW h) (hg : tagW h ≠ 8) :
     (litToCtorIfNat fe (decE h)).run a = .ok (decE h, a) := by
@@ -650,97 +654,93 @@ theorem litToCtor_run_unsup (fe : IFEnv) (a : AState) (h : Word) (hh : HW h)
   simp [litToCtorIfNat, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind, hs]
   rfl
 
-theorem litToCtor_run_sup (fe : IFEnv) (a a₂ : AState) (h : Word) (hh : HW h)
+/-- At a supported `Nat` literal: the size test, then the conversion. -/
+theorem litToCtor_run_sup (fe : IFEnv) (a : AState) (h : Word) (hh : HW h)
     (hg : tagW h = 8) (N : Nat) (hv : a.store.view (decE h) = some (.lit (.natVal N)))
-    (hs : fe.natLit = true) (x : EIdx)
-    (hc : (natLitToConstructor N).run a = .ok (x, a₂)) :
-    (litToCtorIfNat fe (decE h)).run a = .ok (x, a₂) := by
+    (hs : fe.natLit = true) :
+    (litToCtorIfNat fe (decE h)).run a = (do
+      if (← natSizeRefused N) = true then
+        fail (.invalid "the kernel refused a `Nat` numeral because its size exceeds the maximum; raise it with --max-nat-size")
+      else natLitToConstructor N : AM EIdx).run a := by
   have ht : ((decE h).tag == ETag.lit) = true := by rw [decE_lit_tag h hh]; simp [hg]
-  simp [litToCtorIfNat, ht, StateT.run_bind, view_run _ _ _ hv, except_ok_bind, hs, hc]
+  simp only [litToCtorIfNat, ht, ↓reduceIte, StateT.run_bind, view_run _ _ _ hv, except_ok_bind, hs,
+    refuseBigNat, natSizeRefused_run]
+  split <;> rfl
 
 section refs12
 variable (p : Prog)
 
+/-- **`lit_to_ctor_if_nat(vis, h)` refines `litToCtorIfNat`**, both outcomes: a `Nat` literal above
+the run's maximum size rejects. -/
+theorem lc_ref (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AState)
+    (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb h : Word)
+    (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (hh : HW h) :
+    RefE (closedNV p L.Checker.nvFns = true) (lcE p n s₀.mem vis h) (litToCtorIfNat fe (decE h)) a₀
+      (CorePost decH dn s₀.mem vis fe MM eb ResH) := by
+  cases n with
+  | zero => simp only [lcE]; exact RefE.of_cls0 (by simp)
+  | succ n =>
+  simp only [lcE]
+  by_cases hg : tagW h ≠ 8
+  · rw [ite_eq_left hg]
+    exact RefE.ret (litToCtor_run_notlit fe a₀ h hh hg) (CorePost.ret hC rfl hh)
+  rw [ite_eq_right hg]
+  have hg8 : tagW h = 8 := by simpa using hg
+  refine RefE.abort0 (by rfl) fun hsc => ?_
+  refine RefE.abort0 (by rfl) fun hbd => ?_
+  obtain ⟨hk0, hk1⟩ := view_lit_nat s₀.mem a₀ hC.arena.base h hh ⟨hsc, UInt64.not_le.mp hbd⟩ hg8
+  by_cases hk : tfld s₀.mem LIT (tierW h) (idxW h) 0 ≠ 0
+  · rw [ite_eq_left hk]
+    obtain ⟨l, hv, hl⟩ := hk1 hk
+    exact RefE.ret (litToCtor_run_str fe a₀ h hh hg8 l hv hl) (CorePost.ret hC rfl hh)
+  rw [ite_eq_right hk]
+  obtain ⟨N, hview, hnat⟩ := hk0 (by simpa using hk)
+  obtain ⟨-, hsl, hnorm, hpv, -⟩ := hnat
+  have hnl := hC.env.natLit
+  by_cases hs0 : rdW (s₀.mem.arr64 CTL) 160 = 0
+  · rw [ite_eq_left hs0]
+    have hsup : fe.natLit = false := by rw [hnl, hs0]; rfl
+    exact RefE.ret (litToCtor_run_unsup fe a₀ h hh hg8 N hview hsup) (CorePost.ret hC rfl hh)
+  rw [ite_eq_right hs0]
+  have hsup : fe.natLit = true := by rw [hnl]; simpa using hs0
+  refine RefE.of_run_eq (litToCtor_run_sup fe a₀ h hh hg8 N hview hsup) ?_
+  have hl : (tfld s₀.mem LIT (tierW h) (idxW h) 2).toNat < 2 ^ 61 := by
+    have := hC.arena.base.lit.1.top41; have := hsl.le; omega
+  refine RefE.bindLift (fun _ => rfl) fun r₁ m₁ c1 => ?_
+  obtain ⟨s₁, hs₁, -, hm₁, hres⟩ := triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
+    (natSizeRefused_spec p hp.sizeBytes hp.natSizeRefused n _ _ hl) c1
+  have hm : m₁ = s₀.mem := hs₁.symm.trans hm₁
+  subst hm
+  refine ⟨_, _, natSizeRefused_run _ _, ?_⟩
+  dsimp only [lcE.k_nat_size_refused]
+  have hsz : natSizeBytes N = 8 * max (tfld s₀.mem LIT (tierW h) (idxW h) 2).toNat 1 := by
+    rw [← hpv]; exact sizeBytes_pv _ _ _ hnorm
+  have hmx := hC.pins.maxNatSize
+  have hpw : (rdW (s₀.mem.arr64 PINS) 72) = pinW s₀.mem 72 := rfl
+  simp only [hpw] at hres
+  refine RefE.guardThen (by rfl) (fun h => ?_) (fun h => ?_) fun _ _ => ?_
+  · rw [hres] at h; split at h <;> simp_all <;> omega
+  · rw [hres]; simp only [decide_eq_true_eq] at h; rw [hsz, hmx] at h; simp [h]
+  rw [← bind_pure (natLitToConstructor N), ← hpv]
+  exact RefE.bind_callW (s₀ := ⟨s₀.mem, Locals.init []⟩) (fun _ => rfl)
+    (natLitToCtor_refines p hp n ⟨s₀.mem, Locals.init []⟩ _ dn vis fe MM eb _ _ hC hsl.1 hnorm)
+    fun r₂ m₂ _ (h₂ : CoreRef _ _ decH dn _ vis fe MM eb r₂ m₂ ResH) => RefE.ret rfl ⟨h₂.after, rfl, h₂.resOk⟩
+
+/-- **`lit_to_ctor_if_nat(vis, h)` refines `litToCtorIfNat`** (`lc_ref`'s ok half). -/
 @[refines ConRon.Arena.litToCtorIfNat]
 theorem litToCtorIfNat_refines (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb h : Word)
     (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (hh : HW h) :
     CoreSpec p n "lit_to_ctor_if_nat" [vis, h] (litToCtorIfNat fe (decE h)) decH s₀ a₀ dn vis fe MM
-      eb := by
-  apply CoreSpec.of_call
-  intro r m' hcall
-  cases n with
-  | zero => rw [callW_zero] at hcall; cases hcall
-  | succ n =>
-  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (litToCtorIfNat_spec p hp.toWhnfDeltaProg (n + 1) s₀ vis h) hcall
-  rw [litToCtorIfNatW.eq_2] at hW
-  by_cases hg : tagW h ≠ 8
-  · rw [ite_eq_left hg] at hW
-    simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨hr, hm⟩ := hW
-    rw [← hm]
-    exact (CRef.pure hC _ (litToCtor_run_notlit fe a₀ h hh hg) (by simp only [decH, ← hr]) (by
-      unfold ResH; rw [← hr]; exact hh)).core
-  rw [ite_eq_right hg] at hW
-  have hg8 : tagW h = 8 := by simpa using hg
-  by_cases hsc : tierW h ≠ 0 ∧ rdW (s₀.mem.arr64 CTL) 1 = 0
-  · rw [ite_eq_left hsc] at hW; cases hW
-  rw [ite_eq_right hsc] at hW
-  by_cases hbd : tcnt s₀.mem LIT (tierW h) ≤ idxW h
-  · rw [ite_eq_left hbd] at hW; cases hW
-  rw [ite_eq_right hbd] at hW
-  have hvOK : viewOK s₀.mem h LIT := ⟨hsc, by simpa using hbd⟩
-  obtain ⟨hk0, hk1⟩ := view_lit_nat s₀.mem a₀ hC.arena.base h hh hvOK hg8
-  by_cases hk : tfld s₀.mem LIT (tierW h) (idxW h) 0 ≠ 0
-  · rw [ite_eq_left hk] at hW
-    simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨hr, hm⟩ := hW
-    rw [← hm]
-    obtain ⟨l, hv, hl⟩ := hk1 hk
-    exact (CRef.pure hC _ (litToCtor_run_str fe a₀ h hh hg8 l hv hl) (by simp only [decH, ← hr]) (by
-      unfold ResH; rw [← hr]; exact hh)).core
-  rw [ite_eq_right hk] at hW
-  have hk' : tfld s₀.mem LIT (tierW h) (idxW h) 0 = 0 := by simpa using hk
-  obtain ⟨N, hview, hnat⟩ := hk0 hk'
-  obtain ⟨-, hsl, hnorm, hpv, -⟩ := hnat
-  have hnl := hC.env.natLit
-  by_cases hs0 : rdW (s₀.mem.arr64 CTL) 160 = 0
-  · rw [ite_eq_left hs0] at hW
-    simp only [Option.some.injEq, Prod.mk.injEq] at hW
-    obtain ⟨hr, hm⟩ := hW
-    rw [← hm]
-    have hsup : fe.natLit = false := by rw [hnl, hs0]; rfl
-    exact (CRef.pure hC _ (litToCtor_run_unsup fe a₀ h hh hg8 N hview hsup) (by simp only [decH, ← hr])
-      (by unfold ResH; rw [← hr]; exact hh)).core
-  rw [ite_eq_right hs0] at hW
-  have hsup : fe.natLit = true := by rw [hnl]; simpa using hs0
-  cases h2 : callW p n "nat_lit_to_ctor" [tfld s₀.mem LIT (tierW h) (idxW h) 1,
-      tfld s₀.mem LIT (tierW h) (idxW h) 2] s₀.mem with
-  | none => rw [h2, litToCtorIfNatW.k_nat_lit_to_ctor.none] at hW; cases hW
-  | some q₂ =>
-  obtain ⟨r₂, m₂⟩ := q₂
-  rw [h2, litToCtorIfNatW.k_nat_lit_to_ctor.arm1] at hW
-  simp only [Option.some.injEq, Prod.mk.injEq] at hW
-  obtain ⟨hr, hm⟩ := hW
-  have hs₁ : SliceOK s₀.mem (tfld s₀.mem LIT (tierW h) (idxW h) 1)
-      (tfld s₀.mem LIT (tierW h) (idxW h) 2) := by
-    exact hsl.1
-  have hn₁ : Norm (vpool s₀.mem) (tfld s₀.mem LIT (tierW h) (idxW h) 1).toNat
-      (tfld s₀.mem LIT (tierW h) (idxW h) 2).toNat := hnorm
-  have hctor := natLitToCtor_refines p hp n ⟨s₀.mem, Locals.init []⟩ _ dn vis fe MM eb _ _ hC hs₁ hn₁
-  obtain ⟨hok2, hA2, hres2, hrw2⟩ := CoreSpec.of_callW hctor h2
-  have hc2 := AM.run_of_ok _ _ hok2
-  rw [hres2] at hc2
-  dsimp only at hc2 hA2 hrw2
-  rw [hpv] at hc2
-  rw [hpv] at hA2
-  have hz := litToCtor_run_sup fe a₀ _ h hh hg8 N hview hsup _ hc2
-  obtain ⟨hok', hst', hres'⟩ := AM.of_run_ok _ _ _ _ hz
-  refine ⟨hok', ?_, ?_, ?_⟩
-  · rw [hst', ← hm]
-    exact CoreAfter.comp (KeptAll.refl _ _) (StackKept.refl _) hA2
-  · rw [hres']; simp only [decH, ← hr]
-  · unfold ResH; rw [← hr]; exact hrw2
+      eb :=
+  RefE.coreSpec (lcE_spec p hp.litToCtorIfNat n s₀ vis h) (lc_ref p hp n s₀ a₀ dn vis fe MM eb h hC hh)
+
+/-- `lit_to_ctor_if_nat`'s verdict is `litToCtorIfNat`'s (`lc_ref`'s error half). -/
+theorem litToCtorIfNat_refinesE (hp : WhnfDeltaProg' p) (hnv : closedNV p L.Checker.nvFns = true)
+    (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (MM : ModeMaps) (eb h : Word) (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (hh : HW h) :
+    CoreSpecE p n "lit_to_ctor_if_nat" [vis, h] (litToCtorIfNat fe (decE h)) s₀ a₀ :=
+  RefE.coreSpecE (lcE_spec p hp.litToCtorIfNat n s₀ vis h) hnv hnv (lc_ref p hp n s₀ a₀ dn vis fe MM eb h hC hh)
 
 end refs12
 

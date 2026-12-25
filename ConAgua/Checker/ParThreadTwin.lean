@@ -123,7 +123,7 @@ theorem threads_pooledO {b pb : ByteArray} {sz : TieredArray → Nat} {ds : Arra
   have hRS : RecStep ipins (dnOf sE.store) ds I a₀ p :=
     recCall_stepE (J := none) hJP hFD hLD hdn hpp (by omega) hden hPD hrec (fun h => absurd h (by simp))
   have hstep : ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < ds.size), Rel r a → Call k r r' →
-      (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
+      (∃ env, FoldOK ConAgua.lim env (I.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob .verified ipins none I k ds[k] a = .ok ((), a') ∧ Rel r' a' := by
     intro k r r' a hk hR ⟨n, rs, hn, hrun, hkept⟩ hfo
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
@@ -134,8 +134,8 @@ theorem threads_pooledO {b pb : ByteArray} {sz : TieredArray → Nat} {ds : Arra
     rw [← e]; simp only [hk'] at hrj ⊢; exact hrj
   have H := hH hstep
   -- the threads
-  let ths' : List (Mem × List Nat) := ths.map fun t => (t.1, t.2.map (·.1.toNat))
-  have hstart : ∀ t ∈ ths', Rel t.1 sF.worker := by
+  let ths' : List (Mem × AState × List Nat) := ths.map fun t => (t.1, sF.worker, t.2.map (·.1.toNat))
+  have hstart : ∀ t ∈ ths', Rel t.1 t.2.1 := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     obtain ⟨hz, hI, -, -⟩ := hth t₀ ht₀
@@ -151,34 +151,35 @@ theorem threads_pooledO {b pb : ByteArray} {sz : TieredArray → Nat} {ds : Arra
       rw [hF.bytes, ← Mem.arr8, hF.r7.since.keep.arr8]; exact loadMem_pb b pb sz
     · rw [hBm]
       exact thr_first hok hlt t₀.1 j (fun b hb => by rw [hz b hb]) hI
-  have hchain : ∀ t ∈ ths', JobChain Call t.1 t.2 := by
+  have hchain : ∀ t ∈ ths', JobChain Call t.1 t.2.2 := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     exact threadRuns_chain B _ _ (hth t₀ ht₀).2.2.1
-  have hinc' : ∀ t ∈ ths', t.2.Pairwise (· < ·) := by
+  have hinc' : ∀ t ∈ ths', t.2.2.Pairwise (· < ·) := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     have := hinc t₀ ht₀
     rw [List.pairwise_map] at this ⊢
     exact this.imp fun h => UInt64.lt_iff_toNat_lt.mp h
-  have hrange : ∀ t ∈ ths', ∀ k ∈ t.2, k < ds.size := by
+  have hrange : ∀ t ∈ ths', ∀ k ∈ t.2.2, k < ds.size := by
     intro t ht k hk'
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hk'
     have := (hth t₀ ht₀).2.2.2 c hc
     rw [UInt64.lt_iff_toNat_lt, hk] at this
     exact this
-  have hcov' : ∀ k < ds.size, ∃ t ∈ ths', k ∈ t.2 := by
+  have hcov' : ∀ k < ds.size, ∃ t ∈ ths', k ∈ t.2.2 := by
     intro k hk'
     have hk64 : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
     obtain ⟨t, ht, c, hc, hcj⟩ := hcov (UInt64.ofNat k) (by rw [UInt64.lt_iff_toNat_lt, hk, hk64]; exact hk')
     exact ⟨_, List.mem_map_of_mem ht, List.mem_map.mpr ⟨c, hc, by rw [hcj, hk64]⟩⟩
-  obtain ⟨-, hacc⟩ := pool_twin H hst ths' hstart hchain hinc' hrange hcov'
-  exact ⟨ths'.map (·.2),
-    fun k hk' => by obtain ⟨t, ht, hkt⟩ := hcov' k hk'; exact ⟨t.2, List.mem_map_of_mem ht, hkt⟩,
+  have hacc := pool_twin H ths' (fun t ht => ⟨hstart t ht, by
+      obtain ⟨t₀, -, rfl⟩ := List.mem_map.mp ht; exact WorkerOK.start hst⟩) hchain hinc' hrange hcov'
+  exact ⟨ths'.map (·.2.2),
+    fun k hk' => by obtain ⟨t, ht, hkt⟩ := hcov' k hk'; exact ⟨t.2.2, List.mem_map_of_mem ht, hkt⟩,
     fun w hw k hkw => by obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw; exact hrange t ht k hkw,
     fun w hw => by obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw; exact hinc' t ht,
-    fun w hw => by obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw; exact hacc t ht⟩
+    fun w hw => by obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hw; obtain ⟨t₀, -, rfl⟩ := List.mem_map.mp ht; exact hacc _ ht⟩
 
 /-- **The threads' runs accept ⇒ the twin's pool accepts.** Entry 1 (`check` with the mode word
 `1`, from the loaded memory) returning `2^63 + k`; the buffer `B`, the first `len` words of `OUT`

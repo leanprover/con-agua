@@ -110,7 +110,7 @@ capacity), and so does a top past the stack's end at entry. -/
 -- con-ron: ConRon/Arena/Core.lean:1832-1836 ConRon.Arena.whnfCoreStoresDone
 -- con-ron: ConRon/Arena/Core.lean:1847-1850 ConRon.Arena.pushKey
 -- con-ron: ConRon/Arena/Core.lean:1852-1857 ConRon.Arena.pushCheapKey
--- con-ron: ConRon/Arena/Core.lean:4134-4237 ConRon.Arena.coreKnot
+-- con-ron: ConRon/Arena/Core.lean:4152-4255 ConRon.Arena.coreKnot
 -- con-ron: ConRon/Arena/Core.lean:1429-1443 ConRon.Arena.whnfCoreStuckTag
 @[no_expose, l_impl ConRon.Arena.whnfCoreBody ConRon.Arena.whnfCoreLoop ConRon.Arena.whnfCoreStuckTag
   ConRon.Arena.isStuckHead ConRon.Arena.whnfCoreKey ConRon.Arena.whnfCoreCheapSafe

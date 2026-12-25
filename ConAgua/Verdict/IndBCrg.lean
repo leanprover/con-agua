@@ -105,7 +105,7 @@ structure CrgPost (dn : NIdx → Option ConLeche.Name) (visR : Word) (feR : IFEn
   stage : StageC dn visR feR envR m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep envR feR a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim envR feR a a'
   closed : genP.hasFvar = false
   /-- The stage's per-call memos stand (`mentions_any`'s, for the domains' check). -/
   mfr : MFr [] [] m m'

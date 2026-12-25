@@ -20,13 +20,19 @@ open ConLeche
 
 universe w
 
-/-- **The challenge of a sequentially compared run has a model**: con-leche's parser reads the
-challenge, and its records have a model in every set theory (`IsModel`). Nothing is concluded
-about the solution. -/
+/-- **The challenge of a sequentially compared run has a model**: con-leche's
+specification accepts the solution and the challenge with it, and the challenge's records have a
+model in every set theory (`IsModel`). -/
 theorem twinComparesAccepts_model (V : Type w) [SetTheory V] {bC bS : ByteArray}
     (h : TwinComparesAccepts bC bS) :
-    ∃ (rcC : ConLeche.Frontend.ParseResultD),
-      ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
+    ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
+      (rcC rcS : ConLeche.Frontend.ParseResultD) (envS envC : ConLeche.Env),
+      ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧ ConLeche.Frontend.parseChunks [bS] = .ok rcS ∧
+      ConLeche.checkDeclsPure config.toCheckConfig pins
+        (ConLeche.Frontend.preparePrelude preC rcS.decls).toList = .ok envS ∧
+      ConLeche.checkChallengePure config.toCheckConfig pins
+        (ConLeche.Frontend.preparePrelude preC rcS.decls).toList
+        (ConLeche.Frontend.preparePrelude preC rcC.decls).toList = .ok envC ∧
       ∃ model, IsModel V model (· ∈ constantsOf rcC.decls.toList) :=
   twinComparesAcceptsPooled_model V h.pooled
 

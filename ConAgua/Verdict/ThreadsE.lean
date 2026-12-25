@@ -102,7 +102,7 @@ variable (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name) (ds : A
 the scratch entry) and con-ron's fold invariant at the record's view. -/
 def CjStepE (p : Prog) (J : Option ISolution := none) : Prop :=
   ∀ (n : Nat) (m : Mem) (a : AState) (j : Word), n ≤ 2 ^ 62 → j.toNat < ds.size →
-    JobRel pins dn ds J I a₀ m a → (∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) →
+    JobRel pins dn ds J I a₀ m a → (∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) →
     ∀ {e : Err}, callE p n "check_jobs" [j, j + 1] m = .error e →
     ErrClaimV (checkJobList VM pins J I ds [j.toNat]) a e
 
@@ -110,7 +110,7 @@ variable {pins dn ds I a₀} in
 /-- `CjStepE` from the jobs' program facts and their error claims (`JobG`), by `checkJobs_ref`. -/
 theorem cjStepE_of {pinsP : List ConLeche.NatOpPinSet} {p : Prog}
     (hP : JobProg pins dn ds p) (hFD : FrontDecls ds) (hLD : DeclsLpsDn dn ds) (hdn : DnPers dn)
-    (hrec : RecordSpec false pins pinsP) (hpp : PersPinSets pins) (hds : ds.size < 2 ^ 63)
+    (hrec : JobSpec pins pinsP none a₀) (hpp : PersPinSets pins) (hds : ds.size < 2 ^ 63)
     (hden : ∀ x ∈ ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl a₀.store x = some d)
     (hPD : PinsDenote a₀.store pins pinsP) (hG : JobG pins dn ds p) :
     CjStepE pins dn ds I a₀ p := by
@@ -141,7 +141,7 @@ variable {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name} {ds : A
 `checkJobs_thrT`.** -/
 theorem checkJobs_thrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (x y : Word) :
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (x y : Word) :
     ⦃fun s => x = j ∧ y = j + 1 ∧ ∃ Y, FlushOK Y ∧ s.mem = flushMem Y ∧
       ThrAt pins dn ds I a₀ bs Y a J⦄
     invoke checkerProg (exec checkerProg n) "check_jobs" [x, y]
@@ -188,7 +188,7 @@ theorem seedReread_specNV (n : Nat) (s₀ : St) :
 /-- **`check_b` on a thread's memory, error half of `checkB_thr`.** -/
 theorem checkB_thrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
     (hR : ThrAt pins dn ds I a₀ bs (seedMem s₀.mem) a J)
     (hlo : s₀.mem.glob PLO = j) (hhi : s₀.mem.glob PHI = j + 1) :
     ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "check_b" []
@@ -242,7 +242,7 @@ theorem checkB_thrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) 
 /-- **`check` with the mode word `2` on a thread's memory, error half of `checkThr`.** -/
 theorem checkThrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (s₀ : St)
     (hmode : s₀.mem.glob MODE = 2) (hR : ThrAt pins dn ds I a₀ bs (seedMem s₀.mem) a J)
     (hlo : s₀.mem.glob PLO = j) (hhi : s₀.mem.glob PHI = j + 1) :
     ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "check" []
@@ -274,7 +274,7 @@ theorem checkThrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
 /-- **One call, as a run, error half of `runThr`.** -/
 theorem runThrE (hE : CjStepE pins dn ds I a₀ (Prog.subPB bs checkerProg) J)
     (n : Nat) (hn : n ≤ 2 ^ 62) (a : AState) (j : Word) (hj : j.toNat < ds.size)
-    (hF : ∃ env, FoldOK env (I.view j.toNat) (AM.st enterScratch a)) (w : Mem)
+    (hF : ∃ env, FoldOK ConAgua.lim env (I.view j.toNat) (AM.st enterScratch a)) (w : Mem)
     (hmode : w.glob MODE = 2) (hR : ThrAt pins dn ds I a₀ bs (seedMem w) a J)
     (hlo : w.glob PLO = j) (hhi : w.glob PHI = j + 1) {e : Err}
     (hrun : L.run checkerProg n "check" [] w = .error e) :
@@ -365,10 +365,8 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
     L.run checkerProg n "check" [] (bufMem B r (UInt64.ofNat k)) = .ok (rs, r') ∧ BufKept B r'
   obtain ⟨pinsP, dsP, hst, hrec, hpp, hden, hPD, hH⟩ := poolHyps_of_phaseA PA Rel Call
   obtain ⟨hA, hBp, hC, hD, hE⟩ := PA.pfx
-  obtain ⟨-, -, -, -, -, -, hpd, _rc, _preC, -, -, hden0⟩ :=
-    ConRon.Bridge.stages_frame (chunks := [b]) hA hBp hC hD hE
   have hFD : FrontDecls PA.ds := frontDecls_of_prefix PA.pfx
-  have hLD : DeclsLpsDn (dnOf PA.sE.store) PA.ds := declsLpsDn_dnOf hpd ⟨_, hden0⟩
+  have hLD : DeclsLpsDn (dnOf PA.sE.store) PA.ds := declsLpsDn_dnOf PA.out.pd PA.out.den
   have hdn : DnPers (dnOf PA.sE.store) := fun k x hk => by
     simp only [dnOf] at hk; split at hk
     · assumption
@@ -378,7 +376,7 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
   have hCE : CjStepE PA.ipins (dnOf PA.sE.store) PA.ds PA.I a₀ p :=
     cjStepE_of hJP hFD hLD hdn hrec hpp hsz hden hPD hJG'
   have hstep : ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < PA.ds.size), Rel r a → Call k r r' →
-      (∃ env, FoldOK env (PA.I.view k) (AM.st enterScratch a)) →
+      (∃ env, FoldOK ConAgua.lim env (PA.I.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob .verified PA.ipins none PA.I k PA.ds[k] a = .ok ((), a') ∧ Rel r' a' := by
     intro k r r' a hk hR ⟨n, rs, hn, hrun, hkept⟩ hfo
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
@@ -403,17 +401,17 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
       rw [hF.bytes, ← Mem.arr8, hF.r7.since.keep.arr8]; exact loadMem_pb b pb sz
     · rw [hBm]
       exact thr_first hok hlt r j (fun b hb => by rw [hz b hb, hO.size]) hI
-  let ths' : List (Mem × List Nat) := ths.map fun t => (t.1, t.2.map (·.1.toNat))
-  have hinc' : ∀ t ∈ ths', t.2.Pairwise (· < ·) := by
+  let ths' : List (Mem × AState × List Nat) := ths.map fun t => (t.1, PA.sF.worker, t.2.map (·.1.toNat))
+  have hinc' : ∀ t ∈ ths', t.2.2.Pairwise (· < ·) := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     have := hinc t₀ ht₀
     rw [List.pairwise_map] at this ⊢
     exact this.imp fun h => UInt64.lt_iff_toNat_lt.mp h
-  have hpre := pool_prefix H hst ths'
+  have hpre := pool_prefix H ths'
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
-      exact hstart t₀.1 (hth t₀ ht₀).1 (hth t₀ ht₀).2.1)
+      exact ⟨hstart t₀.1 (hth t₀ ht₀).1 (hth t₀ ht₀).2.1, WorkerOK.start hst⟩)
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
       exact threadRuns_chain B _ _ (hth t₀ ht₀).2.2.1)
@@ -422,10 +420,8 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
       obtain ⟨t, ht, c, hc, hci⟩ := hbelow (UInt64.ofNat i) (by rw [UInt64.lt_iff_toNat_lt, hi64]; exact hi)
       exact ⟨_, List.mem_map_of_mem ht, List.mem_map.mpr ⟨c, hc, by rw [hci, hi64]⟩⟩)
   have hfold : ∀ x a, x < PA.ds.size → x ≤ j.toNat → WorkerOK PA.sF a →
-      ∃ env, FoldOK env (PA.I.view x) (AM.st enterScratch a) := fun x a hx hxj hw => by
-    obtain ⟨hP, hnd⟩ := hpre x hxj
-    obtain ⟨hx', -⟩ := H.hden x hx
-    exact worker_foldOK H.hpinsOK H.hpersPins H.hI H.hpI hx' hP hnd hw
+      ∃ env, FoldOK ConAgua.lim env (PA.I.view x) (AM.st enterScratch a) := fun x a hx hxj hw =>
+    H.foldOK hx (hpre x hxj) hw
   -- the thread's walk
   have walk : ∀ (cs : List (Word × Nat × Mem)) (r : Mem) (a : AState), Rel r a → WorkerOK PA.sF a →
       ThreadFails B j n e r cs →
@@ -445,10 +441,7 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
       obtain ⟨⟨a', hrj, X, hJ, hPB, hX⟩, hI'⟩ := runThr hJP.check_jobs hRS hsz n' hn' a j' hj'
         (hfold _ a hj' (by omega) hw) _ rfl (hR _) rfl rfl hrun
       have hR' : Rel r' a' := fun j => ⟨X, hJ, hPB, fun t ht => (thr_next B j hI' hkept (thr_ctl_next hrun) t ht).trans (hX t ht)⟩
-      obtain ⟨hP, hnd⟩ := hpre j'.toNat (by omega)
-      obtain ⟨hx', hdk⟩ := H.hden _ hj'
-      obtain ⟨hw', -⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
-        H.hpI H.hal hw hj' hx' hdk hP.envWF hnd hrj
+      obtain ⟨hw', -⟩ := H.job hw hj' (hpre j'.toNat (by omega)) hrj
       exact ErrClaimV.cons_ok hj' hrj
         (ih r' a' hR' hw' hrest fun c hc' => hc c (List.mem_cons_of_mem _ hc'))
   have hW := walk cs r₀ PA.sF.worker (hstart r₀ hz hI) (WorkerOK.start hst) hruns hcs

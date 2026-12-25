@@ -16,8 +16,6 @@ import ConAgua.Checker.NoVerdictTree
 public import ConAgua.Arena.IndInstallSpec.CapsProg
 public import ConAgua.Arena.IndPartsSpec.EqW
 public import ConAgua.Arena.IndPosSpec.BvbWMfr
-public import ConAgua.Arena.Verdict
-public import ConAgua.Checker.NoVerdictFns
 import all ConAgua.Arena.RecCheck
 import ConAgua.L.WordOff
 

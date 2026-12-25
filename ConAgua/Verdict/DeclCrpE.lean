@@ -42,7 +42,7 @@ theorem crpE_okT {p : Prog} (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafC
     (hcE : CoreStubsE p) (hU : UceProg p) {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
     {env env2 : ConLeche.Env} {a : AState} {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {q c v : Word}
     {ci : IConstantInfo} {nm : ConLeche.Name} {x : ConLeche.Expr}
-    (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a) (henv : ConLeche.EnvWF env)
+    (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a) (henv : ConLeche.EnvWF env)
     (hok2 : StepOK env2 (fe.push ci) a) (hci : decCI (erecP m) q.toNat = some ci)
     (hcn : ci.name = decI c) (hnm : denoteN a.store.ns (decI c) = some nm)
     (hvx : denoteE a.store (decI v) = some x) (hws : ConLeche.Expr.WScoped 0 x)

@@ -345,7 +345,7 @@ theorem ts_ref {p : Prog} {dn : NIdx → Option ConLeche.Name} {G : Prop} (hG : 
   have hR4 : RcMR m4 := hRc _ (by simp [tsRcCallees]) _ _ _ _ _ c4 hR3
   rw [ctsE.k_flush_caches.arm1]
   obtain ⟨hck4, i4, hst4⟩ := ConRon.Bridge.Inductives.ReadOK.flush
-    (⟨hC.check.state, hC.check.pins, hienvG⟩ : ConRon.Bridge.Inductives.ReadOK _ _ a) hrun4
+    (⟨hC.check.state, hC.check.pins, hienvG, hC.check.limit⟩ : ConRon.Bridge.Inductives.ReadOK ConAgua.lim _ _ a) hrun4
   have hx4 : ConRon.Arena.Ext a.store a4.store := by rw [hst4]; exact ConRon.Arena.Ext.refl _
   have hg04 := hg3.trans hg4
   have hbs4 := hbs.grow (decBS_mono _) hg04
@@ -400,7 +400,7 @@ theorem ts_ref {p : Prog} {dn : NIdx → Option ConLeche.Name} {G : Prop} (hG : 
       fun r7 _ m7 a7 c7 hrun7 ⟨ha7, hS7, hg7, hA7, _⟩ => ?_
     rw [ctsE.k_flush_caches_2.arm1]
     obtain ⟨hck7, i7, hst7⟩ := ConRon.Bridge.Inductives.ReadOK.flush
-      (⟨hP5.core.ok.state, hP5.core.ok.pins, hrel₃.ifenv⟩ : ConRon.Bridge.Inductives.ReadOK _ _ a5) hrun7
+      (⟨hP5.core.ok.state, hP5.core.ok.pins, hrel₃.ifenv, hP5.core.ok.limit⟩ : ConRon.Bridge.Inductives.ReadOK ConAgua.lim _ _ a5) hrun7
     have hx7 : ConRon.Arena.Ext a.store a7.store := by rw [hst7]; exact hx5
     refine RefE.ret rfl ⟨L.Ind.StageC.ofView hC hS7 hA7 hck7 hx7, by rw [hst7]; exact hrel₃,
       hg04.trans (hg45.trans (hg5.trans (hg6.trans (hg65.trans hg7)))), hA7,

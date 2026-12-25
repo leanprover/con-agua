@@ -14,7 +14,7 @@ import all ConAgua.Arena.Justify
 # `justify_why` refines `justifyWhy` (lane compare, helper compare-cone)
 
 The solution's constant of the statement's name (`sol_find`), the statements compared
-(`same_cv_up_to_levels`), the type's names (`needs_reset`, `needs_expr`), then the cone from an
+(`same_statement`), the type's names (`needs_reset`, `needs_expr`), then the cone from an
 empty memo (`cs_clear`) over those names (`cone_push`, `cone_go` at the fuel `CTL[225] + 1`).
 
 `0` is the twin's `none`, an accept. A nonzero result is a twin `some`, and the twin runs: its
@@ -72,10 +72,9 @@ theorem justifyWhy_ok {J : ISolution} {n : Nat} {m m' : Mem} {a : AState} {x : W
       (r.headD 0 = 0 → (ConRon.Arena.justifyWhy J fe ci.toConstantVal).run a = .ok (none, a')) ∧
       (r.headD 0 ≠ 0 → ∀ y a'', (ConRon.Arena.justifyWhy J fe ci.toConstantVal).run a = .ok (y, a'') →
         y.isSome) ∧
-      (r.headD 0 ≠ 0 → ∀ {env envS : ConLeche.Env}
-        {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)},
-        ConRon.Bridge.CheckOK false env fe a → ConRon.Bridge.IFEnvOK envS (ConRon.Bridge.SolView J) a →
-        ConRon.Bridge.MatesDen a.store J.mates matesU → ConRon.Bridge.CvMatesDen a.store J.mates →
+      (r.headD 0 ≠ 0 → ∀ {env : ConLeche.Env} {S : ConLeche.Solution},
+        ConRon.Bridge.CheckOK ConAgua.lim env fe a → ConRon.Bridge.IFEnvOK S.env (ConRon.Bridge.SolView J) a →
+        ConRon.Bridge.MatesDen a.store J.mates S.mates → ConRon.Bridge.CvMatesDen a.store J.mates →
         ∃ y a'', (ConRon.Arena.justifyWhy J fe ci.toConstantVal).run a = .ok (y, a'') ∧
           Ext a.store a''.store) := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -102,7 +101,7 @@ theorem justifyWhy_ok {J : ISolution} {n : Nat} {m m' : Mem} {a : AState} {x : W
     obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
     subst e
     refine ⟨a, hC, IWGrow.refl _, hWM, fun h => absurd h (by decide), fun _ y a'' hy => ?_,
-      fun _ env envS matesU _ _ _ _ => ?_⟩
+      fun _ env S _ _ _ _ => ?_⟩
     · simp only [ConRon.Arena.justifyWhy, hs1n.mpr e1] at hy
       exact some_of_msg hy
     · simp only [ConRon.Arena.justifyWhy, hs1n.mpr e1]
@@ -111,13 +110,13 @@ theorem justifyWhy_ok {J : ISolution} {n : Nat} {m m' : Mem} {a : AState} {x : W
   rw [justifyWhyW.k_sol_find.arm2 _ _ _ _ _ _ e1] at hW
   obtain ⟨ci', hci'⟩ := Option.ne_none_iff_exists'.mp (fun h => e1 (hs1n.mp h))
   obtain ⟨-, hd⟩ := (hs1s ci').mp hci'
-  -- `same_cv_up_to_levels`
-  replace hW := opt_some hW (justifyWhyW.k_same_cv_up_to_levels.eq_1 ..)
+  -- `same_statement`
+  replace hW := opt_some hW (justifyWhyW.k_same_statement.eq_1 ..)
   obtain ⟨⟨r2, m2⟩, c2, hW⟩ := hW
   obtain ⟨C, hdc⟩ := hden
   obtain ⟨C', hdd⟩ := hC.sden _ _ hci'
   obtain ⟨b2, a2, hrun2, hT2, hg2, hok2, hr2, hx2, hb2⟩ :=
-    sameCv_sim P.cmp n hC.T hC.ok hC.rd hx hd hdc hdd r2 m2 c2
+    sameStatement_sim P.cmp n hC.T hC.ok hC.rd hx hd hdc hdd r2 m2 c2
   have hf2 : MemFrame coneA coneC m m2 := cmp_frame P (by simp [cmpFns]) c2
   have hf2c : MemFrame cmpA cmpC m m2 :=
     (run_memFrame P.cmpClosed (by simp [cmpFns]) (run_of_callW c2)).1
@@ -142,19 +141,19 @@ theorem justifyWhy_ok {J : ISolution} {n : Nat} {m m' : Mem} {a : AState} {x : W
       NeedsSt.empty, bind_assoc, pure_bind]
     rfl
   by_cases e2 : r2.headD 0 = 0
-  · rw [justifyWhyW.k_same_cv_up_to_levels.arm1 _ _ _ _ _ _ e2] at hW
+  · rw [justifyWhyW.k_same_statement.arm1 _ _ _ _ _ _ e2] at hW
     obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
     subst e
     have hb : b2 = false := by
       cases hq : b2; rfl; exact absurd (hb2.mpr hq) (by simpa using e2)
     refine ⟨a2, hC2, hg2, hWM2, fun h => absurd h (by decide), fun _ y a'' hy => ?_,
-      fun _ env envS matesU _ _ _ _ => ?_⟩
+      fun _ env S _ _ _ _ => ?_⟩
     · rw [hrun2', hb] at hy
       exact some_of_msg hy
     · rw [hrun2', hb]
       exact msg_ok hx2 (ConRon.Bridge.denoteN_ext (ConRon.Bridge.denoteCV_inv
         (ConRon.Bridge.denoteCI_toConstantVal hdc)).1 hx2)
-  rw [justifyWhyW.k_same_cv_up_to_levels.arm2 _ _ _ _ _ _ e2] at hW
+  rw [justifyWhyW.k_same_statement.arm2 _ _ _ _ _ _ e2] at hW
   have hb : b2 = true := hb2.mp e2
   rw [hb] at hrun2'
   simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hrun2'
@@ -238,7 +237,7 @@ theorem justifyWhy_ok {J : ISolution} {n : Nat} {m m' : Mem} {a : AState} {x : W
     · rw [justifyWhyW.k_cone_go.arm2 _ _ _ e7] at hW; exact (Prod.mk.inj (Option.some.inj hW)).2
   subst hm7
   refine ⟨a7, hC7, hg, WalkMem.of_walks hN7 hW7, fun h0 => ?_, fun h0 y a'' hy => ?_,
-    fun h0 env envS matesU hck hsol hm hcm => ?_⟩
+    fun h0 env S hck hsol hm hcm => ?_⟩
   · by_cases e7 : r7.headD 0 = 0
     · rw [hrun2', StateT.run_bind, e4, except_ok_bind, StateT.run_bind, hrun7,
         except_ok_bind]
@@ -262,7 +261,7 @@ theorem justifyWhy_ok {J : ISolution} {n : Nat} {m m' : Mem} {a : AState} {x : W
       exact absurd rfl h0
     · obtain ⟨k, hk⟩ := Option.ne_none_iff_exists'.mp (fun e => e7 (hr7.mpr e))
       -- the twin's walk from the statements' comparison: a renaming step, the type's names denote
-      obtain ⟨hst2, -⟩ := ConRon.Bridge.sameCvUpToLevels_run hck.state hck.readOK
+      obtain ⟨hst2, -⟩ := ConRon.Bridge.sameStatement_run hck.state hck.readOK
         (ConRon.Bridge.denoteCI_toConstantVal hdc) (ConRon.Bridge.denoteCI_toConstantVal hdd) hrun2
       have hck2 := hst2.checkOK hck
       have hty2 := ConRon.Bridge.denote_ext (ConRon.Bridge.denoteCV_inv (ConRon.Bridge.denoteCI_toConstantVal hdc)).2.2

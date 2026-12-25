@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Config
 public import ConRon.Bridge.Checker.Install
 import ConRon.Bridge.Checker.Names
 import ConRon.Bridge.Checker.Basis
@@ -12,7 +13,7 @@ import ConRon.Bridge.Inductives.BlockShape
 # The twin's `declConstants`/`declTables` keep `CheckOK` (lane `ronsync2`, stage 3)
 
 Con-ron's `constsSpec`/`tablesSpec` (`ConRon/Bridge/Checker/Install.lean`) at the driver's
-environment (`DriverOK`), restated at any `CheckOK false env fe` (the stream index's builder runs
+environment (`DriverOK`), restated at any `CheckOK ConAgua.lim env fe` (the stream index's builder runs
 them at the stage's own environment): the invariant after the run and the store's growth. The
 proofs are theirs, the denotations dropped.
 -/
@@ -21,16 +22,16 @@ open ConLeche ConRon.Arena ConRon.Bridge ConRon.Bridge.Inductives
 
 namespace L.Ind
 
-theorem checkOK_of_pstep {eager : Bool} {env : Env} {fe : IFEnv} {s s' : AState}
-    (h : CheckOK eager env fe s) (hp : PStep s s') : CheckOK eager env fe s' :=
-  ⟨hp.ok, h.caches.monoF hp.ext hp.cframe, h.pins.mono hp.ext hp.pins, h.ienv.mono hp.ext⟩
+theorem checkOK_of_pstep {k : KnotInv} {env : Env} {fe : IFEnv} {s s' : AState}
+    (h : CheckOK k env fe s) (hp : PStep s s') : CheckOK k env fe s' :=
+  ⟨hp.ok, h.caches.monoF hp.ext hp.cframe, h.pins.mono hp.ext hp.pins, h.ienv.mono hp.ext, hp.pins ▸ h.limit⟩
 
 /-- **The twin's `declConstants` keeps `CheckOK`** and grows the store. -/
 theorem declConstants_chk {env : Env} {fe : IFEnv} {s s' : AState} {pd : IDeclaration}
-    {L : List IConstantInfo} (hok : CheckOK false env fe s)
+    {L : List IConstantInfo} (hok : CheckOK ConAgua.lim env fe s)
     (hd : ∃ d, Frontend.denoteDecl s.store pd = some d)
     (hrun : ConRon.Arena.declConstants pd s = .ok (L, s')) :
-    CheckOK false env fe s' ∧ Ext s.store s'.store := by
+    CheckOK ConAgua.lim env fe s' ∧ Ext s.store s'.store := by
   obtain ⟨d, hd⟩ := hd
   cases pd with
   | defnDecl v e hint =>
@@ -86,10 +87,10 @@ theorem declConstants_chk {env : Env} {fe : IFEnv} {s s' : AState} {pd : IDeclar
 
 /-- **The twin's `declTables` keeps `CheckOK`** and grows the store. -/
 theorem declTables_chk {env : Env} {fe : IFEnv} {s s' : AState} {pd : IDeclaration}
-    {Q : List IProjTable} (hok : CheckOK false env fe s)
+    {Q : List IProjTable} (hok : CheckOK ConAgua.lim env fe s)
     (hd : ∃ d, Frontend.denoteDecl s.store pd = some d)
     (hrun : ConRon.Arena.declTables pd s = .ok (Q, s')) :
-    CheckOK false env fe s' ∧ Ext s.store s'.store := by
+    CheckOK ConAgua.lim env fe s' ∧ Ext s.store s'.store := by
   obtain ⟨d, hd⟩ := hd
   cases pd with
   | indDecl block nP =>

@@ -13,7 +13,7 @@ public import ConAgua.Arena.TwinStep
 /-!
 # Lifting stage facts to `StageC` by con-ron's specs (lane `indstaget`)
 
-`StageC dn vis fe env m a` (`TwinStep.lean`) is `StageR` with con-ron's `CheckOK false env fe a`,
+`StageC dn vis fe env m a` (`TwinStep.lean`) is `StageR` with con-ron's `CheckOK ConAgua.lim env fe a`,
 the memory's half of `TwinOK` (`TwinMem`) and the pin flag. A stage theorem proved under `StageR`
 for a callee that calls no core entry point lifts to `StageC` by con-ron's spec of the twin
 (`PSpec`/`PSpecP`/`PSpecL`, `Bridge/Inductives/Run.lean`: from `StateOK` and the inputs'
@@ -54,7 +54,7 @@ theorem StageC.of_pstep {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m
 /-- **`StageC` after a twin step whose result con-ron's lemmas give `CheckOK` for** (a `CoreStep`,
 a flush, …), the store extended. -/
 theorem StageC.of_check {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m a)
-    (hS : StageR vis fe m' a') (hA : AbsOK m') (hck : ConRon.Bridge.CheckOK false env fe a')
+    (hS : StageR vis fe m' a') (hA : AbsOK m') (hck : ConRon.Bridge.CheckOK ConAgua.lim env fe a')
     (hx : ConRon.Arena.Ext a.store a'.store) : StageC dn vis fe env m' a' :=
   ⟨hS, hck,
     ⟨hA.wk.2.1, hA.wk.2.2.1, hA.wk.2.2.2.1, hA.coreMemos,
@@ -64,7 +64,7 @@ theorem StageC.of_check {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m
 /-- **`StageC` across a twin step con-ron calls a `CoreStep`**, the memory's half from `AbsOK`
 after (`StageC.of_pstep` for a `CSpec`'s step). -/
 theorem StageC.of_cstep {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m a)
-    (hS : StageR vis fe m' a') (hA : AbsOK m') (hs : ConRon.Bridge.CoreStep env fe a a') :
+    (hS : StageR vis fe m' a') (hA : AbsOK m') (hs : ConRon.Bridge.CoreStep ConAgua.lim env fe a a') :
     StageC dn vis fe env m' a' :=
   h.of_check hS hA hs.ok hs.ext
 
@@ -101,9 +101,9 @@ theorem RSim.liftC {β α : Type} {o : Option (β × Mem)} {op : AM α} {m : Mem
     {Q : β × Mem → AState → α → Prop} {P : EStore → Prop} {R : EStore → α → Prop}
     (hC : StageC dn vis fe env m a)
     (h : RSim o op a (fun b a' x => StageT dn vis fe b.2 a' ∧ Q b a' x))
-    (hsp : CSpec env fe P op R) (hP : P a.store) :
+    (hsp : CSpec ConAgua.lim env fe P op R) (hP : P a.store) :
     RSim o op a (fun b a' x => StageC dn vis fe env b.2 a' ∧ Q b a' x ∧ R a'.store x ∧
-      ConRon.Bridge.CoreStep env fe a a') := by
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a a') := by
   intro b hb
   obtain ⟨x, a', hr, hT, hq⟩ := h b hb
   obtain ⟨hs, hR⟩ := hsp a a' x hC.check hP hr
@@ -130,7 +130,7 @@ theorem inferC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     RSim (realCall p n "infer_type_core" [vis, dep, e] m)
       (inferTypeCore V fe checkFuel dep.toNat (decI e)) a
       (fun b a' x => StageC dn vis fe env b.2 a' ∧ IWGrow m b.2 ∧ decW0E b.2 b.1 x ∧ AbsOK b.2 ∧
-        ConRon.Bridge.CoreStep env fe a a' ∧ ∃ w, denoteE a'.store x = some w ∧
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a' ∧ ∃ w, denoteE a'.store x = some w ∧
           ConLeche.Expr.WScoped dep.toNat w) := by
   intro b hb
   obtain ⟨x, a', hr, ⟨hT, hg, hdec⟩, hA'⟩ :=
@@ -147,7 +147,7 @@ theorem whnfC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     RSim (realCall p n "whnf_top" [vis, dep, e] m)
       (whnf V fe checkFuel dep.toNat (decI e)) a
       (fun b a' x => StageC dn vis fe env b.2 a' ∧ IWGrow m b.2 ∧ decW0E b.2 b.1 x ∧ AbsOK b.2 ∧
-        ConRon.Bridge.CoreStep env fe a a' ∧ ∃ w, denoteE a'.store x = some w ∧
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a' ∧ ∃ w, denoteE a'.store x = some w ∧
           ConLeche.Expr.WScoped dep.toNat w) := by
   intro b hb
   obtain ⟨x, a', hr, ⟨hT, hg, hdec⟩, hA'⟩ :=
@@ -164,7 +164,7 @@ theorem ensureSortC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     RSim (realCall p n "ensure_sort_core" [vis, dep, t] m)
       (ensureSortCore V fe checkFuel dep.toNat (decI t)) a
       (fun b a' x => StageC dn vis fe env b.2 a' ∧ IWGrow m b.2 ∧ decW0L b.2 b.1 x ∧ AbsOK b.2 ∧
-        ConRon.Bridge.CoreStep env fe a a' ∧ ∃ u, denoteL a'.store.ls x = some u) := by
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a' ∧ ∃ u, denoteL a'.store.ls x = some u) := by
   intro b hb
   obtain ⟨x, a', hr, ⟨hT, hg, hdec⟩, hA'⟩ :=
     RSim.coreAbs hq.closed (by decide) hA (ensureSortT_rsim hq n hn hC.stageT dep t ht) b hb
@@ -182,11 +182,11 @@ theorem isDefEqC_rsim (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState}
     RSim (realCall p n "is_def_eq_core" [vis, dep, x, y] m)
       (isDefEqCore V fe checkFuel dep.toNat (decI x) (decI y)) a
       (fun b a' c => StageC dn vis fe env b.2 a' ∧ IWGrow m b.2 ∧ decBool b.1 = c ∧ AbsOK b.2 ∧
-        ConRon.Bridge.CoreStep env fe a a') := by
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a') := by
   intro b hb
   obtain ⟨c, a', hr, ⟨hT, hg, hdec⟩, hA'⟩ :=
     RSim.coreAbs hq.closed (by decide) hA (isDefEqT_rsim hq n hn hC.stageT dep x y hx hy) b hb
-  obtain ⟨hs, -⟩ := defeq_crun (ConRon.Bridge.CoreSpec.of_core.knot env fe henv) hC.check hdx hdy
+  obtain ⟨hs, -⟩ := defeq_crun (ConRon.Bridge.CoreSpec.of_core.knot _ env fe henv) hC.check hdx hdy
     hwx hwy hr
   exact ⟨c, a', hr, StageC.of_T hT hs.ok, hg, hdec, hA', hs⟩
 

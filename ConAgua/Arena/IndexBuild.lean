@@ -177,10 +177,10 @@ theorem _root_.L.Arena.TwinOK.congrFe {dn : NIdx → Option ConLeche.Name} {m : 
     (h : TwinOK dn m a fe) : TwinOK dn m a fe' :=
   { h with den := h.den.congrFe hf ht }
 
-theorem checkOK_congrFe {eager : Bool} {env : ConLeche.Env} {a : AState} {fe fe' : IFEnv}
+theorem checkOK_congrFe {ki : ConRon.Bridge.KnotInv} {env : ConLeche.Env} {a : AState} {fe fe' : IFEnv}
     (hf : ∀ n, fe'.find? n = fe.find? n) (ht : ∀ n, fe'.findTable? n = fe.findTable? n)
     (hfl : ConRon.Bridge.FlagsOK fe') (hl : fe'.base.lits = fe.base.lits)
-    (h : ConRon.Bridge.CheckOK eager env fe a) : ConRon.Bridge.CheckOK eager env fe' a :=
+    (h : ConRon.Bridge.CheckOK ki env fe a) : ConRon.Bridge.CheckOK ki env fe' a :=
   { h with
     ienv := { hit := fun n ci e => h.ienv.hit n ci ((hf n).symm.trans e)
               cover := fun nm c e => let ⟨n, ci, h1, h2, h3⟩ := h.ienv.cover nm c e; ⟨n, ci, h1, (hf n).trans h2, h3⟩
@@ -195,14 +195,20 @@ theorem _root_.L.Arena.TwinOK.bEnv0 {dn : NIdx → Option ConLeche.Name} {m : Me
   h.congrFe (fun n => by rw [bEnv_find_zero, bEnv_find_zero])
     (fun n => by rw [bEnv_findTable_zero, bEnv_findTable_zero])
 
+/-- The driver's invariant at the configuration's limit on `Nat` sizes. -/
+theorem driverOK_lim {a : AState} (hd : ConRon.Bridge.DriverOK a) (hl : a.pins.maxNatSize = ConAgua.lim) :
+    ConRon.Bridge.CheckOK ConAgua.lim ConLeche.Env.empty (ConRon.Bridge.driverFE a.pins) a :=
+  hl ▸ (show ConRon.Bridge.CheckOK a.pins.maxNatSize _ _ a from hd)
+
 /-- **`DeclTwin` in the builder**: the twin-side invariants at the empty view, from `TwinOK`, the
 pin flag, the inductive memos and the driver's invariant. -/
 theorem declTwin_of {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {b : IFBase}
     {P : Pins} (hT : TwinOK dn m a (bEnv b P 0 0)) (hp : pinW m 0 ≠ 0) (hM : IndMemos m)
-    (hd : ConRon.Bridge.DriverOK a) (hP : a.pins = P) : L.Ind.DeclTwin dn (bEnv b P 0 0) m a :=
-  ⟨hT, hp, hT.absOK hM.i1 hM.cr hp, ⟨_, checkOK_congrFe
+    (hd : ConRon.Bridge.DriverOK a) (hP : a.pins = P)
+    (hl : a.pins.maxNatSize = ConAgua.lim) : L.Ind.DeclTwin dn (bEnv b P 0 0) m a := by
+  exact ⟨hT, hp, hT.absOK hM.i1 hM.cr hp, ⟨_, checkOK_congrFe
     (fun n => by rw [bEnv_find_zero, emptyEnv_find])
-    (fun n => by rw [bEnv_findTable_zero, emptyEnv_findTable]) (bEnv_flags _ _) (by rw [hP]; rfl) hd⟩⟩
+    (fun n => by rw [bEnv_findTable_zero, emptyEnv_findTable]) (bEnv_flags _ _) (by rw [hP]; rfl) (driverOK_lim hd hl)⟩⟩
 
 /-- The stream index's row arrays. -/
 def IdxA : List TieredArray := EixA ++ TixA
@@ -506,7 +512,7 @@ theorem idxAdd_ref {dn : NIdx → Option ConLeche.Name} {ds : Array IDeclaration
     ⟨hS2, by rw [eD2, eP2, ← hdk]; exact hR.decls.recs _ hlt,
       fun b nP e => hR.front _ hlt b nP (hdk.trans e), hR.drv.state, hR.quotDn, hM2,
       by rw [eD2]; exact hR.decls.dsize, by rw [eP2]; exact hR.decls.psize, hR.off,
-      declTwin_of hT2 hp2 hM2 hR.drv rfl,
+      declTwin_of hT2 hp2 hM2 hR.drv rfl hR.stage.check.pins.cfg.max,
       fun b nP e => by have := hR.decls.npb _ hlt b nP (hdk.trans e); omega, ⟨dd, hden⟩, ⟨ds, by rw [eD2, eP2]; exact hR.decls, hlt, hdk⟩⟩
   obtain ⟨s3, hs3, -, hok3, ⟨hS3, hg3, hL3⟩, hM3, hK3, hT3⟩ := triple_of_callW
     (L.Ind.declConstants_refines hP.toDeclConstsProg dn 0 (bEnv I.base a.pins 0 0) k d n
@@ -555,7 +561,8 @@ theorem idxAdd_ref {dn : NIdx → Option ConLeche.Name} {ds : Array IDeclaration
       fun b nP e => hR.front _ hlt b nP (hdk.trans e), hdrv3.state, hR.quotDn.ext hx3, hM4,
       by rw [eD4]; exact hR.decls.dsize, by rw [eP4]; exact hR.decls.psize, hoff3,
       declTwin_of ((hT3.twin.frame hf4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).bEnv0 _)
-        (by rw [pinW_frame hf4 (by decide)]; exact hT3.pin) hM4 hdrv3 hpin3,
+        (by rw [pinW_frame hf4 (by decide)]; exact hT3.pin) hM4 hdrv3 hpin3
+        (by rw [hpin3]; exact hR.stage.check.pins.cfg.max),
       fun b nP e => by have := hR.decls.npb _ hlt b nP (hdk.trans e); omega, ⟨dd, hden3⟩, ⟨ds, by rw [eD4, eP4]; exact hR.decls, hlt, hdk⟩⟩
   obtain ⟨s5, hs5, -, hok5, ⟨hS5, hg5, hL5⟩, hM5, hK5, hT5⟩ := triple_of_callW
     (L.Ind.declTables_refines hP.toDeclConstsProg dn 0 _ k d n ⟨s4.mem, Locals.init []⟩ _ hpre5) h5

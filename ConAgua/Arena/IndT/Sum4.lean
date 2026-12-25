@@ -100,7 +100,7 @@ structure CtlPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 include hq henv hOpf hLC hLT in
 /-- **`check_sum_ctor_tail` refines the tail of `checkSumCtor .verified` (`cscTailT`), both
@@ -215,7 +215,7 @@ structure CtorPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 include hq henv hOpf hLC hLT hApd hCrk in
 /-- **`check_sum_ctor` refines `checkSumCtor .verified`, both outcomes** (twin side: con-ron's

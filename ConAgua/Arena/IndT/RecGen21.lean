@@ -67,7 +67,7 @@ structure CbcPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   majors : PSlR decTM x.2 (r.tail.headD 0) (r.tail.tail.headD 0) m'
   pos : PosMR m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 section sims
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
@@ -240,7 +240,7 @@ theorem checkBlockClasses_refinesC (hP : CbcProg p) (hF : FtProg p) (hFk : FkcPr
         (AM.res (ConRon.Arena.checkBlockClasses V fe bs pfvs) a₀).1 ∧
       PSlR decTM (AM.res (ConRon.Arena.checkBlockClasses V fe bs pfvs) a₀).2
         (r.tail.headD 0) (r.tail.tail.headD 0) s'.mem ∧ PosMR s'.mem ∧ AbsOK s'.mem ∧
-      ConRon.Bridge.CoreStep env fe a₀
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a₀
         (AM.st (ConRon.Arena.checkBlockClasses V fe bs pfvs) a₀); ⊤⦄ := by
   refine triple_post (RefE.triple (cbcE_spec p hP (n + 1) s₀ vis pp po pl)
     (cbc_ref hq hIlpf hLC henv hP hF hFk hWt (fun h hM => PosMR.ofClosed hcl hfr h hM)

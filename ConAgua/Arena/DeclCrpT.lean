@@ -87,11 +87,11 @@ variable {p : Prog} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEn
 
 /-- **`reduce_elem_ok` under `StageT`**, `CheckOK` kept, the answer con-leche's. -/
 theorem reo_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
-    {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
+    {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) :
     Sim (callW p n "reduce_elem_ok" [vis, c] m) (reduceElemOk fe (decI c)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
-        CheckOK false env fe a' ∧ Ext a.store a'.store ∧ x = ConLeche.reduceElemOk env nm) := by
+        CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store ∧ x = ConLeche.reduceElemOk env nm) := by
   intro r m' h
   obtain ⟨s', hs', -, hok, hS', hg, hd⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (reduceElemOk_refines p hC.red vis fe c hc n ⟨m, Locals.init []⟩ a hS.stage) h
@@ -103,11 +103,11 @@ theorem reo_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : 
 
 /-- **`reduce_decl_pin` under `StageT`**, `CheckOK` kept, the pin denoting con-leche's. -/
 theorem rdp_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
-    {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
+    {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) :
     Sim (callW p n "reduce_decl_pin" [c] m) (reduceDeclPin (decI c)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ decW0E m' r x ∧
-        CheckOK false env fe a' ∧ Ext a.store a'.store ∧
+        CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store ∧
         denoteE a'.store x = some (ConLeche.reduceDeclPin nm)) := by
   intro r m' h
   obtain ⟨s', hs', -, hok, hS', hg, hd⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -121,11 +121,11 @@ theorem rdp_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : 
 
 /-- **`reduce_cert_var` under `StageT`**, `CheckOK` kept, the variable denoting con-leche's. -/
 theorem rcv_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
-    {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
+    {c : Word} {nm : ConLeche.Name} (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) :
     Sim (callW p n "reduce_cert_var" [c] m) (reduceCertVar (decI c)) a
       (fun r x m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ x = decE (r.headD 0) ∧
-        CheckOK false env fe a' ∧ Ext a.store a'.store ∧
+        CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store ∧
         denoteE a'.store x = some (ConLeche.reduceCertVar nm)) := by
   intro r m' h
   obtain ⟨s', hs', -, hok, hS', hg, hd⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -139,11 +139,11 @@ theorem rcv_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : 
 
 /-- **`mk_app` under `StageT`**, `CheckOK` kept, the application denoting. -/
 theorem mkApp_simT (hC : CrpProg p) (hcl : LeafClosed p) (n : Nat) {m : Mem} {a : AState}
-    {f x : Word} {ef ex : ConLeche.Expr} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
+    {f x : Word} {ef ex : ConLeche.Expr} (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a)
     (hf : denoteE a.store (decI f) = some ef) (hx : denoteE a.store (decI x) = some ex) :
     Sim (callW p n "mk_app" [f, x] m) (internE (.app (decI f) (decI x))) a
       (fun r y m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ y = decE (r.headD 0) ∧
-        CheckOK false env fe a' ∧ Ext a.store a'.store ∧
+        CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store ∧
         denoteE a'.store y = some (.app ef ex)) := by
   intro r m' h
   obtain ⟨s', hs', -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
@@ -181,7 +181,7 @@ and `has_fvar_fast`, the declared universe parameters (none: `apdF_okT`), the co
 resolving (`crfF_okT`). -/
 theorem rpg_ref (hC : CrpProg p) (hcl : LeafClosed p) (hap : ApdF p) (hcrf : L.Ind.CrfF p)
     (hkp : CrKeep p) (n : Nat) {m : Mem} {a : AState} {c : Word} {nm : ConLeche.Name}
-    (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
+    (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hc : HW c) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (reducePinGuardE p n m vis c) (reducePinGuard fe (decI c)) a
       (fun w x a' => StageT dn vis fe w.2 a' ∧ IWGrow m w.2 ∧ L.Stubs.CrOK w.2 ∧
@@ -267,15 +267,15 @@ non-handle are plain aborts. -/
 theorem crpp_ref (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hap : ApdF p)
     (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) {a : AState} {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem}
     {c v : Word} {nm : ConLeche.Name} {x : ConLeche.Expr}
-    (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a) (henv : ConLeche.EnvWF env)
+    (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a) (henv : ConLeche.EnvWF env)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hvx : denoteE a.store (decI v) = some x)
     (hws : ConLeche.Expr.WScoped 0 x) (hc : HW c) (hv : HW v)
     (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkReducePinPreE p n m vis c v)
       (checkReducePinPre V fe (decI c) (decI v)) a
       (fun w _ a' => StageT dn vis fe w.2 a' ∧ IWGrow m w.2 ∧ L.Stubs.CrOK w.2 ∧
-        CheckOK false env fe a' ∧ Ext a.store a'.store) := by
-  have hknot := (CoreSpec.of_core).knot env fe henv
+        CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store) := by
+  have hknot := (CoreSpec.of_core).knot ConAgua.lim env fe henv
   cases n with
   | zero => rw [checkReducePinPreE.eq_1]; exact RefE.of_cls0 rfl
   | succ n =>
@@ -443,7 +443,7 @@ other name's, `EnvR.popTemp`), then `crpp_ref` at the popped index, which is `fe
 theorem crp_ref (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hap : ApdF p)
     (hkp : CrKeep p) (hcrf : L.Ind.CrfF p) {env2 : ConLeche.Env} {a : AState} {n : Nat}
     (hn : n ≤ 2 ^ 62) {m : Mem} {q c v : Word} {ci : IConstantInfo} {nm : ConLeche.Name}
-    {x : ConLeche.Expr} (hS : StageT dn vis fe m a) (hck : CheckOK false env fe a)
+    {x : ConLeche.Expr} (hS : StageT dn vis fe m a) (hck : CheckOK ConAgua.lim env fe a)
     (henv : ConLeche.EnvWF env) (hok2 : StepOK env2 (fe.push ci) a)
     (hci : decCI (erecP m) q.toNat = some ci) (hcn : ci.name = decI c)
     (hnm : denoteN a.store.ns (decI c) = some nm) (hvx : denoteE a.store (decI v) = some x)
@@ -452,7 +452,7 @@ theorem crp_ref (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (ha
     RefE (VerdictCtxU p) (checkReducePinE p n m vis q c v)
       (checkReducePin V fe ci (decI c) (decI v)) a
       (fun w fe' a' => StageT dn w.1 fe' w.2 a' ∧ IWGrow m w.2 ∧ L.Stubs.CrOK w.2 ∧
-        CheckOK false env fe' a' ∧ Ext a.store a'.store ∧ ConRon.Bridge.IFEnv.SameView fe' fe) := by
+        CheckOK ConAgua.lim env fe' a' ∧ Ext a.store a'.store ∧ ConRon.Bridge.IFEnv.SameView fe' fe) := by
   have hE := hS.stage.check.env
   have hcw : (decI c : NIdx).word.toUInt64 = c := decI_word_self c hc
   cases n with
@@ -565,7 +565,7 @@ theorem crp_ref (hC : CrpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) (ha
   have hflag : pinW m45 0 ≠ 0 := by
     rw [pinW_leaf hf45, pinW_leaf hf4, pinW_leaf hf3, pinW_leaf hf2]; exact hS.flag
   have hS4 : StageT dn vis (fe'.setFlags fe.natLit fe.strLit) m45 a3 := ⟨hS45R, hT4, hflag⟩
-  have hck4 : CheckOK false env (fe'.setFlags fe.natLit fe.strLit) a3 :=
+  have hck4 : CheckOK ConAgua.lim env (fe'.setFlags fe.natLit fe.strLit) a3 :=
     (hck.mono hst3.ok hst3.ext hst3.caches hst3.pins).congr_find hsv.find hsv.tbls hsv.base
       (hsv.flags hck.ienv.flags)
   -- the stored test
@@ -627,7 +627,7 @@ theorem cdo_ref {p : Prog} (hX : OpqArmProg p) (hq : KnotStageProg p) (hcl : Lea
     (hi : i.toNat < ds.size) (hd : ds[i.toNat] = .opaqueDecl cv v) {c : ConLeche.ConstantVal}
     {x : ConLeche.Expr} (hcvd : Frontend.denoteCV a.store cv = some c)
     (hvd : denoteE a.store v = some x)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) (hCr : L.Stubs.CrOK m) :
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkDeclOpaqueE p n m i vis) (checkDeclKind V pins fe (.opaqueDecl cv v)) a
       (fun w fe' a' => CdaPost dn m w.1 w.2 fe' a') := by
   obtain ⟨env, hFo⟩ := hF

@@ -50,7 +50,7 @@ theorem c1_recStepQ {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
     (hcl : closedA p cqA cqC cqF0 = true) (hrj : p.lookup "record_job" = some recordJobL)
     (X₀ : Mem) (h224 : rdW (X₀.arr64 CTL) 224 = 0)
     (hX : ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < ds.size), JobRelX pins dn ds J I a₀ X₀ r a →
-      RecCall p k r r' → (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
+      RecCall p k r r' → (∃ env, FoldOK ConAgua.lim env (I.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob VM pins J I k ds[k] a = .ok ((), a') ∧ JobRelX pins dn ds J I a₀ X₀ r' a') :
     RecStepQ (c1Q X₀) pins dn ds I a₀ p J := by
   intro k r r' a hk hJ ⟨hf, hx⟩ hc hF

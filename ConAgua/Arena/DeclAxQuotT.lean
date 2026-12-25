@@ -117,7 +117,7 @@ theorem cdq_ref {p : Prog} (hQ : QuotArmProg p) {dn : NIdx → Option ConLeche.N
     (hD : DeclsF (m.arr64 DECL) (m.arr64 DLP) ds) (hi : i.toNat < ds.size)
     (hd : ds[i.toNat] = .quotDecl k cv) (hok : ConRon.Bridge.StateOK a)
     (hr : ConRon.Bridge.ReadOK a) {c : ConLeche.ConstantVal}
-    (hden : Frontend.denoteCV a.store cv = some c) (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) :
+    (hden : Frontend.denoteCV a.store cv = some c) (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a) :
     RefE True (checkDeclQuotE p n m i vis) (checkDeclKind V pins fe (.quotDecl k cv)) a
       (fun v fe' a' => CqrPost m v.1 v.2 fe' a') := by
   have hdecl := hD.recs i.toNat hi
@@ -193,7 +193,7 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
     (hS : StageT dn vis fe m a) (hD : DeclsF (m.arr64 DECL) (m.arr64 DLP) ds)
     (hi : i.toNat < ds.size) (hd : ds[i.toNat] = .axiomDecl cv) (hok : ConRon.Bridge.StateOK a)
     {c : ConLeche.ConstantVal} (hcvd : Frontend.denoteCV a.store cv = some c)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) (hCr : L.Stubs.CrOK m) :
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkDeclAxiomE p n m i vis) (checkDeclKind V pins fe (.axiomDecl cv)) a
       (fun v fe' a' => CdaPost dn m v.1 v.2 fe' a') := by
   have hdecl := hD.recs i.toNat hi
@@ -427,7 +427,7 @@ theorem cdt_ref {p : Prog} (hX : ThmArmProg p) (hq : KnotStageProg p) (hcl : Lea
     {v : EIdx} (hS : StageT dn vis fe m a) (hD : DeclsF (m.arr64 DECL) (m.arr64 DLP) ds)
     (hi : i.toNat < ds.size) (hd : ds[i.toNat] = .thmDecl cv v) {c : ConLeche.ConstantVal}
     (hcvd : Frontend.denoteCV a.store cv = some c)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) (hCr : L.Stubs.CrOK m) :
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkDeclThmE p n m i vis) (checkDeclKind V pins fe (.thmDecl cv v)) a
       (fun v fe' a' => CdaPost dn m v.1 v.2 fe' a') := by
   obtain ⟨env, hFo⟩ := hF

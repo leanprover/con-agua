@@ -292,7 +292,7 @@ theorem grp_ref (P : GrcProgE p) (hF : FtProg p) (hWt : WhnfTopE p)
     rw [rdW_iw_grow hg12 (by rw [UInt64.toNat_add]; simp; omega)]
     exact installIwB (k := 7) hlarge hsz
   -- the rest, from a state `a4` the twin's prep reaches (`hrunA`)
-  have fin : ∀ (a4 : AState), StageC dn vis fe env s2.mem a4 → ConRon.Bridge.CoreStep env fe a a4 →
+  have fin : ∀ (a4 : AState), StageC dn vis fe env s2.mem a4 → ConRon.Bridge.CoreStep ConAgua.lim env fe a a4 →
       cvRis.mapM (Frontend.denoteCV a4.store) = some cvRisP →
       (∀ {β : Type} (k : List IConstantVal → AM β),
         (grcTwinA V fe bs (nested != 0) ms block k).run a = (k cvRis).run a4) →
@@ -564,8 +564,8 @@ theorem gck_ref (P : GrcProgE p) (hF : FtProg p) (hWt : WhnfTopE p)
     rw [hfm]; exact ownC_frame (flushMem_frame _) (by simp) (by decide)
   have hg24 := hg3.trans hg4
   have hg14 := hg1.trans (hg2.trans hg24)
-  obtain ⟨hok11, -, -⟩ := (⟨hC1.check.state, hC1.check.pins, hfeR'⟩ :
-    ConRon.Bridge.Inductives.ReadOK _ feR a1).flush (flushCaches_run a1)
+  obtain ⟨hok11, -, -⟩ := (⟨hC1.check.state, hC1.check.pins, hfeR', hC1.check.limit⟩ :
+    ConRon.Bridge.Inductives.ReadOK ConAgua.lim _ feR a1).flush (flushCaches_run a1)
   have hC4 : StageC dn (r2.headD 0) feR (ConLeche.consBlockRecsBare pP 0
       ((cvGsP.zip rdv.recCls).map fun x => (x.1, x.2)) env) s4.mem { a1 with caches := Caches.empty } :=
     hC1.ofView hS4 hA4 hok11 (ConRon.Arena.Ext.refl _)
@@ -643,14 +643,15 @@ theorem gck_ref (P : GrcProgE p) (hF : FtProg p) (hWt : WhnfTopE p)
   rw [← hfm7] at hS7 hg7
   have hext12 : ConRon.Arena.Ext a.store a5.store := c1'.ext.trans c12'.ext
   have hpins12 : a5.pins = a.pins := c12'.pins.trans c1'.pins
-  obtain ⟨hok13, -, -⟩ := (⟨c12'.ok.state, hC.check.pins.mono hext12 hpins12, hC.check.ienv.mono hext12⟩ :
-    ConRon.Bridge.Inductives.ReadOK env fe a5).flush (flushCaches_run a5)
-  have hok13' : ConRon.Bridge.CheckOK false env
+  obtain ⟨hok13, -, -⟩ := (⟨c12'.ok.state, hC.check.pins.mono hext12 hpins12, hC.check.ienv.mono hext12,
+      hpins12 ▸ hC.check.limit⟩ :
+    ConRon.Bridge.Inductives.ReadOK ConAgua.lim env fe a5).flush (flushCaches_run a5)
+  have hok13' : ConRon.Bridge.CheckOK ConAgua.lim env
       ((prevs.foldr (fun x acc => acc.popTemp x.1 x.2) feR).setFlags fe.natLit fe.strLit)
       { a5 with caches := Caches.empty } :=
     ⟨hok13.state, hok13.caches, hok13.pins, ConRon.Bridge.Inductives.GR.FEq.ifenv hpop hok13.ienv
       (hC.check.ienv.flags.of_same (hpop.2.2.1 ▸ rfl)
-        (fun n => hpop.find? n) rfl rfl)⟩
+        (fun n => hpop.find? n) rfl rfl), hok13.limit⟩
   refine RefE.ret (y := ((prevs.foldr (fun x acc => acc.popTemp x.1 x.2) feR).setFlags fe.natLit fe.strLit, out))
     (a' := { a5 with caches := Caches.empty }) (by simp only [StateT.run_bind, flushCaches_run]; rfl)
     ⟨hC.ofView (by simpa using hS7) hA7 hok13' hext12, hg14.trans (hg5.trans (hg6.trans (hg65.trans hg7))),

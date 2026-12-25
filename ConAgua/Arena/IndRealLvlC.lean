@@ -58,7 +58,7 @@ theorem lvlsEqC_simC (n : Nat) {m : Mem} {a : AState} (hC : StageC dn vis fe env
     (hvsP : denoteLs a.store.lss (decI vs) = some vsP) :
     Sim (callW p n "lvls_eq_c" [us, vs] m) (lvlsEq? (decI us) (decI vs)) a
       (fun r x m' a' => StageC dn vis fe env m' a' ∧ IWGrow m m' ∧ decLvlEq m' r x ∧ AbsOK m' ∧
-        ConRon.Bridge.CoreStep env fe a a' ∧ x = ConLeche.Level.isEquivList usP vsP) := by
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a' ∧ x = ConLeche.Level.isEquivList usP vsP) := by
   intro r m' e
   obtain ⟨x, a', hrun, hT', hg, hd⟩ := lvlsEqC_simT p hcl hL n hC.stageT us vs hu hv r m' e
   have hA' := absOK_core hcl (by decide) e hA hT'

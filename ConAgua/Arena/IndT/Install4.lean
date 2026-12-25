@@ -157,7 +157,7 @@ structure IndsPost (env : ConLeche.Env) (fe : IFEnv) (pp : Word) (m : Mem) (a : 
   abs : AbsOK m'
   recs : RecsB m pp → RecsB m' (r.tail.headD 0)
   msB : MsB m pp → MsB m' (r.tail.headD 0)
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 section sims
 variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name} {vis : Word}
@@ -330,7 +330,7 @@ theorem checkBlockInds_refinesC (hP : IndsProg p) (n : Nat) (hn : n ≤ 2 ^ 62) 
       IndsOut s₀.mem r (AM.res (ConRon.Arena.checkBlockInds V fe bs b) a₀) s'.mem
         (AM.st (ConRon.Arena.checkBlockInds V fe bs b) a₀) ∧ AbsOK s'.mem ∧
       (RecsB s₀.mem pp → RecsB s'.mem (r.tail.headD 0)) ∧
-      ConRon.Bridge.CoreStep env fe a₀ (AM.st (ConRon.Arena.checkBlockInds V fe bs b) a₀); ⊤⦄ := by
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ (AM.st (ConRon.Arena.checkBlockInds V fe bs b) a₀); ⊤⦄ := by
   refine triple_post (RefE.triple (cbiE_spec p hP (n + 1) s₀ vis pp isRec)
     (cbi_ref hq henv hV hcr hCS hOpf hLC hApd hCrk hP n hn hC hqd hsrc hcx hb hA hk hbsP)) ?_
   rintro r s' ⟨hl, x, a', run, hR⟩

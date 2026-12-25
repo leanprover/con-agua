@@ -94,7 +94,7 @@ structure InsAt (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (
   stage : StageC dn vis fe env m a
   abs : AbsOK m
   grow : IWGrow m₀ m
-  core : ConRon.Bridge.CoreStep env fe a₀ a
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ a
 
 namespace InsAt
 variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : ConLeche.Env}
@@ -114,7 +114,7 @@ theorem pstep (h : StageC dn vis fe env m₀ a₀) (hS : StageR vis fe m a) (hA 
 
 /-- A core step. -/
 theorem cstep (h : StageC dn vis fe env m₀ a₀) (hS : StageR vis fe m a) (hA : AbsOK m)
-    (hg : IWGrow m₀ m) (hc : ConRon.Bridge.CoreStep env fe a₀ a) : InsAt dn vis fe env m₀ a₀ m a :=
+    (hg : IWGrow m₀ m) (hc : ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ a) : InsAt dn vis fe env m₀ a₀ m a :=
   ⟨h.of_check hS hA hc.ok hc.ext, hA, hg, hc⟩
 
 theorem decHL {k : IdxKind} (h : InsAt dn vis fe env m₀ a₀ m a) {o l : Nat} {xs : List (Idx k)}
