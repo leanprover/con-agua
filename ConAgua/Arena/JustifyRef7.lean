@@ -154,7 +154,21 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
           else if ← natOpName cv.name then pure none
           else if (← reduceOpNames).contains cv.name then pure none
           else if cv.name == (← pinString) then pure none
-          else pure (some cv) : AM (Option IConstantVal)).run a := rfl
+          else pure (some cv) : AM (Option IConstantVal)).run a := by
+      congr 1
+      simp only [justifiable, computedName]
+      refine bind_congr fun b => ?_
+      split
+      · rfl
+      rw [bind_assoc]
+      refine bind_congr fun b => ?_
+      split
+      · simp
+      rw [bind_assoc]
+      refine bind_congr fun b => ?_
+      split
+      · simp
+      · simp only [bind_assoc, pure_bind]
     rw [hj, ← hname, StateT.run_bind, hb1, except_ok_bind]
     by_cases e1 : r1.headD 0 ≠ 0
     · rw [justifiableW.k_builtin_axiom_name.arm1 _ _ _ _ _ e1] at hW
@@ -197,7 +211,7 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
     rw [c3, justifiableW.k_pin_at.arm1] at hW
     obtain ⟨s3, hs3, -, hW3⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
       (pinAt_specW p P.cone.nd.pin_at n _ 42) c3
-    obtain ⟨hm3, hr3, -, -⟩ := pinAtW_ok hW3 hT.stage.check.pins
+    obtain ⟨hm3, hr3, -, -⟩ := pinAtW_ok hW3 hT.stage.check.pins.toPinsR
     have hm3' : m3 = s1.mem := hs3 ▸ hm3
     subst hm3'
     cases c4 : callW p n "pin_at" [43] s1.mem with
@@ -207,7 +221,7 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
     rw [c4] at hW
     obtain ⟨s4, hs4, -, hW4⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
       (pinAt_specW p P.cone.nd.pin_at n _ 43) c4
-    obtain ⟨hm4, hr4, -, -⟩ := pinAtW_ok hW4 hT.stage.check.pins
+    obtain ⟨hm4, hr4, -, -⟩ := pinAtW_ok hW4 hT.stage.check.pins.toPinsR
     have hm4' : m4 = s1.mem := hs4 ▸ hm4
     subst hm4'
     rw [hr3, hr4] at hW
@@ -237,7 +251,7 @@ theorem justifiable_ok {n : Nat} {m m' : Mem} {a : AState} {i : Word} {r : List 
     rw [c6] at hW
     obtain ⟨s6, hs6, -, hW6⟩ := triple_of_callW (s₀ := ⟨s1.mem, Locals.init []⟩)
       (pinAt_specW p P.cone.nd.pin_at n _ 5) c6
-    obtain ⟨hm6, hr6, -, -⟩ := pinAtW_ok hW6 hT.stage.check.pins
+    obtain ⟨hm6, hr6, -, -⟩ := pinAtW_ok hW6 hT.stage.check.pins.toPinsR
     have hm6' : m6 = s1.mem := hs6 ▸ hm6
     subst hm6'
     rw [hr6] at hW

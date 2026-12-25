@@ -338,9 +338,12 @@ theorem builtinPreludeE_front {s s' : AState} {pre : PreludeIx}
   obtain ⟨x, s₁, hparse, hrest⟩ := ConRon.Bridge.AM.bind_ok hrun
   split at hrest
   · exact absurd (ConRon.Bridge.AM.pure_ok hrest).1 (by simp)
-  · obtain ⟨hv, -⟩ := ConRon.Bridge.AM.pure_ok hrest
-    cases hv
-    exact parseBytes_front hparse
+  · obtain ⟨known, s₂, -, hrest⟩ := ConRon.Bridge.AM.bind_ok hrest
+    rcases ConRon.Bridge.AM.ite_ok hrest with ⟨-, hrest⟩ | ⟨-, hrest⟩
+    · obtain ⟨hv, -⟩ := ConRon.Bridge.AM.pure_ok hrest
+      cases hv
+      exact parseBytes_front hparse
+    · exact absurd (ConRon.Bridge.AM.pure_ok hrest).1 (by simp)
 
 /-! ## The preparation moves records -/
 

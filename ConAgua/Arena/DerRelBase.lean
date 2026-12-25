@@ -84,6 +84,12 @@ structure ArenaD (m : Mem) (a : AState) : Prop where
   base : ArenaR m a
   der : DerR m a
 
+/-- The store and memo tiers do not read the pin table. -/
+theorem ArenaD.with_pins {m : Mem} {a : AState} (P : Pins) (h : ArenaD m a) :
+    ArenaD m { a with pins := P } := by
+  obtain ⟨hR, hD⟩ := h
+  exact ⟨{ hR with }, { hD with }⟩
+
 /-! ## Facts of one tier -/
 
 /-- The tier a tier word names. -/

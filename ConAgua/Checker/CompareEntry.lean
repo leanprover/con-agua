@@ -85,6 +85,7 @@ parse left them). -/
   r := call front_run();
   if r != 0 { return 1 };
   z := call prepare_prelude();
+  z := call undeclared_sorry(1);
   z := call intern_all_pins();
   cnt := DECL.u64[0];
   z := call build_index(cnt);
@@ -136,6 +137,7 @@ header only for mode `6`, `c = 0`, whose jobs run in place; header and images fo
   z := call index_to_solution(cnt);
   z := call cmp_restore();
   z := call prepare_prelude();
+  z := call undeclared_sorry(0);
   cnt := DECL.u64[0];
   z := call side_records(cnt);
   z := call solution_of(cnt);

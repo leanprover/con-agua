@@ -23,7 +23,6 @@ import ConRon.Bridge.Inductives.StructParts
 import ConLeche.Verify.Cached.GenRecC
 import ConRon.Bridge.Checker.Base
 import ConRon.Bridge.Checker.Names
-import ConRon.Bridge.Core.Walks.Guards
 import ConRon.Bridge.EnvDenote
 import ConRon.Bridge.Inductives.Rel
 import ConLeche.Verify.Inductives.BlockShapeInv

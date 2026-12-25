@@ -450,7 +450,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     simp only [litProjW.k_pin_at] at hW
     have hpw : HW (r₁.headD 0) := by rw [H1]; exact hS.pins.names_lt 5 (by decide)
     have hpin : pinString.run a₀ = .ok (decI (r₁.headD 0), a₀) := by
-      rw [H1]; exact pinAt_run hS.pins 5 (by decide)
+      rw [H1]; exact pinAt_run hS.pins.toPinsFull 5 (by decide)
     have hcond : ((decI sn : NIdx) == decI (r₁.headD 0) && i.toNat == 0 && fe.strLit) =
         decide (sn = r₁.headD 0 ∧ i = 0 ∧ rdW (s.mem.arr64 CTL) 161 ≠ 0) := by
       rw [decI_beq _ _ hsn hpw, hS.env.strLit]
@@ -520,7 +520,7 @@ theorem litProj_ok (p : Prog) (hp : LitProjProg p) : LitProjOK p := by
     simp only [litProjW.k_pin_at_2] at hW
     have hpw : HW (r₁.headD 0) := by rw [H1]; exact hS.pins.lits_lt 2 (by decide)
     have hpin : pinByteArray.run a₀ = .ok (decI (r₁.headD 0), a₀) := by
-      rw [H1]; exact pinAt_runLit hS.pins 51 (by decide) (by decide)
+      rw [H1]; exact pinAt_runLit hS.pins.toPinsFull 51 (by decide) (by decide)
     have hi : (i.toNat == 0) = decide (i = 0) := by
       by_cases h2 : i = 0
       · subst h2; rfl

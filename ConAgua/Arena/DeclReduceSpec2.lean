@@ -342,7 +342,7 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
   rcases h1 : callW p n "pin_at" [42] m with _ | ⟨r1, m1⟩
   · rw [h1, reoW.k_pin_at.none] at hW; cases hW
   rw [h1, reoW.k_pin_at.eq_2] at hW
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok (pinAt_callR h h1) hS.check.pins
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok (pinAt_callR h h1) hS.check.pins.toPinsR
   subst m1
   have e1 : r1.headD 0 = pinW m (1 + (42 : Word).toNat) := by rw [hr1]; rfl
   have hbeq : ((decI c : NIdx) == decI (pinW m (1 + (42 : Word).toNat))) =
@@ -354,7 +354,7 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
     rcases h2 : callW p n "pin_at" [1] m with _ | ⟨r2, m2⟩
     · rw [h2, reoW.k_pin_at_2.none] at hW; cases hW
     rw [h2, reoW.k_pin_at_2.arm1] at hW
-    obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok (pinAt_callR h h2) hS.check.pins
+    obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok (pinAt_callR h h2) hS.check.pins.toPinsR
     subst m2 hr2
     simp only [List.headD_cons] at hW
     have hpre : (reduceElemOk fe (decI c)).run a =
@@ -424,7 +424,7 @@ theorem reoW_ok {p : Prog} (h : RedProg p) {vis : Word}
     rcases h2 : callW p n "pin_at" [28] m with _ | ⟨r2, m2⟩
     · rw [h2, reoW.k_pin_at_3.none] at hW; cases hW
     rw [h2, reoW.k_pin_at_3.arm1] at hW
-    obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok (pinAt_callR h h2) hS.check.pins
+    obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok (pinAt_callR h h2) hS.check.pins.toPinsR
     subst m2 hr2
     simp only [List.headD_cons] at hW
     have hpre : (reduceElemOk fe (decI c)).run a =

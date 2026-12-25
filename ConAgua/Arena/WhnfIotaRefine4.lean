@@ -244,7 +244,7 @@ theorem isNatSuccApp_refines (p : Prog) (hp : IotaProg4 p) (n : Nat) (s₀ : St)
   subst hm2'
   rw [c2] at hW
   simp only [insaW.k_pin_at] at hW
-  have hpin3 := pinAt_run hP 3 (by decide)
+  have hpin3 := pinAt_run hP.toPinsFull 3 (by decide)
   rw [show ((3 : Word).toNat) = 3 from rfl] at hpin
   rw [hpin3] at hpin
   have hns : r2.headD 0 = pinW s₀.mem (1 + 3) := by
@@ -257,8 +257,8 @@ theorem isNatSuccApp_refines (p : Prog) (hp : IotaProg4 p) (n : Nat) (s₀ : St)
         decide (tfld s₀.mem CONST (tierW f) (idxW f) 0 = pinW s₀.mem (1 + 3))), a₀) := by
     rw [hpre]
     simp only [decE_tag_const_beq f hf, f3', decide_true, ↓reduceIte, StateT.run_bind, view_run _ _ _ hv,
-      except_ok_bind, emptyLevels, pinEmptyLevels_run hP, pinNatSucc, PIN_NAT_SUCC,
-      pinAt_run hP 3 (by decide)]
+      except_ok_bind, emptyLevels, pinEmptyLevels_run hP.toPinsFull, pinNatSucc, PIN_NAT_SUCC,
+      pinAt_run hP.toPinsFull 3 (by decide)]
     rw [decI_beq _ _ hu hel, decI_beq _ _ hn hns']
     rfl
   by_cases hc : tfld s₀.mem CONST (tierW f) (idxW f) 1 = rdW (s₀.mem.arr64 PINS) 52 ∧

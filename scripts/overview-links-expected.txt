@@ -11,10 +11,10 @@
     17  [[require]]
     18  name = "con-ron"
     19  git = "https://github.com/leanprover/con-ron"
-    20  rev = "204009c7a601a060ccbbfb5c823013f36bf48591"
+    20  rev = "ac64d9172744bd16a1c6cab8c889c678a1e3d27b"
     21  subDir = "proof"
 
-== main.c#L1-L44
+== main.c#L1-L45
      1  /* The harness for the compiled checker: the trusted C side of the end-to-end theorem.
      2  
      3     build:  make   (cc -std=gnu23 -O2 -pthread -o checker main.c checker.s; Makefile)
@@ -47,64 +47,75 @@
     30     On an abort, rax is its code: the class in bits 0-1, the reason in bits 2 and up, whose
     31     message M is reasons[reason] (reasons.h, generated from the twin's own messages; reason 0
     32     prints no message). The classes are proved (`checkerFile_accepts`): rdx = 2 with class 1 or 2
-    33     means the twin's pipeline fails on the input with `invalid` resp. `notImplemented`; the
-    34     messages are not part of the theorem.
-    35     A failure of the harness itself (usage, a file that cannot be read, no memory) prints a
-    36     message on stderr and exits with status 3 and no verdict line. A crash (e.g. a page of the
-    37     region the kernel cannot supply) prints nothing and ends with a signal. None is an accept.
-    38  
-    39     With --jobs=N for N > 1, the threaded mode, `run_jobs` below: its accept is covered by
-    40     `checkerFile_threads_accept` (ConAgua/Final/EndToEnd.lean), under the hypotheses
-    41     `ThreadsRun` (ConAgua/Final/ThreadsFinal.lean) states about this harness's threads. A failing
-    42     threaded run prints the verdict of the failing job with the smallest index, which is what the
-    43     sequential run prints; a reject or decline is covered by `checkerFile_threads_verdict`, under
-    44     `ThreadsFail` (ConAgua/Final/ThreadsVerdict.lean): the failing call and the jobs below it. */
+    33     means the twin's pipeline fails on the input with `invalid` resp. `notImplemented`, or, for
+    34     class 1, that a record uses `sorryAx` and no earlier one declares it; the messages are not
+    35     part of the theorem.
+    36     A failure of the harness itself (usage, a file that cannot be read, no memory) prints a
+    37     message on stderr and exits with status 3 and no verdict line. A crash (e.g. a page of the
+    38     region the kernel cannot supply) prints nothing and ends with a signal. None is an accept.
+    39  
+    40     With --jobs=N for N > 1, the threaded mode, `run_jobs` below: its accept is covered by
+    41     `checkerFile_threads_accept` (ConAgua/Final/EndToEnd.lean), under the hypotheses
+    42     `ThreadsRun` (ConAgua/Final/ThreadsFinal.lean) states about this harness's threads. A failing
+    43     threaded run prints the verdict of the failing job with the smallest index, which is what the
+    44     sequential run prints; a reject or decline is covered by `checkerFile_threads_verdict`, under
+    45     `ThreadsFail` (ConAgua/Final/ThreadsVerdict.lean): the failing call and the jobs below it. */
 
-== main.c#L84-L96
-    84  /* Prints the verdict line and returns the exit status (the table above). */
-    85  static int print_verdict(ca_res r) {
-    86    if (accepted(r)) { printf("accept\n"); return 0; }
-    87    if (r.rdx == 0) { printf("ok %llu\n", (unsigned long long)r.rax); return 3; }
-    88    if (r.rdx == 1) { printf("exhausted\n"); return 3; }
-    89    uint64_t cls = r.rax & 3, why = r.rax >> 2;
-    90    const char *msg = why < sizeof reasons / sizeof *reasons ? reasons[why] : "unknown reason";
-    91    const char *sep = why ? ": " : "";
-    92    if (cls == 1) { printf("rejected%s%s\n", sep, msg); return 1; }
-    93    if (cls == 2) { printf("declined%s%s\n", sep, msg); return 2; }
-    94    printf("error%s%s\n", sep, msg);
-    95    return 3;
-    96  }
+== main.c#L85-L97
+    85  /* Prints the verdict line and returns the exit status (the table above). */
+    86  static int print_verdict(ca_res r) {
+    87    if (accepted(r)) { printf("accept\n"); return 0; }
+    88    if (r.rdx == 0) { printf("ok %llu\n", (unsigned long long)r.rax); return 3; }
+    89    if (r.rdx == 1) { printf("exhausted\n"); return 3; }
+    90    uint64_t cls = r.rax & 3, why = r.rax >> 2;
+    91    const char *msg = why < sizeof reasons / sizeof *reasons ? reasons[why] : "unknown reason";
+    92    const char *sep = why ? ": " : "";
+    93    if (cls == 1) { printf("rejected%s%s\n", sep, msg); return 1; }
+    94    if (cls == 2) { printf("declined%s%s\n", sep, msg); return 2; }
+    95    printf("error%s%s\n", sep, msg);
+    96    return 3;
+    97  }
 
-== main.c#L235-L263
-   235  static int run_jobs(int jobs, uint8_t *in, uint64_t in_len, uint8_t *s, uint64_t s_len, uint8_t *base) {
-   236    ca_res r = s ? ca_start_ac(in, in_len, pins, sizeof pins, base, ca_region_size, s, s_len)
-   237                 : ca_start_a(in, in_len, pins, sizeof pins, base, ca_region_size);
-   238    if (!(r.rdx == 0 && r.rax >= 1ull << 63)) return print_verdict(r);
-   239    uint64_t len = out_len(base);
-   240    if (len < 6) return print_verdict((ca_res){0, 2});
-   241    uint64_t *out = (uint64_t *)(base + ca_out_off);
-   242    size_t bytes = out_bytes(len);
-   243    munmap(base, ca_out_off);
-   244    munmap((uint8_t *)out + bytes, ca_region_size - ca_out_off - bytes);
-   245    if (mprotect(out, bytes, PROT_READ) != 0) fail("mprotect", strerror(errno));
-   246    /* the jobs read no input byte */
-   247    if (in_mapped) munmap(in, in_len); else free(in);
-   248    if (s) { if (s_mapped) munmap(s, s_len); else free(s); }
-   249    g_buf = out; g_len = len; g_k = r.rax - (1ull << 63); g_next = 0; g_stop = 0;
-   250    pthread_t *th = calloc(jobs, sizeof *th);
-   251    slot_t *res = calloc(jobs, sizeof *res);
-   252    if (!th || !res) fail("calloc", strerror(errno));
-   253    for (int t = 0; t < jobs; t++) res[t].j = UINT64_MAX;
-   254    int n = 0;  /* threads started; those that start drain the counter, so any n >= 1 is sound */
-   255    for (int t = 0; t < jobs; t++)
-   256      if (pthread_create(&th[n], NULL, worker, &res[n]) == 0) n++;
-   257    if (n == 0) fail("pthread_create", "no thread could be started");
-   258    slot_t first = {UINT64_MAX, {ACCEPT, 0}};
-   259    for (int t = 0; t < n; t++) {
-   260      pthread_join(th[t], NULL);
-   261      if (res[t].j < first.j) first = res[t];
-   262    }
-   263    return print_verdict(first.r);
+== ConAgua/Config.lean#L21-L28
+    21  /-- **The configuration con-agua checks with**: verified, `Nat` literals up to 128 MiB, no partial
+    22  evaluation of loops, no non-standard axioms. It differs from the default of con-leche and con-ron
+    23  in the loops only (`--no-loop-partial-evaluation` there). -/
+    24  def config : ConLeche.Cached.Config where
+    25    mode := .verified
+    26    maxNatSize := ConLeche.Cached.maxNatSizeDefault
+    27    loopPartialEval := false
+    28    allowAxioms := false
+
+== main.c#L236-L264
+   236  static int run_jobs(int jobs, uint8_t *in, uint64_t in_len, uint8_t *s, uint64_t s_len, uint8_t *base) {
+   237    ca_res r = s ? ca_start_ac(in, in_len, pins, sizeof pins, base, ca_region_size, s, s_len)
+   238                 : ca_start_a(in, in_len, pins, sizeof pins, base, ca_region_size);
+   239    if (!(r.rdx == 0 && r.rax >= 1ull << 63)) return print_verdict(r);
+   240    uint64_t len = out_len(base);
+   241    if (len < 6) return print_verdict((ca_res){0, 2});
+   242    uint64_t *out = (uint64_t *)(base + ca_out_off);
+   243    size_t bytes = out_bytes(len);
+   244    munmap(base, ca_out_off);
+   245    munmap((uint8_t *)out + bytes, ca_region_size - ca_out_off - bytes);
+   246    if (mprotect(out, bytes, PROT_READ) != 0) fail("mprotect", strerror(errno));
+   247    /* the jobs read no input byte */
+   248    if (in_mapped) munmap(in, in_len); else free(in);
+   249    if (s) { if (s_mapped) munmap(s, s_len); else free(s); }
+   250    g_buf = out; g_len = len; g_k = r.rax - (1ull << 63); g_next = 0; g_stop = 0;
+   251    pthread_t *th = calloc(jobs, sizeof *th);
+   252    slot_t *res = calloc(jobs, sizeof *res);
+   253    if (!th || !res) fail("calloc", strerror(errno));
+   254    for (int t = 0; t < jobs; t++) res[t].j = UINT64_MAX;
+   255    int n = 0;  /* threads started; those that start drain the counter, so any n >= 1 is sound */
+   256    for (int t = 0; t < jobs; t++)
+   257      if (pthread_create(&th[n], NULL, worker, &res[n]) == 0) n++;
+   258    if (n == 0) fail("pthread_create", "no thread could be started");
+   259    slot_t first = {UINT64_MAX, {ACCEPT, 0}};
+   260    for (int t = 0; t < n; t++) {
+   261      pthread_join(th[t], NULL);
+   262      if (res[t].j < first.j) first = res[t];
+   263    }
+   264    return print_verdict(first.r);
 
 == ConAgua/Compiler/Main.lean#L31-L34
     31  def OutcomeRel (G : Layout) : Except Err (List Word × Mem) → MachineData → Prop
@@ -120,16 +131,16 @@
     21  or an unset register is never read as accept. -/
     22  def ACCEPT : Word := 0x4143_4345_5054
 
-== ConAgua/Final/EndToEnd.lean#L97-L105
-    97  theorem checkerFile_accepts [Host]
-    98      (k0 : Nat) (hcode : Code checkerFile k0)
-    99      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
-   100      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra) :
-   101      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
-   102          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]) ∧
-   103          (st.data.regs.rdx = 2 → st.data.regs.rax &&& 3 ≠ 0 →
-   104            TwinVerdict [b] (st.data.regs.rax &&& 3)))
-   105        dm (label abiStartL) :=
+== ConAgua/Final/EndToEnd.lean#L105-L113
+   105  theorem checkerFile_accepts [Host]
+   106      (k0 : Nat) (hcode : Code checkerFile k0)
+   107      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
+   108      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra) :
+   109      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
+   110          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]) ∧
+   111          (st.data.regs.rdx = 2 → st.data.regs.rax &&& 3 ≠ 0 →
+   112            TwinVerdict [b] (st.data.regs.rax &&& 3)))
+   113        dm (label abiStartL) :=
 
 == ConAgua/Compiler/Step.lean#L25-L30
     25  /-- Every run from `d` at `pc` reaches `Q`. -/
@@ -139,98 +150,122 @@
     29  /-- The code `c` sits at index `k` of the host program. -/
     30  abbrev Code (c : Program) (k : Nat) : Prop := c.IsInfixAt Host.prog k
 
-== ConAgua/Final/Twin.lean#L81-L91
-    81  /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
-    82  `AState.init EStore.empty`, at some pin list, the check phase on one worker. -/
-    83  def TwinAccepts (chunks : List ByteArray) : Prop :=
-    84    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
-    85      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
-    86      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
-    87      builtinPreludeE sA = .ok (.ok pre, sB) ∧
-    88      parseChunks chunks sB = .ok (.ok r, sC) ∧
-    89      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-    90      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
-    91      SeqAccepts .verified ipins ds sE I sF
+== ConAgua/Final/Twin.lean#L82-L94
+    82  /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
+    83  `AState.init EStore.empty`, at some pin list and at the configuration `ConAgua.config` (the verified
+    84  mode, the default maximum `Nat` size, no partial evaluation of loops, no non-standard axioms), the
+    85  check phase on one worker. -/
+    86  def TwinAccepts (chunks : List ByteArray) : Prop :=
+    87    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
+    88      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
+    89      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+    90      builtinPreludeE sA = .ok (.ok pre, sB) ∧
+    91      parseChunks chunks sB = .ok (.ok r, sC) ∧
+    92      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
+    93      internAllPins pins config sD = .ok (ipins, sE) ∧
+    94      SeqAccepts .verified ipins ds sE I sF
 
-== ConAgua/Final/Twin.lean#L63-L68
-    63  /-- **The x64 checker's check phase**: the stream index built (`buildIndex`, ending in `s'`), then
-    64  every record's job in fold order on one worker made from `s'`, accepted. -/
-    65  def SeqAccepts (mode : CheckMode) (pins : List INatOpPinSet) (ds : Array IDeclaration)
-    66      (s : AState) (I : IStreamIndex) (s' : AState) : Prop :=
-    67    ∃ s'' : AState, buildIndex ds s = .ok (.ok I, s') ∧
-    68      checkJobList mode pins none I ds (List.range ds.size) s'.worker = .ok (.ok (), s'')
+== ConAgua/Final/Twin.lean#L64-L69
+    64  /-- **The x64 checker's check phase**: the stream index built (`buildIndex`, ending in `s'`), then
+    65  every record's job in fold order on one worker made from `s'`, accepted. -/
+    66  def SeqAccepts (mode : CheckMode) (pins : List INatOpPinSet) (ds : Array IDeclaration)
+    67      (s : AState) (I : IStreamIndex) (s' : AState) : Prop :=
+    68    ∃ s'' : AState, buildIndex ds s = .ok (.ok I, s') ∧
+    69      checkJobList mode pins none I ds (List.range ds.size) s'.worker = .ok (.ok (), s'')
 
-== ConAgua/Final/TwinVerdict.lean#L63-L64
-    63  def TwinVerdict (chunks : List ByteArray) (c : L.Word) : Prop :=
-    64    ∃ pins, TwinFailsV (twinRun pins chunks) (AState.init EStore.empty) c
+== ConAgua/Final/TwinVerdict.lean#L74-L79
+    74  /-- **The twin rejects (`c = 1`) or declines (`c = 2`) `chunks`**: at some pin list, its pipeline
+    75  from the start state fails with an error of class `c`; or, a reject, `chunks` uses `sorryAx` where
+    76  nothing declares it. -/
+    77  def TwinVerdict (chunks : List ByteArray) (c : L.Word) : Prop :=
+    78    (∃ pins, TwinFailsV (twinRun pins chunks) (AState.init EStore.empty) c) ∨
+    79      (c = 1 ∧ TwinUndeclaredSorry chunks)
 
-== ConAgua/Final/TwinVerdict.lean#L52-L59
-    52  def twinRun (pins : List NatOpPinSet) (chunks : List ByteArray) :
-    53      AM (Except (ConRon.Arena.CheckError × Nat) Unit) :=
-    54    internReservedPins >>= fun _ =>
-    55    thenV builtinPreludeE fun pre =>
-    56    thenV (parseChunks chunks) fun r =>
-    57    preparePrelude pre r.decls >>= fun ds =>
-    58    internAllPins pins maxNatSizeDefault >>= fun ipins =>
-    59    checkStream .verified ipins ds
+== ConAgua/Final/TwinVerdict.lean#L52-L61
+    52  /-- **The twin's pipeline as one computation**, the stages `TwinAccepts` lists, then the check
+    53  phase (`checkStream`: the stream index, then every record's job on the index state's worker). -/
+    54  def twinRun (pins : List NatOpPinSet) (chunks : List ByteArray) :
+    55      AM (Except (ConRon.Arena.CheckError × Nat) Unit) :=
+    56    internReservedPins >>= fun _ =>
+    57    thenV builtinPreludeE fun pre =>
+    58    thenV (parseChunks chunks) fun r =>
+    59    preparePrelude pre r.decls >>= fun ds =>
+    60    internAllPins pins config >>= fun ipins =>
+    61    checkStream .verified ipins ds
 
-== ConAgua/Final/EndToEnd.lean#L117-L129
-   117  theorem checkerFile_model_exists (V : Type w) [ConLeche.SetTheory V] [Host]
-   118      (k0 : Nat) (hcode : Code checkerFile k0)
-   119      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
-   120      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra) :
-   121      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
-   122          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
-   123            ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-   124              (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
-   125              ConLeche.Frontend.parseChunks [b] = .ok rc ∧
-   126              ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
-   127                (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
-   128              ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList)))
-   129        dm (label abiStartL) :=
+== ConAgua/Final/TwinVerdict.lean#L63-L72
+    63  /-- **`chunks` uses `sorryAx` where nothing declares it**: the twin's stages up to the preparation ran
+    64  ok, and con-ron's `undeclaredAt` holds at some prepared record: it uses `sorryAx` and no earlier
+    65  record declares that axiom. An unknown constant, so a reject. -/
+    66  def TwinUndeclaredSorry (chunks : List ByteArray) : Prop :=
+    67    ∃ (sA sB sC sD : AState) (pre : PreludeIx) (r : ParseResultD) (ds : Array IDeclaration) (i : Nat),
+    68      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+    69      builtinPreludeE sA = .ok (.ok pre, sB) ∧
+    70      parseChunks chunks sB = .ok (.ok r, sC) ∧
+    71      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
+    72      undeclaredAt IDeclaration.usedConsts ds i sD = .ok (true, sD)
 
-== ConAgua/Final/EndToEnd.lean#L145-L151
-   145  theorem checkerFile_no_False (V : Type w) [ConLeche.SetTheory V] [Host]
-   146      (k0 : Nat) (hcode : Code checkerFile k0)
-   147      (b pb : ByteArray) (hfalse : ConLeche.jsonWithTheoremFalse [b])
-   148      (h64 : System.Platform.numBits = 64)
-   149      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra)
-   150      (st : MachineState) (hret : FirstReturn dm (label abiStartL) ra st)
-   151      (hrdx : st.data.regs.rdx = 0) (hacc : st.data.regs.rax = ACCEPT) : False :=
+== docs/deviations.md#L69
+    69  | D65 | `Checker/SorryUse.lean` `undeclared_sorry` (called by `check_a`, `check_c2`, `check_c3` after each `prepare_prelude`) | whether a use of `sorryAx` is one that no earlier record declares (an unknown constant, a reject) is asked of a flat run and of a compared run's solution only at a record whose check declined (`checkFailure`, `undeclaredAt`), and of the challenge once, before its side records (`firstUndeclaredSorry`) | asked once of each prepared stream, before any check: a reject at the first such record. In a flat run and on the solution the records whose type and value were interned before the first `sorryAx` constant are passed over (`sorry_lines`, `sorry_early`), which no theorem is about: a miss there would leave the check's own decline | the reject is reported before the failure of an earlier record, so a stream with both can end in another class of failure than con-ron's (never in an accept: the verdict theorems state the reject as what it is, `TwinUndeclaredSorry`) | ronsync27 | by design: the jobs report a failure as an abort code, which `main.c` prints; turning a decline into a reject afterwards would need the records in the harness or a second question to the checker |
 
-== ConAgua/Final/Twin.lean#L93-L113
-    93  /-- **What the twin's accept means, in con-leche's terms**: con-leche's parser reads the chunks, and
-    94  con-leche's pure fold accepts the parsed records prepared with some prelude, at the twin's pin
-    95  list. con-ron's `stages_frame`, then Theorem 1 at the check phase (`Arena.pooledAccepts_bridge`,
-    96  with its two tier specs discharged by `CoreSpec.of_core` and `indSpec_of_bridge`). -/
-    97  theorem twinAccepts_pure {chunks : List ByteArray}
-    98      (h : TwinAccepts chunks) :
-    99      ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
-   100        (rc : ConLeche.Frontend.ParseResultD),
-   101        ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-   102        checkDeclsPure .verified (pureOps .verified) pins
-   103          (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
-   104          .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
-   105    obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
-   106    have hk : CoreSpec ConRon.Arena.checkFuel := CoreSpec.of_core
-   107    have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
-   108    obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, rc, preC, hrc, hden⟩ :=
-   109      ConRon.Bridge.stages_frame hA hB hC hD hE
-   110    have hpure :=
-   111      ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
-   112        (pooledAccepts_of_seq hF)
-   113    exact ⟨pins, preC, rc, hrc, hpure⟩
+== ConAgua/Final/EndToEnd.lean#L125-L137
+   125  theorem checkerFile_model_exists (V : Type w) [ConLeche.SetTheory V] [Host]
+   126      (k0 : Nat) (hcode : Code checkerFile k0)
+   127      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
+   128      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra) :
+   129      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
+   130          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
+   131            ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
+   132              (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
+   133              ConLeche.Frontend.parseChunks [b] = .ok rc ∧
+   134              ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) (allowAxioms := false) pins
+   135                (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
+   136              ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList)))
+   137        dm (label abiStartL) :=
 
-== ConAgua/Final/EndToEnd.lean#L78-L86
-    78  theorem checkerFile_accepts_regs [Host]
-    79      (k0 : Nat) (hcode : Code checkerFile k0)
-    80      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
-    81      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra) :
-    82      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧ RegsRestored dm.regs st.data.regs ∧
-    83          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]) ∧
-    84          (st.data.regs.rdx = 2 → st.data.regs.rax &&& 3 ≠ 0 →
-    85            TwinVerdict [b] (st.data.regs.rax &&& 3)))
-    86        dm (label abiStartL) :=
+== ConAgua/Final/EndToEnd.lean#L153-L159
+   153  theorem checkerFile_no_False (V : Type w) [ConLeche.SetTheory V] [Host]
+   154      (k0 : Nat) (hcode : Code checkerFile k0)
+   155      (b pb : ByteArray) (hfalse : ConLeche.jsonWithTheoremFalse [b])
+   156      (h64 : System.Platform.numBits = 64)
+   157      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra)
+   158      (st : MachineState) (hret : FirstReturn dm (label abiStartL) ra st)
+   159      (hrdx : st.data.regs.rdx = 0) (hacc : st.data.regs.rax = ACCEPT) : False :=
+
+== ConAgua/Final/Twin.lean#L96-L117
+    96  /-- **What the twin's accept means, in con-leche's terms**: con-leche's parser reads the chunks, and
+    97  con-leche's pure fold accepts the parsed records prepared with some prelude, at the twin's pin
+    98  list. con-ron's `stages_frame`, then Theorem 1 at the check phase (`Arena.pooledAccepts_bridge`,
+    99  with its two tier specs discharged by `CoreSpec.of_core` and `indSpec_of_bridge`). -/
+   100  theorem twinAccepts_pure {chunks : List ByteArray}
+   101      (h : TwinAccepts chunks) :
+   102      ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
+   103        (rc : ConLeche.Frontend.ParseResultD),
+   104        ConLeche.Frontend.parseChunks chunks = .ok rc ∧
+   105        checkDeclsPure .verified (pureOps .verified) (allowAxioms := false) pins
+   106          (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
+   107          .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
+   108    obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
+   109    have hk : CoreSpec ConRon.Arena.checkFuel := CoreSpec.of_core
+   110    have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
+   111    obtain ⟨hoff, hst, hpp, hal, hipins, hpps, hpd, rc, preC, hrc, -, hden⟩ :=
+   112      ConRon.Bridge.stages_frame hA hB hC hD hE
+   113    have hpure :=
+   114      ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
+   115        (pooledAccepts_of_seq hF)
+   116    rw [hal] at hpure
+   117    exact ⟨pins, preC, rc, hrc, hpure⟩
+
+== ConAgua/Final/EndToEnd.lean#L86-L94
+    86  theorem checkerFile_accepts_regs [Host]
+    87      (k0 : Nat) (hcode : Code checkerFile k0)
+    88      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
+    89      (dm : MachineData) (ra : Word) (hc : AbiCall b none pb dm ra) :
+    90      Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧ RegsRestored dm.regs st.data.regs ∧
+    91          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]) ∧
+    92          (st.data.regs.rdx = 2 → st.data.regs.rax &&& 3 ≠ 0 →
+    93            TwinVerdict [b] (st.data.regs.rax &&& 3)))
+    94        dm (label abiStartL) :=
 
 == ConAgua/Final/Statement.lean#L119-L126
    119  /-- **The caller's registers are intact on return**, relative to the registers `r0` at the call:
@@ -242,25 +277,25 @@
    125  def RegsRestored (r0 r : Reg64s) : Prop :=
    126    r.rsp.toNat = r0.rsp.toNat + 8 ∧ r.rbp = r0.rbp ∧ r.r14 = r0.r14 ∧ r.r15 = r0.r15 ∧
 
-== ConAgua/Final/EndToEnd.lean#L207-L224
-   207  /-- info: 'ConAgua.Final.checkerFile_accepts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   208  #guard_msgs in #print axioms checkerFile_accepts
-   209  /-- info: 'ConAgua.Final.checkerFile_accepts_regs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   210  #guard_msgs in #print axioms checkerFile_accepts_regs
-   211  /-- info: 'ConAgua.Final.checkerFile_model_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   212  #guard_msgs in #print axioms checkerFile_model_exists
-   213  /-- info: 'ConAgua.Final.checkerFile_no_False' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   214  #guard_msgs in #print axioms checkerFile_no_False
-   215  /-- info: 'ConAgua.Final.checkerFile_threads_accept' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   216  #guard_msgs in #print axioms checkerFile_threads_accept
-   217  /-- info: 'ConAgua.Final.checkerFile_threads_regs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   218  #guard_msgs in #print axioms checkerFile_threads_regs
-   219  /-- info: 'ConAgua.Final.checkerFile_threads_verdict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   220  #guard_msgs in #print axioms checkerFile_threads_verdict
-   221  /-- info: 'ConAgua.Final.checkerFile_threads_model' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   222  #guard_msgs in #print axioms checkerFile_threads_model
-   223  /-- info: 'ConAgua.Final.checkerFile_threads_no_False' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-   224  #guard_msgs in #print axioms checkerFile_threads_no_False
+== ConAgua/Final/EndToEnd.lean#L215-L232
+   215  /-- info: 'ConAgua.Final.checkerFile_accepts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   216  #guard_msgs in #print axioms checkerFile_accepts
+   217  /-- info: 'ConAgua.Final.checkerFile_accepts_regs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   218  #guard_msgs in #print axioms checkerFile_accepts_regs
+   219  /-- info: 'ConAgua.Final.checkerFile_model_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   220  #guard_msgs in #print axioms checkerFile_model_exists
+   221  /-- info: 'ConAgua.Final.checkerFile_no_False' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   222  #guard_msgs in #print axioms checkerFile_no_False
+   223  /-- info: 'ConAgua.Final.checkerFile_threads_accept' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   224  #guard_msgs in #print axioms checkerFile_threads_accept
+   225  /-- info: 'ConAgua.Final.checkerFile_threads_regs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   226  #guard_msgs in #print axioms checkerFile_threads_regs
+   227  /-- info: 'ConAgua.Final.checkerFile_threads_verdict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   228  #guard_msgs in #print axioms checkerFile_threads_verdict
+   229  /-- info: 'ConAgua.Final.checkerFile_threads_model' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   230  #guard_msgs in #print axioms checkerFile_threads_model
+   231  /-- info: 'ConAgua.Final.checkerFile_threads_no_False' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+   232  #guard_msgs in #print axioms checkerFile_threads_no_False
 
 == ConAgua/Audit/Final.lean#L20-L39
     20  /-- info: 'ConAgua.Final.checkerFile_drv_accepts_regs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -299,45 +334,46 @@
     58            TwinCompareVerdict bC bS (st.data.regs.rax &&& 3)))
     59        dm (label (abiSeqL (some bS))) :=
 
-== ConAgua/Final/CompareTwin.lean#L79-L85
-    79  def TwinComparesAccepts (bC bS : ByteArray) : Prop :=
-    80    ∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
-    81      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI sJ sK : AState),
-    82      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
-    83      checkJobList .verified ipins none IS dsS (List.range dsS.size) sI.worker = .ok (.ok (), sJ) ∧
-    84      checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray
-    85        (List.range recsC.toArray.size) sJ = .ok (.ok (), sK)
+== ConAgua/Final/CompareTwin.lean#L83-L89
+    83  def TwinComparesAccepts (bC bS : ByteArray) : Prop :=
+    84    ∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
+    85      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI sJ sK : AState),
+    86      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
+    87      checkJobList .verified ipins none IS dsS (List.range dsS.size) sI.worker = .ok (.ok (), sJ) ∧
+    88      checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray
+    89        (List.range recsC.toArray.size) sJ = .ok (.ok (), sK)
 
-== ConAgua/Final/CompareTwin.lean#L59-L73
-    59  def CmpStages (bC bS : ByteArray) (pins : List NatOpPinSet) (ipins : List INatOpPinSet)
-    60      (dsS : Array IDeclaration) (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState) :
-    61      Prop :=
-    62    ∃ (sA sB sC sC' sD sE sF sG sH : AState) (pre : PreludeIx) (rC rS : ParseResultD)
-    63      (dsC : Array IDeclaration),
-    64      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
-    65      builtinPreludeE sA = .ok (.ok pre, sB) ∧
-    66      parseChunks [bC] sB = .ok (.ok rC, sC) ∧
-    67      parseChunks [bS] sC = .ok (.ok rS, sC') ∧
-    68      preparePrelude pre rS.decls sC' = .ok (dsS, sD) ∧
-    69      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
-    70      buildIndex dsS sE = .ok (.ok IS, sF) ∧
-    71      preparePrelude pre rC.decls sF = .ok (dsC, sG) ∧
-    72      sideRecordsGo [] dsC.toList sG = .ok (recsC, sH) ∧
-    73      buildIndex recsC.toArray sH = .ok (.ok IC, sI)
+== ConAgua/Final/CompareTwin.lean#L62-L77
+    62  def CmpStages (bC bS : ByteArray) (pins : List NatOpPinSet) (ipins : List INatOpPinSet)
+    63      (dsS : Array IDeclaration) (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState) :
+    64      Prop :=
+    65    ∃ (sA sB sC sC' sD sE sF sG sH : AState) (pre : PreludeIx) (rC rS : ParseResultD)
+    66      (dsC : Array IDeclaration),
+    67      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+    68      builtinPreludeE sA = .ok (.ok pre, sB) ∧
+    69      parseChunks [bC] sB = .ok (.ok rC, sC) ∧
+    70      parseChunks [bS] sC = .ok (.ok rS, sC') ∧
+    71      preparePrelude pre rS.decls sC' = .ok (dsS, sD) ∧
+    72      internAllPins pins config sD = .ok (ipins, sE) ∧
+    73      buildIndex dsS sE = .ok (.ok IS, sF) ∧
+    74      preparePrelude pre rC.decls sF = .ok (dsC, sG) ∧
+    75      firstUndeclaredSorry IDeclaration.usedConsts dsC sG = .ok (none, sG) ∧
+    76      sideRecordsGo [] dsC.toList sG = .ok (recsC, sH) ∧
+    77      buildIndex recsC.toArray sH = .ok (.ok IC, sI)
 
-== ConAgua/Final/CompareTwinVerdict.lean#L60-L71
-    60  def TwinCompareVerdict (bC bS : ByteArray) (c : L.Word) : Prop :=
-    61    TwinCompareStagesFail bC bS c ∨
-    62    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
-    63      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState),
-    64      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
-    65      TwinFailsV (checkJobList .verified ipins none IS dsS (List.range dsS.size)) sI.worker c) ∨
-    66    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
-    67      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI sJ : AState),
-    68      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
-    69      checkJobList .verified ipins none IS dsS (List.range dsS.size) sI.worker = .ok (.ok (), sJ) ∧
-    70      TwinFailsV (checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray
-    71        (List.range recsC.toArray.size)) sJ c)
+== ConAgua/Final/CompareTwinVerdict.lean#L84-L95
+    84  def TwinCompareVerdict (bC bS : ByteArray) (c : L.Word) : Prop :=
+    85    TwinCompareStagesFail bC bS c ∨
+    86    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
+    87      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState),
+    88      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
+    89      TwinFailsV (checkJobList .verified ipins none IS dsS (List.range dsS.size)) sI.worker c) ∨
+    90    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
+    91      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI sJ : AState),
+    92      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
+    93      checkJobList .verified ipins none IS dsS (List.range dsS.size) sI.worker = .ok (.ok (), sJ) ∧
+    94      TwinFailsV (checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray
+    95        (List.range recsC.toArray.size)) sJ c)
 
 == ConAgua/Final/Compare.lean#L69-L78
     69  theorem checkerFile_compare_model (V : Type w) [ConLeche.SetTheory V] [Host]
@@ -379,12 +415,12 @@
    227    buflen : ∃ w, rdW st₀.data.dmem (A (outAddr dm₀.regs.r8.toNat + 8)) = some w ∧ w.toNat = B.size
    228    cover : ∀ j : Word, j < st₀.data.regs.rax - 9223372036854775808 → ∃ t ∈ ths, ∃ i < t.n, (t.dm i).regs.rdx = j
 
-== ConAgua/Final/CompareTwin.lean#L103-L107
-   103  def TwinComparesAcceptsPooled (bC bS : ByteArray) : Prop :=
-   104    ∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
-   105      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState),
-   106      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
-   107      PoolJobs2 ipins (solutionOf IS recsC) IS IC dsS recsC.toArray sI
+== ConAgua/Final/CompareTwin.lean#L107-L111
+   107  def TwinComparesAcceptsPooled (bC bS : ByteArray) : Prop :=
+   108    ∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
+   109      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState),
+   110      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧
+   111      PoolJobs2 ipins (solutionOf IS recsC) IS IC dsS recsC.toArray sI
 
 == ConAgua/Final/ThreadsVerdict.lean#L119-L123
    119  def ThreadsFail [Host] (b : ByteArray) (sol : Option ByteArray) (pb : ByteArray) (dm₀ : MachineData)
@@ -393,20 +429,20 @@
    122    ∃ (B : Array Word) (ths : List ThreadM) (t : ThreadM) (i : Nat),
    123      ThreadFail b sol pb dm₀ ra₀ st₀ B ths t i ∧ k = (t.st i).data.regs.rax
 
-== ConAgua/Final/CompareTwinVerdict.lean#L78-L90
-    78  def TwinCompareVerdictPooled (bC bS : ByteArray) (c : L.Word) : Prop :=
-    79    TwinCompareStagesFail bC bS c ∨
-    80    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
-    81      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState) (l : List Nat),
-    82      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧ (∀ t ∈ l, t < dsS.size) ∧
-    83      TwinFailsV (checkJobList .verified ipins none IS dsS l) sI.worker c) ∨
-    84    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
-    85      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI w : AState) (lS lC : List Nat),
-    86      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧ PoolJobs .verified ipins none IS dsS sI ∧
-    87      (∀ t ∈ lS, t < dsS.size) ∧ (∀ t ∈ lC, t < recsC.length) ∧
-    88      checkJobList .verified ipins none IS dsS lS sI.worker = .ok (.ok (), w) ∧
-    89      TwinFailsV (checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray lC)
-    90        w c)
+== ConAgua/Final/CompareTwinVerdict.lean#L102-L114
+   102  def TwinCompareVerdictPooled (bC bS : ByteArray) (c : L.Word) : Prop :=
+   103    TwinCompareStagesFail bC bS c ∨
+   104    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
+   105      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI : AState) (l : List Nat),
+   106      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧ (∀ t ∈ l, t < dsS.size) ∧
+   107      TwinFailsV (checkJobList .verified ipins none IS dsS l) sI.worker c) ∨
+   108    (∃ (pins : List NatOpPinSet) (ipins : List INatOpPinSet) (dsS : Array IDeclaration)
+   109      (recsC : List IDeclaration) (IS IC : IStreamIndex) (sI w : AState) (lS lC : List Nat),
+   110      CmpStages bC bS pins ipins dsS recsC IS IC sI ∧ PoolJobs .verified ipins none IS dsS sI ∧
+   111      (∀ t ∈ lS, t < dsS.size) ∧ (∀ t ∈ lC, t < recsC.length) ∧
+   112      checkJobList .verified ipins none IS dsS lS sI.worker = .ok (.ok (), w) ∧
+   113      TwinFailsV (checkJobList .verified ipins (some (solutionOf IS recsC)) IC recsC.toArray lC)
+   114        w c)
 
 == ConAgua/Audit/Final.lean#L49-L52
     49  theorem twinAccepts_not_trivial (V : Type w) [ConLeche.SetTheory V] :
@@ -427,16 +463,16 @@
    118      extends AbiArgs b pb dm ra where
    119    hsol : ∀ bS, sol = some bS → SolArgs b bS pb dm
 
-== ConAgua/Final/Twin.lean#L51-L53
-    51  The prelude is free: `builtinPreludeE_run` gives *some* con-leche prelude `preC` the twin's prelude
-    52  denotes, and con-leche's `preparePrelude` puts its records into the checked stream, so soundness
-    53  holds whatever the prelude bytes are. The pins are free for the same reason as in con-leche.
+== ConAgua/Final/Twin.lean#L52-L54
+    52  The prelude is free: `builtinPreludeE_run` gives *some* con-leche prelude `preC` the twin's prelude
+    53  denotes, and con-leche's `preparePrelude` puts its records into the checked stream, so soundness
+    54  holds whatever the prelude bytes are. The pins are free for the same reason as in con-leche.
 
-== ConAgua/Checker/Pipeline.lean#L74-L77
-    74  /-- What every stage may assume of the inputs: a 64-bit platform, both buffers below `2^63`
-    75  bytes, every word array below `2^64` words. -/
-    76  def InputsOK (b pb : ByteArray) (sz : TieredArray → Nat) : Prop :=
-    77    System.Platform.numBits = 64 ∧ b.size < 2 ^ 63 ∧ pb.size < 2 ^ 63 ∧ ∀ s, sz s < 2 ^ 64
+== ConAgua/Checker/Pipeline.lean#L80-L83
+    80  /-- What every stage may assume of the inputs: a 64-bit platform, both buffers below `2^63`
+    81  bytes, every word array below `2^64` words. -/
+    82  def InputsOK (b pb : ByteArray) (sz : TieredArray → Nat) : Prop :=
+    83    System.Platform.numBits = 64 ∧ b.size < 2 ^ 63 ∧ pb.size < 2 ^ 63 ∧ ∀ s, sz s < 2 ^ 64
 
 == scripts/check-asm.sh#L1-L12
      1  #!/usr/bin/env bash
@@ -452,26 +488,26 @@
     11  #
     12  # Usage: scripts/check-asm.sh (from anywhere in the repo; rebuilds the emitters it needs).
 
-== main.c#L149-L167
-   149  /* The input: a nonempty regular file is mapped read-only;
-   150     anything else (a pipe, a terminal, an empty file) or a file mmap refuses is read with `slurp`.
-   151     The bytes `b` the theorem talks about are whatever the buffer holds: a mapped file that
-   152     another process changes during the run changes them (and one truncated faults: a crash). */
-   153  static uint8_t *read_input(const char *path, uint64_t *n, int *mapped) {
-   154    int fd = open(path, O_RDONLY);
-   155    if (fd < 0) fail(path, strerror(errno));
-   156    struct stat st;
-   157    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0) {
-   158      uint8_t *buf = mmap(0, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-   159      if (buf != MAP_FAILED) {
-   160        close(fd);
-   161        *mapped = 1;
-   162        *n = st.st_size;
-   163        return buf;
-   164      }
-   165    }
-   166    return slurp(fd, path, n);
-   167  }
+== main.c#L150-L168
+   150  /* The input: a nonempty regular file is mapped read-only;
+   151     anything else (a pipe, a terminal, an empty file) or a file mmap refuses is read with `slurp`.
+   152     The bytes `b` the theorem talks about are whatever the buffer holds: a mapped file that
+   153     another process changes during the run changes them (and one truncated faults: a crash). */
+   154  static uint8_t *read_input(const char *path, uint64_t *n, int *mapped) {
+   155    int fd = open(path, O_RDONLY);
+   156    if (fd < 0) fail(path, strerror(errno));
+   157    struct stat st;
+   158    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0) {
+   159      uint8_t *buf = mmap(0, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+   160      if (buf != MAP_FAILED) {
+   161        close(fd);
+   162        *mapped = 1;
+   163        *n = st.st_size;
+   164        return buf;
+   165      }
+   166    }
+   167    return slurp(fd, path, n);
+   168  }
 
 == ConAgua/Final/ThreadsFinal.lean#L160-L195
    160  
@@ -702,50 +738,50 @@
    381        post s₀.mem s'.mem (AM.st op a₀) r (AM.res op a₀); ⊤⦄
    382  
 
-== ConAgua/Checker/Pipeline.lean#L97-L130
-    97  /-- **Stage `cap_check`**: from the loaded memory to `R1`. -/
-    98  def CapStage : Prop := ∀ b pb sz, InputsOK b pb sz →
-    99    RelSpec p "cap_check" (· = loadMem b pb sz) fun _ => (ρ b pb sz).R1
-   100  
-   101  /-- **Stage `pb_check`**: `R1` to `R2`. -/
-   102  def PbStage : Prop := ∀ b pb sz, InputsOK b pb sz →
-   103    RelSpec p "pb_check" (ρ b pb sz).R1 fun _ => (ρ b pb sz).R2
-   104  
-   105  /-- **Stage `intern_reserved_pins`** refines `internReservedPins` from the twin's start state. -/
-   106  def IrpStage : Prop := ∀ b pb sz, InputsOK b pb sz →
-   107    RelSpec p "intern_reserved_pins" (ρ b pb sz).R2 fun _ m =>
-   108      ∃ a', internReservedPins (AState.init EStore.empty) = .ok ((), a') ∧ (ρ b pb sz).R3 m a'
-   109  
-   110  /-- **Stage `builtin_prelude`** refines `builtinPreludeE`. -/
-   111  def PreludeStage : Prop := ∀ b pb sz a, InputsOK b pb sz →
-   112    RelSpec p "builtin_prelude" ((ρ b pb sz).R3 · a) fun _ m =>
-   113      ∃ pre a', builtinPreludeE a = .ok (.ok pre, a') ∧ (ρ b pb sz).R4 m pre a'
-   114  
-   115  /-- **Stage `front_run`** refines `parseChunks [b]` (on its result `0`). -/
-   116  def FrontStage : Prop := ∀ b pb sz pre a, InputsOK b pb sz →
-   117    RelSpec p "front_run" ((ρ b pb sz).R4 · pre a) fun r m => r.headD 0 = 0 →
-   118      ∃ rc a', parseChunks [b] a = .ok (.ok rc, a') ∧ (ρ b pb sz).R5 m pre rc a'
-   119  
-   120  /-- **Stage `prepare_prelude`** refines `preparePrelude`. -/
-   121  def PrepareStage : Prop := ∀ b pb sz pre rc a, InputsOK b pb sz →
-   122    RelSpec p "prepare_prelude" ((ρ b pb sz).R5 · pre rc a) fun _ m =>
-   123      ∃ ds a', preparePrelude pre rc.decls a = .ok (ds, a') ∧ (ρ b pb sz).R6 m ds a'
-   124  
-   125  /-- **Stage `intern_all_pins`** refines `internAllPins` at some pin list (the one `pb` decodes
-   126  to). -/
-   127  def PinsStage : Prop := ∀ b pb sz sA pre sB rc sC ds a, InputsOK b pb sz →
-   128    TwinPrefix4 b sA pre sB rc sC ds a →
-   129    RelSpec p "intern_all_pins" ((ρ b pb sz).R6 · ds a) fun _ m =>
-   130      ∃ pins ipins a', internAllPins pins maxNatSizeDefault a = .ok (ipins, a') ∧ (ρ b pb sz).R7 m ds ipins a'
+== ConAgua/Checker/Pipeline.lean#L103-L136
+   103  /-- **Stage `cap_check`**: from the loaded memory to `R1`. -/
+   104  def CapStage : Prop := ∀ b pb sz, InputsOK b pb sz →
+   105    RelSpec p "cap_check" (· = loadMem b pb sz) fun _ => (ρ b pb sz).R1
+   106  
+   107  /-- **Stage `pb_check`**: `R1` to `R2`. -/
+   108  def PbStage : Prop := ∀ b pb sz, InputsOK b pb sz →
+   109    RelSpec p "pb_check" (ρ b pb sz).R1 fun _ => (ρ b pb sz).R2
+   110  
+   111  /-- **Stage `intern_reserved_pins`** refines `internReservedPins` from the twin's start state. -/
+   112  def IrpStage : Prop := ∀ b pb sz, InputsOK b pb sz →
+   113    RelSpec p "intern_reserved_pins" (ρ b pb sz).R2 fun _ m =>
+   114      ∃ a', internReservedPins (AState.init EStore.empty) = .ok ((), a') ∧ (ρ b pb sz).R3 m a'
+   115  
+   116  /-- **Stage `builtin_prelude`** refines `builtinPreludeE`. -/
+   117  def PreludeStage : Prop := ∀ b pb sz a, InputsOK b pb sz →
+   118    RelSpec p "builtin_prelude" ((ρ b pb sz).R3 · a) fun _ m =>
+   119      ∃ pre a', builtinPreludeE a = .ok (.ok pre, a') ∧ (ρ b pb sz).R4 m pre a'
+   120  
+   121  /-- **Stage `front_run`** refines `parseChunks [b]` (on its result `0`). -/
+   122  def FrontStage : Prop := ∀ b pb sz pre a, InputsOK b pb sz →
+   123    RelSpec p "front_run" ((ρ b pb sz).R4 · pre a) fun r m => r.headD 0 = 0 →
+   124      ∃ rc a', parseChunks [b] a = .ok (.ok rc, a') ∧ (ρ b pb sz).R5 m pre rc a'
+   125  
+   126  /-- **Stage `prepare_prelude`** refines `preparePrelude`. -/
+   127  def PrepareStage : Prop := ∀ b pb sz pre rc a, InputsOK b pb sz →
+   128    RelSpec p "prepare_prelude" ((ρ b pb sz).R5 · pre rc a) fun _ m =>
+   129      ∃ ds a', preparePrelude pre rc.decls a = .ok (ds, a') ∧ (ρ b pb sz).R6 m ds a'
+   130  
+   131  /-- **Stage `intern_all_pins`** refines `internAllPins` at some pin list (the one `pb` decodes
+   132  to). -/
+   133  def PinsStage : Prop := ∀ b pb sz sA pre sB rc sC ds a, InputsOK b pb sz →
+   134    TwinPrefix4 b sA pre sB rc sC ds a →
+   135    RelSpec p "intern_all_pins" ((ρ b pb sz).R6 · ds a) fun _ m =>
+   136      ∃ pins ipins a', internAllPins pins ConAgua.config a = .ok (ipins, a') ∧ (ρ b pb sz).R7 m ds ipins a'
 
-== ConAgua/Checker/CheckARun.lean#L163-L169
-   163      simp only [Except.map, Except.ok.injEq, Prod.mk.injEq] at hrun
-   164      obtain ⟨rfl, rfl⟩ := hrun
-   165      exact M.of_run (P := fun s => s = _) rfl hr h
-   166  
-   167  /-- **Entry 1 in L**: a run of `check` from the loaded memory with the mode word `w = 1` (images
-   168  and header) or `w = 3` (the header only) that returns anything but `1` is an accepting twin
-   169  phase A (`PhaseA b`: the stages and the stream index) whose relations hold at the memory `m`
+== ConAgua/Checker/CheckARun.lean#L164-L170
+   164      simp only [Except.map, Except.ok.injEq, Prod.mk.injEq] at hrun
+   165      obtain ⟨rfl, rfl⟩ := hrun
+   166      exact M.of_run (P := fun s => s = _) rfl hr h
+   167  
+   168  /-- **Entry 1 in L**: a run of `check` from the loaded memory with the mode word `w = 1` (images
+   169  and header) or `w = 3` (the header only) that returns anything but `1` is an accepting twin
+   170  phase A (`PhaseA b`: the stages and the stream index) whose relations hold at the memory `m`
 
 == ConAgua/Checker/ParDriverTwin.lean#L153-L163
    153  theorem drv_twinAccepts (hCd : CheckerCd) (b pb : ByteArray)
@@ -771,9 +807,9 @@
    248    | .ok v => ∃ y a', T.run a = .ok (y, a') ∧ R v y a'
    249    | .error e => G → ErrClaim T a e
 
-== ConAgua/Checker/NoVerdictClosed.lean#L245-L246
-   245  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
-   246    closedNV_of_all nvTree.eq checkerProg_nvChk
+== ConAgua/Checker/NoVerdictClosed.lean#L246-L247
+   246  theorem checkerProg_nv : closedNV checkerProg nvFns = true :=
+   247    closedNV_of_all nvTree.eq checkerProg_nvChk
 
 == ConAgua/Final/DrvAbi.lean#L181-L192
    181  theorem drv_outcome [Host] (q p : Prog) (hq : Refines q p) (tab : Tab) (hok : abiTabOk tab = true)
@@ -798,28 +834,28 @@
    111          (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT → TwinAccepts [b]))
    112        dm (label abiStartL) :=
 
-== ConAgua/Checker/Entry.lean#L173-L186
-   173  /-- `check()`: one of the parallel mode's entries, by the mode word; any other mode aborts. -/
-   174  -- con-ron: none — the dispatch on the mode word the entry stubs write (`Compiler/Abi.lean`)
-   175  @[no_expose] def checkL : FunDecl := lfn () locals (r) {
-   176    if MODE == 1 { r := call check_a(1); return r };
-   177    if MODE == 3 { r := call check_a(0); return r };
-   178    if MODE == 2 { r := call check_b(); return r };
-   179    if MODE == 4 { r := call check_c1(); return r };
-   180    if MODE == 5 { r := call check_c2(); return r };
-   181    if MODE == 6 { r := call check_c3(0); return r };
-   182    if MODE == 7 { r := call check_c3(1); return r };
-   183    if MODE == 8 { r := call check_bs(); return r };
-   184    if MODE == 9 { r := call check_bc(); return r };
-   185    abort
-   186  }
+== ConAgua/Checker/Entry.lean#L174-L187
+   174  /-- `check()`: one of the parallel mode's entries, by the mode word; any other mode aborts. -/
+   175  -- con-ron: none — the dispatch on the mode word the entry stubs write (`Compiler/Abi.lean`)
+   176  @[no_expose] def checkL : FunDecl := lfn () locals (r) {
+   177    if MODE == 1 { r := call check_a(1); return r };
+   178    if MODE == 3 { r := call check_a(0); return r };
+   179    if MODE == 2 { r := call check_b(); return r };
+   180    if MODE == 4 { r := call check_c1(); return r };
+   181    if MODE == 5 { r := call check_c2(); return r };
+   182    if MODE == 6 { r := call check_c3(0); return r };
+   183    if MODE == 7 { r := call check_c3(1); return r };
+   184    if MODE == 8 { r := call check_bs(); return r };
+   185    if MODE == 9 { r := call check_bc(); return r };
+   186    abort
+   187  }
 
-== ConAgua/Checker/Entry.lean#L114-L133
+== ConAgua/Checker/Entry.lean#L114-L134
    114  /-- `check_a(c)`: `check`'s stages, then the stream index and the frozen buffer (`c ≠ 0`: header
    115  and images; `c = 0`: the header only); returns `2^63 + k` for the `k` records (`1` if a line did
    116  not scan). -/
-   117  -- con-ron: ConRon/Arena/Main.lean:142-174 ConRon.Arena.runPipelineHead
-   118  -- con-ron: ConRon/Arena/Checker.lean:101-111 ConRon.Arena.checkStream
+   117  -- con-ron: ConRon/Arena/Main.lean:143-175 ConRon.Arena.runPipelineHead
+   118  -- con-ron: ConRon/Arena/Checker.lean:102-112 ConRon.Arena.checkStream
    119  @[no_expose] def checkAL : FunDecl := lfn (c) locals (r, z, cnt) {
    120    z := call cap_check();
    121    z := call pb_check();
@@ -829,12 +865,13 @@
    125    r := call front_run();
    126    if r != 0 { return 1 };
    127    z := call prepare_prelude();
-   128    z := call intern_all_pins();
-   129    cnt := L.Front.DECL.u64[0];
-   130    z := call build_index(cnt);
-   131    z := call par_compact(c, 0);
-   132    return 9223372036854775808 + cnt
-   133  }
+   128    z := call undeclared_sorry(1);
+   129    z := call intern_all_pins();
+   130    cnt := L.Front.DECL.u64[0];
+   131    z := call build_index(cnt);
+   132    z := call par_compact(c, 0);
+   133    return 9223372036854775808 + cnt
+   134  }
 
 == ConAgua/Arena/LevelEquiv.lean#L199-L204
    199  /-- con-ron: ConRon/Arena/Monad.lean:504-510 ConRon.Arena.viewLs -/
@@ -1678,7 +1715,7 @@
    171  fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
    172  function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
    173  `lvlEq_refines`). -/
-   174  -- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+   174  -- con-ron: ConRon/Arena/CoreDefs.lean:120-134 ConRon.Arena.lvlEq?
    175  @[no_expose, l_impl ConRon.Arena.lvlEq?]
    176  def lvlEqL : FunDecl := lfn (u, v) locals (z) {
    177    CTL.u64[192] := 0;
@@ -1862,27 +1899,27 @@
     30  the worker's run is the sequential one, which the sequential proof covers.
     31  -/
 
-== ConAgua/Checker/Pipeline.lean#L49-L53
-    49  /-- **A relational stage spec**: from memory satisfying `Pre`, a returning call of `f` keeps the
-    50  caller's locals and ends in memory satisfying `Post r`. -/
-    51  def RelSpec (p : Prog) (f : FnName) (Pre : Mem → Prop) (Post : List Word → Mem → Prop) : Prop :=
-    52    ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (s₀ : St), Pre s₀.mem → ⦃fun s => s = s₀⦄ invoke p (exec p n) f []
-    53      ⦃fun r s' => LocEq s' s₀ ∧ Post r s'.mem; ⊤⦄
+== ConAgua/Checker/Pipeline.lean#L55-L59
+    55  /-- **A relational stage spec**: from memory satisfying `Pre`, a returning call of `f` keeps the
+    56  caller's locals and ends in memory satisfying `Post r`. -/
+    57  def RelSpec (p : Prog) (f : FnName) (Pre : Mem → Prop) (Post : List Word → Mem → Prop) : Prop :=
+    58    ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (s₀ : St), Pre s₀.mem → ⦃fun s => s = s₀⦄ invoke p (exec p n) f []
+    59      ⦃fun r s' => LocEq s' s₀ ∧ Post r s'.mem; ⊤⦄
 
-== ConAgua/Checker/BuildStage.lean#L372-L378
-   372  theorem buildStage_checker (b pb : ByteArray) (sz : TieredArray → Nat) (hpb : pb.size < 2 ^ 63)
-   373      (hsz : ∀ s, sz s < 2 ^ 64) :
-   374      ∀ n, n ≤ 2 ^ 62 → ∀ (s₀ : St) (cnt : Word),
-   375        ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "build_index" [cnt]
-   376        ⦃fun _ s' => LocEq s' s₀ ∧ (Q7 b (checkerRels b pb sz) s₀.mem →
-   377          (∀ h : 0 < (s₀.mem.arr64 L.Front.DECL).size, cnt = (s₀.mem.arr64 L.Front.DECL)[0]) →
-   378          FoldA b pb sz s'.mem ∧ s'.mem.arr64 L.Front.DECL = s₀.mem.arr64 L.Front.DECL); ⊤⦄ := by
+== ConAgua/Checker/BuildStage.lean#L374-L380
+   374  theorem buildStage_checker (b pb : ByteArray) (sz : TieredArray → Nat) (hpb : pb.size < 2 ^ 63)
+   375      (hsz : ∀ s, sz s < 2 ^ 64) :
+   376      ∀ n, n ≤ 2 ^ 62 → ∀ (s₀ : St) (cnt : Word),
+   377        ⦃fun s => s = s₀⦄ invoke checkerProg (exec checkerProg n) "build_index" [cnt]
+   378        ⦃fun _ s' => LocEq s' s₀ ∧ (Q7 b (checkerRels b pb sz) s₀.mem →
+   379          (∀ h : 0 < (s₀.mem.arr64 L.Front.DECL).size, cnt = (s₀.mem.arr64 L.Front.DECL)[0]) →
+   380          FoldA b pb sz s'.mem ∧ s'.mem.arr64 L.Front.DECL = s₀.mem.arr64 L.Front.DECL); ⊤⦄ := by
 
-== ConAgua/Checker/Pipeline.lean#L74-L77
-    74  /-- What every stage may assume of the inputs: a 64-bit platform, both buffers below `2^63`
-    75  bytes, every word array below `2^64` words. -/
-    76  def InputsOK (b pb : ByteArray) (sz : TieredArray → Nat) : Prop :=
-    77    System.Platform.numBits = 64 ∧ b.size < 2 ^ 63 ∧ pb.size < 2 ^ 63 ∧ ∀ s, sz s < 2 ^ 64
+== ConAgua/Checker/Pipeline.lean#L80-L83
+    80  /-- What every stage may assume of the inputs: a 64-bit platform, both buffers below `2^63`
+    81  bytes, every word array below `2^64` words. -/
+    82  def InputsOK (b pb : ByteArray) (sz : TieredArray → Nat) : Prop :=
+    83    System.Platform.numBits = 64 ∧ b.size < 2 ^ 63 ∧ pb.size < 2 ^ 63 ∧ ∀ s, sz s < 2 ^ 64
 
 == ConAgua/Compiler/Compile.lean#L11-L36
     11  /-!
@@ -2284,12 +2321,12 @@
    111  entry 1) is `check_a(0)`, the same with the buffer's header only; `2` (`ca_check_b`,
    112  `ca_check_seq`, entry 2) is `check_b`: the jobs `PLO‥PHI-1`; `4`‥`6` `--compare`'s runs. -/
 
-== ConAgua/Checker/Entry.lean#L114-L133
+== ConAgua/Checker/Entry.lean#L114-L134
    114  /-- `check_a(c)`: `check`'s stages, then the stream index and the frozen buffer (`c ≠ 0`: header
    115  and images; `c = 0`: the header only); returns `2^63 + k` for the `k` records (`1` if a line did
    116  not scan). -/
-   117  -- con-ron: ConRon/Arena/Main.lean:142-174 ConRon.Arena.runPipelineHead
-   118  -- con-ron: ConRon/Arena/Checker.lean:101-111 ConRon.Arena.checkStream
+   117  -- con-ron: ConRon/Arena/Main.lean:143-175 ConRon.Arena.runPipelineHead
+   118  -- con-ron: ConRon/Arena/Checker.lean:102-112 ConRon.Arena.checkStream
    119  @[no_expose] def checkAL : FunDecl := lfn (c) locals (r, z, cnt) {
    120    z := call cap_check();
    121    z := call pb_check();
@@ -2299,37 +2336,38 @@
    125    r := call front_run();
    126    if r != 0 { return 1 };
    127    z := call prepare_prelude();
-   128    z := call intern_all_pins();
-   129    cnt := L.Front.DECL.u64[0];
-   130    z := call build_index(cnt);
-   131    z := call par_compact(c, 0);
-   132    return 9223372036854775808 + cnt
-   133  }
+   128    z := call undeclared_sorry(1);
+   129    z := call intern_all_pins();
+   130    cnt := L.Front.DECL.u64[0];
+   131    z := call build_index(cnt);
+   132    z := call par_compact(c, 0);
+   133    return 9223372036854775808 + cnt
+   134  }
 
-== ConAgua/Checker/Entry.lean#L149-L171
-   149  /-- `check_b()`: on the worker region's first call the seed (`CTL`) from the buffer; on every call
-   150  the phase's words of the seed (`CTL[128]`, `CTL[162‥177]`, `CTL[224]`: the stream index's counter,
-   151  the frozen literal names, the solution's flag; the compared run's second phase continues on the
-   152  first phase's region with its own header's seed) re-read from the buffer (none in place: `CTLF`
-   153  empty), and the core caches flushed (the worker's empty caches: in place, the index build's level-equality
-   154  entries would remain; between two calls they are empty already, every job ending in
-   155  `scratch_drop`), then the jobs `PLO‥PHI-1` (`PHI` at most the number of records), in order, from
-   156  the worker's state, as the pool's worker does (`checkJobList`); returns `ACCEPT`. -/
-   157  -- con-ron: ConRon/Arena/Checker.lean:65-73 ConRon.Arena.AState.worker
-   158  -- con-ron: ConRon/Arena/Pooled.lean:33-46 ConRon.Arena.PooledAccepts
-   159  @[no_expose, l_impl ConRon.Arena.AState.worker] def checkBL : FunDecl := lfn () locals (z, n) {
-   160    if INIT == 0 {
-   161      n := len(CTLF.u64);
-   162      copy!(CTL.u64, 0, CTLF.u64, 0, n);
-   163      INIT := 1
-   164    };
-   165    z := call seed_reread();
-   166    z := call flush_caches();
-   167    if L.Front.DECL.u64[0] < PHI { abort };
-   168    if PHI < PLO { abort };
-   169    z := call check_jobs(PLO, PHI);
-   170    return 71757147230292
-   171  }
+== ConAgua/Checker/Entry.lean#L150-L172
+   150  /-- `check_b()`: on the worker region's first call the seed (`CTL`) from the buffer; on every call
+   151  the phase's words of the seed (`CTL[128]`, `CTL[162‥177]`, `CTL[224]`: the stream index's counter,
+   152  the frozen literal names, the solution's flag; the compared run's second phase continues on the
+   153  first phase's region with its own header's seed) re-read from the buffer (none in place: `CTLF`
+   154  empty), and the core caches flushed (the worker's empty caches: in place, the index build's level-equality
+   155  entries would remain; between two calls they are empty already, every job ending in
+   156  `scratch_drop`), then the jobs `PLO‥PHI-1` (`PHI` at most the number of records), in order, from
+   157  the worker's state, as the pool's worker does (`checkJobList`); returns `ACCEPT`. -/
+   158  -- con-ron: ConRon/Arena/Checker.lean:66-74 ConRon.Arena.AState.worker
+   159  -- con-ron: ConRon/Arena/Pooled.lean:33-46 ConRon.Arena.PooledAccepts
+   160  @[no_expose, l_impl ConRon.Arena.AState.worker] def checkBL : FunDecl := lfn () locals (z, n) {
+   161    if INIT == 0 {
+   162      n := len(CTLF.u64);
+   163      copy!(CTL.u64, 0, CTLF.u64, 0, n);
+   164      INIT := 1
+   165    };
+   166    z := call seed_reread();
+   167    z := call flush_caches();
+   168    if L.Front.DECL.u64[0] < PHI { abort };
+   169    if PHI < PLO { abort };
+   170    z := call check_jobs(PLO, PHI);
+   171    return 71757147230292
+   172  }
 
 == ConAgua/Compiler/Abi.lean#L222-L226
    222    It keeps its return address and the caller's `r15` past `ca_setup`'s region (`drvSave`; the
@@ -2365,35 +2403,35 @@
    162      (h₂ : L.run checkerProg N₂ "check" [] w = .ok (rs₂, m₂)) (hacc : rs₂.headD 0 = ACCEPT) :
    163      TwinAccepts [b] := by
 
-== main.c#L169-L190
-   169  /* `--jobs=N` (N > 1), the threaded mode (and the threaded compared run, `run_compare`).
-   170  
-   171     Entry 1 (`ca_start_a`; for a compared run `ca_start_ac`, which takes the solution's bytes as
-   172     two more arguments) runs the stages and the stream index in the region. On success (rdx = 0,
-   173     rax = 2^63 + k for k jobs) it has written the frozen buffer into `OUT`, whose word 1 is the
-   174     buffer's length in words. The buffer stays where it is: the rest of the region is unmapped
-   175     around it and the buffer is made read-only, so a write to it faults and kills the process,
-   176     which is never an accept (route A). N threads then each map their own zero region and claim
-   177     job indices from one atomic counter, calling `ca_check_b(buf, len, j, region, region_len)` for
-   178     each claimed j, one call after the other on the region as the previous call left it. The
-   179     region is ca_worker_size bytes (a compared run's buffer has two job phases; which job is in
-   180     which phase is entry 2's business, not the harness's: a thread's calls of both phases run on
-   181     its one region).
-   182  
-   183     Concurrency: the threads share only the read-only buffer, the claim counter (fetch_add hands
-   184     out each of 0, 1, 2, ... once, in order, so each thread's claims increase: `ThreadsRun`'s
-   185     `incr`) and a stop flag that only shortens a failing run. Each thread has its own region and
-   186     its own result slot; main combines the slots after joining every thread. Accept iff no slot
-   187     holds a failure: every call that thread made accepted, and the threads drain the counter past
-   188     k unless one fails. Otherwise the verdict is that of the failing job with the smallest index:
-   189     the indices are claimed in order and a thread finishes the job it holds, so every lower job
-   190     has been run, and accepted, when the threads are joined (`ThreadFail`'s `below`). */
+== main.c#L170-L191
+   170  /* `--jobs=N` (N > 1), the threaded mode (and the threaded compared run, `run_compare`).
+   171  
+   172     Entry 1 (`ca_start_a`; for a compared run `ca_start_ac`, which takes the solution's bytes as
+   173     two more arguments) runs the stages and the stream index in the region. On success (rdx = 0,
+   174     rax = 2^63 + k for k jobs) it has written the frozen buffer into `OUT`, whose word 1 is the
+   175     buffer's length in words. The buffer stays where it is: the rest of the region is unmapped
+   176     around it and the buffer is made read-only, so a write to it faults and kills the process,
+   177     which is never an accept (route A). N threads then each map their own zero region and claim
+   178     job indices from one atomic counter, calling `ca_check_b(buf, len, j, region, region_len)` for
+   179     each claimed j, one call after the other on the region as the previous call left it. The
+   180     region is ca_worker_size bytes (a compared run's buffer has two job phases; which job is in
+   181     which phase is entry 2's business, not the harness's: a thread's calls of both phases run on
+   182     its one region).
+   183  
+   184     Concurrency: the threads share only the read-only buffer, the claim counter (fetch_add hands
+   185     out each of 0, 1, 2, ... once, in order, so each thread's claims increase: `ThreadsRun`'s
+   186     `incr`) and a stop flag that only shortens a failing run. Each thread has its own region and
+   187     its own result slot; main combines the slots after joining every thread. Accept iff no slot
+   188     holds a failure: every call that thread made accepted, and the threads drain the counter past
+   189     k unless one fails. Otherwise the verdict is that of the failing job with the smallest index:
+   190     the indices are claimed in order and a thread finishes the job it holds, so every lower job
+   191     has been run, and accepted, when the threads are joined (`ThreadFail`'s `below`). */
 
-== ConAgua/Final/EndToEnd.lean#L158-L161
-   158  theorem checkerFile_threads_accept [Host] (k0 : Nat) (hcode : Code checkerFile k0)
-   159      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
-   160      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
-   161      (hR : ThreadsRun b none pb dm₀ ra₀ st₀ B ths) : TwinAcceptsPooled [b] :=
+== ConAgua/Final/EndToEnd.lean#L166-L169
+   166  theorem checkerFile_threads_accept [Host] (k0 : Nat) (hcode : Code checkerFile k0)
+   167      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
+   168      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
+   169      (hR : ThreadsRun b none pb dm₀ ra₀ st₀ B ths) : TwinAcceptsPooled [b] :=
 
 == ConAgua/Final/TwinPooled.lean#L37-L45
     37  def TwinAcceptsPooled (chunks : List ByteArray) : Prop :=
@@ -2403,38 +2441,38 @@
     41      builtinPreludeE sA = .ok (.ok pre, sB) ∧
     42      parseChunks chunks sB = .ok (.ok r, sC) ∧
     43      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-    44      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    44      internAllPins pins config sD = .ok (ipins, sE) ∧
     45      ConRon.Arena.PooledAccepts .verified ipins ds sE I sF
 
-== ConAgua/Final/EndToEnd.lean#L166-L170
-   166  theorem checkerFile_threads_regs [Host] (k0 : Nat) (hcode : Code checkerFile k0)
-   167      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
-   168      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
-   169      (hR : ThreadsRun b none pb dm₀ ra₀ st₀ B ths) :
-   170      RegsRestored dm₀.regs st₀.data.regs ∧ ∀ t ∈ ths, ∀ i < t.n, RegsRestored (t.dm i).regs (t.st i).data.regs :=
+== ConAgua/Final/EndToEnd.lean#L174-L178
+   174  theorem checkerFile_threads_regs [Host] (k0 : Nat) (hcode : Code checkerFile k0)
+   175      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
+   176      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (B : Array Word) (ths : List ThreadM)
+   177      (hR : ThreadsRun b none pb dm₀ ra₀ st₀ B ths) :
+   178      RegsRestored dm₀.regs st₀.data.regs ∧ ∀ t ∈ ths, ∀ i < t.n, RegsRestored (t.dm i).regs (t.st i).data.regs :=
 
-== ConAgua/Final/EndToEnd.lean#L179-L182
-   179  theorem checkerFile_threads_verdict [Host] (k0 : Nat) (hcode : Code checkerFile k0)
-   180      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
-   181      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (k : Word)
-   182      (hF : ThreadsFail b none pb dm₀ ra₀ st₀ k) (hk : k &&& 3 ≠ 0) : TwinVerdictPooled [b] (k &&& 3) :=
+== ConAgua/Final/EndToEnd.lean#L187-L190
+   187  theorem checkerFile_threads_verdict [Host] (k0 : Nat) (hcode : Code checkerFile k0)
+   188      (b pb : ByteArray) (h64 : System.Platform.numBits = 64)
+   189      (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState) (k : Word)
+   190      (hF : ThreadsFail b none pb dm₀ ra₀ st₀ k) (hk : k &&& 3 ≠ 0) : TwinVerdictPooled [b] (k &&& 3) :=
 
-== ConAgua/Final/TwinVerdict.lean#L189-L203
-   189  /-- **The twin's pool rejects or declines `chunks`**: the pipeline fails before the jobs
-   190  (`TwinVerdict`), or the stages and the stream index ran ok and some worker's list of jobs (record
-   191  positions) fails from the index state's worker with an error of class `c`. -/
-   192  def TwinVerdictPooled (chunks : List ByteArray) (c : L.Word) : Prop :=
-   193    TwinVerdict chunks c ∨
-   194    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
-   195      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex) (w : List Nat),
-   196      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
-   197      builtinPreludeE sA = .ok (.ok pre, sB) ∧
-   198      parseChunks chunks sB = .ok (.ok r, sC) ∧
-   199      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-   200      internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
-   201      buildIndex ds sE = .ok (.ok I, sF) ∧
-   202      (∀ t ∈ w, t < ds.size) ∧
-   203      TwinFailsV (checkJobList .verified ipins none I ds w) sF.worker c
+== ConAgua/Final/TwinVerdict.lean#L214-L228
+   214  /-- **The twin's pool rejects or declines `chunks`**: the pipeline fails before the jobs
+   215  (`TwinVerdict`), or the stages and the stream index ran ok and some worker's list of jobs (record
+   216  positions) fails from the index state's worker with an error of class `c`. -/
+   217  def TwinVerdictPooled (chunks : List ByteArray) (c : L.Word) : Prop :=
+   218    TwinVerdict chunks c ∨
+   219    ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
+   220      (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex) (w : List Nat),
+   221      internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+   222      builtinPreludeE sA = .ok (.ok pre, sB) ∧
+   223      parseChunks chunks sB = .ok (.ok r, sC) ∧
+   224      preparePrelude pre r.decls sC = .ok (ds, sD) ∧
+   225      internAllPins pins config sD = .ok (ipins, sE) ∧
+   226      buildIndex ds sE = .ok (.ok I, sF) ∧
+   227      (∀ t ∈ w, t < ds.size) ∧
+   228      TwinFailsV (checkJobList .verified ipins none I ds w) sF.worker c
 
 == docs/deviations.md#L24-L38
     24  ## Temporary
@@ -2453,7 +2491,7 @@
     37  | D28b | `Arena/StubNames.lean` `name_rec`, `name_rec_i`, `intern_ls_iw` | `internNNode (.str n "rec")`, `.str n s!"rec_{i}"`, `internLsNode us` take the key as a value | the string (3, or 4 + digits words) / the level list is written at the pool top (`pool_room`) and stays there even when the node exists | performance (memory: a few pool words per block member / recursor / level list built) | stubs | as D24: pop the top on a hit |
     38  | D37 | `Arena/Scratch.lean` `scratch_reset`, `Arena/MemoLib.lean` `memoClearG` | `ron/hashmap2.rs` `clear_fit`: at each per-declaration / per-call reset the table is re-made at twice a decaying high-water mark of its entries | the scratch cons tables keep their largest size (the epoch bump empties them); the memos cleared by `memoClearG` return to their default region (`MN0` slots), regions grown within a stamp stay resident. `inst_list`'s memo (`ilSch`) clears with `memoClearFitG`, the twin's policy with the default region as its floor (the twin's floor is 32 slots) | performance (a round past 3/4 of the default region grows it in place; outside `ilSch` a handful of such rounds per run on the perf fixtures and `Init`, docs/design/d37.md; memory stays resident) | unassigned | the scratch tables: a decaying high-water mark per table, shrinking the slot count at reset; the other memos: `memoClearFitG` (with the fast-path test in the caller) where a measurement shows growth |
 
-== docs/deviations.md#L40-L74
+== docs/deviations.md#L40-L75
     40  ## Deliberate
     41  
     42  | id | where (L) | twin | L | effect | owner | proposed fix |
@@ -2482,53 +2520,54 @@
     65  | D47 | `Arena/StrLit.lean` `lit_shape_ok`, `nat_ind_at_cv`, `nat_zero_at_cv`, `nat_succ_at_cv` | `litShapeOk`'s three `Nat` arms build `.indInfo c.toConstantVal {}`, `.ctorInfo c.toConstantVal 0 0`, `.ctorInfo … 0 1` and call `natIndOk`/`natZeroOk`/`natSuccOk` on them | the three tests run on the record's constant value directly (`nat_*_at_cv(p + 1)`: `natIndOk`'s etc. body after its kind test, which the built record passes); no record is built | none (the same answer: the built record's kind test holds) | ronsync3 | by design: `lit_shape_ok` runs in the core's write set, which allocates no `EREC` record |
     66  | D48 | `Arena/DeclStep.lean` `check_decl`, `Arena/IndParts.lean` `check_ind_decl` | `fail (← basisNamesError d)`, `match ← readBlock … with \| .error e => fail e`: a failure at an error value computed at run time | L aborts with constant codes only: the computed reason word is matched against the reasons its producer returns (`basis_names_error`'s three, `read_block`'s ten), each branch `fail R_k`; an unmatched word aborts with code `0` (unreachable) | none (the same message at every reachable branch) | ronsync3 | by design: `abort` takes a constant code (the model generator reads the code from the statement) |
     67  | D46 | `Arena/Infer.lean` `proj_guard_rows_at` | `projGuardRowsAt`'s rows carry `Nat` depths up to `numParams + idx` | aborts when the word sum `np + i` (parameter count plus field index) wraps (a capacity guard) | none: never accepts more; cannot trigger on real inputs (both are word-sized counts) | ronsync3-ind | by design: the rows' depths and the opened `fvar` indices are the twin's `Nat`s |
-    68  | D49 | `main.c`; `Rom/PinRead.lean` `intern_all_pins`; the final statements (`TwinAccepts`, `TwinVerdict`: `internAllPins pins maxNatSizeDefault`) | con-ron's binary takes `--max-nat-size=N` (con-leche's flag) and runs `internAllPins pins N`; con-leche's tests run seven `nat_size_limit_*` fixtures at `--max-nat-size=16` (`E2E_FLAGS`) | no such flag: every run is at the default maximum, 134 217 728 bytes (`PINS[72]`, written by `intern_reserved_pins`) | at the default, every verdict is con-ron's; the seven fixtures are not comparable with their pinned verdicts (`diff-e2e.py` skips them) | ronsync3 | by design, as `--olean` (D44): the checker need not take every option of the twin, and the driver stays simple (`main.c` passes no run parameter); porting the flag would make the maximum a parameter of the final theorems and add a trusted fact about `main.c` |
-    69  | D50 | the whole checker (`main.c`, `Checker/Entry.lean`, `Final/Twin.lean`): no modular modes | con-ron #166/#170 (con-leche #460–#629) runs `--check-graph`, `--olean --module M`, `--olean --modular` (with `--compare`), `--schedule-commands` and a simple `--schedule`: the import graph checked once, then each module against only its imports (`Arena/Modular/*`, `Arena/Frontend/Olean/{Levels,Index,Group,Present}`) | none of these options: L reads one export stream (D44) | none on a stream input; a modular run is not available | ronsync8 | by design, as `--olean` (D44) and `--max-nat-size` (D49): every modular mode reads `.olean` files, and the driver stays simple |
-    70  | D53 | `Checker/CompareEntry.lean` (modes 5, 6, 7), `Checker/CmpSeqEntry.lean` (modes 8, 9) | con-ron checks the solution's jobs right after the solution's index build, then prepares the challenge | the solution's jobs run after the challenge's preparation, side records and index build, on the store that holds the challenge's terms too (`TwinComparesAccepts`: both phases' jobs from the challenge's index state `sI`) | none on verdicts (the jobs only read the solution's records, the stream index and the pins; the store only grew) | compare2 | by design: one frozen store image serves both phases' jobs, so the challenge's terms must be in it before the freeze |
-    71  | D54 | `main.c` (`run_jobs`), `Compiler/Abi.lean` (`cpProStub`) | two pools: the solution's jobs, then (if they all accept) the challenge's | one pool over `kS + kC` job indices: an index below `kS` is the solution's job, the others the challenge's (entry 2's proved prologue); the reported failure is still the one with the smallest index, so a solution failure is reported before any challenge failure | none on verdicts (a challenge job may run while a solution job fails, its result is then discarded) | compare2 | by design: one claim counter and one `run_jobs` for the flat and the compared run |
-    72  | D55 | `Checker/CompareEntry.lean` (mode 6 or 7 before any job) | a capacity abort in the challenge's preparation happens after the solution's jobs: con-ron prints the solution's reject if one fails | the challenge's preparation runs before the solution's jobs (D53), so a class-0 abort (capacity, `error`) there is reported even if a solution job would reject | completeness (`error` where con-ron reports the solution's reject; class 0 claims nothing) | compare2 | by design (consequence of D53) |
-    73  | D56 | `main.c` (`worker`), `Checker/Entry.lean` `check_b` (re-reads the phase's seed words), `Checker/CmpSeqEntry.lean` | the challenge's pool starts from fresh workers of the challenge's index state | a worker continues from its solution jobs to its challenge jobs on the same region (threaded: one worker region per thread; sequential: the in-place run), its memory as the solution's jobs left it (`TwinComparesAcceptsPooled`, `TwinComparesAccepts`) | none on verdicts (a worker state after accepted jobs is a worker state of the index state: `WorkerOK`) | compare2 | by design: no second worker region per thread (the region's size stays the flat mode's, so the thread count is not halved) and no reset between the phases |
-    74  | D57 | `Checker/CompareEntry.lean` `cmp_sstash` (`SDECL`, `SFIRSTS`, `SDLP`, `SCTL`), `Checker/CmpSeqEntry.lean` `check_bs`/`check_bc` (`CFIRSTS`, `CDLP`, `CCTL`) | the solution's and the challenge's records, firsts and index are separate values | the solution's records, firsts, declaration pool and seed words are copied once into stash arrays before the challenge's preparation overwrites them; the sequential run exchanges the challenge's index rows with the solution's in place (`cq_xchg_*`) while the solution's jobs run, and exchanges them back, and keeps the challenge's records, firsts and pool aside (`CDECL` …) | performance (memory: one copy of the solution's records and firsts; sequential: one of the challenge's records, firsts and pool) | compare2 | by design: L's store arrays are fixed globals, one per role (`DECL`, `FIRSTS`, `DLP`, `EIX*`, `TIX*`), which the challenge's preparation and index build reuse; the copies keep both phases' views in one image |
+    68  | D49 | `ConAgua/Config.lean` `ConAgua.config`; `main.c`; `Rom/PinRead.lean` `intern_all_pins`; the final statements (`TwinAccepts`, `TwinVerdict`: `internAllPins pins config`) | con-ron and con-leche take a configuration from the command line: `--max-nat-size=N`, `--[no-]loop-partial-evaluation` (default on), `--[no-]allow-axioms` (default off), and keep it in the pin table (`internAllPins pins cfg`) | one configuration and no such options: the verified mode, the default maximum `Nat` size (134 217 728 bytes, `PINS[72]`, written by `intern_reserved_pins`), no partial evaluation of loops, no non-standard axioms. This is not con-ron's default, where the loops are on. At this configuration the twin's branches for the loops and for allowed axioms do nothing (`Arena/ConfigRun.lean`: `markHyps_off`, `whnfTop_off`, `whnfArg_false`, `instRevRangeAt_false`, `allowAxiomsM_off`), and L has no code for them | performance (a proof by reflection, which evaluates a recursive function on a closed argument, can take longer than in con-ron and con-leche at their default); every verdict is con-ron's at `--no-loop-partial-evaluation`. The fixtures con-leche runs with another configuration are not comparable (`diff-e2e.py` skips them) | ronsync3, ronsync27 | by design, as `--olean` (D44): the checker need not take every option of the twin, and the driver stays simple (`main.c` passes no run parameter); an option would make the configuration a parameter of the final theorems and add a trusted fact about `main.c` (maintainer ruling for the loops and the axioms, 2026-12-24) |
+    69  | D65 | `Checker/SorryUse.lean` `undeclared_sorry` (called by `check_a`, `check_c2`, `check_c3` after each `prepare_prelude`) | whether a use of `sorryAx` is one that no earlier record declares (an unknown constant, a reject) is asked of a flat run and of a compared run's solution only at a record whose check declined (`checkFailure`, `undeclaredAt`), and of the challenge once, before its side records (`firstUndeclaredSorry`) | asked once of each prepared stream, before any check: a reject at the first such record. In a flat run and on the solution the records whose type and value were interned before the first `sorryAx` constant are passed over (`sorry_lines`, `sorry_early`), which no theorem is about: a miss there would leave the check's own decline | the reject is reported before the failure of an earlier record, so a stream with both can end in another class of failure than con-ron's (never in an accept: the verdict theorems state the reject as what it is, `TwinUndeclaredSorry`) | ronsync27 | by design: the jobs report a failure as an abort code, which `main.c` prints; turning a decline into a reject afterwards would need the records in the harness or a second question to the checker |
+    70  | D50 | the whole checker (`main.c`, `Checker/Entry.lean`, `Final/Twin.lean`): no modular modes | con-ron #166/#170 (con-leche #460–#629) runs `--check-graph`, `--olean --module M`, `--olean --modular` (with `--compare`), `--schedule-commands` and a simple `--schedule`: the import graph checked once, then each module against only its imports (`Arena/Modular/*`, `Arena/Frontend/Olean/{Levels,Index,Group,Present}`) | none of these options: L reads one export stream (D44) | none on a stream input; a modular run is not available | ronsync8 | by design, as `--olean` (D44) and `--max-nat-size` (D49): every modular mode reads `.olean` files, and the driver stays simple |
+    71  | D53 | `Checker/CompareEntry.lean` (modes 5, 6, 7), `Checker/CmpSeqEntry.lean` (modes 8, 9) | con-ron checks the solution's jobs right after the solution's index build, then prepares the challenge | the solution's jobs run after the challenge's preparation, side records and index build, on the store that holds the challenge's terms too (`TwinComparesAccepts`: both phases' jobs from the challenge's index state `sI`) | none on verdicts (the jobs only read the solution's records, the stream index and the pins; the store only grew) | compare2 | by design: one frozen store image serves both phases' jobs, so the challenge's terms must be in it before the freeze |
+    72  | D54 | `main.c` (`run_jobs`), `Compiler/Abi.lean` (`cpProStub`) | two pools: the solution's jobs, then (if they all accept) the challenge's | one pool over `kS + kC` job indices: an index below `kS` is the solution's job, the others the challenge's (entry 2's proved prologue); the reported failure is still the one with the smallest index, so a solution failure is reported before any challenge failure | none on verdicts (a challenge job may run while a solution job fails, its result is then discarded) | compare2 | by design: one claim counter and one `run_jobs` for the flat and the compared run |
+    73  | D55 | `Checker/CompareEntry.lean` (mode 6 or 7 before any job) | a capacity abort in the challenge's preparation happens after the solution's jobs: con-ron prints the solution's reject if one fails | the challenge's preparation runs before the solution's jobs (D53), so a class-0 abort (capacity, `error`) there is reported even if a solution job would reject | completeness (`error` where con-ron reports the solution's reject; class 0 claims nothing) | compare2 | by design (consequence of D53) |
+    74  | D56 | `main.c` (`worker`), `Checker/Entry.lean` `check_b` (re-reads the phase's seed words), `Checker/CmpSeqEntry.lean` | the challenge's pool starts from fresh workers of the challenge's index state | a worker continues from its solution jobs to its challenge jobs on the same region (threaded: one worker region per thread; sequential: the in-place run), its memory as the solution's jobs left it (`TwinComparesAcceptsPooled`, `TwinComparesAccepts`) | none on verdicts (a worker state after accepted jobs is a worker state of the index state: `WorkerOK`) | compare2 | by design: no second worker region per thread (the region's size stays the flat mode's, so the thread count is not halved) and no reset between the phases |
+    75  | D57 | `Checker/CompareEntry.lean` `cmp_sstash` (`SDECL`, `SFIRSTS`, `SDLP`, `SCTL`), `Checker/CmpSeqEntry.lean` `check_bs`/`check_bc` (`CFIRSTS`, `CDLP`, `CCTL`) | the solution's and the challenge's records, firsts and index are separate values | the solution's records, firsts, declaration pool and seed words are copied once into stash arrays before the challenge's preparation overwrites them; the sequential run exchanges the challenge's index rows with the solution's in place (`cq_xchg_*`) while the solution's jobs run, and exchanges them back, and keeps the challenge's records, firsts and pool aside (`CDECL` …) | performance (memory: one copy of the solution's records and firsts; sequential: one of the challenge's records, firsts and pool) | compare2 | by design: L's store arrays are fixed globals, one per role (`DECL`, `FIRSTS`, `DLP`, `EIX*`, `TIX*`), which the challenge's preparation and index build reuse; the copies keep both phases' views in one image |
 
-== docs/deviations.md#L76-L113
-    76  ## Fixed
-    77  
-    78  - **D14** (fixed by lane ronsync23): con-leche's level comparison no longer simplifies (con-leche #677: the guarded normal form); `lv_equiv` computes both normal forms once, as `isEquiv`'s two `let`s.
-    79  - **D63** (fixed by lane d63-lookups): an undefined name, level or expression index is a reject wherever the twin reads it, as con-ron's `.invalid` (con-leche task #673): the name, level and expression lines (`name_get`, `level_get`, `expr_get`, `name_fresh`, `level_fresh`, `expr_fresh`), the declaration lines (`decl_cv`, `lp_put`; an unknown quotient kind too), and the inductive lines: `validate_ind_d`'s reads (`vi_map_go`, `vi_ids_go`, `vi_all_go`, `vi_ctor`, `vi_rec`) and `install_ind_d`'s (`ind_cv` through `decl_cv`, `parse_rule_d`). The class-`0` readers `name_get0`, `expr_get0` and `lp_put0` are gone; each of these functions has one unified model and one refinement for both outcomes (`docs/design/d63-lookups.md`).
-    80  - **D62** (fixed by lane ronsync21): a last line with no newline after it that does not scan is a reject, as the twin's, whichever way the streaming driver reads it: con-leche's `scanLineFwd_spec` determines the failures as well as the successes by the line's bytes, so the copy the streaming driver scans (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`) fails exactly when the line in place does (`ChunkBridge.scanLineFwd_extract_err`), and every scan failure is `.invalid` whatever its tag (con-leche tasks #673, #674). `front_line` no longer asks `newline_from` (deleted).
-    81  - **D61** (fixed by lane ronsync13): a `binderInfo`, `hints` or `natVal` written as a string that is no `String` is a reject, as the twin's: `spell_slow` passes `scan_string`'s code, the binder records (`smask` 1) and the `def` record (`smask` 18) end with it (`armStr` over the scanner), the line's `lam`, `forallE` and `natVal` keys are string keys (`lineStr`), `sub_rec` passes a binder's, and `line_rec` the three; the links are in `resW` form (`spellSlow_link`, `scanBinderInfo_link`, `scanHints_link`, `scanQuotedNat_agree`).
-    82  - **D59** (fixed by lane d59-strings): a line holding a string that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject, as the twin's `scanErrToError`: the scanners carry con-leche's `badUtf8`/`badSurrogate` as two codes above every position (`badUtf8W`, `badSurW`, `Scan/Common.lean`) from `scan_string` through the record loops (`objN`'s string keys), the line (`lineN`, `line_rec`) to `front_line`, and `front_run` aborts with `R_STRING_IS_NOT`/`R_STRING_ESCAPES_A`; since ronsync18 (con-leche task #667) a `byteArrayVal` literal that is no lowercase hexadecimal pairs (`badByteArrayVal`) is a third code, `badHexW` (`spell_slow`'s kind 3), and `R_MALFORMED_BYTEARRAYVAL`; since ronsync21 (con-leche tasks #673, #674) every other scan failure is a reject too (`R_A_LINE_NOT`).
-    83  - **D51** (fixed by lane compare2): `--compare` takes `--jobs=N` (before or after `--compare`), as con-ron: entry 1 `ca_start_ac` freezes one store image with two headers and the threads run both phases' jobs in one pool over it (`ca_check_b`, D54, D56), covered by `checkerFile_compare_threads_accept` and `checkerFile_compare_threads_verdict` under `ThreadsRun bC (some bS) pb` (`Final/CmpThreads.lean`).
-    84  - **D58** (fixed by lane cmpfollow): `apply_str` (`Front/Line.lean`) drops a `str` name line's unescaped string again when its name node existed (the `nstr` counts unchanged: the pool top back to the slice's start), as the twin frees the `String` it interned; a compared run's second file no longer leaves its 10.6 MiB of name strings dead in `POOL` (a single file never hits: a node's key is its prefix and its string).
-    85  - **D52** (fixed by lane compare2): the solution's jobs no longer read a copy of the frozen arrays on a separate worker region: the threads read one store image through two headers (header S, header C), the sequential run checks both phases in place (D53, D57).
-    86  - **D19** (fixed by lane ronsync2, the twin bump to con-ron `01ecb31c`): an inductive's capabilities no longer carry `sortZ` (con-leche task #480: the never-zero facts are computed at use), so the ROM reader interns no `PropWhen` name.
-    87  - **D40** (fixed by lane d40): the `replace_fvars` memo (`rfSch`, banked per call) kept its entries for the whole run (`rf_clear` was never called); now the outermost `replace_fvars` (caller's generation `0`) clears it on return, where the twin drops its per-call map (docs/design/d40.md).
-    88  - **D4** (fixed by lane consync, helper consync-pins): con-ron ed864140 retired `orElseAttempt` (its task #129): an error inside a pin-variant attempt is the run's error in the twin too, and L's loop is the twin's boolean decision loop (`check_div_mod_pin_loop`); the attempt flag `ATT` and the `fail R` class masking are gone.
-    89  - **D21, D22, D29** (fixed by lane consync, the twin bump to con-ron `ed864140`): the projection tables left the constants (con-leche task #362): no reserved table name is interned any more (`proj_table_name` is gone; tables are keyed on the structure name in the environment's table component, `find_table`), and no constant is a projection table (the ROM reader has no kind `6` to refuse).
-    90  - **D39** (fixed by lane epochwrap): `scratch_reset` aborted after `2^30` resets (the slot base `B = CTL[62]` at `2^62`); now at `B ≥ 2^62` it vacates the 19 scratch slot tables (the growth's zero loop `kzeroLs`) and restarts `B` at `0`, as con-ron's `HashMap2::clear` at `EPOCH_MAX` (docs/design/epochwrap.md).
-    91  - **D35** (fixed by lane tierswitch): every store keeps one word array per tier (tier `t` of array `a` is the word array `tierA a t`, `ld64t`/`st64t`): records `ra⟨t⟩[i * w + f]`, slot tables `sa⟨t⟩` (one KSTP formula per tier array), derived and level-parameter columns `col⟨t⟩[i]`, as con-ron's per-tier `Tbl`s (docs/design/tierswitch.md).
-    92  - **D1** (fixed by decls3 landing 4 and lane integrate): `and_pin_ok`'s inductive arm landed (kind `6`) and `rom_and_pin` got L code, so the real `And` block is accepted.
-    93  - **F1** (fixed by lane twinaudit): id tables dense + sparse (`IdTable`); ids past the end no longer abort (`e2e/rounds_huge_gaps`).
-    94  - **F2** (fixed by lane front2): strings with escapes (`Unescape.lean`, `str_put_esc`).
-    95  - **F3** (fixed by lane strlit): `strVal` lines.
-    96  - **F4** (fixed by `nat_dec`, `ApplyExpr.lean`): `natVal` past 18 digits.
-    97  - **F5** (fixed by lane front2): expression and declaration lines.
-    98  - **F6** (fixed by lanes indproofs/indproofs2, landing 6): inductive lines in the front.
-    99  - **F7** (fixed by lane romload): pin data as an input.
-   100  - **F8** (fixed by lane decls): the readback's `EMemo` mirrored with back references.
-   101  - **F9** (fixed by lane decls3): uncached `lvl_eq` in lane induct's code, now `lvl_eq_c`.
-   102  - **F10** (fixed by lane whnf): the eager mode-memo take/put banks, via the eager key bit.
-   103  - **F11** (fixed by lane libs): dropping the scratch tier cost O(capacity); epoch slots.
-   104  - **F12** (fixed in place by lanes indproofs, decls2, indproofs2): `sl_get` out of range, `check_block_agree` on an empty rest, `pin_in` on an empty table, `class_read` wrapping.
-   105  - **F13** (fixed by lane whnf2): uncached `lvls_eq` in `iota_rec_at`, now `lvls_eq_c`.
-   106  - **F14** (fixed by lane indproofs2): uncached `lvls_eq` in `target_class_match` (was D7), now `lvls_eq_c`.
-   107  - **F15** (fixed by helper whnf4-d23): D23, `lp_go`/`inst_lp_core` could not cut off at a parameter-free node (L's derived words kept only the two ranges), so the walk descended into parameter-free subterms and `inst_lp_core` read `ls_node(us)` for a parameter-free `e`. Now the level-parameter bit is mirrored per node (`LpCol.lean`: bit 30 of the five `XDER` words; columns 55‥61 for `succ`/`max`/`imax`/level lists/`sort`/`const`/`fvar`, written when the node is pushed; `ArenaR`'s `*Hp`/`*Lp` fields, `DerR`'s `bvP`/`zlP`), read by `der_b`'s third result (`derLW_ok`), and `lp_go`/`inst_lp_core` test it first, as `instLPGo`/`instLPFast`.
-   108  - **F16** (fixed by lane defeq2): D25, `lvl_live` checked `imax` arguments with `lv_node` (a level read before a knot call was not known to read back after it). Now `PoolGrew.lvl` (the level tables only grow) rides in `CoreAfter` and `lvl_den_later` reads the level back; L mirrors the twin again.
-   109  - **F17** (lane slotgrow): the cons tables (`SLOT` … `NNSLOT`) were fixed at their whole array and `X_push` aborted at 3/4 load; now they grow like con-ron's `HashMap2` (double and rehash, here at 1/2 load from 8 slots per tier, `SlotGrow.lean`), so a large slot array no longer costs memory or page faults up front.
-   110  - **D18/D24** (`hoist_ok`, fixed by lane front3): the ground hoist `hoistNatOpGround` in L (`Checker/Hoist.lean`); `prepare_prelude` reorders instead of aborting (`e2e/natop_order`, `natop_before_ble`).
-   111  - **F18** (lane memlay): the cons tables and the memos grew at load 1/2 (no row had recorded it); now at 3/4, con-ron's `HashMap2` load factor (`LOAD_NUM/LOAD_DEN`).
-   112  - **D5** (fixed by lane harness): the harness loaded a 1-variant pin buffer; the binary now embeds `pins.bin` = `romgen pins.bin 3`, all three of con-leche's `natOpPinSets` variants, as con-ron embeds them (18 more e2e accepts, none lost); four since con-leche #578 (`romgen pins.bin 4`, lane ronsync5).
-   113  - **D41** (retired by lane scanfast-p3): `fast_line`, a recogniser of lean4export's canonical byte form tried before the generic scanner, coupled the checker to the exporter's exact output; the single pass `line_rec` (`Front/LineRec.lean`) reads each line once, in any member order and spacing, as con-ron's `scan_line_loop` does.
+== docs/deviations.md#L77-L114
+    77  ## Fixed
+    78  
+    79  - **D14** (fixed by lane ronsync23): con-leche's level comparison no longer simplifies (con-leche #677: the guarded normal form); `lv_equiv` computes both normal forms once, as `isEquiv`'s two `let`s.
+    80  - **D63** (fixed by lane d63-lookups): an undefined name, level or expression index is a reject wherever the twin reads it, as con-ron's `.invalid` (con-leche task #673): the name, level and expression lines (`name_get`, `level_get`, `expr_get`, `name_fresh`, `level_fresh`, `expr_fresh`), the declaration lines (`decl_cv`, `lp_put`; an unknown quotient kind too), and the inductive lines: `validate_ind_d`'s reads (`vi_map_go`, `vi_ids_go`, `vi_all_go`, `vi_ctor`, `vi_rec`) and `install_ind_d`'s (`ind_cv` through `decl_cv`, `parse_rule_d`). The class-`0` readers `name_get0`, `expr_get0` and `lp_put0` are gone; each of these functions has one unified model and one refinement for both outcomes (`docs/design/d63-lookups.md`).
+    81  - **D62** (fixed by lane ronsync21): a last line with no newline after it that does not scan is a reject, as the twin's, whichever way the streaming driver reads it: con-leche's `scanLineFwd_spec` determines the failures as well as the successes by the line's bytes, so the copy the streaming driver scans (`chunkFinish`, `applyFinalLine` on `b.extract tail b.size` at `0`) fails exactly when the line in place does (`ChunkBridge.scanLineFwd_extract_err`), and every scan failure is `.invalid` whatever its tag (con-leche tasks #673, #674). `front_line` no longer asks `newline_from` (deleted).
+    82  - **D61** (fixed by lane ronsync13): a `binderInfo`, `hints` or `natVal` written as a string that is no `String` is a reject, as the twin's: `spell_slow` passes `scan_string`'s code, the binder records (`smask` 1) and the `def` record (`smask` 18) end with it (`armStr` over the scanner), the line's `lam`, `forallE` and `natVal` keys are string keys (`lineStr`), `sub_rec` passes a binder's, and `line_rec` the three; the links are in `resW` form (`spellSlow_link`, `scanBinderInfo_link`, `scanHints_link`, `scanQuotedNat_agree`).
+    83  - **D59** (fixed by lane d59-strings): a line holding a string that is no `String` (bytes that are not UTF-8, an escaped surrogate without its pair) is a reject, as the twin's `scanErrToError`: the scanners carry con-leche's `badUtf8`/`badSurrogate` as two codes above every position (`badUtf8W`, `badSurW`, `Scan/Common.lean`) from `scan_string` through the record loops (`objN`'s string keys), the line (`lineN`, `line_rec`) to `front_line`, and `front_run` aborts with `R_STRING_IS_NOT`/`R_STRING_ESCAPES_A`; since ronsync18 (con-leche task #667) a `byteArrayVal` literal that is no lowercase hexadecimal pairs (`badByteArrayVal`) is a third code, `badHexW` (`spell_slow`'s kind 3), and `R_MALFORMED_BYTEARRAYVAL`; since ronsync21 (con-leche tasks #673, #674) every other scan failure is a reject too (`R_A_LINE_NOT`).
+    84  - **D51** (fixed by lane compare2): `--compare` takes `--jobs=N` (before or after `--compare`), as con-ron: entry 1 `ca_start_ac` freezes one store image with two headers and the threads run both phases' jobs in one pool over it (`ca_check_b`, D54, D56), covered by `checkerFile_compare_threads_accept` and `checkerFile_compare_threads_verdict` under `ThreadsRun bC (some bS) pb` (`Final/CmpThreads.lean`).
+    85  - **D58** (fixed by lane cmpfollow): `apply_str` (`Front/Line.lean`) drops a `str` name line's unescaped string again when its name node existed (the `nstr` counts unchanged: the pool top back to the slice's start), as the twin frees the `String` it interned; a compared run's second file no longer leaves its 10.6 MiB of name strings dead in `POOL` (a single file never hits: a node's key is its prefix and its string).
+    86  - **D52** (fixed by lane compare2): the solution's jobs no longer read a copy of the frozen arrays on a separate worker region: the threads read one store image through two headers (header S, header C), the sequential run checks both phases in place (D53, D57).
+    87  - **D19** (fixed by lane ronsync2, the twin bump to con-ron `01ecb31c`): an inductive's capabilities no longer carry `sortZ` (con-leche task #480: the never-zero facts are computed at use), so the ROM reader interns no `PropWhen` name.
+    88  - **D40** (fixed by lane d40): the `replace_fvars` memo (`rfSch`, banked per call) kept its entries for the whole run (`rf_clear` was never called); now the outermost `replace_fvars` (caller's generation `0`) clears it on return, where the twin drops its per-call map (docs/design/d40.md).
+    89  - **D4** (fixed by lane consync, helper consync-pins): con-ron ed864140 retired `orElseAttempt` (its task #129): an error inside a pin-variant attempt is the run's error in the twin too, and L's loop is the twin's boolean decision loop (`check_div_mod_pin_loop`); the attempt flag `ATT` and the `fail R` class masking are gone.
+    90  - **D21, D22, D29** (fixed by lane consync, the twin bump to con-ron `ed864140`): the projection tables left the constants (con-leche task #362): no reserved table name is interned any more (`proj_table_name` is gone; tables are keyed on the structure name in the environment's table component, `find_table`), and no constant is a projection table (the ROM reader has no kind `6` to refuse).
+    91  - **D39** (fixed by lane epochwrap): `scratch_reset` aborted after `2^30` resets (the slot base `B = CTL[62]` at `2^62`); now at `B ≥ 2^62` it vacates the 19 scratch slot tables (the growth's zero loop `kzeroLs`) and restarts `B` at `0`, as con-ron's `HashMap2::clear` at `EPOCH_MAX` (docs/design/epochwrap.md).
+    92  - **D35** (fixed by lane tierswitch): every store keeps one word array per tier (tier `t` of array `a` is the word array `tierA a t`, `ld64t`/`st64t`): records `ra⟨t⟩[i * w + f]`, slot tables `sa⟨t⟩` (one KSTP formula per tier array), derived and level-parameter columns `col⟨t⟩[i]`, as con-ron's per-tier `Tbl`s (docs/design/tierswitch.md).
+    93  - **D1** (fixed by decls3 landing 4 and lane integrate): `and_pin_ok`'s inductive arm landed (kind `6`) and `rom_and_pin` got L code, so the real `And` block is accepted.
+    94  - **F1** (fixed by lane twinaudit): id tables dense + sparse (`IdTable`); ids past the end no longer abort (`e2e/rounds_huge_gaps`).
+    95  - **F2** (fixed by lane front2): strings with escapes (`Unescape.lean`, `str_put_esc`).
+    96  - **F3** (fixed by lane strlit): `strVal` lines.
+    97  - **F4** (fixed by `nat_dec`, `ApplyExpr.lean`): `natVal` past 18 digits.
+    98  - **F5** (fixed by lane front2): expression and declaration lines.
+    99  - **F6** (fixed by lanes indproofs/indproofs2, landing 6): inductive lines in the front.
+   100  - **F7** (fixed by lane romload): pin data as an input.
+   101  - **F8** (fixed by lane decls): the readback's `EMemo` mirrored with back references.
+   102  - **F9** (fixed by lane decls3): uncached `lvl_eq` in lane induct's code, now `lvl_eq_c`.
+   103  - **F10** (fixed by lane whnf): the eager mode-memo take/put banks, via the eager key bit.
+   104  - **F11** (fixed by lane libs): dropping the scratch tier cost O(capacity); epoch slots.
+   105  - **F12** (fixed in place by lanes indproofs, decls2, indproofs2): `sl_get` out of range, `check_block_agree` on an empty rest, `pin_in` on an empty table, `class_read` wrapping.
+   106  - **F13** (fixed by lane whnf2): uncached `lvls_eq` in `iota_rec_at`, now `lvls_eq_c`.
+   107  - **F14** (fixed by lane indproofs2): uncached `lvls_eq` in `target_class_match` (was D7), now `lvls_eq_c`.
+   108  - **F15** (fixed by helper whnf4-d23): D23, `lp_go`/`inst_lp_core` could not cut off at a parameter-free node (L's derived words kept only the two ranges), so the walk descended into parameter-free subterms and `inst_lp_core` read `ls_node(us)` for a parameter-free `e`. Now the level-parameter bit is mirrored per node (`LpCol.lean`: bit 30 of the five `XDER` words; columns 55‥61 for `succ`/`max`/`imax`/level lists/`sort`/`const`/`fvar`, written when the node is pushed; `ArenaR`'s `*Hp`/`*Lp` fields, `DerR`'s `bvP`/`zlP`), read by `der_b`'s third result (`derLW_ok`), and `lp_go`/`inst_lp_core` test it first, as `instLPGo`/`instLPFast`.
+   109  - **F16** (fixed by lane defeq2): D25, `lvl_live` checked `imax` arguments with `lv_node` (a level read before a knot call was not known to read back after it). Now `PoolGrew.lvl` (the level tables only grow) rides in `CoreAfter` and `lvl_den_later` reads the level back; L mirrors the twin again.
+   110  - **F17** (lane slotgrow): the cons tables (`SLOT` … `NNSLOT`) were fixed at their whole array and `X_push` aborted at 3/4 load; now they grow like con-ron's `HashMap2` (double and rehash, here at 1/2 load from 8 slots per tier, `SlotGrow.lean`), so a large slot array no longer costs memory or page faults up front.
+   111  - **D18/D24** (`hoist_ok`, fixed by lane front3): the ground hoist `hoistNatOpGround` in L (`Checker/Hoist.lean`); `prepare_prelude` reorders instead of aborting (`e2e/natop_order`, `natop_before_ble`).
+   112  - **F18** (lane memlay): the cons tables and the memos grew at load 1/2 (no row had recorded it); now at 3/4, con-ron's `HashMap2` load factor (`LOAD_NUM/LOAD_DEN`).
+   113  - **D5** (fixed by lane harness): the harness loaded a 1-variant pin buffer; the binary now embeds `pins.bin` = `romgen pins.bin 3`, all three of con-leche's `natOpPinSets` variants, as con-ron embeds them (18 more e2e accepts, none lost); four since con-leche #578 (`romgen pins.bin 4`, lane ronsync5).
+   114  - **D41** (retired by lane scanfast-p3): `fast_line`, a recogniser of lean4export's canonical byte form tried before the generic scanner, coupled the checker to the exporter's exact output; the single pass `line_rec` (`Front/LineRec.lean`) reads each line once, in any member order and spacing, as con-ron's `scan_line_loop` does.
 
 == scripts/e2e.py#L2-L25
      2  """End-to-end differential testing of the L checker (lane `e2e`, DESIGN.md "End-to-end runs").
@@ -2586,7 +2625,7 @@
     28  The run is green when every fixture agrees; the exit code is 0 then, 1 otherwise (2: usage, missing
     29  fixtures).
     30  
-    31  `--refs` also runs con-ron (`--jobs=1`) and `con-ron-lean-twin` on every fixture and reports REFDIFF where either
+    31  `--refs` also runs con-ron (`--no-loop-partial-evaluation`, the checker's configuration; `--jobs=1`) and `con-ron-lean-twin` on every fixture and reports REFDIFF where either
     32  one's accept/not-accept differs from the checker's, or where the checker rejects or declines and con-ron
     33  does not say the same (the full differential of PLAN.md's "Verdict checks");
     34  it replaces `bench.py --reps 0`, which no longer checks verdicts. The references' verdicts depend only

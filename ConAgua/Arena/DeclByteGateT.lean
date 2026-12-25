@@ -95,7 +95,7 @@ theorem pin_bind {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List Wor
     (h : mp = m → HW (rp.headD 0) → CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) :
     CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨s', rfl, hm, -, hpw, -⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.lPinAt n _ a ⟨fun _ => hS.pins⟩ i) hc
+    (pinAt_refines p hp.lPinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ i) hc
   exact pin_stepAny p hp.toByteTowerProg.toStrLitProg hS hc (h hm hpw)
 
 /-- **`arrow_consts` refines `arrowConsts` under `CoreS`.** -/

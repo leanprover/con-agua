@@ -53,10 +53,10 @@ theorem pinFind_ok {p : Prog} (hB : BasisProg p) (hpa : p.lookup "pin_at" = some
   have hW := callW_pinAtW hpa h1
   by_cases h48 : i = 48
   · subst h48
-    obtain ⟨rfl, rfl, hl, hrun⟩ := pinAtW_ok48 hW hS.check.pins
+    obtain ⟨rfl, rfl, hl, hrun⟩ := pinAtW_ok48 hW hS.check.pins.toPinsR
     obtain ⟨rfl, rfl⟩ := envFind_callB hB hl hS.check.env h2
     exact ⟨rfl, rfl, _, hl, rfl, by simpa using hrun, findRes_isSome hS.check.env hl⟩
-  · obtain ⟨rfl, w, rfl, hl, hrun⟩ := pinAtW_okAny hW hS.check.pins
+  · obtain ⟨rfl, w, rfl, hl, hrun⟩ := pinAtW_okAny hW hS.check.pins.toPinsR
     obtain ⟨rfl, rfl⟩ := envFind_callB hB hl hS.check.env h2
     exact ⟨rfl, rfl, _, hl, rfl, by simpa [h48] using hrun, findRes_isSome hS.check.env hl⟩
 

@@ -109,7 +109,7 @@ theorem charOfNatEnvGuard_ref (hX : OfListEnvProg p) :
   simp only [Option.some.injEq, Prod.mk.injEq] at hw
   obtain ⟨rfl, rfl⟩ := hw
   -- the four names
-  obtain ⟨ws, hrun3, hH, hlen, rfl⟩ := charOfNatEnvNames_call hX.toStrCertProg hS2.check.pins h3
+  obtain ⟨ws, hrun3, hH, hlen, rfl⟩ := charOfNatEnvNames_call hX.toStrCertProg hS2.check.pins.toPinsR h3
   have hR := recPost_alloc (ws := ws) (by rw [hlen]; rfl) hS1.iw h2'
   have hS3 := hR.2.1.2 _ _ _ hS1
   have hg3 := hR.2.1.1
@@ -151,7 +151,7 @@ theorem ofListEnvOkC (hX : OfListEnvProg p) (hol : OlFe2Closed p) (hB : ByteGuar
   -- `Char`'s pin and its row
   obtain ⟨r1, m1, h1, hw1⟩ := ntBW_some hw
   clear hw hcall
-  obtain ⟨e1, hl1, hp1⟩ := pinAtCallS hX.lPinAt hC.stage.check.pins h1
+  obtain ⟨e1, hl1, hp1⟩ := pinAtCallS hX.lPinAt hC.stage.check.pins.toPinsR h1
   subst m1
   have q1 : pinChar.run a = .ok (decI (r1.headD 0), a) := hp1
   obtain ⟨-, dch⟩ := ConRon.Bridge.pinAt_run (x := ConLeche.charName) hC.check.pins rfl hp1

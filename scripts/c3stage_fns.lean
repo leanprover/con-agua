@@ -19,6 +19,6 @@ partial def cloC (p : Prog) (todo seen : List FnName) : List FnName :=
     | some fd => cloC p (fd.body.callsC ++ r) (f :: seen)
     | none => cloC p r (f :: seen)
 #eval do
-  for f in (cloC L.Checker.checkerProg ["index_to_solution", "cmp_restore", "prepare_prelude", "side_records",
+  for f in (cloC L.Checker.checkerProg ["index_to_solution", "cmp_restore", "prepare_prelude", "undeclared_sorry", "side_records",
       "solution_of", "build_index"] []).mergeSort do
     IO.println s!"FN {f}"

@@ -6,14 +6,16 @@ public import ConRon.Bridge.Checker.Basis
 import ConRon.Bridge.Checker.Pins
 import ConRon.Bridge.Checker.NatOpNames
 public import ConRon.Arena.Checker
+public import ConAgua.Config
 
 @[expose] public section
 
 /-!
-# `internAllPins` leaves the pin table (lane `pipeline`)
+# What `internAllPins` does to the pin table (lane `pipeline`)
 
 con-ron's `internAllPins_run` walks the stage's steps (`IStepS`, which keep the pin table) but
-does not export `s'.pins = s.pins`; `internAllPins_pins` is that walk for that conjunct.
+does not export what the pin table is afterwards (`s`'s with the configuration written);
+`internAllPins_pins` is that walk for that conjunct.
 -/
 
 namespace L.Checker.TwinCaches
@@ -23,26 +25,23 @@ open ConRon.Arena ConRon.Arena.Frontend
 section pins
 open ConLeche ConRon.Bridge
 
-/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-917 ConRon.Bridge.internAllPins_run — **the same walk**,
-split after its first block (`Eq`'s): the first block one scratch-agnostic step, the rest of the
+/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-923 ConRon.Bridge.internAllPins_run — **the same walk**,
+from the state with the configuration written, split after its first block (`Eq`'s): the first block one scratch-agnostic step, the rest of the
 basis and the pinned names one more, ending in the pin sets, which extend the store and leave the
 pin table. -/
 theorem internAllPins_steps {ps : List NatOpPinSet} {r : List INatOpPinSet}
     {s s' : AState} (hok : StateOK s) (hpins : PinsOK s) (hoff : s.store.scratchOn = false)
-    (hmax : s.pins.maxNatSize = maxNatSizeDefault)
-    (hrun : internAllPins ps maxNatSizeDefault s = .ok (r, s')) :
-    ∃ u0 u : AState, (∃ r0, ConRon.Arena.BasisKind.decls .eqK s = .ok (r0, u0)) ∧
-      Frontend.IStepS s u0 ∧ Frontend.IStepS u0 u ∧ Ext u.store s'.store ∧ s'.pins = u.pins := by
+    (hrun : internAllPins ps ConAgua.config s = .ok (r, s')) :
+    ∃ u0 u : AState, (∃ r0, ConRon.Arena.BasisKind.decls .eqK (ConAgua.withConfig s) = .ok (r0, u0)) ∧
+      Frontend.IStepS (ConAgua.withConfig s) u0 ∧ Frontend.IStepS u0 u ∧ Ext u.store s'.store ∧ s'.pins = u.pins := by
   simp only [ConRon.Arena.internAllPins] at hrun
-  -- the maximum's write: the default is there already
-  have hs : ({ s with pins := { s.pins with maxNatSize := maxNatSizeDefault } } : AState) = s := by
-    obtain ⟨st, cs, ms, ⟨n, rs, e, z, s1, mx⟩⟩ := s
-    simp only at hmax ⊢; rw [hmax]
   obtain ⟨_, ug, qg, wg⟩ := AM.bind_ok hrun
-  obtain ⟨rfl, rfl⟩ := AM.pure_ok qg
+  obtain ⟨hg, hug⟩ := AM.pure_ok qg
+  subst hg hug
   obtain ⟨_, us, qs, ws⟩ := AM.bind_ok wg
   obtain ⟨-, rfl⟩ := AM.pure_ok qs
-  rw [hs] at ws
+  replace hok : StateOK (ConAgua.withConfig ug) := ⟨hok.wf⟩
+  replace hpins : PinsOK (ConAgua.withConfig ug) := by cases hpins; constructor <;> assumption
   obtain ⟨_, u0, q0, w0⟩ := AM.bind_ok ws
   have b1 := BasisKind.decls_sstep hok q0
   have a1 : Frontend.IStepS u0 u0 := Frontend.IStepS.refl b1.ok
@@ -109,14 +108,13 @@ theorem internAllPins_steps {ps : List NatOpPinSet} {r : List INatOpPinSet}
     internPinSets_run a29.ok (by rw [a29.scratch, b1.scratch]; exact hoff) w33
   exact ⟨u0, _, ⟨_, q0⟩, b1, a29, hx', hpe⟩
 
-/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-917 ConRon.Bridge.internAllPins_run — the conjunct
-that lemma does not export: `internAllPins` leaves the pin table (it builds the pin SETS, its
-result). -/
+/-- con-ron: ConRon/Bridge/Checker/Pins.lean:779-923 ConRon.Bridge.internAllPins_run — the conjunct
+that lemma does not export: `internAllPins` only writes the configuration to the pin table (it
+builds the pin SETS, its result). -/
 theorem internAllPins_pins {ps : List NatOpPinSet} {r : List INatOpPinSet}
     {s s' : AState} (hok : StateOK s) (hpins : PinsOK s) (hoff : s.store.scratchOn = false)
-    (hmax : s.pins.maxNatSize = maxNatSizeDefault)
-    (hrun : internAllPins ps maxNatSizeDefault s = .ok (r, s')) : s'.pins = s.pins := by
-  obtain ⟨u0, u, -, h0, h1, -, hp⟩ := internAllPins_steps hok hpins hoff hmax hrun
+    (hrun : internAllPins ps ConAgua.config s = .ok (r, s')) : s'.pins = (ConAgua.withConfig s).pins := by
+  obtain ⟨u0, u, -, h0, h1, -, hp⟩ := internAllPins_steps hok hpins hoff hrun
   rw [hp, h1.pins, h0.pins]
 
 end pins

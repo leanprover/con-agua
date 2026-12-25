@@ -128,7 +128,7 @@ so that the copy reads only what `IndDeclAt`'s cut pool (`trunc`, word `0` clear
 
 /-- `block_has_name(o, l, n)`: a record of the `EREC` slice of record pointers `(o, l)` is named
 `n`. -/
--- con-ron: ConRon/Arena/Core.lean:897-901 ConRon.Arena.blockHasName
+-- con-ron: ConRon/Arena/CoreDefs.lean:816-820 ConRon.Arena.blockHasName
 @[no_expose, l_impl ConRon.Arena.blockHasName]
 def blockHasNameL : FunDecl := lfn (o, l, n) locals (r) {
   if l == 0 { return 0 };
@@ -140,7 +140,7 @@ def blockHasNameL : FunDecl := lfn (o, l, n) locals (r) {
 /-- `decl_stores_string(i, bo, bl)`: does `DECL` record `i` store a constant named `String`: an
 inductive block's (the `EREC` slice `(bo, bl)`) by its records' names, a quotient record never,
 any other kind by its name. -/
--- con-ron: ConRon/Arena/Core.lean:903-914 ConRon.Arena.declStoresString
+-- con-ron: ConRon/Arena/CoreDefs.lean:822-833 ConRon.Arena.declStoresString
 @[no_expose, l_impl ConRon.Arena.declStoresString]
 def declStoresStringL : FunDecl := lfn (i, bo, bl) locals (k, sn, r) {
   sn := call pin_at(5);
@@ -151,7 +151,7 @@ def declStoresStringL : FunDecl := lfn (i, bo, bl) locals (k, sn, r) {
 }
 
 /-- `str_gate_ok(vis)`: `String`'s table (`str_table_ok`) and the layer's string-literal flag. -/
--- con-ron: ConRon/Arena/Core.lean:888-895 ConRon.Arena.strGateOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:807-814 ConRon.Arena.strGateOk
 @[no_expose, l_impl ConRon.Arena.strGateOk]
 def strGateOkL : FunDecl := lfn (vis) locals (t) {
   t := call str_table_ok(vis);
@@ -160,7 +160,7 @@ def strGateOkL : FunDecl := lfn (vis) locals (t) {
 
 /-- `str_gate_before(i, bo, bl, vis)`: at the declaration storing `String`, the UTF-8
 certificates' gate over the ROM's variants, in the view before it. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:166-171 ConRon.Arena.strGateBefore
+-- con-ron: ConRon/Arena/CheckDecl.lean:175-180 ConRon.Arena.strGateBefore
 @[no_expose, l_impl ConRon.Arena.strGateBefore]
 def strGateBeforeL : FunDecl := lfn (i, bo, bl, vis) locals (b, po, pl, z) {
   b := call decl_stores_string(i, bo, bl);
@@ -173,7 +173,7 @@ def strGateBeforeL : FunDecl := lfn (i, bo, bl, vis) locals (b, po, pl, z) {
 
 /-- `str_gate_after(i, bo, bl, vis2)`: at the declaration storing `String`, `str_gate_ok` in the
 view after it; its failure is the decline `strTableError`. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:173-180 ConRon.Arena.strGateAfter
+-- con-ron: ConRon/Arena/CheckDecl.lean:182-189 ConRon.Arena.strGateAfter
 -- con-ron: ConRon/Arena/DeclCheck.lean:1436-1440 ConRon.Arena.strTableError
 @[no_expose, l_impl ConRon.Arena.strGateAfter]
 def strGateAfterL : FunDecl := lfn (i, bo, bl, vis2) locals (b) {
@@ -189,7 +189,7 @@ def strGateAfterL : FunDecl := lfn (i, bo, bl, vis2) locals (b) {
 
 /-- `check_decl_kind(i, vis, bo, bl)`: `checkDeclKind` on record `i` (an inductive block's records
 already copied into `EREC`: the slice `(bo, bl)`, `check_decl`'s). -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:92-173 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclKindL : FunDecl := lfn (i, vis, bo, bl) locals (k, np, v) {
   k := DECL.u64[1 + 8 * i];
@@ -211,7 +211,7 @@ def checkDeclKindL : FunDecl := lfn (i, vis, bo, bl) locals (k, np, v) {
 (`str_gate_before`), the declaration's own checks (`check_decl_kind`), at the declaration storing
 `String` the structure's table (`str_gate_after`), the caches flushed, then the reserved names'
 check (`basis_names_ok`; its failure `basis_names_error`'s reason). -/
--- con-ron: ConRon/Arena/CheckDecl.lean:182-199 ConRon.Arena.checkDecl
+-- con-ron: ConRon/Arena/CheckDecl.lean:191-208 ConRon.Arena.checkDecl
 @[no_expose, l_impl ConRon.Arena.checkDecl]
 def checkDeclL : FunDecl := lfn (i, vis) locals (k, bo, bl, v, z, ok, e) {
   k := DECL.u64[1 + 8 * i];

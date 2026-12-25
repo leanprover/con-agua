@@ -92,7 +92,8 @@ def iotaRecFamT (isK : Bool) (induct : NIdx) (mI rP cnP : Nat) (lps : List NIdx)
 /-- The reduct past the certificate family (con-leche task #670): the redex's prefix node (the spine
 `e`, `ne` arguments, with its last `ne - rP` dropped); if it is closed, the rule's folded body with
 the prefix node, the leading arguments and the fields substituted (`iotaValsAt`); else the rule's
-own body, level-instantiated, with `iotaVals`. -/
+own body, level-instantiated, with `iotaVals`. `markHyps` does nothing with the loops off
+(`markHyps_off`). -/
 def iotaRecReductT (c : NIdx) (rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (args : List EIdx)
     (rl : IRecRule) (margs : List EIdx) (e : EIdx) (ne : Nat) : AM (Option EIdx) := do
   let pn ← dropArgs (ne - rP) e
@@ -102,6 +103,7 @@ def iotaRecReductT (c : NIdx) (rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (arg
     let q := if cnP < margs.length then cnP else margs.length
     let x ← instantiateListFast coreWalkFuel body
       (iotaValsAt pn args.toArray p margs.toArray q) 0
+    markHyps c x
     pure (some x)
   else do
     let b ← lamBody (rP + rl.nfields) rl.rhs

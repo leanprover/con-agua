@@ -88,7 +88,7 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
     (ho : StagesOut sE ds ipins pins) (hidx : buildIndex ds sE = .ok (.ok I, sF))
     {σ : Type} (Rel : σ → AState → Prop) (Call : Nat → σ → σ → Prop) :
     ∃ (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration),
-      StateOK sF ∧ (ConRon.Bridge.RecordSpec ipins pinsP) ∧ PersPinSets ipins ∧
+      StateOK sF ∧ (ConRon.Bridge.RecordSpec false ipins pinsP) ∧ PersPinSets ipins ∧
       (∀ x ∈ ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl sF.store x = some d) ∧
       PinsDenote sF.store ipins pinsP ∧
       ((∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < ds.size), Rel r a → Call k r r' →
@@ -104,6 +104,7 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
   have hpd := ho.pd
   obtain ⟨dsP, hden⟩ := ho.den
   obtain ⟨hst', hx, hp', -, hI, hpI⟩ := buildIndex_run constsSpec tablesSpec hst hpp hoff hpd hden hidx
+  rw [ho.al] at hI
   have hx' := PExt.of_ext hx
   obtain ⟨hlen, hget⟩ := denoteDecls_getElem hden
   have hden' : ∀ (i : Nat) (hi : i < ds.size), ∃ hi' : i < dsP.length,
@@ -111,12 +112,12 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
     fun i hi => by
       obtain ⟨hi', h⟩ := hget i (by simpa using hi)
       exact ⟨hi', Frontend.denoteDecl_ext hx (by simpa using h)⟩
-  have hrec : RecordSpec ipins pins :=
+  have hrec : RecordSpec false ipins pins :=
     recordSpec (CoreSpec.of_core) ConRon.Bridge.Inductives.indSpec_of_bridge
   have hPD := PinsDenote.mono hx ipins pins hipins
   refine ⟨pins, _, hst'.state, hrec, hpps, fun x hx'' => ⟨hpd x hx'', ?_⟩, hPD, fun hstep =>
-    { hrec := hrec, hpush := kernelPushes _, hpp := hpps,
-      hpinsOK := hst.pins.pmono hpp hx' hp', hpersPins := hpp.mono hp', hpins := hPD,
+    { hrec := hrec, hpush := kernelPushes _ _, hpp := hpps,
+      hpinsOK := hst.pins.pmono hpp hx' hp', hpersPins := hpp.mono hp', hal := by rw [hp']; exact ho.al, hpins := hPD,
       hpd := hpd, hlen := by simpa using hlen, hden := hden', hI := hI, hpI := hpI,
       hstep := hstep }⟩
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx''
@@ -127,7 +128,7 @@ theorem poolHyps_of_out {sE : AState} {ds : Array IDeclaration} {ipins : List IN
 theorem poolHyps_of_phaseA {b : ByteArray} (PA : PhaseA b) {σ : Type} (Rel : σ → AState → Prop)
     (Call : Nat → σ → σ → Prop) :
     ∃ (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration),
-      StateOK PA.sF ∧ (ConRon.Bridge.RecordSpec PA.ipins pinsP) ∧ PersPinSets PA.ipins ∧
+      StateOK PA.sF ∧ (ConRon.Bridge.RecordSpec false PA.ipins pinsP) ∧ PersPinSets PA.ipins ∧
       (∀ x ∈ PA.ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl PA.sF.store x = some d) ∧
       PinsDenote PA.sF.store PA.ipins pinsP ∧
       ((∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < PA.ds.size), Rel r a → Call k r r' →

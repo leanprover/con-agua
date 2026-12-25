@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Arena.KnotMonoBase
+import ConAgua.Arena.ConfigRun
 import ConRon.Bridge.ExprOps.MemoSpecs
 
 @[expose] public section
@@ -46,7 +47,14 @@ smono_derive ConRon.Arena.instantiateListGo
 smono_derive ConRon.Arena.instantiateRevRange
 smono_derive ConRon.Arena.instantiateListFast
 smono_derive ConRon.Arena.mkAppNFrom
-smono_derive ConRon.Arena.betaPeel
+/-- `betaPeel` outside the loops (`opn = false`). -/
+theorem L.Arena.KM.ConRon.Arena.betaPeel (t : EIdx) (s : Nat) (args : Array EIdx) (i : Nat) :
+    SMono (betaPeel false t s args i) := by
+  generalize h : args.size - i = k
+  induction k generalizing t i with
+  | zero => rw [_root_.ConRon.Arena.betaPeel]; simp only [instRevRangeAt_false]; smono_auto; omega
+  | succ k ih =>
+    rw [_root_.ConRon.Arena.betaPeel]; simp only [instRevRangeAt_false]; smono_auto; omega
 smono_derive ConRon.Arena.internAppRebuilt
 smono_derive ConRon.Arena.viewConst
 smono_derive ConRon.Arena.viewLsLen
@@ -188,6 +196,10 @@ smono_derive ConRon.Arena.iotaCertsFullAux
 smono_derive ConRon.Arena.iotaCertsFull
 smono_derive ConRon.Arena.piResidual
 smono_derive ConRon.Arena.iotaIndexOk
+/-- `markHyps` with the switch off does nothing (`markHyps_off`). -/
+theorem L.Arena.KM.ConRon.Arena.markHyps (c : NIdx) (e : EIdx) : SMono (markHyps c e) := by
+  unfold SMono; intro a r a' hl h
+  rw [markHyps_off hl] at h; cases h; exact SExt.refl _
 smono_derive ConRon.Arena.iotaRecAt
 smono_derive ConRon.Arena.whnfAppIota
 smono_derive ConRon.Arena.whnfApp
@@ -264,12 +276,29 @@ smono_derive ConRon.Arena.powGuard
 smono_derive ConRon.Arena.shiftLeftRefused
 smono_derive ConRon.Arena.shiftLeftGuard
 smono_derive ConRon.Arena.natBinOpResult
-smono_derive ConRon.Arena.reduceNat
+/-- `whnfArg` outside the loops (`hot = false`), and the functions that hand `hot` on. -/
+theorem L.Arena.KM.ConRon.Arena.whnfArg (r : CoreFnsA) (fe : IFEnv) (d : Nat) (e : EIdx)
+    (hR : RecSMono r) : SMono (whnfArg r fe false d e) := hR.whnf d e
+theorem L.Arena.KM.ConRon.Arena.reduceNatByteSize (r : CoreFnsA) (fe : IFEnv) (d : Nat) (b : EIdx)
+    (hR : RecSMono r) : SMono (reduceNatByteSize r fe false d b) := by
+  unfold _root_.ConRon.Arena.reduceNatByteSize; smono_auto
+theorem L.Arena.KM.ConRon.Arena.reduceNatByteGet (r : CoreFnsA) (fe : IFEnv) (d : Nat) (a b : EIdx)
+    (hR : RecSMono r) : SMono (reduceNatByteGet r fe false d a b) := by
+  unfold _root_.ConRon.Arena.reduceNatByteGet; smono_auto
+theorem L.Arena.KM.ConRon.Arena.reduceNat (r : CoreFnsA) (fe : IFEnv) (d : Nat) (e : EIdx)
+    (hR : RecSMono r) : SMono (reduceNat r fe false d e) := by
+  unfold _root_.ConRon.Arena.reduceNat; smono_auto
 smono_derive ConRon.Arena.constValAt
 smono_derive ConRon.Arena.unfoldDefinition
 smono_derive ConRon.Arena.whnfStep
 smono_derive ConRon.Arena.whnfLoop
 smono_derive ConRon.Arena.whnfBody
+/-- `whnfTop` with the switch off is `whnfBody` (`whnfTop_off`). -/
+theorem L.Arena.KM.ConRon.Arena.whnfTop (r : CoreFnsA) (fe : IFEnv) (d : Nat) (e : EIdx)
+    (hR : RecSMono r) : SMono (whnfTop r fe d e) := by
+  unfold SMono; intro a x a' hl h
+  rw [whnfTop_off hl] at h
+  exact (L.Arena.KM.ConRon.Arena.whnfBody r fe d e hR).run hl h
 smono_derive ConRon.Arena.whnfSet
 smono_derive ConRon.Arena.pinSorryAx
 smono_derive ConRon.Arena.unknownConstError

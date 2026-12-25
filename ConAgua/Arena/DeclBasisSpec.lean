@@ -193,7 +193,7 @@ theorem ofReduceOp_refines (p : Prog) (hpa : p.lookup "pin_at" = some pinAtL)
         (AM.res (ofReduceOp (decI w)) a₀); ⊤⦄ := by
   refine triple_post (oro_specW p hpa hp n s₀ w) ?_
   rintro r s' ⟨hl, hm⟩
-  obtain ⟨hmem, hrl, hrun⟩ := oroW_ok hm hS.check.pins hw
+  obtain ⟨hmem, hrl, hrun⟩ := oroW_ok hm hS.check.pins.toPinsR hw
   obtain ⟨hok, hst, hres⟩ := AM.of_run_ok _ _ _ _ hrun
   refine ⟨hl, hok, ?_, ?_, hrl, by rw [hres]⟩
   · rw [hst, hmem]; exact hS

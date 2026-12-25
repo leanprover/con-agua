@@ -191,7 +191,7 @@ theorem famW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
   -- the inductive
   rcases e1 : pinAtW m s1 with _ | ⟨r1, m1⟩
   · rw [e1, famW.k_pin_at.none] at hW; cases hW
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok e1 hS.check.pins h1
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok e1 hS.check.pins.toPinsR h1
   subst m1 r1
   rw [e1, famW.k_pin_at.arm1] at hW
   simp only [List.headD_cons] at hW
@@ -215,7 +215,7 @@ theorem famW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
   -- the constructor
   rcases e2 : pinAtW n1 s2 with _ | ⟨r2, m2⟩
   · rw [e2, famW.k_pin_at_2.none] at hW; cases hW
-  obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok e2 hS1.check.pins h2
+  obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok e2 hS1.check.pins.toPinsR h2
   subst m2 r2
   rw [e2, famW.k_pin_at_2.arm1] at hW
   simp only [List.headD_cons] at hW
@@ -240,7 +240,7 @@ theorem famW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
   -- the recursor
   rcases e3 : pinAtW n2 s3 with _ | ⟨r3, m3⟩
   · rw [e3, famW.k_pin_at_3.none] at hW; cases hW
-  obtain ⟨hm3, hr3, hl3, hrun3⟩ := pinAtW_ok e3 hS2.check.pins h3
+  obtain ⟨hm3, hr3, hl3, hrun3⟩ := pinAtW_ok e3 hS2.check.pins.toPinsR h3
   subst m3 r3
   rw [e3, famW.k_pin_at_3.arm1] at hW
   simp only [List.headD_cons] at hW
@@ -294,7 +294,7 @@ theorem stdW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
   have ex : rdW (m.arr64 (L.tierA EREC (q >>> 40))) (q &&& 1099511627775) = wn := erecKind hwn
   rcases e1 : pinAtW m 31 with _ | ⟨r1, m1⟩
   · rw [e1, stdW.k_pin_at.none] at hW; cases hW
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok e1 hS.check.pins
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok e1 hS.check.pins.toPinsR
   subst m1 r1
   rw [e1] at hW
   have hpn : propextName.run a = .ok (decI (pinW m (1 + (31 : Word).toNat)), a) := by
@@ -331,7 +331,7 @@ theorem stdW_ok {p : Prog} (h : StdProg2 p) {vis : Word}
   simp only [hp, decide_false, Bool.false_eq_true, ↓reduceIte]
   rcases e2 : pinAtW m 32 with _ | ⟨r2, m2⟩
   · rw [e2, stdW.k_pin_at_2.none] at hW; cases hW
-  obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok e2 hS.check.pins
+  obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok e2 hS.check.pins.toPinsR
   subst m2 r2
   rw [e2] at hW
   have hcn : choiceName.run a = .ok (decI (pinW m (1 + (32 : Word).toNat)), a) := by

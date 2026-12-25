@@ -20,7 +20,8 @@ namespace L.Arena
 
 variable (p : Prog)
 
-/-- **`beta_peel` refines `betaPeel t s args i`.** -/
+/-- **`beta_peel` refines `betaPeel false t s args i`** (`true` is for the terms with loose bound
+variables that the partial evaluation of loops makes). -/
 @[refines ConRon.Arena.betaPeel]
 theorem betaPeel_refines (hp : WhnfCoreProg p) (hw : CoreWalkProg p) (n : Nat) (s₀ : St)
     (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
@@ -28,7 +29,7 @@ theorem betaPeel_refines (hp : WhnfCoreProg p) (hw : CoreWalkProg p) (n : Nat) (
     (hsi : s ≤ i) (hia : i ≤ an) (har : SpineR s₀.mem ao an args)
     (hlo : ao.toNat + an.toNat ≤ (spTop s₀.mem).toNat) :
     CoreSpec p (n + 1) "beta_peel" [t, s, ao, an, i]
-      (betaPeel (decE t) s.toNat args i.toNat) decStep s₀ a₀ dn vis fe MM eb ResW :=
+      (betaPeel false (decE t) s.toNat args i.toNat) decStep s₀ a₀ dn vis fe MM eb ResW :=
   betaPeel_refines' p hp hw.instRangeOK n s₀ a₀ dn vis fe MM eb t s ao an i args hS ht hsi hia har hlo
 
 /-- **`pi_residual` refines `piResidual`.** -/

@@ -264,14 +264,14 @@ def romCiL : FunDecl := lfn (id) locals (q, z, p) {
 /-- `rom_cv(id)`: the constant value `romCvT id` at a fresh memo, a 4-word `EREC` record. -/
 -- con-ron: ConRon/Arena/StdAxioms.lean:76-77 ConRon.Arena.propextA
 -- con-ron: ConRon/Arena/StdAxioms.lean:84-85 ConRon.Arena.choiceA
--- con-ron: ConRon/Arena/TrustAxioms.lean:61-62 ConRon.Arena.trueCvA
--- con-ron: ConRon/Arena/TrustAxioms.lean:63-64 ConRon.Arena.trueIntroCvA
--- con-ron: ConRon/Arena/TrustAxioms.lean:65-66 ConRon.Arena.trustCompilerA
--- con-ron: ConRon/Arena/TrustAxioms.lean:67-68 ConRon.Arena.boolCvA
--- con-ron: ConRon/Arena/TrustAxioms.lean:81-83 ConRon.Arena.reduceNatCvA
--- con-ron: ConRon/Arena/TrustAxioms.lean:84-85 ConRon.Arena.reduceBoolCvA
--- con-ron: ConRon/Arena/TrustAxioms.lean:86-87 ConRon.Arena.ofReduceNatA
--- con-ron: ConRon/Arena/TrustAxioms.lean:88-89 ConRon.Arena.ofReduceBoolA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:71-72 ConRon.Arena.trueCvA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:73-74 ConRon.Arena.trueIntroCvA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:75-76 ConRon.Arena.trustCompilerA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:77-78 ConRon.Arena.boolCvA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:91-93 ConRon.Arena.reduceNatCvA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:94-95 ConRon.Arena.reduceBoolCvA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:96-97 ConRon.Arena.ofReduceNatA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:98-99 ConRon.Arena.ofReduceBoolA
 @[no_expose, l_impl ConRon.Arena.propextA ConRon.Arena.choiceA ConRon.Arena.trueCvA ConRon.Arena.trueIntroCvA
   ConRon.Arena.trustCompilerA ConRon.Arena.boolCvA ConRon.Arena.reduceNatCvA
   ConRon.Arena.reduceBoolCvA ConRon.Arena.ofReduceNatA ConRon.Arena.ofReduceBoolA]
@@ -286,8 +286,8 @@ def romCvL : FunDecl := lfn (id) locals (q, z, p) {
 
 /-- `rom_expr_pin(id)`: the expression `romExprT id` at a fresh memo, a handle (the stub
 `rom_expr(id)` of `romStubs`, renamed). -/
--- con-ron: ConRon/Arena/TrustAxioms.lean:109-111 ConRon.Arena.reduceNatDeclPin
--- con-ron: ConRon/Arena/TrustAxioms.lean:105-107 ConRon.Arena.reduceBoolDeclPin
+-- con-ron: ConRon/Arena/TrustAxioms.lean:119-121 ConRon.Arena.reduceNatDeclPin
+-- con-ron: ConRon/Arena/TrustAxioms.lean:115-117 ConRon.Arena.reduceBoolDeclPin
 @[no_expose, l_impl ConRon.Arena.reduceNatDeclPin ConRon.Arena.reduceBoolDeclPin]
 def romExprPinL : FunDecl := lfn (id) locals (q, z, h) {
   if id >= 2 { abort };

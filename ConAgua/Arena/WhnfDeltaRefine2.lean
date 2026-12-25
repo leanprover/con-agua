@@ -225,7 +225,7 @@ theorem callW_rawNatLit (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AS
     simp only [show (2 : Word).toNat = 2 from rfl, show (52 : Word).toNat = 52 from rfl] at hr₁ hr₂
     have hvOK : viewOK s₀.mem h CONST := ⟨hsc, by simpa using hb⟩
     obtain ⟨n_, us_, hview, hn, hu, hnl, hul⟩ := view_const_words s₀.mem a₀ hC.arena.base h hh hvOK g3
-    have hrun := rawNatLit_run_const hC.pins hview
+    have hrun := rawNatLit_run_const hC.pins.toPinsFull hview
     rw [hn, hu] at hrun
     have hbool : ((decI (tfld s₀.mem CONST (tierW h) (idxW h) 0) : NIdx) ==
             decI (pinW s₀.mem 3) &&
@@ -526,12 +526,12 @@ theorem natLitToCtor_refines (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀
     rw [hpv]
     rw [← hm]
     refine ⟨?_, ?_, ?_, ?_⟩
-    · obtain ⟨hok', -, -⟩ := AM.of_run_ok _ _ _ _ ((natLitToConstructor_zero_run hC.pins).trans
+    · obtain ⟨hok', -, -⟩ := AM.of_run_ok _ _ _ _ ((natLitToConstructor_zero_run hC.pins.toPinsFull).trans
         (AM.run_of_ok _ _ hok)); exact hok'
-    · obtain ⟨-, hst', -⟩ := AM.of_run_ok _ _ _ _ ((natLitToConstructor_zero_run hC.pins).trans
+    · obtain ⟨-, hst', -⟩ := AM.of_run_ok _ _ _ _ ((natLitToConstructor_zero_run hC.pins.toPinsFull).trans
         (AM.run_of_ok _ _ hok))
       rw [hst']; exact ⟨MM, hS, KeptAll.refl _ _, StackKept.of_const_frame hfr⟩
-    · obtain ⟨-, -, hres'⟩ := AM.of_run_ok _ _ _ _ ((natLitToConstructor_zero_run hC.pins).trans
+    · obtain ⟨-, -, hres'⟩ := AM.of_run_ok _ _ _ _ ((natLitToConstructor_zero_run hC.pins.toPinsFull).trans
         (AM.run_of_ok _ _ hok))
       rw [hres', hres]; simp only [decH, ← hr]
     · unfold ResH; rw [← hr]; exact hhw
@@ -600,7 +600,7 @@ theorem natLitToCtor_refines (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀
       .ok (decE (r₄.headD 0), AM.st (internE (.app (decE (r₂.headD 0)) (decE (r₃.headD 0))))
         (AM.st (natPredArm (k + 1)) (AM.st (constE (decI (pinW s₀.mem 4))) a₀))) := by
     rw [AM.run_of_ok _ _ hok4, hres4]
-  have hz := natLitToConstructor_succ_run hC.pins k _ _ _ e1 e2 e3
+  have hz := natLitToConstructor_succ_run hC.pins.toPinsFull k _ _ _ e1 e2 e3
   obtain ⟨hok', hst', hres'⟩ := AM.of_run_ok _ _ _ _ hz
   refine ⟨hok', ?_, ?_, ?_⟩
   · rw [hst', ← hm]

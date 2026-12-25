@@ -423,8 +423,14 @@ theorem axiomKind_env
   · exact (AM.fail_ok k13).elim
   obtain ⟨_, _, -, k14⟩ := AM.bind_ok k13
   rcases AM.ite_ok k14 with ⟨-, k15⟩ | ⟨-, k15⟩
-  · obtain ⟨rfl, -⟩ := AM.pure_ok k15; exact EnvGrowDen.of_sameView (sameView_refl _)
-  · obtain ⟨_, _, -, k16⟩ := AM.bind_ok k15; exact (AM.fail_ok k16).elim
+  · obtain ⟨_, _, -, k16⟩ := AM.bind_ok k15
+    rcases AM.ite_ok k16 with ⟨-, k17⟩ | ⟨-, k17⟩
+    · obtain ⟨_, _, -, k18⟩ := AM.bind_ok k17; exact (AM.fail_ok k18).elim
+    · exact hpush k17
+  obtain ⟨_, _, -, k16⟩ := AM.bind_ok k15
+  rcases AM.ite_ok k16 with ⟨-, k17⟩ | ⟨-, k17⟩
+  · obtain ⟨rfl, -⟩ := AM.pure_ok k17; exact EnvGrowDen.of_sameView (sameView_refl _)
+  · obtain ⟨_, _, -, k18⟩ := AM.bind_ok k17; exact (AM.fail_ok k18).elim
 
 /-- **A one-constant declaration's own checks grow the environment by `EnvGrowDen`**: the
 record's constant value `cv` denotes at the start and (by the store's extension) at the end. -/

@@ -206,7 +206,7 @@ theorem gate_find {G : FnName} {T : Option IConstantInfo → AM Bool} {β : Type
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   obtain ⟨s', rfl, hm, -, hpw, -⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ i) h1
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ i) h1
   simp only at hm
   subst hm
   refine pin_stepAny p hp hS h1 ?_
@@ -275,7 +275,7 @@ theorem pinFind (hS : CoreS dn m a vis fe M eb) {i : Word} {r₁ r₂ : List Wor
     m₁ = m ∧ m₂ = m ∧ (pinAt i.toNat).run a = .ok (decI (r₁.headD 0), a) ∧
       (r₂.headD 0 != 0) = (fe.find? (decI (r₁.headD 0))).isSome := by
   obtain ⟨s', rfl, hm, -, hpw, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ i) h1
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ i) h1
   simp only at hm
   subst hm
   obtain ⟨rfl, hfind, hdec⟩ := callW_envFind p hp.toWhnfDeltaProg' n ⟨s'.mem, Locals.init []⟩
@@ -412,9 +412,9 @@ theorem byteOpGuardOfNat_call (hS : CoreS dn m a vis fe M eb) {bv fi : NIdx}
     fun r₄ m₄ a₄ M₄ ⟨f₄, q₄, h₄⟩ hS₄ _ hW₄ => ?_
   have hP : m₄.arr64 PINS = m.arr64 PINS :=
     ((callW_byteFrame hp.cl (by decide) h₄).byte_pins).trans hf1.byte_pins
-  have hbv4 := pinAt_same hS.pins hS₄.pins hP (by decide) hbv
-  have hfi4 := pinAt_same hS.pins hS₄.pins hP (by decide) hfi
-  have hmo : ∃ mo, (pinAt 21).run a₄ = .ok (mo, a₄) := ⟨_, pinAt_run hS₄.pins 21 (by decide)⟩
+  have hbv4 := pinAt_same hS.pins.toPinsFull hS₄.pins.toPinsFull hP (by decide) hbv
+  have hfi4 := pinAt_same hS.pins.toPinsFull hS₄.pins.toPinsFull hP (by decide) hfi
+  have hmo : ∃ mo, (pinAt 21).run a₄ = .ok (mo, a₄) := ⟨_, pinAt_run hS₄.pins.toPinsFull 21 (by decide)⟩
   obtain ⟨mo, hmo⟩ := hmo
   have hT : ∀ u : Bool, (natModName >>= fun mo => (pure (u && (fe.find? bv).isSome &&
       (fe.find? fi).isSome && (fe.find? mo).isSome) : AM Bool)).run a₄ =
@@ -506,16 +506,16 @@ theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   · rw [h1] at hW; cases hW
   rw [h1, bW_some] at hW
   obtain ⟨s₁, rfl, hm1, -, hr1, hsz⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 61) h1
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ 61) h1
   simp only at hm1; rw [hm1] at hW
   rcases h2 : callW p n "pin_at" [62] m with _ | ⟨r₂, m₂⟩
   · rw [h2] at hW; cases hW
   rw [h2, bW_some] at hW
   obtain ⟨s₂, rfl, hm2, -, hr2, hgt⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ 62) h2
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ 62) h2
   simp only at hm2; rw [hm2] at hW
-  have hbv := pinAt_runLit hS.pins 58 (by decide) (by decide)
-  have hfi := pinAt_runLit hS.pins 59 (by decide) (by decide)
+  have hbv := pinAt_runLit hS.pins.toPinsFull 58 (by decide) (by decide)
+  have hfi := pinAt_runLit hS.pins.toPinsFull 59 (by decide) (by decide)
   have hrun : (byteOpGuard fe (decI c)).run a =
       (if (decI c : NIdx) == decI (r₁.headD 0) then byteArraySupported fe
        else if (decI c : NIdx) == decI (r₂.headD 0) then
@@ -547,8 +547,8 @@ theorem byteOpGuard_call (hS : CoreS dn m a vis fe M eb) {c : Word} (hc : HW c)
   rw [h3, bW_some] at hW
   have hP : m₃.arr64 PINS = m.arr64 PINS := (callW_byteFrame hp.cl (by decide) h3).byte_pins
   refine coreRef_bind (byteArraySupported_call hp hS h3) fun M₃ hS₃ => ?_
-  have hbv3 := pinAt_same hS.pins hS₃.pins hP (by decide) hbv
-  have hfi3 := pinAt_same hS.pins hS₃.pins hP (by decide) hfi
+  have hbv3 := pinAt_same hS.pins.toPinsFull hS₃.pins.toPinsFull hP (by decide) hbv
+  have hfi3 := pinAt_same hS.pins.toPinsFull hS₃.pins.toPinsFull hP (by decide) hfi
   by_cases h0 : r₃.headD 0 = 0
   · rw [ite_eq_left h0, Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨rfl, rfl⟩ := hW

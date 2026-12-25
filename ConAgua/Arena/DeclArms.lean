@@ -268,7 +268,7 @@ def trustCompilerOkL : FunDecl := lfn (vis, q) locals (n, e, p) {
 }
 
 /-- `reduce_op_cv_a(c)`: the pinned type of the reduce operation `c`. -/
--- con-ron: ConRon/Arena/TrustAxioms.lean:91-95 ConRon.Arena.reduceOpCvA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:101-105 ConRon.Arena.reduceOpCvA
 @[no_expose, l_impl ConRon.Arena.reduceOpCvA]
 def reduceOpCvAL : FunDecl := lfn (c) locals (rn, p) {
   rn := call pin_at(42);
@@ -315,7 +315,7 @@ def reduceElemOkL : FunDecl := lfn (vis, c) locals (rn, nn, f, r, na, e, bn, p) 
 }
 
 /-- `of_reduce_op(n)`: the reduce operation an `ofReduce*` axiom speaks about. -/
--- con-ron: ConRon/Arena/TrustAxioms.lean:52-57 ConRon.Arena.ofReduceOp
+-- con-ron: ConRon/Arena/TrustAxioms.lean:62-67 ConRon.Arena.ofReduceOp
 @[no_expose, l_impl ConRon.Arena.ofReduceOp]
 def ofReduceOpL : FunDecl := lfn (n) locals (orn, r) {
   orn := call pin_at(44);
@@ -325,7 +325,7 @@ def ofReduceOpL : FunDecl := lfn (n) locals (orn, r) {
 }
 
 /-- `of_reduce_pin_a(n)`: the pin an `ofReduce*` axiom is matched against. -/
--- con-ron: ConRon/Arena/TrustAxioms.lean:97-101 ConRon.Arena.ofReducePinA
+-- con-ron: ConRon/Arena/TrustAxioms.lean:107-111 ConRon.Arena.ofReducePinA
 @[no_expose, l_impl ConRon.Arena.ofReducePinA]
 def ofReducePinAL : FunDecl := lfn (n) locals (orn, p) {
   orn := call pin_at(44);
@@ -355,7 +355,7 @@ def ofReduceAxOkL : FunDecl := lfn (vis, q) locals (nm, c, e, p) {
 /-! ## The reduce-operation install pin -/
 
 /-- `reduce_decl_pin(c)`: the pinned defining expression of the reduce operation `c`. -/
--- con-ron: ConRon/Arena/TrustAxioms.lean:113-117 ConRon.Arena.reduceDeclPin
+-- con-ron: ConRon/Arena/TrustAxioms.lean:123-127 ConRon.Arena.reduceDeclPin
 @[no_expose, l_impl ConRon.Arena.reduceDeclPin]
 def reduceDeclPinL : FunDecl := lfn (c) locals (rn, e) {
   rn := call pin_at(42);
@@ -365,9 +365,9 @@ def reduceDeclPinL : FunDecl := lfn (c) locals (rn, e) {
 }
 
 /-- `reduce_cert_var(c)`: `fvar 0` at the element type (`Nat` for `reduceNat`, else `Bool`). -/
--- con-ron: ConRon/Arena/TrustAxioms.lean:119-122 ConRon.Arena.reduceCertVar
--- con-ron: ConRon/Arena/TrustAxioms.lean:76-79 ConRon.Arena.reduceElemTy
--- con-ron: ConRon/Arena/TrustAxioms.lean:70-74 ConRon.Arena.reduceElemName
+-- con-ron: ConRon/Arena/TrustAxioms.lean:129-132 ConRon.Arena.reduceCertVar
+-- con-ron: ConRon/Arena/TrustAxioms.lean:86-89 ConRon.Arena.reduceElemTy
+-- con-ron: ConRon/Arena/TrustAxioms.lean:80-84 ConRon.Arena.reduceElemName
 @[no_expose, l_impl ConRon.Arena.reduceCertVar ConRon.Arena.reduceElemTy ConRon.Arena.reduceElemName]
 def reduceCertVarL : FunDecl := lfn (c) locals (rn, n, t, r) {
   rn := call pin_at(42);
@@ -474,7 +474,7 @@ def checkQuotRecordL : FunDecl := lfn (vis, k, q) locals (e, r, w) {
 quotient package's record (`check_quot_record`, slot `4`); else the constant check and the five
 recognised axioms: the standard two, `Lean.trustCompiler`, the `ofReduce*` pair; `propext`/`choice`
 of another shape and every other axiom decline; `sorryAx` is skipped. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:92-173 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclAxiom : FunDecl := lfn (i, vis) locals (p, n, s, e, z, w, a, b) {
   p := call erec_ci(i, 0);
@@ -553,7 +553,7 @@ member the structural-`Nat` gate, for a `byteOpNames` member the byte array oper
 (`check_byte_op`), for a `natDivModNames` member the pin gate over the ROM's variants
 (`rom_pin_sets()`), the old string-literal rule's (`check_of_list_gate`, which passes any other
 name); and the push. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:92-173 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclDefn : FunDecl := lfn (i, vis) locals (p, n, z, v, no, nl, c, po, pl, w) {
   p := call erec_ci(i, 1);
@@ -578,7 +578,7 @@ def checkDeclDefn : FunDecl := lfn (i, vis) locals (p, n, z, v, no, nl, c, po, p
 }
 
 /-- `check_decl_thm(i, vis)`: the `.thmDecl` arm. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:92-173 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclThm : FunDecl := lfn (i, vis) locals (p, z, w) {
   p := call erec_ci(i, 2);
@@ -591,7 +591,7 @@ def checkDeclThm : FunDecl := lfn (i, vis) locals (p, z, w) {
 /-- `check_decl_opaque(i, vis)`: the `.opaqueDecl` arm: the opaque check, then for
 `Lean.reduceNat`/`Lean.reduceBool` (`reduceOpNames`, pin slots `43`, `44`) the pin gate, and the
 push. -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:92-173 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
   p := call erec_ci(i, 0);
@@ -611,7 +611,7 @@ def checkDeclOpaque : FunDecl := lfn (i, vis) locals (p, n, v, z, u, a, b, w) {
 
 /-- `check_decl_quot(i, vis)`: the `.quotDecl` arm: `check_quot_record` at the record's slot
 (`DECL` word 7: `1` type, `2` ctor, `3` lift, else ind). -/
--- con-ron: ConRon/Arena/CheckDecl.lean:74-164 ConRon.Arena.checkDeclKind
+-- con-ron: ConRon/Arena/CheckDecl.lean:92-173 ConRon.Arena.checkDeclKind
 @[no_expose, l_impl ConRon.Arena.checkDeclKind]
 def checkDeclQuot : FunDecl := lfn (i, vis) locals (kw, k, p, w) {
   kw := DECL.u64[7 + 8 * i];

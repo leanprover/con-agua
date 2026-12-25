@@ -58,21 +58,9 @@ l_model nameSemiOutParam_specW (p : Prog) (hf : p.lookup "name_semi_out_param" =
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
-l_model nameMissing_specW (p : Prog) (hf : p.lookup "name_missing" = some nameMissingL)
-  fns [hf ↦ nameMissingW list]
-  specs [callW_spec p n "pool_room", callW_spec p n "intern_nstr"]
-  grind [arena_grind] fold [tierW, idxW, erRd]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
-
-l_model annWitness_specW (p : Prog) (hf : p.lookup "ann_witness" = some annWitnessL)
-  fns [hf ↦ annWitnessW list]
-  specs [callW_spec p n "e_view", callW_spec p n "view_ls_len", callW_spec p n "name_missing", callW_spec p n "env_find"]
-  grind [arena_grind] fold [tierW, idxW, erRd]
-  extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
-
 l_model annIdentBody_specW (p : Prog) (hf : p.lookup "ann_ident_body" = some annIdentBodyL)
   fns [hf ↦ annIdentBodyW list]
-  specs [callW_spec p n "e_view", callW_spec p n "intern_bvar", callW_spec p n "ann_witness"]
+  specs [callW_spec p n "e_view"]
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 

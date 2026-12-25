@@ -170,7 +170,7 @@ theorem cmpV_tjobSI {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
       obtain ⟨hP, hnd⟩ := hpre j'.toNat (by omega)
       obtain ⟨hx', hdk⟩ := H.hden _ hj'
       obtain ⟨hw', -⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
-        H.hpI hw hj' hx' hdk hP.envWF hnd hrj
+        H.hpI H.hal hw hj' hx' hdk hP.envWF hnd hrj
       exact ErrClaimV.cons_ok hj' hrj
         (ih r' a₁ hR' hw' hrest fun c hc' => hc c (List.mem_cons_of_mem _ hc'))
   have hW := walk cs r₀ a'.worker (hstart r₀ hz hI0) (WorkerOK.start hst) hruns hcs

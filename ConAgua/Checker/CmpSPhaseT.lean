@@ -41,10 +41,10 @@ theorem poolHypsS_I {bC bS : ByteArray} (PC : PhaseC bC bS)
     {IC : IStreamIndex} {sI : AState} (hidx : buildIndex PC.recsC.toArray PC.sG = .ok (.ok IC, sI))
     {σ : Type} (Rel : σ → AState → Prop) (Call : Nat → σ → σ → Prop) :
     ∃ (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration),
-      StateOK sI ∧ RecordSpec PC.ipins pinsP ∧ PersPinSets PC.ipins ∧
+      StateOK sI ∧ RecordSpec false PC.ipins pinsP ∧ PersPinSets PC.ipins ∧
       (∀ x ∈ PC.dsS.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl sI.store x = some d) ∧
       PinsDenote sI.store PC.ipins pinsP ∧
-      IndexDenotes sI.store PC.IS (ConLeche.Cached.buildIndex dsP.toArray) ∧ PersIFBase PC.IS.base ∧
+      IndexDenotes sI.store PC.IS (ConLeche.Cached.buildIndex false dsP.toArray) ∧ PersIFBase PC.IS.base ∧
       sI.store.scratchOn = false ∧
       ((∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < PC.dsS.size), Rel r a → Call k r r' →
         (∃ env, FoldOK env (PC.IS.view k) (AM.st enterScratch a)) →
@@ -56,6 +56,7 @@ theorem poolHypsS_I {bC bS : ByteArray} (PC : PhaseC bC bS)
   obtain ⟨dsSP, hdenS⟩ := ho.den
   obtain ⟨-, hxF, -, -, hIS, hpIS⟩ :=
     buildIndex_run constsSpec tablesSpec ho.drv ho.pp ho.off ho.pd hdenS PC.idx
+  rw [ho.al] at hIS
   -- the challenge
   obtain ⟨-, hxFG, -, -, hoC⟩ := PC.out
   obtain ⟨_, hdenC⟩ := hoC.den
@@ -68,14 +69,14 @@ theorem poolHypsS_I {bC bS : ByteArray} (PC : PhaseC bC bS)
       Frontend.denoteDecl sI.store PC.dsS[i] = some dsSP[i] := fun i hi => by
     obtain ⟨hi', h⟩ := hget i (by simpa using hi)
     exact ⟨hi', Frontend.denoteDecl_ext hxEI (by simpa using h)⟩
-  have hrec : RecordSpec PC.ipins PC.pins :=
+  have hrec : RecordSpec false PC.ipins PC.pins :=
     recordSpec CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge
   have hPD := PinsDenote.mono hxGI PC.ipins PC.pins hoC.pinsDn
   refine ⟨PC.pins, dsSP, hstI.state, hrec, ho.pps, fun x hx => ⟨ho.pd x hx, ?_⟩, hPD, hIS', hpIS,
     hoffI, fun hstep =>
-    { hrec := hrec, hpush := kernelPushes _, hpp := ho.pps,
+    { hrec := hrec, hpush := kernelPushes _ _, hpp := ho.pps,
       hpinsOK := hoC.drv.pins.pmono hoC.pp (PExt.of_ext hxGI) hpI',
-      hpersPins := hoC.pp.mono hpI', hpins := hPD, hpd := ho.pd, hlen := by simpa using hlen,
+      hpersPins := hoC.pp.mono hpI', hal := by rw [hpI']; exact hoC.al, hpins := hPD, hpd := ho.pd, hlen := by simpa using hlen,
       hden := hden', hI := hIS', hpI := hpIS, hstep := hstep }⟩
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
   obtain ⟨_, hd⟩ := hden' i (by simpa using hi)
@@ -104,11 +105,13 @@ theorem poolHypsJ_ofPI {bC bS : ByteArray} (PC : PhaseC bC bS)
   obtain ⟨dsSP, hdenS⟩ := ho.den
   obtain ⟨-, hxF, -, -, hIS, hpIS⟩ :=
     buildIndex_run constsSpec tablesSpec ho.drv ho.pp ho.off ho.pd hdenS PC.idx
+  rw [ho.al] at hIS
   -- the challenge
   obtain ⟨-, hxFG, -, -, hoC⟩ := PC.out
   obtain ⟨dsP, hdenC⟩ := hoC.den
   obtain ⟨hstI, hxGI, hpI', -, hI, hpI⟩ :=
     buildIndex_run constsSpec tablesSpec hoC.drv hoC.pp hoC.off hoC.pd hdenC hidx
+  rw [hoC.al] at hI
   have hxEI : Ext PC.sE.store sI.store := hxF.trans (hxFG.trans hxGI)
   have hxFI : PExt PC.sF.store sI.store := PExt.of_ext (hxFG.trans hxGI)
   have hIS' := hIS.pmono hpIS hxFI
@@ -116,9 +119,9 @@ theorem poolHypsJ_ofPI {bC bS : ByteArray} (PC : PhaseC bC bS)
   obtain ⟨partsS, hcovS, -, hincS, haccS⟩ := hPS
   obtain ⟨hlenS, hgetS⟩ := denoteDecls_getElem hdenS
   have hpure := pooled_fold_records
-    (recordSpec CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge) (kernelPushes PC.pins)
+    (recordSpec CoreSpec.of_core ConRon.Bridge.Inductives.indSpec_of_bridge) (kernelPushes false PC.pins)
     ho.pps hstI.state (hoC.drv.pins.pmono hoC.pp (PExt.of_ext hxGI) hpI') (hoC.pp.mono hpI')
-    (PinsDenote.mono hxGI PC.ipins PC.pins hoC.pinsDn) ho.pd (by simpa using hlenS)
+    (by rw [hpI']; exact hoC.al) (PinsDenote.mono hxGI PC.ipins PC.pins hoC.pinsDn) ho.pd (by simpa using hlenS)
     (fun i hi => by
       obtain ⟨hi', h⟩ := hgetS i (by simpa using hi)
       exact ⟨hi', Frontend.denoteDecl_ext hxEI (by simpa using h)⟩)
@@ -142,7 +145,7 @@ theorem poolHypsJ_ofPI {bC bS : ByteArray} (PC : PhaseC bC bS)
       (hcvm.pmono hx)⟩⟩,
     hoC.pps, fun x hx => ⟨hoC.pd x hx, ?_⟩, hPD, fun hstep =>
     { hrec := hrec, hpp := hoC.pps, hpinsOK := hoC.drv.pins.pmono hoC.pp (PExt.of_ext hxGI) hpI',
-      hpersPins := hoC.pp.mono hpI', hpins := hPD, hpd := hoC.pd, hden := hden', hI := hI,
+      hpersPins := hoC.pp.mono hpI', hal := by rw [hpI']; exact hoC.al, hpins := hPD, hpd := hoC.pd, hden := hden', hI := hI,
       hpI := hpI, hIS := hIS', hpIS := hpIS, hndS := hndS, hmates := hmates, hstep := hstep }⟩
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
   obtain ⟨_, hd⟩ := hden' i (by simpa using hi)

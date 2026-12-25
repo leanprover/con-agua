@@ -45,6 +45,8 @@ structure OutC (s : AState) (ds : Array IDeclaration) (ipins : List INatOpPinSet
   off : s.store.scratchOn = false
   drv : DriverOK s
   pp : PersPins s
+  /-- No axiom of the input is installed (`ConAgua.config`). -/
+  al : s.pins.allowAxioms = false
   pinsDn : PinsDenote s.store ipins pins
   pps : PersPinSets ipins
   pd : ∀ x ∈ ds.toList, PersDecl x
@@ -54,7 +56,7 @@ structure OutC (s : AState) (ds : Array IDeclaration) (ipins : List INatOpPinSet
 
 theorem StagesOut.outC {s : AState} {ds : Array IDeclaration} {ipins : List INatOpPinSet}
     {pins : List ConLeche.NatOpPinSet} (h : StagesOut s ds ipins pins) : OutC s ds ipins pins :=
-  ⟨h.off, h.drv, h.pp, h.pinsDn, h.pps, h.pd, h.den, h.front, h.quot⟩
+  ⟨h.off, h.drv, h.pp, h.al, h.pinsDn, h.pps, h.pd, h.den, h.front, h.quot⟩
 
 /-- The side records are the records, or axioms. -/
 theorem sideRecordsGo_mem : ∀ (ds out r : List IDeclaration) (s s' : AState),
@@ -94,7 +96,7 @@ theorem PhaseC.out {bC bS : ByteArray} (PC : PhaseC bC bS) :
     PC.sH = PC.sG ∧ Ext PC.sF.store PC.sG.store ∧ PC.sG.pins = PC.sF.pins ∧
       PC.sG.caches = PC.sF.caches ∧ OutC PC.sG PC.recsC.toArray PC.ipins PC.pins := by
   obtain ⟨⟨hA, hB, hC⟩, hCS, hDS⟩ := PC.pfx
-  obtain ⟨hoff, hst, hpp, hipins, hpps, -, hpersPre, hpersRC, rcC, rcS, preC, hclC, -,
+  obtain ⟨hoff, hst, hpp, hal, hipins, hpps, -, hpersPre, hpersRC, rcC, rcS, preC, hclC, -,
     hrelPre, hrelC, -⟩ := stagesC_frame (chunksC := [bC]) (chunksS := [bS]) hA hB hC hCS hDS PC.pinsR
   have ho := StagesOut.cmp PC.pfx PC.pinsR
   obtain ⟨_, hdenS⟩ := ho.den
@@ -118,7 +120,7 @@ theorem PhaseC.out {bC bS : ByteArray} (PC : PhaseC bC bS) :
   have hxEG : Ext PC.sE.store PC.sG.store := hxF.trans hstepG.ext
   obtain ⟨hcG, hpG⟩ := (keeps_preparePrelude PC.pre PC.rC.decls).run PC.prep
   refine ⟨hHG', hstepG.ext, hpG, hcG, by rw [hstepG.scratch]; exact hoffF, hstG,
-    hpp.mono (by rw [hstepG.pins, hpF]), PinsDenote.mono hxEG _ _ hipins, hpps,
+    hpp.mono (by rw [hstepG.pins, hpF]), by rw [hstepG.pins, hpF]; exact hal, PinsDenote.mono hxEG _ _ hipins, hpps,
     fun x hx => hpR x (by simpa using hx), ⟨_, by simpa using hdenR⟩, ?_, ?_⟩
   · have hpre := builtinPreludeE_front hB
     have hrc := parseChunks_front hC

@@ -164,7 +164,7 @@ mates `matesU`, whose index's view (`SolView`) and mates denote at every persist
 (`CvMatesDen`, for the verdict: the cone's culprit reads back). -/
 def JobSpec (pins : List INatOpPinSet) (pinsP : List ConLeche.NatOpPinSet) :
     Option ISolution → AState → Prop
-  | none, _ => RecordSpec pins pinsP
+  | none, _ => RecordSpec false pins pinsP
   | some J, a => ∃ envS matesU, RecordSpecC pins pinsP J envS matesU ∧
       ∀ s : AState, ConRon.Bridge.StateOK s → ConRon.Bridge.PExt a.store s.store →
         IFEnvOK envS (SolView J) s ∧ MatesDen s.store J.mates matesU ∧
@@ -192,16 +192,16 @@ theorem JobSpec.keep {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinS
     {J : Option ISolution} {a s s' : AState} (h : JobSpec pins pinsP J a)
     (hx : ConRon.Bridge.PExt a.store s.store) (hok : ConRon.Bridge.StateOK s)
     {env : ConLeche.Env} {I : IStreamIndex} {k : Nat} {pd : IDeclaration} {d : ConLeche.Declaration}
-    (hF : ConRon.Bridge.FoldOK env (I.view k) s) (hPD : ConRon.Bridge.PinsDenote s.store pins pinsP)
-    (hd : Frontend.denoteDecl s.store pd = some d)
+    (hF : ConRon.Bridge.FoldOK env (I.view k) s) (hal : s.pins.allowAxioms = false)
+    (hPD : ConRon.Bridge.PinsDenote s.store pins pinsP) (hd : Frontend.denoteDecl s.store pd = some d)
     (hrc : recordCheck V pins J I k pd s = .ok ((), s')) :
     ConRon.Bridge.StateOK s' ∧ Ext s.store s'.store ∧ s'.pins = s.pins := by
   cases J with
-  | none => obtain ⟨h1, h2, h3, -⟩ := h hF hPD hd hrc; exact ⟨h1, h2, h3⟩
+  | none => obtain ⟨h1, h2, h3, -⟩ := h hF hal hPD hd hrc; exact ⟨h1, h2, h3⟩
   | some J =>
     obtain ⟨envS, matesU, hC, hall⟩ := h
     obtain ⟨h1, h2, -⟩ := hall s hok hx
-    obtain ⟨h1, h2, h3, -⟩ := hC hF hPD hd h1 h2 hrc
+    obtain ⟨h1, h2, h3, -⟩ := hC hF hal hPD hd h1 h2 hrc
     exact ⟨h1, h2, h3⟩
 
 /-- **The memory's half of the job relation**, against the worker's twin state `a` and the
@@ -213,7 +213,7 @@ structure JobM (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name) (
     (J : Option ISolution) (I : IStreamIndex) (m : Mem) (a : AState) : Prop where
   arena : ArenaD m a
   core : CoreR m a.caches
-  pinsR : PinsR m a.pins
+  pinsR : PinsC m a.pins
   mode : ModeOK m
   idx : IndexR m I
   below : OwnBelow m
@@ -965,7 +965,7 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
     have hrc : recordCheck V pins J I k.toNat ds[k.toNat] a1 = .ok ((), a5) := by
       show (checkRecord V pins J (I.view k.toNat) ds[k.toNat] >>= fun _ => pure ()).run a1 = _
       rw [StateT.run_bind, hrun5]; rfl
-    obtain ⟨hst5, hext5, hp5⟩ := hrec.keep hx1a hok1 hF1 hPD1 hd1 hrc
+    obtain ⟨hst5, hext5, hp5⟩ := hrec.keep hx1a hok1 hF1 hT3.stage.check.pins.cfg.axioms hPD1 hd1 hrc
     -- `scratch_drop`
     rw [recordJobE.k_check_record_sol.arm1, recordJobE.j1.arm1]
     rcases c6 : callE p n "scratch_drop" [] m5 with e | ⟨r6, m6⟩

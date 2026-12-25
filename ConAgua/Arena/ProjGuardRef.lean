@@ -321,11 +321,13 @@ def LKept {α : Type} (op : AM α) : Prop :=
 
 /-- **The knot's `whnf` and `infer_io` runs keep level readbacks** (the twin's store only grows
 across them, `knot_smono`). -/
-theorem knot_lkept (mode : ConLeche.CheckMode) (eager : Bool) (fe : IFEnv) (F d : Nat) (e : EIdx) :
-    LKept ((coreKnot mode eager fe id F).whnf d e) ∧
-      LKept ((coreKnot mode eager fe id F).inferIO d e) :=
-  ⟨fun _ _ _ h hh l hd => (((knot_smono mode fe F eager).whnf d e).run h).ext.lss.ls.lvl hh l hd,
-    fun _ _ _ h hh l hd => (((knot_smono mode fe F eager).inferIO d e).run h).ext.lss.ls.lvl hh l hd⟩
+theorem knot_lkept {mode : ConLeche.CheckMode} {eager : Bool} {fe : IFEnv} {F d : Nat} {e x : EIdx}
+    {a a' : AState} (hl : a.pins.loopPartialEval = false)
+    (h : ((coreKnot mode eager fe id F).whnf d e).run a = .ok (x, a') ∨
+      ((coreKnot mode eager fe id F).inferIO d e).run a = .ok (x, a')) :
+    ∀ hh l, denoteL a.store.ls hh = some l → denoteL a'.store.ls hh = some l := fun hh l hd =>
+  h.elim (fun h => (((knot_smono mode fe F eager).whnf d e).run hl h).ext.lss.ls.lvl hh l hd)
+    fun h => (((knot_smono mode fe F eager).inferIO d e).run hl h).ext.lss.ls.lvl hh l hd
 
 theorem GsDen.keep {a a' : AState} {gs : Word} {l : ConLeche.Level} (h : GsDen a gs l)
     (hk : ∀ h l, denoteL a.store.ls h = some l → denoteL a'.store.ls h = some l) : GsDen a' gs l :=
@@ -598,13 +600,13 @@ theorem cgr_ref (n F : Nat) (hk : KnotUpTo p n) (hnF : n ≤ F) (hn62 : n ≤ 2 
     (fun hG => (hG k hkn').inferIO F _ a dn vis fe M eb mode _ _ (by omega) (by omega) hs hdw)
     fun r₁ m₁ _ h₁ => RefE.after_core (w := id) h₁ fun M₁ hS₁ hSt₁ => ?_
   rw [cgrE.k_infer_io.arm1, hRW]
-  have hG₁ := hG.keep ((knot_lkept _ _ _ _ _ _).2 _ _ _ (AM.run_of_ok _ _ h₁.run))
+  have hG₁ := hG.keep (knot_lkept hs.rel.pins.cfg.loops (.inr (AM.run_of_ok _ _ h₁.run)))
   have hs₁ : SlotPre ⟨m₁, Locals.init []⟩ _ dn vis fe M₁ eb mode := ⟨hS₁, hm4, hebm⟩
   refine RefE.bind_callE (fun _ => cgrE.k_whnf.none ..)
     (hK.whnf F _ _ dn vis fe M₁ eb mode _ _ (by omega) (by omega) hs₁ h₁.resOk)
     (fun hG => (hG k hkn').whnf F _ _ dn vis fe M₁ eb mode _ _ (by omega) (by omega) hs₁ h₁.resOk)
     fun r₂ m₂ _ h₂ => RefE.after_core (w := id) h₂ fun M₂ hS₂ hSt₂ => ?_
-  have hG₂ := hG₁.keep ((knot_lkept _ _ _ _ _ _).1 _ _ _ (AM.run_of_ok _ _ h₂.run))
+  have hG₂ := hG₁.keep (knot_lkept hS₁.pins.cfg.loops (.inl (AM.run_of_ok _ _ h₂.run)))
   by_cases g1n : tagW (r₂.headD 0) ≠ 2
   · rw [cgrE.k_whnf.abort1 _ _ _ _ _ _ _ _ _ _ g1n]
     have g1 := g1n

@@ -59,7 +59,7 @@ theorem pin_step {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List Wor
     CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨-, -, hi, hr⟩ := callW_pinAt p hp.pinAt n m i rp mp hc hi51
   refine coreRef_congr ?_ h
-  rw [StateT.run_bind, pinAt_run hS.pins _ hi, except_ok_bind, hr]
+  rw [StateT.run_bind, pinAt_run hS.pins.toPinsFull _ hi, except_ok_bind, hr]
 
 /-- **A `pin_word(53)` read, then the rest**: the twin's `pinZeroLevel`. -/
 theorem pinWord_step {β : Type} [Inhabited β] {f : LIdx → AM β} {dec : List Word → β}
@@ -69,7 +69,7 @@ theorem pinWord_step {β : Type} [Inhabited β] {f : LIdx → AM β} {dec : List
     CoreRef (pinZeroLevel >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨-, -, hr⟩ := callW_pinWord p hp.pinWord n m 53 rp mp hc
   refine coreRef_congr ?_ h
-  rw [StateT.run_bind, pinZeroLevel_run hS.pins, except_ok_bind, hr]; rfl
+  rw [StateT.run_bind, pinZeroLevel_run hS.pins.toPinsFull, except_ok_bind, hr]; rfl
 
 /-- **The `∀` tail as the last step.** -/
 theorem faEq_step (hS : CoreS dn m a vis fe M eb) {ty X Y w : Word} (hty : HW ty) (hX : HW X)
@@ -86,7 +86,7 @@ theorem pin_stepAny {β : Type} [Inhabited β] {f : NIdx → AM β} {dec : List 
     (h : CoreRef (f (decI (rp.headD 0))) a dec dn m vis fe M eb r m' ok) :
     CoreRef (pinAt i.toNat >>= f) a dec dn m vis fe M eb r m' ok := by
   obtain ⟨s', -, -, -, -, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ i) hc
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ i) hc
   refine coreRef_congr ?_ h
   rw [StateT.run_bind, hrun, except_ok_bind]
 
@@ -156,7 +156,7 @@ theorem mkForall_call (hS : CoreS dn m a vis fe M eb) {t b : Word}
 theorem pinAt_st (hS : CoreS dn m a vis fe M eb) {w : Word} {k : Nat} (hw : w.toNat = k)
     (h : callW p n "pin_at" [w] m = some (r, m')) : AM.st (pinAt k) a = a := by
   obtain ⟨s', -, -, -, -, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ w) h
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ w) h
   subst hw; unfold AM.st; rw [hrun]
 
 /-- **The tail `lpFreeTyIs`** at a memory whose record pool is the one `found`, `q` were read at. -/

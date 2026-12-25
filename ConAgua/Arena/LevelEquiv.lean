@@ -43,7 +43,7 @@ namespace L.Arena
 
 /-! ## The normal-form stage -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:397-400 ConLeche.Level.leqNF -/
+/-- con-leche: ConLeche/Kernel/Level.lean:387-390 ConLeche.Level.leqNF -/
 @[no_expose, l_impl ConLeche.Level.leqNF]
 def leqNF : FunDecl := lfn (l, r) locals (c, d, a, b, mm, z) {
   c := call is_simple(l);
@@ -55,7 +55,7 @@ def leqNF : FunDecl := lfn (l, r) locals (c, d, a, b, mm, z) {
   return z
 }
 
-/-- con-leche: ConLeche/Kernel/Level.lean:408-416 ConLeche.Level.isEquivNF -/
+/-- con-leche: ConLeche/Kernel/Level.lean:398-406 ConLeche.Level.isEquivNF -/
 @[no_expose, l_impl ConLeche.Level.isEquivNF]
 def equivNF : FunDecl := lfn (l, r) locals (g, a, b, c, d, mm, z) {
   (g, a, b) := call lv_node(r);
@@ -75,7 +75,7 @@ def equivNF : FunDecl := lfn (l, r) locals (g, a, b, c, d, mm, z) {
 
 /-! ## `lv_leq_top(l, r)`: `leq` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:402-406 ConLeche.Level.leq -/
+/-- con-leche: ConLeche/Kernel/Level.lean:392-396 ConLeche.Level.leq -/
 @[no_expose, l_impl ConLeche.Level.leq]
 def lvLeqTop : FunDecl := lfn (l, r) locals (a, b, z) {
   z := call lv_eq(l, r);
@@ -90,7 +90,7 @@ def lvLeqTop : FunDecl := lfn (l, r) locals (a, b, z) {
 
 /-! ## `lv_equiv(l, r)`: `isEquiv` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:418-424 ConLeche.Level.isEquiv -/
+/-- con-leche: ConLeche/Kernel/Level.lean:408-414 ConLeche.Level.isEquiv -/
 @[no_expose, l_impl ConLeche.Level.isEquiv]
 def lvEquiv : FunDecl := lfn (l, r) locals (a, b, z) {
   z := call lv_eq(l, r);
@@ -148,7 +148,7 @@ l_model lvEquiv_spec (p : Prog) (hp : NormProg p) (hpe : p.lookup "lv_equiv" = s
 
 /-! ## `lv_equivs(a, n, b, k)`: `isEquivList` -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:426-431 ConLeche.Level.isEquivList -/
+/-- con-leche: ConLeche/Kernel/Level.lean:416-421 ConLeche.Level.isEquivList -/
 @[no_expose, l_impl ConLeche.Level.isEquivList]
 def lvEquivs : FunDecl := lfn (a, n, b, k) locals (z) {
   if n == 0 || k == 0 { return u64(n == k) };
@@ -171,7 +171,7 @@ l_model lvEquivs_spec (p : Prog) (hp : NormProg p) (hpe : p.lookup "lv_equiv" = 
 fresh heap (the top reset to `0`). The verdict cache `lvlEqC` is `lvl_eq_c`'s, in front of this
 function (`CoreLevels.lean`); this is the uncached computation (`LevelArena.lean`,
 `lvlEq_refines`). -/
--- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+-- con-ron: ConRon/Arena/CoreDefs.lean:120-134 ConRon.Arena.lvlEq?
 @[no_expose, l_impl ConRon.Arena.lvlEq?]
 def lvlEqL : FunDecl := lfn (u, v) locals (z) {
   CTL.u64[192] := 0;
@@ -219,7 +219,7 @@ theorem lsNode_spec (p : Prog) (hp : p.lookup "ls_node" = some lsNode) (n : Nat)
 
 /-- con-ron's `lvlsEq?` (`Arena/Core.lean:155`) on two level-list handles: `isEquivList` on their
 slices, on a fresh heap; the verdict cache `lvlsEqC` is not represented (as for `lvl_eq`). -/
--- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq?
+-- con-ron: ConRon/Arena/CoreDefs.lean:136-151 ConRon.Arena.lvlsEq?
 @[no_expose, l_impl ConRon.Arena.lvlsEq?]
 def lvlsEqL : FunDecl := lfn (us, vs) locals (a, n, b, k, z) {
   (a, n) := call ls_node(us);

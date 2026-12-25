@@ -24,6 +24,7 @@ import ConAgua.Arena.IndInstallSpec.BlockCapsAt
 import ConAgua.L.ModelGen
 import ConAgua.Arena.IndT.BlockCS
 import ConAgua.Arena.ExceptOpt
+import ConAgua.Arena.ConfigRun
 
 @[expose] public section
 
@@ -453,7 +454,7 @@ theorem daW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
   simp only [erRd_foldN] at h
   obtain ⟨s1, rfl, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (pinAt_specW p hP.pinAt n _ 4) h1
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok hW1 h0.stage.check.pins
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok hW1 h0.stage.check.pins.toPinsR
   rw [hm1, hr1] at h
   simp only [List.headD_cons] at h
   simp only [ex hwn] at h
@@ -488,7 +489,7 @@ theorem daW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
   simp only [erRd_foldN] at h
   obtain ⟨s4, rfl, -, hW4⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (pinAt_specW p hP.pinAt n _ 12) h4
-  obtain ⟨hm4, hr4, hl4, hrun4⟩ := pinAtW_ok hW4 h0.stage.check.pins
+  obtain ⟨hm4, hr4, hl4, hrun4⟩ := pinAtW_ok hW4 h0.stage.check.pins.toPinsR
   rw [hm4, hr4] at h
   simp only [List.headD_cons] at h
   simp only [ex hwn] at h
@@ -501,7 +502,8 @@ theorem daW_ok {p : Prog} (hP : DeclConstsProg p) {dn : NIdx → Option ConLeche
         Except _ (List IConstantInfo × AState)) := by
     intro _
     simp only [ConRon.Arena.declConstantsAxiom, StateT.run_bind, hpq, except_ok_bind, hname, hb1,
-      e1, decide_false, Bool.false_eq_true, ite_false, hps, hb4]
+      e1, decide_false, Bool.false_eq_true, ite_false, hps, hb4,
+      allowAxiomsM_off h0.stage.check.pins.cfg.axioms, Bool.not_false, Bool.and_true]
     by_cases e : wn = pinW m (1 + (12 : Word).toNat) <;>
       simp only [e, decide_true, decide_false, ↓reduceIte, Bool.false_eq_true] <;> rfl
   by_cases e4 : wn = pinW m (1 + (12 : Word).toNat)

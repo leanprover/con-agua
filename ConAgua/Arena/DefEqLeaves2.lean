@@ -541,8 +541,8 @@ theorem natPred_refines (p : Prog) (hp : NatPredProg p) (hlw : LitInternHW) (n :
       then some (decE x) else none, a₀) := by
     rw [hpre]
     simp only [decE_tag_const_beq f hf, f3, decide_true, ↓reduceIte, StateT.run_bind, view_run _ _ _ hv,
-      except_ok_bind, emptyLevels, pinEmptyLevels_run hP, pinNatSucc, PIN_NAT_SUCC,
-      pinAt_run hP 3 (by decide), pinW_rdW s₀.mem 52 52 rfl, pinW_rdW s₀.mem (1 + 3) (1 + 3) rfl]
+      except_ok_bind, emptyLevels, pinEmptyLevels_run hP.toPinsFull, pinNatSucc, PIN_NAT_SUCC,
+      pinAt_run hP.toPinsFull 3 (by decide), pinW_rdW s₀.mem 52 52 rfl, pinW_rdW s₀.mem (1 + 3) (1 + 3) rfl]
     rw [decI_beq _ _ hn hns, decI_beq _ _ hu hel]
     by_cases h1 : tfld s₀.mem CONST (tierW f) (idxW f) 0 = rdW (s₀.mem.arr64 PINS) (1 + 3) <;>
     by_cases h2 : tfld s₀.mem CONST (tierW f) (idxW f) 1 = rdW (s₀.mem.arr64 PINS) 52 <;>

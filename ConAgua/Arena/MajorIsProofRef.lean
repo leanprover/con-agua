@@ -18,8 +18,8 @@ import ConAgua.Arena.RefWalk
 /-!
 # Is the major premise a proof? `rules_never_zero`, `major_is_proof` (con-leche task #658)
 
-`rules_never_zero(vis, ro, rc)` (the family of the first rule's constructor records a sort that is
-never zero) by its generated model `rnzW` and the run lemma `rnz_ok`; `major_is_proof(mode, vis, d,
+`rules_never_zero(vis, ro, rc)` (two rules, or the family of the one rule's constructor records a sort
+that is never zero) by its generated model `rnzW` and the run lemma `rnz_ok`; `major_is_proof(mode, vis, d,
 ro, rc, x)` by its unified model `mipE` (`is_prop_type` inlined through `iptE`) and `mip_ref`, both
 outcomes: the errors are the `infer_io` slot's and `is_prop_type`'s (`ipt_ref'`).
 -/
@@ -70,6 +70,18 @@ theorem rnz_ok (p : Prog) (hp : IotaProg' p) {n : Nat} {dn : NIdx → Option Con
     cases rules with
     | nil => simp at hlen; omega
     | cons rl rest => exact ⟨rl, rest, rfl⟩
+  by_cases hc1 : rc ≠ 1
+  · rw [ite_eq_left hc1] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    cases rest with
+    | nil => exact absurd (UInt64.toNat_inj.mp (by simpa using hlen.symm)) hc1
+    | cons rl' rest => exact ⟨rfl, by simp [rulesNeverZero, decBool]⟩
+  rw [ite_eq_right hc1] at h
+  obtain rfl : rest = [] := by
+    have h1 : rc = 1 := Classical.not_not.mp hc1
+    subst h1
+    exact List.eq_nil_of_length_eq_zero (by simpa using hlen)
   have hrl : decRule (erecP m) ro.toNat = some rl := by
     have := (decRules_get hr).2 0 hpos
     simpa using this

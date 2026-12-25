@@ -90,7 +90,7 @@ def idxAddL : FunDecl := lfn (k) locals (o, n, z) {
 `CTL[162 + i‥162 + stop)`: from which counter a view holds them all, as `optW` (`0` none, `k + 1`
 some `k`): one past the largest counter of their rows, none if one has no row (or the range is
 past the fourteen names). -/
--- con-ron: ConRon/Arena/Env.lean:253-267 ConRon.Arena.litFrom
+-- con-ron: ConRon/Arena/Env.lean:237-251 ConRon.Arena.litFrom
 @[no_expose, l_impl ConRon.Arena.litFrom]
 def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
   if stop <= i { return 1 };
@@ -109,8 +109,8 @@ def litFromL : FunDecl := lfn (i, stop) locals (c, p, k) {
 `String.ofByteArray`). Written before the stream index is built: the builder's environment already
 holds the literal names (the twin's `mkIFEnvLits`, and its proofs' `driverFE`), and the pins do
 not change during the build, so the freeze reads the same names. -/
--- con-ron: ConRon/Arena/Core.lean:124-144 ConRon.Arena.strLitNames
--- con-ron: ConRon/Arena/Core.lean:115-122 ConRon.Arena.natLitNames
+-- con-ron: ConRon/Arena/CoreDefs.lean:70-90 ConRon.Arena.strLitNames
+-- con-ron: ConRon/Arena/CoreDefs.lean:61-68 ConRon.Arena.natLitNames
 @[no_expose, l_impl ConRon.Arena.strLitNames ConRon.Arena.natLitNames]
 def strLitNamesL : FunDecl := lfn () locals (a) {
   a := call pin_at(1);
@@ -175,7 +175,7 @@ def buildIndexL : FunDecl := lfn (cnt) locals (k, z) {
 
 /-- `from_le(o, c)`: `fromLe` of the threshold `o` (`optW`: `0` none, `k + 1` some `k`) at the
 counter `c`: `k ≤ c`. -/
--- con-ron: ConRon/Arena/Env.lean:269-273 ConRon.Arena.fromLe
+-- con-ron: ConRon/Arena/Env.lean:253-257 ConRon.Arena.fromLe
 @[no_expose, l_impl ConRon.Arena.fromLe]
 def fromLeL : FunDecl := lfn (o, c) locals () {
   if o == 0 { return 0 };
@@ -188,8 +188,8 @@ def fromLeL : FunDecl := lfn (o, c) locals () {
 (`IStreamIndex.view`), a fresh own layer, `recordCheck` at the solution `J = none` (`check_decl` at
 `vis = 0`: the twin's `checkRecord` at `none` is `checkDecl`), the bracket closed (the job's own records, `EREC`'s tier 1, with it). -/
 -- con-ron: ConRon/Arena/StreamIndex.lean:107-114 ConRon.Arena.IStreamIndex.view
--- con-ron: ConRon/Arena/Justify.lean:324-330 ConRon.Arena.recordCheck
--- con-ron: ConRon/Arena/Justify.lean:332-340 ConRon.Arena.recordJob
+-- con-ron: ConRon/Arena/Justify.lean:322-328 ConRon.Arena.recordCheck
+-- con-ron: ConRon/Arena/Justify.lean:330-338 ConRon.Arena.recordJob
 @[no_expose, l_impl ConRon.Arena.IStreamIndex.view ConRon.Arena.recordCheck ConRon.Arena.recordJob]
 def recordJobL : FunDecl := lfn (k) locals (z, st, v, c) {
   z := call scratch_enter();
@@ -214,7 +214,7 @@ def recordJobL : FunDecl := lfn (k) locals (z, st, v, c) {
 
 /-- `check_jobs(j, hi)`: the jobs `j‥hi - 1`, in order (`checkJobList` at the solution `J = none`
 over that range, from the worker's state). -/
--- con-ron: ConRon/Arena/Checker.lean:89-99 ConRon.Arena.checkJobList
+-- con-ron: ConRon/Arena/Checker.lean:90-100 ConRon.Arena.checkJobList
 @[no_expose, l_impl ConRon.Arena.checkJobList]
 def checkJobsL : FunDecl := lfn (j, hi) locals (z) {
   for j < hi {

@@ -7,6 +7,7 @@ import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreSlot
 import ConAgua.Arena.WhnfDeltaRefine2
 public import ConAgua.Arena.WhnfDeltaRefine4
+import ConAgua.Arena.ConfigRun
 
 @[expose] public section
 
@@ -27,9 +28,11 @@ open scoped Lean.Order
 namespace L.Arena
 
 theorem knot_whnf_miss_err (mode : ConLeche.CheckMode) (eager : Bool) (fe : IFEnv) (F : Nat) (d : Nat) (e : EIdx)
-    (a : AState) (h : whnfStuckTag e = false) (hm : a.caches.whnfC[e]? = none) (ce : CheckError)
+    (a : AState) (h : whnfStuckTag e = false) (hm : a.caches.whnfC[e]? = none)
+    (hl : a.pins.loopPartialEval = false) (ce : CheckError)
     (hb : (whnfBody (coreKnot mode eager fe id F) fe d e).run a = .error ce) :
     ((coreKnot mode eager fe id (F + 1)).whnf d e).run a = .error ce := by
+  rw [← whnfTop_off hl] at hb
   simp [coreKnot, h, hm, StateT.run_bind, hb]; try rfl
 
 section refs
@@ -179,7 +182,7 @@ theorem whnf_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : ASt
   rcases c2 : whnfLoopE p (n' + 1) s₀.mem mode vis d e with e2 | ⟨x, m₂⟩
   · simp only [whnfLoopE] at c2
     rw [c2] at h2
-    exact fun hG => ErrClaim.of_run_eq (fun ce h' => knot_whnf_miss_err _ _ fe F' d.toNat _ a₀ ht hmiss ce h')
+    exact fun hG => ErrClaim.of_run_eq (fun ce h' => knot_whnf_miss_err _ _ fe F' d.toNat _ a₀ ht hmiss hS.pins.cfg.loops ce h')
       (h2 (hG.mono (by omega)))
   simp only [whnfLoopE] at c2
   rw [c2] at h2
@@ -192,7 +195,7 @@ theorem whnf_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : ASt
   have hset := callW_memoSet hp.whFind hp.whPut h3 h4
   rw [hkey] at hset
   obtain ⟨hS₂, hSt₂⟩ := hS₁.set_wh e x he hrw hset
-  have hrun' := knot_whnf_miss _ _ fe F' d.toNat _ a₀ ht hmiss _ _ hrun
+  have hrun' := knot_whnf_miss _ _ fe F' d.toNat _ a₀ ht hmiss _ _ hS.pins.cfg.loops hrun
   rw [hy] at hrun'
   exact RefE.ret hrun' ⟨⟨_, hS₂, hK₁.wh _ _, hSt₁.trans hSt₂⟩, rfl, hrw⟩
 

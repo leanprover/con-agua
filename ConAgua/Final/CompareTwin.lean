@@ -1,10 +1,12 @@
 module
 
+public import ConAgua.Config
 public import ConRon.Bridge.Compare.Stages
 public import ConRon.Arena.Justify
 public import ConRon.Arena.Pooled
 public import ConRon.Arena.Frontend.Prelude
 public import ConRon.Arena.Checker
+public import ConRon.Arena.Undeclared
 
 @[expose] public section
 
@@ -19,8 +21,9 @@ solution's with its index `IS`, the challenge's with `IC` and the solution `solu
 
 * `CmpStages bC bS pins ipins dsS recsC IS IC sI`: the stages from the twin's start state up to the
   challenge's index: the reserved pins, the prelude, both parses into the one store, the
-  solution's preparation, the pins, its index, the challenge's preparation from that state, its
-  side records (each hole the axiom of its statement), its index ending in `sI`.
+  solution's preparation, the pins, its index, the challenge's preparation from that state, no use of
+  a `sorryAx` it does not declare before (`firstUndeclaredSorry`), its side records (each hole the
+  axiom of its statement), its index ending in `sI`.
 * `TwinComparesAccepts bC bS` (the sequential run): after the stages, one worker runs the
   solution's jobs in order from `sI.worker`, then the challenge's with the solution, continuing.
 * `PoolJobs`, `PoolJobs2`, `TwinComparesAcceptsPooled bC bS` (`--jobs`): workers each run some of
@@ -66,9 +69,10 @@ def CmpStages (bC bS : ByteArray) (pins : List NatOpPinSet) (ipins : List INatOp
     parseChunks [bC] sB = .ok (.ok rC, sC) ∧
     parseChunks [bS] sC = .ok (.ok rS, sC') ∧
     preparePrelude pre rS.decls sC' = .ok (dsS, sD) ∧
-    internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    internAllPins pins config sD = .ok (ipins, sE) ∧
     buildIndex dsS sE = .ok (.ok IS, sF) ∧
     preparePrelude pre rC.decls sF = .ok (dsC, sG) ∧
+    firstUndeclaredSorry IDeclaration.usedConsts dsC sG = .ok (none, sG) ∧
     sideRecordsGo [] dsC.toList sG = .ok (recsC, sH) ∧
     buildIndex recsC.toArray sH = .ok (.ok IC, sI)
 

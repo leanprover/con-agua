@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Config
 public import ConRon.Bridge.Specs
 public import ConRon.Bridge.Frontend.Chunks
 import ConRon.Bridge.Frontend.Capstone
@@ -79,7 +80,9 @@ theorem pooledAccepts_of_seq {mode : CheckMode} {pins : List INatOpPinSet}
   · rw [List.mem_singleton] at hw; subst hw; exact ⟨s'', hJ⟩
 
 /-- **The twin accepts `chunks`**: the stages con-ron's binary runs, from the twin's start state
-`AState.init EStore.empty`, at some pin list, the check phase on one worker. -/
+`AState.init EStore.empty`, at some pin list and at the configuration `ConAgua.config` (the verified
+mode, the default maximum `Nat` size, no partial evaluation of loops, no non-standard axioms), the
+check phase on one worker. -/
 def TwinAccepts (chunks : List ByteArray) : Prop :=
   ∃ (pins : List NatOpPinSet) (sA sB sC sD sE sF : AState) (pre : PreludeIx) (r : ParseResultD)
     (ds : Array IDeclaration) (ipins : List INatOpPinSet) (I : IStreamIndex),
@@ -87,7 +90,7 @@ def TwinAccepts (chunks : List ByteArray) : Prop :=
     builtinPreludeE sA = .ok (.ok pre, sB) ∧
     parseChunks chunks sB = .ok (.ok r, sC) ∧
     preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-    internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    internAllPins pins config sD = .ok (ipins, sE) ∧
     SeqAccepts .verified ipins ds sE I sF
 
 /-- **What the twin's accept means, in con-leche's terms**: con-leche's parser reads the chunks, and
@@ -99,17 +102,18 @@ theorem twinAccepts_pure {chunks : List ByteArray}
     ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
       (rc : ConLeche.Frontend.ParseResultD),
       ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-      checkDeclsPure .verified (pureOps .verified) pins
+      checkDeclsPure .verified (pureOps .verified) (allowAxioms := false) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList =
         .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC rc.decls).toList) := by
   obtain ⟨pins, sA, sB, sC, sD, sE, sF, pre, r, ds, ipins, I, hA, hB, hC, hD, hE, hF⟩ := h
   have hk : CoreSpec ConRon.Arena.checkFuel := CoreSpec.of_core
   have hind : IndSpec := ConRon.Bridge.Inductives.indSpec_of_bridge
-  obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, rc, preC, hrc, hden⟩ :=
+  obtain ⟨hoff, hst, hpp, hal, hipins, hpps, hpd, rc, preC, hrc, -, hden⟩ :=
     ConRon.Bridge.stages_frame hA hB hC hD hE
   have hpure :=
     ConRon.Bridge.Arena.pooledAccepts_bridge hk hind hst hoff hpp hpps hipins hpd hden
       (pooledAccepts_of_seq hF)
+  rw [hal] at hpure
   exact ⟨pins, preC, rc, hrc, hpure⟩
 
 /-- **The pure fold's accept, in con-leche's words**: the records the pure fold accepts after
@@ -117,13 +121,13 @@ the prelude, the parsed ones among them, have a model in every set theory. con-r
 `stages_isModel`'s last step. -/
 theorem isModel_of_pure (V : Type w) [SetTheory V] {pins : List NatOpPinSet}
     {preC : ConLeche.Frontend.PreludeIx} {ds : Array Declaration}
-    (hpure : checkDeclsPure .verified (pureOps .verified) pins
+    (hpure : checkDeclsPure .verified (pureOps .verified) (allowAxioms := false) pins
       (ConLeche.Frontend.preparePrelude preC ds).toList =
       .ok (ConLeche.streamEnv (ConLeche.Frontend.preparePrelude preC ds).toList)) :
     ∃ model, IsModel V model (· ∈ constantsOf ds.toList) := by
   have hrun := PureRun.of_foldlM (pins := pins) _ hpure
   obtain ⟨m⟩ :=
-    (ConLeche.Model.checkDeclsPure_inv (V := V) (pins := pins) ConLeche.Model.indTier hpure).nonempty
+    (ConLeche.Model.checkDeclsPure_inv (V := V) (pins := pins) hpure).1.elim fun _ h => h.nonempty
   obtain ⟨model, hI⟩ := isModel_of_envModelS' m (pureRun_recordsStored hrun)
   exact ⟨model, hI.anti fun _ => ConLeche.constantsOf_preparePrelude⟩
 
@@ -138,7 +142,7 @@ theorem twinAccepts_model (V : Type w) [SetTheory V] {chunks : List ByteArray}
     ∃ (pins : List NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
       (rc : ConLeche.Frontend.ParseResultD) (env : Env),
       ConLeche.Frontend.parseChunks chunks = .ok rc ∧
-      checkDeclsPure .verified (pureOps .verified) pins
+      checkDeclsPure .verified (pureOps .verified) (allowAxioms := false) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
       ∃ model, IsModel V model (· ∈ constantsOf rc.decls.toList) := by
   obtain ⟨pins, preC, rc, hrc, hpure⟩ := twinAccepts_pure h

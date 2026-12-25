@@ -34,12 +34,12 @@ namespace L.Arena
 /-- The literal acceleration of one lazy-delta iteration (the twin's two `reduceNat` matches,
 `nf` true). -/
 def natT (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) : AM (Option Bool) := do
-  match ← reduceNat r fe depth a with
+  match ← reduceNat r fe false depth a with
   | some a₂ => do
     let v ← r.defeq depth a₂ b
     pure (some v)
   | none =>
-    match ← reduceNat r fe depth b with
+    match ← reduceNat r fe false depth b with
     | some b₂ => do
       let v ← r.defeq depth a b₂
       pure (some v)
@@ -147,12 +147,12 @@ def lazyLvl (mode : ConLeche.CheckMode) (eager : Bool) (r : CoreFnsA) (fe : IFEn
     | some v => pure (.verdict v)
     | none =>
     let nf ← lazyFoldOk eager a b
-    match ← (if nf then reduceNat r fe depth a else pure none) with
+    match ← (if nf then reduceNat r fe false depth a else pure none) with
     | some a₂ => do
       let v ← r.defeq depth a₂ b
       pure (.verdict v)
     | none =>
-    match ← (if nf then reduceNat r fe depth b else pure none) with
+    match ← (if nf then reduceNat r fe false depth b else pure none) with
     | some b₂ => do
       let v ← r.defeq depth a b₂
       pure (.verdict v)

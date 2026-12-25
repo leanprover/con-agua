@@ -96,6 +96,13 @@ theorem StageSpecC.keepS {f : FnName} {Pre Post : Word → Mem → Prop}
   exact triple_post (L.Arena.triple_and (h n hn s₀ c) (invoke_memFrame checkerProg_ssW n hf [c] s₀))
     fun _ _ ⟨⟨hl, hP⟩, hfr, _⟩ => ⟨hl, fun ⟨h1, h2⟩ => ⟨hP h1, h2.frame hfr⟩⟩
 
+theorem StageSpecA.keepS {f : FnName} {args : List Word} {Pre Post : Mem → Prop}
+    (h : StageSpecA checkerProg f args Pre Post) (hf : f ∈ c3StageFns) (m : Mem) :
+    StageSpecA checkerProg f args (fun x => Pre x ∧ CsStash m x) (fun x => Post x ∧ CsStash m x) := by
+  intro n hn s₀
+  exact triple_post (L.Arena.triple_and (h n hn s₀) (invoke_memFrame checkerProg_ssW n hf args s₀))
+    fun _ _ ⟨⟨hl, hP⟩, hfr, _⟩ => ⟨hl, fun ⟨h1, h2⟩ => ⟨hP h1, h2.frame hfr⟩⟩
+
 theorem StageSpec.keepS {f : FnName} {Pre : Mem → Prop} {Post : List Word → Mem → Prop}
     (h : StageSpec checkerProg f Pre Post) (hf : f ∈ c3StageFns) (m : Mem) :
     StageSpec checkerProg f (fun x => Pre x ∧ CsStash m x) (fun r x => Post r x ∧ CsStash m x) := by
@@ -103,6 +110,7 @@ theorem StageSpec.keepS {f : FnName} {Pre : Mem → Prop} {Post : List Word → 
   exact triple_post (L.Arena.triple_and (h n hn s₀) (invoke_memFrame checkerProg_ssW n hf [] s₀))
     fun _ _ ⟨⟨hl, hP⟩, hfr, _⟩ => ⟨hl, fun ⟨h1, h2⟩ => ⟨hP h1, h2.frame hfr⟩⟩
 
+set_option maxRecDepth 10000 in -- `decide` finds a name in the list `c3StageFns`
 /-- **Mode `6` in L**: after the solution's index build (`FoldOn`, the challenge's records
 `Stash`, `Keep6`), a run of `check` from a memory `M` that agrees with it but in `OUT`, with the
 mode word `6`, that returns, ends in the frozen buffer's memory of a memory `F6 c`, and returns
@@ -139,8 +147,9 @@ theorem checkC3_run {bC bS pb : ByteArray} {sz : TieredArray → Nat} (PS : Phas
     (fun _ _ ⟨⟨⟨a, b⟩, s⟩, c⟩ => ⟨⟨⟨a, c⟩, b⟩, s⟩) (fun _ _ h => h)
   have h2 := ((restoreStep6 (PS := PS) (m := m)).keepB B hB).keepS (by decide) m
   have h3 := ((prepStep6 hF hst hk6).keepB B hB).keepS (by decide) m
+  have h3s := ((sorryStep6 hF hst hk6).keepB B hB).keepS (by decide) m
   have h4 := (((sideStep6 hF hst hk6).keepB B hB).keepS (by decide) m).mono
-    (Pre' := fun c x => ((Q63 PS m x ∧ B x) ∧ S x) ∧ CntAt c x) (Post' := fun c x => (Q64 PS m c x ∧ B x) ∧ S x)
+    (Pre' := fun c x => ((Q63s PS m x ∧ B x) ∧ S x) ∧ CntAt c x) (Post' := fun c x => (Q64 PS m c x ∧ B x) ∧ S x)
     (fun _ _ ⟨⟨⟨a, b⟩, s⟩, c⟩ => ⟨⟨⟨a, c⟩, b⟩, s⟩) (fun _ _ h => h)
   have h5 := ((matesStep6 hF).keepB B hB).keepS (by decide) m
   have h6 := (buildStep6 hF hst hk6 hsz hpb).keepS (by decide) m
@@ -157,7 +166,7 @@ theorem checkC3_run {bC bS pb : ByteArray} {sz : TieredArray → Nat} (PS : Phas
     let P : Word → Mem → Prop := fun x m'' => ∃ c, PostC3 k (F6 PS m c) m'' ∧ x = 9223372036854775808 + c
     have hC : ∀ s₁ : St, ⦃fun s => s = s₁⦄ invoke checkerProg (exec checkerProg n) "check_c3" [k]
         ⦃fun r s' => s₁.mem = s₀.mem → P (r.headD 0) s'.mem; ⊤⦄ := fun s₁ =>
-      triple_post (checkC3_of_stages hc3 hpc checkerProg_fz (by chk_lk) hfs (by chk_lk) h0 h1 h2 h3 h4 h5 h6
+      triple_post (checkC3_of_stages hc3 hpc checkerProg_fz (by chk_lk) hfs (by chk_lk) h0 h1 h2 h3 h3s h4 h5 h6
         (F := F6 PS m) (fun c x hx => ⟨x, hx.1, rfl, (((hx.2.setCtl 224 1).setCtl 229 1).setCtl 230 _).setCtl 231 _⟩) k n hn s₁)
         fun _ _ h e => h (by rw [e]; exact ⟨hO, hO.bytes⟩)
     exact run_post (Q := fun x m'' => s₀.mem.glob MODE = md → P (x.headD 0) m'') hrun

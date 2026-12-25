@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The threaded compared run's performance: a challenge against its solution (by default Init
 # against itself, two paths of the same export) at 1 and 16 threads, the checker against con-ron
-# (`--compare --jobs=N`), interleaved (checker, con-ron, checker, con-ron, ...) REPS times; each
+# (`--no-loop-partial-evaluation --compare --jobs=N`, the checker's configuration), interleaved (checker, con-ron, checker, con-ron, ...) REPS times; each
 # line: instructions:u, wall, peak RSS, verdict.
 #
 #   scripts/perf-compare-threads.sh CHECKER [REPS] [JOBS...]
@@ -30,6 +30,6 @@ for j in "${JOBS[@]}"; do
   for r in $(seq "$REPS"); do
     if [ "$j" = 1 ]; then ours=("$BIN" --compare -- "$C" "$S"); else ours=("$BIN" "--jobs=$j" --compare -- "$C" "$S"); fi
     bash "$PERF1" "checker j=$j r=$r" "${ours[@]}"
-    bash "$PERF1" "con-ron j=$j r=$r" "$CR" "--jobs=$j" --compare -- "$C" "$S"
+    bash "$PERF1" "con-ron j=$j r=$r" "$CR" --no-loop-partial-evaluation "--jobs=$j" --compare -- "$C" "$S"
   done
 done

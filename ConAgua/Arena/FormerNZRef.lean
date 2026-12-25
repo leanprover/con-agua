@@ -359,9 +359,10 @@ structure FnzaProg (p : Prog) : Prop extends FslProg p where
 store, `knot_smono`). -/
 theorem formerNeverZeroAt_fwd {mode : ConLeche.CheckMode} {eager : Bool} {fe : IFEnv} {F : Nat}
     {cvT : IConstantVal} {caps : IIndCaps} {us : LsIdx} {a a' : AState} {b : Bool}
+    (hl : a.pins.loopPartialEval = false)
     (h : (formerNeverZeroAt (coreKnot mode eager fe id F) cvT caps us).run a = .ok (b, a')) :
     ∀ x w, IsSC w → a.store.view x = some w → a'.store.view x = some w :=
-  fun x w _ hv => ((KM.ConRon.Arena.formerNeverZeroAt _ cvT caps us (knot_smono mode fe F eager)).run h).view x w hv
+  fun x w _ hv => ((KM.ConRon.Arena.formerNeverZeroAt _ cvT caps us (knot_smono mode fe F eager)).run hl h).view x w hv
 
 section fnza
 variable (p : Prog) (hp : FnzaProg p)

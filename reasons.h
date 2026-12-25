@@ -14,8 +14,8 @@ static const char *const reasons[] = {
   "inductive block whose type records disagree on numParams",
   "inferType beyond the supported fragment",
   "nested positivity: fuel",
-  "non-standard axiom (…), apparently added by the `…` tactic; con-leche does not support such axioms at the moment",
-  "non-standard axiom (…); con-leche does not support such axioms at the moment",
+  "non-standard axiom (…), apparently added by the `…` tactic; con-leche accepts such axioms only with --allow-axioms",
+  "non-standard axiom (…); con-leche accepts such axioms only with --allow-axioms",
   "nonstandard structural Nat operation",
   "nonstandard structural Nat operation environment",
   "projection on an indexed structure-like type",
@@ -287,4 +287,6 @@ static const char *const reasons[] = {
   "a meta line after the first line",
   "the first line is not the meta header",
   "a line not in the export format",
+  "the checker computes with or relies on …, whose definition or certificates depend on the axiom …; --allow-axioms does not cover it",
+  "unknown constant sorryAx",
 };

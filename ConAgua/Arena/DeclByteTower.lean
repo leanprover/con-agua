@@ -115,7 +115,7 @@ theorem pin_mem {p : Prog} (hL : StrLitProg p) {n : Nat} {dn : NIdx → Option C
     (hS : CoreS dn m a vis fe M eb) (h : callW p n "pin_at" [i] m = some (r, m')) :
     m' = m ∧ HW (r.headD 0) := by
   obtain ⟨s', rfl, hm, -, hpw, -⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins⟩ i) h
+    (pinAt_refines p hL.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ i) h
   exact ⟨hm, hpw⟩
 
 section calls
@@ -193,7 +193,7 @@ theorem appOfConst_call (hS : CoreS dn m a vis fe M eb) {nw e : Word} (hn : HW n
       decI (pinW m 52) && (decI (tfld m CONST (tierW f) (idxW f) 0) : NIdx) == decI nw) : AM Bool))
     ?_ ?_
   · simp only [StateT.run_bind, viewConst_run', hvc, except_ok_bind, emptyLevels,
-      pinEmptyLevels_run hS.pins]
+      pinEmptyLevels_run hS.pins.toPinsFull]
   refine coreRef_ret hS ?_ ?_
   · rw [decI_beq _ _ hu0 hS.pins.lv_lt.1, decI_beq _ _ hn0 hn, hr1]
     unfold decBool

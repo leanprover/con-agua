@@ -115,7 +115,7 @@ theorem callW_natIndAtCv (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Op
     obtain ⟨hr, hm⟩ := hW
     rw [← hm]
     refine CRef.pure hC false ?_ ?_ ?_
-    · rw [natIndOk_run_ind hC.pins]
+    · rw [natIndOk_run_ind hC.pins.toPinsFull]
       have : cv.levelParams.isEmpty = false := by
         rcases hl : cv.levelParams with _ | ⟨x, xs⟩
         · exfalso; rw [hl] at hlen; exact hk2 (UInt64.toNat_inj.mp (by simpa using hlen.symm))
@@ -138,7 +138,7 @@ theorem callW_natIndAtCv (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Op
       simp only [List.isEmpty_iff, ← List.length_eq_zero_iff]; rw [hlen, hk2']; rfl
     rw [hl0, hty, hq3, hr₁, decI_beq _ _ hl3 hC.pins.lv_lt.2.2]
     simp
-  refine CRef.pure hC _ (by rw [natIndOk_run_ind hC.pins]) ?_ ?_
+  refine CRef.pure hC _ (by rw [natIndOk_run_ind hC.pins.toPinsFull]) ?_ ?_
   · show decBool [r.headD 0] = _
     rw [← hr, hb]; exact L.Arena.decBool_ite _
   · show ResH [r.headD 0]
@@ -186,7 +186,7 @@ theorem callW_natZeroAtCv (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → O
   have hrun' : (constE (decI (pinW s₀.mem 2))).run a₀ =
       .ok (decE (r₂.headD 0), AM.st (constE (decI (pinW s₀.mem 2))) a₀) := by
     rw [hrun, hres]; rfl
-  have hz := natZeroOk_run_ctor hC.pins cv np nf fam _ hrun'
+  have hz := natZeroOk_run_ctor hC.pins.toPinsFull cv np nf fam _ hrun'
   obtain ⟨hok', hst', hres'⟩ := AM.of_run_ok _ _ _ _ hz
   by_cases hk2 : erRd s₀.mem (q + CV.lpsLen) ≠ 0
   · rw [ite_eq_left hk2] at hW
@@ -283,7 +283,7 @@ theorem callW_natSuccAtCv (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → O
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨hr, hm⟩ := hW
     rw [← hm]
-    have hz := natSuccOk_run_nonforall hC.pins cv np nf fam _ hl0 hrun' (by
+    have hz := natSuccOk_run_nonforall hC.pins.toPinsFull cv np nf fam _ hl0 hrun' (by
       rw [hty]
       cases hb : ((decI (erRd s₀.mem (q + CV.type)) : EIdx).tag == ETag.forallE)
       · rfl
@@ -307,7 +307,7 @@ theorem callW_natSuccAtCv (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → O
   rw [← hm]
   have hvOK : viewOK m₂ (erRd s₀.mem (q + CV.type)) FORALL := ⟨hsc, by simpa using hbd⟩
   obtain ⟨hview, hd, hb⟩ := view_forall m₂ _ hS.arena.base _ htyl hvOK hg'
-  have hz := natSuccOk_run_forall hC.pins cv np nf fam _ _ _ hl0 hrun' (by
+  have hz := natSuccOk_run_forall hC.pins.toPinsFull cv np nf fam _ _ _ hl0 hrun' (by
       rw [hty]; exact beq_iff_eq.mpr ((decE_tag_forallE _ htyl).mpr hg')) (by rw [hty]; exact hview)
   obtain ⟨hok', hst', hres'⟩ := AM.of_run_ok _ _ _ _ hz
   refine ⟨hok', by rw [hst']; exact hS, ?_, hfr, ?_⟩
@@ -356,7 +356,7 @@ theorem lsoArmLit {T E : NIdx → AM Bool} (hS : CoreS dn m a vis fe M eb) {ci :
     CoreRef (pinAt k >>= fun x => if (ci.name == x) = true then T x else E x) a decBool dn m vis fe M eb
       r m' := by
   obtain ⟨s', rfl, hm, -, hpw, -⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ i) hc
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ i) hc
   subst hk
   refine pin_stepAny p hp hS hc ?_
   rw [hname, decI_beq _ _ hnw hpw]

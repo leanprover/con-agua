@@ -35,9 +35,9 @@ accepted with distinct names (con-ron's `view_foldOK` at the scratch state, as i
 theorem worker_foldOK
     {pinsP : List ConLeche.NatOpPinSet} {dsP : List ConLeche.Declaration} {I : IStreamIndex}
     {s₁ a : AState} {k : Nat} (hpinsOK : PinsOK s₁) (hpersPins : PersPins s₁)
-    (hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex dsP.toArray))
-    (hpI : PersIFBase I.base) (hk : k < dsP.length) (hP : PrefixOK pinsP dsP k)
-    (hnd : ((ConLeche.Cached.recsConsts (dsP.take k)).map (·.name)).Nodup) (hw : WorkerOK s₁ a) :
+    (hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex false dsP.toArray))
+    (hpI : PersIFBase I.base) (hk : k < dsP.length) (hP : PrefixOK false pinsP dsP k)
+    (hnd : ((ConLeche.Cached.recsConsts false (dsP.take k)).map (·.name)).Nodup) (hw : WorkerOK s₁ a) :
     ∃ env, FoldOK env (I.view k) (AM.st enterScratch a) := by
   rw [show AM.st enterScratch a = AState.mk a.store.enableScratch Memos.empty a.caches a.pins from rfl]
   exact ⟨_, view_foldOK hpinsOK hpersPins hI hpI hk hP.envWF hnd ⟨EStore.enableScratch_wf hw.state.wf⟩
@@ -52,17 +52,18 @@ variable {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
 /-- What the pool's induction takes: the driver state's facts (as `pooled_fold_records`), and a
 worker's step `Call k` refining `recordJob` of record `k` wherever `FoldOK` holds at its view. -/
 structure PoolHyps : Prop where
-  hrec : RecordSpec pins pinsP
-  hpush : KernelPushes pinsP
+  hrec : RecordSpec false pins pinsP
+  hpush : KernelPushes false pinsP
   hpp : PersPinSets pins
   hpinsOK : PinsOK s₁
   hpersPins : PersPins s₁
+  hal : s₁.pins.allowAxioms = false
   hpins : PinsDenote s₁.store pins pinsP
   hpd : ∀ x ∈ ds.toList, PersDecl x
   hlen : dsP.length = ds.size
   hden : ∀ (i : Nat) (hi : i < ds.size), ∃ hi' : i < dsP.length,
     Frontend.denoteDecl s₁.store ds[i] = some dsP[i]
-  hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex dsP.toArray)
+  hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex false dsP.toArray)
   hpI : PersIFBase I.base
   hstep : ∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < ds.size), Rel r a → Call k r r' →
     (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
@@ -76,11 +77,11 @@ whose prefixes the fold accepted is the twin's `checkJobList` accepting, and eac
 theorem pool_walk (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
       (s₁ := s₁) Rel Call) :
     ∀ (l : List Nat) (r : σ) (a : AState), Rel r a → WorkerOK s₁ a → JobChain Call r l →
-      (∀ x ∈ l, x < ds.size ∧ PrefixOK pinsP dsP x ∧
-        ((ConLeche.Cached.recsConsts (dsP.take x)).map (·.name)).Nodup) →
+      (∀ x ∈ l, x < ds.size ∧ PrefixOK false pinsP dsP x ∧
+        ((ConLeche.Cached.recsConsts false (dsP.take x)).map (·.name)).Nodup) →
       (∃ a', checkJobList V pins none I ds l a = .ok (.ok (), a')) ∧
       ∀ x ∈ l, ∃ (hx : x < dsP.length) (env' : ConLeche.Env),
-        ConLeche.checkDecl V (ConLeche.pureOps V) pinsP
+        ConLeche.checkDecl V (ConLeche.pureOps V) false pinsP
           (ConLeche.streamEnv (dsP.take x)) dsP[x] = .ok env' := by
   intro l
   induction l with
@@ -94,7 +95,7 @@ theorem pool_walk (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP 
       have hF := worker_foldOK H.hpinsOK H.hpersPins H.hI H.hpI htk' hPt hndt hw
       obtain ⟨a', hj, hr'⟩ := H.hstep t r r' a htk hr hcall hF
       obtain ⟨hw', env', hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
-        H.hpI hw htk htk' hdk hPt.envWF hndt hj
+        H.hpI H.hal hw htk htk' hdk hPt.envWF hndt hj
       obtain ⟨⟨a'', hl'⟩, hds⟩ := ih r' a' hr' hw' hrest fun x hx => hl x (List.mem_cons_of_mem _ hx)
       refine ⟨⟨a'', ?_⟩, fun x hx => ?_⟩
       · rw [checkJobList_cons_ok htk hj]; exact hl'
@@ -117,17 +118,17 @@ theorem pool_prefix (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (ds
     (ths : List (σ × List Nat)) (hstart : ∀ t ∈ ths, Rel t.1 s₁.worker)
     (hchain : ∀ t ∈ ths, JobChain Call t.1 t.2) (hinc : ∀ t ∈ ths, t.2.Pairwise (· < ·))
     (n : Nat) (hn : n ≤ ds.size) (hcov : ∀ k < n, ∃ t ∈ ths, k ∈ t.2) :
-    ∀ k ≤ n, PrefixOK pinsP dsP k ∧
-      ((ConLeche.Cached.recsConsts (dsP.take k)).map (·.name)).Nodup := by
-  have main : ∀ k, k ≤ n → ∀ t ≤ k, PrefixOK pinsP dsP t ∧
-      ((ConLeche.Cached.recsConsts (dsP.take t)).map (·.name)).Nodup := by
+    ∀ k ≤ n, PrefixOK false pinsP dsP k ∧
+      ((ConLeche.Cached.recsConsts false (dsP.take k)).map (·.name)).Nodup := by
+  have main : ∀ k, k ≤ n → ∀ t ≤ k, PrefixOK false pinsP dsP t ∧
+      ((ConLeche.Cached.recsConsts false (dsP.take t)).map (·.name)).Nodup := by
     intro k
     induction k with
     | zero =>
       intro _ t ht
       obtain rfl : t = 0 := by omega
-      have h0 : (ConLeche.Cached.recsConsts ([] : List ConLeche.Declaration)).length = 0 := by
-        have := (ConLeche.Cached.buildIndex_spec (#[] : Array ConLeche.Declaration)).next
+      have h0 : (ConLeche.Cached.recsConsts false ([] : List ConLeche.Declaration)).length = 0 := by
+        have := (ConLeche.Cached.buildIndex_spec (allow := false) (#[] : Array ConLeche.Declaration)).next
         simpa [ConLeche.Cached.buildIndex] using this.symm
       refine ⟨rfl, ?_⟩
       rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]
@@ -171,8 +172,8 @@ theorem pool_twin (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP 
     (ths : List (σ × List Nat)) (hstart : ∀ t ∈ ths, Rel t.1 s₁.worker)
     (hchain : ∀ t ∈ ths, JobChain Call t.1 t.2) (hinc : ∀ t ∈ ths, t.2.Pairwise (· < ·))
     (hrange : ∀ t ∈ ths, ∀ k ∈ t.2, k < ds.size) (hcov : ∀ k < ds.size, ∃ t ∈ ths, k ∈ t.2) :
-    (∀ k ≤ ds.size, PrefixOK pinsP dsP k ∧
-      ((ConLeche.Cached.recsConsts (dsP.take k)).map (·.name)).Nodup) ∧
+    (∀ k ≤ ds.size, PrefixOK false pinsP dsP k ∧
+      ((ConLeche.Cached.recsConsts false (dsP.take k)).map (·.name)).Nodup) ∧
     ∀ t ∈ ths, ∃ s'', checkJobList V pins none I ds t.2 s₁.worker = .ok (.ok (), s'') := by
   have main := pool_prefix H hst ths hstart hchain hinc ds.size (Nat.le_refl _) hcov
   refine ⟨main, fun th hth => ?_⟩

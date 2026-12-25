@@ -41,7 +41,7 @@ theorem PinsPre.cmp {bC bS : ByteArray} {sA : AState} {pre : PreludeIx} {sB : AS
   obtain ⟨⟨hA, hB, hC⟩, hCS, hD⟩ := h
   have hok0 : StateOK (AState.init EStore.empty) := ⟨EStore.empty_wf⟩
   obtain ⟨hokA, -, hpinsA, hppA, hoffA, -, -⟩ := internReservedPins_run hok0 rfl hA
-  obtain ⟨hstep1, hpersPre, preC, hrelPre⟩ := builtinPreludeE_run hokA hoffA hpinsA hB
+  obtain ⟨hstep1, hpersPre, preC, hrelPre, -⟩ := builtinPreludeE_run hokA hoffA hpinsA hB
   obtain ⟨hstep2, -, -, -, -⟩ :=
     parseChunks_run hstep1.ok (by rw [hstep1.scratch, hoffA]) (hpinsA.mono hstep1.ext hstep1.pins) hC
   obtain ⟨hstep2', hpersRS, _rcS, _hclS, hrelS⟩ :=
@@ -60,10 +60,10 @@ theorem StagesOut.cmp {bC bS : ByteArray} {sA : AState} {pre : PreludeIx} {sB : 
     {rC : ParseResultD} {sC : AState} {rS : ParseResultD} {sC' : AState} {dsS : Array IDeclaration}
     {sD : AState} {pins : List NatOpPinSet} {ipins : List INatOpPinSet} {sE : AState}
     (h : CmpPfx2 bC bS sA pre sB rC sC rS sC' dsS sD)
-    (hE : internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE)) : StagesOut sE dsS ipins pins := by
+    (hE : internAllPins pins ConAgua.config sD = .ok (ipins, sE)) : StagesOut sE dsS ipins pins := by
   have hP := PinsPre.cmp h
   obtain ⟨⟨hA, hB, hC⟩, hCS, hD⟩ := h
-  obtain ⟨hoff, hdrv, hpp, hpdn, hpps, hpd, -, -, _rcC, _rcS, _preC, -, -, -, -, hden⟩ :=
+  obtain ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, -, -, _rcC, _rcS, _preC, -, -, -, -, hden, -⟩ :=
     stagesC_frame (chunksC := [bC]) (chunksS := [bS]) hA hB hC hCS hD hE
   have hok0 : StateOK (AState.init EStore.empty) := ⟨EStore.empty_wf⟩
   obtain ⟨-, -, -, -, -, -, hcA⟩ := internReservedPins_run hok0 rfl hA
@@ -72,8 +72,8 @@ theorem StagesOut.cmp {bC bS : ByteArray} {sA : AState} {pre : PreludeIx} {sB : 
   obtain ⟨hcCS, -⟩ := (keeps_parseChunks [bS]).run hCS
   obtain ⟨hcD, -⟩ := (keeps_preparePrelude pre rS.decls).run hD
   obtain ⟨-, -, -, -, -, -, -, hcE, -⟩ := internAllPins_run hP.ok hP.pins hP.pers hP.off hE
-  refine ⟨hoff, hdrv, hpp, hpdn, hpps, hpd, ⟨_, hden⟩, by rw [hcE, hcD, hcCS, hcC, hcB, hcA], ?_,
-    internAllPins_u hP.ok hP.pins hP.off hP.max hE⟩
+  refine ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, ⟨_, hden⟩, by rw [hcE, hcD, hcCS, hcC, hcB, hcA], ?_,
+    internAllPins_u hP.ok hP.pins hP.off hE⟩
   have hpre := builtinPreludeE_front hB
   have hrs := parseChunks_front hCS
   intro i hi blk nP e

@@ -39,7 +39,7 @@ namespace L.Arena
 
 /-! ## The L code -/
 
-/-- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq? -/
+/-- con-ron: ConRon/Arena/CoreDefs.lean:120-134 ConRon.Arena.lvlEq? -/
 @[no_expose, l_impl ConRon.Arena.lvlEq?]
 def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
   (fd, j, d) := call lq_find(u, v);
@@ -49,7 +49,7 @@ def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
 }
 
 /-- A miss of `lvl_eq_c`: run the algorithm, record its answer. -/
--- con-ron: ConRon/Arena/Core.lean:174-188 ConRon.Arena.lvlEq?
+-- con-ron: ConRon/Arena/CoreDefs.lean:120-134 ConRon.Arena.lvlEq?
 @[no_expose] def lvlEqRecL : FunDecl := lfn (u, v) locals (fd, j, d, z, x) {
   z := call lvl_eq(u, v);
   (fd, j, d) := call lq_find(u, v);
@@ -57,7 +57,7 @@ def lvlEqCL : FunDecl := lfn (u, v) locals (fd, j, d, z) {
   return z
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq? -/
+/-- con-ron: ConRon/Arena/CoreDefs.lean:136-151 ConRon.Arena.lvlsEq? -/
 @[no_expose, l_impl ConRon.Arena.lvlsEq?]
 def lvlsEqCL : FunDecl := lfn (us, vs) locals (fd, j, d, z) {
   (fd, j, d) := call lsq_find(us, vs);
@@ -67,7 +67,7 @@ def lvlsEqCL : FunDecl := lfn (us, vs) locals (fd, j, d, z) {
 }
 
 /-- A miss of `lvls_eq_c`. -/
--- con-ron: ConRon/Arena/Core.lean:190-205 ConRon.Arena.lvlsEq?
+-- con-ron: ConRon/Arena/CoreDefs.lean:136-151 ConRon.Arena.lvlsEq?
 @[no_expose] def lvlsEqRecL : FunDecl := lfn (us, vs) locals (fd, j, d, z, x) {
   z := call lvls_eq(us, vs);
   (fd, j, d) := call lsq_find(us, vs);

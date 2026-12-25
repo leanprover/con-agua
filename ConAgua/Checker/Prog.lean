@@ -132,6 +132,7 @@ public import ConAgua.Checker.CmpSeqEntry
 public import ConAgua.Checker.CompareEntry
 public import ConAgua.Checker.Hoist
 public import ConAgua.Checker.Presize
+public import ConAgua.Checker.SorryUse
 public import ConAgua.Front.Apply
 public import ConAgua.Front.ApplyDecl
 public import ConAgua.Front.ApplyExpr
@@ -172,7 +173,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2173 functions, 0 of them stubs.
+2180 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -486,6 +487,7 @@ def checkerProg : Prog := [
   ("add_1", L.Arena.add1),
   ("add_n", L.Arena.addN),
   ("add_off", L.Arena.addOff),
+  ("all_builtin", L.Checker.allBuiltinL),
   ("all_level_params_defined", L.Ind.allLevelParamsDefinedL),
   ("alpd_go", L.Ind.alpdGo),
   ("alpd_ls", L.Ind.alpdLs),
@@ -494,7 +496,6 @@ def checkerProg : Prog := [
   ("ann_ident", L.Ind.annIdentL),
   ("ann_ident_body", L.Ind.annIdentBodyL),
   ("ann_ident_val", L.Ind.annIdentValL),
-  ("ann_witness", L.Ind.annWitnessL),
   ("apd_clear", L.Arena.memoClearG L.Ind.apdSch),
   ("apd_find", L.Arena.memoFindG L.Ind.apdSch),
   ("apd_put", L.Arena.memoPutG L.Ind.apdSch),
@@ -641,6 +642,7 @@ def checkerProg : Prog := [
   ("bool_ctor_typed", L.Ind.boolCtorTypedL),
   ("build_index", L.Arena.buildIndexL),
   ("builtin_axiom_name", L.Arena.builtinAxiomNameL),
+  ("builtin_name", L.Checker.builtinNameL),
   ("builtin_prelude", L.Checker.builtinPreludeL),
   ("bvar_b", L.Arena.bvarBL),
   ("bvar_find", L.Arena.bvarFind),
@@ -981,6 +983,8 @@ def checkerProg : Prog := [
   ("de_put", L.Arena.memoPutG L.Arena.deSch),
   ("dec_chunk", L.Front.decChunk),
   ("dec_len", L.Stubs.decLen),
+  ("decl_builtin", L.Checker.declBuiltinL),
+  ("decl_builtin_go", L.Checker.declBuiltinGoL),
   ("decl_code", L.Front.Fields.declCodeF),
   ("decl_constants", L.Ind.declConstants),
   ("decl_constants_axiom", L.Ind.declConstantsAxiom),
@@ -1745,7 +1749,6 @@ def checkerProg : Prog := [
   ("name_auto_param", L.Ind.nameAutoParamL),
   ("name_fresh", L.Front.nameFresh),
   ("name_get", L.Front.nameGet),
-  ("name_missing", L.Ind.nameMissingL),
   ("name_opt_param", L.Ind.nameOptParamL),
   ("name_out_param", L.Ind.nameOutParamL),
   ("name_put", L.Front.namePut),
@@ -2291,6 +2294,9 @@ def checkerProg : Prog := [
   ("sol_row_get", L.Arena.solRowGetL),
   ("sol_tbl_get", L.Arena.solTblGetL),
   ("solution_of", L.Arena.solutionOfL),
+  ("sorry_early", L.Checker.sorryEarlyL),
+  ("sorry_early_e", L.Checker.sorryEarlyEL),
+  ("sorry_lines", L.Checker.sorryLinesL),
   ("sort_find", L.Arena.sortFind),
   ("sort_push", L.Arena.sortPush),
   ("spell_slow", L.Scan.Values.spellSlow),
@@ -2442,6 +2448,8 @@ def checkerProg : Prog := [
   ("ue_mentions_go", L.Stubs.ueMentionsGoL),
   ("uint8_of_nat_ty_ok", L.Arena.uint8OfNatTyOkL),
   ("uint8_ty_ok", L.Arena.uint8TyOkL),
+  ("undeclared_sorry", L.Checker.undeclaredSorryL),
+  ("undeclared_sorry_go", L.Checker.undeclaredSorryGoL),
   ("unescape", L.Scan.Str.unescape),
   ("unfold_definition", L.Arena.unfoldDefinitionL),
   ("unfold_defn_at", L.Arena.unfoldDefnAtL),

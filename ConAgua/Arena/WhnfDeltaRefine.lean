@@ -296,7 +296,7 @@ theorem callW_constE (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AStat
   have hpw : HW (r₁.headD 0) := by rw [hr₁]; exact hC.pins.lv_lt.1
   obtain ⟨hok, hD', hres, hfr, hhw⟩ := callW_internConst p hp.constFind' hp.constPush' hp.internConst n
     s₀ a₀ hC.arena nm _ hnm hpw r₂ m₂ h2
-  have hrun := constE_run hC.pins (decI nm)
+  have hrun := constE_run hC.pins.toPinsFull (decI nm)
   rw [← hr₁] at hrun
   obtain ⟨hok', hst', hres'⟩ := AM.congr_run hrun
   rw [← hm]
@@ -427,7 +427,7 @@ theorem callW_natIndOk (hp : WhnfDeltaProg p) (n : Nat) (s₀ : St) (a₀ : ASta
     obtain ⟨hr, hm⟩ := hW
     rw [← hm]
     refine CRef.pure hC false ?_ ?_ ?_
-    · rw [natIndOk_run_ind hC.pins]
+    · rw [natIndOk_run_ind hC.pins.toPinsFull]
       have : cv.levelParams.isEmpty = false := by
         rcases hl : cv.levelParams with _ | ⟨x, xs⟩
         · exfalso; rw [hl] at hlen; exact hk4 (UInt64.toNat_inj.mp (by simpa using hlen.symm))
@@ -450,7 +450,7 @@ theorem callW_natIndOk (hp : WhnfDeltaProg p) (n : Nat) (s₀ : St) (a₀ : ASta
       simp only [List.isEmpty_iff, ← List.length_eq_zero_iff]; rw [hlen, hk4']; rfl
     rw [hl0, hty, hr₁, decI_beq _ _ htyl hC.pins.lv_lt.2.2]
     simp
-  refine CRef.pure hC _ (by rw [natIndOk_run_ind hC.pins]) ?_ ?_
+  refine CRef.pure hC _ (by rw [natIndOk_run_ind hC.pins.toPinsFull]) ?_ ?_
   · show decBool [r.headD 0] = _
     rw [← hr, hb]; exact L.Arena.decBool_ite _
   · show ResH [r.headD 0]
@@ -559,7 +559,7 @@ theorem callW_natZeroOk (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AS
   have hrun' : (constE (decI (pinW s₀.mem 2))).run a₀ =
       .ok (decE (r₂.headD 0), AM.st (constE (decI (pinW s₀.mem 2))) a₀) := by
     rw [hrun, hres]; rfl
-  have hz := natZeroOk_run_ctor hC.pins cv np nf fam _ hrun'
+  have hz := natZeroOk_run_ctor hC.pins.toPinsFull cv np nf fam _ hrun'
   obtain ⟨hok', hst', hres'⟩ := AM.of_run_ok _ _ _ _ hz
   by_cases hk3 : erRd s₀.mem (q + (CI.cv + CV.lpsLen)) ≠ 0
   · rw [ite_eq_left hk3] at hW
@@ -734,7 +734,7 @@ theorem callW_natSuccOk (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AS
     simp only [Option.some.injEq, Prod.mk.injEq] at hW
     obtain ⟨hr, hm⟩ := hW
     rw [← hm]
-    have hz := natSuccOk_run_nonforall hC.pins cv np nf fam _ hl0 hrun' (by
+    have hz := natSuccOk_run_nonforall hC.pins.toPinsFull cv np nf fam _ hl0 hrun' (by
       rw [hty]
       cases hb : ((decI (erRd s₀.mem (q + (CI.cv + CV.type))) : EIdx).tag == ETag.forallE)
       · rfl
@@ -758,7 +758,7 @@ theorem callW_natSuccOk (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AS
   rw [← hm]
   have hvOK : viewOK m₂ (erRd s₀.mem (q + (CI.cv + CV.type))) FORALL := ⟨hsc, by simpa using hbd⟩
   obtain ⟨hview, hd, hb⟩ := view_forall m₂ _ hS.arena.base _ htyl hvOK hg'
-  have hz := natSuccOk_run_forall hC.pins cv np nf fam _ _ _ hl0 hrun' (by
+  have hz := natSuccOk_run_forall hC.pins.toPinsFull cv np nf fam _ _ _ hl0 hrun' (by
       rw [hty]; exact beq_iff_eq.mpr ((decE_tag_forallE _ htyl).mpr hg')) (by rw [hty]; exact hview)
   obtain ⟨hok', hst', hres'⟩ := AM.of_run_ok _ _ _ _ hz
   refine ⟨hok', by rw [hst']; exact hS, ?_, hfr, ?_⟩

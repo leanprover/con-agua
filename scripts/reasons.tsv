@@ -12,8 +12,8 @@ R_INDUCTIVE_BLOCK_SHAPE	decline	inductive block : shape not recognised
 R_INDUCTIVE_BLOCK_WHOSE	decline	inductive block whose type records disagree on numParams
 R_INFERTYPE_BEYOND_THE	decline	inferType beyond the supported fragment
 R_NESTED_POSITIVITY_FUEL	decline	nested positivity: fuel
-R_NON_STANDARD_AXIOM	decline	non-standard axiom (…), apparently added by the `…` tactic; con-leche does not support such axioms at the moment
-R_NON_STANDARD_AXIOM_CON	decline	non-standard axiom (…); con-leche does not support such axioms at the moment
+R_NON_STANDARD_AXIOM	decline	non-standard axiom (…), apparently added by the `…` tactic; con-leche accepts such axioms only with --allow-axioms
+R_NON_STANDARD_AXIOM_CON	decline	non-standard axiom (…); con-leche accepts such axioms only with --allow-axioms
 R_NONSTANDARD_STRUCTURAL_NAT	decline	nonstandard structural Nat operation
 R_NONSTANDARD_STRUCTURAL_NAT_OPERATION	decline	nonstandard structural Nat operation environment
 R_PROJECTION_ON_AN	decline	projection on an indexed structure-like type
@@ -287,3 +287,5 @@ R_EXPRESSION_INDEX_IS	reject	expression index … is already bound
 R_A_META_LINE	reject	a meta line after the first line
 R_THE_FIRST_LINE	reject	the first line is not the meta header
 R_A_LINE_NOT	reject	a line not in the export format
+R_THE_CHECKER_COMPUTES	decline	the checker computes with or relies on …, whose definition or certificates depend on the axiom …; --allow-axioms does not cover it
+R_UNKNOWN_CONSTANT_SORRYAX	reject	unknown constant sorryAx

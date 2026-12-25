@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Arena.RomItems
 public import ConRon.Arena.Checker
+public import ConAgua.Config
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import Std.Tactic.BVDecide.Normalize.BitVec
@@ -428,8 +429,8 @@ theorem SimZ.bind {α β : Type} {x : AM α} {f : α → AM β} {is js : List It
   obtain ⟨w, hw⟩ := hf v m' a' m'' a'' hPa' h2
   exact ⟨w, by rw [run_bind_of _ _ _ _ _ hv]; exact hw⟩
 
-/-- A `set` that leaves every state with `P` as it is (`internAllPins`' write of the maximum `Nat`
-size, at the maximum already there). -/
+/-- A `set` that leaves every state with `P` as it is (`internAllPins`' write of the
+configuration, where it is already there). -/
 theorem SimZ.getSet {β : Type} {g : AState → AState} {f : PUnit → AM β} {is : List Item}
     {P : AState → Prop} (hg : ∀ a, P a → g a = a) (hf : SimZ (f ⟨⟩) is P) :
     SimZ (get >>= fun s => set (g s) >>= f) is P := by
@@ -466,8 +467,8 @@ theorem simZ_exprList (es : List ConLeche.Expr) (P : AState → Prop) :
 
 /-! ## The pin reads -/
 
-/-- The pin table is filled (what every pin read needs). -/
-def PinsReadyP (a : AState) : Prop := a.pins.names.size = 63 ∧ a.pins.maxNatSize = maxNatSizeDefault
+/-- The pin table is filled (what every pin read needs) and holds the configuration. -/
+def PinsReadyP (a : AState) : Prop := a.pins.names.size = 63 ∧ ConAgua.PinsCfg a.pins
 
 /-- `internReservedPins` leaves the default maximum `Nat` size in the pins. -/
 theorem internReservedPins_maxNatSize {a a' : AState} {u : Unit}
@@ -614,16 +615,15 @@ def itemsAllPins (pins : List ConLeche.NatOpPinSet) : List Item :=
     [.ex ConLeche.reduceBoolDeclPin],
     itemsPinSets pins]
 
-/-- **The startup walk has the store effect of its items** (at a filled pin table). -/
+/-- **The startup walk has the store effect of its items** (at a filled pin table that holds the
+configuration already; from any other state it is the walk from `withConfig`,
+`internAllPins_withConfig`). -/
 theorem simZ_internAllPins (pins : List ConLeche.NatOpPinSet) :
-    SimZ (internAllPins pins maxNatSizeDefault) (itemsAllPins pins) PinsReadyP := by
+    SimZ (internAllPins pins ConAgua.config) (itemsAllPins pins) PinsReadyP := by
   unfold internAllPins itemsAllPins
   simp only [seqZ]
   refine SimZ.getSet (fun a hP => ?_) ?_
-  · obtain ⟨st, cs, ms, ps⟩ := a
-    obtain ⟨n, r, e, z, s1, mx⟩ := ps
-    simp only [PinsReadyP] at hP
-    simp only [hP.2]
+  · exact ConAgua.PinsCfg.withConfig_eq hP.2
   refine SimZ.bind pinsReady_cp (simZ_ciList _ _) fun _ => ?_
   refine SimZ.bind pinsReady_cp (simZ_ciList _ _) fun _ => ?_
   refine SimZ.bind pinsReady_cp (simZ_ciList _ _) fun _ => ?_
@@ -693,11 +693,11 @@ theorem internAllPins_refines (rom : List UInt8) (off : Word) (p : Prog) (hL : I
     (pins : List ConLeche.NatOpPinSet)
     (hfit : (itemsAllPins pins).all itemFits = true) (rest : List UInt8)
     (hd : rom.drop off.toNat = encItems [] (itemsAllPins pins) ++ rest)
-    (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaD s₀.mem a₀) (hmo : ModeOK s₀.mem) (hP : PinsReadyP a₀)
+    (n : Nat) (s₀ : St) (a₀ : AState) (hA : ArenaD s₀.mem a₀) (hmo : ModeOK s₀.mem) (hP : a₀.pins.names.size = 63)
     (hst : (stkTop s₀.mem).toNat < 2 ^ 61) :
     ⦃fun s => s = s₀⦄
     invoke p (exec p n) "intern_all_pins_rom" []
-    ⦃fun _ s' => LocEq s' s₀ ∧ ∃ v a', (internAllPins pins maxNatSizeDefault).run a₀ = .ok (v, a') ∧ ArenaD s'.mem a' ∧
+    ⦃fun _ s' => LocEq s' s₀ ∧ ∃ v a', (internAllPins pins ConAgua.config).run a₀ = .ok (v, a') ∧ ArenaD s'.mem a' ∧
       MemFrame ExprA ExprC s₀.mem s'.mem; ⊤⦄ := by
   apply M.triple_of_run
   intro s r s' hs hrun
@@ -705,10 +705,10 @@ theorem internAllPins_refines (rom : List UInt8) (off : Word) (p : Prog) (hL : I
     (internAllPins_specW rom off p hL hp n s₀ ⟨hA.base.lit.1.cap, hA.base.lit.1.top41⟩)
   subst hs
   have hA' : ArenaD (resetMem s.mem) a₀ := L.Arena.ArenaD.frameHi (resetMem_frame1 _) (by simp) (by simp) hA
-  obtain ⟨m', a', -, hrunI, hR, -, -, hf, -⟩ := romItemsW_ok rom hr _ hfit n' (resetMem s.mem) a₀ off rest []
-    ∅ q s'.mem hA' ((memFrame_top (resetMem_frame1 s.mem) (by decide)).mode hA.base.lit.1 hmo) (MemoR.fresh s.mem hc) hd (by rw [resetMem_stk]; exact hst)
+  obtain ⟨m', a', -, hrunI, hR, -, -, hf, -⟩ := romItemsW_ok rom hr _ hfit n' (resetMem s.mem) (ConAgua.withConfig a₀) off rest []
+    ∅ q s'.mem (hA'.with_pins _) ((memFrame_top (resetMem_frame1 s.mem) (by decide)).mode hA.base.lit.1 hmo) (MemoR.fresh s.mem hc) hd (by rw [resetMem_stk]; exact hst)
     (by rw [(resetMem_frame1 _).size]; omega) hW
-  obtain ⟨v, hv⟩ := simZ_internAllPins pins ∅ a₀ m' a' hP (by rw [runItems_reset]; exact hrunI)
+  obtain ⟨v, hv⟩ := simZ_internAllPins pins ∅ (ConAgua.withConfig a₀) m' a' ⟨hP, .withConfig a₀⟩ (by rw [runItems_reset]; exact hrunI)
   exact ⟨hloc, v, a', hv, hR, (resetMem_frame _).trans hf⟩
 
 end L.Rom

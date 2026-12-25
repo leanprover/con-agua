@@ -57,7 +57,7 @@ theorem pool_walkJL (H : PoolHypsJ (pins := pins) (pinsP := pinsP) (ds := ds) (d
       obtain ⟨htk', hdk⟩ := H.hden t htk
       have hF := worker_foldOKJ H.hpinsOK H.hpersPins H.hI H.hpI htk' hPt hw
       obtain ⟨a', hj, hr'⟩ := H.hstep t r r' a htk hr hcall hF
-      obtain ⟨hw', env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
+      obtain ⟨hw', env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hal H.hpins H.hpd H.hI
         H.hpI H.hIS H.hpIS H.hndS H.hmates hw htk htk' hdk hPt hj
       obtain ⟨⟨a'', hl'⟩, hds⟩ := ih r' a' hr' hw' hrest fun x hx => hl x (List.mem_cons_of_mem _ hx)
       refine ⟨⟨a'', ?_⟩, fun x hx => ?_⟩

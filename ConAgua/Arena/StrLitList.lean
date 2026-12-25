@@ -895,7 +895,7 @@ theorem listNilTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   have hiw : HW (i.headD 0) := by rw [hi]; exact hS₃.pins.names_lt 7 (by decide)
   refine coreRef_bind (T₁ := pinList) (dec₁ := fun r => decI (r.headD 0))
     (cref_run (ok := ResH) ?_ (coreAfter_refl hS₃) rfl hiw) (fun M₄ hS₄ => ?_)
-  · rw [hi]; exact pinAt_run hS₃.pins 7 (by decide)
+  · rw [hi]; exact pinAt_run hS₃.pins.toPinsFull 7 (by decide)
   rw [hty]
   obtain ⟨hrun₄, hm, hres⟩ := nilA_ok hp.eView hS₄.arena.base hhw hso hiw R3.resOk hW
   rw [hm]
@@ -962,7 +962,7 @@ theorem listConsTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   have hiw : HW (i.headD 0) := by rw [hi]; exact hS₃.pins.names_lt 7 (by decide)
   refine coreRef_bind (T₁ := pinList) (dec₁ := fun r => decI (r.headD 0))
     (cref_run (ok := ResH) ?_ (coreAfter_refl hS₃) rfl hiw) (fun M₄ hS₄ => ?_)
-  · rw [hi]; exact pinAt_run hS₃.pins 7 (by decide)
+  · rw [hi]; exact pinAt_run hS₃.pins.toPinsFull 7 (by decide)
   cases h5 : callW p n "intern_bvar" [0] m₃ with
   | none => rw [h5] at hW; cases hW
   | some q₅ =>
@@ -990,7 +990,7 @@ theorem listConsTyOk_call (hS : CoreS dn m a vis fe M eb) {found q : Word}
   obtain ⟨y1, m₈⟩ := q₈
   rw [h8, consK8_s] at hW
   have hl7 := lss_den (op := internE (.bvar 2)) (lss_den (op := internE (.bvar 1))
-    (lss_den (op := internE (.bvar 0)) (lss_pin (op := pinList) hl3 hS₃.pins (i := 7) (by decide) rfl)
+    (lss_den (op := internE (.bvar 0)) (lss_pin (op := pinList) hl3 hS₃.pins.toPinsFull (i := 7) (by decide) rfl)
       (keeps_cpl_internBVar _) R5 rfl) (keeps_cpl_internBVar _) R6 rfl) (keeps_cpl_internBVar _) R7 rfl
   have R8 := const_call p hp hS₇ hiw R3.resOk h8 hl7
   refine coreRef_bind R8 (fun M₈ hS₈ => ?_)
