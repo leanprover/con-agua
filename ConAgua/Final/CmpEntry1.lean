@@ -338,7 +338,7 @@ theorem cmpEntry1_out [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb 
   rw [e]; exact hout
 
 /-- **A failing entry 1 of the threaded compared run is the twin's** (a class other than `0`): a
-stage fails as the twin's does (`TwinCompareStagesFail`; modes `4`, `5`; mode `7` fails only with class `0`). -/
+stage fails as the twin's does (`TwinCompareStagesFail`; modes `4`, `5`, `7`). -/
 theorem cmpEntry1_fail [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb : ByteArray)
     (h64 : System.Platform.numBits = 64) (sa : Word) (dm₀ : MachineData) (ra₀ : Word) (st₀ : MachineState)
     (hc : CmpCall bC bS pb sa dm₀ ra₀) (hret : FirstReturn dm₀ (label abiStartACL) ra₀ st₀)
@@ -347,7 +347,7 @@ theorem cmpEntry1_fail [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb
   have hP := hret _ (cmpEntry1_regs k0 hcode bC bS pb sa dm₀ ra₀ hc) (fun s h => h.1.1)
   obtain ⟨⟨-, -, -, herr⟩, -⟩ := hP
   rcases herr hrdx with ⟨hbC, hpb, ⟨e, he, hc'⟩ | ⟨rs4, m4, h4, hge4, hbS, e, he, hc'⟩⟩ |
-      ⟨rs5, m5, -, e, he, hc'⟩
+      ⟨rs5, m5, hf, e, he, hc'⟩
   · have hcls : e.cls = st₀.data.regs.rax &&& 3 := by rw [Err.cls, hc']
     rw [← hcls] at hk ⊢
     exact cmpV_a4 bC bS pb h64 cmp_absz hbC hpb e he hk
@@ -355,7 +355,10 @@ theorem cmpEntry1_fail [Host] (k0 : Nat) (hcode : Code checkerFile k0) (bC bS pb
     rw [← hcls] at hk ⊢
     exact cmpV_a5 bC bS pb h64 cmp_absz hbC hbS hpb rs4 m4 h4 hge4 e he hk
   · have hcls : e.cls = st₀.data.regs.rax &&& 3 := by rw [Err.cls, hc']
-    exact absurd (hcls ▸ cmpV_a67 (.inr (by simp [Mem.setG])) he) hk
+    rw [← hcls] at hk ⊢
+    obtain ⟨PS, m₇, m, hF, hst, hk6, rfl, -⟩ := cmpFront_run bC bS pb h64 cmpSzOk_checker hf
+    exact cmpV_a67 PS hF hst hk6 cmpSzOk_checker.ix
+      ((⟨fun _ _ => rfl, fun _ => rfl, rfl⟩ : OutEq m5 m5).setG MODE 7) (.inr (by simp [Mem.setG])) he hk
 
 /-- **`ca_start_c` of `checker.s` on the machine** (the sequential compared run):
 `cmpC_outcome_regs` at the checker. From `ca_start_c`, called as `CmpCall` says, the machine

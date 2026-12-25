@@ -8,6 +8,7 @@ public import ConAgua.Arena.MemoBank
 public import ConAgua.Arena.CoreCaches
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import ConAgua.Arena.DerRelBase
+public import ConAgua.Config
 
 @[expose] public section
 
@@ -372,6 +373,11 @@ theorem PinsFull.congr {m m' : Mem} {p : Pins} (he : m'.arr64 PINS = m.arr64 PIN
             reserved_lt := fun i hi => hw _ ▸ h.reserved_lt i hi,
             reserved := by simpa only [hw] using h.reserved, maxNatSize := hw _ ▸ h.maxNatSize }
 
+/-- Writing the configuration keeps the table: the words are the names' and the default maximum. -/
+theorem PinsFull.withConfig {m : Mem} {a : AState} (h : PinsFull m a.pins)
+    (hmax : a.pins.maxNatSize = maxNatSizeDefault) : PinsFull m (ConAgua.withConfig a).pins :=
+  { h with maxNatSize := hmax.symm.trans h.maxNatSize }
+
 theorem PinsR.congr {m m' : Mem} {p : Pins} (he : m'.arr64 PINS = m.arr64 PINS)
     (h : PinsR m p) : PinsR m' p :=
   ⟨fun h0 => (h.full (by simpa only [pinW, he] using h0)).congr he⟩
@@ -379,6 +385,36 @@ theorem PinsR.congr {m m' : Mem} {p : Pins} (he : m'.arr64 PINS = m.arr64 PINS)
 theorem PinsR.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {p : Pins}
     (hA : AvoidA 128 129 A) (hf : MemFrame A C m m') (h : PinsR m p) : PinsR m' p :=
   h.congr (hf.arr PINS (fun hm => by have := hA _ hm; revert this; decide) (by decide))
+
+/-- **The filled table once `internAllPins` ran**: also the configuration con-agua checks with
+(`PinsC` says the same over `PinsR`). -/
+structure PinsFullC (m : Mem) (p : Pins) : Prop extends PinsFull m p where
+  cfg : ConAgua.PinsCfg p
+
+instance {m : Mem} {p : Pins} : Coe (PinsFullC m p) (PinsFull m p) := ⟨PinsFullC.toPinsFull⟩
+
+theorem PinsFullC.congr {m m' : Mem} {p : Pins} (he : m'.arr64 PINS = m.arr64 PINS)
+    (h : PinsFullC m p) : PinsFullC m' p :=
+  ⟨h.toPinsFull.congr he, h.cfg⟩
+
+/-- **The pins once `internAllPins` ran**: the table, and in it the configuration con-agua checks
+with (`ConAgua.config`; L has no word for it). Where the twin asks for the loops or the allowed
+axioms, `cfg` gives the answer. -/
+structure PinsC (m : Mem) (p : Pins) : Prop extends PinsR m p where
+  cfg : ConAgua.PinsCfg p
+
+instance {m : Mem} {p : Pins} : Coe (PinsC m p) (PinsR m p) := ⟨PinsC.toPinsR⟩
+
+theorem PinsC.congr {m m' : Mem} {p : Pins} (he : m'.arr64 PINS = m.arr64 PINS)
+    (h : PinsC m p) : PinsC m' p :=
+  ⟨h.toPinsR.congr he, h.cfg⟩
+
+theorem PinsC.fullC {m : Mem} {p : Pins} (h : PinsC m p) (h0 : pinW m 0 ≠ 0) : PinsFullC m p :=
+  ⟨h.full h0, h.cfg⟩
+
+theorem PinsC.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {p : Pins}
+    (hA : AvoidA 128 129 A) (hf : MemFrame A C m m') (h : PinsC m p) : PinsC m' p :=
+  ⟨h.toPinsR.frame hA hf, h.cfg⟩
 
 /-- All-zero pins (the flag `0`) are related to every table. -/
 theorem PinsR.of_flag {m : Mem} {p : Pins} (h : pinW m 0 = 0) : PinsR m p :=
@@ -841,7 +877,7 @@ structure CheckR (m : Mem) (a : AState) (vis : Word)
     (fe : IFEnv) : Prop where
   arena : ArenaD m a
   core : CoreR m a.caches
-  pins : PinsR m a.pins
+  pins : PinsC m a.pins
   env : EnvR m vis fe
   /-- The pool's mode (lane tierpool; `ModeOK`). -/
   mode : ModeOK m

@@ -27,7 +27,8 @@ index's view of its position) in place on the caller's region.
   `rdx = 0` with `rax = ACCEPT`, the twin's pipeline accepts the input (`TwinAccepts [b]`); and
   if it reports `rdx = 2` with a code whose class `rax &&& 3` is `1` (reject) or `2` (decline),
   the twin's pipeline fails on the input with an error of that class (`TwinVerdict [b]`:
-  `invalid` for a reject, `notImplemented` for a decline). Every other outcome claims nothing.
+  `invalid` for a reject, `notImplemented` for a decline), or, for a reject, a record of the input
+  uses a `sorryAx` that no earlier record declares. Every other outcome claims nothing.
   This is the theorem the census reads.
 * `checkerFile_accepts_regs`: the same, and the caller's callee-saved registers are intact on
   return (`RegsRestored`).
@@ -54,6 +55,13 @@ region; the hypotheses are listed in `Final/ThreadsFinal.lean`).
   jobs, run in order from the index state's worker.
 * `checkerFile_threads_model`, `checkerFile_threads_no_False`: the model and no-`False`
   corollaries.
+
+**The configuration.** con-ron and con-leche can run at several configurations; these theorems are
+about one of them, `ConAgua.config` (`ConAgua/Config.lean`): the verified mode, the default maximum
+`Nat` size, no partial evaluation of loops (con-ron's and con-leche's default has it), no
+non-standard axioms. `TwinAccepts` and `TwinVerdict` run con-ron's pipeline at it, and the
+corollaries give con-leche's pure fold at `.verified` and `allowAxioms := false`; what an accept means
+for the input, a model and no theorem of type `False`, does not depend on the configuration.
 
 The model and no-`False` corollaries take `[ConLeche.SetTheory V]`, a model of ZF⁻ with an
 omega-chain of Grothendieck universes; no instance can be built inside Lean, so they are relative
@@ -123,7 +131,7 @@ theorem checkerFile_model_exists (V : Type w) [ConLeche.SetTheory V] [Host]
           ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
             (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
             ConLeche.Frontend.parseChunks [b] = .ok rc ∧
-            ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
+            ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) (allowAxioms := false) pins
               (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
             ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList)))
       dm (label abiStartL) :=
@@ -191,7 +199,7 @@ theorem checkerFile_threads_model (V : Type w) [ConLeche.SetTheory V] [Host] (k0
     ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
       (rc : ConLeche.Frontend.ParseResultD) (env : ConLeche.Env),
       ConLeche.Frontend.parseChunks [b] = .ok rc ∧
-      ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins
+      ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) (allowAxioms := false) pins
         (ConLeche.Frontend.preparePrelude preC rc.decls).toList = .ok env ∧
       ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rc.decls.toList) :=
   twinAcceptsPooled_model V (checkerFile_threads_accept k0 hcode b pb h64 dm₀ ra₀ st₀ B ths hR)

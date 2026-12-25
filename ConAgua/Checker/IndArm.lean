@@ -154,6 +154,7 @@ import all ConAgua.Arena.ZeroStore
 import all ConAgua.Checker.Entry
 import all ConAgua.Checker.Hoist
 import all ConAgua.Checker.Prelude
+import all ConAgua.Checker.SorryUse
 import all ConAgua.Checker.Presize
 import all ConAgua.Rom.CIConst
 import all ConAgua.Front.Apply

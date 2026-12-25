@@ -285,7 +285,7 @@ theorem tcoW_ok {p : Prog} (h : TcoProg p) {vis : Word}
   | succ n =>
   rw [tcoW_step] at hW
   rcases h1 : pinAtW m 39 with _ | ⟨r1, m1⟩ <;> simp only [h1, tcoK1, reduceCtorEq] at hW
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins.toPinsR
   subst m1 r1
   simp only [List.headD_cons] at hW
   rw [trustCompilerOk_eq]
@@ -307,7 +307,7 @@ theorem tcoW_ok {p : Prog} (h : TcoProg p) {vis : Word}
   subst this
   simp only [Bool.not_true, Bool.false_eq_true, ite_false]
   rcases h3 : pinAtW m2 40 with _ | ⟨r3, m3⟩ <;> simp only [h3, tcoK3, reduceCtorEq] at hW
-  obtain ⟨hm3, hr3, hl3, hrun3⟩ := pinAtW_ok h3 hS2.check.pins
+  obtain ⟨hm3, hr3, hl3, hrun3⟩ := pinAtW_ok h3 hS2.check.pins.toPinsR
   subst m3 r3
   simp only [List.headD_cons] at hW
   have hti : trueIntroName.run a2 = .ok (decI (pinW m2 (1 + (40 : Word).toNat)), a2) := by

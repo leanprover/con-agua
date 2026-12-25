@@ -350,11 +350,11 @@ theorem ccv_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap : ApdF p
     exact ⟨hx3.mpr hc.1, hc.2⟩
   -- the compiler-trust names (`reduceOpNames`, pin slots `43`, `44`)
   refine RefE.onlySim (fun _ => checkConstantValE.k_pin_at.none ..) (fun _ _ h => h) fun r4 m4 h4 => ?_
-  obtain ⟨hm4, hr4, hl4, hrun4⟩ := pinAtW_ok h4 hS.stage.check.pins
+  obtain ⟨hm4, hr4, hl4, hrun4⟩ := pinAtW_ok h4 hS.stage.check.pins.toPinsR
   subst m4 r4
   rw [checkConstantValE.k_pin_at.arm1]
   refine RefE.onlySim (fun _ => checkConstantValE.k_pin_at_2.none ..) (fun _ _ h => h) fun r5 m5 h5 => ?_
-  obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS.stage.check.pins
+  obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS.stage.check.pins.toPinsR
   subst m5 r5
   have hnames : (reduceOpNames).run a =
       .ok ([decI (pinW m (1 + (42 : Word).toNat)), decI (pinW m (1 + (43 : Word).toNat))], a) := by
@@ -388,7 +388,7 @@ theorem ccv_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap : ApdF p
   -- `sorryAx`'s name (pin slot `13`)
   rw [checkConstantValE.j1.arm1]
   refine RefE.onlySim (fun _ => checkConstantValE.k_pin_at_3.none ..) (fun _ _ h => h) fun r6 m6 h6 => ?_
-  obtain ⟨hm6, hr6, hl6, hrun6⟩ := pinAtW_ok h6 hS.stage.check.pins
+  obtain ⟨hm6, hr6, hl6, hrun6⟩ := pinAtW_ok h6 hS.stage.check.pins.toPinsR
   subst m6 r6
   refine RefE.bind_right (x := pinSorryAx)
     (by simpa only [pinSorryAx, show PIN_SORRY_AX = (12 : Word).toNat from rfl] using hrun6) ?_

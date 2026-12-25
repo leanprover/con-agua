@@ -78,6 +78,9 @@ PASSING = ("agree-accept", "agree-reject", "agree-reject (L aborts)", "agree-dec
 # the real con-ron binary (the Rust checker, built from the pinned revision: DESIGN.md, lane
 # `integrate`, "A second reference"); `$CON_RON` overrides
 CON_RON = os.environ.get("CON_RON", os.path.join(ROOT, "_tmp", "ref", "con-ron-integrate", "target", "release", "con-ron"))
+# the checker's configuration, where it is not con-ron's (and con-leche's) default: the
+# differentials and the speed comparisons run the references with these options
+REF_FLAGS = ["--no-loop-partial-evaluation"]
 T_CONRON = 120      # seconds per con-ron run
 T_PERF = 120        # seconds per `perf stat` run
 
@@ -974,18 +977,18 @@ def main():
                 d["interp"] = interp_outcome(out, st)
             r[entry] = d
         if conron_key:
-            ck = f"conron:{conron_key}:{h}"
+            ck = f"conron:{conron_key}:{' '.join(REF_FLAGS)}:{h}"
             if ck in cache:
                 cr = cache[ck]
             else:
-                st, out, rc = guard.run3([CON_RON, "--jobs=1", path], T_CONRON)
+                st, out, rc = guard.run3([CON_RON, *REF_FLAGS, "--jobs=1", path], T_CONRON)
                 cr = {0: "accept", 1: "reject", 2: "decline", 3: "error"}.get(rc, f"exit {rc}") if st == "ok" else st
                 if st == "ok":
                     cache[ck] = cr
             r["conron"] = cr
             if not args.no_perf and cr == "accept" and r["check"]["l"] == "accept":
                 r["perf"] = {"L": perf_instr(guard, [compiled["check"][0], path], env),
-                             "con-ron": perf_instr(guard, [CON_RON, "--jobs=1", path]),
+                             "con-ron": perf_instr(guard, [CON_RON, *REF_FLAGS, "--jobs=1", path]),
                              "con-ron-lean-twin": perf_instr(guard, [os.path.join(BIN, "con-ron-lean-twin"), path, f"--pins={npins}"])}
         if not args.no_diff and fid in diff_set:
             st, out = guard.run([os.path.join(BIN, "e2e-diff"), prog, path, str(DIFF_N), str(DIFF_WORDS),

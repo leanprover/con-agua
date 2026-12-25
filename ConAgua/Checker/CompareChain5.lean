@@ -1,6 +1,7 @@
 module
 
 public import ConAgua.Checker.CompareTwinFacts
+import ConAgua.Checker.SorryStage
 import ConAgua.Arena.GrindAttr
 import ConAgua.Checker.RomProgInit
 import ConAgua.Checker.HoistWalkRef
@@ -170,7 +171,7 @@ def QS6 (m : Mem) : Prop :=
 /-- After `intern_all_pins`. -/
 def QS7 (m : Mem) : Prop :=
   ∃ sA pre sB rC sC rS sC' dsS sD pins ipins sE, CmpPfx2 bC bS sA pre sB rC sC rS sC' dsS sD ∧
-    internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    internAllPins pins ConAgua.config sD = .ok (ipins, sE) ∧
     R7 (loadMem bS pb sz) m pb dsS ipins sE ∧ Stash m pre rC ∧ Keep6 m pre
 
 end preds
@@ -197,11 +198,21 @@ theorem prepareStageC_checker (bC bS pb : ByteArray) (sz : TieredArray → Nat) 
         hst.frame hf (by decide +kernel) (by decide +kernel),
         by rw [hf.ctl 240 (stageC_prepare_prelude_off _ (by decide))]; exact h5.np⟩⟩
 
+/-- **`undeclared_sorry(1)` on the solution's prepared records** keeps `QS6`. -/
+theorem sorryStageC_checker (bC bS pb : ByteArray) (sz : TieredArray → Nat) :
+    StageSpecA checkerProg "undeclared_sorry" [1] (QS6 bC bS pb sz) (QS6 bC bS pb sz) := by
+  intro n _ s₀
+  refine triple_post (undeclSorry_ok n 1 s₀) fun _ s' ⟨hl, h⟩ => ⟨hl, ?_⟩
+  rintro ⟨sA, pre, sB, rC, sC, rS, sC', dsS, sD, hpx, h6, hst, hnp⟩
+  have hp := h _ _ h6.sorryPre
+  exact ⟨sA, pre, sB, rC, sC, rS, sC', dsS, sD, hpx, h6.undecl hp,
+    hst.frame hp.frame (by decide) (by decide), by rw [hp.frame.ctl 240 (not_mem_sorryC (by decide))]; exact hnp⟩
+
 theorem pinsStageC_checker (bC bS pb : ByteArray) (sz : TieredArray → Nat) (hpb : pb.size < 2 ^ 63) :
     StageSpec checkerProg "intern_all_pins" (QS6 bC bS pb sz) fun _ => QS7 bC bS pb sz :=
   StageSpec.of_rel (fun x : Mem × Array IDeclaration × AState =>
       fun m => m = x.1 ∧ PinsPre x.2.2 ∧ R6 (loadMem bS pb sz) m pb x.2.1 x.2.2)
-    (fun x _ m => (∃ pins ipins a', internAllPins pins maxNatSizeDefault x.2.2 = .ok (ipins, a') ∧
+    (fun x _ m => (∃ pins ipins a', internAllPins pins ConAgua.config x.2.2 = .ok (ipins, a') ∧
         R7 (loadMem bS pb sz) m pb x.2.1 ipins a') ∧
       MemFrame stageA_intern_all_pins stageC_intern_all_pins x.1 m)
     (fun x n hn s₀ ⟨hm, hpp, h6⟩ =>
@@ -233,7 +244,7 @@ structure PhaseS (bC bS : ByteArray) where
   IS : IStreamIndex
   sF : AState
   pfx : CmpPfx2 bC bS sA pre sB rC sC rS sC' dsS sD
-  pinsR : internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE)
+  pinsR : internAllPins pins ConAgua.config sD = .ok (ipins, sE)
   idx : buildIndex dsS sE = .ok (.ok IS, sF)
 
 /-- After the solution's index build: the twin's phase, `FoldOn` and the challenge's records. -/
@@ -298,13 +309,14 @@ theorem check_dispatch5 {p : Prog} (hp : p.lookup "check" = some checkL) (n : Na
 
 set_option experimental.vcgen true in
 /-- **`check_c2()` from its stages**: the solution's `front_run`, `prepare_prelude`,
-`intern_all_pins` and the index build (with its count `DECL[0]`, keeping `DECL`); on a result
+`undeclared_sorry`, `intern_all_pins` and the index build (with its count `DECL[0]`, keeping `DECL`); on a result
 other than `1` the final memory is the index build's, which ended in `F`, and the result is
 `2^63 + DECL[0]`. -/
 theorem checkC2_of_stages {p : Prog} (hp : p.lookup "check_c2" = some checkC2L)
     {Q4 Q5 Q6 Q7 : Mem → Prop} {F : Mem → Prop}
     (h5 : StageSpec p "front_run" Q4 fun r m => r.headD 0 = 0 → Q5 m)
     (h6 : StageSpec p "prepare_prelude" Q5 fun _ => Q6)
+    (h6s : StageSpecA p "undeclared_sorry" [1] Q6 Q6)
     (h7 : StageSpec p "intern_all_pins" Q6 fun _ => Q7)
     (h8 : ∀ n, n ≤ 2 ^ 62 → ∀ (s₀ : St) (cnt : Word),
       ⦃fun s => s = s₀⦄ invoke p (exec p n) "build_index" [cnt]
@@ -324,10 +336,10 @@ theorem checkC2_of_stages {p : Prog} (hp : p.lookup "check_c2" = some checkC2L)
   | succ n =>
     have hn' : n ≤ 2 ^ 62 := by omega
     vcgen [exec, step, evalE, evalC, evalArgs, setLoc, setLocs, ld64,
-      (h5 n hn' ·), (h6 n hn' ·), (h7 n hn' ·), (h8 n hn' · ·)]
+      (h5 n hn' ·), (h6 n hn' ·), (h6s n hn' ·), (h7 n hn' ·), (h8 n hn' · ·)]
     all_goals (try simp only [Sig.retVal, Sig.retOr, L.St.setLoc_mem, List.headD_cons,
       St.setLocs_cons, St.setLocs_nil, St.setLoc_loc, Cmp.eval, BinOp.eval, ite_true, ite_false, Nat.reduceEqDiff, bne_iff_ne, ne_eq, Decidable.not_not] at *)
-    all_goals clear h5 h6 h7 h8 hp
+    all_goals clear h5 h6 h6s h7 h8 hp
     -- gen/ematch raised as in `checkA_of_stages`
     all_goals grind (gen := 30) (ematch := 40) [lang_grind, Locals.init_cons_zero]
 
@@ -372,7 +384,7 @@ theorem checkC2_run (bC bS pb : ByteArray) (sz : TieredArray → Nat) (hin : Inp
     let s₀ : St := { mem := M5, loc := Locals.init [] }
     have hC : ∀ s₁ : St, ⦃fun s => s = s₁⦄ invoke checkerProg (exec checkerProg n) "check_c2" []
         ⦃fun r s' => s₁.mem = s₀.mem → P (r.headD 0) s'.mem; ⊤⦄ := fun s₁ =>
-      triple_post (checkC2_of_stages hc2 s5 s6 s7 s8 n hn s₁)
+      triple_post (checkC2_of_stages hc2 s5 s6 (sorryStageC_checker bC bS pb sz) s7 s8 n hn s₁)
         fun _ _ h e => h (by rw [e]; exact hQ4)
     have H := run_post (Q := fun x m'' => s₀.mem.glob MODE = 5 → P (x.headD 0) m'') hrun
       (check_dispatch5 hlc n s₀ P hC)

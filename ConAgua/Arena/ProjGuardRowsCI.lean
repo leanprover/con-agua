@@ -71,9 +71,10 @@ end bank
 
 /-! ## The caches rebuilt from the memory's maps -/
 
-/-- The six mode tables of generation `g` of the maps. -/
+/-- The six mode tables of generation `g` of the maps (the loops' tables, which L does not have, empty). -/
 def ModeMaps.bank (M : ModeMaps) (g : Word) : ModeMemos :=
-  ⟨bankOf M.wc g, bankOf M.wk g, bankOf M.wh g, bankOf M.inf g, bankOf M.io g, bankOf M.de g⟩
+  ⟨bankOf M.wc g, bankOf M.wk g, bankOf M.wh g, bankOf M.inf g, bankOf M.io g, bankOf M.de g,
+    ILoopState.empty⟩
 
 /-- The caches outside the eager tower whose mode tables are the maps' banks `0` (plain) and
 `1` (stored eager tables); the other tables kept. -/
@@ -97,7 +98,7 @@ theorem CoreRM.swap {m : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreR
 theorem CoreS.swapCheck {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {vis : Word}
     {fe : IFEnv} {M : ModeMaps} {eb : Word} (hS : CoreS dn m a vis fe M eb) :
     CheckR m { a with caches := swapC a.caches M } vis fe :=
-  ⟨hS.arena.caches_irrel _, ⟨M, hS.core.swap⟩, ⟨fun _ => hS.pins⟩, hS.env, hS.mode⟩
+  ⟨hS.arena.caches_irrel _, ⟨M, hS.core.swap⟩, ⟨⟨fun _ => hS.pins.toPinsFull⟩, hS.pins.cfg⟩, hS.env, hS.mode⟩
 
 /-! ## Twin ops that do not read the caches -/
 

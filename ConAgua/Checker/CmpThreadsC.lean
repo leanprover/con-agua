@@ -25,7 +25,7 @@ namespace L.Arena
 mates related (`MatesRel`: every key persistent and denoting). -/
 theorem solKeysIn_of {m : Mem} {a : AState} {J : ISolution} {dsS : List ConLeche.Declaration}
     {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)} (hR : ArenaR m a)
-    (hIS : IndexDenotes a.store J.idx (ConLeche.Cached.buildIndex dsS.toArray))
+    (hIS : IndexDenotes a.store J.idx (ConLeche.Cached.buildIndex false dsS.toArray))
     (hpIS : PersIFBase J.idx.base) (hmt : MatesRel a.store J.mates matesU) : SolKeysIn m J :=
   ⟨indexKeysIn_of hR hIS hpIS, fun n l e hn => by
     obtain ⟨nm, hdn, -⟩ := hmt.cover n l e

@@ -733,7 +733,7 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
   | some x1 =>
   obtain ⟨r1, m1⟩ := x1
   rw [h1] at hW; simp only [quotStoredLiftedW.k_pin_at] at hW
-  obtain ⟨e1, rfl, hl, hrunP⟩ := pinAtW_ok (callW_pinAtW hP.pa h1) hT.stage.check.pins
+  obtain ⟨e1, rfl, hl, hrunP⟩ := pinAtW_ok (callW_pinAtW hP.pa h1) hT.stage.check.pins.toPinsR
   subst m1
   simp only [List.headD_cons] at hW
   have hpq : (pinQuot).run a = .ok (decI (pinW m (1 + (46 : Word).toNat)), a) := by

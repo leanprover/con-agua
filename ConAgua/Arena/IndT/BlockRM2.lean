@@ -169,7 +169,7 @@ theorem rm_ref (n : Nat) (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} {nP ms : Wor
   simp only at hs2 hW2
   subst hs2
   obtain ⟨ws, hrun2, hsl2, hws2, hg2, hf2, -, hroom2⟩ :=
-    dadW_ok hP.pin hP.alloc hS.check.pins hS.iw.ctl hS.iw.iwSize hW2
+    dadW_ok hP.pin hP.alloc hS.check.pins.toPinsR hS.iw.ctl hS.iw.iwSize hW2
   refine ⟨_, _, hrun2, ?_⟩
   have hS2 : StageR vis fe s2.mem a := stage_frame_iw hS hf2 hroom2
   have hA2 : AbsOK s2.mem := AFr.of_frame hf2 (by decide) (by decide) hA

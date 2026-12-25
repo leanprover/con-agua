@@ -38,11 +38,11 @@ state after a prefix of length `t + c`. -/
 theorem seq_prefixS (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
       (s₁ := s₁) Rel Call) :
     ∀ (c t : Nat) (a a' : AState), WorkerOK s₁ a →
-      (PrefixOK pinsP dsP t ∧ ((ConLeche.Cached.recsConsts (dsP.take t)).map (·.name)).Nodup) →
+      (PrefixOK false pinsP dsP t ∧ ((ConLeche.Cached.recsConsts false (dsP.take t)).map (·.name)).Nodup) →
       t + c ≤ ds.size →
       checkJobList V pins none I ds (List.range' t c) a = .ok (.ok (), a') →
-      WorkerOK s₁ a' ∧ PrefixOK pinsP dsP (t + c) ∧
-        ((ConLeche.Cached.recsConsts (dsP.take (t + c))).map (·.name)).Nodup := by
+      WorkerOK s₁ a' ∧ PrefixOK false pinsP dsP (t + c) ∧
+        ((ConLeche.Cached.recsConsts false (dsP.take (t + c))).map (·.name)).Nodup := by
   intro c
   induction c with
   | zero =>
@@ -67,15 +67,15 @@ theorem seq_prefixS (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (ds
       rw [checkJobList_cons_ok htk hrj] at hl
       obtain ⟨htk', hdk⟩ := H.hden t htk
       obtain ⟨hw₁, env', hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd
-        H.hI H.hpI hw htk htk' hdk hPt.envWF hndt hrj
+        H.hI H.hpI H.hal hw htk htk' hdk hPt.envWF hndt hrj
       have := ih (t + 1) a₁ a' hw₁ (PrefixOK.step H.hpush htk' hPt hd hndt) (by omega) hl
       rwa [show t + 1 + c = t + (c + 1) by omega] at this
 
 /-- The empty prefix. -/
 theorem prefixOK_zero (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration) :
-    PrefixOK pinsP dsP 0 ∧ ((ConLeche.Cached.recsConsts (dsP.take 0)).map (·.name)).Nodup := by
-  have h0 : (ConLeche.Cached.recsConsts ([] : List ConLeche.Declaration)).length = 0 := by
-    have := (ConLeche.Cached.buildIndex_spec (#[] : Array ConLeche.Declaration)).next
+    PrefixOK false pinsP dsP 0 ∧ ((ConLeche.Cached.recsConsts false (dsP.take 0)).map (·.name)).Nodup := by
+  have h0 : (ConLeche.Cached.recsConsts false ([] : List ConLeche.Declaration)).length = 0 := by
+    have := (ConLeche.Cached.buildIndex_spec (allow := false) (#[] : Array ConLeche.Declaration)).next
     simpa [ConLeche.Cached.buildIndex] using this.symm
   refine ⟨rfl, ?_⟩
   rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]
@@ -135,7 +135,7 @@ theorem seq_prefixJ (H : PoolHypsJ (pins := pins) (pinsP := pinsP) (ds := ds) (d
       cases u
       rw [checkJobList_cons_ok htk hrj] at hl
       obtain ⟨htk', hdk⟩ := H.hden t htk
-      obtain ⟨hw₁, env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
+      obtain ⟨hw₁, env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hal H.hpins H.hpd H.hI
         H.hpI H.hIS H.hpIS H.hndS H.hmates hw htk htk' hdk hP hrj
       have := ih (t + 1) a₁ a' hw₁ (MixedPrefix.step htk' hP hst) (by omega) hl
       rwa [show t + 1 + c = t + (c + 1) by omega] at this

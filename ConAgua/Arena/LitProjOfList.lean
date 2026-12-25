@@ -588,13 +588,13 @@ theorem soleCall (p : Prog) (hp : OfListProg p) (hk : ErecKeptOL p) {n : Nat}
   have hel : HW (pinW m 52) := hS.pins.lv_lt.1
   have hsl : HW (r₂.headD 0) := by rw [H2]; exact hS.pins.names_lt 6 (by decide)
   have c1 : CoreRef emptyLevels a₀ (fun r => decI (r.headD 0)) dn m vis fe M eb r₁ m :=
-    cref_run (pinEmptyLevels_run hS.pins) (coreAfter_refl hS) (by rw [hr1])
+    cref_run (pinEmptyLevels_run hS.pins.toPinsFull) (coreAfter_refl hS) (by rw [hr1])
       (by unfold ResH; rw [hr1]; exact hel)
   unfold soleTail
   refine coreRef_bind c1 fun M₁ hS₁ => ?_
   have hrun1 := AM.run_of_ok _ _ c1.run
   have hst1 : AM.st emptyLevels a₀ = a₀ := by
-    rw [show emptyLevels = pinEmptyLevels from rfl, pinEmptyLevels_run hS.pins] at hrun1
+    rw [show emptyLevels = pinEmptyLevels from rfl, pinEmptyLevels_run hS.pins.toPinsFull] at hrun1
     simp only [Except.ok.injEq, Prod.mk.injEq] at hrun1; exact hrun1.2.symm
   rw [hst1] at hS₁ ⊢
   have c2 : CoreRef pinStringOfList a₀ (fun r => decI (r.headD 0)) dn m vis fe M₁ eb r₂ m :=
@@ -602,7 +602,7 @@ theorem soleCall (p : Prog) (hp : OfListProg p) (hk : ErecKeptOL p) {n : Nat}
   refine coreRef_bind c2 fun M₂ hS₂ => ?_
   have hst2 : AM.st pinStringOfList a₀ = a₀ := by
     have := AM.run_of_ok _ _ c2.run
-    rw [show pinStringOfList = pinAt 6 from rfl, pinAt_run hS.pins 6 (by decide)] at this
+    rw [show pinStringOfList = pinAt 6 from rfl, pinAt_run hS.pins.toPinsFull 6 (by decide)] at this
     simp only [Except.ok.injEq, Prod.mk.injEq] at this; exact this.2.symm
   rw [hst2] at hS₂ ⊢
   have hcond : ((decI uo : LsIdx) == decI (r₁.headD 0) && (decI co : NIdx) == decI (r₂.headD 0)) =

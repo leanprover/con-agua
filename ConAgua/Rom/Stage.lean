@@ -13,21 +13,21 @@ open scoped Lean.Order
 namespace L.Rom
 
 theorem internAllPins_split (pins : List ConLeche.NatOpPinSet) :
-    internAllPins pins maxNatSizeDefault = internAllPins [] maxNatSizeDefault >>= fun _ => internPinSets pins := by
+    internAllPins pins ConAgua.config = internAllPins [] ConAgua.config >>= fun _ => internPinSets pins := by
   simp only [internAllPins, internPinSets, bind_assoc, pure_bind]
 
 open L.Arena
 
 /-- **`intern_all_pins` over a buffer that starts with `romData`, up to the variant list**: the
-startup items are the twin's `internAllPins [] maxNatSizeDefault`, and the variant list starts right after
+startup items are the twin's `internAllPins [] ConAgua.config`, and the variant list starts right after
 `romData`. -/
 theorem internAllPinsW_fixed (rom : List UInt8) (hr : RomOK rom) (rest : List UInt8)
     (hrom : rom = romData ++ rest) (n : Nat) (mem mem' : Mem) (a : AState) (hA : ArenaD mem a)
     (hmo : ModeOK mem)
-    (hP : PinsReadyP a) (hst : (stkTop mem).toNat < 2 ^ 61) (hc : 132 < (mem.arr64 CTL).size)
+    (hP : a.pins.names.size = 63) (hst : (stkTop mem).toNat < 2 ^ 61) (hc : 132 < (mem.arr64 CTL).size)
     (hW : internAllPinsW rom n mem = some mem') :
     ∃ (n' : Nat) (m₁ : Mem) (a₁ : AState) (v : List INatOpPinSet) (q' : Word),
-      (internAllPins [] maxNatSizeDefault).run a = .ok (v, a₁) ∧ ArenaD m₁ a₁ ∧ (RsetR mem → RsetR m₁) ∧
+      (internAllPins [] ConAgua.config).run a = .ok (v, a₁) ∧ ArenaD m₁ a₁ ∧ (RsetR mem → RsetR m₁) ∧
       stkTop m₁ = stkTop mem ∧ MemFrame ExprA ExprC mem m₁ ∧
       internPinSetsW rom n' m₁ (UInt64.ofNat romData.length) = some (q', mem') ∧ ModeOK m₁ := by
   cases n with
@@ -47,11 +47,11 @@ theorem internAllPinsW_fixed (rom : List UInt8) (hr : RomOK rom) (rest : List UI
     rw [hrom, allPinsOff_toNat, romData_split, romPins,
       List.append_assoc (encNames pinNames ++ encNames reservedBasisNameValues ++ romCIData), List.drop_left]
   have hA' : ArenaD (resetMem mem) a := L.Arena.ArenaD.frameHi (resetMem_frame1 _) (by simp) (by simp) hA
-  obtain ⟨m', a', -, hrunI, hR, -, hq, hf, hs, hz⟩ := romItemsW_ok rom hr _ allPins_fits n (resetMem mem) a
-    allPinsOff rest [] ∅ q m₁ hA' ((memFrame_top (resetMem_frame1 mem) (by decide)).mode hA.base.lit.1 hmo)
+  obtain ⟨m', a', -, hrunI, hR, -, hq, hf, hs, hz⟩ := romItemsW_ok rom hr _ allPins_fits n (resetMem mem) (ConAgua.withConfig a)
+    allPinsOff rest [] ∅ q m₁ (hA'.with_pins _) ((memFrame_top (resetMem_frame1 mem) (by decide)).mode hA.base.lit.1 hmo)
     (MemoR.fresh mem hc) hd (by rw [resetMem_stk]; exact hst)
     (by rw [(resetMem_frame1 _).size]; omega) hI
-  obtain ⟨v, hv⟩ := simZ_internAllPins [] ∅ a m' a' hP (by rw [runItems_reset]; exact hrunI)
+  obtain ⟨v, hv⟩ := simZ_internAllPins [] ∅ (ConAgua.withConfig a) m' a' ⟨hP, .withConfig a⟩ (by rw [runItems_reset]; exact hrunI)
   have hqd : q = UInt64.ofNat romData.length := by
     have hl := romData_len
     apply UInt64.toNat_inj.mp
@@ -180,12 +180,12 @@ open ConRon.Bridge ConRon.Bridge.Frontend in
 variant list decodes to, and the 40-word records hold the interned variants (`PinSetsR`). -/
 theorem internAllPinsW_dec (rom : List UInt8) (hr : RomOK rom) (rest : List UInt8)
     (hrom : rom = romData ++ rest) (n : Nat) (mem mem' : Mem) (a : AState) (hA : ArenaD mem a)
-    (hmo : ModeOK mem) (hP : PinsReadyP a) (hok : StateOK a) (hpins : PinsOK a) (hpp : PersPins a)
+    (hmo : ModeOK mem) (hP : a.pins.names.size = 63) (hok : StateOK a) (hpins : PinsOK a) (hpp : PersPins a)
     (hoff : a.store.scratchOn = false) (hR : RsetR mem) (hst : (stkTop mem).toNat < 2 ^ 61)
     (hc : 151 < (mem.arr64 CTL).size) (hcap : (mem.arr64 EREC).size < 2 ^ 40)
     (hW : internAllPinsW rom n mem = some mem') :
     ∃ (pins : List ConLeche.NatOpPinSet) (ips : List INatOpPinSet) (a' : AState),
-      (internAllPins pins maxNatSizeDefault).run a = .ok (ips, a') ∧ ArenaD mem' a' ∧ PinSetsR mem' ips ∧
+      (internAllPins pins ConAgua.config).run a = .ok (ips, a') ∧ ArenaD mem' a' ∧ PinSetsR mem' ips ∧
       StateOK a' ∧ RsetR mem' ∧ erTop mem' ≤ (mem'.arr64 EREC).size ∧ ModeOK mem' ∧
       MemFrame PinsA PinsC mem mem' := by
   obtain ⟨n', m₁, a₁, v, q', hv, hA1, hz, hs, hf, hS, hmo1⟩ :=
@@ -205,7 +205,7 @@ buffer decodes to (any buffer that starts with `romData`, `pb_check`); the varia
 
 A full refinement in the decoder direction: the pin list is the twin's input, the buffer is L's,
 and `TwinAccepts` takes the pin list existentially, so every L run that returns is a twin run at
-the decoded list. The startup half (`internAllPins [] maxNatSizeDefault`) is the ROM's fixed data. What the buffer cannot spell (string literals, `natVal ≥ 2^64`: D6) is a
+the decoded list. The startup half (`internAllPins [] ConAgua.config`) is the ROM's fixed data. What the buffer cannot spell (string literals, `natVal ≥ 2^64`: D6) is a
 completeness gap of the format, as `read_nat`'s 18 digits are for `parseChunks` (D2). Through it
 the ROM interns it alone reaches (`internPinSet(s)`, `internExpr`, `internExprList`, and below
 `BasisKind.decls`/`declsA` the `Frontend.internCI` family) count as covered. -/
@@ -213,14 +213,14 @@ the ROM interns it alone reaches (`internPinSet(s)`, `internExpr`, `internExprLi
 theorem internAllPins_PB (P : Prog) (hno : Prog.noSt8PB P = true) (bs : List UInt8)
     (hL : PinProg bs (Prog.subPB bs P)) (hr : RomOK bs) (hpre : bs = romData ++ bs.drop romData.length)
     (n : Nat) (s₀ : St) (a₀ : AState) (hbs : s₀.mem.arr8 PB = bs.toArray) (hA : ArenaD s₀.mem a₀)
-    (hmo : ModeOK s₀.mem) (hP : PinsReadyP a₀) (hok : ConRon.Bridge.StateOK a₀) (hpins : ConRon.Bridge.PinsOK a₀)
+    (hmo : ModeOK s₀.mem) (hP : a₀.pins.names.size = 63) (hok : ConRon.Bridge.StateOK a₀) (hpins : ConRon.Bridge.PinsOK a₀)
     (hpp : ConRon.Bridge.PersPins a₀) (hoff : a₀.store.scratchOn = false) (hR : RsetR s₀.mem)
     (hst : (stkTop s₀.mem).toNat < 2 ^ 61) (hc : 151 < (s₀.mem.arr64 CTL).size)
     (hcap : (s₀.mem.arr64 EREC).size < 2 ^ 40) :
     ⦃fun s => s = s₀⦄
     invoke P (exec P n) "intern_all_pins" []
     ⦃fun _ s' => LocEq s' s₀ ∧ ∃ (pins : List ConLeche.NatOpPinSet) (ips : List INatOpPinSet) (a' : AState),
-      (internAllPins pins maxNatSizeDefault).run a₀ = .ok (ips, a') ∧ ArenaD s'.mem a' ∧ PinSetsR s'.mem ips ∧
+      (internAllPins pins ConAgua.config).run a₀ = .ok (ips, a') ∧ ArenaD s'.mem a' ∧ PinSetsR s'.mem ips ∧
       ConRon.Bridge.StateOK a' ∧ RsetR s'.mem ∧ erTop s'.mem ≤ (s'.mem.arr64 EREC).size ∧ ModeOK s'.mem ∧
       MemFrame PinsA PinsC s₀.mem s'.mem; ⊤⦄ := by
   refine triple_subPB (bs := bs) hno (fun s hs => hs ▸ hbs) ?_

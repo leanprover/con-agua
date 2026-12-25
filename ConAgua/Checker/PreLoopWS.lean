@@ -132,6 +132,7 @@ import all ConAgua.Arena.ZeroStore
 import all ConAgua.Checker.Entry
 import all ConAgua.Checker.Hoist
 import all ConAgua.Checker.Prelude
+import all ConAgua.Checker.SorryUse
 import all ConAgua.Checker.Presize
 import all ConAgua.Front.Apply
 import all ConAgua.Front.ApplyDecl
@@ -169,7 +170,7 @@ import all ConAgua.Arena.NatSized
 `check_a` (`Entry.lean`) runs the stages `cap_check`, `pb_check`, `intern_reserved_pins`,
 `builtin_prelude`, `front_run`, `prepare_prelude` and `intern_all_pins` before
 phase A's fold; the compared run's mode `4` (`check_c1`, `CompareEntry.lean`) runs the first five,
-then `cmp_stash`, which is a stage here as well. `preLoopFns` is their call closure in `checkerProg` (485 functions, computed
+then `cmp_stash`, which is a stage here as well. `preLoopFns` is their call closure in `checkerProg` (495 functions, computed
 by `scripts/preloop_ws.py`), `preLoopA` the word arrays and `preLoopC` the `CTL` words their bodies
 store into (every `CTL` index in the closure is a literal or `k + (e &&& 1)`). Per-chunk kernel
 checks as `LoopCore.lean`. Corollaries: every stage's run is a `MemFrame preLoopA preLoopC`
@@ -185,10 +186,11 @@ open scoped Lean.Order
 
 /-- The call closure of the pre-loop stages in `checkerProg` (`scripts/preloop_ws.py`). -/
 def preLoopFns : List FnName := [
-  "add_1", "add_n", "app_find", "app_push", "apply_decl", "apply_dline", "apply_expr", "apply_ind",
-  "apply_level", "apply_nnum", "apply_nstr", "apply_rec", "apply_str", "builtin_prelude",
-  "bvar_find", "bvar_push", "byte_in", "cap_check", "cmp_stash", "const_find", "const_push",
-  "ctl_sum", "d_member", "dec_chunk", "decl_code", "decl_cv", "decl_declares", "decl_declares_go",
+  "add_1", "add_n", "all_builtin", "app_find", "app_push", "apply_decl", "apply_dline",
+  "apply_expr", "apply_ind", "apply_level", "apply_nnum", "apply_nstr", "apply_rec", "apply_str",
+  "builtin_name", "builtin_prelude", "bvar_find", "bvar_push", "byte_in", "byte_op_has",
+  "cap_check", "cmp_stash", "const_find", "const_push", "ctl_sum", "d_member", "dec_chunk",
+  "decl_builtin", "decl_builtin_go", "decl_code", "decl_cv", "decl_declares", "decl_declares_go",
   "decl_key", "decl_kind", "decl_push", "decl_val", "der_b", "dind_alloc", "e_view",
   "eid_sp_clear", "erec_alloc", "erec_put", "esc_digits", "esc_eq", "esc_hex", "esc_next",
   "esc_one", "esc_sur", "esp_find", "esp_put", "expr_fresh", "expr_get", "expr_node", "expr_put",
@@ -219,17 +221,17 @@ def preLoopFns : List FnName := [
   "mk_let", "mk_proj", "mul_row", "mul_win", "mul_zeros", "name_fresh", "name_get", "name_put",
   "name_rec_pre", "nanon_find", "nanon_push", "nat_add", "nat_dec", "nat_dec_big",
   "nat_dec_chunks", "nat_dec_split", "nat_div_mod_names", "nat_mad", "nat_mul", "nat_op_deps",
-  "nat_op_names", "nat_op_pins", "nat_op_pins_a", "nat_op_pins_b", "nat_op_pins_c",
+  "nat_op_name", "nat_op_names", "nat_op_pins", "nat_op_pins_a", "nat_op_pins_b", "nat_op_pins_c",
   "nat_op_record", "nat_trim", "next_member", "nid_sp_clear", "nnum_find", "nnum_push", "node_bin",
   "node_const", "node_let", "node_lit", "node_lit_bytes", "node_lit_str", "node_proj", "nsp_find",
-  "nsp_put", "nstr_find", "nstr_match", "nstr_push", "num_end", "number_end", "param_find",
-  "param_push", "parse_rule_d", "pb_check", "pi_sort_tele_len", "pin_at", "pre_apply_decl",
-  "pre_apply_dline", "pre_apply_expr", "pre_apply_ind", "pre_apply_rec", "pre_apply_str",
-  "pre_byte_in", "pre_d_member", "pre_dec_chunk", "pre_decl_cv", "pre_decl_val", "pre_esc_digits",
-  "pre_esc_eq", "pre_esc_hex", "pre_esc_next", "pre_esc_one", "pre_esc_sur", "pre_expr_node",
-  "pre_front_line", "pre_front_run", "pre_has_escape", "pre_hex4", "pre_hints_num",
-  "pre_hints_obj", "pre_hints_val", "pre_hints_word", "pre_ifl_ids", "pre_ind_bool",
-  "pre_ind_ctor", "pre_ind_cv", "pre_ind_fields", "pre_ind_list", "pre_ind_member",
+  "nsp_put", "nstr_find", "nstr_match", "nstr_push", "num_end", "number_end", "of_list_gate_has",
+  "param_find", "param_push", "parse_rule_d", "pb_check", "pi_sort_tele_len", "pin_at",
+  "pin_range_has", "pre_apply_decl", "pre_apply_dline", "pre_apply_expr", "pre_apply_ind",
+  "pre_apply_rec", "pre_apply_str", "pre_byte_in", "pre_d_member", "pre_dec_chunk", "pre_decl_cv",
+  "pre_decl_val", "pre_esc_digits", "pre_esc_eq", "pre_esc_hex", "pre_esc_next", "pre_esc_one",
+  "pre_esc_sur", "pre_expr_node", "pre_front_line", "pre_front_run", "pre_has_escape", "pre_hex4",
+  "pre_hints_num", "pre_hints_obj", "pre_hints_val", "pre_hints_word", "pre_ifl_ids",
+  "pre_ind_bool", "pre_ind_ctor", "pre_ind_cv", "pre_ind_fields", "pre_ind_list", "pre_ind_member",
   "pre_ind_nlist", "pre_ind_num", "pre_ind_obj", "pre_ind_rec", "pre_ind_type", "pre_inst_ctors",
   "pre_inst_recs", "pre_inst_types", "pre_install_ind_d", "pre_key_at", "pre_key_at_g1",
   "pre_key_at_g2", "pre_key_at_g3", "pre_key_at_g4", "pre_key_at_g5", "pre_key_at_g6",
@@ -248,22 +250,23 @@ def preLoopFns : List FnName := [
   "pre_str_code", "pre_str_put_esc", "pre_sub_rec", "pre_sub_val", "pre_u_next", "pre_unescape",
   "pre_utf8_char", "pre_utf8_valid", "pre_value_at", "prep_back", "prep_back_rec", "prep_copy",
   "prep_copy_rec", "prep_find", "prep_front", "prep_rest", "prepare_prelude", "proj_find",
-  "proj_push", "read_nat", "rec_decl_line", "rec_decl_obj", "rec_nat_list", "rom_ex_leaf",
-  "rom_ex_one", "rom_ex_ref", "rom_ex_two", "rom_expr", "rom_exprs_to", "rom_items", "rom_level",
-  "rom_levels", "rom_lists_to", "rom_lit", "rom_lvls_go", "rom_name", "rom_names_to",
-  "rom_pins_to", "rom_put", "rom_sets_to", "rom_tpairs_to", "rom_tpins_to", "rom_u64",
-  "rset_clear", "rset_find", "rset_put", "scan_axiom", "scan_binder_info", "scan_bool", "scan_def",
-  "scan_hints", "scan_ind_ctor", "scan_ind_ctors", "scan_ind_decl", "scan_ind_rec",
-  "scan_ind_recs", "scan_ind_type", "scan_ind_types", "scan_nat_list", "scan_opaque", "scan_quot",
-  "scan_quoted_nat", "scan_rule", "scan_rules", "scan_string", "scan_thm", "skip_after_element",
-  "skip_after_member", "skip_array_rest", "skip_digits", "skip_elements", "skip_members",
-  "skip_object_rest", "skip_value", "skip_ws", "slice_has", "slot_nat", "sort_find", "sort_push",
-  "spell_slow", "stk_pool", "stk_push", "store_fuel", "str_close", "str_code", "str_put_esc",
-  "sub_bit", "sub_rec", "sub_row", "sub_val", "succ_find", "succ_push", "u_next", "unescape",
-  "utf8_char", "utf8_put", "utf8_valid", "validate_ind_d", "value_at", "vi_all_go", "vi_ctor",
-  "vi_flags_go", "vi_ids_go", "vi_listed", "vi_listed_go", "vi_map", "vi_map_go", "vi_nested",
-  "vi_np_go", "vi_nparams", "vi_order", "vi_order_go", "vi_order_in", "vi_rec", "vi_rec_idx",
-  "vi_recs", "vi_recs_go", "vi_tail", "vi_unsafe", "zero_find", "zero_push"]
+  "proj_push", "read_nat", "rec_decl_line", "rec_decl_obj", "rec_nat_list", "reserved_contains",
+  "reserved_from", "rom_ex_leaf", "rom_ex_one", "rom_ex_ref", "rom_ex_two", "rom_expr",
+  "rom_exprs_to", "rom_items", "rom_level", "rom_levels", "rom_lists_to", "rom_lit", "rom_lvls_go",
+  "rom_name", "rom_names_to", "rom_pins_to", "rom_put", "rom_sets_to", "rom_tpairs_to",
+  "rom_tpins_to", "rom_u64", "rset_clear", "rset_find", "rset_put", "scan_axiom",
+  "scan_binder_info", "scan_bool", "scan_def", "scan_hints", "scan_ind_ctor", "scan_ind_ctors",
+  "scan_ind_decl", "scan_ind_rec", "scan_ind_recs", "scan_ind_type", "scan_ind_types",
+  "scan_nat_list", "scan_opaque", "scan_quot", "scan_quoted_nat", "scan_rule", "scan_rules",
+  "scan_string", "scan_thm", "skip_after_element", "skip_after_member", "skip_array_rest",
+  "skip_digits", "skip_elements", "skip_members", "skip_object_rest", "skip_value", "skip_ws",
+  "slice_has", "slot_nat", "sort_find", "sort_push", "spell_slow", "stk_pool", "stk_push",
+  "store_fuel", "str_close", "str_code", "str_put_esc", "sub_bit", "sub_rec", "sub_row", "sub_val",
+  "succ_find", "succ_push", "u_next", "unescape", "utf8_char", "utf8_put", "utf8_valid",
+  "validate_ind_d", "value_at", "vi_all_go", "vi_ctor", "vi_flags_go", "vi_ids_go", "vi_listed",
+  "vi_listed_go", "vi_map", "vi_map_go", "vi_nested", "vi_np_go", "vi_nparams", "vi_order",
+  "vi_order_go", "vi_order_in", "vi_rec", "vi_rec_idx", "vi_recs", "vi_recs_go", "vi_tail",
+  "vi_unsafe", "zero_find", "zero_push"]
 
 /-- The word arrays (other than `CTL`) the functions of `preLoopFns` store into. -/
 def preLoopA : List TieredArray :=

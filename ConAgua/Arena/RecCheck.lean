@@ -776,7 +776,7 @@ def blockNestedBit : FunDecl := lfn (p, ko, kl) locals (flat, r) {
 /-- `rec_info_rec(cv, mI, rP, isK, reo, rel)`: a fresh 10-word `.recInfo` record (kind `5`, `cv`'s
 4 words inline, `major`, `pre`, the rules' run, `isK`); the copied name word a handle (`env_push`
 reads it). The record `blockRecs`' `block_rec` and `consBlockRecsBareTemp` build. -/
--- con-ron: ConRon/Arena/Install.lean:106-114 ConRon.Arena.blockRecs
+-- con-ron: ConRon/Arena/Install.lean:108-116 ConRon.Arena.blockRecs
 -- con-ron: ConRon/Arena/Inductives/BlockTail.lean:109-125 ConRon.Arena.consBlockRecsBareTemp
 @[no_expose, l_impl ConRon.Arena.blockRecs]
 def recInfoRec : FunDecl := lfn (cv, mI, rP, isK, reo, rel) locals (q, ez) {

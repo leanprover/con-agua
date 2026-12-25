@@ -276,7 +276,7 @@ theorem c1Thr_failC {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
       have hR' : RelC r' a₁ := fun j =>
         ⟨X, hJ, hPB, fun t ht => (thr_next _ j hI' hkept (thr_ctl_next hrun) t ht).trans (hX t ht)⟩
       obtain ⟨hx', hdk⟩ := HC.hden _ hj'
-      obtain ⟨hw', -⟩ := job_specC HC.hrec HC.hpp HC.hpinsOK HC.hpersPins HC.hpins HC.hpd HC.hI
+      obtain ⟨hw', -⟩ := job_specC HC.hrec HC.hpp HC.hpinsOK HC.hpersPins HC.hal HC.hpins HC.hpd HC.hI
         HC.hpI HC.hIS HC.hpIS HC.hndS HC.hmates hw hj' hx' hdk (hpreM j'.toNat (by omega)) hrj
       exact ErrClaimV.cons_ok hj' hrj
         (ih r' a₁ hR' hw' hrest fun c hc' => hc c (List.mem_cons_of_mem _ hc'))

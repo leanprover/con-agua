@@ -1,6 +1,7 @@
 module
 
 public import ConRon.Arena.Main
+public import ConAgua.Config
 public import ConAgua.E2E.Ser
 public import ConAgua.Final.Load
 
@@ -135,7 +136,7 @@ def twinFront (b : ByteArray) (pins : List ConLeche.NatOpPinSet) :
   match ← Frontend.parseBytes b with
   | .error (e, n) => return .error (Frontend.atLine e n)
   | .ok _ =>
-    let _ ← internAllPins pins maxNatSizeDefault
+    let _ ← internAllPins pins ConAgua.config
     return .ok ()
 
 def main (args : List String) : IO UInt32 := do

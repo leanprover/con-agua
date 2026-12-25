@@ -193,36 +193,11 @@ end step
 section names
 variable {p : Prog} {vis : Word} {feR : IFEnv}
 
-theorem strWords_missing : strWords "missing" = [109, 105, 115, 115, 105, 110, 103] := by decide
 theorem strWords_optParam : strWords "optParam" = [111, 112, 116, 80, 97, 114, 97, 109] := by decide
 theorem strWords_autoParam : strWords "autoParam" = [97, 117, 116, 111, 80, 97, 114, 97, 109] := by decide
 theorem strWords_outParam : strWords "outParam" = [111, 117, 116, 80, 97, 114, 97, 109] := by decide
 theorem strWords_semiOutParam :
     strWords "semiOutParam" = [115, 101, 109, 105, 79, 117, 116, 80, 97, 114, 97, 109] := by decide
-
-/-- **`name_missing(x)` refines `internNNode (.str x "missing")`** (`annWitness`'s `n.missing`). -/
-theorem nameMissing_rel (hf : p.lookup "name_missing" = some nameMissingL) (hp : NrF p) {n : Nat}
-    {m m' : Mem} {a : AState} {x : Word} {r : List Word}
-    (hc : callW p n "name_missing" [x] m = some (r, m')) (hS : StageR vis feR m a) (hx : HW x) :
-    ∃ a', (internNNode (.str (decI x) "missing")).run a = .ok (decI (r.headD 0), a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ HW (r.headD 0) := by
-  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (nameMissing_specW p hf n _ x) hc
-  rcases n with _ | n
-  · rw [nameMissingW.eq_1] at hW; cases hW
-  rw [nameMissingW.arm1] at hW
-  rcases h1 : callW p n "pool_room" [7] m with _ | ⟨r1, m1⟩
-  · rw [h1, nameMissingW.k_pool_room.none] at hW; cases hW
-  rw [h1, nameMissingW.k_pool_room.arm1] at hW
-  change nameMissingW.k_intern_nstr p (callW p n "intern_nstr" [x, r1.headD 0, 7]
-    (irWr0 (r1.headD 0) m1 [109, 105, 115, 115, 105, 110, 103])) = _ at hW
-  rcases h2 : callW p n "intern_nstr" [x, r1.headD 0, 7]
-    (irWr0 (r1.headD 0) m1 [109, 105, 115, 115, 105, 110, 103]) with _ | ⟨r3, m3⟩
-  · rw [h2, nameMissingW.k_intern_nstr.none] at hW; cases hW
-  by_cases hlt : 4294967296 ≤ r3.headD 0
-  · rw [h2, nameMissingW.k_intern_nstr.abort1 _ _ _ hlt] at hW; cases hW
-  rw [h2, nameMissingW.k_intern_nstr.arm1 _ _ _ hlt] at hW
-  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hW)
-  exact strIntern_step (k := 7) (r3 := r3) hp strWords_missing (by simp) (by decide) (by simp) hS hx h1 h2 hlt
 
 /-- **`name_opt_param()` refines `topName "optParam"`**. -/
 @[refines ConRon.Arena.topName]

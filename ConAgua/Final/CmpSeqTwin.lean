@@ -345,7 +345,7 @@ theorem cmpAccS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
   exact ⟨pins, ipins, dsS, recsC, IS, IC, sI, sJ, sK, hSt, hSacc, hCacc⟩
 
 /-- **A failing sequential compared run with a class other than `0` is the twin's**
-(`TwinCompareVerdict`): the front's stages (`cmpV_a4`, `cmpV_a5`), mode `6` (class `0` only),
+(`TwinCompareVerdict`): the front's stages (`cmpV_a4`, `cmpV_a5`), mode `6` (`cmpV_a67`),
 or the solution's or (those accepting) the challenge's jobs (`cq_seq`). -/
 theorem cmpErrS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     {sz : TieredArray → Nat} (hsz : CmpSzOk sz) (hQ : CqSeqProg checkerProg) {k : Word}
@@ -360,7 +360,11 @@ theorem cmpErrS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     rw [← hcls] at hk ⊢
     exact .inl (cmpV_a5 bC bS pb h64 hsz.lt hbC hbS hpb rs4 m4 h4 hge4 e he hk)
   · have hcls : e.cls = k &&& 3 := by rw [Err.cls, hc']
-    exact absurd (hcls ▸ cmpV_a67 (.inl (by simp [Mem.setG])) he) hk
+    rw [← hcls] at hk ⊢
+    obtain ⟨-, hpb, -, -⟩ := id hf
+    obtain ⟨PS, m₇, m, hF, hst, hk6, rfl, -⟩ := cmpFront_run bC bS pb h64 hsz hf
+    exact .inl (cmpV_a67 PS hF hst hk6 hsz.ix
+      ((⟨fun _ _ => rfl, fun _ => rfl, rfl⟩ : OutEq m5 m5).setG MODE 6) (.inl (by simp [Mem.setG])) he hk)
   obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, -, hE8, hS⟩ := cq_seq bC bS pb h64 hsz hQ hf h6
   rcases hor with ⟨e, he, hc'⟩ | ⟨rs8, m8, h8, -, e, he, hc'⟩
   · have hcls : e.cls = k &&& 3 := by rw [Err.cls, hc']

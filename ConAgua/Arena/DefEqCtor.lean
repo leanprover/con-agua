@@ -175,7 +175,7 @@ theorem ct_ref {G : Prop} (n : Nat) (m : Mem) (a : AState) (dn : NIdx → Option
   -- `Nat`'s name
   refine RefE.bindLift (fun _ => rfl) fun r₄ m₄ c₄ => ?_
   obtain ⟨s₄, hs₄, hm₄, -, hnn, hpin⟩ := triple_of_callW (s₀ := ⟨m₃, Locals.init []⟩)
-    (pinAt_refines p hq.pinat n ⟨m₃, Locals.init []⟩ _ ⟨fun _ => hS₁.pins⟩ 1) c₄
+    (pinAt_refines p hq.pinat n ⟨m₃, Locals.init []⟩ _ ⟨fun _ => hS₁.pins.toPinsFull⟩ 1) c₄
   have e₄ : m₄ = m₃ := hs₄.symm.trans hm₄
   subst e₄
   refine ⟨_, _, hpin, ?_⟩

@@ -28,7 +28,7 @@ accept versus not-accept, and a reject/decline that differs from con-leche's is 
 The run is green when every fixture agrees; the exit code is 0 then, 1 otherwise (2: usage, missing
 fixtures).
 
-`--refs` also runs con-ron (`--jobs=1`) and `con-ron-lean-twin` on every fixture and reports REFDIFF where either
+`--refs` also runs con-ron (`--no-loop-partial-evaluation`, the checker's configuration; `--jobs=1`) and `con-ron-lean-twin` on every fixture and reports REFDIFF where either
 one's accept/not-accept differs from the checker's, or where the checker rejects or declines and con-ron
 does not say the same (the full differential of PLAN.md's "Verdict checks");
 it replaces `bench.py --reps 0`, which no longer checks verdicts. The references' verdicts depend only
@@ -64,6 +64,10 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 # Fixtures that genuinely need longer than the default `--timeout` under load (seconds, checker and
 # references): stack_fuel_offset takes ~80 s in the checker and over 120 s in con-ron-lean-twin (5.4 GB).
 ALLOW = {"e2e/stack_fuel_offset.ndjson": 900}
+# con-leche's configuration options, which the checker does not take (it has one configuration): an
+# argument row that sets one is not comparable
+CONFIG_FLAGS = ("--allow-axioms", "--no-allow-axioms", "--loop-partial-evaluation",
+                "--no-loop-partial-evaluation", "--max-nat-size", "--trusted")
 T_LOOP = 10  # seconds for a fixture whose expected verdict is 124 (a non-terminating input)
 
 
@@ -144,6 +148,11 @@ def arg_rows(tests, work):
                 args.append(a)
             out.append(("args/" + " ".join(w[1:]), args, int(w[0])))
     return out
+
+
+def config_flag(args):
+    """The first configuration option of an argument row, or None."""
+    return next((x for x in args if x.split("=")[0] in CONFIG_FLAGS), None)
 
 
 def run(binary, jobs, timeout, fid, path, want):
@@ -250,7 +259,8 @@ class Refs:
             os.makedirs(os.path.dirname(self.pins), exist_ok=True)
             e2e.write_conron_pins(self.pins, npins)
         self.npins = npins
-        self.ident = {"con-ron": f"con-ron-{file_hash(e2e.CON_RON)[:16]}-{file_hash(self.pins)[:8]}",
+        self.ident = {"con-ron": f"con-ron-{file_hash(e2e.CON_RON)[:16]}-{file_hash(self.pins)[:8]}"
+                                 + "".join(e2e.REF_FLAGS),
                       "con-ron-lean-twin": f"con-ron-lean-twin-{file_hash(self.ref_bin)[:16]}-p{npins}"}
         self.dir = os.path.join(ROOT, "_tmp", "bench", "verdict-cache")
         self.use_cache, self.data, self.lock, self.dirty, self.hits = use_cache, {}, threading.Lock(), set(), 0
@@ -262,9 +272,9 @@ class Refs:
 
     def cmd(self, name, path):
         if isinstance(path, list):  # an argument row: con-ron only
-            return [self.e2e.CON_RON, "--jobs=1"] + path
+            return [self.e2e.CON_RON, *self.e2e.REF_FLAGS, "--jobs=1"] + path
         if name == "con-ron":
-            return [self.e2e.CON_RON, "--jobs=1", path]  # the embedded pins: every variant (`--pins` gone, con-ron #171)
+            return [self.e2e.CON_RON, *self.e2e.REF_FLAGS, "--jobs=1", path]  # the embedded pins: every variant (`--pins` gone, con-ron #171)
         return [self.ref_bin, path, f"--pins={self.npins}"]
 
     def verdict(self, name, fid, path, want, timeout):
@@ -339,11 +349,17 @@ def main():
                 print(f"MISSING {fid}")
             return 2
         fl = flagged(a.tests)
+        if a.jobs == 1:  # con-leche pins these at one worker, as the checker runs here
+            fl = {k: v for k, v in fl.items() if v != "--jobs=1"}
         skipped = [f for f in fx if f[0].startswith("e2e/") and f[0][4:] in fl]
         fx = [f for f in fx if f not in skipped]
         for fid, _, _ in sorted(skipped):
             print(f"SKIPPED    {fid}: con-leche runs it with {fl[fid[4:]]}, which the checker does not take")
-        fx += arg_rows(a.tests, work)
+        for f in arg_rows(a.tests, work):
+            if fl_ := config_flag(f[1]):
+                print(f"SKIPPED    {f[0]}: the checker does not take {fl_}")
+            else:
+                fx.append(f)
         if a.only:
             fx = [f for f in fx if re.search(a.only, f[0])]
         # largest first, so the long runs do not form the tail

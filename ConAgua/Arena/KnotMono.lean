@@ -16,7 +16,8 @@ open ConRon.Arena
 
 namespace L.Arena
 
-/-- **The knot's slots only extend the store**, at every fuel and eager flag. -/
+/-- **The knot's slots only extend the store**, at every fuel and eager flag, with the loops'
+switch off (the loops' own slots are not among them). -/
 theorem knot_smono (mode : ConLeche.CheckMode) (fe : IFEnv) :
     ∀ (F : Nat) (eager : Bool), RecSMono (coreKnot mode eager fe id F) := by
   intro F
@@ -34,6 +35,7 @@ theorem knot_smono (mode : ConLeche.CheckMode) (fe : IFEnv) :
       fun d e => ?_⟩ <;> simp only [coreKnot, id] <;> smono_auto
 
 theorem SMono.store {α : Type} {op : AM α} (h : SMono op) {a a' : AState} {x : α}
-    (hr : op.run a = .ok (x, a')) : SExt a a' := h.run hr
+    (hl : a.pins.loopPartialEval = false) (hr : op.run a = .ok (x, a')) : SExt a a' :=
+  h.run hl hr
 
 end L.Arena

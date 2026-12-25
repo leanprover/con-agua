@@ -269,13 +269,13 @@ def main():
     if not args.no_conron:
         if not os.path.exists(e2e.CON_RON):
             sys.exit(f"no con-ron at {e2e.CON_RON} (--no-conron to skip)")
-        systems.append(System("con-ron", "con-ron", lambda f: [e2e.CON_RON, "--jobs=1", f]))
+        systems.append(System("con-ron", "con-ron", lambda f: [e2e.CON_RON, *e2e.REF_FLAGS, "--jobs=1", f]))
     leche = args.leche or (LECHE if os.path.exists(LECHE) else None)
     if args.leche and not os.path.exists(args.leche):
         sys.exit(f"no con-leche at {args.leche}")
     if leche and not args.no_leche:
         leche = os.path.abspath(leche)
-        systems.append(System("con-leche", "con-leche", lambda f: [leche, "--jobs=1", "--", f]))
+        systems.append(System("con-leche", "con-leche", lambda f: [leche, *e2e.REF_FLAGS, "--jobs=1", "--", f]))
     if not args.no_ref:
         systems.append(System("con-ron-lean-twin", "ref",
                               lambda f: [os.path.join(BIN, "con-ron-lean-twin"), f, f"--pins={npins}"]))

@@ -114,8 +114,8 @@ entry 1) is `check_a(0)`, the same with the buffer's header only; `2` (`ca_check
 /-- `check_a(c)`: `check`'s stages, then the stream index and the frozen buffer (`c ≠ 0`: header
 and images; `c = 0`: the header only); returns `2^63 + k` for the `k` records (`1` if a line did
 not scan). -/
--- con-ron: ConRon/Arena/Main.lean:142-174 ConRon.Arena.runPipelineHead
--- con-ron: ConRon/Arena/Checker.lean:101-111 ConRon.Arena.checkStream
+-- con-ron: ConRon/Arena/Main.lean:143-175 ConRon.Arena.runPipelineHead
+-- con-ron: ConRon/Arena/Checker.lean:102-112 ConRon.Arena.checkStream
 @[no_expose] def checkAL : FunDecl := lfn (c) locals (r, z, cnt) {
   z := call cap_check();
   z := call pb_check();
@@ -125,6 +125,7 @@ not scan). -/
   r := call front_run();
   if r != 0 { return 1 };
   z := call prepare_prelude();
+  z := call undeclared_sorry(1);
   z := call intern_all_pins();
   cnt := L.Front.DECL.u64[0];
   z := call build_index(cnt);
@@ -154,7 +155,7 @@ empty), and the core caches flushed (the worker's empty caches: in place, the in
 entries would remain; between two calls they are empty already, every job ending in
 `scratch_drop`), then the jobs `PLO‥PHI-1` (`PHI` at most the number of records), in order, from
 the worker's state, as the pool's worker does (`checkJobList`); returns `ACCEPT`. -/
--- con-ron: ConRon/Arena/Checker.lean:65-73 ConRon.Arena.AState.worker
+-- con-ron: ConRon/Arena/Checker.lean:66-74 ConRon.Arena.AState.worker
 -- con-ron: ConRon/Arena/Pooled.lean:33-46 ConRon.Arena.PooledAccepts
 @[no_expose, l_impl ConRon.Arena.AState.worker] def checkBL : FunDecl := lfn () locals (z, n) {
   if INIT == 0 {

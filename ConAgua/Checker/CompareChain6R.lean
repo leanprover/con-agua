@@ -16,6 +16,7 @@ import all ConAgua.Checker.CmpSeqEntry
 public import ConAgua.Checker.CompareChain6S
 public import ConAgua.Arena.JustifySideRefSide
 import ConAgua.Arena.IWFrame
+public import ConAgua.Checker.SorryStage
 
 @[expose] public section
 
@@ -160,6 +161,59 @@ theorem prepStep6 (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m
         P6.stage.iw P6.stage.check.pins)
   exact ⟨s.mem, ds', a', hQ, ⟨hr, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, hfr⟩⟩
 
+/-- What `undeclared_sorry` needs, after the challenge's preparation. -/
+theorem PrepPost.sorryPre {pre : PreludeIx} {rC : ParseResultD} {a : AState} {m2 m3 : Mem}
+    {ds' : Array IDeclaration} {a' : AState} (h : PrepPost pre rC a m2 m3 ds' a')
+    (hsm : ds'.size < 2 ^ 59) : SorryPre m3 a' ds' :=
+  ⟨h.arena, h.seen, h.nix, h.iw, h.pins, h.recs, h.cnt, hsm⟩
+
+/-- **What the preparation leaves holds after the look.** -/
+theorem PrepPost.undecl {pre : PreludeIx} {rC : ParseResultD} {a : AState} {m2 m3 m3' : Mem}
+    {ds' : Array IDeclaration} {a' : AState} {q : Word} (h : PrepPost pre rC a m2 m3 ds' a')
+    (hp : SorryPost m3 a' ds' q m3') : PrepPost pre rC a m2 m3' ds' a' := by
+  have hf := hp.frame
+  have eD : m3'.arr64 L.Front.DECL = m3.arr64 L.Front.DECL := hf.arr _ (by decide) (by decide)
+  have eP : m3'.arr64 L.Front.DLP = m3.arr64 L.Front.DLP := hf.arr _ (by decide) (by decide)
+  exact { h with
+    cnt := by rw [eD]; exact h.cnt
+    recs := by rw [eD, eP]; exact h.recs
+    arena := arenaR_sorry h.arena hf
+    iw := hp.iw
+    pins := h.pins.frame (by decide) hf
+    dlp := by rw [eP]; exact h.dlp
+    dsize := by rw [eD]; exact h.dsize
+    seen := hp.seen
+    nix := hp.nix
+    frame := h.frame.trans (hf.mono (by decide +kernel) (sorryC_sub (by decide +kernel))) }
+
+/-- After the look at the challenge's prepared records: they use no `sorryAx` they do not declare
+before. -/
+def Q63s (PS : PhaseS bC bS) (m m3 : Mem) : Prop :=
+  ∃ m2 dsC sG, Q62 PS m m2 ∧ PrepPost PS.pre PS.rC PS.sF m2 m3 dsC sG ∧
+    firstUndeclaredSorry IDeclaration.usedConsts dsC sG = .ok (none, sG)
+
+/-- The challenge's prepared records are few enough for the look's word arithmetic. -/
+theorem PrepPost.small (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m)
+    (hst : Stash m PS.pre PS.rC) (hk6 : Keep6 m PS.pre) {m2 m3 : Mem} {dsC : Array IDeclaration}
+    {sG : AState} (hQ : Q62 PS m m2) (h : PrepPost PS.pre PS.rC PS.sF m2 m3 dsC sG) :
+    dsC.size < 2 ^ 59 := by
+  have hroom := (prep6_of hF hst hk6 hQ).decls.room
+  have hcap := (hF.r7.since.caps.1 L.Front.DECL (by decide)).1
+  rw [loadMem_arr, Array.size_replicate, ← hF.sizeAt L.Front.DECL] at hcap
+  obtain ⟨m1, ⟨m0, hO, -, -, hf⟩, -, rfl⟩ := hQ
+  rw [(restoreM_frame m1).size, hf.size, hO.size] at hroom
+  have := h.le; omega
+
+/-- **`undeclared_sorry(0)`, as a step.** -/
+theorem sorryStep6 (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m)
+    (hst : Stash m PS.pre PS.rC) (hk6 : Keep6 m PS.pre) :
+    StageSpecA checkerProg "undeclared_sorry" [0] (Q63 PS m) (Q63s PS m) := by
+  intro n _ s₀
+  refine triple_post (undeclSorry_ok n 0 s₀) fun _ s' ⟨hl, h⟩ => ⟨hl, ?_⟩
+  rintro ⟨m2, dsC, sG, hQ, hP⟩
+  have hp := h _ _ (hP.sorryPre (hP.small hF hst hk6 hQ))
+  exact ⟨m2, dsC, sG, hQ, hP.undecl hp, hp.none rfl⟩
+
 theorem checkerProg_sideProg : SideProg checkerProg :=
   ⟨by chk_lk, by chk_lk, by chk_lk, by chk_lk, by chk_lk, by chk_lk, by chk_lk, by chk_lk, by chk_lk,
     by chk_lk⟩
@@ -198,7 +252,7 @@ theorem PrepPost.stage {pre : PreludeIx} {rC : ParseResultD} {a : AState} {m2 m3
   have h1 : (1 : Word) ∉ stageC_prepare_prelude := fun hx => by
     rcases stageC_prep_facts _ hx with e | e | e | e | e | e | e <;> revert e <;> decide
   refine ⟨⟨⟨h.arena, DerR.congrSt h.pers h.scr (DerR.frameM _ _ _ _ h.frame hA _
-      hS.check.arena.der)⟩, ?_, h.pins, hS.check.env.frame hE hEC h.frame,
+      hS.check.arena.der)⟩, ?_, ⟨h.pins, by rw [h.pinsEq]; exact hS.check.pins.cfg⟩, hS.check.env.frame hE hEC h.frame,
     hS.check.mode.frame h.frame h0 h1⟩, h.iw⟩
   rw [hc]; exact hS.check.core.frame hCA hCC h.frame
 
@@ -230,6 +284,7 @@ structure Side6 (PS : PhaseS bC bS) (m : Mem) (c : Word) (m2 m3 : Mem) (dsC : Ar
     (sG : AState) (res : List IDeclaration) (m4 : Mem) : Prop where
   q62 : Q62 PS m m2
   prep : PrepPost PS.pre PS.rC PS.sF m2 m3 dsC sG
+  undecl : firstUndeclaredSorry IDeclaration.usedConsts dsC sG = .ok (none, sG)
   cnt : CntAt c m3
   run : (sideRecordsGo [] dsC.toList).run sG = .ok (res, sG)
   decls : DeclsF (m4.arr64 L.Front.DECL) (m4.arr64 L.Front.DLP) res.toArray
@@ -245,10 +300,10 @@ def Q64 (PS : PhaseS bC bS) (m : Mem) (c : Word) (m4 : Mem) : Prop :=
 /-- **`side_records(c)`, as a step** (`sideRecords_ref`). -/
 theorem sideStep6 (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m) (hst : Stash m PS.pre PS.rC)
     (hk6 : Keep6 m PS.pre) :
-    StageSpecC checkerProg "side_records" (fun c m3 => Q63 PS m m3 ∧ CntAt c m3) (Q64 PS m) := by
+    StageSpecC checkerProg "side_records" (fun c m3 => Q63s PS m m3 ∧ CntAt c m3) (Q64 PS m) := by
   intro n _ s₀ c
   refine triple_post (callW_spec checkerProg n "side_records" [c] s₀) fun _ s' ⟨hl, hc⟩ =>
-    ⟨hl, fun ⟨⟨m2, dsC, sG, hQ, hP⟩, hcnt⟩ => ?_⟩
+    ⟨hl, fun ⟨⟨m2, dsC, sG, hQ, hP, hU⟩, hcnt⟩ => ?_⟩
   have P6 := prep6_of hF hst hk6 hQ
   have hS3 := hP.stage P6.stage
   have hD3 := hP.declsF P6.decls
@@ -258,7 +313,7 @@ theorem sideStep6 (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m
     have := hD3.count; rw [hcnt hD0]; simpa [hD0] using this
   obtain ⟨res, hr, h1, h2, h3, h4, h5⟩ := sideRecords_ref checkerProg_sideProg hc hS3 hM3.stage.mc hD3 hc'
   have hp : PS.sF.pins = PS.sF.pins := rfl
-  exact ⟨m2, s₀.mem, dsC, sG, res, hQ, hP, hcnt, hr, h1, by rw [← hP.pinsEq] at h2 ⊢; exact h2, h3, h4, h5⟩
+  exact ⟨m2, s₀.mem, dsC, sG, res, hQ, hP, hU, hcnt, hr, h1, by rw [← hP.pinsEq] at h2 ⊢; exact h2, h3, h4, h5⟩
 
 /-- The arrays mode `6` writes before the mates. -/
 def A64 : List TieredArray :=
@@ -471,6 +526,13 @@ theorem StageSpecC.keepB {f : FnName} {Pre Post : Word → Mem → Prop}
     StageSpecC checkerProg f (fun c m' => Pre c m' ∧ B m') (fun c m' => Post c m' ∧ B m') := by
   intro n hn s₀ c
   exact triple_post (Triple.keep checkerProg_noSt8 (h n hn s₀ c)) fun _ _ ⟨⟨hl, hP⟩, hk, _⟩ =>
+    ⟨hl, fun ⟨h1, h2⟩ => ⟨hP h1, hB _ _ hk h2⟩⟩
+
+theorem StageSpecA.keepB {f : FnName} {args : List Word} {Pre Post : Mem → Prop}
+    (h : StageSpecA checkerProg f args Pre Post) (B : Mem → Prop) (hB : ∀ m m', L.Keep m m' → B m → B m') :
+    StageSpecA checkerProg f args (fun m' => Pre m' ∧ B m') (fun m' => Post m' ∧ B m') := by
+  intro n hn s₀
+  exact triple_post (Triple.keep checkerProg_noSt8 (h n hn s₀)) fun _ _ ⟨⟨hl, hP⟩, hk, _⟩ =>
     ⟨hl, fun ⟨h1, h2⟩ => ⟨hP h1, hB _ _ hk h2⟩⟩
 
 theorem StageSpec.keepB {f : FnName} {Pre : Mem → Prop} {Post : List Word → Mem → Prop}

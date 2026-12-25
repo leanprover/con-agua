@@ -211,6 +211,8 @@ structure StagesOut (sE : AState) (ds : Array IDeclaration) (ipins : List INatOp
   off : sE.store.scratchOn = false
   drv : ConRon.Bridge.DriverOK sE
   pp : ConRon.Bridge.PersPins sE
+  /-- No axiom of the input is installed (`ConAgua.config`). -/
+  al : sE.pins.allowAxioms = false
   pinsDn : ConRon.Bridge.PinsDenote sE.store ipins pins
   pps : ConRon.Bridge.PersPinSets ipins
   pd : ∀ x ∈ ds.toList, ConRon.Bridge.PersDecl x
@@ -225,9 +227,9 @@ theorem StagesOut.flat {b : ByteArray} {sA : AState} {pre : PreludeIx} {sB : ASt
     {pins : List ConLeche.NatOpPinSet} {ipins : List INatOpPinSet} {sE : AState}
     (hpx : TwinPrefix b sA pre sB rc sC ds sD pins ipins sE) : StagesOut sE ds ipins pins := by
   obtain ⟨hA, hB, hC, hD, hE⟩ := hpx
-  obtain ⟨hoff, hdrv, hpp, hpdn, hpps, hpd, _rc, _preC, -, hden⟩ :=
+  obtain ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, _rc, _preC, -, -, hden⟩ :=
     ConRon.Bridge.stages_frame (chunks := [b]) hA hB hC hD hE
-  exact ⟨hoff, hdrv, hpp, hpdn, hpps, hpd, ⟨_, hden⟩, (prefix_caches ⟨hA, hB, hC, hD, hE⟩).1,
+  exact ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, ⟨_, hden⟩, (prefix_caches ⟨hA, hB, hC, hD, hE⟩).1,
     frontDecls_of_prefix ⟨hA, hB, hC, hD, hE⟩, prefix_quotU ⟨hA, hB, hC, hD, hE⟩⟩
 
 /-- **The index build's start**: after the stages up to `intern_all_pins` (memory `m`, the twin's
@@ -257,7 +259,7 @@ theorem buildR_of_out {b pb : ByteArray} {sz : TieredArray → Nat} (hsz : ∀ s
       ⟨sz63 _ (by decide), sz63 _ (by decide), sz63 _ (by decide), since_coreMemos hS hctl,
         fun k x hk => by simp only [dnOf] at hk; split at hk <;> simp_all⟩
   have hS0 : L.Ind.StageR 0 bEnvZ m sE :=
-    ⟨⟨h7.arena, core_of_R7' ho.caches h7, ⟨fun _ => h7.pinsFull⟩, since_envR hS, h7.mode⟩, h7.iw⟩
+    ⟨⟨h7.arena, core_of_R7' ho.caches h7, ⟨⟨fun _ => h7.pinsFull⟩, h7.cfg⟩, since_envR hS, h7.mode⟩, h7.iw⟩
   have hE' : EnvR m' 0 (bEnv ({} : IStreamIndex).base sE.pins 0 0) := by
     have := (since_envR hS).relits hf (L := drvLits sE.pins) (by rw [← pinLits_drv h7.pinsFull]; exact hl)
     rwa [bEnvZ_relits] at this

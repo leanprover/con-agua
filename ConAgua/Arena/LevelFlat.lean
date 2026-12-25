@@ -43,7 +43,7 @@ namespace L.Arena
 
 /-! ## Flat lists -/
 
-/-- con-leche: ConLeche/Kernel/Level.lean:337-344 ConLeche.Level.flatIns -/
+/-- con-leche: ConLeche/Kernel/Level.lean:327-334 ConLeche.Level.flatIns -/
 @[no_expose, l_impl ConLeche.Level.flatIns]
 def flIns : FunDecl := lfn (b, k, fs) locals (c, ck, nx, z, r) {
   if fs == 0 { r := call lh_mk(b, k, 0); return r };
@@ -67,7 +67,7 @@ l_model flIns_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, lhMk_spec p hpm n, lvEq_spec p hpn hpe n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:346-347 ConLeche.Level.flatUnion -/
+/-- con-leche: ConLeche/Kernel/Level.lean:336-337 ConLeche.Level.flatUnion -/
 @[no_expose, l_impl ConLeche.Level.flatUnion]
 def flUnion : FunDecl := lfn (acc, bs) locals (b, k, nx) {
   if bs == 0 { return acc };
@@ -85,7 +85,7 @@ l_model flUnion_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, flIns_spec p hpn hpm hpe hpi n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:349-355 ConLeche.Level.flatPrune -/
+/-- con-leche: ConLeche/Kernel/Level.lean:339-345 ConLeche.Level.flatPrune -/
 @[no_expose, l_impl ConLeche.Level.flatPrune]
 def flConst : FunDecl := lfn (fs, c) locals (b, k, nx, g, x, y, z) {
   if fs == 0 { return c };
@@ -103,7 +103,7 @@ l_model flConst_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:349-355 ConLeche.Level.flatPrune -/
+/-- con-leche: ConLeche/Kernel/Level.lean:339-345 ConLeche.Level.flatPrune -/
 @[no_expose, l_impl ConLeche.Level.flatPrune]
 def flAbove : FunDecl := lfn (fs, c) locals (b, k, nx, g, x, y, z) {
   if fs == 0 { return 0 };
@@ -121,7 +121,7 @@ l_model flAbove_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:349-355 ConLeche.Level.flatPrune -/
+/-- con-leche: ConLeche/Kernel/Level.lean:339-345 ConLeche.Level.flatPrune -/
 @[no_expose, l_impl ConLeche.Level.flatPrune]
 def flDrop : FunDecl := lfn (fs) locals (b, k, nx, g, x, y, r) {
   if fs == 0 { return 0 };
@@ -140,7 +140,7 @@ l_model flDrop_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, lhMk_spec p hpm n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:349-355 ConLeche.Level.flatPrune -/
+/-- con-leche: ConLeche/Kernel/Level.lean:339-345 ConLeche.Level.flatPrune -/
 @[no_expose, l_impl ConLeche.Level.flatPrune]
 def flPrune : FunDecl := lfn (fs) locals (c, z, r) {
   c := call fl_const(fs, 0);
@@ -159,7 +159,7 @@ l_model flPrune_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [flConst_spec p hpn hpc n, flAbove_spec p hpn hpa n, flDrop_spec p hpn hpm hpd n]
   grind [level_grind]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:357-359 ConLeche.Level.flatSucc -/
+/-- con-leche: ConLeche/Kernel/Level.lean:347-349 ConLeche.Level.flatSucc -/
 @[no_expose, l_impl ConLeche.Level.flatSucc]
 def flAdd1 : FunDecl := lfn (fs) locals (b, k, nx, r) {
   if fs == 0 { return 0 };
@@ -177,7 +177,7 @@ l_model flAdd1_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, lhMk_spec p hpm n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:357-359 ConLeche.Level.flatSucc -/
+/-- con-leche: ConLeche/Kernel/Level.lean:347-349 ConLeche.Level.flatSucc -/
 @[no_expose, l_impl ConLeche.Level.flatSucc]
 def flSucc : FunDecl := lfn (fs) locals (z, r) {
   if fs == 0 {
@@ -197,7 +197,7 @@ l_model flSucc_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lhMk_spec p hpm n, flAdd1_spec p hpn hpm hpa n]
   grind [level_grind]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:361-364 ConLeche.Level.addOffset -/
+/-- con-leche: ConLeche/Kernel/Level.lean:351-354 ConLeche.Level.addOffset -/
 @[no_expose, l_impl ConLeche.Level.addOffset]
 def addOff : FunDecl := lfn (b, k) locals (x) {
   if k == 0 { return b };
@@ -213,7 +213,7 @@ l_model addOff_spec (p : Prog) (hpm : p.lookup "lh_mk" = some lhMk)
   specs [lhMk_spec p hpm n]
   grind [level_grind]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:366-370 ConLeche.Level.flatToLevel -/
+/-- con-leche: ConLeche/Kernel/Level.lean:356-360 ConLeche.Level.flatToLevel -/
 @[no_expose, l_impl ConLeche.Level.flatToLevel]
 def flToLevel : FunDecl := lfn (fs) locals (b, k, nx, x, y, z) {
   if fs == 0 { z := call lh_mk(0, 0, 0); return z };
@@ -233,7 +233,7 @@ l_model flToLevel_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, lhMk_spec p hpm n, addOff_spec p hpm hpa n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:372-388 ConLeche.Level.flat -/
+/-- con-leche: ConLeche/Kernel/Level.lean:362-378 ConLeche.Level.flat -/
 @[no_expose, l_impl ConLeche.Level.flat]
 def flAnyOff : FunDecl := lfn (fs) locals (b, k, nx, z) {
   if fs == 0 { return 0 };
@@ -250,7 +250,7 @@ l_model flAnyOff_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:372-388 ConLeche.Level.flat -/
+/-- con-leche: ConLeche/Kernel/Level.lean:362-378 ConLeche.Level.flat -/
 @[no_expose, l_impl ConLeche.Level.flat]
 def flBeq : FunDecl := lfn (a, b) locals (ba, ka, na, bb, kb, nb, z) {
   if a == 0 { return u64(b == 0) };
@@ -271,7 +271,7 @@ l_model flBeq_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, lvEq_spec p hpn hpe n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:372-388 ConLeche.Level.flat -/
+/-- con-leche: ConLeche/Kernel/Level.lean:362-378 ConLeche.Level.flat -/
 @[no_expose, l_impl ConLeche.Level.flat]
 def flatL : FunDecl := lfn (l) locals (g, a, b, x, y, z, u, v, w, r) {
   (g, a, b) := call lv_node(l);
@@ -311,7 +311,7 @@ def flatL : FunDecl := lfn (l) locals (g, a, b, x, y, z, u, v, w, r) {
   return r
 }
 
-/-- con-leche: ConLeche/Kernel/Level.lean:390-393 ConLeche.Level.flatLe -/
+/-- con-leche: ConLeche/Kernel/Level.lean:380-383 ConLeche.Level.flatLe -/
 @[no_expose, l_impl ConLeche.Level.flatLe]
 def flAnyLe : FunDecl := lfn (e, k, bs) locals (c, ck, nx, g, x, y, z) {
   if bs == 0 { return 0 };
@@ -333,7 +333,7 @@ l_model flAnyLe_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n, lvEq_spec p hpn hpe n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:390-393 ConLeche.Level.flatLe -/
+/-- con-leche: ConLeche/Kernel/Level.lean:380-383 ConLeche.Level.flatLe -/
 @[no_expose, l_impl ConLeche.Level.flatLe]
 def flLe : FunDecl := lfn (as, bs) locals (e, k, nx, z) {
   if as == 0 { return 1 };
@@ -370,7 +370,7 @@ l_model isSimple_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:311-315 ConLeche.Level.simpleView -/
+/-- con-leche: ConLeche/Kernel/Level.lean:301-305 ConLeche.Level.simpleView -/
 @[no_expose, l_impl ConLeche.Level.simpleView]
 def svBase : FunDecl := lfn (l) locals (g, a, b, z) {
   (g, a, b) := call lv_node(l);
@@ -386,7 +386,7 @@ l_model svBase_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:311-315 ConLeche.Level.simpleView -/
+/-- con-leche: ConLeche/Kernel/Level.lean:301-305 ConLeche.Level.simpleView -/
 @[no_expose, l_impl ConLeche.Level.simpleView]
 def svK : FunDecl := lfn (l) locals (g, a, b, k) {
   (g, a, b) := call lv_node(l);
@@ -403,7 +403,7 @@ l_model svK_spec (p : Prog) (hpn : p.lookup "lv_node" = some lvNode)
   specs [lvNode_spec p hpn n]
   grind [level_grind] fold [lvG, lvA, lvB] gen 20 noguard ["lv_node"]
 
-/-- con-leche: ConLeche/Kernel/Level.lean:317-323 ConLeche.Level.simpleLe -/
+/-- con-leche: ConLeche/Kernel/Level.lean:307-313 ConLeche.Level.simpleLe -/
 @[no_expose, l_impl ConLeche.Level.simpleLe]
 def simpleLeL : FunDecl := lfn (l, r) locals (bl, kl, br, kr, gl, xl, yl, gr, xr, yr) {
   bl := call sv_base(l);

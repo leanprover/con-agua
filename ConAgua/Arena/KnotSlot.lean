@@ -525,18 +525,19 @@ theorem knot_defeqE_eager (mode : ConLeche.CheckMode) (eager : Bool) (fe : IFEnv
   simp [coreKnot, enterEager, leaveEager]
 
 /-- The caches after `enterEager false`: the stored eager set in the six fields, the eager slot
-empty. -/
+empty (the loops' tables move along; nothing here fills them). -/
 def enterC (c : Caches) : Caches :=
   { c with whnfCoreC := c.eagerMemos.whnfCoreC, whnfCoreCheapC := c.eagerMemos.whnfCoreCheapC,
            whnfC := c.eagerMemos.whnfC, inferC := c.eagerMemos.inferC,
            inferIOC := c.eagerMemos.inferIOC, defeqC := c.eagerMemos.defeqC,
-           eagerMemos := ModeMemos.empty }
+           loops := c.eagerMemos.loops, eagerMemos := ModeMemos.empty }
 /-- The caches after `leaveEager (some mm)`: the six fields stored back as the eager set, `mm`
 in the six fields. -/
 def leaveC (c : Caches) (mm : ModeMemos) : Caches :=
   { c with eagerMemos := c.modeMemos,
            whnfCoreC := mm.whnfCoreC, whnfCoreCheapC := mm.whnfCoreCheapC, whnfC := mm.whnfC,
-           inferC := mm.inferC, inferIOC := mm.inferIOC, defeqC := mm.defeqC }
+           inferC := mm.inferC, inferIOC := mm.inferIOC, defeqC := mm.defeqC,
+           loops := mm.loops }
 /-- **The eager slot from a plain mode** is the `defeq` slot of the knot at `mode` with `eager := true`, run
 on the entered caches, then left. -/
 theorem knot_defeqE_plain (mode : ConLeche.CheckMode) (eager : Bool) (fe : IFEnv) (F d : Nat) (x y : EIdx) (a : AState)

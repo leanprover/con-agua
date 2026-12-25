@@ -72,7 +72,7 @@ theorem selW_ok {α : Type} {vis : Word} {fe : IFEnv}
   | succ n =>
   simp only [selW] at h
   rcases h1 : pinAtW m k with _ | ⟨r1, m1⟩ <;> simp only [h1, selK, reduceCtorEq] at h
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins hk48
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins.toPinsR hk48
   have e1 : r1.headD 0 = pinW m (1 + k.toNat) := by rw [hr1]; rfl
   have hbeq : ((decI c : NIdx) == decI (pinW m (1 + k.toNat))) = decide (c = pinW m (1 + k.toNat)) :=
     decI_beq c _ hc hl1
@@ -317,7 +317,7 @@ theorem reduceCertVar_refines (p : Prog) (hp : RcvProg p) (n : Nat) (s₀ : St) 
   rcases h1 : pinAtW s₀.mem 42 with _ | ⟨r1, m1⟩ <;> rw [h1] at h
   · rw [rcvW.k_pin_at.none] at h; cases h
   rw [rcvW.k_pin_at.eq_2, ← apply_ite (rcvW.k_pin_at_2 p n)] at h
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins.toPinsR
   subst hm1
   generalize s₀.mem = m1 at *
   have e1 : r1.headD 0 = pinW m1 (1 + (42 : Word).toNat) := by rw [hr1]; rfl
@@ -335,14 +335,14 @@ theorem reduceCertVar_refines (p : Prog) (hp : RcvProg p) (n : Nat) (s₀ : St) 
         AM NIdx).run a₀ = .ok (decI (r2.headD 0), a₀) := by
     by_cases he : c = r1.headD 0
     · rw [ite_eq_left he] at hpick
-      obtain ⟨hm, hr, hl, hrun⟩ := pinAtW_ok hpick hS.check.pins
+      obtain ⟨hm, hr, hl, hrun⟩ := pinAtW_ok hpick hS.check.pins.toPinsR
       rw [e1] at he
       subst hr
       refine ⟨hm, hl, ?_⟩
       simp only [he, List.headD_cons]
       simpa using hrun
     · rw [ite_eq_right he] at hpick
-      obtain ⟨hm, hr, hl, hrun⟩ := pinAtW_ok hpick hS.check.pins
+      obtain ⟨hm, hr, hl, hrun⟩ := pinAtW_ok hpick hS.check.pins.toPinsR
       rw [e1] at he
       subst hr
       refine ⟨hm, hl, ?_⟩

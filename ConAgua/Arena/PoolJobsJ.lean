@@ -30,7 +30,7 @@ local notation "V" => ConLeche.CheckMode.verified
 theorem worker_foldOKJ {pinsP : List ConLeche.NatOpPinSet} {JS : ConLeche.Cached.Solution}
     {dsP : List ConLeche.Declaration} {I : IStreamIndex} {s₁ a : AState} {k : Nat}
     (hpinsOK : PinsOK s₁) (hpersPins : PersPins s₁)
-    (hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex dsP.toArray))
+    (hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex false dsP.toArray))
     (hpI : PersIFBase I.base) (hk : k < dsP.length) (hP : MixedPrefix pinsP JS dsP k)
     (hw : WorkerOK s₁ a) :
     ∃ env, FoldOK env (I.view k) (AM.st enterScratch a) := by
@@ -56,15 +56,16 @@ structure PoolHypsJ : Prop where
   hpp : PersPinSets pins
   hpinsOK : PinsOK s₁
   hpersPins : PersPins s₁
+  hal : s₁.pins.allowAxioms = false
   hpins : PinsDenote s₁.store pins pinsP
   hpd : ∀ x ∈ ds.toList, PersDecl x
   hden : ∀ (i : Nat) (hi : i < ds.size), ∃ hi' : i < dsP.length,
     Frontend.denoteDecl s₁.store ds[i] = some dsP[i]
-  hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex dsP.toArray)
+  hI : IndexDenotes s₁.store I (ConLeche.Cached.buildIndex false dsP.toArray)
   hpI : PersIFBase I.base
-  hIS : IndexDenotes s₁.store J.idx (ConLeche.Cached.buildIndex dsS.toArray)
+  hIS : IndexDenotes s₁.store J.idx (ConLeche.Cached.buildIndex false dsS.toArray)
   hpIS : PersIFBase J.idx.base
-  hndS : ((ConLeche.Cached.recsConsts dsS).map (·.name)).Nodup
+  hndS : ((ConLeche.Cached.recsConsts false dsS).map (·.name)).Nodup
   hmates : MatesRel s₁.store J.mates matesU
   hstep : ∀ (k : Nat) (r r' : σ) (a : AState) (hk : k < ds.size), Rel r a → Call k r r' →
     (∃ env, FoldOK env (I.view k) (AM.st enterScratch a)) →
@@ -93,7 +94,7 @@ theorem pool_walkJ (H : PoolHypsJ (pins := pins) (pinsP := pinsP) (ds := ds) (ds
       obtain ⟨hjk', hdk⟩ := H.hden j hjk
       have hF := worker_foldOKJ H.hpinsOK H.hpersPins H.hI H.hpI hjk' hP hw
       obtain ⟨a', hj, hr'⟩ := H.hstep j r r' a hjk hr hcall hF
-      obtain ⟨hw', env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
+      obtain ⟨hw', env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hal H.hpins H.hpd H.hI
         H.hpI H.hIS H.hpIS H.hndS H.hmates hw hjk hjk' hdk hP hj
       obtain ⟨a'', hl⟩ := ih (j + 1) r' a' hr' hw' hrest (by omega) (MixedPrefix.step hjk' hP hst)
       exact ⟨a'', by rw [checkJobList_cons_ok hjk hj]; exact hl⟩

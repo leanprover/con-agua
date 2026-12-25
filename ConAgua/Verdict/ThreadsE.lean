@@ -110,7 +110,7 @@ variable {pins dn ds I a₀} in
 /-- `CjStepE` from the jobs' program facts and their error claims (`JobG`), by `checkJobs_ref`. -/
 theorem cjStepE_of {pinsP : List ConLeche.NatOpPinSet} {p : Prog}
     (hP : JobProg pins dn ds p) (hFD : FrontDecls ds) (hLD : DeclsLpsDn dn ds) (hdn : DnPers dn)
-    (hrec : RecordSpec pins pinsP) (hpp : PersPinSets pins) (hds : ds.size < 2 ^ 63)
+    (hrec : RecordSpec false pins pinsP) (hpp : PersPinSets pins) (hds : ds.size < 2 ^ 63)
     (hden : ∀ x ∈ ds.toList, PersDecl x ∧ ∃ d, Frontend.denoteDecl a₀.store x = some d)
     (hPD : PinsDenote a₀.store pins pinsP) (hG : JobG pins dn ds p) :
     CjStepE pins dn ds I a₀ p := by
@@ -365,7 +365,7 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
     L.run checkerProg n "check" [] (bufMem B r (UInt64.ofNat k)) = .ok (rs, r') ∧ BufKept B r'
   obtain ⟨pinsP, dsP, hst, hrec, hpp, hden, hPD, hH⟩ := poolHyps_of_phaseA PA Rel Call
   obtain ⟨hA, hBp, hC, hD, hE⟩ := PA.pfx
-  obtain ⟨-, -, -, -, -, hpd, _rc, _preC, -, hden0⟩ :=
+  obtain ⟨-, -, -, -, -, -, hpd, _rc, _preC, -, -, hden0⟩ :=
     ConRon.Bridge.stages_frame (chunks := [b]) hA hBp hC hD hE
   have hFD : FrontDecls PA.ds := frontDecls_of_prefix PA.pfx
   have hLD : DeclsLpsDn (dnOf PA.sE.store) PA.ds := declsLpsDn_dnOf hpd ⟨_, hden0⟩
@@ -448,7 +448,7 @@ theorem threads_twinVerdictPooled (hCd : CheckerCd)
       obtain ⟨hP, hnd⟩ := hpre j'.toNat (by omega)
       obtain ⟨hx', hdk⟩ := H.hden _ hj'
       obtain ⟨hw', -⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
-        H.hpI hw hj' hx' hdk hP.envWF hnd hrj
+        H.hpI H.hal hw hj' hx' hdk hP.envWF hnd hrj
       exact ErrClaimV.cons_ok hj' hrj
         (ih r' a' hR' hw' hrest fun c hc' => hc c (List.mem_cons_of_mem _ hc'))
   have hW := walk cs r₀ PA.sF.worker (hstart r₀ hz hI) (WorkerOK.start hst) hruns hcs

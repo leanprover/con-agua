@@ -519,7 +519,7 @@ structure CoreS (dn : NIdx → Option ConLeche.Name) (m : Mem) (a : AState) (vis
     (M : ModeMaps) (eb : Word) : Prop where
   arena : ArenaD m a
   core : CoreRM m a.caches M eb
-  pins : PinsFull m a.pins
+  pins : PinsFullC m a.pins
   env : EnvR m vis fe
   /-- The twin's readback caches hold readbacks (L has no readback; the twin computes on them). -/
   readL : ReadLCOK a

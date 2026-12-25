@@ -177,7 +177,7 @@ theorem strCertEnvGuardC (hX : StrCertProg p) (hB : ByteGuardProg p) (hcl : Leaf
   simp only [hr3, hns, ↓reduceIte, h10] at hw
   -- `List.utf8Encode` a level-free definition
   obtain ⟨r4, m4, h4, hw⟩ := ntBW_some hw
-  obtain ⟨e4, hl4, hp4⟩ := pinAtCallS hX.lPinAt hS2.check.pins h4
+  obtain ⟨e4, hl4, hp4⟩ := pinAtCallS hX.lPinAt hS2.check.pins.toPinsR h4
   subst m4
   obtain ⟨r5, m5, h5, hw⟩ := ntBW_some hw
   obtain ⟨e5, hfd5⟩ := envFind_call hX.toMasterProg _ hl4 hS2.check.env h5
@@ -202,7 +202,7 @@ theorem strCertEnvGuardC (hX : StrCertProg p) (hB : ByteGuardProg p) (hcl : Leaf
   simp only [hr6, hdl, ↓reduceIte, h10] at hw
   -- `ByteArray.IsValidUTF8 : ByteArray → Prop`
   obtain ⟨r7, m7, h7, hw⟩ := ntBW_some hw
-  obtain ⟨e7, hl7, hp7⟩ := pinAtCallS hX.lPinAt hS2.check.pins h7
+  obtain ⟨e7, hl7, hp7⟩ := pinAtCallS hX.lPinAt hS2.check.pins.toPinsR h7
   subst m7
   obtain ⟨r8, m8, h8, hw⟩ := ntBW_some hw
   obtain ⟨e8, hfd8⟩ := envFind_call hX.toMasterProg _ hl7 hS2.check.env h8

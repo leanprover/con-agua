@@ -679,7 +679,7 @@ theorem JobM.truncJ {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Na
   have hK := keepNF_trunc m
   have hD : (rdW (m.arr64 L.Front.DECL) 0).toNat = I.firsts.size := by
     rw [h.fsize, ← h.decls.count]; simp [rdW]
-  exact ⟨h.arena.trunc htop, hK.coreR h.core, h.pinsR.trunc, h.mode.trunc,
+  exact ⟨h.arena.trunc htop, hK.coreR h.core, ⟨h.pinsR.toPinsR.trunc, h.pinsR.cfg⟩, h.mode.trunc,
     h.idx.trunc (nmCnt_le h.arena.base) hk hD hx'.dle, h.below.trunc,
     by simp only [stampW, truncFrozen_ctl]; exact h.stamp, DeclsF.trunc h.decls hx', IWOK.trunc h.iw,
     by rw [truncFrozen_ctl]; exact h.top1, PinSetsR.trunc h.pinsets, h.mem.trunc,

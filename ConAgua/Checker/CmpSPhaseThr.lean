@@ -75,6 +75,6 @@ theorem _root_.L.Checker.Side6.stagesI {bC bS : ByteArray} {PS : PhaseS bC bS} {
     CmpStages bC bS PS.pins PS.ipins PS.dsS res PS.IS I a' := by
   obtain ⟨⟨hA, hB, hC'⟩, hCS, hDS⟩ := PS.pfx
   exact ⟨PS.sA, PS.sB, PS.sC, PS.sC', PS.sD, PS.sE, PS.sF, sG, sG, PS.pre, PS.rC, PS.rS, dsC,
-    hA, hB, hC', hCS, hDS, PS.pinsR, PS.idx, h.prep.run, h.run, hI⟩
+    hA, hB, hC', hCS, hDS, PS.pinsR, PS.idx, h.prep.run, h.undecl, h.run, hI⟩
 
 end ConAgua.Final

@@ -30,8 +30,9 @@
    On an abort, rax is its code: the class in bits 0-1, the reason in bits 2 and up, whose
    message M is reasons[reason] (reasons.h, generated from the twin's own messages; reason 0
    prints no message). The classes are proved (`checkerFile_accepts`): rdx = 2 with class 1 or 2
-   means the twin's pipeline fails on the input with `invalid` resp. `notImplemented`; the
-   messages are not part of the theorem.
+   means the twin's pipeline fails on the input with `invalid` resp. `notImplemented`, or, for
+   class 1, that a record uses `sorryAx` and no earlier one declares it; the messages are not
+   part of the theorem.
    A failure of the harness itself (usage, a file that cannot be read, no memory) prints a
    message on stderr and exits with status 3 and no verdict line. A crash (e.g. a page of the
    region the kernel cannot supply) prints nothing and ends with a signal. None is an accept.

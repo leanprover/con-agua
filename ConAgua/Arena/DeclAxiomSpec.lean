@@ -64,7 +64,7 @@ theorem oraW_ok {p : Prog} (h : OraProg p) {vis : Word}
   -- the operation
   rcases e1 : oroW m wn with _ | ⟨r1, m1⟩
   · rw [e1, oraW.k_of_reduce_op.none] at hW; cases hW
-  obtain ⟨hm1, hl1, hrun1⟩ := oroW_ok e1 hS.check.pins hwnl
+  obtain ⟨hm1, hl1, hrun1⟩ := oroW_ok e1 hS.check.pins.toPinsR hwnl
   subst m1
   rw [e1, oraW.k_of_reduce_op.arm1] at hW
   simp only [StateT.run_bind, hrun1, L.Arena.except_ok_bind]

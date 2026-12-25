@@ -185,7 +185,7 @@ theorem frontStageD_checker (h64 : System.Platform.numBits = 64) (b pb : ByteArr
       (stageC_front_run_off _ (by decide)) (stageC_front_run_off _ (by decide))
       (stageC_front_run_off _ (by decide))
   · exact ⟨hto.1, hto.2.1, hto.2.2.1, h4.twin.pers.mono hstep.pins,
-      by simp only [PinsReadyP, hstep.pins]; exact h4.twin.ready⟩
+      by rw [hstep.pins]; exact h4.twin.ready⟩
   · exact h4.hz.frame hsf (by decide +kernel) (by decide +kernel)
       (not_mem_of_toNat (Z := [73, 75, 129, 200, 130]) (by decide +kernel) _ (by decide))
       (not_mem_of_toNat (Z := [73, 75, 129, 200, 130]) (by decide +kernel) _ (by decide))

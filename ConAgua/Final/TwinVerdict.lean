@@ -2,6 +2,7 @@ module
 
 public import ConAgua.Final.Twin
 public import ConAgua.Arena.Verdict
+public import ConRon.Arena.Undeclared
 
 @[expose] public section
 
@@ -19,13 +20,14 @@ frontend's line, the fold's position); `TwinFailsV` (`Arena/Verdict.lean`) cover
 
 **`TwinVerdict chunks c`**: at some pin list, `twinRun` fails with an error of class `c`
 (`twinCls`: `1` for `invalid`, con-ron's exit code 1, a reject; `2` for `notImplemented`, exit
-code 2, a decline). The verdict theorems say: when the compiled checker reports an abort of class
+code 2, a decline); or `c` is `1` and a prepared record uses a `sorryAx` that no earlier one declares
+(`TwinUndeclaredSorry`: con-ron asks this where a record's check declined, and then rejects). The verdict theorems say: when the compiled checker reports an abort of class
 `1` or `2`, `TwinVerdict [b] c` holds for that class.
 
 `twinRun_of_accepts`: `TwinAccepts` is `twinRun` accepting, so at one pin list the two are
 exclusive (`twinVerdict_not_accepts`).
 
-The constructors `TwinVerdict.prelude`, `.front`, `.index`, `.jobs` build it from the stage that
+The constructors `TwinVerdict.prelude`, `.front`, `.undecl`, `.index`, `.jobs` build it from the stage that
 failed and the stages before it, which ran ok.
 
 **The pool** (`--jobs`, con-ron's `PooledAccepts`): the jobs are shared among workers, each
@@ -55,13 +57,26 @@ def twinRun (pins : List NatOpPinSet) (chunks : List ByteArray) :
   thenV builtinPreludeE fun pre =>
   thenV (parseChunks chunks) fun r =>
   preparePrelude pre r.decls >>= fun ds =>
-  internAllPins pins maxNatSizeDefault >>= fun ipins =>
+  internAllPins pins config >>= fun ipins =>
   checkStream .verified ipins ds
 
+/-- **`chunks` uses `sorryAx` where nothing declares it**: the twin's stages up to the preparation ran
+ok, and con-ron's `undeclaredAt` holds at some prepared record: it uses `sorryAx` and no earlier
+record declares that axiom. An unknown constant, so a reject. -/
+def TwinUndeclaredSorry (chunks : List ByteArray) : Prop :=
+  ∃ (sA sB sC sD : AState) (pre : PreludeIx) (r : ParseResultD) (ds : Array IDeclaration) (i : Nat),
+    internReservedPins (AState.init EStore.empty) = .ok ((), sA) ∧
+    builtinPreludeE sA = .ok (.ok pre, sB) ∧
+    parseChunks chunks sB = .ok (.ok r, sC) ∧
+    preparePrelude pre r.decls sC = .ok (ds, sD) ∧
+    undeclaredAt IDeclaration.usedConsts ds i sD = .ok (true, sD)
+
 /-- **The twin rejects (`c = 1`) or declines (`c = 2`) `chunks`**: at some pin list, its pipeline
-from the start state fails with an error of class `c`. -/
+from the start state fails with an error of class `c`; or, a reject, `chunks` uses `sorryAx` where
+nothing declares it. -/
 def TwinVerdict (chunks : List ByteArray) (c : L.Word) : Prop :=
-  ∃ pins, TwinFailsV (twinRun pins chunks) (AState.init EStore.empty) c
+  (∃ pins, TwinFailsV (twinRun pins chunks) (AState.init EStore.empty) c) ∨
+    (c = 1 ∧ TwinUndeclaredSorry chunks)
 
 /-! ## `twinRun` is `TwinAccepts`' pipeline -/
 
@@ -79,7 +94,7 @@ theorem twinRun_of_accepts {chunks : List ByteArray} (h : TwinAccepts chunks) :
   simp only [twinRun, StateT.run_bind, show (internReservedPins).run _ = _ from hA, except_ok_bind]
   rw [thenV_run_ok (x := builtinPreludeE) hB, thenV_run_ok (x := parseChunks chunks) hC]
   simp only [StateT.run_bind, show (preparePrelude pre r.decls).run sC = _ from hD, except_ok_bind,
-    show (internAllPins pins maxNatSizeDefault).run sD = _ from hE]
+    show (internAllPins pins config).run sD = _ from hE]
   show checkStream .verified ipins ds sE = _
   simp only [checkStream, hI, hP]
 
@@ -142,14 +157,24 @@ theorem TwinFailsV.checkStream_jobs {mode : CheckMode} {pins : List INatOpPinSet
 theorem TwinVerdict.prelude {sA : AState}
     (hA : internReservedPins (AState.init EStore.empty) = .ok ((), sA))
     (h : TwinFailsV builtinPreludeE sA c) : TwinVerdict chunks c :=
-  ⟨[], TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV h)⟩
+  .inl ⟨[], TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV h)⟩
 
 /-- **The input's parse failed.** -/
 theorem TwinVerdict.front {sA sB : AState} {pre : PreludeIx}
     (hA : internReservedPins (AState.init EStore.empty) = .ok ((), sA))
     (hB : builtinPreludeE sA = .ok (.ok pre, sB))
     (h : TwinFailsV (parseChunks chunks) sB c) : TwinVerdict chunks c :=
-  ⟨[], TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV_ok hB (TwinFailsV.of_thenV h))⟩
+  .inl ⟨[], TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV_ok hB (TwinFailsV.of_thenV h))⟩
+
+/-- **A prepared record uses a `sorryAx` that no earlier one declares.** -/
+theorem TwinVerdict.undecl {sA sB sC sD : AState} {pre : PreludeIx} {r : ParseResultD}
+    {ds : Array IDeclaration} {i : Nat}
+    (hA : internReservedPins (AState.init EStore.empty) = .ok ((), sA))
+    (hB : builtinPreludeE sA = .ok (.ok pre, sB))
+    (hC : parseChunks chunks sB = .ok (.ok r, sC))
+    (hD : preparePrelude pre r.decls sC = .ok (ds, sD))
+    (h : undeclaredAt IDeclaration.usedConsts ds i sD = .ok (true, sD)) : TwinVerdict chunks 1 :=
+  .inr ⟨rfl, sA, sB, sC, sD, pre, r, ds, i, hA, hB, hC, hD, h⟩
 
 /-- **The stream index failed** (at the pin list `pins`). -/
 theorem TwinVerdict.index {pins : List NatOpPinSet} {sA sB sC sD sE : AState} {pre : PreludeIx}
@@ -158,10 +183,10 @@ theorem TwinVerdict.index {pins : List NatOpPinSet} {sA sB sC sD sE : AState} {p
     (hB : builtinPreludeE sA = .ok (.ok pre, sB))
     (hC : parseChunks chunks sB = .ok (.ok r, sC))
     (hD : preparePrelude pre r.decls sC = .ok (ds, sD))
-    (hE : internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE))
+    (hE : internAllPins pins config sD = .ok (ipins, sE))
     (h : TwinFailsV (buildIndex ds) sE c) :
     TwinVerdict chunks c :=
-  ⟨pins, TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV_ok hB (TwinFailsV.of_thenV_ok hC
+  .inl ⟨pins, TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV_ok hB (TwinFailsV.of_thenV_ok hC
     (TwinFailsV.bind_ok (v := ds) hD (TwinFailsV.bind_ok (v := ipins) hE
       (TwinFailsV.checkStream_index h)))))⟩
 
@@ -174,11 +199,11 @@ theorem TwinVerdict.jobs {pins : List NatOpPinSet} {sA sB sC sD sE sF : AState}
     (hB : builtinPreludeE sA = .ok (.ok pre, sB))
     (hC : parseChunks chunks sB = .ok (.ok r, sC))
     (hD : preparePrelude pre r.decls sC = .ok (ds, sD))
-    (hE : internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE))
+    (hE : internAllPins pins config sD = .ok (ipins, sE))
     (hF : buildIndex ds sE = .ok (.ok I, sF))
     (h : TwinFailsV (checkJobList .verified ipins none I ds (List.range ds.size)) sF.worker c) :
     TwinVerdict chunks c :=
-  ⟨pins, TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV_ok hB (TwinFailsV.of_thenV_ok hC
+  .inl ⟨pins, TwinFailsV.bind_ok (v := ()) hA (TwinFailsV.of_thenV_ok hB (TwinFailsV.of_thenV_ok hC
     (TwinFailsV.bind_ok (v := ds) hD (TwinFailsV.bind_ok (v := ipins) hE
       (TwinFailsV.checkStream_jobs hF h)))))⟩
 
@@ -197,7 +222,7 @@ def TwinVerdictPooled (chunks : List ByteArray) (c : L.Word) : Prop :=
     builtinPreludeE sA = .ok (.ok pre, sB) ∧
     parseChunks chunks sB = .ok (.ok r, sC) ∧
     preparePrelude pre r.decls sC = .ok (ds, sD) ∧
-    internAllPins pins maxNatSizeDefault sD = .ok (ipins, sE) ∧
+    internAllPins pins config sD = .ok (ipins, sE) ∧
     buildIndex ds sE = .ok (.ok I, sF) ∧
     (∀ t ∈ w, t < ds.size) ∧
     TwinFailsV (checkJobList .verified ipins none I ds w) sF.worker c

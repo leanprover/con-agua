@@ -257,7 +257,7 @@ theorem bnu_sim (hP : BnoProg p) {n : Nat} {m : Mem} {a : AState} {nw : Word} {c
   intro r m' h
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (basisNameUnreserved_specW p hP.rf hP.rc hP.bnu n _ nw) h
-  obtain ⟨hm, b, hrun, hb⟩ := bnuW_ok hw.1 hT.stage.check.pins hW
+  obtain ⟨hm, b, hrun, hb⟩ := bnuW_ok hw.1 hT.stage.check.pins.toPinsR hW
   rw [← hw.2]
   exact ⟨b, a, hrun, hm, rfl, hb⟩
 
@@ -323,7 +323,7 @@ theorem bno_sim (hP : BnoProg p) {n : Nat} {m : Mem} {a : AState} {d : IDeclarat
     rw [c1] at hW
     obtain ⟨s1, rfl, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
       (pinAt_specW p hP.pa n _ 4) c1
-    obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok hW1 hT.stage.check.pins
+    obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok hW1 hT.stage.check.pins.toPinsR
     try simp only at hm1
     subst hm1
     have ep : r1.headD 0 = pinW s1.mem (1 + (4 : Word).toNat) := by rw [hr1]; rfl
@@ -381,7 +381,7 @@ theorem bno_sim (hP : BnoProg p) {n : Nat} {m : Mem} {a : AState} {d : IDeclarat
       have hR : reservedBasisNames.run a1 =
           .ok ((List.range 16).map fun i => (decI (pinW m1 (55 + i)) : NIdx), a1) :=
         pinReserved_run (hT1.stage.check.pins.full hT1.flag)
-      obtain ⟨hm2, hb2⟩ := bluW_ok hT1.stage.check.pins hR n bo bl block _ _
+      obtain ⟨hm2, hb2⟩ := bluW_ok hT1.stage.check.pins.toPinsR hR n bo bl block _ _
         (decCIsR_ext hg1.erecGrow.ext hBA.1) hBA.2 hW2
       try simp only at hm2
       rw [hm2]

@@ -142,7 +142,7 @@ theorem ipt_ref' (p : Prog) (hq : StuckProg p) (hden₀ : CoreDen) (hlvc : LvlCa
   obtain ⟨e4, -, hr4⟩ := hx
   rw [e4]
   dsimp only [iptE.k_pin_word]
-  have hP := hS₂.pins
+  have hP := hS₂.pins.toPinsFull
   refine RefE.bind_right (pinZeroLevel_run hP) ?_
   rw [show (53 : Word).toNat = 53 from rfl] at hr4
   have hz : HW (r₄.headD 0) := by rw [hr4]; exact hP.lv_lt.2.1

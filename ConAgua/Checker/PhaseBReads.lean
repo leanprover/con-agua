@@ -138,6 +138,7 @@ import all ConAgua.Arena.ZeroStore
 import all ConAgua.Checker.Entry
 import all ConAgua.Checker.Hoist
 import all ConAgua.Checker.Prelude
+import all ConAgua.Checker.SorryUse
 import all ConAgua.Checker.Presize
 import all ConAgua.Front.Apply
 import all ConAgua.Front.ApplyDecl
@@ -176,7 +177,7 @@ import all ConAgua.Arena.LitProj
 # Phase B's read set in the checker's program (lane parmode)
 
 `phaseBFns`: every function `check_b` (entry 2, the jobs over the frozen arrays) reaches in `checkerProg`, as a
-literal computed from the program's call graph (1656 names; `scripts/phaseb_fns.py` regenerates
+literal computed from the program's call graph (1654 names; `scripts/phaseb_fns.py` regenerates
 it, and the check below fails if a callee is missing). Without `check_b` itself (`phaseBJobFns`,
 the closure of `check_jobs`), none of them names the frozen buffer's arrays `OUT`, `HDRF`,
 `CTLF` (`Arena/Freeze.lean`) or any byte array: `checkerProg_phaseBReads`, so by
@@ -195,10 +196,10 @@ def phaseBFns : List FnName :=
   ["ab_clear", "ab_find", "ab_fvb", "ab_node", "ab_put", "abs_app", "abs_entry", "abs_forall",
    "abs_go", "abs_lam", "abs_let", "abs_proj", "abstract1_fast", "abstract_prefix",
    "abstract_prefix_list", "add_1", "add_n", "add_off", "all_level_params_defined", "alpd_go",
-   "alpd_ls", "and_n", "ann_eq", "ann_ident", "ann_ident_body", "ann_ident_val", "ann_witness",
-   "apd_clear", "apd_find", "apd_put", "app_count", "app_count_at", "app_fill", "app_fill_n",
-   "app_find", "app_hole", "app_of_const", "app_push", "ar_app", "ar_entry", "ar_forall", "ar_go",
-   "ar_lam", "ar_let", "ar_node", "ar_proj", "array_mk_ty_ok", "array_ty_ok", "arrow_consts",
+   "alpd_ls", "and_n", "ann_eq", "ann_ident", "ann_ident_body", "ann_ident_val", "apd_clear",
+   "apd_find", "apd_put", "app_count", "app_count_at", "app_fill", "app_fill_n", "app_find",
+   "app_hole", "app_of_const", "app_push", "ar_app", "ar_entry", "ar_forall", "ar_go", "ar_lam",
+   "ar_let", "ar_node", "ar_proj", "array_mk_ty_ok", "array_ty_ok", "arrow_consts",
    "aux_rule_fire", "b_eq", "base_row_get", "basis_name_hit", "basis_name_hit_go",
    "basis_name_unreserved", "basis_names_error", "basis_names_ok", "bb_go", "bb_memo", "bb_node",
    "beta_peel", "binder_dom", "binder_pair", "bit_vec_fin_ok", "ble_true", "block_caps_at",
@@ -385,13 +386,13 @@ def phaseBFns : List FnName :=
    "member_never_zero", "members_flags_check", "memo_get", "memo_push", "mentions_any_const",
    "mentions_any_go", "mentions_any_node", "minors_from", "mk_app", "mk_app_n", "mk_app_n_f",
    "mk_app_n_from", "mk_forall", "mk_lam", "mk_let", "mk_proj", "mk_target_major", "mm_find",
-   "mm_put", "mul_row", "mul_win", "mul_zeros", "n_idxs_copy", "name_auto_param", "name_missing",
-   "name_opt_param", "name_out_param", "name_rec", "name_rec_i", "name_semi_out_param",
-   "names_stored", "nanon_find", "nanon_push", "nat_add", "nat_add_lit", "nat_ap1", "nat_ap2",
-   "nat_beq_lit", "nat_bin_op_of_name", "nat_bin_op_result", "nat_ble_lit", "nat_cmp",
-   "nat_div_lit", "nat_div_mod_names", "nat_divmod", "nat_eq_be", "nat_eq_bl", "nat_eq_ctx",
-   "nat_eq_disp", "nat_eq_list2", "nat_eq_list3", "nat_eq_list4", "nat_eq_mu", "nat_eq_po",
-   "nat_eq_pr", "nat_eq_un", "nat_gcd", "nat_gcd_lit", "nat_ind_at_cv", "nat_ind_ok", "nat_land",
+   "mm_put", "mul_row", "mul_win", "mul_zeros", "n_idxs_copy", "name_auto_param", "name_opt_param",
+   "name_out_param", "name_rec", "name_rec_i", "name_semi_out_param", "names_stored", "nanon_find",
+   "nanon_push", "nat_add", "nat_add_lit", "nat_ap1", "nat_ap2", "nat_beq_lit",
+   "nat_bin_op_of_name", "nat_bin_op_result", "nat_ble_lit", "nat_cmp", "nat_div_lit",
+   "nat_div_mod_names", "nat_divmod", "nat_eq_be", "nat_eq_bl", "nat_eq_ctx", "nat_eq_disp",
+   "nat_eq_list2", "nat_eq_list3", "nat_eq_list4", "nat_eq_mu", "nat_eq_po", "nat_eq_pr",
+   "nat_eq_un", "nat_gcd", "nat_gcd_lit", "nat_ind_at_cv", "nat_ind_ok", "nat_land",
    "nat_land_lit", "nat_lit_supported", "nat_lit_to_ctor", "nat_lor", "nat_lor_lit", "nat_mod_lit",
    "nat_mul", "nat_mul_lit", "nat_one", "nat_op_bool_ctors", "nat_op_cod", "nat_op_deps",
    "nat_op_deps_stored", "nat_op_equations", "nat_op_guard", "nat_op_name", "nat_op_names",

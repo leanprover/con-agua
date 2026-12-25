@@ -22,7 +22,8 @@ are copied with `preFn` (`pre_<name>`; `scripts/checker_prog.py` lists them in
 shared, the parse state included: `builtin_prelude` runs `pre_front_run` on the stream's own id
 tables and declaration arrays (empty at that point), aborts if a line did not apply (the twin's
 `.error`), records the number of prelude records in `CTL[240]`, and resets the id tables
-(`front_reset`: the three dense sizes to `0`, the sparse maps cleared). The prelude's records stay
+(`front_reset`: the three dense sizes to `0`, the sparse maps cleared). Then every record must
+declare a name the checker knows (`all_builtin`), as the twin asks. The prelude's records stay
 in `DECL[0‥P)`: `front_run` then runs from the parse state with empty id tables and the prelude's
 records, and appends the stream's after them (the twin's second `parseBytes` starts from an empty
 `decls` and only ever pushes to it, `Front/DeclsPre.lean`, so its records are `DECL[P‥)`). Proofs: the input renaming is a simulation (a copied
@@ -160,15 +161,72 @@ the declaration records stay. -/
   return 0
 }
 
+/-- `builtin_name(n)`: `n` is one of the constants the checker knows (`builtinNames`): the certified
+operations (`nat_op_name`), the basis types' names, the quotients' among them (`reserved_contains`),
+the compiler-trust operations, `String`, the standard and the compiler-trust axioms, and `Bool`. -/
+-- con-ron: ConRon/Arena/Install.lean:188-195 ConRon.Arena.certifiedOps
+-- con-ron: ConRon/Arena/Install.lean:197-205 ConRon.Arena.certifiedQuots
+-- con-ron: ConRon/Arena/Install.lean:207-218 ConRon.Arena.certifiedNames
+-- con-ron: ConRon/Arena/Install.lean:220-226 ConRon.Arena.builtinNames
+@[no_expose, l_impl ConRon.Arena.certifiedOps ConRon.Arena.certifiedQuots
+  ConRon.Arena.certifiedNames ConRon.Arena.builtinNames]
+def builtinNameL : FunDecl := lfn (n) locals (r) {
+  r := call nat_op_name(n);
+  if r != 0 { return 1 };
+  r := call reserved_contains(n);
+  if r != 0 { return 1 };
+  if PINS.u64[0] == 0 { abort };
+  if n == PINS.u64[43] || n == PINS.u64[44] || n == PINS.u64[6] || n == PINS.u64[32] ||
+     n == PINS.u64[33] || n == PINS.u64[42] || n == PINS.u64[45] || n == PINS.u64[46] ||
+     n == PINS.u64[29] { return 1 };
+  return 0
+}
+
+/-- `decl_builtin_go(o, c, j)`: a block member `DIND[o + j ‥ o + c)` has a name the checker
+knows. -/
+-- con-ron: ConRon/Arena/Frontend/Prelude.lean:46-49 ConRon.Arena.Frontend.allBuiltin
+@[no_expose] def declBuiltinGoL : FunDecl := lfn (o, c, j) locals (r) {
+  if c <= j { return 0 };
+  r := call builtin_name(DIND.u64[DIND.u64[o + j] + ⟪CI.cv⟫]);
+  if r != 0 { return 1 };
+  r := call decl_builtin_go(o, c, j + 1);
+  return r
+}
+
+/-- `decl_builtin(i)`: record `i` declares a name the checker knows. -/
+-- con-ron: ConRon/Arena/Frontend/Prelude.lean:46-49 ConRon.Arena.Frontend.allBuiltin
+@[no_expose] def declBuiltinL : FunDecl := lfn (i) locals (x, r) {
+  x := 1 + 8 * i;
+  if DECL.u64[x] != 6 {
+    r := call builtin_name(DECL.u64[x + 1]);
+    return r
+  };
+  r := call decl_builtin_go(DECL.u64[x + 2], DECL.u64[x + 3], 0);
+  return r
+}
+
+/-- `all_builtin(n, i)`: aborts unless every record `i ‥ n` declares a name the checker knows. -/
+-- con-ron: ConRon/Arena/Frontend/Prelude.lean:46-49 ConRon.Arena.Frontend.allBuiltin
+@[no_expose, l_impl ConRon.Arena.Frontend.allBuiltin]
+def allBuiltinL : FunDecl := lfn (n, i) locals (r) {
+  if n <= i { return 0 };
+  r := call decl_builtin(i);
+  if r == 0 { abort };
+  r := call all_builtin(n, i + 1);
+  return r
+}
+
 /-- `builtin_prelude()`: `builtinPreludeE` — the frontend on the prelude's bytes; the number of
-prelude records into `CTL[240]`; the id tables emptied. -/
--- con-ron: ConRon/Arena/Frontend/Prelude.lean:45-58 ConRon.Arena.Frontend.builtinPreludeE
+prelude records into `CTL[240]`; the id tables emptied; every record's name one the checker knows
+(`all_builtin`). -/
+-- con-ron: ConRon/Arena/Frontend/Prelude.lean:51-68 ConRon.Arena.Frontend.builtinPreludeE
 @[no_expose, l_impl ConRon.Arena.Frontend.builtinPreludeE]
 def builtinPreludeL : FunDecl := lfn () locals (r, z) {
   r := call pre_front_run();
   if r != 0 { abort };
   CTL.u64[240] := DECL.u64[0];
   z := call front_reset();
+  z := call all_builtin(CTL.u64[240], 0);
   return 0
 }
 
@@ -317,6 +375,8 @@ def preparePreludeL : FunDecl := lfn () locals (np, n, ord, mk, z, c, t) {
 /-- The prelude stages' functions (`checkerProg` takes them from here). -/
 def preludeProg : Prog :=
   [("builtin_prelude", builtinPreludeL), ("front_reset", frontResetL),
+   ("builtin_name", builtinNameL), ("decl_builtin_go", declBuiltinGoL),
+   ("decl_builtin", declBuiltinL), ("all_builtin", allBuiltinL),
    ("nid_sp_clear", nidSpClear), ("lid_sp_clear", lidSpClear), ("eid_sp_clear", eidSpClear),
    ("prepare_prelude", preparePreludeL),
    ("decl_declares", declDeclaresL), ("decl_declares_go", declDeclaresGoL), ("decl_key", declKeyL),

@@ -184,7 +184,7 @@ theorem sTy_call (f : FnName) (hf : p.lookup f = some stringTyOkL)
   have hrun' : (stringTyOk (some ci)).run a =
       .ok (cv.levelParams.isEmpty && cv.type == decI (pinW m 54), a) := by
     simp only [stringTyOk, hcv, StateT.run_bind, except_ok_bind, sortOne,
-      pinSortOne_run hS.pins]; rfl
+      pinSortOne_run hS.pins.toPinsFull]; rfl
   refine cref_run hrun' (coreAfter_refl hS) ?_ (by unfold ResH; rw [← hr]; exact L.Arena.resH_ite _)
   have hb : decBool r = decide (c.tail.headD 0 = 0 ∧ c.tail.tail.headD 0 = s.headD 0) := by
     unfold decBool; rw [← hr]; split <;> simp_all

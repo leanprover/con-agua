@@ -257,8 +257,24 @@ theorem keeps_parseBytes (b : ByteArray) : Keeps (parseBytes b) := by
   intro c p; unfold parseBytes
   repeat' keeps_step [keeps_StateD_init, keeps_feedChunk, keeps_applyFinalLine]
 
+theorem keeps_internName : ∀ x : ConLeche.Name, Keeps (internName x)
+  | .anonymous => by intro c p; unfold internName; repeat' keeps_step [keeps_internNNode]
+  | .str q _ => by
+    intro c p; unfold internName; repeat' keeps_step [keeps_internName q, keeps_internNNode]
+  | .num q _ => by
+    intro c p; unfold internName; repeat' keeps_step [keeps_internName q, keeps_internNNode]
+
+theorem keeps_pinAt (i : Nat) : Keeps (pinAt i) := by
+  intro c p; unfold pinAt; repeat' keeps_step
+
+theorem keeps_builtinNames : Keeps builtinNames := by
+  intro c p
+  unfold builtinNames certifiedNames certifiedOps certifiedQuots natOpNames natDivModNames byteOpNames
+    ofListGateNames reduceOpNames reservedBasisNames pinReserved
+  repeat' first | exact keeps_pinAt _ _ _ | keeps_step [keeps_internName]
+
 theorem keeps_builtinPreludeE : Keeps builtinPreludeE := by
-  intro c p; unfold builtinPreludeE; repeat' keeps_step [keeps_parseBytes]
+  intro c p; unfold builtinPreludeE; repeat' keeps_step [keeps_parseBytes, keeps_builtinNames]
 
 theorem keeps_parseChunksGo : ∀ (st : StateD) (carry : ByteArray) (lineNo total : Nat)
     (cs : List ByteArray), Keeps (parseChunksGo st carry lineNo total cs)
@@ -279,9 +295,6 @@ theorem keeps_frontOf : ∀ (acc : Array IDeclaration) (ps : List IDeclaration)
   | acc, [], ds => by intro c p; unfold frontOf; repeat' keeps_step
   | acc, q :: ps, ds => by
     intro c p; unfold frontOf; repeat' keeps_step [keeps_preludeKey, keeps_frontOf _ ps]
-
-theorem keeps_pinAt (i : Nat) : Keeps (pinAt i) := by
-  intro c p; unfold pinAt; repeat' keeps_step
 
 theorem keeps_natPredName : Keeps natPredName := keeps_pinAt _
 theorem keeps_natAddName : Keeps natAddName := keeps_pinAt _
@@ -374,19 +387,20 @@ namespace L.Checker
 open ConRon.Arena ConRon.Arena.Frontend TwinCaches
 
 /-- **The twin's stages before the fold leave the per-declaration caches and the pin table alone**:
-the caches are the start state's, the pin table is the one `internReservedPins` filled. -/
+the caches are the start state's, the pin table is the one `internReservedPins` filled, with the
+configuration written. -/
 theorem prefix_caches {b sA pre sB rc sC ds sD pins ipins sE}
     (h : TwinPrefix b sA pre sB rc sC ds sD pins ipins sE) :
-    sE.caches = (AState.init EStore.empty).caches ∧ sE.pins = sA.pins := by
+    sE.caches = (AState.init EStore.empty).caches ∧ sE.pins = (ConAgua.withConfig sA).pins := by
   obtain ⟨hA, hB, hC, hD, hE⟩ := h
   have hok0 : ConRon.Bridge.StateOK (AState.init EStore.empty) := ⟨EStore.empty_wf⟩
   obtain ⟨-, -, -, -, -, -, hcA⟩ := ConRon.Bridge.internReservedPins_run hok0 rfl hA
   obtain ⟨hcB, hpB⟩ := keeps_builtinPreludeE.run hB
   obtain ⟨hcC, hpC⟩ := (keeps_parseChunks [b]).run hC
   obtain ⟨hcD, hpD⟩ := (keeps_preparePrelude pre rc.decls).run hD
-  obtain ⟨hok, hoff, hpins, hpp, hmax⟩ := prefix4_facts ⟨hA, hB, hC, hD⟩
+  obtain ⟨hok, hoff, hpins, hpp, -⟩ := prefix4_facts ⟨hA, hB, hC, hD⟩
   obtain ⟨-, -, -, -, -, -, -, hcE, -⟩ := ConRon.Bridge.internAllPins_run hok hpins hpp hoff hE
   exact ⟨by rw [hcE, hcD, hcC, hcB, hcA],
-    by rw [internAllPins_pins hok hpins hoff hmax hE, hpD, hpC, hpB]⟩
+    by rw [internAllPins_pins hok hpins hoff hE]; simp only [ConAgua.withConfig, hpD, hpC, hpB]⟩
 
 end L.Checker

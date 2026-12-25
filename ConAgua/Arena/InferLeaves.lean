@@ -547,7 +547,7 @@ theorem il_arm (p : Prog) (hp : InferLeafProg p) (hc : InferLitCallees p) (n : N
       (pinAt k >>= constE) a₁ (CorePost decH dn m₁ vis fe M eb ResH) := by
   refine RefE.bindLift (fun _ => rfl) fun r₂ m₂ c2 => ?_
   obtain ⟨s₂, hs₂, hm₂, -, hlt, hpin⟩ := triple_of_callW (s₀ := ⟨m₁, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a₁ ⟨fun _ => hS.pins⟩ k.toUInt64) c2
+    (pinAt_refines p hp.pinAt n _ a₁ ⟨fun _ => hS.pins.toPinsFull⟩ k.toUInt64) c2
   have hm : m₂ = m₁ := hs₂.symm.trans hm₂
   subst hm
   rw [show k.toUInt64.toNat = k by simp; omega] at hpin
@@ -742,7 +742,7 @@ theorem inferConst_ref (p : Prog) (hp : InferLeafProg p) (hct : ConstTyAtOK p) (
     rw [ite_eq_left h0]
     have hnone : fe.find? (decI nm) = none := by rw [hfind]; simp only [envFound, h0, ite_true]
     refine RefE.onlySim (fun _ => rfl) (fun r₂ m₂ c2 => triple_of_callW (s₀ := ⟨s₀.mem, Locals.init []⟩)
-      (pinAt_refines p hp.pinAt n ⟨s₀.mem, Locals.init []⟩ a₀ ⟨fun _ => hS.pins⟩ 12) c2)
+      (pinAt_refines p hp.pinAt n ⟨s₀.mem, Locals.init []⟩ a₀ ⟨fun _ => hS.pins.toPinsFull⟩ 12) c2)
       fun r₂ m₂ ⟨t₂, ht₂, hm₂, _, hlt, hpin⟩ => ?_
     have hue : (unknownConstError (decI nm)).run a₀ = .ok (if nm = r₂.headD 0 then
         CheckError.notImplemented "use of the sorryAx axiom" else .invalid "unknown constant", a₀) := by

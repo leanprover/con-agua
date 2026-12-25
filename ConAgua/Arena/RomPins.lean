@@ -220,7 +220,7 @@ end namesToRef
 
 /-- `intern_reserved_pins()` for the ROM offset `off` of `encNames pinNames ++ encNames
 reservedBasisNameValues`. -/
--- con-ron: ConRon/Arena/Pins.lean:272-286 ConRon.Arena.internReservedPins
+-- con-ron: ConRon/Arena/Pins.lean:272-287 ConRon.Arena.internReservedPins
 @[no_expose] def internReservedPinsAt (off : Word) : FunDecl := lfn () locals (q, us, z, o, s1) {
   if len(PINS.u64) < 87 { abort };
   q := call rom_names_to(⟪off⟫, 48, 1);
@@ -244,8 +244,9 @@ reservedBasisNameValues`. -/
 }
 
 /-- `intern_reserved_pins()` as the program has it: the ROM starts with the two name lists. -/
--- con-ron: ConRon/Arena/Pins.lean:272-286 ConRon.Arena.internReservedPins
-@[no_expose, l_impl ConRon.Arena.internReservedPins]
+-- con-ron: ConRon/Arena/Pins.lean:272-287 ConRon.Arena.internReservedPins
+-- con-leche: ConLeche/Cached/Config.lean:21-22 ConLeche.Cached.maxNatSizeDefault
+@[no_expose, l_impl ConRon.Arena.internReservedPins ConLeche.Cached.maxNatSizeDefault]
 def internReservedPinsL : FunDecl := internReservedPinsAt 0
 
 /-- The table's last writes. -/
@@ -312,7 +313,7 @@ theorem internReservedPins_run (a : AState)
                 zeroLevel := AM.res (internLNode .zero) a₃,
                 sortOne := AM.res (internSortE (AM.res (internLNode (.succ (AM.res (internLNode .zero) a₃)))
                   (AM.st (internLNode .zero) a₃))) a₅,
-                maxNatSize := maxNatSizeDefault } }) := by
+                maxNatSize := maxNatSizeDefault, allowAxioms := false, loopPartialEval := true } }) := by
   subst ha₃ ha₅
   unfold internReservedPins
   rw [run_bind_ok _ _ _ ok1]; try dsimp only
@@ -351,11 +352,6 @@ theorem irpFill_frame (m : Mem) (us z s1 : Word) : MemFrame [PINS] [] m (irpFill
   exact ((((MemFrame.set64 _ PINS (by decide) _ _).trans (MemFrame.set64 _ PINS (by decide) _ _)).trans
     (MemFrame.set64 _ PINS (by decide) _ _)).trans (MemFrame.set64 _ PINS (by decide) _ _)).trans
     (MemFrame.set64 _ PINS (by decide) _ _)
-
-theorem ArenaD.with_pins {m : Mem} {a : AState} (P : Pins) (h : ArenaD m a) :
-    ArenaD m { a with pins := P } := by
-  obtain ⟨hR, hD⟩ := h
-  exact ⟨{ hR with }, { hD with }⟩
 
 theorem pinNames_length : pinNames.length = 63 := by simp [pinNames]
 
@@ -681,7 +677,7 @@ end irpRef
 /-- **`intern_reserved_pins` refines `internReservedPins`**: with the two name lists at `off` in
 the ROM, from `ArenaD`, the run fills the pin table (`PinsFull`, flag set) and writes only the
 store tier and `PINS`. -/
-@[refines ConRon.Arena.internReservedPins]
+@[refines ConRon.Arena.internReservedPins ConLeche.Cached.maxNatSizeDefault]
 theorem internReservedPins_refines (rom : List UInt8) (off : Word) (p : Prog) (hL : IrpProg rom off p)
     (hr : RomOK rom) (rest : List UInt8)
     (hd : rom.drop off.toNat = encNames pinNames ++ (encNames reservedBasisNameValues ++ rest))

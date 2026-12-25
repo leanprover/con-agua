@@ -102,7 +102,7 @@ theorem pinAt_call (hS : CoreS dn m a vis fe M eb) {w : Word} {k : Nat} (hw : w.
     (h : callW p n "pin_at" [w] m = some (r, m')) :
     CoreRef (pinAt k) a (fun r => decI (r.headD 0)) dn m vis fe M eb r m' := by
   obtain ⟨s', hs', hm, -, hw32, hrun⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
-    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins⟩ w) h
+    (pinAt_refines p hp.pinAt n _ a ⟨fun _ => hS.pins.toPinsFull⟩ w) h
   have e : m' = m := hs'.symm.trans hm
   subst e
   rw [hw] at hrun
@@ -112,7 +112,7 @@ theorem pinZero_call (hS : CoreS dn m a vis fe M eb)
     (h : callW p n "pin_word" [53] m = some (r, m')) :
     CoreRef zeroLevel a (fun r => decI (r.headD 0)) dn m vis fe M eb r m' := by
   obtain ⟨rfl, -, hr⟩ := callW_pinWord p hp.pinWord n m 53 r m' h
-  exact cref_run (pinZeroLevel_run hS.pins) (coreAfter_refl hS) (by rw [hr]; rfl)
+  exact cref_run (pinZeroLevel_run hS.pins.toPinsFull) (coreAfter_refl hS) (by rw [hr]; rfl)
     (by unfold ResH; rw [hr]; exact hS.pins.lv_lt.2.1)
 
 end pins

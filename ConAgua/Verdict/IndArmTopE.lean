@@ -104,12 +104,12 @@ theorem threadEVerdict_proved : ThreadEVerdict :=
 
 /-- **The sequential driver's verdict claims**: entry 1's from its stages' error specs, entry 2's from the jobs' (`entry2Verdict_of`). -/
 theorem seqVerdicts_proved : SeqVerdicts checkerProg where
-  entry1 := entry1Verdict_of ⟨checker_preludeStageE, checker_frontStageE⟩
+  entry1 := entry1Verdict_of ⟨checker_preludeStageE, checker_frontStageE, checker_sorryStageE⟩
   entry2 := entry2Verdict_of checkerCd_proved jobG_checker
 
 /-- **The threaded harness's verdict claims**, without hypotheses. -/
 theorem threadVerdicts_proved : ThreadVerdicts where
-  entry1 := entry1Verdict_of ⟨checker_preludeStageE, checker_frontStageE⟩
+  entry1 := entry1Verdict_of ⟨checker_preludeStageE, checker_frontStageE, checker_sorryStageE⟩
   thr := threadEVerdict_proved
 
 /--

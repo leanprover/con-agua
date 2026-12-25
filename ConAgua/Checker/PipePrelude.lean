@@ -31,19 +31,21 @@ set_option experimental.vcgen true
 
 /-! ## The twin's prelude, from the frontend's -/
 
-theorem builtinPreludeE_of {a a' : AState} {st : StateD}
-    (h : (parseBytes preludeText).run a = .ok (.ok (.ofState st), a')) :
+theorem builtinPreludeE_of {a a' : AState} {st : StateD} {known : List NIdx}
+    (h : (parseBytes preludeText).run a = .ok (.ok (.ofState st), a'))
+    (hk : builtinNames.run a' = .ok (known, a')) (hb : allBuiltin known st.decls.toList = true) :
     builtinPreludeE a = .ok (.ok ⟨st.decls⟩, a') := by
-  simp only [builtinPreludeE, bind, StateT.bind]
-  change (do let x ← (parseBytes preludeText).run a; _) = _
-  rw [h]; rfl
+  show builtinPreludeE.run a = _
+  have hb' : allBuiltin known (ParseResultD.ofState st).decls.toList = true := hb
+  simp only [builtinPreludeE, StateT.run_bind, h, except_ok_bind, hk, hb', ite_true]
+  rfl
 
 /-- The twin's facts after its prelude. -/
 theorem TwinFacts.prelude {a a' : AState} {pre : PreludeIx} (h : TwinFacts a)
     (hr : builtinPreludeE a = .ok (.ok pre, a')) : TwinFacts a' := by
-  obtain ⟨hstep, -, -, -⟩ := ConRon.Bridge.Frontend.builtinPreludeE_run h.ok h.off h.pins hr
+  obtain ⟨hstep, -⟩ := ConRon.Bridge.Frontend.builtinPreludeE_run h.ok h.off h.pins hr
   exact ⟨hstep.ok, by rw [hstep.scratch]; exact h.off, h.pins.mono hstep.ext hstep.pins,
-    h.pers.mono hstep.pins, by simp only [PinsReadyP, hstep.pins]; exact h.ready⟩
+    h.pers.mono hstep.pins, by rw [hstep.pins]; exact h.ready⟩
 
 /-! ## The memory predicates of the parts -/
 
@@ -55,9 +57,10 @@ theorem RecsOK.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {ds : A
     (h : RecsOK m ds) (hf : MemFrame A C m m') (hD : (DECL : TieredArray) ∉ A) (hP : (DLP : TieredArray) ∉ A) : RecsOK m' ds := by
   rw [RecsOK, hf.arr _ hD (by decide), hf.arr _ hP (by decide)]; exact h
 
-/-- Before: the arena and the blank parse state. -/
+/-- Before: the arena, the blank parse state, the pin table, `DECL`'s capacity (`cap_check`). -/
 def BP0 (a : AState) (m : Mem) : Prop :=
-  ArenaD m a ∧ StateDR m StateD.blank ∧ TwinFacts a ∧ 240 < (m.arr64 CTL).size ∧ ModeOK m
+  ArenaD m a ∧ StateDR m StateD.blank ∧ TwinFacts a ∧ 240 < (m.arr64 CTL).size ∧ ModeOK m ∧
+    PinsFull m a.pins ∧ (m.arr64 DECL).size < 2 ^ 62
 
 /-- After `front_reset`. -/
 def BP3 (a : AState) (m : Mem) : Prop :=

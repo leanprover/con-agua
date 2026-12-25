@@ -38,9 +38,9 @@ abbrev R_INDUCTIVE_BLOCK_WHOSE : L.Word := 42
 abbrev R_INFERTYPE_BEYOND_THE : L.Word := 46
 /-- decline: nested positivity: fuel -/
 abbrev R_NESTED_POSITIVITY_FUEL : L.Word := 50
-/-- decline: non-standard axiom (…), apparently added by the `…` tactic; con-leche does not support such axioms at the moment -/
+/-- decline: non-standard axiom (…), apparently added by the `…` tactic; con-leche accepts such axioms only with --allow-axioms -/
 abbrev R_NON_STANDARD_AXIOM : L.Word := 54
-/-- decline: non-standard axiom (…); con-leche does not support such axioms at the moment -/
+/-- decline: non-standard axiom (…); con-leche accepts such axioms only with --allow-axioms -/
 abbrev R_NON_STANDARD_AXIOM_CON : L.Word := 58
 /-- decline: nonstandard structural Nat operation -/
 abbrev R_NONSTANDARD_STRUCTURAL_NAT : L.Word := 62
@@ -584,5 +584,9 @@ abbrev R_A_META_LINE : L.Word := 1133
 abbrev R_THE_FIRST_LINE : L.Word := 1137
 /-- reject: a line not in the export format -/
 abbrev R_A_LINE_NOT : L.Word := 1141
+/-- decline: the checker computes with or relies on …, whose definition or certificates depend on the axiom …; --allow-axioms does not cover it -/
+abbrev R_THE_CHECKER_COMPUTES : L.Word := 1146
+/-- reject: unknown constant sorryAx -/
+abbrev R_UNKNOWN_CONSTANT_SORRYAX : L.Word := 1149
 
 end L.Arena

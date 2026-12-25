@@ -50,7 +50,7 @@ def cmpLoop : Stmt := lblk (oa, la, ob, lb, k, x, y) {
   }
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:1505-1538 ConRon.Arena.natBinOpResult -/
+/-- con-ron: ConRon/Arena/CoreDefs.lean:1424-1457 ConRon.Arena.natBinOpResult -/
 @[no_expose, l_impl ConRon.Arena.natBinOpResult]
 def natCmp : FunDecl := lfn (oa, la, ob, lb) locals (k, x, y) {
   if la < lb { return 0 };

@@ -379,9 +379,9 @@ theorem appLoop_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn :
         rw [decE_tag_lam_beq v hv]; simp [hlam]
       have hrun : (whnfApp (decMode mode) (coreKnot (decMode mode) (decEager mode) fe id F) fe d.toNat (decE v)
           (decE hd) va (same != 0) args nodes i.toNat).run a =
-          .ok (AM.res (betaPeel (decE (tfld m LAM (tierW v) (idxW v) 1))
+          .ok (AM.res (betaPeel false (decE (tfld m LAM (tierW v) (idxW v) 1))
             i.toNat args (i.toNat + 1)) a,
-            AM.st (betaPeel (decE (tfld m LAM (tierW v) (idxW v) 1))
+            AM.st (betaPeel false (decE (tfld m LAM (tierW v) (idxW v) 1))
             i.toNat args (i.toNat + 1)) a) := by
         rw [whnfApp]
         simp only [hlt', dite_true, hlamtag, ite_true, StateT.run_bind, L.Arena.viewBind_run, hvb,

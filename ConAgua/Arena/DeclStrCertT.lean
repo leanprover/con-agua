@@ -262,13 +262,13 @@ theorem strCertEnvNames_ref (hX : StrCertProg p) :
     (strCertEnvNames_specW p hX.lStrCertEnvNames (k + 1) ·) hc
   rw [strCertEnvNamesW.arm1] at hw
   obtain ⟨r1, m1, h1, hw⟩ := ntBW_some hw
-  obtain ⟨e1, hl1, hp1⟩ := pinAtCallS hpa hP h1
+  obtain ⟨e1, hl1, hp1⟩ := pinAtCallS hpa hP.toPinsR h1
   subst m1
   obtain ⟨r2, m2, h2, hw⟩ := ntBW_some hw
-  obtain ⟨e2, hl2, hp2⟩ := pinAtCallS hpa hP h2
+  obtain ⟨e2, hl2, hp2⟩ := pinAtCallS hpa hP.toPinsR h2
   subst m2
   obtain ⟨r3, m3, h3, hw⟩ := ntBW_some hw
-  obtain ⟨e3, hl3, hp3⟩ := pinAtCallS hpa hP h3
+  obtain ⟨e3, hl3, hp3⟩ := pinAtCallS hpa hP.toPinsR h3
   subst m3
   obtain ⟨r4, m4, h4, hw⟩ := ntBW_some hw
   have h4' := iwAlloc_fref p hX.lIwAlloc 7 k m r4 m4 hS.iw h4

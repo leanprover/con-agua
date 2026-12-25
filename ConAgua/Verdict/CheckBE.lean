@@ -87,7 +87,7 @@ theorem checkJobs_seqE {b pb : ByteArray}
   obtain ⟨pinsP, dsP, hst, hrec, hpp, hden, hPD, hH⟩ := poolHyps_of_phaseA PA
     (JobRel PA.ipins (dnOf PA.sE.store) PA.ds none PA.I a₀) (RecCall p)
   obtain ⟨hA, hB, hC, hD, hE⟩ := PA.pfx
-  obtain ⟨-, -, -, -, -, hpd, _rc, _preC, -, hden0⟩ :=
+  obtain ⟨-, -, -, -, -, -, hpd, _rc, _preC, -, -, hden0⟩ :=
     ConRon.Bridge.stages_frame (chunks := [b]) hA hB hC hD hE
   have hFD : FrontDecls PA.ds := frontDecls_of_prefix PA.pfx
   have hLD : DeclsLpsDn (dnOf PA.sE.store) PA.ds := declsLpsDn_dnOf hpd ⟨_, hden0⟩
@@ -101,11 +101,11 @@ theorem checkJobs_seqE {b pb : ByteArray}
   have hw0 : WorkerOK PA.sF a₀ := ⟨⟨hst.wf⟩, PExt.of_ext (Ext.refl _), rfl, rfl⟩
   -- the jobs before a job accepted in order: the fold's prefix, a worker state
   have hseq : ∀ (c t : Nat) (a a' : AState), WorkerOK PA.sF a →
-      (PrefixOK pinsP dsP t ∧ ((ConLeche.Cached.recsConsts (dsP.take t)).map (·.name)).Nodup) →
+      (PrefixOK false pinsP dsP t ∧ ((ConLeche.Cached.recsConsts false (dsP.take t)).map (·.name)).Nodup) →
       t + c ≤ PA.ds.size →
       checkJobList VM PA.ipins none PA.I PA.ds (List.range' t c) a = .ok (.ok (), a') →
-      WorkerOK PA.sF a' ∧ PrefixOK pinsP dsP (t + c) ∧
-        ((ConLeche.Cached.recsConsts (dsP.take (t + c))).map (·.name)).Nodup := by
+      WorkerOK PA.sF a' ∧ PrefixOK false pinsP dsP (t + c) ∧
+        ((ConLeche.Cached.recsConsts false (dsP.take (t + c))).map (·.name)).Nodup := by
     intro c
     induction c with
     | zero =>
@@ -130,12 +130,12 @@ theorem checkJobs_seqE {b pb : ByteArray}
         rw [checkJobList_cons_ok htk hrj] at hl
         obtain ⟨htk', hdk⟩ := H.hden t htk
         obtain ⟨hw₁, env', hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd
-          H.hI H.hpI hw htk htk' hdk hPt.envWF hndt hrj
+          H.hI H.hpI H.hal hw htk htk' hdk hPt.envWF hndt hrj
         have := ih (t + 1) a₁ a' hw₁ (PrefixOK.step H.hpush htk' hPt hd hndt) (by omega) hl
         rwa [show t + 1 + c = t + (c + 1) by omega] at this
-  have h0 : PrefixOK pinsP dsP 0 ∧ ((ConLeche.Cached.recsConsts (dsP.take 0)).map (·.name)).Nodup := by
-    have h0 : (ConLeche.Cached.recsConsts ([] : List ConLeche.Declaration)).length = 0 := by
-      have := (ConLeche.Cached.buildIndex_spec (#[] : Array ConLeche.Declaration)).next
+  have h0 : PrefixOK false pinsP dsP 0 ∧ ((ConLeche.Cached.recsConsts false (dsP.take 0)).map (·.name)).Nodup := by
+    have h0 : (ConLeche.Cached.recsConsts false ([] : List ConLeche.Declaration)).length = 0 := by
+      have := (ConLeche.Cached.buildIndex_spec (allow := false) (#[] : Array ConLeche.Declaration)).next
       simpa [ConLeche.Cached.buildIndex] using this.symm
     refine ⟨rfl, ?_⟩
     rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]

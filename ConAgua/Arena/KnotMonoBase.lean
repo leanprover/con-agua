@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.Keeps
 public meta import Lean
 import ConRon.Arena.WFProofs
 public import ConRon.Arena.Core
@@ -10,8 +9,8 @@ public import ConRon.Arena.Core
 /-!
 # The twin's store only grows: `SMono`
 
-`SMono op`: every successful run of `op` extends the store (`Ext`) and keeps every expression
-node's view (`SExt`). Closed under `pure`, `fail`, `bind`, `if` and `match`; the leaves are the
+`SMono op`: with the partial evaluation of loops off (`ConfigRun.lean`), every successful run of
+`op` extends the store (`Ext`), keeps every expression node's view and the pin table (`SExt`). Closed under `pure`, `fail`, `bind`, `if` and `match`; the leaves are the
 state primitives (`get`, the interners, the memo and cache writers, which leave the store alone).
 
 `smono_auto` decomposes a goal `SMono op` structurally and closes the leaves by the lemmas
@@ -30,45 +29,48 @@ namespace L.Arena
 structure SExt (a a' : AState) : Prop where
   ext : Ext a.store a'.store
   view : ∀ i v, a.store.view i = some v → a'.store.view i = some v
+  pins : a'.pins = a.pins
 
-theorem SExt.refl (a : AState) : SExt a a := ⟨Ext.refl _, fun _ _ h => h⟩
+theorem SExt.refl (a : AState) : SExt a a := ⟨Ext.refl _, fun _ _ h => h, rfl⟩
 
 theorem SExt.trans {a b c : AState} (h₁ : SExt a b) (h₂ : SExt b c) : SExt a c :=
-  ⟨h₁.ext.trans h₂.ext, fun i v h => h₂.view i v (h₁.view i v h)⟩
+  ⟨h₁.ext.trans h₂.ext, fun i v h => h₂.view i v (h₁.view i v h), h₂.pins.trans h₁.pins⟩
 
-theorem SExt.of_store {a a' : AState} (h : a'.store = a.store) : SExt a a' :=
-  ⟨by rw [h]; exact Ext.refl _, fun _ _ hv => by rw [h]; exact hv⟩
+theorem SExt.of_store {a a' : AState} (h : a'.store = a.store) (hp : a'.pins = a.pins) :
+    SExt a a' :=
+  ⟨by rw [h]; exact Ext.refl _, fun _ _ hv => by rw [h]; exact hv, hp⟩
 
-/-- Every successful run of `op` extends the store (`SExt`). -/
+/-- With the loops' switch off, every successful run of `op` extends the store (`SExt`). -/
 @[irreducible] def SMono {α : Type} (op : AM α) : Prop :=
-  ∀ a r a', op.run a = .ok (r, a') → SExt a a'
+  ∀ a r a', a.pins.loopPartialEval = false → op.run a = .ok (r, a') → SExt a a'
 
 theorem SMono.run {α : Type} {op : AM α} (h : SMono op) {a : AState} {r : α} {a' : AState}
-    (hr : op.run a = .ok (r, a')) : SExt a a' := by
-  unfold SMono at h; exact h a r a' hr
+    (hl : a.pins.loopPartialEval = false) (hr : op.run a = .ok (r, a')) : SExt a a' := by
+  unfold SMono at h; exact h a r a' hl hr
 
 theorem SMono.pure {α : Type} (x : α) : SMono (Pure.pure x : AM α) := by
-  unfold SMono; intro a r a' h; cases h; exact SExt.refl _
+  unfold SMono; intro a r a' _ h; cases h; exact SExt.refl _
 
 theorem SMono.fail {α : Type} (e : CheckError) : SMono (ConRon.Arena.fail e : AM α) := by
-  unfold SMono; intro a r a' h; cases h
+  unfold SMono; intro a r a' _ h; cases h
 
 theorem SMono.throw {α : Type} (e : CheckError) : SMono (throw e : AM α) := by
-  unfold SMono; intro a r a' h; cases h
+  unfold SMono; intro a r a' _ h; cases h
 
 theorem SMono.throwThe {α : Type} (e : CheckError) : SMono (throwThe CheckError e : AM α) := by
-  unfold SMono; intro a r a' h; cases h
+  unfold SMono; intro a r a' _ h; cases h
 
 theorem SMono.bind {α γ : Type} {x : AM α} {f : α → AM γ} (hx : SMono x)
     (hf : ∀ v, SMono (f v)) : SMono (x >>= f) := by
-  unfold SMono at *; intro a r a' h
+  unfold SMono at *; intro a r a' hl h
   simp only [StateT.run_bind] at h
   cases h1 : x.run a with
   | error e => rw [h1] at h; cases h
   | ok p =>
     obtain ⟨v, a₁⟩ := p
     rw [h1] at h
-    exact (hx a v a₁ h1).trans (hf v a₁ r a' h)
+    have hv := hx a v a₁ hl h1
+    exact hv.trans (hf v a₁ r a' (by rw [hv.pins]; exact hl) h)
 
 theorem SMono.map {α γ : Type} {x : AM α} (f : α → γ) (hx : SMono x) : SMono (f <$> x) := by
   rw [map_eq_pure_bind]; exact SMono.bind hx fun _ => SMono.pure _
@@ -85,38 +87,36 @@ theorem SMono.dite {α : Type} {c : Prop} [Decidable c] {t : c → AM α} {e : �
     (ht : ∀ h, SMono (t h)) (he : ∀ h, SMono (e h)) : SMono (if h : c then t h else e h) := by
   split <;> rename_i h <;> first | exact ht h | exact he h
 
-theorem SMono.of_keeps {α : Type} {op : AM α} (h : Keeps (fun a => a.store) op) : SMono op := by
-  unfold SMono; intro a r a' hr; exact SExt.of_store (h.run hr)
-
 theorem SMono.get : SMono (get : AM AState) := by
-  unfold SMono; intro a r a' h; cases h; exact SExt.refl _
+  unfold SMono; intro a r a' _ h; cases h; exact SExt.refl _
 
 theorem SMono.getThe : SMono (getThe AState : AM AState) := by
-  unfold SMono; intro a r a' h; cases h; exact SExt.refl _
+  unfold SMono; intro a r a' _ h; cases h; exact SExt.refl _
 
 theorem SMono.monadStateGet : SMono (MonadState.get : AM AState) := by
-  unfold SMono; intro a r a' h; cases h; exact SExt.refl _
+  unfold SMono; intro a r a' _ h; cases h; exact SExt.refl _
 
 theorem SMono.monadStateOfGet : SMono (MonadStateOf.get : AM AState) := by
-  unfold SMono; intro a r a' h; cases h; exact SExt.refl _
+  unfold SMono; intro a r a' _ h; cases h; exact SExt.refl _
 
 /-- A run from the state `s` extends it (the code after a `get` that writes the state back). -/
 @[irreducible] def SMonoAt {α : Type} (s : AState) (op : AM α) : Prop :=
-  ∀ r a', op.run s = .ok (r, a') → SExt s a'
+  s.pins.loopPartialEval = false → ∀ r a', op.run s = .ok (r, a') → SExt s a'
 
 theorem SMono.at {α : Type} {op : AM α} (h : SMono op) (s : AState) : SMonoAt s op := by
-  unfold SMonoAt; intro r a' hr; exact h.run hr
+  unfold SMonoAt; intro hl r a' hr; exact h.run hl hr
 
 theorem SMonoAt.bind {α γ : Type} {s : AState} {x : AM α} {f : α → AM γ} (hx : SMonoAt s x)
     (hf : ∀ v, SMono (f v)) : SMonoAt s (x >>= f) := by
-  unfold SMonoAt at *; intro r a' h
+  unfold SMonoAt at *; intro hl r a' h
   simp only [StateT.run_bind] at h
   cases h1 : x.run s with
   | error e => rw [h1] at h; cases h
   | ok p =>
     obtain ⟨v, a₁⟩ := p
     rw [h1] at h
-    exact (hx v a₁ h1).trans ((hf v).run h)
+    have hv := hx hl v a₁ h1
+    exact hv.trans ((hf v).run (by rw [hv.pins]; exact hl) h)
 
 theorem SMonoAt.map {α γ : Type} {s : AState} {x : AM α} (f : α → γ) (hx : SMonoAt s x) :
     SMonoAt s (f <$> x) := by
@@ -127,28 +127,29 @@ theorem SMonoAt.seqRight {α γ : Type} {s : AState} {x : AM α} {y : AM γ} (hx
   rw [seqRight_eq_bind]; exact SMonoAt.bind hx fun _ => hy
 
 theorem SMonoAt.set {s t : AState} (h : SExt s t) : SMonoAt s (MonadStateOf.set t : AM PUnit) := by
-  unfold SMonoAt; intro r a' hr; cases hr; exact h
+  unfold SMonoAt; intro _ r a' hr; cases hr; exact h
 
 theorem SMono.bind_get {β : Type} {f : AState → AM β} (h : ∀ s, SMonoAt s (f s)) :
     SMono ((MonadState.get : AM AState) >>= f) := by
-  unfold SMono; intro a r a' hr
+  unfold SMono; intro a r a' hl hr
   have := h a; unfold SMonoAt at this
-  exact this r a' (by simpa only [StateT.run_bind, StateT.run_get, pure_bind] using hr)
+  exact this hl r a' (by simpa only [StateT.run_bind, StateT.run_get, pure_bind] using hr)
 
 /-! ## The store's appends -/
 
-theorem SExt.intern (a : AState) (v : ENodeView) (a' : AState) (h : a'.store = (a.store.intern v).1) :
-    SExt a a' :=
-  ⟨by rw [h]; exact EStore.intern_ext _ _, fun _ _ hv => by rw [h]; exact EStore.view_intern_mono _ _ hv⟩
+theorem SExt.intern (a : AState) (v : ENodeView) (a' : AState) (h : a'.store = (a.store.intern v).1)
+    (hp : a'.pins = a.pins) : SExt a a' :=
+  ⟨by rw [h]; exact EStore.intern_ext _ _, fun _ _ hv => by rw [h]; exact EStore.view_intern_mono _ _ hv, hp⟩
 
 theorem SExt.internBind (a : AState) (tag : UInt32) (ty b : EIdx) (ht : tag = ETag.lam ∨ tag = ETag.forallE)
-    (a' : AState) (h : a'.store = (a.store.internBind tag ty b).1) : SExt a a' :=
-  SExt.intern a _ a' (by rw [h, EStore.internBind_eq_intern _ _ _ _ ht])
+    (a' : AState) (h : a'.store = (a.store.internBind tag ty b).1) (hp : a'.pins = a.pins) :
+    SExt a a' :=
+  SExt.intern a _ a' (by rw [h, EStore.internBind_eq_intern _ _ _ _ ht]) hp
 
 /-- An append to the level/name part leaves the expression views alone. -/
 theorem SExt.lss (a a' : AState) (hx : Ext a.store a'.store)
-    (hv : ∀ i, a'.store.view i = a.store.view i) : SExt a a' :=
-  ⟨hx, fun i v h => by rw [hv]; exact h⟩
+    (hv : ∀ i, a'.store.view i = a.store.view i) (hp : a'.pins = a.pins) : SExt a a' :=
+  ⟨hx, fun i v h => by rw [hv]; exact h, hp⟩
 
 end L.Arena
 
@@ -271,7 +272,7 @@ meta partial def step (g : MVarId) : TacticM (Option (List MVarId)) := g.withCon
         for g' in gs do
           let s ← saveState
           try
-            let gs' ← evalTacticAt (← `(tactic| exact L.Arena.SExt.of_store rfl)) g'
+            let gs' ← evalTacticAt (← `(tactic| exact L.Arena.SExt.of_store rfl rfl)) g'
             out := out ++ gs'
           catch _ =>
             restoreState s
@@ -419,7 +420,7 @@ end KnotMonoTac
 
 namespace L.Arena
 
-/-- Every slot of a core record is `SMono`. -/
+/-- Every slot of a core record that runs with the loops' switch off is `SMono`. -/
 structure RecSMono (R : CoreFnsA) : Prop where
   whnfCore : ∀ c d e, SMono (R.whnfCore c d e)
   whnf : ∀ d e, SMono (R.whnf d e)
@@ -452,26 +453,26 @@ set_option hygiene false in
 /-- A state primitive: run it, split, close each leaf by the store it leaves. -/
 macro "smono_prim " f:ident : tactic => `(tactic| (
   intros
-  unfold L.Arena.SMono; intro a r a' h
+  unfold L.Arena.SMono; intro a r a' _ h
   simp only [$f:ident, StateT.run_bind, StateT.run_get, StateT.run_set, StateT.run_pure, pure_bind,
     StateT.run_map, bind_pure_comp] at h
   repeat' split at h
   all_goals first
     | (cases h; exact L.Arena.SExt.refl _)
-    | (cases h; exact L.Arena.SExt.of_store rfl)
-    | (cases h; exact L.Arena.SExt.intern _ _ _ rfl)
-    | (cases h; exact L.Arena.SExt.internBind _ _ _ _ (.inl rfl) _ rfl)
-    | (cases h; exact L.Arena.SExt.internBind _ _ _ _ (.inr rfl) _ rfl)
-    | (cases h; exact L.Arena.SExt.lss _ _ (ConRon.Arena.EStore.internLevel_ext _ _) (fun _ => rfl))
-    | (cases h; exact L.Arena.SExt.lss _ _ (ConRon.Arena.EStore.internLevels_ext _ _) (fun _ => rfl))
-    | (cases h; exact L.Arena.SExt.lss _ _ (ConRon.Arena.EStore.internName_ext _ _) (fun _ => rfl))
+    | (cases h; exact L.Arena.SExt.of_store rfl rfl)
+    | (cases h; exact L.Arena.SExt.intern _ _ _ rfl rfl)
+    | (cases h; exact L.Arena.SExt.internBind _ _ _ _ (.inl rfl) _ rfl rfl)
+    | (cases h; exact L.Arena.SExt.internBind _ _ _ _ (.inr rfl) _ rfl rfl)
+    | (cases h; exact L.Arena.SExt.lss _ _ (ConRon.Arena.EStore.internLevel_ext _ _) (fun _ => rfl) rfl)
+    | (cases h; exact L.Arena.SExt.lss _ _ (ConRon.Arena.EStore.internLevels_ext _ _) (fun _ => rfl) rfl)
+    | (cases h; exact L.Arena.SExt.lss _ _ (ConRon.Arena.EStore.internName_ext _ _) (fun _ => rfl) rfl)
     | (simp only [StateT.run, StateT.bind, set, StateT.set, pure, StateT.pure, bind, Except.bind,
         MonadStateOf.set, Except.pure] at h
        cases h
        first
          | exact L.Arena.SExt.refl _
-         | exact L.Arena.SExt.of_store rfl
-         | exact L.Arena.SExt.intern _ _ _ rfl)
+         | exact L.Arena.SExt.of_store rfl rfl
+         | exact L.Arena.SExt.intern _ _ _ rfl rfl)
     | (exfalso; revert h; simp [ConRon.Arena.fail, StateT.run, StateT.lift, throwThe, MonadExceptOf.throw,
         throw, Function.comp, liftM, monadLift, MonadLift.monadLift, MonadLiftT.monadLift, bind,
         Except.bind]; done)))

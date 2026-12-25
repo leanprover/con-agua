@@ -89,11 +89,14 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
       ConLeche.RecordsStored (· ∈ ConLeche.constantsOf dsP) (ConLeche.streamEnv dsP) := by
   obtain ⟨pins, ipins, dsS, recsC, IS, IC, sI, hSt, parts, hcovS, hcovC, hrng, hinc, hacc⟩ := h
   obtain ⟨sA, sB, sC, sC', sD, sE, sF, sG, sH, pre, rC, rS, dsC, hA, hB, hC, hCS, hDS, hE, hidxS,
-    hDC, hside, hidxC⟩ := hSt
-  obtain ⟨hoff, hst, hpp, hipins, hpps, hpd, hpersPre, hpersRC, rcC, rcS, preC, hclC, -,
-    hrelPre, hrelC, hdenS⟩ := stagesC_frame hA hB hC hCS hDS hE
+    hDC, -, hside, hidxC⟩ := hSt
+  obtain ⟨hoff, hst, hpp, hal, hipins, hpps, hpd, hpersPre, hpersRC, rcC, rcS, preC, hclC, -,
+    hrelPre, hrelC, hdenS, -⟩ := stagesC_frame hA hB hC hCS hDS hE
+  -- no axiom but the known ones is installed (`config`)
+  replace hal : sE.pins.allowAxioms = false := hal
   obtain ⟨hstF, hxF, hpF, hoffF, hIS, hpIS⟩ :=
     buildIndex_run constsSpec tablesSpec hst hpp hoff hpd hdenS hidxS
+  rw [hal] at hIS
   -- the challenge's preparation and its records
   obtain ⟨hstepG, hpersC, hclPrepC⟩ :=
     preparePrelude_run (preC := preC) hstF.state hoffF (hstF.pins)
@@ -111,10 +114,13 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
   have hxEG : Ext sE.store sG.store := hxF.trans hstepG.ext
   have hoffG : sG.store.scratchOn = false := by rw [hstepG.scratch]; exact hoffF
   have hppG : PersPins sG := hpp.mono (by rw [hstepG.pins, hpF])
+  have halG : sG.pins.allowAxioms = false := by rw [hstepG.pins, hpF]; exact hal
   -- the challenge's index: the state both phases' jobs start from
   obtain ⟨hstI, hxI, hpI, -, hICd, hpIC⟩ :=
     buildIndex_run constsSpec tablesSpec hstG hppG hoffG (by simpa using hpR) (by simpa using hdenR)
       hidxC
+  rw [halG] at hICd
+  have halI : sI.pins.allowAxioms = false := by rw [hpI]; exact halG
   have hxEI : Ext sE.store sI.store := hxEG.trans hxI
   have hpinsOK : PinsOK sI := hstI.pins
   have hppI : PersPins sI := hppG.mono hpI
@@ -130,12 +136,12 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
     exact ⟨by simpa [dsPS] using hi', Frontend.denoteDecl_ext hxEI (by simpa [dsPS] using h)⟩
   have hlenS : dsPS.length = dsS.size := by simpa [dsPS] using hlen
   have hISI := hIS.pmono hpIS (PExt.of_ext (hstepG.ext.trans hxI))
-  have hrecS : RecordSpec ipins pins := recordSpec hk hind
-  let PS : Nat → Prop := fun t => PrefixOK pins dsPS t ∧
-    ((ConLeche.Cached.recsConsts (dsPS.take t)).map (·.name)).Nodup
+  have hrecS : RecordSpec false ipins pins := recordSpec hk hind
+  let PS : Nat → Prop := fun t => PrefixOK false pins dsPS t ∧
+    ((ConLeche.Cached.recsConsts false (dsPS.take t)).map (·.name)).Nodup
   have hP0 : PS 0 := by
-    have h0 : (ConLeche.Cached.recsConsts ([] : List Declaration)).length = 0 := by
-      have := (ConLeche.Cached.buildIndex_spec (#[] : Array Declaration)).next
+    have h0 : (ConLeche.Cached.recsConsts false ([] : List Declaration)).length = 0 := by
+      have := (ConLeche.Cached.buildIndex_spec (allow := false) (#[] : Array Declaration)).next
       simpa [ConLeche.Cached.buildIndex] using this.symm
     exact ⟨rfl, by rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]; exact List.nodup_nil⟩
   have hallS := pooled_foldP (Inv := WorkerOK sI) (Run := RecordRun ipins IS dsS) (N := dsS.size)
@@ -143,13 +149,13 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
     (fun {k w w'} hkN hw hP hr => by
       obtain ⟨hk, hj⟩ := hr
       obtain ⟨hk', hdk⟩ := hdenS' k hk
-      obtain ⟨hw', env', hF⟩ := job_spec hrecS hpps hpinsOK hppI hPD hpd hISI hpIS hw hk hk' hdk
+      obtain ⟨hw', env', hF⟩ := job_spec hrecS hpps hpinsOK hppI hPD hpd hISI hpIS halI hw hk hk' hdk
         (hP k (Nat.le_refl _)).1.envWF (hP k (Nat.le_refl _)).2 hj
       refine ⟨hw', fun t ht => ?_⟩
       rcases Nat.lt_or_ge t (k + 1) with h | h
       · exact hP t (by omega)
       · obtain rfl : t = k + 1 := by omega
-        exact PrefixOK.step (kernelPushes pins) hk' (hP k (Nat.le_refl _)).1 hF (hP k (Nat.le_refl _)).2)
+        exact PrefixOK.step (kernelPushes false pins) hk' (hP k (Nat.le_refl _)).1 hF (hP k (Nat.le_refl _)).2)
     (fun {t w w'} hr => by obtain ⟨hk, -⟩ := hr; exact hk) (parts.map (·.1))
     (fun t ht => by obtain ⟨q, hq, ht'⟩ := hcovS t ht; exact ⟨q.1, List.mem_map_of_mem hq, ht'⟩)
     (fun w hw => by obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hw; exact (hinc q hq).1)
@@ -160,7 +166,7 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
   obtain ⟨hF, hndS⟩ := hallS dsS.size (Nat.le_refl _)
   unfold PrefixOK at hF
   rw [← hlenS, List.take_of_length_le (Nat.le_refl _)] at hF hndS
-  have hpure : ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) pins dsPS =
+  have hpure : ConLeche.checkDeclsPure .verified (ConLeche.pureOps .verified) (allowAxioms := false) pins dsPS =
       .ok (ConLeche.streamEnv dsPS) := hF
   -- each worker's solution list ends in a worker's state of `sI`
   have hwalk : ∀ (l : List Nat) (w w'' : AState), WorkerOK sI w → (∀ x ∈ l, x < dsS.size) →
@@ -177,7 +183,7 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
       obtain ⟨hx, w₁, hj, hrest⟩ := checkJobList_cons_inv h
       obtain ⟨hx', hdx⟩ := hdenS' x hx
       have hPx := hallS x (by omega)
-      obtain ⟨hw₁, -⟩ := job_spec hrecS hpps hpinsOK hppI hPD hpd hISI hpIS hw hx hx' hdx hPx.1.envWF hPx.2 hj
+      obtain ⟨hw₁, -⟩ := job_spec hrecS hpps hpinsOK hppI hPD hpd hISI hpIS halI hw hx hx' hdx hPx.1.envWF hPx.2 hj
       exact ih w₁ w'' hw₁ (fun y hy => hl y (List.mem_cons_of_mem _ hy)) hrest
   -- the challenge's jobs, with the solution, each worker from where its solution jobs ended
   let dsPC := (ConLeche.Frontend.preparePrelude preC rcC.decls).toList.map ConLeche.Cached.sideRecord
@@ -200,7 +206,7 @@ theorem stagesCPooled_model (V : Type w) [ConLeche.SetTheory V]
     (fun {k w w'} _ hw hP hr => by
       obtain ⟨hk, hj⟩ := hr
       obtain ⟨hk', hdk⟩ := hdenC' k hk
-      obtain ⟨hw', env', hstep⟩ := job_specC hrec hpps hpinsOK hppI hPD (by simpa using hpR) hICd hpIC
+      obtain ⟨hw', env', hstep⟩ := job_specC hrec hpps hpinsOK hppI halI hPD (by simpa using hpR) hICd hpIC
         hIS' hpIS (pure_nodup hpure) hmates hw hk hk' hdk hP hj
       exact ⟨hw', MixedPrefix.step hk' hP hstep⟩)
     (fun {t w w'} hr => by obtain ⟨hk, -⟩ := hr; omega) (parts.map (·.2))

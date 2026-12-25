@@ -402,7 +402,7 @@ theorem copyB_sim (hP : JfCmpProg p) (n : Nat) {m : Mem} {a : AState} {d c : Wor
     (resCont_spec p hP.rf hP.rc n _ _) h3
   obtain ⟨hm3, hW3⟩ := hW3
   simp only at hm3 hW3
-  obtain ⟨R, hR, hb3⟩ := resContW_res hnd hW3 hT.stage.check.pins
+  obtain ⟨R, hR, hb3⟩ := resContW_res hnd hW3 hT.stage.check.pins.toPinsR
   rw [← hnde] at hb3
   rw [h3] at hW; simp only [copyBW.k_reserved_contains] at hW
   rw [hm3] at hW

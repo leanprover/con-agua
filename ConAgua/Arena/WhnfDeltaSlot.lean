@@ -8,6 +8,7 @@ public import Std.Tactic.BVDecide.Normalize.Prop
 public import Std.WP.Tactic
 import ConAgua.Arena.DerRel
 public import ConAgua.Arena.WhnfBase
+import ConAgua.Arena.ConfigRun
 
 @[expose] public section
 
@@ -158,10 +159,12 @@ theorem knot_whnf_hit (h : whnfStuckTag e = false) (x : EIdx)
 
 theorem knot_whnf_miss (h : whnfStuckTag e = false)
     (hm : a.caches.whnfC[e]? = none) (x : EIdx) (a₁ : AState)
+    (hl : a.pins.loopPartialEval = false)
     (hb : (whnfBody (coreKnot mode eager fe id F) fe d e).run a = .ok (x, a₁)) :
     ((coreKnot mode eager fe id (F + 1)).whnf d e).run a =
       .ok (x, { a₁ with caches := { a₁.caches with
         whnfC := a₁.caches.whnfC.insert e x } }) := by
+  rw [← whnfTop_off hl] at hb
   simp [coreKnot, h, hm, StateT.run_bind, hb, whnfSet]; rfl
 
 end twin

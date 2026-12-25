@@ -6,6 +6,9 @@ import ConAgua.Front.FrontRunRef
 import ConAgua.Checker.FrontReset
 import ConAgua.Checker.PrepProgHoist
 import ConAgua.Checker.NoVerdictTree
+public import ConAgua.Checker.BuiltinRef
+import ConAgua.Checker.PreLoopWSStages
+import ConRon.Bridge.Frontend.Chunks
 public import ConAgua.Arena.Verdict
 public import ConAgua.Checker.NoVerdictFns
 public import ConAgua.Checker.PipePrelude
@@ -18,7 +21,7 @@ import all ConAgua.Checker.Prelude
 
 One unified model and one refinement (`docs/design/unifiede.md`). `builtin_prelude()` is
 `pre_front_run()` (the frontend on the prelude's bytes), then `CTL[240] := DECL[0]`, then
-`front_reset()` (lifted). `pre_front_run` is read through its run: both of its halves are
+`front_reset()` and `all_builtin` (lifted). `pre_front_run` is read through its run: both of its halves are
 `front_run`'s on the prelude's bytes (`preSim_triple`, `preFrontRun_errSim`), whose refinement is
 `frontRun_ref` (`frontRunOK_checker`, `frontRun_errClaim`). So `builtinPrelude_ref` is a `RefC`:
 an ok run ends in `BP3` (the twin's `builtinPreludeE` accepted, the records in `DECL`, the id
@@ -36,12 +39,16 @@ namespace L.Checker
 open L L.Arena L.Front L.Rom ConAgua.Final
 open ConRon.Arena ConRon.Arena.Frontend
 
-/-- **`builtin_prelude`'s unified model**: `pre_front_run` through its run, `front_reset` (outside
-the verdict closure) lifted. -/
+/-- **`builtin_prelude`'s unified model**: `pre_front_run` through its run, `front_reset` and
+`all_builtin` (outside the verdict closure) lifted. -/
 l_model builtinPrelude_specE (p : Prog) (hf : p.lookup "builtin_prelude" = some builtinPreludeL)
   fns [hf ↦ builtinPreludeLE]
-  specs [callW_spec p n "front_reset"]
+  specs [callW_spec p n "front_reset", callW_spec p n "all_builtin"]
   grind [arena_grind] extra [L.Arena.ld64_rdW_specE] unified nv [closedNV p nvFns = true, nv_mem]
+
+set_option maxRecDepth 100000 in
+theorem checkerProg_builtinExt : BuiltinExt checkerProg :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- A failing call is a failing run from the call's start. -/
 theorem run_of_callE_err {p : Prog} {k : Nat} {f : FnName} {vs : List Word} {m : Mem} {e : Err}
@@ -71,7 +78,7 @@ theorem builtinPrelude_ref (h64 : System.Platform.numBits = 64) (a : AState) (n 
     (h0 : BP0 a m) :
     RefC True (builtinPreludeLE checkerProg n m) (fun x => BP3 a x.2)
       (ErrClaimV builtinPreludeE a) := by
-  obtain ⟨hA, hD, ht, hctl, hmo⟩ := h0
+  obtain ⟨hA, hD, ht, hctl, hmo, hpF, hcap⟩ := h0
   have hin : (m.setIn preIn).arr8 IN = preludeText.data := by rw [Mem.arr8_setIn_zero, preIn_eq]
   have h₀ : (m.setIn preIn).arr8 IN = preludeText.data ∧ ArenaD (m.setIn preIn) a ∧
       StateDR (m.setIn preIn) (StateD.blank.pre #[]) ∧ ConRon.Bridge.StateOK a ∧
@@ -113,7 +120,13 @@ theorem builtinPrelude_ref (h64 : System.Platform.numBits = 64) (a : AState) (n 
   rw [builtinPreludeLE.k_pre_front_run.arm1 _ _ _ _ hr]
   obtain ⟨st, a', hp, hA', hD', -, hM', hR⟩ := hpost hr
   rw [pre_nil] at hD'
-  have hb := builtinPreludeE_of hp
+  -- the parse's step on the twin's state, and the pin table, which `pre_front_run` does not write
+  obtain ⟨hstep, -⟩ := ConRon.Bridge.Frontend.parseBytes_run ht.ok ht.off ht.pins hp
+  have hP1 : m1.arr64 PINS = m.arr64 PINS ∧ (m1.arr64 DECL).size = (m.arr64 DECL).size := by
+    obtain ⟨s, hs, hf⟩ := triple_of_callE (memFrame_of_closed checkerProg_stageClosed_builtin_prelude n
+      (mem_of_tree stageTree_builtin_prelude.eq "pre_front_run" (by decide +kernel))
+      ⟨m, Locals.init []⟩) h1
+    rw [← hs]; exact ⟨hf.arr _ stageA_builtin_prelude_pins (by decide), hf.size _⟩
   simp only [St.setIn_mem, hs1] at hA' hD' hM' hR
   have hA1 := L.Arena.ArenaD.frameHi (setIn_frame' m1 preIn) (by simp) (by simp) hA'
   have hD1 := hD'.frame (setIn_frame' m1 preIn) (by simp) (by simp)
@@ -135,6 +148,28 @@ theorem builtinPrelude_ref (h64 : System.Platform.numBits = 64) (a : AState) (n 
     triple_of_callW (frontReset_spec checkerProg checkerProg_prepProg n ⟨m2, Locals.init []⟩) h3
   have hf3 := resetM_frame m2
   dsimp only at hm3 hok ⊢
+  -- every record's name is one the checker knows
+  have hD3 : DeclsF ((resetM m2).arr64 L.Front.DECL) ((resetM m2).arr64 L.Front.DLP) st.decls := by
+    have h := (frontReset_stateDR hD2 hok).decls
+    rwa [show (StateD.blank.pre st.decls).decls = st.decls from by simp [StateD.blank]] at h
+  rw [← hm3] at hD3
+  have hR3 := (hR1.frame hf (by simp) (by simp)).frame hf3 (by simp) (by simp)
+  rw [← hm3] at hR3
+  have hF3 : PinsFull s3.mem a'.pins := by
+    rw [hstep.pins]
+    refine hpF.congr ?_
+    rw [hm3, hf3.arr _ (by simp) (by decide), hf.arr _ (by simp) (by decide), hP1.1]
+  have hsz3 : (s3.mem.arr64 DECL).size < 2 ^ 62 := by rw [hm3, hf3.size, hf.size, hP1.2]; exact hcap
+  have h240' : (rdW (s3.mem.arr64 CTL) 240).toNat = st.decls.size := by
+    rw [hm3, hf3.ctl 240 (by decide)]; exact h240
+  rcases h4 : callW checkerProg n "all_builtin" [rdW (s3.mem.arr64 CTL) 240, 0] s3.mem
+    with _ | ⟨r4, m4⟩
+  · rw [liftE_none, builtinPreludeLE.k_all_builtin.none]; exact fun _ hk => absurd (by simp) hk
+  rw [liftE_some, builtinPreludeLE.k_all_builtin.arm1]
+  obtain ⟨rfl, known, hkn, hall⟩ := allBuiltin_twin checkerProg_prepProg checkerProg_builtinExt h4 h240'
+    (by have := hD3.room; omega) (fun x hx => ⟨hD3.recs x hx, hR3 x hx⟩) hF3 hstep.ok
+    (ht.pins.mono hstep.ext hstep.pins) (ht.pers.mono hstep.pins)
+  have hb := builtinPreludeE_of hp hkn hall
   rw [hm3]
   refine ⟨st, a', hb, L.Arena.ArenaD.frameHi hf3 (by simp) ?_ (L.Arena.ArenaD.frameHi hf (by simp) (by simp) hA1),
     frontReset_stateDR hD2 hok, ht.prelude hb, ?_,

@@ -712,11 +712,11 @@ theorem cdo_ref {p : Prog} (hX : OpqArmProg p) (hq : KnotStageProg p) (hcl : Lea
   refine RefE.onlySim (fun _ => checkDeclOpaqueE.k_pin_at.none ..) (fun _ _ h => h)
     fun r5 m5 h5 => ?_
   rw [checkDeclOpaqueE.k_pin_at.arm1]
-  obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS4.stage.check.pins
+  obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS4.stage.check.pins.toPinsR
   subst m5 r5
   refine RefE.onlySim (fun _ => checkDeclOpaqueE.k_pin_at_2.none ..) (fun _ _ h => h)
     fun r6 m6 h6 => ?_
-  obtain ⟨hm6, hr6, hl6, hrun6⟩ := pinAtW_ok h6 hS4.stage.check.pins
+  obtain ⟨hm6, hr6, hl6, hrun6⟩ := pinAtW_ok h6 hS4.stage.check.pins.toPinsR
   subst m6 r6
   simp only [List.headD_cons]
   have hnames : (reduceOpNames).run a4 =

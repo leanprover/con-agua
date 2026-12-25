@@ -77,7 +77,7 @@ def cmd(system, path, jobs):
     """argv of one run; `jobs` None is con-agua's default run (con-ron always gets `--jobs`)."""
     if system == "con-agua":
         return [CHECKER] + ([f"--jobs={jobs}"] if jobs else []) + [path]
-    return [e2e.CON_RON, f"--jobs={jobs or 1}", path]
+    return [e2e.CON_RON, *e2e.REF_FLAGS, f"--jobs={jobs or 1}", path]
 
 
 class Loads:

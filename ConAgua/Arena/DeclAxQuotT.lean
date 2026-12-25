@@ -18,6 +18,7 @@ public import ConAgua.Arena.DeclAxiomSpec2
 import ConAgua.Arena.DeclArmQuot
 import ConAgua.Arena.InferFieldSort
 import ConAgua.Arena.BasisBlockT
+import ConAgua.Arena.ConfigRun
 
 @[expose] public section
 
@@ -225,7 +226,7 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   rw [ex]
   -- `Quot.sound`
   refine RefE.bindLift (fun _ => checkDeclAxiomE.k_pin_at.none ..) fun r2 m2 h2 => ?_
-  obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok h2 hT1.stage.check.pins
+  obtain ⟨hm2, hr2, hl2, hrun2⟩ := pinAtW_ok h2 hT1.stage.check.pins.toPinsR
   subst hm2
   have ep2 : r2.headD 0 = pinW m2 (1 + (4 : Word).toNat) := by rw [hr2]; rfl
   have hb2 := decI_beq (k := .name) wn _ hwnl hl2
@@ -297,7 +298,7 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
     (fun _ _ => push hS4 (hg3.trans hg4) hM4) fun _ _ => ?_
   -- `Lean.trustCompiler`
   refine RefE.bindLift (fun _ => checkDeclAxiomE.k_pin_at_2.none ..) fun r5 m5 h5 => ?_
-  obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS4.check.pins
+  obtain ⟨hm5, hr5, hl5, hrun5⟩ := pinAtW_ok h5 hS4.check.pins.toPinsR
   subst hm5
   have ep5 : r5.headD 0 = pinW m5 (1 + (41 : Word).toNat) := by rw [hr5]; rfl
   have hb5 := decI_beq (k := .name) wn _ hwnl hl5
@@ -321,11 +322,11 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   -- the `ofReduce*` pair
   refine RefE.onlySim (fun _ => checkDeclAxiomE.k_pin_at_3.none ..) (fun _ _ h => h) fun r7 m7 h7 => ?_
   rw [checkDeclAxiomE.k_pin_at_3.arm1]
-  obtain ⟨hm7, hr7, hl7, hrun7⟩ := pinAtW_ok h7 hS4.check.pins
+  obtain ⟨hm7, hr7, hl7, hrun7⟩ := pinAtW_ok h7 hS4.check.pins.toPinsR
   subst hm7
   have ep7 : r7.headD 0 = pinW m7 (1 + (44 : Word).toNat) := by rw [hr7]; rfl
   refine RefE.onlySim (fun _ => checkDeclAxiomE.k_pin_at_4.none ..) (fun _ _ h => h) fun r8 m8 h8 => ?_
-  obtain ⟨hm8, hr8, hl8, hrun8⟩ := pinAtW_ok h8 hS4.check.pins
+  obtain ⟨hm8, hr8, hl8, hrun8⟩ := pinAtW_ok h8 hS4.check.pins.toPinsR
   subst hm8
   have ep8 : r8.headD 0 = pinW m8 (1 + (45 : Word).toNat) := by rw [hr8]; rfl
   have hb7 := decI_beq (k := .name) wn _ hwnl hl7
@@ -352,11 +353,11 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   -- `propext` / `choice` of another shape
   refine RefE.onlySim (fun _ => checkDeclAxiomE.k_pin_at_5.none ..) (fun _ _ h => h) fun r10 m10 h10 => ?_
   rw [checkDeclAxiomE.k_pin_at_5.arm1]
-  obtain ⟨hm10, hr10, hl10, hrun10⟩ := pinAtW_ok h10 hS4.check.pins
+  obtain ⟨hm10, hr10, hl10, hrun10⟩ := pinAtW_ok h10 hS4.check.pins.toPinsR
   subst hm10
   have ep10 : r10.headD 0 = pinW m10 (1 + (31 : Word).toNat) := by rw [hr10]; rfl
   refine RefE.onlySim (fun _ => checkDeclAxiomE.k_pin_at_6.none ..) (fun _ _ h => h) fun r11 m11 h11 => ?_
-  obtain ⟨hm11, hr11, hl11, hrun11⟩ := pinAtW_ok h11 hS4.check.pins
+  obtain ⟨hm11, hr11, hl11, hrun11⟩ := pinAtW_ok h11 hS4.check.pins.toPinsR
   subst hm11
   have ep11 : r11.headD 0 = pinW m11 (1 + (32 : Word).toNat) := by rw [hr11]; rfl
   have hb10 := decI_beq (k := .name) wn _ hwnl hl10
@@ -368,16 +369,23 @@ theorem cda_ref {p : Prog} (hX : AxArmProg p) (hq : KnotStageProg p) (hcl : Leaf
   refine RefE.bind_right hpn (RefE.bind_right hch ?_)
   rw [checkDeclAxiomE.k_pin_at_6.eq_2, hb10, hb11, ← ep10, ← ep11]
   refine RefE.guardThen rfl (fun eq11 => by simpa using eq11) (fun eq11 => by simpa using eq11) fun _ _ => ?_
+  -- no axiom of the input is installed (`config`)
+  have hoff : (checkOtherAxiom fe cv).run a4 = (do
+      let sa ← pinSorryAx
+      if cv.name == sa then pure fe
+      else fail (.notImplemented (ConLeche.nonStdAxiomMsg (← readNameM cv.name))) : AM IFEnv).run a4 := by
+    rw [checkOtherAxiom, StateT.run_bind, allowAxiomsM_off hS4.check.pins.cfg.axioms]; rfl
+  refine RefE.of_run_eq hoff ?_
   -- `sorryAx` is skipped
   refine RefE.bindLift (fun _ => checkDeclAxiomE.k_pin_at_7.none ..) fun r12 m12 h12 => ?_
-  obtain ⟨hm12, hr12, hl12, hrun12⟩ := pinAtW_ok h12 hS4.check.pins
+  obtain ⟨hm12, hr12, hl12, hrun12⟩ := pinAtW_ok h12 hS4.check.pins.toPinsR
   subst hm12
   have ep12 : r12.headD 0 = pinW m12 (1 + (12 : Word).toNat) := by rw [hr12]; rfl
   have hb12 := decI_beq (k := .name) wn _ hwnl hl12
   have hsa : pinSorryAx.run a4 = .ok (decI (pinW m12 (1 + (12 : Word).toNat)), a4) := by
     simpa [pinSorryAx, show PIN_SORRY_AX = (12 : Word).toNat from rfl] using hrun12
   refine ⟨_, _, hsa, ?_⟩
-  rw [hb12, checkDeclAxiomE.k_pin_at_7.eq_2]
+  rw [hname, hb12, checkDeclAxiomE.k_pin_at_7.eq_2]
   refine RefE.split (fun eq12 => by rw [← ep12]; exact decide_eq_true eq12)
     (fun eq12 => by rw [ep12]; exact of_decide_eq_true eq12)
     (fun _ _ => RefE.ret rfl ⟨by simpa using hS4, hM4, hg1.trans (hg3.trans hg4)⟩) fun _ _ => ?_

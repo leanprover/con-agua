@@ -231,7 +231,7 @@ theorem eqs_call {p : Prog} (h : RedProg p) (hp : p.lookup "eq_stored" = some eq
   rw [eqsW.arm1] at hW
   rcases h1 : pinAtW m 0 with _ | ⟨r1, m1⟩
   · rw [h1, eqsW.k_pin_at.none] at hW; cases hW
-  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins
+  obtain ⟨hm1, hr1, hl1, hrun1⟩ := pinAtW_ok h1 hS.check.pins.toPinsR
   subst m1 r1
   rw [h1, eqsW.k_pin_at.arm1] at hW
   simp only [List.headD_cons] at hW

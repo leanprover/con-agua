@@ -17,6 +17,7 @@ import ConAgua.Arena.Abs1Refine
 import ConAgua.Arena.Inst1Refine
 import ConAgua.L.ModelGen
 import ConAgua.Arena.LdRd
+public import ConAgua.Arena.ConfigRun
 
 @[expose] public section
 
@@ -426,7 +427,7 @@ theorem bp_ok (p : Prog) (hp : WhnfCoreProg p) (hir : InstRangeOK p) {dn : NIdx 
     (hlo : ao.toNat + an.toNat ≤ (spTop m).toNat) (n : Nat) :
     ∀ (K k : Nat) (t i : Word) (r : List Word) (m' : Mem), an.toNat - i.toNat = K → HW t → s ≤ i →
       i ≤ an → bpW.k_loop1 p n s ao (bpW.loop1 p k m t s ao an i) = some (r, m') →
-      CoreRef (betaPeel (decE t) s.toNat args i.toNat) a decStep dn m vis fe M eb r m' ResW := by
+      CoreRef (betaPeel false (decE t) s.toNat args i.toNat) a decStep dn m vis fe M eb r m' ResW := by
   have hsz := har.size
   intro K
   induction K with
@@ -445,7 +446,7 @@ theorem bp_ok (p : Prog) (hp : WhnfCoreProg p) (hir : InstRangeOK p) {dn : NIdx 
     simp only [bpW.k_inst_list, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
     obtain ⟨hok, hA, hres, hr⟩ := bp_inst p hir n hS ht hsi hia har hlo c1
-    rw [betaPeel, dite_eq_right hni']
+    rw [betaPeel, dite_eq_right hni', instRevRangeAt_false]
     refine CoreRef.of_run (by rw [StateT.run_bind, AM.run_of_ok _ _ hok]; rfl) hA ?_ ⟨show HW (1 : Word) by decide, hr⟩
     rw [hres]; rfl
   | succ K ih =>
@@ -481,7 +482,7 @@ theorem bp_ok (p : Prog) (hp : WhnfCoreProg p) (hir : InstRangeOK p) {dn : NIdx 
       rw [hres2] at hrun2
       have ht' : ((decE t).tag == ETag.lam) = false := by
         rw [decE_tag_lam_beq t ht]; simpa using h5
-      rw [betaPeel, dite_eq_left hlt']
+      rw [betaPeel, dite_eq_left hlt', instRevRangeAt_false]
       refine CoreRef.of_run ?_ ⟨M1, hS2, hK1, hSt1.trans (StackKept.of_app_frame hfr2)⟩ rfl
         ⟨show HW (1 : Word) by decide, hhw2⟩
       simp only [ht', Bool.false_eq_true, ↓reduceIte, StateT.run_bind, hrun1, except_ok_bind]
@@ -518,7 +519,7 @@ theorem betaPeel_refines' (p : Prog) (hp : WhnfCoreProg p) (hir : InstRangeOK p)
     (args : Array EIdx) (hS : CoreS dn s₀.mem a₀ vis fe MM eb) (ht : HW t) (hsi : s ≤ i) (hia : i ≤ an)
     (har : SpineR s₀.mem ao an args) (hlo : ao.toNat + an.toNat ≤ (spTop s₀.mem).toNat) :
     CoreSpec p (n + 1) "beta_peel" [t, s, ao, an, i]
-      (betaPeel (decE t) s.toNat args i.toNat) decStep s₀ a₀ dn vis fe MM eb ResW := by
+      (betaPeel false (decE t) s.toNat args i.toNat) decStep s₀ a₀ dn vis fe MM eb ResW := by
   refine triple_post (betaPeel_spec p hp.peel (n + 1) s₀ t s ao an i) fun r s' ⟨hloc, hW⟩ => ⟨hloc, ?_⟩
   simp only [bpW] at hW
   exact bp_ok p hp hir hS har hlo n _ (n + 1) t i r s'.mem rfl ht hsi hia hW

@@ -72,7 +72,8 @@ theorem preludeStage_checker (h64 : System.Platform.numBits = 64) (b pb : ByteAr
     (stageFrame_builtin_prelude n s₀)) fun _ s' ⟨⟨⟨hl, hbp⟩, _, hk, hpf⟩, hsf⟩ => ⟨hl, ?_⟩
   have hc := CapsOK.keep h3.since.keep h3.since.caps
   obtain ⟨st, a', hb, hA, hD, ht, h240, hrk, hmo⟩ := hbp
-    ⟨h3.arena, h3.sdr, h3.twin, Nat.lt_of_lt_of_le (by decide) hc.2.1, h3.mode⟩
+    ⟨h3.arena, h3.sdr, h3.twin, Nat.lt_of_lt_of_le (by decide) hc.2.1, h3.mode, h3.pinsFull,
+        (hc.1 L.Front.DECL (by decide)).1⟩
   obtain ⟨hstep, -, -, -⟩ := ConRon.Bridge.Frontend.builtinPreludeE_run h3.twin.ok h3.twin.off
     h3.twin.pins hb
   have hpf0 : PinFacts s₀.mem a.pins := ⟨h3.rset, h3.stk, h3.pinsFull, h3.pin0⟩
@@ -127,7 +128,7 @@ theorem frontStage_checker (h64 : System.Platform.numBits = 64) (b pb : ByteArra
       (stageC_front_run_off _ (by decide)) (stageC_front_run_off _ (by decide))
       (stageC_front_run_off _ (by decide))
   · exact ⟨hto.1, hto.2.1, hto.2.2.1, h4.twin.pers.mono hstep.pins,
-      by simp only [PinsReadyP, hstep.pins]; exact h4.twin.ready⟩
+      by rw [hstep.pins]; exact h4.twin.ready⟩
   · exact h4.hz.frame hsf (by decide +kernel) (by decide +kernel)
       (not_mem_of_toNat (Z := [73, 75, 129, 200, 130]) (by decide +kernel) _ (by decide))
       (not_mem_of_toNat (Z := [73, 75, 129, 200, 130]) (by decide +kernel) _ (by decide))
@@ -151,6 +152,7 @@ structure R6 (l m : Mem) (pb : ByteArray) (ds : Array IDeclaration) (a : AState)
   /-- The hoist's memos are well formed (a later preparation clears them). -/
   seen : ∃ s, SeenR m s
   nix : ∃ idx, NixR m idx
+  rok : RecsOK m ds
 
 theorem prepareStage_checker (b pb : ByteArray) (sz : TieredArray → Nat) (pre : PreludeIx)
     (rc : ParseResultD) (a : AState) :
@@ -184,7 +186,8 @@ theorem prepareStage_checker (b pb : ByteArray) (sz : TieredArray → Nat) (pre 
   refine ⟨ds', a', hrun, h5.since.step hk hpf,
     ⟨hAR, L.Front.DerR.congrSt hpe hse (DerR.frameM _ _ _ _ hsf (by decide +kernel) _ h5.arena.der)⟩, ?_, ?_, hIW,
     ModeOK.frame h5.mode hsf (not_mem_of_toNat (Z := [0, 1]) (by decide +kernel) _ (by decide))
-      (not_mem_of_toNat (Z := [0, 1]) (by decide +kernel) _ (by decide)), ?_, hS', hN'⟩
+      (not_mem_of_toNat (Z := [0, 1]) (by decide +kernel) _ (by decide)), ?_, hS', hN',
+    fun x hx => (hrecs x hx).2⟩
   rotate_right
   · rw [hsf.ctl 130 (not_mem_of_toNat (Z := [130]) (by decide +kernel) _ (by decide))]; exact h5.hz.c130
   · refine ⟨by rw [hDs]; have := hc.1 DECL (by decide); omega, by rw [hDLP]; exact h5.decls.psize,
@@ -211,7 +214,7 @@ theorem prefix4_facts {b : ByteArray} {sA : AState} {pre : PreludeIx} {sB : ASta
   obtain ⟨hA, hB, hC, hD⟩ := h
   have hok0 : ConRon.Bridge.StateOK (AState.init EStore.empty) := ⟨EStore.empty_wf⟩
   obtain ⟨hokA, -, hpinsA, hppA, hoffA, -, -⟩ := ConRon.Bridge.internReservedPins_run hok0 rfl hA
-  obtain ⟨hstep1, hpersPre, preC, hrelPre⟩ :=
+  obtain ⟨hstep1, hpersPre, preC, hrelPre, -⟩ :=
     ConRon.Bridge.Frontend.builtinPreludeE_run hokA hoffA hpinsA hB
   obtain ⟨hstep2, hpersR, rc', hclR, hrelR⟩ :=
     ConRon.Bridge.Frontend.parseChunks_run hstep1.ok
@@ -240,6 +243,7 @@ structure R7 (l m : Mem) (pb : ByteArray) (ds : Array IDeclaration) (ipins : Lis
   rset : RsetR m
   pin0 : pinW m 0 ≠ 0
   pinsFull : PinsFull m a.pins
+  cfg : ConAgua.PinsCfg a.pins
   iw : L.Ind.IWOK m
   mode : ModeOK m
   /-- The tier-1 record pool's top is still zero. -/
@@ -263,7 +267,7 @@ theorem PinsPre.of4 {b : ByteArray} {sA : AState} {pre : PreludeIx} {sB : AState
 theorem pinsStage_gen (b pb : ByteArray) (sz : TieredArray → Nat) (hpb : pb.size < 2 ^ 63)
     (ds : Array IDeclaration) (a : AState) (hf : PinsPre a) :
     RelSpec checkerProg "intern_all_pins" (fun m => R6 (loadMem b pb sz) m pb ds a) fun _ m =>
-      ∃ pins ipins a', internAllPins pins maxNatSizeDefault a = .ok (ipins, a') ∧
+      ∃ pins ipins a', internAllPins pins ConAgua.config a = .ok (ipins, a') ∧
         R7 (loadMem b pb sz) m pb ds ipins a' := by
   intro n _hn s₀ h6
   have hc := CapsOK.keep h6.since.keep h6.since.caps
@@ -271,19 +275,20 @@ theorem pinsStage_gen (b pb : ByteArray) (sz : TieredArray → Nat) (hpb : pb.si
   have hbs : s₀.mem.arr8 PB = pb.data.toList.toArray := by
     rw [h6.since.keep.arr8]; exact loadMem_pb b pb sz
   refine triple_post (triple_and (triple_and (checkerProg_internAllPins_PB pb.data.toList
-    (by simpa [RomOK] using hpb) h6.since.pbpre n s₀ a hbs h6.arena h6.mode ⟨h6.pf.full.names_size, hmax⟩ hok hpins hpp
+    (by simpa [RomOK] using hpb) h6.since.pbpre n s₀ a hbs h6.arena h6.mode h6.pf.full.names_size hok hpins hpp
     hoff h6.pf.rset (by rw [h6.pf.stk]; decide) hc.ctl hc.erec)
     (stage_since n (preLoop_mem "intern_all_pins" (by decide +kernel)) s₀))
     (stageFrame_intern_all_pins n s₀)) fun _ s' ⟨⟨⟨hl, hpost⟩, _, hk, hpf⟩, hsf⟩ => ⟨hl, ?_⟩
   obtain ⟨pins, ips, a', hrun, hA, hPS, -, hR, htop, hM, hpfr⟩ := hpost
-  have hpins' : a'.pins = a.pins := TwinCaches.internAllPins_pins hok hpins hoff hmax hrun
+  have hpins' : a'.pins = (ConAgua.withConfig a).pins := TwinCaches.internAllPins_pins hok hpins hoff hrun
   have hPINS : s'.mem.arr64 PINS = s₀.mem.arr64 PINS := hsf.1 PINS (by decide +kernel) (by decide)
   have h200 : rdW (s'.mem.arr64 CTL) 200 = rdW (s₀.mem.arr64 CTL) 200 :=
     hsf.ctl 200 (not_mem_of_toNat (Z := [200]) (by decide +kernel) _ (by decide))
   have hIW : s'.mem.arr64 L.Ind.IW = s₀.mem.arr64 L.Ind.IW := hsf.1 _ (by decide +kernel) (by decide)
   have hc' := CapsOK.keep (h6.since.step hk hpf).keep h6.since.caps
   refine ⟨pins, ips, a', hrun, h6.since.step hk hpf, hA, ?_, hPS, hR, ?_,
-    by rw [hpins']; exact h6.pf.full.congr hPINS, ?_, hM, ?_⟩
+    by rw [hpins']; exact (h6.pf.full.withConfig hmax).congr hPINS,
+    by rw [hpins']; exact .withConfig a, ?_, hM, ?_⟩
   · rw [hsf.1 DECL (by decide +kernel) (by decide), hsf.1 DLP (by decide +kernel) (by decide)]
     exact h6.decls
   · simp only [pinW, hsf.1 PINS (by decide +kernel) (by decide)]; exact h6.pf.pin0
@@ -302,7 +307,7 @@ theorem pinsStage_checker (b pb : ByteArray) (sz : TieredArray → Nat) (hpb : p
     (sA : AState) (pre : PreludeIx) (sB : AState) (rc : ParseResultD) (sC : AState)
     (ds : Array IDeclaration) (a : AState) (hpx : TwinPrefix4 b sA pre sB rc sC ds a) :
     RelSpec checkerProg "intern_all_pins" (fun m => R6 (loadMem b pb sz) m pb ds a) fun _ m =>
-      ∃ pins ipins a', internAllPins pins maxNatSizeDefault a = .ok (ipins, a') ∧
+      ∃ pins ipins a', internAllPins pins ConAgua.config a = .ok (ipins, a') ∧
         R7 (loadMem b pb sz) m pb ds ipins a' :=
   pinsStage_gen b pb sz hpb ds a (PinsPre.of4 hpx)
 

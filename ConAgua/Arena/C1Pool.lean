@@ -47,8 +47,8 @@ and ends in a worker's state related to the chain's end. -/
 theorem pool_walkE (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
       (s₁ := s₁) Rel Call) :
     ∀ (l : List Nat) (r r' : σ) (a : AState), Rel r a → WorkerOK s₁ a → JobChainE Call r l r' →
-      (∀ x ∈ l, x < ds.size ∧ PrefixOK pinsP dsP x ∧
-        ((ConLeche.Cached.recsConsts (dsP.take x)).map (·.name)).Nodup) →
+      (∀ x ∈ l, x < ds.size ∧ PrefixOK false pinsP dsP x ∧
+        ((ConLeche.Cached.recsConsts false (dsP.take x)).map (·.name)).Nodup) →
       ∃ a', checkJobList V pins none I ds l a = .ok (.ok (), a') ∧ Rel r' a' ∧ WorkerOK s₁ a' := by
   intro l
   induction l with
@@ -65,7 +65,7 @@ theorem pool_walkE (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP
       have hF := worker_foldOK H.hpinsOK H.hpersPins H.hI H.hpI htk' hPt hndt hw
       obtain ⟨a', hj, hr'⟩ := H.hstep t r r' a htk hr hcall hF
       obtain ⟨hw', -⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
-        H.hpI hw htk htk' hdk hPt.envWF hndt hj
+        H.hpI H.hal hw htk htk' hdk hPt.envWF hndt hj
       obtain ⟨a'', hl', hr'', hw''⟩ := ih r' r'' a' hr' hw' hrest fun x hx => hl x (List.mem_cons_of_mem _ hx)
       exact ⟨a'', by rw [checkJobList_cons_ok htk hj]; exact hl', hr'', hw''⟩
 
