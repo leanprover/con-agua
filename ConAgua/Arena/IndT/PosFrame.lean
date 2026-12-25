@@ -296,7 +296,7 @@ theorem frameRef_step (L : NbLook p) (hFk : FkcProg p) (hIlpf : IlpfF p) (hLC : 
     rw [nfrE.k_nest_ctors.arm1 _ _ _ _ _ _ _ _ _ h0]
     -- the walked constructors' fields bounded (con-ron's `nestFrameSorts_specF` on the twin's run)
     obtain ⟨-, v, ⟨hv1, -, hv3⟩, -⟩ := ConRon.Bridge.Inductives.nestCtors_spec coreSpecV henv false fu.toNat
-      (fun _ => ConLeche.nestPos (ConLeche.pureOps V) env ctxP fu.toNat) (fun _ => by simp)
+      (fun _ => ConLeche.nestPos (ConLeche.pureOps (.verified ConAgua.lim)) env ctxP fu.toNat) (fun _ => by simp)
       (fun _ => by simpa using ConRon.Bridge.Inductives.nestPos_spec coreSpecV henv hc fu.toNat)
       (prog ++ fr) progP2 (hi.toNat + grp.length) (decI us) usP ds dsP (grp.map (fun x : NIdx × EIdx => x.1))
       (grpP.map (fun x : ConLeche.Name × ConLeche.Expr => x.1))

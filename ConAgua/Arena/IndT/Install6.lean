@@ -66,7 +66,7 @@ structure IacPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 include hq henv hOpf hLC hLT in
 /-- **`check_abs_ctor_sorts_one` refines one constructor of `checkAbsCtorSorts`, both outcomes**

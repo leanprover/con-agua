@@ -1,5 +1,6 @@
 module
 
+public import ConAgua.Config
 public import ConRon.Bridge.Compare.Cone
 public import ConAgua.Arena.CmpVMates
 public import ConRon.Bridge.Modular.Roots
@@ -82,7 +83,7 @@ theorem _root_.ConRon.Bridge.Modular.XRel.ext {st st' : EStore} {x : Arena.Needs
 
 /-! ## What `entryNeeds` lists -/
 
-/-- con-leche: ConLeche/Cached/Justify.lean:146-159 entryNeeds — the recursors' names, interned:
+/-- con-leche: ConLeche/Cached/Justify.lean:91-101 entryNeedsC — the recursors' names, interned:
 each new handle denotes. -/
 theorem recNames_den {s : AState} (hok : StateOK s) :
     ∀ (ms out : List NIdx) {r : List NIdx} {s' : AState}, AllDen s.store ms →
@@ -121,11 +122,11 @@ theorem names_den {st : EStore} {x : Arena.NeedsSt} {xP : ConLeche.Cached.NeedsS
   obtain ⟨L, hL⟩ := denoteNList_of_allDen hns
   exact ⟨_, names_exact hx hL⟩
 
-/-- con-leche: ConLeche/Cached/Justify.lean:146-159 entryNeeds — **every handle `entryNeeds`
+/-- con-leche: ConLeche/Cached/Justify.lean:91-101 entryNeedsC — **every handle `entryNeeds`
 lists denotes**. -/
 theorem entryNeeds_den {env : Env} {fe : IFEnv} {s s' : AState} {ci : IConstantInfo}
     {c : ConstantInfo} {mates : Std.HashMap NIdx (List NIdx)} {ns : List NIdx}
-    (hck : CheckOK false env fe s)
+    (hck : CheckOK ConAgua.lim env fe s)
     (hc : Frontend.denoteCI s.store ci = some c) (hm : CvMatesDen s.store mates)
     (hrun : Arena.entryNeeds mates fe ci s = .ok (ns, s')) :
     AllDen s'.store ns := by
@@ -202,12 +203,12 @@ theorem entryNeeds_den {env : Env} {fe : IFEnv} {s s' : AState} {ci : IConstantI
 
 /-! ## The cone walk's culprit -/
 
-/-- con-leche: ConLeche/Cached/Justify.lean:161-181 coneGo — **one name of the cone, compared**:
+/-- con-leche: ConLeche/Cached/Justify.lean:103-123 coneGo — **one name of the cone, compared**:
 a renaming step, and an accepted name's reads denote. -/
-theorem coneEntry_den {env envS : Env} {fe : IFEnv} {J : ISolution}
-    {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)} {n : NIdx}
-    {o : Option (List NIdx)} {s s' : AState} (hck : CheckOK false env fe s)
-    (hsol : IFEnvOK envS (SolView J) s) (hm : MatesDen s.store J.mates matesU)
+theorem coneEntry_den {env : Env} {fe : IFEnv} {J : ISolution}
+    {S : ConLeche.Solution} {n : NIdx}
+    {o : Option (List NIdx)} {s s' : AState} (hck : CheckOK ConAgua.lim env fe s)
+    (hsol : IFEnvOK S.env (SolView J) s) (hm : MatesDen s.store J.mates S.mates)
     (hcm : CvMatesDen s.store J.mates)
     (hrun : coneEntry J fe n s = .ok (o, s')) :
     RStep s s' ∧ ∀ ns, o = some ns → AllDen s'.store ns := by
@@ -232,7 +233,7 @@ theorem coneEntry_den {env envS : Env} {fe : IFEnv} {J : ISolution}
     simp only at hrun
     obtain ⟨nm', c', -, hc', -⟩ := hsol.hit n ci' hf'
     obtain ⟨b, s₁, h1, k1⟩ := AM.bind_ok hrun
-    obtain ⟨hs1, -⟩ := refinesB_run hok hr hck.pins hc hc' h1
+    obtain ⟨hs1, -⟩ := refines_run hok hr hck.pins hc hc' h1
     rcases AM.ite_ok k1 with ⟨-, k⟩ | ⟨-, k⟩
     · rcases AM.ite_ok k with ⟨-, k⟩ | ⟨-, k⟩
       · obtain ⟨ns', s₂, h2, k2⟩ := AM.bind_ok k
@@ -263,7 +264,7 @@ theorem coneEntry_den {env envS : Env} {fe : IFEnv} {J : ISolution}
     simp only at hrun
     obtain ⟨nm', c', -, hc', -⟩ := hsol.hit n ci' hf'
     obtain ⟨b, s₁, h1, k1⟩ := AM.bind_ok hrun
-    obtain ⟨hs1, -⟩ := refinesB_run hok hr hck.pins hc hc' h1
+    obtain ⟨hs1, -⟩ := refines_run hok hr hck.pins hc hc' h1
     rcases AM.ite_ok k1 with ⟨-, k⟩ | ⟨-, k⟩
     · rcases AM.ite_ok k with ⟨-, k⟩ | ⟨-, k⟩
       · obtain ⟨ns', s₂, h2, k2⟩ := AM.bind_ok k
@@ -271,13 +272,13 @@ theorem coneEntry_den {env envS : Env} {fe : IFEnv} {J : ISolution}
       · obtain ⟨-, rfl⟩ := AM.pure_ok k; exact hs1
     · obtain ⟨-, rfl⟩ := AM.pure_ok k; exact hs1
 
-/-- con-leche: ConLeche/Cached/Justify.lean:161-181 coneGo — **the walk's culprit denotes**: from
+/-- con-leche: ConLeche/Cached/Justify.lean:103-123 coneGo — **the walk's culprit denotes**: from
 a work list of denoting handles, the walk is a renaming step and the name it stops at denotes. -/
-theorem coneGo_den {env envS : Env} {fe : IFEnv} {J : ISolution}
-    {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)} :
+theorem coneGo_den {env : Env} {fe : IFEnv} {J : ISolution}
+    {S : ConLeche.Solution} :
     ∀ (fuel : Nat) (seen : Std.HashMap NIdx Bool) (work : List NIdx) (s s' : AState)
       (r : Option NIdx × Nat × Std.HashMap NIdx Bool),
-      CheckOK false env fe s → IFEnvOK envS (SolView J) s → MatesDen s.store J.mates matesU →
+      CheckOK ConAgua.lim env fe s → IFEnvOK S.env (SolView J) s → MatesDen s.store J.mates S.mates →
       CvMatesDen s.store J.mates → AllDen s.store work →
       coneGo J fe fuel seen work s = .ok (r, s') →
       RStep s s' ∧ ∀ k, r.1 = some k → ∃ nm, denoteN s'.store.ns k = some nm := by

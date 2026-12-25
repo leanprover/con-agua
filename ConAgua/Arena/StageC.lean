@@ -46,7 +46,7 @@ theorem StageC.of_leaf {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m 
 
 /-- **`StageC` after a `StageT`-keeping call**, with con-ron's `CheckOK` after it. -/
 theorem StageC.of_T {m : Mem} {a : AState} (hT : StageT dn vis fe m a)
-    (hck : ConRon.Bridge.CheckOK false env fe a) : StageC dn vis fe env m a :=
+    (hck : ConRon.Bridge.CheckOK ConAgua.lim env fe a) : StageC dn vis fe env m a :=
   ⟨hT.stage, hck, hT.twin.mem, hT.flag⟩
 
 end L.Ind

@@ -89,7 +89,7 @@ structure CrrPost (dn : NIdx → Option ConLeche.Name) (visR : Word) (feR : IFEn
   dec : decRRS m' r xs
   abs : AbsOK m'
   ma : ∃ mp, maMR m' mp
-  core : ConRon.Bridge.CoreStep env feR a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env feR a a'
 
 /-- The class's constructors denote (con-ron's `classRecsRulesOk_spec`, its first step). -/
 theorem ctorsAt_denote {st : EStore} {G : ClassGen} {gP : ConLeche.ClassGen}

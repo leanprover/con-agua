@@ -826,7 +826,7 @@ theorem quotStoredLifted_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p d
 form (`quot_stored_lifted`) against the record's (`quot_lifted(4, q)`); every other slot passes. -/
 theorem quotFormOk_sim {p : Prog} (hP : QuotAtProg p) (hQ : QuotPinSim p dn) (n : Nat) {m : Mem}
     {a : AState} {q : Word} {cv : IConstantVal} {c : ConLeche.ConstantVal} {env : ConLeche.Env}
-    (k : ConLeche.QuotKind) (hT : StageT dn vis fe m a) (hck : ConRon.Bridge.CheckOK false env fe a)
+    (k : ConLeche.QuotKind) (hT : StageT dn vis fe m a) (hck : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (hr : ConRon.Bridge.ReadOK a) (hq : decCV (erecP m) q.toNat = some cv)
     (hden : ConRon.Arena.Frontend.denoteCV a.store cv = some c) :
     Sim (callW p n "quot_form_ok" [vis, UInt64.ofNat k.slot, q] m) (ConRon.Arena.quotFormOk fe k cv) a

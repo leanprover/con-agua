@@ -237,13 +237,13 @@ run after them in place, need of the memos (`WalkMem`). -/
 jobs' loop, `record_job` and `check_record_sol`'s own closure. -/
 def cqCrsOnly : List FnName :=
   ["check_jobs", "record_job", "check_record_sol", "builtin_axiom_name", "byte_op_reads",
-   "check_justified", "cone_entry", "cone_go", "cone_push", "copy_b", "cs_clear", "cs_find",
+   "check_justified", "cone_entry", "cone_go", "cone_push", "copy_of", "cs_clear", "cs_find",
    "cs_put", "entry_needs", "is_stmt_kind", "justifiable", "justify_why", "levels_renaming",
    "lit_needs", "mates_get", "nd_clear", "nd_find", "nd_put", "needs_const", "needs_expr",
    "needs_exprs", "needs_go", "needs_name", "needs_names", "needs_names_iw", "needs_reset",
    "needs_rule", "needs_rules", "needs_table", "of_list_footprint", "pin_footprint",
-   "pin_footprint_lits", "pin_footprint_nat", "pin_footprint_reduce", "rec_names", "refines_b",
-   "same_cv_up_to_levels", "sol_find", "sol_find_table", "sol_row_get", "sol_tbl_get",
+   "pin_footprint_lits", "pin_footprint_nat", "pin_footprint_reduce", "rec_names", "refines",
+   "same_statement", "sol_find", "sol_find_table", "sol_row_get", "sol_tbl_get",
    "str_footprint", "tbl_beq_p", "tbl_eq"]
 
 /-- `record_job`'s callees on the flag-`0` path (first) and their closures. -/

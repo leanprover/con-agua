@@ -80,7 +80,7 @@ def SctsRefS (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :
     RefE G (callE p n "check_sum_ctors" [vis, vis, T, lo, ll, nP, nIdx, rs, isP, lg, cvq, cO, cL] m)
       (checkSumCtors V fe fe (decI T) lps nP.toNat nIdx.toNat (decI rs) (isP != 0) (lg != 0) cvTa cs) a
       (fun rm _ a' => StageC dn vis fe env rm.2 a' ∧ IWGrow m rm.2 ∧ AbsOK rm.2 ∧
-        ConRon.Bridge.CoreStep env fe a a')
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a')
 
 /-- What `check_block_ctors` gives (from `m`, `a`): the stage invariant, the growth, `AbsOK`, the
 core step. -/
@@ -89,7 +89,7 @@ structure BlkCtorsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : I
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 section sims
 variable {p : Prog} {G : Prop} {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}

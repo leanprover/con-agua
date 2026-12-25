@@ -102,7 +102,7 @@ pin flag. -/
 structure DcSt (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (env : ConLeche.Env)
     (m : Mem) (a : AState) : Prop where
   stage : StageR vis fe m a
-  chk : ConRon.Bridge.CheckOK false env fe a
+  chk : ConRon.Bridge.CheckOK ConAgua.lim env fe a
   mem : DcMem m
   i1 : I1Memo m
   tmem : TwinMem dn m a
@@ -129,7 +129,7 @@ theorem DcIdx.trans {m₀ m₁ m₂ : Mem} (h₁ : DcIdx m₀ m₁) (h₂ : DcId
 theorem DcSt.step {p : Prog} (hP : DcLeafProg p) {f : FnName} (hf : f ∈ dcFns) {n : Nat}
     {vs : List Word} {m m' : Mem} {a a' : AState} {r : List Word}
     (h : DcSt dn vis fe env m a) (hc : callW p n f vs m = some (r, m'))
-    (hS : StageR vis fe m' a') (hok : ConRon.Bridge.CheckOK false env fe a')
+    (hS : StageR vis fe m' a') (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a')
     (hx : Ext a.store a'.store) (hI : I1Memo m') : DcSt dn vis fe env m' a' ∧ DcIdx m m' := by
   obtain ⟨hM, hX⟩ := dc_keep hP hf hc h.mem
   refine ⟨⟨hS, hok, hM, hI, ⟨by rw [hX.sz]; exact h.tmem.erec, by rw [hX.sz]; exact h.tmem.spn,
@@ -141,7 +141,7 @@ theorem DcSt.step {p : Prog} (hP : DcLeafProg p) {f : FnName} (hf : f ∈ dcFns)
 theorem DcSt.step0 {p : Prog} (hP : DcLeafProg p) {f : FnName} (hf : f ∈ dcFns) (hf0 : f ∈ dc0Fns)
     {n : Nat} {vs : List Word} {m m' : Mem} {a a' : AState} {r : List Word}
     (h : DcSt dn vis fe env m a) (hc : callW p n f vs m = some (r, m'))
-    (hS : StageR vis fe m' a') (hok : ConRon.Bridge.CheckOK false env fe a')
+    (hS : StageR vis fe m' a') (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a')
     (hx : Ext a.store a'.store) : DcSt dn vis fe env m' a' ∧ DcIdx m m' :=
   h.step hP hf hc hS hok hx (dc0_keepI1 hP hf0 hc h.i1)
 

@@ -66,7 +66,7 @@ structure NfsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   grow : IWGrow m m'
   abs : AbsOK m'
   pos : PosMR m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 /-- A `NestCtx` record decoded below the top: its `bound` word (`13`), as L tests it. -/
 theorem ctx_bound_rd {m : Mem} {p : Word} {c : NestCtx} (hc : decCtx m p.toNat = some c)

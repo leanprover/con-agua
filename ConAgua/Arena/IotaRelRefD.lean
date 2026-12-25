@@ -35,7 +35,7 @@ open L.Arena
 
 /-- `TwinOK.of_check` with the index's invariant `IFEnvOK E feR` given apart from `CheckOK`. -/
 theorem twinOK_of_ienv {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe feR : IFEnv}
-    {env E : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a)
+    {env E : ConLeche.Env} (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (hi : ConRon.Bridge.IFEnvOK E feR a) (hm : TwinMem dn m a) :
     TwinOK dn m a feR := by
   have hwf := hok.state.wf
@@ -81,7 +81,7 @@ the entry index `fe` (environment `env`). -/
 structure RInv (dn : NIdx → Option ConLeche.Name) (vis : Word) (feR : IFEnv) (env : ConLeche.Env)
     (fe : IFEnv) (E : ConLeche.Env) (m : Mem) (a : AState) : Prop where
   stage : StageR vis feR m a
-  check : ConRon.Bridge.CheckOK false env fe a
+  check : ConRon.Bridge.CheckOK ConAgua.lim env fe a
   ienv : ConRon.Bridge.IFEnvOK E feR a
   abs : AbsOK m
   dnN : ∀ (k : NIdx) (x : ConLeche.Name), dn k = some x → denoteN a.store.ns k = some x
@@ -95,7 +95,7 @@ theorem RInv.stageT {m : Mem} {a : AState} (h : RInv dn vis feR env fe E m a) : 
     ⟨h.abs.wk.2.1, h.abs.wk.2.2.1, h.abs.wk.2.2.2.1, h.abs.coreMemos, h.dnN⟩, h.abs.wk.2.2.2.2⟩
 
 theorem RInv.step {m m' : Mem} {a a' : AState} (h : RInv dn vis feR env fe E m a)
-    (hS : StageR vis feR m' a') (hA : AbsOK m') (hs : ConRon.Bridge.CoreStep env fe a a') :
+    (hS : StageR vis feR m' a') (hA : AbsOK m') (hs : ConRon.Bridge.CoreStep ConAgua.lim env fe a a') :
     RInv dn vis feR env fe E m' a' :=
   ⟨hS, hs.ok, h.ienv.mono hs.ext, hA, fun k x e => hs.ext.lss.ls.ns k x (h.dnN k x e)⟩
 
@@ -142,7 +142,7 @@ theorem ruleReads_rel (P : IotaRelProg p) (PF : IotaFrameProg p)
     (hrl : decRule (erecP m) rw.toNat = some rl) (hrlP : Frontend.denoteRule a.store rl = some rlP) :
     ∃ b a', (ruleReads feR cv rr mI.toNat rP.toNat i.toNat rl).run a = .ok (b, a') ∧
       RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧
-      ConRon.Bridge.CoreStep env fe a a' := by
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (ruleReads_specW p hf n _ vis q rok r1 r2 r3 r4 r5 r6 r7 mI rP i rw) hc
   rcases n with _ | n
@@ -313,7 +313,7 @@ theorem rulesRead_loop (P : IotaRelProg p) (PF : IotaFrameProg p)
       Frontend.denoteRules a.store (rules.drop i.toNat) = some rulesP → i ≤ rl →
       ∃ b a', (rulesRead feR cv rr mI.toNat rP.toNat (rules.drop i.toNat) i.toNat).run a = .ok (b, a') ∧
         RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧
-        ConRon.Bridge.CoreStep env fe a a'
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   | 0, m, m', a, i, r, _, hW, _, _, _, _, _, _, _ => by rw [rulesReadW.loop1.eq_1] at hW; cases hW
   | k + 1, m, m', a, i, r, rulesP, hW, hI, hcv, hrr, hrrP, hrs, hrsP, hi => by
     by_cases hc : i < rl
@@ -383,7 +383,7 @@ theorem rulesRead_rel (P : IotaRelProg p) (PF : IotaFrameProg p)
     (hrs : decRules (erecP m) ro.toNat rl.toNat = some rules)
     (hrsP : Frontend.denoteRules a.store rules = some rulesP) :
     ∃ b a', (rulesRead feR cv rr mI.toNat rP.toNat rules 0).run a = .ok (b, a') ∧
-      RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (rulesRead_specW p hf n _ vis q rok r1 r2 r3 r4 r5 r6 r7 mI rP ro rl) hc
   rcases n with _ | n
@@ -423,7 +423,7 @@ theorem recReads_rel (P : IotaRelProg p) (PF : IotaFrameProg p)
     (hc : callW p n "rec_reads" [vis, ciw] m = some (r, m')) (hI : RInv dn vis feR env fe E m a)
     (hci : decCI (erecP m) ciw.toNat = some ci) (hcP : Frontend.denoteCI a.store ci = some cP) :
     ∃ b a', (recReads feR ci).run a = .ok (b, a') ∧
-      RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (recReads_specW p hf n _ vis ciw) hc
   rcases n with _ | n
@@ -507,7 +507,7 @@ theorem recsRead_loop (P : IotaRelProg p) (PF : IotaFrameProg p)
       Frontend.denoteCIList a.store (recs.drop j.toNat) = some rsP → j ≤ l →
       ∃ b a', (recsRead feR (recs.drop j.toNat)).run a = .ok (b, a') ∧
         RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧
-        ConRon.Bridge.CoreStep env fe a a'
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   | 0, m, m', a, j, r, _, hW, _, _, _, _, _ => by rw [recsReadW.loop1.eq_1] at hW; cases hW
   | k + 1, m, m', a, j, r, rsP, hW, hI, hrs, hb, hrsP, hj => by
     by_cases hc : j < l
@@ -566,7 +566,7 @@ theorem recsRead_rel (P : IotaRelProg p) (PF : IotaFrameProg p)
     (hrs : decPL m (decCI (erecP m)) o.toNat l.toNat = some recs) (hb : o.toNat + l.toNat ≤ iwTop m)
     (hrsP : Frontend.denoteCIList a.store recs = some rsP) :
     ∃ b a', (recsRead feR recs).run a = .ok (b, a') ∧
-      RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      RInv dn vis feR env fe E m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (recsRead_specW p hf n _ vis o l) hc
   rcases n with _ | n
@@ -618,7 +618,7 @@ theorem blockReadsAt_rel (P : IotaRelProg p) (PF : IotaFrameProg p) (hP : BlockP
   obtain ⟨s1, rfl, -, hW1⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩) (bk_spec p hP.bk (n + 1) _ pp) c1
   obtain ⟨cis, a1, h1, hd1, hb1, hS1, hg1⟩ := bkW_ok hP hC.stage hq hsl.1 hmp hT.readL hT.den.sort hW1
   obtain ⟨p1, -, hcs⟩ := ConRon.Bridge.Inductives.blockConstants_run hok.state hok.pins hok.caches.readL hsh h1
-  have k1 : ConRon.Bridge.CheckOK false env fe a1 := ConRon.Bridge.CheckOK.monoF hok p1.ok p1.ext p1.cframe p1.pins
+  have k1 : ConRon.Bridge.CheckOK ConAgua.lim env fe a1 := ConRon.Bridge.CheckOK.monoF hok p1.ok p1.ext p1.cframe p1.pins
   have hA1 := hAb _ _ _ _ _ c1 hA
   -- the recursors
   have hqt : decBS (truncM m) pp.toNat = some bs := hq
@@ -641,7 +641,7 @@ theorem blockReadsAt_rel (P : IotaRelProg p) (PF : IotaFrameProg p) (hP : BlockP
   obtain ⟨p2, -, hrecsP⟩ := ConRon.Bridge.Inductives.blockRecs_run bs.recs pP.recs k1.state k1.pins
     (ConRon.Bridge.Inductives.dShape_ext p1.ext _ _ hsh)
     (ConRon.Bridge.Inductives.dRec_ext.list p1.ext _ _ (ConRon.Bridge.Inductives.dShape_inv hsh).2.1) h2
-  have k2 : ConRon.Bridge.CheckOK false env fe a2 := ConRon.Bridge.CheckOK.monoF k1 p2.ok p2.ext p2.cframe p2.pins
+  have k2 : ConRon.Bridge.CheckOK ConAgua.lim env fe a2 := ConRon.Bridge.CheckOK.monoF k1 p2.ok p2.ext p2.cframe p2.pins
   have hA2 := hAr _ _ _ _ _ c2 hA1
   have hcs2 := ConRon.Bridge.denoteCIList_mono p2.ext _ _ hcs
   have hrel2 : ConRon.Bridge.Inductives.EnvRel env fe a2.store := hrel.mono (p1.ext.trans p2.ext)

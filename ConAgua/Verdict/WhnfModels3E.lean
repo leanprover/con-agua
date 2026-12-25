@@ -1,6 +1,5 @@
 module
 
-import ConAgua.Arena.Verdict
 public import ConAgua.Arena.WhnfIotaRec
 public import ConAgua.Arena.WhnfIota
 import ConAgua.Arena.GrindAttr
@@ -9,8 +8,6 @@ import ConAgua.L.ModelGen
 import ConAgua.Checker.NoVerdictTree
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
-public import ConAgua.Checker.NoVerdictFns
-public import ConAgua.L.ErrSpec
 import all ConAgua.Arena.WhnfIota
 import all ConAgua.Arena.WhnfIotaRec
 
@@ -44,7 +41,6 @@ l_model irFamE_spec (p : Prog) (hf : p.lookup "iota_rec_fam" = some iotaRecFamL)
 
 l_model pmwE_spec (p : Prog) (hf : p.lookup "prepare_major_whnf" = some prepareMajorWhnfL)
   fns [hf ↦ pmwE list]
-  specs [callW_spec p n "lit_to_ctor_if_nat"]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE] unified
   nv [closedNV p _root_.L.Checker.nvFns = true, _root_.L.Checker.nv_mem]

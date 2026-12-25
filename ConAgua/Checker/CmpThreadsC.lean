@@ -22,12 +22,14 @@ open ConRon.Arena ConRon.Bridge
 namespace L.Arena
 
 /-- **The solution's keys in the store** (`SolKeysIn`), from its index denoting persistently and its
-mates related (`MatesRel`: every key persistent and denoting). -/
-theorem solKeysIn_of {m : Mem} {a : AState} {J : ISolution} {dsS : List ConLeche.Declaration}
-    {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)} (hR : ArenaR m a)
-    (hIS : IndexDenotes a.store J.idx (ConLeche.Cached.buildIndex false dsS.toArray))
-    (hpIS : PersIFBase J.idx.base) (hmt : MatesRel a.store J.mates matesU) : SolKeysIn m J :=
-  ⟨indexKeysIn_of hR hIS hpIS, fun n l e hn => by
+mates related (`SolRel`: every key persistent and denoting). -/
+theorem solKeysIn_of {m : Mem} {a : AState} {J : ISolution} {S : Option ConLeche.Solution}
+    (hR : ArenaR m a) (hS : SolRel a.store (some J) S) : SolKeysIn m J := by
+  cases S with
+  | none => exact hS.elim
+  | some S =>
+  obtain ⟨⟨_, _, -, hIS, hpIS, -⟩, hmt⟩ := hS
+  exact ⟨indexKeysIn_of hR hIS hpIS, fun n l e hn => by
     obtain ⟨nm, hdn, -⟩ := hmt.cover n l e
     exact nameIn_of hR (hmt.pers n l e).1 hdn hn⟩
 

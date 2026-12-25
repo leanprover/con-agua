@@ -309,7 +309,7 @@ theorem denoteCI_cv {st : EStore} {ci : IConstantInfo} {d : ConLeche.ConstantInf
 store's well-formedness, the caches and the pins of a `CheckOK` (at any index), the index's own
 `IFEnvOK`, the memory's half. -/
 theorem TwinOK.of_parts {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe fe2 : IFEnv}
-    {env env2 : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a)
+    {env env2 : ConLeche.Env} (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (hi : ConRon.Bridge.IFEnvOK env2 fe2 a) (hm : TwinMem dn m a) : TwinOK dn m a fe2 := by
   have hwf := hok.state.wf
   obtain ⟨rk, hw⟩ := hwf
@@ -352,7 +352,7 @@ caches, the pins, the environment index) and the memory's half. Every point of a
 con-ron's bridge lemmas give `CheckOK` (they carry it across the twin's operations) has `TwinOK`
 once the memory's half is kept. -/
 theorem TwinOK.of_check {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {fe : IFEnv}
-    {env : ConLeche.Env} (hok : ConRon.Bridge.CheckOK false env fe a) (hm : TwinMem dn m a) :
+    {env : ConLeche.Env} (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) (hm : TwinMem dn m a) :
     TwinOK dn m a fe :=
   TwinOK.of_parts hok hok.ienv hm
 
@@ -445,7 +445,7 @@ whose `TwinOK` the L side cannot track (store growth after a core call); `TwinOK
 structure StageC (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (env : ConLeche.Env)
     (m : Mem) (a : AState) : Prop where
   stage : StageR vis fe m a
-  check : ConRon.Bridge.CheckOK false env fe a
+  check : ConRon.Bridge.CheckOK ConAgua.lim env fe a
   mem : TwinMem dn m a
   flag : pinW m 0 ≠ 0
 

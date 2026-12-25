@@ -99,7 +99,7 @@ theorem crdW_ok (fe : IFEnv) (v po pl : Word) (pushed : List NIdx) {env : ConLec
     crdW n m v po pl o l = some (r, m') → StageR v fe m a → decHL m o.toNat l.toNat = some xs →
     o.toNat + l.toNat < 2 ^ 64 → o.toNat + l.toNat ≤ iwTop m → AbsOK m →
     decHL m po.toNat pl.toNat = some pushed → po.toNat + pl.toNat ≤ iwTop m → (∃ mp, maMR m mp) →
-    ConRon.Bridge.Inductives.ReadOK env fe a → Frontend.denoteEList a.store xs = some xsP →
+    ConRon.Bridge.Inductives.ReadOK ConAgua.lim env fe a → Frontend.denoteEList a.store xs = some xsP →
     ∃ b a', (xs.allM (crdT fe pushed)).run a = .ok (b, a') ∧ KeepPost v fe decW0B m m' a' r b ∧
       AbsOK m' ∧ (∃ mp, maMR m' mp) ∧ ConRon.Bridge.Inductives.PStep a a' := by
   induction n with
@@ -201,7 +201,7 @@ structure CrcPost (dn : NIdx → Option ConLeche.Name) (visR : Word) (feR : IFEn
   grow : IWGrow m m'
   abs : AbsOK m'
   ma : ∃ mp, maMR m' mp
-  core : ConRon.Bridge.CoreStep envR feR a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim envR feR a a'
 
 /-- What `class_rule_ok` gives besides the twin's rule `y` (from `m`, `a`): `CrcPost`'s facts and
 the rule returned as built (`gen` itself). -/
@@ -214,7 +214,7 @@ structure CrulePost (dn : NIdx → Option ConLeche.Name) (visR : Word) (feR : IF
   res : y = decI gen
   abs : AbsOK m'
   ma : ∃ mp, maMR m' mp
-  core : ConRon.Bridge.CoreStep envR feR a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim envR feR a a'
 
 section sims
 variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name}
@@ -269,7 +269,7 @@ theorem crc_ref (hp : CruleProg p) (hApd : ApdF p) {visR : Word} {feR : IFEnv}
   have hC3 := hC2.of_check hS3 hA3 hok6 hx6
   have c16 := (c14.trans c5).trans
     (⟨hok6, by rw [hst6]; exact Ext.refl _, rfl⟩ :
-      ConRon.Bridge.CoreStep envR feR a6 { a6 with caches := Caches.empty })
+      ConRon.Bridge.CoreStep ConAgua.lim envR feR a6 { a6 with caches := Caches.empty })
   refine RefE.bind_right (flushCaches_run a6) ?_
   -- the λ-telescope
   refine RefE.bindLift (fun _ => rfl) fun r4 m4 h4 => ?_

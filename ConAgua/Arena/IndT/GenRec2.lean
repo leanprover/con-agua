@@ -95,7 +95,7 @@ structure GrpPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
   cvs : decCVS m' r.tail cvGs
   abs : AbsOK m'
   rc : RcMR m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   den : ∃ (gP : ConLeche.ClassGen) (cvGsP : List ConLeche.ConstantVal), dClassGen a'.store G = some gP ∧
     cvGs.mapM (Frontend.denoteCV a'.store) = some cvGsP ∧ (∀ c ∈ cvGsP, env.find? c.name = none) ∧
     (∀ c ∈ cvGsP, ConLeche.reservedRecName c.name = false) ∧ ∀ f : Nat → Nat, ConLeche.EnvWF (ConLeche.consBlockRecsBare pP 0
@@ -519,7 +519,7 @@ theorem grpB_ref (P : GrcProgE p) (hF : FtProg p) (hWt : WhnfTopE p) (n : Nat) (
     ConRon.Bridge.Inductives.dMajor_ext (fun st e => denoteE st e) ConRon.Bridge.Inductives.dExt_denoteE
     (fun st => bs.formers.mapM (Frontend.denoteCV st) = some cvTasP)
     (fun hx h => ConRon.Bridge.Inductives.dExt_denoteCV.list hx _ _ h) (ConRon.Arena.classFormerTy V fe bs.formers)
-    (ConLeche.classFormerTy (ConLeche.pureOps .verified) (ConLeche.mkFEnv env) cvTasP)
+    (ConLeche.classFormerTy (ConLeche.pureOps (.verified ConAgua.lim)) (ConLeche.mkFEnv env) cvTasP)
     (fun m mP s₀ s' r hok hpre hrun => ConRon.Bridge.Inductives.classFormerTy_spec fe
       ConRon.Bridge.CoreSpec.of_core henv bs.formers cvTasP m mP s₀ s' r
       hok ⟨hpre.1, hpre.2⟩ hrun) ms2 Ms2P a3 _ _ hC3.check

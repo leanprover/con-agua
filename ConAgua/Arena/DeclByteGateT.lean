@@ -573,7 +573,7 @@ theorem cbo_ref (hN : ByteGateProg p) (hq : KnotStageProg p) (hcl : LeafClosed p
     dsimp only
     obtain ⟨hck1, hx1, hp1, -, cv', v', hint', hfindP, hv1⟩ :=
       ConRon.Bridge.checkByteOpAtFe2_bridge hC.check hok2 hnm hrun3
-    have hck4 : CheckOK false env
+    have hck4 : CheckOK ConAgua.lim env
         (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) a3 :=
       hck1.congr_find hsv.find hsv.tbls hsv.base (hsv.flags hC.check.ienv.flags)
     have hC45 : StageC dn vis

@@ -1,6 +1,5 @@
 module
 
-public import ConAgua.Arena.PoolJobsJ
 public import ConAgua.Arena.JobStart
 
 @[expose] public section
@@ -12,9 +11,8 @@ A phase of the sequential compared run is one `check_jobs(0, k)` call over every
 memory in the job relation. `checkJobs_refX` refines it to the twin's `checkJobList` in order,
 given con-ron's fold invariant at each job's view from the jobs before it:
 
-* `seq_foldS`, `seq_foldJ`: the invariant from the twin's jobs before it (the solution's: the
-  fold's prefix, `job_spec`; the challenge's at the solution: the mixed prefix, `job_specC`), from a
-  worker's state of the pool's driver state; the end state is one again.
+* the invariant comes from the twin's jobs before it (`seq_fold`, `Arena/PoolJobs.lean`), from a
+  worker's state of the pool's driver state; the end state is one again (`seq_worker`).
 * `cq_jobsOk`, `cq_jobsErr`: a returning call is the twin's list accepting (with the job relation
   and the record pool's growth at the end), a failing one the twin's list failing with its class.
 -/
@@ -25,134 +23,6 @@ open L L.Arena
 open ConRon.Arena ConRon.Bridge
 
 local notation "V" => ConLeche.CheckMode.verified
-
-section fold
-
-variable {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
-  {ds : Array IDeclaration} {dsP : List ConLeche.Declaration} {I : IStreamIndex} {s₁ : AState}
-  {σ : Type} {Rel : σ → AState → Prop} {Call : Nat → σ → σ → Prop}
-
-/-- **The solution's jobs in order keep the fold's prefix** (`checkJobs_seqE`'s induction): from a
-worker's state, an accepting list over `t‥t+c-1` after a prefix of length `t` ends in a worker's
-state after a prefix of length `t + c`. -/
-theorem seq_prefixS (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
-      (s₁ := s₁) Rel Call) :
-    ∀ (c t : Nat) (a a' : AState), WorkerOK s₁ a →
-      (PrefixOK false pinsP dsP t ∧ ((ConLeche.Cached.recsConsts false (dsP.take t)).map (·.name)).Nodup) →
-      t + c ≤ ds.size →
-      checkJobList V pins none I ds (List.range' t c) a = .ok (.ok (), a') →
-      WorkerOK s₁ a' ∧ PrefixOK false pinsP dsP (t + c) ∧
-        ((ConLeche.Cached.recsConsts false (dsP.take (t + c))).map (·.name)).Nodup := by
-  intro c
-  induction c with
-  | zero =>
-    intro t a a' hw hP _ hl
-    rw [List.range'_zero] at hl
-    cases hl
-    exact ⟨hw, hP⟩
-  | succ c ih =>
-    intro t a a' hw ⟨hPt, hndt⟩ hle hl
-    have htk : t < ds.size := by omega
-    rw [List.range'_succ] at hl
-    cases hrj : recordJob V pins none I t ds[t] a with
-    | error ce =>
-      have e1 : (checkJobList V pins none I ds (t :: List.range' (t + 1) c)) a =
-          .ok (.error (ce, t), AState.abandoned) := by
-        simp only [checkJobList, runJob, Array.getElem?_eq_getElem htk, hrj]
-      rw [show (checkJobList V pins none I ds (t :: List.range' (t + 1) c)) a = _ from hl] at e1
-      cases e1
-    | ok v =>
-      obtain ⟨u, a₁⟩ := v
-      cases u
-      rw [checkJobList_cons_ok htk hrj] at hl
-      obtain ⟨htk', hdk⟩ := H.hden t htk
-      obtain ⟨hw₁, env', hd⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd
-        H.hI H.hpI H.hal hw htk htk' hdk hPt.envWF hndt hrj
-      have := ih (t + 1) a₁ a' hw₁ (PrefixOK.step H.hpush htk' hPt hd hndt) (by omega) hl
-      rwa [show t + 1 + c = t + (c + 1) by omega] at this
-
-/-- The empty prefix. -/
-theorem prefixOK_zero (pinsP : List ConLeche.NatOpPinSet) (dsP : List ConLeche.Declaration) :
-    PrefixOK false pinsP dsP 0 ∧ ((ConLeche.Cached.recsConsts false (dsP.take 0)).map (·.name)).Nodup := by
-  have h0 : (ConLeche.Cached.recsConsts false ([] : List ConLeche.Declaration)).length = 0 := by
-    have := (ConLeche.Cached.buildIndex_spec (allow := false) (#[] : Array ConLeche.Declaration)).next
-    simpa [ConLeche.Cached.buildIndex] using this.symm
-  refine ⟨rfl, ?_⟩
-  rw [List.take_zero, List.eq_nil_of_length_eq_zero h0]
-  exact List.nodup_nil
-
-/-- **The solution's fold invariant at each job** from a worker's state `a`: after the jobs before
-it accepted in order. -/
-theorem seq_foldS (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
-      (s₁ := s₁) Rel Call) {a : AState} (hw : WorkerOK s₁ a) :
-    ∀ (t : Nat) (a' : AState), t < ds.size →
-      checkJobList V pins none I ds (List.range' 0 t) a = .ok (.ok (), a') →
-      ∃ env, FoldOK env (I.view t) (AM.st enterScratch a') := by
-  intro t a' ht hl
-  obtain ⟨hw', hP, hnd⟩ := seq_prefixS H t 0 a a' hw (prefixOK_zero pinsP dsP) (by omega) hl
-  rw [Nat.zero_add] at hP hnd
-  obtain ⟨htk', -⟩ := H.hden t ht
-  exact worker_foldOK H.hpinsOK H.hpersPins H.hI H.hpI htk' hP hnd hw'
-
-/-- **The solution's jobs in order end in a worker's state.** -/
-theorem seq_workerS (H : PoolHyps (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
-      (s₁ := s₁) Rel Call) {a a' : AState} (hw : WorkerOK s₁ a)
-    (hl : checkJobList V pins none I ds (List.range ds.size) a = .ok (.ok (), a')) : WorkerOK s₁ a' := by
-  rw [List.range_eq_range'] at hl
-  exact (seq_prefixS H ds.size 0 a a' hw (prefixOK_zero pinsP dsP) (by omega) hl).1
-
-variable {J : ISolution} {dsS : List ConLeche.Declaration}
-  {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)}
-
-/-- **The challenge's jobs in order keep the mixed prefix** (`pool_walkJ`'s induction). -/
-theorem seq_prefixJ (H : PoolHypsJ (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
-      (s₁ := s₁) (J := J) (dsS := dsS) (matesU := matesU) Rel Call) :
-    ∀ (c t : Nat) (a a' : AState), WorkerOK s₁ a →
-      MixedPrefix pinsP ⟨ConLeche.mkFEnv (ConLeche.streamEnv dsS), matesU⟩ dsP t →
-      t + c ≤ ds.size →
-      checkJobList V pins (some J) I ds (List.range' t c) a = .ok (.ok (), a') →
-      WorkerOK s₁ a' ∧ MixedPrefix pinsP ⟨ConLeche.mkFEnv (ConLeche.streamEnv dsS), matesU⟩ dsP (t + c) := by
-  intro c
-  induction c with
-  | zero =>
-    intro t a a' hw hP _ hl
-    rw [List.range'_zero] at hl
-    cases hl
-    exact ⟨hw, hP⟩
-  | succ c ih =>
-    intro t a a' hw hP hle hl
-    have htk : t < ds.size := by omega
-    rw [List.range'_succ] at hl
-    cases hrj : recordJob V pins (some J) I t ds[t] a with
-    | error ce =>
-      have e1 : (checkJobList V pins (some J) I ds (t :: List.range' (t + 1) c)) a =
-          .ok (.error (ce, t), AState.abandoned) := by
-        simp only [checkJobList, runJob, Array.getElem?_eq_getElem htk, hrj]
-      rw [show (checkJobList V pins (some J) I ds (t :: List.range' (t + 1) c)) a = _ from hl] at e1
-      cases e1
-    | ok v =>
-      obtain ⟨u, a₁⟩ := v
-      cases u
-      rw [checkJobList_cons_ok htk hrj] at hl
-      obtain ⟨htk', hdk⟩ := H.hden t htk
-      obtain ⟨hw₁, env', hst⟩ := job_specC H.hrec H.hpp H.hpinsOK H.hpersPins H.hal H.hpins H.hpd H.hI
-        H.hpI H.hIS H.hpIS H.hndS H.hmates hw htk htk' hdk hP hrj
-      have := ih (t + 1) a₁ a' hw₁ (MixedPrefix.step htk' hP hst) (by omega) hl
-      rwa [show t + 1 + c = t + (c + 1) by omega] at this
-
-/-- **The challenge's fold invariant at each job** from a worker's state `a`. -/
-theorem seq_foldJ (H : PoolHypsJ (pins := pins) (pinsP := pinsP) (ds := ds) (dsP := dsP) (I := I)
-      (s₁ := s₁) (J := J) (dsS := dsS) (matesU := matesU) Rel Call) {a : AState} (hw : WorkerOK s₁ a) :
-    ∀ (t : Nat) (a' : AState), t < ds.size →
-      checkJobList V pins (some J) I ds (List.range' 0 t) a = .ok (.ok (), a') →
-      ∃ env, FoldOK env (I.view t) (AM.st enterScratch a') := by
-  intro t a' ht hl
-  obtain ⟨hw', hP⟩ := seq_prefixJ H t 0 a a' hw (MixedPrefix.zero _ _ _) (by omega) hl
-  rw [Nat.zero_add] at hP
-  obtain ⟨htk', -⟩ := H.hden t ht
-  exact worker_foldOKJ H.hpinsOK H.hpersPins H.hI H.hpI htk' hP hw'
-
-end fold
 
 section jobs
 
@@ -171,7 +41,7 @@ theorem cq_jobsOk (hP : JobProg pins dn ds p) (hFD : FrontDecls ds) (hLD : Decls
     {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} (hR : JobPost pins dn ds J I a₀ m a)
     (hfold : ∀ (t : Nat) (a' : AState), t < ds.size →
       checkJobList V pins J I ds (List.range' 0 t) a = .ok (.ok (), a') →
-      ∃ env, FoldOK env (I.view t) (AM.st enterScratch a'))
+      ∃ env, FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a'))
     {r : List Word} {m' : Mem} (hc : callE p n "check_jobs" [0, hi] m = .ok (r, m')) :
     ∃ a', checkJobList V pins J I ds (List.range ds.size) a = .ok (.ok (), a') ∧
       JobPost pins dn ds J I a₀ m' a' ∧ ArrExt (erecP m) (erecP m') := by
@@ -196,7 +66,7 @@ theorem cq_jobsErr (hP : JobProg pins dn ds p) (hFD : FrontDecls ds) (hLD : Decl
     {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {a : AState} (hR : JobPost pins dn ds J I a₀ m a)
     (hfold : ∀ (t : Nat) (a' : AState), t < ds.size →
       checkJobList V pins J I ds (List.range' 0 t) a = .ok (.ok (), a') →
-      ∃ env, FoldOK env (I.view t) (AM.st enterScratch a'))
+      ∃ env, FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a'))
     {e : Err} (hc : callE p n "check_jobs" [0, hi] m = .error e) :
     ErrClaimV (checkJobList V pins J I ds (List.range ds.size)) a e := by
   have h := checkJobs_ref (j := 0) (hi := hi) hP hFD hLD hdn hpp hden hPD hrec hcrs (by omega) hn hR
@@ -220,10 +90,10 @@ theorem checkJobList_ok_sameEnter {J : Option ISolution} {l : List Nat} {a b a' 
 theorem fold_sameEnter {J : Option ISolution} {a b : AState} (h : SameEnter a b)
     (hf : ∀ (t : Nat) (b' : AState), t < ds.size →
       checkJobList V pins J I ds (List.range' 0 t) b = .ok (.ok (), b') →
-      ∃ env, FoldOK env (I.view t) (AM.st enterScratch b')) :
+      ∃ env, FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch b')) :
     ∀ (t : Nat) (a' : AState), t < ds.size →
       checkJobList V pins J I ds (List.range' 0 t) a = .ok (.ok (), a') →
-      ∃ env, FoldOK env (I.view t) (AM.st enterScratch a') := by
+      ∃ env, FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a') := by
   intro t a' ht hl
   obtain ⟨b', hb, hs⟩ := checkJobList_ok_sameEnter h hl
   rw [hs.st]

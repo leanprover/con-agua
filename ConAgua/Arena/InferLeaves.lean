@@ -493,10 +493,6 @@ def inferLitT (fe : IFEnv) (l : ConLeche.Literal) : AM EIdx :=
       else fail (.notImplemented
         "byte array literals before the ByteArray support declarations, or with a ByteArray that is not the structure ByteArray.mk (data : Array UInt8)")
 
-/-- The twin's `natSizeRefused` at the run's maximum. -/
-theorem natSizeRefused_run (n : Nat) (a : AState) :
-    (natSizeRefused n).run a = .ok (decide (natSizeBytes n > a.pins.maxNatSize), a) := rfl
-
 /-- `inferBody`'s `.lit` arm is `inferLitT`. -/
 @[refines_part ConRon.Arena.inferBody "lit"]
 theorem inferBody_lit (r : CoreFnsA) (fe : IFEnv) (d : Nat) (e : EIdx) (a : AState)

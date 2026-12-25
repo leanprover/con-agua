@@ -187,7 +187,7 @@ theorem cdmp_ref (hD : CdmpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
     hC.stage.check.env.strLit h45
   have hf45 := callW_leafFrame hcl (leaf_mem _ (by decide)) h45
   rw [hname] at hS45
-  have hck4 : CheckOK false env
+  have hck4 : CheckOK ConAgua.lim env
       (((fe.push ci).popTemp ci.name fe.idx[ci.name]?).setFlags fe.natLit fe.strLit) a3 :=
     (hC.check.mono hst3 hx3 hc3 hp3).congr_find hsv.find hsv.tbls hsv.base
       (hsv.flags hC.check.ienv.flags)

@@ -396,7 +396,7 @@ theorem cid_ref (P : CidProg2 p) {G : Prop} {dn : NIdx → Option ConLeche.Name}
     (hfC : ∀ f ∈ cidFrameCallees, f ∈ fsC)
     {N : Nat} (hN : N ≤ 2 ^ 62 + 1) {vis : Word} {fe : IFEnv} {m : Mem}
     {a : AState} {o l w : Word} {block : List IConstantInfo} {pins : List INatOpPinSet}
-    {env : ConLeche.Env} (hT : StageT dn vis fe m a) (hfold : ConRon.Bridge.FoldOK env fe a)
+    {env : ConLeche.Env} (hT : StageT dn vis fe m a) (hfold : ConRon.Bridge.FoldOK ConAgua.lim env fe a)
     (hdec : L.Front.decCIsR (erecP m) o.toNat l.toNat = some block) (hb : o.toNat + l.toNat < 2 ^ 64)
     (hden : ∃ x, Frontend.denoteDecl a.store (.indDecl block w.toNat) = some x) (hM : IndMemos m)
     (hlpd : BlockLpsDn dn block) :
@@ -442,9 +442,9 @@ theorem cid_ref (P : CidProg2 p) {G : Prop} {dn : NIdx → Option ConLeche.Name}
   generalize AM.res (ConRon.Arena.readBlock w.toNat block) a = x4 at hrun4 hR4 ⊢
   generalize AM.st (ConRon.Arena.readBlock w.toNat block) a = a4 at hrun4 hS4 ⊢
   obtain ⟨hps4, -, hq4⟩ := ConRon.Bridge.Inductives.readBlock_installS hfold.check hbP hrun4
-  have hchk4 : ConRon.Bridge.CheckOK false env fe a4 :=
+  have hchk4 : ConRon.Bridge.CheckOK ConAgua.lim env fe a4 :=
     ⟨hps4.ok, hfold.check.caches.monoF hps4.ext hps4.cframe, hfold.check.pins.mono hps4.ext hps4.pins,
-      hfold.check.ienv.mono hps4.ext⟩
+      hfold.check.ienv.mono hps4.ext, hps4.pins ▸ hfold.check.limit⟩
   have hf4 := hfC "read_block" (by simp [cidFrameCallees])
   obtain ⟨hIM4, -⟩ := armMemos_call hclC hf4 c4 hM hCM
   have hA4 : AbsOK s4.mem :=
@@ -517,7 +517,7 @@ theorem cid_ref (P : CidProg2 p) {G : Prop} {dn : NIdx → Option ConLeche.Name}
     obtain ⟨q1, q2, q3, q4, q5⟩ := hfold.persPins
     exact ⟨by rw [epins]; exact q1, by rw [epins]; exact q2, by rw [epins]; exact q3,
       by rw [epins]; exact q4, by rw [epins]; exact q5⟩
-  have hfold5 : ConRon.Bridge.FoldOK env fe₀ a5 :=
+  have hfold5 : ConRon.Bridge.FoldOK ConAgua.lim env fe₀ a5 :=
     ⟨c5', hfold.envWF, by rw [hfeq.1]; exact hfold.tblShape, hpp,
       ⟨fun k => by rw [hfeq.2.1 k, hfeq.1]; exact hfold.coh.1 k,
         fun k => by rw [hfeq.2.2.2, hfeq.1]; exact hfold.coh.2 k⟩,
@@ -550,7 +550,7 @@ theorem checkIndDecl_refinesC (P : CidProg2 p) {G : Prop} {dn : NIdx → Option 
     {a : AState} {o l w : Word} {r : List Word} {block : List IConstantInfo}
     {pins : List INatOpPinSet} {env : ConLeche.Env}
     (h : callW p n "check_ind_decl" [vis, o, l, w] m = some (r, m')) (hT : StageT dn vis fe m a)
-    (hfold : ConRon.Bridge.FoldOK env fe a)
+    (hfold : ConRon.Bridge.FoldOK ConAgua.lim env fe a)
     (hdec : L.Front.decCIsR (erecP m) o.toNat l.toNat = some block) (hb : o.toNat + l.toNat < 2 ^ 64)
     (hden : ∃ x, Frontend.denoteDecl a.store (.indDecl block w.toNat) = some x) (hM : IndMemos m)
     (hlpd : BlockLpsDn dn block) :

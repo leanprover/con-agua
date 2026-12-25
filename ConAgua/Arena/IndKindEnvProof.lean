@@ -350,7 +350,7 @@ by step, with the environments the stages return. -/
 theorem checkBlock_grow (hk : CoreSpec Arena.checkFuel)
     {env : Env} {fe fe' : IFEnv} {s s' : AState} {block : List IConstantInfo}
     {b : List ConstantInfo} {p₀ : Arena.BlockShape} {p₀P : ConLeche.BlockShape}
-    (hok : CheckOK false env fe s) (henv : EnvWF env) (hrel : EnvRel env fe s.store)
+    (hok : CheckOK ConAgua.lim env fe s) (henv : EnvWF env) (hrel : EnvRel env fe s.store)
     (hgate : TblGate fe)
     (hb : Frontend.denoteCIList s.store block = some b) (hp : dShape s.store p₀ = some p₀P)
     (hd : ∀ ms ∈ p₀P.members, ms.declared = ms.cvT)

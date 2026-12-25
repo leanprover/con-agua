@@ -19,10 +19,10 @@ import all ConAgua.Arena.Justify
 
 **The context** `ConeT dn vis fe J m a`: the job's stage with the twin's invariants (`StageT`),
 the twin's store well formed and read back (`StateOK`, `ReadOK`), the solution in memory (`SolR`),
-and the constants of both indices denoting (`FindDen`: what the comparisons `copy_b`/`refines_b`
+and the constants of both indices denoting (`FindDen`: what the comparisons `copy_of`/`refines`
 ask of their arguments).
 
-**The frames.** The comparisons (`refines_b`, `same_cv_up_to_levels`) give no frame of their own
+**The frames.** The comparisons (`refines`, `same_statement`) give no frame of their own
 (`CmpPost`); their call closure `cmpFns` writes outside the solution's rows, the walks' memos and
 stacks (`cmpKeep`) by a program hypothesis decided on the concrete program (`ConeProg.cmpClosed`).
 `entry_needs` writes the needs walk's state, the work pool, the record pool and `name_rec`'s
@@ -49,11 +49,11 @@ def cmpA : List TieredArray := checkerWordArrays.filter fun b => b ∉ cmpKeep
 (`220‥228`). -/
 def cmpC : List Word := ((List.range 1024).filter fun x => x < 220 ∨ 228 < x).map UInt64.ofNat
 
-/-- The call closure of `refines_b` and `same_cv_up_to_levels` in `checkerProg`, a literal list
+/-- The call closure of `refines` and `same_statement` in `checkerProg`, a literal list
 (127 functions; `scripts/core_fns.lean` with these roots prints it). -/
 def cmpFns : List FnName := [
   "app_find", "app_push", "b_eq", "caps_eq", "caps_eq_a", "caps_eq_b", "caps_eq_c", "ci_at_lps",
-  "ci_eq", "ci_eq_rest", "const_find", "const_push", "copy_b", "cv_at_lps", "cv_eq", "cv_lps",
+  "ci_eq", "ci_eq_rest", "const_find", "const_push", "copy_of", "cv_at_lps", "cv_eq", "cv_lps",
   "der_b", "ek_copy", "er_copy", "er_copy_er", "er_sl_at", "er_sl_eq", "er_to_iw", "erec_alloc",
   "erec_put", "fire_levels_at", "forall_find", "forall_push", "fvar_find", "fvar_push", "hint_eq",
   "ilp_clear", "ilp_find", "ilp_put", "ilpl_clear", "ilpl_find", "ilpl_put", "ilpls_clear",
@@ -66,9 +66,9 @@ def cmpFns : List FnName := [
   "lp_let_tail", "lp_lookup", "lp_proj", "lp_rb_let", "lp_substl", "ls_find", "ls_match",
   "ls_node", "ls_push", "lv_intern", "lv_node", "lv_sub_int", "max_find", "max_push", "mk_app",
   "mk_forall", "mk_lam", "mk_let", "mk_proj", "param_find", "param_levels", "param_levels_go",
-  "param_push", "pin_at", "pool_room", "proj_find", "proj_push", "refines_b", "reserved_contains",
+  "param_push", "pin_at", "pool_room", "proj_find", "proj_push", "refines", "reserved_contains",
   "reserved_from", "rule_eq_a", "rule_eq_b", "rule_eq_but_rhs", "rules_at_lps_go", "rules_eq",
-  "same_cv_up_to_levels", "sl_cons", "sl_contains", "sl_get", "sl_memo", "sl_nodup", "sle_go",
+  "same_statement", "sl_cons", "sl_contains", "sl_get", "sl_memo", "sl_nodup", "sle_go",
   "sls_go", "sls_memo", "sort_find", "sort_push", "spn_ls", "spn_pool", "spn_to_er", "succ_find",
   "succ_push", "zero_find", "zero_push"]
 
@@ -167,10 +167,10 @@ structure ConeT (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (
   sden : FindDen a.store J.find?
 
 /-- The context from the twin's invariants: `FoldOK`'s index denoting (the solution's lookups
-denoting, `hsden`: from `IFEnvOK envS (SolView J)` by `ISolution.find?_view`). -/
+denoting, `hsden`: from `IFEnvOK S.env (SolView J)` by `ISolution.find?_view`). -/
 theorem ConeT.of_twin {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv}
     {J : ISolution} {m : Mem} {a : AState} {env : ConLeche.Env}
-    (hT : StageT dn vis fe m a) (hF : ConRon.Bridge.FoldOK env fe a)
+    (hT : StageT dn vis fe m a) (hF : ConRon.Bridge.FoldOK ConAgua.lim env fe a)
     (hsden : FindDen a.store J.find?) (hJ : SolR m J) :
     ConeT dn vis fe J m a := by
   refine ⟨hT, hF.check.state, hF.check.readOK, hJ, fun n ci e => ?_, hsden⟩

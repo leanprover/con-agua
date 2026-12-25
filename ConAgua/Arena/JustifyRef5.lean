@@ -9,7 +9,7 @@ import all ConAgua.Arena.Justify
 # `cone_entry` and `cone_go` refine the twin's (lane compare, helper compare-cone)
 
 `cone_entry(w, vis)`: the input's constant (`env_find`), the solution's (`sol_find`), the
-comparison (`refines_b`), the tables (`find_table`, `sol_find_table`, `tbl_beq_p`), then what the
+comparison (`refines`), the tables (`find_table`, `sol_find_table`, `tbl_beq_p`), then what the
 name reads (`entry_needs`). `cone_go(f, vis)`: the loop over the stack `CWK`, each name looked up
 in the memo `csSch` (`cs_find`), compared (`cone_entry`), recorded (`cs_put`), and what it reads
 pushed (`cone_push`), against the twin's recursion `coneGo`.
@@ -163,13 +163,13 @@ theorem coneEntry_ok {n : Nat} {m m' : Mem} {a : AState} {w : Word} {r : List Wo
   rw [coneEntryW.k_sol_find.arm2 _ _ _ _ _ _ _ e2] at hW
   obtain ⟨ci', hci'⟩ := Option.ne_none_iff_exists'.mp (fun h => e2 (hs2n.mp h))
   obtain ⟨-, hd⟩ := (hs2s ci').mp hci'
-  -- `refines_b`
-  replace hW := opt_some hW (coneEntryW.k_refines_b.eq_1 ..)
+  -- `refines`
+  replace hW := opt_some hW (coneEntryW.k_refines.eq_1 ..)
   obtain ⟨⟨r3, m3⟩, c3, hW⟩ := hW
   obtain ⟨C, hdc⟩ := hC.fden _ _ hfi
   obtain ⟨C', hdd⟩ := hC.sden _ _ hci'
   obtain ⟨b3, a3, hrun3, hT3, hg3, hok3, hr3, hx3, hb3⟩ :=
-    refinesB_sim P.cmp n hC.T hC.ok hC.rd hci hd hdc hdd r3 m3 c3
+    refines_sim P.cmp n hC.T hC.ok hC.rd hci hd hdc hdd r3 m3 c3
   have hf3 : MemFrame coneA coneC m m3 := cmp_frame P (by decide) c3
   have hf3c : MemFrame cmpA cmpC m m3 := (run_memFrame P.cmpClosed (by decide) (run_of_callW c3)).1
   have hJ3 : SolR m3 J := hC.sol.growF hf3 coneA_sol coneC_sol hg3.erecGrow
@@ -184,13 +184,13 @@ theorem coneEntry_ok {n : Nat} {m m' : Mem} {a : AState} {w : Word} {r : List Wo
       else pure none).run a3 := by
     simp only [ConRon.Arena.coneEntry, hfi, hci', StateT.run_bind, hrun3, except_ok_bind]
   by_cases e3 : r3.headD 0 = 0
-  · rw [coneEntryW.k_refines_b.arm1 _ _ _ _ _ _ _ e3] at hW
+  · rw [coneEntryW.k_refines.arm1 _ _ _ _ _ _ _ e3] at hW
     obtain ⟨rfl, e⟩ := Prod.mk.inj (Option.some.inj hW)
     have hb : b3 = false := by cases hq : b3; rfl; exact absurd (hb3.mpr hq) (by simpa using e3)
     rw [hb] at hrun3'
     refine ⟨none, a3, by rw [hrun3']; rfl, by rw [← e]; exact hC3, by rw [← e]; exact hg3,
       by rw [← e]; exact hf3, by simp, by rw [← e]; exact hN3, fun _ h => nomatch h⟩
-  rw [coneEntryW.k_refines_b.arm2 _ _ _ _ _ _ _ e3] at hW
+  rw [coneEntryW.k_refines.arm2 _ _ _ _ _ _ _ e3] at hW
   have hb : b3 = true := hb3.mp e3
   rw [hb] at hrun3'
   simp only [↓reduceIte] at hrun3'

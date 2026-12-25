@@ -326,7 +326,7 @@ structure StrPinPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFE
     (env : ConLeche.Env) (m : Mem) (a : AState) (m' : Mem) (a' : AState) : Prop where
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
-  step : ConRon.Bridge.CoreStep env fe a a'
+  step : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   cr : L.Stubs.CrOK m'
 
 /-- **`check_str_cert_pin(po, pl, vis)` refines `checkStrCertPin` under `StageC`, both outcomes**,

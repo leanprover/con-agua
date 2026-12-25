@@ -9,8 +9,6 @@ import ConAgua.Checker.NoVerdictTree
 public import ConAgua.Checker.BuiltinRef
 import ConAgua.Checker.PreLoopWSStages
 import ConRon.Bridge.Frontend.Chunks
-public import ConAgua.Arena.Verdict
-public import ConAgua.Checker.NoVerdictFns
 public import ConAgua.Checker.PipePrelude
 import all ConAgua.Checker.Prelude
 

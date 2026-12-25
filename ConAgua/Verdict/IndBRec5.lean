@@ -76,7 +76,7 @@ structure CrsPost (dn : NIdx → Option ConLeche.Name) (visR : Word) (feR : IFEn
   dec : decEL m' r xs
   abs : AbsOK m'
   ma : ∃ mp, maMR m' mp
-  core : ConRon.Bridge.CoreStep env feR a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env feR a a'
 
 section sims
 variable {p : Prog} (hq : KnotStageProg p) (hApd : ApdF p) {dn : NIdx → Option ConLeche.Name}

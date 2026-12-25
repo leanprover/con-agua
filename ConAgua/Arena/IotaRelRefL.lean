@@ -46,11 +46,11 @@ theorem listLvlEq_loop (P : IotaRelProg p) (hf : p.lookup "list_lvl_eq" = some l
     {ao al bo bl : Word} {as bs : List EIdx} :
     ∀ (k : Nat) (m m' : Mem) (a : AState) (j : Word) (r : List Word),
       listLvlEqW.loop1 p k m ao al bo bl j = some (r, m') → StageR vis feR m a →
-      ConRon.Bridge.CheckOK false env fe a →
+      ConRon.Bridge.CheckOK ConAgua.lim env fe a →
       decHL m ao.toNat al.toNat = some as → ao.toNat + al.toNat ≤ iwTop m →
       decHL m bo.toNat bl.toNat = some bs → bo.toNat + bl.toNat ≤ iwTop m → j ≤ al → j ≤ bl →
       ∃ b a', (listLvlEq (as.drop j.toNat) (bs.drop j.toNat)).run a = .ok (b, a') ∧
-        StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a'
+        StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   | 0, m, m', a, j, r, hW, _, _, _, _, _, _, _, _ => by rw [listLvlEqW.loop1.eq_1] at hW; cases hW
   | k + 1, m, m', a, j, r, hW, hS, hok, ha, hab, hb, hbb, hja, hjb => by
     have hlen1 : as.length = al.toNat := decHL_length m ha
@@ -121,11 +121,11 @@ theorem listAnnEq_loop (P : IotaRelProg p) (hf : p.lookup "list_ann_eq" = some l
     {ao al bo bl : Word} {as bs : List EIdx} :
     ∀ (k : Nat) (m m' : Mem) (a : AState) (j : Word) (r : List Word),
       listAnnEqW.loop1 p k m vis ao al bo bl j = some (r, m') → StageR vis feR m a →
-      ConRon.Bridge.CheckOK false env fe a →
+      ConRon.Bridge.CheckOK ConAgua.lim env fe a →
       decHL m ao.toNat al.toNat = some as → ao.toNat + al.toNat ≤ iwTop m →
       decHL m bo.toNat bl.toNat = some bs → bo.toNat + bl.toNat ≤ iwTop m → j ≤ al → j ≤ bl →
       ∃ b a', (listAnnEq feR (as.drop j.toNat) (bs.drop j.toNat)).run a = .ok (b, a') ∧
-        StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a'
+        StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   | 0, m, m', a, j, r, hW, _, _, _, _, _, _, _, _ => by rw [listAnnEqW.loop1.eq_1] at hW; cases hW
   | k + 1, m, m', a, j, r, hW, hS, hok, ha, hab, hb, hbb, hja, hjb => by
     have hlen1 : as.length = al.toNat := decHL_length m ha
@@ -197,11 +197,11 @@ theorem listAnnEq_loop (P : IotaRelProg p) (hf : p.lookup "list_ann_eq" = some l
 theorem listLvlEq_rel (P : IotaRelProg p) (hf : p.lookup "list_lvl_eq" = some listLvlEqL) {n : Nat}
     {m m' : Mem} {a : AState} {ao al bo bl : Word} {r : List Word} {as bs : List EIdx}
     (hc : callW p n "list_lvl_eq" [ao, al, bo, bl] m = some (r, m')) (hS : StageR vis feR m a)
-    (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (ha : decHL m ao.toNat al.toNat = some as) (hab : ao.toNat + al.toNat ≤ iwTop m)
     (hb : decHL m bo.toNat bl.toNat = some bs) (hbb : bo.toNat + bl.toNat ≤ iwTop m) :
     ∃ b a', (listLvlEq as bs).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧ IWGrow m m' ∧
-      decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (listLvlEq_specW p hf n _ ao al bo bl) hc
   rcases n with _ | n
@@ -215,11 +215,11 @@ theorem listLvlEq_rel (P : IotaRelProg p) (hf : p.lookup "list_lvl_eq" = some li
 theorem listAnnEq_rel (P : IotaRelProg p) (hf : p.lookup "list_ann_eq" = some listAnnEqL) {n : Nat}
     {m m' : Mem} {a : AState} {ao al bo bl : Word} {r : List Word} {as bs : List EIdx}
     (hc : callW p n "list_ann_eq" [vis, ao, al, bo, bl] m = some (r, m')) (hS : StageR vis feR m a)
-    (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (ha : decHL m ao.toNat al.toNat = some as) (hab : ao.toNat + al.toNat ≤ iwTop m)
     (hb : decHL m bo.toNat bl.toNat = some bs) (hbb : bo.toNat + bl.toNat ≤ iwTop m) :
     ∃ b a', (listAnnEq feR as bs).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧ IWGrow m m' ∧
-      decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (listAnnEq_specW p hf n _ vis ao al bo bl) hc
   rcases n with _ | n
@@ -233,11 +233,11 @@ theorem listAnnEq_rel (P : IotaRelProg p) (hf : p.lookup "list_ann_eq" = some li
 theorem paramsAnnEq_rel (P : IotaRelProg p) {n : Nat} {m m' : Mem} {a : AState}
     {cnP q pdO pdL : Word} {r : List Word} {cv : IConstantVal} {pd : List EIdx}
     (hc : callW p n "params_ann_eq" [vis, cnP, q, pdO, pdL] m = some (r, m'))
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (hcv : decCV (erecP m) q.toNat = some cv)
     (hpd : decHL m pdO.toNat pdL.toNat = some pd) (hpdb : pdO.toNat + pdL.toNat ≤ iwTop m) :
     ∃ b a', (paramsAnnEq feR cnP.toNat cv pd).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧
-      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (paramsAnnEq_specW p P.pae n _ vis cnP q pdO pdL) hc
   rcases n with _ | n
@@ -314,12 +314,12 @@ theorem iotaPartsRel_rel (P : IotaRelProg p) {n : Nat} {m m' : Mem} {a : AState}
     {cv : IConstantVal} {rl : IRecRule} {x y : IIotaParts} {pd : List EIdx}
     (hc : callW p n "iota_parts_rel" [vis, cnP, q, rw, a1, a2, a3, a4, a5, a6, a7,
       b1, b2, b3, b4, b5, b6, b7, pdO, pdL] m = some (r, m'))
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (hx : decIPAt 0 m [a1, a2, a3, a4, a5, a6, a7] x) (hy : decIPAt 0 m [b1, b2, b3, b4, b5, b6, b7] y)
     (hcv : decCV (erecP m) q.toNat = some cv) (hrl : decRule (erecP m) rw.toNat = some rl)
     (hpd : decHL m pdO.toNat pdL.toNat = some pd) (hpdb : pdO.toNat + pdL.toNat ≤ iwTop m) :
     ∃ b a', (iotaPartsRel feR cnP.toNat cv rl x y pd).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧
-      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (iotaPartsRel_specW p P.ipr n _ vis cnP q rw a1 a2 a3 a4 a5 a6 a7 b1 b2 b3 b4 b5 b6 b7 pdO pdL) hc
   rcases n with _ | n

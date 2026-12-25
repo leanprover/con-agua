@@ -54,7 +54,7 @@ structure SctsPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 section sims
 variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name} {vis : Word}
@@ -182,7 +182,7 @@ theorem scts_refC (hP : SumProg p) (hV : CcvProg p) (hcr : CrfF p) (hCS : CcvSim
     RefE (VerdictCtxU p) (callE p n "check_sum_ctors" [vis, vis, T, lo, ll, nP, nIdx, rs, isP, lg, cvq, cO, cL] m)
       (checkSumCtors V fe fe (decI T) lps nP.toNat nIdx.toNat (decI rs) (isP != 0) (lg != 0) cvTa cs) a
       (fun rm _ a' => StageC dn vis fe env rm.2 a' ∧ IWGrow m rm.2 ∧ AbsOK rm.2 ∧
-        ConRon.Bridge.CoreStep env fe a a') := by
+        ConRon.Bridge.CoreStep ConAgua.lim env fe a a') := by
   have hM := scts_ref hq henv hOpf hLC hLT hApd hCrk hP hV hcr hCS T lo ll nP nIdx rs isP lg cvq lps cvTa
     hT hrs (ConLeche.Expr.WScoped.of_not_hasFvar hfv) n hn m a cO cL cs csP hC hlps hlb hta hcs hA hTP
     hlpsP hrsP hcvTaP hcsP hok₀

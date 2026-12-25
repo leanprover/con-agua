@@ -590,7 +590,7 @@ theorem decMV_view_expr (m : Mem) (t e c us q : Word) : (decMV m [t, e, c, us, q
 
 omit hp in
 /-- **`prepare_major_whnf` refines `prepareMajorWhnf`, both outcomes**: the errors are the `whnf`
-slot's and `major_to_ctor`'s (`lit_to_ctor_if_nat` has none); the view's record read in `m₀` (the
+slot's, `lit_to_ctor_if_nat`'s and `major_to_ctor`'s; the view's record read in `m₀` (the
 record pool kept since). -/
 theorem pmw_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : n ≤ 2 ^ 62)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
@@ -616,9 +616,11 @@ theorem pmw_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hnF : n ≤ F) (hn62 : 
     fun r5 m5 c5 h5 => RefE.after_core (w := id) h5 fun M5 hS5 _ => ?_
   dsimp only [pmwE.k_whnf]
   have e5 : erecP m5 = erecP m := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c5)
-  refine RefE.bind_callW (fun _ => rfl) (hc.litToCtorIfNat (N + 1) ⟨m5, Locals.init []⟩ _ dn vis fe M5
-    eb _ hS5 h5.resOk) fun r6 m6 c6 h6 => RefE.after_core (w := id) h6 fun M6 hS6 _ => ?_
-  have e6 : erecP m6 = erecP m5 := hE.erecP_eq (by simp [iotaKeptFns]) c6
+  refine RefE.bind_callE (s₀ := ⟨m5, Locals.init []⟩) (fun _ => rfl)
+    (hc.litToCtorIfNat (N + 1) ⟨m5, Locals.init []⟩ _ dn vis fe M5 eb _ hS5 h5.resOk)
+    (fun hG => hc.litToCtorIfNatE hG.nv (N + 1) ⟨m5, Locals.init []⟩ _ dn vis fe M5 eb _ hS5 h5.resOk)
+    fun r6 m6 c6 h6 => RefE.after_core (w := id) h6 fun M6 hS6 _ => ?_
+  have e6 : erecP m6 = erecP m5 := hE.erecP_eq (by simp [iotaKeptFns]) (callW_of_callE c6)
   dsimp only [pmwE.k_lit_to_ctor_if_nat]
   rw [← bind_pure (majorToCtor _ _ _ _ _ _ _ _)]
   have hr6 : decRules (erecP m6) ro.toNat rc.toNat = some rules := by rw [e6, e5]; exact hrules

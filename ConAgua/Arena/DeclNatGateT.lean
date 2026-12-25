@@ -277,7 +277,7 @@ theorem snpFe2_ref (hN : NatSubProg' p) (hcl : LeafClosed p) (hF2 : Fe2Closed p)
 the memory's half of `TwinOK` by the frame. -/
 theorem StageC.of_frame {vis vis' : Word} {fe fe' : IFEnv} {env : ConLeche.Env} {m m' : Mem}
     {a a' : AState} (h : StageC dn vis fe env m a) (hS : StageR vis' fe' m' a')
-    (hck : CheckOK false env fe' a') (hf : MemFrame leafA leafC m m')
+    (hck : CheckOK ConAgua.lim env fe' a') (hf : MemFrame leafA leafC m m')
     (hx : Ext a.store a'.store) : StageC dn vis' fe' env m' a' :=
   ⟨hS, hck,
     ⟨by rw [hf.size]; exact h.mem.erec, by rw [hf.size]; exact h.mem.spn,
@@ -364,7 +364,7 @@ theorem snp_ref (hN : SnpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) {vi
     hC.stage.check.env.strLit h45
   have hf45 := callW_leafFrame hcl (leaf_mem _ (by decide)) h45
   rw [hname] at hS45
-  have hck4 : CheckOK false env
+  have hck4 : CheckOK ConAgua.lim env
       (((fe.push ci).popTemp ci.name fe.idx[ci.name]?).setFlags fe.natLit fe.strLit) a3 :=
     (hC.check.mono hst3 hx3 hc3 hp3).congr_find hsv.find hsv.tbls hsv.base
       (hsv.flags hC.check.ienv.flags)

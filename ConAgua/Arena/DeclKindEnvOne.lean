@@ -249,7 +249,7 @@ theorem ciLvlDen_of_denote {st : EStore} {ci : IConstantInfo} {x : ConLeche.Cons
 
 theorem checkQuotRecord_env {env : ConLeche.Env} {fe fe' : IFEnv} {k : ConLeche.QuotKind}
     {cv : IConstantVal} {c : ConLeche.ConstantVal} {s s' : AState}
-    (hok : CheckOK false env fe s) (hg : TblGate fe) (hcv : Frontend.denoteCV s.store cv = some c)
+    (hok : CheckOK ConAgua.lim env fe s) (hg : TblGate fe) (hcv : Frontend.denoteCV s.store cv = some c)
     (h : checkQuotRecord fe k cv s = .ok (fe', s')) : EnvGrowDen s'.store fe fe' := by
   unfold checkQuotRecord at h
   obtain ⟨b1, s1, h1, k1⟩ := AM.bind_ok h
@@ -260,7 +260,7 @@ theorem checkQuotRecord_env {env : ConLeche.Env} {fe fe' : IFEnv} {k : ConLeche.
   · obtain ⟨_, _, h0, -⟩ := AM.bind_ok k2; exact (AM.fail_ok h0).elim
   try dsimp only at k2
   obtain ⟨b2, s2, h2, k3⟩ := AM.bind_ok k2
-  have hok1 : CheckOK false env fe s1 := hr1.checkOK hok
+  have hok1 : CheckOK ConAgua.lim env fe s1 := hr1.checkOK hok
   obtain ⟨e2, -⟩ := quotPredsOk_run hok1.state hok1.pins hok1.ienv h2
   subst e2
   try dsimp only at k3
@@ -271,7 +271,7 @@ theorem checkQuotRecord_env {env : ConLeche.Env} {fe fe' : IFEnv} {k : ConLeche.
   obtain ⟨b4, s4, h4, k4'⟩ := AM.bind_ok k4
   obtain ⟨hr4, -⟩ := quotFormOk_run hok1.state hok1.readOK hok1.pins hok1.ienv
     (denoteCV_ext hcv hr1.ext) h4
-  have hok4 : CheckOK false env fe s4 := hr4.checkOK hok1
+  have hok4 : CheckOK ConAgua.lim env fe s4 := hr4.checkOK hok1
   try dsimp only at k4'
   rcases AM.ite_ok k4' with ⟨-, k4''⟩ | ⟨-, k4''⟩
   rotate_left
@@ -301,7 +301,7 @@ theorem ciLvlDen_cv {st : EStore} {ci : IConstantInfo} (hci : ci.toConstantVal =
   ciLvlDen_of (by rw [hci]; exact (denoteCV_inv hcv).2.1) hnr
 
 theorem defnKind_env {v : EIdx} {h : ConLeche.ReducibilityHint}
-    (hok : FoldOK env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)
+    (hok : FoldOK ConAgua.lim env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)
     (hrun : checkDeclKind mode pins fe (.defnDecl cv v h) s = .ok (fe', s')) :
     EnvGrowDen s'.store fe fe' := by
   unfold checkDeclKind at hrun
@@ -340,7 +340,7 @@ theorem defnKind_env {v : EIdx} {h : ConLeche.ReducibilityHint}
         exact EnvGrowDen.push hsv4 hok.gate (ciLvlDen_cv rfl (by intros; simp) hcv)
 
 theorem thmKind_env {v : EIdx}
-    (hok : FoldOK env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)
+    (hok : FoldOK ConAgua.lim env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)
     (hrun : checkDeclKind mode pins fe (.thmDecl cv v) s = .ok (fe', s')) :
     EnvGrowDen s'.store fe fe' := by
   unfold checkDeclKind at hrun
@@ -352,7 +352,7 @@ theorem thmKind_env {v : EIdx}
   exact EnvGrowDen.push (sameView_refl fe) hok.gate (ciLvlDen_cv rfl (by intros; simp) hcv)
 
 theorem opaqueKind_env {v : EIdx}
-    (hok : FoldOK env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)
+    (hok : FoldOK ConAgua.lim env fe s) (hcv : Frontend.denoteCV s'.store cv = some c)
     (hrun : checkDeclKind mode pins fe (.opaqueDecl cv v) s = .ok (fe', s')) :
     EnvGrowDen s'.store fe fe' := by
   unfold checkDeclKind at hrun
@@ -370,7 +370,7 @@ theorem opaqueKind_env {v : EIdx}
     exact EnvGrowDen.push hsv1 hok.gate (ciLvlDen_cv rfl (by intros; simp) hcv)
 
 theorem quotKind_env {k : ConLeche.QuotKind}
-    (hok : FoldOK env fe s) (hcv : Frontend.denoteCV s.store cv = some c)
+    (hok : FoldOK ConAgua.lim env fe s) (hcv : Frontend.denoteCV s.store cv = some c)
     (hrun : checkDeclKind mode pins fe (.quotDecl k cv) s = .ok (fe', s')) :
     EnvGrowDen s'.store fe fe' := by
   unfold checkDeclKind at hrun
@@ -386,7 +386,7 @@ theorem pinAt_state {i : Nat} {n : NIdx} {s s' : AState} (h : pinAt i s = .ok (n
   · exact (AM.fail_ok k1).elim
 
 theorem axiomKind_env
-    (hok : FoldOK env fe s) (hcv0 : Frontend.denoteCV s.store cv = some c)
+    (hok : FoldOK ConAgua.lim env fe s) (hcv0 : Frontend.denoteCV s.store cv = some c)
     (hcv : Frontend.denoteCV s'.store cv = some c)
     (hrun : checkDeclKind mode pins fe (.axiomDecl cv) s = .ok (fe', s')) :
     EnvGrowDen s'.store fe fe' := by
@@ -434,7 +434,7 @@ theorem axiomKind_env
 
 /-- **A one-constant declaration's own checks grow the environment by `EnvGrowDen`**: the
 record's constant value `cv` denotes at the start and (by the store's extension) at the end. -/
-theorem oneKind_envGrowDen {d : IDeclaration} (hok : FoldOK env fe s)
+theorem oneKind_envGrowDen {d : IDeclaration} (hok : FoldOK ConAgua.lim env fe s)
     (hcv0 : Frontend.denoteCV s.store cv = some c) (hx : Ext s.store s'.store)
     (hd : d = .axiomDecl cv ∨ (∃ v h, d = .defnDecl cv v h) ∨ (∃ v, d = .thmDecl cv v) ∨
       (∃ v, d = .opaqueDecl cv v) ∨ ∃ k, d = .quotDecl k cv)

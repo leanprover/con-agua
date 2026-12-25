@@ -103,7 +103,7 @@ theorem cmpV_tjobSI {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
   have hCE : CjStepE PS.ipins (dnOf sG.store) PS.dsS PS.IS a₀ p :=
     cjStepE_of hJP hoS.front hLD hdn hrec hpp hds hden hPD (jobG_ofDn hinj hq pb hpb hpre)
   have hstep : ∀ (k : Nat) (r r' : Mem) (a : AState) (hk : k < PS.dsS.size), Rel r a → Call k r r' →
-      (∃ env, FoldOK env (PS.IS.view k) (AM.st enterScratch a)) →
+      (∃ env, FoldOK ConAgua.lim env (PS.IS.view k) (AM.st enterScratch a)) →
       ∃ a', recordJob VM PS.ipins none PS.IS k PS.dsS[k] a = .ok ((), a') ∧ Rel r' a' := by
     intro k r r' a hk hR ⟨n, rs, hn, hrun, hkept⟩ hfo
     have hk' : (UInt64.ofNat k).toNat = k := UInt64.toNat_ofNat_of_lt' (by simp only [UInt64.size]; omega)
@@ -126,17 +126,17 @@ theorem cmpV_tjobSI {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
       rw [hV.bytes, hb9, hF.bytes, ← Mem.arr8, hF.r7.since.keep.arr8]; exact loadMem_pb bS pb _
     · exact hB r j hz hI0
   -- the threads' runs below `j`: the fold's prefixes up to `j`
-  let ths' : List (Mem × List Nat) := ths.map fun t => (t.1, t.2.map (·.1.toNat))
-  have hinc' : ∀ t ∈ ths', t.2.Pairwise (· < ·) := by
+  let ths' : List (Mem × AState × List Nat) := ths.map fun t => (t.1, a'.worker, t.2.map (·.1.toNat))
+  have hinc' : ∀ t ∈ ths', t.2.2.Pairwise (· < ·) := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
     have := hinc t₀ ht₀
     rw [List.pairwise_map] at this ⊢
     exact this.imp fun h => UInt64.lt_iff_toNat_lt.mp h
-  have hpre := pool_prefix H hst ths'
+  have hpre := pool_prefix H ths'
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
-      exact hstart t₀.1 (hth t₀ ht₀).1 (hth t₀ ht₀).2.1)
+      exact ⟨hstart t₀.1 (hth t₀ ht₀).1 (hth t₀ ht₀).2.1, WorkerOK.start hst⟩)
     (fun t ht => by
       obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.mp ht
       exact threadRuns_chain B _ _ (hth t₀ ht₀).2.2.1)
@@ -145,10 +145,8 @@ theorem cmpV_tjobSI {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
       obtain ⟨t, ht, c', hc, hci⟩ := hbelow (UInt64.ofNat i) (by rw [UInt64.lt_iff_toNat_lt, hi64]; exact hi)
       exact ⟨_, List.mem_map_of_mem ht, List.mem_map.mpr ⟨c', hc, by rw [hci, hi64]⟩⟩)
   have hfold : ∀ x a, x < PS.dsS.size → x ≤ j.toNat → WorkerOK a' a →
-      ∃ env, FoldOK env (PS.IS.view x) (AM.st enterScratch a) := fun x a hx hxj hw => by
-    obtain ⟨hP, hnd⟩ := hpre x hxj
-    obtain ⟨hx', -⟩ := H.hden x hx
-    exact worker_foldOK H.hpinsOK H.hpersPins H.hI H.hpI hx' hP hnd hw
+      ∃ env, FoldOK ConAgua.lim env (PS.IS.view x) (AM.st enterScratch a) := fun x a hx hxj hw =>
+    H.foldOK hx (hpre x hxj) hw
   -- the thread's walk
   have walk : ∀ (cs : List (Word × Nat × Mem)) (r : Mem) (a : AState), Rel r a → WorkerOK a' a →
       ThreadFails B j n e r cs → (∀ c' ∈ cs, c'.1 < j) →
@@ -167,10 +165,7 @@ theorem cmpV_tjobSI {bC bS pb : ByteArray} (hpb : pb.size < 2 ^ 63) (PS : PhaseS
       obtain ⟨⟨a₁, hrj, X, hJ, hPB, hX⟩, hI'⟩ := runThr hJP.check_jobs hRS hds n' hn' a j' hj'
         (hfold _ a hj' (by omega) hw) _ rfl (hR _) rfl rfl hrun
       have hR' : Rel r' a₁ := fun j => ⟨X, hJ, hPB, fun t ht => (thr_next _ j hI' hkept (thr_ctl_next hrun) t ht).trans (hX t ht)⟩
-      obtain ⟨hP, hnd⟩ := hpre j'.toNat (by omega)
-      obtain ⟨hx', hdk⟩ := H.hden _ hj'
-      obtain ⟨hw', -⟩ := job_spec H.hrec H.hpp H.hpinsOK H.hpersPins H.hpins H.hpd H.hI
-        H.hpI H.hal hw hj' hx' hdk hP.envWF hnd hrj
+      obtain ⟨hw', -⟩ := H.job hw hj' (hpre j'.toNat (by omega)) hrj
       exact ErrClaimV.cons_ok hj' hrj
         (ih r' a₁ hR' hw' hrest fun c hc' => hc c (List.mem_cons_of_mem _ hc'))
   have hW := walk cs r₀ a'.worker (hstart r₀ hz hI0) (WorkerOK.start hst) hruns hcs

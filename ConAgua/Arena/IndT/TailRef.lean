@@ -267,7 +267,7 @@ theorem tail_rest (hP : TailProg p) (_hMc : McLook p) (P : GrcProgE p) (hF : FtP
     fun r4 _ m4 a4 c4 hrun4 ⟨_, hS4, hg4, hA4, _⟩ => ?_
   rw [ictlE.k_flush_caches.arm1]
   obtain ⟨hck4, i4, hst4⟩ := ConRon.Bridge.Inductives.ReadOK.flush
-    (⟨c1'.ok.state, c1'.ok.pins, hrel₂.ifenv⟩ : ConRon.Bridge.Inductives.ReadOK env₂ _ a1) hrun4
+    (⟨c1'.ok.state, c1'.ok.pins, hrel₂.ifenv, c1'.ok.limit⟩ : ConRon.Bridge.Inductives.ReadOK ConAgua.lim env₂ _ a1) hrun4
   have x04 : ConRon.Arena.Ext a.store a4.store := by rw [hst4]; exact c1'.ext
   have hC4 := L.Ind.StageC.ofView hC hS4 hA4 hck4 x04
   have hR4 := hRk _ (by simp [tailPreCallees]) _ _ _ _ _ c4 hR3

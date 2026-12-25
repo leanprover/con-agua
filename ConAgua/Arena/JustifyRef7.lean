@@ -294,14 +294,13 @@ and the walks' memory after it. -/
 @[refines ConRon.Arena.checkJustified]
 theorem cjs_ref (hq : KnotStageProg p) (hap : ApdF p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p)
     (hC : CcvSims p dn) {a : AState} {n : Nat} (hn : n ≤ 2 ^ 62) {m : Mem} {i : Word}
-    {cv : IConstantVal} {J : ISolution} {envS : ConLeche.Env}
-    {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)}
+    {cv : IConstantVal} {J : ISolution} {S : ConLeche.Solution}
     (hS : StageT dn vis fe m a) (hR : LoopR pins m a vis fe ds) (hi : i.toNat < ds.size)
     (hd : ds[i.toNat] = .axiomDecl cv) {c : ConLeche.ConstantVal}
-    (hcvd : Frontend.denoteCV a.store cv = some c) (hF : ∃ env, ConRon.Bridge.FoldOK env fe a)
+    (hcvd : Frontend.denoteCV a.store cv = some c) (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a)
     (hIM : IndMemos m) (hJ : SolR m J)
-    (hsol : ConRon.Bridge.IFEnvOK envS (ConRon.Bridge.SolView J) a)
-    (hm : ConRon.Bridge.MatesDen a.store J.mates matesU)
+    (hsol : ConRon.Bridge.IFEnvOK S.env (ConRon.Bridge.SolView J) a)
+    (hm : ConRon.Bridge.MatesDen a.store J.mates S.mates)
     (hcm : ConRon.Bridge.CvMatesDen a.store J.mates) (hWM : WalkMem m)
     (hnx : J.idx.next + 1 < 2 ^ 64) :
     RefE (CrsG p) (checkJustifiedE p n m i vis)
@@ -362,7 +361,7 @@ theorem cjs_ref (hq : KnotStageProg p) (hap : ApdF p) (hkp : CrKeep p) (hcrf : L
   obtain ⟨hst2, -⟩ := ConRon.Bridge.justifyWhy_run hFo.check hsol hm hcvd hrun2
   refine RefE.bind_right hrun2 ?_
   simp only
-  have hFo2 : ConRon.Bridge.FoldOK env fe a2 := hFo.step (hst2.checkOK hFo.check) hst2.pins
+  have hFo2 : ConRon.Bridge.FoldOK ConAgua.lim env fe a2 := hFo.step (hst2.checkOK hFo.check) hst2.pins
   have hcvd2 : Frontend.denoteCV a2.store cv = some c := ConRon.Bridge.denoteCV_ext hcvd hst2.ext
   -- the constant check
   have hcv2 : decCV (erecP m2) (q + CI.cv).toNat = some cv := by
@@ -460,12 +459,12 @@ theorem crs_ref (hP : CdProg pins dn ds p) (hFD : FrontDecls ds) (hLD : DeclsLps
     {N : Nat} (hN : N ≤ 2 ^ 62 + 1) {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
     {i : Word} (hi : i.toNat < ds.size) (hok : ConRon.Bridge.StateOK a)
     (hR : LoopR pins m a vis fe ds) (hS : StageT dn vis fe m a)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env fe a)
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a)
     (hden : ∃ x, Frontend.denoteDecl a.store (dsAt ds i) = some x)
     (hPD : ∃ pinsP, ConRon.Bridge.PinsDenote a.store pins pinsP) (hIM : IndMemos m)
-    {J : ISolution} {envS : ConLeche.Env} {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)}
-    (hJ : SolR m J) (hsol : ConRon.Bridge.IFEnvOK envS (ConRon.Bridge.SolView J) a)
-    (hm : ConRon.Bridge.MatesDen a.store J.mates matesU)
+    {J : ISolution} {S : ConLeche.Solution}
+    (hJ : SolR m J) (hsol : ConRon.Bridge.IFEnvOK S.env (ConRon.Bridge.SolView J) a)
+    (hm : ConRon.Bridge.MatesDen a.store J.mates S.mates)
     (hcm : ConRon.Bridge.CvMatesDen a.store J.mates) (hWM : WalkMem m)
     (hnx : J.idx.next + 1 < 2 ^ 64) :
     RefE (CdG pins dn ds p ∧ CrsG p) (checkRecordSolE p N m i vis)

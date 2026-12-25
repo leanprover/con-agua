@@ -71,12 +71,12 @@ def levelsRenamingL : FunDecl := lfn (q, r) locals (o, l, d) {
   return d
 }
 
-/-- `same_cv_up_to_levels(q, r)`: `sameCvUpToLevels cv cv'` (`q` the input's constant value,
+/-- `same_statement(q, r)`: `sameStatement cv cv'` (`q` the input's constant value,
 `r` the solution's): the same level parameters and equal, or a renaming apart and the solution's at
 the input's names (`cv_at_lps` into a fresh `CV.size`-word value) the input's. -/
--- con-ron: ConRon/Arena/Justify.lean:90-100 ConRon.Arena.sameCvUpToLevels
-@[no_expose, l_impl ConRon.Arena.sameCvUpToLevels]
-def sameCvUpToLevelsL : FunDecl := lfn (q, r) locals (e, d, z) {
+-- con-ron: ConRon/Arena/Justify.lean:90-100 ConRon.Arena.sameStatement
+@[no_expose, l_impl ConRon.Arena.sameStatement]
+def sameStatementL : FunDecl := lfn (q, r) locals (e, d, z) {
   e := call er_sl_eq(EREC⦃q + ⟪CV.lpsOff⟫⦄, EREC⦃q + ⟪CV.lpsLen⟫⦄,
     EREC⦃r + ⟪CV.lpsOff⟫⦄, EREC⦃r + ⟪CV.lpsLen⟫⦄);
   if e != 0 { e := call cv_eq(q, r); return e };
@@ -123,12 +123,12 @@ def isStmtKindL : FunDecl := lfn (p) locals () {
   return u64(EREC⦃p⦄ <= 2)
 }
 
-/-- `copy_b(d, c)`: `copyB ci' ci` (`d` the solution's constant record, `c` the input's): the same
+/-- `copy_of(d, c)`: `copyOf ci' ci` (`d` the solution's constant record, `c` the input's): the same
 level parameters and equal (`ci_eq`), or, for a definition, theorem or axiom at a name no pin
 reserves, a renaming apart and the solution's at the input's names (`ci_at_lps`) the input's. -/
--- con-ron: ConRon/Arena/Justify.lean:114-129 ConRon.Arena.copyB
-@[no_expose, l_impl ConRon.Arena.copyB]
-def copyBL : FunDecl := lfn (d, c) locals (e, s, a) {
+-- con-ron: ConRon/Arena/Justify.lean:114-129 ConRon.Arena.copyOf
+@[no_expose, l_impl ConRon.Arena.copyOf]
+def copyOfL : FunDecl := lfn (d, c) locals (e, s, a) {
   e := call er_sl_eq(EREC⦃c + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃c + ⟪CI.cv + CV.lpsLen⟫⦄,
     EREC⦃d + ⟪CI.cv + CV.lpsOff⟫⦄, EREC⦃d + ⟪CI.cv + CV.lpsLen⟫⦄);
   if e != 0 { e := call ci_eq(c, d); return e };
@@ -143,14 +143,14 @@ def copyBL : FunDecl := lfn (d, c) locals (e, s, a) {
   return e
 }
 
-/-- `refines_b(c, d)`: `refinesB ci ci'` (`c` the input's constant record, `d` the solution's): a
-copy (`copy_b`), or the input's an axiom and the solution's a definition, theorem or axiom other
+/-- `refines(c, d)`: `refines ci ci'` (`c` the input's constant record, `d` the solution's): a
+copy (`copy_of`), or the input's an axiom and the solution's a definition, theorem or axiom other
 than a compiler-trust operation (pin slots `43`, `44`) whose statement, as a fresh axiom record,
 it copies. -/
--- con-ron: ConRon/Arena/Justify.lean:131-144 ConRon.Arena.refinesB
-@[no_expose, l_impl ConRon.Arena.refinesB]
-def refinesBL : FunDecl := lfn (c, d) locals (e, s, n, t, a, b, x, ez) {
-  e := call copy_b(d, c);
+-- con-ron: ConRon/Arena/Justify.lean:131-144 ConRon.Arena.refines
+@[no_expose, l_impl ConRon.Arena.refines]
+def refinesL : FunDecl := lfn (c, d) locals (e, s, n, t, a, b, x, ez) {
+  e := call copy_of(d, c);
   if e != 0 { return 1 };
   if EREC⦃c⦄ != 0 { return 0 };
   s := call is_stmt_kind(d);
@@ -166,7 +166,7 @@ def refinesBL : FunDecl := lfn (c, d) locals (e, s, n, t, a, b, x, ez) {
   ez := call erec_put(x + ⟪CI.cv + CV.lpsOff⟫, EREC⦃d + ⟪CI.cv + CV.lpsOff⟫⦄);
   ez := call erec_put(x + ⟪CI.cv + CV.lpsLen⟫, EREC⦃d + ⟪CI.cv + CV.lpsLen⟫⦄);
   ez := call erec_put(x + ⟪CI.cv + CV.type⟫, t);
-  e := call copy_b(x, c);
+  e := call copy_of(x, c);
   return e
 }
 
@@ -210,7 +210,7 @@ def entryNeedsL : FunDecl := lfn (c, vis) locals (z, l, d, n, o, t) {
 }
 
 /-- `cone_entry(w, vis)`: `coneEntry`: `1` with what the name `w` reads on `NACC` (`entry_needs`)
-when the input's constant `w` (at the view `vis`) is the solution's (`refines_b`) with the same
+when the input's constant `w` (at the view `vis`) is the solution's (`refines`) with the same
 table (`tbl_beq_p`), `0` when it is not or either index lacks it. -/
 -- con-ron: ConRon/Arena/Justify.lean:226-241 ConRon.Arena.coneEntry
 @[no_expose, l_impl ConRon.Arena.coneEntry]
@@ -219,7 +219,7 @@ def coneEntryL : FunDecl := lfn (w, vis) locals (f, c, g, d, e, a, b, z) {
   if f == 0 { return 0 };
   (g, d) := call sol_find(w);
   if g == 0 { return 0 };
-  e := call refines_b(c, d);
+  e := call «refines»(c, d);
   if e == 0 { return 0 };
   a := call find_table(vis, w);
   b := call sol_find_table(w);
@@ -275,7 +275,7 @@ def coneGoL : FunDecl := lfn (f, vis) locals (h, n, fd, j, d, e, z) {
 
 /-- `justify_why(vis, q)`: `justifyWhy J fe cv` (`q` the statement's constant value, `vis` the
 input's view): `0` when the solution justifies it; `1` when the solution has no constant of its
-name, `2` when the solution's has another type (`same_cv_up_to_levels`), `3` when its type's cone
+name, `2` when the solution's has another type (`same_statement`), `3` when its type's cone
 (`needs_expr`, then `cone_go` from an empty `seen` at the fuel `CTL[225] + 1`) meets a name the
 solution does not declare alike. -/
 -- con-ron: ConRon/Arena/Justify.lean:261-277 ConRon.Arena.justifyWhy
@@ -283,7 +283,7 @@ solution does not declare alike. -/
 def justifyWhyL : FunDecl := lfn (vis, q) locals (g, d, e, z, r, n) {
   (g, d) := call sol_find(EREC⦃q⦄);
   if g == 0 { return 1 };
-  e := call same_cv_up_to_levels(q, d + ⟪CI.cv⟫);
+  e := call same_statement(q, d + ⟪CI.cv⟫);
   if e == 0 { return 2 };
   z := call needs_reset();
   z := call needs_expr(EREC⦃q + ⟪CV.type⟫⦄);
@@ -336,8 +336,8 @@ def checkRecordSolL : FunDecl := lfn (i, vis) locals (j, v) {
 /-- This module's functions. -/
 def justifyProg : Prog :=
   [("justifiable", justifiableL), ("levels_renaming", levelsRenamingL),
-   ("same_cv_up_to_levels", sameCvUpToLevelsL), ("tbl_eq", tblEqL), ("tbl_beq_p", tblBeqPL),
-   ("is_stmt_kind", isStmtKindL), ("copy_b", copyBL), ("refines_b", refinesBL),
+   ("same_statement", sameStatementL), ("tbl_eq", tblEqL), ("tbl_beq_p", tblBeqPL),
+   ("is_stmt_kind", isStmtKindL), ("copy_of", copyOfL), ("refines", refinesL),
    ("rec_names", recNamesL), ("entry_needs", entryNeedsL), ("cone_entry", coneEntryL),
    ("cone_push", conePushL), ("cone_go", coneGoL), ("justify_why", justifyWhyL),
    ("check_justified", checkJustifiedL), ("check_record_sol", checkRecordSolL)]

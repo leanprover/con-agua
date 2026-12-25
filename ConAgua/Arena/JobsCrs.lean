@@ -25,7 +25,7 @@ theorem crsSpec_of {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Nam
     (hq : KnotStageProg p) (hap : ApdF p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p)
     (hC : CcvSims p dn) (hW : ∃ F, "check_record_sol" ∈ F ∧ closedA p cdA cdC F = true) :
     CrsSpec pins dn ds p where
-  ref hFD hLD {N} hN {m} {a} {vis} {fe} {i} {J} {envS} {matesU} hi hok hR hS hF hden hPD hIM hJ hWM
+  ref hFD hLD {N} hN {m} {a} {vis} {fe} {i} {J} {S} hi hok hR hS hF hden hPD hIM hJ hWM
       hsol hm hcm hnx := by
     have hM := crs_ref P hP hFD hLD hq hap hkp hcrf hC hN hi hok hR hS hF hden hPD hIM hJ hsol hm hcm
       hWM hnx

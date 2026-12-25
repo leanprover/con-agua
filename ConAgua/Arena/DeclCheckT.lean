@@ -70,7 +70,7 @@ def ArmSpecT (p : Prog) (f : FnName) (d : IDeclaration) : Prop :=
   ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (s₀ : St) (a₀ : AState) (vis : Word) (fe : IFEnv)
     (i : Word), i.toNat < ds.size → ds[i.toNat]? = some d →
     ConRon.Bridge.StateOK a₀ → LoopR pins s₀.mem a₀ vis fe ds →
-    StageT dn vis fe s₀.mem a₀ → (∃ env, FoldOK env fe a₀) →
+    StageT dn vis fe s₀.mem a₀ → (∃ env, FoldOK ConAgua.lim env fe a₀) →
     (∃ x, Frontend.denoteDecl a₀.store d = some x) → (∃ pinsP, PinsDenote a₀.store pins pinsP) →
     IndMemos s₀.mem →
   ⦃fun s => s = s₀⦄ invoke p (exec p n) f [i, vis]
@@ -85,7 +85,7 @@ def ArmSpecE (p : Prog) (f : FnName) (d : IDeclaration) : Prop :=
   ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (m : Mem) (a₀ : AState) (vis : Word) (fe : IFEnv)
     (i : Word), i.toNat < ds.size → ds[i.toNat]? = some d →
     ConRon.Bridge.StateOK a₀ → LoopR pins m a₀ vis fe ds →
-    StageT dn vis fe m a₀ → (∃ env, FoldOK env fe a₀) →
+    StageT dn vis fe m a₀ → (∃ env, FoldOK ConAgua.lim env fe a₀) →
     (∃ x, Frontend.denoteDecl a₀.store d = some x) → (∃ pinsP, PinsDenote a₀.store pins pinsP) →
     IndMemos m → ∀ e, callE p n f [i, vis] m = .error e →
     ErrClaim (checkDeclKind V pins fe d) a₀ e
@@ -283,7 +283,7 @@ def IndArmSpec (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
     (fe : IFEnv) (env : ConLeche.Env) (block : List IConstantInfo) (nP : Nat) (o l w : Word)
     (r : List Word), l.toNat = block.length → w.toNat = nP →
     L.Front.decCIsR (erecP m) o.toNat l.toNat = some block → o.toNat + l.toNat < 2 ^ 64 →
-    FrontBlock block → StageT dn vis fe m a → ConRon.Bridge.StateOK a → FoldOK env fe a →
+    FrontBlock block → StageT dn vis fe m a → ConRon.Bridge.StateOK a → FoldOK ConAgua.lim env fe a →
     (∃ x, Frontend.denoteDecl a.store (.indDecl block nP) = some x) → BlockLpsDnA dn block →
     (∃ pinsP, PinsDenote a.store pins pinsP) →
     IndMemos m → callW p n "check_ind_decl" [vis, o, l, w] m = some (r, m') →
@@ -297,7 +297,7 @@ def IndArmSpecE (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop :=
     (fe : IFEnv) (env : ConLeche.Env) (block : List IConstantInfo) (nP : Nat) (o l w : Word),
     l.toNat = block.length → w.toNat = nP →
     L.Front.decCIsR (erecP m) o.toNat l.toNat = some block → o.toNat + l.toNat < 2 ^ 64 →
-    FrontBlock block → StageT dn vis fe m a → ConRon.Bridge.StateOK a → FoldOK env fe a →
+    FrontBlock block → StageT dn vis fe m a → ConRon.Bridge.StateOK a → FoldOK ConAgua.lim env fe a →
     (∃ x, Frontend.denoteDecl a.store (.indDecl block nP) = some x) → BlockLpsDnA dn block →
     (∃ pinsP, PinsDenote a.store pins pinsP) →
     IndMemos m → ∀ e, callE p n "check_ind_decl" [vis, o, l, w] m = .error e →
@@ -313,7 +313,7 @@ the same. The core's and the inductive stage's bridge theorems discharge it (`Co
 def DeclKindSpec : Prop :=
   ∀ {pins : List INatOpPinSet} {env : ConLeche.Env} {fe fe' : IFEnv} {s s' : AState}
     {pd : IDeclaration} {d : ConLeche.Declaration},
-    FoldOK env fe s → (∃ pinsP, PinsDenote s.store pins pinsP) →
+    FoldOK ConAgua.lim env fe s → (∃ pinsP, PinsDenote s.store pins pinsP) →
     Frontend.denoteDecl s.store pd = some d →
     checkDeclKind V pins fe pd s = .ok (fe', s') →
     ConRon.Bridge.StateOK s' ∧ Ext s.store s'.store ∧ s'.pins = s.pins
@@ -409,7 +409,7 @@ def CheckDeclSpecT : Prop :=
     ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (s₀ : St) (a₀ : AState) (vis : Word) (fe : IFEnv)
       (i : Word), i.toNat < ds.size → ConRon.Bridge.StateOK a₀ →
       LoopR pins s₀.mem a₀ vis fe ds → StageT dn vis fe s₀.mem a₀ →
-      (∃ env, FoldOK env fe a₀) → (∃ x, Frontend.denoteDecl a₀.store (dsAt ds i) = some x) →
+      (∃ env, FoldOK ConAgua.lim env fe a₀) → (∃ x, Frontend.denoteDecl a₀.store (dsAt ds i) = some x) →
       (∃ pinsP, PinsDenote a₀.store pins pinsP) → IndMemos s₀.mem →
     ⦃fun s => s = s₀⦄ invoke p (exec p n) "check_decl" [i, vis]
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (checkDecl mode pins fe (dsAt ds i)) a₀ ∧
@@ -428,7 +428,7 @@ theorem cd_arm {p : Prog} {pins : List INatOpPinSet} {dn : NIdx → Option ConLe
     {i : Word} (hi : i.toNat < ds.size)
     (hd : ds[i.toNat]? = some d) (hok : ConRon.Bridge.StateOK a)
     (hR : LoopR pins m a vis fe ds) (hS : StageT dn vis fe m a)
-    (hF : ∃ env, FoldOK env fe a) (hden : ∃ x, Frontend.denoteDecl a.store d = some x)
+    (hF : ∃ env, FoldOK ConAgua.lim env fe a) (hden : ∃ x, Frontend.denoteDecl a.store d = some x)
     (hPD : ∃ pinsP, PinsDenote a.store pins pinsP) (hIM : IndMemos m) :
     RefE (CdG pins dn ds p) (checkDeclKindE.k_check_ind_decl p (callE p n f [i, vis] m))
       (checkDeclKind V pins fe d) a (fun v x a' => CdkPost pins ds m v.1 x v.2 a') := by
@@ -454,7 +454,7 @@ theorem cdk_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
     {N : Nat} (hN : N ≤ 2 ^ 62 + 1) {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
     {i bo bl : Word} (hi : i.toNat < ds.size) (hok : ConRon.Bridge.StateOK a)
     (hR : LoopR pins m a vis fe ds) (hS : StageT dn vis fe m a)
-    (hF : ∃ env, FoldOK env fe a) (hden : ∃ x, Frontend.denoteDecl a.store ds[i.toNat] = some x)
+    (hF : ∃ env, FoldOK ConAgua.lim env fe a) (hden : ∃ x, Frontend.denoteDecl a.store ds[i.toNat] = some x)
     (hPD : ∃ pinsP, PinsDenote a.store pins pinsP) (hIM : IndMemos m)
     (hB : ∀ block nP, ds[i.toNat] = .indDecl block nP →
       L.Front.decCIsR (erecP m) bo.toNat bl.toNat = some block ∧ bo.toNat + bl.toNat < 2 ^ 64 ∧
@@ -561,7 +561,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
     {N : Nat} (hN : N ≤ 2 ^ 62 + 1) {m : Mem} {a : AState} {vis : Word} {fe : IFEnv}
     {i : Word} (hi : i.toNat < ds.size) (_hok : ConRon.Bridge.StateOK a)
     (hR : LoopR pins m a vis fe ds) (hS : StageT dn vis fe m a)
-    (hF : ∃ env, FoldOK env fe a) (hden : ∃ x, Frontend.denoteDecl a.store (dsAt ds i) = some x)
+    (hF : ∃ env, FoldOK ConAgua.lim env fe a) (hden : ∃ x, Frontend.denoteDecl a.store (dsAt ds i) = some x)
     (hPD : ∃ pinsP, PinsDenote a.store pins pinsP) (hIM : IndMemos m) :
     RefE (CdG pins dn ds p) (checkDeclE p N m i vis) (checkDecl V pins fe (dsAt ds i)) a
       (fun v x a' => CdPost pins ds m v.1 x v.2 a') := by
@@ -650,7 +650,7 @@ theorem cd_ref {pins : List INatOpPinSet} {dn : NIdx → Option ConLeche.Name}
   rw [checkDeclE.k_str_gate_before]
   have d0 := callW_of_callE c0
   have hf0 := hP.kindIn.frame (by decide) d0
-  have hFo0 : FoldOK env fe a0 := hFo.ofCore hR0.step
+  have hFo0 : FoldOK ConAgua.lim env fe a0 := hFo.ofCore hR0.step
   have hT0 : StageT dn vis fe m0 a0 := hR0.stage.stageT
   have hL0 : LoopR pins m0 a0 vis fe ds :=
     hR1.of_step hR0.stage.stage (hf0.mono kindA_sub (fun _ h => h)) hR0.grow.ext

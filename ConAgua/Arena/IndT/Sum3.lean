@@ -51,17 +51,17 @@ open ConRon.Bridge ConRon.Bridge.Inductives in
 `checkStructFieldSortsI_spec`, its middle: `readLevelM_pstep` twice; or nothing; or the zero pin
 and `lvlEq?_spec`). -/
 theorem sfbT_cstep {env : ConLeche.Env} {fe : IFEnv} {isProp large : Bool} {s : LIdx}
-    {idxArgs : List EIdx} {fv : EIdx} {u : LIdx} {a a' : AState} (hok : CheckOK false env fe a)
-    (h : (sfbT isProp large s idxArgs fv u).run a = .ok ((), a')) : CoreStep env fe a a' := by
+    {idxArgs : List EIdx} {fv : EIdx} {u : LIdx} {a a' : AState} (hok : CheckOK ConAgua.lim env fe a)
+    (h : (sfbT isProp large s idxArgs fv u).run a = .ok ((), a')) : CoreStep ConAgua.lim env fe a a' := by
   have h' : sfbT isProp large s idxArgs fv u a = .ok ((), a') := h
   unfold sfbT at h'
   cases isProp with
   | false =>
     simp only [Bool.not_false, ite_true] at h'
     obtain ⟨lu, s5, k5, z5⟩ := AM.bind_ok h'
-    have c5 : CoreStep env fe a s5 := (readLevelM_pstep hok.state k5).toCore hok
+    have c5 : CoreStep ConAgua.lim env fe a s5 := (readLevelM_pstep hok.state k5).toCore hok
     obtain ⟨ls, s6, k6, z6⟩ := AM.bind_ok z5
-    have c6 : CoreStep env fe s5 s6 := (readLevelM_pstep c5.ok.state k6).toCore c5.ok
+    have c6 : CoreStep ConAgua.lim env fe s5 s6 := (readLevelM_pstep c5.ok.state k6).toCore c5.ok
     cases hleq : ConLeche.Level.leq lu ls with
     | false =>
       simp only [hleq, Bool.false_eq_true, ite_false] at z6
@@ -86,7 +86,7 @@ theorem sfbT_cstep {env : ConLeche.Env} {fe : IFEnv} {isProp large : Bool} {s : 
       obtain ⟨vv, s6, k6, z6⟩ := AM.bind_ok z5
       obtain ⟨hok6, hst6, hp6, -⟩ :=
         AM.of_run (P := fun t => t = a) rfl k6 (Core.lvlEq?_spec a u z hok)
-      have c6 : CoreStep env fe a s6 := ⟨hok6, by rw [hst6]; exact Ext.refl _, hp6⟩
+      have c6 : CoreStep ConAgua.lim env fe a s6 := ⟨hok6, by rw [hst6]; exact Ext.refl _, hp6⟩
       split at z6
       · first
           | (obtain ⟨-, rfl⟩ := AM.pure_ok z6; exact c6)

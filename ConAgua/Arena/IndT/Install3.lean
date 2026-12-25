@@ -93,7 +93,7 @@ structure TelePost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
     (m : Mem) (a : AState) (r : List Word) (x : IConstantVal × LIdx) (m' : Mem) (a' : AState) : Prop where
   out : TeleOutC dn vis fe env m r x m' a'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 /-- What `check_block_teles` gives besides the checked formers `x` (from `m`, `a`): the stage, the
 growth, the formers' slice, `AbsOK`, the core step. -/
@@ -103,7 +103,7 @@ structure TelesPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEn
   grow : IWGrow m m'
   teles : PSlR decTele x (r.headD 0) (r.tail.headD 0) m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 section sims
 variable {p : Prog} (hq : KnotStageProg p) {dn : NIdx → Option ConLeche.Name} {vis : Word}
@@ -219,7 +219,7 @@ theorem checkBlockTele_refinesC (hP : CstProg p)
     ⦃fun r s' => LocEq s' s₀ ∧ AM.ok (ConRon.Arena.checkBlockTele V fe nP.toNat msh) a₀ ∧
       TeleOutC dn vis fe env s₀.mem r (AM.res (ConRon.Arena.checkBlockTele V fe nP.toNat msh) a₀) s'.mem
         (AM.st (ConRon.Arena.checkBlockTele V fe nP.toNat msh) a₀) ∧ AbsOK s'.mem ∧
-      ConRon.Bridge.CoreStep env fe a₀ (AM.st (ConRon.Arena.checkBlockTele V fe nP.toNat msh) a₀);
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ (AM.st (ConRon.Arena.checkBlockTele V fe nP.toNat msh) a₀);
       ⊤⦄ := by
   refine triple_post (RefE.triple (cbtE_spec p hp (n + 1) s₀ vis nP ms)
     (cbt_ref hq henv hV hcr hCS hApd hCrk hP n hn hC hms hA hmsP)) ?_

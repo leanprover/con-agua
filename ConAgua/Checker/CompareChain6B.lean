@@ -84,7 +84,7 @@ theorem buildR6 (hF : FoldOn bS pb sz PS.dsS PS.ipins PS.sE PS.IS PS.sF m₇ m) 
   have hT : TwinOK (dnOf sG.store) m' sG (bEnv ({} : IStreamIndex).base sG.pins 0 0) :=
     TwinOK.of_check (checkOK_congrFe (fe := ConRon.Bridge.driverFE sG.pins)
       (fun n => (bEnv_find_zero _ _ n).trans (emptyEnv_find _ n).symm)
-      (fun n => (bEnv_findTable_zero _ _ n).trans (emptyEnv_findTable _ n).symm) (bEnv_flags _ _) rfl hdrv)
+      (fun n => (bEnv_findTable_zero _ _ n).trans (emptyEnv_findTable _ n).symm) (bEnv_flags _ _) rfl (driverOK_lim hdrv ho.lim))
       ⟨sz63 _ (by decide), sz63 _ (by decide), sz63 _ (by decide),
         (h.coreMemos hF hK).frame hf (by simp) (by decide),
         fun k x hk => by simp only [dnOf] at hk; split at hk <;> simp_all⟩

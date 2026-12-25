@@ -23,9 +23,17 @@ evaluation of loops, no non-standard axioms. It differs from the default of con-
 in the loops only (`--no-loop-partial-evaluation` there). -/
 def config : ConLeche.Cached.Config where
   mode := .verified
-  maxNatSize := ConLeche.Cached.maxNatSizeDefault
+  maxNatSize := ConLeche.maxNatSizeDefault
   loopPartialEval := false
   allowAxioms := false
+
+/-- With a solution or without, no axiom of the input is installed. -/
+theorem config_installs {α : Type} (S : Option α) : config.toCheckConfig.installs S = false := by
+  cases S <;> rfl
+
+/-- **The limit on the size of `Nat` numerals**, in bytes: the default one (128 MiB). con-ron's
+invariants of a check name it. -/
+abbrev lim : Nat := ConLeche.maxNatSizeDefault
 
 /-- The state with the configuration written to the pin table, as `internAllPins` starts. -/
 def withConfig (a : ConRon.Arena.AState) : ConRon.Arena.AState :=
@@ -35,7 +43,7 @@ def withConfig (a : ConRon.Arena.AState) : ConRon.Arena.AState :=
 
 /-- **The pin table holds the configuration** `config`. -/
 structure PinsCfg (p : ConRon.Arena.Pins) : Prop where
-  max : p.maxNatSize = ConLeche.Cached.maxNatSizeDefault
+  max : p.maxNatSize = ConLeche.maxNatSizeDefault
   axioms : p.allowAxioms = false
   loops : p.loopPartialEval = false
 

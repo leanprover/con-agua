@@ -129,7 +129,7 @@ structure SrPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) 
   stage : StageC dn vis fe env m' a'
   grow : IWGrow m m'
   abs : AbsOK m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 theorem SrPost.refl {m : Mem} {a : AState} (hC : StageC dn vis fe env m a) (hA : AbsOK m) :
     SrPost dn vis fe env m a m a :=
@@ -455,7 +455,7 @@ theorem rtyc_ref (hP : StrTyProg p) (hq : KnotStageProg p) (henv : ConLeche.EnvW
     (ensureSortC_rsim hq henv N (by omega) hC4 hA4 0 _ hH4 hw4 hsc4)
     fun r5 m5 x5 a5 _ _ ⟨hC5, hg5, _, hA5, c5, _⟩ => ?_
   dsimp only [rtycE.k_ensure_sort_core] at hC5 hg5 hA5 ⊢
-  have c15 : ConRon.Bridge.CoreStep env fe a a5 :=
+  have c15 : ConRon.Bridge.CoreStep ConAgua.lim env fe a a5 :=
     ((((p1.trans p2).trans p3).toCore hC.check).trans c4).trans c5
   -- the two openings
   refine RefE.bindSim (fun _ => rfl) (opa_sim hP N hC5 hA5 n s hs (denote_ext hsP c15.ext))
@@ -547,7 +547,7 @@ theorem ra_ref (hq : KnotStageProg p) (henv : ConLeche.EnvWF env)
       exact fun hG => uce_errClaim_hi hG.uce hG.nv hC3'.arena.base hC3'.pins hs (by decide) h10 _
     · exact RefE.of_cls0 rfl
   -- the two inferences
-  have c13 : ConRon.Bridge.CoreStep env fe a a3 := ((p1.trans p2).trans p3).toCore hC.check
+  have c13 : ConRon.Bridge.CoreStep ConAgua.lim env fe a a3 := ((p1.trans p2).trans p3).toCore hC.check
   refine RefE.bindCall (fun _ => rfl)
     (fun hG _ h4 => hG.core.inferTypeCore N (by omega) hC3.stageT 0 s hs _ h4)
     (inferC_rsim hq henv N (by omega) hC3 hA3 0 s hs (denote_ext hsP c13.ext) hws)

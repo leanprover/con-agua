@@ -73,7 +73,7 @@ structure RmPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) 
   stage : StageC dn vis fe env v.2 a'
   grow : IWGrow m v.2
   abs : AbsOK v.2
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   dec : DecB (fun m => decMSB m v.1.toNat) v.2 ms
   top : v.1.toNat + 5 ≤ iwTop v.2
 

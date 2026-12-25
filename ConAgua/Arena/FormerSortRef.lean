@@ -12,7 +12,6 @@ import ConAgua.Checker.NoVerdictTree
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import all ConAgua.Arena.WhnfIota
-public import ConAgua.Checker.NoVerdictFns
 public import ConAgua.Arena.RefECore
 public import ConAgua.Arena.KnotE
 import ConAgua.L.WordOff

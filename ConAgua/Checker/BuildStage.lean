@@ -213,6 +213,8 @@ structure StagesOut (sE : AState) (ds : Array IDeclaration) (ipins : List INatOp
   pp : ConRon.Bridge.PersPins sE
   /-- No axiom of the input is installed (`ConAgua.config`). -/
   al : sE.pins.allowAxioms = false
+  /-- The maximum `Nat` size is the default one (`ConAgua.config`). -/
+  lim : sE.pins.maxNatSize = ConAgua.lim
   pinsDn : ConRon.Bridge.PinsDenote sE.store ipins pins
   pps : ConRon.Bridge.PersPinSets ipins
   pd : ∀ x ∈ ds.toList, ConRon.Bridge.PersDecl x
@@ -227,9 +229,9 @@ theorem StagesOut.flat {b : ByteArray} {sA : AState} {pre : PreludeIx} {sB : ASt
     {pins : List ConLeche.NatOpPinSet} {ipins : List INatOpPinSet} {sE : AState}
     (hpx : TwinPrefix b sA pre sB rc sC ds sD pins ipins sE) : StagesOut sE ds ipins pins := by
   obtain ⟨hA, hB, hC, hD, hE⟩ := hpx
-  obtain ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, _rc, _preC, -, -, hden⟩ :=
+  obtain ⟨hoff, hdrv, hpp, hal, hlim, hpdn, hpps, hpd, _rc, _preC, -, -, hden⟩ :=
     ConRon.Bridge.stages_frame (chunks := [b]) hA hB hC hD hE
-  exact ⟨hoff, hdrv, hpp, hal, hpdn, hpps, hpd, ⟨_, hden⟩, (prefix_caches ⟨hA, hB, hC, hD, hE⟩).1,
+  exact ⟨hoff, hdrv, hpp, hal, hlim, hpdn, hpps, hpd, ⟨_, hden⟩, (prefix_caches ⟨hA, hB, hC, hD, hE⟩).1,
     frontDecls_of_prefix ⟨hA, hB, hC, hD, hE⟩, prefix_quotU ⟨hA, hB, hC, hD, hE⟩⟩
 
 /-- **The index build's start**: after the stages up to `intern_all_pins` (memory `m`, the twin's
@@ -255,7 +257,7 @@ theorem buildR_of_out {b pb : ByteArray} {sz : TieredArray → Nat} (hsz : ∀ s
   have hT : TwinOK (dnOf sE.store) m sE (bEnv ({} : IStreamIndex).base sE.pins 0 0) :=
     TwinOK.of_check (checkOK_congrFe (fe := ConRon.Bridge.driverFE sE.pins)
       (fun n => (bEnv_find_zero _ _ n).trans (emptyEnv_find _ n).symm)
-      (fun n => (bEnv_findTable_zero _ _ n).trans (emptyEnv_findTable _ n).symm) (bEnv_flags _ _) rfl hdrv)
+      (fun n => (bEnv_findTable_zero _ _ n).trans (emptyEnv_findTable _ n).symm) (bEnv_flags _ _) rfl (driverOK_lim hdrv ho.lim))
       ⟨sz63 _ (by decide), sz63 _ (by decide), sz63 _ (by decide), since_coreMemos hS hctl,
         fun k x hk => by simp only [dnOf] at hk; split at hk <;> simp_all⟩
   have hS0 : L.Ind.StageR 0 bEnvZ m sE :=

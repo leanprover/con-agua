@@ -395,7 +395,7 @@ theorem colg_ref {p : Prog} (hP : ColgProg p) (hcl : LeafClosed p) (hkp : CrKeep
   have hf7 := callW_leafFrame hcl (leaf_mem _ (by decide)) h7
   have hCr7 := hkp.call (im_mem _ rfl) h7 hCr6
   rw [hname] at hS7 hsv
-  have hck7 : CheckOK false env
+  have hck7 : CheckOK ConAgua.lim env
       (((fe.push ci).popTemp (decI n) fe.idx[decI n]?).setFlags fe.natLit fe.strLit) a5 :=
     c5.ok.congr_find hsv.find hsv.tbls hsv.base (hsv.flags hC2.check.ienv.flags)
   have hC7 : StageC dn vis

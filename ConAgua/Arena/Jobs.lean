@@ -2,7 +2,7 @@ module
 
 public import ConAgua.Arena.IndexBuild
 public import ConRon.Bridge.Checker.Pooled
-public import ConRon.Bridge.Compare.Record
+public import ConRon.Bridge.Checker.Pool
 public import ConAgua.Arena.JustifyRef7
 import ConAgua.Census.Attr
 import ConAgua.Arena.RefWalk
@@ -31,8 +31,8 @@ con-ron #143: every record's check is a job at the stream index's view of its po
 * `recordJob_ref`: `record_job(k)` refines `recordJob` of record `k`, both outcomes, from `JobR`
   and `FoldOK` at the view of `k` (con-ron's `RecordSpec` takes the same).
 * `checkJobs_ref`: `check_jobs(j, hi)` over the jobs `j‥hi - 1`, as a chain of jobs that each
-  refine `recordJob` where `FoldOK` holds at their view: con-ron's `pooled_fold` turns such a
-  chain into the pure fold's accept (the set theory supplies `FoldOK`, `view_foldOK`).
+  refine `recordJob` where `FoldOK` holds at their view: the pool's induction (`pool_prefix`,
+  `Arena/PoolJobs.lean`) turns such chains into a run of con-leche's specification.
 -/
 
 set_option experimental.vcgen true
@@ -156,29 +156,29 @@ theorem JSol.frameX {A : List TieredArray} {C : List Word} {m m' : Mem} {J : Opt
 
 /-! ## The twin's facts of a job's solution -/
 
-open ConRon.Bridge (RecordSpec RecordSpecC IFEnvOK SolView MatesDen) in
-/-- **What a job's twin side takes of the run's solution**, at the job's state `a`: without one,
-con-ron's `RecordSpec`; with one, `RecordSpecC` against the solution's environment `envS` and the
-mates `matesU`, whose index's view (`SolView`) and mates denote at every persistent extension of
-`a` (con-ron's `job_specC` takes them from `solView_ok` and `MatesRel`), every mate handle denoting
-(`CvMatesDen`, for the verdict: the cone's culprit reads back). -/
-def JobSpec (pins : List INatOpPinSet) (pinsP : List ConLeche.NatOpPinSet) :
-    Option ISolution → AState → Prop
-  | none, _ => RecordSpec false pins pinsP
-  | some J, a => ∃ envS matesU, RecordSpecC pins pinsP J envS matesU ∧
-      ∀ s : AState, ConRon.Bridge.StateOK s → ConRon.Bridge.PExt a.store s.store →
-        IFEnvOK envS (SolView J) s ∧ MatesDen s.store J.mates matesU ∧
-          ConRon.Bridge.CvMatesDen s.store J.mates
+open ConRon.Bridge (RecordSpec SolAt) in
+/-- **What a job's twin side takes of the run's solution**, at the job's state `a`: con-ron's
+`RecordSpec` against a solution of con-leche's or none (`S`), which the twin's stands for at every
+persistent extension of `a` (`SolAt`; con-ron's `job_spec` takes it from `SolRel.at`), every mate
+handle denoting (`CvMatesDen`, for the verdict: the cone's culprit reads back). -/
+def JobSpec (pins : List INatOpPinSet) (pinsP : List ConLeche.NatOpPinSet)
+    (J : Option ISolution) (a : AState) : Prop :=
+  ∃ S, RecordSpec ConAgua.config.toCheckConfig pins pinsP J S ∧
+    ∀ s : AState, ConRon.Bridge.StateOK s → ConRon.Bridge.PExt a.store s.store →
+      SolAt s J S ∧ ∀ J' ∈ J, ConRon.Bridge.CvMatesDen s.store J'.mates
+
+/-- `JobSpec` without a solution. -/
+theorem JobSpec.none {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet} {a : AState}
+    (h : ConRon.Bridge.RecordSpec ConAgua.config.toCheckConfig pins pinsP none none) :
+    JobSpec pins pinsP none a :=
+  ⟨.none, h, fun _ _ _ => ⟨trivial, fun _ h => nomatch h⟩⟩
 
 /-- `JobSpec` at a persistent extension. -/
 theorem JobSpec.pmono {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
     {J : Option ISolution} {a a' : AState} (h : JobSpec pins pinsP J a)
-    (hx : ConRon.Bridge.PExt a.store a'.store) : JobSpec pins pinsP J a' := by
-  cases J with
-  | none => exact h
-  | some J =>
-    obtain ⟨envS, matesU, hC, hall⟩ := h
-    exact ⟨envS, matesU, hC, fun s hs hx' => hall s hs (hx.trans hx')⟩
+    (hx : ConRon.Bridge.PExt a.store a'.store) : JobSpec pins pinsP J a' :=
+  let ⟨S, hC, hall⟩ := h
+  ⟨S, hC, fun s hs hx' => hall s hs (hx.trans hx')⟩
 
 /-! ## The job relation -/
 
@@ -186,23 +186,19 @@ open L.Front (DECL DLP DeclsF)
 
 local notation "V" => ConLeche.CheckMode.verified
 
-/-- **A record's check at a job's view, bridged** (`RecordSpec`/`RecordSpecC` by the solution):
+/-- **A record's check at a job's view, bridged** (`RecordSpec`):
 an accepted `recordCheck` leaves the store invariant, an append and the pins. -/
 theorem JobSpec.keep {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
     {J : Option ISolution} {a s s' : AState} (h : JobSpec pins pinsP J a)
     (hx : ConRon.Bridge.PExt a.store s.store) (hok : ConRon.Bridge.StateOK s)
     {env : ConLeche.Env} {I : IStreamIndex} {k : Nat} {pd : IDeclaration} {d : ConLeche.Declaration}
-    (hF : ConRon.Bridge.FoldOK env (I.view k) s) (hal : s.pins.allowAxioms = false)
+    (hF : ConRon.Bridge.FoldOK ConAgua.lim env (I.view k) s) (hal : s.pins.allowAxioms = false)
     (hPD : ConRon.Bridge.PinsDenote s.store pins pinsP) (hd : Frontend.denoteDecl s.store pd = some d)
     (hrc : recordCheck V pins J I k pd s = .ok ((), s')) :
     ConRon.Bridge.StateOK s' ∧ Ext s.store s'.store ∧ s'.pins = s.pins := by
-  cases J with
-  | none => obtain ⟨h1, h2, h3, -⟩ := h hF hal hPD hd hrc; exact ⟨h1, h2, h3⟩
-  | some J =>
-    obtain ⟨envS, matesU, hC, hall⟩ := h
-    obtain ⟨h1, h2, -⟩ := hall s hok hx
-    obtain ⟨h1, h2, h3, -⟩ := hC hF hal hPD hd h1 h2 hrc
-    exact ⟨h1, h2, h3⟩
+  obtain ⟨S, hC, hall⟩ := h
+  obtain ⟨h1, h2, h3, -⟩ := hC hF (by rw [hal, ConAgua.config_installs]) hPD hd (hall s hok hx).1 hrc
+  exact ⟨h1, h2, h3⟩
 
 /-- **The memory's half of the job relation**, against the worker's twin state `a` and the
 stream index `I`: the checker state without an environment (the arena, the caches, the pins, the
@@ -758,12 +754,12 @@ structure CrsSpec (pins : List INatOpPinSet) (dn : NIdx → Option ConLeche.Name
     (ds : Array IDeclaration) (p : Prog) : Prop where
   ref : FrontDecls ds → DeclsLpsDn dn ds →
     ∀ {N : Nat}, N ≤ 2 ^ 62 + 1 → ∀ {m : Mem} {a : AState} {vis : Word} {fe : IFEnv} {i : Word}
-      {J : ISolution} {envS : ConLeche.Env} {matesU : Std.HashMap ConLeche.Name (Array ConLeche.Name)},
+      {J : ISolution} {S : ConLeche.Solution},
       i.toNat < ds.size → ConRon.Bridge.StateOK a → LoopR pins m a vis fe ds → StageT dn vis fe m a →
-      (∃ env, ConRon.Bridge.FoldOK env fe a) →
+      (∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a) →
       (∃ x, Frontend.denoteDecl a.store (dsAt ds i) = some x) →
       (∃ pinsP, ConRon.Bridge.PinsDenote a.store pins pinsP) → IndMemos m →
-      SolR m J → WalkMem m → IFEnvOK envS (SolView J) a → MatesDen a.store J.mates matesU →
+      SolR m J → WalkMem m → IFEnvOK S.env (SolView J) a → MatesDen a.store J.mates S.mates →
       ConRon.Bridge.CvMatesDen a.store J.mates → J.idx.next + 1 < 2 ^ 64 →
       RefE (JobG pins dn ds p ∧ CrsG p) (callE p N "check_record_sol" [i, vis] m)
         (checkRecord V pins (some J) fe (dsAt ds i)) a
@@ -829,7 +825,7 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
     (hpp : ConRon.Bridge.PersPinSets pins)
     {N : Nat} (hN : N ≤ 2 ^ 62) {m : Mem} {a : AState} {k : Word} (hk : k.toNat < ds.size)
     (hJ : JobR pins dn ds J I m a) (hrec : JobSpec pins pinsP J a) (hcrs : CrsFor pins dn ds p J)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env (I.view k.toNat) (AM.st enterScratch a))
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view k.toNat) (AM.st enterScratch a))
     (hden : ∀ x ∈ ds.toList, ConRon.Bridge.PersDecl x ∧ ∃ d, Frontend.denoteDecl a.store x = some d)
     (hPD : ConRon.Bridge.PinsDenote a.store pins pinsP) :
     RefE (JobGJ pins dn ds p J) (recordJobE p N m k) (recordJob V pins J I k.toNat ds[k.toNat])
@@ -1018,8 +1014,13 @@ theorem recordJobE_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpP
     have h224 : rdW (m3.arr64 CTL) 224 ≠ 0 := by
       have := hS3.jsol.sol.1; simp only [ctlW, SOLC] at this; rw [this]; decide
     rw [ite_eq_left (by simpa using h224)]
-    obtain ⟨envS, matesU, -, hall⟩ := hrec
-    obtain ⟨hie, hmd, hcm⟩ := hall a1 hok1 hx1a
+    obtain ⟨S, -, hall⟩ := hrec
+    obtain ⟨hsol, hcm⟩ := hall a1 hok1 hx1a
+    replace hcm := hcm J rfl
+    cases S with
+    | none => exact hsol.elim
+    | some S =>
+    obtain ⟨hie, hmd⟩ := hsol
     obtain ⟨hWM3, hnx⟩ := hS3.jsol.walk J rfl
     have h1 := hcs.ref hFD hLD (N := n) (by omega) hk hok1 hR3 hT3 ⟨env, hF1⟩ hden3 hPD3 hS3.memos
       hS3.jsol.sol.2 hWM3 hie hmd hcm hnx
@@ -1043,7 +1044,7 @@ theorem recordJobE_ref {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPi
     (hpp : ConRon.Bridge.PersPinSets pins)
     {N : Nat} (hN : N ≤ 2 ^ 62) {m : Mem} {a : AState} {k : Word} (hk : k.toNat < ds.size)
     (hJ : JobR pins dn ds J I m a) (hrec : JobSpec pins pinsP J a) (hcrs : CrsFor pins dn ds p J)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env (I.view k.toNat) (AM.st enterScratch a))
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view k.toNat) (AM.st enterScratch a))
     (hden : ∀ x ∈ ds.toList, ConRon.Bridge.PersDecl x ∧ ∃ d, Frontend.denoteDecl a.store x = some d)
     (hPD : ConRon.Bridge.PinsDenote a.store pins pinsP) :
     RefE (JobGJ pins dn ds p J) (recordJobE p N m k) (recordJob V pins J I k.toNat ds[k.toNat])
@@ -1058,7 +1059,7 @@ theorem recordJob_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPi
     (hpp : ConRon.Bridge.PersPinSets pins)
     {N : Nat} (hN : N ≤ 2 ^ 62) {m : Mem} {a : AState} {k : Word} (hk : k.toNat < ds.size)
     (hJ : JobR pins dn ds J I m a) (hrec : JobSpec pins pinsP J a) (hcrs : CrsFor pins dn ds p J)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env (I.view k.toNat) (AM.st enterScratch a))
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view k.toNat) (AM.st enterScratch a))
     (hden : ∀ x ∈ ds.toList, ConRon.Bridge.PersDecl x ∧ ∃ d, Frontend.denoteDecl a.store x = some d)
     (hPD : ConRon.Bridge.PinsDenote a.store pins pinsP) :
     RefE (JobGJ pins dn ds p J) (callE p N "record_job" [k] m) (recordJob V pins J I k.toNat ds[k.toNat])
@@ -1080,7 +1081,7 @@ theorem recordJob_ref {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPin
     (hpp : ConRon.Bridge.PersPinSets pins)
     {N : Nat} (hN : N ≤ 2 ^ 62) {m : Mem} {a : AState} {k : Word} (hk : k.toNat < ds.size)
     (hJ : JobR pins dn ds J I m a) (hrec : JobSpec pins pinsP J a) (hcrs : CrsFor pins dn ds p J)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env (I.view k.toNat) (AM.st enterScratch a))
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view k.toNat) (AM.st enterScratch a))
     (hden : ∀ x ∈ ds.toList, ConRon.Bridge.PersDecl x ∧ ∃ d, Frontend.denoteDecl a.store x = some d)
     (hPD : ConRon.Bridge.PinsDenote a.store pins pinsP) :
     RefE (JobGJ pins dn ds p J) (callE p N "record_job" [k] m) (recordJob V pins J I k.toNat ds[k.toNat])
@@ -1135,7 +1136,7 @@ theorem checkJobsLoop_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.Nat
       JobPost pins dn ds J I a₀ m a → ∀ (M₀ : Mem), ArrExt (erecP M₀) (erecP m) →
       (∀ (t : Nat) (a' : AState), j.toNat ≤ t → t < hi.toNat →
         checkJobList V pins J I ds (List.range' j.toNat (t - j.toNat)) a = .ok (.ok (), a') →
-        ∃ env, ConRon.Bridge.FoldOK env (I.view t) (AM.st enterScratch a')) →
+        ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a')) →
       RefC (JobGJ pins dn ds p J) (checkJobsE.loop1 p n m j hi)
         (fun m' => ∃ a', checkJobList V pins J I ds (List.range' j.toNat (hi.toNat - j.toNat)) a =
           .ok (.ok (), a') ∧ JobPost pins dn ds J I a₀ m' a' ∧ ArrExt (erecP M₀) (erecP m'))
@@ -1178,7 +1179,7 @@ theorem checkJobsLoop_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.Nat
         have hR₁ : JobPost pins dn ds J I a₀ m₁ a₁ := ⟨hJ₁, hx.trans hx₁, hp₁.trans hp⟩
         have hG₁ : ∀ (t : Nat) (a' : AState), (j + 1).toNat ≤ t → t < hi.toNat →
             checkJobList V pins J I ds (List.range' (j + 1).toNat (t - (j + 1).toNat)) a₁ = .ok (.ok (), a') →
-            ∃ env, ConRon.Bridge.FoldOK env (I.view t) (AM.st enterScratch a') := by
+            ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a') := by
           intro t a' h1 h2 h3
           refine hG t a' (by omega) h2 ?_
           rw [show t - j.toNat = (t - (j.toNat + 1)) + 1 by omega, List.range'_succ, hcons, ← e1]
@@ -1205,7 +1206,7 @@ theorem checkJobsLoop_ref {pins : List INatOpPinSet} {pinsP : List ConLeche.NatO
       JobPost pins dn ds J I a₀ m a →
       (∀ (t : Nat) (a' : AState), j.toNat ≤ t → t < hi.toNat →
         checkJobList V pins J I ds (List.range' j.toNat (t - j.toNat)) a = .ok (.ok (), a') →
-        ∃ env, ConRon.Bridge.FoldOK env (I.view t) (AM.st enterScratch a')) →
+        ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a')) →
       RefC (JobGJ pins dn ds p J) (checkJobsE.loop1 p n m j hi)
         (fun m' => ∃ a', checkJobList V pins J I ds (List.range' j.toNat (hi.toNat - j.toNat)) a =
           .ok (.ok (), a') ∧ JobPost pins dn ds J I a₀ m' a')
@@ -1217,7 +1218,7 @@ theorem checkJobsLoop_ref {pins : List INatOpPinSet} {pinsP : List ConLeche.NatO
 /-- **An accepted `check_jobs` loop is the twin's list on every prefix whose views hold `FoldOK`**:
 if the loop from job `j` returns, then for every `t` in `j‥hi`, given con-ron's fold invariant at
 the views of the jobs `j‥t - 1` the twin's list reaches, the twin's list over `j‥t - 1` accepts
-with the job relation after it. (The pool's induction over positions, `pooled_fold`, needs the
+with the job relation after it. (The pool's induction over positions, `pool_prefix`, needs the
 prefixes: a job's view holds `FoldOK` once every job below it is accepted.) -/
 theorem checkJobsLoop_pre {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPinSet}
     {dn : NIdx → Option ConLeche.Name} {ds : Array IDeclaration} {p : Prog} {J : Option ISolution} {I : IStreamIndex}
@@ -1231,7 +1232,7 @@ theorem checkJobsLoop_pre {pins : List INatOpPinSet} {pinsP : List ConLeche.NatO
       ∀ t, j.toNat ≤ t → t ≤ hi.toNat →
       (∀ (t' : Nat) (a' : AState), j.toNat ≤ t' → t' < t →
         checkJobList V pins J I ds (List.range' j.toNat (t' - j.toNat)) a = .ok (.ok (), a') →
-        ∃ env, ConRon.Bridge.FoldOK env (I.view t') (AM.st enterScratch a')) →
+        ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view t') (AM.st enterScratch a')) →
       ∃ m' a', checkJobList V pins J I ds (List.range' j.toNat (t - j.toNat)) a = .ok (.ok (), a') ∧
         JobPost pins dn ds J I a₀ m' a' := by
   intro n
@@ -1288,7 +1289,7 @@ theorem checkJobs_refX {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPi
     (hR : JobPost pins dn ds J I a₀ m a)
     (hG : ∀ (t : Nat) (a' : AState), j.toNat ≤ t → t < hi.toNat →
         checkJobList V pins J I ds (List.range' j.toNat (t - j.toNat)) a = .ok (.ok (), a') →
-        ∃ env, ConRon.Bridge.FoldOK env (I.view t) (AM.st enterScratch a')) :
+        ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a')) :
     RefC (JobGJ pins dn ds p J) (checkJobsE p n m j hi)
       (fun v => ∃ a', checkJobList V pins J I ds (List.range' j.toNat (hi.toNat - j.toNat)) a =
         .ok (.ok (), a') ∧ JobPost pins dn ds J I a₀ v.2 a' ∧ ArrExt (erecP m) (erecP v.2))
@@ -1314,7 +1315,7 @@ theorem checkJobs_ref {pins : List INatOpPinSet} {pinsP : List ConLeche.NatOpPin
     (hR : JobPost pins dn ds J I a₀ m a)
     (hG : ∀ (t : Nat) (a' : AState), j.toNat ≤ t → t < hi.toNat →
         checkJobList V pins J I ds (List.range' j.toNat (t - j.toNat)) a = .ok (.ok (), a') →
-        ∃ env, ConRon.Bridge.FoldOK env (I.view t) (AM.st enterScratch a')) :
+        ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env (I.view t) (AM.st enterScratch a')) :
     RefC (JobGJ pins dn ds p J) (checkJobsE p n m j hi)
       (fun v => ∃ a', checkJobList V pins J I ds (List.range' j.toNat (hi.toNat - j.toNat)) a =
         .ok (.ok (), a') ∧ JobPost pins dn ds J I a₀ v.2 a')

@@ -245,8 +245,8 @@ reservedBasisNameValues`. -/
 
 /-- `intern_reserved_pins()` as the program has it: the ROM starts with the two name lists. -/
 -- con-ron: ConRon/Arena/Pins.lean:272-287 ConRon.Arena.internReservedPins
--- con-leche: ConLeche/Cached/Config.lean:21-22 ConLeche.Cached.maxNatSizeDefault
-@[no_expose, l_impl ConRon.Arena.internReservedPins ConLeche.Cached.maxNatSizeDefault]
+-- con-leche: ConLeche/Kernel/Env.lean:83-84 ConLeche.maxNatSizeDefault
+@[no_expose, l_impl ConRon.Arena.internReservedPins ConLeche.maxNatSizeDefault]
 def internReservedPinsL : FunDecl := internReservedPinsAt 0
 
 /-- The table's last writes. -/
@@ -677,7 +677,7 @@ end irpRef
 /-- **`intern_reserved_pins` refines `internReservedPins`**: with the two name lists at `off` in
 the ROM, from `ArenaD`, the run fills the pin table (`PinsFull`, flag set) and writes only the
 store tier and `PINS`. -/
-@[refines ConRon.Arena.internReservedPins ConLeche.Cached.maxNatSizeDefault]
+@[refines ConRon.Arena.internReservedPins ConLeche.maxNatSizeDefault]
 theorem internReservedPins_refines (rom : List UInt8) (off : Word) (p : Prog) (hL : IrpProg rom off p)
     (hr : RomOK rom) (rest : List UInt8)
     (hd : rom.drop off.toNat = encNames pinNames ++ (encNames reservedBasisNameValues ++ rest))

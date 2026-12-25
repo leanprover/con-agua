@@ -1,9 +1,9 @@
 module
 
+public import ConAgua.Config
 import ConRon.Bridge.Specs
 public import ConAgua.Arena.Refine
 import ConRon.Bridge.Inductives.Decl
-import ConRon.Bridge.Frontend.Capstone
 public import ConRon.Bridge.Checker.Decl
 public import ConRon.Arena.Checker
 public import ConRon.Bridge.Checker.Basis
@@ -67,7 +67,7 @@ open ConRon.Bridge
 list `pins` and the records `ds`. -/
 structure TwinFold (pins : List INatOpPinSet) (ds : Array IDeclaration) (fe : IFEnv)
     (a : AState) : Prop where
-  fold : ∃ env, FoldOK env fe a ∧ NodupNames env
+  fold : ∃ env, FoldOK ConAgua.lim env fe a ∧ NodupNames env
   pinsD : ∃ pinsP, PinsDenote a.store pins pinsP
   pp : PersPinSets pins
   pd : ∀ x ∈ ds.toList, PersDecl x

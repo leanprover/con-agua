@@ -54,7 +54,7 @@ instance : Inhabited LazyResA := ⟨.verdict false⟩
 
 /-! ## Small readers -/
 
-/-- con-ron: ConRon/Arena/CoreDefs.lean:1181-1201 ConRon.Arena.isEagerReduce -/
+/-- con-ron: ConRon/Arena/CoreDefs.lean:1217-1237 ConRon.Arena.isEagerReduce -/
 @[no_expose, l_impl ConRon.Arena.isEagerReduce]
 def isEagerReduceL : FunDecl := lfn (h) locals (t, i, f, g, er) {
   if ⟦h⟧.tag != 4 { return 0 };
@@ -72,7 +72,7 @@ def isEagerReduceL : FunDecl := lfn (h) locals (t, i, f, g, er) {
 /-- `lit_eq(a, b)`: two literal handles hold equal literals (the twin's `l₁ == l₂` on the two
 views): the same kind, the same length, the same limbs/bytes (`limbs_eq` on the pool slices;
 `Nat` literals are trimmed, so equal values have equal slices). -/
--- con-ron: ConRon/Arena/Core.lean:3682-3708 ConRon.Arena.quickDefEq
+-- con-ron: ConRon/Arena/Core.lean:3700-3726 ConRon.Arena.quickDefEq
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def litEqL : FunDecl := lfn (a, b) locals (ta, xa, tb, xb, la, lb, r) {
   (ta, xa) := node LIT⟦a⟧;
@@ -121,7 +121,7 @@ def headHintL : FunDecl := lfn (vis, e) locals (hh, t, i, f, p) {
 
 /-- `hint_lt(k1, h1, k2, h2)`: `ReducibilityHint.lt` on two `(kind, height)` hints (con-leche's
 `Env.lean:206-211`, a pure function: `opaque < regular h < abbrev`). -/
--- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep
+-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def hintLtL : FunDecl := lfn (k1, h1, k2, h2) locals () {
   if k2 == 0 { return 0 };
@@ -202,7 +202,7 @@ def defeqListRevLoop : Stmt := lblk (mode, vis, d, ao, an, bo, bn, i, j, ok) {
 
 /-- `defeq_list_rev(mode, vis, d, ao, an, bo, bn)`: `defEqList` on the two REVERSED slices (from
 the last pair to the first), `defeqSpine`'s order. -/
--- con-ron: ConRon/Arena/Core.lean:3572-3597 ConRon.Arena.defeqSpine
+-- con-ron: ConRon/Arena/Core.lean:3590-3615 ConRon.Arena.defeqSpine
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def defeqListRevL : FunDecl := lfn (mode, vis, d, ao, an, bo, bn) locals (i, j, ok) {
   i := an;
@@ -212,7 +212,7 @@ def defeqListRevL : FunDecl := lfn (mode, vis, d, ao, an, bo, bn) locals (i, j, 
 }
 
 /-- The constant head of a spine: `(1, n, us)`, or `(0, 0, 0)` when the head is not a constant. -/
--- con-ron: ConRon/Arena/Core.lean:3572-3597 ConRon.Arena.defeqSpine
+-- con-ron: ConRon/Arena/Core.lean:3590-3615 ConRon.Arena.defeqSpine
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def spineHeadL : FunDecl := lfn (e) locals (hh, g, n, us, x) {
   hh := call get_app_fn(e);
@@ -223,7 +223,7 @@ def spineHeadL : FunDecl := lfn (e) locals (hh, g, n, us, x) {
 
 /-- `defeqSpine` past the two heads: the arguments, the names and lengths, the levels, the
 reversed argument lists. -/
--- con-ron: ConRon/Arena/Core.lean:3572-3597 ConRon.Arena.defeqSpine
+-- con-ron: ConRon/Arena/Core.lean:3590-3615 ConRon.Arena.defeqSpine
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def defeqSpine2L : FunDecl :=
     lfn (mode, vis, d, a, b, n, us, n2, us2) locals (top, ao, an, bo, bn, r) {
@@ -236,7 +236,7 @@ def defeqSpine2L : FunDecl :=
 }
 
 /-- `defeqSpine`'s comparison on the argument slices. -/
--- con-ron: ConRon/Arena/Core.lean:3572-3597 ConRon.Arena.defeqSpine
+-- con-ron: ConRon/Arena/Core.lean:3590-3615 ConRon.Arena.defeqSpine
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def spineCmpL : FunDecl :=
     lfn (mode, vis, d, n, us, n2, us2, ao, an, bo, bn) locals (z, r) {
@@ -250,7 +250,7 @@ def spineCmpL : FunDecl :=
   return 0
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3572-3597 ConRon.Arena.defeqSpine -/
+/-- con-ron: ConRon/Arena/Core.lean:3590-3615 ConRon.Arena.defeqSpine -/
 @[no_expose, l_impl ConRon.Arena.defeqSpine]
 def defeqSpineL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (fa, n, us, fb, n2, us2, r) {
@@ -262,7 +262,7 @@ def defeqSpineL : FunDecl :=
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3599-3607 ConRon.Arena.defeqNoFvars -/
+/-- con-ron: ConRon/Arena/Core.lean:3617-3625 ConRon.Arena.defeqNoFvars -/
 @[no_expose, l_impl ConRon.Arena.defeqNoFvars]
 def defeqNoFvarsL : FunDecl := lfn (a, b) locals (x, y) {
   x := call has_fvar(a);
@@ -271,7 +271,7 @@ def defeqNoFvarsL : FunDecl := lfn (a, b) locals (x, y) {
   return u64(y == 0)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3609-3615 ConRon.Arena.lazyFoldOk -/
+/-- con-ron: ConRon/Arena/Core.lean:3627-3633 ConRon.Arena.lazyFoldOk -/
 @[no_expose, l_impl ConRon.Arena.lazyFoldOk]
 def lazyFoldOkL : FunDecl := lfn (mode, a, b) locals (r) {
   if (mode >> 1) & 1 != 0 { return 1 };
@@ -284,7 +284,7 @@ def lazyFoldOkL : FunDecl := lfn (mode, a, b) locals (r) {
 /-- One level's domains in `defeq_binders`: the same RAW domain handle is `1`; otherwise the left
 domain, opened over the variables so far (the stack slice `(fo, k)`, push order) in one
 `inst_list`, against the opened right one `dom2`. -/
--- con-ron: ConRon/Arena/Core.lean:3638-3648 ConRon.Arena.defeqDomain
+-- con-ron: ConRon/Arena/Core.lean:3656-3666 ConRon.Arena.defeqDomain
 @[no_expose, l_impl ConRon.Arena.defeqDomain]
 def defeqDomainL : FunDecl := lfn (mode, vis, d, fo, k, ty1, ty2, dom2) locals (dom1, r) {
   if ty1 == ty2 { return 1 };
@@ -295,7 +295,7 @@ def defeqDomainL : FunDecl := lfn (mode, vis, d, fo, k, ty1, ty2, dom2) locals (
 
 /-- The innermost level of `defeq_binders`: the opened bodies, and for two λ-telescopes (`lam`)
 at the verified mode their FULL-grade types. -/
--- con-ron: ConRon/Arena/Core.lean:3625-3636 ConRon.Arena.defeqBindersInner
+-- con-ron: ConRon/Arena/Core.lean:3643-3654 ConRon.Arena.defeqBindersInner
 @[no_expose, l_impl ConRon.Arena.defeqBindersInner]
 def defeqBindersInnerL : FunDecl := lfn (mode, vis, lam, d, b1, b2) locals (ok, t1, t2, r) {
   ok := call defeq(mode, vis, d + 1, b1, b2);
@@ -328,7 +328,7 @@ the variables of the levels above are the stack slice `(fo, k)` in push order (t
 opened (`dom2`), the domains compared (`defeq_domain`), the variable `fvar d dom2` pushed; at the
 innermost level both bodies are opened and compared (`defeq_binders_inner`). The depth capacity:
 the word `d + 1` must not wrap where the twin's `Nat` does not. -/
--- con-ron: ConRon/Arena/Core.lean:3650-3680 ConRon.Arena.defeqBinders
+-- con-ron: ConRon/Arena/Core.lean:3668-3698 ConRon.Arena.defeqBinders
 @[no_expose, l_impl ConRon.Arena.defeqBinders]
 def defeqBindersL : FunDecl := lfn (mode, vis, lam, fuel, d, fo, k, ty1, body1, ty2, body2)
     locals (dom2, ok, fv, f, x1, y1, x2, y2, b1, b2, r) {
@@ -356,7 +356,7 @@ def defeqBindersL : FunDecl := lfn (mode, vis, lam, fuel, d, fo, k, ty1, body1, 
 /-! ## The easy cases, offsets -/
 
 /-- `quickDefEq`'s sort pair: the two levels compared (`lvl_eq_c`; `none` aborts). -/
--- con-ron: ConRon/Arena/Core.lean:3682-3708 ConRon.Arena.quickDefEq
+-- con-ron: ConRon/Arena/Core.lean:3700-3726 ConRon.Arena.quickDefEq
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def quickSortL : FunDecl := lfn (a, b) locals (g, u, v, x, y, z) {
   (g, u, x, y) := call e_view(a);
@@ -368,7 +368,7 @@ def quickSortL : FunDecl := lfn (a, b) locals (g, u, v, x, y, z) {
 /-- `quickDefEq`'s `∀` (`lam = 0`) and `λ` (`lam = 1`) pairs: binder-telescope congruence
 (`defeq_binders` at `bindersFuel`, `2^62`, from an empty variable slice at the stack top; the top
 put back; a top beyond the stack array aborts, a defensive check). -/
--- con-ron: ConRon/Arena/Core.lean:3682-3708 ConRon.Arena.quickDefEq
+-- con-ron: ConRon/Arena/Core.lean:3700-3726 ConRon.Arena.quickDefEq
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def quickBindersL : FunDecl := lfn (mode, vis, lam, d, a, b) locals (g, x1, y1, x2, y2, z, so, r) {
   (g, x1, y1, z) := call e_view(a);
@@ -380,7 +380,7 @@ def quickBindersL : FunDecl := lfn (mode, vis, lam, d, a, b) locals (g, x1, y1, 
   return r
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3682-3708 ConRon.Arena.quickDefEq -/
+/-- con-ron: ConRon/Arena/Core.lean:3700-3726 ConRon.Arena.quickDefEq -/
 @[no_expose, l_impl ConRon.Arena.quickDefEq]
 def quickDefeqL : FunDecl := lfn (mode, vis, d, a, b) locals (g, r) {
   if a == b { return (1, 1) };
@@ -405,7 +405,7 @@ def quickDefeqL : FunDecl := lfn (mode, vis, d, a, b) locals (g, r) {
   return (0, 0)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3710-3724 ConRon.Arena.isNatZero -/
+/-- con-ron: ConRon/Arena/Core.lean:3728-3742 ConRon.Arena.isNatZero -/
 @[no_expose, l_impl ConRon.Arena.isNatZero]
 def isNatZeroL : FunDecl := lfn (e) locals (t, i, el, nz) {
   t := ⟦e⟧.tier;
@@ -428,7 +428,7 @@ def isNatZeroL : FunDecl := lfn (e) locals (t, i, el, nz) {
 }
 
 /-- `nat_pred(e)`: `(1, x)` when `natPred? e = some x`, else `(0, 0)`. -/
--- con-ron: ConRon/Arena/Core.lean:3726-3748 ConRon.Arena.natPred?
+-- con-ron: ConRon/Arena/Core.lean:3744-3766 ConRon.Arena.natPred?
 @[no_expose, l_impl ConRon.Arena.natPred?]
 def natPredL : FunDecl := lfn (e) locals (t, i, l, f, x, el, ns) {
   t := ⟦e⟧.tier;
@@ -457,7 +457,7 @@ def natPredL : FunDecl := lfn (e) locals (t, i, l, f, x, el, ns) {
   return (0, 0)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3750-3768 ConRon.Arena.defeqOffset -/
+/-- con-ron: ConRon/Arena/Core.lean:3768-3786 ConRon.Arena.defeqOffset -/
 @[no_expose, l_impl ConRon.Arena.defeqOffset]
 def defeqOffsetL : FunDecl := lfn (mode, vis, d, a, b) locals (za, zb, fa, x, fb, y, ok) {
   za := call is_nat_zero(a);
@@ -474,7 +474,7 @@ def defeqOffsetL : FunDecl := lfn (mode, vis, d, a, b) locals (za, zb, fa, x, fb
 
 /-! ## Lazy delta -/
 
-/-- con-ron: ConRon/Arena/Core.lean:3770-3774 ConRon.Arena.headIsProj -/
+/-- con-ron: ConRon/Arena/Core.lean:3788-3792 ConRon.Arena.headIsProj -/
 @[no_expose, l_impl ConRon.Arena.headIsProj]
 def headIsProjL : FunDecl := lfn (e) locals (h) {
   h := call get_app_fn(e);
@@ -482,7 +482,7 @@ def headIsProjL : FunDecl := lfn (e) locals (h) {
 }
 
 /-- `try_unfold_proj_app(mode, vis, d, e)`: `(1, e')` when `tryUnfoldProjApp` is `some e'`. -/
--- con-ron: ConRon/Arena/Core.lean:3776-3785 ConRon.Arena.tryUnfoldProjApp
+-- con-ron: ConRon/Arena/Core.lean:3794-3803 ConRon.Arena.tryUnfoldProjApp
 @[no_expose, l_impl ConRon.Arena.tryUnfoldProjApp]
 def tryUnfoldProjAppL : FunDecl := lfn (mode, vis, d, e) locals (p, e2) {
   p := call head_is_proj(e);
@@ -492,7 +492,7 @@ def tryUnfoldProjAppL : FunDecl := lfn (mode, vis, d, e) locals (p, e2) {
   return (1, e2)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3795-3803 ConRon.Arena.deltaQuick -/
+/-- con-ron: ConRon/Arena/Core.lean:3813-3821 ConRon.Arena.deltaQuick -/
 @[no_expose, l_impl ConRon.Arena.deltaQuick]
 def deltaQuickL : FunDecl := lfn (mode, vis, d, a, b) locals (f, v) {
   (f, v) := call quick_defeq(mode, vis, d, a, b);
@@ -503,7 +503,7 @@ def deltaQuickL : FunDecl := lfn (mode, vis, d, a, b) locals (f, v) {
 
 /-- One unfolding of the LEFT side: `unfoldDefinition`, the cheap `whnfCore`, `deltaQuick`
 (`.unknown` when nothing unfolds). -/
--- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep
+-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsLeftL : FunDecl := lfn (mode, vis, d, a, b) locals (f, a2, a3, k, x, y) {
   (f, a2) := call unfold_definition(vis, a);
@@ -514,7 +514,7 @@ def ldsLeftL : FunDecl := lfn (mode, vis, d, a, b) locals (f, a2, a3, k, x, y) {
 }
 
 /-- One unfolding of the RIGHT side. -/
--- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep
+-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsRightL : FunDecl := lfn (mode, vis, d, a, b) locals (f, b2, b3, k, x, y) {
   (f, b2) := call unfold_definition(vis, b);
@@ -526,7 +526,7 @@ def ldsRightL : FunDecl := lfn (mode, vis, d, a, b) locals (f, b2, b3, k, x, y) 
 
 /-- Both sides unfolded, through the cheap `whnfCore`, then `deltaQuick` (`.unknown` unless both
 unfold). -/
--- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep
+-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsUnfold2L : FunDecl := lfn (mode, vis, d, a, b) locals (fa, a2, fb, b2, a3, b3, k, x, y) {
   (fa, a2) := call unfold_definition(vis, a);
@@ -540,7 +540,7 @@ def ldsUnfold2L : FunDecl := lfn (mode, vis, d, a, b) locals (fa, a2, fb, b2, a3
 
 /-- Equal hints: the same-head shortcut at equal regular hints (a kind word `≥ 2` is regular, as
 `head_hint`'s decoding reads it), else both unfolds. -/
--- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep
+-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsSameL : FunDecl := lfn (mode, vis, d, a, b, ka, ha, kb, hb) locals (sch, sp, k, x, y) {
   sch := call same_const_heads(a, b);
@@ -553,7 +553,7 @@ def ldsSameL : FunDecl := lfn (mode, vis, d, a, b, ka, ha, kb, hb) locals (sch, 
 
 /-- The `true, true` arm of `lazyDeltaStep`: the hints, the greater side unfolded, else
 `lds_same`. -/
--- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep
+-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsBothL : FunDecl := lfn (mode, vis, d, a, b) locals (ka, ha, kb, hb, lt, k, x, y) {
   (ka, ha) := call head_hint(vis, a);
@@ -572,7 +572,7 @@ def ldsBothL : FunDecl := lfn (mode, vis, d, a, b) locals (ka, ha, kb, hb, lt, k
   return (k, x, y)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:3805-3872 ConRon.Arena.lazyDeltaStep -/
+/-- con-ron: ConRon/Arena/Core.lean:3823-3890 ConRon.Arena.lazyDeltaStep -/
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def lazyDeltaStepL : FunDecl := lfn (mode, vis, d, a, b) locals (ua, ub, f, e2, k, x, y) {
   ua := call unfoldable_head(vis, a);
@@ -613,7 +613,7 @@ def lazyDeltaStepL : FunDecl := lfn (mode, vis, d, a, b) locals (ua, ub, f, e2, 
 /-- The literal acceleration of one lazy-delta iteration: `(v, 0, 0)` when either side reduces
 (the comparison restarted on the reduct; `v` normalised to `0`/`1`), `(3, 0, 0)` when neither
 does. -/
--- con-ron: ConRon/Arena/Core.lean:3885-3913 ConRon.Arena.lazyDeltaReduction
+-- con-ron: ConRon/Arena/Core.lean:3903-3931 ConRon.Arena.lazyDeltaReduction
 @[no_expose, l_impl ConRon.Arena.lazyDeltaReduction]
 def lazyNatL : FunDecl := lfn (mode, vis, d, a, b) locals (fa, a2, fb, b2, v) {
   (fa, a2) := call reduce_nat(mode, vis, d, a);
@@ -631,7 +631,7 @@ def lazyNatL : FunDecl := lfn (mode, vis, d, a, b) locals (fa, a2, fb, b2, v) {
 
 /-- One lazy-delta iteration: `(k, x, y)` with `k` = `0` `.verdict false`, `1` `.verdict true`, `2`
 `.unknown a b`, `3` continue with `(x, y)`. -/
--- con-ron: ConRon/Arena/Core.lean:3885-3913 ConRon.Arena.lazyDeltaReduction
+-- con-ron: ConRon/Arena/Core.lean:3903-3931 ConRon.Arena.lazyDeltaReduction
 @[no_expose, l_impl ConRon.Arena.lazyDeltaReduction]
 def lazyIterL : FunDecl := lfn (mode, vis, d, a, b) locals (of, ov, nf, k, x, y) {
   (of, ov) := call defeq_offset(mode, vis, d, a, b);
@@ -660,7 +660,7 @@ def lazyDeltaLoop : Stmt := lblk (mode, vis, d, a, b, k, x, y) {
 
 /-- The lazy-delta loop on its uncounted `2^62` budget (`defeqLoopFuel`; each step costs L a unit of its own fuel, which
 is below `2^62`). -/
--- con-ron: ConRon/Arena/Core.lean:3885-3913 ConRon.Arena.lazyDeltaReduction
+-- con-ron: ConRon/Arena/Core.lean:3903-3931 ConRon.Arena.lazyDeltaReduction
 @[no_expose, l_impl ConRon.Arena.lazyDeltaReduction]
 def lazyDeltaReductionL : FunDecl := lfn (mode, vis, d, a, b) locals (k, x, y) {
   ⟪lazyDeltaLoop⟫;
@@ -669,7 +669,7 @@ def lazyDeltaReductionL : FunDecl := lfn (mode, vis, d, a, b) locals (k, x, y) {
 
 /-- The projection loop's exit on a verdict `k` (`1` equal, else the projections tried on both
 sides; split off for the proofs). -/
--- con-ron: ConRon/Arena/Core.lean:3915-3935 ConRon.Arena.lazyDeltaProjReduction
+-- con-ron: ConRon/Arena/Core.lean:3933-3953 ConRon.Arena.lazyDeltaProjReduction
 @[no_expose, l_impl ConRon.Arena.lazyDeltaProjReduction]
 def ldprExitL : FunDecl := lfn (mode, vis, d, sn, i, a, b, k) locals (fx, px, fy, py, r) {
   if k == 1 { return 1 };
@@ -699,7 +699,7 @@ def ldprLoopB : Stmt := lblk (mode, vis, d, sn, i, a, b, k, x, y, r) {
 }
 
 /-- The projection loop on its uncounted budget. -/
--- con-ron: ConRon/Arena/Core.lean:3915-3935 ConRon.Arena.lazyDeltaProjReduction
+-- con-ron: ConRon/Arena/Core.lean:3933-3953 ConRon.Arena.lazyDeltaProjReduction
 @[no_expose, l_impl ConRon.Arena.lazyDeltaProjReduction]
 def lazyDeltaProjReductionL : FunDecl :=
     lfn (mode, vis, d, sn, i, a, b) locals (k, x, y, r) {
@@ -709,7 +709,7 @@ def lazyDeltaProjReductionL : FunDecl :=
 
 /-- Each test its own `if`, the second record's words loaded before the tests (the proof's
 paths).
-con-ron: ConRon/Arena/Core.lean:3937-3950 ConRon.Arena.defeqProjPair -/
+con-ron: ConRon/Arena/Core.lean:3955-3968 ConRon.Arena.defeqProjPair -/
 @[no_expose, l_impl ConRon.Arena.defeqProjPair]
 def defeqProjPairL : FunDecl := lfn (mode, vis, d, a, b) locals (t, i, s, x1, x2, x3, y1, y2, y3, r) {
   if ⟦a⟧.tag != 9 { return 0 };
@@ -1369,7 +1369,7 @@ def stuckIrrelL : FunDecl := lfn (mode, vis, d, a, b) locals (r) {
 
 /-- `defeqStuck`'s application arm, its congruence (split off for the proofs): `1` when the heads
 and the spines agree pairwise; the top put back. -/
--- con-ron: ConRon/Arena/Core.lean:3952-3991 ConRon.Arena.defeqStuck
+-- con-ron: ConRon/Arena/Core.lean:3970-4009 ConRon.Arena.defeqStuck
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def stuckAppCongL : FunDecl := lfn (mode, vis, d, a, b) locals (top, ao, an, bo, bn, fa, fb, ok) {
   top := CTL.u64[136];
@@ -1387,7 +1387,7 @@ def stuckAppCongL : FunDecl := lfn (mode, vis, d, a, b) locals (top, ao, an, bo,
 }
 
 /-- `defeqStuck`'s application arm: spine-wise congruence, else the stuck fallbacks. -/
--- con-ron: ConRon/Arena/Core.lean:3952-3991 ConRon.Arena.defeqStuck
+-- con-ron: ConRon/Arena/Core.lean:3970-4009 ConRon.Arena.defeqStuck
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def stuckAppL : FunDecl := lfn (mode, vis, d, a, b) locals (ok, r) {
   ok := call stuck_app_cong(mode, vis, d, a, b);
@@ -1398,7 +1398,7 @@ def stuckAppL : FunDecl := lfn (mode, vis, d, a, b) locals (ok, r) {
 
 /-- `defeqStuck`'s free-variable, constant and λ arms and the fallback, by the two views' words
 (split off for the proofs). -/
--- con-ron: ConRon/Arena/Core.lean:3952-3991 ConRon.Arena.defeqStuck
+-- con-ron: ConRon/Arena/Core.lean:3970-4009 ConRon.Arena.defeqStuck
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def stuckRestL : FunDecl :=
     lfn (mode, vis, d, a, b, ga, a1, a2, gb, b1, b2) locals (z, ok, r) {
@@ -1437,7 +1437,7 @@ def stuckRestL : FunDecl :=
 
 /-- The tags tested one at a time (no `&&` chains: the proof's paths); the twin's pairs are
 disjoint, so grouping by `a`'s tag keeps its match order.
-con-ron: ConRon/Arena/Core.lean:3952-3991 ConRon.Arena.defeqStuck -/
+con-ron: ConRon/Arena/Core.lean:3970-4009 ConRon.Arena.defeqStuck -/
 @[no_expose, l_impl ConRon.Arena.defeqStuck]
 def defeqStuckL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (ga, a1, a2, a3, gb, b1, b2, b3, r) {
@@ -1454,7 +1454,7 @@ def defeqStuckL : FunDecl :=
 }
 
 /-- The second half of `defeqLazy`, from the lazy-delta loop's `.unknown` pair on. -/
--- con-ron: ConRon/Arena/Core.lean:3993-4024 ConRon.Arena.defeqLazy
+-- con-ron: ConRon/Arena/Core.lean:4011-4042 ConRon.Arena.defeqLazy
 @[no_expose, l_impl ConRon.Arena.defeqLazy]
 def defeqTailL : FunDecl := lfn (mode, vis, d, a1, b1) locals (pp, pa, pb, a2, b2, r) {
   pp := call defeq_proj_pair(mode, vis, d, a1, b1);
@@ -1479,7 +1479,7 @@ def defeqTailL : FunDecl := lfn (mode, vis, d, a1, b1) locals (pp, pa, pb, a2, b
 pair, the cheap `whnf_core` of both sides, `quick_defeq` again, the lazy-delta loop, then
 `defeq_tail`. The lazy loop's verdict words `0`/`1` are tested one by one (`decLR`: any other is
 `.unknown`). -/
--- con-ron: ConRon/Arena/Core.lean:3993-4024 ConRon.Arena.defeqLazy
+-- con-ron: ConRon/Arena/Core.lean:4011-4042 ConRon.Arena.defeqLazy
 @[no_expose, l_impl ConRon.Arena.defeqLazy]
 def defeqLazyL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (qf, qv, pi, a1, b1, lk, la, lb, r) {
@@ -1502,7 +1502,7 @@ def defeqLazyL : FunDecl :=
 right side's target first; the other side's `whnf` and its head against the constructor), then
 `defeq_lazy`. A depth word `≥ 2^63` aborts (the binder descents below add to it, the twin's `Nat`
 does not wrap). -/
--- con-ron: ConRon/Arena/Core.lean:4026-4057 ConRon.Arena.defeqBody
+-- con-ron: ConRon/Arena/Core.lean:4044-4075 ConRon.Arena.defeqBody
 @[no_expose, l_impl ConRon.Arena.defeqBody]
 def defeqBodyL : FunDecl :=
     lfn (mode, vis, d, a, b) locals (f, c, w, hf, hv, r) {

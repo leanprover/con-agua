@@ -308,7 +308,7 @@ def BlockRefS (G : Prop) (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop 
   ∀ (n : Nat), n ≤ 2 ^ 62 → ∀ (vis bO bL p0 : Word) (fe : IFEnv) (env : ConLeche.Env) (m : Mem)
     (a a₀ : AState) (bs : BlockShape) (bsP : ConLeche.BlockShape) (block : List IConstantInfo)
     (blockP : List ConLeche.ConstantInfo),
-    StageC dn vis fe env m a → ConRon.Bridge.FoldOK env fe a₀ → ConRon.Arena.Ext a₀.store a.store →
+    StageC dn vis fe env m a → ConRon.Bridge.FoldOK ConAgua.lim env fe a₀ → ConRon.Arena.Ext a₀.store a.store →
     a.pins = a₀.pins →
     DecB (fun m => decBS m p0.toNat) m bs → ShapeSl m p0 →
     DecB (fun m => decEBlk dn m bO.toNat bL.toNat) m block → bO.toNat + bL.toNat < 2 ^ 64 →
@@ -520,7 +520,7 @@ the twin split at the calls (`checkBlock_split`), its facts between them as con-
 theorem cb_ref (R : CbRefs G p dn) {N : Nat} {vis bO bL p0 : Word} {fe : IFEnv} {env : ConLeche.Env}
     {m : Mem} {a a₀ : AState} {bs : BlockShape} {bsP : ConLeche.BlockShape}
     {block : List IConstantInfo} {blockP : List ConLeche.ConstantInfo}
-    (hC : StageC dn vis fe env m a) (hfold : ConRon.Bridge.FoldOK env fe a₀)
+    (hC : StageC dn vis fe env m a) (hfold : ConRon.Bridge.FoldOK ConAgua.lim env fe a₀)
     (hx : ConRon.Arena.Ext a₀.store a.store)
     (hq : DecB (fun m => decBS m p0.toNat) m bs) (hsl : ShapeSl m p0)
     (hblk : DecB (fun m => decEBlk dn m bO.toNat bL.toNat) m block) (hbb : bO.toNat + bL.toNat < 2 ^ 64)

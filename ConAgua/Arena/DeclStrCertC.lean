@@ -102,7 +102,7 @@ theorem blsC (hB : ByteGuardProg p) {k : Nat} {m m' : Mem} {a : AState} {r : Lis
     (hcall : callW p k "byte_lit_supported" [vis] m = some (r, m'))
     (hC : StageC dn vis fe env m a) :
     ∃ x a', (byteLitSupported fe).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-      CoreStep env fe a a' ∧ IWGrow m m' ∧ decBool r = x ∧
+      CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decBool r = x ∧
       x = ConLeche.byteLitSupported env := by
   obtain ⟨x, a', hrun, hT, hg, -, hx, -⟩ := StageT.sim_byte hB.cl (f := "byte_lit_supported")
     (by decide) hC.stageT (fun _ _ _ hS h => byteLitSupported_call hB hS h) r m' hcall
@@ -119,11 +119,11 @@ theorem strCertEnvGuardC (hX : StrCertProg p) (hB : ByteGuardProg p) (hcl : Leaf
     (hcall : callW p k "str_cert_env_guard" [vis] m = some (r, m'))
     (hC : StageC dn vis fe env m a) :
     ∃ x a', (strCertEnvGuard fe).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-      CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
+      CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
       x = ConLeche.strCertEnvGuard env := by
   have hfr := callW_leafFrame hcl (leaf_mem _ (by decide)) hcall
   have fin : ∀ x a', (strCertEnvGuard fe).run a = .ok (x, a') → StageR vis fe m' a' →
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ x = ConLeche.strCertEnvGuard env :=
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ x = ConLeche.strCertEnvGuard env :=
     fun x a' hr hS => by
       obtain ⟨h1, h2, h3, h4⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hr
         (ConRon.Bridge.Core.strCertEnvGuard_spec a hC.check)
@@ -242,7 +242,7 @@ theorem litCertGuardC (hX : StrCertProg p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF p
     (hc : denoteE a.store (decI concl) = some C) (hp : denoteE a.store (decI proof) = some P)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (litCertGuard fe hyps (decI concl) (decI proof)).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
       x = ConLeche.strCertGuard env HS C P := by
   have fin := ConRon.Bridge.litCertGuard_runsC hC.check hh hc hp
   have hD6 := hX.toDmProg8.toDmProg7.toDmProg6
@@ -381,7 +381,7 @@ theorem strPinGuardGoC (hX : StrCertProg p) (hkp : CrKeep p) (hcrf : L.Ind.CrfF 
       Frontend.denoteEList a.store proofs = some ps →
       callW p k "str_pin_guard_go" [vis, so, sl, po, pl] m = some (res, m') →
       ∃ x a', (strPinGuardGo fe stmts proofs).run a = .ok (x, a') ∧
-        StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x ∧
+        StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x ∧
         x = ConRon.Bridge.strPinGuardGoP env xs ps := by
   intro stmts
   induction stmts with
@@ -500,7 +500,7 @@ theorem strPinGuardC (hX : StrCertProg p) (hcl : LeafClosed p) (hkp : CrKeep p)
     (hsd : ConRon.Bridge.Core.denoteStmts a.store stmts = some ConLeche.strCertStmts)
     (hP : PinSetR m ps ip) (hps : PinSetDenote a.store ip psP) :
     ∃ x a', (strPinGuard fe stmts ip).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-      CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
+      CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
       x = ConLeche.strPinGuard env psP := by
   have fin := ConRon.Bridge.strPinGuard_runsC hC.check hsd hps
   have hD6 := hX.toDmProg8.toDmProg7.toDmProg6
@@ -700,7 +700,7 @@ theorem cs_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) 
     obtain ⟨hck2, hx2, hp2, hap⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a1) rfl hrun2
       (ConRon.Bridge.strCertApplied_spec a1 _ vars hyps px HS hC1.check
         (ConRon.Bridge.denote_ext hpx c1.ext) (ConRon.Bridge.denoteEList_ext c1.ext _ _ hHS))
-    have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2, hp2⟩
+    have c2 : CoreStep ConAgua.lim env fe a1 a2 := ⟨hck2, hx2, hp2⟩
     have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2') c2
     have c02 := c1.trans c2
     have hG2 : IWGrow m m2 := hg1.trans hg2
@@ -715,7 +715,7 @@ theorem cs_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) 
     rw [checkStrCertsE.k_infer_type_core.arm1]
     subst hx5
     obtain ⟨hck5, hx5', hp5, tpx, htp5, hwstp, -⟩ := infer_check henv hC2.check hap hwsA hrun5
-    have c5 : CoreStep env fe a2 a5 := ⟨hck5, hx5', hp5⟩
+    have c5 : CoreStep ConAgua.lim env fe a2 a5 := ⟨hck5, hx5', hp5⟩
     have hC5 := L.Ind.StageC.of_T hT5 hck5
     have c05 := c02.trans c5
     have hG5 : IWGrow m m5 := hG2.trans hg5
@@ -729,7 +729,7 @@ theorem cs_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) 
     have hCr7 := hkp.call (im_mem _ rfl) (callW_of_callE h7) hCr5
     obtain ⟨hck7, hx7', hp7, -⟩ := defeq_check henv hC5.check htp5
       (ConRon.Bridge.denote_ext hC' c05.ext) hwstp (ConLeche.Expr.WScoped.of_wscopedB hwc) hrun7
-    have c7 : CoreStep env fe a5 a7 := ⟨hck7, hx7', hp7⟩
+    have c7 : CoreStep ConAgua.lim env fe a5 a7 := ⟨hck7, hx7', hp7⟩
     have hC7 := L.Ind.StageC.of_T hT7 hck7
     have c07 := c05.trans c7
     have hG7 : IWGrow m m7 := hG5.trans hg7
@@ -811,7 +811,7 @@ theorem strCertsAt_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafCl
   have hCr2 := hkp.call (im_mem _ rfl) h2 hR1.cr
   obtain ⟨hck2, hx2, hp2, hue⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a1) rfl hrun2
     (ConRon.Bridge.Core.utf8EncodeStored_spec a1 hC1.check)
-  have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2, hp2⟩
+  have c2 : CoreStep ConAgua.lim env fe a1 a2 := ⟨hck2, hx2, hp2⟩
   have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2) c2
   have c02 := hR1.core.trans c2
   have hG2 : IWGrow m m2 := hR1.grow.trans hg2
@@ -834,7 +834,7 @@ theorem strCertsAt_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafCl
     (by rw [decI_word]; exact hps2.stringPin)
     (ConLeche.Expr.WScoped.of_not_hasFvar (ConLeche.Cached.utf8EncodeStored_hasFvar henv))
     (ConLeche.Expr.WScoped.of_not_hasFvar hpc) hrun3
-  have c3 : CoreStep env fe a2 a3 := ⟨hck3, hx3, hp3⟩
+  have c3 : CoreStep ConAgua.lim env fe a2 a3 := ⟨hck3, hx3, hp3⟩
   have hC3 := L.Ind.StageC.of_T hT3 hck3
   have c03 := c02.trans c3
   have hG3 : IWGrow m m3 := hG2.trans hg3
@@ -930,7 +930,7 @@ theorem csl_ref (hX : StrCertProg p) (hq : KnotStageProg p) (hcl : LeafClosed p)
     rw [hpsw]
     -- the next variant, from a state a declined variant left
     have next : ∀ (m2 : Mem) (a2 : AState), StageC dn vis fe env m2 a2 → L.Stubs.CrOK m2 →
-        IWGrow m m2 → CoreStep env fe a a2 →
+        IWGrow m m2 → CoreStep ConAgua.lim env fe a a2 →
         RefE (CoreStubsE p) (checkStrCertLoopE.j1 p k vis so sl po pl m2)
           (checkStrCertLoop V fe stmts rest) a2
           (fun w _ a' => StrPinPost dn vis fe env m a w.2 a') := by
@@ -1023,7 +1023,7 @@ theorem cscpE_ref (hX : CscpProg p) (hq : KnotStageProg p) (hcl : LeafClosed p) 
   have hCr2 := hkp.call (im_mem _ rfl) h2 hCr1
   obtain ⟨hck2, hx2, hp2, hsd⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a1) rfl hrun2
     (ConRon.Bridge.Core.strCertStmts_spec a1 hC1.check)
-  have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2, hp2⟩
+  have c2 : CoreStep ConAgua.lim env fe a1 a2 := ⟨hck2, hx2, hp2⟩
   have hC2 := StageC.of_core hC1 hS2 (callW_leafFrame hcl (leaf_mem _ (by decide)) h2) c2
   have c02 := c1.trans c2
   have hG2 : IWGrow m m2 := hg1.trans hg2

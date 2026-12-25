@@ -61,9 +61,10 @@ theorem checkerFile_compare_accepts [Host] (k0 : Nat) (hcode : Code checkerFile 
     (checkerFile_compare_accepts_regs k0 hcode bC bS pb h64 dm ra hc)
 
 /-- **An accepted comparison's challenge has a model** (`checker.s`, called at `ca_start_c`):
-con-leche's parser reads the challenge, and its records have a model in every set theory
-(`ConLeche.IsModel`, as con-leche's `main_compare_json_model` states it). Nothing is concluded
-about the solution.
+con-leche's parser reads both files, con-leche's specification accepts the solution
+(`ConLeche.checkDeclsPure`) and the challenge with the solution (`ConLeche.checkChallengePure`), and
+the challenge's records have a model in every set theory (`ConLeche.IsModel`, as con-leche's
+`main_compare_json_model` states it).
 
 **Relative to set theory**, as `checkerFile_model_exists` (`Final/EndToEnd.lean`). -/
 theorem checkerFile_compare_model (V : Type w) [ConLeche.SetTheory V] [Host]
@@ -72,8 +73,14 @@ theorem checkerFile_compare_model (V : Type w) [ConLeche.SetTheory V] [Host]
     (dm : MachineData) (ra : Word) (hc : AbiCall bC (some bS) pb dm ra) :
     Ev (fun st => st.pc = Int64.ofBitVec ra.toBitVec ∧
         (st.data.regs.rdx = 0 → st.data.regs.rax = ACCEPT →
-          ∃ (rcC : ConLeche.Frontend.ParseResultD),
-            ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧
+          ∃ (pins : List ConLeche.NatOpPinSet) (preC : ConLeche.Frontend.PreludeIx)
+            (rcC rcS : ConLeche.Frontend.ParseResultD) (envS envC : ConLeche.Env),
+            ConLeche.Frontend.parseChunks [bC] = .ok rcC ∧ ConLeche.Frontend.parseChunks [bS] = .ok rcS ∧
+            ConLeche.checkDeclsPure config.toCheckConfig pins
+              (ConLeche.Frontend.preparePrelude preC rcS.decls).toList = .ok envS ∧
+            ConLeche.checkChallengePure config.toCheckConfig pins
+              (ConLeche.Frontend.preparePrelude preC rcS.decls).toList
+              (ConLeche.Frontend.preparePrelude preC rcC.decls).toList = .ok envC ∧
             ∃ model, ConLeche.IsModel V model (· ∈ ConLeche.constantsOf rcC.decls.toList)))
       dm (label (abiSeqL (some bS))) :=
   eventually_weaken _ _ _ _

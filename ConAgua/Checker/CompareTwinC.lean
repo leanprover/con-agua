@@ -19,7 +19,7 @@ import ConAgua.Arena.IWFrame
 After the solution's index build (`PhaseS`), the compared run's twin prepares the challenge's
 records (`preparePrelude pre rC.decls sF`) and turns them into the records a fold with a solution
 checks (`sideRecordsGo`, `PhaseC`). Its state then satisfies what the flat run's does before the
-index build (`OutC`, `StagesOut` without the caches' value): con-ron's `stagesC_model`, middle part.
+index build (`OutC`, `StagesOut` without the caches' value): con-ron's `stagesC_accept`, middle part.
 -/
 
 namespace L.Checker
@@ -47,6 +47,8 @@ structure OutC (s : AState) (ds : Array IDeclaration) (ipins : List INatOpPinSet
   pp : PersPins s
   /-- No axiom of the input is installed (`ConAgua.config`). -/
   al : s.pins.allowAxioms = false
+  /-- The maximum `Nat` size is the default one (`ConAgua.config`). -/
+  lim : s.pins.maxNatSize = ConAgua.lim
   pinsDn : PinsDenote s.store ipins pins
   pps : PersPinSets ipins
   pd : ∀ x ∈ ds.toList, PersDecl x
@@ -56,7 +58,7 @@ structure OutC (s : AState) (ds : Array IDeclaration) (ipins : List INatOpPinSet
 
 theorem StagesOut.outC {s : AState} {ds : Array IDeclaration} {ipins : List INatOpPinSet}
     {pins : List ConLeche.NatOpPinSet} (h : StagesOut s ds ipins pins) : OutC s ds ipins pins :=
-  ⟨h.off, h.drv, h.pp, h.al, h.pinsDn, h.pps, h.pd, h.den, h.front, h.quot⟩
+  ⟨h.off, h.drv, h.pp, h.al, h.lim, h.pinsDn, h.pps, h.pd, h.den, h.front, h.quot⟩
 
 /-- The side records are the records, or axioms. -/
 theorem sideRecordsGo_mem : ∀ (ds out r : List IDeclaration) (s s' : AState),
@@ -73,7 +75,7 @@ theorem sideRecordsGo_mem : ∀ (ds out r : List IDeclaration) (s s' : AState),
       · exact .inl h
       · simp only [List.mem_singleton] at h
         subst h
-        unfold sideRecord at h1
+        unfold ConRon.Arena.sideRecord at h1
         split at h1
         all_goals first
           | (obtain ⟨rfl, -⟩ := AM.pure_ok h1; exact .inr (.inl List.mem_cons_self))
@@ -89,14 +91,14 @@ theorem sideRecordsGo_mem : ∀ (ds out r : List IDeclaration) (s s' : AState),
     · exact .inr (.inl (List.mem_cons_of_mem _ h))
     · exact .inr (.inr h)
 
-/-- **The challenge's twin facts before its index build** (con-ron's `stagesC_model`, middle):
+/-- **The challenge's twin facts before its index build** (con-ron's `stagesC_accept`, middle):
 the side records' state is the preparation's, it extends the solution's index state with the same
 pins and caches, and satisfies `OutC` at the side records. -/
 theorem PhaseC.out {bC bS : ByteArray} (PC : PhaseC bC bS) :
     PC.sH = PC.sG ∧ Ext PC.sF.store PC.sG.store ∧ PC.sG.pins = PC.sF.pins ∧
       PC.sG.caches = PC.sF.caches ∧ OutC PC.sG PC.recsC.toArray PC.ipins PC.pins := by
   obtain ⟨⟨hA, hB, hC⟩, hCS, hDS⟩ := PC.pfx
-  obtain ⟨hoff, hst, hpp, hal, hipins, hpps, -, hpersPre, hpersRC, rcC, rcS, preC, hclC, -,
+  obtain ⟨hoff, hst, hpp, hal, hlim, hipins, hpps, -, hpersPre, hpersRC, rcC, rcS, preC, hclC, -,
     hrelPre, hrelC, -⟩ := stagesC_frame (chunksC := [bC]) (chunksS := [bS]) hA hB hC hCS hDS PC.pinsR
   have ho := StagesOut.cmp PC.pfx PC.pinsR
   obtain ⟨_, hdenS⟩ := ho.den
@@ -120,7 +122,8 @@ theorem PhaseC.out {bC bS : ByteArray} (PC : PhaseC bC bS) :
   have hxEG : Ext PC.sE.store PC.sG.store := hxF.trans hstepG.ext
   obtain ⟨hcG, hpG⟩ := (keeps_preparePrelude PC.pre PC.rC.decls).run PC.prep
   refine ⟨hHG', hstepG.ext, hpG, hcG, by rw [hstepG.scratch]; exact hoffF, hstG,
-    hpp.mono (by rw [hstepG.pins, hpF]), by rw [hstepG.pins, hpF]; exact hal, PinsDenote.mono hxEG _ _ hipins, hpps,
+    hpp.mono (by rw [hstepG.pins, hpF]), by rw [hstepG.pins, hpF]; exact hal,
+    by rw [hstepG.pins, hpF]; exact hlim, PinsDenote.mono hxEG _ _ hipins, hpps,
     fun x hx => hpR x (by simpa using hx), ⟨_, by simpa using hdenR⟩, ?_, ?_⟩
   · have hpre := builtinPreludeE_front hB
     have hrc := parseChunks_front hC

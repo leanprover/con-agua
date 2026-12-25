@@ -12,7 +12,6 @@ ConLeche/Cached/Justify	_root_.ConLeche.ProjTable.beqP	8
 ConLeche/Cached/ParsedC	declCLabel	17
 ConLeche/Cached/ParsedC	msSecs	3
 ConLeche/Cached/StateC	constsResolveFXP	17
-ConLeche/Cached/StateC	natSizeBytes	8
 ConLeche/Driver/CheckMain	ConLeche.CheckError.exitCode	16
 ConLeche/Driver/CheckMain	Input.label	4
 ConLeche/Driver/CheckMain	checkFailure	39
@@ -844,6 +843,7 @@ ConLeche/Kernel/CoreDefs	natPowName	4
 ConLeche/Kernel/CoreDefs	natPredName	4
 ConLeche/Kernel/CoreDefs	natShiftLeftName	4
 ConLeche/Kernel/CoreDefs	natShiftRightName	4
+ConLeche/Kernel/CoreDefs	natSizeBytes	8
 ConLeche/Kernel/CoreDefs	natSubName	4
 ConLeche/Kernel/CoreDefs	natXorName	4
 ConLeche/Kernel/CoreDefs	ofListGateNames	13
@@ -1237,7 +1237,7 @@ ConRon/Arena/Core	loopIotaNew	40
 ConRon/Arena/Core	loopLitsOk	7
 ConRon/Arena/Core	loopRule	27
 ConRon/Arena/Core	loopRuleTwo	26
-ConRon/Arena/Core	loopRuleWhnf	17
+ConRon/Arena/Core	loopRuleWhnf	20
 ConRon/Arena/Core	loopWhnfCProbe	6
 ConRon/Arena/Core	loopWhnfCSet	3
 ConRon/Arena/Core	majorIsProof	26
@@ -1323,7 +1323,7 @@ ConRon/Arena/Core	tryUnfoldProjApp	26
 ConRon/Arena/Core	underLam	6
 ConRon/Arena/Core	unfoldHot	36
 ConRon/Arena/Core	unfoldHotAt	50
-ConRon/Arena/Core	unfoldLoop	47
+ConRon/Arena/Core	unfoldLoop	48
 ConRon/Arena/Core	unitLikeFields	60
 ConRon/Arena/Core	unitLikeLoop	36
 ConRon/Arena/Core	unitLikeShape	55
@@ -1365,6 +1365,8 @@ ConRon/Arena/Core	whnfEnter	21
 ConRon/Arena/Core	whnfLookupIn	18
 ConRon/Arena/Core	whnfLoop	28
 ConRon/Arena/Core	whnfLoopIn	28
+ConRon/Arena/Core	whnfRuleBody	13
+ConRon/Arena/Core	whnfRuleLoop	31
 ConRon/Arena/Core	whnfSet	3
 ConRon/Arena/Core	whnfStep	28
 ConRon/Arena/Core	whnfStepIn	33
@@ -1409,7 +1411,7 @@ ConRon/Arena/CoreDefs	listNilTyOk	93
 ConRon/Arena/CoreDefs	listTyOk	40
 ConRon/Arena/CoreDefs	litNatSized	7
 ConRon/Arena/CoreDefs	litShapeOk	93
-ConRon/Arena/CoreDefs	litToCtorIfNat	23
+ConRon/Arena/CoreDefs	litToCtorIfNat	26
 ConRon/Arena/CoreDefs	lvlEq?	31
 ConRon/Arena/CoreDefs	lvlsEq?	31
 ConRon/Arena/CoreDefs	natAddName	3
@@ -1454,6 +1456,8 @@ ConRon/Arena/CoreDefs	projIndexedStructLike	26
 ConRon/Arena/CoreDefs	projMissError	17
 ConRon/Arena/CoreDefs	rawNatLit?	20
 ConRon/Arena/CoreDefs	recFireLevelCount	7
+ConRon/Arena/CoreDefs	refuseBigMajor	17
+ConRon/Arena/CoreDefs	refuseBigNat	7
 ConRon/Arena/CoreDefs	ruleBodyAt	38
 ConRon/Arena/CoreDefs	rulesNeverZero	15
 ConRon/Arena/CoreDefs	sameConstHeads	44
@@ -1986,7 +1990,7 @@ ConRon/Arena/Justify	checkJustified	28
 ConRon/Arena/Justify	checkRecord	18
 ConRon/Arena/Justify	coneEntry	28
 ConRon/Arena/Justify	coneGo	55
-ConRon/Arena/Justify	copyB	30
+ConRon/Arena/Justify	copyOf	30
 ConRon/Arena/Justify	declLabel	17
 ConRon/Arena/Justify	entryNeeds	43
 ConRon/Arena/Justify	justifiable	14
@@ -1997,8 +2001,8 @@ ConRon/Arena/Justify	recNames	20
 ConRon/Arena/Justify	recordCheck	14
 ConRon/Arena/Justify	recordJob	14
 ConRon/Arena/Justify	recordMatesGo	32
-ConRon/Arena/Justify	refinesB	31
-ConRon/Arena/Justify	sameCvUpToLevels	17
+ConRon/Arena/Justify	refines	31
+ConRon/Arena/Justify	sameStatement	17
 ConRon/Arena/Justify	sideRecord	8
 ConRon/Arena/Justify	sideRecordVal	20
 ConRon/Arena/Justify	sideRecordsGo	22
@@ -2101,6 +2105,7 @@ ConRon/Arena/LoopSpec	unspecGo	49
 ConRon/Arena/LoopSpec	unspecNode	90
 ConRon/Arena/LoopSpec	unspecSpine	27
 ConRon/Arena/LoopSpec	withLamBody	23
+ConRon/Arena/Modular/Reach	flagsState	5
 ConRon/Arena/Monad	AState.init	11
 ConRon/Arena/Monad	Memos	3
 ConRon/Arena/Monad	Memos.empty	29

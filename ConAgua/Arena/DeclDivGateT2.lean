@@ -51,25 +51,25 @@ local notation "V" => ConLeche.CheckMode.verified
 
 /-- **`infer_type_core`'s twin side** (`defeq_check`'s): con-ron's `KnotSpec.infer` at `checkFuel`. -/
 theorem infer_check {env : ConLeche.Env} {fe : IFEnv} {a a' : AState} {d : Nat} {i t : EIdx}
-    {x : ConLeche.Expr} (henv : ConLeche.EnvWF env) (hck : CheckOK false env fe a)
+    {x : ConLeche.Expr} (henv : ConLeche.EnvWF env) (hck : CheckOK ConAgua.lim env fe a)
     (hi : denoteE a.store i = some x) (hws : ConLeche.Expr.WScoped d x)
     (hrun : (inferTypeCore V fe checkFuel d i).run a = .ok (t, a')) :
-    CheckOK false env fe a' ∧ Ext a.store a'.store ∧ a'.pins = a.pins ∧
-      ConRon.Bridge.Core.SimE (ConLeche.inferTypeCore V false env) d x a'.store t :=
+    CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store ∧ a'.pins = a.pins ∧
+      ConRon.Bridge.Core.SimE (ConLeche.inferTypeCore (.verified ConAgua.lim) false env) d x a'.store t :=
   ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hrun
-    ((CoreSpec.of_core.knot env fe henv).infer a d i x hck hi hws)
+    ((CoreSpec.of_core.knot _ env fe henv).infer a d i x hck hi hws)
 
 /-- **`is_def_eq_core`'s twin side**: con-ron's `KnotSpec.defeq` at `checkFuel` (`CoreSpec.of_core`)
 gives `CheckOK` and `Ext` after a run from `CheckOK` and the two sides' denotations. -/
 theorem defeq_check {env : ConLeche.Env} {fe : IFEnv} {a a' : AState} {d : Nat} {i j : EIdx}
-    {x y : ConLeche.Expr} {b : Bool} (henv : ConLeche.EnvWF env) (hck : CheckOK false env fe a)
+    {x y : ConLeche.Expr} {b : Bool} (henv : ConLeche.EnvWF env) (hck : CheckOK ConAgua.lim env fe a)
     (hi : denoteE a.store i = some x) (hj : denoteE a.store j = some y)
     (hwx : ConLeche.Expr.WScoped d x) (hwy : ConLeche.Expr.WScoped d y)
     (hrun : (isDefEqCore V fe checkFuel d i j).run a = .ok (b, a')) :
-    CheckOK false env fe a' ∧ Ext a.store a'.store ∧ a'.pins = a.pins ∧
-      ConRon.Bridge.Core.SimV (ConLeche.isDefEqCore V false env) d x y b :=
+    CheckOK ConAgua.lim env fe a' ∧ Ext a.store a'.store ∧ a'.pins = a.pins ∧
+      ConRon.Bridge.Core.SimV (ConLeche.isDefEqCore (.verified ConAgua.lim) false env) d x y b :=
   ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hrun
-    ((CoreSpec.of_core.knot env fe henv).defeq a d i j x y hck hi hj hwx hwy)
+    ((CoreSpec.of_core.knot _ env fe henv).defeq a d i j x y hck hi hj hwx hwy)
 
 
 l_model checkDivModCerts_specE (p : Prog)
@@ -89,7 +89,7 @@ l_model checkDivModCerts_specE (p : Prog)
 structure DmPost (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (env : ConLeche.Env)
     (m : Mem) (a : AState) (r : Word) (m' : Mem) (x : Bool) (a' : AState) : Prop where
   stage : StageC dn vis fe env m' a'
-  core : CoreStep env fe a a'
+  core : CoreStep ConAgua.lim env fe a a'
   grow : IWGrow m m'
   res : decW0B m' [r] x
   cr : L.Stubs.CrOK m'
@@ -262,7 +262,7 @@ theorem cm_ref (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp
     rw [checkDivModCertsE.k_infer_type_core.arm1]
     subst hx5
     obtain ⟨hck5, hx5', hp5, tpx, htp5, hwstp, -⟩ := infer_check henv hC4.check hap0 hwsA hrun5
-    have c5 : CoreStep env fe a4 a5 := ⟨hck5, hx5', hp5⟩
+    have c5 : CoreStep ConAgua.lim env fe a4 a5 := ⟨hck5, hx5', hp5⟩
     have hC5 := L.Ind.StageC.of_T hT5 hck5
     have c05 := c04.trans c5
     have hG5 : IWGrow m m5 := hG4.trans hg5
@@ -293,7 +293,7 @@ theorem cm_ref (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp
     have hCr7 := hkp.call (im_mem _ rfl) (callW_of_callE h7) hCr6
     obtain ⟨hck7, hx7', hp7, -⟩ := defeq_check henv hC6.check
       (ConRon.Bridge.denote_ext htp5 hi6.ext) hrhs hwstp hwsR hrun7
-    have c7 : CoreStep env fe a6 a7 := ⟨hck7, hx7', hp7⟩
+    have c7 : CoreStep ConAgua.lim env fe a6 a7 := ⟨hck7, hx7', hp7⟩
     have hC7 := L.Ind.StageC.of_T hT7 hck7
     have c07 := (c05.trans c6).trans c7
     have hG7 : IWGrow m m7 := hG6.trans hg7
@@ -378,7 +378,7 @@ theorem ctp_ref (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hk
     rw [decI_word] at hrun1
     obtain ⟨hck1, hxt1, hp1, hden1⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hrun1
       (ConRon.Bridge.typePinStored_spec a tp.1 q.1 hC.check hd1)
-    have c1 : CoreStep env fe a a1 := ⟨hck1, hxt1, hp1⟩
+    have c1 : CoreStep ConAgua.lim env fe a a1 := ⟨hck1, hxt1, hp1⟩
     have hC1 := StageC.of_core hC hS1 (callW_leafFrame hcl (leaf_mem _ (by decide)) h1) c1
     rw [← hx1] at hden1 hrun1
     have hrd : erRd m1 (o + 1) = tp.2.word.toUInt64 := by
@@ -406,7 +406,7 @@ theorem ctp_ref (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hk
     obtain ⟨hck2, hx2', hp2, -⟩ := defeq_check henv hC1.check hden1
       (by rw [decI_word]; exact ConRon.Bridge.denote_ext hd2 c1.ext)
       (ConLeche.Expr.WScoped.of_not_hasFvar hq1.1) (ConLeche.Expr.WScoped.of_not_hasFvar hq1.2) hrun2
-    have c2 : CoreStep env fe a1 a2 := ⟨hck2, hx2', hp2⟩
+    have c2 : CoreStep ConAgua.lim env fe a1 a2 := ⟨hck2, hx2', hp2⟩
     have hC2 := L.Ind.StageC.of_T hT2 hck2
     have hG2 : IWGrow m m2 := hg1.trans hg2
     rw [checkTypePinsE.k_is_def_eq_core.eq_2]
@@ -492,7 +492,7 @@ theorem cpv_ref (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hk
     fun r2 m2 x2 a2 h2 hrun2 ⟨hT2, hg2, hd2⟩ => ?_
   have hCr2 := hkp.call (im_mem _ rfl) (callW_of_callE h2) hCr1
   obtain ⟨hck2, hx2', hp2, -⟩ := defeq_check henv hC1.check hv hpd hwsv hwsP hrun2
-  have c2 : CoreStep env fe a a2 := ⟨hck2, hx2', hp2⟩
+  have c2 : CoreStep ConAgua.lim env fe a a2 := ⟨hck2, hx2', hp2⟩
   have hC2 := L.Ind.StageC.of_T hT2 hck2
   rw [checkDivModPinValueE.k_is_def_eq_core.eq_2]
   refine RefE.retIf (fun z2 => hd2 ▸ L.Arena.decBool_false_of z2) (fun hb => by simpa [← hd2, decBool] using hb)
@@ -619,7 +619,7 @@ theorem cmC (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp : 
     (hwq : ∀ q ∈ xs, (∀ h ∈ q.1, ConLeche.Expr.WScoped 2 h) ∧ ConLeche.Expr.WScoped 2 q.2)
     (hcall : callW p k "check_div_mod_certs" [vis, c, annVal, so, sl, po, pl] m = some (res, m')) :
     ∃ x a', (checkDivModCerts V fe (decI c) (decE annVal) ss proofs).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x := by
   obtain ⟨s', rfl, -, x, a', hrun, hR⟩ := RefE.run_okW (s₀ := ⟨m, Locals.init []⟩)
     (checkDivModCerts_specE p hD.lCheckDivModCerts k _ vis c annVal so sl po pl)
     (cm_ref hD hq hcl hkp hcrf hs0 hsA henv c annVal hc hann hwsv ss xs proofs ps so sl po pl k hk m a
@@ -638,7 +638,7 @@ theorem cpvC (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp :
     (hv : denoteE a.store (decE value) = some v) (hwsv : ConLeche.Expr.WScoped 0 v)
     (hpg : ConLeche.divModPinGuard psP env nm = true) (hCr : L.Stubs.CrOK m) :
     ∃ x a', (checkDivModPinValue V fe (decI c) (decE value) ip).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   obtain ⟨s', rfl, -, x, a', hrun, hR⟩ := RefE.run_okW (s₀ := ⟨m, Locals.init []⟩)
     (checkDivModPinValue_specE p hD.lCheckDivModPinValue hD.lCheckDivModCerts k _ vis c value ps)
     (cpv_ref hD hq hcl hkp hcrf hs0 hsA henv hk hC hc hval hP hps hn hv hwsv hpg hCr) hcall
@@ -656,7 +656,7 @@ theorem cpaC (hD : DmProg8 p) (hq : KnotStageProg p) (hcl : LeafClosed p) (hkp :
     (hv : denoteE a.store (decE value) = some v) (hwsv : ConLeche.Expr.WScoped 0 v)
     (hpg : ConLeche.divModPinGuard psP env nm = true) (hCr : L.Stubs.CrOK m) :
     ∃ x a', (checkDivModPinAt V fe (decI c) (decE value) ip).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   obtain ⟨s', rfl, -, x, a', hrun, hR⟩ := RefE.run_okW (s₀ := ⟨m, Locals.init []⟩)
     (checkDivModPinAt_specE p hD.lCheckDivModPinAt hD.lCheckTypePins hD.lCheckDivModPinValue
       hD.lCheckDivModCerts k _ vis c value ps)

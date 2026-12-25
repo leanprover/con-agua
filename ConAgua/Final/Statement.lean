@@ -15,7 +15,7 @@ about the committed file `asm/checker.s`, called at `ca_start(in, in_len, pins, 
 base_len)` as the harness calls it (`AbiCall` without a solution, `ConAgua/Final/Abi.lean`): if the machine returns
 `rdx = 0` and `rax = ACCEPT`, the twin (con-ron's arena checker) accepts `[b]` (`TwinAccepts`,
 `ConAgua/Final/Twin.lean`); in con-leche's terms, con-leche's own parser reads `b`, con-leche's
-pure fold accepts the parsed records (prepared with some prelude, at some pin list), the accepted
+specification of the whole check accepts the parsed records (prepared with some prelude, at some pin list), the accepted
 environment has a model in every set theory, and a file declaring a theorem of type `False` is
 never accepted.
 

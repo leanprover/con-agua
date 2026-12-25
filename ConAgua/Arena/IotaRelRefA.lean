@@ -120,10 +120,10 @@ theorem decI_beq {k : IdxKind} (x y : Word) (hx : HW x) (hy : HW y) :
 theorem annIdentBody_rel (P : IotaRelProg p) {n : Nat} {m m' : Mem} {a : AState}
     {pw p2 ar b : Word} {r : List Word}
     (hc : callW p n "ann_ident_body" [pw, p2, ar, b] m = some (r, m'))
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a) (hp : HW pw)
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) (hp : HW pw)
     (hp2 : HW p2) (hb : HW b) :
     ∃ x a', (annIdentBody (decI pw) (decI p2) ar.toNat (decE b)).run a = .ok (x, a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (annIdentBody_specW p P.aib n _ pw p2 ar b) hc
   rcases n with _ | n
@@ -239,10 +239,10 @@ parameters the `EREC` slice `(lpsO, lpsL)`). -/
 theorem annIdentVal_rel (P : IotaRelProg p) {n : Nat} {m m' : Mem} {a : AState}
     {lo ll ar v : Word} {r : List Word} {lps : List NIdx}
     (hc : callW p n "ann_ident_val" [lo, ll, ar, v] m = some (r, m'))
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a)
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a)
     (hl : hslice? (erecP m) lo.toNat ll.toNat = some lps) (hv : HW v) :
     ∃ x a', (annIdentVal lps ar.toNat (decE v)).run a = .ok (x, a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (annIdentVal_specW p P.aiv n _ lo ll ar v) hc
   rcases n with _ | n
@@ -341,9 +341,9 @@ theorem annIdentVal_rel (P : IotaRelProg p) {n : Nat} {m m' : Mem} {a : AState}
 theorem annIdent_rel (P : IotaRelProg p) {k : Nat} {m m' : Mem} {a : AState}
     {nw ar : Word} {r : List Word}
     (hc : callW p k "ann_ident" [vis, nw, ar] m = some (r, m'))
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a) (hn : HW nw) :
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) (hn : HW nw) :
     ∃ x a', (annIdent feR (decI nw) ar.toNat).run a = .ok (x, a') ∧
-      StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      StageR vis feR m' a' ∧ IWGrow m m' ∧ decW0B m' r x ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (annIdent_specW p P.ai k _ vis nw ar) hc
   rcases k with _ | k
@@ -406,9 +406,9 @@ theorem irLen1 {w : Word} {k : Nat} (h : w.toNat = k) :
 theorem annEq_run (P : IotaRelProg p) :
     ∀ (n : Nat) (m m' : Mem) (a : AState) (sw cw fu : Word) (r : List Word),
       annEqW p n m vis sw cw fu = some (r, m') → StageR vis feR m a →
-      ConRon.Bridge.CheckOK false env fe a → HW sw → HW cw →
+      ConRon.Bridge.CheckOK ConAgua.lim env fe a → HW sw → HW cw →
       ∃ b a', (annEq feR fu.toNat (decE sw) (decE cw)).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧
-        IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a'
+        IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
   | 0, m, m', a, sw, cw, fu, r, hW, _, _, _, _ => by rw [annEqW.eq_1] at hW; cases hW
   | n + 1, m, m', a, sw, cw, fu, r, hW, hS, hok, hs, hcw => by
     by_cases hf0 : fu = 0
@@ -666,9 +666,9 @@ theorem annEq_run (P : IotaRelProg p) :
 @[refines ConRon.Arena.annEq]
 theorem annEq_rel (P : IotaRelProg p) {n : Nat} {m m' : Mem} {a : AState} {sw cw fu : Word}
     {r : List Word} (hc : callW p n "ann_eq" [vis, sw, cw, fu] m = some (r, m'))
-    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK false env fe a) (hs : HW sw) (hcw : HW cw) :
+    (hS : StageR vis feR m a) (hok : ConRon.Bridge.CheckOK ConAgua.lim env fe a) (hs : HW sw) (hcw : HW cw) :
     ∃ b a', (annEq feR fu.toNat (decE sw) (decE cw)).run a = .ok (b, a') ∧ StageR vis feR m' a' ∧
-      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep env fe a a' := by
+      IWGrow m m' ∧ decW0B m' r b ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a a' := by
   obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (s₀ := ⟨m, Locals.init []⟩)
     (annEq_specW p P.aeq n _ vis sw cw fu) hc
   exact annEq_run P n _ _ _ _ _ _ _ hW hS hok hs hcw

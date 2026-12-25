@@ -51,7 +51,7 @@ variable {dn : NIdx → Option ConLeche.Name} {vis : Word} {fe : IFEnv} {env : C
 /-- **`StageC` across a leaf whose twin op is a `CoreStep`** (`StageC.of_leaf` for twin ops that
 read through the walks' memos: con-ron gives `CheckOK` after rather than `IStepS`). -/
 theorem StageC.of_core {m m' : Mem} {a a' : AState} (h : StageC dn vis fe env m a)
-    (hS : StageR vis fe m' a') (hf : MemFrame leafA leafC m m') (hc : CoreStep env fe a a') :
+    (hS : StageR vis fe m' a') (hf : MemFrame leafA leafC m m') (hc : CoreStep ConAgua.lim env fe a a') :
     StageC dn vis fe env m' a' :=
   ⟨hS, hc.ok,
     ⟨by rw [hf.size]; exact h.mem.erec, by rw [hf.size]; exact h.mem.spn,
@@ -79,8 +79,8 @@ theorem CallRef.bindLC {α β : Type} {p : Prog} {f : FnName} {args : List Word}
 
 /-- A twin op running as a `CoreStep`, from a `RunsC` fact. -/
 theorem runsC_step {m : AM Bool} {a a' : AState} {b x : Bool}
-    (h : ConRon.Bridge.RunsC env fe m a b) (hr : m.run a = .ok (x, a')) :
-    CoreStep env fe a a' ∧ x = b :=
+    (h : ConRon.Bridge.RunsC ConAgua.lim env fe m a b) (hr : m.run a = .ok (x, a')) :
+    CoreStep ConAgua.lim env fe a a' ∧ x = b :=
   h x a' hr
 
 
@@ -100,7 +100,7 @@ theorem ggC (hD : DmProg6 p) (hcrf : L.Ind.CrfF p) {pe : Word} {P : ConLeche.Exp
     (hC : StageC dn vis fe env m a) (hl1 : HW pe) (hpd : denoteE a.store (decI pe) = some P)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (groundGuards fe (decI pe)).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-      CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
+      CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
       x = (P.looseBVarsBounded 0 && (!P.hasFvar && (P.allLevelParamsDefined [] &&
         P.constsResolve env))) := by
   cases k with
@@ -111,7 +111,7 @@ theorem ggC (hD : DmProg6 p) (hcrf : L.Ind.CrfF p) {pe : Word} {P : ConLeche.Exp
   unfold dmGgW at hw
   have h0w : (0 : Word).toNat = 0 := rfl
   have fin : ∀ x a', (groundGuards fe (decI pe)).run a = .ok (x, a') →
-      CoreStep env fe a a' ∧ x = (P.looseBVarsBounded 0 && (!P.hasFvar &&
+      CoreStep ConAgua.lim env fe a a' ∧ x = (P.looseBVarsBounded 0 && (!P.hasFvar &&
         (P.allLevelParamsDefined [] && P.constsResolve env))) := fun x a' hr => by
     obtain ⟨h1, h2, h3, h4⟩ := ConRon.Bridge.pinGuardWalk_run hC.check (ConRon.Arena.Ext.refl _) rfl
       hpd hr
@@ -230,7 +230,7 @@ theorem tpgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.In
     (hn : denoteN a.store.ns (decI nw) = some nm) (ht : denoteE a.store (decI ty) = some T)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (typePinGuard fe (decI nw) (decI ty)).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   cases k with
   | zero => rw [callW_zero] at hcall; cases hcall
   | succ k =>
@@ -264,7 +264,7 @@ theorem tpgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.In
     (tps_ref hD nw).bindLC hcl (leaf_mem _ (by decide)) hkp (im_mem _ rfl) ⟨hC.stage, hn1⟩ hCr hw
   obtain ⟨hck2, hxt2, hp2, hd2⟩ := ConRon.Bridge.AM.of_run (P := fun t => t = a) rfl hrun2
     (ConRon.Bridge.typePinStored_spec a (decI nw) nm hC.check hn)
-  have c2 : CoreStep env fe a a2 := ⟨hck2, hxt2, hp2⟩
+  have c2 : CoreStep ConAgua.lim env fe a a2 := ⟨hck2, hxt2, hp2⟩
   have hC2 := StageC.of_core hC hS2 hf2 c2
   rw [← hx2] at hd2 hrun2
   -- its free variables
@@ -380,7 +380,7 @@ theorem tpsgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.I
       ConRon.Bridge.TypePinsDenote a.store tps tpsP →
       callW p k "type_pins_guard" [vis, o, l] m = some (res, m') →
       ∃ x a', (typePinsGuard fe tps).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-        CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x := by
+        CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x := by
   intro tps
   induction tps with
   | nil =>
@@ -477,7 +477,7 @@ theorem pgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind
     (hps : PinSetDenote a.store ip psP) (hn : denoteN a.store.ns (decI c) = some nm)
     (hCr : L.Stubs.CrOK m) :
     ∃ x a', (divModPinGuard ip fe (decI c)).run a = .ok (x, a') ∧ StageC dn vis fe env m' a' ∧
-      CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
+      CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x ∧
       x = ConLeche.divModPinGuard psP env nm := by
   cases k with
   | zero => rw [callW_zero] at hcall; cases hcall
@@ -486,7 +486,7 @@ theorem pgC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind
     (pg_specW p hD.lDivModPinGuard (k + 1) · ps vis c) hcall
   rw [dmPgW.arm1] at hw
   have fin : ∀ x a', (divModPinGuard ip fe (decI c)).run a = .ok (x, a') →
-      CoreStep env fe a a' ∧ x = ConLeche.divModPinGuard psP env nm := fun x a' hr => by
+      CoreStep ConAgua.lim env fe a a' ∧ x = ConLeche.divModPinGuard psP env nm := fun x a' hr => by
     obtain ⟨h1, h2, h3, h4⟩ := ConRon.Bridge.divModPinGuard_run hC.check hps hn hr
     exact ⟨⟨h1, h2, h3⟩, h4⟩
   -- the pin
@@ -635,7 +635,7 @@ theorem cgC (hD : DmProg5 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind
     (hh : Frontend.denoteEList a.store hyps = some hx) (he : denoteE a.store (decE eqE) = some ex)
     (hpf : denoteE a.store (decE proof) = some px) (hCr : L.Stubs.CrOK m) :
     ∃ x a', (divModCertGuard fe (decI c) (decE annVal) hyps (decE eqE) (decE proof)).run a =
-        .ok (x, a') ∧ StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧
+        .ok (x, a') ∧ StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧
       decW0B m' r x ∧ x = ConLeche.divModCertGuard env nm v hx ex px := by
   cases k with
   | zero => rw [callW_zero] at hcall; cases hcall
@@ -646,7 +646,7 @@ theorem cgC (hD : DmProg5 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.Ind
   unfold dmCgW at hw
   have h0w : (0 : Word).toNat = 0 := rfl
   have fin : ∀ x a', (divModCertGuard fe (decI c) (decE annVal) hyps (decE eqE) (decE proof)).run a =
-      .ok (x, a') → CoreStep env fe a a' ∧ x = ConLeche.divModCertGuard env nm v hx ex px :=
+      .ok (x, a') → CoreStep ConAgua.lim env fe a a' ∧ x = ConLeche.divModCertGuard env nm v hx ex px :=
     fun x a' hr => ConRon.Bridge.divModCertGuard_run hC.check hn hv hh he hpf x a' hr
   -- subst_const_all
   obtain ⟨r1, m1, x1, a1, hrun1, ⟨hS1, hg1, hl1, hx1⟩, hf1, hCr1, hw⟩ :=
@@ -853,7 +853,7 @@ theorem cggoC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.I
       Frontend.denoteEList a.store proofs = some ps →
       callW p k "div_mod_certs_guard_go" [vis, c, annVal, so, sl, po, pl] m = some (res, m') →
       ∃ x a', (divModCertsGuardGo fe (decI c) (decE annVal) ss proofs).run a = .ok (x, a') ∧
-        StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x := by
+        StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' res x := by
   intro ss
   induction ss with
   | nil =>
@@ -954,7 +954,7 @@ theorem cgsC (hD : DmProg6 p) (hcl : LeafClosed p) (hkp : CrKeep p) (hcrf : L.In
     (hps : PinSetDenote a.store ip psP) (hn : denoteN a.store.ns (decI c) = some nm)
     (hv : denoteE a.store (decE annVal) = some v) (hCr : L.Stubs.CrOK m) :
     ∃ x a', (divModCertsGuard ip fe (decI c) (decE annVal)).run a = .ok (x, a') ∧
-      StageC dn vis fe env m' a' ∧ CoreStep env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
+      StageC dn vis fe env m' a' ∧ CoreStep ConAgua.lim env fe a a' ∧ IWGrow m m' ∧ decW0B m' r x := by
   cases k with
   | zero => rw [callW_zero] at hcall; cases hcall
   | succ k =>

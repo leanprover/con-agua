@@ -62,7 +62,7 @@ theorem nestRoot_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx h
       ∃ x a', (nestRoot V fe c holes css NS outss).run a₀ = .ok (x, a') ∧ StageC dn vis fe env s'.mem a' ∧
       IWGrow s₀.mem s'.mem ∧ RootOutsB s'.mem (r.headD 0).toNat (r.tail.headD 0).toNat x.1 ∧
       (r.headD 0).toNat + (r.tail.headD 0).toNat ≤ iwTop s'.mem ∧ NSB s'.mem (r.tail.tail.headD 0) x.2 ∧
-      PosMR s'.mem ∧ AbsOK s'.mem ∧ ConRon.Bridge.CoreStep env fe a₀ a'; ⊤⦄ := by
+      PosMR s'.mem ∧ AbsOK s'.mem ∧ ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nrtE_spec p L n s₀ vis ctx hO hL cO cL ns oO oL)
     (nrt_ref L dn vis fe henv (nbRef_all L.nb hq hIlpf hLC hFt hFk henv hPfs) ctx hO hL c holes hc hholesW hlen hpar n hn s₀.mem a₀ cO cL ns oO oL css
       NS outss cssP nsP outssP hC hU hhi hpn hho hhob hcl hcb hcss hns hout houtb hP hA hctx hholesP hcssP hnsP
@@ -86,7 +86,7 @@ theorem nestSeeds_refinesC (hn : n ≤ 2 ^ 62) (s₀ : St) (a₀ : AState) (ctx 
     ⦃fun r s' => LocEq s' s₀ ∧
       ∃ x a', (nestSeeds V fe c seeds NS).run a₀ = .ok (x, a') ∧ StageC dn vis fe env s'.mem a' ∧
       IWGrow s₀.mem s'.mem ∧ NSB s'.mem (r.headD 0) x ∧ PosMR s'.mem ∧ AbsOK s'.mem ∧
-      ConRon.Bridge.CoreStep env fe a₀ a'; ⊤⦄ := by
+      ConRon.Bridge.CoreStep ConAgua.lim env fe a₀ a'; ⊤⦄ := by
   refine triple_post (RefE.triple (nsdE_spec p L n s₀ vis ctx sO sL ns)
     (nsd_ref L hq hIlpf hLC dn vis fe henv hFt (nbRef_all L.nb hq hIlpf hLC hFt hFk henv hPfs) ctx c hc n hn s₀.mem a₀ sO sL ns seeds NS seedsP nsP hC hU hhi hsl hsd
       hns hP hA hctx hseedsP hnsP hw)) ?_

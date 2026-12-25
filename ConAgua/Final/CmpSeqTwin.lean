@@ -273,7 +273,7 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     rw [eglo, eghi, ← cq_callE_subPB hPBN] at hcall
     exact twinFailsV_of_sameEnter sameEnter_worker.symm
       (cq_jobsErr (J := none) hJPS hoS.front hLD hdn hpp hden hPD hrec (fun h => absurd h (by simp))
-        (JobGJ.none (hJG _)) hkS hk ⟨hJR0 hR hT hCt hFl, PExt.of_ext (Ext.refl _), rfl⟩ (seq_foldS HS hw0)
+        (JobGJ.none (hJG _)) hkS hk ⟨hJR0 hR hT hCt hFl, PExt.of_ext (Ext.refl _), rfl⟩ (seq_fold HS hw0)
         hcall hk0)
   intro rs8 m8 h8
   obtain ⟨k, r', N', hk, hAg8', -, hR, hT, hCt, hFl, -, -, hcall⟩ := cq_check8 hQ hAg8 g8 hN62 h8
@@ -282,7 +282,7 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
   rw [← cq_callE_subPB hPBN] at hcallP
   obtain ⟨a1, hl1, hP1, hX1⟩ := cq_jobsOk (J := none) hJPS hoS.front hLD hdn hpp hden hPD hrec
     (fun h => absurd h (by simp)) hkS hk ⟨hJR0 hR hT hCt hFl, PExt.of_ext (Ext.refl _), rfl⟩
-    (seq_foldS HS hw0) hcallP
+    (seq_fold HS hw0) hcallP
   obtain ⟨sJ, hSacc, hse1⟩ := checkJobList_ok_sameEnter sameEnter_worker.symm hl1
   have h224 : rdW ((cqSM N).arr64 CTL) 224 = 0 := by
     show rdW ((flushMem (cqCtlSM (cqBankSM N))).arr64 CTL) 224 = 0
@@ -308,11 +308,11 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     have h := (cq_phaseC hJMN hP1.1.toJobM hR hT hCt hfr hX1 W9.glob hCC).flushR hP1.1.state.wf hP1.1.off hFl2
     have ea : ({ a1 with caches := Caches.empty } : AState) = a1 := by rw [← hP1.1.caches]
     rwa [ea] at h
-  obtain ⟨pinsPJ, dsPJ, dsSPJ, matesU, -, hspec, hppJ, hdenJ, hPDJ, hHJ⟩ :=
+  obtain ⟨pinsPJ, dsPJ, SJ, -, hspec, hppJ, hdenJ, hPDJ, hHJ⟩ :=
     poolHypsJ_ofPI hS6.phase hI (PoolJobs.of_seq hSacc) (fun (_ : Unit) (_ : AState) => False)
       (fun _ _ _ => False)
   have HJ := hHJ (fun _ _ _ _ _ h => h.elim)
-  have hwJ : WorkerOK a' sJ := seq_workerS HS (WorkerOK.start hstI) hSacc
+  have hwJ : WorkerOK a' sJ := seq_worker HS (WorkerOK.start hstI) hSacc
   have hcrs : CrsFor PS.ipins (dnOf sG.store) res.toArray (Prog.subPB pb.data.toList checkerProg)
       (some (solutionOf PS.IS res)) := fun _ => checkerProg_crsSpecPB pb.data.toList hr hpre hcdC
   have hLDC := declsLpsDn_dnOf ho.pd ho.den
@@ -320,7 +320,7 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
   · obtain ⟨k2, r2, N'', hk2, -, -, hCC, hFl2, -, -, hcall2⟩ := cq_check9 hQ hAg9 g9 hN62 h9
     rw [eglo2, eghi2, ← cq_callE_subPB hPBN9] at hcall2
     obtain ⟨a2, hl2, -, -⟩ := cq_jobsOk hJPC ho.front hLDC hdn hppJ hdenJ hPDJ hspec hcrs hcnt hk2
-      ⟨hJRC hCC hFl2, hP1.2.1, hP1.2.2⟩ (fold_sameEnter hse1 (seq_foldJ HJ hwJ)) hcall2
+      ⟨hJRC hCC hFl2, hP1.2.1, hP1.2.2⟩ (fold_sameEnter hse1 (seq_fold HJ hwJ)) hcall2
     obtain ⟨sK, hCacc, -⟩ := checkJobList_ok_sameEnter hse1 hl2
     exact ⟨sK, hCacc⟩
   · rcases cq_check9_err hQ hAg9 g9 hN62 h9 with h0 | ⟨hCC, hFl2, k2, hk2, hcall2⟩
@@ -328,7 +328,7 @@ theorem cq_seq (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)
     rw [eglo2, eghi2, ← cq_callE_subPB hPBN9] at hcall2
     exact twinFailsV_of_sameEnter hse1
       (cq_jobsErr hJPC ho.front hLDC hdn hppJ hdenJ hPDJ hspec hcrs ⟨hJG _, crsG_checker _⟩ hcnt hk2
-        ⟨hJRC hCC hFl2, hP1.2.1, hP1.2.2⟩ (fold_sameEnter hse1 (seq_foldJ HJ hwJ)) hcall2 hk0)
+        ⟨hJRC hCC hFl2, hP1.2.1, hP1.2.2⟩ (fold_sameEnter hse1 (seq_fold HJ hwJ)) hcall2 hk0)
 
 /-- **The sequential compared run's accept is the twin's** (`TwinComparesAccepts`, `cq_seq`). -/
 theorem cmpAccS_twin (bC bS pb : ByteArray) (h64 : System.Platform.numBits = 64)

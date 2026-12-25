@@ -58,6 +58,11 @@ def NatRes (R : Mem → AState → Prop) (arm : AM (Option EIdx)) (a₀ : AState
     HW r) ∧
   (2 ^ 63 ≤ r.toNat → arm.run a₀ = .error (natRefusal r))
 
+/-- The twin's `natSizeRefused` at the run's maximum. -/
+theorem natSizeRefused_run (n : Nat) (a : AState) :
+    (ConRon.Arena.natSizeRefused n).run a =
+      .ok (decide (ConRon.Arena.natSizeBytes n > a.pins.maxNatSize), a) := rfl
+
 /-- `litNatSized` at the run's maximum: the refusal, or the intern. -/
 theorem litNatSized_run (n : Nat) (a : AState) :
     (ConRon.Arena.litNatSized n).run a =

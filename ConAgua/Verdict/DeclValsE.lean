@@ -755,7 +755,7 @@ theorem checkThmVal_ref {p : Prog} (hP : CcvProg p) (hq : KnotStageProg p) (hap 
     {cv : IConstantVal} {wv : Word} (hS : StageT dn vis fe m a)
     (hcv : decCV (erecP m) (c.toNat + CI.cv.toNat) = some cv) (hwv : erecP m (c.toNat + CI.defnValue.toNat) = some wv)
     (hwvl : HW wv)
-    (hpre : ∃ env cP, ConLeche.EnvWF env ∧ ConRon.Bridge.CheckOK false env fe a ∧
+    (hpre : ∃ env cP, ConLeche.EnvWF env ∧ ConRon.Bridge.CheckOK ConAgua.lim env fe a ∧
       Frontend.denoteCV a.store cv = some cP ∧ ConLeche.Expr.WScoped 0 cP.type)
     (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkThmValE p n m vis c) (checkThmVal V fe cv (decI wv)) a

@@ -46,8 +46,8 @@ open L.Front (DECL)
 /-- The functions of the justification, the needs walk and the solution's rows that claim no
 verdict (class-`0` aborts only). -/
 def jfOwnNv : List FnName :=
-  ["justifiable", "levels_renaming", "same_cv_up_to_levels", "tbl_eq", "tbl_beq_p",
-   "is_stmt_kind", "copy_b", "refines_b", "rec_names", "entry_needs", "cone_entry", "cone_push",
+  ["justifiable", "levels_renaming", "same_statement", "tbl_eq", "tbl_beq_p",
+   "is_stmt_kind", "copy_of", "refines", "rec_names", "entry_needs", "cone_entry", "cone_push",
    "cone_go", "justify_why",
    "needs_reset", "needs_name", "needs_names", "needs_names_iw", "lit_needs", "needs_go",
    "needs_expr", "needs_exprs", "needs_rule", "needs_rules", "pin_footprint_reduce",
@@ -84,9 +84,9 @@ l_model levelsRenaming_specW (p : Prog) (hf : p.lookup "levels_renaming" = some 
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
-l_model sameCvUpToLevels_specW (p : Prog)
-    (hf : p.lookup "same_cv_up_to_levels" = some sameCvUpToLevelsL)
-  fns [hf ↦ sameCvUpToLevelsW list]
+l_model sameStatement_specW (p : Prog)
+    (hf : p.lookup "same_statement" = some sameStatementL)
+  fns [hf ↦ sameStatementW list]
   specs [callW_spec p n "er_sl_eq", callW_spec p n "cv_eq", callW_spec p n "levels_renaming",
     callW_spec p n "erec_alloc", callW_spec p n "cv_at_lps"]
   grind [arena_grind] fold [tierW, idxW, erRd]
@@ -110,17 +110,17 @@ l_model isStmtKind_specW (p : Prog) (hf : p.lookup "is_stmt_kind" = some isStmtK
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
-l_model copyB_specW (p : Prog) (hf : p.lookup "copy_b" = some copyBL)
-  fns [hf ↦ copyBW list]
+l_model copyOf_specW (p : Prog) (hf : p.lookup "copy_of" = some copyOfL)
+  fns [hf ↦ copyOfW list]
   specs [callW_spec p n "er_sl_eq", callW_spec p n "ci_eq", callW_spec p n "is_stmt_kind",
     callW_spec p n "reserved_contains", callW_spec p n "levels_renaming",
     callW_spec p n "ci_at_lps"]
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
 
-l_model refinesB_specW (p : Prog) (hf : p.lookup "refines_b" = some refinesBL)
-  fns [hf ↦ refinesBW list]
-  specs [callW_spec p n "copy_b", callW_spec p n "is_stmt_kind", callW_spec p n "pin_at",
+l_model refines_specW (p : Prog) (hf : p.lookup "refines" = some refinesL)
+  fns [hf ↦ refinesW list]
+  specs [callW_spec p n "copy_of", callW_spec p n "is_stmt_kind", callW_spec p n "pin_at",
     callW_spec p n "erec_alloc", callW_spec p n "erec_put"]
   grind [arena_grind] fold [tierW, idxW, erRd]
   extra [ld64_rdW_specE, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
@@ -143,7 +143,7 @@ l_model entryNeeds_specW (p : Prog) (hf : p.lookup "entry_needs" = some entryNee
 
 l_model coneEntry_specW (p : Prog) (hf : p.lookup "cone_entry" = some coneEntryL)
   fns [hf ↦ coneEntryW list]
-  specs [callW_spec p n "env_find", callW_spec p n "sol_find", callW_spec p n "refines_b",
+  specs [callW_spec p n "env_find", callW_spec p n "sol_find", callW_spec p n "refines",
     callW_spec p n "find_table", callW_spec p n "sol_find_table", callW_spec p n "tbl_beq_p",
     callW_spec p n "entry_needs"]
   grind [arena_grind] fold [tierW, idxW, erRd]
@@ -164,7 +164,7 @@ l_model coneGo_specW (p : Prog) (hf : p.lookup "cone_go" = some coneGoL)
 
 l_model justifyWhy_specW (p : Prog) (hf : p.lookup "justify_why" = some justifyWhyL)
   fns [hf ↦ justifyWhyW list]
-  specs [callW_spec p n "sol_find", callW_spec p n "same_cv_up_to_levels",
+  specs [callW_spec p n "sol_find", callW_spec p n "same_statement",
     callW_spec p n "needs_reset", callW_spec p n "needs_expr", callW_spec p n "cs_clear",
     callW_spec p n "cone_push", callW_spec p n "cone_go"]
   grind [arena_grind] fold [tierW, idxW, erRd]

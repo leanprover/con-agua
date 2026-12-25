@@ -2,6 +2,8 @@ module
 
 public import ConAgua.Arena.MajorViewDec
 public import ConAgua.Arena.WhnfCore
+public import ConAgua.Arena.Verdict
+public import ConAgua.Checker.NoVerdictFns
 
 @[expose] public section
 
@@ -99,7 +101,7 @@ def findRuleLoop : Stmt := lblk (ro, rc, c, i) {
 
 /-- con-leche: `Core.lean:777-876` (`iotaRec`'s own lookup) `findRule` — the rule whose
 constructor is `c`, as a linear scan of the rule-record slice. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1992-1997 ConRon.Arena.findRule
+-- con-ron: ConRon/Arena/CoreDefs.lean:2016-2021 ConRon.Arena.findRule
 @[no_expose, l_impl ConRon.Arena.findRule]
 def findRuleL : FunDecl := lfn (ro, rc, c) locals (i) {
   i := 0;
@@ -243,7 +245,7 @@ def iotaCase3AtL : FunDecl := lfn (mode, vis, isK, T, us) locals (ok, p, lp, uso
 recursor, or where the family stored at the constructor's `induct` `T` records a sort that is never
 zero (`neverZero`, the inductive record's word `CI.indCaps + Caps.neverZero`) and has `n` level
 parameters. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1999-2010 ConRon.Arena.iotaNoCert
+-- con-ron: ConRon/Arena/CoreDefs.lean:2023-2034 ConRon.Arena.iotaNoCert
 @[no_expose, l_impl ConRon.Arena.iotaNoCert]
 def iotaNoCertL : FunDecl := lfn (vis, isK, T, n) locals (f, q) {
   if isK != 0 { return 1 };
@@ -257,7 +259,7 @@ def iotaNoCertL : FunDecl := lfn (vis, isK, T, n) locals (f, q) {
 /-- `rec_fire_level_count(k, lc, cpc)`: how many comparand levels a rule has (`recFireLevelCount`):
 a plain rule (fire kind `k = 0`) the constructor's level-parameter count `cpc`, a nested or
 levels rule its stored level list's length `lc` (the rule record's word `5`). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:2012-2019 ConRon.Arena.recFireLevelCount
+-- con-ron: ConRon/Arena/CoreDefs.lean:2036-2043 ConRon.Arena.recFireLevelCount
 @[no_expose, l_impl ConRon.Arena.recFireLevelCount]
 def recFireLevelCountL : FunDecl := lfn (k, lc, cpc) locals () {
   if k == 0 { return cpc };
@@ -268,7 +270,7 @@ def recFireLevelCountL : FunDecl := lfn (k, lc, cpc) locals () {
 `tq` the family's projection table (`find_table`'s answer, `0` for none), `ctor` (its record `cq`)
 the table's constructor (`ProjTbl.ctor`, through the handle `tq`) of the η family `p` (`eta`) and
 carrying the family's level parameters. The table (`tq`) or `0`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:2021-2033 ConRon.Arena.etaRescueTable?
+-- con-ron: ConRon/Arena/CoreDefs.lean:2045-2057 ConRon.Arena.etaRescueTable?
 @[no_expose, l_impl ConRon.Arena.etaRescueTable?]
 def etaRescueTableL : FunDecl := lfn (tq, ctor, cq, p) locals (r) {
   if tq == 0 { return 0 };
@@ -952,8 +954,14 @@ def LeafGuardOK (p : Prog) : Prop :=
     CoreSpec p n "leaf_guard" [fab, major] (leafGuard coreWalkFuel (decE fab) (decE major)) decBool
       s₀ a₀ dn vis fe MM eb
 
-/-- `lit_to_ctor_if_nat(vis, h)` refines `litToCtorIfNat fe h`: another agent's L function
-(`WhnfDelta.lean`), not written yet. -/
+/-- `lit_to_ctor_if_nat`'s error claim (a `Nat` literal above the maximum size rejects). -/
+def LitToCtorIfNatE (p : Prog) : Prop :=
+  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (MM : ModeMaps) (eb h : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW h →
+    CoreSpecE p n "lit_to_ctor_if_nat" [vis, h] (litToCtorIfNat fe (decE h)) s₀ a₀
+
+/-- `lit_to_ctor_if_nat(vis, h)` refines `litToCtorIfNat fe h` (`litToCtorIfNat_refines`,
+`WhnfDeltaRefine2.lean`). -/
 def LitToCtorIfNatOK (p : Prog) : Prop :=
   ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
     (MM : ModeMaps) (eb h : Word), CoreS dn s₀.mem a₀ vis fe MM eb → HW h →
@@ -983,6 +991,7 @@ structure IotaCallees (p : Prog) : Prop where
   foldPrefix : FoldPrefixOK p
   leafGuard : LeafGuardOK p
   litToCtorIfNat : LitToCtorIfNatOK p
+  litToCtorIfNatE : closedNV p L.Checker.nvFns = true → LitToCtorIfNatE p
   majorIsProof : MajorIsProofOK p
 
 /-! ## The statements (`CoreSpec` shape; proved in `WhnfIotaRefine*.lean`)

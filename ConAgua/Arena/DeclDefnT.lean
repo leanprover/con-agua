@@ -123,9 +123,9 @@ theorem byteOpHas_sim {p : Prog} (hbo : p.lookup "byte_op_has" = some L.Stubs.by
 gate's index answering as `fe0`. -/
 theorem gate_step {dn : NIdx → Option ConLeche.Name} {vis : Word} {env : ConLeche.Env}
     {m m' : Mem} {r : Word} {fe0 fe fe' : IFEnv} {a0 a a' : AState}
-    (hs : ConRon.Bridge.CoreStep env fe0 a0 a) (hsv : ConRon.Bridge.IFEnv.SameView fe fe0)
+    (hs : ConRon.Bridge.CoreStep ConAgua.lim env fe0 a0 a) (hsv : ConRon.Bridge.IFEnv.SameView fe fe0)
     (hfl : ConRon.Bridge.FlagsOK fe0) (hQ : SnpPost dn vis fe env m m' r fe' a a') :
-    ConRon.Bridge.CoreStep env fe0 a0 a' ∧ ConRon.Bridge.IFEnv.SameView fe' fe0 := by
+    ConRon.Bridge.CoreStep ConAgua.lim env fe0 a0 a' ∧ ConRon.Bridge.IFEnv.SameView fe' fe0 := by
   have hsv' := sameView_trans hQ.same hsv
   exact ⟨⟨hQ.stage.check.congr_find (fun k => (hsv'.find k).symm) hsv'.tbls.symm hsv'.base.symm hfl,
     hs.ext.trans hQ.ext, by rw [hQ.pins, hs.pins]⟩, hsv'⟩
@@ -146,7 +146,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
     {hh : ConLeche.ReducibilityHint} {c : ConLeche.ConstantVal} {x : ConLeche.Expr}
     (hS : StageT dn vis fe m a) (hPS : PinSetsR m pins)
     (hD : DeclsF (m.arr64 DECL) (m.arr64 DLP) ds) (hi : i.toNat < ds.size)
-    (hd : ds[i.toNat] = .defnDecl cv v hh) (hfold : FoldOK env fe a)
+    (hd : ds[i.toNat] = .defnDecl cv v hh) (hfold : FoldOK ConAgua.lim env fe a)
     (hcvd : Frontend.denoteCV a.store cv = some c) (hvd : denoteE a.store v = some x)
     (hPD : PinsDenote a.store pins pinsP) (hCr : L.Stubs.CrOK m) :
     RefE (VerdictCtxU p) (checkDeclDefnE p n m i vis) (checkDeclKind V pins fe (.defnDecl cv v hh)) a
@@ -234,7 +234,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
   generalize (IConstantInfo.defnInfo cv (decI wv) hh) = ci at hci4 hciD hcin ⊢
   have hT4 := hP4.stage
   have hfl := hok4.check.ienv.flags
-  have pushOK : ∀ (fe' : IFEnv) (a' : AState), FoldOK env fe' a' → Ext a4.store a'.store →
+  have pushOK : ∀ (fe' : IFEnv) (a' : AState), FoldOK ConAgua.lim env fe' a' → Ext a4.store a'.store →
       StepOK _ (fe'.push ci) a' := fun fe' a' h hx =>
     h.toStepOK.push h.check.state (ConRon.Bridge.denoteCI_ext hciD hx) hsh2 hcw2
       (hr := ConLeche.RuleWF.of_not_rec (fun _ _ _ _ _ heq => nomatch heq))
@@ -251,14 +251,14 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
     exact RefE.ret rfl ⟨hS9, leaf_memos hcl (leaf_mem _ rfl) h9 hC8.mem.memos, hg8.trans hg9⟩
   -- (4) the `String.ofList`/`Char.ofNat` gate, at every definition
   have tailO : ∀ (fe6 : IFEnv) (m6 : Mem) (a6 : AState), StageC dn vis fe6 env m6 a6 →
-      ConRon.Bridge.IFEnv.SameView fe6 fe → ConRon.Bridge.CoreStep env fe a4 a6 →
+      ConRon.Bridge.IFEnv.SameView fe6 fe → ConRon.Bridge.CoreStep ConAgua.lim env fe a4 a6 →
       decCI (erecP m6) q.toNat = some ci → IWGrow m m6 → PinSetsR m6 pins → L.Stubs.CrOK m6 →
       RefE (VerdictCtxU p) (checkDeclDefnE.j3 p n q wn vis m6)
         (do
           let y ← checkOfListGate V pins fe6 ci (decI wn)
           pure (y.push ci)) a6 (fun w fe' a' => CdaPost dn m w.1 w.2 fe' a') := by
     intro fe6 m6 a6 hC6 hsv6 hstep6 hci6 hg6 hPS6 hCr6
-    have hok6 : FoldOK env fe6 a6 := (hok4.ofCore hstep6).sameView hsv6
+    have hok6 : FoldOK ConAgua.lim env fe6 a6 := (hok4.ofCore hstep6).sameView hsv6
     rw [checkDeclDefnE.j3.arm1]
     refine RefE.bindE (fun _ => checkDeclDefnE.k_check_of_list_gate.none ..) id
       (hOL n hn' hwnl hC6 hok6.envWF hci6 hcin (pushOK fe6 a6 hok6 hstep6.ext)
@@ -272,7 +272,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
       (hg6.trans hQ7.grow)
   -- (3) the `Nat.div`-family pin gate
   have tailD : ∀ (fe5 : IFEnv) (m5 : Mem) (a5 : AState), StageC dn vis fe5 env m5 a5 →
-      ConRon.Bridge.IFEnv.SameView fe5 fe → ConRon.Bridge.CoreStep env fe a4 a5 →
+      ConRon.Bridge.IFEnv.SameView fe5 fe → ConRon.Bridge.CoreStep ConAgua.lim env fe a4 a5 →
       decCI (erecP m5) q.toNat = some ci → IWGrow m m5 → PinSetsR m5 pins → L.Stubs.CrOK m5 →
       RefE (VerdictCtxU p) (checkDeclDefnE.j2 p n q wn vis m5)
         (do
@@ -286,7 +286,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
             let y ← checkOfListGate V pins y ci (decI wn)
             pure (y.push ci)) a5 (fun w fe' a' => CdaPost dn m w.1 w.2 fe' a') := by
     intro fe5 m5 a5 hC5 hsv5 hstep5 hci5 hg5 hPS5 hCr5
-    have hok5 : FoldOK env fe5 a5 := (hok4.ofCore hstep5).sameView hsv5
+    have hok5 : FoldOK ConAgua.lim env fe5 a5 := (hok4.ofCore hstep5).sameView hsv5
     rw [checkDeclDefnE.j2.arm1]
     refine RefE.bindSim (fun _ => checkDeclDefnE.k_nat_div_mod_names.none ..)
       (natDivModNames_ref hG n m5 a5 · · hC5.stage ·) fun r6 ns m6 a6 h6 hrun6 ⟨hS6, hg6, hd6⟩ => ?_
@@ -347,7 +347,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
       (L.Arena.PinSetsR.step hPS0 hQ8.grow (hfr (by decide) h8w)) (hkp.call (im_mem _ rfl) h8w hCr0)
   -- (2) the byte array operations' gate
   have tailB : ∀ (fe5 : IFEnv) (m5 : Mem) (a5 : AState), StageC dn vis fe5 env m5 a5 →
-      ConRon.Bridge.IFEnv.SameView fe5 fe → ConRon.Bridge.CoreStep env fe a4 a5 →
+      ConRon.Bridge.IFEnv.SameView fe5 fe → ConRon.Bridge.CoreStep ConAgua.lim env fe a4 a5 →
       decCI (erecP m5) q.toNat = some ci → IWGrow m m5 → PinSetsR m5 pins → L.Stubs.CrOK m5 →
       RefE (VerdictCtxU p) (checkDeclDefnE.j1 p n q wn vis m5)
         (do
@@ -375,7 +375,7 @@ theorem cdf_ref {p : Prog} (hX : DefnProgT p) (hq : KnotStageProg p) (hcl : Leaf
               let y ← checkOfListGate V pins y ci (decI wn)
               pure (y.push ci)) a5 (fun w fe' a' => CdaPost dn m w.1 w.2 fe' a') := by
     intro fe5 m5 a5 hC5 hsv5 hstep5 hci5 hg5 hPS5 hCr5
-    have hok5 : FoldOK env fe5 a5 := (hok4.ofCore hstep5).sameView hsv5
+    have hok5 : FoldOK ConAgua.lim env fe5 a5 := (hok4.ofCore hstep5).sameView hsv5
     rw [checkDeclDefnE.j1.arm1]
     refine RefE.bindSim (fun _ => checkDeclDefnE.k_byte_op_has.none ..)
       (byteOpHas_sim hX.boh hX.bo.toMasterProg.lPinAt n hC5.stage hwnl)

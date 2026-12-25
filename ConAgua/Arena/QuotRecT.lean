@@ -137,7 +137,7 @@ structure QuotSims (p : Prog) (dn : NIdx → Option ConLeche.Name) : Prop where
         decCI (erecP m') (r.headD 0).toNat = some ci)
   qfo : ∀ (n : Nat) (vis : Word) (fe : IFEnv) (m : Mem) (a : AState) (q : Word) (cv : IConstantVal)
     (c : ConLeche.ConstantVal) (k : ConLeche.QuotKind) (env : ConLeche.Env), StageT dn vis fe m a →
-    ConRon.Bridge.CheckOK false env fe a → ConRon.Bridge.ReadOK a → decCV (erecP m) q.toNat = some cv →
+    ConRon.Bridge.CheckOK ConAgua.lim env fe a → ConRon.Bridge.ReadOK a → decCV (erecP m) q.toNat = some cv →
     ConRon.Arena.Frontend.denoteCV a.store cv = some c →
     Sim (callW p n "quot_form_ok" [vis, UInt64.ofNat k.slot, q] m) (ConRon.Arena.quotFormOk fe k cv) a
       (fun r b m' a' => StageT dn vis fe m' a' ∧ IWGrow m m' ∧ (r.headD 0 ≠ 0 ↔ b = true))
@@ -200,7 +200,7 @@ theorem cqr_ref {p : Prog} (hP : QuotRecProg p) (hcl : LeafClosed p) {dn : NIdx 
     (hok : ConRon.Bridge.StateOK a) (hr : ConRon.Bridge.ReadOK a)
     (hq : decCV (erecP m) q.toNat = some cv)
     (hden : ConRon.Arena.Frontend.denoteCV a.store cv = some c)
-    (hF : ∃ env, ConRon.Bridge.FoldOK env fe a) :
+    (hF : ∃ env, ConRon.Bridge.FoldOK ConAgua.lim env fe a) :
     RefE True (checkQuotRecordE p n m vis (UInt64.ofNat k.slot) q) (ConRon.Arena.checkQuotRecord fe k cv) a
       (fun v fe' a' => CqrPost m v.1 v.2 fe' a') := by
   cases n with

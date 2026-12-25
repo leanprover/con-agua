@@ -113,7 +113,7 @@ structure NtyPostV (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv
   den : ∃ tyP, denoteE a'.store ty = some tyP
   abs : AbsOK m'
   pos : PosMR m → PosMR m'
-  core : ConRon.Bridge.CoreStep env fe a a'
+  core : ConRon.Bridge.CoreStep ConAgua.lim env fe a a'
 
 /-- **`nest_inst_type_ty` refines `ntyTV`, both outcomes**, under `StageC`: the container
 (`env_find`), the level count (`view_ls_len`), `family_telescope` (`ft_ref`), `strip_pis`,
