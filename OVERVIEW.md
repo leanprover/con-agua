@@ -156,7 +156,7 @@ input. The theorem takes no set-theory model: a record's job is checked at the
 stream index's view of its position, and con-ron's Theorem 1 obtains the fold
 invariant there from con-leche's model-free fact that a record its pure checker
 accepts keeps the environment well formed
-([`checkRecord_envWF`](https://github.com/leanprover/con-leche/blob/3b185563c32d7e5d8221254a34ecbace6585b8f9/ConLeche/Semantics/DeclWF.lean#L366-L368)).
+([`checkRecord_envWF`](https://github.com/leanprover/con-leche/blob/542178dca2a26d2e2c69d4fde1a1a822f7495ae8/ConLeche/Semantics/DeclWF.lean#L366-L368)).
 
 [`TwinAccepts`](https://github.com/leanprover/con-agua/blob/master/ConAgua/Final/Twin.lean#L81-L93)
 is the stages con-ron's binary runs, from the twin's start state: intern the
