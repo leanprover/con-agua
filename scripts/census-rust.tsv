@@ -1233,7 +1233,7 @@ ConRon/Arena/Core	lazyFoldOk	13
 ConRon/Arena/Core	leaveEager	20
 ConRon/Arena/Core	litGuardNames	37
 ConRon/Arena/Core	loopIota	44
-ConRon/Arena/Core	loopIotaNew	40
+ConRon/Arena/Core	loopIotaNew	42
 ConRon/Arena/Core	loopLitsOk	7
 ConRon/Arena/Core	loopRule	27
 ConRon/Arena/Core	loopRuleTwo	26
@@ -1247,6 +1247,7 @@ ConRon/Arena/Core	natPred?	47
 ConRon/Arena/Core	normBody	29
 ConRon/Arena/Core	normExtra	35
 ConRon/Arena/Core	normRule	40
+ConRon/Arena/Core	normSpecRule	23
 ConRon/Arena/Core	normUnderLams	30
 ConRon/Arena/Core	openCoreCProbe	6
 ConRon/Arena/Core	openCoreCSet	3
@@ -1300,9 +1301,10 @@ ConRon/Arena/Core	ruleAtNat	24
 ConRon/Arena/Core	specIota	33
 ConRon/Arena/Core	specIotaFire	31
 ConRon/Arena/Core	specNatVar	9
-ConRon/Arena/Core	specRule	28
+ConRon/Arena/Core	specRule	25
 ConRon/Arena/Core	specRuleProj	38
 ConRon/Arena/Core	specRuleRoot	31
+ConRon/Arena/Core	specRuleStored	18
 ConRon/Arena/Core	storeAnswerIn	12
 ConRon/Arena/Core	storeChainIn	16
 ConRon/Arena/Core	storeCoreIn	13
@@ -1480,8 +1482,8 @@ ConRon/Arena/CoreState	Caches.empty	38
 ConRon/Arena/CoreState	Caches.lvlEqC	3
 ConRon/Arena/CoreState	Caches.lvlsEqC	3
 ConRon/Arena/CoreState	Caches.ruleBodyC	7
-ConRon/Arena/CoreState	ILoopState	6
-ConRon/Arena/CoreState	ILoopState.empty	36
+ConRon/Arena/CoreState	ILoopState	9
+ConRon/Arena/CoreState	ILoopState.empty	38
 ConRon/Arena/CoreState	ModeMemos.empty	20
 ConRon/Arena/CoreState	maxNatSizeDefault	3
 ConRon/Arena/DeclCheck	certifyEqs	24
@@ -1597,7 +1599,7 @@ ConRon/Arena/ExprOps	lamBody	12
 ConRon/Arena/ExprOps	leafGuard	22
 ConRon/Arena/ExprOps	leafMem	12
 ConRon/Arena/ExprOps	leavesSubGo	82
-ConRon/Arena/ExprOps	liftLooseBVarsFast	17
+ConRon/Arena/ExprOps	liftLooseBVarsFast	21
 ConRon/Arena/ExprOps	liftLooseBVarsGo	129
 ConRon/Arena/ExprOps	looseBVarsBoundedFast	12
 ConRon/Arena/ExprOps	mkAppN	24
@@ -2030,11 +2032,13 @@ ConRon/Arena/LoopSpec	foldProj	33
 ConRon/Arena/LoopSpec	getProjSpec	30
 ConRon/Arena/LoopSpec	getProjSpecs	18
 ConRon/Arena/LoopSpec	getSpec	48
+ConRon/Arena/LoopSpec	hasFired	6
 ConRon/Arena/LoopSpec	hasSpecs	3
 ConRon/Arena/LoopSpec	hotCProbe	6
 ConRon/Arena/LoopSpec	hotCSet	3
 ConRon/Arena/LoopSpec	hotClosure	35
 ConRon/Arena/LoopSpec	hotSet	3
+ConRon/Arena/LoopSpec	hypCtor	6
 ConRon/Arena/LoopSpec	hypsSet	4
 ConRon/Arena/LoopSpec	inCProbe	6
 ConRon/Arena/LoopSpec	inCSet	3
@@ -2042,7 +2046,6 @@ ConRon/Arena/LoopSpec	instLiftAll	21
 ConRon/Arena/LoopSpec	instPre	23
 ConRon/Arena/LoopSpec	instRevRangeAt	16
 ConRon/Arena/LoopSpec	isHotName	6
-ConRon/Arena/LoopSpec	isHyp	6
 ConRon/Arena/LoopSpec	isNatRules	21
 ConRon/Arena/LoopSpec	isOpen	6
 ConRon/Arena/LoopSpec	isPendingLitOp	7
@@ -2053,10 +2056,11 @@ ConRon/Arena/LoopSpec	leaveBody	5
 ConRon/Arena/LoopSpec	litOpArity?	25
 ConRon/Arena/LoopSpec	litOpNames	104
 ConRon/Arena/LoopSpec	litOpsOk	35
+ConRon/Arena/LoopSpec	markFired	3
 ConRon/Arena/LoopSpec	markHot	6
-ConRon/Arena/LoopSpec	markHyp	28
-ConRon/Arena/LoopSpec	markHyps	7
-ConRon/Arena/LoopSpec	markHypsGo	23
+ConRon/Arena/LoopSpec	markHyp	34
+ConRon/Arena/LoopSpec	markHyps	13
+ConRon/Arena/LoopSpec	markHypsGo	24
 ConRon/Arena/LoopSpec	maxBVar	18
 ConRon/Arena/LoopSpec	mentionsSpec	4
 ConRon/Arena/LoopSpec	mkAppRange	17
@@ -2071,7 +2075,6 @@ ConRon/Arena/LoopSpec	plainCtorOrAbsent	7
 ConRon/Arena/LoopSpec	prefixBVars	21
 ConRon/Arena/LoopSpec	projIxProbe	6
 ConRon/Arena/LoopSpec	projIxSet	3
-ConRon/Arena/LoopSpec	putLoops	3
 ConRon/Arena/LoopSpec	recordOut	7
 ConRon/Arena/LoopSpec	renumber	30
 ConRon/Arena/LoopSpec	ruleCProbe	6
@@ -2097,7 +2100,6 @@ ConRon/Arena/LoopSpec	specialiseConst	50
 ConRon/Arena/LoopSpec	specialiseHead	39
 ConRon/Arena/LoopSpec	specialiseSpec	46
 ConRon/Arena/LoopSpec	specsPush	3
-ConRon/Arena/LoopSpec	takeLoops	3
 ConRon/Arena/LoopSpec	unspec	10
 ConRon/Arena/LoopSpec	unspecApp	34
 ConRon/Arena/LoopSpec	unspecFVar	22

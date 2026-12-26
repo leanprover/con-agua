@@ -33,7 +33,7 @@ namespace L.Arena
 /-! ## `app_count(e)`: the number of `.app` nodes on the spine -/
 
 /-- `app_count(e)`: `get_app_fn`'s loop; the count is the fuel spent.
-con-ron: ConRon/Arena/ExprOps.lean:1311-1322 ConRon.Arena.getAppArgs -/
+con-ron: ConRon/Arena/ExprOps.lean:1313-1324 ConRon.Arena.getAppArgs -/
 @[no_expose] def appCountL : FunDecl := lfn (e) locals (f, t, x) {
   f := 4000000000;
   ⟪getAppFnLoop⟫;
@@ -94,7 +94,7 @@ def appFillLoop : Stmt := lblk (e, o, n, t, x) {
 }
 
 /-- `app_fill(e, o, n)`.
-con-ron: ConRon/Arena/ExprOps.lean:1311-1322 ConRon.Arena.getAppArgs -/
+con-ron: ConRon/Arena/ExprOps.lean:1313-1324 ConRon.Arena.getAppArgs -/
 @[no_expose] def appFillL : FunDecl := lfn (e, o, n) locals (t, x) {
   ⟪appFillLoop⟫;
   return 0
@@ -528,7 +528,7 @@ theorem gasTwin (m : Mem) (a : AState) (hR : ArenaR m a) :
 
 /-! ## `get_app_args(e)`: count, check room, fill, push -/
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1311-1322 ConRon.Arena.getAppArgs -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1313-1324 ConRon.Arena.getAppArgs -/
 @[no_expose, l_impl ConRon.Arena.getAppArgs]
 def getAppArgsL : FunDecl := lfn (e) locals (n, o, z) {
   n := call app_count(e);

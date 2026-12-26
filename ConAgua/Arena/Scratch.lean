@@ -270,7 +270,7 @@ theorem scratchReset_spec (n : Nat) (s₀ : St) (f : Word) :
 
 end reset
 
-/-- con-ron: ConRon/Arena/Core.lean:4332-4339 ConRon.Arena.enterScratch -/
+/-- con-ron: ConRon/Arena/Core.lean:4352-4359 ConRon.Arena.enterScratch -/
 @[no_expose, l_impl ConRon.Arena.enterScratch]
 def scratchEnter : FunDecl := lfn () locals (r) {
   r := call scratch_reset(1);
@@ -281,7 +281,7 @@ def scratchEnter : FunDecl := lfn () locals (r) {
   return 0
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:4322-4330 ConRon.Arena.dropScratch -/
+/-- con-ron: ConRon/Arena/Core.lean:4342-4350 ConRon.Arena.dropScratch -/
 @[no_expose, l_impl ConRon.Arena.dropScratch]
 def scratchDrop : FunDecl := lfn () locals (r) {
   r := call flush_caches();

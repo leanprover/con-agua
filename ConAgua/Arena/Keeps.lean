@@ -175,8 +175,10 @@ theorem keeps_liftGo (amount F : Nat) : ∀ h c, Keeps cp (liftLooseBVarsGo amou
 
 theorem keeps_liftFast (F amount c : Nat) (e : EIdx) : Keeps cp (liftLooseBVarsFast F amount c e) := by
   unfold liftLooseBVarsFast
-  exact Keeps.bind (keeps_liftClear cp_blind) fun _ => Keeps.bind (keeps_liftGo amount F e c) fun _ =>
-    Keeps.bind (keeps_liftClear cp_blind) fun _ => Keeps.pure _
+  split
+  · exact Keeps.pure _
+  · exact Keeps.bind (keeps_liftClear cp_blind) fun _ => Keeps.bind (keeps_liftGo amount F e c) fun _ =>
+      Keeps.bind (keeps_liftClear cp_blind) fun _ => Keeps.pure _
 
 /-- **`bvarBoundGo` keeps the store, the caches and the pins** (it interns nothing). -/
 theorem keeps_bvarBoundGo (F : Nat) : ∀ h, Keeps sp (bvarBoundGo F h) := by

@@ -26,8 +26,8 @@ namespace L.Arena
 open ConRon.Arena
 
 /-- **No loop is recorded** with the switch off. -/
-theorem markHyps_off {a : AState} (h : a.pins.loopPartialEval = false) (c : NIdx) (e : EIdx) :
-    (markHyps c e).run a = .ok ((), a) := by
+theorem markHyps_off {a : AState} (h : a.pins.loopPartialEval = false) (c cj : NIdx) (e : EIdx) :
+    (markHyps c cj e).run a = .ok ((), a) := by
   simp only [markHyps, StateT.run_bind, StateT.run_get, pure_bind, h, Bool.false_eq_true, ite_false]
   rfl
 

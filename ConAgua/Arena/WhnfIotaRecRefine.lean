@@ -103,7 +103,7 @@ def iotaRecReductT (c : NIdx) (rP cnP : Nat) (lps : List NIdx) (us : LsIdx) (arg
     let q := if cnP < margs.length then cnP else margs.length
     let x ← instantiateListFast coreWalkFuel body
       (iotaValsAt pn args.toArray p margs.toArray q) 0
-    markHyps c x
+    markHyps c rl.ctor x
     pure (some x)
   else do
     let b ← lamBody (rP + rl.nfields) rl.rhs
