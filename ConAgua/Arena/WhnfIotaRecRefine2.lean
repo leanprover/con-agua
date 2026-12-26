@@ -841,7 +841,7 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
     rw [res5] at hrun5
     refine ⟨_, _, hrun5, ?_⟩
     dsimp only [fire2E.k_inst_list]
-    refine RefE.bind_right (markHyps_off hS5.pins.cfg.loops _ _) ?_
+    refine RefE.bind_right (markHyps_off hS5.pins.cfg.loops _ _ _) ?_
     have hg25 : StackGrew m2 m5 := ((hgP.trans hg3).trans hg4).trans hSt5.toGrew
     refine RefE.ret rfl ⟨⟨M5, hS5.frame_stk (MemFrame.setCtl _ _ _) (by simp) (by simp),
       hK1.trans (hKb.trans (hK2.trans hK5)), hSt12.trans (StackKept.restoreG' hg25)⟩, ?_, ?_⟩

@@ -162,9 +162,10 @@ def liftProgFns : Prog :=
 /-- What the specs need of the program: every function the walk calls, by name. -/
 abbrev LiftProg (p : Prog) : Prop := ProgHas p liftProgFns
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:806-812 ConRon.Arena.liftLooseBVarsFast -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:806-814 ConRon.Arena.liftLooseBVarsFast -/
 @[no_expose, l_impl ConRon.Arena.liftLooseBVarsFast]
 def liftEntry : FunDecl := lfn (h, k, c, f) locals (r, u) {
+  if k == 0 { return h };
   u := call lf_clear();
   r := call lift_go(h, c, k, f);
   u := call lf_clear();

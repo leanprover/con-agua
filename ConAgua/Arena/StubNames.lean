@@ -28,7 +28,7 @@ namespace L.Stubs
 
 open L.Arena L.Ind
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1618-1624 ConRon.Arena.fvarB -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1620-1626 ConRon.Arena.fvarB -/
 @[no_expose, l_impl ConRon.Arena.fvarB]
 def fvarBL : FunDecl := lfn (f, e) locals (r) {
   r := call ab_fvb(e, f);

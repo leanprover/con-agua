@@ -34,7 +34,8 @@ the twin's dispatcher:
   children (a binder's body and `letE`'s body at `c + 1`), rebuild with `mk_*`, probe again and
   `lf_put`.
 
-`lift_entry(h, k, c, f)` is `liftLooseBVarsFast f k c h`: `lf_clear(); r := lift_go(h, c, k, f); lf_clear()`.
+`lift_entry(h, k, c, f)` is `liftLooseBVarsFast f k c h`: `h` itself at `k = 0`, else
+`lf_clear(); r := lift_go(h, c, k, f); lf_clear()`.
 The memo is the library's (`lfSch`: array 41, `CTL[42]`, `CTL[43]`), keys `(h, c)`.
 
 The models `liftW`/`lift*W`, their continuations `lift*W.kᵢ`, their guarded equations

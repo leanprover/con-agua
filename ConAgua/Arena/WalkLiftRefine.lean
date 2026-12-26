@@ -153,8 +153,10 @@ theorem keeps_liftGo_i1 (amount F : Nat) : ∀ h c, Keeps pI1 (liftLooseBVarsGo 
 theorem keeps_liftFast_i1 (F amount c : Nat) (e : EIdx) :
     Keeps pI1 (liftLooseBVarsFast F amount c e) := by
   unfold liftLooseBVarsFast
-  exact Keeps.bind keeps_liftClear_i1 fun _ => Keeps.bind (keeps_liftGo_i1 amount F e c) fun _ =>
-    Keeps.bind keeps_liftClear_i1 fun _ => Keeps.pure _
+  split
+  · exact Keeps.pure _
+  · exact Keeps.bind keeps_liftClear_i1 fun _ => Keeps.bind (keeps_liftGo_i1 amount F e c) fun _ =>
+      Keeps.bind keeps_liftClear_i1 fun _ => Keeps.pure _
 
 theorem keeps_bvarBoundGo_i1 (F : Nat) : ∀ h, Keeps pI1 (bvarBoundGo F h) := by
   induction F with
@@ -307,8 +309,11 @@ theorem liftEntryW_frame (n : Nat) (m : Mem) (h k c f : Word) : LfOK m (liftEntr
   cases n with
   | zero => simp [liftEntryW] at hb
   | succ n =>
-  have h0 : ¬ rdW (m.arr64 CTL) lfSch.cs + 2 = 0 := fun h0 => by simp [liftEntryW, h0] at hb
-  rw [liftEntryW.arm1 n m h k c f h0] at hb
+  by_cases hk : k = 0
+  · rw [liftEntryW.arm1 n m h k c f hk] at hb
+    exact lfRet m h r m' hb
+  have h0 : ¬ rdW (m.arr64 CTL) lfSch.cs + 2 = 0 := fun h0 => by simp [liftEntryW, hk, h0] at hb
+  rw [liftEntryW.arm2 n m h k c f hk h0] at hb
   have hc0 : LfFrame m (mclearG lfSch m) :=
     (mclearG_frame lfSch m).mono (by simp) (by simp [liftC])
   cases hw : liftW n (mclearG lfSch m) h c k f with

@@ -28,7 +28,7 @@ open scoped Lean.Order
 
 namespace L.Arena
 
-/-! ## `lift_entry(h, k, c, f)`: `liftLooseBVarsFast f k c h`, between two clears
+/-! ## `lift_entry(h, k, c, f)`: `liftLooseBVarsFast f k c h`, the walk between two clears
 
 The walk's counter is the twin's fuel `f` (the entry's callers pass theirs: `coreWalkFuel`, or
 `instantiate1LiftGo`'s remaining fuel at a `bvar` leaf). -/

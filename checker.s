@@ -143677,19 +143677,26 @@ movq %rdi, (%rsp)
 movq %r8, 8(%rsp)
 movq %r9, 16(%rsp)
 movq %r10, 24(%rsp)
+cmpq $0, 8(%rsp)
+jne .Lca_lift_entry_1E
+movq (%rsp), %rax
+jmp .Lca_lift_entry_0R
+jmp .Lca_lift_entry_1X
+.Lca_lift_entry_1E:
+.Lca_lift_entry_1X:
 movq 30032(%r15), %rax
 addq $2, %rax
 cmpq $0, %rax
-jne .Lca_lift_entry_122E
+jne .Lca_lift_entry_2122E
 jmp ca_error
-jmp .Lca_lift_entry_122X
-.Lca_lift_entry_122E:
+jmp .Lca_lift_entry_2122X
+.Lca_lift_entry_2122E:
 movq 30032(%r15), %rax
 addq $1, %rax
 movq %rax, 30032(%r15)
 movq $0, 30040(%r15)
 movq $0, 40(%rsp)
-.Lca_lift_entry_122X:
+.Lca_lift_entry_2122X:
 movq (%rsp), %rdi
 movq 16(%rsp), %r8
 movq 8(%rsp), %r9
@@ -143701,16 +143708,16 @@ movq %rax, 32(%rsp)
 movq 30032(%r15), %rax
 addq $2, %rax
 cmpq $0, %rax
-jne .Lca_lift_entry_22122E
+jne .Lca_lift_entry_222122E
 jmp ca_error
-jmp .Lca_lift_entry_22122X
-.Lca_lift_entry_22122E:
+jmp .Lca_lift_entry_222122X
+.Lca_lift_entry_222122E:
 movq 30032(%r15), %rax
 addq $1, %rax
 movq %rax, 30032(%r15)
 movq $0, 30040(%r15)
 movq $0, 40(%rsp)
-.Lca_lift_entry_22122X:
+.Lca_lift_entry_222122X:
 movq 32(%rsp), %rax
 jmp .Lca_lift_entry_0R
 .Lca_lift_entry_0Z:

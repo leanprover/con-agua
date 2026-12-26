@@ -42,7 +42,7 @@ def getAppFnLoop : Stmt := lblk (e, f, t, x) {
   }
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1300-1309 ConRon.Arena.getAppFn -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1302-1311 ConRon.Arena.getAppFn -/
 @[no_expose, l_impl ConRon.Arena.getAppFn]
 def getAppFnL : FunDecl := lfn (e) locals (f, t, x) {
   f := 4000000000;
@@ -232,7 +232,7 @@ def piResultLoop : Stmt := lblk (e, f, t, x) {
   }
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1401-1411 ConRon.Arena.piResult -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1403-1413 ConRon.Arena.piResult -/
 @[no_expose, l_impl ConRon.Arena.piResult]
 def piResultL : FunDecl := lfn (e) locals (f, t, x) {
   f := 4000000000;
@@ -597,7 +597,7 @@ def mkAppNFromLoop : Stmt := lblk (f, o, n, i) {
   for i < n { f := call mk_app(f, SPN.u64[o + i]) }
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1337-1343 ConRon.Arena.mkAppN -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1339-1345 ConRon.Arena.mkAppN -/
 @[no_expose, l_impl ConRon.Arena.mkAppN]
 def mkAppNL : FunDecl := lfn (f, o, n) locals (i) {
   i := 0;
@@ -605,7 +605,7 @@ def mkAppNL : FunDecl := lfn (f, o, n) locals (i) {
   return f
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1345-1355 ConRon.Arena.mkAppNFrom -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1347-1357 ConRon.Arena.mkAppNFrom -/
 @[no_expose, l_impl ConRon.Arena.mkAppNFrom]
 def mkAppNFromL : FunDecl := lfn (f, o, n, i) locals () {
   ⟪mkAppNFromLoop⟫;

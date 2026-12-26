@@ -566,7 +566,7 @@ caches `ruleBodyC` (array 104, `rrSch`) and `constTyC` (array 102, `ctSch`): `Co
 
 /-- con-leche: `ExprOps.lean:862-868` `lamBody` — the body under `k` leading λs (under all of
 them where there are fewer). -/
--- con-ron: ConRon/Arena/ExprOps.lean:1359-1369 ConRon.Arena.lamBody
+-- con-ron: ConRon/Arena/ExprOps.lean:1361-1371 ConRon.Arena.lamBody
 @[no_expose, l_impl ConRon.Arena.lamBody]
 def lamBodyL : FunDecl := lfn (k, e) locals (i, t, x) {
   i := 0;
@@ -581,7 +581,7 @@ def lamBodyL : FunDecl := lfn (k, e) locals (i, t, x) {
 /-- con-leche: `ExprOpsC.lean` `Expr.dropArgs` — the spine node `e` with its last `k` arguments
 dropped: the node itself, read down the spine, nothing rebuilt (the ι step's redex prefix,
 con-leche task #670); a node that is no application ends the walk. -/
--- con-ron: ConRon/Arena/ExprOps.lean:1324-1335 ConRon.Arena.dropArgs
+-- con-ron: ConRon/Arena/ExprOps.lean:1326-1337 ConRon.Arena.dropArgs
 @[no_expose, l_impl ConRon.Arena.dropArgs]
 def dropArgsL : FunDecl := lfn (k, e) locals (i, t, x) {
   i := 0;
@@ -641,7 +641,7 @@ def instSpineLoop : Stmt := lblk (ao, an, t, e, i) {
 
 /-- con-leche: `ExprOps.lean:1305-1313` `instSpine` — instantiate a telescope-context expression
 at an argument spine `(ao, an)`, the fuel-like index `t` decreasing by one per argument. -/
--- con-ron: ConRon/Arena/ExprOps.lean:1423-1429 ConRon.Arena.instSpine
+-- con-ron: ConRon/Arena/ExprOps.lean:1425-1431 ConRon.Arena.instSpine
 @[no_expose, l_impl ConRon.Arena.instSpine]
 def instSpineL : FunDecl := lfn (ao, an, t, e) locals (i) {
   i := 0;

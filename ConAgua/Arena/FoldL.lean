@@ -39,7 +39,7 @@ namespace L.Arena
 
 /-! ## The L code -/
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2102-2120 ConRon.Arena.prefixNodeB -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2104-2122 ConRon.Arena.prefixNodeB -/
 @[no_expose, l_impl ConRon.Arena.prefixNodeB]
 def prefixNodeBL : FunDecl := lfn (r, us, m, k, e) locals (t, i, a, ta, ia, u) {
   while m != 0 {
@@ -60,7 +60,7 @@ def prefixNodeBL : FunDecl := lfn (r, us, m, k, e) locals (t, i, a, ta, ia, u) {
   return u64(CONST⟨t, i⟩.us == us)
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2124-2151 ConRon.Arena.foldPrefixGo -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2126-2153 ConRon.Arena.foldPrefixGo -/
 @[no_expose, l_impl ConRon.Arena.foldPrefixGo]
 def foldGo : FunDecl := lfn (h, k, r, us, rP, fu) locals (x, g, t, i, y) {
   if fu == 0 { abort };
@@ -83,7 +83,7 @@ def foldGo : FunDecl := lfn (h, k, r, us, rP, fu) locals (x, g, t, i, y) {
   abort
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2153-2172 ConRon.Arena.foldArmApp -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2155-2174 ConRon.Arena.foldArmApp -/
 @[no_expose, l_impl ConRon.Arena.foldArmApp]
 def foldApp : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, pb, t, i, f, a, x, y, z, u) {
   (fd, j, d) := call lf_find(h, k);
@@ -108,7 +108,7 @@ def foldApp : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, pb, t, i, f
   return z
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2174-2186 ConRon.Arena.foldArmLam -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2176-2188 ConRon.Arena.foldArmLam -/
 @[no_expose, l_impl ConRon.Arena.foldArmLam]
 def foldLam : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, f, a, x, y, z, u) {
   if k + 1 == 0 { abort };
@@ -126,7 +126,7 @@ def foldLam : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, f, a,
   return z
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2188-2200 ConRon.Arena.foldArmForallE -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2190-2202 ConRon.Arena.foldArmForallE -/
 @[no_expose, l_impl ConRon.Arena.foldArmForallE]
 def foldForall : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, f, a, x, y, z, u) {
   if k + 1 == 0 { abort };
@@ -144,7 +144,7 @@ def foldForall : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, f,
   return z
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2202-2215 ConRon.Arena.foldArmLet -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2204-2217 ConRon.Arena.foldArmLet -/
 @[no_expose, l_impl ConRon.Arena.foldArmLet]
 def foldLet : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, f, a, b, x, y, w, z, u) {
   if k + 1 == 0 { abort };
@@ -164,7 +164,7 @@ def foldLet : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, f, a,
   return z
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2217-2228 ConRon.Arena.foldArmProj -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2219-2230 ConRon.Arena.foldArmProj -/
 @[no_expose, l_impl ConRon.Arena.foldArmProj]
 def foldProj : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, nm, ix, e, x, z, u) {
   (fd, j, d) := call lf_find(h, k);
@@ -181,7 +181,7 @@ def foldProj : FunDecl := lfn (h, k, r, us, rP, fu) locals (fd, j, d, t, i, nm, 
   return z
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2257-2265 ConRon.Arena.foldPrefixFast -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2259-2267 ConRon.Arena.foldPrefixFast -/
 @[no_expose, l_impl ConRon.Arena.foldPrefixFast]
 def foldEntry : FunDecl := lfn (r, us, rP, h, k, f) locals (x, u) {
   u := call lf_clear();

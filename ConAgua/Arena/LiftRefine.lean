@@ -454,10 +454,14 @@ theorem liftOK (n : Nat) : LGoOK n ∧ LArmOK n := by
 
 /-! ## The entry `lift_entry` refines `liftLooseBVarsFast` -/
 
-theorem liftFast_run (F amount c : Nat) (e : EIdx) (a : AState) :
+/-- A lift by nothing is the term itself. -/
+theorem liftFast_zero (F c : Nat) (e : EIdx) (a : AState) :
+    (liftLooseBVarsFast F 0 c e).run a = .ok (e, a) := rfl
+
+theorem liftFast_run (F amount c : Nat) (e : EIdx) (a : AState) (h0 : amount ≠ 0) :
     (liftLooseBVarsFast F amount c e).run a =
       ((liftLooseBVarsGo amount F e c).run (withLC a ∅) >>= fun p => .ok (p.1, withLC p.2 ∅)) := by
-  simp only [liftLooseBVarsFast, StateT.run_bind, liftClear_run, except_ok_bind]
+  simp only [liftLooseBVarsFast, h0, ↓reduceIte, StateT.run_bind, liftClear_run, except_ok_bind]
   cases (liftLooseBVarsGo amount F e c).run (withLC a ∅) <;> rfl
 
 /-- **The model of `lift_entry` refines `liftLooseBVarsFast`** at the counter's fuel `f.toNat`. -/
@@ -466,9 +470,13 @@ theorem liftEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
     ∃ a', (liftLooseBVarsFast f.toNat k.toNat c.toNat (decE h)).run a = .ok (decE r, a') ∧
       ArenaD m' a' := by
   have hcs : lfSch.cs = 42 := rfl
+  by_cases hk : k = 0
+  · rw [liftEntryW.arm1 n m h k c f hk, Option.some.injEq, Prod.mk.injEq] at hb
+    obtain ⟨rfl, rfl⟩ := hb
+    exact ⟨a, by rw [hk]; exact liftFast_zero _ _ _ a, hA⟩
   by_cases h0 : rdW (m.arr64 CTL) 42 + 2 = 0
-  · simp [liftEntryW, h0] at hb
-  rw [liftEntryW.arm1 n m h k c f (by rw [hcs]; exact h0)] at hb
+  · simp [liftEntryW, hk, h0] at hb
+  rw [liftEntryW.arm2 n m h k c f hk (by rw [hcs]; exact h0)] at hb
   have hA₀ := ArenaD.lmemo_clear m a hA h0
   cases hw : liftW n (mclearG lfSch m) h c k f with
   | none => simp [hw, liftEntryW.k_lift_go] at hb
@@ -480,7 +488,8 @@ theorem liftEntryW_correct (n : Nat) (m m' : Mem) (a : AState) (hA : ArenaD m a)
       Prod.mk.injEq] at hb
     obtain ⟨rfl, rfl⟩ := hb
     obtain ⟨a₁, ha₁, hA₁⟩ := (liftOK n).1 _ _ _ h c k f r₁ hA₀ hh hw
-    exact ⟨_, by rw [liftFast_run, ha₁]; rfl, ArenaD.lmemo_clear m₁ a₁ hA₁ h1⟩
+    have hk' : k.toNat ≠ 0 := fun e => hk (UInt64.toNat_inj.mp e)
+    exact ⟨_, by rw [liftFast_run _ _ _ _ _ hk', ha₁]; rfl, ArenaD.lmemo_clear m₁ a₁ hA₁ h1⟩
 
 /-- **`lift_entry(h, k, c, f)` refines the arena's `liftLooseBVarsFast f k c h` under `ArenaD`**:
 if the L walk returns, the arena walk at the counter's fuel `f.toNat` succeeds with the same

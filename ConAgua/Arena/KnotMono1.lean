@@ -197,7 +197,7 @@ smono_derive ConRon.Arena.iotaCertsFull
 smono_derive ConRon.Arena.piResidual
 smono_derive ConRon.Arena.iotaIndexOk
 /-- `markHyps` with the switch off does nothing (`markHyps_off`). -/
-theorem L.Arena.KM.ConRon.Arena.markHyps (c : NIdx) (e : EIdx) : SMono (markHyps c e) := by
+theorem L.Arena.KM.ConRon.Arena.markHyps (c cj : NIdx) (e : EIdx) : SMono (markHyps c cj e) := by
   unfold SMono; intro a r a' hl h
   rw [markHyps_off hl] at h; cases h; exact SExt.refl _
 smono_derive ConRon.Arena.iotaRecAt

@@ -75,7 +75,7 @@ abbrev lplsSch : MemoSch := ⟨LPLSMEMO, 58⟩
 
 /-! ## Level lists: substitute each element, intern the list -/
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2277-2284 ConRon.Arena.substLevelList
+/-- con-ron: ConRon/Arena/ExprOps.lean:2279-2286 ConRon.Arena.substLevelList
 con-ron: ConRon/Arena/Monad.lean:538-544 ConRon.Arena.internLevelList -/
 @[no_expose, l_impl ConRon.Arena.substLevelList]
 def slsGo : FunDecl := lfn (o, l, b, ko, kc, vo, vc) locals (h, r) {
@@ -137,7 +137,7 @@ con-ron: ConRon/Arena/Monad.lean:546-550 ConRon.Arena.internLevels -/
 
 /-! ## The level memos -/
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2286-2301 ConRon.Arena.substLMemoAt -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2288-2303 ConRon.Arena.substLMemoAt -/
 @[no_expose, l_impl ConRon.Arena.substLMemoAt]
 def slMemo : FunDecl := lfn (u, ko, kc, vo, vc) locals (fd, j, e0, h, x) {
   (fd, j, e0) := call ilpl_find(u, 0);
@@ -149,7 +149,7 @@ def slMemo : FunDecl := lfn (u, ko, kc, vo, vc) locals (fd, j, e0, h, x) {
   return h
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2303-2313 ConRon.Arena.substLsMemoAt -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2305-2315 ConRon.Arena.substLsMemoAt -/
 @[no_expose, l_impl ConRon.Arena.substLsMemoAt]
 def slsMemo : FunDecl := lfn (vs, ko, kc, vo, vc) locals (fd, j, e0, o, l, b, r, x) {
   (fd, j, e0) := call ilpls_find(vs, 0);
@@ -167,7 +167,7 @@ def slsMemo : FunDecl := lfn (vs, ko, kc, vo, vc) locals (fd, j, e0, o, l, b, r,
 
 /-! ## The walk -/
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2317-2349 ConRon.Arena.instLPGo -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2319-2351 ConRon.Arena.instLPGo -/
 @[no_expose, l_impl ConRon.Arena.instLPGo]
 def lpGo : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (g, t, i, x, y, r) {
   if fu == 0 { abort };
@@ -207,7 +207,7 @@ def lpGo : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (g, t, i, x, y, r) {
   abort
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2351-2362 ConRon.Arena.instLPArmFVar -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2353-2364 ConRon.Arena.instLPArmFVar -/
 @[no_expose, l_impl ConRon.Arena.instLPArmFVar]
 def lpFVar : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, ix, ty, x, r, u) {
   (fd, j, e0) := call ilp_find(h, 0);
@@ -223,7 +223,7 @@ def lpFVar : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, ix,
   return r
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2364-2376 ConRon.Arena.instLPArmApp -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2366-2378 ConRon.Arena.instLPArmApp -/
 @[no_expose, l_impl ConRon.Arena.instLPArmApp]
 def lpApp : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f, a, x, y, r, u) {
   (fd, j, e0) := call ilp_find(h, 0);
@@ -240,7 +240,7 @@ def lpApp : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f, a
   return r
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2378-2390 ConRon.Arena.instLPArmLam -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2380-2392 ConRon.Arena.instLPArmLam -/
 @[no_expose, l_impl ConRon.Arena.instLPArmLam]
 def lpLam : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f, a, x, y, r, u) {
   (fd, j, e0) := call ilp_find(h, 0);
@@ -257,7 +257,7 @@ def lpLam : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f, a
   return r
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2392-2404 ConRon.Arena.instLPArmForallE -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2394-2406 ConRon.Arena.instLPArmForallE -/
 @[no_expose, l_impl ConRon.Arena.instLPArmForallE]
 def lpForall : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f, a, x, y, r, u) {
   (fd, j, e0) := call ilp_find(h, 0);
@@ -274,7 +274,7 @@ def lpForall : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f
   return r
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2406-2419 ConRon.Arena.instLPArmLet -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2408-2421 ConRon.Arena.instLPArmLet -/
 @[no_expose, l_impl ConRon.Arena.instLPArmLet]
 def lpLet : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, f, a, b, x, y, r, u) {
   (fd, j, e0) := call ilp_find(h, 0);
@@ -309,7 +309,7 @@ con-ron: ConRon/Arena/ExprOps.lean:158-160 ConRon.Arena.internRebuiltLetE -/
   return r
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2421-2432 ConRon.Arena.instLPArmProj -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2423-2434 ConRon.Arena.instLPArmProj -/
 @[no_expose, l_impl ConRon.Arena.instLPArmProj]
 def lpProj : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, nm, ix, e, x, r, u) {
   (fd, j, e0) := call ilp_find(h, 0);
@@ -347,7 +347,7 @@ def lpProj : FunDecl := lfn (h, ko, kc, vo, vc, fu) locals (fd, j, e0, t, i, nm,
   return r
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:2466-2483 ConRon.Arena.instLPFast -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:2468-2485 ConRon.Arena.instLPFast -/
 @[no_expose, l_impl ConRon.Arena.instLPFast]
 def instLPCore : FunDecl := lfn (ko, kc, us, e) locals (vo, vc, r, u) {
   (vo, vc, r) := call der_b(e);
@@ -365,7 +365,7 @@ def instLPCore : FunDecl := lfn (ko, kc, us, e) locals (vo, vc, r, u) {
 }
 
 /-- `inst_lp(po, pl, us, e)`: the keys an `EREC` name slice (lane `whnf`'s convention). -/
--- con-ron: ConRon/Arena/ExprOps.lean:2466-2483 ConRon.Arena.instLPFast
+-- con-ron: ConRon/Arena/ExprOps.lean:2468-2485 ConRon.Arena.instLPFast
 @[no_expose] def instLPL : FunDecl := lfn (po, pl, us, e) locals (b, r) {
   b := call keys_push(po, pl);
   r := call inst_lp_core(b, pl, us, e);
@@ -375,7 +375,7 @@ def instLPCore : FunDecl := lfn (ko, kc, us, e) locals (vo, vc, r, u) {
 
 /-- `inst_lp_fast(f, lo, ll, us, e)`: lane `induct`'s convention (the keys an `IW` slice, the
 fuel explicit: anything but `coreWalkFuel` aborts, as `WhnfEntry.lean`'s `_f` adapters). -/
--- con-ron: ConRon/Arena/ExprOps.lean:2466-2483 ConRon.Arena.instLPFast
+-- con-ron: ConRon/Arena/ExprOps.lean:2468-2485 ConRon.Arena.instLPFast
 @[no_expose] def instLPFastL : FunDecl := lfn (f, lo, ll, us, e) locals (b, r) {
   if f != 4000000000 { abort };
   b := call keys_push_iw(lo, ll);
