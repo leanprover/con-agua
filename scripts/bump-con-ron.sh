@@ -8,6 +8,9 @@
 # of con-ron's dependencies are cloned with it, never built (nothing here imports them).
 #
 #   scripts/bump-con-ron.sh <rev>              bump to con-ron <rev> (a commit, tag or origin/HEAD)
+#   scripts/bump-con-ron.sh --no-code <rev>    the bump when no code of ours changes (PLAN.md, "A sync
+#                                              without code changes"): steps 1 to 5 without markers, then
+#                                              scripts/gates.sh --no-code, which builds once
 #   scripts/bump-con-ron.sh --check            the pins agree: lakefile.toml's con-ron rev is the
 #                                              manifest's, from GitHub (not a local path), and the
 #                                              manifest's con-leche is the one con-ron pins (the
@@ -27,8 +30,8 @@
 # A bump (run it in a worktree, on a branch, with lakefile.toml and lake-manifest.json committed):
 #   1. resolves <rev> and reads the con-leche rev con-ron pins there (a commit not yet pushed, of
 #      either repository, is fetched from the local checkout beside this one, $CON_RON_LOCAL /
-#      $CON_LECHE_LOCAL: `fetch_local_rev`; lakefile.toml then names that checkout, which --check
-#      refuses: bump again once the commit is on GitHub);
+#      $CON_LECHE_LOCAL: `fetch_local_rev`; the pins name GitHub all the same, so a fresh clone
+#      builds only once the commit is pushed: push con-leche and con-ron before con-agua);
 #   2. writes the report of --report;
 #   3. gives the worktree a private .lake/packages (scripts/new-worktree.sh symlinks the main tree's,
 #      which `lake update` must not rewrite under the other worktrees), sets the rev in lakefile.toml
@@ -72,26 +75,36 @@ ensure_ref() { # repo [rev]
 
 # A revision that is not on GitHub yet (a local, unpushed commit): when the reference clone still
 # lacks it after fetching origin, fetch every branch of the local checkout of <repo> into its
-# refs/remotes/local/*. The checkout is $CON_RON_LOCAL / $CON_LECHE_LOCAL, by default the
-# repository's directory beside this one's main checkout (~/p/con-ron next to ~/p/con-agua). The
-# bump then builds only here until the commit is pushed: push it before landing.
+# refs/remotes/local/* (with a third argument: the same for the clone at that path). The checkout is
+# $CON_RON_LOCAL / $CON_LECHE_LOCAL, by default the repository's directory beside this one's main
+# checkout (~/p/con-ron next to ~/p/con-agua). The bump then builds only here until the commit is pushed.
 local_dir() { # repo
   case "$1" in
     con-ron) echo "${CON_RON_LOCAL:-$(dirname "$main_root")/con-ron}" ;;
     con-leche) echo "${CON_LECHE_LOCAL:-$(dirname "$main_root")/con-leche}" ;;
   esac
 }
-fetch_local_rev() { # repo rev
-  local d src; d="$(ref_dir "$1")"; src="$(local_dir "$1")"
+fetch_local_rev() { # repo rev [clone]
+  local d src; d="${3:-$(ref_dir "$1")}"; src="$(local_dir "$1")"
   git -C "$d" cat-file -e "$2^{commit}" 2>/dev/null && return 0
   git -C "$src" cat-file -e "$2^{commit}" 2>/dev/null || return 0
-  echo "bump-con-ron: $1 $2 is not on origin: fetching it from the local checkout $src (UNPUSHED: push it before landing)" >&2
+  echo "bump-con-ron: $1 $2 is not on origin: fetching it from the local checkout $src (UNPUSHED: push it before con-agua)" >&2
   git -C "$d" fetch -q "$src" '+refs/heads/*:refs/remotes/local/*'
 }
 
-# Is <rev> on a branch of GitHub's <repo> (not only in the local checkout)?
-on_origin() { # repo rev
-  [[ -n "$(git -C "$(ref_dir "$1")" branch -r --contains "$2" 2>/dev/null | grep -v '^ *local/' || true)" ]]
+# Our text that quotes a pinned revision: the lakefile's rev in the link gate's expectation, and OVERVIEW.md's
+# links into con-leche whose cited lines did not change (another link keeps its revision and is reported).
+move_revs() { # old con-ron, new con-ron, old con-leche, new con-leche
+  local link path a b d; d="$(ref_dir con-leche)"
+  sed -i "s/$1/$2/" scripts/overview-links-expected.txt
+  grep -oE "con-leche/blob/$3/[^)# ]+#L[0-9]+(-L[0-9]+)?" OVERVIEW.md | sort -u | while read -r link; do
+    path="${link#*"$3"/}"; a="${path#*#L}"; b="${a#*-L}"; a="${a%-L*}"; path="${path%#*}"
+    if [[ "$(git -C "$d" show "$3:$path" | sed -n "${a},${b}p")" == "$(git -C "$d" show "$4:$path" | sed -n "${a},${b}p")" ]]; then
+      sed -i "s|$link|${link/$3/$4}|" OVERVIEW.md
+    else
+      echo "OVERVIEW.md: the lines of $link changed; still linked at the old revision"
+    fi
+  done
 }
 
 scratch() { local d; mkdir -p "$root/_tmp"; d="$(mktemp -d -p "$root/_tmp" bump.XXXXXX)"; echo "$d"; }
@@ -170,7 +183,10 @@ report() { # rev
 }
 
 bump() {
-  local want="$1" new_cr new_cl old_cr old_cl short log url
+  local want="$1" nocode="${2:-}" new_cr new_cl old_cr old_cl short log
+  if [[ -n "$nocode" && -n "$(git status --porcelain)" ]]; then
+    echo "bump-con-ron --no-code: the worktree is not clean" >&2; exit 1
+  fi
   if [[ -n "$(git status --porcelain -- lakefile.toml lake-manifest.json scripts/census-rust.tsv)" ]]; then
     echo "lakefile.toml, lake-manifest.json or scripts/census-rust.tsv has uncommitted changes; commit or stash them first" >&2; exit 1
   fi
@@ -190,11 +206,6 @@ bump() {
   echo "== con-ron  ${old_cr:0:8} -> ${new_cr:0:8} ($(git -C "$(ref_dir con-ron)" rev-list --count "$old_cr..$new_cr") commits)"
   echo "== con-leche ${old_cl:0:8} -> ${new_cl:0:8}"
   echo "   con-ron's toolchain at the new rev: $(git -C "$(ref_dir con-ron)" show "$new_cr:proof/lean-toolchain") (ours: $(cat lean-toolchain))"
-  url="https://github.com/leanprover/con-ron"
-  if ! on_origin con-ron "$new_cr"; then
-    url="$(local_dir con-ron)"
-    echo "   con-ron ${new_cr:0:8} is not on GitHub yet: lakefile.toml names $url until it is (--check refuses that; bump again after the push)"
-  fi
   if [[ -L .lake/packages ]]; then
     echo "== .lake/packages is the main tree's (a symlink): this worktree gets a private copy for lake update"
     local shared; shared="$(readlink -f .lake/packages)"
@@ -202,14 +213,23 @@ bump() {
     cp -a "$shared" .lake/packages
   fi
   echo "== lake update (con-ron ${new_cr:0:8})"
-  sed -i '/^name = "con-ron"$/,/^$/{s|^git = ".*"|git = "'"$url"'"|; s|^rev = ".*"|rev = "'"$new_cr"'"|}' lakefile.toml
-  MATHLIB_NO_CACHE_ON_UPDATE=1 lake update 2>&1 | tail -3 | sed 's/^/   /'
+  fetch_local_rev con-ron "$new_cr" .lake/packages/con-ron
+  fetch_local_rev con-leche "$new_cl" .lake/packages/con-leche
+  sed -i '/^name = "con-ron"$/,/^$/s|^rev = ".*"|rev = "'"$new_cr"'"|' lakefile.toml
+  MATHLIB_NO_CACHE_ON_UPDATE=1 lake update con-ron 2>&1 | tail -3 | sed 's/^/   /'
   [[ "$(rev_of con-leche)" == "$new_cl" ]] || { echo "lake update took con-leche $(rev_of con-leche), con-ron pins $new_cl" >&2; exit 1; }
   check | sed 's/^/   /' || true
   local tmp; tmp="$(scratch)"
   git -C "$(ref_dir con-ron)" archive "$new_cr" crates | tar -x -C "$tmp"
   python3 scripts/census.py --rust "$tmp" | sed 's/^/   /'
   rm -rf "$tmp"
+  move_revs "$old_cr" "$new_cr" "$old_cl" "$new_cl"
+  if [[ -n "$nocode" ]]; then
+    python3 scripts/provenance.py update --no-markers --old "$old_cr" --json "$work/provenance.json" >"$work/update.txt" || true
+    echo "== what changed in the twin code we cite (with the diffs: $work/update.txt)"
+    grep -E '^(CHANGED|GONE|UNRECONCILED|update) ' "$work/update.txt" | sed 's/^/   /'
+    exec scripts/gates.sh --no-code HEAD
+  fi
   echo "== the work queue (scripts/provenance.py update --old ${old_cr:0:8}; markers inserted)"
   python3 scripts/provenance.py update --old "$old_cr" --json "$work/provenance.json" \
     | sed 's/^/   /' || true
@@ -234,6 +254,7 @@ bump() {
 case "${1:-}" in
   --check) check ;;
   --report) [[ -n "${2:-}" ]] || { echo "usage: $0 --report <rev>" >&2; exit 2; }; report "$2" ;;
+  --no-code) [[ -n "${2:-}" ]] || { echo "usage: $0 --no-code <rev>" >&2; exit 2; }; bump "$2" nocode ;;
   ""|-h|--help) sed -n '2,50p' "$0" ;;
   *) bump "$1" ;;
 esac

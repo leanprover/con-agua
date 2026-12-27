@@ -2644,23 +2644,24 @@
     45  and runs the sequential path). `--parallel P` is how many fixtures run at once (default 4).
     46  """
 
-== scripts/gates.sh#L11-L26
-    11  # Steps, in order (stops at the first failure):
-    12  #   links       scripts/overview-links.sh            OVERVIEW.md/README.md line anchors
-    13  #   twin        scripts/bump-con-ron.sh --check      the twin's pins agree (lakefile, manifest, con-ron's own)
-    14  #   modules     scripts/modules_check.py             every module is built by a target
-    15  #   layering    scripts/layering.py                  the L side imports nothing of the x64 backend (nor Kraken)
-    16  #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
-    17  #   reasons     scripts/reasons.py --check           (when the script exists)
-    18  #   build       scripts/lake build ConAgua @con-ron/ConRonBridge   (timeout 90 min; con-ron's Theorem 1,
-    19  #               the twin's bridge to con-leche, is ours to check too)
-    20  #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (ours,
-    21  #               not the dependencies'), also for modules restored from the shared cache (their logs are in the log store)
-    22  #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
-    23  #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
-    24  #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
-    25  #   checker-prog  scripts/checker_prog.py --no-build --check   the generated program files are current
-    26  #   e2e         make checker; scripts/diff-e2e.py --parallel 16   verdicts on every fixture
+== scripts/gates.sh#L13-L29
+    13  # Steps, in order (stops at the first failure):
+    14  #   links       scripts/overview-links.sh            OVERVIEW.md/README.md line anchors
+    15  #   twin        scripts/bump-con-ron.sh --check      the twin's pins agree (lakefile, manifest, con-ron's own)
+    16  #   modules     scripts/modules_check.py             every module is built by a target
+    17  #   layering    scripts/layering.py                  the L side imports nothing of the x64 backend (nor Kraken)
+    18  #   provenance  scripts/provenance.py check          every FunDecl's twin citation is exact
+    19  #   reasons     scripts/reasons.py --check           (when the script exists)
+    20  #   build       scripts/lake build ConAgua @con-ron/ConRonBridge   (timeout 90 min; con-ron's Theorem 1,
+    21  #               the twin's bridge to con-leche, is ours to check too)
+    22  #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (ours,
+    23  #               not the dependencies'), also for modules restored from the shared cache (their logs are in the log store)
+    24  #   asm-file    scripts/asm_file.py --check          checker.s and pins.bin are what the generators print
+    25  #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
+    26  #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
+    27  #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
+    28  #   checker-prog  scripts/checker_prog.py --no-build --check   the generated program files are current
+    29  #   e2e         make checker; scripts/diff-e2e.py --parallel 16   verdicts on every fixture
 
 == scripts/gate_select.py#L17-L49
     17  The table (first match per path; "cheap" = links, twin, modules, layering, provenance, reasons, always run):

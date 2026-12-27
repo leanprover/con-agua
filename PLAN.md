@@ -181,8 +181,10 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
      declaration it did not sit on), builds, runs the census, and lists the changed upstream
      files. Commit the result as one commit (`lakefile.toml`, `lake-manifest.json`, the markers).
      A con-ron commit not yet on GitHub is taken from the local checkout (`$CON_RON_LOCAL`, by
-     default `../con-ron`) and `lakefile.toml` names that path, which the `twin` gate refuses:
-     run the bump again once the commit is pushed, before landing.
+     default `../con-ron`); the pins name GitHub all the same, so push con-leche and con-ron
+     before con-agua.
+     Judge and delete the markers of functions that need no change BEFORE the build: a marker or a
+     comment edited afterwards rebuilds every module above it (ronsync30 built twice this way).
   3. **Reconcile, function by function**, in the order that keeps the tree buildable: a
      twin that does not build on our toolchain is fixed upstream first (then bump to the fix),
      then the L code (data layout and ROM records first when a twin type
@@ -239,6 +241,24 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
      entries; a sync obsoletes most of the old ones), and copy the sync's con-ron build to the
      scripts' default `_tmp/ref/con-ron-integrate/target/release/con-ron`.
   Never bump the toolchain and the twin in the same step.
+- **A sync without code changes** (upstream changed documents, tests, proofs, or code L does not have).
+  If the report of step 1 names no function to port, run, in a fresh worktree, only
+  `scripts/bump-con-ron.sh --no-code <rev>` (about 7 minutes, 6 of them the build; the sync to con-ron 7570e7d7 replayed, 2026-12-27), in place of steps 2 to 4. It moves the
+  pins and citations, prints which cited twin code changed, inserts no markers, and runs
+  `scripts/gates.sh --no-code`. That mode refuses unless nothing changed but the two revisions, comments and
+  documents (the test and the reason for every skipped gate: `scripts/gate_select.py`), so `checker.s`,
+  `pins.bin`, `main.c` and `reasons.h` are master's. Read the changed twin code (`_tmp/bump-<short>/update.txt`)
+  while it builds.
+  - It runs everything the twin can break: the proofs, axiom guards and Theorem 1, `checker.s` and `pins.bin`
+    against their generators, citations (`--strict`), pins, reasons, imports, warnings, and `diff-e2e.py` on all
+    fixtures, new ones included (4 s).
+  - Not needed, because the binary is the same: a con-ron build and `--refs`, other worker counts, `tests/corners`,
+    `make check`, measurements. The census is a progress report: it waits for the next sync that ports code. Nor
+    `gates.sh --all`, before or after. If the brief asks for any of these, point to this paragraph first.
+  - If it refuses or a gate fails, code has to change: `git restore .`, then step 2.
+  - A comment of ours that names renamed twin code is fixed and committed before the bump: a comment edit
+    after it means a second build. The commit message is the record, no journal file. Then step 5 without the
+    con-ron copy.
 
 ## Process rules
 - Worktrees and large files go in `_tmp/` (tmpfs and a memory cap). Use `git -C <dir>` and stage by explicit
@@ -291,7 +311,7 @@ fact is that the regions are disjoint and in bounds, proved once in the compiler
 - **Emergency fixes: when the coordinator says a fix landed (e.g. a memory hog, like erecfix: IndCore/CoreErec from ~22 GB to ~3 GB), merge master before your next build.** Otherwise merging only before landing is fine. A coordinator watchdog (`_tmp/memwatch.sh`) kills any single `lean` process above 16 GB.
 - **Landing goes through the merge queue** (below, "Landing"). Never run `git merge` in the main checkout by hand, and never edit files there. `docs/velocity.csv` uses git's union merge driver (`.gitattributes`), so appended lines never conflict: just append your line, don't reorder or rewrite the file.
 - **Program well-formedness:** prove every `Prog.wf … = true` with `L.Compiler.Prog.wf_of_wfFast` (Compiler/WFFast.lean), never with `decide +kernel` on `Prog.wf` directly: on a large program the slow check takes tens of GB of memory.
-- **The committed assembler file `checker.s`** (lane asmfile, docs/design/asmfile.md): the final theorems are about this file as the trusted parser reads it (`include_asm`, `ConAguaAsm/Checker.lean`), and `checkerFile_eq` checks it against the compiler's output. After changing L code of the checker (and `scripts/checker_prog.py`), the compiler or the entry stub, in this order: `scripts/checker_prog.py` (writes `Checker/Prog*.lean`), `scripts/lake build` (rebuilds `ProgI`; `asm_file.py` and `core_fns.py` refuse stale oleans), then `python3 scripts/asm_file.py` (4 s once built; it builds the `ProgI` chain itself unless `--no-build`) and commit `checker.s` with the change. A stale file fails the build at `checkerFile_eq` (naming the first differing function), so the `build` gate rejects it; `asm_file.py --check` also reports it without rewriting the file (no gate runs it). The gate `check-asm` (`scripts/check-asm.sh`, about 10 s) checks that `as`/`objdump` encode every instruction of `checker.s` as Kraken's semantics reads it; a new instruction form in the trusted parser needs it green. A merge conflict in `checker.s` is resolved by regenerating it, never by hand (the merge queue does this itself). `asm_file.py` also writes (and `--check` compares) `pins.bin`, the pin data `main.c` embeds (`romgen pins.bin 4`); regenerate it after a change to the startup data or a twin bump. The binary itself is `make` (`Makefile`: `main.c` + `checker.s` + `pins.bin`, plain `cc`, no Lean).
+- **The committed assembler file `checker.s`** (lane asmfile, docs/design/asmfile.md): the final theorems are about this file as the trusted parser reads it (`include_asm`, `ConAguaAsm/Checker.lean`), and `checkerFile_eq` checks it against the compiler's output. After changing L code of the checker (and `scripts/checker_prog.py`), the compiler or the entry stub, in this order: `scripts/checker_prog.py` (writes `Checker/Prog*.lean`), `scripts/lake build` (rebuilds `ProgI`; `asm_file.py` and `core_fns.py` refuse stale oleans), then `python3 scripts/asm_file.py` (4 s once built; it builds the `ProgI` chain itself unless `--no-build`) and commit `checker.s` with the change. A stale file fails the build at `checkerFile_eq` (naming the first differing function), so the `build` gate rejects it; `asm_file.py --check` also reports it without rewriting the file (the gate `asm-file`, run for a bump). The gate `check-asm` (`scripts/check-asm.sh`, about 10 s) checks that `as`/`objdump` encode every instruction of `checker.s` as Kraken's semantics reads it; a new instruction form in the trusted parser needs it green. A merge conflict in `checker.s` is resolved by regenerating it, never by hand (the merge queue does this itself). `asm_file.py` also writes (and `--check` compares) `pins.bin`, the pin data `main.c` embeds (`romgen pins.bin 4`); regenerate it after a change to the startup data or a twin bump. The binary itself is `make` (`Makefile`: `main.c` + `checker.s` + `pins.bin`, plain `cc`, no Lean).
 - **Globals and records (lane lfeat).** New L code uses named globals (not new `CTL` slots) for counters, tops, flags and epochs, and record syntax `R[i].f` for struct-of-arrays fields. Existing code migrates only opportunistically: when a lane touches `StoreLib`/`MemoLib` anyway, let the schema's count/stamp slot be a global as well as a `CTL` index, then move tables/memos one at a time. The cross-cutting slots (`CTL[0]` pool top, `CTL[1]` scratch flag, `CTL[62]` scratch epoch, `CTL[136]` spine top) stay as they are.
 - **Design journal: one file per lane.** Write your decisions, measurements and findings to `docs/design/<lane>.md` (the coordinator creates it before you branch); never edit other lanes' journal files, and do not extend the top-level `DESIGN.md` (frozen history). Shared tables (`docs/deviations.md`, the memory map) are edited only for your own rows.
 - **Verdict checks.** `scripts/diff-e2e.py` is the only verdict check (`scripts/bench.py` is for performance

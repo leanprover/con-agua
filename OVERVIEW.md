@@ -1360,7 +1360,7 @@ and completeness.
 ### 10.4 The gates
 
 A branch lands on master only after the gates of
-[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L11-L26)
+[`scripts/gates.sh`](https://github.com/leanprover/con-agua/blob/master/scripts/gates.sh#L13-L29)
 pass on its merge with master: `lake build` (which includes the axiom
 guards, `checkerFile_eq` and the staleness checks of the generated closures),
 the `--check` modes of the closure scripts and of the generator of the checker's program
@@ -1371,7 +1371,8 @@ the citation check `scripts/provenance.py
 check`, the pin check `scripts/bump-con-ron.sh --check`, `scripts/diff-e2e.py`, the import check `scripts/shake.py` (every
 import that Lean's import minimizer, `lake shake`, finds unused is listed in
 `scripts/shake-allowlist.txt` with the reason the build needs it), the assembler check
-`scripts/check-asm.sh` (§2.3), the warning check
+`scripts/check-asm.sh` (§2.3), `scripts/asm_file.py --check` (`checker.s` and `pins.bin` are what
+the generators print), the warning check
 `scripts/lean_warnings.py` (no Lean warning in the changed modules, including those restored from the
 shared build cache, whose warnings are kept in a log store beside it), and this document's link gate.
 Each merge runs the gates its change can affect

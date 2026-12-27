@@ -6,6 +6,8 @@
 #                                         (the default; uncommitted changes count)
 #   scripts/gates.sh --only a,b,c         just these steps (the merge queue's re-gate)
 #   scripts/gates.sh --all                every step
+#   scripts/gates.sh --no-code [BASE]     a twin sync that changes no code: refuses any other change,
+#                                         then runs the steps that depend on the twin
 #   scripts/gates.sh --list [BASE]        print the selected steps and why, run nothing
 #
 # Steps, in order (stops at the first failure):
@@ -19,6 +21,7 @@
 #               the twin's bridge to con-leche, is ours to check too)
 #   warnings    scripts/lean_warnings.py --base BASE   no Lean warning in the changed .lean files (ours,
 #               not the dependencies'), also for modules restored from the shared cache (their logs are in the log store)
+#   asm-file    scripts/asm_file.py --check          checker.s and pins.bin are what the generators print
 #   check-asm   scripts/check-asm.sh                 as/objdump encode checker.s as Kraken reads it
 #   shake       scripts/shake.py                     every import `lake shake` finds unused is allowlisted
 #   core-fns, loop-fns, leaf-fns, phaseb-fns, preloop-ws   the generated call closures are current
@@ -34,14 +37,15 @@ set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-mode=changed base=""
+mode=changed base="" strict=""
 case "${1-}" in
   --only) mode=only; only=",${2-},"; shift 2 ;;
   --all) mode=all; shift ;;
+  --no-code) mode=nocode; strict=--strict; shift; base="${1-}" ;;
   --list) mode=list; shift; base="${1-}" ;;
   --changed) shift; base="${1-}" ;;
   "") ;;
-  *) echo "usage: $0 [--changed [BASE] | --only a,b,c | --all | --list [BASE]]" >&2; exit 2 ;;
+  *) echo "usage: $0 [--changed [BASE] | --only a,b,c | --all | --no-code [BASE] | --list [BASE]]" >&2; exit 2 ;;
 esac
 
 if [ "$mode" = changed ] || [ "$mode" = list ]; then
@@ -51,6 +55,10 @@ if [ "$mode" = changed ] || [ "$mode" = list ]; then
   only=",$sel,"
 fi
 [ "$mode" = all ] && only=""
+if [ "$mode" = nocode ]; then
+  sel=$(python3 scripts/gate_select.py --no-code ${base:+--base "$base"}) || exit 2
+  only=",$sel,"
+fi
 
 logdir="${GATES_LOGDIR:-$root/_tmp/gates-$(printf '%s' "$root" | sha256sum | cut -c1-12)}"
 rm -rf "$logdir"; mkdir -p "$logdir"
@@ -84,10 +92,13 @@ run links      scripts/overview-links.sh
 run twin       scripts/bump-con-ron.sh --check
 run modules    python3 scripts/modules_check.py
 run layering   python3 scripts/layering.py
-run provenance python3 scripts/provenance.py check
+run provenance python3 scripts/provenance.py check $strict
 run reasons    reasons
-run build      timeout 5400 scripts/lake build ConAgua @con-ron/ConRonBridge
+romgen=""  # asm-file's generator, compiled while the proofs build
+if [ -z "$only" ] || [[ "$only" == *",asm-file,"* ]]; then romgen=romgen; fi
+run build      timeout 5400 scripts/lake build ConAgua @con-ron/ConRonBridge $romgen
 run warnings   timeout 3600 python3 scripts/lean_warnings.py ${base:+--base "$base"}
+run asm-file   timeout 1800 python3 scripts/asm_file.py --check
 run check-asm  timeout 1800 scripts/check-asm.sh
 run shake      timeout 900 python3 scripts/shake.py
 run core-fns   timeout 600 python3 scripts/core_fns.py --check

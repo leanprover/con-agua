@@ -54,10 +54,26 @@ fails), so these files (and reasons.h, the abort messages) decide whether the ve
 `check-asm` is `scripts/check-asm.sh`: `as` + `objdump` encode every instruction of checker.s (and of
 the three small emitted programs) the way Kraken's semantics reads its text (a trusted-base check);
 about 10 s once built. Kraken's printer itself is a dependency (lake-manifest.json: ALL).
+`asm-file` is `scripts/asm_file.py --check`: checker.s and pins.bin are what the generators print.
+
+    scripts/gate_select.py --no-code [--base REV]      the steps of a twin sync that changes no code
+
+`--no-code` (`scripts/gates.sh --no-code`; PLAN.md, "A sync without code changes") first tests that the
+change since BASE is only: the revisions of con-ron and con-leche in lakefile.toml and lake-manifest.json;
+comments in .lean files (the expected text of a `#guard_msgs` counts as code); documents, census-rust.tsv
+and overview-links-expected.txt. Anything else, untracked files included: it names the files and exits 1.
+Then checker.s, pins.bin, main.c and reasons.h are the base's, and the steps in NO_CODE_SKIPS cannot
+change their result, because they do not read the twin:
+  check-asm                 reads checker.s, Kraken and the assembler
+  the closures, checker-prog  read our L functions; `build` proves that these still compile to checker.s
+All others stay: the twin's statements (build, with the axiom guards), its modules and deprecations
+(shake, warnings), its messages (reasons), its pins (asm-file), its text (provenance, --strict) and
+con-leche's fixtures and expected verdicts (e2e: seconds) can have changed.
 
 `warnings` (scripts/lean_warnings.py: the Lean warnings of the .lean files changed since the base, from
 the build's traces and the log store beside the cache) goes with every selection of `build`.
 """
+import json
 import os
 import re
 import subprocess
@@ -66,7 +82,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHEAP = ["links", "twin", "modules", "layering", "provenance", "reasons"]
 CLOSURES = ["core-fns", "loop-fns", "leaf-fns", "phaseb-fns", "preloop-ws"]
-ORDER = CHEAP + ["build", "warnings", "check-asm", "shake"] + CLOSURES + ["checker-prog", "e2e"]
+ORDER = CHEAP + ["build", "warnings", "asm-file", "check-asm", "shake"] + CLOSURES + ["checker-prog", "e2e"]
 
 ALL_EXACT = {"lakefile.toml", "lake-manifest.json", "lean-toolchain", "scripts/lake",
              "scripts/gates.sh", "scripts/gate_select.py"}
@@ -176,8 +192,53 @@ def changed_paths(base=None, head=None, cwd=ROOT):
     return [l for l in out.splitlines() if l]
 
 
+NO_CODE_SKIPS = {"check-asm", *CLOSURES, "checker-prog"}
+NO_CODE_FILES = {"scripts/census-rust.tsv", "scripts/overview-links-expected.txt"}
+
+
+def without_comments(path, text):
+    """`text` without what a sync that changes no code may change in `path`."""
+    if path.endswith(".lean"):
+        import provenance
+        text = re.sub(r"/--((?:(?!-/).)*)-/(\s*#guard_msgs)", lambda m: json.dumps(m[1]) + m[2], text, flags=re.S)
+        text = re.sub(r"""'\\?"'""", "'quote'", text)  # the character, which opens no string
+        return provenance.strip_comments(text.split("\n"))
+    if path == "lakefile.toml":
+        return re.sub(r'(name = "con-ron"\ngit = "[^"\n]*"\nrev = )"\w+"', r"\1", text)
+    if path == "lake-manifest.json":
+        m = json.loads(text)
+        for p in m["packages"]:
+            if p["name"].strip("«»") in ("con-ron", "con-leche"):
+                p.pop("rev"), p.pop("inputRev")
+        return m
+    return text
+
+
+def code_changes(base=None, root=ROOT):
+    """The files whose change since `base` is more than a twin sync without code changes makes."""
+    def git(*a):
+        return subprocess.run(["git", "-C", root, *a], capture_output=True, text=True)
+    base = base or git("merge-base", "HEAD", "master").stdout.strip()
+    out = []
+    for p in changed_paths(base, cwd=root) + git("ls-files", "--others", "--exclude-standard").stdout.splitlines():
+        if p.endswith(".md") or p.startswith("docs/") or p in NO_CODE_FILES:
+            continue
+        old, new = git("show", f"{base}:{p}"), os.path.join(root, p)
+        if (old.returncode != 0 or not os.path.isfile(new)
+                or without_comments(p, old.stdout) != without_comments(p, open(new, encoding="utf-8").read())):
+            out.append(p)
+    return out
+
+
 def main():
     args = sys.argv[1:]
+    if "--no-code" in args:
+        args.remove("--no-code")
+        bad = code_changes(args[1] if args[:1] == ["--base"] else None)
+        if bad:
+            sys.exit("not a sync without code changes (use scripts/gates.sh --all):\n  " + "\n  ".join(bad))
+        print(",".join(s for s in ORDER if s not in NO_CODE_SKIPS))
+        return
     why = "--why" in args
     args = [a for a in args if a != "--why"]
     opts = dict(zip(args[::2], args[1::2]))

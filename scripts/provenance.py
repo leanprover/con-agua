@@ -1029,7 +1029,7 @@ def cmd_update(args):
                       fh, indent=1)
             fh.write("\n")
     if not args.dry_run:
-        rewrites, inserts = res["rewrites"], res["inserts"]
+        rewrites, inserts = res["rewrites"], {} if args.no_markers else res["inserts"]
         for path in set(rewrites) | set(inserts):
             with open(path, encoding="utf-8") as fh:
                 lines = fh.read().split("\n")
@@ -1044,6 +1044,7 @@ def cmd_update(args):
           "finding(s)%s." % (old["con-ron"].label(), new["con-ron"].label(), counts["moved"],
                              counts["doc"], counts["changed"], counts["gone"], counts["callee"],
                              " (dry run, nothing written)" if args.dry_run else
+                             "; no markers inserted" if args.no_markers else
                              "; markers inserted: reconcile, then delete them"))
     return 1 if counts["changed"] + counts["gone"] + counts["callee"] else 0
 
@@ -1352,6 +1353,8 @@ def main():
     u.add_argument("--old", help="the old con-ron revision")
     u.add_argument("--old-leche", help="the old con-leche revision (default: con-ron's pin at --old)")
     u.add_argument("--dry-run", action="store_true")
+    u.add_argument("--no-markers", action="store_true",
+                   help="relocate the citations, only print what changed (`bump-con-ron.sh --no-code`)")
     u.add_argument("--depth", type=int, default=1,
                    help="how many calls deep the callee pass looks below a cited declaration (1)")
     u.add_argument("--json", metavar="FILE", help="also write the findings as JSON")
