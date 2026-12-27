@@ -14,7 +14,7 @@ con-ron's core and checker read two switches of the configuration in the pin tab
 switch `Pins.loopPartialEval`: an ι step records the induction hypotheses it produced (`markHyps`),
 and `whnf` enters its loop's own function family (`whnfTop`). con-agua runs with the switch off (`ConAgua.config`), so the first does nothing
 and the second is `whnfBody`: L has neither the tables nor the family. Two functions the family
-shares with the rest take an argument that says who calls (`reduceNat`'s `hot`, `betaPeel`'s `opn`);
+shares with the rest take an argument that says who calls (`reduceNat`'s `spd`, `betaPeel`'s `opn`);
 L is the code at `false`.
 
 **Allowed axioms.** `checkOtherAxiom` and `declConstantsAxiom` ask whether the run installs the

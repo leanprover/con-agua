@@ -276,7 +276,7 @@ smono_derive ConRon.Arena.powGuard
 smono_derive ConRon.Arena.shiftLeftRefused
 smono_derive ConRon.Arena.shiftLeftGuard
 smono_derive ConRon.Arena.natBinOpResult
-/-- `whnfArg` outside the loops (`hot = false`), and the functions that hand `hot` on. -/
+/-- `whnfArg` outside the loops (`spd = false`), and the functions that hand `spd` on. -/
 theorem L.Arena.KM.ConRon.Arena.whnfArg (r : CoreFnsA) (fe : IFEnv) (d : Nat) (e : EIdx)
     (hR : RecSMono r) : SMono (whnfArg r fe false d e) := hR.whnf d e
 theorem L.Arena.KM.ConRon.Arena.reduceNatByteSize (r : CoreFnsA) (fe : IFEnv) (d : Nat) (b : EIdx)
