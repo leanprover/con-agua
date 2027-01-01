@@ -1147,14 +1147,14 @@ end refs15
 
 theorem unfoldDef_run_notconst (fe : IFEnv) (e hh : EIdx) (a : AState)
     (hgf : (getAppFn coreWalkFuel e).run a = .ok (hh, a)) (ht : (hh.tag == ETag.const) = false) :
-    (unfoldDefinition fe e).run a = .ok (none, a) := by
+    (unfoldDefinition fe false e).run a = .ok (none, a) := by
   simp only [unfoldDefinition, StateT.run_bind, hgf, except_ok_bind, ht]; rfl
 
 theorem unfoldDef_run_nodefn (fe : IFEnv) (e hh : EIdx) (a : AState) (n : NIdx) (us : LsIdx)
     (hgf : (getAppFn coreWalkFuel e).run a = .ok (hh, a)) (ht : (hh.tag == ETag.const) = true)
     (hv : a.store.view hh = some (.const n us))
     (hfind : ∀ cv v hint, fe.find? n ≠ some (.defnInfo cv v hint)) :
-    (unfoldDefinition fe e).run a = .ok (none, a) := by
+    (unfoldDefinition fe false e).run a = .ok (none, a) := by
   simp only [unfoldDefinition, StateT.run_bind, hgf, except_ok_bind, ht, ↓reduceIte,
     view_run _ _ _ hv]
   cases hf : fe.find? n with
@@ -1168,7 +1168,7 @@ theorem unfoldDef_run_tail (fe : IFEnv) (e hh : EIdx) (a : AState) (n : NIdx) (u
     (cv : IConstantVal) (value : EIdx) (hint : ConLeche.ReducibilityHint)
     (hgf : (getAppFn coreWalkFuel e).run a = .ok (hh, a)) (ht : (hh.tag == ETag.const) = true)
     (hv : a.store.view hh = some (.const n us)) (hfind : fe.find? n = some (.defnInfo cv value hint)) :
-    (unfoldDefinition fe e).run a = (unfoldTailT n us cv value e).run a := by
+    (unfoldDefinition fe false e).run a = (unfoldTailT n us cv value e).run a := by
   simp only [unfoldDefinition, StateT.run_bind, hgf, except_ok_bind, ht, ↓reduceIte,
     view_run _ _ _ hv, hfind, unfoldTailT]
 
@@ -1179,7 +1179,7 @@ theorem callW_unfoldDefinition (hp : WhnfDeltaProg' p) (hlp : InstLPOK p) (n : N
     (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
     (eb e : Word) (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (he : HW e) (r : List Word) (m' : Mem)
     (h : callW p n "unfold_definition" [vis, e] s₀.mem = some (r, m')) :
-    CoreRef (unfoldDefinition fe (decE e)) a₀ decOptR dn s₀.mem vis fe MM eb r m' ResW := by
+    CoreRef (unfoldDefinition fe false (decE e)) a₀ decOptR dn s₀.mem vis fe MM eb r m' ResW := by
   cases n with
   | zero => rw [callW_zero] at h; cases h
   | succ n =>
@@ -1278,7 +1278,7 @@ theorem callW_unfoldDefinition (hp : WhnfDeltaProg' p) (hlp : InstLPOK p) (n : N
 theorem unfoldDefinition_refines' (hp : WhnfDeltaProg' p) (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb e : Word)
     (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (he : HW e) (hlp : InstLPOK p) :
-    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe (decE e)) decOptR s₀ a₀ dn vis fe
+    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe false (decE e)) decOptR s₀ a₀ dn vis fe
       MM eb ResW :=
   CoreSpec.of_call fun r m' h => callW_unfoldDefinition p hp hlp n s₀ a₀ dn vis fe MM eb e hC he r m' h
 

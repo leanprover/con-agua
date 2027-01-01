@@ -104,6 +104,20 @@ def rrKey : MemoKey (NIdx × NIdx × LsIdx) where
     exact lo_hi k2
   ok_tomb k1 k2 h e := by subst e; exact absurd h (by decide)
 
+/-- `constBodyC`'s key: the definition in the first word, the levels and the β count packed in the
+second (`us ||| j << 32`: the level list below `2 ^ 32`, the count above it). -/
+def cbKey : MemoKey (NIdx × LsIdx × Nat) where
+  dk k1 k2 := (decI k1, decI (k2 &&& 0xFFFFFFFF), (k2 >>> 32).toNat)
+  ek x := (x.1.word.toUInt64, x.2.1.word.toUInt64 ||| (x.2.2.toUInt64 <<< 32))
+  ok k1 _ := HW k1
+  ek_dk k1 k2 h := by
+    have h1 : HW (k2 &&& 0xFFFFFFFF) := by
+      unfold HW; rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+    simp only [Prod.mk.injEq, (word_decI _ k1 h).mpr rfl, (word_decI _ _ h1).mpr rfl, true_and,
+      UInt64.ofNat_toNat, Nat.toUInt64_eq]
+    exact lo_hi k2
+  ok_tomb k1 k2 h e := by subst e; exact absurd h (by decide)
+
 /-- A handle-valued memo's value relation: the word is a handle word (below `2^32`, so the L
 code may compute with it) and denotes the entry. Independent of the memory. -/
 def VH (_ : Mem) (w : Word) (v : EIdx) : Prop := v = decE w ∧ HW w
@@ -164,6 +178,7 @@ structure CoreRM (m : Mem) (c : Caches) (M : ModeMaps) (eb : Word) : Prop where
   rr : MemoRV rrSch rrKey VH m c.ruleBodyC
   lq : MemoRG lqSch pairKey decB m c.lvlEqC
   lsq : MemoRG lsqSch pairKey decB m c.lvlsEqC
+  cb : MemoRV cbSch cbKey VH m c.constBodyC
 
 /-- **The core tier** (tier D: `flushCaches` per declaration), over `a.caches`, outside the eager
 tower. -/
@@ -202,7 +217,9 @@ theorem CoreRM.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {c : Ca
     memoRG_frame _ (wf _ _ (by decide) (by decide)) _ _ A C (nA _ (by decide) (by decide))
       (nC _ (by decide) (by decide)) m m' hf _ h.lq,
     memoRG_frame _ (wf _ _ (by decide) (by decide)) _ _ A C (nA _ (by decide) (by decide))
-      (nC _ (by decide) (by decide)) m m' hf _ h.lsq⟩
+      (nC _ (by decide) (by decide)) m m' hf _ h.lsq,
+    memoRV_frame _ (wf _ _ (by decide) (by decide)) _ _ A C (nA _ (by decide) (by decide))
+      (nC _ (by decide) (by decide)) m m' hf (vh_const m m') _ h.cb⟩
 
 theorem CoreR.frame {A : List TieredArray} {C : List Word} {m m' : Mem} {c : Caches}
     (hA : AvoidA 96 128 A) (hC : AvoidC 96 128 C) (hf : MemFrame A C m m') (h : CoreR m c) :
@@ -259,9 +276,9 @@ theorem memoRV_clearsL {κ ν : Type} [BEq κ] [Hashable κ] [LawfulBEq κ] [Law
     exact memoRV_frame S hS K VR [] _ (by simp) (by simp [h0.1, h0.2]) m _ (mclearG_frame S₀ m)
       (hV m _) mp h
 
-/-- The eleven core memos, in `flush_caches()`' order. -/
+/-- The twelve core memos, in `flush_caches()`' order. -/
 def coreSchs : List MemoSch :=
-  [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, rrSch, lqSch, lsqSch]
+  [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, cbSch, rrSch, lqSch, lsqSch]
 
 theorem flushOK_eq (m : Mem) : FlushOK m ↔ ClearsOK coreSchs m := by
   simp only [FlushOK, ClearsOK, coreSchs, and_true]
@@ -287,7 +304,7 @@ theorem CoreR.flush {m : Mem} {c : Caches} (h : CoreR m c) (hok : FlushOK m) :
       {VR : Mem → Word → ν → Prop}, MemoRV S K VR (flushMem m) ∅ →
       ModeR S K VR (flushMem m) ∅ 0 ∅ ∅ :=
     fun hR => ⟨hR, bank_empty 0, fun _ => bank_empty 1, fun h => absurd rfl h⟩
-  refine ⟨ModeMaps.empty, ⟨?_, ?_, ?_, ?_, ?_, ?_, by decide, ?_, ?_, ?_, ?_, ?_⟩⟩
+  refine ⟨ModeMaps.empty, ⟨?_, ?_, ?_, ?_, ?_, ?_, by decide, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   · exact md (hc wcSch _ _ _ [] _ vh_const (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide)
       h.wc.memo)
   · exact md (hc wkSch _ _ _ [wcSch] _ vh_const (coreSch_wf _ _ (by decide) (by decide)) rfl
@@ -304,12 +321,14 @@ theorem CoreR.flush {m : Mem} {c : Caches} (h : CoreR m c) (hok : FlushOK m) :
       (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.ct
   · exact hc cvSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch] _ vh_const
       (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.cv
-  · exact hc rrSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch] _ vh_const
+  · exact hc rrSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, cbSch] _ vh_const
       (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.rr
-  · exact hc lqSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, rrSch] _
+  · exact hc lqSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, cbSch, rrSch] _
       (fun _ _ _ _ h => h) (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.lq
-  · exact hc lsqSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, rrSch, lqSch] _
-      (fun _ _ _ _ h => h) (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.lsq
+  · exact hc lsqSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch, cbSch, rrSch,
+      lqSch] _ (fun _ _ _ _ h => h) (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.lsq
+  · exact hc cbSch _ _ _ [wcSch, wkSch, whSch, inSch, ioSch, deSch, ctSch, cvSch] _ vh_const
+      (coreSch_wf _ _ (by decide) (by decide)) rfl (by decide) h.cb
 
 /-! ## The pin table: array 128 (`PINS`)
 

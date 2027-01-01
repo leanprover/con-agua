@@ -122,7 +122,6 @@ def headHintL : FunDecl := lfn (vis, e) locals (hh, t, i, f, p) {
 /-- `hint_lt(k1, h1, k2, h2)`: `ReducibilityHint.lt` on two `(kind, height)` hints (con-leche's
 `Env.lean:206-211`, a pure function: `opaque < regular h < abbrev`). -/
 -- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def hintLtL : FunDecl := lfn (k1, h1, k2, h2) locals () {
   if k2 == 0 { return 0 };
@@ -505,7 +504,6 @@ def deltaQuickL : FunDecl := lfn (mode, vis, d, a, b) locals (f, v) {
 /-- One unfolding of the LEFT side: `unfoldDefinition`, the cheap `whnfCore`, `deltaQuick`
 (`.unknown` when nothing unfolds). -/
 -- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsLeftL : FunDecl := lfn (mode, vis, d, a, b) locals (f, a2, a3, k, x, y) {
   (f, a2) := call unfold_definition(vis, a);
@@ -517,7 +515,6 @@ def ldsLeftL : FunDecl := lfn (mode, vis, d, a, b) locals (f, a2, a3, k, x, y) {
 
 /-- One unfolding of the RIGHT side. -/
 -- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsRightL : FunDecl := lfn (mode, vis, d, a, b) locals (f, b2, b3, k, x, y) {
   (f, b2) := call unfold_definition(vis, b);
@@ -530,7 +527,6 @@ def ldsRightL : FunDecl := lfn (mode, vis, d, a, b) locals (f, b2, b3, k, x, y) 
 /-- Both sides unfolded, through the cheap `whnfCore`, then `deltaQuick` (`.unknown` unless both
 unfold). -/
 -- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsUnfold2L : FunDecl := lfn (mode, vis, d, a, b) locals (fa, a2, fb, b2, a3, b3, k, x, y) {
   (fa, a2) := call unfold_definition(vis, a);
@@ -545,7 +541,6 @@ def ldsUnfold2L : FunDecl := lfn (mode, vis, d, a, b) locals (fa, a2, fb, b2, a3
 /-- Equal hints: the same-head shortcut at equal regular hints (a kind word `≥ 2` is regular, as
 `head_hint`'s decoding reads it), else both unfolds. -/
 -- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsSameL : FunDecl := lfn (mode, vis, d, a, b, ka, ha, kb, hb) locals (sch, sp, k, x, y) {
   sch := call same_const_heads(a, b);
@@ -559,7 +554,6 @@ def ldsSameL : FunDecl := lfn (mode, vis, d, a, b, ka, ha, kb, hb) locals (sch, 
 /-- The `true, true` arm of `lazyDeltaStep`: the hints, the greater side unfolded, else
 `lds_same`. -/
 -- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def ldsBothL : FunDecl := lfn (mode, vis, d, a, b) locals (ka, ha, kb, hb, lt, k, x, y) {
   (ka, ha) := call head_hint(vis, a);
@@ -579,7 +573,6 @@ def ldsBothL : FunDecl := lfn (mode, vis, d, a, b) locals (ka, ha, kb, hb, lt, k
 }
 
 /-- con-ron: ConRon/Arena/Core.lean:4023-4090 ConRon.Arena.lazyDeltaStep -/
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.lazyDeltaStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.lazyDeltaStep]
 def lazyDeltaStepL : FunDecl := lfn (mode, vis, d, a, b) locals (ua, ub, f, e2, k, x, y) {
   ua := call unfoldable_head(vis, a);

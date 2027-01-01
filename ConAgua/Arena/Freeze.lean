@@ -155,7 +155,7 @@ other array gets no memory (an access is out of bounds, an error). `Checker/ParO
 the list against the program. -/
 def parOwned : List TieredArray :=
   tier0s [CTL, BMEMO, IMEMO, FRMEMO, ABMEMO, ILMEMO, LPMEMO, LPLMEMO, LPLSMEMO, PT0, WCM, WKM, WH,
-    INM, IOM, DEM, CTM, CV, RRM, LQ, LSQ, OIXA, OIXS, OIXN, OTXA, OTXS, OTXN, SPN, BSTK, WSM,
+    INM, IOM, DEM, CTM, CV, RRM, LQ, LSQ, CBM, OIXA, OIXS, OIXN, OTXA, OTXS, OTXN, SPN, BSTK, WSM,
     FLM, LSM, LVS, Stubs.CRM, LH, Ind.IW, LMEMO, ILFM, Ind.MAM, Ind.NOM, Ind.DPM, Ind.RFM,
     Ind.RAM, Ind.TAM, Ind.HBM, Ind.MCM, L.Rom.RSTK, L.Rom.RMEMO, L.Rom.RSET, NDM, CSM, NACC, CWK] ++
   tier1s [POOL, EREC, OIXA, OIXS, OIXN, OTXA, OTXS, OTXN] ++
@@ -230,7 +230,7 @@ def frozenIdsL : List TieredArray :=
 /-- `parOwned` as a literal (as `frozenIdsL`). -/
 def parOwnedL : List TieredArray :=
   tier0s [CTL, BMEMO, IMEMO, FRMEMO, ABMEMO, ILMEMO, LPMEMO, LPLMEMO, LPLSMEMO, PT0, WCM, WKM, WH,
-    INM, IOM, DEM, CTM, CV, RRM, LQ, LSQ, OIXA, OIXS, OIXN, OTXA, OTXS, OTXN, SPN, BSTK, WSM,
+    INM, IOM, DEM, CTM, CV, RRM, LQ, LSQ, CBM, OIXA, OIXS, OIXN, OTXA, OTXS, OTXN, SPN, BSTK, WSM,
     FLM, LSM, LVS, Stubs.CRM, LH, Ind.IW, LMEMO, ILFM, Ind.MAM, Ind.NOM, Ind.DPM, Ind.RFM,
     Ind.RAM, Ind.TAM, Ind.HBM, Ind.MCM, L.Rom.RSTK, L.Rom.RMEMO, L.Rom.RSET, NDM, CSM, NACC, CWK] ++
   tier1s [POOL, EREC, OIXA, OIXS, OIXN, OTXA, OTXS, OTXN, REC, SLOT, AREC, ASLOT, SREC, SSLOT, ZREC, ZSLOT, MREC, MSLOT,

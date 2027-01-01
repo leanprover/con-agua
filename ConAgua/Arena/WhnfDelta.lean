@@ -253,19 +253,108 @@ def constValAtL : FunDecl := lfn (n, po, pl, value, us) locals (fd, j, dd, r, z)
   return r
 }
 
+/-- `lams_upto(m, e)`: the number of leading λs of `e`, counted up to `m`, walking at most `m`
+binders (`lam_body`'s loop, counting). -/
+-- con-ron: ConRon/Arena/ExprOps.lean:1373-1386 ConRon.Arena.lamsUpto
+@[no_expose, l_impl ConRon.Arena.lamsUpto]
+def lamsUptoL : FunDecl := lfn (m, e) locals (i, t, x) {
+  i := 0;
+  for i < m {
+    if ⟦e⟧.tag != 5 { return i };
+    (t, x) := node LAM⟦e⟧;
+    e := LAM⟨t, x⟩.b
+  };
+  return m
+}
+
+/-- `const_body_at(n, po, pl, value, us, j)`: a stored definition's value's body under its first `j`
+leading λs (`lam_body`) at the universe instantiation `us` (the stub `inst_lp`, on that body only),
+memoized on `cbSch`'s key `(n, us ||| j << 32)`. A count from `2 ^ 32` on aborts, a fixed capacity
+of the key (the count is at most the number of arguments on the stack). The probe is repeated after
+the walks, as `const_val_at` does. -/
+-- con-ron: ConRon/Arena/CoreDefs.lean:192-209 ConRon.Arena.constBodyAt
+@[no_expose, l_impl ConRon.Arena.constBodyAt]
+def constBodyAtL : FunDecl :=
+  lfn (n, po, pl, value, us, j) locals (k2, fd, jj, dd, b, r, dum) {
+  if j >> 32 != 0 { abort };
+  k2 := us | (j << 32);
+  (fd, jj, dd) := call cb_find(n, k2);
+  if fd != 0 { return cbSch.arr.u64[jj * 4 + 3] };
+  b := call lam_body(j, value);
+  r := call inst_lp(po, pl, us, b);
+  (fd, jj, dd) := call cb_find(n, k2);
+  dum := call cb_put(n, k2, r, fd, jj);
+  return r
+}
+
+/-- `head_beta(e)`: the application `e` with the leading λs of its head applied to its arguments,
+all at once, as many as there are arguments for (`inst_list` from the stack slice, then the rest
+applied by `mk_app_n_from`); `e` itself where the head has none. The slice `get_app_args` pushes is
+dropped again before returning. -/
+-- con-ron: ConRon/Arena/Core.lean:77-89 ConRon.Arena.headBeta
+-- con-ron: ConRon/Arena/LoopSpec.lean:38-41 ConRon.Arena.clampTo
+@[no_expose, l_impl ConRon.Arena.headBeta]
+def headBetaL : FunDecl := lfn (e) locals (v, top, ao, an, j, q, b, r, r2) {
+  v := call get_app_fn(e);
+  top := CTL.u64[136];
+  (ao, an) := call get_app_args(e);
+  j := call lams_upto(an, v);
+  if j == 0 { CTL.u64[136] := top; return e };
+  if j < an { q := j } else { q := an };
+  b := call lam_body(j, v);
+  r := call inst_list(b, ao, q, 0);
+  r2 := call mk_app_n_from(r, ao, an, q);
+  CTL.u64[136] := top;
+  return r2
+}
+
+/-- `unfold_defn_body(e, n, po, pl, value, us)`: `unfold_definition`'s tail once the head is the
+stored definition `n` at levels `us` of its arity, outside the loops (the twin's `opn = false`: no
+prefix is open, `prefixOpen` is `false`, and `headRedex` β-reduces a value that is itself a redex).
+At `m` arguments and `j = min k m` of the value's `k` leading λs: without a β step the value
+(`const_val_at`) applied to the spine, through `head_beta` where the value is an application; else
+the body under `j` λs (`const_body_at`) with the first `j` arguments substituted from the stack slice
+(`inst_list`) and the others applied (`mk_app_n_from`, up to `min m n`, the twin's `clampTo`). The
+slice `get_app_args` pushes is dropped again before returning. -/
+-- con-ron: ConRon/Arena/Core.lean:109-135 ConRon.Arena.unfoldDefinitionAt
+-- con-ron: ConRon/Arena/Core.lean:91-98 ConRon.Arena.headRedex
+-- con-ron: ConRon/Arena/Core.lean:100-107 ConRon.Arena.prefixOpen
+-- con-ron: ConRon/Arena/LoopSpec.lean:38-41 ConRon.Arena.clampTo
+-- con-ron: ConRon/Arena/LoopSpec.lean:65-71 ConRon.Arena.mkAppRange
+@[no_expose, l_impl ConRon.Arena.unfoldDefinitionAt ConRon.Arena.headRedex ConRon.Arena.prefixOpen
+  ConRon.Arena.mkAppRange]
+def unfoldDefnBodyL : FunDecl :=
+  lfn (e, n, po, pl, value, us) locals (m, hd, j, v, top, ao, an, r, q, hi, b, r2) {
+  (m, hd) := call app_count_at(e, 4000000000);
+  j := call lams_upto(m, value);
+  top := CTL.u64[136];
+  if j == 0 {
+    v := call const_val_at(n, po, pl, value, us);
+    (ao, an) := call get_app_args(e);
+    r := call mk_app_n(v, ao, an);
+    CTL.u64[136] := top;
+    if ⟦v⟧.tag == 4 { r := call head_beta(r) };
+    return (1, r)
+  };
+  b := call const_body_at(n, po, pl, value, us, j);
+  (ao, an) := call get_app_args(e);
+  if j < an { q := j } else { q := an };
+  r := call inst_list(b, ao, q, 0);
+  if m == j { CTL.u64[136] := top; return (1, r) };
+  if m < an { hi := m } else { hi := an };
+  r2 := call mk_app_n_from(r, ao, hi, q);
+  CTL.u64[136] := top;
+  return (1, r2)
+}
+
 /-- `unfold_defn_at(e, n, us, p)`: the second half of `unfold_definition`, once the head constant
-`n` (at levels `us`) has a `defnInfo` record at `p`: the level count must agree, then the value
-(through `const_val_at`) is applied to the spine. The level-argument list's length is read directly
-off `LSREC` (no `view_ls`/`view_ls_len` L function exists yet), after `ls_node`'s own tag test (a
-level-list handle has tag `0`; the twin's `viewLs` fails on any other tag, so the L code aborts
-there: whnf-delta2 added the `⟦us⟧.tag` test). The argument slice `get_app_args` pushes is dropped
-again before returning (`CTL[136]` put back, the `StackKept` contract of a core function; before,
-every unfolding leaked its spine onto the stack: whnf-delta2). -/
+`n` (at levels `us`) has a `defnInfo` record at `p`: the level count must agree, then
+`unfold_defn_body`. The level-argument list's length is read directly off `LSREC` (the twin's
+`viewLsLen`), after `ls_node`'s own tag test (a level-list handle has tag `0`; the twin fails on
+any other tag, so the L code aborts there). -/
 -- con-ron: ConRon/Arena/Core.lean:137-162 ConRon.Arena.unfoldDefinition
--- con-ron: CHANGED since 20a52eab — below `ConRon.Arena.unfoldDefinition`, `ConRon.Arena.unfoldDefinitionAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.unfoldDefinition` changed; re-check the L code and its proofs, then delete this line
 @[no_expose] def unfoldDefnAtL : FunDecl :=
-  lfn (e, n, us, p) locals (tu, iu, usl, lpl, po, value, v, top, ao, an, r) {
+  lfn (e, n, us, p) locals (tu, iu, usl, lpl, po, value, fl, r) {
   if ⟦us⟧.tag != 0 { abort };
   (tu, iu) := node LVLS⟦us⟧;
   usl := LVLS⟨tu, iu⟩.l;
@@ -273,20 +362,15 @@ every unfolding leaked its spine onto the stack: whnf-delta2). -/
   if usl != lpl { return (0, 0) };
   po := EREC⦃p + ⟪CI.cv + CV.lpsOff⟫⦄;
   value := EREC⦃p + ⟪CI.defnValue⟫⦄;
-  v := call const_val_at(n, po, lpl, value, us);
-  top := CTL.u64[136];
-  (ao, an) := call get_app_args(e);
-  r := call mk_app_n(v, ao, an);
-  CTL.u64[136] := top;
-  return (1, r)
+  (fl, r) := call unfold_defn_body(e, n, po, lpl, value, us);
+  return (fl, r)
 }
 
-/-- `unfold_definition(vis, e)`: unfold the application of a definition at the head, one step, its
-value instantiated through `const_val_at` (the second half is `unfold_defn_at`, a
-behaviour-preserving split, whnf-delta2). -/
+/-- `unfold_definition(vis, e)`: unfold the application of a definition at the head, one step,
+with the β steps at its value's leading λs taken at once (the second half is `unfold_defn_at`, a
+behaviour-preserving split, whnf-delta2). The twin's `opn` is `false` at every call outside the
+loops, so the L function has no such argument. -/
 -- con-ron: ConRon/Arena/Core.lean:137-162 ConRon.Arena.unfoldDefinition
--- con-ron: CHANGED since 20a52eab — below `ConRon.Arena.unfoldDefinition`, `ConRon.Arena.unfoldDefinitionAt` changed; re-check the L code and its proofs, then delete this line
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.unfoldDefinition` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.unfoldDefinition]
 def unfoldDefinitionL : FunDecl :=
   lfn (vis, e) locals (hh, t, i, n, us, found, p, fl, r) {
@@ -521,7 +605,6 @@ def reduceNatL : FunDecl :=
 without delta, try literal acceleration, unfold one definition. A literal the acceleration computed
 is the answer at once (`(0, e2)`: done); any other reduct (a `Bool` constructor) continues. -/
 -- con-ron: ConRon/Arena/Core.lean:2931-2949 ConRon.Arena.whnfStep
--- con-ron: CHANGED since 20a52eab — `ConRon.Arena.whnfStep` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.whnfStep]
 def whnfStepL : FunDecl := lfn (mode, vis, d, e) locals (e1, fl, e2, fl2, e3) {
   e1 := call whnf_core(mode, 0, vis, d, e);
@@ -619,6 +702,12 @@ structure WhnfDeltaProg (p : Prog) : Prop where
   whPut : p.lookup "wh_put" = some (memoPutG whSch)
   cvFind : p.lookup "cv_find" = some (memoFindG cvSch)
   cvPut : p.lookup "cv_put" = some (memoPutG cvSch)
+  cbFind : p.lookup "cb_find" = some (memoFindG cbSch)
+  cbPut : p.lookup "cb_put" = some (memoPutG cbSch)
+  lamsUpto : p.lookup "lams_upto" = some lamsUptoL
+  constBodyAt : p.lookup "const_body_at" = some constBodyAtL
+  headBeta : p.lookup "head_beta" = some headBetaL
+  unfoldDefnBody : p.lookup "unfold_defn_body" = some unfoldDefnBodyL
 
 /-! ## Lifting a read-only, memory-unchanged triple into `CoreSpec`
 
