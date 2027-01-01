@@ -87,7 +87,8 @@ theorem cachesEmpty_refines (sz : TieredArray → Nat) (hctl : 120 ≤ sz CTL) :
     fun h => ⟨memoRV_zero _ _ _ _ hz h, bank_empty 0, fun _ => bank_empty 1, fun h => absurd rfl h⟩
   refine ⟨ModeMaps.empty, ⟨md (by simp; omega), md (by simp; omega),
     md (by simp; omega), md (by simp; omega), md (by simp; omega),
-    md (by simp; omega), by decide, ?_, ?_, ?_, ?_, ?_⟩⟩
+    md (by simp; omega), by decide, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+  · exact memoRV_zero _ _ _ _ hz (by simp; omega)
   · exact memoRV_zero _ _ _ _ hz (by simp; omega)
   · exact memoRV_zero _ _ _ _ hz (by simp; omega)
   · exact memoRV_zero _ _ _ _ hz (by simp; omega)

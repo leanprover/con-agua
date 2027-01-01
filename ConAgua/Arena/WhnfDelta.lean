@@ -70,7 +70,7 @@ one layer: `Nat.zero` at `cnt == 0`, else `Nat.succ (lit (n - 1))` with `n - 1` 
 `nat_pred_lit` (`NatArms.lean`: push a one-limb `1` at the pool top, `nat_sub`, `intern_lit`; this
 function had those three steps inline, whnf-delta2 replaced them by the call, a behaviour-preserving
 split that reuses `natPredLit`'s proof). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:481-492 ConRon.Arena.natLitToConstructor
+-- con-ron: ConRon/Arena/CoreDefs.lean:478-489 ConRon.Arena.natLitToConstructor
 @[no_expose, l_impl ConRon.Arena.natLitToConstructor]
 def natLitToCtorL : FunDecl := lfn (o, cnt) locals (z, r, s, sc, lh) {
   if cnt == 0 {
@@ -87,7 +87,7 @@ def natLitToCtorL : FunDecl := lfn (o, cnt) locals (z, r, s, sc, lh) {
 
 /-- `nat_ind_ok(found, p)`: the stored `Nat` declaration at record `p` (`found == 0` is `none`) has
 the expected shape: an `indInfo`, no level parameters, type `Sort 1`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:494-500 ConRon.Arena.natIndOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:491-497 ConRon.Arena.natIndOk
 @[no_expose, l_impl ConRon.Arena.natIndOk]
 def natIndOkL : FunDecl := lfn (found, p) locals (s1) {
   if found == 0 { return 0 };
@@ -101,7 +101,7 @@ def natIndOkL : FunDecl := lfn (found, p) locals (s1) {
 no level parameters, type `Nat`. The twin interns `Nat` (`constE`) BEFORE it tests the level
 parameters, so `const_e` is called before that test (an earlier version tested first and skipped the
 interning, a divergence of the arena from the twin's state; whnf-delta2 reordered it). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:502-509 ConRon.Arena.natZeroOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:499-506 ConRon.Arena.natZeroOk
 @[no_expose, l_impl ConRon.Arena.natZeroOk]
 def natZeroOkL : FunDecl := lfn (found, p) locals (nt, nc) {
   if found == 0 { return 0 };
@@ -114,7 +114,7 @@ def natZeroOkL : FunDecl := lfn (found, p) locals (nt, nc) {
 
 /-- `nat_succ_ok(found, p)`: the stored `Nat.succ` declaration has the expected (annotated) shape: a
 `ctorInfo`, no level parameters, type `Nat → Nat`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:511-523 ConRon.Arena.natSuccOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:508-520 ConRon.Arena.natSuccOk
 @[no_expose, l_impl ConRon.Arena.natSuccOk]
 def natSuccOkL : FunDecl := lfn (found, p) locals (nt, nc, ty, t, i, dom, body) {
   if found == 0 { return 0 };
@@ -132,7 +132,7 @@ def natSuccOkL : FunDecl := lfn (found, p) locals (nt, nc, ty, t, i, dom, body) 
 }
 
 /-- `nat_lit_supported(vis)`: `Nat`/`Nat.zero`/`Nat.succ` are all stored with the expected shape. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:525-535 ConRon.Arena.natLitSupported
+-- con-ron: ConRon/Arena/CoreDefs.lean:522-532 ConRon.Arena.natLitSupported
 @[no_expose, l_impl ConRon.Arena.natLitSupported]
 def natLitSupportedL : FunDecl :=
   lfn (vis) locals (nt, f, p, r, nz, f2, p2, r2, ns, f3, p3, r3) {
@@ -154,8 +154,8 @@ def natLitSupportedL : FunDecl :=
 layer; one above the run's maximum size (`nat_size_refused` of its limb count, the twin's
 `refuseBigNat`) rejects (`lit_to_ctor_if_nat`'s cheap tag test, as the twin's does, so no bound check is paid for a
 non-`lit` handle). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:606-620 ConRon.Arena.litToCtorIfNat
--- con-ron: ConRon/Arena/CoreDefs.lean:588-593 ConRon.Arena.refuseBigNat
+-- con-ron: ConRon/Arena/CoreDefs.lean:603-617 ConRon.Arena.litToCtorIfNat
+-- con-ron: ConRon/Arena/CoreDefs.lean:585-590 ConRon.Arena.refuseBigNat
 @[no_expose, l_impl ConRon.Arena.litToCtorIfNat ConRon.Arena.refuseBigNat]
 def litToCtorIfNatL : FunDecl :=
   lfn (vis, h) locals (tag, t, i, k, o, cnt, r) {
@@ -180,7 +180,7 @@ unconditional), so every one of the ten tags gets its own bound check; only `lit
 further. A handle with a tag above `9` is no node (the twin's `view` fails on it): the last arm is
 `proj` only, `abort` otherwise (whnf-delta2: added, so that the L code refines the twin on every
 handle word; before, the last arm answered "no match" for the tags `10`‥`15` too). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:622-632 ConRon.Arena.rawNatLit?
+-- con-ron: ConRon/Arena/CoreDefs.lean:619-629 ConRon.Arena.rawNatLit?
 @[no_expose, l_impl ConRon.Arena.rawNatLit?]
 def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
   tag := ⟦h⟧.tag;
@@ -218,7 +218,7 @@ def rawNatLitL : FunDecl := lfn (h) locals (tag, t, i, k, nz, el) {
 `NatArms.lean`), `0` for none: fourteen comparisons in the twin's order. The pin table read inline
 (`PINS.u64[14 + k]` for the operation of code `k`) rather than fourteen `pin_at` calls: the same
 values, one bound check instead of fourteen. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1994-2012 ConRon.Arena.natBinOpOfName?
+-- con-ron: ConRon/Arena/CoreDefs.lean:1991-2009 ConRon.Arena.natBinOpOfName?
 @[no_expose, l_impl ConRon.Arena.natBinOpOfName?]
 def natBinOpOfNameL : FunDecl := lfn (c) locals () {
   if PINS.u64[0] == 0 { abort };
@@ -253,17 +253,108 @@ def constValAtL : FunDecl := lfn (n, po, pl, value, us) locals (fd, j, dd, r, z)
   return r
 }
 
+/-- `lams_upto(k, e)`: the number of leading λs of `e`, counted up to `k`, walking at most `k`
+binders (`lam_body`'s loop, counting). -/
+-- con-ron: ConRon/Arena/ExprOps.lean:1373-1386 ConRon.Arena.lamsUpto
+@[no_expose, l_impl ConRon.Arena.lamsUpto]
+def lamsUptoL : FunDecl := lfn (k, e) locals (i, t, x) {
+  i := 0;
+  for i < k {
+    if ⟦e⟧.tag != 5 { return i };
+    (t, x) := node LAM⟦e⟧;
+    e := LAM⟨t, x⟩.b
+  };
+  return k
+}
+
+/-- `const_body_at(n, po, pl, value, us, j)`: a stored definition's value's body under its first `j`
+leading λs (`lam_body`) at the universe instantiation `us` (the stub `inst_lp`, on that body only),
+memoized on `cbSch`'s key `(n, us ||| j << 32)`. A count from `2 ^ 32` on aborts, a fixed capacity
+of the key (the count is at most the number of arguments on the stack). The probe is repeated after
+the walks, as `const_val_at` does. -/
+-- con-ron: ConRon/Arena/CoreDefs.lean:192-209 ConRon.Arena.constBodyAt
+@[no_expose, l_impl ConRon.Arena.constBodyAt]
+def constBodyAtL : FunDecl :=
+  lfn (n, po, pl, value, us, j) locals (k2, fd, jj, dd, b, r, dum) {
+  if j >> 32 != 0 { abort };
+  k2 := us | (j << 32);
+  (fd, jj, dd) := call cb_find(n, k2);
+  if fd != 0 { return cbSch.arr.u64[jj * 4 + 3] };
+  b := call lam_body(j, value);
+  r := call inst_lp(po, pl, us, b);
+  (fd, jj, dd) := call cb_find(n, k2);
+  dum := call cb_put(n, k2, r, fd, jj);
+  return r
+}
+
+/-- `head_beta(e)`: the application `e` with the leading λs of its head applied to its arguments,
+all at once, as many as there are arguments for (`inst_list` from the stack slice, then the rest
+applied by `mk_app_n_from`); `e` itself where the head has none. The slice `get_app_args` pushes is
+dropped again before returning. -/
+-- con-ron: ConRon/Arena/Core.lean:77-89 ConRon.Arena.headBeta
+-- con-ron: ConRon/Arena/LoopSpec.lean:38-41 ConRon.Arena.clampTo
+@[no_expose, l_impl ConRon.Arena.headBeta]
+def headBetaL : FunDecl := lfn (e) locals (v, top, ao, an, j, q, b, r, r2) {
+  v := call get_app_fn(e);
+  top := CTL.u64[136];
+  (ao, an) := call get_app_args(e);
+  j := call lams_upto(an, v);
+  if j == 0 { CTL.u64[136] := top; return e };
+  if j < an { q := j } else { q := an };
+  b := call lam_body(j, v);
+  r := call inst_list(b, ao, q, 0);
+  r2 := call mk_app_n_from(r, ao, an, q);
+  CTL.u64[136] := top;
+  return r2
+}
+
+/-- `unfold_defn_body(e, n, po, pl, value, us)`: `unfold_definition`'s tail once the head is the
+stored definition `n` at levels `us` of its arity, outside the loops (the twin's `opn = false`: no
+prefix is open, `prefixOpen` is `false`, and `headRedex` β-reduces a value that is itself a redex).
+At `m` arguments and `j = min k m` of the value's `k` leading λs: without a β step the value
+(`const_val_at`) applied to the spine, through `head_beta` where the value is an application; else
+the body under `j` λs (`const_body_at`) with the first `j` arguments substituted from the stack slice
+(`inst_list`) and the others applied (`mk_app_n_from`, up to `min m n`, the twin's `clampTo`). The
+slice `get_app_args` pushes is dropped again before returning. -/
+-- con-ron: ConRon/Arena/Core.lean:109-135 ConRon.Arena.unfoldDefinitionAt
+-- con-ron: ConRon/Arena/Core.lean:91-98 ConRon.Arena.headRedex
+-- con-ron: ConRon/Arena/Core.lean:100-107 ConRon.Arena.prefixOpen
+-- con-ron: ConRon/Arena/LoopSpec.lean:38-41 ConRon.Arena.clampTo
+-- con-ron: ConRon/Arena/LoopSpec.lean:65-71 ConRon.Arena.mkAppRange
+@[no_expose, l_impl ConRon.Arena.unfoldDefinitionAt ConRon.Arena.headRedex ConRon.Arena.prefixOpen
+  ConRon.Arena.mkAppRange]
+def unfoldDefnBodyL : FunDecl :=
+  lfn (e, n, po, pl, value, us) locals (m, hd, j, v, top, ao, an, r, q, hi, b, r2) {
+  (m, hd) := call app_count_at(e, 4000000000);
+  j := call lams_upto(m, value);
+  top := CTL.u64[136];
+  if j == 0 {
+    v := call const_val_at(n, po, pl, value, us);
+    (ao, an) := call get_app_args(e);
+    r := call mk_app_n(v, ao, an);
+    CTL.u64[136] := top;
+    if ⟦v⟧.tag == 4 { r := call head_beta(r) };
+    return (1, r)
+  };
+  b := call const_body_at(n, po, pl, value, us, j);
+  (ao, an) := call get_app_args(e);
+  if j < an { q := j } else { q := an };
+  r := call inst_list(b, ao, q, 0);
+  if m == j { CTL.u64[136] := top; return (1, r) };
+  if m < an { hi := m } else { hi := an };
+  r2 := call mk_app_n_from(r, ao, hi, q);
+  CTL.u64[136] := top;
+  return (1, r2)
+}
+
 /-- `unfold_defn_at(e, n, us, p)`: the second half of `unfold_definition`, once the head constant
-`n` (at levels `us`) has a `defnInfo` record at `p`: the level count must agree, then the value
-(through `const_val_at`) is applied to the spine. The level-argument list's length is read directly
-off `LSREC` (no `view_ls`/`view_ls_len` L function exists yet), after `ls_node`'s own tag test (a
-level-list handle has tag `0`; the twin's `viewLs` fails on any other tag, so the L code aborts
-there: whnf-delta2 added the `⟦us⟧.tag` test). The argument slice `get_app_args` pushes is dropped
-again before returning (`CTL[136]` put back, the `StackKept` contract of a core function; before,
-every unfolding leaked its spine onto the stack: whnf-delta2). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:401-421 ConRon.Arena.unfoldDefinition
+`n` (at levels `us`) has a `defnInfo` record at `p`: the level count must agree, then
+`unfold_defn_body`. The level-argument list's length is read directly off `LSREC` (the twin's
+`viewLsLen`), after `ls_node`'s own tag test (a level-list handle has tag `0`; the twin fails on
+any other tag, so the L code aborts there). -/
+-- con-ron: ConRon/Arena/Core.lean:137-162 ConRon.Arena.unfoldDefinition
 @[no_expose] def unfoldDefnAtL : FunDecl :=
-  lfn (e, n, us, p) locals (tu, iu, usl, lpl, po, value, v, top, ao, an, r) {
+  lfn (e, n, us, p) locals (tu, iu, usl, lpl, po, value, fl, r) {
   if ⟦us⟧.tag != 0 { abort };
   (tu, iu) := node LVLS⟦us⟧;
   usl := LVLS⟨tu, iu⟩.l;
@@ -271,18 +362,15 @@ every unfolding leaked its spine onto the stack: whnf-delta2). -/
   if usl != lpl { return (0, 0) };
   po := EREC⦃p + ⟪CI.cv + CV.lpsOff⟫⦄;
   value := EREC⦃p + ⟪CI.defnValue⟫⦄;
-  v := call const_val_at(n, po, lpl, value, us);
-  top := CTL.u64[136];
-  (ao, an) := call get_app_args(e);
-  r := call mk_app_n(v, ao, an);
-  CTL.u64[136] := top;
-  return (1, r)
+  (fl, r) := call unfold_defn_body(e, n, po, lpl, value, us);
+  return (fl, r)
 }
 
-/-- `unfold_definition(vis, e)`: unfold the application of a definition at the head, one step, its
-value instantiated through `const_val_at` (the second half is `unfold_defn_at`, a
-behaviour-preserving split, whnf-delta2). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:401-421 ConRon.Arena.unfoldDefinition
+/-- `unfold_definition(vis, e)`: unfold the application of a definition at the head, one step,
+with the β steps at its value's leading λs taken at once (the second half is `unfold_defn_at`, a
+behaviour-preserving split, whnf-delta2). The twin's `opn` is `false` at every call outside the
+loops, so the L function has no such argument. -/
+-- con-ron: ConRon/Arena/Core.lean:137-162 ConRon.Arena.unfoldDefinition
 @[no_expose, l_impl ConRon.Arena.unfoldDefinition]
 def unfoldDefinitionL : FunDecl :=
   lfn (vis, e) locals (hh, t, i, n, us, found, p, fl, r) {
@@ -301,7 +389,7 @@ def unfoldDefinitionL : FunDecl :=
 /-- `nat_succ_lit(o, cnt)`: the literal `n + 1`, for the POOL slice `(o, cnt)` of `n`: push a
 one-limb `1` at the pool top, `nat_add_lit`. (`reduce_nat`'s `Nat.succ` arm, as its own function:
 a behaviour-preserving split, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose] def natSuccLitL : FunDecl := lfn (o, cnt) locals (oo, xh, pt, pb) {
   oo := CTL.u64[0];
   pt := ⦃oo⦄.tier;
@@ -317,7 +405,7 @@ a behaviour-preserving split, whnf-delta2.) -/
 of `Nat.succ b` is known to be `Nat.succ` (at the empty levels) and the literal's constants stored:
 `b` is head-normalised and, if a literal `n`, answered by the literal `n + 1`. (A
 behaviour-preserving split of `reduce_nat`, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatSuccL : FunDecl :=
   lfn (mode, vis, d, b) locals (wb, fl1, o1, cnt1, xh) {
   wb := call whnf(mode, vis, d, b);
@@ -334,7 +422,7 @@ literals (`a`, then `b`, head-normalised; the second only if the first is a lite
 word (`decOpt` reads the same value): `nat_bin_op_result`'s refinement says nothing about its
 words' high bits, and the callers compute with them (lane `whnf2`). A refusal arrives as a
 sentinel handle (`NatSized.lean`) and fails here with the twin's message. -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatOpL : FunDecl :=
   lfn (mode, vis, d, op, a, b) locals (wa, fl1, o1, cnt1, wb, fl2, o2, cnt2, rf, rh) {
   wa := call whnf(mode, vis, d, a);
@@ -357,7 +445,7 @@ sentinel handle (`NatSized.lean`) and fails here with the twin's message. -/
 constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-literal flag
 `CTL[160]` is set (the twin's `c == ns && fe.natLit`), else `reduce_nat_byte_size` at
 `ByteArray.size`. (A split of `reduce_nat`, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatKL : FunDecl :=
   lfn (mode, vis, d, f, b) locals (t2, i2, c, us, el, ns, sz, rf, rh) {
   t2 := ⟦f⟧.tier;
@@ -384,8 +472,8 @@ constant: at the empty levels, `reduce_nat_succ` at `Nat.succ` where the `Nat`-l
 `reduce_byte_array_size`): `b` head-normalised; at a byte array literal, its length (the record's
 slice length) as a `Nat` literal, where its support is stored (`byte_lit_stored`, read after the
 literal test). -/
--- con-ron: ConRon/Arena/Core.lean:226-241 ConRon.Arena.reduceNatByteSize
--- con-ron: ConRon/Arena/CoreDefs.lean:1977-1986 ConRon.Arena.rawByteLit?
+-- con-ron: ConRon/Arena/Core.lean:315-330 ConRon.Arena.reduceNatByteSize
+-- con-ron: ConRon/Arena/CoreDefs.lean:1974-1983 ConRon.Arena.rawByteLit?
 @[no_expose, l_impl ConRon.Arena.reduceNatByteSize ConRon.Arena.rawByteLit?]
 def reduceNatByteSizeL : FunDecl :=
   lfn (mode, vis, d, b) locals (w, t, i, l, ok, r) {
@@ -405,9 +493,9 @@ def reduceNatByteSizeL : FunDecl :=
 to a `Nat` literal `i`; the guard after both literal tests; the byte at `i` (`0` out of bounds:
 `byteGetAsNat`) as a `Nat` literal. The index's limbs are normalised, so a literal of two limbs or
 more is at least `2 ^ 64`, past every slice; one of no limbs is `0`. -/
--- con-ron: ConRon/Arena/Core.lean:243-261 ConRon.Arena.reduceNatByteGet
--- con-ron: ConRon/Arena/CoreDefs.lean:1988-1992 ConRon.Arena.byteGetAsNat
--- con-ron: ConRon/Arena/CoreDefs.lean:1977-1986 ConRon.Arena.rawByteLit?
+-- con-ron: ConRon/Arena/Core.lean:332-350 ConRon.Arena.reduceNatByteGet
+-- con-ron: ConRon/Arena/CoreDefs.lean:1985-1989 ConRon.Arena.byteGetAsNat
+-- con-ron: ConRon/Arena/CoreDefs.lean:1974-1983 ConRon.Arena.rawByteLit?
 @[no_expose, l_impl ConRon.Arena.reduceNatByteGet ConRon.Arena.byteGetAsNat ConRon.Arena.rawByteLit?]
 def reduceNatByteGetL : FunDecl :=
   lfn (mode, vis, d, a, b) locals (wa, t, i, o, l, wb, fl, o2, c2, ok, ix, v, r) {
@@ -435,7 +523,7 @@ def reduceNatByteGetL : FunDecl :=
 /-- `reduce_nat_ap(mode, vis, d, f, b)`: `reduce_nat`'s arm for an application `f b` whose head `f`
 is itself an application `g a`: for a constant `g` at the empty levels that names a binary
 operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatApL : FunDecl :=
   lfn (mode, vis, d, f, b) locals (t2, i2, g, a, t3, i3, c, us, el, op, gt, rf, rh) {
   t2 := ⟦f⟧.tier;
@@ -466,7 +554,7 @@ operation (`nat_bin_op_of_name`), `reduce_nat_op`. (A split of `reduce_nat`, whn
 head `f` (`view f` is not tag-tested first, so all ten tags get their bound check; only `const` and
 `app` do more). A handle with a tag above `9` is no node: `abort`. (A split of `reduce_nat`,
 whnf-delta2.) -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose] def reduceNatHeadL : FunDecl :=
   lfn (mode, vis, d, f, b) locals (tag2, t2, i2, rf, rh) {
   tag2 := ⟦f⟧.tag;
@@ -501,7 +589,7 @@ The `Nat.succ` arm reads the `Nat`-literal flag `CTL[160]` after the name test (
 after the application test is `reduce_nat_head`, whose arms are `reduce_nat_k` / `reduce_nat_ap`, and
 those `reduce_nat_succ`, `reduce_nat_op` (behaviour-preserving splits,
 whnf-delta2). -/
--- con-ron: ConRon/Arena/Core.lean:263-312 ConRon.Arena.reduceNat
+-- con-ron: ConRon/Arena/Core.lean:352-401 ConRon.Arena.reduceNat
 @[no_expose, l_impl ConRon.Arena.reduceNat]
 def reduceNatL : FunDecl :=
   lfn (mode, vis, d, e) locals (t, i, f, b, rf, rh) {
@@ -516,7 +604,7 @@ def reduceNatL : FunDecl :=
 /-- `whnf_step(mode, vis, d, e)`: one iteration of the reduction loop (`decStep`): head-normalize
 without delta, try literal acceleration, unfold one definition. A literal the acceleration computed
 is the answer at once (`(0, e2)`: done); any other reduct (a `Bool` constructor) continues. -/
--- con-ron: ConRon/Arena/Core.lean:2842-2860 ConRon.Arena.whnfStep
+-- con-ron: ConRon/Arena/Core.lean:2931-2949 ConRon.Arena.whnfStep
 @[no_expose, l_impl ConRon.Arena.whnfStep]
 def whnfStepL : FunDecl := lfn (mode, vis, d, e) locals (e1, fl, e2, fl2, e3) {
   e1 := call whnf_core(mode, 0, vis, d, e);
@@ -542,7 +630,7 @@ def whnfLoopB : Stmt := lblk (mode, vis, d, e, fl, x) {
 /-- `whnf_loop(mode, vis, d, e)`: the reduction loop, iterating `whnf_step` on its own (effectively
 unbounded, `2^62`) step budget — an uncounted L `while` (the convention: the twin's loop fuels are
 not counted in L, since an L `while` already costs L fuel per iteration). -/
--- con-ron: ConRon/Arena/Core.lean:2873-2876 ConRon.Arena.whnfBody
+-- con-ron: ConRon/Arena/Core.lean:2962-2965 ConRon.Arena.whnfBody
 @[no_expose, l_impl ConRon.Arena.whnfBody]
 def whnfLoopL : FunDecl := lfn (mode, vis, d, e) locals (fl, x) {
   ⟪whnfLoopB⟫;
@@ -553,7 +641,7 @@ def whnfLoopL : FunDecl := lfn (mode, vis, d, e) locals (fl, x) {
 `forallE`, `lit`; `whnfStuckTag`) return `e` untouched; else the `whnfC` memo at the current
 eager bit (the mode's, `((mode >> 1) & 1) << 32`, array 98): a hit returns the stored handle, a miss runs `whnf_loop`,
 probes again (the loop may have changed the table) and inserts. -/
--- con-ron: ConRon/Arena/Core.lean:1445-1460 ConRon.Arena.whnfStuckTag
+-- con-ron: ConRon/Arena/Core.lean:1534-1549 ConRon.Arena.whnfStuckTag
 @[no_expose, l_impl ConRon.Arena.whnfStuckTag]
 def whnfL : FunDecl := lfn (mode, vis, d, e) locals (t, fd, j, dd, x, z) {
   t := ⟦e⟧.tag;
@@ -614,6 +702,12 @@ structure WhnfDeltaProg (p : Prog) : Prop where
   whPut : p.lookup "wh_put" = some (memoPutG whSch)
   cvFind : p.lookup "cv_find" = some (memoFindG cvSch)
   cvPut : p.lookup "cv_put" = some (memoPutG cvSch)
+  cbFind : p.lookup "cb_find" = some (memoFindG cbSch)
+  cbPut : p.lookup "cb_put" = some (memoPutG cbSch)
+  lamsUpto : p.lookup "lams_upto" = some lamsUptoL
+  constBodyAt : p.lookup "const_body_at" = some constBodyAtL
+  headBeta : p.lookup "head_beta" = some headBetaL
+  unfoldDefnBody : p.lookup "unfold_defn_body" = some unfoldDefnBodyL
 
 /-! ## Lifting a read-only, memory-unchanged triple into `CoreSpec`
 

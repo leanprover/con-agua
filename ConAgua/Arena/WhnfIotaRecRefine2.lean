@@ -855,7 +855,7 @@ theorem fire2_ref (p : Prog) (hp : IotaRecProg' p) (hc : IotaCallees p)
         (erRd s₀.mem (recP + CI.recPrefix)).toNat + rule.nfields := by
       rw [hnfw]; exact L.toNat_add_of_not_lt hnov'
     refine RefE.bindLift (fun _ => rfl) fun rl2 ml cl => ?_
-    obtain ⟨hml, hrunl, hwl⟩ := callW_lamBody p hp.toIotaProg' (N + 1) mb _ hSb.arena.base _ _ hrhsw rl2 ml cl
+    obtain ⟨hml, hrunl, hwl⟩ := callW_lamBody p hp.toIotaProg'.lamBody (N + 1) mb _ hSb.arena.base _ _ hrhsw rl2 ml cl
     subst ml
     rw [hk, hrhs'] at hrunl
     refine ⟨_, _, hrunl, ?_⟩

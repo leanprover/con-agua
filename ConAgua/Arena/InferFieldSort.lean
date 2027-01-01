@@ -73,7 +73,7 @@ theorem readNamesM_run' : ∀ (lps : List NIdx) (a : AState) (ks : List Name),
 /-- The core tier does not read the name readback cache. -/
 theorem CoreRM.readNC {m : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb)
     (X : Std.HashMap NIdx Name) : CoreRM m { c with readNC := X } M eb :=
-  ⟨h.wc, h.wk, h.wh, h.inf, h.io, h.de, h.eb1, h.ct, h.cv, h.rr, h.lq, h.lsq⟩
+  ⟨h.wc, h.wk, h.wh, h.inf, h.io, h.de, h.eb1, h.ct, h.cv, h.rr, h.lq, h.lsq, h.cb⟩
 
 /-! ## The handles as heap pointers -/
 

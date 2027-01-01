@@ -93,7 +93,7 @@ theorem KeepNF.coreR {c : Caches} (h : CoreR m c) : CoreR m' c := by
     hk.modeR (by decide) vh_const h.io, hk.modeR (by decide) vb_const h.de, h.eb1,
     hk.memoRV (by decide) (vh_const m m') h.ct, hk.memoRV (by decide) (vh_const m m') h.cv,
     hk.memoRV (by decide) (vh_const m m') h.rr, hk.memoRG (by decide) h.lq,
-    hk.memoRG (by decide) h.lsq⟩
+    hk.memoRG (by decide) h.lsq, hk.memoRV (by decide) (vh_const m m') h.cb⟩
 
 theorem KeepNF.lpMemos (h : LPMemos m) : LPMemos m' :=
   ⟨let ⟨mp, hm⟩ := h.lp; ⟨mp, hk.memoRV (by decide) (fun _ _ h => h) hm⟩,

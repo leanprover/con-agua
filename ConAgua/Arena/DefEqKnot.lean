@@ -13,6 +13,7 @@ import ConAgua.Arena.WhnfM2CRefine5
 import ConAgua.Arena.WhnfSlotRefine
 import ConAgua.Arena.CoreNatOp
 import ConAgua.Arena.WhnfDeltaRefine2
+import ConAgua.Arena.WhnfUnfold
 import ConAgua.Arena.WhnfProjRefine2
 public import ConAgua.Arena.InferBodyDisp
 public import ConAgua.Arena.InferProj
@@ -221,10 +222,10 @@ theorem KnotAllProg.reduceProjCore : ReduceProjCoreH p :=
       (erecKept_of hq.hcl) n s₀ a₀ dn vis fe MM eb mode sn i c hs hsn hc'
 
 include hq in
-/-- `unfold_definition` (lane `whnf`'s `unfoldDefinition_refines'`, over `inst_lp`). -/
+/-- `unfold_definition` (`unfoldDefinition_refines'`, over `inst_lp` and `inst_list`). -/
 theorem KnotAllProg.unfold : UnfoldDefOK p :=
-  fun n s₀ a₀ dn vis fe M eb e hS he =>
-    unfoldDefinition_refines' p hq.delta n s₀ a₀ dn vis fe M eb e hS he hq.instLP
+  unfoldDefinition_refines' p hq.delta ⟨hq.body.iota.lamBody, hq.body.ctor.aca, hq.instLP,
+    hq.walks.instRangeOK⟩
 
 include hq in
 /-- `const_ty_at` (lane `whnf`'s `constTyAt_refines'`, over `inst_lp`). -/
@@ -239,7 +240,7 @@ include hq in
 /-- The knot's `whnf` slot one level up (`whnf_refines`, over `inst_lp`; `reduce_nat` through its
 unified model). -/
 theorem KnotAllProg.whnfStep (n : Nat) (hk : KnotUpTo p n) : WhnfSlot p (n + 1) :=
-  whnf_refines p hq.delta hq.instLP (natOpResultOK_of_agree hq.delta.natAgree) n hk
+  whnf_refines p hq.delta (KnotAllProg.unfold hq) (natOpResultOK_of_agree hq.delta.natAgree) n hk
 
 include hq in
 theorem KnotAllProg.lazy : LazyCallees p :=

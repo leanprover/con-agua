@@ -151,6 +151,7 @@ declare_arrays checkerArrays
   | /-- The `ruleBody` memo (`rrSch`). -/ Arena.RRM : word min 3 := 104
   | /-- The level-equality memo (`lqSch`). -/ Arena.LQ : word min 3 := 105
   | /-- The level-list-equality memo (`lsqSch`). -/ Arena.LSQ : word min 3 := 106
+  | /-- The `constBody` memo (`cbSch`). -/ Arena.CBM : word min 3 := 107
   -- the environment (`Arena/Tiers.lean`)
   | /-- The pin table. -/ Arena.PINS : word min 73 := 128
   | /-- The frozen stream index's projection-table rows of `anonymous` names (`Env.lean`). -/

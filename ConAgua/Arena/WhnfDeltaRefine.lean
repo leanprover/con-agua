@@ -202,6 +202,14 @@ theorem WhnfDeltaProg'.natClosed_of_agree {p : Prog}
     (h : ∀ f ∈ natFns, p.lookup f = natArmProg'.lookup f) : closedA p natA natC natFns = true :=
   closedW_of_agree natArmProg'_closed h
 
+/-- `unfold_definition(vis, e)` refines `unfoldDefinition` outside the loops (`opn = false`; proved in
+`WhnfUnfold.lean`, `unfoldDefinition_refines'`). -/
+def UnfoldDefOK (p : Prog) : Prop :=
+  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
+    (M : ModeMaps) (eb e : Word), CoreS dn s₀.mem a₀ vis fe M eb → HW e →
+    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe false (decE e)) decOptR s₀ a₀ dn
+      vis fe M eb ResW
+
 /-! ## The program hypotheses -/
 
 /-- `WhnfDeltaProg` plus the functions the callees' own specs need (the `mk_app`/`get_app_*` family

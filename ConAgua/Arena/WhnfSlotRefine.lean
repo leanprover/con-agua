@@ -5,7 +5,6 @@ import ConAgua.Arena.WhnfDeltaSlot
 public import ConAgua.Arena.WhnfCoreLoop
 import ConAgua.Arena.RefWalk
 import ConAgua.Arena.WhnfCoreSlot
-import ConAgua.Arena.WhnfDeltaRefine2
 public import ConAgua.Arena.WhnfDeltaRefine4
 import ConAgua.Arena.ConfigRun
 
@@ -36,9 +35,9 @@ theorem knot_whnf_miss_err (mode : ConLeche.CheckMode) (eager : Bool) (fe : IFEn
   simp [coreKnot, h, hm, StateT.run_bind, hb]; try rfl
 
 section refs
-variable (p : Prog) (hp : WhnfDeltaProg' p) (hno : NatOpResultOK p) (hlp : InstLPOK p)
+variable (p : Prog) (hp : WhnfDeltaProg' p) (hno : NatOpResultOK p) (hud : UnfoldDefOK p)
 
-include hp hno hlp in
+include hp hno hud in
 /-- **`whnf_step` refines `whnfStep`, both outcomes**: the errors are the `whnf_core` slot's and
 `reduce_nat`'s. A literal reduct is the answer at once (`.done`). -/
 theorem wstep_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
@@ -85,7 +84,7 @@ theorem wstep_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
     simp only [decOptR, decOpt]; rw [ite_eq_left (by simpa using hf2)]
   rw [hnone]
   refine RefE.bind_callW (s₀ := ⟨m₂, Locals.init []⟩) (fun _ => rfl)
-    (unfoldDefinition_refines' p hp n _ a2 dn vis fe M₂ eb (r₁.headD 0) hS₂ hrw₁ hlp)
+    (hud n _ a2 dn vis fe M₂ eb (r₁.headD 0) hS₂ hrw₁)
     fun r₃ m₃ _ ⟨_, ⟨M₃, hS₃, hK₃, hSt₃⟩, _, hrw3⟩ => ?_
   simp only [whnfStepE.k_unfold_definition]
   by_cases hf3 : r₃.headD 0 ≠ 0
@@ -102,7 +101,7 @@ theorem wstep_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
   exact RefE.ret rfl ⟨⟨M₃, hS₃, (hK₁.trans hK₂).trans hK₃, (hSt₁.trans hSt₂).trans hSt₃⟩,
     by simp [decStep, decH], ⟨by show HW (0 : Word); decide, hrw₁⟩⟩
 
-include hp hno hlp in
+include hp hno hud in
 /-- **The loop refines `whnfLoop`, both outcomes**, at every twin loop fuel `K ≥ k`: each
 iteration is `whnf_step`'s (`wstep_ref`). -/
 theorem wloop_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n ≤ 2 ^ 62)
@@ -126,7 +125,7 @@ theorem wloop_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
     | succ j =>
     rw [whnfLoop.eq_2]
     refine RefE.bindE (fun _ => by simp only [whnfLoopE.k_whnf_step]) (·.mono (by omega))
-      (wstep_ref p hp hno hlp j (hk.mono (by omega)) F (by omega) (by omega) ⟨m, Locals.init []⟩ a dn
+      (wstep_ref p hp hno hud j (hk.mono (by omega)) F (by omega) (by omega) ⟨m, Locals.init []⟩ a dn
         vis fe MM eb mode d e ⟨hS, hmode, heb⟩ he)
       fun ⟨r, m₁⟩ _ a1 _ ⟨⟨M', hS₁, hK₁, hSt₁⟩, hy, hrw⟩ => ?_
     subst hy
@@ -140,7 +139,7 @@ theorem wloop_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (hF : n ≤ F) (hn : n
     exact (ih (by omega) K' (by omega) m₁ _ M' eb _ hS₁ heb hrw.2).mono
       fun _ _ _ h => ⟨CoreAfter.comp hK₁ hSt₁ h.after, h.res, h.valid⟩
 
-include hp hno hlp in
+include hp hno hud in
 /-- **`whnf` at `n + 1` refines the knot's `whnf` slot of `coreKnot mode eager fe id F`, both
 outcomes**, `F ≥ n + 1`: a stuck tag answers itself, a memo hit its entry, a miss the body's
 answer (`whnf_loop` at `n`, its unified model), recorded. -/
@@ -176,7 +175,7 @@ theorem whnf_ref (n : Nat) (hk : KnotUpTo p n) (F : Nat) (s₀ : St) (a₀ : ASt
   cases n with
   | zero => simp only [whnfLoopE, whnfE.k_whnf_loop]; exact RefE.of_cls0 rfl
   | succ n' =>
-  have h2 := wloop_ref p hp hno hlp n' (hk.mono (by omega)) F' (by omega) (by omega) dn vis fe mode d
+  have h2 := wloop_ref p hp hno hud n' (hk.mono (by omega)) F' (by omega) (by omega) dn vis fe mode d
     hs.mode4 (n' + 1) (Nat.le_refl _) whnfLoopFuel (by simp only [whnfLoopFuel]; omega) s₀.mem a₀ MM eb
     e hS hs.eb_mode he
   rcases c2 : whnfLoopE p (n' + 1) s₀.mem mode vis d e with e2 | ⟨x, m₂⟩
@@ -204,9 +203,9 @@ end refs
 /-! ## The halves -/
 
 section halves
-variable (p : Prog) (hp : WhnfDeltaProg' p) (hlp : InstLPOK p)
+variable (p : Prog) (hp : WhnfDeltaProg' p) (hud : UnfoldDefOK p)
 
-include hp hlp in
+include hp hud in
 /-- **`whnf_step` refines `whnfStep`** (`wstep_ref`'s ok half). -/
 theorem whnfStep_refines' (hno : NatOpResultOK p) (n : Nat) : WhnfStepSpec' p n := by
   intro F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he hk
@@ -216,10 +215,10 @@ theorem whnfStep_refines' (hno : NatOpResultOK p) (n : Nat) : WhnfStepSpec' p n 
       (RefE.of_cls0 rfl)
   | succ n =>
   exact RefE.coreSpec (whnfStepE_spec p hp.toWhnfDeltaProg (n + 1) s₀ mode vis d e)
-    (wstep_ref p hp hno hlp n (hk.mono (by omega)) F (by omega) (by omega) s₀ a₀ dn vis fe MM eb mode
+    (wstep_ref p hp hno hud n (hk.mono (by omega)) F (by omega) (by omega) s₀ a₀ dn vis fe MM eb mode
       d e hs he)
 
-include hp hlp in
+include hp hud in
 /-- **`whnf_loop` refines `whnfLoop`** (`wloop_ref`'s ok half), under the knot's fuel bound. -/
 @[refines ConRon.Arena.whnfBody]
 theorem whnfLoop_refines (hno : NatOpResultOK p) (n : Nat) (hn : n ≤ 2 ^ 62) : WhnfLoopSpec p n := by
@@ -232,25 +231,25 @@ theorem whnfLoop_refines (hno : NatOpResultOK p) (n : Nat) (hn : n ≤ 2 ^ 62) :
   | succ n =>
   exact CoreSpec.of_refE (w := fun v => ([v.1], v.2))
     (whnfLoopE_spec p hp.toWhnfDeltaProg (n + 1) s₀ mode vis d e)
-    (wloop_ref p hp hno hlp n (hk.mono (by omega)) F (by omega) (by omega) dn vis fe mode d hs.mode4
+    (wloop_ref p hp hno hud n (hk.mono (by omega)) F (by omega) (by omega) dn vis fe mode d hs.mode4
       (n + 1) (Nat.le_refl _) K hK s₀.mem a₀ MM eb e hs.rel hs.eb_mode he)
     fun _ _ => ⟨rfl, rfl, id⟩
 
-include hp hlp in
+include hp hud in
 /-- **`whnf` refines the knot's `whnf` slot** (`whnf_ref`'s ok half): `WhnfSlot p (n + 1)` from
 `KnotUpTo p n`. -/
 theorem whnf_refines (hno : NatOpResultOK p) (n : Nat) (hk : KnotUpTo p n) : WhnfSlot p (n + 1) :=
   fun F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he =>
     RefE.coreSpec (whnfE_spec p hp.toWhnfDeltaProg (n + 1) s₀ mode vis d e)
-      (whnf_ref p hp hno hlp n hk F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he)
+      (whnf_ref p hp hno hud n hk F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he)
 
-include hp hlp in
+include hp hud in
 /-- **The knot's `whnf` slot's verdicts, one level up** (`whnf_ref`'s error half). -/
 theorem whnfSlot_stepE (hno : NatOpResultOK p) (hnv : closedNV p L.Checker.nvFns = true) (n : Nat)
     (hk : KnotUpTo p n) (hkE : KnotUpToE p n) : WhnfSlotE p (n + 1) :=
   fun F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he =>
     RefE.coreSpecE (whnfE_spec p hp.toWhnfDeltaProg (n + 1) s₀ mode vis d e) hnv hkE
-      (whnf_ref p hp hno hlp n hk F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he)
+      (whnf_ref p hp hno hud n hk F s₀ a₀ dn vis fe MM eb mode d e hF hn hs he)
 
 end halves
 

@@ -117,7 +117,7 @@ theorem CoreS.set_in {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASta
   have c := hS.core
   exact hS.set_core hf ⟨c.wc.frame1 hf, c.wk.frame1 hf, c.wh.frame1 hf, c.inf.setE
     (coreSch_wf _ _ (by decide) (by decide)) c.eb1 e x he hx m' hs, c.io.frame1 hf, c.de.frame1 hf,
-    c.eb1, c.ct.frame1 hf, c.cv.frame1 hf, c.rr.frame1 hf, c.lq.frame1 hf, c.lsq.frame1 hf⟩
+    c.eb1, c.ct.frame1 hf, c.cv.frame1 hf, c.rr.frame1 hf, c.lq.frame1 hf, c.lsq.frame1 hf, c.cb.frame1 hf⟩
     rfl rfl rfl
 
 /-- `inferIOC` gains an entry (at `ioSch`: array 100, `CTL` 104/105). -/
@@ -132,7 +132,7 @@ theorem CoreS.set_io {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASta
   exact hS.set_core hf ⟨c.wc.frame1 hf, c.wk.frame1 hf, c.wh.frame1 hf,
     c.inf.frame1 hf, c.io.setE (coreSch_wf _ _ (by decide) (by decide)) c.eb1 e x he hx m' hs,
     c.de.frame1 hf, c.eb1, c.ct.frame1 hf, c.cv.frame1 hf, c.rr.frame1 hf, c.lq.frame1 hf,
-    c.lsq.frame1 hf⟩ rfl rfl rfl
+    c.lsq.frame1 hf, c.cb.frame1 hf⟩ rfl rfl rfl
 
 /-- `defeqC` gains a verdict (at `deSch`: array 101, `CTL` 106/107, key
 `(a, genW b eb)`). -/
@@ -147,7 +147,7 @@ theorem CoreS.set_de {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASta
   exact hS.set_core hf ⟨c.wc.frame1 hf, c.wk.frame1 hf, c.wh.frame1 hf,
     c.inf.frame1 hf, c.io.frame1 hf, c.de.setD (coreSch_wf _ _ (by decide) (by decide)) c.eb1 x y r
     hx hy m' hs, c.eb1, c.ct.frame1 hf, c.cv.frame1 hf, c.rr.frame1 hf, c.lq.frame1 hf,
-    c.lsq.frame1 hf⟩ rfl rfl rfl
+    c.lsq.frame1 hf, c.cb.frame1 hf⟩ rfl rfl rfl
 
 /-- `KeptAll` across a `infer` memo insert. -/
 theorem KeptAll.inf {M M' : ModeMaps} {eb : Word} (h : KeptAll M M' eb) (k : EIdx) (v : EIdx) :
@@ -588,7 +588,7 @@ theorem CoreS.enter {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} 
     CoreS dn m { a with caches := enterC a.caches } vis fe M 1 :=
   ⟨hS.arena.caches_irrel _,
     ⟨hS.core.wc.enter, hS.core.wk.enter, hS.core.wh.enter, hS.core.inf.enter, hS.core.io.enter,
-      hS.core.de.enter, by decide, hS.core.ct, hS.core.cv, hS.core.rr, hS.core.lq, hS.core.lsq⟩,
+      hS.core.de.enter, by decide, hS.core.ct, hS.core.cv, hS.core.rr, hS.core.lq, hS.core.lsq, hS.core.cb⟩,
     hS.pins, hS.env, fun h l e => hS.readL h l e, fun h l e => hS.readLs h l e, hS.nwf, hS.erec,
     hS.spn, hS.memos, hS.bstk, hS.den.caches rfl rfl rfl, hS.mode, hS.iw⟩
 
@@ -603,7 +603,7 @@ theorem CoreS.leave {dn : NIdx → Option ConLeche.Name} {m m₀ : Mem} {a a₁ 
     ⟨hS.core.wc.leave h0.wc.cur k1, hS.core.wk.leave h0.wk.cur k2, hS.core.wh.leave h0.wh.cur k3,
       hS.core.inf.leave h0.inf.cur k4, hS.core.io.leave h0.io.cur k5,
       hS.core.de.leave h0.de.cur k6, by decide, hS.core.ct, hS.core.cv, hS.core.rr, hS.core.lq,
-      hS.core.lsq⟩,
+      hS.core.lsq, hS.core.cb⟩,
     hS.pins, hS.env, fun h l e => hS.readL h l e, fun h l e => hS.readLs h l e, hS.nwf, hS.erec,
     hS.spn, hS.memos, hS.bstk, hS.den.caches rfl rfl rfl, hS.mode, hS.iw⟩
 

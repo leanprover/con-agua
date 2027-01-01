@@ -28,7 +28,7 @@ namespace L.Stubs
 
 open L.Arena L.Ind
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1620-1626 ConRon.Arena.fvarB -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1635-1641 ConRon.Arena.fvarB -/
 @[no_expose, l_impl ConRon.Arena.fvarB]
 def fvarBL : FunDecl := lfn (f, e) locals (r) {
   r := call ab_fvb(e, f);
@@ -38,8 +38,8 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 /-! ## `reserved_rec_name(n)` -/
 
 /-- `pin_range_has(n, k, hi)`: `n` is one of the pins `k ‥ hi - 1` (`pin_at`, in order). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1239-1245 ConRon.Arena.natOpNames
--- con-ron: ConRon/Arena/CoreDefs.lean:1247-1253 ConRon.Arena.natDivModNames
+-- con-ron: ConRon/Arena/CoreDefs.lean:1236-1242 ConRon.Arena.natOpNames
+-- con-ron: ConRon/Arena/CoreDefs.lean:1244-1250 ConRon.Arena.natDivModNames
 @[no_expose] def pinRangeHas : FunDecl := lfn (n, k, hi) locals (w, r) {
   if hi <= k { return 0 };
   w := call pin_at(k);
@@ -52,7 +52,7 @@ def fvarBL : FunDecl := lfn (f, e) locals (r) {
 `String`, `String.ofByteArray`, `List`, `List.nil`, `List.cons`, `ByteArray`, `ByteArray.mk`,
 `Array`, `Array.mk`, `UInt8`, `UInt8.ofNat` (slots 1, 2, 3, 5, 52, 7, 8, 9, 54, 56‥60), all read
 first, as the twin builds its list. -/
--- con-ron: ConRon/Arena/Core.lean:477-499 ConRon.Arena.litGuardNames
+-- con-ron: ConRon/Arena/Core.lean:566-588 ConRon.Arena.litGuardNames
 @[no_expose, l_impl ConRon.Arena.litGuardNames]
 def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o, q, u) {
   a := call pin_at(1); b := call pin_at(2); c := call pin_at(3); d := call pin_at(5);
@@ -66,7 +66,7 @@ def litGuardHas : FunDecl := lfn (n) locals (a, b, c, d, f, g, h, i, j, k, l, o,
 
 /-- `byte_op_has(n)`: `(← byteOpNames).contains n`: the pins `ByteArray.size`,
 `ByteArray.getAsNat!`, `UInt8.ofNat` (slots 64, 65, 60), all read first. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1263-1270 ConRon.Arena.byteOpNames
+-- con-ron: ConRon/Arena/CoreDefs.lean:1260-1267 ConRon.Arena.byteOpNames
 @[no_expose, l_impl ConRon.Arena.byteOpNames]
 def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
   a := call pin_at(61); b := call pin_at(62); c := call pin_at(57);
@@ -76,7 +76,7 @@ def byteOpHas : FunDecl := lfn (n) locals (a, b, c) {
 
 /-- `of_list_gate_has(n)`: `(← ofListGateNames).contains n`: the pins `String.ofList`,
 `Char.ofNat` (slots 6, 12), both read first. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:992-998 ConRon.Arena.ofListGateNames
+-- con-ron: ConRon/Arena/CoreDefs.lean:989-995 ConRon.Arena.ofListGateNames
 @[no_expose, l_impl ConRon.Arena.ofListGateNames]
 def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
   a := call pin_at(6); b := call pin_at(11);
@@ -87,7 +87,7 @@ def ofListGateHas : FunDecl := lfn (n) locals (a, b) {
 /-- `nat_op_name(n)`: one of the certified operations' names (`natOpNames`, pins 14‥20, then
 `natDivModNames`, pins 21‥28, then `byteOpNames`, then `ofListGateNames`): only a definition may
 take one. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1272-1285 ConRon.Arena.natOpName
+-- con-ron: ConRon/Arena/CoreDefs.lean:1269-1282 ConRon.Arena.natOpName
 @[no_expose, l_impl ConRon.Arena.natOpName]
 def natOpNameL : FunDecl := lfn (n) locals (r) {
   r := call pin_range_has(n, 13, 20);
@@ -102,7 +102,7 @@ def natOpNameL : FunDecl := lfn (n) locals (r) {
 
 /-- `reserved_rec_bool(n)`: `Bool` and its two constructors (pins 29, 30, 31), each read only when
 the chain reaches it. -/
--- con-ron: ConRon/Arena/Core.lean:501-511 ConRon.Arena.reservedRecBool
+-- con-ron: ConRon/Arena/Core.lean:590-600 ConRon.Arena.reservedRecBool
 @[no_expose, l_impl ConRon.Arena.reservedRecBool]
 def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
   b := call pin_at(28);
@@ -113,7 +113,7 @@ def reservedRecBoolL : FunDecl := lfn (n) locals (b) {
   return u64(n == b)
 }
 
-/-- con-ron: ConRon/Arena/Core.lean:513-536 ConRon.Arena.reservedRecName -/
+/-- con-ron: ConRon/Arena/Core.lean:602-625 ConRon.Arena.reservedRecName -/
 @[no_expose, l_impl ConRon.Arena.reservedRecName]
 def reservedRecNameL : FunDecl := lfn (n) locals (r) {
   r := call lit_guard_has(n);

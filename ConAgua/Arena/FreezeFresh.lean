@@ -240,7 +240,8 @@ theorem CoreR.fresh {c : Caches} (h : CoreR (cutT m) c) : CoreR (freshMem m) Cac
     memoRV_zeros _ _ _ h.cv hc (hz _ (by decide) (by decide)),
     memoRV_zeros _ _ _ h.rr hc (hz _ (by decide) (by decide)),
     memoRG_zeros _ _ h.lq hc (hz _ (by decide) (by decide)),
-    memoRG_zeros _ _ h.lsq hc (hz _ (by decide) (by decide))⟩
+    memoRG_zeros _ _ h.lsq hc (hz _ (by decide) (by decide)),
+    memoRV_zeros _ _ _ h.cb hc (hz _ (by decide) (by decide))⟩
 
 /-! ### The environment -/
 

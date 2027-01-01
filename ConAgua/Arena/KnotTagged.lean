@@ -121,14 +121,14 @@ include hq in
 theorem unfoldDefinition_refines (n : Nat) (s₀ : St) (a₀ : AState)
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb e : Word)
     (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (he : HW e) :
-    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe (decE e)) decOptR s₀ a₀ dn vis fe
+    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe false (decE e)) decOptR s₀ a₀ dn vis fe
       MM eb ResW :=
   KnotAllProg.unfold hq n s₀ a₀ dn vis fe MM eb e hC he
 
 include hq in
 @[refines ConRon.Arena.whnfStep]
 theorem whnfStep_refines (n : Nat) : WhnfStepSpec' p n :=
-  whnfStep_refines' p hq.delta hq.instLP (natOpResultOK_of_agree hq.delta.natAgree) n
+  whnfStep_refines' p hq.delta (KnotAllProg.unfold hq) (natOpResultOK_of_agree hq.delta.natAgree) n
 
 /-! ## ι (`WhnfIotaRefine*`, `WhnfIotaRecRefine3`, `WhnfM2CRefine5`) -/
 

@@ -28,7 +28,7 @@ theorem flushCtl_cqC : ∀ x ∈ flushCtl, x ∈ cqC := by
   intro x hx
   simp only [flushCtl, List.mem_cons, List.not_mem_nil, or_false] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact cq_ctl_mem (by decide)
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact cq_ctl_mem (by decide)
 
 theorem c1Q_flush {X₀ X : Mem} (g : GVar → Word) (h : c1Q X₀ X) :
     c1Q X₀ ⟨(flushMem X).bytes, (flushMem X).words, g⟩ := by

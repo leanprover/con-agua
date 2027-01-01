@@ -1,13 +1,13 @@
 module
 
 public import ConAgua.Arena.DefEqMidSpine
+public import ConAgua.Arena.WhnfDeltaRefine
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
 import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree
 import all ConAgua.Arena.DefEq
-import ConAgua.Front.Preserve
 
 @[expose] public section
 
@@ -21,9 +21,8 @@ spine shortcut, else `lds_unfold2`), `lds_both` (the hints), `lazy_delta_step` (
 acceleration `lazy_nat`, the step), its loop `lazyDeltaLoop`. Each has one refinement for both
 outcomes (`*_ref`, the errors' claims under `KnotNvG`).
 
-`unfold_definition` and `reduce_nat` are lane `whnf`'s (`WhnfDelta.lean`); their refinements are
-`sorry` there, so they enter here as hypotheses (`UnfoldDefOK`, `ReduceNatSpec`), with the other
-callees without proofs (`LazyCallees`).
+`unfold_definition` and `reduce_nat` are lane `whnf`'s (`WhnfDelta.lean`); their refinements enter
+here as hypotheses (`UnfoldDefOK`, `ReduceNatSpec`), with the other callees (`LazyCallees`).
 -/
 
 open ConRon.Arena
@@ -33,14 +32,6 @@ open scoped Lean.Order
 set_option experimental.vcgen true
 
 namespace L.Arena
-
-/-- `unfold_definition(vis, e)` refines `unfoldDefinition` (`WhnfDelta.lean`'s
-`unfoldDefinition_refines`, a `sorry` there). -/
-def UnfoldDefOK (p : Prog) : Prop :=
-  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (M : ModeMaps) (eb e : Word), CoreS dn s₀.mem a₀ vis fe M eb → HW e →
-    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe (decE e)) decOptR s₀ a₀ dn vis fe
-      M eb ResW
 
 /-- **The callees without proofs** of the lazy-delta layer and below. -/
 structure LazyCallees (p : Prog) : Prop where
@@ -99,13 +90,13 @@ theorem quickWEUpTo {p : Prog} (hp : LazyProg p) (hc : LazyCallees p) {n : Nat} 
 def ldsOneT (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (left : Bool)
     (a b : EIdx) : AM DeltaStepA := do
   if left then
-    match ← unfoldDefinition fe a with
+    match ← unfoldDefinition fe false a with
     | some a₂ => do
       let a₃ ← r.whnfCore true depth a₂
       deltaQuick mode r depth a₃ b
     | none => pure .unknown
   else
-    match ← unfoldDefinition fe b with
+    match ← unfoldDefinition fe false b with
     | some b₂ => do
       let b₃ ← r.whnfCore true depth b₂
       deltaQuick mode r depth a b₃
@@ -211,7 +202,7 @@ theorem lr_ref (p : Prog) (hp : LazyProg p) (hc : LazyCallees p) (n : Nat)
 /-- Both sides unfolded, as the twin's `lazyDeltaStep` does it at equal hints. -/
 def unfold2T (mode : ConLeche.CheckMode) (r : CoreFnsA) (fe : IFEnv) (depth : Nat) (a b : EIdx) :
     AM DeltaStepA := do
-  match ← unfoldDefinition fe a, ← unfoldDefinition fe b with
+  match ← unfoldDefinition fe false a, ← unfoldDefinition fe false b with
   | some a₂, some b₂ => do
     let a₃ ← r.whnfCore true depth a₂
     let b₃ ← r.whnfCore true depth b₂

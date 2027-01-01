@@ -289,6 +289,14 @@ theorem L.Arena.KM.ConRon.Arena.reduceNat (r : CoreFnsA) (fe : IFEnv) (d : Nat) 
     (hR : RecSMono r) : SMono (reduceNat r fe false d e) := by
   unfold _root_.ConRon.Arena.reduceNat; smono_auto
 smono_derive ConRon.Arena.constValAt
+smono_derive ConRon.Arena.lamsUpto
+smono_derive ConRon.Arena.mkAppRange
+smono_derive ConRon.Arena.headBeta
+smono_derive ConRon.Arena.headRedex
+smono_derive ConRon.Arena.isOpen
+smono_derive ConRon.Arena.prefixOpen
+smono_derive ConRon.Arena.constBodyAt
+smono_derive ConRon.Arena.unfoldDefinitionAt
 smono_derive ConRon.Arena.unfoldDefinition
 smono_derive ConRon.Arena.whnfStep
 smono_derive ConRon.Arena.whnfLoop

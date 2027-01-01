@@ -547,7 +547,7 @@ theorem dropScratch_run (a : AState) :
 /-- The `CTL` words `flush_caches()` writes. -/
 def flushCtl : List Word :=
   [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113,
-   116, 117, 118, 119]
+   114, 115, 116, 117, 118, 119]
 
 theorem flushMem_frame (m : Mem) : MemFrame [] flushCtl m (flushMem m) :=
   (clearsL_frame coreSchs m).mono (by simp) (fun x h => by
@@ -555,7 +555,8 @@ theorem flushMem_frame (m : Mem) : MemFrame [] flushCtl m (flushMem m) :=
       List.not_mem_nil, or_false] at h
     simp only [flushCtl, List.mem_cons, List.not_mem_nil, or_false]
     rcases h with ((rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) |
-      (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | rfl | rfl) <;> decide)
+      (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | (rfl | rfl) | rfl | rfl) <;>
+      decide)
 
 theorem flushCtl_ge : ∀ x ∈ flushCtl, 64 ≤ x.toNat := by simp [flushCtl]
 

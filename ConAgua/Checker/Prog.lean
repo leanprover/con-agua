@@ -173,7 +173,7 @@ to the `FunDecl` of the lanes' modules: the one body every non-stub binding of t
 (`L.Checker.entryProg` first). `checkerStubs` are the called functions with no L code yet: they
 abort (the checker declines). DESIGN.md, "The checker as one program (lane `integrate`)".
 
-2180 functions, 0 of them stubs.
+2187 functions, 0 of them stubs.
 -/
 
 namespace L.Checker
@@ -683,6 +683,9 @@ def checkerProg : Prog := [
   ("caps_eq_a", L.Ind.capsEqA),
   ("caps_eq_b", L.Ind.capsEqB),
   ("caps_eq_c", L.Ind.capsEqC),
+  ("cb_clear", L.Arena.memoClearG L.Arena.cbSch),
+  ("cb_find", L.Arena.memoFindG L.Arena.cbSch),
+  ("cb_put", L.Arena.memoPutG L.Arena.cbSch),
   ("cd_add", L.Arena.cdAdd),
   ("cd_any_in", L.Arena.cdAnyIn),
   ("cd_without", L.Arena.cdWithout),
@@ -918,6 +921,7 @@ def checkerProg : Prog := [
   ("cons_block_recs_bare_temp", L.Ind.consBlockRecsBareTemp),
   ("cons_block_recs_temp", L.Ind.consBlockRecsTemp),
   ("cons_sum_ctors", L.Ind.consSumCtorsL),
+  ("const_body_at", L.Arena.constBodyAtL),
   ("const_e", L.Arena.constEL),
   ("const_e_zero", L.Arena.constEZeroL),
   ("const_find", L.Arena.constFind),
@@ -1284,6 +1288,7 @@ def checkerProg : Prog := [
   ("hb_find", L.Arena.memoFindG L.Ind.hbSch),
   ("hb_put", L.Arena.memoPutG L.Ind.hbSch),
   ("head_and_args", L.Arena.headAndArgsL),
+  ("head_beta", L.Arena.headBetaL),
   ("head_hint", L.Arena.headHintL),
   ("head_is_proj", L.Arena.headIsProjL),
   ("head_proof_const", L.Arena.headProofConstL),
@@ -1557,6 +1562,7 @@ def checkerProg : Prog := [
   ("lam_presize", L.Checker.lamPresizeL),
   ("lam_proj", L.Arena.lamProjL),
   ("lam_push", L.Arena.lamPush),
+  ("lams_upto", L.Arena.lamsUptoL),
   ("large_elim_flag_ok", L.Ind.largeElimFlagOkL),
   ("lazy_delta_proj_reduction", L.Arena.lazyDeltaProjReductionL),
   ("lazy_delta_reduction", L.Arena.lazyDeltaReductionL),
@@ -2453,6 +2459,7 @@ def checkerProg : Prog := [
   ("unescape", L.Scan.Str.unescape),
   ("unfold_definition", L.Arena.unfoldDefinitionL),
   ("unfold_defn_at", L.Arena.unfoldDefnAtL),
+  ("unfold_defn_body", L.Arena.unfoldDefnBodyL),
   ("unfoldable_head", L.Arena.unfoldableHeadL),
   ("unit_like_fields", L.Arena.unitLikeFieldsL),
   ("unit_like_loop", L.Arena.unitLikeLoopL),
