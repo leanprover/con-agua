@@ -92,7 +92,7 @@ theorem ModeR.swap {κ ν : Type} [BEq κ] [Hashable κ] [LawfulBEq κ] [LawfulH
 theorem CoreRM.swap {m : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb) :
     CoreRM m (swapC c M) M 0 :=
   ⟨h.wc.swap, h.wk.swap, h.wh.swap, h.inf.swap, h.io.swap, h.de.swap, by decide, h.ct, h.cv, h.rr,
-    h.lq, h.lsq⟩
+    h.lq, h.lsq, h.cb⟩
 
 /-- **`CoreS` at any maps and eager bit is `CheckR` at the swapped caches.** -/
 theorem CoreS.swapCheck {dn : NIdx → Option ConLeche.Name} {m : Mem} {a : AState} {vis : Word}

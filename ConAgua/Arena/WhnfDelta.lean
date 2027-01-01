@@ -253,18 +253,18 @@ def constValAtL : FunDecl := lfn (n, po, pl, value, us) locals (fd, j, dd, r, z)
   return r
 }
 
-/-- `lams_upto(m, e)`: the number of leading λs of `e`, counted up to `m`, walking at most `m`
+/-- `lams_upto(k, e)`: the number of leading λs of `e`, counted up to `k`, walking at most `k`
 binders (`lam_body`'s loop, counting). -/
 -- con-ron: ConRon/Arena/ExprOps.lean:1373-1386 ConRon.Arena.lamsUpto
 @[no_expose, l_impl ConRon.Arena.lamsUpto]
-def lamsUptoL : FunDecl := lfn (m, e) locals (i, t, x) {
+def lamsUptoL : FunDecl := lfn (k, e) locals (i, t, x) {
   i := 0;
-  for i < m {
+  for i < k {
     if ⟦e⟧.tag != 5 { return i };
     (t, x) := node LAM⟦e⟧;
     e := LAM⟨t, x⟩.b
   };
-  return m
+  return k
 }
 
 /-- `const_body_at(n, po, pl, value, us, j)`: a stored definition's value's body under its first `j`

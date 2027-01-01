@@ -475,7 +475,7 @@ theorem CoreRM.setCt {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : C
   have wf := coreSch_wf
   have fr : ∀ (S : MemoSch), S.WF → S.arr ≠ CTM → S.cs ≠ 109 → S.arr ∉ [ctSch.arr] ∧ S.cs ∉ [ctSch.cs + 1] :=
     fun S _ h1 h2 => ⟨by simpa using h1, by simpa using h2⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h.eb1, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h.eb1, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact h.wc.frame (wf _ _ (by decide) (by decide)) vh_const (by decide) (by decide) hf
   · exact h.wk.frame (wf _ _ (by decide) (by decide)) vh_const (by decide) (by decide) hf
   · exact h.wh.frame (wf _ _ (by decide) (by decide)) vh_const (by decide) (by decide) hf
@@ -492,6 +492,8 @@ theorem CoreRM.setCt {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : C
       (by decide) (by decide) m m' hf _ h.lq
   · exact memoRG_frame _ (wf _ _ (by decide) (by decide)) _ _ [ctSch.arr] [ctSch.cs + 1]
       (by decide) (by decide) m m' hf _ h.lsq
+  · exact memoRV_frame _ (wf _ _ (by decide) (by decide)) _ _ [ctSch.arr] [ctSch.cs + 1]
+      (by decide) (by decide) m m' hf (vh_const m m') _ h.cb
 
 /-- **`ruleBodyC`'s `find; put`**. -/
 theorem CoreRM.setRr {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb)
@@ -500,7 +502,7 @@ theorem CoreRM.setRr {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : C
     CoreRM m' { c with ruleBodyC := c.ruleBodyC.insert (rrKey.dk k1 k2) (decE w) } M eb := by
   have hf := msetG_frame rrSch (coreSch_wf _ _ (by decide) (by decide)) m m' k1 k2 w hs
   have wf := coreSch_wf
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h.eb1, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h.eb1, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact h.wc.frame (wf _ _ (by decide) (by decide)) vh_const (by decide) (by decide) hf
   · exact h.wk.frame (wf _ _ (by decide) (by decide)) vh_const (by decide) (by decide) hf
   · exact h.wh.frame (wf _ _ (by decide) (by decide)) vh_const (by decide) (by decide) hf
@@ -517,6 +519,8 @@ theorem CoreRM.setRr {m m' : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : C
       (by decide) (by decide) m m' hf _ h.lq
   · exact memoRG_frame _ (wf _ _ (by decide) (by decide)) _ _ [rrSch.arr] [rrSch.cs + 1]
       (by decide) (by decide) m m' hf _ h.lsq
+  · exact memoRV_frame _ (wf _ _ (by decide) (by decide)) _ _ [rrSch.arr] [rrSch.cs + 1]
+      (by decide) (by decide) m m' hf (vh_const m m') _ h.cb
 
 /-! ## `const_ty_at`, `rule_body_at`: a memo in front of `inst_lp` -/
 
@@ -527,8 +531,8 @@ l_model constTyAt_spec (p : Prog) (hp : IotaProg' p)
   grind [arena_grind] finish [mvG]
 
 /-- **`lam_body`'s model `lbW`** (generated): its loop `lbW.loop1`. -/
-l_model lamBody_spec (p : Prog) (hp : IotaProg' p)
-  fns [hp.lamBody ↦ lbW list]
+l_model lamBody_spec (p : Prog) (hp : p.lookup "lam_body" = some lamBodyL)
+  fns [hp ↦ lbW list]
   grind [arena_grind] fold [tierW, idxW]
   extra [ld64_rd_spec, evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
   finish [tierW, idxW]
@@ -576,7 +580,7 @@ theorem lbW_ok (m : Mem) (a : AState) (hR : ArenaR m a) :
     exact hrun
 
 /-- **`lam_body` as a run**: the memory and the state unchanged. -/
-theorem callW_lamBody (p : Prog) (hp : IotaProg' p) (n : Nat) (m : Mem) (a : AState) (hR : ArenaR m a)
+theorem callW_lamBody (p : Prog) (hp : p.lookup "lam_body" = some lamBodyL) (n : Nat) (m : Mem) (a : AState) (hR : ArenaR m a)
     (k e : Word) (he : HW e) (r : List Word) (m' : Mem) (h : callW p n "lam_body" [k, e] m = some (r, m')) :
     m' = m ∧ (lamBody k.toNat (decE e)).run a = .ok (decE (r.headD 0), a) ∧ HW (r.headD 0) := by
   obtain ⟨t, ht, -, hW⟩ := triple_of_callW (lamBody_spec p hp n ⟨m, Locals.init []⟩ k e) h
@@ -593,7 +597,7 @@ theorem lamBody_refines (p : Prog) (hp : IotaProg' p) (n : Nat) (s₀ : St) (a�
     (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps) (eb k e : Word)
     (hS : CoreS dn s₀.mem a₀ vis fe MM eb) (he : HW e) :
     CoreSpec p (n + 1) "lam_body" [k, e] (lamBody k.toNat (decE e)) decH s₀ a₀ dn vis fe MM eb := by
-  refine triple_post (lamBody_spec p hp (n + 1) s₀ k e) fun r s' ⟨hloc, hW⟩ => ⟨hloc, ?_⟩
+  refine triple_post (lamBody_spec p hp.lamBody (n + 1) s₀ k e) fun r s' ⟨hloc, hW⟩ => ⟨hloc, ?_⟩
   simp only [lbW] at hW
   obtain ⟨hm, hrun, hw⟩ := lbW_ok s₀.mem a₀ hS.arena.base k.toNat (n + 1) k e 0 r s'.mem (by simp) he hW
   exact CoreRef.of_pure hS hrun hm rfl (by unfold ResH; exact hw)
@@ -770,7 +774,7 @@ theorem ruleBodyAt_refines' (p : Prog) (hp : IotaProg' p) (hlp : InstLPOK p) (hf
   have hk : (rP + nf).toNat = rP.toNat + nf.toNat := L.toNat_add_of_not_lt hov
   rcases hc0 : callW p n "lam_body" [rP + nf, rhs] s₀.mem with _ | ⟨rb, mb⟩ <;>
     simp only [hc0, rraW.k_lam_body.none, rraW.k_lam_body.eq_2, reduceCtorEq] at hW
-  obtain ⟨hmb, hrunb, hwb⟩ := callW_lamBody p hp n s₀.mem a₀ hS.arena.base _ rhs hrhs rb mb hc0
+  obtain ⟨hmb, hrunb, hwb⟩ := callW_lamBody p hp.lamBody n s₀.mem a₀ hS.arena.base _ rhs hrhs rb mb hc0
   rw [hk] at hrunb
   subst hmb
   rcases hc : callW p n "inst_lp" [po, pl, us, rb.headD 0] s₀.mem with _ | ⟨r₁, m₁⟩ <;>

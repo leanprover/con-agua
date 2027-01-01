@@ -21,9 +21,8 @@ spine shortcut, else `lds_unfold2`), `lds_both` (the hints), `lazy_delta_step` (
 acceleration `lazy_nat`, the step), its loop `lazyDeltaLoop`. Each has one refinement for both
 outcomes (`*_ref`, the errors' claims under `KnotNvG`).
 
-`unfold_definition` and `reduce_nat` are lane `whnf`'s (`WhnfDelta.lean`); their refinements are
-`sorry` there, so they enter here as hypotheses (`UnfoldDefOK`, `ReduceNatSpec`), with the other
-callees without proofs (`LazyCallees`).
+`unfold_definition` and `reduce_nat` are lane `whnf`'s (`WhnfDelta.lean`); their refinements enter
+here as hypotheses (`UnfoldDefOK`, `ReduceNatSpec`), with the other callees (`LazyCallees`).
 -/
 
 open ConRon.Arena
@@ -33,14 +32,6 @@ open scoped Lean.Order
 set_option experimental.vcgen true
 
 namespace L.Arena
-
-/-- `unfold_definition(vis, e)` refines `unfoldDefinition` (`WhnfDelta.lean`'s
-`unfoldDefinition_refines`, a `sorry` there). -/
-def UnfoldDefOK (p : Prog) : Prop :=
-  ∀ (n : Nat) (s₀ : St) (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv)
-    (M : ModeMaps) (eb e : Word), CoreS dn s₀.mem a₀ vis fe M eb → HW e →
-    CoreSpec p n "unfold_definition" [vis, e] (unfoldDefinition fe false (decE e)) decOptR s₀ a₀ dn vis fe
-      M eb ResW
 
 /-- **The callees without proofs** of the lazy-delta layer and below. -/
 structure LazyCallees (p : Prog) : Prop where

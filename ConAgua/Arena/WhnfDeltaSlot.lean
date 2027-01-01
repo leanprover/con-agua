@@ -128,7 +128,7 @@ theorem CoreS.set_wh {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASta
   exact hS.set_core hf ⟨c.wc.frame1 hf, c.wk.frame1 hf,
     c.wh.setE (coreSch_wf _ _ (by decide) (by decide)) c.eb1 e x he hx m' hs, c.inf.frame1 hf,
     c.io.frame1 hf, c.de.frame1 hf, c.eb1, c.ct.frame1 hf, c.cv.frame1 hf, c.rr.frame1 hf,
-    c.lq.frame1 hf, c.lsq.frame1 hf⟩ rfl rfl rfl
+    c.lq.frame1 hf, c.lsq.frame1 hf, c.cb.frame1 hf⟩ rfl rfl rfl
 
 /-- `Kept0` across an insert in the eager bank `eb ≠ 0`. -/
 theorem Kept0.insert {κ ν : Type} [BEq κ] [Hashable κ] [LawfulBEq κ] {M M' : Std.HashMap (κ × Word) ν}

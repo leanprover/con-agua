@@ -251,7 +251,7 @@ open ConLeche
 /-- The core tier does not read the readback caches. -/
 theorem CoreRM.readLC {m : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb)
     (X : Std.HashMap LIdx Level) : CoreRM m { c with readLC := X } M eb :=
-  ⟨h.wc, h.wk, h.wh, h.inf, h.io, h.de, h.eb1, h.ct, h.cv, h.rr, h.lq, h.lsq⟩
+  ⟨h.wc, h.wk, h.wh, h.inf, h.io, h.de, h.eb1, h.ct, h.cv, h.rr, h.lq, h.lsq, h.cb⟩
 
 theorem lqSch_wf : lqSch.WF := ⟨by decide, by decide⟩
 theorem lsqSch_wf : lsqSch.WF := ⟨by decide, by decide⟩
@@ -299,7 +299,8 @@ theorem CoreS.set_lq {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASta
         frv _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.cv,
         frv _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.rr,
         hq,
-        fr _ _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.lsq⟩,
+        fr _ _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.lsq,
+        frv _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.cb⟩,
       hS.pins.congr (hf.arr PINS (by simp [PINS, LQ]) (by decide)),
       hS.env.frame (fun b hb => by simp at hb; subst hb; decide)
         (fun x hx => by simp at hx; subst hx; decide) hf,
@@ -417,7 +418,7 @@ open ConLeche
 
 theorem CoreRM.readLsC {m : Mem} {c : Caches} {M : ModeMaps} {eb : Word} (h : CoreRM m c M eb)
     (X : Std.HashMap LsIdx (List Level)) : CoreRM m { c with readLsC := X } M eb :=
-  ⟨h.wc, h.wk, h.wh, h.inf, h.io, h.de, h.eb1, h.ct, h.cv, h.rr, h.lq, h.lsq⟩
+  ⟨h.wc, h.wk, h.wh, h.inf, h.io, h.de, h.eb1, h.ct, h.cv, h.rr, h.lq, h.lsq, h.cb⟩
 
 /-- `readLevelsM` at a defined handle: its readback, and only `readLsC` changes. -/
 theorem readLevelsM_run' (a : AState) (h : LsIdx) (ls : List Level)
@@ -497,7 +498,8 @@ theorem CoreS.set_lsq {dn : NIdx → Option ConLeche.Name} {m m' : Mem} {a : ASt
         frv _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.cv,
         frv _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.rr,
         fr _ _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.lq,
-        hq⟩,
+        hq,
+        frv _ _ _ (coreSch_wf _ _ (by decide) (by decide)) (by decide) (by decide) hS.core.cb⟩,
       hS.pins.congr (hf.arr PINS (by simp [PINS, LSQ]) (by decide)),
       hS.env.frame (fun b hb => by simp at hb; subst hb; decide)
         (fun x hx => by simp at hx; subst hx; decide) hf,
