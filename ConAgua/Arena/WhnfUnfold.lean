@@ -8,6 +8,7 @@ import ConAgua.Arena.Inst1Refine
 import ConAgua.Arena.SimLib
 import ConAgua.Arena.WhnfCoreRefine
 import ConAgua.Arena.PropReadLoops
+public import ConAgua.Arena.PropRead
 import ConAgua.Arena.GrindAttr
 import ConAgua.L.GrindAttr
 import ConAgua.L.ModelGen
@@ -462,5 +463,285 @@ theorem callW_headBeta (hp : WhnfDeltaProg' p) (hlb : p.lookup "lam_body" = some
   · unfold ResH; rw [← hr]; exact hhw6
 
 end hb
+section refs14
+variable (p : Prog)
+
+/-- **`mk_app_n` as a run**: the twin's `mkAppN`, `ArenaD` after it, only the `app` tables written,
+and the result a handle word. -/
+theorem callW_mkAppN (hp : SpineProg p) (n : Nat) (s₀ : St) (a₀ : AState) (hD : ArenaD s₀.mem a₀)
+    (f o k : Word) (xs : Array EIdx) (hf : HW f) (hx : SpineR s₀.mem o k xs) (r : List Word)
+    (m' : Mem) (h : callW p n "mk_app_n" [f, o, k] s₀.mem = some (r, m')) :
+    AM.ok (mkAppN (decE f) xs.toList) a₀ ∧ ArenaD m' (AM.st (mkAppN (decE f) xs.toList) a₀) ∧
+    AM.res (mkAppN (decE f) xs.toList) a₀ = decE (r.headD 0) ∧
+    MemFrame [AREC, ASLOT, ADER, tier1 AREC, tier1 ASLOT, tier1 ADER] [4, 5] s₀.mem m' ∧ HW (r.headD 0) := by
+  obtain ⟨s', rfl, -, hok, hD', hres, hfr⟩ := triple_of_callW (Q := fun r s' =>
+      LocEq s' s₀ ∧ AM.ok (mkAppN (decE f) xs.toList) a₀ ∧
+        ArenaD s'.mem (AM.st (mkAppN (decE f) xs.toList) a₀) ∧
+        AM.res (mkAppN (decE f) xs.toList) a₀ = decE (r.headD 0) ∧
+        MemFrame [AREC, ASLOT, ADER, tier1 AREC, tier1 ASLOT, tier1 ADER] [4, 5] s₀.mem s'.mem)
+    (mkAppN_refines p hp n s₀ a₀ hD f o k xs hf hx) h
+  obtain ⟨s'', hm⟩ := triple_of_callW (mkAppNL_spec p hp.derb hp.appf hp.appp hp.appi hp.mkapp hp.mkn
+    n s₀ f o k) h
+  exact ⟨hok, hD', hres, hfr, mkAppNFromW_hw k.toNat s₀.mem a₀ f o k 0 (by simp) hD hf _ _ hm.2.2⟩
+
+end refs14
+
+/-! ## `unfold_defn_body`: the twin's `unfoldDefinitionAt false` -/
+
+/-- **The callees of the unfolding outside `WhnfDeltaProg'`**: two lookups and the two walks the
+proofs take as hypotheses (`inst_lp`, `inst_list` on a stack range). -/
+structure UnfoldCallees (p : Prog) : Prop where
+  lamBody : p.lookup "lam_body" = some lamBodyL
+  appCountAt : p.lookup "app_count_at" = some appCountAtL
+  instLP : InstLPOK p
+  instRange : InstRangeOK p
+
+theorem headRedex_false_app {v r : EIdx} (h : (v.tag == ETag.app) = true) :
+    headRedex false v r = headBeta r := by
+  simp [headRedex, h]
+
+theorem headRedex_false_not {v r : EIdx} (h : (v.tag == ETag.app) = false) :
+    headRedex false v r = pure r := by
+  simp [headRedex, h]
+
+theorem udAt_run_zero {a a₁ a₂ a₃ : AState} {e v r r₂ val : EIdx} {n : NIdx} {lps : List NIdx}
+    {us : LsIdx} {m : Nat} {args : List EIdx}
+    (hna : (numArgs coreWalkFuel e).run a = .ok (m, a))
+    (hlu : (lamsUpto m val).run a = .ok (0, a))
+    (hcv : (constValAt n lps val us).run a = .ok (v, a₁))
+    (hga : (getAppArgs coreWalkFuel e).run a₁ = .ok (args, a₁))
+    (hmk : (mkAppN v args).run a₁ = .ok (r, a₂))
+    (hhr : (headRedex false v r).run a₂ = .ok (r₂, a₃)) :
+    (unfoldDefinitionAt false e n lps val us).run a = .ok (some r₂, a₃) := by
+  simp only [unfoldDefinitionAt, StateT.run_bind, hna, hlu, except_ok_bind, ↓reduceIte, hcv, hga,
+    hmk, hhr]; rfl
+
+theorem udAt_run_beta {a a₁ a₂ : AState} {e b r val : EIdx} {n : NIdx} {lps : List NIdx}
+    {us : LsIdx} {m j : Nat} {args : List EIdx}
+    (hna : (numArgs coreWalkFuel e).run a = .ok (m, a))
+    (hlu : (lamsUpto m val).run a = .ok (j, a)) (hj : j ≠ 0)
+    (hcb : (constBodyAt n lps val us j).run a = .ok (b, a₁))
+    (hga : (getAppArgs coreWalkFuel e).run a₁ = .ok (args, a₁))
+    (hir : (instantiateRevRange coreWalkFuel b args.toArray 0 (clampTo j args.toArray.size) 0).run a₁ =
+      .ok (r, a₂)) :
+    (unfoldDefinitionAt false e n lps val us).run a =
+      if m = j then .ok (some r, a₂)
+      else (do
+        let r₂ ← mkAppRange r args.toArray (clampTo j args.toArray.size) (clampTo m args.toArray.size)
+        pure (some r₂) : AM (Option EIdx)).run a₂ := by
+  simp only [unfoldDefinitionAt, StateT.run_bind, hna, hlu, except_ok_bind, hj, ↓reduceIte,
+    prefixOpen, pure_bind, Bool.false_eq_true, hcb, hga, hir]
+  split <;> rfl
+
+section udb
+variable (p : Prog)
+
+/-- **`unfold_defn_body` refines `unfoldDefinitionAt false`**, over the callees' refinements. -/
+theorem callW_unfoldDefnBody (hp : WhnfDeltaProg' p) (hu : UnfoldCallees p) (n : Nat) (s₀ : St)
+    (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
+    (eb e nm po pl value us : Word) (lps : List NIdx) (hC : CoreS dn s₀.mem a₀ vis fe MM eb)
+    (he : HW e) (hnm : HW nm) (hv : HW value) (hus : HW us)
+    (hlps : hslice? (erecP s₀.mem) po.toNat pl.toNat = some lps) (r : List Word) (m' : Mem)
+    (h : callW p n "unfold_defn_body" [e, nm, po, pl, value, us] s₀.mem = some (r, m')) :
+    CoreRef (unfoldDefinitionAt false (decE e) (decI nm) lps (decE value) (decI us)) a₀ decOptR dn
+      s₀.mem vis fe MM eb r m' ResW := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW
+    (unfoldDefnBody_spec p hp.toWhnfDeltaProg (n + 1) s₀ e nm po pl value us) h
+  rw [udbW.arm1] at hW
+  -- app_count_at: the number of arguments
+  rcases h1 : callW p n "app_count_at" [e, 4000000000] s₀.mem with _ | ⟨r₁, m₁⟩ <;>
+    simp only [h1, udbW.k_app_count_at.none, udbW.k_app_count_at.arm1, reduceCtorEq] at hW
+  obtain ⟨t₁, ht₁, -, hm₁, hac⟩ := triple_of_callW
+    (appCountAtL_spec p hu.appCountAt n ⟨s₀.mem, Locals.init []⟩ e 4000000000) h1
+  have hm1 : m₁ = s₀.mem := by rw [← ht₁, hm₁]
+  subst hm1
+  obtain ⟨-, hna, -, -⟩ := acaW_ok hC.arena.base he hac
+  have hfu : (4000000000 : Word).toNat = coreWalkFuel := rfl
+  rw [hfu] at hna
+  -- lams_upto: the β count
+  rcases h2 : callW p n "lams_upto" [r₁.headD 0, value] s₀.mem with _ | ⟨r₂, m₂⟩ <;>
+    simp only [h2, udbW.k_lams_upto.none, reduceCtorEq] at hW
+  obtain ⟨hm2, hlu, hjle⟩ := callW_lamsUpto p hp.lamsUpto n s₀.mem a₀ hC.arena.base _ _ hv r₂ m₂ h2
+  subst hm2
+  by_cases hj0 : r₂.headD 0 = 0
+  · -- no β step: the value applied to the spine, then `headRedex`
+    rw [udbW.k_lams_upto.arm1 p n _ _ _ _ _ _ _ _ _ hj0] at hW
+    rw [hj0] at hlu
+    rcases h3 : callW p n "const_val_at" [nm, po, pl, value, us] s₀.mem with _ | ⟨r₃, m₃⟩ <;>
+      simp only [h3, udbW.k_const_val_at.none, udbW.k_const_val_at.arm1, reduceCtorEq] at hW
+    obtain ⟨hok3, ⟨M3, hS3, hK3, hSt3⟩, hres3, hrh3⟩ := callW_constValAt p hp.toWhnfDeltaProg
+      hu.instLP n s₀ a₀ dn vis fe MM eb nm po pl value us lps hC hnm hv hus hlps r₃ m₃ h3
+    have hrun3 := AM.run_of_ok _ _ hok3
+    rw [hres3] at hrun3
+    simp only [decH] at hrun3
+    rcases h4 : callW p n "get_app_args" [e] m₃ with _ | ⟨r₄, m₄⟩ <;>
+      simp only [h4, udbW.k_get_app_args.none, udbW.k_get_app_args.arm1, reduceCtorEq] at hW
+    obtain ⟨t₄, ht₄, -, hfr₄, hgrew4, -, -, xs, hxrun, hsp⟩ := triple_of_callW
+      (getAppArgs_refines p hp.spine n ⟨m₃, Locals.init []⟩ _ hS3.arena.base e he hS3.spn) h4
+    subst ht₄
+    have hS4 : CoreS dn t₄.mem _ vis fe M3 eb :=
+      hS3.frame_stk hfr₄ (fun b hb => by simpa using hb) (fun x hx => by simpa using hx)
+    rcases h5 : callW p n "mk_app_n" [r₃.headD 0, r₄.headD 0, r₄.tail.headD 0] t₄.mem with _ | ⟨r₅, m₅⟩ <;>
+      simp only [h5, udbW.k_mk_app_n.none, reduceCtorEq] at hW
+    obtain ⟨hok5, hD5, hres5, hfr5, hhw5⟩ := callW_mkAppN p hp.spine n ⟨t₄.mem, Locals.init []⟩ _
+      hS4.arena (r₃.headD 0) (r₄.headD 0) (r₄.tail.headD 0) xs.toArray hrh3 hsp r₅ m₅ h5
+    rw [List.toList_toArray] at hok5 hD5 hres5
+    have hcpl : cpl (AM.st (mkAppN (decE (r₃.headD 0)) xs)
+        (AM.st (constValAt (decI nm) lps (decE value) (decI us)) a₀)) =
+        cpl (AM.st (constValAt (decI nm) lps (decE value) (decI us)) a₀) := by
+      have := Keeps.run (keeps_cpl_mkAppNFrom (decE (r₃.headD 0)) xs.toArray 0)
+        (a := AM.st (constValAt (decI nm) lps (decE value) (decI us)) a₀)
+        (by rw [mkAppNFrom_eq_mkAppN, List.toList_toArray]; exact AM.run_of_ok _ _ hok5)
+      simpa using this
+    have hS5 := hS4.of_app hD5 hcpl hfr5
+    have hrun5 := AM.run_of_ok _ _ hok5
+    rw [hres5] at hrun5
+    have hfr6 : MemFrame [SPN] [136] m₅ (m₅.set64 CTL 136 (rdW (s₀.mem.arr64 CTL) 136)) :=
+      (MemFrame.setCtl m₅ 136 _).mono (by simp) (by simp)
+    have hS6 := hS5.frame_stk hfr6 (fun b hb => by simpa using hb) (fun x hx => by simpa using hx)
+    have hgrew6 : StackGrew s₀.mem m₅ :=
+      (hSt3.toGrew.trans hgrew4).trans (StackKept.of_app_frame hfr5).toGrew
+    have hSt6 := StackKept.restoreG' hgrew6
+    by_cases h4v : tagW (r₃.headD 0) = 4
+    · -- the value is a redex: `head_beta`
+      rw [udbW.k_mk_app_n.arm1 p n _ _ _ _ h4v] at hW
+      rcases h7 : callW p n "head_beta" [r₅.headD 0] (m₅.set64 CTL 136 (rdW (s₀.mem.arr64 CTL) 136))
+        with _ | ⟨r₇, m₇⟩ <;> simp only [h7, udbW.k_head_beta.none, udbW.k_head_beta.arm1,
+          udbW.j1.arm1, reduceCtorEq, Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨hr0, hr, hm⟩ := hW
+      obtain ⟨hok7, hA7, hres7, hrh7⟩ := callW_headBeta p hp hu.lamBody hu.instRange n
+        ⟨m₅.set64 CTL 136 (rdW (s₀.mem.arr64 CTL) 136), Locals.init []⟩ _ dn vis fe M3 eb _ hS6 hhw5 r₇ m₇ h7
+      have hrun7 := AM.run_of_ok _ _ hok7
+      rw [hres7] at hrun7
+      have htag : ((decE (r₃.headD 0)).tag == ETag.app) = true := by
+        rw [decE_tag_app_beq _ hrh3]; simpa using h4v
+      have hrun := udAt_run_zero hna hlu hrun3 hxrun hrun5
+        (by rw [headRedex_false_app htag]; exact hrun7)
+      refine CoreRef.of_run hrun (hm ▸ CoreAfter.comp hK3 hSt6 hA7) ?_ ?_
+      · simp only [decOptR, decOpt, ← hr0, ← hr]; simp [decH]
+      · unfold ResW HW; rw [← hr0, ← hr]; exact ⟨by decide, hrh7⟩
+    · rw [udbW.k_mk_app_n.arm2 p n _ _ _ _ h4v, udbW.j1.arm1] at hW
+      simp only [Option.some.injEq, Prod.mk.injEq] at hW
+      obtain ⟨hr0, hr, hm⟩ := hW
+      have htag : ((decE (r₃.headD 0)).tag == ETag.app) = false := by
+        rw [decE_tag_app_beq _ hrh3]; simpa using h4v
+      have hrun := udAt_run_zero hna hlu hrun3 hxrun hrun5
+        (by rw [headRedex_false_not htag]; rfl)
+      refine CoreRef.of_run hrun ⟨M3, hm ▸ hS6, hK3, hm ▸ hSt6⟩ ?_ ?_
+      · simp only [decOptR, decOpt, ← hr0, ← hr]; simp
+      · unfold ResW HW; rw [← hr0, ← hr]; exact ⟨by decide, hhw5⟩
+  -- the β steps: the body under `j` λs, the first `j` arguments substituted
+  rw [udbW.k_lams_upto.arm2 p n _ _ _ _ _ _ _ _ _ hj0] at hW
+  rcases h3 : callW p n "const_body_at" [nm, po, pl, value, us, r₂.headD 0] s₀.mem with _ | ⟨r₃, m₃⟩ <;>
+    simp only [h3, udbW.k_const_body_at.none, udbW.k_const_body_at.arm1, reduceCtorEq] at hW
+  obtain ⟨hok3, ⟨M3, hS3, hK3, hSt3⟩, hres3, hrh3⟩ := callW_constBodyAt p hp.toWhnfDeltaProg
+    hu.lamBody hu.instLP n s₀ a₀ dn vis fe MM eb nm po pl value us (r₂.headD 0) lps hC hnm hv hus
+    hlps r₃ m₃ h3
+  have hrun3 := AM.run_of_ok _ _ hok3
+  rw [hres3] at hrun3
+  rcases h4 : callW p n "get_app_args" [e] m₃ with _ | ⟨r₄, m₄⟩ <;>
+    simp only [h4, udbW.k_get_app_args_2.none, reduceCtorEq] at hW
+  obtain ⟨t₄, ht₄, -, hfr₄, hgrew4, hao, htop4, xs, hxrun, hsp⟩ := triple_of_callW
+    (getAppArgs_refines p hp.spine n ⟨m₃, Locals.init []⟩ _ hS3.arena.base e he hS3.spn) h4
+  subst ht₄
+  have hS4 : CoreS dn t₄.mem _ vis fe M3 eb :=
+    hS3.frame_stk hfr₄ (fun b hb => by simpa using hb) (fun x hx => by simpa using hx)
+  have hsz : xs.toArray.size = (r₄.tail.headD 0).toNat := hsp.size
+  have hlo : (r₄.headD 0).toNat + (r₄.tail.headD 0).toNat ≤ (spTop t₄.mem).toNat := by
+    have hb := hsp.bound
+    have hspn := hS4.spn
+    rw [htop4, ← hao, UInt64.toNat_add, Nat.mod_eq_of_lt (by omega)]; exact Nat.le_refl _
+  -- q, the substituted arguments
+  obtain ⟨q, hqW, hqn, hqle, hqj⟩ : ∃ q : Word,
+      udbW.j2 p n (r₁.headD 0) (r₂.headD 0) (rdW (s₀.mem.arr64 CTL) 136) (r₄.headD 0)
+        (r₄.tail.headD 0) q (r₃.headD 0) t₄.mem = some (r.headD 0, r.tail.headD 0, s'.mem) ∧
+      q.toNat = clampTo (r₂.headD 0).toNat xs.toArray.size ∧ q ≤ r₄.tail.headD 0 ∧ q ≤ r₂.headD 0 := by
+    by_cases hlt : r₂.headD 0 < r₄.tail.headD 0
+    · rw [udbW.k_get_app_args_2.arm1 p n _ _ _ _ _ _ hlt] at hW
+      refine ⟨r₂.headD 0, hW, ?_, UInt64.le_of_lt hlt, UInt64.le_refl _⟩
+      have : (r₂.headD 0).toNat < (r₄.tail.headD 0).toNat := hlt
+      simp only [clampTo, hsz, this, ↓reduceIte]
+    · rw [udbW.k_get_app_args_2.arm2 p n _ _ _ _ _ _ hlt] at hW
+      refine ⟨r₄.tail.headD 0, hW, ?_, UInt64.le_refl _, UInt64.not_lt.mp hlt⟩
+      have : ¬ (r₂.headD 0).toNat < (r₄.tail.headD 0).toNat := hlt
+      simp only [clampTo, hsz, this, ↓reduceIte]
+  clear hW
+  rw [udbW.j2.arm1] at hqW
+  rcases h5 : callW p n "inst_list" [r₃.headD 0, r₄.headD 0, q, 0] t₄.mem with _ | ⟨r₅, m₅⟩ <;>
+    simp only [h5, udbW.k_inst_list.none, reduceCtorEq] at hqW
+  have h5' : callW p n "inst_list" [r₃.headD 0, r₄.headD 0 + 0, q - 0, 0] t₄.mem = some (r₅, m₅) := by
+    simpa using h5
+  obtain ⟨hok5, ⟨M5, hS5, hK5, hSt5⟩, hres5, hr5⟩ := bp_inst p hu.instRange n hS4 hrh3 UInt64.zero_le
+    hqle hsp hlo h5'
+  rw [hqn] at hok5 hres5 hS5
+  have hrun5 := AM.run_of_ok _ _ hok5
+  rw [hres5] at hrun5
+  have hlu' : (lamsUpto (r₁.headD 0).toNat (decE value)).run a₀ = .ok ((r₂.headD 0).toNat, a₀) := hlu
+  have hj0' : (r₂.headD 0).toNat ≠ 0 := fun h0 => hj0 (UInt64.toNat_inj.mp (by simpa using h0))
+  simp only [decH] at hrun3 hrun5
+  have hrun := udAt_run_beta hna hlu' hj0' hrun3 hxrun hrun5
+  have hgrew5 : StackGrew s₀.mem m₅ := (hSt3.toGrew.trans hgrew4).trans hSt5.toGrew
+  by_cases hmj : r₁.headD 0 = r₂.headD 0
+  · -- all arguments substituted
+    rw [udbW.k_inst_list.arm1 p n _ _ _ _ _ _ _ _ hmj] at hqW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hqW
+    obtain ⟨hr0, hr1, hm⟩ := hqW
+    have hmj' : (r₁.headD 0).toNat = (r₂.headD 0).toNat := by rw [hmj]
+    simp only [hmj', ↓reduceIte] at hrun
+    have hfr6 : MemFrame [SPN] [136] m₅ (m₅.set64 CTL 136 (rdW (s₀.mem.arr64 CTL) 136)) :=
+      (MemFrame.setCtl m₅ 136 _).mono (by simp) (by simp)
+    refine CoreRef.of_run hrun ⟨M5, hm ▸ hS5.frame_stk hfr6 (fun b hb => by simpa using hb)
+      (fun x hx => by simpa using hx), hK3.trans hK5, hm ▸ StackKept.restoreG' hgrew5⟩ ?_ ?_
+    · simp only [decOptR, decOpt, ← hr0, ← hr1]; simp
+    · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, hr5⟩
+  -- the other arguments applied, up to `min m n`
+  have hmj' : ¬ (r₁.headD 0).toNat = (r₂.headD 0).toNat := fun h0 => hmj (UInt64.toNat_inj.mp h0)
+  simp only [hmj', ↓reduceIte] at hrun
+  obtain ⟨hi, hqW', hhin, hhile, hqhi⟩ : ∃ hi : Word,
+      udbW.j3 p n (rdW (s₀.mem.arr64 CTL) 136) (r₄.headD 0) (r₅.headD 0) q hi m₅ =
+        some (r.headD 0, r.tail.headD 0, s'.mem) ∧
+      hi.toNat = clampTo (r₁.headD 0).toNat xs.toArray.size ∧ hi ≤ r₄.tail.headD 0 ∧ q ≤ hi := by
+    have hjm : r₂.headD 0 ≤ r₁.headD 0 := hjle
+    by_cases hlt : r₁.headD 0 < r₄.tail.headD 0
+    · rw [udbW.k_inst_list.arm2 p n _ _ _ _ _ _ _ _ hmj hlt] at hqW
+      refine ⟨r₁.headD 0, hqW, ?_, UInt64.le_of_lt hlt, UInt64.le_trans hqj hjm⟩
+      have : (r₁.headD 0).toNat < (r₄.tail.headD 0).toNat := hlt
+      simp only [clampTo, hsz, this, ↓reduceIte]
+    · rw [udbW.k_inst_list.arm3 p n _ _ _ _ _ _ _ _ hmj hlt] at hqW
+      refine ⟨r₄.tail.headD 0, hqW, ?_, UInt64.le_refl _, hqle⟩
+      have : ¬ (r₁.headD 0).toNat < (r₄.tail.headD 0).toNat := hlt
+      simp only [clampTo, hsz, this, ↓reduceIte]
+  rw [udbW.j3.arm1] at hqW'
+  rcases h6 : callW p n "mk_app_n_from" [r₅.headD 0, r₄.headD 0, hi, q] m₅ with _ | ⟨r₆, m₆⟩ <;>
+    simp only [h6, udbW.k_mk_app_n_from.none, udbW.k_mk_app_n_from.arm1, reduceCtorEq] at hqW'
+  simp only [Option.some.injEq, Prod.mk.injEq] at hqW'
+  obtain ⟨hr0, hr1, hm⟩ := hqW'
+  have har5 : SpineR m₅ (r₄.headD 0) (r₄.tail.headD 0) xs.toArray :=
+    hsp.keep hSt5.size hSt5.below hlo hS4.spn
+  have harh := har5.extract hi hhile
+  obtain ⟨hok6, hD6, hres6, hfr6, hhw6⟩ := callW_mkAppNFrom p hp.spine n ⟨m₅, Locals.init []⟩ _
+    hS5.arena (r₅.headD 0) (r₄.headD 0) hi q _ hr5 harh hqhi r₆ m₆ h6
+  rw [hqn, hhin] at hok6 hD6 hres6
+  have hcpl := Keeps.run (keeps_cpl_mkAppNFrom (decE (r₅.headD 0))
+    (xs.toArray.extract 0 (clampTo (r₁.headD 0).toNat xs.toArray.size))
+    (clampTo (r₂.headD 0).toNat xs.toArray.size)) (AM.run_of_ok _ _ hok6)
+  have hS6 := hS5.of_app hD6 hcpl hfr6
+  have hrun6 := AM.run_of_ok _ _ hok6
+  rw [hres6] at hrun6
+  have hclamp : clampTo (r₁.headD 0).toNat xs.toArray.size ≤ xs.toArray.size := by
+    unfold clampTo; split <;> omega
+  rw [StateT.run_bind, mkAppRange_eq _ _ hclamp _ _ _ rfl, hrun6] at hrun
+  have hfr7 : MemFrame [SPN] [136] m₆ (m₆.set64 CTL 136 (rdW (s₀.mem.arr64 CTL) 136)) :=
+    (MemFrame.setCtl m₆ 136 _).mono (by simp) (by simp)
+  have hgrew7 : StackGrew s₀.mem m₆ := hgrew5.trans (StackKept.of_app_frame hfr6).toGrew
+  refine CoreRef.of_run hrun ⟨M5, hm ▸ hS6.frame_stk hfr7 (fun b hb => by simpa using hb)
+    (fun x hx => by simpa using hx), hK3.trans hK5, hm ▸ StackKept.restoreG' hgrew7⟩ ?_ ?_
+  · simp only [decOptR, decOpt, ← hr0, ← hr1]; simp
+  · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, hhw6⟩
+
+end udb
 
 end L.Arena
