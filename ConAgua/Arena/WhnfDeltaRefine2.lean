@@ -897,4 +897,43 @@ theorem constValAt_refines' (hp : WhnfDeltaProg p) (n : Nat) (s₀ : St) (a₀ :
 end refs13
 
 
+
+/-! ## Readers the unfolding's and the level views' proofs share -/
+
+theorem LsStore.viewLen_eq_map (st : LsStore) (i : LsIdx) :
+    st.viewLen i = (st.view i).map List.length := by
+  simp only [LsStore.viewLen, LsStore.view, LsStore.persGetLen, LsTables.getLen, LsTables.get]
+  split
+  · split <;> simp [Option.map_map, Function.comp_def]
+  · split
+    · split <;> simp [Option.map_map, Function.comp_def]
+    · rfl
+
+theorem whnf_viewLs_run {a : AState} {h : LsIdx} {l : LsNodeView} (hv : a.store.lss.view h = some l) :
+    (viewLs h).run a = .ok (l, a) := by
+  simp [viewLs, StateT.run_bind, StateT.run_get, hv]; rfl
+
+section refs14
+variable (p : Prog)
+
+/-- **`mk_app_n` as a run**: the twin's `mkAppN`, `ArenaD` after it, only the `app` tables written,
+and the result a handle word. -/
+theorem callW_mkAppN (hp : SpineProg p) (n : Nat) (s₀ : St) (a₀ : AState) (hD : ArenaD s₀.mem a₀)
+    (f o k : Word) (xs : Array EIdx) (hf : HW f) (hx : SpineR s₀.mem o k xs) (r : List Word)
+    (m' : Mem) (h : callW p n "mk_app_n" [f, o, k] s₀.mem = some (r, m')) :
+    AM.ok (mkAppN (decE f) xs.toList) a₀ ∧ ArenaD m' (AM.st (mkAppN (decE f) xs.toList) a₀) ∧
+    AM.res (mkAppN (decE f) xs.toList) a₀ = decE (r.headD 0) ∧
+    MemFrame [AREC, ASLOT, ADER, tier1 AREC, tier1 ASLOT, tier1 ADER] [4, 5] s₀.mem m' ∧ HW (r.headD 0) := by
+  obtain ⟨s', rfl, -, hok, hD', hres, hfr⟩ := triple_of_callW (Q := fun r s' =>
+      LocEq s' s₀ ∧ AM.ok (mkAppN (decE f) xs.toList) a₀ ∧
+        ArenaD s'.mem (AM.st (mkAppN (decE f) xs.toList) a₀) ∧
+        AM.res (mkAppN (decE f) xs.toList) a₀ = decE (r.headD 0) ∧
+        MemFrame [AREC, ASLOT, ADER, tier1 AREC, tier1 ASLOT, tier1 ADER] [4, 5] s₀.mem s'.mem)
+    (mkAppN_refines p hp n s₀ a₀ hD f o k xs hf hx) h
+  obtain ⟨s'', hm⟩ := triple_of_callW (mkAppNL_spec p hp.derb hp.appf hp.appp hp.appi hp.mkapp hp.mkn
+    n s₀ f o k) h
+  exact ⟨hok, hD', hres, hfr, mkAppNFromW_hw k.toNat s₀.mem a₀ f o k 0 (by simp) hD hf _ _ hm.2.2⟩
+
+end refs14
+
 end L.Arena

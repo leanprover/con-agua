@@ -59,7 +59,7 @@ theorem whnfSlotsE_step {p : Prog} (hq : KnotAllProg p) (hnv : closedNV p L.Chec
     WhnfCoreSlotE p (n + 1) ∧ WhnfSlotE p (n + 1) :=
   ⟨whnfCoreSlot_stepE p hq.core (KnotAllProg.coreC hq) hnv hI n
       hk hkE,
-    whnfSlot_stepE p hq.delta (KnotAllProg.instLP hq) (natOpResultOK_of_agree hq.delta.natAgree) hnv
+    whnfSlot_stepE p hq.delta (KnotAllProg.unfold hq) (natOpResultOK_of_agree hq.delta.natAgree) hnv
       n hk hkE⟩
 
 end L.Arena

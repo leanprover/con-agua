@@ -128,7 +128,7 @@ theorem unfoldDefinition_refines (n : Nat) (s₀ : St) (a₀ : AState)
 include hq in
 @[refines ConRon.Arena.whnfStep]
 theorem whnfStep_refines (n : Nat) : WhnfStepSpec' p n :=
-  whnfStep_refines' p hq.delta hq.instLP (natOpResultOK_of_agree hq.delta.natAgree) n
+  whnfStep_refines' p hq.delta (KnotAllProg.unfold hq) (natOpResultOK_of_agree hq.delta.natAgree) n
 
 /-! ## ι (`WhnfIotaRefine*`, `WhnfIotaRecRefine3`, `WhnfM2CRefine5`) -/
 
