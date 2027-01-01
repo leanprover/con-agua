@@ -54,7 +54,20 @@ moved, 182 comment-only; 18 changed twin definitions nothing cited (11 new).
 
 ## 3. Checks
 
-(filled in below)
+* `scripts/gates.sh` (all 18 steps selected by the manifest change): 18 OK. Failed first: `shake`
+  (six imports the moved proof no longer needed, removed). The build includes
+  `@con-ron/ConRonBridge` and the axiom guards of the final theorems; no warning.
+  `provenance.py check --strict`: 1875 citations, all exact at con-ron c404593b, con-leche 1de69fb3;
+  0 markers left (14 inserted, 10 judged unchanged L code: the `false` of `lazyDeltaStep` and
+  `whnfStep`, `Caches.empty` through `flush_caches`). `make check` ok.
+* `diff-e2e.py --refs` (con-ron c404593b built in `_tmp/ref/con-ron-c404`, con-leche 1de69fb3's
+  tests): 884/884 agree (495 accepted, 389 not), REFDIFF 0, UNSOUND/INCOMPLETE/CRASH/TIMEOUT 0,
+  kind differs 0. The two new fixtures agree on master's binary too: `proj_pair_fields` is
+  accepted, `proj_applied_then_bare` runs into the 10 s limit (the expected 124; about 1.8 GB).
+* Census: 1964 proven, 15 not needed, of 1979 targets; 0 sorry; e2e cone 100.0 %.
+* Init (con-ron's export, 61 002 declarations; `instructions:u`, `--jobs=1`, one run each, both
+  accept): master 1ecf4ce9f 222.001 G, this branch 207.557 G (**−6.51 %**; con-ron measured
+  −5.8 % for its port).
 
 ## 4. Open points
 
