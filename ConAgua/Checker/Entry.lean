@@ -156,6 +156,7 @@ entries would remain; between two calls they are empty already, every job ending
 `scratch_drop`), then the jobs `PLO‥PHI-1` (`PHI` at most the number of records), in order, from
 the worker's state, as the pool's worker does (`checkJobList`); returns `ACCEPT`. -/
 -- con-ron: ConRon/Arena/Checker.lean:66-74 ConRon.Arena.AState.worker
+-- con-ron: CHANGED since 20a52eab — below `ConRon.Arena.AState.worker`, `ConRon.Arena.Caches.empty` changed; re-check the L code and its proofs, then delete this line
 -- con-ron: ConRon/Arena/Pooled.lean:33-46 ConRon.Arena.PooledAccepts
 @[no_expose, l_impl ConRon.Arena.AState.worker] def checkBL : FunDecl := lfn () locals (z, n) {
   if INIT == 0 {
@@ -194,7 +195,7 @@ Lane `induct`'s callers pass the walk fuel first (`abstract1_fast(fuel, e, d, k)
 `Inst1Spec.lean`), which take none (their walks count their own). -/
 
 /-- `abstract1_fast(fuel, e, d, k)`: `abs_entry(e, d, k)`. -/
--- con-ron: ConRon/Arena/ExprOps.lean:1765-1771 ConRon.Arena.abstract1Fast
+-- con-ron: ConRon/Arena/ExprOps.lean:1780-1786 ConRon.Arena.abstract1Fast
 @[no_expose] def abstract1FastA : FunDecl := lfn (f, e, d, k) locals (r) {
   r := call abs_entry(e, d, k);
   return r

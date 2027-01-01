@@ -40,14 +40,14 @@ theorem hfK_some (x : Word) (m₁ : Mem) : hfK (some (x, m₁)) = some (if x ≠
 
 attribute [arena_grind =] hfK_some
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1628-1632 ConRon.Arena.hasFvarFast -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1643-1647 ConRon.Arena.hasFvarFast -/
 @[no_expose, l_impl ConRon.Arena.hasFvarFast]
 def hasFvarFastL : FunDecl := lfn (f, e) locals (x) {
   x := call ab_fvb(e, f);
   return u64(x != 0)
 }
 
-/-- con-ron: ConRon/Arena/ExprOps.lean:1628-1632 ConRon.Arena.hasFvarFast -/
+/-- con-ron: ConRon/Arena/ExprOps.lean:1643-1647 ConRon.Arena.hasFvarFast -/
 @[no_expose, l_impl ConRon.Arena.hasFvarFast]
 def hasFvarL : FunDecl := lfn (e) locals (x) {
   x := call ab_fvb(e, 4000000000);

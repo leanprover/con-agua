@@ -1183,9 +1183,11 @@ ConRon/Arena/Core	getAppSpineGo	32
 ConRon/Arena/Core	hasLooseBVarIn	20
 ConRon/Arena/Core	hasLooseBVarInGo	79
 ConRon/Arena/Core	headAndArgs	17
+ConRon/Arena/Core	headBeta	25
 ConRon/Arena/Core	headIsProj	6
 ConRon/Arena/Core	headNormalisedFirst	11
 ConRon/Arena/Core	headNormalisedOne	16
+ConRon/Arena/Core	headRedex	11
 ConRon/Arena/Core	inferApp	22
 ConRon/Arena/Core	inferBody	261
 ConRon/Arena/Core	inferBodyIO	168
@@ -1262,6 +1264,7 @@ ConRon/Arena/Core	openPisRawGo	39
 ConRon/Arena/Core	openWhnfCProbe	6
 ConRon/Arena/Core	openWhnfCSet	3
 ConRon/Arena/Core	piResidual	26
+ConRon/Arena/Core	prefixOpen	10
 ConRon/Arena/Core	prepareAfter	27
 ConRon/Arena/Core	prepareClosed	28
 ConRon/Arena/Core	prepareInLoop	45
@@ -1330,6 +1333,8 @@ ConRon/Arena/Core	substParamLevels	28
 ConRon/Arena/Core	teleArityOk	6
 ConRon/Arena/Core	tryUnfoldProjApp	26
 ConRon/Arena/Core	underLam	6
+ConRon/Arena/Core	unfoldDefinition	36
+ConRon/Arena/Core	unfoldDefinitionAt	70
 ConRon/Arena/Core	unfoldLoop	50
 ConRon/Arena/Core	unfoldMark	42
 ConRon/Arena/Core	unitLikeFields	60
@@ -1393,6 +1398,7 @@ ConRon/Arena/CoreDefs	boolFalseName	3
 ConRon/Arena/CoreDefs	boolName	3
 ConRon/Arena/CoreDefs	boolTrueName	3
 ConRon/Arena/CoreDefs	charTyOk	6
+ConRon/Arena/CoreDefs	constBodyAt	33
 ConRon/Arena/CoreDefs	constE	6
 ConRon/Arena/CoreDefs	constTyAt	27
 ConRon/Arena/CoreDefs	constValAt	29
@@ -1479,13 +1485,13 @@ ConRon/Arena/CoreDefs	strLitOfList	80
 ConRon/Arena/CoreDefs	stringTyOk	21
 ConRon/Arena/CoreDefs	substConst0	38
 ConRon/Arena/CoreDefs	substConstAll	64
-ConRon/Arena/CoreDefs	unfoldDefinition	44
 ConRon/Arena/CoreDefs	unfoldableHead	28
 ConRon/Arena/CoreDefs	unknownConstError	12
 ConRon/Arena/CoreDefs	zeroLevel	3
+ConRon/Arena/CoreState	Caches.constBodyC	7
 ConRon/Arena/CoreState	Caches.constTyC	3
 ConRon/Arena/CoreState	Caches.defeqC	3
-ConRon/Arena/CoreState	Caches.empty	38
+ConRon/Arena/CoreState	Caches.empty	40
 ConRon/Arena/CoreState	Caches.lvlEqC	3
 ConRon/Arena/CoreState	Caches.lvlsEqC	3
 ConRon/Arena/CoreState	Caches.ruleBodyC	7
@@ -1604,6 +1610,7 @@ ConRon/Arena/ExprOps	internRebuiltLetE	15
 ConRon/Arena/ExprOps	internRebuiltProj	15
 ConRon/Arena/ExprOps	internRebuiltSort	13
 ConRon/Arena/ExprOps	lamBody	12
+ConRon/Arena/ExprOps	lamsUpto	15
 ConRon/Arena/ExprOps	leafGuard	22
 ConRon/Arena/ExprOps	leafMem	12
 ConRon/Arena/ExprOps	leavesSubGo	82

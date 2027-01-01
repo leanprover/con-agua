@@ -77,7 +77,8 @@ def flushClears (m : Mem) : Mem :=
 /-- The memory after `flush_caches()`. -/
 def flushMem (m : Mem) : Mem := flushClears m
 
-/-- con-ron: ConRon/Arena/Core.lean:4425-4431 ConRon.Arena.flushCaches -/
+/-- con-ron: ConRon/Arena/Core.lean:4514-4520 ConRon.Arena.flushCaches -/
+-- con-ron: CHANGED since 20a52eab — below `ConRon.Arena.flushCaches`, `ConRon.Arena.Caches.empty` changed; re-check the L code and its proofs, then delete this line
 @[no_expose, l_impl ConRon.Arena.flushCaches]
 def flushCachesL : FunDecl := lfn () locals (r) {
   r := call wc_clear();

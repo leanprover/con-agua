@@ -45,7 +45,7 @@ def byteLitStoredL : FunDecl := lfn (vis) locals (a, b) {
 
 /-- `proj_table_ok(vis, t, i, ctor, np, nf)`: the projection table of `t` at field `i` names `ctor`
 as the level-free constructor of `np` parameters and `nf` fields. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:819-831 ConRon.Arena.projTableOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:816-828 ConRon.Arena.projTableOk
 @[no_expose, l_impl ConRon.Arena.projTableOk]
 def projTableOkL : FunDecl := lfn (vis, t, i, ctor, np, nf) locals (f, q) {
   (f, q) := call find_proj(vis, t, i);
@@ -58,7 +58,7 @@ def projTableOkL : FunDecl := lfn (vis, t, i, ctor, np, nf) locals (f, q) {
 
 /-- `str_table_ok(vis)`: `String`'s field 1 names `String.ofByteArray` (no parameters, two
 fields). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:833-841 ConRon.Arena.strTableOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:830-838 ConRon.Arena.strTableOk
 @[no_expose, l_impl ConRon.Arena.strTableOk]
 def strTableOkL : FunDecl := lfn (vis) locals (sn, ob, r) {
   sn := call pin_at(5);
@@ -69,7 +69,7 @@ def strTableOkL : FunDecl := lfn (vis) locals (sn, ob, r) {
 
 /-- `byte_table_ok(vis)`: `ByteArray`'s field 0 names `ByteArray.mk` (no parameters, one
 field). -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1037-1045 ConRon.Arena.byteTableOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:1034-1042 ConRon.Arena.byteTableOk
 @[no_expose, l_impl ConRon.Arena.byteTableOk]
 def byteTableOkL : FunDecl := lfn (vis) locals (ba, mk, r) {
   ba := call pin_at(51);
@@ -79,7 +79,7 @@ def byteTableOkL : FunDecl := lfn (vis) locals (ba, mk, r) {
 }
 
 /-- `const_e_zero(n)`: `.const n [.zero]`, interned. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:782-790 ConRon.Arena.constEZero
+-- con-ron: ConRon/Arena/CoreDefs.lean:779-787 ConRon.Arena.constEZero
 @[no_expose, l_impl ConRon.Arena.constEZero]
 def constEZeroL : FunDecl := lfn (n) locals (z, zs, r) {
   z := call pin_word(53);
@@ -91,7 +91,7 @@ def constEZeroL : FunDecl := lfn (n) locals (z, zs, r) {
 /-- `byte_lit_cons_spine(cons, ofNat, nilE, k, n)`: the `List.cons` spine of the bytes at the pool
 words `[k, n)`; the rest of the spine first, then the byte's nodes, as the twin's recursion
 interns them. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1002-1013 ConRon.Arena.byteLitConsSpine
+-- con-ron: ConRon/Arena/CoreDefs.lean:999-1010 ConRon.Arena.byteLitConsSpine
 @[no_expose, l_impl ConRon.Arena.byteLitConsSpine]
 def byteLitConsSpineL : FunDecl := lfn (cons, ofNat, nilE, k, n) locals (rest, lit, b, f, r) {
   if n <= k { return nilE };
@@ -107,7 +107,7 @@ def byteLitConsSpineL : FunDecl := lfn (cons, ofNat, nilE, k, n) locals (rest, l
 (List.nil.{0} UInt8))` of the byte array literal `h`: the prefix, then the literal's record (read
 after the prefix, so at the memory the spine reads) gives the bytes' pool slice, then the
 `Array.mk` head. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1015-1035 ConRon.Arena.byteLitData
+-- con-ron: ConRon/Arena/CoreDefs.lean:1012-1032 ConRon.Arena.byteLitData
 @[no_expose, l_impl ConRon.Arena.byteLitData]
 def byteLitDataL : FunDecl :=
   lfn (h) locals (un, uc, ln, lnc, nilE, lcn, lcc, cons, on, ofNat, t, i, o, cnt, spine, amn, amc,
@@ -140,7 +140,7 @@ def byteLitDataL : FunDecl :=
 pool slice** (`intern_lit_bytes` of its record's offset and length, no copy: a string literal's
 slice holds its UTF-8 bytes, one per word). Field `0` of `ByteArray` at a byte array literal is
 `byte_lit_data`. Each behind the literal's flag and its structure's table. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:1047-1076 ConRon.Arena.litProj?
+-- con-ron: ConRon/Arena/CoreDefs.lean:1044-1073 ConRon.Arena.litProj?
 @[no_expose, l_impl ConRon.Arena.litProj?]
 def litProjL : FunDecl := lfn (vis, sn, i, c) locals (t, x, k, o, l, pn, ok, r) {
   if ⟦c⟧.tag != 8 { return (0, 0) };
@@ -179,7 +179,7 @@ def litProjL : FunDecl := lfn (vis, sn, i, c) locals (t, x, k, o, l, pn, ok, r) 
 /-! ## The old string-literal rule (con-leche task 662) -/
 
 /-- `defn_lp_free_ty_is(found, p, t)`: the record at `p` is a level-free definition of type `t`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:760-770 ConRon.Arena.defnLpFreeTyIs
+-- con-ron: ConRon/Arena/CoreDefs.lean:757-767 ConRon.Arena.defnLpFreeTyIs
 @[no_expose, l_impl ConRon.Arena.defnLpFreeTyIs]
 def defnLpFreeTyIsL : FunDecl := lfn (found, p, t) locals () {
   if found == 0 { return 0 };
@@ -189,7 +189,7 @@ def defnLpFreeTyIsL : FunDecl := lfn (found, p, t) locals () {
 }
 
 /-- `arrow_consts(a, b)`: `.forallE (.const a []) (.const b [])`, interned. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:772-780 ConRon.Arena.arrowConsts
+-- con-ron: ConRon/Arena/CoreDefs.lean:769-777 ConRon.Arena.arrowConsts
 @[no_expose, l_impl ConRon.Arena.arrowConsts]
 def arrowConstsL : FunDecl := lfn (a, b) locals (ac, bc, r) {
   ac := call const_e(a);
@@ -199,7 +199,7 @@ def arrowConstsL : FunDecl := lfn (a, b) locals (ac, bc, r) {
 }
 
 /-- `list_char_ty()`: `List.{0} Char`, interned. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:921-928 ConRon.Arena.listCharTy
+-- con-ron: ConRon/Arena/CoreDefs.lean:918-925 ConRon.Arena.listCharTy
 @[no_expose, l_impl ConRon.Arena.listCharTy]
 def listCharTyL : FunDecl := lfn () locals (ln, lc, ch, cc, r) {
   ln := call pin_at(7);
@@ -211,7 +211,7 @@ def listCharTyL : FunDecl := lfn () locals (ln, lc, ch, cc, r) {
 }
 
 /-- `char_of_nat_ok(found, p)`: a level-free definition `Char.ofNat : Nat → Char`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:930-937 ConRon.Arena.charOfNatOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:927-934 ConRon.Arena.charOfNatOk
 @[no_expose, l_impl ConRon.Arena.charOfNatOk]
 def charOfNatOkL : FunDecl := lfn (found, p) locals (nt, ch, t, r) {
   nt := call pin_at(1);
@@ -223,7 +223,7 @@ def charOfNatOkL : FunDecl := lfn (found, p) locals (nt, ch, t, r) {
 
 /-- `string_of_list_ok(found, p)`: a level-free definition `String.ofList : List.{0} Char →
 String`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:939-947 ConRon.Arena.stringOfListOk
+-- con-ron: ConRon/Arena/CoreDefs.lean:936-944 ConRon.Arena.stringOfListOk
 @[no_expose, l_impl ConRon.Arena.stringOfListOk]
 def stringOfListOkL : FunDecl := lfn (found, p) locals (lct, sn, sc, t, r) {
   lct := call list_char_ty();
@@ -236,7 +236,7 @@ def stringOfListOkL : FunDecl := lfn (found, p) locals (lct, sn, sc, t, r) {
 
 /-- `of_list_on(vis)`: the old rule's guard: `String`'s table, `String.ofList` and `Char.ofNat`
 definitions of their types, `Char : Type`. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:949-961 ConRon.Arena.ofListOn
+-- con-ron: ConRon/Arena/CoreDefs.lean:946-958 ConRon.Arena.ofListOn
 @[no_expose, l_impl ConRon.Arena.ofListOn]
 def ofListOnL : FunDecl := lfn (vis) locals (ok, n, f, q, r) {
   ok := call str_table_ok(vis);
@@ -258,7 +258,7 @@ def ofListOnL : FunDecl := lfn (vis) locals (ok, n, f, q, r) {
 /-- `str_of_list_expand(vis, a, b)`: a string literal `a` against an application `b` of the
 level-free constant `String.ofList` is `(1, strLitOfList a)` where `of_list_on` holds; `(0, 0)`
 otherwise. -/
--- con-ron: ConRon/Arena/CoreDefs.lean:963-990 ConRon.Arena.strOfListExpand
+-- con-ron: ConRon/Arena/CoreDefs.lean:960-987 ConRon.Arena.strOfListExpand
 @[no_expose, l_impl ConRon.Arena.strOfListExpand]
 def strOfListExpandL : FunDecl := lfn (vis, a, b) locals (t, i, f, el, sl, ok, x) {
   if ⟦a⟧.tag != 8 { return (0, 0) };
