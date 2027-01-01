@@ -8,7 +8,6 @@ import ConAgua.L.ModelGen
 import ConAgua.Arena.RefWalk
 import ConAgua.Checker.NoVerdictTree
 import all ConAgua.Arena.DefEq
-import ConAgua.Front.Preserve
 
 @[expose] public section
 

@@ -1,6 +1,5 @@
 module
 
-import ConAgua.L.VcSubst
 
 public import ConAgua.Arena.WhnfDeltaRefine
 import ConAgua.Arena.GrindAttr
@@ -9,9 +8,7 @@ import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Std.WP.Tactic
 import ConAgua.Arena.DerRel
-import ConAgua.Arena.PinsNatOp
 import ConAgua.Arena.WhnfCoreProj
-import ConAgua.Arena.WhnfCoreRefine
 import ConAgua.L.ModelGen
 import ConAgua.Checker.NoVerdictTree
 public import ConAgua.Checker.NoVerdictFns
@@ -26,7 +23,6 @@ import all ConAgua.Arena.NatLeaf
 import all ConAgua.Arena.Refine
 import all ConAgua.Arena.Store
 import ConAgua.Front.NatDecLink
-import ConAgua.Arena.RecLayout.CIDec
 
 @[expose] public section
 
