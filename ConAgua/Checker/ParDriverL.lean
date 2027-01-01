@@ -74,7 +74,7 @@ theorem mclearG_agree {S : TieredArray → Bool} {S8 : ArrId → Bool} {m₁ m�
 theorem flushMem_agree {S : TieredArray → Bool} {S8 : ArrId → Bool} {m₁ m₂ : Mem}
     (h : Agree S S8 m₁ m₂) (hc : S CTL = true) : Agree S S8 (flushMem m₁) (flushMem m₂) := by
   have g := fun (Sch : MemoSch) {x y : Mem} (hxy : Agree S S8 x y) => mclearG_agree hxy hc Sch
-  exact g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ h))))))))))
+  exact g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ h)))))))))))
 
 /-! ## The twin's side of the pool at an accepting phase A -/
 
@@ -238,7 +238,7 @@ theorem mclearG_words {m₁ m₂ : Mem} (he : m₁.words = m₂.words) (Sch : Me
 theorem flushMem_words {m₁ m₂ : Mem} (he : m₁.words = m₂.words) :
     (flushMem m₁).words = (flushMem m₂).words := by
   have g := fun (Sch : MemoSch) {x y : Mem} (hxy : x.words = y.words) => mclearG_words hxy Sch
-  exact g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ he))))))))))
+  exact g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ (g _ he)))))))))))
 
 theorem clearsOK_agree {S : TieredArray → Bool} {S8 : ArrId → Bool} (hc : S CTL = true) :
     ∀ (l : List MemoSch) {m₁ m₂ : Mem}, Agree S S8 m₁ m₂ → ClearsOK l m₁ → ClearsOK l m₂
