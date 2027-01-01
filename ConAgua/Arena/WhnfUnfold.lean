@@ -7,6 +7,7 @@ import ConAgua.Arena.LdRd
 import ConAgua.Arena.Inst1Refine
 import ConAgua.Arena.SimLib
 import ConAgua.Arena.WhnfCoreRefine
+import ConAgua.Arena.RecLayout.CIDec
 import ConAgua.Arena.PropReadLoops
 public import ConAgua.Arena.PropRead
 import ConAgua.Arena.GrindAttr
@@ -743,5 +744,257 @@ theorem callW_unfoldDefnBody (hp : WhnfDeltaProg' p) (hu : UnfoldCallees p) (n :
   · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, hhw6⟩
 
 end udb
+
+/-! ## `unfold_defn_at`, `unfold_definition` -/
+
+/-- The model of `unfold_definition`: `(flag, result, memory)`. -/
+l_model unfoldDefinition_spec (p : Prog) (hp : WhnfDeltaProg p)
+  fns [hp.unfoldDefinition ↦ unfoldDefinitionW tuple]
+  specs [callW_spec p n "get_app_fn", callW_spec p n "env_find", callW_spec p n "unfold_defn_at"]
+  grind [arena_grind] fold [tierW, idxW]
+  extra [evalE_tld, tld, evalE_cnt, tcntM, evalE_tierE, evalE_idxE, evalE_idxAE, evalE_idxGE, evalE_tagE]
+  finish [tierW, idxW] gen 30
+
+
+/-- The twin's tail of `unfoldDefinition`, once the head is a `defnInfo` constant. -/
+def unfoldTailT (n : NIdx) (us : LsIdx) (cv : IConstantVal) (value e : EIdx) : AM (Option EIdx) := do
+  match ← viewLsLen us with
+  | none => failDanglingLs
+  | some usl =>
+    if usl = cv.levelParams.length then unfoldDefinitionAt false e n cv.levelParams value us
+    else pure none
+
+theorem unfoldTail_run {a : AState} {n : NIdx} {us : LsIdx} {cv : IConstantVal} {value e : EIdx}
+    {l : Nat} (hv : a.store.lss.viewLen us = some l) :
+    (unfoldTailT n us cv value e).run a =
+      if l = cv.levelParams.length then (unfoldDefinitionAt false e n cv.levelParams value us).run a
+      else .ok (none, a) := by
+  have hvl : (viewLsLen us).run a = .ok (some l, a) := by simp [viewLsLen, hv]; rfl
+  simp only [unfoldTailT, StateT.run_bind, hvl, except_ok_bind]
+  split <;> rfl
+
+section uda
+variable (p : Prog)
+
+theorem callW_unfoldDefnAt (hp : WhnfDeltaProg' p) (hu : UnfoldCallees p) (n : Nat) (s₀ : St)
+    (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
+    (eb e nw usw q : Word) (cv : IConstantVal) (value : EIdx) (hint : ConLeche.ReducibilityHint)
+    (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (he : HW e) (hnw : HW nw) (hus : HW usw)
+    (hci : decCI (erecP s₀.mem) q.toNat = some (.defnInfo cv value hint))
+    (hk1 : erRd s₀.mem q = 1) (r : List Word) (m' : Mem)
+    (h : callW p n "unfold_defn_at" [e, nw, usw, q] s₀.mem = some (r, m')) :
+    CoreRef (unfoldTailT (decI nw) (decI usw) cv value (decE e)) a₀ decOptR dn s₀.mem vis fe MM eb r
+      m' ResW := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (unfoldDefnAt_spec p hp.toWhnfDeltaProg (n + 1) s₀ e nw usw q) h
+  obtain ⟨hdefn, -, -, -, -, -⟩ := decCI_split (erRdOK _) hci
+  obtain ⟨cv', v', hint', hci_eq, hcv, hv', hvl⟩ := hdefn hk1
+  injection hci_eq with hcv_eq hv_eq hh_eq
+  subst hcv_eq hv_eq
+  obtain ⟨-, -, hslice, hlen, -, -⟩ := decCV_rd_ci (erRdOK _) hcv
+  by_cases g1 : tagW usw ≠ 0
+  · rw [udaW.abort1 p n _ _ _ _ _ g1] at hW; cases hW
+  have g1' : tagW usw = 0 := by simpa using g1
+  by_cases g2 : tierW usw ≠ 0 ∧ rdW (s₀.mem.arr64 CTL) 1 = 0
+  · rw [udaW.abort2 p n _ _ _ _ _ g1' g2] at hW; cases hW
+  by_cases g3 : tcnt s₀.mem LVLS (tierW usw) ≤ idxW usw
+  · rw [udaW.abort3 p n _ _ _ _ _ g1' g2 g3] at hW; cases hW
+  -- the level list's length
+  have hls : lsNodeW s₀.mem usw = [tfld s₀.mem LVLS (tierW usw) (idxW usw) 0,
+      tfld s₀.mem LVLS (tierW usw) (idxW usw) 1] := by
+    unfold lsNodeW
+    rw [ite_eq_right (by simpa using g1'), ite_eq_right g2, ite_eq_right g3]
+  have hvl' := lsNodeW_viewLen hC.arena.base hus hls
+  have htail := unfoldTail_run (n := decI nw) (cv := cv) (value := value) (e := decE e) hvl'
+  by_cases g4 : tfld s₀.mem LVLS (tierW usw) (idxW usw) 1 ≠ erRd s₀.mem (q + (CI.cv + CV.lpsLen))
+  · rw [udaW.arm1 p n _ _ _ _ _ g1' g2 g3 g4] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨hr0, hr1, hm⟩ := hW
+    rw [← hm]
+    have hne : ¬ (tfld s₀.mem LVLS (tierW usw) (idxW usw) 1).toNat = cv.levelParams.length := by
+      intro hc; apply g4; apply UInt64.toNat_inj.mp; rw [hc, hlen]
+    simp only [hne, ↓reduceIte] at htail
+    refine (CRef.pure hC _ htail ?_ ?_).core
+    · simp only [decOptR, decOpt, ← hr0]; rfl
+    · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
+  have g4' : tfld s₀.mem LVLS (tierW usw) (idxW usw) 1 = erRd s₀.mem (q + (CI.cv + CV.lpsLen)) := by
+    simpa using g4
+  rw [udaW.arm2 p n _ _ _ _ _ g1' g2 g3 g4'] at hW
+  have heq : (tfld s₀.mem LVLS (tierW usw) (idxW usw) 1).toNat = cv.levelParams.length := by
+    rw [g4', hlen]
+  simp only [heq, ↓reduceIte] at htail
+  rcases h1 : callW p n "unfold_defn_body" [e, nw, erRd s₀.mem (q + (CI.cv + CV.lpsOff)),
+      erRd s₀.mem (q + (CI.cv + CV.lpsLen)), erRd s₀.mem (q + CI.defnValue), usw] s₀.mem with _ | ⟨r₁, m₁⟩
+  · have h1' := h1
+    simp only [erRd] at h1'
+    simp only [h1', udaW.k_unfold_defn_body.none, reduceCtorEq] at hW
+  have h1' := h1
+  simp only [erRd] at h1'
+  simp only [h1', udaW.k_unfold_defn_body.arm1, Option.some.injEq, Prod.mk.injEq] at hW
+  have hv'' : value = decE (erRd s₀.mem (q + CI.defnValue)) := hv'
+  have hcore := callW_unfoldDefnBody p hp hu n s₀ a₀ dn vis fe MM eb e nw _ _ _ usw cv.levelParams hC he
+    hnw hvl hus hslice r₁ m₁ h1
+  rw [← hv''] at hcore
+  obtain ⟨hok, hA, hres, hrw⟩ := hcore
+  have hz : (unfoldTailT (decI nw) (decI usw) cv value (decE e)).run a₀ =
+      (unfoldDefinitionAt false (decE e) (decI nw) cv.levelParams value (decI usw)).run a₀ := htail
+  obtain ⟨hok', hst', hres'⟩ := AM.congr_run hz
+  obtain ⟨hr0, hr1, hm⟩ := hW
+  rw [← hm]
+  refine ⟨by rw [hok']; exact hok, ?_, ?_, ?_⟩
+  · rw [hst']; exact hA
+  · rw [hres', hres]; simp only [decOptR, hr0, hr1]
+  · unfold ResW at hrw ⊢; rw [← hr0, ← hr1]; exact hrw
+
+end uda
+
+theorem LsStore.viewLen_eq_map (st : LsStore) (i : LsIdx) :
+    st.viewLen i = (st.view i).map List.length := by
+  simp only [LsStore.viewLen, LsStore.view, LsStore.persGetLen, LsTables.getLen, LsTables.get]
+  split
+  · split <;> simp [Option.map_map, Function.comp_def]
+  · split
+    · split <;> simp [Option.map_map, Function.comp_def]
+    · rfl
+
+theorem unfoldDef_run_notconst (fe : IFEnv) (e hh : EIdx) (a : AState)
+    (hgf : (getAppFn coreWalkFuel e).run a = .ok (hh, a)) (ht : (hh.tag == ETag.const) = false) :
+    (unfoldDefinition fe false e).run a = .ok (none, a) := by
+  simp only [unfoldDefinition, StateT.run_bind, hgf, except_ok_bind, ht]; rfl
+
+theorem unfoldDef_run_nodefn (fe : IFEnv) (e hh : EIdx) (a : AState) (n : NIdx) (us : LsIdx)
+    (hgf : (getAppFn coreWalkFuel e).run a = .ok (hh, a)) (ht : (hh.tag == ETag.const) = true)
+    (hv : a.store.view hh = some (.const n us))
+    (hfind : ∀ cv v hint, fe.find? n ≠ some (.defnInfo cv v hint)) :
+    (unfoldDefinition fe false e).run a = .ok (none, a) := by
+  simp only [unfoldDefinition, StateT.run_bind, hgf, except_ok_bind, ht, ↓reduceIte,
+    view_run _ _ _ hv]
+  cases hf : fe.find? n with
+  | none => rfl
+  | some ci =>
+    cases ci with
+    | defnInfo cv v hint => exact absurd hf (hfind cv v hint)
+    | _ => rfl
+
+theorem unfoldDef_run_tail (fe : IFEnv) (e hh : EIdx) (a : AState) (n : NIdx) (us : LsIdx)
+    (cv : IConstantVal) (value : EIdx) (hint : ConLeche.ReducibilityHint)
+    (hgf : (getAppFn coreWalkFuel e).run a = .ok (hh, a)) (ht : (hh.tag == ETag.const) = true)
+    (hv : a.store.view hh = some (.const n us)) (hfind : fe.find? n = some (.defnInfo cv value hint)) :
+    (unfoldDefinition fe false e).run a = (unfoldTailT n us cv value e).run a := by
+  simp only [unfoldDefinition, StateT.run_bind, hgf, except_ok_bind, ht, ↓reduceIte,
+    view_run _ _ _ hv, hfind]
+  rfl
+
+section refs16
+variable (p : Prog)
+
+theorem callW_unfoldDefinition (hp : WhnfDeltaProg' p) (hcs : UnfoldCallees p) (n : Nat) (s₀ : St)
+    (a₀ : AState) (dn : NIdx → Option ConLeche.Name) (vis : Word) (fe : IFEnv) (MM : ModeMaps)
+    (eb e : Word) (hC : CoreS dn s₀.mem a₀ vis fe MM eb) (he : HW e) (r : List Word) (m' : Mem)
+    (h : callW p n "unfold_definition" [vis, e] s₀.mem = some (r, m')) :
+    CoreRef (unfoldDefinition fe false (decE e)) a₀ decOptR dn s₀.mem vis fe MM eb r m' ResW := by
+  cases n with
+  | zero => rw [callW_zero] at h; cases h
+  | succ n =>
+  obtain ⟨s', rfl, -, hW⟩ := triple_of_callW (unfoldDefinition_spec p hp.toWhnfDeltaProg (n + 1) s₀ vis e) h
+  rw [unfoldDefinitionW.arm1] at hW
+  cases h1 : callW p n "get_app_fn" [e] s₀.mem with
+  | none => rw [h1, unfoldDefinitionW.k_get_app_fn.none] at hW; cases hW
+  | some q₁ =>
+  obtain ⟨r₁, m₁⟩ := q₁
+  rw [h1, unfoldDefinitionW.k_get_app_fn.eq_2] at hW
+  obtain ⟨t₁, ht₁, hm₁, -, hhw1, hgf⟩ := triple_of_callW
+    (getAppFn_refines p hp.spine n s₀ a₀ hC.arena.base e he) h1
+  have hm1 : m₁ = s₀.mem := by rw [← ht₁, hm₁]
+  subst hm1
+  by_cases g0 : tagW (r₁.headD 0) ≠ 3
+  · rw [ite_eq_left g0] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨hr0, hr1, hm⟩ := hW
+    rw [← hm]
+    have ht : ((decE (r₁.headD 0)).tag == ETag.const) = false := by
+      rw [decE_const_tag _ hhw1]; exact beq_eq_false_iff_ne.mpr g0
+    refine (CRef.pure hC _ (unfoldDef_run_notconst fe _ _ a₀ hgf ht) ?_ ?_).core
+    · simp only [decOptR, decOpt, ← hr0]; rfl
+    · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
+  rw [ite_eq_right g0] at hW
+  have g0' : tagW (r₁.headD 0) = 3 := by simpa using g0
+  have ht : ((decE (r₁.headD 0)).tag == ETag.const) = true := by
+    rw [decE_const_tag _ hhw1]; exact beq_iff_eq.mpr g0'
+  by_cases g1 : tierW (r₁.headD 0) ≠ 0 ∧ rdW (s₀.mem.arr64 CTL) 1 = 0
+  · rw [ite_eq_left g1] at hW; cases hW
+  rw [ite_eq_right g1] at hW
+  by_cases g2 : tcnt s₀.mem CONST (tierW (r₁.headD 0)) ≤ idxW (r₁.headD 0)
+  · rw [ite_eq_left g2] at hW; cases hW
+  rw [ite_eq_right g2] at hW
+  have hvOK : viewOK s₀.mem (r₁.headD 0) CONST := ⟨g1, by simpa using g2⟩
+  obtain ⟨n_, us_, hview, hn, hu, hnl, hul⟩ :=
+    view_const_words s₀.mem a₀ hC.arena.base (r₁.headD 0) hhw1 hvOK g0'
+  cases h2 : callW p n "env_find" [tfld s₀.mem CONST (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 0, vis] s₀.mem with
+  | none => rw [h2, unfoldDefinitionW.k_env_find.none] at hW; cases hW
+  | some q₂ =>
+  obtain ⟨r₂, m₂⟩ := q₂
+  rw [h2, unfoldDefinitionW.k_env_find.eq_2] at hW
+  obtain ⟨hm2, hfind, hdec⟩ := callW_envFind p hp n ⟨s₀.mem, Locals.init []⟩ vis _ hC.env hnl r₂ m₂ h2
+  subst hm2
+  by_cases g3 : r₂.headD 0 = 0
+  · rw [ite_eq_left g3] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨hr0, hr1, hm⟩ := hW
+    rw [← hm]
+    have hnone : fe.find? n_ = none := by
+      rw [hn, hfind]; simp only [envFound, g3, ↓reduceIte]
+    refine (CRef.pure hC _ (unfoldDef_run_nodefn fe _ _ a₀ n_ us_ hgf ht hview
+      (fun cv v hint hh => by rw [hnone] at hh; cases hh)) ?_ ?_).core
+    · simp only [decOptR, decOpt, ← hr0]; rfl
+    · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
+  rw [ite_eq_right g3] at hW
+  obtain ⟨ci, hci⟩ := hdec g3
+  have hfind' : fe.find? n_ = some ci := by
+    rw [hn, hfind]; simp only [envFound, g3, ↓reduceIte]; exact hci
+  obtain ⟨hdefn, hndefn, -, -, -, -⟩ := decCI_split (erRdOK _) hci
+  by_cases g4 : erRd s₀.mem (r₂.tail.headD 0) ≠ 1
+  · erw [ite_eq_left g4] at hW
+    simp only [Option.some.injEq, Prod.mk.injEq] at hW
+    obtain ⟨hr0, hr1, hm⟩ := hW
+    rw [← hm]
+    refine (CRef.pure hC _ (unfoldDef_run_nodefn fe _ _ a₀ n_ us_ hgf ht hview
+      (fun cv v hint hh => hndefn g4 cv v hint (by rw [hfind'] at hh; exact Option.some.inj hh))) ?_ ?_).core
+    · simp only [decOptR, decOpt, ← hr0]; rfl
+    · unfold ResW HW; rw [← hr0, ← hr1]; exact ⟨by decide, by decide⟩
+  erw [ite_eq_right g4] at hW
+  have g4' : erRd s₀.mem (r₂.tail.headD 0) = 1 := by simpa using g4
+  obtain ⟨cv, value, hint, rfl, hcv, hv', hvl⟩ := hdefn g4'
+  cases h3 : callW p n "unfold_defn_at" [e, tfld s₀.mem CONST (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 0, tfld s₀.mem CONST (tierW (r₁.headD 0)) (idxW (r₁.headD 0)) 1, r₂.tail.headD 0] s₀.mem with
+  | none => rw [h3, unfoldDefinitionW.k_unfold_defn_at.none] at hW; cases hW
+  | some q₃ =>
+  obtain ⟨r₃, m₃⟩ := q₃
+  rw [h3, unfoldDefinitionW.k_unfold_defn_at.arm1] at hW
+  simp only [Option.some.injEq, Prod.mk.injEq] at hW
+  obtain ⟨hr0, hr1, hm⟩ := hW
+  rw [← hm]
+  have hci' : decCI (erecP s₀.mem) (r₂.tail.headD 0).toNat = some (.defnInfo cv value hint) := hci
+  have hcore := callW_unfoldDefnAt p hp hcs n s₀ a₀ dn vis fe MM eb e _ _ (r₂.tail.headD 0) cv value hint
+    hC he hnl hul hci' g4' r₃ m₃ h3
+  have hrun := unfoldDef_run_tail fe (decE e) (decE (r₁.headD 0)) a₀ n_ us_ cv value hint hgf ht hview
+    hfind'
+  rw [hn, hu] at hrun
+  obtain ⟨hok, hst, hres⟩ := AM.congr_run hrun
+  obtain ⟨hok', hA, hres', hrw⟩ := hcore
+  have hf : fe.find? n_ = some (.defnInfo cv value hint) := hfind'
+  refine ⟨by rw [hok]; exact hok', ?_, ?_, ?_⟩
+  · rw [hst]; exact hA
+  · rw [hres, hres']; simp only [decOptR, ← hr0, ← hr1]
+  · unfold ResW at hrw ⊢; rw [← hr0, ← hr1]; exact hrw
+
+/-- **`unfold_definition` refines `unfoldDefinition` outside the loops.** -/
+theorem unfoldDefinition_refines' (hp : WhnfDeltaProg' p) (hu : UnfoldCallees p) : UnfoldDefOK p :=
+  fun n s₀ a₀ dn vis fe MM eb e hC he => CoreSpec.of_call fun r m' h =>
+    callW_unfoldDefinition p hp hu n s₀ a₀ dn vis fe MM eb e hC he r m' h
+
+end refs16
+
 
 end L.Arena
